@@ -1,0 +1,155 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Piece 1 of 3: Create a lean (<1,000 files) orphan branch for AI Studio.
+#
+# What this workflow does:
+#   1. Checks out `main` (or the ref you dispatch from).
+#   2. Strips non-runtime directories (docs/, scripts/, android-wrapper/, etc.) and all test files.
+#   3. Collapses `src/domain/improvements/` (1,379 files) down to 9 files by stubbing `entries/index.ts`
+#      and `prose/index.ts` and removing `claims/` — keeping `tsc` and `vite build` 100% green.
+#   4. Verifies total tracked file count is strictly < 1,000.
+#   5. Optionally runs `npx tsc --noEmit` and `npm run build` to prove the lean branch builds.
+#   6. Commits `.ai-studio-slim-meta.json` and force-pushes to `target_branch` (default: `ai-studio-slim`).
+
+name: AI Studio — Build Lean Branch
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_branch:
+        description: "Lean orphan branch name to create/update in this repo"
+        required: false
+        default: "ai-studio-slim"
+      include_rules:
+        description: "Keep AGENTS.md, GEMINI.md, and prompts/master_system_prompt.md"
+        type: boolean
+        required: false
+        default: true
+      verify_build:
+        description: "Run tsc --noEmit and vite build on the lean tree before pushing"
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-lean-branch:
+    name: Build & Push Lean Branch (<1,000 files)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source ref
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        if: ${{ inputs.verify_build }}
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Safety check — never overwrite main or release
+        env:
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+        run: |
+          if [ "$TARGET_BRANCH" = "main" ] || [ "$TARGET_BRANCH" = "release" ]; then
+            echo "::error::Refusing to overwrite protected branch '$TARGET_BRANCH'."
+            exit 1
+          fi
+
+      - name: Strip non-runtime files and collapse improvements/
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+          SOURCE_REF: ${{ github.ref_name }}
+          INCLUDE_RULES: ${{ inputs.include_rules }}
+        run: |
+          set -euo pipefail
+
+          # Remove non-runtime top-level directories
+          rm -rf \
+            .cursor .githooks .github \
+            android-wrapper apple-wrapper artifacts desktop-wrapper \
+            docs export fastlane import ios-wrapper old \
+            scripts sites upload
+
+          # Handle prompts/ (keep only master_system_prompt.md if include_rules is true)
+          if [ "$INCLUDE_RULES" = "true" ]; then
+            find prompts -mindepth 1 ! -path 'prompts/master_system_prompt.md' -delete 2>/dev/null || true
+            find prompts -type d -empty -delete 2>/dev/null || true
+          else
+            rm -rf prompts AGENTS.md GEMINI.md CLAUDE.md FREEBUFF.md .windsurfrules .clinerules .roorules
+          fi
+
+          # Remove all test directories and test/spec files
+          find src -type d -name '__tests__' -prune -exec rm -rf {} +
+          find src -type f \( -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.spec.ts' -o -name '*.spec.tsx' \) -delete
+
+          # Collapse src/domain/improvements/ (1,379 files -> 9 files) without breaking tsc/vite
+          rm -rf \
+            src/domain/improvements/claims \
+            src/domain/improvements/entries \
+            src/domain/improvements/prose \
+            src/domain/improvements/README.md \
+            src/domain/improvements/budget.json \
+            src/domain/improvements/granularity.ts \
+            src/domain/improvements/registryBudget.ts
+
+          mkdir -p src/domain/improvements/entries src/domain/improvements/prose
+
+          cat <<'EOF' > src/domain/improvements/entries/index.ts
+          import type { ImprovementEntry } from '../types';
+          export const NEW_ENTRIES: ImprovementEntry[] = [];
+          EOF
+
+          cat <<'EOF' > src/domain/improvements/prose/index.ts
+          import type { ImprovementProseMap } from '../types';
+          export const IMPROVEMENTS_PROSE: ImprovementProseMap = {};
+          EOF
+
+          # Record metadata so sync-back knows the exact source commit
+          FILE_COUNT=$(find . -maxdepth 10 -not -path './.git/*' -not -path './.git' -not -type d | wc -l | tr -d ' ')
+          cat <<EOF > .ai-studio-slim-meta.json
+          {
+            "sourceRepo": "${GITHUB_REPOSITORY}",
+            "sourceRef": "${SOURCE_REF}",
+            "sourceSha": "${SOURCE_SHA}",
+            "generatedAtUtc": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "fileCount": ${FILE_COUNT}
+          }
+          EOF
+
+          echo "Lean tree file count: ${FILE_COUNT}"
+          if [ "$FILE_COUNT" -ge 1000 ]; then
+            echo "::error::Lean tree still has ${FILE_COUNT} files (must be < 1000 for AI Studio)."
+            exit 1
+          fi
+
+      - name: Verify TypeScript & Vite build on lean tree
+        if: ${{ inputs.verify_build }}
+        run: |
+          npm ci --legacy-peer-deps --no-audit --no-fund
+          npx tsc --noEmit
+          npm run build
+          rm -rf node_modules dist
+
+      - name: Commit orphan lean branch and force-push
+        env:
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan "lean-tmp"
+          git add -A
+          FILE_COUNT=$(git ls-files | wc -l | tr -d ' ')
+          echo "Tracked git files in lean branch: ${FILE_COUNT}"
+          if [ "$FILE_COUNT" -ge 1000 ]; then
+            echo "::error::Tracked file count is ${FILE_COUNT} (>= 1000)."
+            exit 1
+          fi
+          git commit -m "chore(ai-studio): lean snapshot from ${SOURCE_SHA:0:7} (${FILE_COUNT} files)"
+          git push origin "HEAD:refs/heads/${TARGET_BRANCH}" --force

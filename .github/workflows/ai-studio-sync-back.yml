@@ -1,0 +1,178 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Piece 3 of 3: Bring AI Studio changes BACK from your development repo into a PR on AskKim/Pedigree.
+#
+# Why a PR instead of a direct merge?
+#   The dev repo runs the lean snapshot (no tests/, docs/, scripts/, or 1,379 improvements/ files).
+#   A direct git merge would look like a mass-deletion of those folders. This workflow instead:
+#     1. Fetches the dev repo's branch and compares it against `.ai-studio-slim-meta.json` (or `ai-studio-slim`).
+#     2. Copies ONLY added/modified runtime files (src/ excluding improvements/ stubs, public/, index.html,
+#        package.json, vite.config.ts, tsconfig.json) onto a fresh branch off `main`.
+#     3. Opens a Pull Request targeting `main` so CI gates (`preflight`, `guardrails`, `ci`) run on it.
+#
+# Secret requirement:
+#   - Uses `DEV_REPO_PUSH_TOKEN` (from Piece 2; read access is enough if the dev repo is private).
+#   - If the dev repo is public, it falls back to unauthenticated HTTPS clone when `DEV_REPO_PUSH_TOKEN` is unset.
+
+name: AI Studio — Sync Dev Repo Changes Back (PR)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dev_repo:
+        description: "Source dev repo ('RepoName' or 'AskKim/RepoName'; blank = DEFAULT_DEV_REPO below)"
+        required: false
+        default: ""
+      dev_branch:
+        description: "Branch in the dev repo to pull changes from"
+        required: false
+        default: "main"
+      pr_branch:
+        description: "Branch name to create in this repo for the Pull Request"
+        required: false
+        default: "sync/from-ai-studio"
+
+env:
+  # >>> EDIT THIS LINE to match DEFAULT_DEV_REPO in ai-studio-push-dev-repo.yml <<<
+  DEFAULT_DEV_REPO: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-back-pr:
+    name: Open PR from Dev Repo Changes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve source dev repository
+        id: source
+        env:
+          INPUT_REPO: ${{ inputs.dev_repo }}
+          DEFAULT_REPO: ${{ env.DEFAULT_DEV_REPO }}
+          OWNER: ${{ github.repository_owner }}
+          THIS_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          RAW_REPO="${INPUT_REPO:-$DEFAULT_REPO}"
+          RAW_REPO="$(echo "$RAW_REPO" | xargs)"
+          if [ -z "$RAW_REPO" ]; then
+            echo "::error::No dev repo specified. Enter 'dev_repo' in Run workflow or set DEFAULT_DEV_REPO."
+            exit 1
+          fi
+          if [[ "$RAW_REPO" != */* ]]; then
+            FULL_REPO="${OWNER}/${RAW_REPO}"
+          else
+            FULL_REPO="$RAW_REPO"
+          fi
+          if [ "$FULL_REPO" = "$THIS_REPO" ]; then
+            echo "::error::Source dev repo cannot be the same repository."
+            exit 1
+          fi
+          echo "repo=${FULL_REPO}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout main in this repo
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fetch dev repo and extract runtime changes
+        id: extract
+        env:
+          DEV_REPO: ${{ steps.source.outputs.repo }}
+          DEV_BRANCH: ${{ inputs.dev_branch }}
+          PR_BRANCH: ${{ inputs.pr_branch }}
+          DEV_TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          DEV_DIR=$(mktemp -d)
+          if [ -n "$DEV_TOKEN" ]; then
+            git clone --depth=50 --branch "$DEV_BRANCH" "https://x-access-token:${DEV_TOKEN}@github.com/${DEV_REPO}.git" "$DEV_DIR"
+          else
+            git clone --depth=50 --branch "$DEV_BRANCH" "https://github.com/${DEV_REPO}.git" "$DEV_DIR"
+          fi
+
+          # Find the commit in dev_repo that created the lean snapshot, or fall back to initial commit
+          BASE_COMMIT=$(git -C "$DEV_DIR" log --grep="chore(ai-studio): lean snapshot" --format="%H" -n 1 || true)
+          if [ -z "$BASE_COMMIT" ]; then
+            BASE_COMMIT=$(git -C "$DEV_DIR" rev-list --max-parents=0 HEAD | tail -n 1)
+          fi
+
+          echo "Comparing ${DEV_REPO}@${DEV_BRANCH} (${BASE_COMMIT:0:7}..HEAD)"
+          CHANGED_FILES=$(git -C "$DEV_DIR" diff --name-status "${BASE_COMMIT}" HEAD)
+          if [ -z "$CHANGED_FILES" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No changes found in ${DEV_REPO}@${DEV_BRANCH} since ${BASE_COMMIT:0:7}."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$PR_BRANCH"
+
+          APPLIED=0
+          while IFS=$'\t' read -r status path new_path; do
+            # Handle renames (R100 old new)
+            target_path="${new_path:-$path}"
+
+            # Never overwrite lean-only stubs, rules, or metadata
+            case "$target_path" in
+              .ai-studio-slim-meta.json|src/domain/improvements/entries/*|src/domain/improvements/prose/*|AGENTS.md|GEMINI.md|prompts/*)
+                continue
+                ;;
+            esac
+
+            # Only sync runtime/app paths
+            case "$target_path" in
+              src/*|public/*|index.html|package.json|package-lock.json|vite.config.ts|tsconfig.json|tsconfig.*.json)
+                ;;
+              *)
+                continue
+                ;;
+            esac
+
+            if [ "$status" = "D" ]; then
+              git rm -f --ignore-unmatch "$target_path" || true
+              APPLIED=$((APPLIED + 1))
+            else
+              mkdir -p "$(dirname "$target_path")"
+              cp "$DEV_DIR/$target_path" "$target_path"
+              git add "$target_path"
+              APPLIED=$((APPLIED + 1))
+            fi
+          done <<< "$CHANGED_FILES"
+
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No runtime file changes to sync back."
+            exit 0
+          fi
+
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "applied=${APPLIED}" >> "$GITHUB_OUTPUT"
+          git commit -m "chore(sync): import AI Studio changes from ${DEV_REPO}@${DEV_BRANCH}"
+          git push origin "HEAD:refs/heads/${PR_BRANCH}" --force
+
+      - name: Open Pull Request on main
+        if: ${{ steps.extract.outputs.changed == 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEV_REPO: ${{ steps.source.outputs.repo }}
+          DEV_BRANCH: ${{ inputs.dev_branch }}
+          PR_BRANCH: ${{ inputs.pr_branch }}
+          APPLIED: ${{ steps.extract.outputs.applied }}
+        run: |
+          set -euo pipefail
+          EXISTING=$(gh pr list --head "$PR_BRANCH" --base main --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            echo "Updated existing PR #${EXISTING}."
+          else
+            gh pr create \
+              --base main \
+              --head "$PR_BRANCH" \
+              --title "Sync AI Studio changes from ${DEV_REPO}@${DEV_BRANCH}" \
+              --body "Automated runtime-only sync of **${APPLIED}** changed file(s) from \`${DEV_REPO}@${DEV_BRANCH}\`.\n\nTests, docs, scripts, and \`src/domain/improvements/\` were preserved untouched. Run \`npm run verify\` / \`npm run regen:ledgers\` if needed before merging."
+          fi

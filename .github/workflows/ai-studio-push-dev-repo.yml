@@ -1,0 +1,129 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Piece 2 of 3: Push the lean branch (`ai-studio-slim`) to your separate development repo's `main`.
+#
+# ==============================================================================
+# HOW TO CONFIGURE YOUR DEVELOPMENT REPO (2-minute setup)
+# ==============================================================================
+# 1. SET THE DEFAULT REPO NAME BELOW (optional — or type it when clicking Run workflow):
+#    Edit `DEFAULT_DEV_REPO` in the `env:` block below, e.g. "AskKim/MyDevRepo" or "MyDevRepo".
+#    (If you omit the owner prefix, it automatically uses your GitHub owner: `${GITHUB_REPOSITORY_OWNER}/<name>`.)
+#
+# 2. CREATE A CROSS-REPO TOKEN SECRET (one-time per dev repo):
+#    GitHub's built-in `GITHUB_TOKEN` cannot push to a different repository.
+#    a) On GitHub: Settings -> Developer settings -> Personal access tokens -> Fine-grained tokens -> Generate new token
+#       - Resource owner: AskKim
+#       - Repository access: "Only select repositories" -> pick your development repo (e.g. A3-5)
+#       - Permissions -> Repository permissions -> Contents: Read and write
+#    b) In THIS repo (AskKim/Pedigree): Settings -> Secrets and variables -> Actions -> New repository secret
+#       - Name:  DEV_REPO_PUSH_TOKEN
+#       - Value: <paste the token>
+# ==============================================================================
+
+name: AI Studio — Push Lean Branch to Dev Repo
+
+on:
+  workflow_dispatch:
+    inputs:
+      dev_repo:
+        description: "Target dev repo ('RepoName' or 'AskKim/RepoName'; blank = DEFAULT_DEV_REPO below)"
+        required: false
+        default: ""
+      source_branch:
+        description: "Lean branch in this repo to push"
+        required: false
+        default: "ai-studio-slim"
+      target_branch:
+        description: "Branch to update in the dev repo"
+        required: false
+        default: "main"
+      force_push:
+        description: "Force-push to overwrite dev repo branch with the fresh lean snapshot"
+        type: boolean
+        required: false
+        default: true
+
+env:
+  # >>> EDIT THIS LINE to set your default development repo (e.g. "AskKim/Pedigree-Dev" or "A3-5") <<<
+  DEFAULT_DEV_REPO: ""
+
+permissions:
+  contents: read
+
+jobs:
+  push-to-dev-repo:
+    name: Push Lean Branch -> Dev Repo
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve and validate target repository
+        id: target
+        env:
+          INPUT_REPO: ${{ inputs.dev_repo }}
+          DEFAULT_REPO: ${{ env.DEFAULT_DEV_REPO }}
+          OWNER: ${{ github.repository_owner }}
+          THIS_REPO: ${{ github.repository }}
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+          DEV_TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$DEV_TOKEN" ]; then
+            echo "::error::Missing secret DEV_REPO_PUSH_TOKEN. See the setup instructions at the top of .github/workflows/ai-studio-push-dev-repo.yml."
+            exit 1
+          fi
+
+          RAW_REPO="${INPUT_REPO:-$DEFAULT_REPO}"
+          RAW_REPO="$(echo "$RAW_REPO" | xargs)"
+          if [ -z "$RAW_REPO" ]; then
+            echo "::error::No dev repo specified. Enter 'dev_repo' in Run workflow or set DEFAULT_DEV_REPO in .github/workflows/ai-studio-push-dev-repo.yml."
+            exit 1
+          fi
+
+          # Allow either "RepoName" or "Owner/RepoName"
+          if [[ "$RAW_REPO" != */* ]]; then
+            FULL_REPO="${OWNER}/${RAW_REPO}"
+          else
+            FULL_REPO="$RAW_REPO"
+          fi
+
+          # Guardrails: never push to AskKim/Pedigree or any `release` branch
+          if [ "$FULL_REPO" = "$THIS_REPO" ] || [ "$FULL_REPO" = "AskKim/Pedigree" ]; then
+            echo "::error::Refusing to push to '$FULL_REPO' — target must be a separate development repository."
+            exit 1
+          fi
+          if [ "$TARGET_BRANCH" = "release" ]; then
+            echo "::error::Refusing to push to protected 'release' branch."
+            exit 1
+          fi
+
+          echo "repo=${FULL_REPO}" >> "$GITHUB_OUTPUT"
+          echo "Target dev repo: ${FULL_REPO} (branch: ${TARGET_BRANCH})"
+
+      - name: Checkout lean branch from this repo
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.source_branch }}
+          fetch-depth: 0
+
+      - name: Push lean branch to dev repo
+        env:
+          TARGET_REPO: ${{ steps.target.outputs.repo }}
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+          FORCE_PUSH: ${{ inputs.force_push }}
+          DEV_TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          FILE_COUNT=$(git ls-files | wc -l | tr -d ' ')
+          echo "Pushing ${FILE_COUNT} tracked files to ${TARGET_REPO}:${TARGET_BRANCH}"
+          if [ "$FILE_COUNT" -ge 1000 ]; then
+            echo "::error::Refusing to push — ${FILE_COUNT} files (>= 1000). Re-run 'AI Studio — Build Lean Branch' first."
+            exit 1
+          fi
+
+          REMOTE_URL="https://x-access-token:${DEV_TOKEN}@github.com/${TARGET_REPO}.git"
+          if [ "$FORCE_PUSH" = "true" ]; then
+            git push "$REMOTE_URL" "HEAD:refs/heads/${TARGET_BRANCH}" --force
+          else
+            git push "$REMOTE_URL" "HEAD:refs/heads/${TARGET_BRANCH}"
+          fi
