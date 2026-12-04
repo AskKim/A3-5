@@ -19,6 +19,7 @@ export const IMP_303: ImprovementEntry = {
   decidedOn: '2026-11-30',
   status: 'active',
   files: [
+    'docs/agent/HANDOFF_PROTOCOL.md',
     'GEMINI.md',
     'prompts/resume_backlog_plan_prompt.md',
     'prompts/start_new_backlog_prompt.md',
@@ -28,7 +29,7 @@ export const IMP_303: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'GEMINI.md',
+      filePath: 'docs/agent/HANDOFF_PROTOCOL.md',
       requiredSubstrings: ['not a stopping point'],
     },
     {

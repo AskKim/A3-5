@@ -22,6 +22,7 @@ only together with the pointer to it in the always-loaded file.
 | --- | --- |
 | [`AGENT_READING_MAP.md`](./AGENT_READING_MAP.md) | Read order, per-platform file, ledgers to query instead of open, and where each rule's canonical text lives. |
 | [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) | Claim lifetimes, parent/child claims, labels, `verify:plans` and the improvement-claim pair. |
+| [`HANDOFF_PROTOCOL.md`](./HANDOFF_PROTOCOL.md) | Startup `PLANS:` check, handoff YAML schema, registry milestone, resume and clear rules. |
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting hard stops and the blocked-check remedy format. |
 | [`IOS_STORAGE_ROUTING.md`](./IOS_STORAGE_ROUTING.md) | WebKit eviction, the mandatory native-SQLite bridge route and desktop-shell parity. |
 | [`PLATFORM_SHELLS.md`](./PLATFORM_SHELLS.md) | The browser / Android WebView / Apple / desktop shells and the `@engine/bridge/*` contract each one implements. |

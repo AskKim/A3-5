@@ -36,6 +36,7 @@ export const IMP_424: ImprovementEntry = {
   decidedOn: '2026-12-02',
   status: 'active',
   files: [
+    'docs/agent/HANDOFF_PROTOCOL.md',
     'AGENTS.md',
     'GEMINI.md',
     'docs/agent/AGENT_READING_MAP.md',
@@ -56,7 +57,7 @@ export const IMP_424: ImprovementEntry = {
       requiredSubstrings: ['docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md'],
     },
     {
-      filePath: 'GEMINI.md',
+      filePath: 'docs/agent/HANDOFF_PROTOCOL.md',
       requiredSubstrings: ['docs/agent/PLAN_LIFECYCLE.md', 'PLANS: mine=', 'npm run handoff:sync'],
     },
     {

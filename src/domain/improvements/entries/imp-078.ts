@@ -16,6 +16,7 @@ export const IMP_078: ImprovementEntry = {
   source: 'session',
   release: 'alpha-3',
   files: [
+    'docs/agent/HANDOFF_PROTOCOL.md',
     'GEMINI.md',
     'AGENTS.md',
     'ROADMAP.md',
@@ -45,7 +46,7 @@ export const IMP_078: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'GEMINI.md',
+      filePath: 'docs/agent/HANDOFF_PROTOCOL.md',
       requiredSubstrings: ['NO PENDING WORK', 'Startup Check: Incomplete Plan / Work Notice'],
       forbiddenSubstrings: ['NO PENDING PLANS OR HANDOFFS'],
     },

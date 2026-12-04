@@ -1038,7 +1038,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The standards subunit keeps its own heading, so the consolidated section name is asserted on the panel that renders it.',
   'IMP-077#src/components/settings-sync/settingsSyncTypes.tsx#1':
     'SettingsAndSyncScreen must provide consolidated subunits, section jump navigation, collapsible subunits defaulting to collapsed except top_overview, and an Open All control near the title.',
-  'IMP-078#GEMINI.md#1':
+  'IMP-078#docs/agent/HANDOFF_PROTOCOL.md#1':
     'GEMINI.md must emit NO PENDING WORK when no incomplete plan or handoff exists and avoid legacy wording.',
   'IMP-078#package.json#1':
     'package.json must expose unified npm run verify and zero-dependency preflight:lint across coding platforms.',
@@ -1240,7 +1240,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'A rejected mutation that kills the queue silently freezes every later write in the session.',
   'IMP-108#src/hooks/workspaceStore/storePorts.ts#1':
     'A second revision allocator or counter source would let two writers mint the same revision for one entity.',
-  'IMP-109#GEMINI.md#1':
+  'IMP-109#docs/agent/HANDOFF_PROTOCOL.md#1':
     'The rule has to live in the always-loaded rules, not in a single handoff: a finished handoff is deleted, so a rule parked only in one disappears with it.',
   'IMP-109#prompts/resume_backlog_plan_prompt.md#1':
     'Without the continuity rule the resume workflow hands back after every verified milestone — the exact behaviour this entry exists to prevent.',
@@ -1373,7 +1373,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
   'IMP-136#src/storage/webSqliteEntityWrites.ts#1': "IMP-136's entity-write half now names the extracted module where the save/delete methods moved.",
   'IMP-136#src/storage/webSqliteAdapter.ts#1':
     'The adapter must keep delegating snapshot reads and batch mutations instead of growing a second copy of either loop.',
-  'IMP-137#GEMINI.md#1':
+  'IMP-137#docs/agent/HANDOFF_PROTOCOL.md#1':
     'The status line is the first thing a run reports; if it can name only one file, a second open handoff stays invisible.',
   'IMP-137#prompts/resume_backlog_plan_prompt.md#1':
     'The resume path decides when a run is finished, so the all-files scan and the re-scan rule have to live there.',
@@ -1581,7 +1581,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The chunk downloader, the inspection worker and the confirm control are the three seams that make this a test of the hub contract rather than of the download or restore implementations.',
   'IMP-180#vitest.config.ts#1':
     'The newest entry owns the numbers so a later ratchet does not break this one; the shape check keeps the per-area threshold block itself from being deleted.',
-  'IMP-181#GEMINI.md#1':
+  'IMP-181#docs/agent/HANDOFF_PROTOCOL.md#1':
     'The status block is generated from this rule, not from memory: losing the HELD bullet loses the subsection on every future turn.',
   'IMP-181#scripts/verify-plans.ts#1':
     'The hold marker is only worth trusting if a malformed one fails a gate; otherwise a typo silently returns a claimed plan to PENDING.',
@@ -2221,7 +2221,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'One test execution per sweep: the coverage gate already runs every test file, so the verify chain must not call the bare test script again.',
   'IMP-299#scripts/chunk-budget.json#1':
     'Every registry entry grows the data chunk, so the ceiling is re-measured here whenever an entry lands; the numbers stay shapes so the next entry does not break them.',
-  'IMP-300#GEMINI.md#1':
+  'IMP-300#docs/agent/HANDOFF_PROTOCOL.md#1':
     'The startup line is generated from the gate rather than remembered, so the protocol and the script cannot disagree about what is open or held.',
   'IMP-300#scripts/verify-plans.ts#1':
     'The default output is rendered on every reply, so it carries counts and this chat\\\\\'s topic only; the names live behind --verbose where the tokens are worth spending.',
@@ -2231,7 +2231,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Dropping the address normalizer or the capped cursor read brings back a discarded recipient and a full-store read.',
   'IMP-302#src/storage/localSyncChannels.ts#1':
     'Removing either constant returns the store to unbounded growth, and losing the exported proof or the selector turns the trim back into data loss.',
-  'IMP-303#GEMINI.md#1':
+  'IMP-303#docs/agent/HANDOFF_PROTOCOL.md#1':
     'Without this the execution policy reads as permission to halt at every milestone again.',
   'IMP-303#docs/plans/suggestions-backlog.md#1':
     'The gate must say it is the owner intake rule, or agents keep treating an open handoff as a lock on unrelated repair work.',
@@ -2387,7 +2387,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The leaf is the one place a module is switched off and the one list the build plugin reads; splitting the status word away from it puts hiding back in two places that can disagree.',
   'IMP-331#vite.config.ts#1':
     'An unregistered plugin never runs, and without the manual chunk group the leaf became a 31st boot chunk for ids the shell already loads.',
-  'IMP-332#GEMINI.md#1':
+  'IMP-332#docs/agent/HANDOFF_PROTOCOL.md#1':
     'An agent that never reads the claim command leaves unclaimed markers behind, which the gate then refuses — the protocol has to name the command, not just the key.',
   'IMP-332#scripts/plan-claim.ts#1':
     'The marker and the claim are written by one command and refreshed by one command, so the two cannot drift the way a hand-edited pair would.',
@@ -2403,7 +2403,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'A ceiling with no named exception would force the port bundle out of the store, and a scan with no floor could pass by measuring nothing.',
   'IMP-334#src/hooks/workspaceStore/README.md#1':
     'The next author reads the map before adding a slice; the closure and the rule have to be on that page, not only in a test failure message.',
-  'IMP-335#GEMINI.md#1':
+  'IMP-335#docs/agent/HANDOFF_PROTOCOL.md#1':
     'An agent that splits a plan without the parent flag leaves a child whose parent reads free; the protocol has to name the flag where the split is described.',
   'IMP-335#scripts/plan-claim.ts#1':
     'Claiming, touching and releasing the pair are three different moments where the link can be lost; each one is handled by the command the agent already runs.',
@@ -2425,7 +2425,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The advisory audit is the compliant answer to the same complaint; if it is ever removed, the declined option comes back with no cheaper alternative on the table.',
   'IMP-338#AGENTS.md#1':
     'The closing line is the only place the owner sees what the run needs; if it offers more work while commits are unlanded, the run looks finished when it is not.',
-  'IMP-338#GEMINI.md#1':
+  'IMP-338#docs/agent/HANDOFF_PROTOCOL.md#1':
     'Claiming is how a new handoff starts, so the landing rule has to sit next to the claim rules rather than only in the turn-end formatting section.',
   'IMP-339#src/app/adminModuleReference.ts#1':
     'The chart is where a reader decides what hiding `p2p-sync` removes; without the LAN wording and the QR caveat the row reads as the unbuilt QR exchange and the label drifts back.',
@@ -2701,7 +2701,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The scripts index is where a reader learns what each half proves; it must keep saying that neither green half is the full verification.',
   'IMP-383#AGENTS.md#1':
     'The grant plus its two strongest guardrails: a paraphrase that drops the force-push ban or the merge-in rule is a weaker policy than the owner set.',
-  'IMP-383#GEMINI.md#1':
+  'IMP-383#docs/agent/HANDOFF_PROTOCOL.md#1':
     'Claiming a new handoff is the step that used to be blocked on an unlanded run, so the authority has to sit beside the claim rules, not only in the turn-end section.',
   'IMP-383#prompts/master_system_prompt.md#1':
     'The release rule used to end at “the gate row on the tip plus the handoff”, which reads as an unlanded stop; the landed-tip wording is what keeps the owner-only tag rule from becoming an owner-only push again.',
@@ -2823,7 +2823,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The merge branch is where an anonymous record used to install; filtering there keeps every other import path honest without touching replace semantics.',
   'IMP-402#AGENTS.md#1':
     'This is the sentence an agent reads at close-out; without it §8 offers "nothing" and "the next request to type" as equals and a slice that landed picks the wrong one.',
-  'IMP-402#GEMINI.md#1':
+  'IMP-402#docs/agent/HANDOFF_PROTOCOL.md#1':
     'The worked example is what models copy; with only the "nothing" example in the file, the wrong line is the one demonstrated.',
   'IMP-402#prompts/master_system_prompt.md#1':
     'The master prompt outranks the platform files, so the exception has to be there too or a model reading it first still treats the next row as an offer it must not make.',
@@ -2965,7 +2965,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Each substring pins one branch that was dark: the empty read-back, the verifier-supplied reason, the hidden-tab skip (a stubbed document, because the suite runs in node) and the cooldown that only a recorded failure can prove. Delete one and the suite still reports green while the branch goes silent again.',
   'IMP-424#AGENTS.md#1':
     'Two pointers and one rule. A moved section that leaves no pointer is a deleted rule, so the pointer is pinned beside the surviving hard stop; `gate row on the landed tip` is pinned because it was the needle `verify:agent-config` lost when the block moved out.',
-  'IMP-424#GEMINI.md#1':
+  'IMP-424#docs/agent/HANDOFF_PROTOCOL.md#1':
     'The file Gemini auto-loads must still teach the status line, the block-boundary sync and where the claim mechanics went — otherwise the pointer is the only copy a Gemini session gets and a stale one sends it to a page that no longer explains `touch`.',
   'IMP-424#docs/agent/AGENT_READING_MAP.md#1':
     'The map is only worth having if it names what to skip, states the budget the always-loaded file is held to, and points at the one command that proves the rules were loaded. Without those three it is a table of contents, which is what an agent already had.',
