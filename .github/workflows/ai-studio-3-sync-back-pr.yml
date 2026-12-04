@@ -5,7 +5,7 @@
 # PIECE 3 OF 3: BRING AI STUDIO CHANGES BACK INTO ASK-KIM/PEDIGREE (VIA PR)
 # ==============================================================================
 # WHY THIS OPENS A PULL REQUEST (AND DOES NOT PUSH STRAIGHT TO `main`):
-#   1. Your dev repo is missing tests, docs, scripts, and 1,379 improvements files.
+#   1. Your dev repo is missing tests, docs and scripts.
 #      Merging the dev repo directly into Pedigree would delete all of those!
 #      Instead, this workflow grabs ONLY the app code you changed in AI Studio and puts
 #      it on a temporary branch (`sync/from-ai-studio`) in AskKim/Pedigree.
@@ -26,7 +26,7 @@
 #   6. Click the "Pull requests" tab at the top of AskKim/Pedigree.
 #   7. Click the Pull Request titled "Sync AI Studio changes from...".
 #   8. Scroll down to the checks box at the bottom and wait for the green checkmarks.
-#      (If a check fails because tests or `IMPROVEMENTS.md` need updating for your new code,
+#      (If a check fails because tests or a generated ledger need updating for your new code,
 #       have an agent in AskKim/Pedigree update the `sync/from-ai-studio` branch before merging.)
 #   9. Once all required checks are green, click the green "Merge pull request" button.
 #  10. Click "Confirm merge" (you can then click "Delete branch" to tidy up `sync/from-ai-studio`).
@@ -142,7 +142,7 @@ jobs:
 
             # Never overwrite lean-only stubs, rules, or metadata
             case "$target_path" in
-              .ai-studio-slim-meta.json|src/domain/improvements/entries/*|src/domain/improvements/prose/*|AGENTS.md|GEMINI.md|prompts/*)
+              .ai-studio-slim-meta.json|AGENTS.md|GEMINI.md|prompts/*)
                 continue
                 ;;
             esac
@@ -196,5 +196,5 @@ jobs:
               --base main \
               --head "$PR_BRANCH" \
               --title "Sync AI Studio changes from ${DEV_REPO}@${DEV_BRANCH}" \
-              --body "Automated runtime-only sync of **${APPLIED}** changed file(s) from \`${DEV_REPO}@${DEV_BRANCH}\`.\n\nTests, docs, scripts, and \`src/domain/improvements/\` were preserved untouched. Run \`npm run verify\` / \`npm run regen:ledgers\` if needed before merging."
+              --body "Automated runtime-only sync of **${APPLIED}** changed file(s) from \`${DEV_REPO}@${DEV_BRANCH}\`.\n\nTests, docs and scripts were preserved untouched. Run \`npm run verify\` / \`npm run regen:ledgers\` if needed before merging."
           fi
