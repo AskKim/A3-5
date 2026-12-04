@@ -11,6 +11,8 @@ Gemini-family runners also read `AGENTS.md`. This page holds what only they need
 
 Read [`docs/agent/HANDOFF_PROTOCOL.md`](./docs/agent/HANDOFF_PROTOCOL.md) before any plan, handoff, resume or clear request, and at every startup (it holds the `PLANS:` line, claim, sync and landing-window rules, the handoff YAML schema, and the Registry milestone).
 
+- **Background-wait yield turns:** When a command moves to the background and the runner harness requires ending the turn to wait for completion, batch any independent work first; when yielding, emit only a single terse wait line (for example, `Waiting on <task>.`) and omit the `ALIGNED` / `NOW` / `PLANS` / `STATUS` / `Need from you` blocks until the final reply.
+
 ## Canonical Repository Home
 - `https://github.com/AskKim/Pedigree` is the permanent home of this codebase. A branch of it is the only expected variant; a copy running anywhere else (another repo, a fork, an AI Studio import, an agent sandbox) is a **development copy** — its branch, workflow failures and missing Pages site say nothing about the home repo.
 - This weakens only in part once the shared framework (`@engine/*`, `@features/*`) is split into its own repository; this app's home stays `AskKim/Pedigree`.
