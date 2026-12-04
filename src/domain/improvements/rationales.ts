@@ -4118,4 +4118,8 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Partitioning into `node-shared`, `jsdom-shared`, `node-isolated`, and `jsdom-isolated` removes environment teardown churn without loosening isolation for stateful suites, while `maxWorkers` lets 4-core CI use all four cores.',
   'IMP-619#src/domain/__tests__/testFixtures.ts#1':
     'Reusing `makeCompactSampleSnapshot()` avoids constructing 1,988 records per test in suites that do not test dataset scale, preserving coverage while cutting jsdom/storage setup overhead.',
+  'IMP-620#.nvmrc#1':
+    'The major alone, never a patch: `actions/setup-node` resolves the newest 24.x on every run, so a runner patch release needs no commit and `verify:sweep-hygiene` compares this file with `engines.node`.',
+  'IMP-620#package.json#1':
+    '`engines.node` is the range `verify:sweep-hygiene` compares with `.nvmrc`, and the `@types/node` major is pinned to the same 24 so the typings cannot advertise APIs the declared runtime does not ship.',
 };

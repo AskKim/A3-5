@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (584)
+## Logged Improvements (585)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3700,4 +3700,11 @@ Id:         IMP-619
 Why:        Make `npm run verify:coverage` substantially faster on both local 2-core VMs and 4-core CI runners without skipping tests, narrowing coverage, lowering thresholds, or loosening isolation for stateful suites.
 Changed:    `vitest.config.ts`, `src/domain/__tests__/testFixtures.ts`, `src/components/__tests__/support/hubFixture.tsx`, `src/domain/__tests__/gateScriptsFailClosed.test.ts`, `src/components/__tests__/diagnosticsAndSupportPanel.deep.render.test.tsx`, `src/components/__tests__/herdRegistry.render.test.tsx`, `src/domain/improvements/claims/IMP-619.json`, `src/domain/improvements/entries/imp-619.ts`, `src/domain/improvements/prose/imp-619.ts`, `src/domain/improvements/rationales.ts`
 Rejected:   Flat --no-isolate leaked module state across 81 tests and respawned jsdom/node workers, --pool=threads broke timezone mutation in date-parsing tests, and --pool=vmForks slowed React/jsdom suites.
+Status:     active
+
+## 2026-12-04 — Move The Declared Runtime Major From Node 26 To Node 24
+Id:         IMP-620
+Why:        Make the runtime this tree declares, CI installs and the local runner actually has the same major (Node 24) instead of asking every Workspace run to unpack Node 26.
+Changed:    `.nvmrc`, `package.json`, `package-lock.json`, `AGENTS.md`, `KNOWLEDGE_BASE.md`, `docs/WORKFLOW_DEPLOYMENT.md`, `docs/knowledge/06-platform-build-release.md`, `docs/knowledge/07-engineering-system.md`, `docs/knowledge/09-evaluation-and-review.md`, `docs/agent/MERGE_INTEGRITY.md`, `docs/agent/FULL_SWEEP_PHASES.md`, `src/domain/improvements/entries/imp-235.ts`, `src/domain/improvements/claims/IMP-620.json`, `src/domain/improvements/entries/imp-620.ts`, `src/domain/improvements/prose/imp-620.ts`, `src/domain/improvements/rationales.ts`
+Rejected:   Leaving `@types/node` at ^26 while declaring Node 24 was rejected: the typings would keep offering Node 26 APIs the declared runtime does not have, and `verify:sweep-hygiene` only compares `.nvmrc` with `engines.node`, so the types are the one place a stale major would have gone unnoticed.
 Status:     active

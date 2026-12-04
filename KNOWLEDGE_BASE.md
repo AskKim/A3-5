@@ -113,14 +113,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1685 TypeScript/TSX/CSS files, 270,879 lines.
+- **Source files:** 1687 TypeScript/TSX/CSS files, 270,977 lines.
 - **Tests:** 475 test files, 121,357 lines, run by Vitest.
-- **Module split:** 1685 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 1614 content-specific modules.
+- **Module split:** 1687 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 1616 content-specific modules.
 - **npm scripts:** 79 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1231 | 118,437 |
+| `src/domain/` | 1233 | 118,535 |
 | `src/components/` | 239 | 88,551 |
 | `src/storage/` | 37 | 19,824 |
 | `src/hooks/` | 65 | 17,889 |
@@ -143,14 +143,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 37 | 2.2% |
 | Non-content features (`src/features/`) | 22 | 1.3% |
 | Reusable utilities (`src/utils/`) | 12 | 0.7% |
-| Domain engines (`src/domain/`) | 1231 | 73.1% |
+| Domain engines (`src/domain/`) | 1233 | 73.1% |
 | App composition (`src/app/`) | 37 | 2.2% |
 | Storage adapters (`src/storage/`) | 37 | 2.2% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 65 | 3.9% |
 | UI screens (`src/components/`) | 239 | 14.2% |
 | Root entry & styles (`src/`) | 4 | 0.2% |
-| **Total** | 1685 | 100% |
+| **Total** | 1687 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -1158,7 +1158,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@tailwindcss/vite` | `^4.3.5` | 2 | Tailwind CSS v4 as a Vite plugin: the utility classes every screen uses, with no PostCSS config to maintain. |
 | `@testing-library/dom` | `^10.4.2` | 1 | DOM queries for the component test suite. |
 | `@testing-library/react` | `^16.3.3` | 1 | Renders real components under Vitest/jsdom. |
-| `@types/node` | `^24.19.4` | 2 | Node types for the build config and the `scripts/` gates. |
+| `@types/node` | `^24.19.4` | 3 | Node types for the build config and the `scripts/` gates. |
 | `@types/react` | `^19.3.0` | 1 | React type definitions. |
 | `@types/react-dom` | `^19.3.0` | 1 | React DOM type definitions. |
 | `@types/sql.js` | `^1.16.1` | 2 | Type definitions for the `sql.js` WASM API. |
@@ -1317,10 +1317,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 516 entries and renders 463 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 517 entries and renders 464 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |
+| 2026-12-04 | Move The Declared Runtime Major From Node 26 To Node 24 |
 | 2026-12-04 | Partitioned Vitest Projects, Compact Fixtures, and Direct tsx Cut verify:coverage Time |
 | 2026-12-03 | The Freebuff Page Stops Contradicting The Ruleset And Drops No Handoff Status |
 | 2026-12-03 | A Non-ASCII Filename No Longer Hides Its Own Reverted Fix |
@@ -1332,7 +1333,6 @@ The registry holds 516 entries and renders 463 contract-shaped, dated ledger ent
 | 2026-12-03 | The Print Preview Is A Composition Shell Over Named Export Panels |
 | 2026-12-03 | The Crash Log & Support Panel Is A Composition Shell Over Named Cards |
 | 2026-12-03 | The External Importer Panel Is A Composition Shell Over Named Sections |
-| 2026-12-03 | The Breeding Screen Is A Composition Shell Over Named Panels |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 
