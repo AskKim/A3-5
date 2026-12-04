@@ -11,8 +11,7 @@
  * Enforced by `src/domain/__tests__/modularLayerArchitecture.test.ts`; a sanctioned boot edit pins the
  * new hash with `npm run relock:boot -- --write`, which rewrites this file only.
  *
- * It moved here from `src/domain/improvementRegistry.ts` so the lock outlives that registry;
- * `improvementRegistry.ts` re-exports this map for its existing consumers until the registry retires.
+ * It moved here from `src/domain/improvementRegistry.ts` so the lock outlives that registry.
  * Wiring: docs/WIRING_GUIDE.md § 1 — boot hands the shell its entry files; this lock guards them.
  */
 export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {

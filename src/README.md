@@ -28,7 +28,6 @@ names them; `npm run verify:improvements` fails when a lock no longer matches. T
 | `domain/` | Livestock and pedigree rules (`@domain/*`): records, genetics, calendars, importers, exporters. | [`domain/README.md`](./domain/README.md) |
 | `domain/importers/` | The importer plugins and their registry. | [`domain/importers/README.md`](./domain/importers/README.md) |
 | `domain/exporters/` | The exporter plugins and their registry. | [`domain/exporters/README.md`](./domain/exporters/README.md) |
-| `domain/improvements/` | The improvement registry that renders `IMPROVEMENTS.md`. | [`domain/improvements/README.md`](./domain/improvements/README.md) |
 | `engine/` | Content-agnostic engine (`@engine/*`): storage adapters, bridges, codecs, sync, rendering. | [`engine/README.md`](./engine/README.md) |
 | `features/` | Reusable feature modules (`@features/*`) with no domain terms. | [`features/README.md`](./features/README.md) |
 | `hooks/` | The workspace store slice and its actions. | [`hooks/README.md`](./hooks/README.md) |

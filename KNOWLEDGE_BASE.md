@@ -113,15 +113,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 573 TypeScript/TSX/CSS files, 216,633 lines.
-- **Tests:** 475 test files, 120,793 lines, run by Vitest.
-- **Module split:** 573 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 502 content-specific modules.
+- **Source files:** 572 TypeScript/TSX/CSS files, 216,472 lines.
+- **Tests:** 474 test files, 120,657 lines, run by Vitest.
+- **Module split:** 572 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 501 content-specific modules.
 - **npm scripts:** 78 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 238 | 88,045 |
-| `src/domain/` | 120 | 64,697 |
+| `src/domain/` | 119 | 64,536 |
 | `src/storage/` | 37 | 19,824 |
 | `src/hooks/` | 65 | 17,889 |
 | `src/engine/` | 37 | 12,063 |
@@ -143,14 +143,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 37 | 6.5% |
 | Non-content features (`src/features/`) | 22 | 3.8% |
 | Reusable utilities (`src/utils/`) | 12 | 2.1% |
-| Domain engines (`src/domain/`) | 120 | 20.9% |
+| Domain engines (`src/domain/`) | 119 | 20.8% |
 | App composition (`src/app/`) | 37 | 6.5% |
 | Storage adapters (`src/storage/`) | 37 | 6.5% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
-| State hooks (`src/hooks/`) | 65 | 11.3% |
-| UI screens (`src/components/`) | 238 | 41.5% |
+| State hooks (`src/hooks/`) | 65 | 11.4% |
+| UI screens (`src/components/`) | 238 | 41.6% |
 | Root entry & styles (`src/`) | 4 | 0.7% |
-| **Total** | 573 | 100% |
+| **Total** | 572 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -607,8 +607,8 @@ vet-docs folder metadata and the external-backup reminder), `imageOptimizationSp
 presets), `importedAnimalCompleteness.ts` (what an imported record still lacks),
 `workspaceBackupParsing.ts` (backup file parse/validate before staging), `backupArchive.ts` (the one
 photo selection/folder/placement used by both ZIP builders, IMP-546), `p2pSyncProtocol.ts` (LAN wire
-messages), `ledgerContract.ts` (the dated ledger entry shape), `improvementClaims.ts` and `planClaims.ts`
-(claim files and holds), `humanAttentionRegister.ts` (the owner checklist rows behind the Admin page),
+messages), `ledgerContract.ts` (the dated ledger entry shape) and `planClaims.ts` (claim files and
+holds), `humanAttentionRegister.ts` (the owner checklist rows behind the Admin page),
 `suggestionsBacklog.ts` (the owner's idea backlog), `sampleData.ts` (the sample herd builder),
 `promptRegistry.ts` / `promptsCatalog.ts` (which prompt pages exist and the manifest the app reads),
 `releaseCopyAudit.ts` (the rule that rendered copy never tells a reader to push a tag), `routePaths.ts`
