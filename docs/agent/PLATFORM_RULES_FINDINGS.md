@@ -220,6 +220,14 @@ answers, with the unobservable ones named:
 - **Devin/Windsurf stays a stub.** Its 12,000-character and 6,000-character caps are recorded as
   informational; the product is unlikely to be used. `.windsurfrules` is 4,726 characters today and
   already fits both, so a short stub can never be truncated there.
+- **Platform balance, and what it decides (owner, 2026-12-03):** AI Studio drops to occasional use. This
+  repository has crossed its 1,000-file import limit, so a full import needs patching before it boots,
+  and the owner works on Antigravity and Freebuff by default, reaching for AI Studio only to spend spare
+  Pro tokens. Three consequences. No carrier should exist for an AI Studio-only route, since `.agents/`
+  is dead there anyway. Any `.agents/` work is worth doing only where Antigravity benefits, and it
+  already reads `AGENTS.md`, so a duplicate `AGENTS.md` copy there earns nothing. And Antigravity's
+  24,000-byte cap stays the binding size limit for `AGENTS.md` and `GEMINI.md`, because it is the cap
+  that a platform actually in use will enforce on them.
 - **Unused carriers are stubbed, not deleted.** Deletion costs five append-only registry entries
   (`imp-165`, `imp-372`, `imp-428`, `imp-447`) plus the docs that cite them; a stub of ≤ 1,000
   characters that keeps every pinned fragment is cheaper and cannot be truncated.
