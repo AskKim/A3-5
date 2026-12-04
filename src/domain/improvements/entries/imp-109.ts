@@ -17,6 +17,7 @@ export const IMP_109: ImprovementEntry = {
   release: 'alpha-3',
   source: 'session',
   files: [
+    'docs/agent/HANDOFF_PROTOCOL.md',
     'GEMINI.md',
     'prompts/resume_backlog_plan_prompt.md',
     'src/domain/promptRegistry.ts',
@@ -32,7 +33,7 @@ export const IMP_109: ImprovementEntry = {
       ],
     },
     {
-      filePath: 'GEMINI.md',
+      filePath: 'docs/agent/HANDOFF_PROTOCOL.md',
       requiredSubstrings: ['execution_policy', 'not a stopping point'],
     },
   ],

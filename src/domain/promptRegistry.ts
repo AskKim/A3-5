@@ -1222,7 +1222,7 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
           '§5.3 is canonical for every platform copy; without the sentence a green half is quoted as the full pass.',
       },
       {
-        filePath: 'GEMINI.md',
+        filePath: 'docs/agent/HANDOFF_PROTOCOL.md',
         requiredSubstrings: ['each half names the half it did not run'],
         rationale: 'A Gemini agent reads only this file, so a rule missing here does not exist for it.',
       },
@@ -1651,7 +1651,7 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
           'AGENTS.md is the copy Freebuff and Codex load; if it does not place the clock line under ALIGNED, PLANS: lands where the clock belongs.',
       },
       {
-        filePath: 'GEMINI.md',
+        filePath: 'docs/agent/HANDOFF_PROTOCOL.md',
         requiredSubstrings: ['real current Central USA date and time'],
         rationale:
           'The PLANS: status line is emitted right after the clock line, so GEMINI.md has to name which line that is or the status lands under ALIGNED again.',

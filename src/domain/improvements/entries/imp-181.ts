@@ -19,6 +19,7 @@ export const IMP_181: ImprovementEntry = {
   decidedOn: '2026-11-28',
   status: 'active',
   files: [
+    'docs/agent/HANDOFF_PROTOCOL.md',
     'GEMINI.md',
     'prompts/master_system_prompt.md',
     'scripts/verify-plans.ts',
@@ -32,7 +33,7 @@ export const IMP_181: ImprovementEntry = {
       requiredSubstrings: ['HELD_BY', 'held_by'],
     },
     {
-      filePath: 'GEMINI.md',
+      filePath: 'docs/agent/HANDOFF_PROTOCOL.md',
       requiredSubstrings: ['PLANS:', 'held_by:'],
     },
   ],

@@ -601,7 +601,7 @@ The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJso
 ### IMP-078: Multi-Platform & Multi-Model Agent Rules, NO PENDING WORK Notice & Preflight Tooling Repair
 
 Why:        Optimize repository rules, prompt workflows, and preflight tooling for broad compatibility across coding platforms and models, and change the no-pending notice to NO PENDING WORK.
-Changed:    `GEMINI.md`, `AGENTS.md`, `ROADMAP.md`, `prompts/master_system_prompt.md`, `CLAUDE.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.github/copilot-instructions.md`, `.clinerules`, `.roorules`, `.aider.conf.yml`, `.github/structure.txt`, `prompts/start_new_backlog_prompt.md`, `prompts/resume_backlog_plan_prompt.md`, `prompts/fix_error_log_prompt.md`, `prompts/preflight/uni/preflight.config.json`, `prompts/preflight/uni/handoff-state.schema.json`, `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/scripts/preflight-lint.mjs`, `prompts/preflight/uni/scripts/preflight-log.mjs`, `prompts/preflight/uni/scripts/gen-preflight.mjs`, `prompts/preflight/uni/scripts/preflight-run-context.mjs`, `prompts/preflight/uni/pf-launcher-uni.md`, `.github/workflows/preflight.yml`, `package.json`, `tsconfig.json`
+Changed:    `docs/agent/HANDOFF_PROTOCOL.md`, `GEMINI.md`, `AGENTS.md`, `ROADMAP.md`, `prompts/master_system_prompt.md`, `CLAUDE.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.github/copilot-instructions.md`, `.clinerules`, `.roorules`, `.aider.conf.yml`, `.github/structure.txt`, `prompts/start_new_backlog_prompt.md`, `prompts/resume_backlog_plan_prompt.md`, `prompts/fix_error_log_prompt.md`, `prompts/preflight/uni/preflight.config.json`, `prompts/preflight/uni/handoff-state.schema.json`, `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/scripts/preflight-lint.mjs`, `prompts/preflight/uni/scripts/preflight-log.mjs`, `prompts/preflight/uni/scripts/gen-preflight.mjs`, `prompts/preflight/uni/scripts/preflight-run-context.mjs`, `prompts/preflight/uni/pf-launcher-uni.md`, `.github/workflows/preflight.yml`, `package.json`, `tsconfig.json`
 Status:     active
 The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJson`).
 
@@ -818,7 +818,7 @@ The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJso
 ### IMP-109: Milestone Closure Is Not a Turn Boundary
 
 Why:        A handoff run asked to go milestone to milestone stopped after each green verification instead of continuing, because the closure ritual read like the end of the work.
-Changed:    `GEMINI.md`, `prompts/resume_backlog_plan_prompt.md`, `src/domain/promptRegistry.ts`, `src/domain/promptsCatalog.ts`
+Changed:    `docs/agent/HANDOFF_PROTOCOL.md`, `GEMINI.md`, `prompts/resume_backlog_plan_prompt.md`, `src/domain/promptRegistry.ts`, `src/domain/promptsCatalog.ts`
 Status:     active
 The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJson`).
 
@@ -996,7 +996,7 @@ Status:     active
 ## 2026-11-28 — Handoff Closure Must Scan Every Handoff File
 Id:         IMP-137
 Why:        Finishing one handoff was reported as `NO PENDING WORK` while `docs/plans/handoff-modularity-reusability.yaml` still had seven open steps. The workflow only ever looked at the file it was reading, so a second open handoff was invisible at…
-Changed:    `prompts/resume_backlog_plan_prompt.md`, `prompts/start_new_backlog_prompt.md`, `GEMINI.md`, `src/domain/improvements/registry-part-05.ts`
+Changed:    `docs/agent/HANDOFF_PROTOCOL.md`, `prompts/resume_backlog_plan_prompt.md`, `prompts/start_new_backlog_prompt.md`, `GEMINI.md`, `src/domain/improvements/registry-part-05.ts`
 Status:     active
 
 ## 2026-11-28 — Coverage Ratchet Raised and the CSV Exporter Executed End to End
@@ -1260,7 +1260,7 @@ Status:     active
 ## 2026-11-28 — Say Which Plan a Chat Is Actually Working On
 Id:         IMP-181
 Why:        Several chats share one repo and one docs/plans directory. A PENDING list that cannot tell "nobody is on this" from "someone is mid-flight" makes it impossible to know which handoff is safe to pick up.
-Changed:    `GEMINI.md`, `prompts/master_system_prompt.md`, `scripts/verify-plans.ts`, `docs/plans/handoff-platform-capabilities.yaml`, `IMPROVEMENTS.md`, `MODULES.md`
+Changed:    `docs/agent/HANDOFF_PROTOCOL.md`, `GEMINI.md`, `prompts/master_system_prompt.md`, `scripts/verify-plans.ts`, `docs/plans/handoff-platform-capabilities.yaml`, `IMPROVEMENTS.md`, `MODULES.md`
 Status:     active
 
 ## 2026-11-28 — Cover the Species Hub Blocks, Chore Views and Breeding Shortcuts
@@ -1974,7 +1974,7 @@ Status:     active
 ## 2026-11-30 — The Plan Status Is One Line, Not a Name List
 Id:         IMP-300
 Why:        The owner reads the chat title and the first lines on a phone, half a screen wide. The startup status listed every open plan filename on every reply, which cost tokens each turn and still left one question unanswered: which handoff is this…
-Changed:    `scripts/verify-plans.ts`, `GEMINI.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Changed:    `docs/agent/HANDOFF_PROTOCOL.md`, `scripts/verify-plans.ts`, `GEMINI.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-11-30 — Diagnostics Show Their Retention and Honor a Saved Support Address
@@ -1992,7 +1992,7 @@ Status:     active
 ## 2026-11-30 — Milestones Are Progress Notes, Not Stopping Points
 Id:         IMP-303
 Why:        The handoff policy read as a checkpoint: agents paused at each milestone to run the full gates and commit, and the backlog gate was being read as a project-wide lock instead of the owner intake rule.
-Changed:    `GEMINI.md`, `prompts/resume_backlog_plan_prompt.md`, `prompts/start_new_backlog_prompt.md`, `docs/plans/suggestions-backlog.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Changed:    `docs/agent/HANDOFF_PROTOCOL.md`, `GEMINI.md`, `prompts/resume_backlog_plan_prompt.md`, `prompts/start_new_backlog_prompt.md`, `docs/plans/suggestions-backlog.md`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-11-30 — Developer Console Props Builder
@@ -2149,7 +2149,7 @@ Status:     active
 ## 2026-11-30 — Claim Handoffs Per Chat and Score Quiet Holds Free
 Id:         IMP-332
 Why:        After the merge-collision work, the owner asked which handoffs were free and got the honest but useless answer that the repo could only see markers: a plan with no `held_by:` might still be someone’s, and a hold left by a chat that walked…
-Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `docs/plans/claims/README.md`, `docs/plans/claims/handoff-component-decomposition.json`, `docs/plans/claims/handoff-merge-collisions.json`, `docs/plans/claims/handoff-opfs-storage.json`, `docs/plans/claims/handoff-repo-ergonomics.json`, `src/domain/improvements/claims/IMP-332.json`, `src/domain/improvements/entries/imp-332.ts`, `GEMINI.md`, `AGENTS.md`, `package.json`, `IMPROVEMENTS.md`
+Changed:    `docs/agent/HANDOFF_PROTOCOL.md`, `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `docs/plans/claims/README.md`, `docs/plans/claims/handoff-component-decomposition.json`, `docs/plans/claims/handoff-merge-collisions.json`, `docs/plans/claims/handoff-opfs-storage.json`, `docs/plans/claims/handoff-repo-ergonomics.json`, `src/domain/improvements/claims/IMP-332.json`, `src/domain/improvements/entries/imp-332.ts`, `GEMINI.md`, `AGENTS.md`, `package.json`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-11-30 — The Store Split Ends Where the Contract Begins
@@ -2167,7 +2167,7 @@ Status:     active
 ## 2026-11-30 — Hold a Parent Handoff and Its Secondary Plans Together
 Id:         IMP-335
 Why:        Claims fixed the case where nobody had reserved a plan, but not the case where one chat splits a large project into a second handoff: the parent could be released or go quiet while its child was still open, so another chat could pick the…
-Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `docs/plans/claims/README.md`, `GEMINI.md`, `src/domain/improvements/claims/IMP-335.json`, `src/domain/improvements/entries/imp-335.ts`, `IMPROVEMENTS.md`
+Changed:    `docs/agent/HANDOFF_PROTOCOL.md`, `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `docs/plans/claims/README.md`, `GEMINI.md`, `src/domain/improvements/claims/IMP-335.json`, `src/domain/improvements/entries/imp-335.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-11-30 — OPFS Leaf Pinned by Fake-Handle Tests
@@ -2186,7 +2186,7 @@ Status:     active
 ## 2026-11-30 — Land on Main Before Asking for the Next Handoff
 Id:         IMP-338
 Why:        The close-out line kept ending with an offer to start another handoff, which read as if the run were finished while its work still had to be pushed and merged.…
-Changed:    `AGENTS.md`, `GEMINI.md`, `src/domain/improvements/claims/IMP-338.json`, `src/domain/improvements/entries/imp-338.ts`, `IMPROVEMENTS.md`
+Changed:    `docs/agent/HANDOFF_PROTOCOL.md`, `AGENTS.md`, `GEMINI.md`, `src/domain/improvements/claims/IMP-338.json`, `src/domain/improvements/entries/imp-338.ts`, `IMPROVEMENTS.md`
 Status:     superseded by IMP-383
 
 ## 2026-11-30 — Alpha 3 Notes Stop Claiming the Unbuilt QR Exchange
@@ -2414,7 +2414,7 @@ Status:     active
 ## 2026-12-01 — Landing Authority — Any Agent Commits, Pushes and Merges to `main`
 Id:         IMP-383
 Why:        Every rule file made a landing the owner’s move, so an agent that had already run the gates still stopped and asked for a push it was perfectly capable of doing.…
-Changed:    `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules`, `.roorules`, `prompts/master_system_prompt.md`, `prompts/start_new_backlog_prompt.md`, `prompts/resume_backlog_plan_prompt.md`, `scripts/verify-agent-config.ts`, `scripts/README.md`, `src/domain/promptRegistry.ts`, `src/domain/improvements/claims/IMP-383.json`, `src/domain/improvements/entries/imp-383.ts`, `src/domain/improvements/prose/imp-383.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
+Changed:    `docs/agent/HANDOFF_PROTOCOL.md`, `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules`, `.roorules`, `prompts/master_system_prompt.md`, `prompts/start_new_backlog_prompt.md`, `prompts/resume_backlog_plan_prompt.md`, `scripts/verify-agent-config.ts`, `scripts/README.md`, `src/domain/promptRegistry.ts`, `src/domain/improvements/claims/IMP-383.json`, `src/domain/improvements/entries/imp-383.ts`, `src/domain/improvements/prose/imp-383.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
 Status:     active
 
 ## 2026-12-01 — The Registry Data Ceiling Is Derived, Not Re-Pinned
@@ -2518,7 +2518,7 @@ Status:     active
 ## 2026-12-01 — An Open Plan Is the Next Request, Not "Nothing"
 Id:         IMP-402
 Why:        A run ended with `Need from you: nothing.` after landing a slice of this chat's own open plan — accurate about decisions, wrong about the next turn: the owner had to ask why nothing was needed when the plan clearly continued.…
-Changed:    `AGENTS.md`, `GEMINI.md`, `prompts/master_system_prompt.md`, `src/domain/promptRegistry.ts`, `src/domain/improvements/claims/IMP-402.json`, `src/domain/improvements/entries/imp-402.ts`, `src/domain/improvements/prose/imp-402.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
+Changed:    `docs/agent/HANDOFF_PROTOCOL.md`, `AGENTS.md`, `GEMINI.md`, `prompts/master_system_prompt.md`, `src/domain/promptRegistry.ts`, `src/domain/improvements/claims/IMP-402.json`, `src/domain/improvements/entries/imp-402.ts`, `src/domain/improvements/prose/imp-402.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
 Rejected:   Silencing the handoff line entirely while a plan is open: that loses the one place a stale hold, a missing secret or a device test is reported, which is what the line exists for.
 Status:     active
 
@@ -2641,7 +2641,7 @@ Status:     active
 ## 2026-12-02 — The Rules Keep Their Meaning And Lose Their Wall
 Id:         IMP-424
 Why:        The owner said assistants had started hesitating at the reading list because the master prompt and its associated files had grown long, and asked how to optimise and improve those files — plus the very long page files such as index.html —…
-Changed:    `AGENTS.md`, `GEMINI.md`, `docs/agent/AGENT_READING_MAP.md`, `docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md`, `docs/agent/PLAN_LIFECYCLE.md`, `docs/README.md`
+Changed:    `docs/agent/HANDOFF_PROTOCOL.md`, `AGENTS.md`, `GEMINI.md`, `docs/agent/AGENT_READING_MAP.md`, `docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md`, `docs/agent/PLAN_LIFECYCLE.md`, `docs/README.md`
 Status:     active
 
 ## 2026-12-02 — The Boot Guard And First-Paint CSS Leave The Boot-Locked Page

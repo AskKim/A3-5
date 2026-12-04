@@ -19,6 +19,7 @@ export const IMP_300: ImprovementEntry = {
   decidedOn: '2026-11-30',
   status: 'active',
   files: [
+    'docs/agent/HANDOFF_PROTOCOL.md',
     'scripts/verify-plans.ts',
     'GEMINI.md',
     'src/domain/improvements/registry-part-05.ts',
@@ -30,7 +31,7 @@ export const IMP_300: ImprovementEntry = {
       requiredSubstrings: ['PLANS mine=', '--mine', '--verbose'],
     },
     {
-      filePath: 'GEMINI.md',
+      filePath: 'docs/agent/HANDOFF_PROTOCOL.md',
       requiredSubstrings: ['PLANS:', 'held_by:'],
     },
   ],
