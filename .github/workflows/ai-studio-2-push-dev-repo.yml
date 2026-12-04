@@ -35,13 +35,18 @@
 #     3. Commit the change to `main`.
 #
 # HOW TO RUN IT (after Piece 1 finishes):
-#   1. Open AskKim/Pedigree -> "Actions" tab -> "AI Studio — Push Lean Branch to Dev Repo".
+#   1. Open AskKim/Pedigree -> "Actions" tab -> "AI Studio (2/3) — Push Lean Branch to Dev Repo".
 #   2. Click "Run workflow".
 #   3. If you skipped Step 4, type your dev repo name (e.g. `MyDevRepo`) in the `dev_repo` box.
 #   4. Click the green "Run workflow" button. Once green, import your dev repo into AI Studio!
+#
+# THE 3-PIECE AI STUDIO WORKFLOW SET:
+#   - Piece 1:             `ai-studio-1-build-lean-branch.yml` -> "AI Studio (1/3) — Build Lean Branch"
+#   - Piece 2 (this file): `ai-studio-2-push-dev-repo.yml`     -> "AI Studio (2/3) — Push Lean Branch to Dev Repo"
+#   - Piece 3:             `ai-studio-3-sync-back-pr.yml`      -> "AI Studio (3/3) — Sync Dev Repo Changes Back (PR)"
 # ==============================================================================
 
-name: AI Studio — Push Lean Branch to Dev Repo
+name: AI Studio (2/3) — Push Lean Branch to Dev Repo
 
 on:
   workflow_dispatch:

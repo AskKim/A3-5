@@ -20,7 +20,7 @@
 # STEP-BY-STEP: HOW TO BRING CHANGES BACK & MERGE THE PULL REQUEST:
 #   1. Make sure your AI Studio changes are committed/pushed to `main` in your dev repo.
 #   2. Open AskKim/Pedigree on github.com -> click the "Actions" tab at the top.
-#   3. Left sidebar: click "AI Studio — Sync Dev Repo Changes Back (PR)".
+#   3. Left sidebar: click "AI Studio (3/3) — Sync Dev Repo Changes Back (PR)".
 #   4. Click "Run workflow" -> type your dev repo name (if not set below) -> click green "Run workflow".
 #   5. Wait ~30 seconds for the green checkmark.
 #   6. Click the "Pull requests" tab at the top of AskKim/Pedigree.
@@ -30,9 +30,14 @@
 #       have an agent in AskKim/Pedigree update the `sync/from-ai-studio` branch before merging.)
 #   9. Once all required checks are green, click the green "Merge pull request" button.
 #  10. Click "Confirm merge" (you can then click "Delete branch" to tidy up `sync/from-ai-studio`).
+#
+# THE 3-PIECE AI STUDIO WORKFLOW SET:
+#   - Piece 1:             `ai-studio-1-build-lean-branch.yml` -> "AI Studio (1/3) — Build Lean Branch"
+#   - Piece 2:             `ai-studio-2-push-dev-repo.yml`     -> "AI Studio (2/3) — Push Lean Branch to Dev Repo"
+#   - Piece 3 (this file): `ai-studio-3-sync-back-pr.yml`      -> "AI Studio (3/3) — Sync Dev Repo Changes Back (PR)"
 # ==============================================================================
 
-name: AI Studio — Sync Dev Repo Changes Back (PR)
+name: AI Studio (3/3) — Sync Dev Repo Changes Back (PR)
 
 on:
   workflow_dispatch:

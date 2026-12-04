@@ -16,10 +16,15 @@
 #   3. In the left sidebar, click "AI Studio — Build Lean Branch".
 #   4. On the right, click the "Run workflow" dropdown button.
 #   5. Leave the defaults as-is (Use workflow from: main) and click the green "Run workflow" button.
-#   6. Wait for the green checkmark. Now run Piece 2 ("AI Studio — Push Lean Branch to Dev Repo").
+#   6. Wait for the green checkmark. Now run Piece 2 ("AI Studio (2/3) — Push Lean Branch to Dev Repo").
+#
+# THE 3-PIECE AI STUDIO WORKFLOW SET:
+#   - Piece 1 (this file): `ai-studio-1-build-lean-branch.yml` -> "AI Studio (1/3) — Build Lean Branch"
+#   - Piece 2:             `ai-studio-2-push-dev-repo.yml`     -> "AI Studio (2/3) — Push Lean Branch to Dev Repo"
+#   - Piece 3:             `ai-studio-3-sync-back-pr.yml`      -> "AI Studio (3/3) — Sync Dev Repo Changes Back (PR)"
 # ==============================================================================
 
-name: AI Studio — Build Lean Branch
+name: AI Studio (1/3) — Build Lean Branch
 
 on:
   workflow_dispatch:
