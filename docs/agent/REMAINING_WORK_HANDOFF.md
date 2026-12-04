@@ -151,7 +151,7 @@ own "why open" test at this tip, re-measured here: `logBreedingWithCascade` 0 in
 - *Done when:* the hub card opens the same review, with the same no-write-until-confirmed rule, and
   the export beside it is unchanged.
 
-### 2.2 `handoff-antigravity-structural-debt` — 12 rows (**Antigravity only**)
+### 2.2 `handoff-antigravity-structural-debt` — 11 rows (**Antigravity only**)
 
 The plan's first constraint binds: *"Antigravity AI only. No other coding platform (Freebuff, Codex,
 Claude, Cursor, Copilot, Gemini or AI Studio, Windsurf, Cline, Roo, Aider) may claim, adopt, split or
@@ -163,17 +163,11 @@ for that run; it is **not** an invitation to claim from another platform.
 Rows are ordered cheapest-and-safest first, and the plan's own sequencing rule is that each lands
 green before the next opens.
 
-**Row `scripts/verify-sweep-hygiene.ts` — make the Node-26 rule bite.**
-- *Why open:* the mismatch is `console.warn` (line 70) and `ALLOW_NODE_DRIFT` does not exist yet, so a
-  green local run on Node 24 is never failed by the one check that notices.
-- *Next action:* exit non-zero outside CI with one named escape hatch (`ALLOW_NODE_DRIFT=1`), keep it a
-  warning inside CI, and update `AGENTS.md` §5.3 so the rule and the gate agree that it bites now.
-- *Files:* `scripts/verify-sweep-hygiene.ts`, `AGENTS.md` (budget-checked at 40,960 B — it measured
-  39,511 B, so the sentence has to fit).
-- *Commands:* `npm run verify:sweep-hygiene` on Node 24 (must fail), `ALLOW_NODE_DRIFT=1 npm run
-  verify:sweep-hygiene` (must pass), `npm run verify:agent-config`.
-- *Done when:* the local run fails naming the drift, the escape hatch passes, CI on Node 26 is
-  unaffected, and a test covers both branches.
+**Closed row — `scripts/verify-sweep-hygiene.ts`, the Node-26 rule.** The plan's row is `[DONE]`: the
+declared major moved to 24 (`IMP-620`, 2026-12-04), so `.nvmrc`, `engines.node` and this runner's
+24.22.1 agree and there is no drift left for the warning to hide. `npm run verify:sweep-hygiene` prints
+`PASS — .nvmrc and engines.node agree on Node 24`; `ALLOW_NODE_DRIFT` was never added because nothing
+needs the escape hatch.
 
 **Row `scripts/verify-zero-coverage.ts` — fail a real zero.**
 - *Why open:* the gate does not exist; the four aggregate floors cannot see one 64-statement module at
