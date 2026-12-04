@@ -7,10 +7,10 @@
  * one deferred refresh; this one drives the operator loop the panel exists for: retention and
  * verbose switches, the live log viewer and its filters, every export (TXT, JSON, support .ZIP),
  * the heavy-bundle and quota cautions, the photo/cache/database recovery actions with their
- * confirmation gates, and the improvements recovery log.
+ * confirmation gates.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IPlatformBridge } from '@engine/bridge';
 import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
@@ -35,66 +35,6 @@ import type {
   StorageProtectionStatus,
 } from '../../app/ports/storageProtection';
 import { DiagnosticsAndSupportPanel } from '../DiagnosticsAndSupportPanel';
-
-vi.mock('../../domain/improvementRegistry', () => {
-  const entries = [
-    {
-      id: 'IMP-001',
-      title: 'Alpha 2 baseline invariant',
-      category: 'stability-pwa' as const,
-      release: 'alpha-2' as const,
-      source: 'session' as const,
-      files: ['src/App.tsx'],
-      invariants: [],
-    },
-    {
-      id: 'IMP-100',
-      title: 'Alpha 3 modularity boundary',
-      category: 'ci-tooling' as const,
-      release: 'alpha-3' as const,
-      source: 'session' as const,
-      decidedOn: '2026-11-28',
-      files: ['src/domain/models.ts'],
-      invariants: [],
-    },
-    {
-      id: 'IMP-300',
-      title: 'Post-alpha verification speedup',
-      category: 'ci-tooling' as const,
-      release: 'post-alpha.3' as const,
-      source: 'session' as const,
-      decidedOn: '2026-12-01',
-      files: ['vitest.config.ts'],
-      invariants: [],
-    },
-  ];
-  const prose = {
-    'IMP-001': { summary: 'Baseline stability.', userIntent: 'Boot safely.', restorePlaybook: ['Check App.tsx'] },
-    'IMP-100': { summary: 'Modular boundary.', userIntent: 'Keep layers pure.', restorePlaybook: ['Run verify:layers'] },
-    'IMP-300': { summary: 'Test speedups.', userIntent: 'Keep verification fast.', restorePlaybook: ['Run verify:coverage'] },
-  };
-  return {
-    IMPROVEMENTS_REGISTRY: entries,
-    IMPROVEMENT_CATEGORY_LABELS: {
-      'backup-safety': 'Backups & Safety',
-      'alerts-home': 'Home & Alerts',
-      'species-ux': 'Species & Herd UX',
-      'stability-pwa': 'Stability & Mobile PWA',
-      'ci-tooling': 'CI & Tooling',
-      'diagnostics-sync': 'Diagnostics & Sync',
-      'workflow-polish': 'Workflow & UI Polish',
-    },
-    IMPROVEMENT_RELEASE_LABELS: { 'alpha-2': 'Alpha 2', 'alpha-3': 'Alpha 3' },
-    getImprovementRelease: (entry: { release?: string }) => entry.release ?? 'alpha-3',
-    loadImprovementsProse: async () => prose,
-    formatImprovementsMarkdown: () => '# Tracked Improvements\n\n- IMP-001\n- IMP-100\n- IMP-300\n',
-    buildImprovementsRecoveryJson: () => JSON.stringify({ entries }),
-  };
-});
-
-vi.mock('../../domain/improvements/rationales', () => ({
-  INVARIANT_RATIONALES: {},
-}));
 
 const mocks = vi.hoisted(() => {
   const state = {
@@ -1000,46 +940,6 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     );
     expect(screen.queryByLabelText(/Type confirmation phrase/i)).toBeNull();
   });
-
-  it('loads the improvements log, filters by milestone and exports it', async () => {
-    const { snapshot } = renderPanel();
-
-    fireEvent.click(screen.getByRole('button', { name: /View Tracked Improvements/i }));
-    // The log now resolves its prose from `improvements/prose/` (IMP-373), 53 modules the test
-    // runner transforms on first use; the default 1 s wait races that transform, not the app.
-    await waitFor(
-      () => expect(screen.getByRole('button', { name: /^All \(\d+\)$/ })).toBeTruthy(),
-      { timeout: 30_000 }
-    );
-    const milestoneRow = screen.getByText(/Milestone:/i).parentElement;
-    expect(milestoneRow).toBeTruthy();
-    const milestoneButtons = within(milestoneRow as HTMLElement).getAllByRole('button');
-    expect(milestoneButtons).toHaveLength(3);
-
-    fireEvent.click(milestoneButtons[2]);
-    expect(screen.getAllByText(/IMP-/i).length).toBeGreaterThan(0);
-
-    fireEvent.click(screen.getByRole('button', { name: /Download IMPROVEMENTS\.md/i }));
-    await waitFor(() => expect(mocks.downloadTextFile).toHaveBeenCalledTimes(1));
-    expect(mocks.downloadTextFile.mock.calls[0][0]).toBe('IMPROVEMENTS.md');
-    expect(mocks.downloadTextFile.mock.calls[0][2]).toBe('text/markdown');
-
-    fireEvent.click(screen.getByRole('button', { name: /Download Recovery \.JSON/i }));
-    await waitFor(() => expect(mocks.downloadTextFile).toHaveBeenCalledTimes(2));
-    expect(mocks.downloadTextFile.mock.calls[1][0]).toBe('pedigree-improvements-log.json');
-
-    fireEvent.click(screen.getByRole('button', { name: /Copy Markdown Log/i }));
-    await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toMatch(/Copied Markdown recovery log/i)
-    );
-
-    mocks.state.copyMode = 'unsupported';
-    fireEvent.click(screen.getByRole('button', { name: /Copy Markdown Log/i }));
-    await waitFor(() =>
-      expect(screen.getByLabelText(/Selectable Markdown Recovery Log/i)).toBeTruthy()
-    );
-    expect(snapshot.animals.length).toBeGreaterThan(0);
-  }, 45_000);
 
   it('honours the visibleSections and collapsible props', () => {
     const onToggleExpanded = vi.fn();

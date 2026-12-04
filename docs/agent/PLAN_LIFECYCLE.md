@@ -1,7 +1,7 @@
 SPDX-FileCopyrightText: 2024-2026 AskKim
 SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Plan claims, hold lifetimes and the improvement-claim pair
+# Plan claims, hold lifetimes and reconcile
 
 ## PART 1 — FOR HUMANS
 
@@ -74,14 +74,11 @@ The marker and its claim are two files, so a merge can leave them naming differe
 and `scripts/post-git-merge.sh` runs it after every merge. A claim is a heartbeat, not a transcript:
 it shows the hold is current, never what another chat is doing.
 
-## The improvement registry has the same two-file hazard
+## The decision ledger has no claim pair
 
-`src/domain/improvements/claims/IMP-NNN.json` and the entry's `claimToken` are merged
-independently, so `scripts/post-git-merge.sh` also runs `npm run improvements:id -- reconcile`,
-which rewrites the claim's token from the landed entry (the entry wins) and reports any entry with no
-claim; `verify:entries` names that command when a pair still disagrees. A claim that never became an
-entry is swept after a day — by `claim` itself as well as `prune` — and a claim whose entry landed is
-never swept, because the token check needs it.
+The improvement id claims that shared this two-file hazard are gone with the registry: decisions live
+in the single file `docs/decisions/decisions.json`, and `npm run verify:decisions` reads it directly,
+so there is no id to reserve before writing and no claim/marker pair for a merge to split.
 
 ## Claiming, touching and releasing
 

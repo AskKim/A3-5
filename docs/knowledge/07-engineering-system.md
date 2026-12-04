@@ -70,15 +70,16 @@ real components with only ports mocked.
 | No horizontal overflow at 320/640 px on every deep-linkable route | `verify:reflow`, `verify:reflow-browser` |
 | Version strings agree across four files + Gradle + Fastlane | `verify:versions` |
 | Local chain, CI, the sweep table and the shipping workflows run the same gates | `verify:sweep-parity` |
-| Registry invariants and generated ledgers agree | `verify:improvements`, `verify:entries`, `regen:ledgers` |
+| Decision-ledger invariants hold and generated ledgers agree | `verify:decisions`, `verify:prompts`, `regen:ledgers` |
 | The module catalogue, extraction inventory and MODULES.md agree | `verify:modules`, `verify:inventory` |
 | **The knowledge base agrees with the code** | `verify:knowledge-base` |
 
 **Generated files — never hand-edit.** `MODULES.md` (`npx tsx scripts/list-modules.ts --write`),
-`IMPROVEMENTS.md` / `PROMPT_CHANGES.md` (`npm run regen:ledgers`), `docs/HUMAN_ACK.md` (tick with
-`npm run human-ack -- sign <id>`), `src/domain/improvements/entries/index.ts` (`npm run regen:entries`),
-`dist/*` (`npm run build`) and `KNOWLEDGE_BASE.md` (`npm run knowledge:write`). The ledgers are
-append-only renders of their registries; log work by adding an entry, then regenerate.
+`PROMPT_CHANGES.md` (`npm run regen:ledgers`), `docs/HUMAN_ACK.md` (tick with
+`npm run human-ack -- sign <id>`), `dist/*` (`npm run build`) and `KNOWLEDGE_BASE.md`
+(`npm run knowledge:write`). The prompt ledger is an append-only render of
+`src/domain/promptRegistry.ts`; log a revision there, then regenerate. The decision ledger is the one
+hand-written record: `docs/decisions/decisions.json`, checked by `npm run verify:decisions`.
 
 **Plans, claims and landing.** Work that spans runs is a `docs/plans/handoff-<topic>.yaml` with a
 `status:` checklist, claimed with `npm run plans:claim -- claim --plan handoff-<topic> --mine <label>`
@@ -105,7 +106,7 @@ gate is being loosened.
 | A file format | an importer/exporter module, its registry row, a module id, the app CSV schema | `verify:module-hidability`, `verify:layers` |
 | A storage backend | an `IStorageAdapter` implementation in `@engine/storage` + the composition-root choice | `verify:engine`, `verify:extraction`, storage tests |
 | A gate | `scripts/verify-*.ts` with the dual header, the npm script, `verify:gates` **and** a `ci.yml` step, `scripts/README.md` | `verify:sweep-parity`, `audit:docs` |
-| A logged fix | `src/domain/improvements/entries/imp-<NNN>.ts` against a claimed id, prose file, `regen:entries`, `regen:ledgers` | `verify:entries`, `verify:improvements` |
+| A settled decision | a `soft`/`rule`/`gated` row in `docs/decisions/decisions.json`, with `where`, `gate` and `invariants` on a gated row | `verify:decisions` |
 
 **The self-updating knowledge base.** `KNOWLEDGE_BASE.md` is rendered from `docs/knowledge/*.md` plus
 live facts. The loop is: change code → `npm run knowledge:write` → commit the regenerated document with

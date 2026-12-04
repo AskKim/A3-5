@@ -3,8 +3,7 @@
 The pedigree domain itself: the record shapes, the biology, the calendar maths, the import/export
 formats, sync reconciliation and the engineering registries. Pure TypeScript — no React, no JSX, and
 no `window`/`document`/`localStorage` access (the only two exceptions are the boot-lock checksums in
-`bootEntryLocks.ts` — re-exported by `improvementRegistry.ts` — and the page generator in
-`breederShowcase.ts`).
+`bootEntryLocks.ts` and the page generator in `breederShowcase.ts`).
 
 Imports: `@engine/*` and its own files only. The domain is never imported by `@engine/*` or
 `@features/*`; `src/app`, `src/hooks`, `src/storage` and `src/components` consume it.
@@ -20,7 +19,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `dataHealthCheck.ts` | Database inspection and the safe subset of repair that never destroys good records. |
 | `moduleCatalog.ts` | Which modules are generic and which are animal-specific; read by the modularity gates. |
 | `bootEntryLocks.ts` | The SHA-256 lock on `src/main.tsx`, `src/App.tsx` and `index.html`, re-pinned only by `npm run relock:boot -- --write`. |
-| `improvementClaims.ts` | The rule that reunites an improvement id's two halves: the claim file's token is rewritten from the landed entry's, because the entry is what the gate and the ledger describe. |
+| `improvementClaims.ts` | The retired improvement-id claim reconciler, kept only until its last consumer goes; new work must not import it. |
 | `namingPolicy.ts` | The retired-brand rule `verify:naming` applies, including its three exemptions; unit-tested so the gate cannot be widened by accident. |
 | `onboarding.ts` | The first-run state: pristine, sample-only or real, how many sample records remain, and whether Getting Started should ask at all. |
 | `binderSections.ts` | The printable binder's page builders and sections — cages with occupancy ratios, per-animal show legs and the reference pages — behind `binder.ts`'s entry point. |
@@ -118,7 +117,6 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 
 | File | Owns |
 | --- | --- |
-| `improvementRegistry.ts` | Assembles the registry parts, evaluates invariants, renders the ledger and owns `BOOT_ENTRY_LOCK_CHECKSUMS`. |
 | `ledgerContract.ts` | The rule that ledgers are rendered from registries and never hand-edited. |
 | `planClaims.ts` | Handoff hold classification: a claim's heartbeat, the 8-hour quiet window, and the unclaimed / orphan / mismatch states `verify:plans` refuses. |
 | `releaseCopyAudit.ts` | The rule the rendered Admin page and prompt corpus are checked against: a line that tells a reader to push, pin or tag the release is a finding, and a line that forbids it is not. |
@@ -135,7 +133,6 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 
 ## Subfolders
 
-- [`improvements/`](improvements/README.md) — the registry entries, their types and rationale prose.
 - [`importers/`](importers/README.md) — universal/CSV/PDF/OCR pedigree importers, conflict resolution and their registry.
 - [`exporters/`](exporters/README.md) — the export-format registry and the contract every exporter follows.
 
@@ -144,7 +141,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 ```bash
 npm test                      # the domain suites are the bulk of the unit tests
 npm run verify:layers         # import direction, DOM globals, content terms
-npm run verify:improvements   # registry invariants and ledger freshness
+npm run verify:decisions      # the decision ledger, its pointers and its on-disk invariants
 npm run verify:readmes        # this README names every module in this folder
 ```
 

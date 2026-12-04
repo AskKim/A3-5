@@ -55,22 +55,11 @@ function walk(dir: string, out: string[] = []): string[] {
 const modulePaths = TRACKED_DIRS.flatMap((dir) => walk(path.join(ROOT, dir)));
 const knownPaths = new Set(modulePaths);
 
-/** One entry or prose module per improvement, listed through a single group bullet below. */
-const REGISTRY_DATA_RE = /^src\/domain\/improvements\/(entries|prose)\/imp-\d+\.ts$/;
-const GROUP_PATH_MARKER = 'imp-<NNN>.ts';
-
-const isGroupBullet = (modulePath: string): boolean => modulePath.includes(GROUP_PATH_MARKER);
-
-const groupWeight = (): number =>
-  modulePaths.filter((modulePath) => REGISTRY_DATA_RE.test(modulePath)).length;
-
 /**
  * Rewrites the file lists so the document is a pure function of the tree.
  *
- * Stale bullets go, missing modules gain a bullet in their own section (sorted), and the
- * entry/prose modules — one pair per logged improvement, so they grow with every entry —
- * collapse into a single group bullet whose count is rewritten. That keeps this document a
- * fixed number of lines per module family instead of one line per improvement.
+ * Stale bullets go and missing modules gain a bullet in their own section (sorted), so this
+ * document stays a pure function of the tree.
  */
 function syncInventoryText(source: string): string {
   const purposes = new Map<string, string>();
@@ -78,7 +67,6 @@ function syncInventoryText(source: string): string {
     const match = /^\| `([^`]+)` \| (.+) \|$/.exec(row);
     if (match) purposes.set(match[1], match[2]);
   }
-  const groupCount = modulePaths.filter((modulePath) => REGISTRY_DATA_RE.test(modulePath)).length;
   const facadePaths = new Set(
     source
       .slice(source.indexOf('### 1.2 '), source.indexOf('### 1.3 '))
@@ -116,7 +104,7 @@ function syncInventoryText(source: string): string {
     const belongs = sectionBelongs[prefix];
     const bullets: string[] = [];
     for (const modulePath of modulePaths) {
-      if (!belongs(modulePath) || REGISTRY_DATA_RE.test(modulePath)) continue;
+      if (!belongs(modulePath)) continue;
       if (prefix === '### 1.1 ' && !modulePath.startsWith('src/engine/')) continue;
       const layer = modulePath.startsWith('src/engine/') ? 'extractable-engine' : 'pedigree-domain';
       const purpose =
@@ -125,11 +113,6 @@ function syncInventoryText(source: string): string {
       bullets.push(`- \`${modulePath}\` — \`${layer}\` — ${purpose}`);
     }
     bullets.sort((left, right) => left.localeCompare(right));
-    if (prefix === '### 1.3 ' && groupCount > 0) {
-      bullets.unshift(
-        `- \`src/domain/improvements/{entries,prose}/imp-<NNN>.ts\` — \`pedigree-domain\` — One entry module and one prose module per improvement (${groupCount} files), listed as one group so a new entry never grows this list.`
-      );
-    }
     while (index < sourceLines.length && !sourceLines[index].startsWith('#')) {
       index += 1;
     }
@@ -256,9 +239,7 @@ const listGroups: { label: string; members: (Section | null)[] }[] = [
 
 for (const group of listGroups) {
   const seen = new Map<string, number>();
-  for (const bullet of group.members
-    .flatMap((section) => bulletsIn(section))
-    .filter((bullet) => !isGroupBullet(bullet.path))) {
+  for (const bullet of group.members.flatMap((section) => bulletsIn(section))) {
     const first = seen.get(bullet.path);
     if (first !== undefined) {
       problems.push(
@@ -270,36 +251,9 @@ for (const group of listGroups) {
   }
 }
 
-
-// The grouped bullet is a real gate: its declared count must equal the entry/prose files the
-// tree actually carries, derived here from the same walk that builds modulePaths. A module that
-// disappears or is added without the generator rewriting the number is red, not silently green.
-const groupBulletIndex = lines.findIndex((line) => {
-  const match = /^- \x60([^\x60]+)\x60/.exec(line);
-  return match ? isGroupBullet(match[1]) : false;
-});
-const treeGroupWeight = groupWeight();
-if (treeGroupWeight > 0) {
-  if (groupBulletIndex < 0) {
-    problems.push(
-      'EXTRACTION_INVENTORY.md must carry the grouped entry/prose bullet; none was found'
-    );
-  } else {
-    const groupLine = lines[groupBulletIndex];
-    const open = groupLine.lastIndexOf('(');
-    const close = groupLine.lastIndexOf(' files)');
-    const declared = open >= 0 && close > open ? groupLine.slice(open + 1, close) : '';
-    if (Number(declared) !== treeGroupWeight) {
-      problems.push(
-        'EXTRACTION_INVENTORY.md:' + (groupBulletIndex + 1) + ' grouped bullet declares ' + (declared || 'nothing') + ' files but the tree has ' + treeGroupWeight + ' entry/prose modules'
-      );
-    }
-  }
-}
-
 const staleBullets = Object.entries(sections).flatMap(([key, section]) =>
   bulletsIn(section)
-    .filter((bullet) => !isGroupBullet(bullet.path) && !knownPaths.has(bullet.path))
+    .filter((bullet) => !knownPaths.has(bullet.path))
     .map((bullet) => ({ key, ...bullet }))
 );
 

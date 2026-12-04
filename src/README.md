@@ -14,7 +14,7 @@ and import rules in its own README.
 | `index.css` | Tailwind layers, theme tokens and the base styles the app relies on. |
 
 `main.tsx`, `App.tsx` and `index.html` are SHA-256 locked by `BOOT_ENTRY_LOCK_CHECKSUMS` in
-`src/domain/improvementRegistry.ts`. Never edit their contents or headers without a request that
+`src/domain/bootEntryLocks.ts`. Never edit their contents or headers without a request that
 names them; `npm run verify:improvements` fails when a lock no longer matches. That lock is also why
 `App.tsx` and `main.tsx` are the only two modules exempt from `verify:dual-audience`.
 

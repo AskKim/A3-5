@@ -38,12 +38,6 @@ import {
   ImageOptimizationPresetId,
 } from '../../domain/imageOptimizationSpec';
 import type { PhotoStorageFootprintReport } from '../../domain/photoMaintenance';
-import type {
-  ImprovementCategory,
-  ImprovementEntry,
-  ImprovementProseMap,
-  ImprovementRelease,
-} from '../../domain/improvementRegistry';
 import { WorkspaceSnapshot } from '../../domain/models';
 import {
   buildErrorLogsJson,
@@ -119,7 +113,6 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
   const [expandedLogId, setExpandedLogId] = useState<string | null>(null);
   const basePanelId = useId();
   const logViewerId = `${basePanelId}-log-viewer`;
-  const improvementsLogId = `${basePanelId}-improvements-log`;
   const nativeDiagDescId = `${basePanelId}-native-wrapper-diagnostics-desc`;
 
   const [includeDataInBundle, setIncludeDataInBundle] = useState(true);
@@ -142,39 +135,6 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
     preflight: DiagnosticQuotaPreflightResult;
     attemptShare: boolean;
   } | null>(null);
-  const [showImprovementsLog, setShowImprovementsLog] = useState(false);
-  const [improvementReleaseFilter, setImprovementReleaseFilter] = useState<
-    'all' | 'alpha-2' | 'alpha-3'
-  >('all');
-  const [loadedImprovements, setLoadedImprovements] = useState<{
-    entries: ImprovementEntry[];
-    prose: ImprovementProseMap;
-    categoryLabels: Record<ImprovementCategory, string>;
-    releaseLabels: Record<string, string>;
-    getRelease: (entry: { id: string; release?: ImprovementRelease }) => ImprovementRelease;
-  } | null>(null);
-  const [loadingImprovementsLog, setLoadingImprovementsLog] = useState(false);
-
-  const loadInvariantRationales = useCallback(async () => {
-    const mod = await import('../../domain/improvements/rationales');
-    return mod.INVARIANT_RATIONALES;
-  }, []);
-
-  const loadImprovementRegistryModule = useCallback(async () => {
-    const mod = await import('../../domain/improvementRegistry');
-    const prose = await mod.loadImprovementsProse();
-    setLoadedImprovements((prev) =>
-      prev ?? {
-        entries: mod.IMPROVEMENTS_REGISTRY,
-        prose,
-        categoryLabels: mod.IMPROVEMENT_CATEGORY_LABELS,
-        releaseLabels: mod.IMPROVEMENT_RELEASE_LABELS,
-        getRelease: mod.getImprovementRelease,
-      }
-    );
-    return mod;
-  }, []);
-  const [improvementsFeedback, setImprovementsFeedback] = useState<string | null>(null);
   const [lastBuiltMailMeta, setLastBuiltMailMeta] = useState<{
     filename: string;
     summary: DiagnosticSummary;
@@ -183,7 +143,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
   } | null>(null);
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [manualCopyBox, setManualCopyBox] = useState<{
-    target: 'support' | 'improvements';
+    target: 'support';
     label: string;
     text: string;
   } | null>(null);
@@ -554,18 +514,11 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
     healthRepairsList,
     healthReport,
     heavyBundleGate,
-    improvementReleaseFilter,
-    improvementsFeedback,
-    improvementsLogId,
     includeDataInBundle,
     includePhotosInBundle,
     isMountedRef,
     isSectionExpanded,
     lastBuiltMailMeta,
-    loadImprovementRegistryModule,
-    loadInvariantRationales,
-    loadedImprovements,
-    loadingImprovementsLog,
     localStorageStatus,
     logFilter,
     logViewerId,
@@ -607,13 +560,9 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
     setFeedback,
     setHealthRepairsList,
     setHealthReport,
-    setImprovementReleaseFilter,
-    setImprovementsFeedback,
     setIncludeDataInBundle,
     setIncludePhotosInBundle,
     setLastBuiltMailMeta,
-    setLoadedImprovements,
-    setLoadingImprovementsLog,
     setLocalStorageStatus,
     setLogFilter,
     setManualCopyBox,
@@ -625,10 +574,8 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
     setRecipientEmail,
     setRecipientEmailError,
     setRecoveryFeedback,
-    setShowImprovementsLog,
     setShowLogViewer,
     setSummary,
-    showImprovementsLog,
     showLogViewer,
     showLogsSections,
     showMaintenanceSections,

@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 34
+- **Active Prompt Trackers:** 37
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (35)
+## Logged Prompt Revisions (38)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -52,7 +52,7 @@ npm run verify
 - **Tracked Files:** `prompts/master_system_prompt.md`, `GEMINI.md`, `AGENTS.md`
 
 **Protected Invariants:**
-- `prompts/master_system_prompt.md` must contain `<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->`, `<SYSTEM_RULES_DIRECTIVE>`, `Never Convert PWA Away From React`, `Mandatory Improvement Logging` — *Active master prompt must stay protected and preserve React-core, alignment, and improvement logging mandates.*
+- `prompts/master_system_prompt.md` must contain `<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->`, `<SYSTEM_RULES_DIRECTIVE>`, `Never Convert PWA Away From React`, `Decision Ledger (`docs/decisions/decisions.json`)` — *Active master prompt must stay protected and preserve the React-core, alignment and decision-ledger mandates; the improvement-logging bullet it used to pin retired into the decision ledger at PRM-035.*
 
 **Recovery Playbook if Broken or Overwritten:**
 1. Restore `prompts/master_system_prompt.md` from git or archived v4 + alignment/modularity rules in `GEMINI.md`/`AGENTS.md`.
@@ -574,3 +574,42 @@ Status:     active
 1. Restore the eight pinned runner lines in `FREEBUFF.md` first, then the shared non-negotiables, copied from `AGENTS.md` rather than paraphrased.
 2. Keep the row in `docs/agent/AGENT_READING_MAP.md` §2 stating the page's measured bytes and that it is reached through a pointer, not auto-loaded.
 3. Run `npm run rules:load`, `npm run regen:ledgers`, `npm run verify:agent-config` and `npm run verify:prompts` after any edit here.
+
+## master_system_prompt 2026-12-04a — The Master Prompt Points Its Logging Rules At The Decision Ledger
+Prompt:     prompts/master_system_prompt.md @ working-tree
+Why:        §1 still told every model to log work in `src/domain/improvements/` and gave the boot lock a registry path that no longer owns it. The improvement ledger retired into `docs/decisions/decisions.json`, so the binding prompt was naming a…
+Changed:    The Boot-Entry Lock bullet now names `src/domain/bootEntryLocks.ts`, and the two logging bullets became one Decision Ledger rule plus one Triage rule: record a settled cross-cutting choice as a `soft`, `rule` or `gated` row in `docs/decisions/decisions.json` gated by `npm run verify:decisions`, ask the owner when it…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/master_system_prompt.md` must contain `src/domain/bootEntryLocks.ts`, `docs/decisions/decisions.json`, `npm run verify:decisions`, `src/domain/promptRegistry.ts`, `PROMPT_CHANGES.md` — *These five strings are the whole point of the revision: the boot lock path, the ledger that replaced the improvement log, the gate that reads it, and the prompt ledger that still…*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore the two §1 logging bullets from this entry: the Decision Ledger rule and the Triage rule, plus the `src/domain/bootEntryLocks.ts` path in the Boot-Entry Lock bullet — and change nothing else in that protected file.
+2. Run `npm run regen:ledgers`, `npm run verify:prompts` and `npm run verify:decisions` after any edit here.
+
+## start_new_backlog_prompt 2026-12-04a — The Start-Backlog Prompt Logs Decisions Instead Of Improvement Entries
+Prompt:     prompts/start_new_backlog_prompt.md @ working-tree
+Why:        The prompt told the owner to log a significant change as an entry under `src/domain/improvements/` and then run `regen:ledgers` and `verify:improvements`, all of which the decisions-ledger retirement removed.
+Changed:    That instruction now records a settled cross-cutting choice as a `soft`, `rule` or `gated` row in `docs/decisions/decisions.json` and runs `npm run verify:decisions`, and says the prompt ledger `PROMPT_CHANGES.md` is generated from `src/domain/promptRegistry.ts`. Nothing else in the prompt changed.
+Status:     active
+
+**Protected Invariants:**
+- `prompts/start_new_backlog_prompt.md` must contain `docs/decisions/decisions.json`, `npm run verify:decisions`, `src/domain/promptRegistry.ts` — *The logging line is the only part of this prompt the retirement touched, so those three strings are what keeps it from reverting to the deleted registry.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore the one logging line from this entry; leave the rest of the prompt alone.
+2. Run `npm run regen:ledgers` and `npm run verify:prompts` after any edit.
+
+## resume_backlog_plan_prompt 2026-12-04a — The Resume-Backlog Prompt Logs Decisions Instead Of Improvement Entries
+Prompt:     prompts/resume_backlog_plan_prompt.md @ working-tree
+Why:        The resume prompt carried the same dead instruction to write an improvement entry and run `regen:ledgers` plus `verify:improvements`, which the decisions-ledger retirement replaced.
+Changed:    That instruction now records a settled cross-cutting choice as a `soft`, `rule` or `gated` row in `docs/decisions/decisions.json` and runs `npm run verify:decisions`, and names `src/domain/promptRegistry.ts` as the source of the generated `PROMPT_CHANGES.md`. Nothing else in the prompt changed.
+Status:     active
+
+**Protected Invariants:**
+- `prompts/resume_backlog_plan_prompt.md` must contain `docs/decisions/decisions.json`, `npm run verify:decisions`, `src/domain/promptRegistry.ts` — *Same single logging line as PRM-036: those three strings are the whole revision, and a revert would send the next run back to the deleted registry.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore the one logging line from this entry; leave the rest of the prompt alone.
+2. Run `npm run regen:ledgers` and `npm run verify:prompts` after any edit.

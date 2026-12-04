@@ -7,7 +7,7 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * The merge-time renderer used to warn `node_modules missing` and exit 0, which is how a chat
- * resumed onto a dirty `IMPROVEMENTS.md`; the render steps were also swallowed by `|| true`. These
+ * resumed onto a dirty render; the render steps were also swallowed by `|| true`. These
  * drive the real `scripts/post-git-merge.sh` against a throwaway repository, because the failure
  * paths only exist in that shell script: no `node_modules` must exit 1 with a `STALE RENDERS` block,
  * a failing step must do the same, and `--stage` must still stage a fresh render (and refuse one it
@@ -22,7 +22,6 @@ import { describe, expect, it } from 'vitest';
 
 const HOOK = join(process.cwd(), 'scripts/post-git-merge.sh');
 const RENDERED = [
-  'IMPROVEMENTS.md',
   'PROMPT_CHANGES.md',
   'MODULES.md',
   'EXTRACTION_INVENTORY.md',
@@ -96,7 +95,7 @@ describe('post-merge renderer', () => {
     const result = run(dir, [], stubNpx(dir, 'exit 1'));
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('STALE RENDERS');
-    expect(result.stderr).toContain("the step 'registry entries' failed");
+    expect(result.stderr).toContain("the step 'ledgers' failed");
   });
 
   it('stages the fresh renders with --stage so the commit cannot carry the old ones', () => {
@@ -111,7 +110,7 @@ describe('post-merge renderer', () => {
       cwd: dir,
       encoding: 'utf8',
     });
-    expect(staged.stdout).toContain('IMPROVEMENTS.md');
+    expect(staged.stdout).toContain('PROMPT_CHANGES.md');
   });
 
   it('rebuilds the knowledge base, so a merge cannot land it stale', () => {

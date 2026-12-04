@@ -190,12 +190,22 @@
     {
       "id": "2026-12-04-improvement-id-claim-before-entry",
       "decidedOn": "2026-12-04",
-      "decision": "A new improvement reserves its id with npm run improvements:id -- claim and lands that claim before the entry that uses it is written.",
-      "why": "Two chats can pick the same next free number within seconds, and a claim that lands first can never be renumbered by the merge that follows.",
+      "decision": "A new improvement reserved its id with npm run improvements:id -- claim and landed that claim before the entry that used it was written.",
+      "why": "Two chats could pick the same next free number within seconds, and a claim that landed first could never be renumbered by the merge that followed.",
+      "level": "rule",
+      "status": "superseded",
+      "supersededBy": "2026-12-04-improvement-ledger-retired-into-decision-ledger",
+      "where": "docs/agent/PLAN_LIFECYCLE.md"
+    },
+    {
+      "id": "2026-12-04-improvement-ledger-retired-into-decision-ledger",
+      "decidedOn": "2026-12-04",
+      "decision": "The per-entry improvement registry, its claim pair and IMPROVEMENTS.md are retired; settled choices live in docs/decisions/decisions.json and prompt revisions in PROMPT_CHANGES.md.",
+      "why": "The registry shipped ~2.2 MB of generated ledger into dist/ and ~1,380 legacy files into git for a log nothing reads at runtime, while a small JSON ledger with on-disk invariants carries the same decisions.",
       "level": "rule",
       "status": "active",
-      "where": "src/domain/improvements/README.md",
-      "gate": "verify:entries"
+      "where": "docs/decisions/decisions.json",
+      "gate": "verify:decisions"
     },
     {
       "id": "2026-12-04-strict-types-no-escapes",

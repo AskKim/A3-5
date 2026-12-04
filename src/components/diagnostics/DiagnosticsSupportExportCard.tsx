@@ -37,12 +37,6 @@ import {
   ImageOptimizationPresetId,
 } from '../../domain/imageOptimizationSpec';
 import type { PhotoStorageFootprintReport } from '../../domain/photoMaintenance';
-import type {
-  ImprovementCategory,
-  ImprovementEntry,
-  ImprovementProseMap,
-  ImprovementRelease,
-} from '../../domain/improvementRegistry';
 import { WorkspaceSnapshot } from '../../domain/models';
 import {
   buildErrorLogsJson,

@@ -24,7 +24,8 @@ what conflicts first. It tells you when a new version is waiting rather than rel
 
 The entries below are the load-bearing ones — the incidents that produced an invariant, a gate or a
 structural rule still visible in the code. Each line names the entry, the failure, and what now prevents
-it. Read the full text in `IMPROVEMENTS.md` or `src/domain/improvements/entries/`.
+it. The durable rules those incidents produced are rows in `docs/decisions/decisions.json`, and the
+reasoning behind the largest ones lives in `docs/decisions/000N-*.md`.
 
 | Entry | What went wrong | What now prevents it |
 | --- | --- | --- |

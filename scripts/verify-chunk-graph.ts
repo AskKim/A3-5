@@ -8,8 +8,8 @@
  * Build-output chunk graph check (`npm run verify:chunks`).
  *
  * Two chunks that import each other leave one side undefined at initialisation. Dev never shows
- * it — Vite serves modules individually — and the registry split shipped exactly this bug once
- * (parts chunk <-> facade chunk, "not iterable" the moment the improvements panel opened).
+ * it — Vite serves modules individually — and a chunk split shipped exactly this bug once
+ * (parts chunk <-> facade chunk, "not iterable" the moment the panel opened).
  *
  * Cycles that already exist in the bundle graph are frozen in `scripts/chunk-cycle-allowlist.json`
  * (a ratchet, same idea as `layer-allowlist.json`): new cycles fail, and entries that no longer
@@ -35,30 +35,22 @@
  * verify:chunks -- --write-budget` after reading the diff, and test an alternative budget with
  * `--budget <path>`.
  *
- * DATA CHUNKS (`dataChunks` in the budget): the improvement ledger is generated data, fetched only
- * when the diagnostics panel opens, so it grows with each recorded fix — two chunks of it,
- * `improvement-registry` (entry metadata) and `ledger-prose` (the long prose strings). The prompt
- * corpus is the same kind of data: every markdown file under `/prompts/` is inlined raw into the
- * Prompts Directory screen, so `prompts-prose` holds it and is capped from the markdown source.
- * Counting
- * either as code made the largest-chunk and precache ceilings track ledger content: every entry
- * needed a measured raise, which turned two guardrails into a rubber stamp. Chunks named there
- * (base names, hash stripped) are excluded from `largestChunkKiB` and `precacheKiB` and get their
- * own ceilings instead, so data growth is still bounded and visible while a code regression is what
- * `largestChunkKiB` and `precacheKiB` report. Every data chunk's size ceiling is **derived** from the
- * source that renders into it, and so is their aggregate precache ceiling (the sum of those
- * ceilings over the chunks actually precached); `dataPrecacheKiB` is a record of the measurement
- * (`DATA_CHUNK_SOURCE_RATIOS`, one ratio per chunk because metadata and prose minify at different
- * factors), because a ceiling that has to be raised by hand for every ledger entry is a rubber
- * stamp, not a ratchet — `main` went red that way twice before the metadata side was derived, and
- * again when prose outgrew the code budget. A normal entry grows its source and its chunk together
- * and edits nothing; only chunk growth with no matching source growth can break a ceiling. The
+ * DATA CHUNKS (`dataChunks` in the budget): the prompt corpus is prose data, not code. Every
+ * markdown file under `/prompts/` is inlined raw into the Prompts Directory screen, so
+ * `prompts-prose` holds it. Counting that as code made the largest-chunk and precache ceilings track
+ * prompt prose: each prompt addition needed a measured raise, which turned two guardrails into a
+ * rubber stamp. Chunks named there (base names, hash stripped) are excluded from `largestChunkKiB`
+ * and `precacheKiB` and get their own ceiling instead, so data growth is still bounded and visible
+ * while a code regression is what `largestChunkKiB` and `precacheKiB` report. Every data chunk's
+ * size ceiling is **derived** from the source that renders into it, and so is the aggregate
+ * precache ceiling (the sum of those ceilings over the chunks actually precached);
+ * `dataPrecacheKiB` is a record of the measurement (`DATA_CHUNK_SOURCE_RATIOS`), because a ceiling
+ * that has to be raised by hand for every prompt is a rubber stamp, not a ratchet. The
  * `dataChunkKiB` value in `chunk-budget.json` is therefore a record of the last measurement, not the
- * cap. These chunks stay precached on purpose: dropping them broke first-offline-open (IMP-088).
+ * cap. The chunk stays precached on purpose: dropping it broke first-offline-open (IMP-088).
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { IMPROVEMENTS_REGISTRY } from '../src/domain/improvementRegistry';
 import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds.ts';
 import { classifyCycles, shortenedCycleWarning, staleEntryWarning } from './chunk-cycle-rules.ts';
 
@@ -189,7 +181,7 @@ if (cycleOutcome.failures.length > 0) {
     console.error(`    path: ${(found.get(key) ?? []).join(' -> ')}`);
   }
   console.error(
-    '[verify:chunks] Group the cycle members into one chunk (see the `improvement-registry` group in vite.config.ts) rather than allowlisting it.'
+    '[verify:chunks] Group the cycle members into one manualChunks rule in vite.config.ts rather than allowlisting it.'
   );
 }
 for (const key of cycleOutcome.shortened) {
@@ -230,29 +222,14 @@ const toKiB = (bytes: number) => Math.ceil(bytes / 1024);
 
 /**
  * Every data-chunk ceiling is derived from the source that renders into it, never re-pinned per
- * entry. The two chunks are measured apart because their sources minify differently: entry
- * metadata survives at roughly two thirds of its TypeScript (`improvement-registry`, split by
- * IMP-384), while prose strings keep about three quarters of theirs (`ledger-prose`, split out by
- * IMP-373). One shared ratio could only be loose for the prose or tight for the metadata, and the
- * tight one moved on every entry — which is exactly the hand-raised pin both splits removed. Each
- * ratio keeps a margin over the last measurement, so a normal entry grows source and chunk together
- * and edits nothing. A bundler change or a new registry shape is the only reason to re-derive one,
- * and that is one edit here instead of a `chunk-budget.json` raise plus a registry pin on every
- * ledger entry.
+ * file. Raw markdown keeps almost its full size once escaped into a JS string, so the loading margin
+ * is small; anything that shrinks or grows per file still moves source and chunk together. A bundler
+ * change is the only reason to re-derive the ratio, and that is one edit here instead of a
+ * `chunk-budget.json` raise per prompt.
  */
 const DATA_CHUNK_SOURCE_RATIOS: Record<string, number> = {
-  'improvement-registry': 0.68,
-  'ledger-prose': 0.8,
-  // Raw markdown keeps almost its full size once escaped into a JS string, so the loading margin
-  // is small; anything that shrinks or grows per file still moves source and chunk together.
   'prompts-prose': 1.03,
-  // The explanation map is prose too, and by 2026-12-02 it was the largest code chunk (381 KiB):
-  // counting it as code made every ledger entry raise `largestChunkKiB`, the same rubber stamp the
-  // three chunks above already escaped. Its strings survive bundling almost verbatim, hence 1.0.
-  rationales: 1.0,
 };
-const REGISTRY_SOURCE_DIR = path.join(ROOT, 'src', 'domain', 'improvements');
-const REGISTRY_PROSE_DIR = path.join(REGISTRY_SOURCE_DIR, 'prose');
 const PROMPTS_SOURCE_DIR = path.join(ROOT, 'prompts');
 
 function sourceBytes(dir: string, extension: string): number {
@@ -266,21 +243,9 @@ function sourceBytes(dir: string, extension: string): number {
   return total;
 }
 
-const typescriptSourceBytes = (dir: string): number => sourceBytes(dir, '.ts');
-const singleFileBytes = (file: string): number => (fs.existsSync(file) ? fs.statSync(file).size : 0);
-
-const proseSourceTotal = typescriptSourceBytes(REGISTRY_PROSE_DIR);
-const rationalesSourceTotal = singleFileBytes(path.join(REGISTRY_SOURCE_DIR, 'rationales.ts'));
-// The rationale map sits in this folder, so it has to leave the metadata total before it can be
-// measured as its own chunk — otherwise its bytes raise the improvement-registry ceiling as well.
-const registrySourceTotal =
-  typescriptSourceBytes(REGISTRY_SOURCE_DIR) - proseSourceTotal - rationalesSourceTotal;
 const promptsSourceTotal = sourceBytes(PROMPTS_SOURCE_DIR, '.md');
 const dataChunkSourceTotals: Record<string, number> = {
-  'improvement-registry': registrySourceTotal,
-  'ledger-prose': proseSourceTotal,
   'prompts-prose': promptsSourceTotal,
-  rationales: rationalesSourceTotal,
 };
 
 interface DataChunkCeiling {
@@ -408,61 +373,12 @@ const measured: ChunkBudget = {
   boot: { maxChunks: bootChunks.length, maxKiB: toKiB(bootBytes), chunks: bootChunks },
 };
 
-/**
- * The improvement registry pins the budget it protects as literal tokens (`"precacheKiB": 6450`).
- * When a measurement moves them the fix is a registry edit, so print the exact tokens instead of
- * leaving the author to diff JSON by hand — that friction is how one pin was once loosened to the
- * bare prefix `"dataChunkKiB": `, which then enforced nothing. Tokens without a number are skipped:
- * they are the entry's own choice, but they are worth neither a warning nor a failure here.
- */
-const BUDGET_KEYS: Record<string, number> = {
-  chunkCount: measured.chunkCount,
-  staticEdges: measured.staticEdges,
-  largestChunkKiB: measured.largestChunkKiB,
-  precacheEntries: measured.precacheEntries,
-  precacheKiB: measured.precacheKiB,
-  // `dataChunkKiB` is absent on purpose: its ceiling is derived (DATA_CHUNK_SOURCE_RATIO), so no
-  // registry entry should pin it to a number again.
-  dataPrecacheKiB: measured.dataPrecacheKiB ?? 0,
-  maxChunks: measured.boot.maxChunks,
-  maxKiB: measured.boot.maxKiB,
-};
-
-function pinnedTokenDrift(): string[] {
-  const drift: string[] = [];
-  for (const entry of IMPROVEMENTS_REGISTRY) {
-    for (const invariant of entry.invariants) {
-      if (invariant.filePath !== 'scripts/chunk-budget.json') continue;
-      for (const token of invariant.requiredSubstrings) {
-        const match = /^"([^"]+)":\s*(\d+)$/.exec(token);
-        if (!match) continue;
-        const [, key, value] = match;
-        const actual = BUDGET_KEYS[key];
-        if (actual !== undefined && Number(value) !== actual) {
-          drift.push(`[${entry.id}] "${key}": ${value} → ${actual}`);
-        }
-      }
-    }
-  }
-  return drift;
-}
-
-function reportPinnedDrift(): void {
-  const drift = pinnedTokenDrift();
-  if (drift.length === 0) return;
-  console.log(
-    '[verify:chunks] Update these pinned tokens in the improvements registry so the ratchet matches:'
-  );
-  for (const line of drift) console.log(`  ${line}`);
-}
-
 if (process.argv.includes('--write-budget')) {
   fs.writeFileSync(BUDGET, `${JSON.stringify(measured, null, 2)}\n`);
   console.log(`[verify:chunks] Wrote the measured budgets to ${path.relative(ROOT, BUDGET)}`);
   console.log(
-    `[verify:chunks] Data chunks: ${dataChunkSummary()}; each ceiling is derived from its own source, so a ledger entry edits nothing here`
+    `[verify:chunks] Data chunks: ${dataChunkSummary()}; each ceiling is derived from its own source, so a prompt addition edits nothing here`
   );
-  reportPinnedDrift();
   process.exit(cycleFailures > 0 ? 1 : 0);
 }
 
@@ -542,7 +458,7 @@ if (!fs.existsSync(BUDGET)) {
   }
   if (dataChunkNames.length === 0) {
     budgetFailures.push(
-      'no data chunks declared — the registry prose chunk would count as code and every ledger entry would need a budget raise'
+      'no data chunks declared — the prompt prose chunk would count as code and every prompt addition would need a budget raise'
     );
   }
   ceiling('boot closure chunks', measured.boot.maxChunks, budget.boot.maxChunks, '');
@@ -595,7 +511,6 @@ if (budgetFailures.length > 0) {
   console.error(
     '[verify:chunks] Data (prose) growth belongs in dataChunkKiB / dataPrecacheKiB, not in the code budgets.'
   );
-  reportPinnedDrift();
 }
 
 if (cycleFailures > 0 || budgetFailures.length > 0) process.exit(1);

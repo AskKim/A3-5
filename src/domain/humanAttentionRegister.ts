@@ -195,16 +195,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
     tickable: true,
     items: [
       {
-        id: 'human-spaghetti-prose',
-        title: 'Decide how the ledger prose stamp is kept',
-        summary:
-          'Every one of the prose files under `src/domain/improvements/prose/` opens with the same eight-line comment explaining the lazy-load boundary, so the words are duplicated rather than generated.',
-        action:
-          'Decide whether that stamp stays plain boilerplate in every file, or the generator writes it per entry, and record which in the structural-spaghetti audit.',
-        doneWhen: 'The stamp is either accepted as boilerplate or generated, and the owner row in `handoff-structural-spaghetti` can close.',
-        evidence: [{ path: 'src/domain/improvements/prose/imp-452.ts', contains: 'Lazily resolved prose' }],
-      },
-      {
         id: 'decision-back-button',
         title: 'Choose the Android back-button behaviour',
         summary:
