@@ -11,7 +11,7 @@ import 'fake-indexeddb/auto';
 import { cleanup, render, screen } from '@testing-library/react';
 import React from 'react';
 import { vi } from 'vitest';
-import { buildFullPredefinedSampleSnapshot } from '../../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../../domain/__tests__/testFixtures';
 import { SyncConflictSliceProvider } from '../../../hooks/workspaceStore/syncConflictSlice';
 import { VaultSliceProvider } from '../../../hooks/workspaceStore/vaultSlice';
 import { SyncStateSliceProvider } from '../../../hooks/workspaceStore/syncStateSlice';
@@ -28,7 +28,7 @@ export interface HubOverrides {
 
 export function renderHub({ section = 'all', conflicts = false, props = {} }: HubOverrides = {}): HubMount {
   cleanup();
-  const snapshot = buildFullPredefinedSampleSnapshot();
+  const snapshot = makeCompactSampleSnapshot();
   const syncConflicts = conflicts
     ? [
         {

@@ -19,7 +19,7 @@ import {
   detectCurrentDeviceCapability,
   type DeviceCapabilityController,
 } from '../../storage/deviceCapabilityDetector';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { DevelopmentScreen } from '../DevelopmentScreen';
 
 const portState = vi.hoisted(() => ({
@@ -234,7 +234,7 @@ function opfsReport() {
 }
 
 function renderConsole(overrides: Partial<React.ComponentProps<typeof DevelopmentScreen>> = {}) {
-  const snapshot = buildFullPredefinedSampleSnapshot();
+  const snapshot = makeCompactSampleSnapshot();
   const deviceCapability = makeDeviceCapability();
   const handlers = {
     onBackToSettings: vi.fn(),
@@ -522,7 +522,7 @@ describe('DevelopmentScreen runtime workspaces', () => {
 
 describe('DevelopmentScreen maintenance resets', () => {
   it('downloads a pre-reset JSON snapshot and records the export', async () => {
-    const onHydrateSnapshotForExport = vi.fn(async () => buildFullPredefinedSampleSnapshot());
+    const onHydrateSnapshotForExport = vi.fn(async () => makeCompactSampleSnapshot());
     const { recordBackupExport } = renderConsole({ onHydrateSnapshotForExport });
     openEverything();
 

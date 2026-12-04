@@ -21,7 +21,7 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { createInMemoryOpfsMock } from './support/inMemoryOpfs';
 import {
   clearOpfsPruneSyncWarning,
@@ -33,7 +33,7 @@ import {
 } from '../opfsStorage';
 
 const WARNING_KEY = 'pedigree.opfsPruneWarning.v1';
-const SAMPLE = buildFullPredefinedSampleSnapshot();
+const SAMPLE = makeCompactSampleSnapshot();
 
 function installLocalStorageShim() {
   const store = new Map<string, string>();

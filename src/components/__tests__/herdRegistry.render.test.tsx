@@ -531,6 +531,11 @@ describe('HerdScreen sample data', () => {
     await waitFor(() =>
       expect(view.onDeleteSpeciesTestingData).toHaveBeenCalledWith('Rabbit')
     );
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(
+      screen.queryByRole('dialog', { name: /Sample rabbit data is still here/ })
+    ).toBeNull();
+    // finishSampleAsk opens the lazy AnimalEditorModal right after removing sample rows;
+    // wait for it to finish mounting so its dynamic import never aborts during teardown.
+    await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy(), { timeout: 5_000 });
   });
 });

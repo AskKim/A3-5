@@ -21,7 +21,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { strFromU8, unzipSync } from 'fflate';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import {
   buildErrorLogsJson,
   buildSupportBundleZipArchive,
@@ -70,7 +70,7 @@ function hostileEntry(): DiagnosticLogEntry {
 }
 
 function hostileSnapshot() {
-  const snapshot = buildFullPredefinedSampleSnapshot();
+  const snapshot = makeCompactSampleSnapshot();
   return {
     ...snapshot,
     settings: {

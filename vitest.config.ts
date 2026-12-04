@@ -6,9 +6,10 @@
  * PART 2 — FOR AI / DEVELOPERS: Vitest config: @engine/@features/@app/@domain aliases, jsdom environment, coverage provider and per-area thresholds.
  */
 
+import fs from 'node:fs';
 import { availableParallelism } from 'node:os';
 import path from 'node:path';
-import { configDefaults, defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig, type TestProjectConfiguration } from 'vitest/config';
 
 /**
  * The per-area coverage shards: `npm run coverage:domain` (and components, storage, hooks, engine) run
@@ -29,6 +30,73 @@ if (areaName && !COVERAGE_AREAS.some((area) => area === areaName)) {
   throw new Error(`COVERAGE_AREA="${areaName}" is not one of: ${COVERAGE_AREAS.join(', ')}`);
 }
 
+const SKIP_DIRS = new Set(['import', 'old', 'android-wrapper', 'node_modules']);
+const JSDOM_ENV_RE = /@vitest-environment\s+jsdom/;
+const NEEDS_ISOLATION_RE =
+  /\bvi\.(mock|doMock|resetModules|stubGlobal|stubEnv|useFakeTimers)\s*\(|fake-indexeddb|Object\.defineProperty\(\s*(?:globalThis|window|navigator|document|URL)\b/;
+
+/**
+ * Partitions test suites into four projects by DOM environment (`node` vs `jsdom`) and module-state
+ * isolation (`isolate: false` vs `isolate: true`) so pure/clean files reuse one worker environment
+ * while suites that mock modules, replace globals, fake timers or load `fake-indexeddb` stay isolated.
+ */
+function partitionTestProjects(scanRoot: string): TestProjectConfiguration[] {
+  const rootDir = import.meta.dirname;
+  const startDir = path.resolve(rootDir, scanRoot);
+  const buckets = {
+    nodeShared: [] as string[],
+    jsdomShared: [] as string[],
+    nodeIso: [] as string[],
+    jsdomIso: [] as string[],
+  };
+
+  function walk(dir: string): void {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        if (!SKIP_DIRS.has(entry.name)) walk(path.join(dir, entry.name));
+      } else if (/\.test\.tsx?$/.test(entry.name)) {
+        const fullPath = path.join(dir, entry.name);
+        const relPath = path.relative(rootDir, fullPath).split(path.sep).join('/');
+        const source = fs.readFileSync(fullPath, 'utf8');
+        const usesJsdom = JSDOM_ENV_RE.test(source);
+        const needsIsolation = NEEDS_ISOLATION_RE.test(source);
+        if (usesJsdom) {
+          (needsIsolation ? buckets.jsdomIso : buckets.jsdomShared).push(relPath);
+        } else {
+          (needsIsolation ? buckets.nodeIso : buckets.nodeShared).push(relPath);
+        }
+      }
+    }
+  }
+
+  walk(startDir);
+  for (const list of Object.values(buckets)) list.sort();
+
+  const candidates: Array<{
+    name: string;
+    environment: 'node' | 'jsdom';
+    isolate: boolean;
+    include: string[];
+  }> = [
+    { name: 'node-shared', environment: 'node', isolate: false, include: buckets.nodeShared },
+    { name: 'jsdom-shared', environment: 'jsdom', isolate: false, include: buckets.jsdomShared },
+    { name: 'node-isolated', environment: 'node', isolate: true, include: buckets.nodeIso },
+    { name: 'jsdom-isolated', environment: 'jsdom', isolate: true, include: buckets.jsdomIso },
+  ];
+
+  return candidates
+    .filter((candidate) => candidate.include.length > 0)
+    .map((candidate) => ({
+      extends: true,
+      test: {
+        name: candidate.name,
+        environment: candidate.environment,
+        isolate: candidate.isolate,
+        include: candidate.include,
+      },
+    }));
+}
+
 const config = defineConfig({
   resolve: {
     alias: {
@@ -43,19 +111,13 @@ const config = defineConfig({
     // The OPFS multi-vault restore test legitimately runs ~6s under a full parallel suite; the 5s
     // default turned a slow machine into a red build rather than a meaningful failure.
     testTimeout: 15000,
-    // S3b trial measured 2026-11-30: isolate:false runs 126s against 185s, but 16 files / 98 tests
-    // fail on shared module state (see handoff-repo-ergonomics.yaml), so it stays off until that
-    // triage is its own slice.
+    // Root default stays isolated; clean suites opt into `isolate: false` inside `projects:` below.
     isolate: true,
-    // Vitest sizes itself from `availableParallelism()`, but this suite leaves a core for the
-    // coverage reporter on the two-core sandbox: the untouched config ran verify:coverage in 275s.
-    // Two forks fill both cores and finish it in 168s (275s -> 168s), so the floor is two workers. The cap of
-    // four is what stops a many-core runner starting a fork per core: every fork carries a jsdom
-    // world, so past a handful the machine swaps and the run gets slower, not faster. The default
-    // forks pool stays — a `--pool=threads` trial was quicker but surfaced an order-dependent
-    // timezone failure in the model date-parsing tests, which is a real defect to fix, not a knob.
-    maxWorkers: Math.min(4, Math.max(2, availableParallelism() - 1)),
+    // Keep 2 workers on 2-core VMs, allow all 4 cores on 4-core CI runners, and cap at 4 so a
+    // many-core host never spawns excess jsdom workers and swaps. Default forks pool stays.
+    maxWorkers: Math.min(4, Math.max(2, availableParallelism())),
     exclude: [...configDefaults.exclude, 'import/**', 'old/**', 'android-wrapper/**'],
+    projects: partitionTestProjects(areaName ? path.join('src', areaName) : 'src'),
     coverage: {
       provider: 'v8',
       // json-summary keeps coverage/coverage-summary.json, so "which file is the biggest

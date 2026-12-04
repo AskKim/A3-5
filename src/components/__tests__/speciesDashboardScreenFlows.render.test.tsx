@@ -30,14 +30,15 @@ import type { SpeciesDashboardStore } from '../speciesDashboardStoreProps';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import type { ShowEvent, WorkspaceSnapshot, WorkspaceTask } from '../../domain/models';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 
 Object.defineProperty(Element.prototype, 'scrollIntoView', {
   configurable: true,
+  writable: true,
   value: vi.fn(),
 });
 
-const snapshot = buildFullPredefinedSampleSnapshot();
+const snapshot = makeCompactSampleSnapshot();
 const species = snapshot.speciesProfiles[0];
 const timestamps = { createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' };
 const baseActiveData = activeDataFrom(snapshot, species.name);

@@ -23,7 +23,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { detectCurrentBrowserCompatibility } from '../../storage/deviceCapabilityDetector';
 import {
   DEVICE_CAPABILITY_TIERS,
@@ -307,7 +307,7 @@ function renderHub(
   } = {}
 ): ReturnType<typeof render> {
   installLocalStorageShim();
-  const snapshot = buildFullPredefinedSampleSnapshot();
+  const snapshot = makeCompactSampleSnapshot();
   return render(
     <SyncConflictSliceProvider
       syncConflicts={slices.conflicts ?? []}
@@ -363,7 +363,7 @@ function renderHub(
 
 function snapshotWithPhoto() {
   return {
-    ...buildFullPredefinedSampleSnapshot(),
+    ...makeCompactSampleSnapshot(),
     animalPhotos: [
       {
         id: 'photo-1',
@@ -758,7 +758,7 @@ describe('encrypted export guards', () => {
 });
 
 describe('empty-hydration export blocks', () => {
-  const emptySnapshot = () => ({ ...buildFullPredefinedSampleSnapshot(), animals: [] });
+  const emptySnapshot = () => ({ ...makeCompactSampleSnapshot(), animals: [] });
 
   it('blocks each export when hydration comes back with no animals', async () => {
     renderHub({ onHydrateSnapshotForExport: async () => emptySnapshot() });
@@ -896,7 +896,7 @@ describe('manual vault snapshot', () => {
             onRestoreRollingBackup={async () => undefined}
           >
             <ImportExportHubScreen
-              snapshot={buildFullPredefinedSampleSnapshot()}
+              snapshot={makeCompactSampleSnapshot()}
               engineName="SQLite WASM + IndexedDB"
               activeSpeciesName="Rabbit"
               deviceId="coverage-device"
@@ -951,7 +951,7 @@ describe('archived herd restore modes', () => {
 
 describe('exporter hydration', () => {
   it('hydrates the snapshot before a photo-bearing pedigree document export', async () => {
-    const onHydrateSnapshotForExport = vi.fn(async () => buildFullPredefinedSampleSnapshot());
+    const onHydrateSnapshotForExport = vi.fn(async () => makeCompactSampleSnapshot());
     renderHub({ initialSection: 'exporters', onHydrateSnapshotForExport });
 
     fireEvent.click(

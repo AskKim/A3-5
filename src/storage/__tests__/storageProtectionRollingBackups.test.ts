@@ -25,7 +25,7 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WorkspaceSnapshot } from '../../domain/models';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import {
   deleteRollingSnapshotBackup,
   listRollingSnapshotBackups,
@@ -46,7 +46,7 @@ const THUMB_DATA_URL = `data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCA
 )}`;
 
 function baseSnapshot(): WorkspaceSnapshot {
-  const sample = buildFullPredefinedSampleSnapshot();
+  const sample = makeCompactSampleSnapshot();
   const animal = sample.animals[0];
   return {
     ...sample,

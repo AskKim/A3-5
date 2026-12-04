@@ -23,8 +23,12 @@ import 'fake-indexeddb/auto';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SyncConflictEntry } from '../../domain/syncOutbox';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
-import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import {
+  makeAnimal,
+  makeCompactSampleSnapshot,
+  makeEmptySnapshot,
+  makeSpeciesProfile,
+} from '../../domain/__tests__/testFixtures';
 import {
   deleteSyncConflictsFromIdb,
   loadAllSyncConflictsFromIdb,
@@ -98,7 +102,7 @@ afterEach(() => {
 
 describe('deferred startup maintenance', () => {
   it('repairs a parent link that points at a missing animal and persists the repair', async () => {
-    const seed = buildFullPredefinedSampleSnapshot();
+    const seed = makeCompactSampleSnapshot();
     const target = seed.animals[0];
     const broken = {
       ...seed,
@@ -133,7 +137,7 @@ describe('deferred startup maintenance', () => {
     await saveSyncConflictInIdb(oldResolved);
     await saveSyncConflictInIdb(stillOpen);
 
-    const adapter = createMemoryStorageAdapter(buildFullPredefinedSampleSnapshot());
+    const adapter = createMemoryStorageAdapter(makeCompactSampleSnapshot());
     const view = mountStore(adapter);
     await booted(view);
 
@@ -154,7 +158,7 @@ describe('deferred startup maintenance', () => {
   });
 
   it('reports the persistent-storage verdict after the first paint', async () => {
-    const adapter = createMemoryStorageAdapter(buildFullPredefinedSampleSnapshot());
+    const adapter = createMemoryStorageAdapter(makeCompactSampleSnapshot());
     const view = mountStore(adapter);
     await booted(view);
 
@@ -167,7 +171,7 @@ describe('deferred startup maintenance', () => {
 
 describe('cross-tab silent reload', () => {
   it('swaps in another tab’s herd and falls back to a species that still exists', async () => {
-    const adapter = createMemoryStorageAdapter(buildFullPredefinedSampleSnapshot());
+    const adapter = createMemoryStorageAdapter(makeCompactSampleSnapshot());
     const view = mountStore(adapter);
     await booted(view);
 

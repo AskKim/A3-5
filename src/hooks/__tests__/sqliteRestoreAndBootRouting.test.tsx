@@ -23,7 +23,7 @@ import 'fake-indexeddb/auto';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WorkspaceSnapshot } from '../../domain/models';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { setOpfsRootResolverForTest } from '../../storage/opfsStorage';
 import type { WipedStorageRecoveryContext } from '../../storage/opfsStorage';
 import { useWorkspaceStore } from '../useWorkspaceStore';
@@ -51,7 +51,7 @@ vi.mock('../../storage/localSyncChannels', async (importOriginal) => {
 const BYTES = new Uint8Array([0x53, 0x51, 0x4c, 0x69, 0x74, 0x65, 0x20, 0x66, 0x6f, 0x72, 0x6d]);
 
 function seedSnapshot(): WorkspaceSnapshot {
-  return buildFullPredefinedSampleSnapshot();
+  return makeCompactSampleSnapshot();
 }
 
 function mountStore(options: { search?: string; adapter?: MemoryStorageAdapter } = {}) {

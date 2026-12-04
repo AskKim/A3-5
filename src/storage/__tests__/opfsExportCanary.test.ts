@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { createInMemoryOpfsMock } from './support/inMemoryOpfs';
 import {
   isOpfsSupported,
@@ -79,7 +79,7 @@ afterEach(() => {
 describe('runOpfsExportCanary skips', () => {
   it('skips without a resolvable OPFS runtime', async () => {
     expect(isOpfsSupported()).toBe(false);
-    const res = await runOpfsExportCanary(buildFullPredefinedSampleSnapshot());
+    const res = await runOpfsExportCanary(makeCompactSampleSnapshot());
     expect(res).toEqual({ ok: true, skipped: true });
   });
 
@@ -89,7 +89,7 @@ describe('runOpfsExportCanary skips', () => {
     // This suite runs in the node environment, so the hidden-tab guard is driven by a stubbed global.
     vi.stubGlobal('document', { visibilityState: 'hidden' });
 
-    const res = await runOpfsExportCanary(buildFullPredefinedSampleSnapshot());
+    const res = await runOpfsExportCanary(makeCompactSampleSnapshot());
     expect(res).toEqual({ ok: true, skipped: true });
     expect(mock.rootNode.dirs.get('tmp')).toBeUndefined();
   });
@@ -108,7 +108,7 @@ describe('runOpfsExportCanary skips', () => {
         }) as OpfsDirectoryHandle
     );
 
-    const res = await runOpfsExportCanary(buildFullPredefinedSampleSnapshot());
+    const res = await runOpfsExportCanary(makeCompactSampleSnapshot());
     expect(res).toEqual({ ok: true, skipped: true });
   });
 });
@@ -118,7 +118,7 @@ describe('runOpfsExportCanary failures', () => {
     installLocalStorageShim();
     const mock = corruptCanaryReads(() => '');
 
-    const res = await runOpfsExportCanary(buildFullPredefinedSampleSnapshot());
+    const res = await runOpfsExportCanary(makeCompactSampleSnapshot());
     expect(res.ok).toBe(false);
     expect(res.reason).toBe('OPFS canary probe could not be read back after writing.');
     expect(mock.rootNode.dirs.get('tmp')?.files.has(CANARY_FILE)).toBe(false);
@@ -130,7 +130,7 @@ describe('runOpfsExportCanary failures', () => {
     installLocalStorageShim();
     corruptCanaryReads((text) => text.replace('pedigree-canary-v1', 'pedigree-canary-v0'));
 
-    const res = await runOpfsExportCanary(buildFullPredefinedSampleSnapshot());
+    const res = await runOpfsExportCanary(makeCompactSampleSnapshot());
     expect(res.ok).toBe(false);
     expect(res.reason).toBe('Canary format header mismatch after OPFS read-back.');
     expect(shouldRunExportCanary(Date.now() + 10_000)).toBe(false);
@@ -151,7 +151,7 @@ describe('runOpfsExportCanary failures', () => {
     });
     setOpfsRootResolverForTest(async () => mock.rootHandle);
 
-    const res = await runOpfsExportCanary(buildFullPredefinedSampleSnapshot());
+    const res = await runOpfsExportCanary(makeCompactSampleSnapshot());
     expect(res.ok).toBe(false);
     expect(res.reason).toBe('Simulated OPFS storage quota exceeded');
     expect(mock.rootNode.dirs.get('tmp')?.files.has(CANARY_FILE)).toBe(false);
@@ -161,12 +161,12 @@ describe('runOpfsExportCanary failures', () => {
   it('clears the failure cooldown after a later run succeeds', async () => {
     installLocalStorageShim();
     const failing = corruptCanaryReads(() => '');
-    expect((await runOpfsExportCanary(buildFullPredefinedSampleSnapshot())).ok).toBe(false);
+    expect((await runOpfsExportCanary(makeCompactSampleSnapshot())).ok).toBe(false);
     expect(shouldRunExportCanary(Date.now() + 10_000)).toBe(false);
 
     const healthy = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => healthy.rootHandle);
-    const res = await runOpfsExportCanary(buildFullPredefinedSampleSnapshot());
+    const res = await runOpfsExportCanary(makeCompactSampleSnapshot());
     expect(res.ok).toBe(true);
     expect(shouldRunExportCanary(Date.now())).toBe(false);
     expect(shouldRunExportCanary(Date.now() + 13 * 60 * 60 * 1000)).toBe(true);

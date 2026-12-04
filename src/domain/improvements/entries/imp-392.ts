@@ -21,12 +21,13 @@ export const IMP_392: ImprovementEntry = {
   release: 'post-alpha.3',
   source: 'session',
   decidedOn: '2026-12-01',
-  status: 'active',
+  status: 'superseded',
+  supersededBy: 'IMP-619',
   files: ['vitest.config.ts', 'src/domain/improvements/prose/imp-392.ts', 'EXTRACTION_INVENTORY.md'],
   invariants: [
     {
       filePath: 'vitest.config.ts',
-      requiredSubstrings: ['maxWorkers: Math.min(4, Math.max(2, availableParallelism() - 1))'],
+      requiredSubstrings: ['maxWorkers: Math.min(4, Math.max(2, availableParallelism()))'],
     },
     {
       filePath: 'vitest.config.ts',

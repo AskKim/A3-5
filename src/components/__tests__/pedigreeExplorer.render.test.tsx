@@ -18,8 +18,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PedigreeScreen } from '../PedigreeScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { Animal, WorkspaceSnapshot, PedigreeGenerationDepth } from '../../domain/models';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
-import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import { makeCompactSampleSnapshot, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 
 vi.mock('../FounderAndHeritabilityPanel', () => ({
@@ -28,7 +27,7 @@ vi.mock('../FounderAndHeritabilityPanel', () => ({
   ),
 }));
 
-const snapshot = buildFullPredefinedSampleSnapshot();
+const snapshot = makeCompactSampleSnapshot();
 const speciesProfile = snapshot.speciesProfiles[0];
 const templates = snapshot.animals.filter((animal) => animal.species === speciesProfile.name);
 if (templates.length < 6) throw new Error('sample workspace needs six animals for this suite');

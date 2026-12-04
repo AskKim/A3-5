@@ -15,7 +15,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { SyncConflictSliceProvider } from '../../hooks/workspaceStore/syncConflictSlice';
 import { VaultSliceProvider } from '../../hooks/workspaceStore/vaultSlice';
 import { SyncStateSliceProvider } from '../../hooks/workspaceStore/syncStateSlice';
@@ -229,7 +229,7 @@ function renderHub(
   } = {}
 ): ReturnType<typeof render> {
   installLocalStorageShim();
-  const snapshot = buildFullPredefinedSampleSnapshot();
+  const snapshot = makeCompactSampleSnapshot();
   return render(
     <SyncConflictSliceProvider
       syncConflicts={[]}
@@ -649,7 +649,7 @@ describe('encrypted exports and archive guards', () => {
   });
 
   it('packages the photos-only archive through the temp-OPFS downloader', async () => {
-    const snapshot = { ...buildFullPredefinedSampleSnapshot(), animalPhotos: [samplePhoto()] };
+    const snapshot = { ...makeCompactSampleSnapshot(), animalPhotos: [samplePhoto()] };
     renderHub({ snapshot });
 
     fireEvent.click(
@@ -670,7 +670,7 @@ describe('encrypted exports and archive guards', () => {
   });
 
   it('encrypts the photos-only archive when a passphrase is set', async () => {
-    const snapshot = { ...buildFullPredefinedSampleSnapshot(), animalPhotos: [samplePhoto()] };
+    const snapshot = { ...makeCompactSampleSnapshot(), animalPhotos: [samplePhoto()] };
     renderHub({ snapshot });
     await enableBackupEncryption('correct horse');
 
@@ -690,7 +690,7 @@ describe('encrypted exports and archive guards', () => {
   });
 
   it('refuses to write a backup whose hydrated snapshot lost every animal', async () => {
-    const empty = { ...buildFullPredefinedSampleSnapshot(), animals: [] };
+    const empty = { ...makeCompactSampleSnapshot(), animals: [] };
     renderHub({ onHydrateSnapshotForExport: vi.fn(async () => empty) });
 
     fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));

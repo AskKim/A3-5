@@ -242,6 +242,7 @@ function renderSettings() {
 // jsdom has no layout engine, so the dashboard's highlight effect would throw on scrollIntoView.
 Object.defineProperty(Element.prototype, 'scrollIntoView', {
   configurable: true,
+  writable: true,
   value: vi.fn(),
 });
 

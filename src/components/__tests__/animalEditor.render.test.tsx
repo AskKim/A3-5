@@ -10,10 +10,9 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnimalEditorModal } from '../AnimalEditorModal';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
-import { makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import { makeCompactSampleSnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 
-const snapshot = buildFullPredefinedSampleSnapshot();
+const snapshot = makeCompactSampleSnapshot();
 const speciesProfile = makeSpeciesProfile('Rabbit');
 const subject = snapshot.animals.find((animal) => animal.species === 'Rabbit');
 

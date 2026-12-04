@@ -26,7 +26,7 @@ import type {
   SpeciesProfile,
 } from '../../domain/models';
 import { todayDateIso } from '../../domain/models';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 
 vi.mock('../SchedulerGantt', () => ({
   SchedulerGantt: ({
@@ -45,10 +45,11 @@ vi.mock('../SchedulerGantt', () => ({
 // jsdom has no layout engine, so the highlight effect would throw on scrollIntoView.
 Object.defineProperty(Element.prototype, 'scrollIntoView', {
   configurable: true,
+  writable: true,
   value: vi.fn(),
 });
 
-const snapshot = buildFullPredefinedSampleSnapshot();
+const snapshot = makeCompactSampleSnapshot();
 const baseActiveData = activeDataFrom(snapshot, snapshot.speciesProfiles[0].name);
 const species = baseActiveData.speciesProfile;
 const speciesKey = species.name.trim().toLowerCase();

@@ -14,7 +14,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BUILTIN_NON_NATIVE_EXPORTERS } from '../../domain/exporters/registry';
 import { analyzeWorkspaceDataHealth } from '../../domain/dataHealthCheck';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { SyncConflictSliceProvider } from '../../hooks/workspaceStore/syncConflictSlice';
 import { VaultSliceProvider } from '../../hooks/workspaceStore/vaultSlice';
 import { SyncStateSliceProvider } from '../../hooks/workspaceStore/syncStateSlice';
@@ -88,7 +88,7 @@ function installLocalStorageShim() {
 
 function renderHub(overrides: Partial<React.ComponentProps<typeof ImportExportHubScreen>> = {}) {
   installLocalStorageShim();
-  const snapshot = buildFullPredefinedSampleSnapshot();
+  const snapshot = makeCompactSampleSnapshot();
   return render(
     <SyncConflictSliceProvider
       syncConflicts={[]}
@@ -178,7 +178,7 @@ describe('ImportExportHubScreen backup & export workspaces', () => {
 
   it('executes the CSV exporter end to end and hands the file to the download layer', async () => {
     renderHub();
-    const snapshot = buildFullPredefinedSampleSnapshot();
+    const snapshot = makeCompactSampleSnapshot();
     const sampleAnimal = snapshot.animals[0];
     const csvCard = screen.getByRole('heading', { name: /Herd Roster Spreadsheet/i }).closest('article');
     expect(csvCard).not.toBeNull();
@@ -436,7 +436,7 @@ function renderDiagnostics(
   overrides: Partial<React.ComponentProps<typeof DiagnosticsAndSupportPanel>> = {}
 ) {
   installLocalStorageShim();
-  const snapshot = buildFullPredefinedSampleSnapshot();
+  const snapshot = makeCompactSampleSnapshot();
   return render(
     <DiagnosticsAndSupportPanel
       snapshot={snapshot}
@@ -456,7 +456,7 @@ function renderDiagnostics(
 
 describe('DiagnosticsAndSupportPanel export & repair entry points', () => {
   it('runs the database health scan and renders the all-clear verdict', async () => {
-    const snapshot = buildFullPredefinedSampleSnapshot();
+    const snapshot = makeCompactSampleSnapshot();
     const onScanDatabaseHealth = vi.fn(() => analyzeWorkspaceDataHealth(snapshot));
     renderDiagnostics({ snapshot, onScanDatabaseHealth });
 

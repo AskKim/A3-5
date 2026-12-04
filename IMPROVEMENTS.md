@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (583)
+## Logged Improvements (584)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2120,7 +2120,7 @@ Status:     active
 Id:         IMP-326
 Why:        Take the two S3 items to a measured decision rather than a half-built change, and leave the numbers where the next run will look.
 Changed:    `vitest.config.ts`, `docs/plans/handoff-repo-ergonomics.yaml`, `IMPROVEMENTS.md`
-Status:     active
+Status:     superseded by IMP-619
 
 ## 2026-11-30 — Unused Exports Dropped From the Thirteen Modules That Held the Most
 Id:         IMP-327
@@ -2459,7 +2459,7 @@ Status:     active
 Id:         IMP-392
 Why:        `npm run verify` had grown past what a five-minute shell runs comfortably — the gates half is seconds, but the coverage half alone approached the cap — and the fast half of the split could be reported as a full pass.…
 Changed:    `vitest.config.ts`, `src/domain/improvements/prose/imp-392.ts`, `EXTRACTION_INVENTORY.md`
-Status:     active
+Status:     superseded by IMP-619
 
 ## 2026-12-01 — Settings Gets A Store-Facade Builder Like The Other Three Screens
 Id:         IMP-393
@@ -3693,4 +3693,11 @@ Id:         IMP-618
 Why:        Freebuff got its own platform rule file beside the three binding documents. It had to add the runner's rules, not replace them — and two lines had quietly drifted into contradicting the ruleset and dropping the handoff status line, which…
 Changed:    `FREEBUFF.md`, `docs/agent/AGENT_READING_MAP.md`, `src/domain/improvements/claims/IMP-618.json`, `src/domain/improvements/entries/imp-618.ts`, `src/domain/improvements/prose/imp-618.ts`, `src/domain/improvements/rationales.ts`
 Rejected:   Copying the whole Startup Check from `GEMINI.md` would have added a second long rule block to a 9.9 KB carrier and still left the route accounting short; only the missing clauses moved.
+Status:     active
+
+## 2026-12-04 — Partitioned Vitest Projects, Compact Fixtures, and Direct tsx Cut verify:coverage Time
+Id:         IMP-619
+Why:        Make `npm run verify:coverage` substantially faster on both local 2-core VMs and 4-core CI runners without skipping tests, narrowing coverage, lowering thresholds, or loosening isolation for stateful suites.
+Changed:    `vitest.config.ts`, `src/domain/__tests__/testFixtures.ts`, `src/components/__tests__/support/hubFixture.tsx`, `src/domain/__tests__/gateScriptsFailClosed.test.ts`, `src/components/__tests__/diagnosticsAndSupportPanel.deep.render.test.tsx`, `src/components/__tests__/herdRegistry.render.test.tsx`, `src/domain/improvements/claims/IMP-619.json`, `src/domain/improvements/entries/imp-619.ts`, `src/domain/improvements/prose/imp-619.ts`, `src/domain/improvements/rationales.ts`
+Rejected:   Flat --no-isolate leaked module state across 81 tests and respawned jsdom/node workers, --pool=threads broke timezone mutation in date-parsing tests, and --pool=vmForks slowed React/jsdom suites.
 Status:     active

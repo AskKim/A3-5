@@ -18,8 +18,7 @@ import { PedigreeScreen } from '../PedigreeScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { Animal, AnimalPhoto, PedigreeGenerationDepth, WorkspaceSnapshot } from '../../domain/models';
 import type { AnimalConflictSummary } from '../../domain/animalConflicts';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
-import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import { makeCompactSampleSnapshot, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 
 const pdfActions = vi.hoisted(() => ({
@@ -33,7 +32,7 @@ vi.mock('../FounderAndHeritabilityPanel', () => ({
   FounderAndHeritabilityPanel: () => <div data-testid="founder-panel-stub" />,
 }));
 
-const snapshot = buildFullPredefinedSampleSnapshot();
+const snapshot = makeCompactSampleSnapshot();
 const speciesProfile = snapshot.speciesProfiles[0];
 const templates = snapshot.animals.filter((animal) => animal.species === speciesProfile.name);
 if (templates.length < 4) throw new Error('sample workspace needs four animals for this suite');

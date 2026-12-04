@@ -28,7 +28,7 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BackgroundPausedError } from '../../storage/backgroundFreezeCoordinator';
 import type { Animal } from '../../domain/models';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { emitAsyncErrorToast, logDiagnosticEvent } from '../../storage/crashLogger';
 import { useWorkspaceStore } from '../useWorkspaceStore';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
@@ -54,7 +54,7 @@ afterEach(() => {
 });
 
 async function bootedStore(failWith: unknown) {
-  const adapter = createMemoryStorageAdapter(buildFullPredefinedSampleSnapshot());
+  const adapter = createMemoryStorageAdapter(makeCompactSampleSnapshot());
   const view = renderHook(() => useWorkspaceStore({ storageAdapter: adapter }));
   await waitFor(() => expect(view.result.current.isLoading).toBe(false), { timeout: 10_000 });
   await waitFor(() => expect(view.result.current.snapshot).not.toBeNull(), { timeout: 10_000 });
@@ -139,7 +139,7 @@ describe('the heap monitor', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     (performance as MemoryPerformance).memory = { usedJSHeapSize: 850, jsHeapSizeLimit: 1000 };
     const intervalSpy = vi.spyOn(globalThis, 'setInterval');
-    const adapter = createMemoryStorageAdapter(buildFullPredefinedSampleSnapshot());
+    const adapter = createMemoryStorageAdapter(makeCompactSampleSnapshot());
     renderHook(() => useWorkspaceStore({ storageAdapter: adapter }));
 
     await waitFor(() => expect(intervalSpy).toHaveBeenCalled());
@@ -155,7 +155,7 @@ describe('the heap monitor', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     (performance as MemoryPerformance).memory = { usedJSHeapSize: 400, jsHeapSizeLimit: 1000 };
     const intervalSpy = vi.spyOn(globalThis, 'setInterval');
-    const adapter = createMemoryStorageAdapter(buildFullPredefinedSampleSnapshot());
+    const adapter = createMemoryStorageAdapter(makeCompactSampleSnapshot());
     renderHook(() => useWorkspaceStore({ storageAdapter: adapter }));
 
     await waitFor(() => expect(intervalSpy).toHaveBeenCalled());

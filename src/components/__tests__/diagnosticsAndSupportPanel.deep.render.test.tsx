@@ -14,7 +14,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IPlatformBridge } from '@engine/bridge';
 import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import type { HealthReport } from '../../domain/dataHealthCheck';
 import type { PhotoStorageFootprintReport } from '../../domain/photoMaintenance';
 import { DEVICE_CAPABILITY_TIERS } from '../../domain/deviceCapability';
@@ -35,6 +35,66 @@ import type {
   StorageProtectionStatus,
 } from '../../app/ports/storageProtection';
 import { DiagnosticsAndSupportPanel } from '../DiagnosticsAndSupportPanel';
+
+vi.mock('../../domain/improvementRegistry', () => {
+  const entries = [
+    {
+      id: 'IMP-001',
+      title: 'Alpha 2 baseline invariant',
+      category: 'stability-pwa' as const,
+      release: 'alpha-2' as const,
+      source: 'session' as const,
+      files: ['src/App.tsx'],
+      invariants: [],
+    },
+    {
+      id: 'IMP-100',
+      title: 'Alpha 3 modularity boundary',
+      category: 'ci-tooling' as const,
+      release: 'alpha-3' as const,
+      source: 'session' as const,
+      decidedOn: '2026-11-28',
+      files: ['src/domain/models.ts'],
+      invariants: [],
+    },
+    {
+      id: 'IMP-300',
+      title: 'Post-alpha verification speedup',
+      category: 'ci-tooling' as const,
+      release: 'post-alpha.3' as const,
+      source: 'session' as const,
+      decidedOn: '2026-12-01',
+      files: ['vitest.config.ts'],
+      invariants: [],
+    },
+  ];
+  const prose = {
+    'IMP-001': { summary: 'Baseline stability.', userIntent: 'Boot safely.', restorePlaybook: ['Check App.tsx'] },
+    'IMP-100': { summary: 'Modular boundary.', userIntent: 'Keep layers pure.', restorePlaybook: ['Run verify:layers'] },
+    'IMP-300': { summary: 'Test speedups.', userIntent: 'Keep verification fast.', restorePlaybook: ['Run verify:coverage'] },
+  };
+  return {
+    IMPROVEMENTS_REGISTRY: entries,
+    IMPROVEMENT_CATEGORY_LABELS: {
+      'backup-safety': 'Backups & Safety',
+      'alerts-home': 'Home & Alerts',
+      'species-ux': 'Species & Herd UX',
+      'stability-pwa': 'Stability & Mobile PWA',
+      'ci-tooling': 'CI & Tooling',
+      'diagnostics-sync': 'Diagnostics & Sync',
+      'workflow-polish': 'Workflow & UI Polish',
+    },
+    IMPROVEMENT_RELEASE_LABELS: { 'alpha-2': 'Alpha 2', 'alpha-3': 'Alpha 3' },
+    getImprovementRelease: (entry: { release?: string }) => entry.release ?? 'alpha-3',
+    loadImprovementsProse: async () => prose,
+    formatImprovementsMarkdown: () => '# Tracked Improvements\n\n- IMP-001\n- IMP-100\n- IMP-300\n',
+    buildImprovementsRecoveryJson: () => JSON.stringify({ entries }),
+  };
+});
+
+vi.mock('../../domain/improvements/rationales', () => ({
+  INVARIANT_RATIONALES: {},
+}));
 
 const mocks = vi.hoisted(() => {
   const state = {
@@ -306,7 +366,7 @@ function animalPhoto(): AnimalPhoto {
 }
 
 function snapshotWith(overrides: Partial<WorkspaceSnapshot> = {}): WorkspaceSnapshot {
-  return { ...buildFullPredefinedSampleSnapshot(), animalPhotos: [animalPhoto()], ...overrides };
+  return { ...makeCompactSampleSnapshot(), animalPhotos: [animalPhoto()], ...overrides };
 }
 
 const healthyReport: HealthReport = {

@@ -20,9 +20,11 @@ const scratchRepo = (): string => {
   return dir;
 };
 
+const TSX_BIN = path.join(REPO, 'node_modules', '.bin', 'tsx');
+
 const runGate = (script: string, cwd: string): { code: number; output: string } => {
   try {
-    const output = execFileSync('npx', ['tsx', path.join(REPO, 'scripts', script)], {
+    const output = execFileSync(TSX_BIN, [path.join(REPO, 'scripts', script)], {
       cwd,
       encoding: 'utf8',
       stdio: 'pipe',

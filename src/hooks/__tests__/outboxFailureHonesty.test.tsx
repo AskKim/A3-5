@@ -18,7 +18,7 @@ import 'fake-indexeddb/auto';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Animal } from '../../domain/models';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { setOpfsRootResolverForTest } from '../../storage/opfsStorage';
 import {
   getActiveAsyncErrorToasts,
@@ -43,7 +43,7 @@ afterEach(() => {
 });
 
 function renderStore() {
-  const adapter = createMemoryStorageAdapter(buildFullPredefinedSampleSnapshot());
+  const adapter = createMemoryStorageAdapter(makeCompactSampleSnapshot());
   const view = renderHook(() => useWorkspaceStore({ storageAdapter: adapter }));
   return { adapter, view };
 }

@@ -17,7 +17,7 @@ import {
   buildCompleteBackupZipOffThread,
   resetArchiveWorkerForTests,
 } from '../offThreadWorkerClient';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 
 /** A worker that accepts work and never answers: the shape a wedged archive job has. */
 class SilentWorker {
@@ -41,7 +41,7 @@ describe('background worker timeout settles the job it timed out', () => {
   });
 
   it('rejects the timed-out job with the timeout reason instead of leaving it pending', async () => {
-    const pending = buildCompleteBackupZipOffThread(buildFullPredefinedSampleSnapshot());
+    const pending = buildCompleteBackupZipOffThread(makeCompactSampleSnapshot());
     const settled = expect(pending).rejects.toThrow(
       /Archive operation timed out in background worker/
     );
@@ -50,8 +50,8 @@ describe('background worker timeout settles the job it timed out', () => {
   });
 
   it('rejects every job in flight when one of them times out', async () => {
-    const first = buildCompleteBackupZipOffThread(buildFullPredefinedSampleSnapshot());
-    const second = buildCompleteBackupZipOffThread(buildFullPredefinedSampleSnapshot());
+    const first = buildCompleteBackupZipOffThread(makeCompactSampleSnapshot());
+    const second = buildCompleteBackupZipOffThread(makeCompactSampleSnapshot());
     const both = Promise.allSettled([first, second]);
     await vi.advanceTimersByTimeAsync(90_001);
     const results = await both;

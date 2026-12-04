@@ -10,7 +10,7 @@ import {
   OVERSIZED_PHOTO_BYTES_THRESHOLD,
   pruneFullResPayloadsFromSnapshotPure,
 } from '../../domain/photoMaintenance';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import {
   buildCompleteBackupZipArchive,
   buildPhotosOnlyZipArchive,
@@ -43,7 +43,7 @@ import {
 } from '../offThreadWorkerClient';
 
 function makeTestSnapshot(): WorkspaceSnapshot {
-  const sample = buildFullPredefinedSampleSnapshot();
+  const sample = makeCompactSampleSnapshot();
   const settings = sample.settings;
   const rabbitPhoto: AnimalPhoto = {
     id: 'photo-rabbit-1',

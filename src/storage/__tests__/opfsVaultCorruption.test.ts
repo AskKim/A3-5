@@ -8,7 +8,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import {
   clearPriorUseSentinel,
   detectReturningUserWipedStorage,
@@ -95,7 +95,7 @@ describe('OPFS vault corrupt-backup handling', () => {
     const opfs = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => opfs.rootHandle);
 
-    const saved = await saveOpfsVaultBackup(buildFullPredefinedSampleSnapshot(), {
+    const saved = await saveOpfsVaultBackup(makeCompactSampleSnapshot(), {
       kind: 'manual',
       policyOverride: { compressVaultBackups: false },
     });
@@ -121,7 +121,7 @@ describe('wiped-storage detection after eviction', () => {
     const opfs = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => opfs.rootHandle);
     // Sample rows use testing IDs, so onboarding is what makes the workspace count as real use.
-    const snapshot = buildFullPredefinedSampleSnapshot();
+    const snapshot = makeCompactSampleSnapshot();
     snapshot.settings.workspaceNameOnboarded = true;
     markPriorUseSentinelFromSnapshot(snapshot);
 
@@ -135,8 +135,8 @@ describe('wiped-storage detection after eviction', () => {
     installLocalStorageShim();
     const opfs = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => opfs.rootHandle);
-    markPriorUseSentinelFromSnapshot(buildFullPredefinedSampleSnapshot());
-    const saved = await saveOpfsVaultBackup(buildFullPredefinedSampleSnapshot(), {
+    markPriorUseSentinelFromSnapshot(makeCompactSampleSnapshot());
+    const saved = await saveOpfsVaultBackup(makeCompactSampleSnapshot(), {
       kind: 'manual',
       policyOverride: { compressVaultBackups: false },
     });

@@ -20,7 +20,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import type React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SettingsAndSyncScreen } from '../SettingsAndSyncScreen';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import { DEFAULT_CALENDAR_SYNC_SETTINGS, type WorkspaceSnapshot } from '../../domain/models';
 import type { StorageProtectionStatus } from '../../app/ports/storageProtection';
@@ -141,7 +141,7 @@ beforeEach(() => {
 function snapshotWith(
   settingsPatch: Partial<WorkspaceSnapshot['settings']> = {}
 ): WorkspaceSnapshot {
-  const base = buildFullPredefinedSampleSnapshot();
+  const base = makeCompactSampleSnapshot();
   return { ...base, settings: { ...base.settings, ...settingsPatch } };
 }
 

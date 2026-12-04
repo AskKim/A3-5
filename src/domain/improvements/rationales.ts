@@ -2334,7 +2334,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
   'IMP-325#src/storage/localSyncChannels.ts#1':
     'A `getAll()` back into any of the three reads restores the peak the memory audit reported.',
   'IMP-326#vitest.config.ts#1':
-    'The trial result has to survive next to the setting, or the next agent re-runs the same 126-second experiment and ships 16 red files.',
+    'Superseded by IMP-619: keeps `isolate: true` at root while clean files opt into `node-shared`/`jsdom-shared` via `projects:`.',
   'IMP-327#src/domain/cloudAppFolderSync.ts#1':
     'These constants are read only inside their module; re-exporting them puts a knob back on the API that nothing turns.',
   'IMP-327#src/domain/geneticsEngine.ts#1':
@@ -2724,7 +2724,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
   'IMP-389#src/domain/planClaims.ts#1':
     'The repair is one pure rule, so the CLI, the hook and the gate cannot disagree about which half wins; deleting it makes the marker writable by two chats again.',
   'IMP-392#vitest.config.ts#1':
-    'Deleting the line silently returns the suite to the one worker vitest picks from the core count on a two-core machine, which is the 275s run this replaced.',
+    'Superseded by IMP-619: keeps `Math.min(4, Math.max(2, availableParallelism()))` so 2-core VMs run 2 workers and 4-core CI runners use all 4 cores.',
   'IMP-392#vitest.config.ts#2':
     'The faster worker count is only safe while each test file still gets its own module world; turning isolation off to win more seconds fails 16 files on shared state.',
   'IMP-393#src/components/__tests__/settingsScreenStoreProps.test.tsx#1':
@@ -4114,4 +4114,8 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The refusal has to sit in the writer, because the component already warns and saves anyway — the domain call is the only place that sees both the edit and the existing map.',
   'IMP-612#src/domain/__tests__/calendarImportSettings.test.ts#1':
     'The test writes a v1-shaped map and saves a code held by the other species, which is the exact pair a keeper hits when a restored backup and the species page disagree on spelling.',
+  'IMP-619#vitest.config.ts#1':
+    'Partitioning into `node-shared`, `jsdom-shared`, `node-isolated`, and `jsdom-isolated` removes environment teardown churn without loosening isolation for stateful suites, while `maxWorkers` lets 4-core CI use all four cores.',
+  'IMP-619#src/domain/__tests__/testFixtures.ts#1':
+    'Reusing `makeCompactSampleSnapshot()` avoids constructing 1,988 records per test in suites that do not test dataset scale, preserving coverage while cutting jsdom/storage setup overhead.',
 };

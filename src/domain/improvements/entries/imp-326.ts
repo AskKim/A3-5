@@ -19,12 +19,14 @@ export const IMP_326: ImprovementEntry = {
     'docs/plans/handoff-repo-ergonomics.yaml',
     'IMPROVEMENTS.md',
   ],
+  decidedOn: '2026-11-30',
+  status: 'superseded',
+  supersededBy: 'IMP-619',
   invariants: [
     {
       filePath: 'vitest.config.ts',
-      requiredSubstrings: ['isolate: true', 'S3b trial measured'],
+      requiredSubstrings: ['isolate: true', 'projects:'],
     },
   ],
-  decidedOn: '2026-11-30',
   claimToken: 'd59ec05a-0a2e-458a-8a41-63a44c6806ca',
 };

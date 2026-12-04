@@ -53,7 +53,7 @@ vi.mock('../opfsTempStream', () => ({
 
 import '../archiveAndImport.worker';
 import type { ArchiveWorkerResponse } from '../archiveAndImport.worker';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 
 interface WorkerTestScope {
   onmessage: ((event: { data: unknown }) => void) | null;
@@ -62,7 +62,7 @@ interface WorkerTestScope {
 
 const scope = self as unknown as WorkerTestScope;
 const posted: { message: ArchiveWorkerResponse; transfer: Transferable[] | undefined }[] = [];
-const snapshot = buildFullPredefinedSampleSnapshot();
+const snapshot = makeCompactSampleSnapshot();
 
 async function send(data: unknown) {
   const before = posted.length;

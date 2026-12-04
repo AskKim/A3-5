@@ -28,7 +28,7 @@ import {
   shouldCreateMonthlyOpfsBackup,
   shouldRunExportCanary,
 } from '../../storage/opfsStorage';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { useIdleMaintenance, type IdleMaintenanceDeps } from '../workspaceStore/useIdleMaintenance';
 
@@ -63,7 +63,7 @@ type IdleWindow = {
 };
 
 function realSnapshot(): WorkspaceSnapshot {
-  const base = buildFullPredefinedSampleSnapshot();
+  const base = makeCompactSampleSnapshot();
   const animal = base.animals[0];
   return {
     ...base,
@@ -253,7 +253,7 @@ describe('the idle maintenance effect', () => {
   });
 
   it('skips the monthly backup for a workspace that still holds only sample data', async () => {
-    const sampleOnly: WorkspaceSnapshot = buildFullPredefinedSampleSnapshot();
+    const sampleOnly: WorkspaceSnapshot = makeCompactSampleSnapshot();
     mountIdle({ snapshotRef: { current: sampleOnly } });
 
     await act(async () => {

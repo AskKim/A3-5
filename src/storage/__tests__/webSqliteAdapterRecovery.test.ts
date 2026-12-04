@@ -18,8 +18,11 @@
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { WorkspaceSnapshot } from '../../domain/models';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
-import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import {
+  makeAnimal,
+  makeCompactSampleSnapshot,
+  makeEmptySnapshot,
+} from '../../domain/__tests__/testFixtures';
 
 vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
   default: path.resolve(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm'),
@@ -204,7 +207,7 @@ describe('WebSqliteAdapter startup recovery', () => {
   it('recovers a corrupted primary file from the mirror and explains it to the owner', async () => {
     const kv = installInMemoryIdb();
     const first = await bootEmpty(kv, 'recovery-tab-1');
-    await first.replaceSnapshot(buildFullPredefinedSampleSnapshot());
+    await first.replaceSnapshot(makeCompactSampleSnapshot());
     const seeded = await first.loadSnapshot();
 
     kv.set(IDB_PRIMARY_KEY, JUNK_BYTES);
@@ -288,7 +291,7 @@ describe('WebSqliteAdapter cross-tab and reset transitions', () => {
     const stale = await bootEmpty(kv, 'recovery-tab-9');
     const writer = new WebSqliteAdapter('recovery-tab-10');
     await writer.initialize();
-    await writer.replaceSnapshot(buildFullPredefinedSampleSnapshot());
+    await writer.replaceSnapshot(makeCompactSampleSnapshot());
     const writerSnapshot = await writer.loadSnapshot();
     await writer.saveSettings({ ...writerSnapshot.settings, workspaceName: 'Mirror Only Farm' });
 

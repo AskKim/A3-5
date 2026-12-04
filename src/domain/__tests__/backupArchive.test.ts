@@ -10,10 +10,10 @@ import {
   type BackupPhotoManifestEntry,
 } from '../backupArchive';
 import { AnimalPhoto, WorkspaceSnapshot } from '../models';
-import { buildFullPredefinedSampleSnapshot } from '../sampleData';
 import { exportWorkspaceBackupJson } from '../syncAndExports';
 import {
   makeAnimal,
+  makeCompactSampleSnapshot,
   makeEmptySnapshot,
   makeSettings,
   makeSpeciesProfile,
@@ -103,7 +103,7 @@ async function collectStream(
 
 describe('backupArchive — species-scoped and streamed archives', () => {
   it('builds a species-scoped archive that carries only that species and its single binder', () => {
-    const snapshot = buildFullPredefinedSampleSnapshot();
+    const snapshot = makeCompactSampleSnapshot();
     const rabbitCages = snapshot.cages.filter((cage) => cage.species === 'Rabbit');
     expect(rabbitCages.length).toBeGreaterThan(0);
 
@@ -153,7 +153,7 @@ describe('backupArchive — species-scoped and streamed archives', () => {
   });
 
   it('stamps an explicit backup reason into the scoped archive instead of the default one', () => {
-    const snapshot = buildFullPredefinedSampleSnapshot();
+    const snapshot = makeCompactSampleSnapshot();
     const archive = buildCompleteBackupZipArchive(snapshot, 'Sheep', {
       backupScope: 'species',
       backupReason: 'pre-remove-species',
@@ -168,7 +168,7 @@ describe('backupArchive — species-scoped and streamed archives', () => {
   });
 
   it('streams a species-scoped archive whose chunks reassemble into the same backup', async () => {
-    const snapshot = buildFullPredefinedSampleSnapshot();
+    const snapshot = makeCompactSampleSnapshot();
     const collected = await collectStream((onChunk) =>
       streamCompleteBackupZipArchive(snapshot, onChunk, 'Rabbit')
     );

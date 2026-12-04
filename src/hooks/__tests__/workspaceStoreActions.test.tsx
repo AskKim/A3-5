@@ -11,12 +11,11 @@
 import 'fake-indexeddb/auto';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { parseWorkspaceBackupJson } from '../../domain/syncAndExports';
 import { setOpfsRootResolverForTest } from '../../storage/opfsStorage';
 import { useWorkspaceStore } from '../useWorkspaceStore';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
-import { makeSettings } from '../../domain/__tests__/testFixtures';
+import { makeCompactSampleSnapshot, makeSettings } from '../../domain/__tests__/testFixtures';
 import type { WorkspaceSnapshot } from '../../domain/models';
 
 type Timestamped = { id: string; createdAt: string; updatedAt: string };
@@ -58,7 +57,7 @@ function crmSeed(): WorkspaceSnapshot {
 }
 
 async function bootStore() {
-  const sample = buildFullPredefinedSampleSnapshot();
+  const sample = makeCompactSampleSnapshot();
   const crm = crmSeed();
   const snapshot: WorkspaceSnapshot = {
     ...sample,

@@ -15,7 +15,7 @@ import 'fake-indexeddb/auto';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Animal } from '../../domain/models';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
 import { useWorkspaceStore } from '../useWorkspaceStore';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
@@ -47,7 +47,7 @@ afterEach(() => {
 });
 
 async function bootedStore(failWith: unknown) {
-  const adapter = createMemoryStorageAdapter(buildFullPredefinedSampleSnapshot());
+  const adapter = createMemoryStorageAdapter(makeCompactSampleSnapshot());
   const view = renderHook(() => useWorkspaceStore({ storageAdapter: adapter }));
   await waitFor(() => expect(view.result.current.isLoading).toBe(false), { timeout: 10_000 });
   await waitFor(() => expect(view.result.current.snapshot).not.toBeNull(), { timeout: 10_000 });
@@ -110,7 +110,7 @@ describe('reportPersistenceFailure — the real reporter', () => {
   });
 
   it('keeps the local write when the background cloud scheduler throws', async () => {
-    const adapter = createMemoryStorageAdapter(buildFullPredefinedSampleSnapshot());
+    const adapter = createMemoryStorageAdapter(makeCompactSampleSnapshot());
     const view = renderHook(() => useWorkspaceStore({ storageAdapter: adapter }));
     await waitFor(() => expect(view.result.current.isLoading).toBe(false), { timeout: 10_000 });
     await waitFor(() => expect(view.result.current.snapshot).not.toBeNull(), { timeout: 10_000 });
