@@ -4,23 +4,32 @@
 # ==============================================================================
 # PIECE 3 OF 3: BRING AI STUDIO CHANGES BACK INTO ASK-KIM/PEDIGREE (VIA PR)
 # ==============================================================================
-# WHY THIS EXISTS:
-#   Your dev repo is missing tests, docs, scripts, and 1,379 improvements files.
-#   If you merged the dev repo directly into Pedigree, GitHub would delete all of those!
-#   Instead, this workflow grabs ONLY the app code you changed in AI Studio and opens
-#   a safe Pull Request on AskKim/Pedigree without deleting anything.
+# WHY THIS OPENS A PULL REQUEST (AND DOES NOT PUSH STRAIGHT TO `main`):
+#   1. Your dev repo is missing tests, docs, scripts, and 1,379 improvements files.
+#      Merging the dev repo directly into Pedigree would delete all of those!
+#      Instead, this workflow grabs ONLY the app code you changed in AI Studio and puts
+#      it on a temporary branch (`sync/from-ai-studio`) in AskKim/Pedigree.
+#   2. `AskKim/Pedigree` `main` is protected and requires CI checks to pass first.
+#      Opening a Pull Request lets GitHub run the full test suite before anything
+#      touches `main`.
 #
 # PREREQUISITES:
 #   Uses the same `DEV_REPO_PUSH_TOKEN` secret you already created in Piece 2
 #   (and `DEFAULT_DEV_REPO` below if you want to save your dev repo name).
 #
-# HOW TO USE IT WHEN YOU FINISH WORKING IN AI STUDIO:
+# STEP-BY-STEP: HOW TO BRING CHANGES BACK & MERGE THE PULL REQUEST:
 #   1. Make sure your AI Studio changes are committed/pushed to `main` in your dev repo.
-#   2. Open AskKim/Pedigree on github.com -> click the "Actions" tab.
+#   2. Open AskKim/Pedigree on github.com -> click the "Actions" tab at the top.
 #   3. Left sidebar: click "AI Studio — Sync Dev Repo Changes Back (PR)".
 #   4. Click "Run workflow" -> type your dev repo name (if not set below) -> click green "Run workflow".
-#   5. Once it turns green, click the "Pull requests" tab at the top of AskKim/Pedigree.
-#   6. Open the PR titled "Sync AI Studio changes from...", wait for checks to pass, and click "Merge pull request".
+#   5. Wait ~30 seconds for the green checkmark.
+#   6. Click the "Pull requests" tab at the top of AskKim/Pedigree.
+#   7. Click the Pull Request titled "Sync AI Studio changes from...".
+#   8. Scroll down to the checks box at the bottom and wait for the green checkmarks.
+#      (If a check fails because tests or `IMPROVEMENTS.md` need updating for your new code,
+#       have an agent in AskKim/Pedigree update the `sync/from-ai-studio` branch before merging.)
+#   9. Once all required checks are green, click the green "Merge pull request" button.
+#  10. Click "Confirm merge" (you can then click "Delete branch" to tidy up `sync/from-ai-studio`).
 # ==============================================================================
 
 name: AI Studio — Sync Dev Repo Changes Back (PR)
