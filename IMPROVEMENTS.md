@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (586)
+## Logged Improvements (587)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3713,4 +3713,10 @@ Status:     active
 Id:         IMP-621
 Why:        Eliminate silent rule truncation on Antigravity (24,000 B) and Freebuff/Codex (32 KiB) and stop duplicating core rules across 10 hand-maintained carrier files by making platform carriers generated and merge-safe.
 Changed:    `AGENTS.md`, `GEMINI.md`, `FREEBUFF.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules`, `.roorules`, `.roo/rules/project.md`, `.gitattributes`, `package.json`, `docs/README.md`, `docs/RECEIPTS_SKILL.md`, `docs/agent/README.md`, `docs/agent/AGENT_READING_MAP.md`, `docs/agent/FULL_SWEEP_RUNBOOK.md`, `docs/agent/AI_STUDIO_FAST_BOOT.md`, `docs/agent/RULE_DETAILS.md`, `docs/agent/CORE_DIGEST.md`, `docs/agent/platforms/freebuff.md`, `docs/agent/platforms/gemini.md`, `docs/agent/platforms/claude.md`, `docs/agent/platforms/copilot.md`, `docs/agent/platforms/cursor.md`, `docs/agent/platforms/windsurf.md`, `docs/agent/platforms/cline.md`, `docs/agent/platforms/roo.md`, `scripts/README.md`, `scripts/regen-agent-config.ts`, `scripts/verify-agent-config.ts`, `scripts/verify-sweep-parity.ts`, `scripts/agent-rules.ts`, `scripts/merge-integrity.json`, `scripts/post-git-merge.sh`, `scripts/pre-merge-check.ts`, `src/domain/__tests__/postGitMergeHook.test.ts`, `src/domain/__tests__/regenAgentConfig.test.ts`, `src/domain/improvements/claims/IMP-621.json`, `src/domain/improvements/entries/imp-621.ts`, `src/domain/improvements/prose/imp-621.ts`, `src/domain/improvements/rationales.ts`
+Status:     active
+
+## 2026-12-04 — Single-Writer queue-* GitHub Actions Merge Train, Parallel Pre-Merge Gates, and Auto-Claim
+Id:         IMP-622
+Why:        Eliminate multi-agent landing collisions, O(N^2) retry loops, and merge data loss by making one deterministic GitHub Actions workflow (`land-queue.yml`) the sole writer to `main`.
+Changed:    `scripts/pre-merge-check.ts`, `scripts/registry-entries.ts`, `scripts/merge-train.ts`, `.github/workflows/land-queue.yml`, `scripts/land.ts`, `src/domain/__tests__/mergeTrain.test.ts`, `AGENTS.md`, `docs/agent/LANDING_WINDOW.md`, `docs/agent/AGENT_READING_MAP.md`, `src/domain/improvements/claims/IMP-622.json`, `src/domain/improvements/entries/imp-622.ts`, `src/domain/improvements/prose/imp-622.ts`, `src/domain/improvements/rationales.ts`
 Status:     active

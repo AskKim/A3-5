@@ -242,20 +242,48 @@ async function mainBranchSha(repo: string): Promise<string> {
  * `--skip-gates`), and the pre-push hook would re-refuse on a `main` that moved mid-wait.
  */
 function pushBranch(repo: string, branch: string, sha: string): void {
-  const secret = token();
-  // The token rides in the URL because this runner has no credential helper; git refuses a
-  // prompt with GIT_TERMINAL_PROMPT=0, and any message below is redacted before it is printed.
-  const remote = `https://x-access-token:${secret}@github.com/${repo}.git`;
+  const secret = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? '';
+  const remote = secret ? `https://x-access-token:${secret}@github.com/${repo}.git` : 'origin';
   try {
     execFileSync('git', ['push', '--quiet', '--no-verify', remote, `${sha}:refs/heads/${branch}`], {
       stdio: ['ignore', 'pipe', 'pipe'],
       env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
     });
   } catch (error) {
-    // git's own refusal is the useful part; it is redacted because the remote carries the token.
+    // git's own refusal is the useful part; redact any token if present.
     const raw = error instanceof Error && 'stderr' in error ? String(error.stderr) : '';
-    const detail = raw.split(secret).join('***').trim().split('\n').slice(-3).join('\n');
+    const detail = (secret ? raw.split(secret).join('***') : raw).trim().split('\n').slice(-3).join('\n');
     fail(1, `could not push ${sha.slice(0, 7)} to ${branch} — nothing was promoted and ${MAIN} is untouched.${detail ? `\n${detail}` : ''}`);
+  }
+}
+
+function remoteBranchExists(branch: string): boolean {
+  const out = git(['ls-remote', '--heads', 'origin', branch]);
+  return out.trim().length > 0;
+}
+
+async function mergeTrainStatus(repo: string, sha: string): Promise<{ state: string; description: string } | null> {
+  try {
+    if (process.env.GH_TOKEN || process.env.GITHUB_TOKEN) {
+      const data = (await api(`/repos/${repo}/commits/${sha}/statuses`)) as {
+        context: string;
+        state: string;
+        description?: string;
+      }[];
+      const match = data.find((s) => s.context === 'merge-train');
+      return match ? { state: match.state, description: match.description ?? '' } : null;
+    }
+    const raw = execFileSync(
+      'gh',
+      ['api', `repos/${repo}/commits/${sha}/statuses`, '--jq', '[.[] | select(.context == "merge-train")][0]'],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
+    ).trim();
+    if (!raw || raw === 'null') return null;
+    const parsed = JSON.parse(raw) as { state?: string; description?: string };
+    return parsed.state ? { state: parsed.state, description: parsed.description ?? '' } : null;
+  } catch {
+    // Status lookup is best-effort; remoteBranchExists and origin/main ancestry remain authoritative.
+    return null;
   }
 }
 
@@ -263,6 +291,8 @@ async function main(): Promise<void> {
   const repo = detectRepo();
   const dryRun = has('--dry-run');
   const skipGates = has('--skip-gates');
+  const direct = has('--direct');
+  const noWait = has('--no-wait');
   // `|` and not `,`: a real check name contains a comma (`Validate Workflows, Protected Folders &
   // Architecture`), so splitting on commas would ask for two checks that do not exist.
   const requireArg = flag('--require');
@@ -272,8 +302,6 @@ async function main(): Promise<void> {
   const timeoutMs = Number(flag('--timeout') ?? DEFAULT_TIMEOUT_MS);
   const sha = flag('--sha') ?? git(['rev-parse', 'HEAD']);
   if (!sha) fail(2, 'cannot read HEAD; commit something first.');
-  // No `/` in the name, for the reason in the header: `branches: ["*"]` does not match it.
-  const branch = flag('--branch') ?? `land-${sha.slice(0, 7)}`;
 
   const dirty = git(['status', '--porcelain']);
   if (dirty) fail(1, `working tree is not clean — commit or discard first:\n${dirty}`);
@@ -282,6 +310,42 @@ async function main(): Promise<void> {
   // state, so the commit looks ordinary and every gate behind it runs on a broken file.
   const marked = conflictMarkers();
   if (marked) fail(1, `these tracked files still contain conflict markers — resolve them first:\n${marked}`);
+
+  if (!direct) {
+    const branch = flag('--branch') ?? `queue-${Date.now()}-${sha.slice(0, 7)}`;
+    const failedBranch = branch.replace(/^queue-/, 'failed-');
+    if (dryRun) {
+      console.log(`[land] dry run — would push ${sha.slice(0, 7)} to refs/heads/${branch} and ${noWait ? 'exit (--no-wait)' : `poll until landed on ${MAIN} or ${failedBranch}`}.`);
+      return;
+    }
+    pushBranch(repo, branch, sha);
+    console.log(`[land] enqueued ${branch} at ${sha.slice(0, 7)}.`);
+    if (noWait) {
+      console.log(`[land] ENQUEUED ${branch} (${sha.slice(0, 7)}) — not waiting (--no-wait).`);
+      return;
+    }
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+      git(['fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main']);
+      if (fastForwardable(sha, 'origin/main')) {
+        const mergeSha = git(['rev-parse', '--short', 'origin/main']);
+        console.log(`[land] LANDED ${mergeSha} on ${MAIN}`);
+        return;
+      }
+      const status = await mergeTrainStatus(repo, sha);
+      const quarantined = remoteBranchExists(failedBranch);
+      if (quarantined || status?.state === 'failure' || status?.state === 'error') {
+        const detail = status?.description ? `${status.description} ` : '';
+        fail(1, `${detail}(preserved branch: ${failedBranch})`);
+      }
+      console.log(`[land] waiting for merge-train on ${branch}...`);
+      await sleep(POLL_INTERVAL_MS);
+    }
+    fail(1, `timed out after ${Math.round(timeoutMs / 1000)}s waiting for ${branch} to land on ${MAIN}`);
+  }
+
+  // No `/` in the name, for the reason in the header: `branches: ["*"]` does not match it.
+  const branch = flag('--branch') ?? `land-${sha.slice(0, 7)}`;
 
   git(['fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main']);
   const remoteMain = git(['rev-parse', '--short', 'origin/main']);

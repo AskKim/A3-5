@@ -63,7 +63,7 @@
  * worktree refused) — a skip is not a pass, and the caller must not read 2 as green. `handoff:sync` runs this with `--no-fetch`
  * when a merge is pending and exits 2 itself when this exits 2.
  */
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -83,6 +83,7 @@ const REQUIRE_TIP = ((): string | undefined => {
 })();
 const KEEP = args.includes('--keep');
 const MERGED = args.includes('--merged');
+const PARALLEL = args.includes('--parallel');
 
 function git(argv: string[]): { status: number; output: string } {
   const result = spawnSync('git', argv, { cwd: ROOT, encoding: 'utf8' });
@@ -384,15 +385,60 @@ try {
   const declared = declaredPackages(path.join(worktree, 'package.json'));
   const failed: { gate: string; detail: string }[] = [];
   const stale: { gate: string; packages: string[] }[] = [];
-  for (const gate of gates) {
-    const [command, ...rest] = gate.split(' ');
-    const result = spawnSync('npm', ['run', command, ...(rest.length ? ['--', ...rest.filter((t) => t !== '--')] : [])], {
-      cwd: worktree,
-      encoding: 'utf8',
-      env: gateEnv,
+
+  const runGate = (gate: string): Promise<{ gate: string; status: number; output: string }> =>
+    new Promise((resolve) => {
+      const [command, ...rest] = gate.split(' ');
+      const npmArgs = ['run', command, ...(rest.length ? ['--', ...rest.filter((t) => t !== '--')] : [])];
+      const child = spawn('npm', npmArgs, { cwd: worktree, env: gateEnv, stdio: ['ignore', 'pipe', 'pipe'] });
+      let output = '';
+      child.stdout.on('data', (chunk: Buffer) => {
+        output += chunk.toString('utf8');
+      });
+      child.stderr.on('data', (chunk: Buffer) => {
+        output += chunk.toString('utf8');
+      });
+      child.on('error', (err) => {
+        resolve({ gate, status: 1, output: `${output}\nError: ${err.message}` });
+      });
+      child.on('close', (code) => {
+        resolve({ gate, status: code ?? 1, output });
+      });
     });
-    const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
-    if ((result.status ?? 1) === 0) {
+
+  const results = new Array<{ gate: string; status: number; output: string }>(gates.length);
+  if (!PARALLEL) {
+    for (let i = 0; i < gates.length; i++) {
+      results[i] = await runGate(gates[i]);
+    }
+  } else {
+    // Keep `lint` and `verify:engine` deterministic before fanning out the independent read-only gates.
+    const DETERMINISTIC = new Set(['lint', 'verify:engine']);
+    const detIndices: number[] = [];
+    const poolIndices: number[] = [];
+    for (let i = 0; i < gates.length; i++) {
+      if (DETERMINISTIC.has(gates[i])) detIndices.push(i);
+      else poolIndices.push(i);
+    }
+    await Promise.all(
+      detIndices.map(async (i) => {
+        results[i] = await runGate(gates[i]);
+      })
+    );
+    let cursor = 0;
+    const workerCount = Math.min(4, Math.max(1, poolIndices.length));
+    await Promise.all(
+      Array.from({ length: workerCount }, async () => {
+        while (cursor < poolIndices.length) {
+          const idx = poolIndices[cursor++];
+          results[idx] = await runGate(gates[idx]);
+        }
+      })
+    );
+  }
+
+  for (const { gate, status, output } of results) {
+    if (status === 0) {
       process.stdout.write(`[pre-merge]   PASS ${gate}\n`);
       continue;
     }

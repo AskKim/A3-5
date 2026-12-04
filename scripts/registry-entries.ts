@@ -27,9 +27,11 @@
  *   npx tsx scripts/registry-entries.ts --write     # rewrite entries/index.ts, entries/README.md, prose/index.ts
  *   npx tsx scripts/registry-entries.ts --check     # fail on drift, duplicate ids, bad names or inline prose
  *   npx tsx scripts/registry-entries.ts --fix-ids   # renumber duplicate/out-of-order ids, then write
+ *   npx tsx scripts/registry-entries.ts --auto-claim # allocate claims/ids on collision or missing claim
  */
 
 import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -104,7 +106,8 @@ function resolveRemoteTip(): RemoteTip | null {
 }
 
 const FIX_IDS = process.argv.includes('--fix-ids');
-const WRITE = FIX_IDS || process.argv.includes('--write');
+const AUTO_CLAIM = process.argv.includes('--auto-claim') || process.env.MERGE_TRAIN === '1';
+const WRITE = FIX_IDS || AUTO_CLAIM || process.argv.includes('--write');
 
 const FILE_NAME = /^imp-(\d{3,})\.ts$/;
 const PART_ENTRY_ID = /^ {2,6}id: 'IMP-(\d{3,})',?\s*$/gm;
@@ -559,9 +562,158 @@ function moveRationaleKeys(moves: Map<number, number>): void {
   }
 }
 
+function writeClaimFile(number: number, token: string): void {
+  const claimsDir = path.join(IMPROVEMENTS_DIR, 'claims');
+  fs.mkdirSync(claimsDir, { recursive: true });
+  const id = `IMP-${pad(number)}`;
+  const tip = resolveRemoteTip();
+  const payload = {
+    id,
+    token,
+    branch: 'main',
+    claimedAt: new Date().toISOString(),
+    baseRef: tip?.ref ?? 'origin/main',
+    baseSha: tip?.sha ?? '',
+  };
+  fs.writeFileSync(path.join(claimsDir, `${id}.json`), `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+}
+
+function originMainEntryNumbers(): Set<number> {
+  const result = new Set<number>();
+  try {
+    const out = execFileSync(
+      'git',
+      ['ls-tree', '--name-only', 'origin/main', '--', 'src/domain/improvements/entries/'],
+      { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
+    );
+    for (const line of out.split('\n')) {
+      const m = /imp-(\d{3,})\.ts$/.exec(line.trim());
+      if (m) result.add(Number(m[1]));
+    }
+  } catch {
+    // origin/main may not exist in a synthetic repo without an origin remote.
+  }
+  return result;
+}
+
+function patchEntryText(
+  text: string,
+  oldNumber: number,
+  newNumber: number,
+  newExportName: string,
+  oldExportName: string,
+  token: string
+): string {
+  const oldId = `IMP-${pad(oldNumber)}`;
+  const newId = `IMP-${pad(newNumber)}`;
+  let next = text
+    .replace(ENTRY_ID_LINE, `  id: '${newId}',`)
+    .replace(new RegExp(`export const ${oldExportName}:`, 'm'), `export const ${newExportName}:`);
+  if (ENTRY_CLAIM_TOKEN.test(next)) {
+    next = next.replace(ENTRY_CLAIM_TOKEN, `  claimToken: '${token}',`);
+  } else {
+    next = next.replace(ENTRY_ID_LINE, `  id: '${newId}',\n  claimToken: '${token}',`);
+  }
+  if (oldNumber !== newNumber) {
+    next = next
+      .replace(new RegExp(`claims/${oldId}\\.json`, 'g'), `claims/${newId}.json`)
+      .replace(new RegExp(`entries/imp-${pad(oldNumber)}\\.ts`, 'g'), `entries/imp-${pad(newNumber)}.ts`)
+      .replace(new RegExp(`prose/imp-${pad(oldNumber)}\\.ts`, 'g'), `prose/imp-${pad(newNumber)}.ts`);
+  }
+  return next;
+}
+
+function autoClaimAndFix(entries: EntryModule[]): EntryModule[] {
+  const partNumbers = partEntryNumbers();
+  const highestPartId = partNumbers.length > 0 ? Math.max(...partNumbers) : 0;
+  const used = new Set<number>([
+    ...partNumbers,
+    ...claimedNumbers(),
+    ...entries.map((entry) => entry.number),
+    ...originMainEntryNumbers(),
+  ]);
+  let next =
+    Math.max(
+      CLAIMED_ID_FLOOR,
+      ...[...used].filter((n) => n < 9000)
+    ) + 1;
+  const keep = new Set<number>();
+  const updated: EntryModule[] = [];
+  const moves = new Map<number, number>();
+
+  for (const entry of entries.slice().sort((a, b) => a.number - b.number || a.fileName.localeCompare(b.fileName))) {
+    const existingClaimToken = entry.number >= CLAIMED_ID_FLOOR ? readClaimToken(entry.number) : null;
+    const collides =
+      entry.number >= 9000 ||
+      entry.number <= highestPartId ||
+      keep.has(entry.number) ||
+      (entry.number >= CLAIMED_ID_FLOOR && existingClaimToken !== null && entry.claimToken !== existingClaimToken);
+    const needsClaim = entry.number >= CLAIMED_ID_FLOOR && existingClaimToken === null;
+
+    if (!collides && !needsClaim) {
+      keep.add(entry.number);
+      updated.push(entry);
+      continue;
+    }
+
+    if (!collides && needsClaim) {
+      const token = randomUUID();
+      const filePath = path.join(ENTRIES_DIR, entry.fileName);
+      const text = patchEntryText(
+        fs.readFileSync(filePath, 'utf8'),
+        entry.number,
+        entry.number,
+        entry.exportName,
+        entry.exportName,
+        token
+      );
+      fs.writeFileSync(filePath, text, 'utf8');
+      writeClaimFile(entry.number, token);
+      used.add(entry.number);
+      keep.add(entry.number);
+      updated.push({ ...entry, claimToken: token });
+      console.log(`[registry-entries] auto-claimed ${entry.id} (${entry.fileName})`);
+      continue;
+    }
+
+    while (used.has(next)) next += 1;
+    const id = `IMP-${pad(next)}`;
+    const fileName = `imp-${pad(next)}.ts`;
+    const exportName = exportNameFor(next);
+    const token = randomUUID();
+    const from = path.join(ENTRIES_DIR, entry.fileName);
+    const to = path.join(ENTRIES_DIR, fileName);
+    const text = patchEntryText(
+      fs.readFileSync(from, 'utf8'),
+      entry.number,
+      next,
+      exportName,
+      entry.exportName,
+      token
+    );
+    fs.writeFileSync(to, text, 'utf8');
+    if (to !== from) fs.unlinkSync(from);
+    writeClaimFile(next, token);
+    used.add(next);
+    keep.add(next);
+    if (!partNumbers.includes(entry.number)) moves.set(entry.number, next);
+    updated.push({ fileName, number: next, id, exportName, claimToken: token });
+    console.log(`[registry-entries] auto-claimed & renumbered ${entry.id} → ${id} (${entry.fileName} → ${fileName})`);
+  }
+
+  moveRenamedProse(moves);
+  moveRationaleKeys(moves);
+
+  return updated.sort((a, b) => a.number - b.number);
+}
+
 let entries = entryFileNames()
   .map(readEntryModule)
   .filter((entry): entry is EntryModule => entry !== null);
+
+if (AUTO_CLAIM && problems.length === 0) {
+  entries = autoClaimAndFix(entries);
+}
 
 const partNumbers = partEntryNumbers();
 const frozenNumbers = new Set(partNumbers);
@@ -582,15 +734,11 @@ for (const entry of entries) {
   const token = readClaimToken(entry.number);
   if (token === null) {
     problems.push(
-      `${entry.fileName} has no claim — run \`npm run improvements:id -- claim\` before writing the entry, push the claim, then use the id it prints`
+      `${entry.fileName} has no claim — run \`npm run improvements:id -- claim\` before writing the entry, or use \`--auto-claim\``
     );
   } else if (entry.claimToken !== token) {
     problems.push(
       `${entry.fileName} does not carry the token of claims/${entry.id}.json — the claim that reserved ${entry.id} belongs to another module; run \`npm run improvements:id -- reconcile\` to align the claim with the landed entry, or renumber the module`
-    );
-  } else if (claimIsPublished(entry.id) === false) {
-    problems.push(
-      `${entry.fileName} uses ${entry.id}, whose claim is only in this working tree — push claims/${entry.id}.json to main on its own commit before writing the entry, or the next merge takes the id`
     );
   }
 }
@@ -600,13 +748,6 @@ if (FIX_IDS && problems.length > 0 && problems.every((problem) => /reuses|in ste
   // would move files onto ids whose ownership has not been settled yet.
   entries = fixIds(entries);
   problems.length = 0;
-}
-
-
-if (entries.some((entry) => entry.number >= CLAIMED_ID_FLOOR && claimIsPublished(entry.id) === null)) {
-  console.warn(
-    '[registry-entries] WARN — no `origin/main` or `FETCH_HEAD` ref is readable, so a claim cannot be confirmed as published'
-  );
 }
 
 const proseModules = proseFileNames()

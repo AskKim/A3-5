@@ -1,0 +1,18 @@
+goal: Implement Spec 2 single-writer queue-* GitHub Actions merge train
+held_by: antigravity-spec2
+status:
+  - [DONE] scripts/pre-merge-check.ts | add --parallel (concurrency 4) for read-only verify:gates
+  - [DONE] scripts/registry-entries.ts | add --auto-claim / MERGE_TRAIN=1 + same-commit claim support
+  - [DONE] scripts/merge-train.ts | FIFO queue-* drain engine with quarantine and strict anti-drop
+  - [DONE] .github/workflows/land-queue.yml | single-writer workflow with app token and fetch-depth 0
+  - [DONE] scripts/land.ts | enqueue queue-<ts>-<sha> and poll until landed or failed-*
+  - [DONE] src/domain/__tests__/mergeTrain.test.ts | synthetic bare-repo tests (FIFO, IMP collision, conflict quarantine, gate fail)
+  - [DONE] AGENTS.md & docs/agent/LANDING_WINDOW.md | update §8 landing docs + regen:agent-config + IMP-622
+  - [TODO] Live Tests A, B, C | run FIFO, IMP collision, and conflict quarantine live probes once MERGE_TRAIN_APP_ID & MERGE_TRAIN_APP_PRIVATE_KEY are set
+constraints:
+  - Zero -s ours / -X ours on non-regeneratedPaths; abort & quarantine real conflicts to failed-<id>
+  - Never delete unlanded queue-<id> before confirming ancestor of origin/main or creating failed-<id>
+  - Never touch release, deploy-pages.yml, release.yml, tags, or Pages settings
+  - Stop before Live Tests A-C if MERGE_TRAIN_APP_ID / MERGE_TRAIN_APP_PRIVATE_KEY are missing
+verified: tsc=pass | test=pass | build=pass
+next_action: Owner configures askkim-merge-train GitHub App + MERGE_TRAIN_APP_ID / MERGE_TRAIN_APP_PRIVATE_KEY secrets, then run Live Tests A-C

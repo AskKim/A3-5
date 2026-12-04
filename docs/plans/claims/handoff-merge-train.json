@@ -1,0 +1,9 @@
+{
+  "plan": "handoff-merge-train",
+  "label": "antigravity-spec2",
+  "kind": "project",
+  "claimedAt": "2026-12-04T17:44:50Z",
+  "heartbeatAt": "2026-12-04T17:44:50Z",
+  "branch": "main",
+  "baseSha": "d12b4c36c167553a5da41398301f87d5c99ea2b4"
+}

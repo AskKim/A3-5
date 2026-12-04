@@ -14,6 +14,16 @@
 
 import type { ImprovementRationaleMap } from './types';
 export const INVARIANT_RATIONALES: Record<string, string> = {
+  'IMP-622#scripts/pre-merge-check.ts#1':
+    'Keeps bounded-parallel gate execution (--parallel) intact so the merge train completes verify:gates within the 40s window without weakening exit codes or deterministic reporting.',
+  'IMP-622#scripts/registry-entries.ts#1':
+    'Keeps --auto-claim and MERGE_TRAIN=1 auto-renumbering intact so concurrent branches colliding on IMP-NNN are resolved deterministically during merge-train draining.',
+  'IMP-622#scripts/merge-train.ts#1':
+    'Pins the FIFO drainQueue engine, failed-* quarantine naming, and merge-integrity.json regeneratedPaths lookup so real conflicts are never silently overwritten.',
+  'IMP-622#.github/workflows/land-queue.yml#1':
+    'Keeps the single-writer queue-* workflow serialized (cancel-in-progress: false) with full git history (fetch-depth: 0) required by verify:merge-integrity.',
+  'IMP-622#scripts/land.ts#1':
+    'Keeps npm run land enqueuing queue-<ts>-<sha> and polling merge-train status by default.',
   'IMP-621#scripts/regen-agent-config.ts#1':
     'Pins the 24,000 B AGENTS.md cap, 6,000 B digest-carrier cap, and renderAll entrypoint so generated carriers cannot grow past platform truncation limits or drift from their single-source inputs.',
   'IMP-621#scripts/verify-agent-config.ts#1':
