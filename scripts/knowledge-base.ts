@@ -61,6 +61,7 @@ const CHAPTERS = [
 const DEPENDENCY_PURPOSE: Readonly<Record<string, string>> = {
   '@tailwindcss/vite': 'Tailwind CSS v4 as a Vite plugin: the utility classes every screen uses, with no PostCSS config to maintain.',
   '@vitejs/plugin-react': 'JSX transform and the React refresh runtime for `npm run dev`; production builds use the same transform.',
+  oxlint: 'Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API.',
   fflate: 'ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker).',
   'lucide-react': 'The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light.',
   react: 'The UI runtime. The web app is React and must stay React (AGENTS.md §2).',

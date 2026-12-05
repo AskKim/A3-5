@@ -132,6 +132,9 @@ jobs:
       - name: Run TypeScript typecheck (lint)
         run: npm run lint
 
+      - name: Run JS/TS code linter (oxlint)
+        run: npm run lint:code
+
       - name: Build production bundle (root path)
         env:
           NODE_ENV: production

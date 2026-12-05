@@ -116,7 +116,7 @@ claim to be current.
 - **Source files:** 570 TypeScript/TSX/CSS files, 214,166 lines.
 - **Tests:** 476 test files, 120,585 lines, run by Vitest.
 - **Module split:** 570 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 499 content-specific modules.
-- **npm scripts:** 76 declared in `package.json`.
+- **npm scripts:** 77 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -976,9 +976,10 @@ explains every gate in one table. This chapter explains how the pieces fit and w
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently chains 33 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently chains 34 commands:
 
 - `npm run lint`
+- `npm run lint:code`
 - `npm run verify:naming`
 - `npm run verify:modules`
 - `npm run verify:module-hidability`
@@ -1016,7 +1017,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-76 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+77 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1038,7 +1039,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:versions` | `tsx scripts/verify-versions.ts` |
 | `npm run verify:changelog-modules` | `tsx scripts/changelog-modules.ts` |
 | `npm run verify:naming` | `tsx scripts/verify-naming.ts` |
-| `npm run verify:gates` | `npm run lint && npm run verify:naming && npm run verify:modules && npm run verify:module-hidability && npm run audit:docs -- --check && npm run verify:inventory && npm run verify:readmes && npm run verify:layers && npm r` |
+| `npm run verify:gates` | `npm run lint && npm run lint:code && npm run verify:naming && npm run verify:modules && npm run verify:module-hidability && npm run audit:docs -- --check && npm run verify:inventory && npm run verify:readmes && npm run v` |
 | `npm run verify:chunks` | `tsx scripts/verify-chunk-graph.ts` |
 | `npm run verify:hidden-omission` | `tsx scripts/verify-hidden-omission.ts` |
 | `npm run verify:build` | `npm run build && npm run verify:chunks && npm run verify:hidden-omission && npm run verify:reflow-browser` |
@@ -1116,13 +1117,14 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:engine` | `COVERAGE_AREA=engine vitest run src/engine --coverage && node -e "console.log('[coverage:engine] the engine shard is green: its tests pass and its coverage is in coverage/shards/engine/ — reported, not enforced, because ` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
-**Other (5)**
+**Other (6)**
 
 | Script | Command |
 | --- | --- |
 | `npm run build:audit` | `PEDIGREE_HIDDEN_AUDIT=1 vite build` |
 | `npm run payloads:write` | `tsx scripts/hidden-payload-manifest.ts --write` |
 | `npm run changelog:modules` | `tsx scripts/changelog-modules.ts --write` |
+| `npm run lint:code` | `oxlint --config .oxlintrc.json src scripts` |
 | `npm run verify` | `npm run verify:gates && npm run verify:coverage` |
 | `npm run land` | `tsx scripts/land.ts` |
 
@@ -1143,7 +1145,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `workbox-precaching` | `^7.4.1` | 2 | Precache of the built shell from `self.__WB_MANIFEST`, plus outdated-cache cleanup. |
 | `workbox-routing` | `^7.4.1` | 2 | Runtime route registration for the navigation fallback and the two cache-first routes. |
 
-### Development dependencies (18)
+### Development dependencies (19)
 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
@@ -1158,6 +1160,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@vitest/coverage-v8` | `^5.1.2` | 1 | V8 coverage provider behind `verify:coverage` and the coverage floors. |
 | `fake-indexeddb` | `^6.2.8` | 1 | An in-memory IndexedDB implementation so adapter and restore tests run in Node. |
 | `jsdom` | `^31.0.1` | 0 | The DOM environment the component and hook suites run in. |
+| `oxlint` | `^1.96.0` | 0 | Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API. |
 | `playwright` | `^1.65.1` | 3 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 1 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
