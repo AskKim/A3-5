@@ -114,9 +114,9 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 570 TypeScript/TSX/CSS files, 213,941 lines.
-- **Tests:** 472 test files, 120,330 lines, run by Vitest.
+- **Tests:** 472 test files, 120,332 lines, run by Vitest.
 - **Module split:** 570 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 499 content-specific modules.
-- **npm scripts:** 77 declared in `package.json`.
+- **npm scripts:** 75 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1016,17 +1016,15 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-77 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+75 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (44)**
+**Verification gates (42)**
 
 | Script | Command |
 | --- | --- |
 | `npm run verify:engine` | `tsc -p tsconfig.engine.json --noEmit` |
-| `npm run verify:improvements` | `tsx scripts/verify-decisions.ts` |
-| `npm run verify:prompts` | `tsx scripts/verify-decisions.ts` |
 | `npm run verify:knowledge-base` | `tsx scripts/knowledge-base.ts --check` |
 | `npm run verify:modules` | `tsx scripts/list-modules.ts --check` |
 | `npm run verify:module-hidability` | `tsx scripts/verify-module-hidability.ts` |
