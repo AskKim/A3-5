@@ -1,45 +1,42 @@
 #!/bin/sh
-# PART 1 — FOR HUMANS: Runs the gates on the tree a merge would actually land — your commit and
-# `origin/main` together — before the push leaves this machine. That is the one tree nobody tested
-# while the two sides were green on their own, so it is where an "inherited" red comes from.
-# PART 2 — FOR AI / DEVELOPERS: `pre-merge:check --merged`, wired by `core.hooksPath=.githooks`
+# PART 1 — FOR HUMANS: A fast local guard before a push leaves this machine. It refuses a direct
+# push to `main` — the single-writer Merge Train owns `main` — and refuses a push that carries
+# unresolved conflict markers. The gate run on the merged tree belongs to the Merge Train
+# (`scripts/merge-train.ts`), which is the only writer of `main`, so this hook stays instant and
+# cannot race another chat's landing.
+# PART 2 — FOR AI / DEVELOPERS: wired by `core.hooksPath=.githooks`
 # (`scripts/install-git-hooks.mjs`, `npm run prepare`).
 #
-# A rejected push is cheap to retry; a landed red tree costs every chat that merges after it a repair
-# run, because the failure is then indistinguishable from the merge that carried it. This hook closes
-# that gap locally. It never blocks for a reason it could not evaluate: a missing `node_modules` or an
-# unreachable remote prints SKIP/WARN and lets the push through, because a skip is not a pass and a
-# hook that fails on a network blip gets disabled. A red merged tree is the only thing it refuses.
+# `npm run land` enqueues `queue-<ts>-<sha>`; `.github/workflows/land-queue.yml` merges it, rebuilds
+# the renders and runs `verify:gates` before advancing `main`. This hook no longer fetches
+# `origin/main` and no longer invokes `pre-merge:check`: that serialized-window check described a
+# landing path the ruleset has since closed, and keeping it here made every push pay for the whole
+# gate chain again and fail when another chat landed mid-run.
 #
-# `git push --no-verify` bypasses it deliberately; `cloud_git push` and other hosted pushes may not run
-# local hooks at all, so the same check is available by hand as `npm run pre-merge:check -- --merged`.
+# `pre-merge:check` remains available as an opt-in diagnostic (`npm run pre-merge:check -- --merged`).
 set -u
 
 cd "$(git rev-parse --show-toplevel)" 2>/dev/null || exit 0
 
-if [ ! -d node_modules ]; then
-  echo "[pre-push] SKIP — node_modules is missing, so the merged-tree gate could not run. Run 'npm ci' to arm it." >&2
-  exit 0
+status=0
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -z "${remote_ref:-}" ] && continue
+
+  # `main` is advanced by the Merge Train only, and MERGE_TRAIN=1 is set by that workflow alone.
+  if [ "$remote_ref" = "refs/heads/main" ] && [ "${MERGE_TRAIN:-}" != "1" ]; then
+    echo "[pre-push] BLOCKED — direct pushes to main are disabled. Use 'npm run land' to enqueue onto the Merge Train." >&2
+    status=1
+  fi
+done
+
+# A deleted ref carries no tree, and a resolved-looking tree can still hold markers: `git add -A`
+# clears the unmerged state, so the commit looks ordinary and every gate behind it reads a broken file.
+markers=$(git grep -l -E '^<{7}(\s|$)' -- . 2>/dev/null || true)
+if [ -n "$markers" ]; then
+  echo "[pre-push] BLOCKED — unresolved conflict markers found:" >&2
+  echo "$markers" | sed 's/^/  /' >&2
+  status=1
 fi
 
-if ! git fetch --quiet origin main 2>/dev/null; then
-  echo "[pre-push] WARN — origin/main is unreachable, so the merged-tree gate did NOT run." >&2
-  exit 0
-fi
-
-# Serialize the landing, not just the gate run: `main` here is landed on by several chats at once,
-# and a green run that lands ten commits late describes a tree nobody has any more. The tip fetched
-# above is pinned into the gate check, which re-reads it after the gates, so a chat that landed in
-# between makes this push fail with both shas named instead of landing an unverified merge.
-TIP=$(git rev-parse --verify --quiet 'FETCH_HEAD^{commit}' 2>/dev/null || echo '')
-
-if ! npm run --silent pre-merge:check -- --merged --no-fetch --require-tip "$TIP"; then
-  echo "" >&2
-  echo "[pre-push] BLOCKED — the tree HEAD merged with origin/main is not green, or origin/main moved" >&2
-  echo "[pre-push] while the gates ran (report above). Merge origin/main, re-run the gates, then push:" >&2
-  echo "[pre-push] a red tree, or a tree main has moved past, is never landed." >&2
-  echo "[pre-push] Bypass once, deliberately, with: git push --no-verify" >&2
-  exit 1
-fi
-
-exit 0
+exit "$status"
