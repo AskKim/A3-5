@@ -149,6 +149,12 @@ These are re-exported from the module they came out of, so no call site moved.
 | File | Holds |
 | --- | --- |
 | `models/clientRecords.ts` | Client, waitlist and reservation records with their normalisers. |
+| `models/primitives.ts` | Core primitive types, locales, units, and shared record normalisers. |
+| `models/settingsAndSpecies.ts` | Workspace, calendar, weather, and species configuration types. |
+| `models/herdRecords.ts` | Animal, cage, breeding, task, care, show, photo, and feed record shapes. |
+| `models/ledgerAndModules.ts` | Ledger, processing, youth, wool, mileage, journal, judge, and `WorkspaceSnapshot` shapes. |
+| `models/speciesPresets.ts` | Predefined livestock species presets and starter care milestone templates. |
+| `models/helpers.ts` | Pure domain helpers: IDs, dates, weights, species resolution, snapshots, and carrier traits. |
 | `reportGenerators/reportTypes.ts` | The report, column and row shapes the generators and serialisers share. |
 | `reportGenerators/exportFormats.ts` | CSV and printable-HTML report serialisers. |
 | `reportGenerators/reportContext.ts` | The report context and body shapes the generators pass around. |

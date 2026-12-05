@@ -1,0 +1,1216 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Pure domain helpers: IDs, dates, weights, species resolution, snapshots, and carrier traits.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Pure TypeScript domain helpers (zero DOM dependencies).
+ */
+
+import { randomHexToken } from '../../engine/primitives/randomToken';
+import {
+  type AnimalStatus,
+  type BiologicalSex,
+  type BreedingStatus,
+  type CareLogType,
+  type ClearedCarrierProofType,
+  type ClearedCarrierRecord,
+  type TaskCategory,
+  type TaskPriority,
+  type WeightUnit,
+  normalizeBcp47LanguageTag,
+  normalizeSpeciesHubBlockOrder,
+  normalizeWeightUnit,
+} from './primitives';
+import {
+  DEFAULT_CALENDAR_SYNC_SETTINGS,
+  DEFAULT_WEATHER_FORECAST_SETTINGS,
+  type SpeciesProfile,
+  type WorkspaceSettings,
+} from './settingsAndSpecies';
+import type { Animal } from './herdRecords';
+import type { WorkspaceSnapshot } from './ledgerAndModules';
+import { PREDEFINED_SPECIES_PRESETS } from './speciesPresets';
+
+export const ANIMAL_STATUSES: AnimalStatus[] = [
+  'Active',
+  'Junior',
+  'Retired',
+  'Archived',
+  'Sold',
+  'Deceased',
+];
+
+/** All breeding statuses, in workflow order. */
+export const BREEDING_STATUSES: BreedingStatus[] = [
+  'Planned',
+  'Bred',
+  'Palpated Positive',
+  'Born',
+  'Weaned',
+  'Missed',
+];
+
+/** All task categories. */
+export const TASK_CATEGORIES: TaskCategory[] = [
+  'Care',
+  'Palpation',
+  'Nestbox',
+  'Birth Check',
+  'Weaning',
+  'Rebreed',
+  'Health',
+  'Show Prep',
+  'Other',
+];
+
+/** Task priorities, highest first. */
+export const TASK_PRIORITIES: TaskPriority[] = ['High', 'Normal', 'Low'];
+
+/** All care log types. */
+export const CARE_LOG_TYPES: CareLogType[] = [
+  'Weight Check',
+  'Show / Leg',
+  'Palpation',
+  'Ultrasound',
+  'Health / Vet',
+  'Health Score / BCS',
+  'Grooming & Hoof',
+  'Journal Note',
+];
+
+/** Sanctioning bodies offered on a show record. */
+export const SHOW_SANCTIONS: string[] = [
+  'ARBA',
+  'ADGA / AGS',
+  '4-H / FFA',
+  'Specialty Club',
+  'County / State Fair',
+  'Other',
+];
+
+/**
+ * Generates an RFC-4122 v4 UUID using pure JS fallback if `crypto.randomUUID` is unavailable.
+ */
+export function generateUuid(): string {
+  if (typeof globalThis !== 'undefined' && globalThis.crypto?.randomUUID) {
+    return globalThis.crypto.randomUUID();
+  }
+  // The fallback is the CSPRNG token helper rather than `Math.random`: a record id is the value a
+  // merge resolves a conflict by, so it must not be predictable from the id beside it.
+  const hex = randomHexToken(16);
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(
+    17,
+    20
+  )}-${hex.slice(20, 32)}`;
+}
+
+let coreClockSkewMs = 0;
+
+/**
+ * Sets the active device clock-skew offset (serverMs - localDeviceMs) so pure domain
+ * timestamps (`nowEpochMs`, `nowIsoUtc`, `todayDateIso`) automatically compensate for
+ * drifted or rewound device clocks without introducing upward `storage/` imports.
+ */
+export function setCoreClockSkewMs(skewMs: number | null | undefined): void {
+  coreClockSkewMs =
+    typeof skewMs === 'number' && Number.isFinite(skewMs) ? Math.round(skewMs) : 0;
+}
+
+/** Returns the recorded clock-skew offset in milliseconds. */
+export function getCoreClockSkewMs(): number {
+  return coreClockSkewMs;
+}
+
+/**
+ * Returns the current UTC epoch milliseconds adjusted for any recorded server clock skew.
+ */
+export function nowEpochMs(): number {
+  return Date.now() + coreClockSkewMs;
+}
+
+/**
+ * Returns the current UTC timestamp in ISO-8601 format (`YYYY-MM-DDTHH:mm:ss.sssZ`),
+ * adjusted for any recorded server clock skew.
+ */
+export function nowIsoUtc(): string {
+  return new Date(nowEpochMs()).toISOString();
+}
+
+/**
+ * Coerces the `_rev` / `createdAt` / `updatedAt` stamps every persisted record carries: a finite
+ * non-negative revision is floored, and a missing timestamp falls back to `fallbackIso`. Spread
+ * the result into a normalised record instead of copying these three lines into each normaliser.
+ */
+export function normalizeRecordStamps(
+  obj: Record<string, unknown>,
+  fallbackIso: string
+): { _rev?: number; createdAt: string; updatedAt: string } {
+  const rev = obj._rev;
+  return {
+    ...(typeof rev === 'number' && Number.isFinite(rev) && rev >= 0 ? { _rev: Math.floor(rev) } : {}),
+    createdAt: typeof obj.createdAt === 'string' && obj.createdAt ? obj.createdAt : fallbackIso,
+    updatedAt: typeof obj.updatedAt === 'string' && obj.updatedAt ? obj.updatedAt : fallbackIso,
+  };
+}
+
+/**
+ * Returns today's local calendar date as `YYYY-MM-DD` using the clock-skew-adjusted time.
+ */
+export function todayDateIso(): string {
+  const now = new Date(nowEpochMs());
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Adds a signed integer number of calendar days to an ISO `YYYY-MM-DD` date string.
+ *
+ * Returns `''` for a base date it cannot read and for an offset that is not a finite number: a
+ * non-finite offset used to reach `Date.UTC(..., NaN)` and answer the literal `NaN-NaN-NaN`, which
+ * callers stored as a real due date (IMP-588). The empty answer is what every caller already drops.
+ */
+export function addDaysIso(baseDateIso: string, daysOffset: number): string {
+  if (!baseDateIso) return '';
+  if (!Number.isFinite(daysOffset)) return '';
+  const parts = baseDateIso.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return '';
+  const utc = Date.UTC(parts[0], parts[1] - 1, parts[2] + Math.round(daysOffset));
+  const dt = new Date(utc);
+  const y = dt.getUTCFullYear();
+  const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(dt.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Parses a strict `YYYY-MM-DD` calendar date as UTC-midnight epoch milliseconds.
+ *
+ * Surrounding whitespace is ignored (the input shape the two analytics copies already accepted);
+ * anything that is not one real calendar date — a wrong shape, a padded month, `2025-02-29` —
+ * returns `null` instead of `NaN`, so callers can drop the record rather than compare against a
+ * bogus timestamp. One copy lives here because growth analytics, pedigree analytics and the report
+ * generators all already import this module; the three local copies had drifted (the report one
+ * skipped `.trim()`).
+ */
+export function parseIsoUtcMs(iso: string | undefined): number | null {
+  if (!iso) return null;
+  const trimmed = iso.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return null;
+  const [yStr, mStr, dStr] = trimmed.split('-');
+  const year = Number(yStr);
+  const month = Number(mStr);
+  const day = Number(dStr);
+  const ms = Date.UTC(year, month - 1, day);
+  const dt = new Date(ms);
+  if (dt.getUTCFullYear() !== year || dt.getUTCMonth() !== month - 1 || dt.getUTCDate() !== day) {
+    return null;
+  }
+  return Number.isFinite(ms) ? ms : null;
+}
+
+/**
+ * Converts epoch milliseconds (from legacy v3/v4 JSON backups) to `YYYY-MM-DD`.
+ */
+export function millisToDateIso(millis: number): string {
+  if (!millis || millis <= 0) return '';
+  const dt = new Date(millis);
+  if (Number.isNaN(dt.getTime())) return '';
+  const y = dt.getUTCFullYear();
+  const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(dt.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Normalizes species-specific sex strings (`Buck`, `Doe`, `Ram`, `Ewe`, `Boar`, `Sow`,
+ * `Bull`, `Cow`, `Hob`, `Jill`, `Macho`, `Hembra`) into canonical `BiologicalSex`.
+ */
+export function normalizeBiologicalSex(rawSex: string): BiologicalSex {
+  const s = (rawSex || '').trim().toLowerCase();
+  if (
+    [
+      'male',
+      'm',
+      'buck',
+      'ram',
+      'boar',
+      'bull',
+      'hob',
+      'macho',
+      'sire',
+      'stallion',
+      'tom',
+      'stud',
+    ].includes(s)
+  ) {
+    return 'Male';
+  }
+  if (
+    [
+      'female',
+      'f',
+      'doe',
+      'ewe',
+      'sow',
+      'cow',
+      'jill',
+      'hembra',
+      'dam',
+      'mare',
+      'queen',
+      'bitch',
+    ].includes(s)
+  ) {
+    return 'Female';
+  }
+  return 'Unknown';
+}
+
+/**
+ * Returns the species-appropriate sex label (`Buck` / `Doe`, `Ram` / `Ewe`, etc.).
+ */
+export function formatSexForSpecies(sex: BiologicalSex, speciesProfile?: SpeciesProfile): string {
+  if (sex === 'Male') return speciesProfile?.maleLabel || 'Male';
+  if (sex === 'Female') return speciesProfile?.femaleLabel || 'Female';
+  return 'Unknown';
+}
+
+/**
+ * Returns a species-appropriate breeding status label (e.g., `"Kindled"` for Rabbit, `"Kidded"` for Goat).
+ */
+export function formatBreedingStatusForSpecies(
+  status: BreedingStatus,
+  speciesProfile?: SpeciesProfile
+): string {
+  if (status !== 'Born') return status;
+  const event = (speciesProfile?.birthEventLabel || 'Birth').toLowerCase();
+  if (event === 'kindling') return 'Kindled';
+  if (event === 'kidding') return 'Kidded';
+  if (event === 'lambing') return 'Lambed';
+  if (event === 'farrowing') return 'Farrowed';
+  if (event === 'calving') return 'Calved';
+  if (event === 'unpacking') return 'Unpacked';
+  if (event === 'whelping') return 'Whelped';
+  if (event === 'queening') return 'Queened';
+  return 'Born';
+}
+
+/**
+ * Case-insensitive species equality check used across all screens to guarantee strict species isolation.
+ */
+export function isSameSpecies(a: string | undefined, b: string | undefined): boolean {
+  return (a || '').trim().toLowerCase() === (b || '').trim().toLowerCase();
+}
+
+/**
+ * Returns true when an animal is archived (out of active herd tasks while kept for pedigree history).
+ */
+export function isAnimalArchived(
+  animal: Partial<Pick<Animal, 'archived' | 'status'>> | undefined | null
+): boolean {
+  if (!animal) return false;
+  if (
+    animal.status === 'Archived' ||
+    animal.status === 'Deceased' ||
+    animal.status === 'Sold' ||
+    animal.status === 'Retired'
+  ) {
+    return true;
+  }
+  return Boolean(animal.archived);
+}
+
+/**
+ * Returns true when an animal is considered active (not archived/sold/deceased/retired).
+ */
+export function isAnimalActive(
+  animal: Partial<Pick<Animal, 'archived' | 'status'>> | undefined | null
+): boolean {
+  if (!animal) return false;
+  return !isAnimalArchived(animal);
+}
+
+/**
+ * Returns true when an animal is actively listed For Sale and eligible for public showcase export
+ * (excludes Sold, Deceased, Archived records and pedigree-only Reference stubs).
+ */
+export function isAnimalAvailableForSale(
+  animal:
+    | Partial<Pick<Animal, 'forSale' | 'archived' | 'status' | 'ownershipType'>>
+    | undefined
+    | null
+): boolean {
+  if (!animal || !animal.forSale) return false;
+  if (
+    animal.status === 'Sold' ||
+    animal.status === 'Deceased' ||
+    animal.status === 'Archived' ||
+    animal.archived
+  ) {
+    return false;
+  }
+  if (animal.ownershipType === 'Reference') return false;
+  return true;
+}
+
+/**
+ * Normalizes imported or legacy livestock status strings and boolean flags into canonical `AnimalStatus`.
+ */
+export function normalizeAnimalStatus(
+  rawStatus?: string,
+  archivedFlag?: unknown,
+  activeFlag?: unknown
+): AnimalStatus {
+  const s = (rawStatus || '').trim().toLowerCase();
+  if (s) {
+    if (/\b(?:dead|deceased|died|culled|cull|butchered|harvested|euthanized|lost)\b/.test(s)) {
+      return 'Deceased';
+    }
+    if (/\b(?:sold|sale|transferred|marketed)\b/.test(s)) {
+      return 'Sold';
+    }
+    if (/\b(?:ref|reference|ancestor|pedigree|retired|historical|external)\b/.test(s)) {
+      return 'Retired';
+    }
+    if (/\b(?:archived|inactive|not active|non-active|gone|pet)\b/.test(s)) {
+      return 'Archived';
+    }
+    if (/\b(?:junior|weanling|nursing|jr)\b/.test(s)) {
+      return 'Junior';
+    }
+    if (s === 'active') {
+      return 'Active';
+    }
+  }
+
+  if (archivedFlag === true || /^(?:1|true|yes|y)$/i.test(String(archivedFlag ?? '').trim())) {
+    return 'Archived';
+  }
+  if (activeFlag === false || /^(?:0|false|no|n)$/i.test(String(activeFlag ?? '').trim())) {
+    return 'Archived';
+  }
+  return 'Active';
+}
+
+/**
+ * Pluralizes singular offspring/species labels cleanly (e.g., Puppy -> Puppies, Kit -> Kits, Calf -> Calves).
+ */
+export function pluralizeSpeciesLabel(label: string): string {
+  const clean = (label || 'Baby').trim();
+  if (!clean) return 'Babies';
+  const lower = clean.toLowerCase();
+  if (lower.endsWith('s') || lower.endsWith('x') || lower.endsWith('ch') || lower.endsWith('sh')) {
+    return `${clean}es`;
+  }
+  if (lower.endsWith('calf')) {
+    return `${clean.slice(0, -1)}ves`;
+  }
+  if (lower.endsWith('y') && !/[aeiou]y$/i.test(clean)) {
+    return `${clean.slice(0, -1)}ies`;
+  }
+  return `${clean}s`;
+}
+
+/**
+ * Prepends an optional species default prefix to a new animal name unless it already starts with it.
+ * Honors delimiter-terminated prefixes such as `OR-` or `CC:` without inserting an unwanted space.
+ */
+export function applyAnimalNamePrefix(name: string, prefix?: string): string {
+  const cleanName = (name || '').trim();
+  const cleanPrefix = (prefix || '').trim();
+  if (!cleanPrefix || !cleanName) return cleanName;
+  if (cleanName.toLowerCase().startsWith(cleanPrefix.toLowerCase())) {
+    return cleanName;
+  }
+  const endsWithPunct = /[-_:/#']$/.test(cleanPrefix);
+  return endsWithPunct ? `${cleanPrefix}${cleanName}` : `${cleanPrefix} ${cleanName}`;
+}
+
+/**
+ * Strips an optional species default prefix from an animal name for external calendar display.
+ * Falls back to the original trimmed name if stripping would leave an empty string.
+ */
+export function stripAnimalNamePrefix(name: string, prefix?: string): string {
+  const cleanName = (name || '').trim();
+  const cleanPrefix = (prefix || '').trim();
+  if (!cleanPrefix || !cleanName) return cleanName;
+  if (!cleanName.toLowerCase().startsWith(cleanPrefix.toLowerCase())) {
+    return cleanName;
+  }
+  const stripped = cleanName
+    .slice(cleanPrefix.length)
+    .replace(/^[\s\-_:/#']+/, '')
+    .trim();
+  return stripped || cleanName;
+}
+
+/** Alias of `applyAnimalNamePrefix`, kept for older callers. */
+export const applySpeciesNamePrefix = applyAnimalNamePrefix;
+
+/**
+ * Resolves the effective display/input weight unit for a given species, honoring any
+ * per-species override before falling back to the workspace-wide default `settings.preferredUnit`.
+ */
+export function resolveSpeciesWeightUnit(
+  speciesOrProfile: Pick<SpeciesProfile, 'preferredUnit'> | string | undefined,
+  settings: Pick<WorkspaceSettings, 'preferredUnit'>,
+  configuredProfiles?: SpeciesProfile[]
+): WeightUnit {
+  const workspaceFallback = normalizeWeightUnit(settings.preferredUnit, 'lbs_oz');
+  if (!speciesOrProfile) return workspaceFallback;
+  if (typeof speciesOrProfile === 'string') {
+    const match = configuredProfiles?.find((sp) => isSameSpecies(sp.name, speciesOrProfile));
+    return match?.preferredUnit ? normalizeWeightUnit(match.preferredUnit, workspaceFallback) : workspaceFallback;
+  }
+  return speciesOrProfile.preferredUnit
+    ? normalizeWeightUnit(speciesOrProfile.preferredUnit, workspaceFallback)
+    : workspaceFallback;
+}
+
+/**
+ * Formats integer grams for numeric text input in the active weight unit.
+ */
+export function formatWeightInputValue(weightGrams: number, unit: WeightUnit): string {
+  if (!weightGrams || weightGrams <= 0) return '';
+  if (unit === 'grams') return String(Math.round(weightGrams));
+  if (unit === 'kg') return (weightGrams / 1000).toFixed(2);
+  return (weightGrams / 453.59237).toFixed(2);
+}
+
+/**
+ * Returns input labels and example placeholders for a given weight unit.
+ */
+export function getWeightInputMeta(unit: WeightUnit): {
+  unitLabel: string;
+  shortUnit: string;
+  placeholder: string;
+} {
+  switch (unit) {
+    case 'grams':
+      return { unitLabel: 'grams', shortUnit: 'g', placeholder: 'e.g. 4650' };
+    case 'kg':
+      return { unitLabel: 'kg', shortUnit: 'kg', placeholder: 'e.g. 18.50' };
+    default:
+      return { unitLabel: 'decimal lbs', shortUnit: 'lbs', placeholder: 'e.g. 10.25' };
+  }
+}
+
+/**
+ * Returns species-appropriate UI labels and placeholders for the `tattoo` identifier field
+ * without altering the underlying `animal.tattoo` schema key.
+ */
+export function getSpeciesIdentifierLabels(speciesName?: string): {
+  fieldLabel: string;
+  shortLabel: string;
+  placeholder: string;
+} {
+  const key = (speciesName || '').trim().toLowerCase();
+  if (key === 'dog' || key === 'cat') {
+    return {
+      fieldLabel: 'Microchip / Tattoo / ID',
+      shortLabel: 'ID / Microchip',
+      placeholder: 'e.g. 985112004512 or Collar-01',
+    };
+  }
+  if (
+    key === 'cattle' ||
+    key === 'goat' ||
+    key === 'sheep' ||
+    key === 'swine / pig' ||
+    key === 'alpaca'
+  ) {
+    return {
+      fieldLabel: 'Ear Tag / Tattoo / Notch ID',
+      shortLabel: 'Ear Tag / ID',
+      placeholder: 'e.g. TAG-204',
+    };
+  }
+  if (key === 'rabbit') {
+    return {
+      fieldLabel: 'Ear Tattoo / Tag ID',
+      shortLabel: 'Ear Tattoo / ID',
+      placeholder: 'e.g. NZR-301',
+    };
+  }
+  return {
+    fieldLabel: 'ID / Tag / Tattoo / Microchip',
+    shortLabel: 'ID / Tag',
+    placeholder: 'e.g. ID-104',
+  };
+}
+
+/**
+ * Formats weight in `lbs_oz`, decimal `lbs`, `kg`, or `grams`.
+ */
+export function formatWeight(weightGrams: number, unit: WeightUnit): string {
+  if (!weightGrams || weightGrams <= 0) return 'Unweighed';
+  if (unit === 'grams') {
+    return `${Math.round(weightGrams).toLocaleString('en-US')} g`;
+  }
+  if (unit === 'kg') {
+    return `${(weightGrams / 1000).toFixed(2)} kg`;
+  }
+  const totalOunces = weightGrams / 28.349523125;
+  if (unit === 'lbs') {
+    return `${(totalOunces / 16).toFixed(1)} lbs`;
+  }
+  const lbs = Math.floor(totalOunces / 16);
+  const oz = Math.round(totalOunces - lbs * 16);
+  if (oz === 16) {
+    return `${lbs + 1} lb 0 oz`;
+  }
+  return `${lbs} lb ${oz} oz`;
+}
+
+/**
+ * Formats weight in traditional ARBA `lbs.oz` dot notation (e.g., `10.04` for 10 lb 4 oz).
+ */
+export function formatWeightArbaLbsOzDot(weightGrams: number): string {
+  if (!weightGrams || !Number.isFinite(weightGrams) || weightGrams <= 0) {
+    return 'Unweighed';
+  }
+  const totalOunces = weightGrams / 28.349523125;
+  const rawLbs = Math.floor(totalOunces / 16);
+  const rawOz = Math.round(totalOunces - rawLbs * 16);
+  const lbs = rawOz === 16 ? rawLbs + 1 : rawLbs;
+  const oz = rawOz === 16 ? 0 : rawOz;
+  return `${lbs}.${String(oz).padStart(2, '0')}`;
+}
+
+/**
+ * Formats pedigree weights using either standard unit display or ARBA `lbs.oz` dot notation.
+ */
+export function formatPedigreeWeight(
+  weightGrams: number,
+  unit: WeightUnit,
+  useArbaLbsOzDot = false
+): string {
+  if (!weightGrams || !Number.isFinite(weightGrams) || weightGrams <= 0) {
+    return 'Unweighed';
+  }
+  return useArbaLbsOzDot ? formatWeightArbaLbsOzDot(weightGrams) : formatWeight(weightGrams, unit);
+}
+
+/**
+ * Parses a weight input string in the user's preferred unit back into integer grams.
+ */
+export function parseWeightInputToGrams(input: string, unit: WeightUnit): number {
+  const clean = input.trim();
+  if (!clean) return 0;
+  const numeric = Number(clean);
+  // `Number('1e400')` and `Number('Infinity')` pass an `isNaN` check but answer Infinity, and a
+  // gram count has no honest infinite value: it must fall back to "unweighed" like every other
+  // unreadable input, not reach the CSV/JSON writers as `Infinity`.
+  if (!Number.isFinite(numeric) || numeric <= 0) return 0;
+  if (unit === 'grams') return Math.round(numeric);
+  if (unit === 'kg') return Math.round(numeric * 1000);
+  return Math.round(numeric * 453.59237);
+}
+
+/**
+ * Formats an ISO `YYYY-MM-DD` date into a readable label (`Nov 14, 2026`).
+ */
+export function formatReadableDate(dateIso: string): string {
+  if (!dateIso) return 'Unset';
+  const parts = dateIso.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return dateIso;
+  const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  if (
+    dt.getUTCFullYear() !== parts[0] ||
+    dt.getUTCMonth() !== parts[1] - 1 ||
+    dt.getUTCDate() !== parts[2]
+  ) {
+    return dateIso;
+  }
+  return dt.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+/**
+ * Formats a stored ISO value for display without moving a calendar date across midnight.
+ *
+ * A strict `YYYY-MM-DD` is a calendar date, not an instant: it is rendered with `timeZone: 'UTC'`,
+ * so `2026-02-03` reads as Feb 3 in every timezone instead of sliding to Feb 2 west of UTC. A
+ * fuller ISO timestamp is a real instant and still renders in the device's zone. Empty or
+ * unparseable values render as `''`.
+ */
+export function formatIsoDateForDisplay(
+  value: string | null | undefined,
+  timeZone?: string
+): string {
+  const calendarMs = parseIsoUtcMs(value ?? undefined);
+  if (calendarMs !== null) {
+    return new Date(calendarMs).toLocaleDateString('en-US', { timeZone: 'UTC' });
+  }
+  const trimmed = value?.trim() ?? '';
+  if (!trimmed) return '';
+  // A date-shaped value that failed the calendar check (e.g. `2026-02-30`) must not fall through
+  // to `Date.parse`, which would roll it forward into March.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return '';
+  const instantMs = Date.parse(trimmed);
+  return Number.isFinite(instantMs)
+    ? new Date(instantMs).toLocaleDateString('en-US', timeZone ? { timeZone } : undefined)
+    : '';
+}
+
+export function resolveSpeciesProfile(
+  speciesName: string,
+  configured: SpeciesProfile[]
+): SpeciesProfile {
+  const clean = (speciesName || 'Rabbit').trim() || 'Rabbit';
+  const found = configured.find((sp) => isSameSpecies(sp.name, clean));
+  if (found) return found;
+
+  const preset = PREDEFINED_SPECIES_PRESETS.find((p) => isSameSpecies(p.name, clean));
+  const ts = nowIsoUtc();
+  if (preset) {
+    return { ...preset, createdAt: ts, updatedAt: ts };
+  }
+
+  return {
+    id: `species-${clean.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    name: clean,
+    gestationDays: 30,
+    rebreedDaysAfterBirth: 30,
+    weanDaysAfterBirth: 42,
+    birthEventLabel: 'Birth',
+    maleLabel: 'Male',
+    femaleLabel: 'Female',
+    offspringLabel: 'Offspring',
+    exampleBreeds: [],
+    milestones: [
+      {
+        label: 'Prepare Birthing Area',
+        relativeTo: 'BEFORE_BIRTH',
+        daysOffset: 3,
+        category: 'Nestbox',
+        priority: 'High',
+      },
+    ],
+    createdAt: ts,
+    updatedAt: ts,
+  };
+}
+
+/**
+ * Returns `true` when an animal record is flagged as needing follow-up attention
+ * (for example, quick-added as an outside or unlisted parent during breeding).
+ */
+export function doesAnimalNeedAttention(animal: Animal | null | undefined): boolean {
+  return Boolean(animal?.needsAttention);
+}
+
+/**
+ * Classifies whether an animal is a non-adult (juvenile/pre-maturity) based on `status === 'Junior'`
+ * or age against `speciesProfile.maturityDays` (falling back to `weanDaysAfterBirth * 2`).
+ */
+export function isAnimalNonAdult(
+  animal: Pick<Animal, 'status' | 'birthDateIso'>,
+  speciesProfile?: Pick<SpeciesProfile, 'maturityDays' | 'weanDaysAfterBirth'>,
+  referenceDateIso: string = todayDateIso()
+): boolean {
+  if (animal.status === 'Junior') return true;
+  if (!animal.birthDateIso || !referenceDateIso) return false;
+  const birthMs = Date.parse(`${animal.birthDateIso}T00:00:00Z`);
+  const refMs = Date.parse(`${referenceDateIso}T00:00:00Z`);
+  if (!Number.isFinite(birthMs) || !Number.isFinite(refMs) || refMs < birthMs) return false;
+  const ageDays = Math.floor((refMs - birthMs) / 86_400_000);
+  const cutoff =
+    speciesProfile?.maturityDays && speciesProfile.maturityDays > 0
+      ? speciesProfile.maturityDays
+      : Math.max(28, (speciesProfile?.weanDaysAfterBirth || 42) * 2);
+  return ageDays < cutoff;
+}
+
+/** JSON backup schema version written by current exports. */
+export const CURRENT_BACKUP_SCHEMA_VERSION = 6;
+/** Envelope `version` every backup writer stamps — the container format revision, not the schema. */
+export const BACKUP_ENVELOPE_FORMAT_VERSION = 5;
+/** Schema build tag stored in backups and checked by the upgrade gate. */
+export const APP_SCHEMA_BUILD_TAG = `pedigree-v${CURRENT_BACKUP_SCHEMA_VERSION}`;
+
+/**
+ * The schema stamp a backup, archive or database carries, or `null` when it carries none.
+ *
+ * One owner for a comparison every restore surface needs: a file written by a newer build parses
+ * cleanly, and the next save writes this build's field list back over the fields it never knew about.
+ * `legacyVersionField` is for pre-envelope backups, where `version` held the schema number; the
+ * current `pedigree-backup` envelope reuses `version` for its container format, so there it must
+ * never be read as a schema.
+ */
+export function readDeclaredSchemaVersion(
+  record: unknown,
+  options?: { legacyVersionField?: boolean }
+): number | null {
+  if (!record || typeof record !== 'object' || Array.isArray(record)) return null;
+  const raw = record as Record<string, unknown>;
+  const declared = raw._schemaVersion ?? (options?.legacyVersionField ? raw.version : undefined);
+  if (declared === undefined || declared === null || declared === '') return null;
+  const parsed = Number(declared);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : null;
+}
+
+/**
+ * Refuses a stamp from a newer build by name, while the file or database is still intact.
+ * `current` is the reader's own ceiling: backup files compare against
+ * `CURRENT_BACKUP_SCHEMA_VERSION`, while the SQLite database has its own, higher number.
+ */
+export function assertSchemaNotFromFuture(
+  declared: number | null,
+  surface: string,
+  current: number = CURRENT_BACKUP_SCHEMA_VERSION
+): void {
+  if (declared === null || declared <= current) return;
+  throw new Error(
+    `This ${surface} was written by a newer version of the app (schema v${declared}; this build reads up to v${current}). Update the app first — loading it here would discard the newer fields.`
+  );
+}
+
+/** Minimal settings used when storage cannot be read. */
+export function buildEmptyFallbackSettings(): WorkspaceSettings {
+  const ts = nowIsoUtc();
+  return {
+    id: 'workspace_settings',
+    workspaceName: 'My Workspace',
+    breederName: '',
+    preferredUnit: 'lbs_oz',
+    currencyCode: 'USD',
+    defaultSpecies: 'Rabbit',
+    pinnedLandingSpecies: '',
+    defaultGenerations: 3,
+    themeMode: 'dark',
+    imageOptimizationPreset: 'balanced',
+    showHomeSummaryGrid: true,
+    workspaceNameOnboarded: false,
+    ignoredTaskIds: [],
+    dismissedTaskGroupKeys: {},
+    dismissedMemoAlertSignatures: {},
+    speciesHubBlockOrder: {},
+    includePhotoOnPedigree: false,
+    calendarSync: { ...DEFAULT_CALENDAR_SYNC_SETTINGS },
+    calendarImport: { speciesCodes: {}, identifierField: 'name', pairOrder: 'either' },
+    autoOffloadRetiredToOpfs: false,
+    updatedAt: ts,
+  };
+}
+
+/** Empty snapshot with fallback settings and the preset species only. */
+/**
+ * Builds an animal record with every defaulted field filled in, so a caller that only knows the
+ * identifying facts (id, name, species, sex) does not paste the same twenty-line literal. Anything a
+ * caller needs differently — status, archived, needsAttention, notes, timestamps — is an override, and
+ * overrides win in the order they are spread.
+ */
+export function createEmptyAnimal(
+  overrides: Partial<Animal> & Pick<Animal, 'id' | 'name' | 'species' | 'sex'>
+): Animal {
+  return {
+    tattoo: '',
+    breed: '',
+    variety: '',
+    status: 'Active',
+    birthDateIso: '',
+    weightGrams: 0,
+    genotype: [],
+    genotypeRaw: '',
+    registrationNumber: '',
+    grandChampionNumber: '',
+    legsCount: 0,
+    cageLocation: '',
+    breederName: '',
+    ownerName: '',
+    sireId: '',
+    damId: '',
+    notes: '',
+    createdAt: '',
+    updatedAt: '',
+    ...overrides,
+  };
+}
+
+export function buildEmptyShellSnapshot(): WorkspaceSnapshot {
+  const ts = nowIsoUtc();
+  return {
+    settings: buildEmptyFallbackSettings(),
+    speciesProfiles: PREDEFINED_SPECIES_PRESETS.map((p, idx) => ({
+      ...p,
+      sortOrder: idx,
+      createdAt: ts,
+      updatedAt: ts,
+    })),
+    animals: [],
+    animalPhotos: [],
+    cages: [],
+    breedings: [],
+    tasks: [],
+    careLogs: [],
+    shows: [],
+    feedBatches: [],
+    feedAllocations: [],
+    ledgerEntries: [],
+    processingLogs: [],
+    youthProjectBooks: [],
+    clientContacts: [],
+    waitlistEntries: [],
+    animalReservations: [],
+    woolHarvests: [],
+    mileageLogs: [],
+    journalEntries: [],
+    judgeClubs: [],
+    judgeAssignments: [],
+    judgeExpenses: [],
+  };
+}
+
+/**
+ * Returns true if an entity ID belongs to built-in sample/testing seed data (`seed-...`).
+ */
+export function isSampleTestingId(id: string | undefined | null): boolean {
+  return Boolean(id && id.startsWith('seed-'));
+}
+
+/**
+ * Counts how many seeded sample/testing records currently exist for `speciesName`
+ * (including any photos, care logs, or chores attached to seeded animals/breedings).
+ */
+export function countSpeciesTestingRecords(
+  snapshot: WorkspaceSnapshot,
+  speciesName: string
+): number {
+  const seedAnimalIds = new Set(
+    snapshot.animals
+      .filter((a) => isSameSpecies(a.species, speciesName) && isSampleTestingId(a.id))
+      .map((a) => a.id)
+  );
+  const seedBreedingIds = new Set(
+    snapshot.breedings
+      .filter((b) => isSameSpecies(b.species, speciesName) && isSampleTestingId(b.id))
+      .map((b) => b.id)
+  );
+
+  const photos = (snapshot.animalPhotos ?? []).filter(
+    (p) =>
+      isSameSpecies(p.species, speciesName) &&
+      (isSampleTestingId(p.id) || seedAnimalIds.has(p.animalId))
+  ).length;
+  const cages = snapshot.cages.filter(
+    (c) => isSameSpecies(c.species, speciesName) && isSampleTestingId(c.id)
+  ).length;
+  const tasks = snapshot.tasks.filter(
+    (t) =>
+      isSameSpecies(t.species, speciesName) &&
+      (isSampleTestingId(t.id) ||
+        seedAnimalIds.has(t.linkedAnimalId) ||
+        seedBreedingIds.has(t.linkedBreedingId))
+  ).length;
+  const careLogs = snapshot.careLogs.filter(
+    (l) =>
+      isSameSpecies(l.species, speciesName) &&
+      (isSampleTestingId(l.id) || seedAnimalIds.has(l.animalId))
+  ).length;
+  const shows = snapshot.shows.filter(
+    (s) => isSameSpecies(s.species, speciesName) && isSampleTestingId(s.id)
+  ).length;
+  const seedFeedBatchIds = new Set(
+    (snapshot.feedBatches ?? [])
+      .filter((f) => isSameSpecies(f.species, speciesName) && isSampleTestingId(f.id))
+      .map((f) => f.id)
+  );
+  const feedAllocations = (snapshot.feedAllocations ?? []).filter(
+    (fa) =>
+      isSameSpecies(fa.species, speciesName) &&
+      (isSampleTestingId(fa.id) || seedFeedBatchIds.has(fa.feedBatchId))
+  ).length;
+  const ledgerEntries = (snapshot.ledgerEntries ?? []).filter(
+    (le) => isSameSpecies(le.species, speciesName) && isSampleTestingId(le.id)
+  ).length;
+  const processingLogs = (snapshot.processingLogs ?? []).filter(
+    (pl) => isSameSpecies(pl.species, speciesName) && isSampleTestingId(pl.id)
+  ).length;
+  const youthProjectBooks = (snapshot.youthProjectBooks ?? []).filter(
+    (yp) => isSameSpecies(yp.species, speciesName) && isSampleTestingId(yp.id)
+  ).length;
+  const clientContacts = (snapshot.clientContacts ?? []).filter(
+    (cc) => isSameSpecies(cc.species, speciesName) && isSampleTestingId(cc.id)
+  ).length;
+  const waitlistEntries = (snapshot.waitlistEntries ?? []).filter(
+    (wl) => isSameSpecies(wl.species, speciesName) && isSampleTestingId(wl.id)
+  ).length;
+  const animalReservations = (snapshot.animalReservations ?? []).filter(
+    (ar) => isSameSpecies(ar.species, speciesName) && isSampleTestingId(ar.id)
+  ).length;
+  const woolHarvests = (snapshot.woolHarvests ?? []).filter(
+    (wh) => isSameSpecies(wh.species, speciesName) && isSampleTestingId(wh.id)
+  ).length;
+  const mileageLogs = (snapshot.mileageLogs ?? []).filter(
+    (ml) => isSameSpecies(ml.species, speciesName) && isSampleTestingId(ml.id)
+  ).length;
+  const journalEntries = (snapshot.journalEntries ?? []).filter(
+    (je) => isSameSpecies(je.species, speciesName) && isSampleTestingId(je.id)
+  ).length;
+  const judgeClubs = (snapshot.judgeClubs ?? []).filter(
+    (jc) => isSameSpecies(jc.species, speciesName) && isSampleTestingId(jc.id)
+  ).length;
+  const judgeAssignments = (snapshot.judgeAssignments ?? []).filter(
+    (ja) => isSameSpecies(ja.species, speciesName) && isSampleTestingId(ja.id)
+  ).length;
+  const judgeExpenses = (snapshot.judgeExpenses ?? []).filter(
+    (jx) => isSameSpecies(jx.species, speciesName) && isSampleTestingId(jx.id)
+  ).length;
+
+  return (
+    seedAnimalIds.size +
+    seedBreedingIds.size +
+    photos +
+    cages +
+    tasks +
+    careLogs +
+    shows +
+    seedFeedBatchIds.size +
+    feedAllocations +
+    ledgerEntries +
+    processingLogs +
+    youthProjectBooks +
+    clientContacts +
+    waitlistEntries +
+    animalReservations +
+    woolHarvests +
+    mileageLogs +
+    journalEntries +
+    judgeClubs +
+    judgeAssignments +
+    judgeExpenses
+  );
+}
+
+/**
+ * Counts all records scoped to `speciesName`.
+ */
+export function countAllSpeciesRecords(
+  snapshot: WorkspaceSnapshot,
+  speciesName: string
+): number {
+  const animals = snapshot.animals.filter((a) => isSameSpecies(a.species, speciesName)).length;
+  const photos = (snapshot.animalPhotos ?? []).filter((p) =>
+    isSameSpecies(p.species, speciesName)
+  ).length;
+  const cages = snapshot.cages.filter((c) => isSameSpecies(c.species, speciesName)).length;
+  const breedings = snapshot.breedings.filter((b) => isSameSpecies(b.species, speciesName)).length;
+  const tasks = snapshot.tasks.filter((t) => isSameSpecies(t.species, speciesName)).length;
+  const careLogs = snapshot.careLogs.filter((l) => isSameSpecies(l.species, speciesName)).length;
+  const shows = snapshot.shows.filter((s) => isSameSpecies(s.species, speciesName)).length;
+  const feedBatches = (snapshot.feedBatches ?? []).filter((f) =>
+    isSameSpecies(f.species, speciesName)
+  ).length;
+  const feedAllocations = (snapshot.feedAllocations ?? []).filter((fa) =>
+    isSameSpecies(fa.species, speciesName)
+  ).length;
+  const ledgerEntries = (snapshot.ledgerEntries ?? []).filter((le) =>
+    isSameSpecies(le.species, speciesName)
+  ).length;
+  const processingLogs = (snapshot.processingLogs ?? []).filter((pl) =>
+    isSameSpecies(pl.species, speciesName)
+  ).length;
+  const youthProjectBooks = (snapshot.youthProjectBooks ?? []).filter((yp) =>
+    isSameSpecies(yp.species, speciesName)
+  ).length;
+  const clientContacts = (snapshot.clientContacts ?? []).filter((cc) =>
+    isSameSpecies(cc.species, speciesName)
+  ).length;
+  const waitlistEntries = (snapshot.waitlistEntries ?? []).filter((wl) =>
+    isSameSpecies(wl.species, speciesName)
+  ).length;
+  const animalReservations = (snapshot.animalReservations ?? []).filter((ar) =>
+    isSameSpecies(ar.species, speciesName)
+  ).length;
+  const woolHarvests = (snapshot.woolHarvests ?? []).filter((wh) =>
+    isSameSpecies(wh.species, speciesName)
+  ).length;
+  const mileageLogs = (snapshot.mileageLogs ?? []).filter((ml) =>
+    isSameSpecies(ml.species, speciesName)
+  ).length;
+  const journalEntries = (snapshot.journalEntries ?? []).filter((je) =>
+    isSameSpecies(je.species, speciesName)
+  ).length;
+  const judgeClubs = (snapshot.judgeClubs ?? []).filter((jc) =>
+    isSameSpecies(jc.species, speciesName)
+  ).length;
+  const judgeAssignments = (snapshot.judgeAssignments ?? []).filter((ja) =>
+    isSameSpecies(ja.species, speciesName)
+  ).length;
+  const judgeExpenses = (snapshot.judgeExpenses ?? []).filter((jx) =>
+    isSameSpecies(jx.species, speciesName)
+  ).length;
+
+  return (
+    animals +
+    photos +
+    cages +
+    breedings +
+    tasks +
+    careLogs +
+    shows +
+    feedBatches +
+    feedAllocations +
+    ledgerEntries +
+    processingLogs +
+    youthProjectBooks +
+    clientContacts +
+    waitlistEntries +
+    animalReservations +
+    woolHarvests +
+    mileageLogs +
+    journalEntries +
+    judgeClubs +
+    judgeAssignments +
+    judgeExpenses
+  );
+}
+
+/**
+ * Counts non-testing (real / imported / user-entered) records scoped to `speciesName`,
+ * strictly complementary to `countSpeciesTestingRecords`.
+ */
+export function countSpeciesNonTestingRecords(
+  snapshot: WorkspaceSnapshot,
+  speciesName: string
+): number {
+  return Math.max(
+    0,
+    countAllSpeciesRecords(snapshot, speciesName) -
+      countSpeciesTestingRecords(snapshot, speciesName)
+  );
+}
+
+/**
+ * Cleans and case-insensitively deduplicates a list of genetic carrier trait strings
+ * while preserving the user's original capitalization on the first occurrence.
+ */
+export function normalizeCarrierTraitList(raw: unknown): string[] {
+  if (!Array.isArray(raw)) {
+    if (typeof raw === 'string' && raw.trim()) {
+      raw = raw.split(/[;,]+/);
+    } else {
+      return [];
+    }
+  }
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const item of raw as unknown[]) {
+    if (typeof item !== 'string') continue;
+    const clean = item.replace(/\s+/g, ' ').trim();
+    if (!clean) continue;
+    const lower = clean.toLowerCase();
+    if (seen.has(lower)) continue;
+    seen.add(lower);
+    result.push(clean);
+  }
+  return result;
+}
+
+function normalizeCarrierProofTypePure(raw: unknown): ClearedCarrierProofType {
+  if (
+    raw === 'test_bred' ||
+    raw === 'dna_tested' ||
+    raw === 'homozygous_locus' ||
+    raw === 'breeder_verified'
+  ) {
+    return raw;
+  }
+  return 'test_bred';
+}
+
+/**
+ * Normalizes and case-insensitively deduplicates `clearedCarrierOf` proof records.
+ */
+export function normalizeClearedCarrierList(raw: unknown): ClearedCarrierRecord[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const out: ClearedCarrierRecord[] = [];
+  for (const entry of raw) {
+    let trait = '';
+    let proofType: ClearedCarrierProofType = 'breeder_verified';
+    let testBreedingCount: number | undefined;
+    let note: string | undefined;
+    let recordedAt: string | undefined;
+
+    if (typeof entry === 'string') {
+      trait = entry.replace(/\s+/g, ' ').trim();
+    } else if (entry && typeof entry === 'object') {
+      const obj = entry as Record<string, unknown>;
+      trait = typeof obj.trait === 'string' ? obj.trait.replace(/\s+/g, ' ').trim() : '';
+      proofType = normalizeCarrierProofTypePure(obj.proofType);
+      const countNum = Number(obj.testBreedingCount);
+      if (Number.isFinite(countNum) && countNum > 0) {
+        testBreedingCount = Math.round(countNum);
+      }
+      if (typeof obj.note === 'string' && obj.note.trim()) {
+        note = obj.note.replace(/\s+/g, ' ').trim();
+      }
+      if (typeof obj.recordedAt === 'string' && obj.recordedAt.trim()) {
+        recordedAt = obj.recordedAt.trim();
+      }
+    }
+
+    if (!trait) continue;
+    const key = trait.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    out.push({
+      trait,
+      proofType,
+      ...(testBreedingCount ? { testBreedingCount } : {}),
+      ...(note ? { note } : {}),
+      ...(recordedAt ? { recordedAt } : {}),
+    });
+  }
+  return out;
+}
+
+/**
+ * Normalizes `suspectedCarrierOf`, `confirmedCarrierOf`, and `clearedCarrierOf` together:
+ * - Confirmed and Cleared always supersede Suspected.
+ * - By default (`priority: 'confirmed'`), Confirmed supersedes Cleared; when `priority: 'cleared'`,
+ *   moving a trait into Cleared cleanly strips it from both Confirmed and Suspected.
+ */
+export function reconcileCarrierTraitLists(
+  suspectedRaw: unknown,
+  confirmedRaw: unknown,
+  clearedRaw?: unknown,
+  priority: 'confirmed' | 'cleared' = 'confirmed'
+): {
+  suspectedCarrierOf: string[];
+  confirmedCarrierOf: string[];
+  clearedCarrierOf: ClearedCarrierRecord[];
+} {
+  let confirmedCarrierOf = normalizeCarrierTraitList(confirmedRaw);
+  let clearedCarrierOf = normalizeClearedCarrierList(clearedRaw);
+
+  if (priority === 'cleared') {
+    const clearedKeys = new Set(clearedCarrierOf.map((c) => c.trait.toLowerCase()));
+    confirmedCarrierOf = confirmedCarrierOf.filter((t) => !clearedKeys.has(t.toLowerCase()));
+  } else {
+    const confirmedKeys = new Set(confirmedCarrierOf.map((t) => t.toLowerCase()));
+    clearedCarrierOf = clearedCarrierOf.filter((c) => !confirmedKeys.has(c.trait.toLowerCase()));
+  }
+
+  const blockingLower = new Set<string>([
+    ...confirmedCarrierOf.map((t) => t.toLowerCase()),
+    ...clearedCarrierOf.map((c) => c.trait.toLowerCase()),
+  ]);
+
+  const suspectedCarrierOf = normalizeCarrierTraitList(suspectedRaw).filter(
+    (t) => !blockingLower.has(t.toLowerCase())
+  );
+
+  return { suspectedCarrierOf, confirmedCarrierOf, clearedCarrierOf };
+}
