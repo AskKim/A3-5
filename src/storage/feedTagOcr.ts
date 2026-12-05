@@ -74,6 +74,7 @@ async function tryNativeTextDetector(canvas: HTMLCanvasElement): Promise<string>
       .filter(Boolean)
       .join('\n');
   } catch {
+    // Absence is the answer: failed native OCR text extraction returns empty string.
     return '';
   }
 }
@@ -170,6 +171,7 @@ export async function captureFeedTagWithPreCompressionOcr(
         confidence = tessRes.confidence;
         engine = 'tesseract-js';
       } catch (err) {
+        // Fallback: use native OCR text when tesseract-js fails; else surface error.
         if (nativeText) {
           rawText = nativeText;
           confidence = 60;

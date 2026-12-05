@@ -153,6 +153,7 @@ export async function requestPersistentStorage(): Promise<StorageProtectionStatu
       persisted = await storage.persist();
     }
   } catch {
+    // Capability probe: navigator.storage.persist() unavailable or rejected.
     persisted = false;
   }
 
@@ -276,6 +277,7 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
             db.createObjectStore(ROLLING_STORE_NAME, { keyPath: 'key' });
           }
         } catch (upgradeErr) {
+          // Recorded via triggerIndexedDbOpfsDump and finishReject.
           triggerIndexedDbOpfsDump(
             dbName,
             'Rolling backup IndexedDB schema upgrade failed'
@@ -314,6 +316,7 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
         finishReject(err);
       };
     } catch (err) {
+      // Propagates IDB open failure via finishReject.
       finishReject(err);
     }
   });
@@ -466,6 +469,7 @@ export async function listRollingSnapshotBackups(): Promise<RollingBackupMeta[]>
       }
     }
   } catch {
+    // Absence is the answer: unreadable backup history returns empty list.
     return [];
   }
 }
@@ -596,6 +600,7 @@ function readPersistedManualOffline(): boolean {
     if (!ls) return false;
     return ls.getItem(MANUAL_OFFLINE_STORAGE_KEY) === 'true';
   } catch {
+    // Capability probe: blocked localStorage defaults manual offline to false.
     return false;
   }
 }
@@ -609,6 +614,7 @@ function readPersistedClockSkewMs(): number | null {
     const parsed = Number(raw);
     return Number.isFinite(parsed) ? parsed : null;
   } catch {
+    // Capability probe: blocked localStorage returns null last-sync timestamp.
     return null;
   }
 }
@@ -829,6 +835,7 @@ export async function probeNetworkConnectivity(options?: {
       }
     }
   } catch (err) {
+    // Recorded via probeStatusState='unreachable' returned to caller.
     probeStatusState = 'unreachable';
     const isAbort = err instanceof Error && err.name === 'AbortError';
     probeDetailState = isAbort

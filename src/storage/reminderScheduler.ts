@@ -63,6 +63,7 @@ function storageOrNull(): Storage | null {
     if (typeof localStorage === 'undefined') return null;
     return localStorage;
   } catch {
+    // Capability probe: blocked localStorage returns null.
     return null;
   }
 }
@@ -177,6 +178,7 @@ function isFrozen(): boolean {
   try {
     return typeof document !== 'undefined' && document.visibilityState === 'hidden';
   } catch {
+    // Capability probe: restricted document defaults to not hidden.
     return false;
   }
 }
@@ -219,6 +221,7 @@ function notificationArtwork(): { icon?: string; badge?: string } {
       badge: new URL('notification-badge-72x72.png', base).href,
     };
   } catch {
+    // Absence is the answer: unreadable reminder schedule map returns empty.
     return {};
   }
 }

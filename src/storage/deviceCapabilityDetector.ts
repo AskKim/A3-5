@@ -68,6 +68,7 @@ function readDisplayModeStandalone(): boolean {
   try {
     return (navigator as Navigator & { standalone?: boolean }).standalone === true;
   } catch {
+    // Capability probe: navigator.standalone unavailable.
     return false;
   }
 }
@@ -90,6 +91,7 @@ function detectNativeShellHint(): boolean {
       handlers && (handlers.nativeStorage || handlers.pedigreeNative || handlers.appBridge)
     );
   } catch {
+    // Capability probe: restricted window.matchMedia returns false.
     return false;
   }
 }
@@ -114,6 +116,7 @@ export function probeWebpEncodeSupport(): boolean {
     const url = canvas.toDataURL('image/webp');
     cachedWebpEncodeSupported = typeof url === 'string' && url.indexOf('data:image/webp') === 0;
   } catch {
+    // Capability probe: canvas WebP encode probe unavailable.
     cachedWebpEncodeSupported = false;
   } finally {
     if (canvas) {
@@ -193,6 +196,7 @@ export function readBrowserHardwareSignals(): DeviceHardwareSignals {
       coarsePointer = window.matchMedia('(pointer: coarse)').matches;
     }
   } catch {
+    // Capability probe: matchMedia pointer check unavailable.
     coarsePointer = false;
   }
 
@@ -263,6 +267,7 @@ export function readBrowserFeatureSignals(): BrowserFeatureSignals {
       WebAssembly !== null &&
       typeof WebAssembly.instantiate === 'function';
   } catch {
+    // Capability probe: restricted WebAssembly global returns false.
     wasmSupported = false;
   }
 
@@ -281,6 +286,7 @@ export function readBrowserFeatureSignals(): BrowserFeatureSignals {
       typeof (window as unknown as { showDirectoryPicker?: unknown }).showDirectoryPicker ===
         'function';
   } catch {
+    // Capability probe: showDirectoryPicker unavailable.
     directoryPickerSupported = false;
   }
 
@@ -338,6 +344,7 @@ function readLocalFlag(key: string): boolean {
     if (!ls) return false;
     return ls.getItem(key) === '1';
   } catch {
+    // Capability probe: blocked localStorage returns false.
     return false;
   }
 }

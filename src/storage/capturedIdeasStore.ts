@@ -107,6 +107,7 @@ function readLocalFallback(): CapturedIdeaEntry[] {
     if (!raw) return [];
     return parseIdeaList(JSON.parse(raw));
   } catch {
+    // Absence is the answer: unreadable or corrupt idea list returns empty.
     return [];
   }
 }
@@ -154,10 +155,12 @@ async function openIdeasIndexedDb(): Promise<IDBDatabase | null> {
         req.onerror = () => finish(null);
         req.onblocked = () => finish(null);
       } catch {
+        // Capability probe: IDB open failure resolves null so fallback store runs.
         finish(null);
       }
     });
   } catch {
+    // Capability probe: IDB unavailable resolves null so fallback store runs.
     return null;
   }
 }
@@ -377,6 +380,7 @@ export async function saveCapturedIdea(rawText: string): Promise<{
         );
         persistedAnywhere = true;
       } catch (err) {
+        // Fallback: per-store save failure continues to next store; all-fail rejects below.
         if (isQuotaExceededError(err)) lastQuotaError = err;
       }
     }
@@ -386,6 +390,7 @@ export async function saveCapturedIdea(rawText: string): Promise<{
         persistedAnywhere = true;
       }
     } catch (err) {
+      // Fallback: per-store save failure continues to next store; all-fail rejects below.
       if (isQuotaExceededError(err)) lastQuotaError = err;
     }
 
@@ -394,6 +399,7 @@ export async function saveCapturedIdea(rawText: string): Promise<{
         persistedAnywhere = true;
       }
     } catch (err) {
+      // Fallback: per-store save failure continues to next store; all-fail rejects below.
       if (isQuotaExceededError(err)) lastQuotaError = err;
     }
 
@@ -402,6 +408,7 @@ export async function saveCapturedIdea(rawText: string): Promise<{
         persistedAnywhere = true;
       }
     } catch (err) {
+      // Fallback: per-store save failure continues to next store; all-fail rejects below.
       if (isQuotaExceededError(err)) lastQuotaError = err;
     }
 

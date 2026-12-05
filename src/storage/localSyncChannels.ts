@@ -216,6 +216,7 @@ export function getOrCreateLocalDeviceId(): string {
     ls.setItem(DEVICE_ID_LS_KEY, shortId);
     return shortId;
   } catch {
+    // Capability probe: blocked localStorage falls back to ephemeral device id.
     return `dev-${generateUuid().slice(0, 8)}`;
   }
 }
@@ -241,6 +242,7 @@ export function allocateNextLogicalCounter(): number {
       candidate = curr + 1;
       ls.setItem(LOGICAL_COUNTER_LS_KEY, String(candidate));
     } catch {
+      // Capability probe: blocked localStorage falls back to wall-clock counter.
       candidate = Date.now();
     }
   }
@@ -294,6 +296,7 @@ async function openSyncIdb(): Promise<IDBDatabase> {
             db.createObjectStore(STORE_CHECKPOINTS, { keyPath: 'taskId' });
           }
         } catch (upgradeErr) {
+          // Recorded via triggerIndexedDbOpfsDump and finishReject.
           triggerIndexedDbOpfsDump(
             dbName,
             'Sync outbox IndexedDB schema upgrade failed'
@@ -329,6 +332,7 @@ async function openSyncIdb(): Promise<IDBDatabase> {
         finishReject(err);
       };
     } catch (err) {
+      // Propagates IDB open failure via finishReject.
       finishReject(err);
     }
   });
@@ -520,6 +524,7 @@ export async function appendSyncOperationsToIdb(
                       try {
                         lsMax = ls ? Number(ls.getItem(LOGICAL_COUNTER_LS_KEY) || '0') || 0 : 0;
                       } catch {
+                        // Capability probe: blocked localStorage treats counter max as 0.
                         lsMax = 0;
                       }
                       counter = Math.max(currentMax, lsMax) + 1;
@@ -576,6 +581,7 @@ export async function queueSyncOperations(
     const writtenOps = await appendSyncOperationsToIdb(ops, options);
     return { ok: true, writtenOps };
   } catch (err) {
+    // Returned { ok: false, error } surfaces op append failure to caller.
     return { ok: false, writtenOps: [], error: err instanceof Error ? err : new Error(String(err)) };
   }
 }
@@ -605,6 +611,7 @@ export async function loadAllSyncOperationsFromIdb(): Promise<SyncOperation[]> {
         }, 'Sync outbox read aborted')
     );
   } catch {
+    // Absence is the answer: unreadable sync op log returns empty.
     return [];
   }
 }
@@ -705,6 +712,7 @@ export async function loadAllSyncConflictsFromIdb(): Promise<SyncConflictEntry[]
         }, 'Sync conflicts read aborted')
     );
   } catch {
+    // Absence is the answer: unreadable sync conflicts return empty.
     return [];
   }
 }
@@ -777,6 +785,7 @@ function readExportedSyncCounters(): Record<string, number> {
     }
     return out;
   } catch {
+    // Absence is the answer: unreadable peer cursor map returns empty.
     return {};
   }
 }
@@ -935,6 +944,7 @@ function readLocalSyncMeta(): StoredSyncMeta | null {
       lastPushError: typeof parsed.lastPushError === 'string' ? parsed.lastPushError : null,
     };
   } catch {
+    // Absence is the answer: missing or unreadable sync meta returns null.
     return null;
   }
 }
@@ -1010,6 +1020,7 @@ async function loadBackupSyncHandleRecord(): Promise<StoredHandleRecord | null> 
         }, 'Transaction aborted', { settleOnFailure: () => null })
     );
   } catch {
+    // Absence is the answer: missing sync folder handle returns null.
     return null;
   }
 }
@@ -1023,6 +1034,7 @@ async function queryHandleReadWritePermission(
       const res = await handle.queryPermission({ mode: 'readwrite' });
       if (res === 'granted' || res === 'prompt' || res === 'denied') return res;
     } catch {
+      // Capability probe: queryPermission failure defaults to 'prompt'.
       return 'prompt';
     }
   }
@@ -1038,6 +1050,7 @@ export async function queryDirectoryHandleReadPermission(
       const res = await handle.queryPermission({ mode: 'read' });
       if (res === 'granted' || res === 'prompt' || res === 'denied') return res;
     } catch {
+      // Capability probe: queryPermission failure defaults to 'prompt'.
       return 'prompt';
     }
   }
@@ -1378,6 +1391,7 @@ async function runDirectorySyncWithHandle(params: {
         incomingOps.push(...parsed.operations);
         peerFilesRead++;
       } catch (err) {
+        // Encrypted or unreadable peer file is counted in skipped/warning totals.
         if (err instanceof EncryptedSyncPassphraseError) {
           encryptedPeersSkipped++;
         }

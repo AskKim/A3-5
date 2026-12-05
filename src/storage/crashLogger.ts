@@ -359,6 +359,7 @@ export function getDiagnosticConfig(): DiagnosticConfig {
       supportEmail: normalizeSupportEmail(parsed.supportEmail),
     };
   } catch {
+    // Absence is the answer: unreadable crash-logger config falls back to defaults.
     return { ...DEFAULT_CONFIG };
   }
 }
@@ -410,6 +411,7 @@ function sanitizeLogString(raw: unknown, maxLen: number): string {
     try {
       str = JSON.stringify(raw);
     } catch {
+      // Fallback: unserializable log value falls back to String() without logging.
       str = String(raw ?? '');
     }
   }
@@ -585,6 +587,7 @@ function readRingBuffer(): DiagnosticLogEntry[] {
     }
     return normalized;
   } catch {
+    // Absence is the answer: unreadable crash-log list returns empty.
     return [];
   }
 }
@@ -607,6 +610,7 @@ export function readEmergencySessionTrace(
         typeof (item as { timestampMs?: unknown }).timestampMs === 'number'
     );
   } catch {
+    // Absence is the answer: unreadable emergency session trace returns empty.
     return [];
   }
 }
@@ -646,10 +650,12 @@ export function writeEmergencySessionTraceSync(
     sessionStore.setItem(EMERGENCY_SESSION_TRACE_KEY, JSON.stringify(next));
     return true;
   } catch {
+    // Fallback: trimmed single-entry emergency trace when full trace exceeds quota.
     try {
       sessionStore.setItem(EMERGENCY_SESSION_TRACE_KEY, JSON.stringify([compactEntry]));
       return true;
     } catch {
+      // Best-effort cleanup/fallback: sessionStorage unavailable; must not recurse into logger.
       return false;
     }
   }
@@ -674,6 +680,7 @@ function writeRingBufferSync(entry: DiagnosticLogEntry): void {
         ls.setItem(RING_STORAGE_KEY, JSON.stringify([entry]));
         localWriteOk = true;
       } catch {
+        // Best-effort mirror: localStorage failure must not recurse into crash logger.
         localWriteOk = false;
       }
     }

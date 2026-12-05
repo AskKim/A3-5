@@ -191,6 +191,7 @@ async function tryNativeTextDetectorBoxes(canvas: HTMLCanvasElement): Promise<{
       words,
     };
   } catch {
+    // Absence is the answer: failed native OCR returns empty result.
     return { rawText: '', words: [] };
   }
 }
@@ -352,6 +353,7 @@ async function scanRasterBlobForPedigree(params: {
           engine = 'native-text-detector';
         }
       } catch (err) {
+        // Fallback: use native OCR text when tesseract-js fails; else surface error.
         if (nativeRes.rawText.trim()) {
           rawText = nativeRes.rawText;
           words = nativeRes.words;

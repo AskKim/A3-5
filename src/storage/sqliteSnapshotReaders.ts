@@ -152,6 +152,7 @@ export function readSnapshotFromDatabase(
       }
       return exists ? runQuery(sql) : [];
     } catch {
+      // Absence is the answer: missing legacy table returns empty rows.
       return [];
     }
   };

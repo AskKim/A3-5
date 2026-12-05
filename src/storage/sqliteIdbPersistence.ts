@@ -97,6 +97,7 @@ async function openSqliteIdb(): Promise<IDBDatabase> {
         finish(() => reject(err));
       };
     } catch (err) {
+      // Propagates IDB open error via finish(reject).
       finish(() => reject(err));
     }
   });

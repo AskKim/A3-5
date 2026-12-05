@@ -179,6 +179,7 @@ export async function searchWeatherLocations(
     }
     return { results, offline: false };
   } catch (err) {
+    // Returned { results: [], error } surfaces geocoding failure to caller.
     return {
       results: [],
       offline: false,
@@ -312,6 +313,7 @@ export async function fetchWeeklyWeatherForecast(params: {
       message: '7-day forecast updated.',
     };
   } catch (err) {
+    // Returned { bundle: cached, error } surfaces weather fetch failure with cache.
     return {
       bundle: cached,
       source: 'error',

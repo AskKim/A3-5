@@ -68,6 +68,7 @@ export function probeOffscreenCanvas2dSupport(): boolean {
     const ctx = probe.getContext('2d');
     return ctx !== null;
   } catch {
+    // Capability probe: OffscreenCanvas 2d context unavailable.
     return false;
   } finally {
     releaseCanvas(probe);
@@ -502,6 +503,7 @@ export async function optimizeStagedImporterPhotos(
           };
           return { ok: true as const, record };
         } catch {
+          // Returned { ok: false, fileName } reports failed image batch item.
           return { ok: false as const, fileName: item.entryPath };
         }
       })

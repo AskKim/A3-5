@@ -205,6 +205,7 @@ export function readOpfsPruneSyncWarning(): OpfsPruneSyncWarning | null {
       message: String(parsed.message || ''),
     };
   } catch {
+    // Absence is the answer: unreadable OPFS prune warning returns null.
     return null;
   }
 }
@@ -1000,6 +1001,7 @@ export function readPriorUseSentinel(): PriorUseSentinel | null {
       lastSeenIso: String(parsed.lastSeenIso || ''),
     };
   } catch {
+    // Absence is the answer: unreadable prior-use sentinel returns null.
     return null;
   }
 }
@@ -1125,6 +1127,7 @@ export function shouldRunExportCanary(nowMs: number = Date.now()): boolean {
     if (!Number.isFinite(prevMs) || prevMs <= 0) return true;
     return nowMs - prevMs >= EXPORT_CANARY_INTERVAL_MS;
   } catch {
+    // Capability probe: blocked localStorage allows canary export check.
     return true;
   }
 }
@@ -1306,6 +1309,7 @@ function readWholeStore(store: IDBObjectStore): Promise<unknown[]> {
         resolve(Array.isArray(request.result) ? request.result : []);
       request.onerror = () => resolve([]);
     } catch {
+      // Absence is the answer: unreadable IDB object store returns empty.
       resolve([]);
     }
   });
@@ -1323,6 +1327,7 @@ async function* readObjectStoreInBatches(
   try {
     tx = db.transaction([storeName], 'readonly');
   } catch {
+    // Best-effort cleanup: missing store skips OPFS dump.
     return;
   }
   const untrackTx = trackActiveIdbTransaction(tx);
@@ -1582,6 +1587,7 @@ export async function dumpIndexedDbDatabaseToOpfs(
           reject(req.error || new Error('Rescue IndexedDB open failed'));
         };
       } catch (openErr) {
+        // Propagates IDB open error via reject when not already settled.
         if (!settled) {
           settled = true;
           clearTimeout(timer);
@@ -1713,6 +1719,7 @@ export async function inspectOpfsNamespaces(): Promise<OpfsNamespacesInspectionR
           const file = await (item.handle as OpfsFileHandle).getFile();
           byteSize = Number(file.size) || 0;
         } catch {
+          // Absence is the answer: unreadable file size defaults to 0.
           byteSize = 0;
         }
       }
