@@ -271,6 +271,12 @@ answers, with the unobservable ones named:
   already reads `AGENTS.md`, so a duplicate `AGENTS.md` copy there earns nothing. And Antigravity's
   24,000-byte cap stays the binding size limit for `AGENTS.md` and `GEMINI.md`, because it is the cap
   that a platform actually in use will enforce on them.
+- **Every platform keeps its carrier (owner, 2026-12-04).** Because the flow is now condensed enough that
+  no carrier is hand-maintained, the owner chose to keep all of them rather than retire the platforms it
+  may never use. A carrier costs its platform page and a render, not a copy that drifts, so the old
+  trade-off — stub an unused platform or pay for a stale copy — no longer exists. Retiring one is a
+  decision to revisit only if the digest or the platform pages grow enough to make the flow expensive
+  again.
 - **Generation replaced stubbing (2026-12-04).** The stub plan priced deletion against hand-maintained
   copies: deletion cost registry entries, and a stub still had to keep every pinned fragment by hand. A
   rendered carrier is neither — it cannot lose a fragment, because the fragment comes from the digest
