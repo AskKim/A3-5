@@ -161,8 +161,8 @@ Every reply closes with the one thing the owner has to supply, decide or press n
 answer is never mistaken for a finished job.
 
 - **Last line of every reply:** `Need from you: <one concrete action, decision or answer>`, or
-  `Need from you: nothing.` when the work genuinely needs no input. One line, on its own paragraph
-  (blank line before `Verified:`, `Landed:`, and `Need from you:`), no bullet list of chores.
+  `Need from you: nothing.` when the work genuinely needs no input. One line, on its own paragraph,
+  no bullet list of chores.
 - **Be actionable:** a yes/no on a follow-up, a secret under Settings → Project secrets, a GitHub
   button, a device to test on, or the next request to type — the one thing that unblocks the work.
 - **Several items:** list the blocking one and mark the rest optional in the same line; never make
