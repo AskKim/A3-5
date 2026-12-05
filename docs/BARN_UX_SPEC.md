@@ -22,6 +22,7 @@ When standing in front of cages in cold weather or wearing gloves, breeders need
   4. **Foster Kits** (move kits from a birth mother to a foster doe)
 - **Input Progression:** Start with large tap-to-pick lists and `+`/`-` steppers. Later, pilot voice-to-text inside the persistent species notepad, grow it into a multi-input journal, and link it back to Quick-Entry.
 - **Finding Animals Fast:** Tie animal display and lookup to the existing preference (full name, common/barn/short name, or ear number). Cage numbers and group/pen moves (such as moving weaned kits to grow-out cages or cattle to holding pens) are planned as post-launch additions.
+- **Future Cage / Pen Tag QR (Exploratory Idea):** Once cage cards exist, an optional fixed **Cage / Pen Tag QR** (e.g., on Cage 6 or a holding pen) could scan straight into a batch Quick-Entry view for all animals currently in that cage (such as weighing 5 weaned kits with gloves on), complementing per-animal QR tags.
 
 ### 3. Fostering Without Breaking Pedigrees
 - **Genetic vs. Foster Dam:** The birth mother always stays the **genetic dam** on the pedigree, while the foster doe is tracked for nursing and litter care.
