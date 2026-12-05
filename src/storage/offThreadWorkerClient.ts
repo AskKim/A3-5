@@ -231,6 +231,7 @@ function runInWorker<TResult>(
     try {
       worker.postMessage(payload);
     } catch (postErr) {
+      // Cleanup and reject pending job promise on postMessage failure.
       pendingJobs.delete(id);
       clearTimeout(timer);
       scheduleIdleTerminateIfEmpty();

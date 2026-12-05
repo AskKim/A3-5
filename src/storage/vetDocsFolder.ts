@@ -115,6 +115,7 @@ export function readLocalVetDocsMeta(): VetDocsFolderMeta {
     if (!raw) return createDefaultVetDocsFolderMeta();
     return normalizeVetDocsFolderMeta(JSON.parse(raw));
   } catch {
+    // Absence is the answer: corrupt vet-docs metadata falls back to defaults.
     return createDefaultVetDocsFolderMeta();
   }
 }
@@ -167,6 +168,7 @@ export function readRestrictedWikiSources(): RestrictedWikiSource[] {
     if (!raw) return normalizeRestrictedWikiSources(null);
     return normalizeRestrictedWikiSources(JSON.parse(raw));
   } catch {
+    // Absence is the answer: corrupt restricted wiki list falls back to defaults.
     return normalizeRestrictedWikiSources(null);
   }
 }
@@ -288,6 +290,7 @@ export function readPreferredWikiSources(): PreferredWikiSource[] {
     if (!raw) return normalizePreferredWikiSources(null);
     return normalizePreferredWikiSources(JSON.parse(raw));
   } catch {
+    // Absence is the answer: corrupt preferred wiki list falls back to defaults.
     return normalizePreferredWikiSources(null);
   }
 }
@@ -405,6 +408,7 @@ export function readAllowedWikiLanguages(): string[] {
     if (!raw) return [...DEFAULT_ALLOWED_WIKI_LANGUAGES];
     return normalizeAllowedWikiLanguages(JSON.parse(raw));
   } catch {
+    // Absence is the answer: corrupt allowed wiki languages fall back to defaults.
     return [...DEFAULT_ALLOWED_WIKI_LANGUAGES];
   }
 }

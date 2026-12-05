@@ -30,23 +30,8 @@
     "src/engine/storage/browserStorageAdapters.ts": 2,
     "src/engine/storage/crossTabSync.ts": 1,
     "src/engine/storage/opfsStream.ts": 2,
-    "src/storage/capturedIdeasStore.ts": 7,
-    "src/storage/cloudAppFolderSync.ts": 4,
-    "src/storage/crashLogger.ts": 7,
-    "src/storage/deviceCapabilityDetector.ts": 7,
-    "src/storage/feedTagOcr.ts": 2,
-    "src/storage/localSyncChannels.ts": 14,
-    "src/storage/offThreadWorkerClient.ts": 1,
-    "src/storage/opfsStorage.ts": 7,
-    "src/storage/pedigreeOcrScanner.ts": 2,
-    "src/storage/pwaUpdateManager.ts": 4,
-    "src/storage/reminderScheduler.ts": 3,
-    "src/storage/sqliteIdbPersistence.ts": 2,
-    "src/storage/sqliteRowWriters.ts": 1,
-    "src/storage/sqliteSnapshotReaders.ts": 1,
-    "src/storage/storageProtection.ts": 7,
-    "src/storage/vetDocsFolder.ts": 4,
-    "src/storage/weatherForecast.ts": 2,
-    "src/storage/webImageOptimizer.ts": 2
+    "src/storage/crashLogger.ts": 2,
+    "src/storage/localSyncChannels.ts": 1,
+    "src/storage/sqliteIdbPersistence.ts": 1
   }
 }

@@ -97,6 +97,7 @@ function queryExistingImageColumnValue(
       stmt.free();
     }
   } catch {
+    // Absence is the answer: unserializable JSON column falls back to empty string.
     return '';
   }
 }

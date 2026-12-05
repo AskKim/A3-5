@@ -684,6 +684,7 @@ export async function consumeCloudOAuthPkceCallback(): Promise<{
   try {
     rawPending = ss.getItem(CLOUD_PKCE_PENDING_SS_KEY);
   } catch {
+    // Capability probe: blocked sessionStorage means no pending PKCE redirect.
     return { handled: false };
   }
   if (!rawPending) return { handled: false };
@@ -725,6 +726,7 @@ export async function consumeCloudOAuthPkceCallback(): Promise<{
   try {
     parsed = JSON.parse(rawPending);
   } catch {
+    // Returned error string surfaces corrupted PKCE state to caller.
     return { handled: true, error: 'Corrupted pending OAuth PKCE state.' };
   }
 
@@ -775,6 +777,7 @@ export async function consumeCloudOAuthPkceCallback(): Promise<{
     updatePersistedCloudSyncSettings({ enabled: true, provider: parsed.provider });
     return { handled: true, provider: parsed.provider };
   } catch (err) {
+    // Returned error string surfaces OAuth token exchange failure to caller.
     return {
       handled: true,
       provider: parsed.provider,
@@ -966,6 +969,7 @@ export async function runCloudAppFolderSync(
         storagePercentUsed = storageStatus.percentUsed;
       }
     } catch {
+      // Capability probe: navigator.storage.estimate failure leaves usage null.
       storagePercentUsed = null;
     }
 

@@ -231,6 +231,7 @@ async function fetchJsonNoStore(
     }
     return await res.json();
   } catch {
+    // Absence is the answer: offline or invalid version.json returns null.
     return null;
   }
 }
@@ -297,6 +298,7 @@ export async function checkForPwaUpdateNow(options?: {
     }
     return decision ? 'checked' : 'unavailable';
   } catch {
+    // Capability probe: update check failure reports 'unavailable'.
     return 'unavailable';
   } finally {
     setState({ checking: false, lastCheckedAtIso: getAdjustedNowIsoUtc() });
@@ -320,6 +322,7 @@ export async function purgePrecacheCaches(): Promise<number> {
     await Promise.all(targets.map((key) => caches.delete(key)));
     return targets.length;
   } catch {
+    // Best-effort cleanup: cache purge failure returns 0.
     return 0;
   }
 }
@@ -435,6 +438,7 @@ export async function applyPwaUpdateNow(options?: {
     setState({ applying: false });
     return false;
   } catch {
+    // Best-effort cleanup: reset applying flag and return false on SW update failure.
     setState({ applying: false });
     return false;
   }
