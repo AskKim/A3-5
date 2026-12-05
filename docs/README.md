@@ -22,6 +22,7 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`BACKUP_RECOVERY_SPEC.md`](./BACKUP_RECOVERY_SPEC.md) | Off-device "two is one, one is none" backups, multi-format safety nets, device transfer, and self-rescue recovery. |
 | [`ALPHA_TO_BETA_SPEC.md`](./ALPHA_TO_BETA_SPEC.md) | V4 personal barn must-haves, V5/V6 Open Public Alpha core lock, Alpha Preview Import bridge, and Beta schema freeze. |
 | [`SPECIES_AND_SHARING_SPEC.md`](./SPECIES_AND_SHARING_SPEC.md) | Real-breeder data rule for species/modules, offline show QR handoff, pedigree carrier choice, and photo-toggled animal export. |
+| [`CONTRIBUTING_VISION.md`](./CONTRIBUTING_VISION.md) | Beta contributor rules, bolt-on extensibility, and Engine QR/OCR/Quick-Entry surfaces. |
 | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) | The three-layer boundaries, the hybrid wrapper rule, and the domain guardrails. |
 | [`ARCHITECTURE_GUIDE.md`](./ARCHITECTURE_GUIDE.md) | The same architecture in plain English, plus the storage routing matrix. |
 | [`WIRING_GUIDE.md`](./WIRING_GUIDE.md) | The joints: how boot, storage, the native bridge, routes, the registry, the service worker, prompts and the importer registry are plugged into each other, and the gate each seam answers to. |
