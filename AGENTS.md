@@ -178,7 +178,8 @@ answer is never mistaken for a finished job.
   a red tree is never pushed; state is synced by merging `origin/main`, never by force-push, rebase
   or rewriting another chat's commits; rendered ledgers are regenerated rather than hand-resolved; a
   rejected push is merged and re-checked, not forced; and `release`, `deploy-pages.yml`, `release.yml`
-  and the Pages source stay untouched (§11) — the authority covers `main` only. Use `npm run land` to
+  and the Pages source stay untouched ([live hosting](docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md)) — the
+  authority covers `main` only. Use `npm run land` to
   enqueue `queue-<ts>-<sha>` for the single-writer Merge Train (`.github/workflows/land-queue.yml`);
   direct pushes to `main` are blocked by the `Main` ruleset ([recipe](docs/agent/LANDING_WINDOW.md)). A handoff is finished
   only when its commits are on `main`: a local commit, an unpushed branch or a green local gate run is
