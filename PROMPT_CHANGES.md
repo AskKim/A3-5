@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 38
+- **Active Prompt Trackers:** 39
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (39)
+## Logged Prompt Revisions (40)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -486,7 +486,7 @@ Changed:    Adds rules 29–31: transitive first-read cost (a carrier that order
 Status:     active
 
 **Protected Invariants:**
-- `prompts/preflight/uni/run/agent-optimization-audit.md` must contain `Transitive first-read cost`, `Navigation truth`, `Header-stamp truth`, `prompt v5`, `route docs re-measured` — *Each pinned line is a defect run 6 missed while scoring the tree 89/100: the route cost, the stale cursor, the false stamp, and the report header that tells a reader which ruler…*
+- `prompts/preflight/uni/run/agent-optimization-audit.md` must contain `Transitive first-read cost`, `Navigation truth`, `Header-stamp truth`, `prompt v6`, `route docs re-measured` — *Each pinned line is a defect run 6 missed while scoring the tree 89/100: the route cost, the stale cursor, the false stamp, and the report header that tells a reader which ruler…*
 - `prompts/preflight/uni/run/read/agent-optimization-audit-readme.md` must contain `63,982`, `transitive` — *The readme is what the next human reads before running the step; if it still describes single-file cost, the prompt has been narrowed back without anyone noticing.*
 
 **Recovery Playbook if Broken or Overwritten:**
@@ -626,3 +626,18 @@ Status:     active
 **Recovery Playbook if Broken or Overwritten:**
 1. Restore the one logging sentence from this entry; leave the rest of the prompt alone.
 2. Run `npm run regen:ledgers` and `npm run verify:prompts` after any edit.
+
+## agent-optimization-audit 2026-12-04b — Agent Optimization Audit — Measured Loading Parity And Generated-Carrier Parity
+Prompt:     prompts/preflight/uni/run/agent-optimization-audit.md @ working-tree
+Why:        One day after run 6 scored the tree 89/100, the repository restructured the very surface that run audited: nine of the ten carriers became renders of `CORE_DIGEST.md` plus one page per platform, the budget dropped from 40 KiB to a decimal…
+Changed:    Adds rules 32 (measured loading parity: the 24,000-byte decimal per-file cap, the whole-line cut that erases an over-long line, the aggregate demotion between 54,925 B and 69,599 B, no `@` expansion, a per-turn rebuild on Antigravity and a once-per-session read on AI Studio, sourced from…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/preflight/uni/run/agent-optimization-audit.md` must contain `Measured loading parity`, `Generated-carrier parity`, `regen:agent-config -- --check`, `prompt v6` — *Each pins a fact the restructure created and v5 would have got wrong: the measured cap shape, the render that silently reverts a hand-edit, the check that proves it, and the…*
+- `prompts/preflight/uni/run/read/agent-optimization-audit-readme.md` must contain `v6 additions`, `measured loading parity` — *The readme is read before the prompt; if it still lists eight root files and 40 KB, the administration of this step has drifted from the tree it audits.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore rules 32–33 and the readme's v6 bullet from this entry; both were written against measured behaviour, not vendor documentation.
+2. Keep `npm run regen:agent-config -- --check` in §1. A parity rule with no way to run the render is an opinion about generation.
+3. Keep the digest clause `Leave a blank line before`; it is the only place the spacing rule reaches the nine generated carriers.

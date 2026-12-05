@@ -130,6 +130,13 @@ Full sweep and Receipts, and live hosting lives on `docs/agent/LIVE_HOSTING_AND_
 points there. That is the failure mode this page keeps documenting: a cross-reference in the canonical
 file that reads as true and resolves to nothing.
 
+The PreFlight launcher's agent-optimization audit was updated to v6 on the same day, and it now reads
+this page instead of remembering it: rule 32 checks a carrier against the measured cap shape, the
+whole-line cut, the aggregate demotion and the no-include finding, and rule 33 checks that every
+generated carrier matches its render and that a protocol in `AGENTS.md` also reached the digest. The
+same edit added the blank-line spacing rule to `CORE_DIGEST.md`, so the nine generated carriers now
+carry the fix that had reached only `AGENTS.md`.
+
 ### What the two runs measured
 
 Both platforms were asked the same questions with the same fixtures, and they answered differently in
