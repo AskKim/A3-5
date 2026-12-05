@@ -16,9 +16,9 @@
 #   1. Create one reusable dev repo (e.g. `AskKim/Pedigree-AIStudio`).
 #   2. Create a Fine-Grained PAT scoped ONLY to that dev repo with
 #      `Contents: Read and write` (no delete-repo or all-repos permission needed).
-#   3. Save it in this repo's Settings -> Secrets and variables -> Actions as
-#      `DEV_REPO_PUSH_TOKEN`.
-#   4. (Optional) Set `DEFAULT_DEV_REPO` below (e.g. `"Pedigree-AIStudio"`).
+#   3. Save the token as an Actions Secret named `DEV_REPO_PUSH_TOKEN`, and
+#      optionally save the repo name (e.g. `Pedigree-AIStudio`) as an Actions
+#      Secret named `AI_STUDIO_DEV_REPO` so neither value ever appears in YAML.
 #
 # THE 2-PIECE AI STUDIO WORKFLOW SET:
 #   - Piece 1 (this file): `ai-studio-1-launch-dev-repo.yml` -> "AI Studio (1/2) — Build & Push Lean Dev Repo"
@@ -31,7 +31,7 @@ on:
   workflow_dispatch:
     inputs:
       dev_repo:
-        description: "Reusable dev repo ('RepoName' or 'AskKim/RepoName'; blank = DEFAULT_DEV_REPO below)"
+        description: "Reusable dev repo ('RepoName' or 'AskKim/RepoName'; blank = AI_STUDIO_DEV_REPO secret)"
         required: false
         default: ""
       target_branch:
@@ -49,10 +49,6 @@ on:
         required: false
         default: true
 
-env:
-  # >>> Optional: set your reusable dev repo here (e.g. "Pedigree-AIStudio" or "AskKim/Pedigree-AIStudio") <<<
-  DEFAULT_DEV_REPO: ""
-
 permissions:
   contents: read
 
@@ -65,7 +61,7 @@ jobs:
         id: target
         env:
           INPUT_REPO: ${{ inputs.dev_repo }}
-          DEFAULT_REPO: ${{ env.DEFAULT_DEV_REPO }}
+          DEFAULT_REPO: ${{ secrets.AI_STUDIO_DEV_REPO }}
           OWNER: ${{ github.repository_owner }}
           THIS_REPO: ${{ github.repository }}
           TARGET_BRANCH: ${{ inputs.target_branch }}
@@ -81,7 +77,7 @@ jobs:
           RAW_REPO="${INPUT_REPO:-$DEFAULT_REPO}"
           RAW_REPO="$(echo "$RAW_REPO" | xargs)"
           if [ -z "$RAW_REPO" ]; then
-            echo "::error::No dev repo specified. Enter 'dev_repo' in Run workflow or set DEFAULT_DEV_REPO."
+            echo "::error::No dev repo specified. Enter 'dev_repo' in Run workflow or set the AI_STUDIO_DEV_REPO secret."
             exit 1
           fi
 
