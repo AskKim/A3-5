@@ -29,6 +29,7 @@ A checklist of the gate row costs the owner more than the change it describes. W
 - Work only inside this chat's worktree. Dependencies are not installed on restore, and a checkpoint drops `node_modules/`, `dist/` and build caches, so reinstall from the lockfile with `npm ci` (`.npmrc` sets `legacy-peer-deps=true`) and never upgrade a dependency to make the tree build.
 - Scratch files, logs and throwaway scripts live in `/tmp`, never in the repo.
 - A restored tree needs `npm run rules:load` again, because the rules receipt sits outside the tree.
+- The base image ships Node 24 while `.nvmrc` names `22`; for CI-major parity, install Node `22.x` under `$HOME/.local` and prepend `$HOME/.local/bin` to `PATH` (never modify `/usr/local/bin`, which is shared across chats, and remove symlinks before writing wrapper scripts so you never overwrite a target binary).
 
 ## 4. There is no local computer, and one Cloud browser
 

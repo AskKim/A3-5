@@ -62,10 +62,19 @@ describe('checkNodeRuntimeParity', () => {
     expect(result.warnings[0]).toContain('22');
   });
 
-  it('fails when .nvmrc pins a minor or patch', () => {
-    const root = makeRoot({ nvmrc: '22.23.5\n', engines: '>=22' });
-    const result = checkNodeRuntimeParity(root, '22.23.5');
-    expect(result.problems.join('\n')).toContain('bare major integer');
+  it('fails when .nvmrc pins a minor or patch or includes a leading v', () => {
+    const dotted = checkNodeRuntimeParity(makeRoot({ nvmrc: '22.23.5\n', engines: '>=22' }), '22.23.5');
+    expect(dotted.problems.join('\n')).toContain('bare major integer');
+
+    const prefixed = checkNodeRuntimeParity(makeRoot({ nvmrc: 'v22\n', engines: '>=22' }), '22.23.5');
+    expect(prefixed.problems.join('\n')).toContain('bare major integer');
+  });
+
+  it('normalizes a leading v on runningNode when comparing majors', () => {
+    const root = makeRoot({ nvmrc: '22\n', engines: '>=22' });
+    const result = checkNodeRuntimeParity(root, 'v22.23.5');
+    expect(result.problems).toEqual([]);
+    expect(result.warnings).toEqual([]);
   });
 
   it('fails when engines.node pins a minor or patch', () => {

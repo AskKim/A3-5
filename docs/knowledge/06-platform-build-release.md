@@ -147,5 +147,5 @@ floor against uncached `version.json`/`status.json`, and returns a decision rath
 installs `22.x`. Keeping both declarations major-only, with no `engine-strict=true` in `.npmrc`, keeps
 platforms on varied `22.x` minors compatible; `verify:sweep-hygiene` fails a minor/patch pin in either
 file or `engine-strict=true`, and warns when the running Node is a different major — a green run on
-Node 26 is not the runtime that ships. Install is `npm ci` from
+Node 24 is not the runtime that ships. Install is `npm ci` from
 the committed lockfile; `prepare` installs the git hooks that keep rendered ledgers in step.
