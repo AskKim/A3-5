@@ -67,8 +67,8 @@ area's `*.{ts,tsx}` into `coverage/shards/<area>/`, and enforce no floor — a s
 the whole suite (engine 38.23% st alone vs 76.46% aggregate), so `verify:coverage` stays the only
 coverage gate. Measured on Node 24.22.1: domain 31s, components 118s, hooks 39s, storage 54s, engine 3s;
 whole suite 238s on 2026-12-01 and 138-265s across six runs on 2026-12-02. **A runner on a different
-Node major than `.nvmrc` is unsupported, not merely different** (`.nvmrc` 24, `engines.node` `>=24`): CI
-installs 24.x, so a green run on another major is not the runtime that ships — `verify:sweep-hygiene` warns and
+Node major than `.nvmrc` is unsupported, not merely different** (`.nvmrc` 22, `engines.node` `>=22`): CI
+installs 22.x, so a green run on another major is not the runtime that ships — `verify:sweep-hygiene` warns and
 `preflight-run-context` reports it before a long suite.
 
 Every Phase 1 row reports one status even when its tool is absent: `RAN <exit code>`,

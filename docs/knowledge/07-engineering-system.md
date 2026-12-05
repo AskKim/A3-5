@@ -23,7 +23,7 @@ explains every gate in one table. This chapter explains how the pieces fit and w
 ### PART 2 — FOR AI / DEVELOPERS
 
 **Install and run.** `npm ci` (lockfile is the contract), `npm run prepare` (git hooks), `npm run dev`
-(`0.0.0.0:3000`). Node 24 is the supported runtime. `npm run verify` is two commands:
+(`0.0.0.0:3000`). Node 22 is the supported runtime. `npm run verify` is two commands:
 `verify:gates` (typecheck + invariants, ~20 s) then `verify:coverage` (whole suite + floors, measured
 138–265 s on this tree). Neither half alone is a full pass; each prints the half it did not run.
 `npm run build`, `verify:chunks`, `verify:hidden-omission`, `verify:reflow-browser` and
