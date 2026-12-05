@@ -1,4 +1,10 @@
 /**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Stops a whole source file from sitting completely untested while the overall coverage number still looks fine.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * verify:zero-coverage — fails any src/ file with at least MIN_STATEMENTS statements and 0% statement
  * coverage. Aggregate floors can hide a whole untested module; this gate cannot. Reads the
  * coverage/coverage-summary.json that `vitest run --coverage` writes, so it runs after verify:coverage's suite.
