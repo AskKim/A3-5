@@ -414,6 +414,7 @@ export function SchedulerGantt({
       setLocalAnswerToken('');
       setP2pStatusText('Offer code generated. Share it with your second device on this LAN.');
     } catch (err) {
+      // Surfaced to user via setP2pError.
       setP2pError(err instanceof Error ? err.message : 'Unable to create LAN offer.');
     } finally {
       setP2pBusy(false);
@@ -431,6 +432,7 @@ export function SchedulerGantt({
       setLocalAnswerToken(answerToken);
       setP2pStatusText('Answer code ready. Send it back to the host device to open the link.');
     } catch (err) {
+      // Surfaced to user via setP2pError.
       setP2pError(err instanceof Error ? err.message : 'Invalid peer Offer code.');
     } finally {
       setP2pBusy(false);
@@ -447,6 +449,7 @@ export function SchedulerGantt({
     try {
       await sessionRef.current.completeHandshakeWithAnswer(remoteAnswerInput);
     } catch (err) {
+      // Surfaced to user via setP2pError.
       setP2pError(err instanceof Error ? err.message : 'Invalid peer Answer code.');
     } finally {
       setP2pBusy(false);
@@ -470,6 +473,7 @@ export function SchedulerGantt({
         `Sent ${msg.kind === 'pedigree-p2p-delta-v1' ? msg.operations.length : 0} outbox op(s) to connected peer.`
       );
     } catch (err) {
+      // Surfaced to user via setP2pError.
       setP2pError(err instanceof Error ? err.message : 'Failed to send outbox over WebRTC.');
     }
   };
@@ -493,6 +497,7 @@ export function SchedulerGantt({
         `Folder "${folderRes.folderName}": read ${folderRes.peerFilesRead} peer file(s), merged ${summary.appliedOpCount} op(s).`
       );
     } catch (err) {
+      // Surfaced to user via setP2pError.
       setP2pError(err instanceof Error ? err.message : 'Shared folder sync failed.');
     } finally {
       setP2pBusy(false);
@@ -512,6 +517,7 @@ export function SchedulerGantt({
         `Manual delta merged: ${summary.appliedOpCount} of ${summary.receivedOpsCount} op(s) applied.`
       );
     } catch (err) {
+      // Surfaced to user via setP2pError.
       setP2pError(err instanceof Error ? err.message : 'Could not parse delta JSON payload.');
     } finally {
       setP2pBusy(false);

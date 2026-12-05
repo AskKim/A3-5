@@ -106,6 +106,7 @@ export function ArchivedHerdsModal({
         deleteArchiveAfterRestore: true,
       });
     } catch (err: unknown) {
+      // Surfaced to user via setActionError.
       setActionError(err instanceof Error ? err.message : 'Could not restore archived herd.');
     } finally {
       setBusyKey(null);

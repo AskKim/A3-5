@@ -113,6 +113,7 @@ export function GettingStartedScreen({
         }
         if (!cancelled) setEstimates(next);
       } catch {
+        // Absence is the answer: unreadable storage estimates show empty counts.
         if (!cancelled) setEstimates({});
       }
     })();

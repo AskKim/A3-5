@@ -96,6 +96,7 @@ export function UnifiedBackupVaultPanel({
       await onSaveManualVaultBackup(noteInput.trim() || undefined);
       setNoteInput('');
     } catch (err: unknown) {
+      // Surfaced to user via setVaultError.
       setVaultError(err instanceof Error ? err.message : 'Could not save vault snapshot.');
     } finally {
       setSavingVault(false);
@@ -109,6 +110,7 @@ export function UnifiedBackupVaultPanel({
       await onRestoreOpfsBackup(key);
       setConfirmRestoreKey(null);
     } catch (err: unknown) {
+      // Surfaced to user via setVaultError.
       setVaultError(err instanceof Error ? err.message : 'Could not restore OPFS snapshot.');
     } finally {
       setBusyKey(null);
@@ -122,6 +124,7 @@ export function UnifiedBackupVaultPanel({
       await onRestoreRollingBackup(key);
       setConfirmRestoreKey(null);
     } catch (err: unknown) {
+      // Surfaced to user via setVaultError.
       setVaultError(err instanceof Error ? err.message : 'Could not restore IndexedDB snapshot.');
     } finally {
       setBusyKey(null);

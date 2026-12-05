@@ -203,6 +203,7 @@ export function HealthReferencePanel({
         }
       }
     } catch (err: unknown) {
+      // Surfaced to user via setPanelError.
       setPanelError(
         err instanceof Error ? err.message : 'Could not check local veterinary PDF folder.'
       );
@@ -355,6 +356,7 @@ export function HealthReferencePanel({
           `Connected local vet PDF folder "${nextStatus.meta.folderName || 'Veterinary PDFs'}" (${scan.entries.length} PDF${scan.entries.length === 1 ? '' : 's'}).`
         );
       } catch (err: unknown) {
+        // User-cancelled picker returns; other errors surface via setPanelError.
         if (err instanceof Error && err.name === 'AbortError') {
           return;
         }
@@ -376,6 +378,7 @@ export function HealthReferencePanel({
           setScanTruncated(scan.truncated);
         }
       } catch (err: unknown) {
+        // User-cancelled picker returns; other errors surface via setPanelError.
         if (err instanceof Error && err.name === 'AbortError') return;
         setPanelError(err instanceof Error ? err.message : 'Folder permission request failed.');
       }
@@ -393,6 +396,7 @@ export function HealthReferencePanel({
           setScanTruncated(scan.truncated);
         }
       } catch (err: unknown) {
+        // Surfaced to user via setPanelError.
         setPanelError(err instanceof Error ? err.message : 'Could not refresh PDF folder list.');
       }
     });
@@ -526,6 +530,7 @@ export function HealthReferencePanel({
           blob,
         });
       } catch (err: unknown) {
+        // Surfaced to user via setPanelError.
         setPanelError(err instanceof Error ? err.message : 'Could not open PDF document.');
       }
     });
@@ -536,6 +541,7 @@ export function HealthReferencePanel({
     try {
       await downloadBlobDirect(preview.fileName, preview.blob);
     } catch (err: unknown) {
+      // Surfaced to user via setPanelError.
       setPanelError(err instanceof Error ? err.message : 'Could not save PDF copy.');
     }
   };

@@ -1294,6 +1294,7 @@ export async function pushBackupPayloadToSyncFolder(
     });
     return { ok: true };
   } catch (err) {
+    // Returned { ok: false, error } surfaces folder write failure to caller.
     const msg = err instanceof Error ? err.message : 'Folder write failed';
     const prev = readLocalSyncMeta();
     if (prev) {

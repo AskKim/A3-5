@@ -66,6 +66,7 @@ function readStoredTicks(): readonly string[] {
     const known = new Set<string>(HUMAN_REGISTER_TICKABLE_ITEM_IDS);
     return parsed.filter((id): id is string => typeof id === 'string' && known.has(id));
   } catch {
+    // Absence is the answer: blocked or corrupt localStorage returns empty ticks.
     return [];
   }
 }

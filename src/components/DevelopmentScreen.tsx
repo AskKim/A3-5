@@ -426,6 +426,7 @@ export function DevelopmentScreen({
           `Saved pre-reset JSON backup ${filename} (${exportSnapshot.animals.length} animals).`
         );
       } catch (err) {
+        // Surfaced to user via setLabError.
         setLabError(
           err instanceof Error ? err.message : 'Could not prepare pre-reset JSON backup.'
         );
@@ -454,6 +455,7 @@ export function DevelopmentScreen({
           `Purged ${filesRemoved} stale file(s) (${formatByteSizePure(bytesFreed)}) from OPFS /tmp (${quota.opfsSupported ? 'OPFS active' : 'OPFS unavailable'}).`
         );
       } catch (err) {
+        // Surfaced to user via setLabError.
         setLabError(err instanceof Error ? err.message : 'Failed to purge OPFS /tmp scratchpad.');
       }
     });
@@ -482,6 +484,7 @@ export function DevelopmentScreen({
           'Cleared local delta sync outbox queue, conflict log, and reminder snooze metadata (herd records intact).'
         );
       } catch (err) {
+        // Surfaced to user via setLabError.
         setLabError(err instanceof Error ? err.message : 'Failed to clear sync outbox state.');
       }
     });
@@ -503,6 +506,7 @@ export function DevelopmentScreen({
         await onRefreshStorageStatus();
         setLabFeedback('All animal, breeding, cage, task, care log, and show records cleared.');
       } catch (err) {
+        // Surfaced to user via setLabError.
         setLabError(err instanceof Error ? err.message : 'Failed to clear workspace records.');
       }
     });
@@ -524,6 +528,7 @@ export function DevelopmentScreen({
         await onRefreshStorageStatus();
         setLabFeedback('App restored to factory defaults and sample herds reloaded.');
       } catch (err) {
+        // Surfaced to user via setLabError.
         setLabError(err instanceof Error ? err.message : 'Failed to restore factory defaults.');
       }
     });

@@ -142,6 +142,7 @@ const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
         onIdeaSaved(result);
         onClose();
       } catch (err) {
+        // Surfaced to user via setFormError when still mounted.
         if (!isMountedRef.current) return;
         setFormError(
           err instanceof Error
@@ -428,6 +429,7 @@ export function SuggestionsBacklogScreen({ onBackToDevelopment }: SuggestionsBac
         setCapturedIdeas(next);
         showTransientFeedback('Removed idea from offline pending list.');
       } catch (err) {
+        // Surfaced to user via setIdeasError when still mounted.
         if (!isMountedRef.current) return;
         setIdeasError(err instanceof Error ? err.message : 'Could not remove idea.');
       }
@@ -443,6 +445,7 @@ export function SuggestionsBacklogScreen({ onBackToDevelopment }: SuggestionsBac
         setCapturedIdeas(next);
         showTransientFeedback('Cleared all pending captured ideas from offline storage.');
       } catch (err) {
+        // Surfaced to user via setIdeasError when still mounted.
         if (!isMountedRef.current) return;
         setIdeasError(err instanceof Error ? err.message : 'Could not clear ideas.');
       }

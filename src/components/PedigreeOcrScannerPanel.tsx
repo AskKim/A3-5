@@ -242,6 +242,7 @@ export function PedigreeOcrScannerPanel({
           initializeEditorStateFromSession(res);
         }
       } catch (err: unknown) {
+        // Surfaced to user via setScanError.
         setScanError(
           err instanceof Error
             ? err.message

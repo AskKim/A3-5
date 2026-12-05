@@ -89,6 +89,7 @@ export class DevelopmentErrorBoundary extends React.Component<
         exportFeedback: `Downloaded ${filename} (${entries.length} diagnostic entries).`,
       });
     } catch (err) {
+      // Surfaced to user via DevelopmentErrorBoundary state.
       this.setState({
         exportBusy: false,
         exportFeedback:

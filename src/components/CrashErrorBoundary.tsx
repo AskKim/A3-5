@@ -83,6 +83,7 @@ export async function loadBestAvailableSnapshotForSupport(
     );
     return { snapshot: await Promise.race([initPromise, timeoutPromise]), omissionReason: null };
   } catch (adapterError) {
+    // Captured in failure for rolling-backup fallback and support bundle.
     failure = adapterError;
   }
 
@@ -99,6 +100,7 @@ export async function loadBestAvailableSnapshotForSupport(
       omissionReason = 'the newest rolling backup could not be read';
     }
   } catch (fallbackError) {
+    // Recorded in omissionReason and failure for crash rescue UI.
     omissionReason = 'the rolling backup fallback failed';
     failure = fallbackError;
   }
@@ -178,6 +180,7 @@ export class CrashErrorBoundary extends React.Component<
         feedback: `Downloaded ${filename} (${entries.length} log entries + current app state).`,
       });
     } catch (err) {
+      // Surfaced to user via CrashErrorBoundary state.
       this.setState({
         busy: false,
         feedback: err instanceof Error ? err.message : 'Could not export text logs.',
@@ -255,6 +258,7 @@ export class CrashErrorBoundary extends React.Component<
         });
       }
     } catch (err) {
+      // Surfaced to user via CrashErrorBoundary state.
       this.setState({
         busy: false,
         feedback: err instanceof Error ? err.message : 'Could not package bug report bundle.',
