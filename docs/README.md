@@ -113,10 +113,7 @@ render is stale.
 
 ### Audit records
 
-- [`documentation-audit.md`](./documentation-audit.md) — the README and internal-page gap audit:
-  the specification found in the code, every finding with its evidence, the fixes, and the
-  deliberate exclusions.
-- [`code-spaghetti-audit.md`](./code-spaghetti-audit.md) — evidence-backed map of the structural
+- [`code-spaghetti-audit.md](./code-spaghetti-audit.md) — evidence-backed map of the structural
   tangles found in `src/` (measurements, duplicate sites, corrections, clean list) and what each fix
   changed. Complete: the Q1→Q7 queue landed as IMP-274…282, and the ratchet rows hold the post-fix
   numbers, and Round 7 mapped every chunk cycle the allowlist then held; IMP-427 has since emptied
