@@ -122,6 +122,7 @@ export function attemptOneTimeChunkReload(
     window.sessionStorage?.setItem(reloadKey, String(now));
     window.sessionStorage?.removeItem(pendingBootKey);
   } catch {
+    // Capability probe: blocked sessionStorage disables reload-loop guard.
     return false;
   }
 

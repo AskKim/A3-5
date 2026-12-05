@@ -304,6 +304,7 @@ export function isOpfsSupported(): boolean {
   try {
     return typeof storage.getDirectory === 'function';
   } catch {
+    // Capability probe: restricted storage.getDirectory returns false.
     return false;
   }
 }
@@ -317,6 +318,7 @@ export async function probeOpfsRuntime(): Promise<{
       const root = await testRootResolver();
       return { supported: Boolean(root) };
     } catch (err) {
+      // Capability probe: returned reason explains why OPFS is unsupported.
       return { supported: false, reason: err instanceof Error ? err.message : String(err) };
     }
   }
@@ -332,6 +334,7 @@ export async function probeOpfsRuntime(): Promise<{
     }
     return { supported: true };
   } catch (err) {
+    // Capability probe: cache blocked storage manager and return reason.
     blockedStorageManagers.add(storage);
     return { supported: false, reason: err instanceof Error ? err.message : String(err) };
   }
@@ -358,6 +361,7 @@ export async function getOpfsRoot(): Promise<OpfsDirectoryHandle | null> {
   try {
     getDirFn = typeof storage.getDirectory === 'function' ? storage.getDirectory : undefined;
   } catch {
+    // Capability probe: cache blocked storage manager and return null.
     blockedStorageManagers.add(storage);
     return null;
   }
@@ -387,6 +391,7 @@ export async function getOpfsSubdir(
   try {
     return await root.getDirectoryHandle(namespace, { create });
   } catch {
+    // Absence is the answer: missing OPFS namespace returns null.
     return null;
   }
 }
@@ -450,6 +455,7 @@ export async function removeOpfsEntrySafe(dir: OpfsDirectoryHandle, name: string
     await dir.removeEntry(name);
     return true;
   } catch {
+    // Best-effort cleanup: missing or locked OPFS entry returns false.
     return false;
   }
 }

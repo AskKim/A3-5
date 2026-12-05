@@ -166,6 +166,7 @@ export function decodeTextBytes(bytes: Uint8Array): string {
     try {
       return stripBom(new TextDecoder(utf16Hint, { fatal: false }).decode(bytes));
     } catch {
+      // Fallback: manual byte-swap decode when TextDecoder rejects utf-16be.
       if (utf16Hint === 'utf-16be') {
         const len = bytes.byteLength - (bytes.byteLength % 2);
         const swapped = new Uint8Array(len);
@@ -185,6 +186,7 @@ export function decodeTextBytes(bytes: Uint8Array): string {
     try {
       return stripBom(new TextDecoder('windows-1252', { fatal: false }).decode(bytes));
     } catch {
+      // Fallback: non-fatal utf-8 decode when windows-1252 is unavailable.
       return stripBom(new TextDecoder('utf-8', { fatal: false }).decode(bytes));
     }
   }

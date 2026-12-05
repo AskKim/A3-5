@@ -257,6 +257,7 @@ export async function pushGenericTasksToGoogleCalendar<
         htmlLinks.push(data.htmlLink);
       }
     } catch (err) {
+      // Recorded in errorMessage returned to caller.
       failedCount += datedTasks.length - createdCount - failedCount;
       errorMessage = err instanceof Error ? err.message : 'Network connection failed.';
       break;

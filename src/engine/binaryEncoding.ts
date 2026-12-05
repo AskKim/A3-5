@@ -180,6 +180,7 @@ export function dataUrlToBinary(
     try {
       return { mimeType, bytes: utf8StringToBytes(decodeURIComponent(payload)) };
     } catch {
+      // Absence is the answer: malformed percent-encoded data URL returns null.
       return null;
     }
   }

@@ -84,6 +84,7 @@ export class SqliteWasmStorageAdapter implements IStorageAdapter {
       if (!wasmOk) return false;
       return await this.backingAdapter.isSupported();
     } catch {
+      // Capability probe: backing adapter probe failure means unsupported.
       return false;
     }
   }

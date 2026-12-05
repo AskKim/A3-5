@@ -168,6 +168,7 @@ function getSafeIdbFactory(): IDBFactory | null {
     const g = globalThis as unknown as { indexedDB?: IDBFactory };
     return g.indexedDB && typeof g.indexedDB.open === 'function' ? g.indexedDB : null;
   } catch {
+    // Capability probe: restricted indexedDB access returns null.
     return null;
   }
 }
@@ -261,6 +262,7 @@ export class IndexedDbStorageAdapter implements IStorageAdapter {
         req.onerror = () => resolve();
         req.onblocked = () => resolve();
       } catch {
+        // Best-effort cleanup: ignore IDB deleteDatabase errors during teardown.
         resolve();
       }
     });
@@ -533,6 +535,7 @@ export class OpfsStorageAdapter implements IStorageAdapter {
       const g = globalThis as unknown as { navigator?: { storage?: { getDirectory?: () => Promise<unknown> } } };
       return Boolean(g.navigator?.storage && typeof g.navigator.storage.getDirectory === 'function');
     } catch {
+      // Capability probe: restricted navigator.storage returns false.
       return false;
     }
   }
@@ -589,6 +592,7 @@ export class OpfsStorageAdapter implements IStorageAdapter {
       }
       return new Uint8Array(payload);
     } catch {
+      // Absence is the answer: missing OPFS file returns null.
       return null;
     }
   }
@@ -670,6 +674,7 @@ export class OpfsStorageAdapter implements IStorageAdapter {
       await dir.getFileHandle(encodeKeyToFilename(key), { create: false });
       return true;
     } catch {
+      // Absence is the answer: missing OPFS entry returns false.
       return false;
     }
   }

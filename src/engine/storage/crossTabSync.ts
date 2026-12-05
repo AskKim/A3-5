@@ -222,6 +222,7 @@ export function createCrossTabCommitBus(options: CrossTabCommitBusOptions): Cros
           }
         });
       } catch {
+        // Capability probe: BroadcastChannel unavailable or blocked.
         return null;
       }
     }
@@ -252,6 +253,7 @@ export function createCrossTabCommitBus(options: CrossTabCommitBusOptions): Cros
       try {
         ch.postMessage(payload);
       } catch {
+        // Best-effort cleanup: untrack closed BroadcastChannel.
         untrackSharedChannel?.();
         untrackSharedChannel = null;
         sharedChannel = null;
@@ -312,6 +314,7 @@ export function createCrossTabCommitBus(options: CrossTabCommitBusOptions): Cros
           }
         });
       } catch {
+        // Capability probe: BroadcastChannel unavailable in this environment.
         bc = null;
       }
     };

@@ -172,6 +172,7 @@ function safeCheckIndexedDb(host: HostGlobalScope | undefined): boolean {
   try {
     return Boolean(host?.indexedDB && typeof host.indexedDB.open === 'function');
   } catch {
+    // Capability probe: restricted indexedDB access returns false.
     return false;
   }
 }
@@ -181,6 +182,7 @@ function safeCheckOpfs(host: HostGlobalScope | undefined): boolean {
     const storage = host?.navigator?.storage;
     return Boolean(storage && typeof storage.getDirectory === 'function');
   } catch {
+    // Capability probe: restricted navigator.storage returns false.
     return false;
   }
 }
@@ -190,6 +192,7 @@ function safeCheckWebAssembly(host: HostGlobalScope | undefined): boolean {
     const wasm = host?.WebAssembly;
     return Boolean(wasm && typeof wasm.instantiate === 'function');
   } catch {
+    // Capability probe: blocked WebAssembly returns false.
     return false;
   }
 }
@@ -198,6 +201,7 @@ function safeCheckWorkers(host: HostGlobalScope | undefined): boolean {
   try {
     return typeof host?.Worker === 'function';
   } catch {
+    // Capability probe: restricted Worker global returns false.
     return false;
   }
 }
@@ -206,6 +210,7 @@ function safeCheckFileSystemAccess(host: HostGlobalScope | undefined): boolean {
   try {
     return typeof host?.showOpenFilePicker === 'function';
   } catch {
+    // Capability probe: restricted file picker returns false.
     return false;
   }
 }
@@ -215,6 +220,7 @@ function safeCheckShareBinary(host: HostGlobalScope | undefined): boolean {
     const nav = host?.navigator;
     return Boolean(nav && typeof nav.share === 'function' && typeof nav.canShare === 'function');
   } catch {
+    // Capability probe: restricted navigator.share returns false.
     return false;
   }
 }
@@ -383,6 +389,7 @@ export class PlatformBridge implements IPlatformBridge {
         try {
           androidTarget.postMessage(toArrayBuffer(bytes));
         } catch {
+          // Fallback: ArrayBuffer postMessage unsupported; send JSON-encoded chunks.
           androidTarget.postMessage(
             JSON.stringify({
               type: 'BEGIN_BINARY_TRANSFER',
@@ -656,6 +663,7 @@ export class PlatformBridge implements IPlatformBridge {
       try {
         parsed = JSON.parse(rawMessage);
       } catch {
+        // Absence is the answer: non-JSON native message is ignored.
         return false;
       }
     }

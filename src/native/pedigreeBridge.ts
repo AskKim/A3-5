@@ -218,6 +218,7 @@ function parseEnvelope(raw: unknown): NativeEnvelope | null {
     try {
       parsed = JSON.parse(raw);
     } catch (_err) {
+      // Absence is the answer: malformed native envelope JSON returns null.
       return null;
     }
   }
@@ -857,6 +858,7 @@ export class PedigreeBridge {
     try {
       handled = await this.dispatchBackPress();
     } catch (_err) {
+      // Best-effort cleanup/fallback: failing back-press handler yields handled=false.
       handled = false;
     }
     if (this.isNativeWrapper()) {
@@ -1068,6 +1070,7 @@ export class PedigreeBridge {
       this.pendingBlobRevokes.set(revokeTimer, objectUrl);
       return { ok: true, handledBy: 'web-download' };
     } catch (err) {
+      // Returned { ok: false, error } surfaces web-download failure to caller.
       return {
         ok: false,
         handledBy: 'error',

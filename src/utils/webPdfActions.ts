@@ -97,6 +97,7 @@ export async function rasterDataUrlToPdfJpeg(
         }
         resolve({ bytes, width: targetW, height: targetH });
       } catch {
+        // Absence is the answer: unreadable image resolves undefined.
         resolve(undefined);
       } finally {
         releaseCanvas(canvas);

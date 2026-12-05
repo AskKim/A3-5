@@ -24,6 +24,7 @@ function defaultStorage(): ReminderStorage | null {
   try {
     return typeof localStorage === 'undefined' ? null : localStorage;
   } catch {
+    // Capability probe: restricted storage returns null.
     return null;
   }
 }
@@ -34,6 +35,7 @@ export function readStoredSnoozedUntilMs(storage: ReminderStorage | null = defau
     const raw = storage?.getItem(BACKUP_REMINDER_SNOOZE_STORAGE_KEY);
     return raw ? Number(raw) || 0 : 0;
   } catch {
+    // Absence is the answer: unreadable timestamp defaults to 0.
     return 0;
   }
 }
@@ -64,6 +66,7 @@ export function readStoredLastBackupMeta(
     const raw = storage?.getItem(LAST_BACKUP_META_STORAGE_KEY);
     return raw ? (JSON.parse(raw) as LastBackupMeta) : null;
   } catch {
+    // Absence is the answer: unreadable or corrupt backup meta returns null.
     return null;
   }
 }

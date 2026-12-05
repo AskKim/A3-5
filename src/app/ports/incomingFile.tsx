@@ -251,6 +251,7 @@ export async function collectSharedTargetFiles(): Promise<File[]> {
     // Slot order must survive `cache.keys()`, which is insertion-ordered but not guaranteed so.
     return files.sort((a, b) => a.name.localeCompare(b.name));
   } catch {
+    // Absence is the answer: unreadable/missing inbox returns empty list.
     return [];
   }
 }

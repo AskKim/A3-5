@@ -39,6 +39,7 @@ export function getSafeLocalStorage(probeKey = '__core_probe__'): Storage | null
     ls.getItem(probeKey);
     return ls;
   } catch {
+    // Capability probe: restricted localStorage returns null.
     return null;
   }
 }
@@ -57,6 +58,7 @@ export function probeLocalStorageSupport(
     ls.removeItem(probeKey);
     return { available: true, writable: true };
   } catch {
+    // Capability probe: quota or privacy mode makes localStorage non-writable.
     return { available: true, writable: false };
   }
 }
@@ -71,6 +73,7 @@ export function getSafeSessionStorage(probeKey = '__core_probe__'): Storage | nu
     ss.getItem(probeKey);
     return ss;
   } catch {
+    // Capability probe: restricted sessionStorage returns null.
     return null;
   }
 }
@@ -84,6 +87,7 @@ export function getSafeIndexedDb(): IDBFactory | null {
     }
     return idb;
   } catch {
+    // Capability probe: restricted indexedDB returns null.
     return null;
   }
 }
@@ -132,6 +136,7 @@ export function getSafeStorageManager(): SafeStorageManager | null {
     }
     return storage;
   } catch {
+    // Capability probe: restricted navigator.storage returns null.
     return null;
   }
 }
@@ -147,6 +152,7 @@ export function getSafeWebLocks(): SafeWebLocksApi | null {
     }
     return locks;
   } catch {
+    // Capability probe: restricted navigator.locks returns null.
     return null;
   }
 }
@@ -162,6 +168,7 @@ export function getSafeBroadcastChannelCtor(): (new (name: string) => BroadcastC
     }
     return ctor;
   } catch {
+    // Capability probe: restricted BroadcastChannel returns null.
     return null;
   }
 }
@@ -178,6 +185,7 @@ export function probeBroadcastChannelSupport(probeChannelName = '__core_bc_probe
     }
     return true;
   } catch {
+    // Capability probe: OPFS directory/file creation unsupported or blocked.
     return false;
   }
 }
