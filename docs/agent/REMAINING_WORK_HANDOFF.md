@@ -41,8 +41,8 @@ those inside a coding run.
 **Provenance.** The ledger was refreshed on 2026-12-04 after deleting finished `handoff-coverage-close`
 and superseded `handoff-landing-ruleset-verify`, and updating all five remaining plans to reflect the
 decision ledger (`docs/decisions/decisions.json`), `npm run rules:load`, and the GitHub App Merge
-Train (`npm run land`). `npm run verify:plans` and `npm run plans:claim -- list` report: **5 open plan
-files, 29 rows (25 `[TODO]`, 4 `[DONE]`), 0 held, 0 quiet**. Re-run the three commands below before
+Train (`npm run land`). `npm run verify:plans` and `npm run plans:claim -- list` report: **4 open plan
+files, 21 rows (17 `[TODO]`, 4 `[DONE]`), 0 held, 0 quiet**. Re-run the three commands below before
 trusting a count; a later tip invalidates the counts, not the commands.
 
 **Re-derive this page's own ledger** (one command each, all cheap):
@@ -74,10 +74,9 @@ legacy `20b18cc` claim were deleted after confirming all four rows landed in `IM
 
 ## 2. Open plans — free to claim
 
-All **five open plan files** are free, one per subsection below. `handoff-antigravity-structural-debt`
-remains Antigravity-only (and may show `WORKED-UNCLAIMED` until an Antigravity session claims it). §2.1
-is ordinary agent work; §2.2 is Antigravity-locked; §2.3 and §2.4 are owner/release-gated; §2.5 waits on
-owner approval and a Freebuff runner for `sites_*` deployment calls.
+All **four open plan files** are free, one per subsection below (`handoff-antigravity-structural-debt`
+completed all 8 rows and was deleted on 2026-12-05). §2.1 is ordinary agent work; §2.3 and §2.4 are
+owner/release-gated; §2.5 waits on owner approval and a Freebuff runner for `sites_*` deployment calls.
 
 ### 2.1 `handoff-calendar-import` — bring a keeper's calendar into the record book
 
@@ -142,130 +141,6 @@ test at this tip: `logBreedingWithCascade` 0 in `CalendarImportModal.tsx`, `Cale
 - *Commands:* `npx vitest run src/components/__tests__/hubImportsPanel.render.test.tsx`.
 - *Done when:* the hub card opens the same review, with the same no-write-until-confirmed rule, and
   the export beside it is unchanged.
-
-### 2.2 `handoff-antigravity-structural-debt` — 8 rows (**Antigravity only**)
-
-The plan's first constraint binds: *"Antigravity AI only. No other coding platform (Freebuff, Codex,
-Claude, Cursor, Copilot, Gemini or AI Studio, Windsurf, Cline, Roo, Aider) may claim, adopt, split or
-execute it. A platform that finds it leaves the file byte-identical and reports it untouched."* It is
-also `WORKED-UNCLAIMED` until claimed by an Antigravity session. Everything below is documented for
-that run; it is **not** an invitation to claim from another platform.
-
-Rows are ordered cheapest-and-safest first, and each lands green via `npm run land` before the next
-opens. Four earlier rows were dropped/closed on 2026-12-04: Node-26 `verify-sweep-hygiene` (declared
-major moved to 24 in `b2d117a`; keeping drift as a warning avoids breaking Node 22 agent sandboxes),
-`strictNullChecks` (already on by default in TypeScript 7.0.2 with 0 errors across 1,541 files),
-`ShellModals.tsx` (`[DONE]`, and `handoff-component-decomposition` closed), and `regen:rationales` /
-`rationales.ts` (deleted with the improvement registry in `a93e38d`).
-
-**Row `scripts/verify-zero-coverage.ts` — fail a real zero.**
-- *Why open:* the gate does not exist; the four aggregate floors cannot see a zero-coverage module.
-- *Next action:* read `coverage/coverage-summary.json`, fail any `src/` file with ≥50 statements at
-  0% (re-measure the zero-coverage count first), and wire it into `verify:coverage`,
-  `.github/workflows/ci.yml`, `docs/agent/FULL_SWEEP_PHASES.md`, and `verify:sweep-parity`.
-- *Files:* `scripts/verify-zero-coverage.ts` (new), `package.json`, `scripts/README.md`,
-  `.github/workflows/ci.yml`, `docs/agent/FULL_SWEEP_PHASES.md`, `scripts/verify-sweep-parity.ts`.
-- *Commands:* `npm run verify:coverage`, `npm run verify:sweep-parity`.
-- *Done when:* a planted zero-coverage file fails, a genuinely small or unreachable file does not, no
-  floor moved, and CI runs the same gate.
-
-**Row `scripts/silent-catch-baseline.json` — prune dead entries and burn the baseline down.**
-- *Why open:* the file still holds 280 entries across 96 files including 3 deleted-registry scripts
-  (`scripts/improvement-id.ts` 4, `scripts/registry-entries.ts` 2, `scripts/verify-improvements.ts` 2),
-  while `verify:silent-catches` measures 261 uncommented catches across 88 files.
-- *Next action:* first prune the 3 deleted-registry keys and refresh the baseline, then add the
-  missing one-line reason comments in bounded single-run slices, lowering counts with
-  `--write-baseline` only in a diff that adds those comments; target `{}`.
-- *Files:* `scripts/silent-catch-baseline.json` and each file it counts; classification notes belong in
-  `docs/agent/SILENT_CATCH_REASONS.md`.
-- *Commands:* `npm run verify:silent-catches`, `npm run verify:silent-catches -- --write-baseline`.
-- *Done when:* the dead keys are gone, counts fall in every landing and never rise, and the end state
-  is `{}` with `verify:silent-catches` green.
-
-**Row `vitest.config.ts and package.json` — measure `scripts/`.**
-- *Why open:* `coverage.include` is `src/**`, leaving gate scripts unmeasured.
-- *Next action:* add a second Vitest project or a `coverage:scripts` shard over `scripts/**` under its
-  own floors (never mixed into `src/` floors), starting with behavioural tests for
-  `scripts/verify-indexability.ts` (465 lines), `scripts/verify-silent-catches.ts` (316), and
-  `scripts/plan-claim.ts` (559); account for existing script tests under `src/domain/__tests__/`
-  (`planClaims.test.ts`, `sweepParity.test.ts`, `mergeTrain.test.ts`, `verifyDecisions.test.ts`,
-  `gateScriptsFailClosed.test.ts`).
-- *Files:* `vitest.config.ts`, `package.json`, new script test files.
-- *Commands:* `npm run coverage:scripts` (new), `npm run verify:coverage` (unchanged),
-  `npm run verify:sweep-parity`.
-- *Done when:* the named scripts have behavioural tests, the shard reports its own coverage, and the
-  `src/` floors are untouched.
-
-**Row `scripts/verify-a11y-targets.ts` and `android-wrapper/` — widen the scan and cover Kotlin.**
-- *Why open:* `SCAN_ROOTS` is still `['src/App.tsx', 'src/components']`, missing 5 `.tsx` files under
-  `src/app/**` plus `src/features/**`, and no local gate type-checks `android-wrapper/**/*.kt`.
-- *Next action:* widen `SCAN_ROOTS` and fail any `.tsx` under `src/` that renders a target outside
-  them; separately close the Kotlin gap with either a JDK-only detekt/ktlint step or a sweep row in
-  `docs/agent/FULL_SWEEP_PHASES.md` quoting the latest `build-android-apk.yml` conclusion.
-- *Files:* `scripts/verify-a11y-targets.ts`, `android-wrapper/`, `docs/agent/FULL_SWEEP_PHASES.md`.
-- *Commands:* `npm run verify:a11y-targets`, `npm run verify:android`.
-- *Done when:* `src/app/**` and `src/features/**` are scanned, out-of-root `.tsx` targets fail, and
-  the Kotlin surface has a check or dated CI conclusion instead of `BLOCKED`.
-
-**Row `package.json` and a flat linter config — add a real JS/TS linter.**
-- *Why open:* `"lint": "tsc --noEmit"` runs only TypeScript, with no JS/TS linter active.
-- *Next action:* run a compatibility spike against `typescript@^7.0.2` (TS 7 exposes no JS compiler
-  parser API, so confirm whether flat `@typescript-eslint` + `react-hooks` works or adopt a TS-7-safe
-  linter such as syntax-only ESLint or `oxlint`), ratchet warn-only first, and wire into
-  `verify:gates`, `verify:sweep-parity`, and `.github/workflows/ci.yml`. Note:
-  `2026-12-04-strict-types-no-escapes` in `docs/decisions/decisions.json` (replacing retired `imp-266`)
-  forbids TS escapes (`as any`/`@ts-ignore`/`@ts-expect-error`), not the two intentional
-  `no-control-regex` sanitizers in `src/domain/speciesMemo.ts` and
-  `src/features/document-export/printStagePresenters.ts`. If renaming `lint` → `typecheck`, update
-  `docs/decisions/decisions.json` (`"gate": "lint"`), `ci.yml`, `verify:sweep-parity`, and
-  `verify:agent-config` in the same diff.
-- *Files:* `package.json`, flat linter config, `scripts/README.md`, `.github/workflows/ci.yml`,
-  `docs/decisions/decisions.json` (if `lint` is renamed).
-- *Commands:* `npm run lint`, `npm run verify:gates`, `npm run verify:sweep-parity`.
-- *Done when:* the linter runs in the gate chain, findings are ratcheted rather than suppressed, and
-  script names match every gate reference.
-
-**Row `vitest.config.ts` and `src/domain/__tests__/modelsDateParsing.test.ts` — timezone isolation.**
-- *Why open:* `modelsDateParsing.test.ts` still mutates `process.env.TZ` while running inside
-  `node-shared` (`isolate: false` under `partitionTestProjects`).
-- *Next action:* pass the timezone explicitly to the call under test instead of mutating
-  `process.env.TZ`, benchmark `--pool=threads` against the forks pool, and record the measured wall
-  time in `docs/agent/RULE_DETAILS.md` (not `AGENTS.md`, which is capped at 24,000 B).
-- *Files:* `vitest.config.ts`, `src/domain/__tests__/modelsDateParsing.test.ts`,
-  `docs/agent/RULE_DETAILS.md`.
-- *Commands:* `npx vitest run src/domain/__tests__/modelsDateParsing.test.ts`,
-  `npx vitest run --pool=threads`, `npm run verify:coverage`.
-- *Done when:* the test passes under both pools in either order without mutating `process.env.TZ`, and
-  the measured wall time is recorded in `RULE_DETAILS.md`.
-
-**Row `scripts/chunk-budget.json` and boot closure — re-profile current budgets.**
-- *Why open:* current budgets after the improvement-registry retirement (`a93e38d`) are 114 chunks,
-  681 static edges, largestChunkKiB 371, precacheKiB 5582, boot.maxChunks 32 / boot.maxKiB 1291. The
-  four heavy dialogs in `src/components/ShellModals.tsx` are already lazy-loaded via `lazyNamedRoute`.
-- *Next action:* re-profile what drives boot/largest-chunk size today and tighten any confirmed bloat
-  downward with `npx tsx scripts/verify-chunk-graph.ts --write-budget`. Only touch boot-locked
-  `src/App.tsx` if profiling proves it is needed, and re-pin `src/domain/bootEntryLocks.ts` via
-  `npm run relock:boot -- --write` in the same diff.
-- *Files:* `scripts/chunk-budget.json`, profiled modules (and `src/App.tsx` +
-  `src/domain/bootEntryLocks.ts` only if required).
-- *Commands:* `npm run build && npm run verify:chunks`,
-  `npx tsx scripts/verify-chunk-graph.ts --write-budget`, `npm run verify:hidden-omission`.
-- *Done when:* confirmed bloat is reduced, budgets move downward only, and chunks/hidden-omission pass.
-
-**Row `src/domain/models.ts`, `src/domain/geneticsEngine.ts`, and long function bodies — split giants.**
-- *Why open:* `src/domain/models.ts` (3,571 lines) and `src/domain/geneticsEngine.ts` (2,723 lines)
-  remain over 2,000 lines (`rationales.ts` and `src/domain/promptRegistry.ts` were both deleted
-  with the registry), and the 2026-12-03 count of 90 function bodies over
-  250 lines predates the `.tsx` splits and has no reproducible counter script.
-- *Next action:* split `models.ts` by record family and `geneticsEngine.ts` by genetics step, keeping
-  fixtures byte-identical against a merge-base worktree and regenerating `MODULES.md` and
-  `EXTRACTION_INVENTORY.md`. Separately add a brace-matched span-counter script over `src/**` and
-  extract the largest remaining `.ts` function bodies one commit per body.
-- *Files:* `src/domain/models.ts`, `src/domain/geneticsEngine.ts`, new modules, span-counter script.
-- *Commands:* `npx tsx scripts/list-modules.ts --write`, `npx tsx scripts/verify-inventory.ts --write`,
-  the full verification and `npm run land` set.
-- *Done when:* splits match merge-base fixtures byte-for-byte, the span counter is reproducible, and
-  module/inventory renders stay green.
 
 ### 2.3 `handoff-oauth` — 2 rows (**owner-account blocked**)
 
@@ -380,7 +255,7 @@ and its legacy `20b18cc` claim were retired on 2026-12-04 after confirming all f
 2. **`handoff-landing-ruleset-verify` deleted (2026-12-04):** all five rows were superseded by the
    live GitHub App Merge Train (`.github/workflows/land-queue.yml`, `scripts/merge-train.ts`, ruleset
    `28299945` with `askkim-merge-train[bot]` as bypass actor, and `npm run land`).
-3. **`handoff-antigravity-structural-debt` refreshed to 8 rows (2026-12-04):** dropped the four
+3. **`handoff-antigravity-structural-debt` completed and deleted (2026-12-05):** all 8 rows landed (`verify-zero-coverage.ts`, silent-catch burn-down from 280 to 3 in boot-locked `src/App.tsx`, `coverage:scripts` shard, widened `verify-a11y-targets.ts` + Android sweep row, TS-7-safe `oxlint` linter, TZ-free `modelsDateParsing.test.ts` + pool benchmark, re-profiled `chunk-budget.json`, and `geneticsEngine.ts`/`models.ts` splits + `count-long-functions.ts` + `pdfExporter.ts`/`universalPedigreeImporter.ts` helper extractions). Previously refreshed on 2026-12-04: dropped the four
    closed/dead rows (Node-26 `verify-sweep-hygiene`, `strictNullChecks` which already has 0 errors under
    TS 7.0.2 defaults, `[DONE] ShellModals.tsx`, and dead `regen:rationales` / `rationales.ts`), updated
    module/catch/budget counts, and replaced direct-landing wording with `npm run land`.
@@ -413,7 +288,6 @@ Nothing below is an agent decision, and none of it should be silently resolved b
 | Google and Microsoft two-device AppFolder/AppRoot proofs | Needs real accounts and two devices; no agent environment has either | `handoff-oauth` |
 | Whether V4 work starts, and under which licence | The plan is post-`0.1.0-alpha.3` and publishing needs a licence call (AGPL-3.0-or-later today) plus new repos | `handoff-v4-engine-extraction` M6/M7 |
 | The alpha.3 release itself | Tags and the release workflow are the owner's procedure; agents stop at a green gate row | `docs/HOW_TO_CREATE_A_RELEASE.md` |
-| The Antigravity-only plan platform lock | Owner confirmed on 2026-12-04 to keep `handoff-antigravity-structural-debt` Antigravity-only; other platforms leave it byte-identical | §2.2 |
 | Four campaign-level calls recorded by the sweep handoff (conflict-supersede wording, CSV locale for a lone dot triplet, weight round-trip exactness, what a permission-less write 403 means) | Each changes visible behaviour for real records; the measured evidence and both directions are already written down | `docs/agent/SWEEP_ALREADY_RULED_OUT.md` § *Still open* |
 
 ---
@@ -421,7 +295,7 @@ Nothing below is an agent decision, and none of it should be silently resolved b
 ## 6. Re-verify this page's own claims
 
 ```bash
-npm run verify:plans                       # 5 open / 0 held / 0 quiet
+npm run verify:plans                       # 4 open / 0 held / 0 quiet
 npm run plans:claim -- list                # the holds and their ages
 npm run verify:plan-freshness              # open rows quoting numbers the tree contradicts
 test -e src/domain/models.ts && wc -l src/domain/models.ts src/domain/geneticsEngine.ts
