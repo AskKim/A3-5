@@ -199,14 +199,6 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
         slots.some((sl) => Boolean(sl.animal && (sl.animal.genotypeRaw || sl.animal.genotype.length))))) ||
     Boolean(subject.rufusLevel);
 
-  interface PageSlice {
-    rootGen: number;
-    rootSlotIdx: number;
-    branchBanner: string;
-    pageNumber: number;
-    totalPages: number;
-  }
-
   const pageSlices: PageSlice[] = [];
   if (depth <= 6) {
     pageSlices.push({
@@ -256,243 +248,19 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
     });
   }
 
+
+  const renderCtx: PedigreeRenderContext = {
+    pageWidth, pageHeight, margin, contentWidth, settings, herdById, depth, isPortrait, isCompactLedger, isShowCert,
+    theme, primaryRgb, accentRgb, sireRgb, damRgb, borderRgb, cellBorderRgb,
+    inkRgb, mutedInkRgb, hasLogo, breederLogoJpeg, hasPhoto, subjectPhotoJpeg,
+    sp, subject, subjectFields, coi, subjShow, slotMap,
+    showWeights, arbaLbsOzDotNotation, effectiveWeightUnit, showGenotypes,
+    woolSummaryByAnimalId, hasNotice, showBreederFooter, breederContactLine, printOptions,
+  };
+
   const renderPageStream = (slice: PageSlice): Uint8Array => {
-    const ops: string[] = [];
-    const drawText = (
-      x: number,
-      yTop: number,
-      text: string,
-      font: 'F1' | 'F2' | 'F3',
-      size: number,
-      rgb: [number, number, number] = inkRgb
-    ) => {
-      const clean = escapePdfLiteral(text);
-      if (!clean) return;
-      const pdfY = pageHeight - yTop;
-      ops.push(
-        `BT /${font} ${fmtPt(size)} Tf ${rgb.map((v) => v.toFixed(3)).join(' ')} rg 1 0 0 1 ${fmtPt(x)} ${fmtPt(pdfY)} Tm (${clean}) Tj ET`
-      );
-    };
-
-    const drawRect = (
-      x: number,
-      yTop: number,
-      w: number,
-      h: number,
-      opts?: {
-        fillRgb?: [number, number, number];
-        strokeRgb?: [number, number, number];
-        lineWidth?: number;
-      }
-    ) => {
-      const pdfBottom = pageHeight - (yTop + h);
-      ops.push('q');
-      if (opts?.lineWidth !== undefined) {
-        ops.push(`${fmtPt(opts.lineWidth)} w`);
-      }
-      if (opts?.fillRgb) {
-        ops.push(`${opts.fillRgb.map((v) => v.toFixed(3)).join(' ')} rg`);
-      }
-      if (opts?.strokeRgb) {
-        ops.push(`${opts.strokeRgb.map((v) => v.toFixed(3)).join(' ')} RG`);
-      }
-      ops.push(`${fmtPt(x)} ${fmtPt(pdfBottom)} ${fmtPt(w)} ${fmtPt(h)} re`);
-      if (opts?.fillRgb && opts?.strokeRgb) {
-        ops.push('B');
-      } else if (opts?.fillRgb) {
-        ops.push('f');
-      } else {
-        ops.push('S');
-      }
-      ops.push('Q');
-    };
-
-    const drawLine = (
-      x1: number,
-      yTop1: number,
-      x2: number,
-      yTop2: number,
-      rgb: [number, number, number] = cellBorderRgb,
-      lineWidth = 0.75
-    ) => {
-      ops.push('q');
-      ops.push(`${fmtPt(lineWidth)} w`);
-      ops.push(`${rgb.map((v) => v.toFixed(3)).join(' ')} RG`);
-      ops.push(`${fmtPt(x1)} ${fmtPt(pageHeight - yTop1)} m ${fmtPt(x2)} ${fmtPt(pageHeight - yTop2)} l S`);
-      ops.push('Q');
-    };
-
-    const drawImage = (
-      name: string,
-      x: number,
-      yTop: number,
-      w: number,
-      h: number
-    ) => {
-      const pdfBottom = pageHeight - (yTop + h);
-      ops.push(`q ${fmtPt(w)} 0 0 ${fmtPt(h)} ${fmtPt(x)} ${fmtPt(pdfBottom)} cm /${name} Do Q`);
-    };
-
-    // White page backdrop
-    drawRect(0, 0, pageWidth, pageHeight, { fillRgb: [1, 1, 1] });
-
-    // Outer frame for double_frame or modern_rounded
-    const frameInset = theme.borderStyle === 'double_frame' ? 8 : 0;
-    if (theme.borderStyle === 'double_frame') {
-      const outerPad = Math.max(8, margin - 8);
-      drawRect(outerPad, outerPad, pageWidth - outerPad * 2, pageHeight - outerPad * 2, {
-        strokeRgb: borderRgb,
-        lineWidth: 1.4,
-      });
-      drawRect(outerPad + 3, outerPad + 3, pageWidth - (outerPad + 3) * 2, pageHeight - (outerPad + 3) * 2, {
-        strokeRgb: borderRgb,
-        lineWidth: 0.65,
-      });
-    } else if (theme.borderStyle === 'modern_rounded') {
-      const outerPad = Math.max(10, margin - 6);
-      drawRect(outerPad, outerPad, pageWidth - outerPad * 2, pageHeight - outerPad * 2, {
-        strokeRgb: borderRgb,
-        lineWidth: 1.0,
-      });
-    }
-
-    const innerLeft = margin + frameInset * 0.5;
-    const innerWidth = contentWidth - frameInset;
-    let cursorY = margin + frameInset * 0.5;
-
-    // --- Header Band ---
-    const headerHeight = isCompactLedger ? (hasLogo ? 32 : 26) : hasLogo ? 40 : 32;
-    const workspaceTitle = settings.workspaceName || 'Pedigree';
-    const pageSuffix = slice.totalPages > 1 ? ` | Page ${slice.pageNumber}/${slice.totalPages}` : '';
-    const subLeft = `${
-      theme.layoutPreset === 'iagarb_angora'
-        ? `IAGARB German Angora ${depth}-Generation Wool Pedigree`
-        : theme.layoutPreset === 'family_portrait'
-        ? `Family Portrait ${depth}-Generation ${subject.species} Pedigree`
-        : `Official ${depth}-Generation ${subject.species} Pedigree Certificate`
-    }${settings.breederName ? ` | Breeder: ${settings.breederName}` : ''}`;
-    const rightMeta = `Generated ${formatReadableDate(nowIsoUtc().slice(0, 10))} | Wright COI: ${coi.coiPercent.toFixed(2)}% (${coi.risk.label})${pageSuffix}`;
-
-    if (isShowCert && !hasLogo) {
-      const titleSize = isPortrait ? 15 : 16.5;
-      const titleW = estimateTextWidthPt(toPdfAscii(workspaceTitle), titleSize, true);
-      drawText(innerLeft + Math.max(0, (innerWidth - titleW) / 2), cursorY + 13, workspaceTitle, 'F2', titleSize, primaryRgb);
-      const centeredSub = `${subLeft}  |  ${rightMeta}`;
-      const subSize = isPortrait ? 7.5 : 8.2;
-      const subW = estimateTextWidthPt(toPdfAscii(centeredSub), subSize, false);
-      drawText(innerLeft + Math.max(0, (innerWidth - subW) / 2), cursorY + 26, centeredSub, 'F1', subSize, mutedInkRgb);
-    } else {
-      let titleOffsetX = innerLeft;
-      if (hasLogo && breederLogoJpeg) {
-        const maxLogoH = isCompactLedger ? 26 : 34;
-        const maxLogoW = isCompactLedger ? 76 : 92;
-        const scale = Math.min(maxLogoW / breederLogoJpeg.width, maxLogoH / breederLogoJpeg.height);
-        const drawW = Math.max(12, breederLogoJpeg.width * scale);
-        const drawH = Math.max(12, breederLogoJpeg.height * scale);
-        drawImage('ImLogo', innerLeft, cursorY + (headerHeight - 6 - drawH) / 2, drawW, drawH);
-        titleOffsetX = innerLeft + drawW + 10;
-      }
-
-      drawText(
-        titleOffsetX,
-        cursorY + (isCompactLedger ? 12 : 14),
-        workspaceTitle,
-        'F2',
-        isCompactLedger ? 13 : isPortrait ? 14 : 15,
-        primaryRgb
-      );
-      drawText(
-        titleOffsetX,
-        cursorY + (isCompactLedger ? 23 : 27),
-        subLeft,
-        'F1',
-        isCompactLedger ? 7.5 : isPortrait ? 8 : 8.5,
-        mutedInkRgb
-      );
-      const rightSize = isCompactLedger ? 7.2 : isPortrait ? 7.5 : 8.5;
-      const rightW = estimateTextWidthPt(toPdfAscii(rightMeta), rightSize, false);
-      drawText(
-        Math.max(titleOffsetX + 180, innerLeft + innerWidth - rightW),
-        cursorY + (isCompactLedger ? 23 : 27),
-        rightMeta,
-        'F1',
-        rightSize,
-        mutedInkRgb
-      );
-    }
-
-    cursorY += headerHeight;
-    drawLine(
-      innerLeft,
-      cursorY,
-      innerLeft + innerWidth,
-      cursorY,
-      borderRgb,
-      theme.borderStyle === 'minimal_lines' ? 0.8 : 1.5
-    );
-    cursorY += isCompactLedger ? 5 : 8;
-
-    // --- Subject Summary Box (Full on Page 1 or 3-6G, Compact on Pages 2-4 of 7-8G) ---
-    const isContinuationPage = slice.pageNumber > 1;
-    if (isContinuationPage) {
-      const compactText = `${subject.name}${subject.tattoo ? ` (${subject.tattoo})` : ''} | ${[subject.breed, subject.variety].filter(Boolean).join(' ')} | ${formatSexForSpecies(subject.sex, sp)} | Wright COI: ${coi.coiPercent.toFixed(2)}%`;
-      drawRect(innerLeft, cursorY, innerWidth, 18, {
-        fillRgb: [1, 1, 1],
-        strokeRgb: theme.borderStyle === 'minimal_lines' ? cellBorderRgb : borderRgb,
-        lineWidth: 0.65,
-      });
-      drawText(innerLeft + 6, cursorY + 12, compactText, 'F2', 8, inkRgb);
-      cursorY += 22;
-    } else {
-      const photoBoxSize = hasPhoto ? (isCompactLedger ? 40 : isPortrait ? 52 : 58) : 0;
-      const subjectTextX = innerLeft + 8 + (hasPhoto ? photoBoxSize + 10 : 0);
-      const subjectTextWidth = innerWidth - 16 - (hasPhoto ? photoBoxSize + 10 : 0);
-      const subjectFontSize = isCompactLedger ? 7.5 : isPortrait ? 8 : 8.5;
-      const subjectLineHeight = isCompactLedger ? 9.5 : 11;
-      const subjectLines = wrapPdfLines(
-        subjectFields.join('   |   '),
-        subjectTextWidth,
-        subjectFontSize,
-        isCompactLedger ? 3 : 5
-      );
-      const subjectBoxH = Math.max(
-        hasPhoto ? photoBoxSize + 10 : isCompactLedger ? 26 : 34,
-        subjectLines.length * subjectLineHeight + (isCompactLedger ? 8 : 12)
-      );
-
-      drawRect(innerLeft, cursorY, innerWidth, subjectBoxH, {
-        fillRgb: [1, 1, 1],
-        strokeRgb: theme.borderStyle === 'minimal_lines' ? cellBorderRgb : borderRgb,
-        lineWidth: theme.borderStyle === 'minimal_lines' ? 0.6 : 0.85,
-      });
-
-      if (hasPhoto && subjectPhotoJpeg) {
-        const scale = Math.min(photoBoxSize / subjectPhotoJpeg.width, photoBoxSize / subjectPhotoJpeg.height);
-        const drawW = Math.max(12, subjectPhotoJpeg.width * scale);
-        const drawH = Math.max(12, subjectPhotoJpeg.height * scale);
-        const px = innerLeft + 8 + (photoBoxSize - drawW) / 2;
-        const py = cursorY + (subjectBoxH - drawH) / 2;
-        drawImage('ImPhoto', px, py, drawW, drawH);
-      }
-
-      subjectLines.forEach((line, idx) => {
-        drawText(subjectTextX, cursorY + (isCompactLedger ? 10 : 13) + idx * subjectLineHeight, line, 'F1', subjectFontSize, inkRgb);
-      });
-
-      cursorY += subjectBoxH + (isCompactLedger ? 5 : 8);
-    }
-
-    if (slice.branchBanner) {
-      drawRect(innerLeft, cursorY, innerWidth, 16, {
-        fillRgb: [1, 1, 1],
-        strokeRgb: borderRgb,
-        lineWidth: 0.75,
-      });
-      drawText(innerLeft + 6, cursorY + 11, slice.branchBanner, 'F2', 7.8, primaryRgb);
-      cursorY += 20;
-    }
-
-    // --- Footer / Notice Height Reservation ---
+    const draw = createPedigreePageOps(pageHeight, inkRgb, cellBorderRgb);
+    const { cursorY, innerLeft, innerWidth, frameInset } = renderPedigreePageHeader(draw, renderCtx, slice);
     const showFooterOnThisPage = showBreederFooter && (slice.totalPages === 1 || slice.pageNumber === slice.totalPages);
     const noticeHeight = hasNotice ? 14 : 0;
     const footerHeight = showFooterOnThisPage ? (breederContactLine ? 38 : 26) : 0;
@@ -502,235 +270,643 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
       noticeHeight +
       footerHeight +
       (noticeHeight || footerHeight ? 8 : 0);
-
     const tableTopY = cursorY;
     const displayGenStart = slice.rootGen + 1;
     const displayColCount = depth - slice.rootGen;
     const tableHeaderH = depth >= 5 || isCompactLedger ? 16 : 20;
     const availableTableBodyH = Math.max(160, pageHeight - bottomReserved - tableTopY - tableHeaderH);
-
-    // --- Generation Column Headers ---
-    const colW = innerWidth / displayColCount;
-    const headerFontSize = depth >= 5 || isPortrait || isCompactLedger ? 7.3 : 8.5;
-
-    for (let c = 0; c < displayColCount; c++) {
-      const g = displayGenStart + c;
-      const gx = innerLeft + c * colW;
-      drawRect(gx, tableTopY, colW, tableHeaderH, {
-        fillRgb: [1, 1, 1],
-        strokeRgb: borderRgb,
-        lineWidth: theme.borderStyle === 'minimal_lines' ? 0.65 : 0.9,
-      });
-      drawText(
-        gx + 4,
-        tableTopY + tableHeaderH - 5,
-        GEN_COLUMN_TITLES[g - 1] || `Gen ${g}`,
-        'F2',
-        headerFontSize,
-        primaryRgb
-      );
-    }
-
-    // --- Ancestor Matrix Cells ---
-    const bodyTopY = tableTopY + tableHeaderH;
-    const compactMode = depth >= 5 || isCompactLedger;
-    const cellBorderWidth = theme.borderStyle === 'minimal_lines' ? 0.35 : 0.55;
-
-    for (let c = 0; c < displayColCount; c++) {
-      const g = displayGenStart + c;
-      const relDepth = g - slice.rootGen; // 1..displayColCount
-      const localSlotCount = 1 << relDepth;
-      const cellH = availableTableBodyH / localSlotCount;
-      const gx = innerLeft + c * colW;
-      const padX = compactMode ? 3.5 : 5;
-      const innerCellW = Math.max(18, colW - padX * 2);
-
-      const nameSize =
-        cellH < 8
-          ? 4.6
-          : cellH < 12
-          ? 5.2
-          : cellH < 20
-          ? 6.2
-          : cellH < 36
-          ? 7.2
-          : isPortrait && depth >= 4
-          ? 7.6
-          : 8.5;
-      const metaSize = Math.max(4.4, nameSize - 1.1);
-      const lineStep = Math.max(5.5, metaSize + 1.6);
-
-      for (let localIdx = 0; localIdx < localSlotCount; localIdx++) {
-        const globalSlotIdx = (slice.rootSlotIdx << relDepth) + localIdx;
-        const cy = bodyTopY + localIdx * cellH;
-        const slot = slotMap.get(`${g}:${globalSlotIdx}`);
-        const animal = slot?.animal;
-        const isSire = globalSlotIdx % 2 === 0;
-        const roleTag = isSire ? sp.maleLabel : sp.femaleLabel;
-
-        drawRect(gx, cy, colW, cellH, {
-          fillRgb: [1, 1, 1],
-          strokeRgb: cellBorderRgb,
-          lineWidth: cellBorderWidth,
-        });
-
-        if (!animal) {
-          if (cellH >= 6.4) {
-            drawText(
-              gx + padX,
-              cy + Math.min(cellH - 1.5, cellH / 2 + metaSize * 0.35),
-              `${roleTag} - Unknown`,
-              'F1',
-              Math.min(metaSize, cellH * 0.68),
-              [0.38, 0.38, 0.38]
-            );
-          }
-          continue;
-        }
-
-        drawLine(
-          gx + 1.1,
-          cy + 0.4,
-          gx + 1.1,
-          cy + cellH - 0.4,
-          isSire ? sireRgb : damRgb,
-          cellH < 9 ? 1.4 : 2.0
-        );
-
-        const linesToRender: Array<{ text: string; font: 'F1' | 'F2' | 'F3'; size: number; rgb: [number, number, number] }> = [];
-        const inlineTattoo = cellH < 13 && animal.tattoo ? `${animal.name} (${animal.tattoo})` : animal.name;
-        const nameWrapped = wrapPdfLines(inlineTattoo, innerCellW, nameSize, cellH >= 38 ? 2 : 1, true);
-        for (const nl of nameWrapped) {
-          linesToRender.push({ text: nl, font: 'F2', size: nameSize, rgb: inkRgb });
-        }
-
-        const metaParts = [
-          animal.tattoo ? `ID: ${animal.tattoo}` : '',
-          !compactMode && animal.variety ? animal.variety : '',
-          showWeights && !compactMode && animal.weightGrams > 0
-            ? formatPedigreeWeight(animal.weightGrams, effectiveWeightUnit, arbaLbsOzDotNotation)
-            : '',
-        ].filter(Boolean);
-        if (metaParts.length > 0 && cellH >= 14.5) {
-          const metaWrapped = wrapPdfLines(metaParts.join(' | '), innerCellW, metaSize, 1);
-          for (const ml of metaWrapped) {
-            linesToRender.push({ text: ml, font: 'F3', size: metaSize, rgb: [0.2, 0.2, 0.2] });
-          }
-        }
-
-        if (!compactMode && animal.birthDateIso && cellH >= 28) {
-          linesToRender.push({
-            text: `DOB: ${formatReadableDate(animal.birthDateIso)}`,
-            font: 'F3',
-            size: metaSize,
-            rgb: [0.24, 0.24, 0.24],
-          });
-        }
-
-        const ancShowSummary =
-          (printOptions?.shows?.length || 0) > 0 || (printOptions?.careLogs?.length || 0) > 0
-            ? computeAnimalShowSummary(animal, printOptions?.shows ?? [], printOptions?.careLogs ?? [])
-            : null;
-        const ancLegs = ancShowSummary ? ancShowSummary.effectiveLegs : animal.legsCount;
-        const regParts = [
-          animal.registrationNumber ? `Reg: ${animal.registrationNumber}` : '',
-          animal.grandChampionNumber ? `GC: ${animal.grandChampionNumber}` : '',
-          ancLegs > 0 ? `Legs: ${ancLegs}` : '',
-          ancShowSummary?.awardsSummaryText ? ancShowSummary.awardsSummaryText : '',
-        ].filter(Boolean);
-        const ancWool = woolSummaryByAnimalId.get(animal.id);
-        const ancWoolText =
-          ancWool && (ancWool.harvestCount > 0 || ancWool.highestIagarbScore)
-            ? formatWoolWeightSummary(ancWool, { compact: true })
-            : '';
-        if (!compactMode && ancWoolText && cellH >= 40) {
-          const woolWrapped = wrapPdfLines(ancWoolText, innerCellW, metaSize, 1);
-          for (const wl of woolWrapped) {
-            linesToRender.push({ text: wl, font: 'F3', size: metaSize, rgb: primaryRgb });
-          }
-        }
-        if (!compactMode && regParts.length > 0 && cellH >= 36) {
-          const regWrapped = wrapPdfLines(regParts.join(' | '), innerCellW, metaSize, 1);
-          for (const rl of regWrapped) {
-            linesToRender.push({ text: rl, font: 'F3', size: metaSize, rgb: [0.24, 0.24, 0.24] });
-          }
-        }
-
-        const geno = showGenotypes ? animal.genotypeRaw || formatGenotypeArray(animal.genotype) : '';
-        if (showGenotypes && !compactMode && geno && cellH >= 44) {
-          const genoWrapped = wrapPdfLines(geno, innerCellW, metaSize, 1);
-          for (const gl of genoWrapped) {
-            linesToRender.push({ text: gl, font: 'F3', size: metaSize, rgb: primaryRgb });
-          }
-        }
-
-        const carrierText = formatCompactCarrierDisclosure(animal, {
-          herdById,
-          includeCleared: true,
-          ultraCompact: compactMode,
-          maxItemsPerGroup: compactMode ? 1 : 3,
-        });
-        if (carrierText && cellH >= 22) {
-          const carrierWrapped = wrapPdfLines(carrierText, innerCellW, metaSize, 1);
-          for (const cl of carrierWrapped) {
-            linesToRender.push({ text: cl, font: 'F1', size: metaSize, rgb: accentRgb });
-          }
-        }
-
-        const maxFitLines = Math.max(1, Math.floor((cellH - 2) / lineStep));
-        const visibleLines = linesToRender.slice(0, maxFitLines);
-        const totalBlockH = visibleLines.length * lineStep;
-        const startY =
-          cellH < 9
-            ? cy + Math.min(cellH - 1.2, cellH / 2 + nameSize * 0.35)
-            : cy + Math.max(nameSize + 0.8, (cellH - totalBlockH) / 2 + nameSize * 0.8);
-
-        visibleLines.forEach((item, lIdx) => {
-          drawText(innerLeft + c * colW + padX + 1.5, startY + lIdx * lineStep, item.text, item.font, item.size, item.rgb);
-        });
-      }
-    }
-
-    // --- Bottom Notice & Breeder Certification Footer ---
-    let footerY = bodyTopY + availableTableBodyH + 10;
-    if (hasNotice) {
-      drawText(
-        innerLeft,
-        footerY,
-        'Notice: Color genetics, Rufus intensity & genotype calculation is under development and incomplete (unverified).',
-        'F1',
-        7.5,
-        mutedInkRgb
-      );
-      footerY += 12;
-    }
-
-    if (showFooterOnThisPage) {
-      drawLine(innerLeft, footerY, innerLeft + innerWidth, footerY, cellBorderRgb, 0.6);
-      footerY += 11;
-      if (breederContactLine) {
-        drawText(innerLeft, footerY, breederContactLine, 'F2', 8, primaryRgb);
-        footerY += 11;
-      }
-      drawText(
-        innerLeft,
-        footerY,
-        'I hereby certify that this pedigree is correct to the best of my knowledge and belief.',
-        'F1',
-        8,
-        inkRgb
-      );
-      const sigText = 'Breeder Signature: ________________________   Date: ____________';
-      const sigW = estimateTextWidthPt(sigText, 8, false);
-      drawText(Math.max(innerLeft + 260, innerLeft + innerWidth - sigW), footerY, sigText, 'F1', 8, inkRgb);
-    }
-
-    return encodeAsciiBytes(ops.join('\n'));
+    const bodyTopY = renderPedigreeAncestorTable(draw, renderCtx, slice, {
+      tableTopY, tableHeaderH, availableTableBodyH, innerLeft, innerWidth, displayGenStart, displayColCount,
+    });
+    renderPedigreePageFooter(draw, renderCtx, {
+      innerLeft,
+      innerWidth,
+      footerY: bodyTopY + availableTableBodyH + 10,
+      showFooterOnThisPage,
+    });
+    return encodeAsciiBytes(draw.ops.join('\n'));
   };
 
-  // --- Assemble PDF 1.4 Objects & Exact Byte-Offset XRef ---
-  // Reserve 1: Catalog, 2: Pages, 3: Page 1, 4: F1, 5: F2, 6: F3, 7: Contents 1, 8+: XObjects, then extra Page+Contents pairs
   const pageContentStreams = pageSlices.map((slice) => renderPageStream(slice));
+  return assemblePedigreePdfObjects({
+    pageSlices, pageContentStreams, pageWidth, pageHeight,
+    hasLogo, breederLogoJpeg, hasPhoto, subjectPhotoJpeg,
+  });
+}
+
+interface PageSlice {
+  rootGen: number;
+  rootSlotIdx: number;
+  branchBanner: string;
+  pageNumber: number;
+  totalPages: number;
+}
+
+interface PedigreeRenderContext {
+  pageWidth: number;
+  pageHeight: number;
+  margin: number;
+  contentWidth: number;
+  settings: WorkspaceSettings;
+  herdById: Map<string, Animal>;
+  depth: number;
+  isPortrait: boolean;
+  isCompactLedger: boolean;
+  isShowCert: boolean;
+  theme: ReturnType<typeof resolvePedigreePrintTheme>;
+  primaryRgb: [number, number, number];
+  accentRgb: [number, number, number];
+  sireRgb: [number, number, number];
+  damRgb: [number, number, number];
+  borderRgb: [number, number, number];
+  cellBorderRgb: [number, number, number];
+  inkRgb: [number, number, number];
+  mutedInkRgb: [number, number, number];
+  hasLogo: boolean;
+  breederLogoJpeg?: PdfRasterImage;
+  hasPhoto: boolean;
+  subjectPhotoJpeg?: PdfRasterImage;
+  sp: ReturnType<typeof resolveSpeciesProfile>;
+  subject: Animal;
+  subjectFields: string[];
+  coi: ReturnType<typeof calculateAnimalCoi>;
+  subjShow: ReturnType<typeof computeAnimalShowSummary>;
+  slotMap: Map<string, PedigreeSlot>;
+  showWeights: boolean;
+  arbaLbsOzDotNotation: boolean;
+  effectiveWeightUnit: ReturnType<typeof resolveSpeciesWeightUnit>;
+  showGenotypes: boolean;
+  woolSummaryByAnimalId: Map<string, AnimalWoolSummary>;
+  hasNotice: boolean;
+  showBreederFooter: boolean;
+  breederContactLine: string;
+  printOptions?: PedigreePrintOptions;
+}
+interface PedigreePageOps {
+  ops: string[];
+  drawText: (
+    x: number,
+    yTop: number,
+    text: string,
+    font: 'F1' | 'F2' | 'F3',
+    size: number,
+    rgb?: [number, number, number]
+  ) => void;
+  drawRect: (
+    x: number,
+    yTop: number,
+    w: number,
+    h: number,
+    opts?: {
+      fillRgb?: [number, number, number];
+      strokeRgb?: [number, number, number];
+      lineWidth?: number;
+    }
+  ) => void;
+  drawLine: (
+    x1: number,
+    y1Top: number,
+    x2: number,
+    y2Top: number,
+    rgb: [number, number, number],
+    lineWidth?: number
+  ) => void;
+  drawImage: (name: string, x: number, yTop: number, w: number, h: number) => void;
+}
+
+function createPedigreePageOps(
+  pageHeight: number,
+  inkRgb: [number, number, number],
+  cellBorderRgb: [number, number, number]
+): PedigreePageOps {
+  const ops: string[] = [];
+  const drawText = (
+    x: number,
+    yTop: number,
+    text: string,
+    font: 'F1' | 'F2' | 'F3',
+    size: number,
+    rgb: [number, number, number] = inkRgb
+  ) => {
+    const clean = escapePdfLiteral(text);
+    if (!clean) return;
+    const pdfY = pageHeight - yTop;
+    ops.push(
+      `BT /${font} ${fmtPt(size)} Tf ${rgb.map((v) => v.toFixed(3)).join(' ')} rg 1 0 0 1 ${fmtPt(x)} ${fmtPt(pdfY)} Tm (${clean}) Tj ET`
+    );
+  };
+
+  const drawRect = (
+    x: number,
+    yTop: number,
+    w: number,
+    h: number,
+    opts?: {
+      fillRgb?: [number, number, number];
+      strokeRgb?: [number, number, number];
+      lineWidth?: number;
+    }
+  ) => {
+    const pdfBottom = pageHeight - (yTop + h);
+    ops.push('q');
+    if (opts?.lineWidth !== undefined) {
+      ops.push(`${fmtPt(opts.lineWidth)} w`);
+    }
+    if (opts?.fillRgb) {
+      ops.push(`${opts.fillRgb.map((v) => v.toFixed(3)).join(' ')} rg`);
+    }
+    if (opts?.strokeRgb) {
+      ops.push(`${opts.strokeRgb.map((v) => v.toFixed(3)).join(' ')} RG`);
+    }
+    ops.push(`${fmtPt(x)} ${fmtPt(pdfBottom)} ${fmtPt(w)} ${fmtPt(h)} re`);
+    if (opts?.fillRgb && opts?.strokeRgb) {
+      ops.push('B');
+    } else if (opts?.fillRgb) {
+      ops.push('f');
+    } else {
+      ops.push('S');
+    }
+    ops.push('Q');
+  };
+
+  const drawLine = (
+    x1: number,
+    yTop1: number,
+    x2: number,
+    yTop2: number,
+    rgb: [number, number, number] = cellBorderRgb,
+    lineWidth = 0.75
+  ) => {
+    ops.push('q');
+    ops.push(`${fmtPt(lineWidth)} w`);
+    ops.push(`${rgb.map((v) => v.toFixed(3)).join(' ')} RG`);
+    ops.push(`${fmtPt(x1)} ${fmtPt(pageHeight - yTop1)} m ${fmtPt(x2)} ${fmtPt(pageHeight - yTop2)} l S`);
+    ops.push('Q');
+  };
+
+  const drawImage = (
+    name: string,
+    x: number,
+    yTop: number,
+    w: number,
+    h: number
+  ) => {
+    const pdfBottom = pageHeight - (yTop + h);
+    ops.push(`q ${fmtPt(w)} 0 0 ${fmtPt(h)} ${fmtPt(x)} ${fmtPt(pdfBottom)} cm /${name} Do Q`);
+  };
+
+  return { ops, drawText, drawRect, drawLine, drawImage };
+}
+
+function renderPedigreePageHeader(
+  draw: PedigreePageOps,
+  ctx: PedigreeRenderContext,
+  slice: PageSlice
+): { cursorY: number; innerLeft: number; innerWidth: number; frameInset: number } {
+  const { drawText, drawRect, drawLine, drawImage } = draw;
+  const {
+    pageWidth, pageHeight, margin, contentWidth, settings, depth, isPortrait, isCompactLedger, isShowCert,
+    theme, primaryRgb, accentRgb, borderRgb, cellBorderRgb, inkRgb, mutedInkRgb,
+    hasLogo, breederLogoJpeg, hasPhoto, subjectPhotoJpeg, sp, subject, subjectFields,
+    coi, subjShow, printOptions,
+  } = ctx;
+  // White page backdrop
+  drawRect(0, 0, pageWidth, pageHeight, { fillRgb: [1, 1, 1] });
+
+  // Outer frame for double_frame or modern_rounded
+  const frameInset = theme.borderStyle === 'double_frame' ? 8 : 0;
+  if (theme.borderStyle === 'double_frame') {
+    const outerPad = Math.max(8, margin - 8);
+    drawRect(outerPad, outerPad, pageWidth - outerPad * 2, pageHeight - outerPad * 2, {
+      strokeRgb: borderRgb,
+      lineWidth: 1.4,
+    });
+    drawRect(outerPad + 3, outerPad + 3, pageWidth - (outerPad + 3) * 2, pageHeight - (outerPad + 3) * 2, {
+      strokeRgb: borderRgb,
+      lineWidth: 0.65,
+    });
+  } else if (theme.borderStyle === 'modern_rounded') {
+    const outerPad = Math.max(10, margin - 6);
+    drawRect(outerPad, outerPad, pageWidth - outerPad * 2, pageHeight - outerPad * 2, {
+      strokeRgb: borderRgb,
+      lineWidth: 1.0,
+    });
+  }
+
+  const innerLeft = margin + frameInset * 0.5;
+  const innerWidth = contentWidth - frameInset;
+  let cursorY = margin + frameInset * 0.5;
+
+  // --- Header Band ---
+  const headerHeight = isCompactLedger ? (hasLogo ? 32 : 26) : hasLogo ? 40 : 32;
+  const workspaceTitle = settings.workspaceName || 'Pedigree';
+  const pageSuffix = slice.totalPages > 1 ? ` | Page ${slice.pageNumber}/${slice.totalPages}` : '';
+  const subLeft = `${
+    theme.layoutPreset === 'iagarb_angora'
+      ? `IAGARB German Angora ${depth}-Generation Wool Pedigree`
+      : theme.layoutPreset === 'family_portrait'
+      ? `Family Portrait ${depth}-Generation ${subject.species} Pedigree`
+      : `Official ${depth}-Generation ${subject.species} Pedigree Certificate`
+  }${settings.breederName ? ` | Breeder: ${settings.breederName}` : ''}`;
+  const rightMeta = `Generated ${formatReadableDate(nowIsoUtc().slice(0, 10))} | Wright COI: ${coi.coiPercent.toFixed(2)}% (${coi.risk.label})${pageSuffix}`;
+
+  if (isShowCert && !hasLogo) {
+    const titleSize = isPortrait ? 15 : 16.5;
+    const titleW = estimateTextWidthPt(toPdfAscii(workspaceTitle), titleSize, true);
+    drawText(innerLeft + Math.max(0, (innerWidth - titleW) / 2), cursorY + 13, workspaceTitle, 'F2', titleSize, primaryRgb);
+    const centeredSub = `${subLeft}  |  ${rightMeta}`;
+    const subSize = isPortrait ? 7.5 : 8.2;
+    const subW = estimateTextWidthPt(toPdfAscii(centeredSub), subSize, false);
+    drawText(innerLeft + Math.max(0, (innerWidth - subW) / 2), cursorY + 26, centeredSub, 'F1', subSize, mutedInkRgb);
+  } else {
+    let titleOffsetX = innerLeft;
+    if (hasLogo && breederLogoJpeg) {
+      const maxLogoH = isCompactLedger ? 26 : 34;
+      const maxLogoW = isCompactLedger ? 76 : 92;
+      const scale = Math.min(maxLogoW / breederLogoJpeg.width, maxLogoH / breederLogoJpeg.height);
+      const drawW = Math.max(12, breederLogoJpeg.width * scale);
+      const drawH = Math.max(12, breederLogoJpeg.height * scale);
+      drawImage('ImLogo', innerLeft, cursorY + (headerHeight - 6 - drawH) / 2, drawW, drawH);
+      titleOffsetX = innerLeft + drawW + 10;
+    }
+
+    drawText(
+      titleOffsetX,
+      cursorY + (isCompactLedger ? 12 : 14),
+      workspaceTitle,
+      'F2',
+      isCompactLedger ? 13 : isPortrait ? 14 : 15,
+      primaryRgb
+    );
+    drawText(
+      titleOffsetX,
+      cursorY + (isCompactLedger ? 23 : 27),
+      subLeft,
+      'F1',
+      isCompactLedger ? 7.5 : isPortrait ? 8 : 8.5,
+      mutedInkRgb
+    );
+    const rightSize = isCompactLedger ? 7.2 : isPortrait ? 7.5 : 8.5;
+    const rightW = estimateTextWidthPt(toPdfAscii(rightMeta), rightSize, false);
+    drawText(
+      Math.max(titleOffsetX + 180, innerLeft + innerWidth - rightW),
+      cursorY + (isCompactLedger ? 23 : 27),
+      rightMeta,
+      'F1',
+      rightSize,
+      mutedInkRgb
+    );
+  }
+
+  cursorY += headerHeight;
+  drawLine(
+    innerLeft,
+    cursorY,
+    innerLeft + innerWidth,
+    cursorY,
+    borderRgb,
+    theme.borderStyle === 'minimal_lines' ? 0.8 : 1.5
+  );
+  cursorY += isCompactLedger ? 5 : 8;
+
+  // --- Subject Summary Box (Full on Page 1 or 3-6G, Compact on Pages 2-4 of 7-8G) ---
+  const isContinuationPage = slice.pageNumber > 1;
+  if (isContinuationPage) {
+    const compactText = `${subject.name}${subject.tattoo ? ` (${subject.tattoo})` : ''} | ${[subject.breed, subject.variety].filter(Boolean).join(' ')} | ${formatSexForSpecies(subject.sex, sp)} | Wright COI: ${coi.coiPercent.toFixed(2)}%`;
+    drawRect(innerLeft, cursorY, innerWidth, 18, {
+      fillRgb: [1, 1, 1],
+      strokeRgb: theme.borderStyle === 'minimal_lines' ? cellBorderRgb : borderRgb,
+      lineWidth: 0.65,
+    });
+    drawText(innerLeft + 6, cursorY + 12, compactText, 'F2', 8, inkRgb);
+    cursorY += 22;
+  } else {
+    const photoBoxSize = hasPhoto ? (isCompactLedger ? 40 : isPortrait ? 52 : 58) : 0;
+    const subjectTextX = innerLeft + 8 + (hasPhoto ? photoBoxSize + 10 : 0);
+    const subjectTextWidth = innerWidth - 16 - (hasPhoto ? photoBoxSize + 10 : 0);
+    const subjectFontSize = isCompactLedger ? 7.5 : isPortrait ? 8 : 8.5;
+    const subjectLineHeight = isCompactLedger ? 9.5 : 11;
+    const subjectLines = wrapPdfLines(
+      subjectFields.join('   |   '),
+      subjectTextWidth,
+      subjectFontSize,
+      isCompactLedger ? 3 : 5
+    );
+    const subjectBoxH = Math.max(
+      hasPhoto ? photoBoxSize + 10 : isCompactLedger ? 26 : 34,
+      subjectLines.length * subjectLineHeight + (isCompactLedger ? 8 : 12)
+    );
+
+    drawRect(innerLeft, cursorY, innerWidth, subjectBoxH, {
+      fillRgb: [1, 1, 1],
+      strokeRgb: theme.borderStyle === 'minimal_lines' ? cellBorderRgb : borderRgb,
+      lineWidth: theme.borderStyle === 'minimal_lines' ? 0.6 : 0.85,
+    });
+
+    if (hasPhoto && subjectPhotoJpeg) {
+      const scale = Math.min(photoBoxSize / subjectPhotoJpeg.width, photoBoxSize / subjectPhotoJpeg.height);
+      const drawW = Math.max(12, subjectPhotoJpeg.width * scale);
+      const drawH = Math.max(12, subjectPhotoJpeg.height * scale);
+      const px = innerLeft + 8 + (photoBoxSize - drawW) / 2;
+      const py = cursorY + (subjectBoxH - drawH) / 2;
+      drawImage('ImPhoto', px, py, drawW, drawH);
+    }
+
+    subjectLines.forEach((line, idx) => {
+      drawText(subjectTextX, cursorY + (isCompactLedger ? 10 : 13) + idx * subjectLineHeight, line, 'F1', subjectFontSize, inkRgb);
+    });
+
+    cursorY += subjectBoxH + (isCompactLedger ? 5 : 8);
+  }
+
+  if (slice.branchBanner) {
+    drawRect(innerLeft, cursorY, innerWidth, 16, {
+      fillRgb: [1, 1, 1],
+      strokeRgb: borderRgb,
+      lineWidth: 0.75,
+    });
+    drawText(innerLeft + 6, cursorY + 11, slice.branchBanner, 'F2', 7.8, primaryRgb);
+    cursorY += 20;
+  }
+
+  return { cursorY, innerLeft, innerWidth, frameInset };
+}
+
+function renderPedigreeAncestorTable(
+  draw: PedigreePageOps,
+  ctx: PedigreeRenderContext,
+  slice: PageSlice,
+  layout: {
+    tableTopY: number;
+    tableHeaderH: number;
+    availableTableBodyH: number;
+    innerLeft: number;
+    innerWidth: number;
+    displayGenStart: number;
+    displayColCount: number;
+  }
+): number {
+  const { drawText, drawRect, drawLine } = draw;
+  const {
+    depth, isPortrait, isCompactLedger, theme, primaryRgb, accentRgb, sireRgb, damRgb, herdById, printOptions,
+    borderRgb, cellBorderRgb, inkRgb, mutedInkRgb, sp, slotMap,
+    showWeights, arbaLbsOzDotNotation, effectiveWeightUnit, showGenotypes,
+    woolSummaryByAnimalId,
+  } = ctx;
+  const { tableTopY, tableHeaderH, availableTableBodyH, innerLeft, innerWidth, displayGenStart, displayColCount } = layout;
+  // --- Generation Column Headers ---
+  const colW = innerWidth / displayColCount;
+  const headerFontSize = depth >= 5 || isPortrait || isCompactLedger ? 7.3 : 8.5;
+
+  for (let c = 0; c < displayColCount; c++) {
+    const g = displayGenStart + c;
+    const gx = innerLeft + c * colW;
+    drawRect(gx, tableTopY, colW, tableHeaderH, {
+      fillRgb: [1, 1, 1],
+      strokeRgb: borderRgb,
+      lineWidth: theme.borderStyle === 'minimal_lines' ? 0.65 : 0.9,
+    });
+    drawText(
+      gx + 4,
+      tableTopY + tableHeaderH - 5,
+      GEN_COLUMN_TITLES[g - 1] || `Gen ${g}`,
+      'F2',
+      headerFontSize,
+      primaryRgb
+    );
+  }
+
+  // --- Ancestor Matrix Cells ---
+  const bodyTopY = tableTopY + tableHeaderH;
+  const compactMode = depth >= 5 || isCompactLedger;
+  const cellBorderWidth = theme.borderStyle === 'minimal_lines' ? 0.35 : 0.55;
+
+  for (let c = 0; c < displayColCount; c++) {
+    const g = displayGenStart + c;
+    const relDepth = g - slice.rootGen; // 1..displayColCount
+    const localSlotCount = 1 << relDepth;
+    const cellH = availableTableBodyH / localSlotCount;
+    const gx = innerLeft + c * colW;
+    const padX = compactMode ? 3.5 : 5;
+    const innerCellW = Math.max(18, colW - padX * 2);
+
+    const nameSize =
+      cellH < 8
+        ? 4.6
+        : cellH < 12
+        ? 5.2
+        : cellH < 20
+        ? 6.2
+        : cellH < 36
+        ? 7.2
+        : isPortrait && depth >= 4
+        ? 7.6
+        : 8.5;
+    const metaSize = Math.max(4.4, nameSize - 1.1);
+    const lineStep = Math.max(5.5, metaSize + 1.6);
+
+    for (let localIdx = 0; localIdx < localSlotCount; localIdx++) {
+      const globalSlotIdx = (slice.rootSlotIdx << relDepth) + localIdx;
+      const cy = bodyTopY + localIdx * cellH;
+      const slot = slotMap.get(`${g}:${globalSlotIdx}`);
+      const animal = slot?.animal;
+      const isSire = globalSlotIdx % 2 === 0;
+      const roleTag = isSire ? sp.maleLabel : sp.femaleLabel;
+
+      drawRect(gx, cy, colW, cellH, {
+        fillRgb: [1, 1, 1],
+        strokeRgb: cellBorderRgb,
+        lineWidth: cellBorderWidth,
+      });
+
+      if (!animal) {
+        if (cellH >= 6.4) {
+          drawText(
+            gx + padX,
+            cy + Math.min(cellH - 1.5, cellH / 2 + metaSize * 0.35),
+            `${roleTag} - Unknown`,
+            'F1',
+            Math.min(metaSize, cellH * 0.68),
+            [0.38, 0.38, 0.38]
+          );
+        }
+        continue;
+      }
+
+      drawLine(
+        gx + 1.1,
+        cy + 0.4,
+        gx + 1.1,
+        cy + cellH - 0.4,
+        isSire ? sireRgb : damRgb,
+        cellH < 9 ? 1.4 : 2.0
+      );
+
+      const linesToRender: Array<{ text: string; font: 'F1' | 'F2' | 'F3'; size: number; rgb: [number, number, number] }> = [];
+      const inlineTattoo = cellH < 13 && animal.tattoo ? `${animal.name} (${animal.tattoo})` : animal.name;
+      const nameWrapped = wrapPdfLines(inlineTattoo, innerCellW, nameSize, cellH >= 38 ? 2 : 1, true);
+      for (const nl of nameWrapped) {
+        linesToRender.push({ text: nl, font: 'F2', size: nameSize, rgb: inkRgb });
+      }
+
+      const metaParts = [
+        animal.tattoo ? `ID: ${animal.tattoo}` : '',
+        !compactMode && animal.variety ? animal.variety : '',
+        showWeights && !compactMode && animal.weightGrams > 0
+          ? formatPedigreeWeight(animal.weightGrams, effectiveWeightUnit, arbaLbsOzDotNotation)
+          : '',
+      ].filter(Boolean);
+      if (metaParts.length > 0 && cellH >= 14.5) {
+        const metaWrapped = wrapPdfLines(metaParts.join(' | '), innerCellW, metaSize, 1);
+        for (const ml of metaWrapped) {
+          linesToRender.push({ text: ml, font: 'F3', size: metaSize, rgb: [0.2, 0.2, 0.2] });
+        }
+      }
+
+      if (!compactMode && animal.birthDateIso && cellH >= 28) {
+        linesToRender.push({
+          text: `DOB: ${formatReadableDate(animal.birthDateIso)}`,
+          font: 'F3',
+          size: metaSize,
+          rgb: [0.24, 0.24, 0.24],
+        });
+      }
+
+      const ancShowSummary =
+        (printOptions?.shows?.length || 0) > 0 || (printOptions?.careLogs?.length || 0) > 0
+          ? computeAnimalShowSummary(animal, printOptions?.shows ?? [], printOptions?.careLogs ?? [])
+          : null;
+      const ancLegs = ancShowSummary ? ancShowSummary.effectiveLegs : animal.legsCount;
+      const regParts = [
+        animal.registrationNumber ? `Reg: ${animal.registrationNumber}` : '',
+        animal.grandChampionNumber ? `GC: ${animal.grandChampionNumber}` : '',
+        ancLegs > 0 ? `Legs: ${ancLegs}` : '',
+        ancShowSummary?.awardsSummaryText ? ancShowSummary.awardsSummaryText : '',
+      ].filter(Boolean);
+      const ancWool = woolSummaryByAnimalId.get(animal.id);
+      const ancWoolText =
+        ancWool && (ancWool.harvestCount > 0 || ancWool.highestIagarbScore)
+          ? formatWoolWeightSummary(ancWool, { compact: true })
+          : '';
+      if (!compactMode && ancWoolText && cellH >= 40) {
+        const woolWrapped = wrapPdfLines(ancWoolText, innerCellW, metaSize, 1);
+        for (const wl of woolWrapped) {
+          linesToRender.push({ text: wl, font: 'F3', size: metaSize, rgb: primaryRgb });
+        }
+      }
+      if (!compactMode && regParts.length > 0 && cellH >= 36) {
+        const regWrapped = wrapPdfLines(regParts.join(' | '), innerCellW, metaSize, 1);
+        for (const rl of regWrapped) {
+          linesToRender.push({ text: rl, font: 'F3', size: metaSize, rgb: [0.24, 0.24, 0.24] });
+        }
+      }
+
+      const geno = showGenotypes ? animal.genotypeRaw || formatGenotypeArray(animal.genotype) : '';
+      if (showGenotypes && !compactMode && geno && cellH >= 44) {
+        const genoWrapped = wrapPdfLines(geno, innerCellW, metaSize, 1);
+        for (const gl of genoWrapped) {
+          linesToRender.push({ text: gl, font: 'F3', size: metaSize, rgb: primaryRgb });
+        }
+      }
+
+      const carrierText = formatCompactCarrierDisclosure(animal, {
+        herdById,
+        includeCleared: true,
+        ultraCompact: compactMode,
+        maxItemsPerGroup: compactMode ? 1 : 3,
+      });
+      if (carrierText && cellH >= 22) {
+        const carrierWrapped = wrapPdfLines(carrierText, innerCellW, metaSize, 1);
+        for (const cl of carrierWrapped) {
+          linesToRender.push({ text: cl, font: 'F1', size: metaSize, rgb: accentRgb });
+        }
+      }
+
+      const maxFitLines = Math.max(1, Math.floor((cellH - 2) / lineStep));
+      const visibleLines = linesToRender.slice(0, maxFitLines);
+      const totalBlockH = visibleLines.length * lineStep;
+      const startY =
+        cellH < 9
+          ? cy + Math.min(cellH - 1.2, cellH / 2 + nameSize * 0.35)
+          : cy + Math.max(nameSize + 0.8, (cellH - totalBlockH) / 2 + nameSize * 0.8);
+
+      visibleLines.forEach((item, lIdx) => {
+        drawText(innerLeft + c * colW + padX + 1.5, startY + lIdx * lineStep, item.text, item.font, item.size, item.rgb);
+      });
+    }
+  }
+
+  return bodyTopY;
+}
+
+function renderPedigreePageFooter(
+  draw: PedigreePageOps,
+  ctx: PedigreeRenderContext,
+  layout: {
+    innerLeft: number;
+    innerWidth: number;
+    footerY: number;
+    showFooterOnThisPage: boolean;
+  }
+): void {
+  const { drawText, drawLine } = draw;
+  const { hasNotice, breederContactLine, primaryRgb, cellBorderRgb, inkRgb, mutedInkRgb } = ctx;
+  let { footerY } = layout;
+  const { innerLeft, innerWidth, showFooterOnThisPage } = layout;
+  // --- Bottom Notice & Breeder Certification Footer ---
+  if (hasNotice) {
+    drawText(
+      innerLeft,
+      footerY,
+      'Notice: Color genetics, Rufus intensity & genotype calculation is under development and incomplete (unverified).',
+      'F1',
+      7.5,
+      mutedInkRgb
+    );
+    footerY += 12;
+  }
+
+  if (showFooterOnThisPage) {
+    drawLine(innerLeft, footerY, innerLeft + innerWidth, footerY, cellBorderRgb, 0.6);
+    footerY += 11;
+    if (breederContactLine) {
+      drawText(innerLeft, footerY, breederContactLine, 'F2', 8, primaryRgb);
+      footerY += 11;
+    }
+    drawText(
+      innerLeft,
+      footerY,
+      'I hereby certify that this pedigree is correct to the best of my knowledge and belief.',
+      'F1',
+      8,
+      inkRgb
+    );
+    const sigText = 'Breeder Signature: ________________________   Date: ____________';
+    const sigW = estimateTextWidthPt(sigText, 8, false);
+    drawText(Math.max(innerLeft + 260, innerLeft + innerWidth - sigW), footerY, sigText, 'F1', 8, inkRgb);
+  }
+}
+
+function assemblePedigreePdfObjects(params: {
+  pageSlices: PageSlice[];
+  pageContentStreams: Uint8Array[];
+  pageWidth: number;
+  pageHeight: number;
+  hasLogo: boolean;
+  breederLogoJpeg?: PdfRasterImage;
+  hasPhoto: boolean;
+  subjectPhotoJpeg?: PdfRasterImage;
+}): Uint8Array {
+  const {
+    pageSlices,
+    pageContentStreams,
+    pageWidth,
+    pageHeight,
+    hasLogo,
+    breederLogoJpeg,
+    hasPhoto,
+    subjectPhotoJpeg,
+  } = params;
   const xObjectEntries: string[] = [];
   let nextObjId = 8;
   const imageObjects: Array<{ id: number; bytes: Uint8Array }> = [];
@@ -821,7 +997,9 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
   ];
 
   return assemblePdfDocument(objects);
+
 }
+
 
 export interface BlankPedigreePdfExportParams {
   settings: WorkspaceSettings;
