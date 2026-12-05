@@ -19,6 +19,7 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`PRODUCT_CHARTER.md`](./PRODUCT_CHARTER.md) | Why the project exists, who it serves, non-negotiable data/privacy promises, and product roadmap. |
 | [`BARN_UX_SPEC.md`](./BARN_UX_SPEC.md) | Day-one vs. opt-in modules, Barn Quick-Entry, fostering, non-blocking pedigrees, and cull/archive lifecycle. |
 | [`LOSSLESS_IMPORTS_SPEC.md`](./LOSSLESS_IMPORTS_SPEC.md) | Lossless unmapped field preservation, conflict resolution, dual pre-import backups, and cross-platform export vision. |
+| [`BACKUP_RECOVERY_SPEC.md`](./BACKUP_RECOVERY_SPEC.md) | Off-device "two is one, one is none" backups, multi-format safety nets, device transfer, and self-rescue recovery. |
 | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) | The three-layer boundaries, the hybrid wrapper rule, and the domain guardrails. |
 | [`ARCHITECTURE_GUIDE.md`](./ARCHITECTURE_GUIDE.md) | The same architecture in plain English, plus the storage routing matrix. |
 | [`WIRING_GUIDE.md`](./WIRING_GUIDE.md) | The joints: how boot, storage, the native bridge, routes, the registry, the service worker, prompts and the importer registry are plugged into each other, and the gate each seam answers to. |
