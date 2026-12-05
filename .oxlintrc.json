@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react"],
+  "ignorePatterns": ["import/**", "old/**", "android-wrapper/**", "dist/**", "coverage/**"],
+  "rules": {
+    "no-control-regex": "warn"
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/domain/speciesMemo.ts",
+        "src/features/document-export/printStagePresenters.ts"
+      ],
+      "rules": {
+        "no-control-regex": "off"
+      }
+    }
+  ]
+}
