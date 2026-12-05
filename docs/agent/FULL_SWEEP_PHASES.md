@@ -70,6 +70,7 @@ is empty — each round uncovers the next layer of X/GL transitive dependencies.
 | Code inventory | Source and test file counts, total lines, 8 largest files, test-to-source ratio |
 | Hygiene | `TODO`/`FIXME`/`HACK` markers in `src/`, `as any` / `@ts-ignore` / `@ts-expect-error` occurrences (repo rule forbids type escapes) |
 | Build output | `dist/` size, asset count, largest chunks, PWA precache entry count and size |
+| Android / Kotlin | Latest `build-android-apk.yml` conclusion via `gh run list --workflow=build-android-apk.yml -L 1` (last completed `success`: run `47536229256` on `2026-12-05`), plus `npm run verify:android` for `android-wrapper/**/*.kt` wrapper parity |
 
 Before starting Phase 1 on the storage layer, read
 [`SWEEP_ALREADY_RULED_OUT.md`](./SWEEP_ALREADY_RULED_OUT.md): it names the surfaces a previous sweep
