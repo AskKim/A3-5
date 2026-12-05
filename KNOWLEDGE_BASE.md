@@ -1403,10 +1403,12 @@ npm wrapper; neither affects the build, which succeeded.
    chunk. It is not a bug — the module is small and boot-resident by design — but the `import()` in
    `useSpeciesDataActions.ts` is a split that never happens. Left as-is: changing it is a behaviour-neutral
    refactor outside this request's scope, and the build already reports it.
-2. **Runtime requirement vs default image.** The default Node 24 produces `EBADENGINE` warnings on
-   install and is explicitly "unsupported, not merely different" by the repository's own rule. This is
-   an environment fact, not a repository defect; the knowledge base records it so the next runner does
-   not misread a Node 24 pass as a shipping-runtime pass.
+2. **Runtime requirement vs default image (as of this pass).** The default Node 24 produced
+   `EBADENGINE` warnings on install then, because `engines.node` still required Node 26 and the
+   repository's own rule called a different major "unsupported, not merely different". That no longer
+   describes the declared runtime — `.nvmrc` and `engines.node` now name Node 22, which Node 24
+   satisfies — but the note stays so the next runner does not misread this section's Node 26
+   measurements as a shipping-runtime pass.
 3. **Declared-but-vendored dependency.** `tesseract.js` is a runtime dependency but no app module
    imports its bundle: the worker, WASM core and English data are served from `public/ocr/` through
    `src/storage/ocrEngineAssets.ts` (the IMP-387 fix), and the package is the source of those files.
