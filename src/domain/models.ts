@@ -242,6 +242,7 @@ export function formatCurrencyCents(
       currency: code,
     }).format(amount);
   } catch {
+    // Capability probe: unsupported Intl currency code falls back to plain formatting.
     return `${code} ${amount.toFixed(2)}`;
   }
 }

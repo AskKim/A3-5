@@ -458,6 +458,7 @@ function extractHostnameFromUrl(url: string): string {
     const parsed = new URL(clean);
     return parsed.hostname.toLowerCase().replace(/\.+$/, '');
   } catch {
+    // Absence is the answer: fallback regex extracts host when URL() rejects.
     const match = clean.match(/^https?:\/\/([^/:?#]+)/i);
     return match ? match[1].toLowerCase().replace(/\.+$/, '') : '';
   }

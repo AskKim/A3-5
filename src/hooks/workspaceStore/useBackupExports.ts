@@ -158,6 +158,7 @@ export async function mirrorSnapshotToNativeVaultIfWrappedAction(
     });
     return result.ok;
   } catch {
+    // Best-effort export: failure returns false to caller.
     return false;
   }
 }

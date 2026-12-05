@@ -76,6 +76,7 @@ function readInitialVisibilityState(): 'visible' | 'hidden' {
       ? 'hidden'
       : 'visible';
   } catch {
+    // Capability probe: non-DOM environment defaults to 'visible'.
     return 'visible';
   }
 }
@@ -98,6 +99,7 @@ export function isDocumentHidden(docOverride?: { visibilityState?: string }): bo
     const target = docOverride ?? (typeof document !== 'undefined' ? document : undefined);
     return Boolean(target && target.visibilityState === 'hidden');
   } catch {
+    // Capability probe: restricted document/target defaults to not hidden.
     return false;
   }
 }

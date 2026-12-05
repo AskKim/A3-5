@@ -1176,6 +1176,7 @@ function parsePedigreeFiles(
           void sp;
           continue;
         } catch {
+          // Reported via warnings array for malformed JSON import entry.
           warnings.push(
             `File "${entry.baseName}" could not be parsed as valid JSON (check for truncated download or stray text).`
           );
@@ -1318,6 +1319,7 @@ function parsePedigreeFiles(
           unmappedColumns: resolution.unmappedColumns,
         });
       } catch (tableErr) {
+        // Reported via warnings array for malformed table import entry.
         warnings.push(
           `Could not parse "${entry.baseName}": ${tableErr instanceof Error ? tableErr.message : 'Invalid file format.'}`
         );

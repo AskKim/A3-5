@@ -291,6 +291,7 @@ export function tryParseGenericEncryptedEnvelopeJson(
     const parsed: unknown = JSON.parse(text);
     return isGenericEncryptedEnvelope(parsed, expectedFormat) ? parsed : null;
   } catch {
+    // Absence is the answer: invalid JSON is not an encrypted envelope.
     return null;
   }
 }
@@ -323,6 +324,7 @@ export function tryExtractGenericEncryptedEnvelopeFromZip(
     }
     return tryParseGenericEncryptedEnvelopeJson(strFromU8(entryBytes), options?.expectedFormat);
   } catch {
+    // Absence is the answer: undecodable bytes are not an encrypted envelope.
     return null;
   }
 }

@@ -66,6 +66,7 @@ function readLaunchContext(): RouteRestoreContext {
       (window.navigator as Navigator & { standalone?: boolean }).standalone === true ||
       window.matchMedia?.('(display-mode: standalone)').matches === true;
   } catch {
+    // Capability probe: matchMedia unavailable in non-DOM or restricted environments.
     standalone = false;
   }
   let navigationType: string | null = null;
@@ -73,6 +74,7 @@ function readLaunchContext(): RouteRestoreContext {
     const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
     navigationType = entry?.type ?? null;
   } catch {
+    // Capability probe: PerformanceNavigationTiming unavailable.
     navigationType = null;
   }
   return { standalone, navigationType };

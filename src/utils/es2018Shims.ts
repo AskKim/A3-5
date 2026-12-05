@@ -24,6 +24,7 @@ export function isFileReaderSupported(): boolean {
     const probe = new FileReader();
     return Boolean(probe && typeof probe.readAsArrayBuffer === 'function');
   } catch {
+    // Capability probe: FileReader unavailable or blocked returns false.
     return false;
   }
 }

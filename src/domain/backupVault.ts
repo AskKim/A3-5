@@ -509,6 +509,7 @@ export function verifyPreUpgradeJsonBackup(
       animalCount: migrated.snapshot.animals.length,
     };
   } catch (err) {
+    // Returned { ok: false, reason } surfaces pre-upgrade backup verification failure.
     return {
       ok: false,
       checksumSha256: '',
@@ -804,6 +805,7 @@ export function verifyExportCanaryRoundTrip(
     }
     return { ok: true };
   } catch (err) {
+    // Returned { ok: false, reason } surfaces canary probe failure to caller.
     return {
       ok: false,
       reason: err instanceof Error ? err.message : 'Canary probe verification threw unexpectedly.',

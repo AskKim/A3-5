@@ -171,6 +171,7 @@ async function readBoundedShareBody(request: Request, maxBytes: number): Promise
       chunks.push(value);
     }
   } catch {
+    // Returned { status: 'unreadable' } signals stream failure to caller.
     await reader.cancel().catch(() => undefined);
     return { status: 'unreadable' };
   }
@@ -271,6 +272,7 @@ export async function intakeSharedFiles(
         ? await new Response(body.bytes, { headers: request.headers }).formData()
         : await request.formData();
   } catch {
+    // Returned { status: 'rejected' } signals unreadable share body to caller.
     return { status: 'rejected', reason: 'unreadable-body' };
   }
 

@@ -45,6 +45,7 @@ function decodeBridgeValue(raw: unknown): Uint8Array | string | null {
         return base64ToBytesPure(parsed.payload);
       }
     } catch {
+      // Absence is the answer: non-JSON bridge payload returns raw string.
       return raw;
     }
     return raw;

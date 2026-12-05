@@ -65,6 +65,7 @@ export function routeNameFromPathname(
   try {
     decoded = decodeURIComponent(rest);
   } catch {
+    // Absence is the answer: malformed percent-encoding returns null route.
     return null;
   }
   return DEEP_LINKABLE_ROUTE_NAMES.find((candidate) => candidate === decoded) ?? null;

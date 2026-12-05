@@ -82,6 +82,7 @@ function tryDecompressFlate(rawStream: Uint8Array): Uint8Array | null {
       if (out.byteLength <= MAX_PDF_STREAM_UNCOMPRESSED_BYTES) return out;
       return null;
     } catch {
+      // Absence is the answer: corrupt zlib stream cannot be inflated.
       return null;
     }
   }

@@ -96,6 +96,7 @@ function defaultIsStandalonePwa(): boolean {
   try {
     return window.matchMedia?.('(display-mode: standalone)')?.matches === true;
   } catch {
+    // Capability probe: matchMedia unavailable.
     return false;
   }
 }
@@ -221,6 +222,7 @@ async function stagePayloadInOpfsTmp(
     }
     return { fileName: staged.fileName, blob: opfsFile };
   } catch {
+    // Best-effort cleanup: unmark staged OPFS file before returning null.
     if (stagedFileName) {
       opfs.unmarkActive(stagedFileName);
       await opfs.remove(stagedFileName);
@@ -262,6 +264,7 @@ async function tryShareFileViaWebShare(
     try {
       canShareFiles = navigator.canShare({ files: [file] });
     } catch {
+      // Capability probe: navigator.canShare throws on unsupported file types.
       canShareFiles = false;
     }
 
@@ -274,6 +277,7 @@ async function tryShareFileViaWebShare(
       await navigator.share({ files: [file] });
       return { status: 'shared' };
     } catch (err) {
+      // Cancelled share returns status; other errors fall through to download.
       if (isFileShareAbortError(err)) {
         return { status: 'cancelled' };
       }
@@ -716,6 +720,7 @@ export function canShareHtmlDocument(filename: string, isNativeWrapper: boolean)
     const probe = new File(['<html></html>'], filename, { type: 'text/html' });
     return navigator.canShare({ files: [probe] });
   } catch {
+    // Capability probe: navigator.canShare unavailable or throws.
     return false;
   }
 }

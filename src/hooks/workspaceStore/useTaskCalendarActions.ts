@@ -187,6 +187,7 @@ async function refreshGoogleCalendarsAction(
     const cals = await listWritableGoogleCalendars(token);
     deps.setGoogleCalendars(cals);
   } catch {
+    // Absence is the answer: failed calendar list resets auth state to disconnected.
     deps.setGoogleAuthConnected(false);
   } finally {
     deps.setGoogleSyncBusy(false);
@@ -253,6 +254,7 @@ export async function confirmGoogleCalendarSyncAction(
           : 'Could not reach Google Calendar —',
     });
   } catch {
+    // Fallback: failed Google Calendar sync drops back to offline ICS download.
     setPendingCalendarSync(null);
     downloadOfflineIcsForTasksAction(deps, queuedTasks, filenameHint, {
       fallbackPrefix: 'Could not reach Google Calendar —',
