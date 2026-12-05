@@ -62,7 +62,8 @@ runs `npm run handoff:sync` at block boundaries, passes `npm run verify:gates`, 
 `npm run land` (GitHub App Merge Train `queue-* -> main`; direct pushes to `main` are blocked). Log a
 `soft`/`rule`/`gated` row in `docs/decisions/decisions.json` (checked by `npm run verify:decisions`)
 only when a landing settles a cross-cutting gate or rule — never for routine refactors or feature
-slices; prompt revisions belong in `src/domain/promptRegistry.ts` (`npm run regen:ledgers`).
+slices; prompt text is hand-authored under `prompts/**`, and the launcher's step lists render from
+`preflight.manifest.json` via `npm run preflight:gen`.
 
 ---
 
@@ -253,8 +254,8 @@ major moved to 24 in `b2d117a`; keeping drift as a warning avoids breaking Node 
 
 **Row `src/domain/models.ts`, `src/domain/geneticsEngine.ts`, and long function bodies — split giants.**
 - *Why open:* `src/domain/models.ts` (3,571 lines) and `src/domain/geneticsEngine.ts` (2,723 lines)
-  remain over 2,000 lines (`rationales.ts` was deleted with the registry; `src/domain/promptRegistry.ts`
-  at 2,116 lines is a data ledger to leave intact), and the 2026-12-03 count of 90 function bodies over
+  remain over 2,000 lines (`rationales.ts` and `src/domain/promptRegistry.ts` were both deleted
+  with the registry), and the 2026-12-03 count of 90 function bodies over
   250 lines predates the `.tsx` splits and has no reproducible counter script.
 - *Next action:* split `models.ts` by record family and `geneticsEngine.ts` by genetics step, keeping
   fixtures byte-identical against a merge-base worktree and regenerating `MODULES.md` and
@@ -438,10 +439,10 @@ says it is a creation target (`src/engine/storage/sqliteOpfsVfsAdapter.ts` is on
   `BOOT_ENTRY_LOCK_CHECKSUMS` regenerated in the same commit via `npm run relock:boot -- --write` — and
   `App.tsx` only when the request or the row names it.
 - `release`, `release.yml`, `deploy-pages.yml`, the Pages source and tags stay untouched.
-- Never hand-edit a generated file: `npm run regen:ledgers`, `npm run regen:agent-config`,
+- Never hand-edit a generated file: `npm run regen:agent-config`,
   `npx tsx scripts/list-modules.ts --write`, `npx tsx scripts/verify-inventory.ts --write`,
   `npm run knowledge:write`.
 - Settle cross-cutting choices in `docs/decisions/decisions.json` (`npm run verify:decisions`), never
-  routine refactors; prompt revisions belong in `src/domain/promptRegistry.ts`.
+  routine refactors; prompt text is hand-authored under `prompts/**`.
 - A finished plan is deleted with its claim in the run that finishes it, and its line here goes with
   it, landed via `npm run land`.
