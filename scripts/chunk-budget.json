@@ -1,16 +1,16 @@
 {
-  "chunkCount": 114,
-  "staticEdges": 681,
+  "chunkCount": 115,
+  "staticEdges": 697,
   "largestChunkKiB": 371,
-  "precacheEntries": 152,
-  "precacheKiB": 5582,
+  "precacheEntries": 153,
+  "precacheKiB": 5586,
   "dataChunks": [
     "prompts-prose"
   ],
-  "dataChunkKiB": 687,
-  "dataPrecacheKiB": 687,
+  "dataChunkKiB": 692,
+  "dataPrecacheKiB": 692,
   "boot": {
-    "maxChunks": 32,
+    "maxChunks": 33,
     "maxKiB": 1291,
     "chunks": [
       "calendarExport",
@@ -28,6 +28,7 @@
       "index",
       "inputSanitization",
       "offThreadWorkerClient",
+      "pairingSimulation",
       "pedigreeAppWiring",
       "pedigreeBridge",
       "preload-helper",

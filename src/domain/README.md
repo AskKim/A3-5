@@ -32,7 +32,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `pedigreeAnalytics.ts` | Founder contribution and trait heritability. |
 | `carrierGenetics.ts` | Which carrier traits an animal has and how they pass down. |
 | `formatTags.ts` | Persisted format tags: writers and readers share the canonical `pedigree-*` spelling through one matcher. |
-| `geneticsEngine.ts` | Coat-colour gene maths (still marked under development). |
+| `geneticsEngine.ts` | Coat-colour gene maths facade re-exporting `genetics/` (`speciesSpecs.ts`, `genotypeParsing.ts`, `alleleInference.ts`, `pairingSimulation.ts`; still marked under development). |
 | `pairingMatrix.ts` | One candidate compared against several partners. |
 | `breedingCalendar.ts` | Breeding dates, moon phases, holidays and seasonal markers. |
 | `calendarExport.ts` | RFC 5545 calendar export of tasks and breeding dates. |
