@@ -16,6 +16,7 @@ an agent should read before changing code. Follow the one link you need rather t
 | Document | What it answers |
 | --- | --- |
 | [`../README.md`](../README.md) | What the app is, how to run it, the verification commands, the workflow list. |
+| [`PRODUCT_CHARTER.md`](./PRODUCT_CHARTER.md) | Why the project exists, who it serves, non-negotiable data/privacy promises, and product roadmap. |
 | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) | The three-layer boundaries, the hybrid wrapper rule, and the domain guardrails. |
 | [`ARCHITECTURE_GUIDE.md`](./ARCHITECTURE_GUIDE.md) | The same architecture in plain English, plus the storage routing matrix. |
 | [`WIRING_GUIDE.md`](./WIRING_GUIDE.md) | The joints: how boot, storage, the native bridge, routes, the registry, the service worker, prompts and the importer registry are plugged into each other, and the gate each seam answers to. |
