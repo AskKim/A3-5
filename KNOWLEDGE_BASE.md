@@ -114,9 +114,9 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 570 TypeScript/TSX/CSS files, 214,171 lines.
-- **Tests:** 476 test files, 120,581 lines, run by Vitest.
+- **Tests:** 477 test files, 120,595 lines, run by Vitest.
 - **Module split:** 570 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 499 content-specific modules.
-- **npm scripts:** 77 declared in `package.json`.
+- **npm scripts:** 78 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1017,11 +1017,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-77 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+78 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (42)**
+**Verification gates (43)**
 
 | Script | Command |
 | --- | --- |
@@ -1039,6 +1039,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:versions` | `tsx scripts/verify-versions.ts` |
 | `npm run verify:changelog-modules` | `tsx scripts/changelog-modules.ts` |
 | `npm run verify:naming` | `tsx scripts/verify-naming.ts` |
+| `npm run audit:long-functions` | `tsx scripts/count-long-functions.ts` |
 | `npm run verify:gates` | `npm run lint && npm run lint:code && npm run verify:naming && npm run verify:modules && npm run verify:module-hidability && npm run audit:docs -- --check && npm run verify:inventory && npm run verify:readmes && npm run v` |
 | `npm run verify:chunks` | `tsx scripts/verify-chunk-graph.ts` |
 | `npm run verify:hidden-omission` | `tsx scripts/verify-hidden-omission.ts` |
