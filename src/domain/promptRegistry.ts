@@ -1614,11 +1614,11 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     title: 'Clock Line — Real Central Time Directly Under ALIGNED',
     category: 'system-governance',
     lifecycle: 'active',
-    lastEdited: '2026-12-03',
+    lastEdited: '2026-12-04',
     intent:
-      'The opener named the protocol but never said when the reply was written, so a reply carried no clock of its own and the owner inferred recency from the chat. A remembered or guessed time is worse than none: a stale stamp reads as the moment of the answer.',
+      'The opener named the protocol but never said when the reply was written, so a reply carried no clock of its own and the owner inferred recency from the chat. A remembered or guessed time is worse than none: a stale stamp reads as the moment of the answer. The block was then described by a line count that was already wrong — four lines on an ordinary run, five with `EXISTING INCOMPLETE:`, more whenever `STATUS:` wraps — which is why the owner retired the count instead of correcting it.',
     changeSummary:
-      'Section 0 adds a required clock line: the line under `ALIGNED` is `NOW: <YYYY-MM-DD HH:MM CST|CDT>`, the real current date and time in Central USA time (`America/Chicago`), read from the environment clock when the reply is written and never estimated, recalled from context or copied from an earlier reply. Read-only alignment replies and import-only fast-boot replies carry it too, so `PLANS:` and `STATUS:` move down a line: `AGENTS.md` sections 0 and 7 and `GEMINI.md` now describe the same opener, and every platform copy (`CLAUDE.md`, Copilot, Cursor, Windsurf, Cline, Roo) carries the line.',
+      'Section 0 adds a required clock line: the line under `ALIGNED` is `NOW: <YYYY-MM-DD HH:MM CST|CDT>`, the real current date and time in Central USA time (`America/Chicago`), read from the environment clock when the reply is written and never estimated, recalled from context or copied from an earlier reply. Read-only alignment replies and import-only fast-boot replies carry it too, so `PLANS:` and `STATUS:` move down a line: `AGENTS.md` sections 0 and 7 and `GEMINI.md` now describe the same opener, and every platform copy (`CLAUDE.md`, Copilot, Cursor, Windsurf, Cline, Roo) carries the line. Amended 2026-12-04: §7 states the block and its order instead of a count, and says outright that the length varies with `EXISTING INCOMPLETE:` and a wrapped `STATUS:` — a hard-coded count was the kind of rule an agent follows wrongly the first time a line wraps.',
     trackedFiles: [
       'prompts/master_system_prompt.md',
       'AGENTS.md',
@@ -1647,7 +1647,7 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
       },
       {
         filePath: 'AGENTS.md',
-        requiredSubstrings: ['NOW: <YYYY-MM-DD HH:MM CST|CDT>', 'The opener is three lines'],
+        requiredSubstrings: ['NOW: <YYYY-MM-DD HH:MM CST|CDT>', 'The opener is an ordered block'],
         rationale:
           'AGENTS.md is the copy Freebuff and Codex load; if it does not place the clock line under ALIGNED, PLANS: lands where the clock belongs.',
       },
