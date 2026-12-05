@@ -90,7 +90,7 @@ audience while the modules stayed compliant. Closing that hole is finding **D8/D
 - **`docs/contracts/store-contract.md` gained a human half but its machine-read lines were left
   byte-identical.** `verify:contract` matches `## Changelog`, `- Keys: <n>` and `- SHA-256: <hash>`
   exactly; only orientation text was added above them.
-- **`prompts/**` was not touched.** Those files are governed by `verify:prompts` and already carry
+- **`prompts/**` was not touched.** Those files are linted by `preflight:lint` and already carry
   their own “Part 1 — For A Human / Part 2 — For The AI” blocks.
 
 ### 5. Re-running the audit
