@@ -245,7 +245,11 @@ export async function collectSharedTargetFiles(): Promise<File[]> {
       const blob = await response.blob();
       const encodedName = response.headers.get(SHARE_INBOX_NAME_HEADER) ?? '';
       const name = encodedName ? decodeURIComponent(encodedName) : `shared-${files.length}`;
-      files.push(new File([blob], name, { type: blob.type || 'application/octet-stream' }));
+      // Copy the bytes instead of nesting the blob: `File` only reads a blob from its own realm.
+      // Node 22's `Response.blob()` hands back a non-jsdom Blob, and jsdom's `File` would then
+      // store the text `[object Blob]` — a silently corrupt import that only shows up under test.
+      const bytes = await blob.arrayBuffer();
+      files.push(new File([bytes], name, { type: blob.type || 'application/octet-stream' }));
       await cache.delete(key);
     }
     // Slot order must survive `cache.keys()`, which is insertion-ordered but not guaranteed so.

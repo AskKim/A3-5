@@ -304,10 +304,13 @@ export async function intakeSharedFiles(
   try {
     const cache = await deps.openCache(SHARE_INBOX_CACHE);
     await Promise.all(
-      parked.map((file, slot) =>
+      parked.map(async (file, slot) =>
         cache.put(
           deps.keyForSlot(slot),
-          new Response(file, {
+          // Read the bytes rather than handing the `File` to `Response`: a worker in a real browser
+          // can pass it straight through, but a `File` from another realm (Node 22's undici against
+          // jsdom's `File` under test) is rejected as a body, which parked nothing at all.
+          new Response(await file.arrayBuffer(), {
             headers: {
               'content-type': file.type || 'application/octet-stream',
               [SHARE_INBOX_NAME_HEADER]: encodeURIComponent(file.name),
