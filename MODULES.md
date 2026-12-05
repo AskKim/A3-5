@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 570
-- **Reusable Framework (non-content-specific):** 71 (12.5%)
+- **Total Non-Test Source Modules:** 574
+- **Reusable Framework (non-content-specific):** 71 (12.4%)
   - Engine Foundation (`src/engine/`): 37
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 499 (87.5%)
-  - Domain Engines (`src/domain/`): 117
+- **Content-Specific Modules:** 503 (87.6%)
+  - Domain Engines (`src/domain/`): 121
   - App Composition & Configs (`src/app/`): 37
   - Storage Adapters & Workers (`src/storage/`): 37
   - Native Bridge (`src/native/`): 1
@@ -122,9 +122,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (499)
+## 2. Content-Specific Modules (503)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (117)
+### Domain Engines & Compatibility Facades (`src/domain/`) (121)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -162,6 +162,10 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/feedInventory.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/feedManufacturerDirectory.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/formatTags.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/genetics/alleleInference.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/genetics/genotypeParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/genetics/pairingSimulation.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/genetics/speciesSpecs.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/geneticsEngine.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/growthAnalytics.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/healthReference.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
