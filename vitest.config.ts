@@ -21,7 +21,7 @@ import { configDefaults, defineConfig, type TestProjectConfiguration } from 'vit
  * the gate, and a shard writes its report under `coverage/shards/<area>/` rather than over the
  * whole-suite `coverage/coverage-summary.json`.
  */
-const COVERAGE_AREAS = ['domain', 'components', 'storage', 'hooks', 'engine'] as const;
+const COVERAGE_AREAS = ['domain', 'components', 'storage', 'hooks', 'engine', 'scripts'] as const;
 
 // A typo in the area name must fail loudly: an include that matches nothing has nothing to measure and
 // would otherwise report a green shard that ran no file at all.
@@ -117,7 +117,9 @@ const config = defineConfig({
     // many-core host never spawns excess jsdom workers and swaps. Default forks pool stays.
     maxWorkers: Math.min(4, Math.max(2, availableParallelism())),
     exclude: [...configDefaults.exclude, 'import/**', 'old/**', 'android-wrapper/**'],
-    projects: partitionTestProjects(areaName ? path.join('src', areaName) : 'src'),
+    projects: partitionTestProjects(
+      areaName && areaName !== 'scripts' ? path.join('src', areaName) : 'src'
+    ),
     coverage: {
       provider: 'v8',
       // json-summary keeps coverage/coverage-summary.json, so "which file is the biggest
@@ -159,7 +161,18 @@ const config = defineConfig({
 // area's own coverage, which is genuinely lower than the whole suite's because the other areas' tests
 // cover it too, so a floor here would be a false verdict either way. The aggregate run — the default
 // path, every CI run and `verify:coverage` — keeps the full include and every floor above.
-if (areaName) {
+if (areaName === 'scripts') {
+  config.test!.coverage!.include = ['scripts/**/*.ts'];
+  config.test!.coverage!.exclude = ['scripts/**/__tests__/**', 'scripts/**/*.d.ts'];
+  // Measured 2026-12-05 on the 140-file scripts shard (11.97/11.68/11.52/12.35 − 1 point, never mixed into src/ floors).
+  config.test!.coverage!.thresholds = {
+    statements: 10,
+    branches: 10,
+    functions: 10,
+    lines: 11,
+  };
+  config.test!.coverage!.reportsDirectory = 'coverage/shards/scripts';
+} else if (areaName) {
   // The same file set the aggregate measures, narrowed to one area. A bare `src/<area>/**` also
   // matched the READMEs and the claim JSON there, and @vitest/coverage-v8 then printed a full
   // PARSE_ERROR stack for every one of them as it excluded them — 80+ red stacks on the domain shard

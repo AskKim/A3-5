@@ -114,9 +114,9 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 570 TypeScript/TSX/CSS files, 214,166 lines.
-- **Tests:** 473 test files, 120,350 lines, run by Vitest.
+- **Tests:** 476 test files, 120,585 lines, run by Vitest.
 - **Module split:** 570 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 499 content-specific modules.
-- **npm scripts:** 75 declared in `package.json`.
+- **npm scripts:** 76 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1016,7 +1016,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-75 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+76 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1105,7 +1105,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run indexnow` | `node scripts/indexnow.mjs` |
 | `npm run human-ack` | `node prompts/preflight/uni/scripts/human-ack.mjs` |
 
-**Coverage shards (5)**
+**Coverage shards (6)**
 
 | Script | Command |
 | --- | --- |
@@ -1114,6 +1114,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:storage` | `COVERAGE_AREA=storage vitest run src/storage --coverage && node -e "console.log('[coverage:storage] the storage shard is green: its tests pass and its coverage is in coverage/shards/storage/ — reported, not enforced, bec` |
 | `npm run coverage:hooks` | `COVERAGE_AREA=hooks vitest run src/hooks --coverage && node -e "console.log('[coverage:hooks] the hooks shard is green: its tests pass and its coverage is in coverage/shards/hooks/ — reported, not enforced, because verif` |
 | `npm run coverage:engine` | `COVERAGE_AREA=engine vitest run src/engine --coverage && node -e "console.log('[coverage:engine] the engine shard is green: its tests pass and its coverage is in coverage/shards/engine/ — reported, not enforced, because ` |
+| `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
 **Other (5)**
 
