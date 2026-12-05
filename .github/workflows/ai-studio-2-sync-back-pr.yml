@@ -2,48 +2,27 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # ==============================================================================
-# PIECE 3 OF 3: BRING AI STUDIO CHANGES BACK INTO ASK-KIM/PEDIGREE (VIA PR)
+# PIECE 2 OF 2: BRING AI STUDIO CHANGES BACK FROM REUSABLE DEV REPO (VIA PR)
 # ==============================================================================
 # WHY THIS OPENS A PULL REQUEST (AND DOES NOT PUSH STRAIGHT TO `main`):
-#   1. Your dev repo is missing tests, docs and scripts.
-#      Merging the dev repo directly into Pedigree would delete all of those!
-#      Instead, this workflow grabs ONLY the app code you changed in AI Studio and puts
-#      it on a temporary branch (`sync/from-ai-studio`) in AskKim/Pedigree.
-#   2. `AskKim/Pedigree` `main` is protected and requires CI checks to pass first.
-#      Opening a Pull Request lets GitHub run the full test suite before anything
-#      touches `main`.
+#   1. The reusable dev repo omits tests, docs, and scripts; merging it directly
+#      would delete them. Instead, this workflow extracts ONLY changed runtime
+#      files onto `sync/from-ai-studio` in this repository.
+#   2. `main` is protected and requires CI checks to pass first. Opening a PR
+#      lets GitHub run the full test and gate suite before merging.
 #
-# PREREQUISITES:
-#   Uses the same `DEV_REPO_PUSH_TOKEN` secret you already created in Piece 2
-#   (and `DEFAULT_DEV_REPO` below if you want to save your dev repo name).
-#
-# STEP-BY-STEP: HOW TO BRING CHANGES BACK & MERGE THE PULL REQUEST:
-#   1. Make sure your AI Studio changes are committed/pushed to `main` in your dev repo.
-#   2. Open AskKim/Pedigree on github.com -> click the "Actions" tab at the top.
-#   3. Left sidebar: click "AI Studio (3/3) — Sync Dev Repo Changes Back (PR)".
-#   4. Click "Run workflow" -> type your dev repo name (if not set below) -> click green "Run workflow".
-#   5. Wait ~30 seconds for the green checkmark.
-#   6. Click the "Pull requests" tab at the top of AskKim/Pedigree.
-#   7. Click the Pull Request titled "Sync AI Studio changes from...".
-#   8. Scroll down to the checks box at the bottom and wait for the green checkmarks.
-#      (If a check fails because tests or a generated ledger need updating for your new code,
-#       have an agent in AskKim/Pedigree update the `sync/from-ai-studio` branch before merging.)
-#   9. Once all required checks are green, click the green "Merge pull request" button.
-#  10. Click "Confirm merge" (you can then click "Delete branch" to tidy up `sync/from-ai-studio`).
-#
-# THE 3-PIECE AI STUDIO WORKFLOW SET:
-#   - Piece 1:             `ai-studio-1-build-lean-branch.yml` -> "AI Studio (1/3) — Build Lean Branch"
-#   - Piece 2:             `ai-studio-2-push-dev-repo.yml`     -> "AI Studio (2/3) — Push Lean Branch to Dev Repo"
-#   - Piece 3 (this file): `ai-studio-3-sync-back-pr.yml`      -> "AI Studio (3/3) — Sync Dev Repo Changes Back (PR)"
+# THE 2-PIECE AI STUDIO WORKFLOW SET:
+#   - Piece 1:             `ai-studio-1-launch-dev-repo.yml` -> "AI Studio (1/2) — Build & Push Lean Dev Repo"
+#   - Piece 2 (this file): `ai-studio-2-sync-back-pr.yml`    -> "AI Studio (2/2) — Sync Dev Repo Changes Back (PR)"
 # ==============================================================================
 
-name: AI Studio (3/3) — Sync Dev Repo Changes Back (PR)
+name: AI Studio (2/2) — Sync Dev Repo Changes Back (PR)
 
 on:
   workflow_dispatch:
     inputs:
       dev_repo:
-        description: "Source dev repo ('RepoName' or 'AskKim/RepoName'; blank = DEFAULT_DEV_REPO below)"
+        description: "Reusable dev repo ('RepoName' or 'AskKim/RepoName'; blank = DEFAULT_DEV_REPO below)"
         required: false
         default: ""
       dev_branch:
@@ -56,7 +35,7 @@ on:
         default: "sync/from-ai-studio"
 
 env:
-  # >>> EDIT THIS LINE to match DEFAULT_DEV_REPO in ai-studio-2-push-dev-repo.yml <<<
+  # >>> Optional: match DEFAULT_DEV_REPO in ai-studio-1-launch-dev-repo.yml <<<
   DEFAULT_DEV_REPO: ""
 
 permissions:
@@ -117,7 +96,6 @@ jobs:
             git clone --depth=50 --branch "$DEV_BRANCH" "https://github.com/${DEV_REPO}.git" "$DEV_DIR"
           fi
 
-          # Find the commit in dev_repo that created the lean snapshot, or fall back to initial commit
           BASE_COMMIT=$(git -C "$DEV_DIR" log --grep="chore(ai-studio): lean snapshot" --format="%H" -n 1 || true)
           if [ -z "$BASE_COMMIT" ]; then
             BASE_COMMIT=$(git -C "$DEV_DIR" rev-list --max-parents=0 HEAD | tail -n 1)
@@ -137,17 +115,14 @@ jobs:
 
           APPLIED=0
           while IFS=$'\t' read -r status path new_path; do
-            # Handle renames (R100 old new)
             target_path="${new_path:-$path}"
 
-            # Never overwrite lean-only stubs, rules, or metadata
             case "$target_path" in
               .ai-studio-slim-meta.json|AGENTS.md|GEMINI.md|prompts/*)
                 continue
                 ;;
             esac
 
-            # Only sync runtime/app paths
             case "$target_path" in
               src/*|public/*|index.html|package.json|package-lock.json|vite.config.ts|tsconfig.json|tsconfig.*.json)
                 ;;

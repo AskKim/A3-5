@@ -1,0 +1,188 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# ==============================================================================
+# PIECE 1 OF 2: BUILD A LEAN (< 1,000 FILES) SNAPSHOT & PUSH TO REUSABLE DEV REPO
+# ==============================================================================
+# WHY THIS EXISTS:
+#   The full repository has ~1,600 tracked files (mostly tests, docs, scripts,
+#   and native wrappers), which exceeds AI Studio's 1,000-file import limit.
+#   This single manual workflow strips non-runtime files (~680 files left),
+#   verifies `tsc --noEmit` + `vite build`, and force-pushes the clean snapshot
+#   to your one reusable dev repository so AI Studio can import it.
+#   `main` and `release` in this repository are NEVER touched.
+#
+# ONE-TIME SETUP (single-repo Fine-Grained PAT — no account-wide permissions):
+#   1. Create one reusable dev repo (e.g. `AskKim/Pedigree-AIStudio`).
+#   2. Create a Fine-Grained PAT scoped ONLY to that dev repo with
+#      `Contents: Read and write` (no delete-repo or all-repos permission needed).
+#   3. Save it in this repo's Settings -> Secrets and variables -> Actions as
+#      `DEV_REPO_PUSH_TOKEN`.
+#   4. (Optional) Set `DEFAULT_DEV_REPO` below (e.g. `"Pedigree-AIStudio"`).
+#
+# THE 2-PIECE AI STUDIO WORKFLOW SET:
+#   - Piece 1 (this file): `ai-studio-1-launch-dev-repo.yml` -> "AI Studio (1/2) — Build & Push Lean Dev Repo"
+#   - Piece 2:             `ai-studio-2-sync-back-pr.yml`   -> "AI Studio (2/2) — Sync Dev Repo Changes Back (PR)"
+# ==============================================================================
+
+name: AI Studio (1/2) — Build & Push Lean Dev Repo
+
+on:
+  workflow_dispatch:
+    inputs:
+      dev_repo:
+        description: "Reusable dev repo ('RepoName' or 'AskKim/RepoName'; blank = DEFAULT_DEV_REPO below)"
+        required: false
+        default: ""
+      target_branch:
+        description: "Branch to update in the reusable dev repo"
+        required: false
+        default: "main"
+      include_rules:
+        description: "Keep AGENTS.md, GEMINI.md, and prompts/master_system_prompt.md"
+        type: boolean
+        required: false
+        default: true
+      verify_build:
+        description: "Run tsc --noEmit and vite build on the lean tree before pushing"
+        type: boolean
+        required: false
+        default: true
+
+env:
+  # >>> Optional: set your reusable dev repo here (e.g. "Pedigree-AIStudio" or "AskKim/Pedigree-AIStudio") <<<
+  DEFAULT_DEV_REPO: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-push-lean:
+    name: Build & Push Lean Dev Repo (<1,000 files)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve and validate target dev repository
+        id: target
+        env:
+          INPUT_REPO: ${{ inputs.dev_repo }}
+          DEFAULT_REPO: ${{ env.DEFAULT_DEV_REPO }}
+          OWNER: ${{ github.repository_owner }}
+          THIS_REPO: ${{ github.repository }}
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+          DEV_TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$DEV_TOKEN" ]; then
+            echo "::error::Missing secret DEV_REPO_PUSH_TOKEN. See setup instructions at the top of .github/workflows/ai-studio-1-launch-dev-repo.yml."
+            exit 1
+          fi
+
+          RAW_REPO="${INPUT_REPO:-$DEFAULT_REPO}"
+          RAW_REPO="$(echo "$RAW_REPO" | xargs)"
+          if [ -z "$RAW_REPO" ]; then
+            echo "::error::No dev repo specified. Enter 'dev_repo' in Run workflow or set DEFAULT_DEV_REPO."
+            exit 1
+          fi
+
+          if [[ "$RAW_REPO" != */* ]]; then
+            FULL_REPO="${OWNER}/${RAW_REPO}"
+          else
+            FULL_REPO="$RAW_REPO"
+          fi
+
+          if [ "$FULL_REPO" = "$THIS_REPO" ] || [ "$FULL_REPO" = "AskKim/Pedigree" ]; then
+            echo "::error::Refusing to push to '$FULL_REPO' — target must be a separate reusable dev repository."
+            exit 1
+          fi
+          if [ "$TARGET_BRANCH" = "release" ]; then
+            echo "::error::Refusing to push to protected 'release' branch."
+            exit 1
+          fi
+
+          echo "repo=${FULL_REPO}" >> "$GITHUB_OUTPUT"
+          echo "Target dev repo: ${FULL_REPO} (branch: ${TARGET_BRANCH})"
+
+      - name: Checkout source ref
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        if: ${{ inputs.verify_build }}
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Strip non-runtime files
+        env:
+          INCLUDE_RULES: ${{ inputs.include_rules }}
+        run: |
+          set -euo pipefail
+
+          rm -rf \
+            .cursor .githooks .github .roo \
+            android-wrapper apple-wrapper artifacts desktop-wrapper \
+            docs export fastlane import ios-wrapper old \
+            scripts sites upload
+
+          if [ "$INCLUDE_RULES" = "true" ]; then
+            find prompts -mindepth 1 ! -path 'prompts/master_system_prompt.md' -delete 2>/dev/null || true
+            find prompts -type d -empty -delete 2>/dev/null || true
+          else
+            rm -rf prompts AGENTS.md GEMINI.md CLAUDE.md FREEBUFF.md .windsurfrules .clinerules .roorules
+          fi
+
+          find src -type d -name '__tests__' -prune -exec rm -rf {} +
+          find src -type f \( -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.spec.ts' -o -name '*.spec.tsx' \) -delete
+
+          FILE_COUNT=$(find . -maxdepth 10 -not -path './.git/*' -not -path './.git' -not -type d | wc -l | tr -d ' ')
+          echo "Lean tree file count: ${FILE_COUNT}"
+          if [ "$FILE_COUNT" -ge 1000 ]; then
+            echo "::error::Lean tree still has ${FILE_COUNT} files (must be < 1,000 for AI Studio)."
+            exit 1
+          fi
+
+      - name: Verify TypeScript & Vite build on lean tree
+        if: ${{ inputs.verify_build }}
+        run: |
+          npm ci --legacy-peer-deps --no-audit --no-fund
+          npx tsc --noEmit
+          npm run build
+          rm -rf node_modules dist
+
+      - name: Commit orphan lean snapshot and force-push to reusable dev repo
+        env:
+          TARGET_REPO: ${{ steps.target.outputs.repo }}
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+          SOURCE_REF: ${{ github.ref_name }}
+          SOURCE_SHA: ${{ github.sha }}
+          DEV_TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          cat <<EOF > .ai-studio-slim-meta.json
+          {
+            "sourceRepo": "${GITHUB_REPOSITORY}",
+            "sourceRef": "${SOURCE_REF}",
+            "sourceSha": "${SOURCE_SHA}",
+            "generatedAtUtc": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          EOF
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan "lean-tmp"
+          git add -A
+
+          FILE_COUNT=$(git ls-files | wc -l | tr -d ' ')
+          echo "Tracked git files in lean snapshot: ${FILE_COUNT}"
+          if [ "$FILE_COUNT" -ge 1000 ]; then
+            echo "::error::Tracked file count is ${FILE_COUNT} (>= 1,000)."
+            exit 1
+          fi
+
+          git commit -m "chore(ai-studio): lean snapshot from ${SOURCE_SHA:0:7} (${FILE_COUNT} files)"
+          REMOTE_URL="https://x-access-token:${DEV_TOKEN}@github.com/${TARGET_REPO}.git"
+          git push "$REMOTE_URL" "HEAD:refs/heads/${TARGET_BRANCH}" --force
+          echo "Pushed ${FILE_COUNT} files to ${TARGET_REPO}@${TARGET_BRANCH}."
