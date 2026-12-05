@@ -31,6 +31,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import {
   PLAN_CHAT_LABEL,
   PLAN_HOLD_LABEL,
@@ -285,7 +286,7 @@ function syncBeforeClaim(): void {
  * `--mine` in any form a person types, as the label the claim stores: a full chat id or its six hex
  * become `c<hex6>`, so a chat that pastes its id and one that types its label agree.
  */
-function normaliseMine(raw: string): string {
+export function normaliseMine(raw: string): string {
   if (/^[0-9a-f]{32}$/i.test(raw)) return `c${raw.slice(0, 6).toLowerCase()}`;
   if (/^[0-9a-f]{6}$/i.test(raw)) return `c${raw.toLowerCase()}`;
   return raw;
@@ -564,4 +565,4 @@ function main(): void {
   }
 }
 
-main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

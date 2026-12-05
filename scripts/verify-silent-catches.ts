@@ -35,19 +35,20 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
-interface CommentSpan {
+export interface CommentSpan {
   start: number;
   end: number;
 }
 
-interface CatchClause {
+export interface CatchClause {
   line: number;
   silent: boolean;
   hasReason: boolean;
 }
 
-interface BaselineFile {
+export interface BaselineFile {
   version: 1;
   measuredOn: string;
   rule: string;
@@ -76,7 +77,7 @@ function fail(lines: string[]): never {
  * `catch` token, a brace or a `//` inside data cannot be read as code. Comment spans are returned so
  * the body's written reason can be detected on the real source.
  */
-function maskSource(source: string): { masked: string; comments: CommentSpan[] } {
+export function maskSource(source: string): { masked: string; comments: CommentSpan[] } {
   const chars = source.split('');
   const comments: CommentSpan[] = [];
   const length = source.length;
@@ -159,7 +160,7 @@ function lineAt(source: string, index: number): number {
   return line;
 }
 
-function scanSource(source: string): CatchClause[] {
+export function scanSource(source: string): CatchClause[] {
   const { masked, comments } = maskSource(source);
   const clauses: CatchClause[] = [];
 
@@ -253,31 +254,24 @@ function writeBaseline(measurement: Measurement): void {
   process.stdout.write('[verify:silent-catches] PASS — the tree now matches its recorded baseline.\n');
 }
 
-function main(): void {
-  const writeFlag = process.argv.includes('--write-baseline');
-  const measurement = measure();
+export interface EvaluationResult {
+  failures: string[];
+  shrinkable: string[];
+  total: number;
+  fileCount: number;
+}
 
-  if (writeFlag) {
-    writeBaseline(measurement);
-    return;
-  }
-
-  const baseline = readBaseline();
-  if (!baseline) {
-    fail([
-      '[verify:silent-catches] FAIL — scripts/silent-catch-baseline.json is missing.',
-      '[verify:silent-catches] Record the current tree once with `npm run verify:silent-catches -- --write-baseline`,',
-      '[verify:silent-catches] then add a one-line reason comment to every new silent catch.',
-    ]);
-  }
-
+export function evaluateBaseline(
+  violationsByFile: Map<string, number[]>,
+  baseline: BaselineFile
+): EvaluationResult {
   const failures: string[] = [];
   const shrinkable: string[] = [];
   const remedy =
     'add a one-line // comment saying why this catch may stay silent (see docs/agent/SILENT_CATCH_REASONS.md §4), or record the error';
   let total = 0;
 
-  [...measurement.violationsByFile.entries()]
+  [...violationsByFile.entries()]
     .sort(([left], [right]) => left.localeCompare(right))
     .forEach(([file, lines]) => {
       total += lines.length;
@@ -296,21 +290,47 @@ function main(): void {
       }
     });
 
+  return { failures, shrinkable, total, fileCount: violationsByFile.size };
+}
+
+function main(): void {
+  const writeFlag = process.argv.includes('--write-baseline');
+  const measurement = measure();
+
+  if (writeFlag) {
+    writeBaseline(measurement);
+    return;
+  }
+
+  const baseline = readBaseline();
+  if (!baseline) {
+    fail([
+      '[verify:silent-catches] FAIL — scripts/silent-catch-baseline.json is missing.',
+      '[verify:silent-catches] Record the current tree once with `npm run verify:silent-catches -- --write-baseline`,',
+      '[verify:silent-catches] then add a one-line reason comment to every new silent catch.',
+    ]);
+  }
+
+  const { failures, shrinkable, total, fileCount } = evaluateBaseline(
+    measurement.violationsByFile,
+    baseline
+  );
+
   if (failures.length > 0) {
     fail([
       ...failures,
-      `[verify:silent-catches] ${total} uncommented silent catch(es) across ${measurement.violationsByFile.size} file(s)`,
+      `[verify:silent-catches] ${total} uncommented silent catch(es) across ${fileCount} file(s)`,
       '[verify:silent-catches] FAIL — a silent catch must say why it is silent; the recorded baseline is a ceiling, never a target.',
     ]);
   }
 
   shrinkable.forEach((line) => process.stdout.write(`${line}\n`));
   process.stdout.write(
-    `[verify:silent-catches] ${measurement.silent} silent catch(es); ${total} uncommented across ${measurement.violationsByFile.size} file(s), within the recorded baseline\n`
+    `[verify:silent-catches] ${measurement.silent} silent catch(es); ${total} uncommented across ${fileCount} file(s), within the recorded baseline\n`
   );
   process.stdout.write(
     '[verify:silent-catches] PASS — every silent catch either carries a written reason or is recorded in the baseline; no count grew.\n'
   );
 }
 
-main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

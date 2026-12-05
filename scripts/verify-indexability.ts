@@ -41,6 +41,7 @@
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds';
 import { visibleDeepLinkRoutes } from './hidden-omission-plan';
 import { resolveBuiltBase, resolveSiteIdentity } from './siteIdentity';
@@ -51,8 +52,6 @@ const MIN_TEXT_CHARS = 300;
 const MIN_ANCHORS = 7;
 const MAX_REACHABLE_BYTES = 100 * 1024;
 const EXEMPT_EXTENSIONS = new Set(['.js', '.css', '.map']);
-
-const problems: string[] = [];
 
 function readArg(name: string): string | undefined {
   const prefix = `--${name}=`;
@@ -68,7 +67,7 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function introRegion(html: string, page: string): string {
+function introRegion(html: string, page: string, problems: string[]): string {
   const start = html.indexOf(INTRO_START);
   const end = html.indexOf(INTRO_END);
   if (start === -1 || end === -1 || end < start) {
@@ -96,7 +95,7 @@ interface JsonLdBlock {
   raw: Record<string, unknown>;
 }
 
-function collectJsonLd(html: string, page: string): JsonLdBlock[] {
+function collectJsonLd(html: string, page: string, problems: string[]): JsonLdBlock[] {
   const blocks: JsonLdBlock[] = [];
   for (const match of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
     let parsed: unknown;
@@ -157,11 +156,17 @@ function walk(dir: string): string[] {
   return out;
 }
 
-function main(): void {
-  const distDir = path.resolve(readArg('dist') ?? 'dist');
+export interface IndexabilityResult {
+  problems: string[];
+  pageCount: number;
+  sitemapCount: number;
+}
+
+export function verifyIndexability(distDir: string, explicitBase?: string): IndexabilityResult {
+  const problems: string[] = [];
   // Default to the base the build actually used; `package.json#homepage` is only a fallback for a
   // tree with no build yet, so a copy deployed at the root or a custom domain verifies as-is.
-  const resolution = resolveSiteIdentity({ base: readArg('base') ?? resolveBuiltBase(distDir) });
+  const resolution = resolveSiteIdentity({ base: explicitBase ?? resolveBuiltBase(distDir) });
   const siteUrl = resolution.url.endsWith('/') ? resolution.url : `${resolution.url}/`;
   // Prerender, the sitemap rewrite and this gate all read the same visible set, so a page, its
   // sitemap entry and this expectation cannot drift apart when a module is hidden.
@@ -233,7 +238,7 @@ function main(): void {
     }
 
     // 3. Crawler-visible content.
-    const intro = introRegion(html, page.file);
+    const intro = introRegion(html, page.file, problems);
     const text = textWithoutMarkup(intro);
     if (text.length < MIN_TEXT_CHARS) {
       problems.push(
@@ -275,7 +280,7 @@ function main(): void {
     if (!title) problems.push(`${page.file}: no <title>.`);
 
     // 5. Structured data.
-    const blocks = collectJsonLd(html, page.file);
+    const blocks = collectJsonLd(html, page.file, problems);
     // Only a block's own `@id` defines a node; a nested `{"@id": …}` is a reference to it, so
     // counting references would report every legitimate `isPartOf` link as a duplicate.
     const ids = blocks.map((block) => block.id).filter((id): id is string => id !== null);
@@ -458,6 +463,17 @@ function main(): void {
     }
   }
 
+  return {
+    problems,
+    pageCount: pages.length,
+    sitemapCount: sitemapLocations.length,
+  };
+}
+
+function main(): void {
+  const distDir = path.resolve(readArg('dist') ?? 'dist');
+  const { problems, pageCount, sitemapCount } = verifyIndexability(distDir, readArg('base'));
+
   if (problems.length > 0) {
     console.error(`[verify:indexability] FAIL — ${problems.length} problem(s) in the crawl surface:`);
     for (const problem of problems) console.error(`  - ${problem}`);
@@ -465,10 +481,10 @@ function main(): void {
   }
 
   console.log(
-    `[verify:indexability] PASS — ${pages.length} pages, ${sitemapLocations.length} sitemap URLs, ` +
+    `[verify:indexability] PASS — ${pageCount} pages, ${sitemapCount} sitemap URLs, ` +
       `${MIN_TEXT_CHARS}+ characters and ${MIN_ANCHORS}+ anchors per page, structured data valid, ` +
       'no reachable artifact above 100 KB outside JS/CSS.'
   );
 }
 
-main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
