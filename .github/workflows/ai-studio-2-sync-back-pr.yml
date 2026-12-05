@@ -22,7 +22,7 @@ on:
   workflow_dispatch:
     inputs:
       dev_repo:
-        description: "Reusable dev repo ('RepoName' or 'AskKim/RepoName'; blank = DEFAULT_DEV_REPO below)"
+        description: "Reusable dev repo ('RepoName' or 'AskKim/RepoName'; blank = AI_STUDIO_DEV_REPO secret)"
         required: false
         default: ""
       dev_branch:
@@ -33,10 +33,6 @@ on:
         description: "Branch name to create in this repo for the Pull Request"
         required: false
         default: "sync/from-ai-studio"
-
-env:
-  # >>> Optional: match DEFAULT_DEV_REPO in ai-studio-1-launch-dev-repo.yml <<<
-  DEFAULT_DEV_REPO: ""
 
 permissions:
   contents: write
@@ -51,7 +47,7 @@ jobs:
         id: source
         env:
           INPUT_REPO: ${{ inputs.dev_repo }}
-          DEFAULT_REPO: ${{ env.DEFAULT_DEV_REPO }}
+          DEFAULT_REPO: ${{ secrets.AI_STUDIO_DEV_REPO }}
           OWNER: ${{ github.repository_owner }}
           THIS_REPO: ${{ github.repository }}
         run: |
@@ -59,7 +55,7 @@ jobs:
           RAW_REPO="${INPUT_REPO:-$DEFAULT_REPO}"
           RAW_REPO="$(echo "$RAW_REPO" | xargs)"
           if [ -z "$RAW_REPO" ]; then
-            echo "::error::No dev repo specified. Enter 'dev_repo' in Run workflow or set DEFAULT_DEV_REPO."
+            echo "::error::No dev repo specified. Enter 'dev_repo' in Run workflow or set the AI_STUDIO_DEV_REPO secret."
             exit 1
           fi
           if [[ "$RAW_REPO" != */* ]]; then
