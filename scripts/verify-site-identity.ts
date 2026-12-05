@@ -51,6 +51,7 @@ function readArtifact(distDir: string, fileName: string): string | null {
   try {
     return readFileSync(path.resolve(distDir, fileName), 'utf8');
   } catch {
+    // Absence is the answer: missing artifact returns null for caller check.
     return null;
   }
 }
@@ -73,6 +74,7 @@ function parseUrl(rawUrl: string): URL | null {
   try {
     return new URL(rawUrl);
   } catch {
+    // Absence is the answer: invalid URL returns null for caller check.
     return null;
   }
 }

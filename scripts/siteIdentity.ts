@@ -120,6 +120,7 @@ function splitHomepageUrl(homepageUrl: string): { origin: string; base: string }
     const parsed = new URL(homepageUrl);
     return { origin: parsed.origin, base: normalizeBasePath(parsed.pathname) };
   } catch {
+    // Absence is the answer: unparsable homepage URL falls back to root base.
     return { origin: '', base: '/' };
   }
 }

@@ -123,6 +123,7 @@ function runNpm(args: readonly string[], env?: NodeJS.ProcessEnv): { ok: boolean
     });
     return { ok: true, output };
   } catch (error) {
+    // Returned { ok: false, output } lets caller report build failure details.
     const failure = error as { stdout?: string; stderr?: string; message?: string };
     return {
       ok: false,
@@ -151,6 +152,7 @@ function restore(original: string): boolean {
     try {
       return onDisk === withHidden(original, scenario.hide);
     } catch {
+      // Absence is the answer: missing manifest means scenario did not match.
       return false;
     }
   });

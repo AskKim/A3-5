@@ -80,6 +80,7 @@ function revParse(ref: string): string | undefined {
     }).trim();
     return sha.length > 0 ? sha : undefined;
   } catch {
+    // Absence is the answer: unresolved git ref returns undefined.
     return undefined;
   }
 }
@@ -108,6 +109,7 @@ function readClaim(plan: string): PlanClaim | null {
   try {
     raw = JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch {
+    // Reported via fail() helper, which prints and exits non-zero.
     fail(`claims/${plan}.json is not valid JSON — fix or delete it`);
   }
   const parsed = parsePlanClaim(raw, plan);
@@ -140,6 +142,7 @@ function fetchBase(): void {
     baseRef = revParse('FETCH_HEAD^{commit}') ?? revParse(BASE_REF) ?? null;
     baseNote = baseRef ? `the fetched ${BASE_REF}` : 'the local copy only (origin/main unavailable)';
   } catch {
+    // Capability probe: offline or missing origin/main falls back to local copy.
     baseRef = null;
     baseNote = 'the local copy only (origin/main unavailable)';
   }
@@ -154,12 +157,14 @@ function remoteClaim(plan: string): PlanClaim | null {
       stdio: ['ignore', 'pipe', 'ignore'],
     });
   } catch {
+    // Absence is the answer: claim file does not exist on BASE_REF.
     return null;
   }
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
+    // Reported via fail() helper, which prints and exits non-zero.
     fail(`claims/${plan}.json on ${BASE_REF} is not valid JSON — fix it on main first`);
   }
   const parsed = parsePlanClaim(raw, plan);
@@ -231,6 +236,7 @@ function headSha(): string | undefined {
       stdio: ['ignore', 'pipe', 'ignore'],
     }).trim();
   } catch {
+    // Absence is the answer: unresolvable commit timestamp returns undefined.
     return undefined;
   }
 }
@@ -257,6 +263,7 @@ function syncBeforeClaim(): void {
         10
       );
     } catch {
+      // Absence is the answer: missing ref treats rev-list count as 0.
       return 0;
     }
   };
@@ -297,6 +304,7 @@ function branch(): string | undefined {
     }).trim();
     return head && head !== 'HEAD' ? head : undefined;
   } catch {
+    // Absence is the answer: detached HEAD or non-git dir returns undefined.
     return undefined;
   }
 }

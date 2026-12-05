@@ -403,6 +403,7 @@ const readIfPresent = (relPath: string): string | undefined => {
   try {
     return fs.readFileSync(path.join(ROOT, relPath), 'utf8');
   } catch {
+    // Absence is the answer: missing optional file returns undefined.
     return undefined;
   }
 };
@@ -723,6 +724,7 @@ if (fs.existsSync(RULES_RECEIPT)) {
     const parsed = JSON.parse(fs.readFileSync(RULES_RECEIPT, 'utf8')) as { files?: Record<string, string> };
     recorded = parsed.files ?? {};
   } catch {
+    // Reported via problems array for unreadable rules receipt.
     problems.push(`${RULES_RECEIPT} — unreadable rules receipt; re-run \`npm run rules:load\``);
   }
   if (recorded !== undefined) {
@@ -755,6 +757,7 @@ if (rulesReceipt.startsWith('absent')) {
   try {
     dirty = execSync('git status --porcelain', { cwd: ROOT, encoding: 'utf8' }).trim().length > 0;
   } catch {
+    // Capability probe: non-git environment treats working tree as clean.
     dirty = false;
   }
   if (dirty) {

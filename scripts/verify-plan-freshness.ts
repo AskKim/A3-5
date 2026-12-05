@@ -205,6 +205,7 @@ const firstCommit = (file: string): string | null => {
     }).trim();
     return log ? log.split('\n').pop() ?? null : null;
   } catch {
+    // Absence is the answer: unavailable git log returns null.
     return null;
   }
 };
@@ -214,6 +215,7 @@ const treeFiles = (sha: string): Set<string> | null => {
     const listing = execFileSync('git', ['ls-tree', '-r', '--name-only', sha], { encoding: 'utf8' });
     return new Set(listing.split('\n').filter(Boolean));
   } catch {
+    // Absence is the answer: unavailable git tree returns null.
     return null;
   }
 };
