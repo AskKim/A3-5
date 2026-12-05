@@ -1,0 +1,454 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Workspace, calendar, weather, and species configuration types.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Workspace settings and species profile models (zero DOM dependencies).
+ */
+
+import type { CalendarImportSettings } from '../calendarImportSettings';
+import type { ImageOptimizationPresetId } from '../imageOptimizationSpec';
+import type { CustomThemeColors } from '../themePalette';
+import {
+  APP_LOCALE,
+  type FeedPurgeWindowDays,
+  type MilestoneRelativeTo,
+  normalizeBcp47LanguageTag,
+  type SpeciesHubBlockId,
+  type TaskCategory,
+  type TaskPriority,
+  type WeightUnit,
+} from './primitives';
+
+/** How calendar events reach the user's calendar. */
+export type CalendarDeliveryMode =
+  | 'offline_ics'
+  | 'google_calendar'
+  | 'external_app_or_ics';
+
+/** Calendar connection and reminder preferences. */
+export interface CalendarSyncSettings {
+  autoAddNewTasks: boolean;
+  includeBreedingTasks: boolean;
+  includeManualTasks: boolean;
+  reminderTimeLocal: string;
+  alarmEnabled: boolean;
+  alarmMinutesBefore: number;
+  alarmMinutesBeforeList?: number[];
+  includeAnimalPrefix: boolean;
+  includeAnimalName: boolean;
+  deliveryMode: CalendarDeliveryMode;
+  googleCalendarId: string;
+  googleCalendarName: string;
+  /** Owner-supplied Web OAuth Client ID for the no-Firebase Google sign-in redirect. Public, not a secret. */
+  googleCalendarOAuthClientId: string;
+}
+
+/** Calendar settings for a new workspace: offline ICS, 15-minute reminder. */
+export const DEFAULT_CALENDAR_SYNC_SETTINGS: CalendarSyncSettings = {
+  autoAddNewTasks: false,
+  includeBreedingTasks: true,
+  includeManualTasks: true,
+  reminderTimeLocal: '08:00',
+  alarmEnabled: true,
+  alarmMinutesBefore: 15,
+  alarmMinutesBeforeList: [15],
+  includeAnimalPrefix: true,
+  includeAnimalName: true,
+  deliveryMode: 'offline_ics',
+  googleCalendarId: 'primary',
+  googleCalendarName: 'Primary Google Calendar',
+  googleCalendarOAuthClientId: '',
+};
+
+/** Cleans a reminder lead-time list: minutes, newest first, capped at four weeks. */
+export function normalizeCalendarAlarmList(
+  rawList: unknown,
+  fallbackMinutes: number
+): number[] {
+  const seen = new Set<number>();
+  if (Array.isArray(rawList)) {
+    for (const item of rawList) {
+      const n = Number(item);
+      if (Number.isFinite(n) && n >= 0) {
+        seen.add(Math.min(40320, Math.round(n)));
+      }
+    }
+  }
+  if (seen.size === 0) {
+    seen.add(Math.min(40320, Math.max(0, Math.round(fallbackMinutes))));
+  }
+  return Array.from(seen).sort((a, b) => b - a);
+}
+
+/** Fills every calendar setting from defaults, rejecting invalid values. */
+export function normalizeCalendarSyncSettings(raw?: unknown): CalendarSyncSettings {
+  const obj = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const rawTime = typeof obj.reminderTimeLocal === 'string' ? obj.reminderTimeLocal.trim() : '';
+  const isAllDay = rawTime === 'VALUE=DATE' || rawTime.toLowerCase() === 'all_day';
+  const validTime = isAllDay
+    ? 'VALUE=DATE'
+    : /^([01]\d|2[0-3]):[0-5]\d$/.test(rawTime)
+    ? rawTime
+    : DEFAULT_CALENDAR_SYNC_SETTINGS.reminderTimeLocal;
+  const rawLead = Number(obj.alarmMinutesBefore);
+  const validLead =
+    Number.isFinite(rawLead) && rawLead >= 0
+      ? Math.min(40320, Math.round(rawLead))
+      : DEFAULT_CALENDAR_SYNC_SETTINGS.alarmMinutesBefore;
+  const alarmList = normalizeCalendarAlarmList(obj.alarmMinutesBeforeList, validLead);
+  const primaryLead = alarmList[0] ?? validLead;
+  const rawDelivery = obj.deliveryMode;
+  const validDelivery: CalendarDeliveryMode =
+    rawDelivery === 'google_calendar' ||
+    rawDelivery === 'external_app_or_ics' ||
+    rawDelivery === 'offline_ics'
+      ? rawDelivery
+      : DEFAULT_CALENDAR_SYNC_SETTINGS.deliveryMode;
+  const rawCalId =
+    typeof obj.googleCalendarId === 'string' && obj.googleCalendarId.trim()
+      ? obj.googleCalendarId.trim()
+      : DEFAULT_CALENDAR_SYNC_SETTINGS.googleCalendarId;
+  const rawCalName =
+    typeof obj.googleCalendarName === 'string' && obj.googleCalendarName.trim()
+      ? obj.googleCalendarName.trim()
+      : DEFAULT_CALENDAR_SYNC_SETTINGS.googleCalendarName;
+  const rawOAuthClientId =
+    typeof obj.googleCalendarOAuthClientId === 'string'
+      ? obj.googleCalendarOAuthClientId.trim().slice(0, 200)
+      : DEFAULT_CALENDAR_SYNC_SETTINGS.googleCalendarOAuthClientId;
+
+  return {
+    autoAddNewTasks:
+      typeof obj.autoAddNewTasks === 'boolean'
+        ? obj.autoAddNewTasks
+        : DEFAULT_CALENDAR_SYNC_SETTINGS.autoAddNewTasks,
+    includeBreedingTasks:
+      typeof obj.includeBreedingTasks === 'boolean'
+        ? obj.includeBreedingTasks
+        : DEFAULT_CALENDAR_SYNC_SETTINGS.includeBreedingTasks,
+    includeManualTasks:
+      typeof obj.includeManualTasks === 'boolean'
+        ? obj.includeManualTasks
+        : DEFAULT_CALENDAR_SYNC_SETTINGS.includeManualTasks,
+    reminderTimeLocal: validTime,
+    alarmEnabled:
+      typeof obj.alarmEnabled === 'boolean'
+        ? obj.alarmEnabled
+        : DEFAULT_CALENDAR_SYNC_SETTINGS.alarmEnabled,
+    alarmMinutesBefore: primaryLead,
+    alarmMinutesBeforeList: alarmList,
+    includeAnimalPrefix:
+      typeof obj.includeAnimalPrefix === 'boolean'
+        ? obj.includeAnimalPrefix
+        : DEFAULT_CALENDAR_SYNC_SETTINGS.includeAnimalPrefix,
+    includeAnimalName:
+      typeof obj.includeAnimalName === 'boolean'
+        ? obj.includeAnimalName
+        : DEFAULT_CALENDAR_SYNC_SETTINGS.includeAnimalName,
+    deliveryMode: validDelivery,
+    googleCalendarId: rawCalId,
+    googleCalendarName: rawCalName,
+    googleCalendarOAuthClientId: rawOAuthClientId,
+  };
+}
+
+/** Temperature unit for the optional forecast. */
+export type TemperatureUnit = 'F' | 'C';
+
+/** Opt-in forecast preferences; disabled and unset by default. */
+export interface WeatherForecastSettings {
+  enabled: boolean;
+  locationLabel: string;
+  latitude: number | null;
+  longitude: number | null;
+  temperatureUnit: TemperatureUnit;
+}
+
+/** Forecast settings in their disabled, unset state. */
+export const DEFAULT_WEATHER_FORECAST_SETTINGS: WeatherForecastSettings = {
+  enabled: false,
+  locationLabel: '',
+  latitude: null,
+  longitude: null,
+  temperatureUnit: 'F',
+};
+
+/** Validates coordinates, truncates the label and forces a known unit. */
+export function normalizeWeatherForecastSettings(raw?: unknown): WeatherForecastSettings {
+  const obj = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const label =
+    typeof obj.locationLabel === 'string' ? obj.locationLabel.trim().slice(0, 120) : '';
+  const latNum = Number(obj.latitude);
+  const lonNum = Number(obj.longitude);
+  const hasValidCoords =
+    obj.latitude !== null &&
+    obj.longitude !== null &&
+    obj.latitude !== '' &&
+    obj.longitude !== '' &&
+    Number.isFinite(latNum) &&
+    Number.isFinite(lonNum) &&
+    latNum >= -90 &&
+    latNum <= 90 &&
+    lonNum >= -180 &&
+    lonNum <= 180;
+  const temperatureUnit: TemperatureUnit = obj.temperatureUnit === 'C' ? 'C' : 'F';
+
+  return {
+    enabled: Boolean(obj.enabled),
+    locationLabel: label,
+    latitude: hasValidCoords ? Number(latNum.toFixed(4)) : null,
+    longitude: hasValidCoords ? Number(lonNum.toFixed(4)) : null,
+    temperatureUnit,
+  };
+}
+
+/**
+ * Global Workspace preferences stored locally on the user's device.
+ * `pinnedLandingSpecies`:
+ *   - `""` (empty string) opens on the Multi-Species Home Landing Page.
+ *   - Any configured species name (e.g. `"Rabbit"`, `"Goat"`) opens directly inside that species' hub.
+ */
+export type DefaultPedigreeGenerations = 3 | 4 | 5 | 6;
+/** Generation depth a pedigree view can render. */
+export type PedigreeGenerationDepth = 3 | 4 | 5 | 6 | 7 | 8;
+
+/** Constrains a stored generation depth to 3-8, else the fallback. */
+export function normalizePedigreeGenerationDepth(
+  value: unknown,
+  fallback: PedigreeGenerationDepth = 3
+): PedigreeGenerationDepth {
+  const n = Number(value);
+  if (n === 3 || n === 4 || n === 5 || n === 6 || n === 7 || n === 8) {
+    return n;
+  }
+  return fallback;
+}
+
+/** The first-run choice behind a workspace: sample herd, empty, or an imported backup. */
+export type InitialWorkspaceMode = 'sample' | 'empty' | 'import';
+
+/** Constrains a stored default generation count to 3-6. */
+export function normalizeDefaultPedigreeGenerations(
+  value: unknown,
+  fallback: DefaultPedigreeGenerations = 3
+): DefaultPedigreeGenerations {
+  const n = Number(value);
+  if (n === 3 || n === 4 || n === 5 || n === 6) {
+    return n;
+  }
+  return fallback;
+}
+
+export interface WorkspaceSettings {
+  id: string;
+  workspaceName: string;
+  breederName: string;
+  preferredUnit: WeightUnit;
+  currencyCode?: string;
+  defaultSpecies: string;
+  pinnedLandingSpecies: string;
+  defaultGenerations: DefaultPedigreeGenerations;
+  themeMode: 'light' | 'dark';
+  customColors?: CustomThemeColors;
+  imageOptimizationPreset?: ImageOptimizationPresetId;
+  showHomeSummaryGrid?: boolean;
+  workspaceNameOnboarded?: boolean;
+  /** ISO timestamp stamped when Getting Started finished; absent on older or imported workspaces. */
+  setupCompletedAt?: string;
+  /** Which first-run path the keeper chose. Older builds ignore it. */  initialWorkspaceMode?: InitialWorkspaceMode;
+  ignoredTaskIds?: string[];
+  dismissedTaskGroupKeys?: Record<string, string | string[]>;
+  dismissedMemoAlertSignatures?: Record<string, string>;
+  speciesHubBlockOrder?: Record<string, SpeciesHubBlockId[]>;
+  includePhotoOnPedigree?: boolean;
+  breederLogoDataUrl?: string;
+  breederEmail?: string;
+  breederPhone?: string;
+  breederAddress?: string;
+  breederLocation?: string;
+  breederZip?: string;
+  breederCountry?: string;
+  breederWebsite?: string;
+  showcaseTagline?: string;
+  calendarSync?: CalendarSyncSettings;
+  /** Species codes, identifier field and pair order used by the calendar importer. */
+  calendarImport?: CalendarImportSettings;
+  weatherForecast?: WeatherForecastSettings;
+  autoOffloadRetiredToOpfs?: boolean;
+  feedTagPurgeWindowDays?: FeedPurgeWindowDays;
+  enableJudgeNotebook?: boolean;
+  lastBackupMeta?: {
+    exportedAtIso: string;
+    format: 'zip' | 'sqlite' | 'json';
+    fileName?: string;
+  };
+  backupReminderSnoozedUntilMs?: number;
+  _rev?: number;
+  updatedAt: string;
+}
+
+/**
+ * Configurable care or biological milestone rule attached to a `SpeciesProfile`.
+ * Used by the Master Task List engine to automatically cascade chores when a breeding is logged.
+ */
+export interface SpeciesMilestoneTemplate {
+  label: string;
+  relativeTo: MilestoneRelativeTo;
+  daysOffset: number;
+  category: TaskCategory;
+  priority: TaskPriority;
+}
+
+/** Per-breed override of one milestone's offset. */
+export interface BreedMilestoneOffsetOverride {
+  label: string;
+  daysOffset: number;
+}
+
+/** Per-breed gestation, weaning, rebreeding and maturity overrides. */
+export interface BreedScheduleOverride {
+  breed: string;
+  gestationDays?: number;
+  weanDaysAfterBirth?: number;
+  rebreedDaysAfterBirth?: number;
+  maturityDays?: number;
+  milestoneOverrides?: BreedMilestoneOffsetOverride[];
+}
+
+/** Cleans per-breed overrides, dropping empty and duplicate breeds. */
+export function normalizeBreedScheduleOverrides(raw: unknown): BreedScheduleOverride[] {
+  if (!Array.isArray(raw)) return [];
+  const byBreedKey = new Map<string, BreedScheduleOverride>();
+  for (const entry of raw) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+    const obj = entry as Record<string, unknown>;
+    const breed = typeof obj.breed === 'string' ? obj.breed.trim().slice(0, 120) : '';
+    if (!breed) continue;
+
+    const cleanPosInt = (val: unknown, max: number): number | undefined => {
+      if (val === undefined || val === null || val === '') return undefined;
+      const n = Number(val);
+      if (!Number.isFinite(n) || n <= 0) return undefined;
+      return Math.min(max, Math.max(1, Math.round(n)));
+    };
+    const cleanNonNegInt = (val: unknown, max: number): number | undefined => {
+      if (val === undefined || val === null || val === '') return undefined;
+      const n = Number(val);
+      if (!Number.isFinite(n) || n < 0) return undefined;
+      return Math.min(max, Math.round(n));
+    };
+
+    const gestationDays = cleanPosInt(obj.gestationDays, 750);
+    const weanDaysAfterBirth = cleanPosInt(obj.weanDaysAfterBirth, 600);
+    const rebreedDaysAfterBirth = cleanNonNegInt(obj.rebreedDaysAfterBirth, 600);
+    const maturityDays = cleanPosInt(obj.maturityDays, 1500);
+
+    let milestoneOverrides: BreedMilestoneOffsetOverride[] | undefined;
+    if (Array.isArray(obj.milestoneOverrides)) {
+      const byLabelKey = new Map<string, BreedMilestoneOffsetOverride>();
+      for (const mo of obj.milestoneOverrides) {
+        if (!mo || typeof mo !== 'object' || Array.isArray(mo)) continue;
+        const mObj = mo as Record<string, unknown>;
+        const label = typeof mObj.label === 'string' ? mObj.label.trim().slice(0, 120) : '';
+        const daysNum = Number(mObj.daysOffset);
+        if (!label || !Number.isFinite(daysNum) || daysNum < 0) continue;
+        byLabelKey.set(label.toLowerCase(), {
+          label,
+          daysOffset: Math.min(700, Math.round(daysNum)),
+        });
+      }
+      if (byLabelKey.size > 0) {
+        milestoneOverrides = Array.from(byLabelKey.values());
+      }
+    }
+
+    if (
+      gestationDays === undefined &&
+      weanDaysAfterBirth === undefined &&
+      rebreedDaysAfterBirth === undefined &&
+      maturityDays === undefined &&
+      (!milestoneOverrides || milestoneOverrides.length === 0)
+    ) {
+      continue;
+    }
+
+    const clean: BreedScheduleOverride = { breed };
+    if (gestationDays !== undefined) clean.gestationDays = gestationDays;
+    if (weanDaysAfterBirth !== undefined) clean.weanDaysAfterBirth = weanDaysAfterBirth;
+    if (rebreedDaysAfterBirth !== undefined) clean.rebreedDaysAfterBirth = rebreedDaysAfterBirth;
+    if (maturityDays !== undefined) clean.maturityDays = maturityDays;
+    if (milestoneOverrides && milestoneOverrides.length > 0) {
+      clean.milestoneOverrides = milestoneOverrides;
+    }
+    byBreedKey.set(breed.toLowerCase(), clean);
+  }
+  return Array.from(byBreedKey.values()).sort((a, b) => a.breed.localeCompare(b.breed));
+}
+
+/** One point on a species target growth curve. */
+export interface TargetWeightPoint {
+  ageDays: number;
+  weightGrams: number;
+  label?: string;
+}
+
+/** Sorts and de-duplicates curve points by age, dropping invalid rows. */
+export function normalizeTargetWeightCurve(raw: unknown): TargetWeightPoint[] {
+  if (!Array.isArray(raw)) return [];
+  const byAge = new Map<number, TargetWeightPoint>();
+  for (const entry of raw) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+    const obj = entry as Record<string, unknown>;
+    const ageNum = Number(obj.ageDays);
+    const weightNum = Number(obj.weightGrams);
+    if (!Number.isFinite(ageNum) || ageNum < 0 || !Number.isFinite(weightNum) || weightNum <= 0) {
+      continue;
+    }
+    const ageDays = Math.min(2000, Math.round(ageNum));
+    const weightGrams = Math.round(weightNum);
+    const label = typeof obj.label === 'string' ? obj.label.trim().slice(0, 60) : '';
+    byAge.set(ageDays, {
+      ageDays,
+      weightGrams,
+      ...(label ? { label } : {}),
+    });
+  }
+  return Array.from(byAge.values()).sort((a, b) => a.ageDays - b.ageDays);
+}
+
+/**
+ * Livestock species biological schedule, sex/offspring terminology, and Master Task List templates.
+ */
+export interface SpeciesProfile {
+  id: string;
+  name: string;
+  sortOrder?: number;
+  defaultAnimalPrefix?: string;
+  preferredUnit?: WeightUnit;
+  memoText?: string;
+  memoUpdatedAt?: string;
+  gestationDays: number;
+  rebreedDaysAfterBirth: number;
+  weanDaysAfterBirth: number;
+  maturityDays?: number;
+  birthEventLabel: string;
+  maleLabel: string;
+  femaleLabel: string;
+  offspringLabel: string;
+  exampleBreeds: string[];
+  milestones: SpeciesMilestoneTemplate[];
+  breedOverrides?: BreedScheduleOverride[];
+  targetWeightCurve?: TargetWeightPoint[];
+  _rev?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * Individual animal registry record.
+ * Multi-photo attachments live in the dedicated `AnimalPhoto` table (`animal_photos`) so core
+ * pedigree and COI queries remain lightweight.
+ */

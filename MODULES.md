@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 574
-- **Reusable Framework (non-content-specific):** 71 (12.4%)
+- **Total Non-Test Source Modules:** 580
+- **Reusable Framework (non-content-specific):** 71 (12.2%)
   - Engine Foundation (`src/engine/`): 37
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 503 (87.6%)
-  - Domain Engines (`src/domain/`): 121
+- **Content-Specific Modules:** 509 (87.8%)
+  - Domain Engines (`src/domain/`): 127
   - App Composition & Configs (`src/app/`): 37
   - Storage Adapters & Workers (`src/storage/`): 37
   - Native Bridge (`src/native/`): 1
@@ -122,9 +122,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (503)
+## 2. Content-Specific Modules (509)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (121)
+### Domain Engines & Compatibility Facades (`src/domain/`) (127)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -191,6 +191,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/milestones.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/clientRecords.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/herdRecords.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/ledgerAndModules.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/primitives.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/settingsAndSpecies.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/speciesPresets.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/moduleCatalog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/namingPolicy.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/onboarding.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
