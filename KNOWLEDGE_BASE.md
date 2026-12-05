@@ -114,7 +114,7 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 580 TypeScript/TSX/CSS files, 214,689 lines.
-- **Tests:** 477 test files, 120,633 lines, run by Vitest.
+- **Tests:** 478 test files, 120,739 lines, run by Vitest.
 - **Module split:** 580 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 509 content-specific modules.
 - **npm scripts:** 78 declared in `package.json`.
 
@@ -1153,7 +1153,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@tailwindcss/vite` | `^4.3.5` | 2 | Tailwind CSS v4 as a Vite plugin: the utility classes every screen uses, with no PostCSS config to maintain. |
 | `@testing-library/dom` | `^10.4.2` | 1 | DOM queries for the component test suite. |
 | `@testing-library/react` | `^16.3.3` | 1 | Renders real components under Vitest/jsdom. |
-| `@types/node` | `^24.19.4` | 1 | Node types for the build config and the `scripts/` gates. |
+| `@types/node` | `^22.20.7` | 1 | Node types for the build config and the `scripts/` gates. |
 | `@types/react` | `^19.3.0` | 1 | React type definitions. |
 | `@types/react-dom` | `^19.3.0` | 1 | React DOM type definitions. |
 | `@types/sql.js` | `^1.16.1` | 1 | Type definitions for the `sql.js` WASM API. |
