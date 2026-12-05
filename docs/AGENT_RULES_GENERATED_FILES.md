@@ -31,12 +31,12 @@ refuses the commit, so a merge cannot end looking clean with the pre-merge ledge
   `--write-budget` tightens it again. `prompts/preflight/uni/reports/_triage.md` is `merge=union`: it
   is an append-only log, and two runs appending at the same offset should keep both lines. Both
   attributes are inert until `npm run prepare` defines the drivers, the same as `merge=ours`.
-- **A push is gated on the tree it would land.** `.githooks/pre-push` runs
-  `npm run pre-merge:check -- --merged`, which merges the fetched `origin/main` into a throwaway
-  worktree at `HEAD` and runs the gate chain on that result — the tree nobody tested while both sides
-  were green alone. It skips (with a printed reason) when `node_modules` is missing or the remote is
-  unreachable, and refuses only a red merged tree or a merge conflict. Hosted pushes may not run local
-  hooks, so the same check stays available by hand.
+- **A landing is gated on the tree it would land.** `main` has one writer: `scripts/merge-train.ts`
+  (`.github/workflows/land-queue.yml`) drains `queue-*` in FIFO order, rebuilds the renders and runs
+  `verify:gates` on the merged tree before fast-forwarding `main`, quarantining a failure to
+  `failed-*` instead of landing it. `.githooks/pre-push` is only a fast local guard — it blocks a
+  direct push to `main` and a push carrying conflict markers — and
+  `npm run pre-merge:check -- --merged` stays available as an opt-in diagnostic of the merged tree.
 
 - **A plan claim is a pair, and it self-repairs.** A plan's `held_by:` with
 `docs/plans/claims/<plan>.json` merge as separate files, so one side can come from another chat.
