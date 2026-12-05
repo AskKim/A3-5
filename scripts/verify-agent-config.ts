@@ -350,7 +350,7 @@ const STALE: readonly { pattern: RegExp; why: string }[] = [
   },
   {
     pattern: /IMPROVEMENTS\.md|src\/domain\/improvements\//,
-    why: 'the improvement ledger retired into `docs/decisions/decisions.json` (`verify:decisions`); only `PROMPT_CHANGES.md` is still generated',
+    why: 'the improvement ledger retired into `docs/decisions/decisions.json` (`verify:decisions`); prompt guardrails are decision rows, not a ledger of their own',
   },
   {
     pattern: /Prepare the gate row and hand off/,

@@ -70,15 +70,14 @@ real components with only ports mocked.
 | No horizontal overflow at 320/640 px on every deep-linkable route | `verify:reflow`, `verify:reflow-browser` |
 | Version strings agree across four files + Gradle + Fastlane | `verify:versions` |
 | Local chain, CI, the sweep table and the shipping workflows run the same gates | `verify:sweep-parity` |
-| Decision-ledger invariants hold and generated ledgers agree | `verify:decisions`, `verify:prompts`, `regen:ledgers` |
+| Decision-ledger invariants hold and generated renders agree | `verify:decisions` |
 | The module catalogue, extraction inventory and MODULES.md agree | `verify:modules`, `verify:inventory` |
 | **The knowledge base agrees with the code** | `verify:knowledge-base` |
 
 **Generated files — never hand-edit.** `MODULES.md` (`npx tsx scripts/list-modules.ts --write`),
-`PROMPT_CHANGES.md` (`npm run regen:ledgers`), `docs/HUMAN_ACK.md` (tick with
+`docs/HUMAN_ACK.md` (tick with
 `npm run human-ack -- sign <id>`), `dist/*` (`npm run build`) and `KNOWLEDGE_BASE.md`
-(`npm run knowledge:write`). The prompt ledger is an append-only render of
-`src/domain/promptRegistry.ts`; log a revision there, then regenerate. The decision ledger is the one
+(`npm run knowledge:write`). Prompt guardrails are `gated` rows in that same ledger. The decision ledger is the one
 hand-written record: `docs/decisions/decisions.json`, checked by `npm run verify:decisions`.
 
 **Plans, claims and landing.** Work that spans runs is a `docs/plans/handoff-<topic>.yaml` with a

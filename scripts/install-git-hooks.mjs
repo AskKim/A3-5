@@ -9,11 +9,11 @@
  *
  * Repo-local merge mechanics for generated files (`npm run prepare`).
  *
- * `PROMPT_CHANGES.md`, `MODULES.md` and `KNOWLEDGE_BASE.md` are renders, not sources, and parallel
+ * `MODULES.md` and `KNOWLEDGE_BASE.md` are renders, not sources, and parallel
  * chats regenerate them constantly. `.gitattributes` marks them `merge=ours`, which is inert
  * until a clone defines the driver — so this script sets `merge.ours.driver` and
  * `core.hooksPath=.githooks`. A merge then keeps the local render and `.githooks/post-merge` /
- * `post-rewrite` rebuild it from the merged registry, which is the only correct resolution of a
+ * `post-rewrite` rebuild it from the merged sources, which is the only correct resolution of a
  * ledger conflict. `.githooks/pre-commit` runs the same rebuild and stages the result, because a
  * merge whose conflicts are resolved by hand is committed with `git commit`, which fires no
  * `post-merge` at all.

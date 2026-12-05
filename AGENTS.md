@@ -120,7 +120,7 @@ Minimum tokens and minimum round trips are requirements here, not preferences. T
   codes, timings or files behind a pass on any platform; that list is on request only. Name a check
   only when it failed, could not run or was skipped, quoting just its failing output. Full-sweep
   reports are the exception: one status row per check is their deliverable.
-- **Decision ledger (`docs/decisions/decisions.json`):** a settled cross-cutting choice is one `soft`/`rule`/`gated` row there, gated by `npm run verify:decisions`; routine steps and fixes are never logged. This file holds no prompt ledger bullet: the one generated render is `PROMPT_CHANGES.md`, written from `src/domain/promptRegistry.ts` by `npm run regen:ledgers` and gated by `npm run verify:prompts` — add the entry, never hand-edit it. Row shape, ids and the gate rules: [`docs/AGENT_RULES_GENERATED_FILES.md`](docs/AGENT_RULES_GENERATED_FILES.md).
+- **Decision ledger (`docs/decisions/decisions.json`):** a settled cross-cutting choice is one `soft`/`rule`/`gated` row there, gated by `npm run verify:decisions`; routine steps and fixes are never logged. This file holds no prompt ledger bullet: prompt guardrails are `gated` rows in the same ledger, and routine prompt edit history lives in git. Row shape, ids and the gate rules: [`docs/AGENT_RULES_GENERATED_FILES.md`](docs/AGENT_RULES_GENERATED_FILES.md).
 
 ---
 

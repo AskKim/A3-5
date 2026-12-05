@@ -8,8 +8,7 @@
 # never fires `post-merge`.
 # Rebuild the rendered files from the merged registry, after a merge or a rebase.
 #
-# `.gitattributes` keeps the local copy of PROMPT_CHANGES.md and MODULES.md so the
-# merge never stops on a render. That is only safe because this script re-renders them from the
+# `.gitattributes` keeps the local copy of MODULES.md so the merge never stops on a render. That is only safe because this script re-renders them from the
 # merged sources straight afterwards; `npm run verify` fails if it did not run. Commit the result
 # (amend the rebased commit) before pushing.
 # No path through here may exit 0 with the renders stale. Git ignores a `post-merge` hook's exit
@@ -20,7 +19,7 @@ set -u
 
 cd "$(git rev-parse --show-toplevel)" || exit 0
 
-RENDERED="PROMPT_CHANGES.md, MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md, docs/HUMAN_ACK.md, the generated agent carriers"
+RENDERED="MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md, docs/HUMAN_ACK.md, the generated agent carriers"
 AGENT_CARRIERS="GEMINI.md FREEBUFF.md CLAUDE.md .github/copilot-instructions.md .cursor/rules/project.mdc .windsurfrules .clinerules .roorules .roo/rules/project.md docs/agent/AGENT_READING_MAP.md"
 
 stale() {
@@ -30,7 +29,7 @@ stale() {
     echo "[merge] !!!   $RENDERED"
     echo "[merge] !!! $1"
     echo "[merge] !!! Do not commit, push or trust this tree until the render has run:"
-    echo "[merge] !!!   npm ci && npm run regen:ledgers"
+    echo "[merge] !!!   npm ci"
     echo "[merge] !!!   npx tsx scripts/list-modules.ts --write"
     echo "[merge] !!!   npx tsx scripts/verify-inventory.ts --write"
     echo "[merge] !!!   npm run knowledge:write"
@@ -55,7 +54,6 @@ must() {
   fi
 }
 
-must 'ledgers' npx tsx scripts/regen-ledgers.ts --write
 must 'module list' npx tsx scripts/list-modules.ts --write
 # `EXTRACTION_INVENTORY.md` carries rendered heading counts per layer, so another chat adding a
 # module makes every one of them stale on the next merge; the count is rebuilt here beside the other
@@ -74,11 +72,11 @@ must 'agent config' npm run -s regen:agent-config
 # chat without a conflict, so the marker is rebuilt from the claim's heartbeat, never by hand.
 must 'plan claims' npx tsx scripts/plan-claim.ts reconcile
 
-echo "[merge] Regenerated PROMPT_CHANGES.md and MODULES.md from their sources."
+echo "[merge] Regenerated MODULES.md from its source."
 echo "[merge] Reconciled every held_by marker with its claim file."
 if [ "${1:-}" = "--stage" ]; then
   # Inside `pre-commit`, so the fresh renders belong to the commit being created.
-  if ! git add -- PROMPT_CHANGES.md MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md docs/HUMAN_ACK.md $AGENT_CARRIERS; then
+  if ! git add -- MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md docs/HUMAN_ACK.md $AGENT_CARRIERS; then
     stale "staging the fresh renders failed."
   fi
   echo "[merge] Staged them with this commit."

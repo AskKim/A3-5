@@ -2,7 +2,6 @@
 # decision, so keep the local copy and let .githooks/post-merge (scripts/post-git-merge.sh) rebuild it
 # from the merged sources. `scripts/install-git-hooks.mjs` (npm prepare) defines the driver; without it
 # the attribute is inert and git falls back to a normal conflict.
-PROMPT_CHANGES.md  merge=ours
 MODULES.md         merge=ours
 KNOWLEDGE_BASE.md  merge=ours
 # The same holds for every other render: the inventory and the owner-check doc are rebuilt by the

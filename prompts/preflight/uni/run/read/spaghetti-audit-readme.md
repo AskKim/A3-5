@@ -24,6 +24,6 @@ This readme is **dual-audience**: **Part 1** explains the step in plain English 
 - **Reads:** `src/`, `public/`, `src/sw.ts`, `android-wrapper/**/*.kt` — never `node_modules/`, `dist/`, `build/`, `.git/`, `prompts/`, `import/`, `old/`, `docs/archive/`
 - **Rules:** duplication (repeat the block, list every site), coupling (4+ unrelated stores/services, import cycles, raw storage calls from UI), bloat (>300-line components, 6+ `useState`, cascading effects), dead code (unreferenced exports, unreachable branches, orphaned rename leftovers)
 - **Method:** tier 1 = sizes, hook counts, import fan-out, 8-line duplicate hashes, symbol census; tier 2 = read a window around a suspect only. A dead-export hit counts only after `src/`, `scripts/` and the test tree are all searched; otherwise it is labelled `candidate`
-- **Skip list:** `domain/improvements/registry-part-*.ts` and `promptRegistry.ts` boilerplate, `domain/models.ts` prose, and layer-respecting imports per `scripts/layer-allowlist.json` — all known-intentional
+- **Skip list:** `domain/models.ts` prose, and layer-respecting imports per `scripts/layer-allowlist.json` — all known-intentional
 - **Triage line:** `SPAGHETTI: FLAG (<count> HIGH) -> prompts/preflight/uni/reports/spaghetti-audit.md`, or `SPAGHETTI: PASS`
 - **Non-blocking:** findings never halt the launcher; the step returns control immediately and reports what it could not inspect (`tier1-only`, Kotlin skipped without a shell)

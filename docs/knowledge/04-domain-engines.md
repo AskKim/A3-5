@@ -107,10 +107,9 @@ vet-docs folder metadata and the external-backup reminder), `imageOptimizationSp
 presets), `importedAnimalCompleteness.ts` (what an imported record still lacks),
 `workspaceBackupParsing.ts` (backup file parse/validate before staging), `backupArchive.ts` (the one
 photo selection/folder/placement used by both ZIP builders, IMP-546), `p2pSyncProtocol.ts` (LAN wire
-messages), `ledgerContract.ts` (the dated ledger entry shape) and `planClaims.ts` (claim files and
-holds), `humanAttentionRegister.ts` (the owner checklist rows behind the Admin page),
+messages) and `planClaims.ts` (claim files and holds), `humanAttentionRegister.ts` (the owner checklist rows behind the Admin page),
 `suggestionsBacklog.ts` (the owner's idea backlog), `sampleData.ts` (the sample herd builder),
-`promptRegistry.ts` / `promptsCatalog.ts` (which prompt pages exist and the manifest the app reads),
+`promptsCatalog.ts` (which prompt pages exist and the manifest the app reads),
 `releaseCopyAudit.ts` (the rule that rendered copy never tells a reader to push a tag), `routePaths.ts`
 (route ↔ path mapping and the `?route=` alias), `developmentGuardrails.ts` (what the developer console
 may do outside a development build) and `themePalette.ts` (per-species colour tokens).
@@ -132,9 +131,8 @@ choices: one row per cross-cutting decision with its `decidedOn`, the decision a
 (required substrings that must stay, forbidden substrings that must not come back). It is build-excluded
 JSON under `docs/`, so nothing in `src/` imports it or ships it; `tsx` is its only reader. Edit a row by
 hand, never generate it, and `npm run verify:decisions` validates the schema, ids, dates, `supersededBy`
-targets, `where` paths, gate names and the on-disk invariants of every active gated row. Prompt revisions
-keep their own ledger: `src/domain/promptRegistry.ts` renders `PROMPT_CHANGES.md` through
-`npm run regen:ledgers` and `verify:prompts`. The prose ADRs beside the ledger (`docs/decisions/000N-*.md`)
+targets, `where` paths, gate names and the on-disk invariants of every active gated row. Prompt guardrails are
+`gated` rows in that same ledger, and routine prompt edit history lives in git. The prose ADRs beside the ledger (`docs/decisions/000N-*.md`)
 record the long-form reasoning for the decisions that needed it.
 
 **Domain invariants.**

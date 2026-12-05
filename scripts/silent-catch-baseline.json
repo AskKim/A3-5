@@ -20,7 +20,6 @@
     "scripts/verify-naming.ts": 1,
     "scripts/verify-plan-freshness.ts": 2,
     "scripts/verify-plans.ts": 1,
-    "scripts/verify-prompts.ts": 2,
     "scripts/verify-site-identity.ts": 2,
     "scripts/verify-versions.ts": 2,
     "src/App.tsx": 3,

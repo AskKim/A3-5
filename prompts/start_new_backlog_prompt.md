@@ -41,7 +41,7 @@
 
 7. **Finalize & Clean Up**
    - Once all objectives and verification checks pass:
-     - Record any settled cross-cutting decision (especially anything affecting bootability, loading, storage, or memory) as a `soft`, `rule` or `gated` row in `docs/decisions/decisions.json`, then `npm run verify:decisions`; the prompt ledger `PROMPT_CHANGES.md` is generated from `src/domain/promptRegistry.ts`, never hand-edited.
+     - Record any settled cross-cutting decision (especially anything affecting bootability, loading, storage, or memory) as a `soft`, `rule` or `gated` row in `docs/decisions/decisions.json`, then `npm run verify:decisions`; prompt guardrails are `gated` rows in the same ledger.
      - Delete `docs/plans/active-backlog-plan.md`.
      - Remove the completed item(s) from `docs/plans/suggestions-backlog.md` (updating remaining counts/numbering cleanly).
      - Land the work on `main` yourself (§8 Landing Authority) and confirm it against `origin/main`, then close with the `STATUS:` line and the `Need from you:` last line from `AGENTS.md` §7–§8, reporting the landed SHA — never `Complete: [Task Name]`.

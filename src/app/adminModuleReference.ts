@@ -122,7 +122,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     title: 'Prompts Directory',
     summary:
       'The prompt inventory: every system instruction this project keeps, with its status and purpose. Owned by Admin, so it is reached from there and leaves with it.',
-    suite: 'src/domain/__tests__/promptRegistry.test.ts',
+    suite: 'src/domain/__tests__/verifyDecisions.test.ts',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:

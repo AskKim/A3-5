@@ -56,9 +56,6 @@ jobs:
       - name: Verify no retired pre-rename brand spelling returns
         run: npm run verify:naming
 
-      - name: Verify Prompt Registry & Changelog
-        run: npm run verify:prompts
-
       - name: Verify dual-audience headers on src modules
         run: npm run verify:dual-audience
 

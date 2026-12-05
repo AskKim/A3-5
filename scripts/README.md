@@ -2,7 +2,7 @@
 
 Every script here is a gate or a generator. Gates read the repo and exit non-zero on drift; they never
 edit source. Several commands write, each behind an explicit flag; the most used are
-`list-modules.ts --write`, `regen-ledgers.ts --write`, `verify-dual-audience.ts --write-allowlist` and
+`list-modules.ts --write`, `verify-dual-audience.ts --write-allowlist` and
 `verify-chunk-graph.ts --write-budget`, and the rest are marked in the table below.
 
 `sites-stage.mjs` is the one non-gate script here: it stages `dist/` for the hosted copy, described in
@@ -36,7 +36,7 @@ npm run build          # leave dist/ in root form again
 | `npm run verify:layers` | `audit-layers.ts` | An import that points the wrong way between layers, a cross-feature sibling import, or a DOM global in pure code. Allowlist: `layer-allowlist.json` (must stay `[]`). |
 | `npm run verify:improvements` | `verify-decisions.ts` | Compatibility alias for `verify:decisions`, kept only because the untouched Pages workflow still calls it. |
 | `npm run verify:naming` | `verify-naming.ts` | The retired pre-rename brand spelling in tracked source, config or the decision ledger, outside `docs/archive/`, `forbiddenSubstrings` declarations and backticked history citations (Markdown only — never code template strings). |
-| `npm run verify:prompts` | `verify-prompts.ts` | A governed prompt/governance file that was moved, rewritten or dropped against `src/domain/promptRegistry.ts`. |
+| `npm run verify:prompts` | `verify-decisions.ts` | Compatibility alias for `verify:decisions`, kept only because the untouched Pages workflow still calls it. |
 | `npm run verify:agent-config` | `verify-agent-config.ts` | A platform rule file that stops carrying a non-negotiable from `AGENTS.md` (React lock, boot lock, layer boundaries, no type escapes, verify command, `PLANS:`/`STATUS:` protocol, turn-end line, decision-ledger triage, live-hosting lock, landing authority, gates on the landed tip, canonical pointer), teaches retired wording (including `Prepare the gate row and hand off` and a gate row planned on an unlanded tip) or a second close-out line, lets the master prompt or either backlog prompt close a run without landing it, cites an `npm run <script>` or `scripts/*.ts` path that does not resolve, or leaves `AGENTS.md` over its per-request budget. |
 | `npm run verify:modules` | `list-modules.ts --check` | `MODULES.md` disagreeing with the live `src/` tree, or a content-named module in the framework layer. |
 | `npm run verify:readmes` | `verify-readmes.ts` | `src/` itself or a layer directory under it with no README, a folder README that never names one of that folder's modules, or a README naming a `.ts`/`.tsx` file no source folder owns. Numbered elisions (`part-01.ts … part-05.ts`) are expanded; `*.test.ts(x)` citations and `*.ts` globs are ignored. |
@@ -92,7 +92,6 @@ page differs by. It can also run standalone (`tsx scripts/prerender.ts --dist di
 | `npm run list:modules` | `list-modules.ts` | Nothing; prints the live split. |
 | `npm run audit:docs` | `audit-docs.ts` | Documentation drift: a `src` module no README (own or ancestor) names, a code file without its `PART 1` / `PART 2` header, a `src` README or `docs/**` page missing from `docs/README.md` or a gate missing from this table, a README citing a code file the repo does not own, an internal documentation page without both halves (Part 1 first; generated, portable, archive and plan files excluded), and a `Wiring:` head pointer naming a section `docs/WIRING_GUIDE.md` does not have or a README link to that guide that does not resolve. Boot-locked entries are excluded by name. Runs in `npm run verify` with `--check`, so any finding fails the build. |
 | `npx tsx scripts/list-modules.ts --write` | `list-modules.ts` | `MODULES.md`. |
-| `npm run regen:ledgers` | `regen-ledgers.ts` | `PROMPT_CHANGES.md` from `src/domain/promptRegistry.ts`. |
 | `npm run regen:agent-config` | `regen-agent-config.ts` | Platform rule carriers (`GEMINI.md`, `FREEBUFF.md`, `CLAUDE.md`, Copilot, Cursor, Windsurf, Cline, Roo) from `docs/agent/CORE_DIGEST.md` and `docs/agent/platforms/`, plus the reading map's byte table; `--check` exits 1 naming a drifted file. |
 | `npm run knowledge:write` | `knowledge-base.ts` | `KNOWLEDGE_BASE.md` from `docs/knowledge/*.md` plus live facts (dependencies, routes, tables, scripts, gates, module split, ledger headlines). |
 | `npx tsx scripts/verify-inventory.ts --write` | `verify-inventory.ts` | The leading counts in `EXTRACTION_INVENTORY.md` only. |
