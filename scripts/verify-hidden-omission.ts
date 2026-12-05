@@ -64,6 +64,7 @@ function readJson<T>(file: string): T | null {
   try {
     return JSON.parse(fs.readFileSync(file, 'utf8')) as T;
   } catch {
+    // Absence is the answer: missing or invalid JSON returns null.
     return null;
   }
 }

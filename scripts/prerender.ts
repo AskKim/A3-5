@@ -374,6 +374,7 @@ async function pruneSitemap(distDir: string, hiddenRoutes: readonly string[]): P
   try {
     sitemap = await readFile(sitemapPath, 'utf8');
   } catch {
+    // Absence is the answer: no sitemap.xml emitted yet, nothing to prune.
     return;
   }
   const next = pruneSitemapRoutes(sitemap, hiddenRoutes);

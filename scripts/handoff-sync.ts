@@ -52,6 +52,7 @@ function tryGit(argv: string[]): string | undefined {
   try {
     return git(argv);
   } catch {
+    // Capability probe: missing ref or non-git environment returns undefined.
     return undefined;
   }
 }
@@ -140,6 +141,7 @@ if (fs.existsSync(CLAIMS_DIR)) {
     try {
       raw = JSON.parse(fs.readFileSync(path.join(CLAIMS_DIR, file), 'utf8'));
     } catch {
+      // Reported via warnings array for malformed claim JSON.
       warnings.push(`claims/${file} is not valid JSON — fix or delete it (verify:plans fails on it)`);
       continue;
     }

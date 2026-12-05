@@ -44,6 +44,7 @@ function read(relPath: string): string | null {
   try {
     return fs.readFileSync(path.join(ROOT, relPath), 'utf8');
   } catch {
+    // Absence is the answer: missing file returns null.
     return null;
   }
 }
@@ -60,6 +61,7 @@ function jsonFile<T>(relPath: string): { value: T | null; error: string | null }
   try {
     return { value: JSON.parse(text) as T, error: null };
   } catch {
+    // Returned error string reports invalid JSON to caller.
     return { value: null, error: `${relPath} is not valid JSON` };
   }
 }

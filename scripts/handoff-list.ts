@@ -52,6 +52,7 @@ function lastCommit(relPath: string): string {
     }).trim();
     return line || 'untracked';
   } catch {
+    // Absence is the answer: a detached or non-git checkout reports 'unknown'.
     return 'unknown';
   }
 }

@@ -89,6 +89,7 @@ if (fs.existsSync(CLAIMS_DIR)) {
     try {
       raw = JSON.parse(fs.readFileSync(path.join(CLAIMS_DIR, file), 'utf8'));
     } catch {
+      // Reported via problems array for invalid claim JSON.
       problems.push(`claims/${file} is not valid JSON — fix it or delete it`);
       continue;
     }

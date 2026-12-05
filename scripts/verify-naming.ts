@@ -54,6 +54,7 @@ for (const file of files) {
   try {
     buffer = fs.readFileSync(path.join(root, file));
   } catch {
+    // Best-effort cleanup/skip: unreadable tracked path is skipped.
     continue;
   }
   if (isBinary(buffer)) continue;

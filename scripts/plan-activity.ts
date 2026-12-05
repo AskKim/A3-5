@@ -29,6 +29,7 @@ function gitOutput(args: string[]): string | null {
       timeout: 10_000,
     }).trim();
   } catch {
+    // Absence is the answer: unavailable git history returns null.
     return null;
   }
 }

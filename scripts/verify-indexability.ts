@@ -103,6 +103,7 @@ function collectJsonLd(html: string, page: string): JsonLdBlock[] {
     try {
       parsed = JSON.parse(match[1]);
     } catch {
+      // Reported via problems array for invalid JSON-LD.
       problems.push(`${page}: a JSON-LD block does not parse as JSON.`);
       continue;
     }
@@ -182,6 +183,7 @@ function main(): void {
       (match) => match[1]
     );
   } catch {
+    // Reported via problems array for missing sitemap.xml.
     problems.push('sitemap.xml is missing from dist/.');
   }
   const uniqueLocations = new Set(sitemapLocations);
@@ -196,6 +198,7 @@ function main(): void {
     try {
       statSync(path.join(distDir, file));
     } catch {
+      // Reported via problems array for missing emitted page.
       problems.push(`sitemap URL ${location} names no emitted page (expected dist/${file}).`);
     }
   }
@@ -208,6 +211,7 @@ function main(): void {
     try {
       html = readText(path.join(distDir, page.file));
     } catch {
+      // Reported via problems array for missing page.
       problems.push(`${page.file}: page is missing from dist/.`);
       continue;
     }
@@ -316,6 +320,7 @@ function main(): void {
     try {
       return readText(notFoundPath);
     } catch {
+      // Absence is the answer: missing 404.html returns empty string.
       return '';
     }
   })();
@@ -333,6 +338,7 @@ function main(): void {
   try {
     serviceWorker = readText(path.join(distDir, 'sw.js'));
   } catch {
+    // Reported via problems array for missing sw.js.
     problems.push('sw.js is missing from dist/.');
   }
   if (serviceWorker) {
@@ -387,6 +393,7 @@ function main(): void {
   try {
     statSync(path.join(distDir, 'assets', 'prompts-manifest.json'));
   } catch {
+    // Reported via problems array for missing prompts manifest.
     problems.push('assets/prompts-manifest.json is missing — the Prompts screen has no corpus.');
   }
   const normalizedReachable = new Set(
@@ -431,6 +438,7 @@ function main(): void {
     statSync(path.join(distDir, 'BingSiteAuth.xml'));
     if (!bing) problems.push('BingSiteAuth.xml was emitted without a BING_SITE_VERIFICATION secret.');
   } catch {
+    // Reported via problems array when Bing verification file is missing.
     if (bing) problems.push('BING_SITE_VERIFICATION is set but BingSiteAuth.xml was not emitted.');
   }
   const keyFile = indexNow ? `${indexNow.replace(/[^A-Za-z0-9-]/g, '')}.txt` : null;
@@ -439,6 +447,7 @@ function main(): void {
       const body = readText(path.join(distDir, keyFile)).trim();
       if (body !== indexNow) problems.push(`${keyFile} does not contain the IndexNow key.`);
     } catch {
+      // Reported via problems array when IndexNow key file is missing.
       problems.push(`INDEXNOW_KEY is set but ${keyFile} was not emitted.`);
     }
   } else {

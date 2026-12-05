@@ -37,6 +37,7 @@ function read(relPath: string): string | null {
   try {
     return fs.readFileSync(path.join(ROOT, relPath), 'utf8');
   } catch {
+    // Absence is the answer: missing file returns null for caller check.
     return null;
   }
 }
@@ -48,6 +49,7 @@ function pngSize(absPath: string): { width: number; height: number } | null {
     if (buffer.length < 24 || buffer.toString('latin1', 12, 16) !== 'IHDR') return null;
     return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
   } catch {
+    // Absence is the answer: unreadable or invalid PNG returns null.
     return null;
   }
 }
@@ -91,6 +93,7 @@ check('Gradle wrapper jar is a valid archive', () => {
     if (jar.length < 1024) return 'gradle-wrapper.jar is implausibly small';
     return jar[0] === 0x50 && jar[1] === 0x4b ? null : 'gradle-wrapper.jar is not a ZIP/JAR archive';
   } catch {
+    // Absence is the answer: returned error string reports the failure.
     return 'gradle-wrapper.jar is unreadable';
   }
 });
