@@ -114,7 +114,7 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 580 TypeScript/TSX/CSS files, 214,689 lines.
-- **Tests:** 477 test files, 120,595 lines, run by Vitest.
+- **Tests:** 477 test files, 120,633 lines, run by Vitest.
 - **Module split:** 580 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 509 content-specific modules.
 - **npm scripts:** 78 declared in `package.json`.
 
@@ -976,7 +976,7 @@ explains every gate in one table. This chapter explains how the pieces fit and w
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently chains 34 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 34 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1040,7 +1040,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:changelog-modules` | `tsx scripts/changelog-modules.ts` |
 | `npm run verify:naming` | `tsx scripts/verify-naming.ts` |
 | `npm run audit:long-functions` | `tsx scripts/count-long-functions.ts` |
-| `npm run verify:gates` | `npm run lint && npm run lint:code && npm run verify:naming && npm run verify:modules && npm run verify:module-hidability && npm run audit:docs -- --check && npm run verify:inventory && npm run verify:readmes && npm run v` |
+| `npm run verify:gates` | `tsx scripts/run-gates.ts` |
 | `npm run verify:chunks` | `tsx scripts/verify-chunk-graph.ts` |
 | `npm run verify:hidden-omission` | `tsx scripts/verify-hidden-omission.ts` |
 | `npm run verify:build` | `npm run build && npm run verify:chunks && npm run verify:hidden-omission && npm run verify:reflow-browser` |

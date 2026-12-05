@@ -473,10 +473,30 @@ if (existsSync(triagePath) && statSync(triagePath).size <= MAX_FILE_SIZE) {
 }
 const GATE_LIKE =
   /^(?:verify:|audit:docs$|preflight:(?:lint|gen)$|rules:load$|handoff:(?:sync|list)$|pre-merge:check$|plans:claim$|human-ack$|relock:boot$|sites:stage$|indexnow$)/;
+// `verify:gates` is the parallel runner, so its ordered list is in `scripts/gates.json` instead of a
+// `npm run` chain; without this expansion every gate it runs looks unreachable from a step prompt.
+const gatesListPath = join(process.cwd(), 'scripts', 'gates.json');
+let listedGates = [];
+if (existsSync(gatesListPath)) {
+  try {
+    const parsed = JSON.parse(readFileSync(gatesListPath, 'utf8'));
+    if (Array.isArray(parsed)) {
+      listedGates = parsed
+        .filter((entry) => typeof entry === 'string')
+        .map((entry) => entry.trim().split(/\s+/)[0])
+        .filter(Boolean);
+    }
+  } catch {
+    // A malformed gate list is `verify:gates`' own failure to report; here it only means no expansion.
+  }
+}
 const reachableGates = new Set();
 const addGate = (name) => {
   if (reachableGates.has(name) || typeof pkgScripts[name] !== 'string') return;
   reachableGates.add(name);
+  if (pkgScripts[name].includes('run-gates.ts')) {
+    for (const gate of listedGates) addGate(gate);
+  }
   for (const match of pkgScripts[name].matchAll(/npm run (?:-s )?([a-z][a-z0-9:-]*)/g)) addGate(match[1]);
 };
 for (const name of Object.keys(pkgScripts)) {

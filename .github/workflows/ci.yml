@@ -1,10 +1,15 @@
 name: CI
 
 on:
-  # Deliberately unfiltered: `Test, Typecheck & Build` can be a required check on `main`, and a check
-  # skipped for a path never reports — which would block that SHA forever. Running on an
+  # Deliberately unfiltered on paths: `Test, Typecheck & Build` can be a required check on `main`, and
+  # a check skipped for a path never reports — which would block that SHA forever. Running on an
   # `old/**`-only change costs one cached install, and a blocked tip costs far more.
+  # `queue-*` and `failed-*` are the Merge Train's ephemeral branches: the same commit runs here once it
+  # lands on `main`, so running the full suite on the transient branch duplicates every push.
   push:
+    branches-ignore:
+      - "queue-*"
+      - "failed-*"
   pull_request:
 
 concurrency:

@@ -99,9 +99,29 @@ const pkg = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'),
 const chainScript = pkg.scripts.verify;
 if (!chainScript) problems.push('package.json has no `verify` script to compare against');
 
+/**
+ * The gate list `verify:gates` runs. `package.json` points that script at `scripts/run-gates.ts`, so the
+ * chain has no `npm run` calls left to expand; the ordered list is the replacement, and a workspace
+ * without the file (every fixture) falls back to the old chain parsing untouched.
+ */
+function gateListFromJson(): string[] {
+  const listPath = path.join(process.cwd(), 'scripts', 'gates.json');
+  if (!fs.existsSync(listPath)) return [];
+  const parsed = JSON.parse(fs.readFileSync(listPath, 'utf8')) as unknown;
+  if (!Array.isArray(parsed)) return [];
+  return parsed
+    .filter((entry): entry is string => typeof entry === 'string')
+    .map((entry) => entry.trim().split(/\s+/)[0])
+    .filter((entry) => entry !== '');
+}
+
 /** A step whose body is nothing but `npm run` calls stands for those calls, so expand it. */
 function expandWrapper(gate: string, depth = 0): string[] {
   const body = depth < 3 ? pkg.scripts[gate] : undefined;
+  if (body && body.includes('run-gates.ts')) {
+    const listed = gateListFromJson();
+    if (listed.length > 0) return listed;
+  }
   const inner = body ? npmRuns(body) : [];
   return inner.length > 0 ? inner.flatMap((next) => expandWrapper(next, depth + 1)) : [gate];
 }

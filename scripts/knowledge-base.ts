@@ -371,11 +371,19 @@ function generatedScripts(): string {
 }
 
 function generatedGates(): string {
-  const chain = pkg.scripts['verify:gates'] ?? '';
-  const gates = [...chain.matchAll(/npm run ([\w:.-]+)/g)].map((match) => match[1]);
-  const unique = [...new Set(gates)];
+  // `verify:gates` is the parallel runner now, so its list lives in `scripts/gates.json`; the chain
+  // regex stays as the fallback for a checkout that predates the file.
+  const listPath = path.join(ROOT, 'scripts', 'gates.json');
+  const listed: unknown = fs.existsSync(listPath) ? JSON.parse(fs.readFileSync(listPath, 'utf8')) : null;
+  const names = Array.isArray(listed)
+    ? listed
+        .filter((entry): entry is string => typeof entry === 'string')
+        .map((entry) => entry.trim().split(/\s+/)[0])
+        .filter((entry) => entry !== '')
+    : [...(pkg.scripts['verify:gates'] ?? '').matchAll(/npm run ([\w:.-]+)/g)].map((match) => match[1]);
+  const unique = [...new Set(names)];
   return [
-    `\`npm run verify\` is two halves so each fits a five-minute shell: \`verify:gates\` (fast, no build output) and \`verify:coverage\` (the whole suite under the coverage floors). Neither half alone is a full pass. \`verify:gates\` currently chains ${unique.length} commands:`,
+    `\`npm run verify\` is two halves so each fits a five-minute shell: \`verify:gates\` (fast, no build output) and \`verify:coverage\` (the whole suite under the coverage floors). Neither half alone is a full pass. \`verify:gates\` currently runs ${unique.length} commands:`,
     '',
     unique.map((gate) => `- \`npm run ${gate}\``).join('\n'),
     '',

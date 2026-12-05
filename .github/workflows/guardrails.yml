@@ -1,7 +1,12 @@
 name: Repo Guardrails & Workflow Validation
 
 on:
+  # `queue-*` and `failed-*` are the Merge Train's ephemeral branches; the same commit is checked here
+  # when it lands on `main`, so validating the transient branch duplicates every push.
   push:
+    branches-ignore:
+      - "queue-*"
+      - "failed-*"
   pull_request:
   workflow_dispatch:
 
