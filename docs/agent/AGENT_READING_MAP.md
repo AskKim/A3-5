@@ -39,7 +39,7 @@ table is generated too, so its byte figures cannot drift.
 | [`AGENTS.md`](../../AGENTS.md) | Canonical rules; auto-loaded (cap 24,000 B) | 22,408 |
 | [`prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md) | Binding on every platform | 13,547 |
 | [`GEMINI.md`](../../GEMINI.md) | Generated delta: handoff and plan protocol | 4,078 |
-| `FREEBUFF.md` | Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded); generated delta only | 4,864 |
+| `FREEBUFF.md` | Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded); generated delta only | 5,179 |
 | `.cursor/rules/project.mdc` | Cursor; generated delta only | 930 |
 | `CLAUDE.md` | Claude Code; generated digest + delta | 3,161 |
 | `.github/copilot-instructions.md` | GitHub Copilot; generated digest + delta | 3,346 |

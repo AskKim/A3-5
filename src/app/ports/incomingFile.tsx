@@ -242,14 +242,15 @@ export async function collectSharedTargetFiles(): Promise<File[]> {
       if (!key.url.includes(SHARE_INBOX_PREFIX)) continue;
       const response = await cache.match(key);
       if (!response) continue;
-      const blob = await response.blob();
+      // Read bytes directly instead of handing a cross-realm `response.blob()` into `File`: Node 22's
+      // `Response.blob()` returns a non-jsdom Blob that jsdom's `File` stringifies as `[object Blob]`,
+      // and `response.arrayBuffer()` also avoids an extra full-file Blob copy for large shared archives.
+      const bytes = await response.arrayBuffer();
       const encodedName = response.headers.get(SHARE_INBOX_NAME_HEADER) ?? '';
       const name = encodedName ? decodeURIComponent(encodedName) : `shared-${files.length}`;
-      // Copy the bytes instead of nesting the blob: `File` only reads a blob from its own realm.
-      // Node 22's `Response.blob()` hands back a non-jsdom Blob, and jsdom's `File` would then
-      // store the text `[object Blob]` — a silently corrupt import that only shows up under test.
-      const bytes = await blob.arrayBuffer();
-      files.push(new File([bytes], name, { type: blob.type || 'application/octet-stream' }));
+      const type =
+        (response.headers.get('content-type') ?? '').split(';')[0].trim() || 'application/octet-stream';
+      files.push(new File([bytes], name, { type }));
       await cache.delete(key);
     }
     // Slot order must survive `cache.keys()`, which is insertion-ordered but not guaranteed so.

@@ -40,7 +40,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const SCRIPTS_DIR = path.join(ROOT, 'scripts');
 const SCRIPT_FILE = /\.(ts|mjs|cjs|sh)$/;
 const FIXED_TMP = /(['"`])\/tmp\/([A-Za-z0-9._-]+)/;
 
@@ -96,17 +95,18 @@ export function checkNodeRuntimeParity(
   if (!fs.existsSync(nvmrcPath)) {
     problems.push('.nvmrc is missing — ci.yml reads it through `node-version-file`');
   } else {
-    const rawNvmrc = fs.readFileSync(nvmrcPath, 'utf8').trim().replace(/^v/, '');
-    nvmrc = rawNvmrc;
-    if (!BARE_MAJOR.test(rawNvmrc)) {
+    const trimmedNvmrc = fs.readFileSync(nvmrcPath, 'utf8').trim();
+    nvmrc = trimmedNvmrc;
+    if (!BARE_MAJOR.test(trimmedNvmrc)) {
       problems.push(
-        `.nvmrc is "${rawNvmrc}" — it must stay a bare major integer (e.g. "22") so actions/setup-node resolves the newest 22.x LTS and platforms running slightly different 22.x minors stay compatible`
+        `.nvmrc is "${trimmedNvmrc}" — it must stay a bare major integer (e.g. "22") so actions/setup-node resolves the newest 22.x LTS and platforms running slightly different 22.x minors stay compatible`
       );
     }
-    const nvmrcMajor = rawNvmrc.split('.')[0];
-    if (runningNode.split('.')[0] !== nvmrcMajor) {
+    const nvmrcMajor = trimmedNvmrc.replace(/^v/, '').split('.')[0];
+    const runningMajor = runningNode.replace(/^v/, '').split('.')[0];
+    if (runningMajor !== nvmrcMajor) {
       warnings.push(
-        `this run is on Node ${runningNode} but .nvmrc names ${rawNvmrc} — CI installs ${nvmrc}.x, so a green local run is not the runtime that ships`
+        `this run is on Node ${runningNode} but .nvmrc names ${trimmedNvmrc} — CI installs ${nvmrcMajor}.x, so a green local run is not the runtime that ships`
       );
     }
   }
@@ -124,7 +124,8 @@ export function checkNodeRuntimeParity(
     }
     if (nvmrc !== null) {
       const rangeMajor = /\d+/.exec(range)?.[0];
-      if (rangeMajor !== nvmrc.split('.')[0]) {
+      const nvmrcMajor = nvmrc.replace(/^v/, '').split('.')[0];
+      if (rangeMajor !== nvmrcMajor) {
         problems.push(
           `package.json engines.node is "${range}" but .nvmrc is "${nvmrc}" — CI installs from .nvmrc and the package claims a different runtime`
         );
