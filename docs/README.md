@@ -191,6 +191,7 @@ The layer and folder READMEs describe the code inside them:
 - [`../src/domain/README.md`](../src/domain/README.md) — the livestock and pedigree domain.
 - [`../src/domain/importers/README.md`](../src/domain/importers/README.md) — import formats and their registry.
 - [`../src/domain/exporters/README.md`](../src/domain/exporters/README.md) — export formats and their registry.
+- [`../src/domain/genetics/README.md`](../src/domain/genetics/README.md) — coat-colour genetics steps (species specs, parsing, inference, simulation).
 - [`../src/engine/README.md`](../src/engine/README.md) — content-agnostic engine rules and map.
 - [`../src/features/README.md`](../src/features/README.md) — reusable feature modules.
 - [`../src/hooks/README.md`](../src/hooks/README.md) — the workspace store and its actions.
