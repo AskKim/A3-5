@@ -108,6 +108,7 @@ page differs by. It can also run standalone (`tsx scripts/prerender.ts --dist di
 | Command | File | Needs |
 | --- | --- | --- |
 | `node scripts/android-build-remote.mjs --ref <branch>` | `android-build-remote.mjs` | A `GH_TOKEN` with `actions:write`. Dispatches `build-android-apk.yml` and reports the conclusion, because the SDK cannot be installed here. |
+| `npm run audit:long-functions` | `count-long-functions.ts` | Nothing. Counts brace-matched function bodies over 250 lines across `src/`. |
 
 ## Adding a gate
 
