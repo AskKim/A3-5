@@ -34,16 +34,11 @@ describe('parseIsoUtcMs — the one calendar-date parser behind growth, pedigree
 
 describe('formatIsoDateForDisplay — a stored calendar date never slides a day', () => {
   it('renders a date-only value as the same day even west of UTC', () => {
-    const originalTz = process.env.TZ;
-    process.env.TZ = 'America/Los_Angeles';
-    try {
-      // A plain `new Date('2026-02-03')` is UTC midnight, which reads as Feb 2 here.
-      expect(new Date('2026-02-03').toLocaleDateString('en-US')).toBe('2/2/2026');
-      expect(formatIsoDateForDisplay('2026-02-03')).toBe('2/3/2026');
-    } finally {
-      if (originalTz === undefined) delete process.env.TZ;
-      else process.env.TZ = originalTz;
-    }
+    // A plain `new Date('2026-02-03')` is UTC midnight, which reads as Feb 2 west of UTC.
+    expect(
+      new Date('2026-02-03').toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles' })
+    ).toBe('2/2/2026');
+    expect(formatIsoDateForDisplay('2026-02-03', 'America/Los_Angeles')).toBe('2/3/2026');
   });
 
   it('ignores surrounding whitespace on a date-only value', () => {
@@ -52,9 +47,10 @@ describe('formatIsoDateForDisplay — a stored calendar date never slides a day'
     );
   });
 
-  it('still treats a full ISO timestamp as an instant in the device zone', () => {
+  it('still treats a full ISO timestamp as an instant in the supplied zone', () => {
     const iso = '2026-02-03T23:30:00.000Z';
-    expect(formatIsoDateForDisplay(iso)).toBe(new Date(iso).toLocaleDateString('en-US'));
+    expect(formatIsoDateForDisplay(iso, 'America/Los_Angeles')).toBe('2/3/2026');
+    expect(formatIsoDateForDisplay(iso, 'Asia/Tokyo')).toBe('2/4/2026');
   });
 
   it('renders empty and unparseable values as empty text', () => {

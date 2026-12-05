@@ -2594,7 +2594,10 @@ export function formatReadableDate(dateIso: string): string {
  * fuller ISO timestamp is a real instant and still renders in the device's zone. Empty or
  * unparseable values render as `''`.
  */
-export function formatIsoDateForDisplay(value: string | null | undefined): string {
+export function formatIsoDateForDisplay(
+  value: string | null | undefined,
+  timeZone?: string
+): string {
   const calendarMs = parseIsoUtcMs(value ?? undefined);
   if (calendarMs !== null) {
     return new Date(calendarMs).toLocaleDateString('en-US', { timeZone: 'UTC' });
@@ -2605,7 +2608,9 @@ export function formatIsoDateForDisplay(value: string | null | undefined): strin
   // to `Date.parse`, which would roll it forward into March.
   if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return '';
   const instantMs = Date.parse(trimmed);
-  return Number.isFinite(instantMs) ? new Date(instantMs).toLocaleDateString('en-US') : '';
+  return Number.isFinite(instantMs)
+    ? new Date(instantMs).toLocaleDateString('en-US', timeZone ? { timeZone } : undefined)
+    : '';
 }
 
 /**
