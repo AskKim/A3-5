@@ -272,6 +272,406 @@
       "level": "rule",
       "status": "active",
       "where": "AGENTS.md"
+    },
+    {
+      "id": "2026-12-04-master-prompt-core-directives",
+      "decidedOn": "2026-12-04",
+      "decision": "The protected core prompt keeps its protection flag, alignment and clock lines, one close-out rule, pushback, owner-only releases and tags, self-solve, the open-plan next request and the decision-ledger pointer.",
+      "why": "These are the directives every platform inherits from the one binding prompt, so a silent deletion here would weaken every assistant at once with no other file to contradict it.",
+      "level": "gated",
+      "status": "active",
+      "where": "prompts/master_system_prompt.md",
+      "gate": "verify:decisions",
+      "invariants": [
+        {
+          "filePath": "prompts/master_system_prompt.md",
+          "requiredSubstrings": [
+            "<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->",
+            "<SYSTEM_RULES_DIRECTIVE>",
+            "Never Convert PWA Away From React",
+            "Decision Ledger (`docs/decisions/decisions.json`)",
+            "One Close-Out Rule",
+            "Never end a run with `Complete: [Task Name]`",
+            "the landing step",
+            "Push Back When the Work Warrants It (Required)",
+            "Silence is not neutrality",
+            "Releases and Tags Are Owner-Only",
+            "never dispatch the release workflow",
+            "is the next request to type (`continue`), not an offer",
+            "Self-Solve First — Failures Included",
+            "docs/MISSION_GOALS.md",
+            "Clock Line (Required Directly After `ALIGNED`)",
+            "America/Chicago",
+            "never estimated",
+            "src/domain/bootEntryLocks.ts",
+            "docs/decisions/decisions.json",
+            "npm run verify:decisions"
+          ],
+          "forbiddenSubstrings": ["End tasks with *only* `Complete: [Task Name]`"]
+        }
+      ]
+    },
+    {
+      "id": "2026-12-04-archived-master-prompts-stay-marked",
+      "decidedOn": "2026-12-04",
+      "decision": "Every superseded master prompt copy keeps its do-not-remove flag and its archived-for-reference banner instead of being deleted or quietly revived.",
+      "why": "The retired copies are the larger files in the folder, so an unmarked archive reads like the current prompt to any agent that opens it by name.",
+      "level": "gated",
+      "status": "active",
+      "where": "prompts/master_system_prompt_old_v4.md",
+      "gate": "verify:decisions",
+      "invariants": [
+        {
+          "filePath": "prompts/master_system_prompt_old_v1.md",
+          "requiredSubstrings": [
+            "DO_NOT_REMOVE_WITHOUT_CONFIRMATION",
+            "ARCHIVED — STRICTLY FOR REFERENCE ONLY"
+          ]
+        },
+        {
+          "filePath": "prompts/master_system_prompt_old_v2.md",
+          "requiredSubstrings": [
+            "DO_NOT_REMOVE_WITHOUT_CONFIRMATION",
+            "ARCHIVED — STRICTLY FOR REFERENCE ONLY"
+          ]
+        },
+        {
+          "filePath": "prompts/master_system_prompt_old_v4.md",
+          "requiredSubstrings": [
+            "DO_NOT_REMOVE_WITHOUT_CONFIRMATION",
+            "ARCHIVED — STRICTLY FOR REFERENCE ONLY"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2026-12-04-operational-prompts-and-mission-goals-pins",
+      "decidedOn": "2026-12-04",
+      "decision": "The backlog start and resume prompts and the error-log prompt keep their protection flag, their handoff scan rules and their decision-ledger pointer, and MISSION_GOALS keeps its self-solve and claim entry points.",
+      "why": "These operational prompts drive multi-run work, so losing the scan rule or the ledger pointer silently turns a claimed plan into duplicated work.",
+      "level": "gated",
+      "status": "active",
+      "where": "prompts/start_new_backlog_prompt.md",
+      "gate": "verify:decisions",
+      "invariants": [
+        {
+          "filePath": "prompts/start_new_backlog_prompt.md",
+          "requiredSubstrings": [
+            "<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->",
+            "suggestions-backlog.md",
+            "resume_backlog_plan_prompt.md",
+            "handoff-*.yaml",
+            "scan every `handoff-*.yaml`, not just the first",
+            "a finished file is not a finished directory",
+            "never `Complete: [Task Name]`",
+            "docs/decisions/decisions.json",
+            "npm run verify:decisions"
+          ]
+        },
+        {
+          "filePath": "prompts/resume_backlog_plan_prompt.md",
+          "requiredSubstrings": [
+            "<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->",
+            "prompts/master_system_prompt.md",
+            "handoff-*.yaml",
+            "not a stopping point",
+            "re-scan `docs/plans/handoff-*.yaml` after every closure",
+            "List **every** open `handoff-*.yaml`",
+            "never `Complete: [Task Name]`",
+            "docs/decisions/decisions.json",
+            "npm run verify:decisions"
+          ]
+        },
+        {
+          "filePath": "prompts/fix_error_log_prompt.md",
+          "requiredSubstrings": [
+            "<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->",
+            "prompts/master_system_prompt.md",
+            "src/engine/",
+            "docs/decisions/decisions.json",
+            "npm run verify:decisions"
+          ],
+          "forbiddenSubstrings": ["src/core/"]
+        },
+        {
+          "filePath": "docs/MISSION_GOALS.md",
+          "requiredSubstrings": ["STEP 0 — before claiming anything", "SELF-SOLVE — default"]
+        }
+      ]
+    },
+    {
+      "id": "2026-12-04-preflight-launcher-and-release-wart-gate",
+      "decidedOn": "2026-12-04",
+      "decision": "The PreFlight launcher keeps its phase markers and manifest coverage, and the release runner refuses a release while a PreFlight wart is still open.",
+      "why": "The launcher steps and the wart gate are generated around exact markers, so an edit that drops one silently removes a phase or lets a release past an open wart.",
+      "level": "gated",
+      "status": "active",
+      "where": "prompts/preflight/uni/pf-launcher-uni.md",
+      "gate": "verify:decisions",
+      "invariants": [
+        {
+          "filePath": "prompts/preflight/uni/pf-launcher-uni.md",
+          "requiredSubstrings": [
+            "AGENT_SKIP_LINE",
+            "=== CONSTRAINTS ===",
+            "<!-- PHASE_A_STEPS_START -->",
+            "<!-- PHASE_B_STEPS_START -->",
+            "prompts/preflight/uni/manifest/preflight.manifest.json",
+            "Every step writes the report its manifest `report` names"
+          ]
+        },
+        {
+          "filePath": "prompts/preflight/uni/pf-release-uni.md",
+          "requiredSubstrings": [
+            "# PreFlight Release Runner",
+            "## Precondition: A Finished Sweep",
+            "RELEASE_BLOCKED",
+            "HUMAN GATE",
+            "--human-signoff"
+          ]
+        },
+        {
+          "filePath": "prompts/preflight/uni/manifest/preflight.manifest.json",
+          "requiredSubstrings": ["\"coverage\": {", "\"release-recovery\"", "\"platform-check\""]
+        },
+        {
+          "filePath": "prompts/preflight/uni/scripts/preflight-lint.mjs",
+          "requiredSubstrings": [
+            "coverage.reports",
+            "coverage.triage",
+            "coverage.excludedGates",
+            "declares no report"
+          ]
+        },
+        {
+          "filePath": "prompts/preflight/uni/scripts/preflight-final-report.mjs",
+          "requiredSubstrings": [
+            "WART_TOTAL crit=",
+            "WART_GATE: UNKNOWN",
+            "unknown is not zero",
+            "WARTS_REPORT_MISSING=",
+            "const reportPathOf = (step) => (typeof step.report === 'string' ? step.report : null);"
+          ]
+        },
+        {
+          "filePath": ".github/workflows/release.yml",
+          "requiredSubstrings": ["Refuse the release while a PreFlight wart is open"]
+        }
+      ]
+    },
+    {
+      "id": "2026-12-04-preflight-audit-prompts-and-reports",
+      "decidedOn": "2026-12-04",
+      "decision": "Each PreFlight audit prompt keeps its section headings and verdict vocabulary, and its report template keeps Unresolved plus the machine-readable severity and attribution lines.",
+      "why": "The runner matches those exact headings and verdict strings when it reads a report, so a reworded heading makes a completed audit read as missing or as a pass.",
+      "level": "gated",
+      "status": "active",
+      "where": "prompts/preflight/uni/run/audit.md",
+      "gate": "verify:decisions",
+      "invariants": [
+        {
+          "filePath": "prompts/preflight/uni/run/audit.md",
+          "requiredSubstrings": [
+            "# Per-Release Attribution And Licensing Audit",
+            "Self-Repair Boundary",
+            "Findings Report (required every run)",
+            "Missing or stale rows are repaired, not reported.",
+            "Never emit `OK` while `## Unresolved` holds anything",
+            "SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>",
+            "ATTRIBUTION: PASS|FLAG (unresolved=<n>)"
+          ]
+        },
+        {
+          "filePath": "prompts/preflight/uni/run/a11y-check.md",
+          "requiredSubstrings": [
+            "Route Sweep First, Diff Depth Second",
+            "a11y-baseline.md",
+            "REGRESSED:",
+            "UNVERIFIED:",
+            "Measurement Hygiene",
+            "Route Enumeration"
+          ],
+          "forbiddenSubstrings": ["Changed UI/ARIA/CSS/HTML diff files only"]
+        },
+        {
+          "filePath": "prompts/preflight/uni/run/a11y.md",
+          "requiredSubstrings": [
+            "One `<h1>` Per Route",
+            "Measure, Never Eyeball",
+            "a11y-baseline.md",
+            "UNVERIFIED:"
+          ],
+          "forbiddenSubstrings": ["responsive reflow at 320px width or 200% zoom"]
+        },
+        {
+          "filePath": "prompts/preflight/uni/run/agent-optimization-audit.md",
+          "requiredSubstrings": [
+            "Concurrency safety (the point of a multi-agent tree)",
+            "Collision simulation",
+            "AGENTS_BUDGET_BYTES",
+            "Instrument parity with the gate's constants",
+            "gate: <invariant id|none>",
+            "Transitive first-read cost",
+            "Navigation truth",
+            "Header-stamp truth",
+            "prompt v6",
+            "route docs re-measured",
+            "Measured loading parity",
+            "Generated-carrier parity",
+            "regen:agent-config -- --check"
+          ]
+        },
+        {
+          "filePath": "prompts/preflight/uni/run/core-hygiene.md",
+          "requiredSubstrings": [
+            "<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->",
+            "# Core Hygiene & PII Check",
+            "Track A: Content-Specific Names & Symbols in Core/Reusable Modules",
+            "Track B: Personal Identifiable Information (PII) & Human Contact Scan",
+            "Prompt Reusability:",
+            "Declared Maintainer Identity (Exempt)",
+            "`author` field in `package.json`",
+            "real city/state",
+            "Local Paths & Machine Names",
+            "This list is the only copy",
+            "Scope: committed content only",
+            "committed versus entered"
+          ]
+        },
+        {
+          "filePath": "prompts/preflight/uni/run/crawl-guide.md",
+          "requiredSubstrings": [
+            "Crawler View Measurement",
+            "Crawl Trap Scan",
+            "SCORE: <before> -> <after>",
+            "ISSUES:",
+            "crawl-audit.md"
+          ]
+        },
+        {
+          "filePath": "prompts/preflight/uni/run/crawl-setup.md",
+          "requiredSubstrings": [
+            "Crawler View",
+            "Crawl Traps And Shipped Artifacts",
+            "noindex",
+            "ISSUES:",
+            "crawl-audit.md"
+          ]
+        },
+        {
+          "filePath": "prompts/preflight/uni/run/memory-audit.md",
+          "requiredSubstrings": [
+            "who calls this helper",
+            "Serialize-then-hash whole payloads",
+            "SCOPE:",
+            "Both storage engines, and every recovery path"
+          ]
+        },
+        {
+          "filePath": "prompts/preflight/uni/run/modularity-check.md",
+          "requiredSubstrings": [
+            "<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->",
+            "# Modularity Check",
+            "Prompt Reusability:",
+            "Sibling Isolation:",
+            "Estimated Modularity:"
+          ]
+        },
+        {
+          "filePath": "prompts/preflight/uni/run/reusability-check.md",
+          "requiredSubstrings": [
+            "<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->",
+            "# Reusability Check",
+            "Prompt Reusability:",
+            "Domain & Brand Leakage in Shared Code:",
+            "Estimated Reusability:"
+          ]
+        },
+        {
+          "filePath": "prompts/preflight/uni/run/spaghetti-audit.md",
+          "requiredSubstrings": [
+            "longest function spans",
+            "any single function over 300 lines",
+            "is code, not data",
+            "SCOPE:"
+          ]
+        },
+        {
+          "filePath": "prompts/preflight/uni/run/read/agent-optimization-audit-readme.md",
+          "requiredSubstrings": [
+            "matrix rows",
+            "concurrency",
+            "63,982",
+            "transitive",
+            "v6 additions",
+            "measured loading parity"
+          ]
+        },
+        {
+          "filePath": "prompts/preflight/uni/run/read/audit-readme.md",
+          "requiredSubstrings": ["Flag signal:", "A `FLAG` is not a pass."]
+        },
+        {
+          "filePath": "prompts/preflight/uni/reports/attribution-audit.md",
+          "requiredSubstrings": ["## Verdict", "## Unresolved", "SEVERITY: crit=0"]
+        },
+        {
+          "filePath": "prompts/preflight/uni/reports/ci-health.md",
+          "requiredSubstrings": ["REFLOW-BROWSER:", "CHUNKS:"]
+        }
+      ]
+    },
+    {
+      "id": "2026-12-04-agent-protocol-doc-pins",
+      "decidedOn": "2026-12-04",
+      "decision": "The handoff protocol and the carrier files keep the pins that verify:agent-config does not already check: pushback, owner-only releases and tags, the sync-by-merge wording, the PLAN opener block and the runner-specific Freebuff paragraphs.",
+      "why": "verify:agent-config holds the shared invariants, so the remaining per-file wording had no gate and could be reworded or dropped with every check still green.",
+      "level": "gated",
+      "status": "active",
+      "where": "docs/agent/HANDOFF_PROTOCOL.md",
+      "gate": "verify:decisions",
+      "invariants": [
+        {
+          "filePath": "docs/agent/HANDOFF_PROTOCOL.md",
+          "requiredSubstrings": [
+            "each half names the half it did not run",
+            "real current Central USA date and time"
+          ]
+        },
+        {
+          "filePath": "AGENTS.md",
+          "requiredSubstrings": [
+            "Pushback Is Expected (Required)",
+            "Refraining from pushback",
+            "Releases and tags are the owner's own procedures",
+            "may commit, push and merge to `main`",
+            "never by force-push",
+            "An open plan this chat still holds is the next request.",
+            "each half names the half it did not run",
+            "NOW: <YYYY-MM-DD HH:MM CST|CDT>",
+            "The opener is an ordered block",
+            "Freebuff-Specific Rules",
+            "FREEBUFF.md"
+          ]
+        },
+        {
+          "filePath": "FREEBUFF.md",
+          "requiredSubstrings": [
+            "Verified: PASS",
+            "prompts/master_system_prompt.md",
+            "background process type is unavailable",
+            "never by a name pattern",
+            "Cloud browser panel is the only browser",
+            "Settings → Project settings → Secrets",
+            "cloud_git",
+            "never the shipping route"
+          ]
+        },
+        {
+          "filePath": "scripts/verify-agent-config.ts",
+          "requiredSubstrings": ["id: 'landing'", "Landing Authority", "path: 'FREEBUFF.md'"]
+        }
+      ]
     }
   ]
 }
