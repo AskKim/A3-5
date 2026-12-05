@@ -19,7 +19,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isRealCalendarDate } from '../src/domain/ledgerContract';
 
 export type DecisionLevel = 'soft' | 'rule' | 'gated';
 export type DecisionStatus = 'active' | 'superseded';
@@ -51,6 +50,25 @@ export interface DecisionLedger {
 const LEVELS: readonly string[] = ['soft', 'rule', 'gated'];
 const STATUSES: readonly string[] = ['active', 'superseded'];
 const ID_PATTERN = /^\d{4}-\d{2}-\d{2}-[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/**
+ * True only for a real calendar date written as `YYYY-MM-DD`.
+ *
+ * The gate's own copy, so this check does not depend on a domain module: a shape regex alone let
+ * `2026-13-45` through, while a UTC round-trip rejects an impossible month or day and still accepts
+ * a real leap day.
+ */
+function isRealCalendarDate(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const utc = new Date(Date.UTC(year, month - 1, day));
+  return (
+    utc.getUTCFullYear() === year && utc.getUTCMonth() === month - 1 && utc.getUTCDate() === day
+  );
+}
 
 function filled(value: unknown): boolean {
   return typeof value === 'string' && value.trim().length > 0;

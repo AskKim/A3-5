@@ -1316,22 +1316,22 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 25 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 31 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-04 | The handoff protocol and the carrier files keep the pins that verify:agent-config does not already check: pushback, owner-only releases and tags, the sync-by-merge wording, the PLAN opener block and the runner-specific Freebuff paragraphs. |
+| 2026-12-04 | Each PreFlight audit prompt keeps its section headings and verdict vocabulary, and its report template keeps Unresolved plus the machine-readable severity and attribution lines. |
+| 2026-12-04 | The PreFlight launcher keeps its phase markers and manifest coverage, and the release runner refuses a release while a PreFlight wart is still open. |
+| 2026-12-04 | The backlog start and resume prompts and the error-log prompt keep their protection flag, their handoff scan rules and their decision-ledger pointer, and MISSION_GOALS keeps its self-solve and claim entry points. |
+| 2026-12-04 | Every superseded master prompt copy keeps its do-not-remove flag and its archived-for-reference banner instead of being deleted or quietly revived. |
+| 2026-12-04 | The protected core prompt keeps its protection flag, alignment and clock lines, one close-out rule, pushback, owner-only releases and tags, self-solve, the open-plan next request and the decision-ledger pointer. |
 | 2026-12-04 | A rejected push is answered by merging origin/main and re-running the gates, never by forcing, rebasing or resetting another chat's commits away. |
 | 2026-12-04 | Settled cross-cutting choices are logged as soft, rule or gated rows in docs/decisions/decisions.json, a build-excluded ledger checked by npm run verify:decisions. |
 | 2026-12-04 | A finished run reports verification as one verdict line, and an agent pushes back in one or two sentences when a request rests on a wrong premise or weakens a gate. |
 | 2026-12-04 | A module switched to hidden leaves the release build through the omit-hidden plugins, while its source, suite and dev server still include it. |
 | 2026-12-04 | TypeScript errors are fixed at the root type; as any, @ts-ignore and @ts-expect-error are never used to silence the compiler. |
 | 2026-12-04 | The per-entry improvement registry, its claim pair and IMPROVEMENTS.md are retired; settled choices live in docs/decisions/decisions.json and prompt revisions in PROMPT_CHANGES.md. |
-| 2026-12-04 | A new improvement reserved its id with npm run improvements:id -- claim and landed that claim before the entry that used it was written. |
-| 2026-12-04 | A chat claims its handoff before starting, touches it on later runs and releases it when the plan is finished and deleted. |
-| 2026-12-04 | PROMPT_CHANGES.md, MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md and the platform rule carriers are renders of their sources and are regenerated, never hand-edited or hand-resolved in a merge. |
-| 2026-12-04 | Every animal, breeding, task, cage, care log and show carries a species field, and each workspace view filters to the active species alone. |
-| 2026-12-04 | Records live in standard relational SQLite through sql.js in browsers, with one schema shared by the native shells and a literal .sqlite file as the portable artifact. |
-| 2026-12-04 | The app runs offline-first with no mandatory account, subscription or cloud service, and records stay on the device until the owner exports them. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 
