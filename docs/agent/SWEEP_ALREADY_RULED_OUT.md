@@ -63,9 +63,9 @@ that tree in the same cycle. A later tip invalidates the numbers, not the comman
 | Production build | `npm run build` | PASS — `dist/` written, then deleted after the build-only checks |
 | Chunk graph | `npm run verify:chunks` (after `build`) | PASS — 121 chunks, 688 static edges, 0 cycles, largest code chunk 371 KiB, precache 152 entries / 5,592 KiB, boot 32 chunks / 1,291 KiB, every bundle budget held |
 | Hidden modules | `npm run verify:hidden-omission` (after `build`) | PASS — 152/152 precache entries, 121/121 chunks; the OCR payload stays out of the release build and a stub replaces its code |
-| Improvement registry | `npm run verify:improvements` | PASS — 583/583 improvements intact, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
-| Entry claims | `npm run verify:entries` | PASS — 515 per-file entries, index and README current |
-| Prompt invariants | `npm run verify:prompts` (inside gates) | PASS — 33/33 |
+| Improvement registry | — | RETIRED 2026-12-04 — the registry, `IMPROVEMENTS.md` and `verify:improvements` were deleted; `npm run verify:decisions` is the ledger gate now, and rows below that name the old gate record the tip they were taken |
+| Entry claims | — | RETIRED 2026-12-04 — the entry/claim pair went with the improvement registry; `npm run verify:inventory` is the surviving file-catalog gate (262 files) |
+| Prompt text | `npm run preflight:lint` | RETIRED 2026-12-04 — `promptRegistry`, `PROMPT_CHANGES.md` and `verify:prompts` were deleted; prompt text is hand-authored under `prompts/**` and the launcher's step lists render from the manifest |
 | Plans | `npm run verify:plans` | PASS — 7 open plan files, 0 live holds, 1 quiet hold, each hold reconciled with its claim |
 
 ```bash
@@ -675,8 +675,8 @@ the exported function rather than reading it.
 ### How to re-verify this page's own claims
 
 ```bash
-npm run verify:improvements   # every record above must still be listed and intact (583/583)
-npm run verify:entries        # every entry's claim token still pairs with its claim (515 entries)
+npm run verify:decisions      # every settled choice is still one valid row (the improvement registry is retired)
+npm run verify:inventory      # every catalogued file is still listed (the entry/claim pair is retired)
 npm run verify:gates          # no gate regressed while a row was re-worded (36 chained gates)
 npx vitest run src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts \
   src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts \
