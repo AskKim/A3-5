@@ -32,7 +32,7 @@ You are a senior software architect. Upon reading or running this prompt, immedi
 - **Discover Project Governance First:** Check the repository root for active agent/project rules and architecture docs (e.g., `prompts/master_system_prompt.md`, `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `EXTRACTION_INVENTORY.md`, `package.json`, `tsconfig*.json`) and follow every binding constraint they define.
 - **Preserve Protected & Locked Files:** Respect any project-defined read-only/staging directories, boot-entry lock checksums, framework locks, and baseline preservation rules—never modify locked files or rewrite working features without explicit instruction.
 - **No Type-System Escapes:** Never silence compiler errors with `as any`, `@ts-ignore`, `@ts-expect-error`, or equivalent casts; resolve root types cleanly.
-- **Bundle & Invariant Safety:** Check change-invariant registries (e.g., `improvementRegistry.ts`) and code-splitting boundaries *before* removing compatibility shims or moving exports, and never pull heavy optional dependencies (ZIP/OCR/SQLite) into lightweight startup primitives.
+- **Bundle & Invariant Safety:** Check what actually pins behaviour — the `INVARIANTS` list in `scripts/verify-agent-config.ts`, the prompt pins in `src/domain/promptRegistry.ts`, and every `gated` row in `docs/decisions/decisions.json` — plus code-splitting boundaries *before* removing compatibility shims or moving exports, and never pull heavy optional dependencies (ZIP/OCR/SQLite) into lightweight startup primitives. The improvement registry those pins once lived in is retired: a citation to `src/domain/improvements/` or `IMPROVEMENTS.md` is stale.
 - **Non-Destructive Extraction:** Keep existing public entry points working (using thin compatibility facades where callers still expect legacy paths) unless the project specifies a clean-break removal.
 
 ---
@@ -53,7 +53,7 @@ You are a senior software architect. Upon reading or running this prompt, immedi
 **Only if a shell exists.** Run whichever verification, boundary-audit, and isolated-compile checks exist in `package.json` (plus targeted architecture tests) to establish an objective baseline before editing. With no shell (a Phase A sandbox), skip this block, record `deferred_gates` on the step log entry via `--deferred-gates <gate>`, and name `ci-guide` and `release-plan` as the gates that will prove the tree:
 - Layer/import audit scripts (e.g., `npm run verify:layers`)
 - Isolated core/engine TypeScript checks (e.g., `npm run verify:engine`, `npm run verify:extraction`)
-- Architecture/wiring unit tests and invariant checks (e.g., `npm run verify:improvements`, `npm run lint`, `npm test`)
+- Architecture/wiring unit tests and invariant checks (e.g., `npm run verify:decisions`, `npm run verify:agent-config`, `npm run lint`, `npm test`)
 
 Additionally audit source files statically for structural modularity gaps (using comment-stripped, string-literal-safe import parsing so drift-invariant strings in registries never trigger false positives):
 - **Directional Imports Across All `src/` Folders:** Lower/shared layers never import higher layers (`core/engine` -> nothing upward; `features` -> `core/engine` only; `domain` -> `core/engine` only; `utils` -> `core/engine` only), and state hooks/UI components are also audited so they never import `native/` concrete singletons or `node:*` built-ins or leak upward (`hooks/` -> `components/`).
@@ -77,7 +77,7 @@ Additionally audit source files statically for structural modularity gaps (using
 
 ### 4. Phase 4 — Verify & Report
 - **Only if a shell exists.** Run the repository's full verification and build pipeline (e.g., `npm run verify` and `npm run build`, or all available typecheck, test, layer, extraction, invariant, and build commands). With no shell, record `deferred_gates` on the step log entry via `--deferred-gates <gate>` and report the suite as not run here - never as a pass.
-- Update any required improvement/change registry (such as `src/domain/improvementRegistry.ts` and `IMPROVEMENTS.md`) if significant structural or storage/bridge changes were made, and clean up temporary plan/handoff files once all checks pass.
+- Record a settled structural or storage/bridge choice as one `soft`, `rule` or `gated` row in `docs/decisions/decisions.json` (gated by `npm run verify:decisions`) — the improvement registry this step used to update is retired — and clean up temporary plan/handoff files once all checks pass.
 - Report concisely:
   1. **Modularity Scorecard:** Pass/fail status of all layer, isolated-compile, extraction, test, and build checks (plus remaining allowlist count).
   2. **Fixes Applied (or Confirmed Clean):** Specific violations, cycles, or boundary leaks resolved with file paths.
