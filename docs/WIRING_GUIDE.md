@@ -43,7 +43,7 @@ ones that fail when the seam is broken.
 | Routes and module hiding | `src/components/routes/index.tsx`, `src/app/moduleHiderIds.ts`, `src/app/moduleSharedCode.ts`, `scripts/vite-plugin-omit-hidden-screens.ts` | § 4 | `verify:module-hidability`, `verify:hidden-omission` |
 | Decision ledger | `docs/decisions/decisions.json`, `scripts/verify-decisions.ts` | § 5 | `verify:decisions` |
 | Service worker / PWA | `vite.config.ts`, `src/sw.ts`, `src/storage/pwaUpdateManager.ts` | § 6 | `verify:chunks`, `verify:hidden-omission` |
-| Prompts manifest | `prompts/**`, `src/domain/promptRegistry.ts`, the Prompts screen | § 7 | `verify:prompts`, `audit:docs` |
+| Prompts manifest | `prompts/**`, `src/domain/promptsCatalog.ts`, the Prompts screen | § 7 | `audit:docs` |
 | Importer / exporter registry | `src/domain/importers/registry.ts`, `src/domain/exporters/registry.ts`, `src/app/moduleHiderIds.ts` | § 8 | `verify:module-hidability`, `verify:layers` |
 
 ### 1. Boot and the composition root
@@ -118,8 +118,7 @@ and `verify:hidden-omission` runs after `npm run build` to prove the omission he
 
 `docs/decisions/decisions.json` holds the settled cross-cutting decisions as `soft`, `rule` and `gated`
 rows, and `scripts/verify-decisions.ts` proves every `rule`/`gated` row still holds on disk; the file is
-excluded from the build, so it costs the bundle nothing. Prompt revisions live in
-`src/domain/promptRegistry.ts` and are rendered into `PROMPT_CHANGES.md` by `npm run regen:ledgers`.
+excluded from the build, so it costs the bundle nothing. Prompt guardrails are `gated` rows in the same ledger.
 Run `npm run verify:decisions` after an edit. The generated file rules are
 [`docs/AGENT_RULES_GENERATED_FILES.md`](./AGENT_RULES_GENERATED_FILES.md).
 
@@ -135,11 +134,11 @@ a `verify:chunks` budget, and a hidden module must not reappear there (`verify:h
 
 ### 7. Prompts manifest
 
-`prompts/**` is compiled into `dist/prompts-manifest.json` and listed by the Prompts screen; the registry
-that describes each page is `src/domain/promptRegistry.ts`. Rendered copy must never tell a reader to
+`prompts/**` is compiled into `dist/prompts-manifest.json` and listed by the Prompts screen; the catalogue
+that describes each page is `src/domain/promptsCatalog.ts`. Rendered copy must never tell a reader to
 push or tag the release — `src/domain/releaseCopyAudit.ts` is the rule and `audit:docs` runs it over
-`prompts/**` and `src/app/adminDocs/*.md`. Adding a prompt is a page under `prompts/` plus its registry
-row, then `npm run verify:prompts`. The launcher's own generated wiring page,
+`prompts/**` and `src/app/adminDocs/*.md`. Adding a prompt is a page under `prompts/` plus its catalogue
+row, then `npm run verify:agent-config`. The launcher's own generated wiring page,
 [`prompts/preflight/uni/pf-launcher-uni-wiring.md`](../prompts/preflight/uni/pf-launcher-uni-wiring.md),
 covers the preflight launcher only and is regenerated with `node prompts/preflight/uni/scripts/gen-preflight.mjs --write`.
 

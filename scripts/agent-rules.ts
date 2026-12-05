@@ -73,7 +73,7 @@ const CORE: readonly string[] = [
   'Layers: @engine (no domain terms) → @features (no sibling imports) → @domain (no DOM) → @app composes.',
   'No type escapes: `as any`, `@ts-ignore`, `@ts-expect-error` are forbidden — fix the root type.',
   'Diff-first: targeted edits, report `git diff`, read the window not the file, scratch in /tmp.',
-  'A settled cross-cutting choice is logged in `docs/decisions/decisions.json` as `soft`/`rule`/`gated`; never hand-edit `PROMPT_CHANGES.md`.',
+  'A settled cross-cutting choice, prompt guardrails included, is logged in `docs/decisions/decisions.json` as `soft`/`rule`/`gated`.',
   'Gates before landing: `npm run verify` (two halves) + `npm run build`; `verify:chunks` when imports changed.',
   'Land it yourself on `main`, syncing by merge — never force-push; regenerate rendered files.',
   'Live surfaces are off-limits: `release`, `deploy-pages.yml`, the Pages source; tags and releases are the owner’s.',

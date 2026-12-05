@@ -170,12 +170,12 @@
     {
       "id": "2026-12-04-generated-ledgers-never-hand-edited",
       "decidedOn": "2026-12-04",
-      "decision": "PROMPT_CHANGES.md, MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md and the platform rule carriers are renders of their sources and are regenerated, never hand-edited or hand-resolved in a merge.",
+      "decision": "MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md and the platform rule carriers are renders of their sources and are regenerated, never hand-edited or hand-resolved in a merge.",
       "why": "A hand edit cannot survive the next render, and hand-resolving a rendered file turns a merge into a silent history rewrite.",
       "level": "gated",
       "status": "active",
       "where": "docs/AGENT_RULES_GENERATED_FILES.md",
-      "gate": "verify:prompts"
+      "gate": "verify:modules"
     },
     {
       "id": "2026-12-04-plan-claim-before-start",
@@ -200,8 +200,8 @@
     {
       "id": "2026-12-04-improvement-ledger-retired-into-decision-ledger",
       "decidedOn": "2026-12-04",
-      "decision": "The per-entry improvement registry, its claim pair and IMPROVEMENTS.md are retired; settled choices live in docs/decisions/decisions.json and prompt revisions in PROMPT_CHANGES.md.",
-      "why": "The registry shipped ~2.2 MB of generated ledger into dist/ and ~1,380 legacy files into git for a log nothing reads at runtime, while a small JSON ledger with on-disk invariants carries the same decisions.",
+      "decision": "The per-entry improvement registry, its claim pair and IMPROVEMENTS.md are retired, and so are promptRegistry.ts with PROMPT_CHANGES.md: settled choices and prompt guardrails both live as rows in docs/decisions/decisions.json.",
+      "why": "The registry shipped ~2.2 MB of generated ledger into dist/ and ~1,380 legacy files into git for a log nothing reads at runtime, while a small JSON ledger with on-disk invariants carries the same decisions — and carries the prompt pins too, so a second changelog has nothing left to prove.",
       "level": "rule",
       "status": "active",
       "where": "docs/decisions/decisions.json",

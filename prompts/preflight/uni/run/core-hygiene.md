@@ -81,7 +81,7 @@ Scan source files, tests, sample fixtures, scripts, configs, and docs (excluding
 #### 4. Phase 4 — Verify & Report
 
 - Re-run all naming/layer/PII grep checks plus the project's full verification and build suite (`npm run lint`, `npm test`, `npm run verify`, `npm run build` or local equivalents). `npm run -s verify:naming` is the machine form of Track A and `npm run -s verify:inventory` is the inventory half of Phase 1; quote their exit statuses instead of describing the result from memory.
-- Update any prompt/improvement/module change logs required by repository governance (`src/domain/improvements/registry-part-*.ts`, `src/domain/promptRegistry.ts`, then `npm run regen:ledgers`).
+- Update any module change logs required by repository governance (`npm run list:modules --write` for `MODULES.md`); prompt guardrails and settled choices are `gated` rows in `docs/decisions/decisions.json`, checked by `npm run verify:decisions`.
 - Report concisely:
   1. **Core Module Classification & Renames:** Which suspected files were verified as content-specific (untouched) vs. core files renamed and all updated linkages.
   2. **PII Audit Result:** Items redacted/replaced (file + category) or confirmation of zero real PII remaining.

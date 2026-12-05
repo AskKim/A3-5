@@ -352,7 +352,8 @@
       "sites:stage": "Build staging for the Sites upload, not a check.",
       "verify:build": "Aggregate of build, verify:chunks, verify:hidden-omission and verify:reflow-browser; the steps run those parts directly.",
       "verify:hidden-builds": "Deliberately outside verify and CI by design (scripts/README.md): a three-build experiment, not a release gate.",
-      "verify:improvements": "Compatibility alias of verify:decisions (scripts/README.md), still called by deploy-pages.yml and the sweep-parity test; the steps run verify:decisions, and retiring the alias is a live-workflow change, not a preflight one."
+      "verify:improvements": "Compatibility alias of verify:decisions (scripts/README.md), still called by deploy-pages.yml and the sweep-parity test; the steps run verify:decisions, and retiring the alias is a live-workflow change, not a preflight one.",
+      "verify:prompts": "Compatibility alias of verify:decisions (scripts/README.md), kept only while deploy-pages.yml still calls it; the prompt registry it named is retired, and the steps run verify:decisions."
     }
   }
 }

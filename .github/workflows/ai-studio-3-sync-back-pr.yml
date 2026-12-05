@@ -196,5 +196,5 @@ jobs:
               --base main \
               --head "$PR_BRANCH" \
               --title "Sync AI Studio changes from ${DEV_REPO}@${DEV_BRANCH}" \
-              --body "Automated runtime-only sync of **${APPLIED}** changed file(s) from \`${DEV_REPO}@${DEV_BRANCH}\`.\n\nTests, docs, and scripts were preserved untouched. Run \`npm run verify\` (and update \`docs/decisions/decisions.json\` / \`npm run regen:ledgers\` if a cross-cutting decision changed) before merging."
+              --body "Automated runtime-only sync of **${APPLIED}** changed file(s) from \`${DEV_REPO}@${DEV_BRANCH}\`.\n\nTests, docs, and scripts were preserved untouched. Run \`npm run verify\` (and update \`docs/decisions/decisions.json\` / \`npm run verify:decisions\` if a cross-cutting decision changed) before merging."
           fi

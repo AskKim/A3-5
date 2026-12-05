@@ -245,7 +245,6 @@ function cleanup(): void {
 
 /** The derived documents `scripts/post-git-merge.sh` rebuilds in a real worktree. */
 const RENDERED_PATHS = new Set([
-  'PROMPT_CHANGES.md',
   'MODULES.md',
   'EXTRACTION_INVENTORY.md',
   'KNOWLEDGE_BASE.md',
@@ -264,7 +263,6 @@ const RENDERED_PATHS = new Set([
 /** Rebuild every derived document in `cwd`, so the gates judge a tree a commit could carry. */
 function rebuildRenders(cwd: string, env: NodeJS.ProcessEnv): void {
   const renders: { label: string; command: string; args: string[] }[] = [
-    { label: 'ledgers', command: 'npx', args: ['tsx', 'scripts/regen-ledgers.ts', '--write'] },
     { label: 'module list', command: 'npx', args: ['tsx', 'scripts/list-modules.ts', '--write'] },
     { label: 'inventory counts', command: 'npx', args: ['tsx', 'scripts/verify-inventory.ts', '--write'] },
     { label: 'knowledge base', command: 'npm', args: ['run', 'knowledge:write'] },
@@ -327,8 +325,7 @@ try {
         1,
         `the commits being landed carry stale renders: ${staleHead.join(', ')}.\n` +
           '    The render pass rebuilt them here, so the gates would pass on a tree no commit carries.\n' +
-          '    Run `npm run regen:ledgers`,\n' +
-          '    `npx tsx scripts/list-modules.ts --write`, `npx tsx scripts/verify-inventory.ts --write`\n' +
+          '    Run `npx tsx scripts/list-modules.ts --write`, `npx tsx scripts/verify-inventory.ts --write`\n' +
           '    `npm run knowledge:write` and `npm run regen:agent-config`, then commit the result before pushing.'
       );
     }

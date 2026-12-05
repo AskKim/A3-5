@@ -113,15 +113,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 572 TypeScript/TSX/CSS files, 216,519 lines.
-- **Tests:** 474 test files, 120,657 lines, run by Vitest.
-- **Module split:** 572 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 501 content-specific modules.
-- **npm scripts:** 78 declared in `package.json`.
+- **Source files:** 570 TypeScript/TSX/CSS files, 213,941 lines.
+- **Tests:** 472 test files, 120,330 lines, run by Vitest.
+- **Module split:** 570 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 499 content-specific modules.
+- **npm scripts:** 77 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 238 | 88,045 |
-| `src/domain/` | 119 | 64,583 |
+| `src/domain/` | 117 | 62,005 |
 | `src/storage/` | 37 | 19,824 |
 | `src/hooks/` | 65 | 17,889 |
 | `src/engine/` | 37 | 12,063 |
@@ -141,16 +141,16 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Group | Modules | Share |
 | --- | --- | --- |
 | Engine foundation (`src/engine/`) | 37 | 6.5% |
-| Non-content features (`src/features/`) | 22 | 3.8% |
+| Non-content features (`src/features/`) | 22 | 3.9% |
 | Reusable utilities (`src/utils/`) | 12 | 2.1% |
-| Domain engines (`src/domain/`) | 119 | 20.8% |
+| Domain engines (`src/domain/`) | 117 | 20.5% |
 | App composition (`src/app/`) | 37 | 6.5% |
 | Storage adapters (`src/storage/`) | 37 | 6.5% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
 | State hooks (`src/hooks/`) | 65 | 11.4% |
-| UI screens (`src/components/`) | 238 | 41.6% |
+| UI screens (`src/components/`) | 238 | 41.8% |
 | Root entry & styles (`src/`) | 4 | 0.7% |
-| **Total** | 572 | 100% |
+| **Total** | 570 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -607,10 +607,9 @@ vet-docs folder metadata and the external-backup reminder), `imageOptimizationSp
 presets), `importedAnimalCompleteness.ts` (what an imported record still lacks),
 `workspaceBackupParsing.ts` (backup file parse/validate before staging), `backupArchive.ts` (the one
 photo selection/folder/placement used by both ZIP builders, IMP-546), `p2pSyncProtocol.ts` (LAN wire
-messages), `ledgerContract.ts` (the dated ledger entry shape) and `planClaims.ts` (claim files and
-holds), `humanAttentionRegister.ts` (the owner checklist rows behind the Admin page),
+messages) and `planClaims.ts` (claim files and holds), `humanAttentionRegister.ts` (the owner checklist rows behind the Admin page),
 `suggestionsBacklog.ts` (the owner's idea backlog), `sampleData.ts` (the sample herd builder),
-`promptRegistry.ts` / `promptsCatalog.ts` (which prompt pages exist and the manifest the app reads),
+`promptsCatalog.ts` (which prompt pages exist and the manifest the app reads),
 `releaseCopyAudit.ts` (the rule that rendered copy never tells a reader to push a tag), `routePaths.ts`
 (route ↔ path mapping and the `?route=` alias), `developmentGuardrails.ts` (what the developer console
 may do outside a development build) and `themePalette.ts` (per-species colour tokens).
@@ -632,9 +631,8 @@ choices: one row per cross-cutting decision with its `decidedOn`, the decision a
 (required substrings that must stay, forbidden substrings that must not come back). It is build-excluded
 JSON under `docs/`, so nothing in `src/` imports it or ships it; `tsx` is its only reader. Edit a row by
 hand, never generate it, and `npm run verify:decisions` validates the schema, ids, dates, `supersededBy`
-targets, `where` paths, gate names and the on-disk invariants of every active gated row. Prompt revisions
-keep their own ledger: `src/domain/promptRegistry.ts` renders `PROMPT_CHANGES.md` through
-`npm run regen:ledgers` and `verify:prompts`. The prose ADRs beside the ledger (`docs/decisions/000N-*.md`)
+targets, `where` paths, gate names and the on-disk invariants of every active gated row. Prompt guardrails are
+`gated` rows in that same ledger, and routine prompt edit history lives in git. The prose ADRs beside the ledger (`docs/decisions/000N-*.md`)
 record the long-form reasoning for the decisions that needed it.
 
 **Domain invariants.**
@@ -978,11 +976,10 @@ explains every gate in one table. This chapter explains how the pieces fit and w
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently chains 34 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently chains 33 commands:
 
 - `npm run lint`
 - `npm run verify:naming`
-- `npm run verify:prompts`
 - `npm run verify:modules`
 - `npm run verify:module-hidability`
 - `npm run audit:docs`
@@ -1019,7 +1016,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-78 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+77 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1029,7 +1026,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | --- | --- |
 | `npm run verify:engine` | `tsc -p tsconfig.engine.json --noEmit` |
 | `npm run verify:improvements` | `tsx scripts/verify-decisions.ts` |
-| `npm run verify:prompts` | `tsx scripts/verify-prompts.ts` |
+| `npm run verify:prompts` | `tsx scripts/verify-decisions.ts` |
 | `npm run verify:knowledge-base` | `tsx scripts/knowledge-base.ts --check` |
 | `npm run verify:modules` | `tsx scripts/list-modules.ts --check` |
 | `npm run verify:module-hidability` | `tsx scripts/verify-module-hidability.ts` |
@@ -1043,7 +1040,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:versions` | `tsx scripts/verify-versions.ts` |
 | `npm run verify:changelog-modules` | `tsx scripts/changelog-modules.ts` |
 | `npm run verify:naming` | `tsx scripts/verify-naming.ts` |
-| `npm run verify:gates` | `npm run lint && npm run verify:naming && npm run verify:prompts && npm run verify:modules && npm run verify:module-hidability && npm run audit:docs -- --check && npm run verify:inventory && npm run verify:readmes && npm ` |
+| `npm run verify:gates` | `npm run lint && npm run verify:naming && npm run verify:modules && npm run verify:module-hidability && npm run audit:docs -- --check && npm run verify:inventory && npm run verify:readmes && npm run verify:layers && npm r` |
 | `npm run verify:chunks` | `tsx scripts/verify-chunk-graph.ts` |
 | `npm run verify:hidden-omission` | `tsx scripts/verify-hidden-omission.ts` |
 | `npm run verify:build` | `npm run build && npm run verify:chunks && npm run verify:hidden-omission && npm run verify:reflow-browser` |
@@ -1072,7 +1069,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:human-register` | `tsx scripts/verify-human-register.ts` |
 | `npm run verify:merge-integrity` | `tsx scripts/verify-merge-integrity.ts` |
 
-**Generators and registries (6)**
+**Generators and registries (5)**
 
 | Script | Command |
 | --- | --- |
@@ -1081,7 +1078,6 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run list:modules` | `tsx scripts/list-modules.ts` |
 | `npm run knowledge:write` | `tsx scripts/knowledge-base.ts --write` |
 | `npm run regen:agent-config` | `tsx scripts/regen-agent-config.ts --write` |
-| `npm run regen:ledgers` | `tsx scripts/regen-ledgers.ts --write` |
 
 **Plans, handoffs and release context (9)**
 
@@ -1212,15 +1208,14 @@ real components with only ports mocked.
 | No horizontal overflow at 320/640 px on every deep-linkable route | `verify:reflow`, `verify:reflow-browser` |
 | Version strings agree across four files + Gradle + Fastlane | `verify:versions` |
 | Local chain, CI, the sweep table and the shipping workflows run the same gates | `verify:sweep-parity` |
-| Decision-ledger invariants hold and generated ledgers agree | `verify:decisions`, `verify:prompts`, `regen:ledgers` |
+| Decision-ledger invariants hold and generated renders agree | `verify:decisions` |
 | The module catalogue, extraction inventory and MODULES.md agree | `verify:modules`, `verify:inventory` |
 | **The knowledge base agrees with the code** | `verify:knowledge-base` |
 
 **Generated files — never hand-edit.** `MODULES.md` (`npx tsx scripts/list-modules.ts --write`),
-`PROMPT_CHANGES.md` (`npm run regen:ledgers`), `docs/HUMAN_ACK.md` (tick with
+`docs/HUMAN_ACK.md` (tick with
 `npm run human-ack -- sign <id>`), `dist/*` (`npm run build`) and `KNOWLEDGE_BASE.md`
-(`npm run knowledge:write`). The prompt ledger is an append-only render of
-`src/domain/promptRegistry.ts`; log a revision there, then regenerate. The decision ledger is the one
+(`npm run knowledge:write`). Prompt guardrails are `gated` rows in that same ledger. The decision ledger is the one
 hand-written record: `docs/decisions/decisions.json`, checked by `npm run verify:decisions`.
 
 **Plans, claims and landing.** Work that spans runs is a `docs/plans/handoff-<topic>.yaml` with a
@@ -1331,7 +1326,7 @@ usually a scar.
 | 2026-12-04 | A finished run reports verification as one verdict line, and an agent pushes back in one or two sentences when a request rests on a wrong premise or weakens a gate. |
 | 2026-12-04 | A module switched to hidden leaves the release build through the omit-hidden plugins, while its source, suite and dev server still include it. |
 | 2026-12-04 | TypeScript errors are fixed at the root type; as any, @ts-ignore and @ts-expect-error are never used to silence the compiler. |
-| 2026-12-04 | The per-entry improvement registry, its claim pair and IMPROVEMENTS.md are retired; settled choices live in docs/decisions/decisions.json and prompt revisions in PROMPT_CHANGES.md. |
+| 2026-12-04 | The per-entry improvement registry, its claim pair and IMPROVEMENTS.md are retired, and so are promptRegistry.ts with PROMPT_CHANGES.md: settled choices and prompt guardrails both live as rows in docs/decisions/decisions.json. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 
@@ -1411,7 +1406,7 @@ npm wrapper; neither affects the build, which succeeded.
    imports its bundle: the worker, WASM core and English data are served from `public/ocr/` through
    `src/storage/ocrEngineAssets.ts` (the IMP-387 fix), and the package is the source of those files.
    The dependency table marks this rather than calling it unused.
-4. **Generated-document freshness is the real drift risk.** `MODULES.md`, `PROMPT_CHANGES.md`,
+4. **Generated-document freshness is the real drift risk.** `MODULES.md`,
    `EXTRACTION_INVENTORY.md` and the human-ack register are renders. They are gated, so they cannot
    silently drift, but they must never be hand-edited. This knowledge base follows the same pattern.
 5. **One merged test tripped its own layer gate (real, fixed).** A test that arrived with

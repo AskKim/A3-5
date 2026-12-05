@@ -49,8 +49,7 @@ You are auditing a React + Vite + TypeScript PWA (plus a thin Kotlin WebView she
 
 Verified already; re-flagging them wastes the run:
 
-- `src/domain/improvements/registry-part-*.ts` and `promptRegistry.ts` repeated blocks — generated ledger boilerplate.
-- `src/domain/improvements/registry-part-*.ts`, `src/domain/improvements/entries/*` and `promptRegistry.ts` — generated ledger boilerplate.
+- Retired generated-registry boilerplate under `src/domain/improvements/` — no longer in the tree, so a citation of it is stale.
 - **`src/domain/models.ts` is code, not data, and is scanned like any other file.** Its record types are data, but its `normalize*` family is executable logic and exactly where copied stamp blocks hide; only a pure type-only or generated region is exempt, and the finding must name the function.
 - `src/engine/*`, `src/features/*`, `src/domain/*`, `src/app/*` imports — layered by design; a direction that follows `scripts/layer-allowlist.json` is not a coupling finding.
 - Exports consumed indirectly: a symbol that appears in a test, a script, a dynamic `import()` map or a registry array is **not** dead. Label anything uncertain `candidate` and say why.

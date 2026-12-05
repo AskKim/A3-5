@@ -157,13 +157,11 @@ render is stale.
 | File | Regenerate with |
 | --- | --- |
 | `../MODULES.md` | `npx tsx scripts/list-modules.ts --write` |
-| `../PROMPT_CHANGES.md` | `npm run regen:ledgers` |
 | `../dist/robots.txt`, `../dist/sitemap.xml` | `npm run build` (values come from `package.json#homepage`) |
 
-`npm run verify` re-renders the prompt ledger from its registry and reports every line that drifts, so
-a hand edit cannot survive a gate run. Log a prompt revision in `src/domain/promptRegistry.ts` (see
-`src/domain/promptsCatalog.ts`); an app-wide decision goes in
-[`decisions/decisions.json`](./decisions/decisions.json), gated by `npm run verify:decisions`.
+`npm run verify` re-renders the generated documents from their sources and reports every line that
+drifts, so a hand edit cannot survive a gate run. A prompt guardrail or an app-wide decision is a row
+in [`decisions/decisions.json`](./decisions/decisions.json), gated by `npm run verify:decisions`.
 
 ## Operator pages shown in Admin
 

@@ -22,7 +22,6 @@ import { describe, expect, it } from 'vitest';
 
 const HOOK = join(process.cwd(), 'scripts/post-git-merge.sh');
 const RENDERED = [
-  'PROMPT_CHANGES.md',
   'MODULES.md',
   'EXTRACTION_INVENTORY.md',
   'KNOWLEDGE_BASE.md',
@@ -95,7 +94,7 @@ describe('post-merge renderer', () => {
     const result = run(dir, [], stubNpx(dir, 'exit 1'));
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('STALE RENDERS');
-    expect(result.stderr).toContain("the step 'ledgers' failed");
+    expect(result.stderr).toContain("the step 'module list' failed");
   });
 
   it('stages the fresh renders with --stage so the commit cannot carry the old ones', () => {
@@ -110,7 +109,7 @@ describe('post-merge renderer', () => {
       cwd: dir,
       encoding: 'utf8',
     });
-    expect(staged.stdout).toContain('PROMPT_CHANGES.md');
+    expect(staged.stdout).toContain('MODULES.md');
   });
 
   it('rebuilds the knowledge base, so a merge cannot land it stale', () => {

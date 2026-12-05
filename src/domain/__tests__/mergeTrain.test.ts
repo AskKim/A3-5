@@ -55,13 +55,13 @@ function setupBareFixture(): RepoFixture {
   git(dev, ['config', 'user.email', 'test@example.com']);
   git(dev, ['checkout', '-q', '-B', 'main']);
 
-  writeFile(dev, 'PROMPT_CHANGES.md', '# Prompt changes\n');
+  writeFile(dev, 'MODULES.md', '# Modules\n');
   writeFile(dev, 'src/base.ts', 'export const base = 1;\n');
   // The train reads this list to tell a regenerated render apart from a real conflict.
   writeFile(
     dev,
     'scripts/merge-integrity.json',
-    JSON.stringify({ regeneratedPaths: ['^PROMPT_CHANGES\\.md$'] }, null, 2) + '\n'
+    JSON.stringify({ regeneratedPaths: ['^MODULES\\.md$'] }, null, 2) + '\n'
   );
 
   git(dev, ['add', '-A']);
@@ -123,7 +123,7 @@ describe('merge-train FIFO queue drainer', () => {
 
     git(fx.dev, ['checkout', '-q', '-b', 'r1', baseSha]);
     writeFile(fx.dev, 'src/alpha.ts', 'export const alpha = 1;\n');
-    writeFile(fx.dev, 'PROMPT_CHANGES.md', '# Prompt changes\n- alpha\n');
+    writeFile(fx.dev, 'MODULES.md', '# Modules\n- alpha\n');
     git(fx.dev, ['add', '-A']);
     git(fx.dev, ['commit', '-q', '-m', 'alpha and its render']);
     const sha1 = git(fx.dev, ['rev-parse', 'HEAD']);
@@ -131,7 +131,7 @@ describe('merge-train FIFO queue drainer', () => {
 
     git(fx.dev, ['checkout', '-q', '-b', 'r2', baseSha]);
     writeFile(fx.dev, 'src/beta.ts', 'export const beta = 2;\n');
-    writeFile(fx.dev, 'PROMPT_CHANGES.md', '# Prompt changes\n- beta\n');
+    writeFile(fx.dev, 'MODULES.md', '# Modules\n- beta\n');
     git(fx.dev, ['add', '-A']);
     git(fx.dev, ['commit', '-q', '-m', 'beta and its render']);
     const sha2 = git(fx.dev, ['rev-parse', 'HEAD']);
@@ -152,7 +152,7 @@ describe('merge-train FIFO queue drainer', () => {
     expect(existsSync(join(fx.train, 'src/alpha.ts'))).toBe(true);
     expect(existsSync(join(fx.train, 'src/beta.ts'))).toBe(true);
     // The render is rebuilt from the registry, so the merged side's copy wins over the incoming one.
-    const render = readFileSync(join(fx.train, 'PROMPT_CHANGES.md'), 'utf8');
+    const render = readFileSync(join(fx.train, 'MODULES.md'), 'utf8');
     expect(render).toContain('alpha');
     expect(render).not.toContain('beta');
     expect(git(fx.train, ['ls-remote', '--heads', 'origin', 'queue-*'])).toBe('');

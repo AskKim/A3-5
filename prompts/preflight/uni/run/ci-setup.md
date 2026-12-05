@@ -19,7 +19,7 @@
 
 # 2\. Gate Parity Check
 
-- Compare CI against `npm run verify`. Gates CI currently does not run: `verify:prompts`, `verify:modules`, `verify:android`, `verify:contract`, `verify:coverage`. Decide per gate: wire it into `ci.yml`, or state in the step report why it is safe to leave out. Do not silently drop one.
+- Compare CI against `npm run verify`. Gates CI currently does not run: `verify:modules`, `verify:android`, `verify:contract`, `verify:coverage`. Decide per gate: wire it into `ci.yml`, or state in the step report why it is safe to leave out. Do not silently drop one.
 - `verify:chunks` needs a preceding `npm run build`; keep that order.
 - Explain any workflow that cannot succeed in the target repository (for example `deploy-pages.yml` when that repository has no Pages site configured) as a hosting setting, not a code defect, and do not "fix" it by deleting the workflow.
 - **Gates CI runs outside `npm run verify`:** `verify:indexability` (after a build), the subpath `verify:site-identity -- --base="/<repo-name>/"` and `verify:reflow-browser` (`ci.yml`, `deploy-pages.yml`) are *not* in the chain, so a parity check framed on `verify` alone cannot see them. Name each gate, the local owner that duplicates it (`crawl-guide` for the crawl pair, `ci-guide` for reflow) and whether it fails or only advises. `verify:hidden-builds` is deliberately outside both by design (`scripts/README.md`) — that is a recorded decision, not drift.

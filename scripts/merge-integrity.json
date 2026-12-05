@@ -37,10 +37,16 @@
     "src/domain/improvements/",
     "src/domain/__tests__/granularity.test.ts",
     "src/domain/__tests__/improvementRegistry.test.ts",
-    "src/domain/__tests__/registryBudget.test.ts"
+    "src/domain/__tests__/registryBudget.test.ts",
+    "PROMPT_CHANGES.md",
+    "src/domain/promptRegistry.ts",
+    "src/domain/ledgerContract.ts",
+    "scripts/verify-prompts.ts",
+    "scripts/regen-ledgers.ts",
+    "src/domain/__tests__/promptRegistry.test.ts",
+    "src/domain/__tests__/ledgerContract.test.ts"
   ],
   "regeneratedPaths": [
-    "^PROMPT_CHANGES\\.md$",
     "^MODULES\\.md$",
     "^KNOWLEDGE_BASE\\.md$",
     "^EXTRACTION_INVENTORY\\.md$",
