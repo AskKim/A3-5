@@ -4,6 +4,10 @@
 
 This guide captures how The Free Pedigree Project is meant to feel for everyday 4-H youth, homesteaders, and small breeders—especially when standing in the barn with a phone in hand.
 
+### 0. Cold-Start Welcome & Tire-Kicker Shortcut
+- **10-Second Welcome First:** Users opening the app cold (without reading a website first) see the plain-English promises up front (*Free forever · Works offline in the barn · No account or tracking · Export anytime*).
+- **Two Clear Paths:** A primary **"Set Up My Barn"** flow (Name, Species, Empty/Sample/Import) and a one-tap **"Just Exploring? Open with Sample Rabbits"** shortcut right below it so curious visitors can kick the tires immediately without stepping through setup forms.
+
 ### 1. Day-One Simplicity vs. Optional Power Modules
 - **Always On (Every Species):** Core herd records, breeding & kindling logs, tasks/calendar, pedigrees, import/export, backups, recovery, and app stability tools are always available.
 - **Opt-In Modules:** Advanced tools—such as Show Results & Judge Mode, Money & Mileage, Client Waitlist & CRM, Feed/Processing/Wool tracking, and Youth Project Books—stay tucked behind simple toggles until a user turns them on.
@@ -43,6 +47,7 @@ When standing in front of cages in cold weather or wearing gloves, breeders need
 ## PART 2 — FOR AI / DEVELOPERS
 
 ### Implementation & UX Guardrails
+- **Cold-Start Onboarding:** Lead `GettingStartedScreen` with a brief plain-English value summary plus a one-tap sample-rabbits explore shortcut alongside full barn setup, without requiring users to complete multiple steps just to preview the app.
 - **Core vs. Module Gating:** Never hide import/export, backups, `WipedStorageRecoveryModal`, or stability controls behind optional module toggles. Keep `GettingStartedScreen` and core herd/breeding/task/pedigree flows accessible by default.
 - **Fostering Data Integrity:** Separate `geneticDamId` (pedigree lineage) from foster/nursing assignment; design foster records so 1-to-1 doe kit counts can extend to multi-doe splits without schema breakage.
 - **Pedigree Print/HTML:** Keep `Print / HTML` non-blocking for incomplete records; surface missing optional fields as gentle, actionable links back to the animal editor.
