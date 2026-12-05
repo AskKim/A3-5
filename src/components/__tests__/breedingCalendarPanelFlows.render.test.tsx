@@ -39,7 +39,9 @@ vi.mock('../../app/ports/weatherForecast', () => ({
 }));
 
 const TODAY = todayDateIso();
-const [YEAR, MONTH] = TODAY.split('-').map(Number);
+const [YEAR, MONTH, TODAY_DAY] = TODAY.split('-').map(Number);
+const FORECAST_DAY_A = TODAY_DAY === 5 || TODAY_DAY === 6 ? 18 : 5;
+const FORECAST_DAY_B = FORECAST_DAY_A + 1;
 
 function dateOn(day: number): string {
   return `${YEAR}-${String(MONTH).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
@@ -153,7 +155,7 @@ function bundle(overrides: Partial<WeatherForecastBundle> = {}): WeatherForecast
     longitude: -72.9,
     days: [
       {
-        dateIso: dateOn(5),
+        dateIso: dateOn(FORECAST_DAY_A),
         tempMaxC: 10,
         tempMinC: 0,
         precipitationProbabilityMax: 40,
@@ -162,7 +164,7 @@ function bundle(overrides: Partial<WeatherForecastBundle> = {}): WeatherForecast
         iconEmoji: '☁️',
       },
       {
-        dateIso: dateOn(6),
+        dateIso: dateOn(FORECAST_DAY_B),
         tempMaxC: 20,
         tempMinC: 5,
         precipitationProbabilityMax: null,

@@ -14,7 +14,7 @@
  *
  * - `docs/archive/` holds historical snapshots and is never rewritten.
  * - a `forbiddenSubstrings` declaration inside the improvements registry must hold the literal
- *   names to forbid them; `verify:improvements` proves those declarations are still evaluated.
+ *   names to forbid them; `verify:decisions` proves those declarations are still evaluated.
  * - a line carrying the `naming-gate: allow` marker, for prose that genuinely needs the phrase as
  *   ordinary English. The marker is greppable on purpose, so every exemption is visible in review.
  *

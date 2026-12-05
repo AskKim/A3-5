@@ -88,11 +88,8 @@ jobs:
       - name: Run domain unit tests
         run: bun run test
 
-      - name: Verify App Improvements Registry
-        run: bun run verify:improvements
-
-      - name: Verify Prompt Registry & Changelog
-        run: bun run verify:prompts
+      - name: Verify Decision Ledger
+        run: bun run verify:decisions
 
       - name: Verify layer boundaries and engine typecheck
         run: |

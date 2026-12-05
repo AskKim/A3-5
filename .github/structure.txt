@@ -61,7 +61,7 @@ Pedigree/
 │   ├── audit-layers.ts                    <-- Three-layer import & pure-code ratchet (npm run verify:layers)
 │   ├── layer-allowlist.json               <-- Shrinking allowlist of legacy layer violations
 │   ├── rehearse-engine-extraction.ts      <-- Isolated temp-dir framework compilation check (npm run verify:extraction)
-│   ├── verify-improvements.ts             <-- Anti-drift invariant checker (npm run verify:improvements)
+│   ├── verify-decisions.ts                <-- Decision ledger & invariant gate (npm run verify:decisions)
 │   └── verify-naming.ts                   <-- Retired-brand spelling gate (npm run verify:naming)
 ├── src/                                   <-- MANDATORY WEB APP (React + Vite + TypeScript — NEVER convert away from React)
 │   ├── app/                               <-- Layer 3 composition root, PlatformBridgeContext, species/CSV wiring
