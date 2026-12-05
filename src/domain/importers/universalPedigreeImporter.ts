@@ -752,12 +752,74 @@ function parsePedigreeFiles(
   existingSnapshot: WorkspaceSnapshot,
   options: ImporterRunOptions
 ): PlatformImportPreview {
+
+  const archiveNames = inputs.map((i) => i.fileName);
+  const entries = extractVirtualEntries(inputs);
+  const state = createPedigreeImportState(existingSnapshot, options);
+
+  for (const entry of entries) {
+    if (entry.isMediaOrBinary) {
+      if (!entry.imageBytes) {
+        state.binaryUnsupportedNames.push(entry.baseName);
+      }
+      continue;
+    }
+
+    const text = entry.textContent || '';
+    const trimmed = text.trim();
+    if (!trimmed) {
+      state.warnings.push(`Skipped empty file "${entry.baseName}".`);
+      continue;
+    }
+
+    if (
+      entry.extension === 'htm' ||
+      entry.extension === 'html' ||
+      /<(?:html|table|tr|td)\b/i.test(trimmed.slice(0, 1200))
+    ) {
+      importHtmlPedigreeEntry(state, entry, text, trimmed, scope);
+      continue;
+    }
+
+    if (scope === 'evans-html') {
+      state.warnings.push(
+        `Skipped "${entry.baseName}": the Evans importer reads .HTM/.HTML pedigree charts only.`
+      );
+      continue;
+    }
+
+    if (entry.extension === 'json' || trimmed.startsWith('{') || trimmed.startsWith('[')) {
+      importJsonPedigreeEntry(state, entry, trimmed);
+      continue;
+    }
+
+    importCsvPedigreeEntryPass1(state, entry, text, options);
+  }
+
+  resolveCsvParentLinksPass2(state, options);
+  return buildPedigreeImportPreview(descriptor, state, existingSnapshot, archiveNames);
+}
+
+    interface PendingCsvParentRow {
+      entryPath: string;
+      rowNumber: number;
+      row: Record<string, string>;
+      resolution: CsvTableColumnResolution;
+      subject: Animal;
+      species: string;
+      breed: string;
+    }
+
+type PedigreeImportState = ReturnType<typeof createPedigreeImportState>;
+
+function createPedigreeImportState(
+  existingSnapshot: WorkspaceSnapshot,
+  options: ImporterRunOptions
+) {
     const ts = nowIsoUtc();
     const warnings: string[] = [];
-    const archiveNames = inputs.map((i) => i.fileName);
     const diagnostics: DetectedTableDiagnostic[] = [];
 
-    const entries = extractVirtualEntries(inputs);
     const workingSpeciesProfiles: SpeciesProfile[] = [...existingSnapshot.speciesProfiles];
     const newSpeciesProfiles: SpeciesProfile[] = [];
     const speciesDetectedSet = new Set<string>();
@@ -790,15 +852,6 @@ function parsePedigreeFiles(
     let parentLinksResolved = 0;
     let placeholderAncestorsCreated = 0;
 
-    interface PendingCsvParentRow {
-      entryPath: string;
-      rowNumber: number;
-      row: Record<string, string>;
-      resolution: CsvTableColumnResolution;
-      subject: Animal;
-      species: string;
-      breed: string;
-    }
     const pendingCsvParentRows: PendingCsvParentRow[] = [];
 
     const existingWorkspaceById = new Map<string, Animal>();
@@ -1017,316 +1070,344 @@ function parsePedigreeFiles(
 
     const binaryUnsupportedNames: string[] = [];
 
-    for (const entry of entries) {
-      if (entry.isMediaOrBinary) {
-        if (!entry.imageBytes) {
-          binaryUnsupportedNames.push(entry.baseName);
-        }
-        continue;
-      }
 
-      const text = entry.textContent || '';
-      const trimmed = text.trim();
-      if (!trimmed) {
-        warnings.push(`Skipped empty file "${entry.baseName}".`);
-        continue;
-      }
+  return {
+    ts,
+    warnings,
+    diagnostics,
+    workingSpeciesProfiles,
+    newSpeciesProfiles,
+    speciesDetectedSet,
+    ensureSpecies,
+    animalsById,
+    matchedExistingByAnimalId,
+    animalLookup,
+    resolvedRealAnimalIds,
+    registerToken,
+    csvTables,
+    unresolvedParentLinks,
+    get parentLinksResolved() { return parentLinksResolved; },
+    set parentLinksResolved(v: number) { parentLinksResolved = v; },
+    get placeholderAncestorsCreated() { return placeholderAncestorsCreated; },
+    set placeholderAncestorsCreated(v: number) { placeholderAncestorsCreated = v; },
+    pendingCsvParentRows,
+    findExistingWorkspaceParent,
+    resolveOrInsertAnimal,
+    linkParentSafe,
+    binaryUnsupportedNames,
+  };
+}
 
-      // 1. HTML / Evans `.HTM` pedigree
-      if (
-        entry.extension === 'htm' ||
-        entry.extension === 'html' ||
-        /<(?:html|table|tr|td)\b/i.test(trimmed.slice(0, 1200))
-      ) {
-        if (scope === 'tables') {
-          warnings.push(
-            `Skipped "${entry.baseName}": this importer reads spreadsheets and JSON, not Evans .HTM pedigrees.`
-          );
-          continue;
-        }
-        const sp = ensureSpecies(undefined, text, entry.baseName);
-        const res = parseEvansHtmlEntry(
-          entry,
-          sp.name,
-          (meta, seedHint, defaultBreed) =>
-            resolveOrInsertAnimal(sp.name, meta, seedHint, defaultBreed),
-          linkParentSafe
+function importHtmlPedigreeEntry(
+  state: PedigreeImportState,
+  entry: ReturnType<typeof extractVirtualEntries>[number],
+  text: string,
+  trimmed: string,
+  scope: PedigreeImportScope
+): void {
+  const { warnings, ensureSpecies, resolveOrInsertAnimal, linkParentSafe, diagnostics } = state;
+    if (scope === 'tables') {
+      warnings.push(
+        `Skipped "${entry.baseName}": this importer reads spreadsheets and JSON, not Evans .HTM pedigrees.`
+      );
+      return;
+    }
+    const sp = ensureSpecies(undefined, text, entry.baseName);
+    const res = parseEvansHtmlEntry(
+      entry,
+      sp.name,
+      (meta, seedHint, defaultBreed) =>
+        resolveOrInsertAnimal(sp.name, meta, seedHint, defaultBreed),
+      linkParentSafe
+    );
+    diagnostics.push({
+      archiveName: entry.archiveName,
+      entryPath: entry.entryPath,
+      classification: 'animals',
+      rowCount: res.animalsImported,
+      headers: ['Evans / HTML Pedigree Tree'],
+      matchedColumns: ['Evans / HTML Pedigree Tree'],
+      unmappedColumns: [],
+    });
+    if (res.animalsImported === 0) {
+      warnings.push(
+        `Could not locate an animal or pedigree table inside "${entry.baseName}". Verify it is an exported pedigree HTML page rather than a login/redirect page.`
+      );
+    }
+    return;
+  }
+
+function importJsonPedigreeEntry(
+  state: PedigreeImportState,
+  entry: ReturnType<typeof extractVirtualEntries>[number],
+  trimmed: string
+): void {
+  const { warnings, ensureSpecies, resolveOrInsertAnimal, linkParentSafe, diagnostics } = state;
+  try {
+    const parsed = JSON.parse(trimmed);
+    const sp = ensureSpecies(undefined, trimmed, entry.baseName);
+
+      const ingestTreeNode = (
+        node: unknown,
+        fallbackSex: BiologicalSex,
+        depth: number,
+        seed: string
+      ): Animal | null => {
+        if (depth > 8 || !node || typeof node !== 'object' || Array.isArray(node)) return null;
+        const obj = node as Record<string, unknown>;
+        const rawName = sanitizeSingleLineText(
+          obj.name ?? obj.animalName ?? obj.registeredName ?? obj.callName ?? '',
+          140
         );
-        diagnostics.push({
-          archiveName: entry.archiveName,
-          entryPath: entry.entryPath,
-          classification: 'animals',
-          rowCount: res.animalsImported,
-          headers: ['Evans / HTML Pedigree Tree'],
-          matchedColumns: ['Evans / HTML Pedigree Tree'],
-          unmappedColumns: [],
-        });
-        if (res.animalsImported === 0) {
-          warnings.push(
-            `Could not locate an animal or pedigree table inside "${entry.baseName}". Verify it is an exported pedigree HTML page rather than a login/redirect page.`
-          );
-        }
-        continue;
-      }
-
-      // The Evans importer reads `.HTM` pedigree charts only; tables would bypass their own module.
-      if (scope === 'evans-html') {
-        warnings.push(
-          `Skipped "${entry.baseName}": the Evans importer reads .HTM/.HTML pedigree charts only.`
+        const rawTag = sanitizeSingleLineText(
+          obj.tattoo ?? obj.earTag ?? obj.tag ?? obj.id ?? '',
+          60
         );
-        continue;
-      }
-
-      // 2. JSON (flat arrays or nested pedigree tree `{ name, sire: {...}, dam: {...} }`)
-      if (entry.extension === 'json' || trimmed.startsWith('{') || trimmed.startsWith('[')) {
-        try {
-          const parsed = JSON.parse(trimmed);
-          const sp = ensureSpecies(undefined, trimmed, entry.baseName);
-
-          const ingestTreeNode = (
-            node: unknown,
-            fallbackSex: BiologicalSex,
-            depth: number,
-            seed: string
-          ): Animal | null => {
-            if (depth > 8 || !node || typeof node !== 'object' || Array.isArray(node)) return null;
-            const obj = node as Record<string, unknown>;
-            const rawName = sanitizeSingleLineText(
-              obj.name ?? obj.animalName ?? obj.registeredName ?? obj.callName ?? '',
-              140
-            );
-            const rawTag = sanitizeSingleLineText(
-              obj.tattoo ?? obj.earTag ?? obj.tag ?? obj.id ?? '',
+        if (!rawName && !rawTag) return null;
+        const nodeSpecies = ensureSpecies(
+          typeof obj.species === 'string' ? obj.species : undefined,
+          rawName,
+          entry.baseName
+        ).name;
+        const animal = resolveOrInsertAnimal(
+          nodeSpecies,
+          {
+            name: rawName || rawTag,
+            tattoo: rawTag,
+            variety: sanitizeSingleLineText(obj.variety ?? obj.color ?? '', 100),
+            breed: sanitizeSingleLineText(obj.breed ?? '', 100),
+            weightGrams: parseFlexibleWeightToGrams(
+              obj.weight !== undefined ? String(obj.weight) : undefined,
+              typeof obj.weightUnit === 'string' ? obj.weightUnit : undefined
+            ),
+            birthDateIso: normalizeFlexibleDateIso(
+              String(obj.birthDateIso ?? obj.birthDate ?? obj.dob ?? '')
+            ),
+            registrationNumber: sanitizeSingleLineText(
+              obj.registrationNumber ?? obj.regNumber ?? obj.reg ?? '',
               60
-            );
-            if (!rawName && !rawTag) return null;
-            const nodeSpecies = ensureSpecies(
-              typeof obj.species === 'string' ? obj.species : undefined,
-              rawName,
-              entry.baseName
-            ).name;
-            const animal = resolveOrInsertAnimal(
-              nodeSpecies,
-              {
-                name: rawName || rawTag,
-                tattoo: rawTag,
-                variety: sanitizeSingleLineText(obj.variety ?? obj.color ?? '', 100),
-                breed: sanitizeSingleLineText(obj.breed ?? '', 100),
-                weightGrams: parseFlexibleWeightToGrams(
-                  obj.weight !== undefined ? String(obj.weight) : undefined,
-                  typeof obj.weightUnit === 'string' ? obj.weightUnit : undefined
-                ),
-                birthDateIso: normalizeFlexibleDateIso(
-                  String(obj.birthDateIso ?? obj.birthDate ?? obj.dob ?? '')
-                ),
-                registrationNumber: sanitizeSingleLineText(
-                  obj.registrationNumber ?? obj.regNumber ?? obj.reg ?? '',
-                  60
-                ),
-                grandChampionNumber: sanitizeSingleLineText(obj.grandChampionNumber ?? obj.gc ?? '', 60),
-                legsCount: Math.max(0, Number(obj.legsCount ?? obj.legs) || 0),
-                genotypeRaw: sanitizeSingleLineText(obj.genotypeRaw ?? obj.genotype ?? '', 120),
-                sex: normalizeSexLoose(
-                  typeof obj.sex === 'string' ? obj.sex : typeof obj.gender === 'string' ? obj.gender : '',
-                  fallbackSex
-                ),
-                notes: sanitizePlainText(obj.notes ?? '', 10_000),
-                isUnknown: false,
-              },
-              seed
-            );
-
-            if (obj.sire && typeof obj.sire === 'object') {
-              const sireNode = ingestTreeNode(obj.sire, 'Male', depth + 1, `${seed}-s`);
-              if (sireNode) linkParentSafe(animal, 'sire', sireNode);
-            }
-            if (obj.dam && typeof obj.dam === 'object') {
-              const damNode = ingestTreeNode(obj.dam, 'Female', depth + 1, `${seed}-d`);
-              if (damNode) linkParentSafe(animal, 'dam', damNode);
-            }
-            return animal;
-          };
-
-          const rootNodes: unknown[] = Array.isArray(parsed)
-            ? parsed
-            : Array.isArray((parsed as Record<string, unknown>).animals)
-            ? ((parsed as Record<string, unknown>).animals as unknown[])
-            : [parsed];
-
-          let jsonCount = 0;
-          rootNodes.forEach((n, idx) => {
-            if (ingestTreeNode(n, 'Unknown', 0, `${entry.entryPath}-${idx}`)) {
-              jsonCount++;
-            }
-          });
-          diagnostics.push({
-            archiveName: entry.archiveName,
-            entryPath: entry.entryPath,
-            classification: 'animals',
-            rowCount: jsonCount,
-            headers: ['JSON Pedigree'],
-            matchedColumns: ['JSON Pedigree'],
-            unmappedColumns: [],
-          });
-          if (jsonCount === 0) {
-            warnings.push(
-              `JSON file "${entry.baseName}" contained no recognizable animal or pedigree objects.`
-            );
-          }
-          void sp;
-          continue;
-        } catch {
-          // Reported via warnings array for malformed JSON import entry.
-          warnings.push(
-            `File "${entry.baseName}" could not be parsed as valid JSON (check for truncated download or stray text).`
-          );
-          continue;
-        }
-      }
-
-      // 3. Delimited spreadsheet (CSV / TSV / Pipe / Semicolon) — Pass 1: subject rows + column mapping
-      try {
-        const { headers, rows } = parseDelimitedTable(text);
-        if (headers.length === 0 || rows.length === 0) {
-          warnings.push(`Spreadsheet "${entry.baseName}" contained no data rows.`);
-          continue;
-        }
-
-        const resolution = resolveCsvColumnAssignments(
-          headers,
-          rows,
-          options.csvColumnMapping,
-          entry.entryPath
+            ),
+            grandChampionNumber: sanitizeSingleLineText(obj.grandChampionNumber ?? obj.gc ?? '', 60),
+            legsCount: Math.max(0, Number(obj.legsCount ?? obj.legs) || 0),
+            genotypeRaw: sanitizeSingleLineText(obj.genotypeRaw ?? obj.genotype ?? '', 120),
+            sex: normalizeSexLoose(
+              typeof obj.sex === 'string' ? obj.sex : typeof obj.gender === 'string' ? obj.gender : '',
+              fallbackSex
+            ),
+            notes: sanitizePlainText(obj.notes ?? '', 10_000),
+            isUnknown: false,
+          },
+          seed
         );
-        csvTables.push({
-          archiveName: entry.archiveName,
-          entryPath: entry.entryPath,
-          rowCount: rows.length,
-          columns: resolution.columns,
-        });
 
-        const pickField = (row: Record<string, string>, field: CsvTargetFieldKey): string => {
-          const matchedHeaders = resolution.headersByField.get(field);
-          if (!matchedHeaders || matchedHeaders.length === 0) return '';
-          for (const hdr of matchedHeaders) {
-            const val = (row[hdr] || '').trim();
-            if (val) return val;
-          }
-          return '';
-        };
+        if (obj.sire && typeof obj.sire === 'object') {
+          const sireNode = ingestTreeNode(obj.sire, 'Male', depth + 1, `${seed}-s`);
+          if (sireNode) linkParentSafe(animal, 'sire', sireNode);
+        }
+        if (obj.dam && typeof obj.dam === 'object') {
+          const damNode = ingestTreeNode(obj.dam, 'Female', depth + 1, `${seed}-d`);
+          if (damNode) linkParentSafe(animal, 'dam', damNode);
+        }
+        return animal;
+      };
 
-        rows.forEach((row, rIdx) => {
-          const spRaw = pickField(row, 'species');
-          const sp = ensureSpecies(spRaw, headers.join(' '), entry.baseName);
+      const rootNodes: unknown[] = Array.isArray(parsed)
+        ? parsed
+        : Array.isArray((parsed as Record<string, unknown>).animals)
+        ? ((parsed as Record<string, unknown>).animals as unknown[])
+        : [parsed];
 
-          const name = pickField(row, 'name');
-          const tattoo = pickField(row, 'tattoo');
-          if (!name && !tattoo) return;
-
-          const breed = pickField(row, 'breed');
-          const variety = pickField(row, 'variety');
-          const sex = normalizeSexLoose(pickField(row, 'sex'));
-          const birthDateIso = normalizeFlexibleDateIso(pickField(row, 'birthDateIso'));
-          const wtUnit = pickField(row, 'weightUnit');
-          // The app's own export writes both the human `Weight` ("10 lb 4 oz") and the exact
-          // `Weight_Grams` the record stores; reading the rounded display text back would move the
-          // weight by a gram or two on every round trip, so the exact column wins when it is there.
-          const gramsCell = pickField(row, 'weightGrams');
-          const weightGrams = gramsCell
-            ? parseFlexibleWeightToGrams(gramsCell, 'g')
-            : parseFlexibleWeightToGrams(pickField(row, 'weight'), wtUnit);
-          const regNum = pickField(row, 'registrationNumber');
-          const gcNum = pickField(row, 'grandChampionNumber');
-          const legs = Math.max(0, Number(pickField(row, 'legsCount')) || 0);
-          const genotypeRaw = pickField(row, 'genotypeRaw');
-          const rawStatus = pickField(row, 'status');
-          const status = rawStatus ? normalizeAnimalStatus(rawStatus) : 'Active';
-          const rufusRaw = pickField(row, 'rufusLevel');
-          const rufusLevel = rufusRaw ? normalizeRufusLevel(rufusRaw) : undefined;
-          const ownershipRaw = pickField(row, 'ownershipType');
-          const ownershipType = ownershipRaw ? normalizeOwnershipType(ownershipRaw, 'Owned') : undefined;
-          const archivedCell = parseBooleanCell(pickField(row, 'archived'));
-          const needsAttention = parseBooleanCell(pickField(row, 'needsAttention'));
-          const culled = parseBooleanCell(pickField(row, 'culled'));
-          const cullDateIso = normalizeFlexibleDateIso(pickField(row, 'cullDateIso'));
-          const cullReason = sanitizeSingleLineText(pickField(row, 'cullReason'), 200);
-          const soldDateIso = normalizeFlexibleDateIso(pickField(row, 'soldDateIso'));
-          const salePriceCents = parseCurrencyToCents(pickField(row, 'salePriceCents'));
-          const buyerName = sanitizeSingleLineText(pickField(row, 'buyerName'), 140);
-          const deceasedDateIso = normalizeFlexibleDateIso(pickField(row, 'deceasedDateIso'));
-          const deathCause = sanitizeSingleLineText(pickField(row, 'deathCause'), 200);
-          const cageLocation = sanitizeSingleLineText(pickField(row, 'cageLocation'), 100);
-          const breederName = sanitizeSingleLineText(pickField(row, 'breederName'), 140);
-          const ownerName = sanitizeSingleLineText(pickField(row, 'ownerName'), 140);
-          const notes = pickField(row, 'notes');
-
-          const subject = resolveOrInsertAnimal(
-            sp.name,
-            {
-              name: name || tattoo,
-              tattoo,
-              variety,
-              breed,
-              weightGrams,
-              birthDateIso,
-              registrationNumber: regNum,
-              grandChampionNumber: gcNum,
-              legsCount: legs,
-              genotypeRaw,
-              sex,
-              status,
-              archived: archivedCell ?? isAnimalArchived({ status }),
-              cageLocation,
-              breederName,
-              ownerName,
-              notes,
-              rufusLevel,
-              needsAttention,
-              ownershipType,
-              culled,
-              cullDateIso,
-              cullReason,
-              soldDateIso,
-              salePriceCents,
-              buyerName,
-              deceasedDateIso,
-              deathCause,
-              isUnknown: false,
-            },
-            `${entry.entryPath}-r${rIdx}`,
-            '',
-            true
-          );
-
-          pendingCsvParentRows.push({
-            entryPath: entry.entryPath,
-            rowNumber: rIdx + 1,
-            row,
-            resolution,
-            subject,
-            species: sp.name,
-            breed,
-          });
-        });
-
-        diagnostics.push({
-          archiveName: entry.archiveName,
-          entryPath: entry.entryPath,
-          classification: 'animals',
-          rowCount: rows.length,
-          headers,
-          matchedColumns: resolution.matchedColumns,
-          unmappedColumns: resolution.unmappedColumns,
-        });
-      } catch (tableErr) {
-        // Reported via warnings array for malformed table import entry.
+      let jsonCount = 0;
+      rootNodes.forEach((n, idx) => {
+        if (ingestTreeNode(n, 'Unknown', 0, `${entry.entryPath}-${idx}`)) {
+          jsonCount++;
+        }
+      });
+      diagnostics.push({
+        archiveName: entry.archiveName,
+        entryPath: entry.entryPath,
+        classification: 'animals',
+        rowCount: jsonCount,
+        headers: ['JSON Pedigree'],
+        matchedColumns: ['JSON Pedigree'],
+        unmappedColumns: [],
+      });
+      if (jsonCount === 0) {
         warnings.push(
-          `Could not parse "${entry.baseName}": ${tableErr instanceof Error ? tableErr.message : 'Invalid file format.'}`
+          `JSON file "${entry.baseName}" contained no recognizable animal or pedigree objects.`
         );
       }
+      void sp;
+      return;
+    } catch {
+      // Reported via warnings array for malformed JSON import entry.
+      warnings.push(
+        `File "${entry.baseName}" could not be parsed as valid JSON (check for truncated download or stray text).`
+      );
+      return;
+    }
+}
+
+function importCsvPedigreeEntryPass1(
+  state: PedigreeImportState,
+  entry: ReturnType<typeof extractVirtualEntries>[number],
+  text: string,
+  options: ImporterRunOptions
+): void {
+  const {
+    warnings, ensureSpecies, resolveOrInsertAnimal, pendingCsvParentRows,
+    csvTables, diagnostics,
+  } = state;
+  try {
+    const { headers, rows } = parseDelimitedTable(text);
+    if (headers.length === 0 || rows.length === 0) {
+      warnings.push(`Spreadsheet "${entry.baseName}" contained no data rows.`);
+      return;
     }
 
-    // Pass 2: Resolve CSV Sire/Dam & multi-gen ancestor links after all subject rows are indexed
+    const resolution = resolveCsvColumnAssignments(
+      headers,
+      rows,
+      options.csvColumnMapping,
+      entry.entryPath
+    );
+    csvTables.push({
+      archiveName: entry.archiveName,
+      entryPath: entry.entryPath,
+      rowCount: rows.length,
+      columns: resolution.columns,
+    });
+
+    const pickField = (row: Record<string, string>, field: CsvTargetFieldKey): string => {
+      const matchedHeaders = resolution.headersByField.get(field);
+      if (!matchedHeaders || matchedHeaders.length === 0) return '';
+      for (const hdr of matchedHeaders) {
+        const val = (row[hdr] || '').trim();
+        if (val) return val;
+      }
+      return '';
+    };
+
+    rows.forEach((row, rIdx) => {
+      const spRaw = pickField(row, 'species');
+      const sp = ensureSpecies(spRaw, headers.join(' '), entry.baseName);
+
+      const name = pickField(row, 'name');
+      const tattoo = pickField(row, 'tattoo');
+      if (!name && !tattoo) return;
+
+      const breed = pickField(row, 'breed');
+      const variety = pickField(row, 'variety');
+      const sex = normalizeSexLoose(pickField(row, 'sex'));
+      const birthDateIso = normalizeFlexibleDateIso(pickField(row, 'birthDateIso'));
+      const wtUnit = pickField(row, 'weightUnit');
+      // The app's own export writes both the human `Weight` ("10 lb 4 oz") and the exact
+      // `Weight_Grams` the record stores; reading the rounded display text back would move the
+      // weight by a gram or two on every round trip, so the exact column wins when it is there.
+      const gramsCell = pickField(row, 'weightGrams');
+      const weightGrams = gramsCell
+        ? parseFlexibleWeightToGrams(gramsCell, 'g')
+        : parseFlexibleWeightToGrams(pickField(row, 'weight'), wtUnit);
+      const regNum = pickField(row, 'registrationNumber');
+      const gcNum = pickField(row, 'grandChampionNumber');
+      const legs = Math.max(0, Number(pickField(row, 'legsCount')) || 0);
+      const genotypeRaw = pickField(row, 'genotypeRaw');
+      const rawStatus = pickField(row, 'status');
+      const status = rawStatus ? normalizeAnimalStatus(rawStatus) : 'Active';
+      const rufusRaw = pickField(row, 'rufusLevel');
+      const rufusLevel = rufusRaw ? normalizeRufusLevel(rufusRaw) : undefined;
+      const ownershipRaw = pickField(row, 'ownershipType');
+      const ownershipType = ownershipRaw ? normalizeOwnershipType(ownershipRaw, 'Owned') : undefined;
+      const archivedCell = parseBooleanCell(pickField(row, 'archived'));
+      const needsAttention = parseBooleanCell(pickField(row, 'needsAttention'));
+      const culled = parseBooleanCell(pickField(row, 'culled'));
+      const cullDateIso = normalizeFlexibleDateIso(pickField(row, 'cullDateIso'));
+      const cullReason = sanitizeSingleLineText(pickField(row, 'cullReason'), 200);
+      const soldDateIso = normalizeFlexibleDateIso(pickField(row, 'soldDateIso'));
+      const salePriceCents = parseCurrencyToCents(pickField(row, 'salePriceCents'));
+      const buyerName = sanitizeSingleLineText(pickField(row, 'buyerName'), 140);
+      const deceasedDateIso = normalizeFlexibleDateIso(pickField(row, 'deceasedDateIso'));
+      const deathCause = sanitizeSingleLineText(pickField(row, 'deathCause'), 200);
+      const cageLocation = sanitizeSingleLineText(pickField(row, 'cageLocation'), 100);
+      const breederName = sanitizeSingleLineText(pickField(row, 'breederName'), 140);
+      const ownerName = sanitizeSingleLineText(pickField(row, 'ownerName'), 140);
+      const notes = pickField(row, 'notes');
+
+      const subject = resolveOrInsertAnimal(
+        sp.name,
+        {
+          name: name || tattoo,
+          tattoo,
+          variety,
+          breed,
+          weightGrams,
+          birthDateIso,
+          registrationNumber: regNum,
+          grandChampionNumber: gcNum,
+          legsCount: legs,
+          genotypeRaw,
+          sex,
+          status,
+          archived: archivedCell ?? isAnimalArchived({ status }),
+          cageLocation,
+          breederName,
+          ownerName,
+          notes,
+          rufusLevel,
+          needsAttention,
+          ownershipType,
+          culled,
+          cullDateIso,
+          cullReason,
+          soldDateIso,
+          salePriceCents,
+          buyerName,
+          deceasedDateIso,
+          deathCause,
+          isUnknown: false,
+        },
+        `${entry.entryPath}-r${rIdx}`,
+        '',
+        true
+      );
+
+      pendingCsvParentRows.push({
+        entryPath: entry.entryPath,
+        rowNumber: rIdx + 1,
+        row,
+        resolution,
+        subject,
+        species: sp.name,
+        breed,
+      });
+    });
+
+    diagnostics.push({
+      archiveName: entry.archiveName,
+      entryPath: entry.entryPath,
+      classification: 'animals',
+      rowCount: rows.length,
+      headers,
+      matchedColumns: resolution.matchedColumns,
+      unmappedColumns: resolution.unmappedColumns,
+    });
+  } catch (tableErr) {
+    // Reported via warnings array for malformed table import entry.
+    warnings.push(
+      `Could not parse "${entry.baseName}": ${tableErr instanceof Error ? tableErr.message : 'Invalid file format.'}`
+    );
+  }
+}
+
+function resolveCsvParentLinksPass2(
+  state: PedigreeImportState,
+  options: ImporterRunOptions
+): void {
+  const {
+    pendingCsvParentRows, animalsById, animalLookup, resolvedRealAnimalIds,
+    registerToken, findExistingWorkspaceParent, resolveOrInsertAnimal,
+    unresolvedParentLinks, linkParentSafe,
+  } = state;
     const createPlaceholdersForUnlinked = options.createPlaceholderAncestorsForUnlinked !== false;
     for (const item of pendingCsvParentRows) {
       const pickItemField = (field: CsvTargetFieldKey): string => {
@@ -1414,7 +1495,7 @@ function parsePedigreeFiles(
                   false
                 );
             if (animalsById.size > alreadyCount) {
-              placeholderAncestorsCreated++;
+              state.placeholderAncestorsCreated++;
             }
             if (placeholderAnimal) {
               registerToken(item.species, rawAncRef, placeholderAnimal.id);
@@ -1451,6 +1532,20 @@ function parsePedigreeFiles(
       }
     }
 
+}
+
+function buildPedigreeImportPreview(
+  descriptor: { readonly id: string; readonly name: string },
+  state: PedigreeImportState,
+  existingSnapshot: WorkspaceSnapshot,
+  archiveNames: string[]
+): PlatformImportPreview {
+  const {
+    binaryUnsupportedNames, warnings, animalsById, matchedExistingByAnimalId,
+    workingSpeciesProfiles, diagnostics, parentLinksResolved,
+    speciesDetectedSet, newSpeciesProfiles, placeholderAncestorsCreated,
+    csvTables, unresolvedParentLinks,
+  } = state;
     if (binaryUnsupportedNames.length > 0) {
       const sample = binaryUnsupportedNames.slice(0, 4).join(', ');
       warnings.push(
@@ -1527,6 +1622,7 @@ function parsePedigreeFiles(
       unresolvedParentLinks,
       schemaDiagnosticReport: reportLines.join('\n'),
     };
+
 }
 
 /**
