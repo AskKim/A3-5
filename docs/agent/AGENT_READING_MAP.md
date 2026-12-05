@@ -41,12 +41,12 @@ table is generated too, so its byte figures cannot drift.
 | [`GEMINI.md`](../../GEMINI.md) | Generated delta: handoff and plan protocol | 3,901 |
 | `FREEBUFF.md` | Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded); generated delta only | 4,651 |
 | `.cursor/rules/project.mdc` | Cursor; generated delta only | 930 |
-| `CLAUDE.md` | Claude Code; generated digest + delta | 3,120 |
-| `.github/copilot-instructions.md` | GitHub Copilot; generated digest + delta | 3,305 |
-| `.windsurfrules` | Windsurf; generated digest + delta | 3,002 |
-| `.clinerules` | Cline; generated digest + delta | 2,914 |
-| `.roorules` | Roo Code (older releases); generated digest + delta | 3,039 |
-| `.roo/rules/project.md` | Roo Code (current releases; byte-identical twin); generated digest + delta | 3,039 |
+| `CLAUDE.md` | Claude Code; generated digest + delta | 3,161 |
+| `.github/copilot-instructions.md` | GitHub Copilot; generated digest + delta | 3,346 |
+| `.windsurfrules` | Windsurf; generated digest + delta | 3,043 |
+| `.clinerules` | Cline; generated digest + delta | 2,955 |
+| `.roorules` | Roo Code (older releases); generated digest + delta | 3,080 |
+| `.roo/rules/project.md` | Roo Code (current releases; byte-identical twin); generated digest + delta | 3,080 |
 | Aider `read:` list | Both rule files together | 25,824 |
 
 The per-request cost of the three-file route (`AGENTS.md` + `GEMINI.md` + `prompts/master_system_prompt.md`) is **39,300 B**; `AGENTS.md` alone must stay under 24,000 B.

@@ -10,10 +10,10 @@ One screen of non-negotiables for assistants that do not auto-load `AGENTS.md`.
 ## PART 2 — FOR AI / DEVELOPERS
 
 - **Canonical:** `AGENTS.md` wins; run `npm run rules:load` before the first edit.
-- **Reply shape:** `ALIGNED`, `NOW:`, `PLANS: mine=<topic|none> held=<n> open=<n>`, `EXISTING INCOMPLETE: …`, `STATUS: <≤45 chars>`; end with `Need from you: …`.
+- **Reply shape:** `ALIGNED`, `NOW:`, `PLANS: mine=<topic|none> held=<n> open=<n>`, `EXISTING INCOMPLETE: …`, `STATUS: <≤45 chars>`; end with `Need from you: …`. Blank line before `Verified:`, `Landed:` and `Need from you:`.
 - **Stack:** the PWA stays React + Vite + TypeScript — never convert it; `android-wrapper/` is a thin WebView shell.
 - **Layers:** `@engine/*` (no domain terms) → `@features/*` (no sibling imports) → `@domain/*` (zero DOM) → `@app/*` composes.
-- **Safety:** never `as any`, `@ts-ignore` or `@ts-expect-error`; protect the `BOOT_ENTRY_LOCK_CHECKSUMS` boot files — never edit them.
+- **Safety:** never `as any`, `@ts-ignore` or `@ts-expect-error`; never edit the `BOOT_ENTRY_LOCK_CHECKSUMS` files.
 - **Verify:** `npm run verify` (each half names the half it did not run) plus `npm run build`; a settled cross-cutting choice becomes a `soft`/`rule`/`gated` row in `docs/decisions/decisions.json` (`verify:decisions`), a prompt edit goes in `src/domain/promptRegistry.ts`, and no ledger is hand-edited.
 - **Landing Authority:** any agent may commit, push and merge to `main` once gates pass — merge `origin/main`, never force-push; gate row on the landed tip; `npm run handoff:sync` at each block boundary.
 - **Live hosting:** never touch `release`, `deploy-pages.yml` or the Pages source; tags (`git tag`, **Run workflow**) are the owner's.

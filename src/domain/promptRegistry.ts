@@ -1441,7 +1441,7 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     intent:
       'Run 6 scored 89/100 and its own report proved the ruler was short in three places. It measured `AGENTS.md` at 36,679 B while the file it tells every agent to read first orders two more (63,000+ B before the first edit); it never opened `docs/agent/AGENT_READING_MAP.md`, whose nine byte figures were stale by up to 540 B and which nothing gates; and it never checked that a `Last-Edited` header is true — `AGENTS.md` and the master prompt claimed 2026-12-01 while their last commits landed 2026-12-02. A prompt that cannot see the page every session is told to read is auditing the tree it was shown, not the tree agents load.',
     changeSummary:
-      'Adds rules 29–31: transitive first-read cost (a carrier that orders another read owns its bytes in the per-request total, with a HIGH when the obligate set alone is over `AGENTS_BUDGET_BYTES`), navigation truth (every route page resolves its paths and re-measures its byte claims, and a carrier missing from a route that claims to list every carrier is a warning), and header-stamp truth (`Last-Edited` compared with `git log -1 --format=%cs`). The scope gains the `docs/agent/` route pages as inputs, the report header names prompt v5, `SCOPE` gains a route-doc re-measure count, and the score table keeps its nine weights so the total stays comparable with earlier runs; rules 29–31 score inside context cost, citation integrity and canonical clarity. The companion readme records the same three defects.',
+      'Adds rules 29–31: transitive first-read cost (a carrier that orders another read owns its bytes in the per-request total, with a HIGH when the obligate set alone is over `AGENTS_BUDGET_BYTES`), navigation truth (every route page resolves its paths and re-measures its byte claims, and a carrier missing from a route that claims to list every carrier is a warning), and header-stamp truth (`Last-Edited` compared with `git log -1 --format=%cs`). The scope gains the `docs/agent/` route pages as inputs, the report header names the prompt version it ran (v5 at the time; PRM-039 moved it to v6), `SCOPE` gains a route-doc re-measure count, and the score table keeps its nine weights so the total stays comparable with earlier runs; rules 29–31 score inside context cost, citation integrity and canonical clarity. The companion readme records the same three defects.',
     trackedFiles: [
       'prompts/preflight/uni/run/agent-optimization-audit.md',
       'prompts/preflight/uni/run/read/agent-optimization-audit-readme.md',
@@ -1457,7 +1457,7 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
           'Transitive first-read cost',
           'Navigation truth',
           'Header-stamp truth',
-          'prompt v5',
+          'prompt v6',
           'route docs re-measured',
         ],
         rationale:
@@ -1890,6 +1890,53 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     ],
     decidedOn: '2026-12-04',
     version: '2026-12-04a',
+    commitShaOrTag: 'working-tree',
+    status: 'active',
+  },
+  {
+    id: 'PRM-039',
+    promptFile: 'prompts/preflight/uni/run/agent-optimization-audit.md',
+    title: 'Agent Optimization Audit — Measured Loading Parity And Generated-Carrier Parity',
+    category: 'architecture-audit',
+    lifecycle: 'active',
+    lastEdited: '2026-12-04',
+    intent:
+      'One day after run 6 scored the tree 89/100, the repository restructured the very surface that run audited: nine of the ten carriers became renders of `CORE_DIGEST.md` plus one page per platform, the budget dropped from 40 KiB to a decimal 24,000 B, the improvement registry the prompt cited was retired, and the platform behaviour v5 could only infer had been measured in two runs. A v5 audit would have scored a tree that no longer exists and cited a ledger that no longer resolves.',
+    changeSummary:
+      'Adds rules 32 (measured loading parity: the 24,000-byte decimal per-file cap, the whole-line cut that erases an over-long line, the aggregate demotion between 54,925 B and 69,599 B, no `@` expansion, a per-turn rebuild on Antigravity and a once-per-session read on AI Studio, sourced from `docs/agent/PLATFORM_RULES_FINDINGS.md`) and 33 (generated-carrier parity: every carrier but `AGENTS.md` and the master prompt matches its render, and a protocol that lives only in `AGENTS.md` never reaches the platforms the digest feeds). Rule 6 now reads the gate\'s `24_000` and uses 54,925 B as the platform-pair ceiling instead of remembering 40 KiB. The scope gains the generator sources, `FREEBUFF.md`, `.roo/rules/project.md`, `.cursor/rules/project.mdc` and `docs/decisions/decisions.json`, and drops `IMPROVEMENTS.md`. §1 permits `npm run regen:agent-config -- --check` as a third read-only command, the matrix is stated as ten carriers plus the digest, and the report header names prompt v6.',
+    trackedFiles: [
+      'prompts/preflight/uni/run/agent-optimization-audit.md',
+      'prompts/preflight/uni/run/read/agent-optimization-audit-readme.md',
+      'docs/agent/CORE_DIGEST.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/preflight/uni/run/agent-optimization-audit.md',
+        requiredSubstrings: [
+          'Measured loading parity',
+          'Generated-carrier parity',
+          'regen:agent-config -- --check',
+          'prompt v6',
+        ],
+        rationale:
+          'Each pins a fact the restructure created and v5 would have got wrong: the measured cap shape, the render that silently reverts a hand-edit, the check that proves it, and the header that tells a reader which ruler produced the score.',
+      },
+      {
+        filePath: 'prompts/preflight/uni/run/read/agent-optimization-audit-readme.md',
+        requiredSubstrings: ['v6 additions', 'measured loading parity'],
+        rationale:
+          'The readme is read before the prompt; if it still lists eight root files and 40 KB, the administration of this step has drifted from the tree it audits.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore rules 32–33 and the readme\'s v6 bullet from this entry; both were written against measured behaviour, not vendor documentation.',
+      'Keep `npm run regen:agent-config -- --check` in §1. A parity rule with no way to run the render is an opinion about generation.',
+      'Keep the digest clause `Leave a blank line before`; it is the only place the spacing rule reaches the nine generated carriers.',
+    ],
+    decidedOn: '2026-12-04',
+    version: '2026-12-04b',
     commitShaOrTag: 'working-tree',
     status: 'active',
   },
