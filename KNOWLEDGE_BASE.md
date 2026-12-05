@@ -936,9 +936,11 @@ changelog for the code and the `releaseNotes`/`status.json` contracts. `upgradeG
 evaluates `revokedVersions`, a schema delta of 2+ (pre-upgrade backup required) and a safe-harbour
 floor against uncached `version.json`/`status.json`, and returns a decision rather than performing one.
 
-**Runtime requirement.** The repository runs on **Node 24** (`.nvmrc` 24, `engines.node >= 24`); CI
-installs 24.x. `verify:sweep-hygiene` warns, and `preflight-run-context` reports, when the running Node
-is a different major — a green run on Node 26 is not the runtime that ships. Install is `npm ci` from
+**Runtime requirement.** The repository runs on **Node 22** (`.nvmrc` `22`, `engines.node >= 22`); CI
+installs `22.x`. Keeping both declarations major-only, with no `engine-strict=true` in `.npmrc`, keeps
+platforms on varied `22.x` minors compatible; `verify:sweep-hygiene` fails a minor/patch pin in either
+file or `engine-strict=true`, and warns when the running Node is a different major — a green run on
+Node 26 is not the runtime that ships. Install is `npm ci` from
 the committed lockfile; `prepare` installs the git hooks that keep rendered ledgers in step.
 
 ---
@@ -968,7 +970,7 @@ explains every gate in one table. This chapter explains how the pieces fit and w
 ### PART 2 — FOR AI / DEVELOPERS
 
 **Install and run.** `npm ci` (lockfile is the contract), `npm run prepare` (git hooks), `npm run dev`
-(`0.0.0.0:3000`). Node 24 is the supported runtime. `npm run verify` is two commands:
+(`0.0.0.0:3000`). Node 22 is the supported runtime. `npm run verify` is two commands:
 `verify:gates` (typecheck + invariants, ~20 s) then `verify:coverage` (whole suite + floors, measured
 138–265 s on this tree). Neither half alone is a full pass; each prints the half it did not run.
 `npm run build`, `verify:chunks`, `verify:hidden-omission`, `verify:reflow-browser` and
@@ -1314,10 +1316,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 32 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 33 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-05 | The supported runtime is Node 22 declared major-only in .nvmrc (22) and package.json#engines.node (>=22) with @types/node ^22 and no engine-strict=true in .npmrc, so platforms on slightly different 22.x minors stay compatible while CI resolves the latest 22.x. |
 | 2026-12-05 | The single-writer Merge Train owns merged-tree verify:gates execution (parallelized from scripts/gates.json); queue-* and failed-* branches skip redundant push CI, .githooks/pre-push only blocks direct main pushes and conflict markers, and handoff:sync skips pre-merge:check unless --check-main is passed. |
 | 2026-12-04 | The handoff protocol and the carrier files keep the pins that verify:agent-config does not already check: pushback, owner-only releases and tags, the sync-by-merge wording, the PLAN opener block and the runner-specific Freebuff paragraphs. |
 | 2026-12-04 | Each PreFlight audit prompt keeps its section headings and verdict vocabulary, and its report template keeps Unresolved plus the machine-readable severity and attribution lines. |
@@ -1329,7 +1332,6 @@ usually a scar.
 | 2026-12-04 | Settled cross-cutting choices are logged as soft, rule or gated rows in docs/decisions/decisions.json, a build-excluded ledger checked by npm run verify:decisions. |
 | 2026-12-04 | A finished run reports verification as one verdict line, and an agent pushes back in one or two sentences when a request rests on a wrong premise or weakens a gate. |
 | 2026-12-04 | A module switched to hidden leaves the release build through the omit-hidden plugins, while its source, suite and dev server still include it. |
-| 2026-12-04 | TypeScript errors are fixed at the root type; as any, @ts-ignore and @ts-expect-error are never used to silence the compiler. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 
@@ -1365,8 +1367,8 @@ in a real browser, not every interaction. The checks that need those environment
 
 ### PART 2 — FOR AI / DEVELOPERS
 
-**Environment.** The image ships Node 24.22.1, the runtime `.nvmrc` (24) and `engines.node` (`>= 24`)
-now name. This pass measured on Node **26.14.0**, the major CI then installed, put first on `PATH`, so the
+**Environment.** The image ships Node 24.22.1, while the runtime `.nvmrc` (22) and `engines.node` (`>= 22`)
+now name Node 22 — the declared major moved from 24 to 22 after this pass. This pass measured on Node **26.14.0**, the major CI then installed, put first on `PATH`, so the
 typecheck, build and gates ran on the runtime CI then used. `npm ci` installed 438 packages from the
 committed lockfile and ran the `prepare` hook (git merge mechanics). Two install scripts
 (`esbuild`, `tesseract.js`'s donation notice) were reported as not allow-listed by the environment's

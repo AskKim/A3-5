@@ -682,6 +682,25 @@
       "status": "active",
       "where": "docs/agent/LANDING_WINDOW.md",
       "gate": "verify:gates"
+    },
+    {
+      "id": "2026-12-05-node-22-major-only-pin",
+      "decidedOn": "2026-12-05",
+      "decision": "The supported runtime is Node 22 declared major-only in .nvmrc (22) and package.json#engines.node (>=22) with @types/node ^22 and no engine-strict=true in .npmrc, so platforms on slightly different 22.x minors stay compatible while CI resolves the latest 22.x.",
+      "why": "Pinning a minor or patch version in .nvmrc or engines.node, or enabling engine-strict, breaks agent sandboxes and developer machines running nearby 22.x releases while adding no CI safety beyond setup-node resolving 22.x.",
+      "level": "gated",
+      "status": "active",
+      "where": ".nvmrc",
+      "gate": "verify:sweep-hygiene",
+      "invariants": [
+        { "filePath": ".nvmrc", "requiredSubstrings": ["22"] },
+        { "filePath": "package.json", "requiredSubstrings": ["\"node\": \">=22\""] },
+        {
+          "filePath": ".npmrc",
+          "requiredSubstrings": ["legacy-peer-deps=true"],
+          "forbiddenSubstrings": ["engine-strict=true"]
+        }
+      ]
     }
   ]
 }
