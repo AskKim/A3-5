@@ -126,6 +126,7 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
           });
         }
       } catch {
+        // Fallback: missing or unreadable live manifest uses bundled corpus.
         setManifest(bundled);
         setSourceOrigin('bundled');
         const { active, archived } = partitionPromptsByStatus(bundled.entries);

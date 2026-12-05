@@ -331,6 +331,7 @@ export function AnimalEditorModal({
           const opt = await getImageOptimizerPort().optimizeImageFile(file, activePreset.id);
           next.push(opt);
         } catch (err) {
+          // Recorded in failures list surfaced to user after batch completes.
           failures.push(
             err instanceof Error ? err.message : `Could not decode "${file.name}"`
           );
@@ -708,6 +709,7 @@ export function AnimalEditorModal({
           stagedPhotos.length > 0 ? stagedPhotos : undefined
         );
       } catch (err) {
+        // Surfaces concurrent-edit conflict or save error in modal UI.
         if (err instanceof ConcurrentEditConflictError) {
           setConcurrentConflict({
             conflictingFields: err.conflictingFields,

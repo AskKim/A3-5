@@ -719,6 +719,7 @@ function openLogsIdbNamed(dbName: string): Promise<IDBDatabase> {
             store.createIndex('timestampMs', 'timestampMs', { unique: false });
           }
         } catch (upgradeErr) {
+          // Recorded via triggerIndexedDbOpfsDump and finishReject.
           triggerIndexedDbOpfsDump(
             dbName,
             'Diagnostics IndexedDB schema upgrade failed'
@@ -760,6 +761,7 @@ function openLogsIdbNamed(dbName: string): Promise<IDBDatabase> {
         reject(err);
       };
     } catch (err) {
+      // Propagates IDB open error via finishReject when not already settled.
       if (!settled) {
         settled = true;
         clearTimeout(timer);

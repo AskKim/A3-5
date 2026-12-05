@@ -226,6 +226,7 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                                 );
                               }
                             } catch (err) {
+                              // Surfaced to user via setPreUpgradeFeedback.
                               setPreUpgradeFeedback(
                                 err instanceof Error
                                   ? err.message

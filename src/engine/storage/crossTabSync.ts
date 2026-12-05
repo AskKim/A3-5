@@ -146,6 +146,7 @@ export function withCrossTabLock<T>(
             }
           );
         } catch (syncErr) {
+          // Rejects when callback ran or timed out; else falls through to local fallback.
           if (callbackEntered || timedOutFallback) {
             finishReject(syncErr);
             return;

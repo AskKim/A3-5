@@ -130,6 +130,7 @@ export function useHubImportActions({
           }.`
         );
       } catch (err: unknown) {
+        // Surfaced to user via setSyncError.
         if (err instanceof EncryptedSyncPassphraseError) {
           setSyncError(err.message);
         } else {
@@ -390,6 +391,7 @@ export function useHubImportActions({
           warnings: artifact.warnings,
         });
       } catch (err: unknown) {
+        // Surfaced to user via setExporterError.
         setExporterError(
           err instanceof Error ? err.message : `Could not export ${descriptor.name}.`
         );

@@ -96,6 +96,7 @@ export function WipedStorageRecoveryModal({
     try {
       await onRestoreLatestOpfs();
     } catch (err: unknown) {
+      // Surfaced to user via setErrorMsg.
       setErrorMsg(err instanceof Error ? err.message : 'Could not restore OPFS backup.');
     } finally {
       setBusyAction(null);
@@ -109,6 +110,7 @@ export function WipedStorageRecoveryModal({
     try {
       await onRestoreRollingBackup(key);
     } catch (err: unknown) {
+      // Surfaced to user via setErrorMsg.
       setErrorMsg(
         err instanceof Error ? err.message : 'Could not restore rolling snapshot backup.'
       );
@@ -124,6 +126,7 @@ export function WipedStorageRecoveryModal({
     try {
       await onRestoreArchivedBundle(archiveKey);
     } catch (err: unknown) {
+      // Surfaced to user via setErrorMsg.
       setErrorMsg(err instanceof Error ? err.message : 'Could not restore archived herd bundle.');
     } finally {
       setBusyAction(null);
@@ -163,6 +166,7 @@ export function WipedStorageRecoveryModal({
         setErrorMsg('Please choose a .JSON, .ZIP, or .SQLITE backup file.');
       }
     } catch (err: unknown) {
+      // Surfaced to user via setErrorMsg.
       setErrorMsg(err instanceof Error ? err.message : 'Could not restore selected backup file.');
     } finally {
       setBusyAction(null);
@@ -176,6 +180,7 @@ export function WipedStorageRecoveryModal({
       await (mode === 'sample' ? onReloadSampleData() : onStartOverEmpty());
       setConfirmReset(null);
     } catch (err: unknown) {
+      // Surfaced to user via setErrorMsg.
       setErrorMsg(
         err instanceof Error
           ? err.message

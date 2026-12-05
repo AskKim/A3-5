@@ -70,6 +70,7 @@ async function openSqliteIdb(): Promise<IDBDatabase> {
             db.createObjectStore(IDB_STORE_NAME);
           }
         } catch (upgradeErr) {
+          // Dumps DB to OPFS and rejects caller promise.
           void dumpIndexedDbDatabaseToOpfs(
             dbName,
             'Primary IndexedDB schema upgrade failed'

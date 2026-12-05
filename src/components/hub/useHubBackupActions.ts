@@ -169,6 +169,7 @@ export function useHubBackupActions({
           );
         }
       } catch (err: unknown) {
+        // Surfaced to user via setBackupError.
         setBackupError(err instanceof Error ? err.message : 'Could not prepare full JSON backup.');
       } finally {
         setZipExportBusy(null);
@@ -227,6 +228,7 @@ export function useHubBackupActions({
           );
         }
       } catch (err: unknown) {
+        // Surfaced to user via setBackupError.
         setBackupError(
           err instanceof Error ? err.message : 'Could not prepare records-only JSON backup.'
         );
@@ -286,6 +288,7 @@ export function useHubBackupActions({
           );
         }
       } catch (err: unknown) {
+        // Surfaced to user via setBackupError.
         const baseMsg =
           err instanceof Error ? err.message : 'Could not build Complete Archive (.ZIP).';
         setBackupError(
@@ -345,6 +348,7 @@ export function useHubBackupActions({
           );
         }
       } catch (err: unknown) {
+        // Surfaced to user via setBackupError.
         const baseMsg =
           err instanceof Error ? err.message : 'Could not build Photos-Only (.ZIP) archive.';
         setBackupError(
@@ -373,6 +377,7 @@ export function useHubBackupActions({
         void recordBackupExport('sqlite', filename);
         setBackupFeedback(`Downloaded raw SQLite database (${filename}).`);
       } catch (err: unknown) {
+        // Surfaced to user via setBackupError.
         setBackupError(err instanceof Error ? err.message : 'Could not export SQLite database.');
       }
     });
@@ -470,6 +475,7 @@ export function useHubBackupActions({
         });
       }
     } catch (err: unknown) {
+      // Surfaced to user via setImportError.
       setImportError(
         err instanceof Error ? err.message : 'Could not parse backup (.JSON or .ZIP) file.'
       );
@@ -515,6 +521,7 @@ export function useHubBackupActions({
         });
       }
     } catch (err: unknown) {
+      // Surfaced to user via passphrase prompt error state.
       setPendingRestorePassphrasePrompt((prev) =>
         prev
           ? {
@@ -557,6 +564,7 @@ export function useHubBackupActions({
         }
         setPendingRestoreInspection(null);
       } catch (err: unknown) {
+        // Surfaced to user via setImportError.
         setImportError(err instanceof Error ? err.message : 'Restore failed.');
       }
     });
@@ -602,6 +610,7 @@ export function useHubBackupActions({
         await onImportSqliteBytes(sqliteBytes);
       }
     } catch (err: unknown) {
+      // Surfaced to user via setImportError.
       setImportError(err instanceof Error ? err.message : 'Could not load database file.');
     } finally {
       setRestoreInspectBusy(false);

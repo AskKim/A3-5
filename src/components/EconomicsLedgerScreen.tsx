@@ -377,6 +377,7 @@ export function EconomicsLedgerScreen({
       await downloadTextFile(`${slug}-economic-ledger-${todayDateIso()}.csv`, csv, 'text/csv');
       setActionNotice(`Exported ${filteredLedgerEntries.length} ledger entries to CSV.`);
     } catch (err) {
+      // Surfaced to user via setActionNotice.
       setActionNotice(err instanceof Error ? err.message : 'Could not export CSV file.');
     }
   };
@@ -388,6 +389,7 @@ export function EconomicsLedgerScreen({
       await downloadTextFile(`${slug}-processing-yields-${todayDateIso()}.csv`, csv, 'text/csv');
       setActionNotice(`Exported ${filteredProcessingLogs.length} processing logs to CSV.`);
     } catch (err) {
+      // Surfaced to user via setActionNotice.
       setActionNotice(err instanceof Error ? err.message : 'Could not export CSV file.');
     }
   };
@@ -413,6 +415,7 @@ export function EconomicsLedgerScreen({
         receiptPhotoBytes: optimized.storedBytes,
       }));
     } catch (err) {
+      // Surfaced to user via setLedgerError.
       setLedgerError(
         err instanceof Error ? err.message : 'Could not compress receipt photo.'
       );

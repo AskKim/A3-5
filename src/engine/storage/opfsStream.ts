@@ -345,6 +345,7 @@ export async function getOpfsRoot(): Promise<OpfsDirectoryHandle | null> {
     try {
       return await testRootResolver();
     } catch (err) {
+      // Recorded via emitOpfsLog; returns null so caller falls back.
       emitOpfsLog({
         level: 'warn',
         category: 'storage',
@@ -371,6 +372,7 @@ export async function getOpfsRoot(): Promise<OpfsDirectoryHandle | null> {
   try {
     return (await getDirFn.call(storage)) as unknown as OpfsDirectoryHandle;
   } catch (err) {
+    // Recorded via emitOpfsLog and cached in blockedStorageManagers.
     blockedStorageManagers.add(storage);
     emitOpfsLog({
       level: 'warn',
@@ -629,6 +631,7 @@ export async function writeFileToOpfsDir(
     try {
       await runWrite();
     } catch (err) {
+      // Quota-exceeded tmp purge triggers one retry; other errors rethrow.
       if (isOpfsQuotaError(err)) {
         const purged = await purgeOpfsTmp();
         emitOpfsLog({
@@ -695,6 +698,7 @@ export async function writeChunksToOpfsDir(
     try {
       await runWrite();
     } catch (err) {
+      // Quota-exceeded tmp purge triggers one retry; other errors rethrow.
       if (isOpfsQuotaError(err)) {
         const purged = await purgeOpfsTmp();
         emitOpfsLog({

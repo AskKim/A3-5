@@ -289,6 +289,7 @@ export function AnimalPhotoGallery({
           const result = await getImageOptimizerPort().optimizeImageFile(files[i], preset.id);
           optimizedBatch.push(result);
         } catch {
+          // Recorded in failedNames list shown in gallery upload error.
           failedNames.push(files[i].name);
         }
       }
@@ -325,6 +326,7 @@ export function AnimalPhotoGallery({
         setCaptionSavedPulse(false);
       }, 1800);
     } catch (err) {
+      // Surfaced to user via setUploadError.
       setUploadError(
         err instanceof Error && err.message ? err.message : 'Could not save photo caption.'
       );
@@ -336,6 +338,7 @@ export function AnimalPhotoGallery({
       setUploadError(null);
       await onSetPrimary(photoId);
     } catch (err) {
+      // Surfaced to user via setUploadError.
       setUploadError(
         err instanceof Error && err.message ? err.message : 'Could not update primary photo.'
       );
@@ -355,6 +358,7 @@ export function AnimalPhotoGallery({
         return next;
       });
     } catch (err) {
+      // Surfaced to user via setUploadError.
       setUploadError(
         err instanceof Error && err.message ? err.message : 'Could not delete photo.'
       );

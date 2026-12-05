@@ -95,6 +95,7 @@ export async function runPrintPreviewFileAction(params: {
     await params.task();
     return true;
   } catch (err: unknown) {
+    // User-cancelled print/share returns false; other errors surface in UI.
     if (isPrintPreviewAbortError(err)) {
       return false;
     }
@@ -456,6 +457,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         breederLogoDataUrl: nextUrl,
       });
     } catch (err) {
+      // Surfaced to user via setFileActionError when still mounted.
       if (isMountedRef.current) {
         setFileActionError({
           action: 'download',
@@ -694,6 +696,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
       window.focus();
       window.print();
     } catch {
+      // Capability probe: window.print() failure sets printThrew for fallback UI.
       printThrew = true;
     }
     const elapsed = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - startedAt;

@@ -279,6 +279,7 @@ export class IndexedDbStorageAdapter implements IStorageAdapter {
       try {
         request = idb.open(this.dbName, this.version);
       } catch (err) {
+        // Propagates IDB open error to caller via reject(err).
         reject(err);
         return;
       }
@@ -290,6 +291,7 @@ export class IndexedDbStorageAdapter implements IStorageAdapter {
             database.createObjectStore(this.storeName);
           }
         } catch (err) {
+          // Propagates IDB upgrade error to caller via reject(err).
           reject(err);
         }
       };
@@ -419,6 +421,7 @@ export class IndexedDbStorageAdapter implements IStorageAdapter {
     try {
       await executeOnce();
     } catch (err) {
+      // Quota-exceeded cleanup triggers one retry; other errors rethrow.
       if (isQuotaError(err) && this.onQuotaExceeded) {
         await this.onQuotaExceeded();
         await executeOnce();
@@ -618,6 +621,7 @@ export class OpfsStorageAdapter implements IStorageAdapter {
     try {
       await writeOnce();
     } catch (err) {
+      // Quota-exceeded temp purge triggers one retry; other errors rethrow.
       if (isQuotaError(err)) {
         await this.purgeTempDirectory();
         await writeOnce();

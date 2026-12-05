@@ -112,6 +112,7 @@ export function CloudAppFolderSyncPanel({
     try {
       await onStartPkce(settings.provider, pkceClientId);
     } catch (err) {
+      // Surfaced to user via setLocalError.
       setLocalError(err instanceof Error ? err.message : 'Could not launch OAuth PKCE redirect.');
     }
   };

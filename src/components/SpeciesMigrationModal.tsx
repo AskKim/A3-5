@@ -163,6 +163,7 @@ export function SpeciesMigrationModal({
         migrationOptions
       );
     } catch {
+      // Absence is the answer: unreadable species preview returns null.
       return null;
     }
   }, [snapshot, effectiveAnimalIds, effectiveTarget, isSameAsSource, migrationOptions]);
@@ -181,6 +182,7 @@ export function SpeciesMigrationModal({
       await onConfirmMigrate(effectiveAnimalIds, effectiveTarget, migrationOptions);
       onClose();
     } catch (err: unknown) {
+      // Surfaced to user via setErrorMsg.
       setErrorMsg(err instanceof Error ? err.message : 'Could not migrate selected records.');
     } finally {
       setIsMigrating(false);

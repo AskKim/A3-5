@@ -1011,6 +1011,7 @@ export function SpeciesDashboardScreen({
         }));
       }
     } catch (err) {
+      // Surfaced to user via setShowPhotoError.
       setShowPhotoError(err instanceof Error ? err.message : 'Unable to process certificate image.');
     } finally {
       setShowPhotoBusyAnimalId(null);
