@@ -4,8 +4,13 @@
 name: Preflight CI
 
 on:
+  # GitHub Actions forbids `branches` and `branches-ignore` on the same trigger, so the wildcard is
+  # spelled as a negation: `queue-*` and `failed-*` are the Merge Train's ephemeral branches, and the
+  # same commit is preflighted here once it lands on `main`.
   push:
-    branches: ["*"]
+    branches-ignore:
+      - "queue-*"
+      - "failed-*"
   pull_request:
     branches: ["*"]
   workflow_dispatch:

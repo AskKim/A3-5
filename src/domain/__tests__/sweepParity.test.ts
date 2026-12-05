@@ -124,15 +124,42 @@ const withoutHiddenModules = (table: string) =>
     .filter((line) => !line.includes('Hidden modules'))
     .join('\n');
 
+/** The shape a workspace has once `verify:gates` is the parallel runner reading `scripts/gates.json`. */
+const LISTS_PACKAGE = {
+  scripts: {
+    verify: 'npm run verify:gates && npm run verify:coverage',
+    'verify:gates': 'tsx scripts/run-gates.ts',
+    lint: 'tsc --noEmit',
+    'verify:improvements': 'tsx scripts/improvements.ts',
+    'verify:coverage': 'vitest run --coverage',
+    build: 'vite build',
+    'verify:chunks': 'tsx scripts/chunks.ts',
+    'verify:hidden-omission': 'tsx scripts/hidden.ts',
+    'verify:reflow-browser': 'tsx scripts/reflow-browser.ts',
+    'verify:site-identity': 'tsx scripts/identity.ts',
+    'preflight:lint': 'node preflight.mjs',
+  },
+};
+
 /**
  * A throwaway workspace whose Phase 1 table is `table`, whose release workflow is `release` and whose
- * APK workflow is `android`.
+ * APK workflow is `android`; `gates` writes the optional `scripts/gates.json` list.
  */
-function fixture(table = TABLE, release: string | null = RELEASE, android: string | null = ANDROID): string {
+function fixture(
+  table = TABLE,
+  release: string | null = RELEASE,
+  android: string | null = ANDROID,
+  pkg: typeof PACKAGE = PACKAGE,
+  gates: string[] | null = null
+): string {
   const dir = mkdtempSync(join(tmpdir(), 'sweep-parity-'));
   mkdirSync(join(dir, '.github/workflows'), { recursive: true });
   mkdirSync(join(dir, 'docs/agent'), { recursive: true });
-  writeFileSync(join(dir, 'package.json'), JSON.stringify(PACKAGE, null, 2));
+  writeFileSync(join(dir, 'package.json'), JSON.stringify(pkg, null, 2));
+  if (gates !== null) {
+    mkdirSync(join(dir, 'scripts'), { recursive: true });
+    writeFileSync(join(dir, 'scripts/gates.json'), JSON.stringify(gates, null, 2));
+  }
   writeFileSync(join(dir, '.github/workflows/ci.yml'), CI);
   if (release !== null) writeFileSync(join(dir, '.github/workflows/release.yml'), release);
   if (android !== null) writeFileSync(join(dir, '.github/workflows/build-android-apk.yml'), android);
@@ -217,6 +244,17 @@ describe('sweep-table parity', () => {
     const res = run(fixture(TABLE, null));
     expect(res.status).toBe(1);
     expect(res.stderr).toContain('release.yml');
+  });
+
+  it('expands verify:gates from scripts/gates.json when the script calls run-gates.ts', () => {
+    const green = run(fixture(TABLE, RELEASE, ANDROID, LISTS_PACKAGE, ['lint', 'verify:improvements']));
+    expect(green.status).toBe(0);
+    expect(green.stdout).toContain('[verify:sweep-parity] PASS');
+
+    // A gate the list names and CI never runs is drift the expansion has to expose.
+    const ghost = run(fixture(TABLE, RELEASE, ANDROID, LISTS_PACKAGE, ['lint', 'verify:ghost']));
+    expect(ghost.status).toBe(1);
+    expect(ghost.stderr).toContain('verify:ghost');
   });
 
   it('fails when a row promises a gate CI never runs', () => {

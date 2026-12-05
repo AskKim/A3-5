@@ -24,8 +24,9 @@
  * it, and the repair then rides along in a commit whose message is about something else. This check
  * separates the two: `origin/main`'s own gate state, measured on `origin/main`'s own tree.
  *
- *   - every gate runs in the same order `npm run verify:gates` uses, read from `package.json` so the
- *     list cannot drift from the real chain; the coverage floor is not run (it belongs to
+ *   - every gate runs in the same order `npm run verify:gates` uses, read from `scripts/gates.json`
+ *     (falling back to the `package.json` chain) so the list cannot drift; the coverage floor is not
+ *     run (it belongs to
  *     `verify:coverage`, and this check is meant to stay inside one tool call);
  *   - `node_modules` is symlinked from the working tree, so a gate cannot silently pass by finding a
  *     dependency the fetched commit no longer declares — a changed lockfile still runs against the
@@ -219,17 +220,36 @@ const packageScripts = (
     scripts: Record<string, string>;
   }
 ).scripts;
-const gateChain = packageScripts['verify:gates'];
-if (!gateChain) {
-  fail(2, 'package.json has no verify:gates chain to read the gate list from.');
+/**
+ * The gate list lives in `scripts/gates.json` now that `verify:gates` is the parallel runner; the old
+ * `&&` chain parsing stays as a fallback for a checkout (or fixture) without the list. Each entry is
+ * one gate, and flags such as `audit:docs -- --check` ride along.
+ */
+function gateList(): string[] {
+  const listPath = path.join(ROOT, 'scripts', 'gates.json');
+  if (fs.existsSync(listPath)) {
+    const parsed = JSON.parse(fs.readFileSync(listPath, 'utf8')) as unknown;
+    if (Array.isArray(parsed)) {
+      const entries = parsed
+        .filter((entry): entry is string => typeof entry === 'string')
+        .map((entry) => entry.trim())
+        .filter((entry) => entry !== '');
+      if (entries.length > 0) return entries;
+    }
+  }
+  const gateChain = packageScripts['verify:gates'];
+  if (!gateChain) {
+    fail(2, 'package.json has no verify:gates chain to read the gate list from.');
+  }
+  return gateChain
+    .split('&&')
+    .map((segment) => segment.trim())
+    .filter((segment) => segment.startsWith('npm run '))
+    .map((segment) => segment.slice('npm run '.length).trim())
+    .filter((command) => !command.startsWith('verify:gates'));
 }
-// Each `&&` segment of the chain is one gate; flags such as `audit:docs -- --check` ride along.
-const gates = gateChain
-  .split('&&')
-  .map((segment) => segment.trim())
-  .filter((segment) => segment.startsWith('npm run '))
-  .map((segment) => segment.slice('npm run '.length).trim())
-  .filter((command) => !command.startsWith('verify:gates'));
+
+const gates = gateList();
 
 const worktree = fs.mkdtempSync(path.join(os.tmpdir(), 'pre-merge-'));
 let ignoreDir = '';

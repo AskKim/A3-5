@@ -8,9 +8,15 @@ edit source. Several commands write, each behind an explicit flag; the most used
 `sites-stage.mjs` is the one non-gate script here: it stages `dist/` for the hosted copy, described in
 [`sites/README.md`](../sites/README.md).
 
-Run the whole set with `npm run verify`, which is two steps: `npm run verify:gates` runs the chained
-gates below (about twenty seconds) and `npm run verify:coverage` runs the whole suite under the
-coverage floors (minutes), so a shell with a five-minute cap can run either half on its own. Each half
+Run the whole set with `npm run verify`, which is two steps: `npm run verify:gates` runs the gates
+below (about twenty seconds, in parallel) and `npm run verify:coverage` runs the whole suite under the
+coverage floors (minutes), so a shell with a five-minute cap can run either half on its own.
+
+`npm run verify:gates` is `run-gates.ts`, which reads the ordered gate list in `gates.json` (one
+command per entry, so `audit:docs -- --check` keeps its flag) and runs it in two waves: `lint`,
+`verify:engine` and `verify:merge-integrity` first, then everything else through four workers. Adding
+a gate is one entry in that file; `pre-merge-check.ts`, `verify-sweep-parity.ts` and `knowledge-base.ts`
+expand the same list, so the CI steps, the full-sweep table and the local chain cannot drift apart. Each half
 closes by printing the half it did not run — the gates half names the coverage floor, the coverage
 half names the gates — so neither green half can be quoted as a full pass; only `npm run verify`, or
 the two halves in order, is one. The umbrella

@@ -144,12 +144,9 @@ function hasConflictMarkersInTree(cwd: string): string[] {
 
 function defaultRunChecks(cwd: string): { ok: boolean; detail: string } {
   const steps: { label: string; cmd: string; args: string[] }[] = [
-    { label: 'verify:merge-integrity', cmd: 'npm', args: ['run', 'verify:merge-integrity'] },
-    {
-      label: 'pre-merge:check',
-      cmd: 'npm',
-      args: ['run', 'pre-merge:check', '--', '--no-fetch', '--ref', 'HEAD', '--parallel'],
-    },
+    // The merged tree's own gate run: one parallel pass over `scripts/gates.json`, which already
+    // carries `verify:merge-integrity` in its first wave.
+    { label: 'verify:gates', cmd: 'npm', args: ['run', 'verify:gates'] },
     { label: 'preflight:lint', cmd: 'npm', args: ['run', 'preflight:lint'] },
     { label: 'gen-preflight', cmd: 'node', args: ['prompts/preflight/uni/scripts/gen-preflight.mjs'] },
   ];
