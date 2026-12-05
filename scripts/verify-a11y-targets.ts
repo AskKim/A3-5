@@ -38,7 +38,15 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 const MIN_TARGET = 24;
-const SCAN_ROOTS = ['src/App.tsx', 'src/components'];
+const SCAN_ROOTS = [
+  'src/App.tsx',
+  'src/main.tsx',
+  'src/app',
+  'src/components',
+  'src/features',
+  'src/hooks',
+  'src/utils',
+];
 
 const problems: string[] = [];
 let controls = 0;
@@ -405,10 +413,17 @@ function checkControl(control: Control, source: string): void {
 }
 
 verifyCssContract();
+const scannedFiles = new Set<string>();
 for (const target of SCAN_ROOTS) {
   for (const file of collectFiles(target)) {
+    scannedFiles.add(file);
     const text = readSource(file);
     for (const control of scanControls(file, text)) checkControl(control, text);
+  }
+}
+for (const file of collectFiles('src')) {
+  if (!scannedFiles.has(file)) {
+    problems.push(`${file}: .tsx file sits outside SCAN_ROOTS (${SCAN_ROOTS.join(', ')})`);
   }
 }
 
