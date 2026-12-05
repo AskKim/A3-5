@@ -69,7 +69,7 @@ Audit shared, utility, feature, storage, and domain/UI modules for reusability b
 
 ### 4. Phase 4 — Verify & Report
 - **Only if a shell exists.** Run the repository's full verification and build suite (e.g., `npm run verify` and `npm run build`, or all available typecheck, test, layer, isolated-engine/extraction, invariant, and build commands). With no shell, record `deferred_gates` on the step log entry via `--deferred-gates <gate>` and report the suite as not run here - never as a pass.
-- Update any required improvement/change registry (such as `src/domain/improvementRegistry.ts` and `IMPROVEMENTS.md`) if significant structural, storage, or memory/lifecycle changes were made, and remove temporary plan/handoff files once all checks pass.
+- Record a settled structural, storage or memory/lifecycle choice as one `soft`, `rule` or `gated` row in `docs/decisions/decisions.json` (gated by `npm run verify:decisions`) — the improvement registry this step used to update is retired — and remove temporary plan/handoff files once all checks pass.
 - Report concisely:
   1. **Reusability Scorecard:** Status of all verification, isolated-compile, test, and build checks.
   2. **Improvements Applied (or Confirmed Clean):** Duplications consolidated, modules parameterized/decoupled, and DI seams added (with file paths).
