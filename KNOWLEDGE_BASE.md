@@ -114,7 +114,7 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 570 TypeScript/TSX/CSS files, 213,941 lines.
-- **Tests:** 472 test files, 120,332 lines, run by Vitest.
+- **Tests:** 473 test files, 120,350 lines, run by Vitest.
 - **Module split:** 570 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 499 content-specific modules.
 - **npm scripts:** 75 declared in `package.json`.
 
@@ -1059,7 +1059,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:pages-publication` | `tsx scripts/verify-pages-publication.ts` |
 | `npm run verify:silent-catches` | `tsx scripts/verify-silent-catches.ts` |
 | `npm run verify:memory` | `tsx scripts/verify-memory-budget.ts` |
-| `npm run verify:coverage` | `vitest run --coverage && node -e "process.stdout.write('\n[verify:coverage] PASS — the suite and the coverage floor are green.\n[verify:coverage] ' + (process.env.VERIFY_GATES_SEPARATE==='1' ? 'The gate row is its own st` |
+| `npm run verify:coverage` | `vitest run --coverage && tsx scripts/verify-zero-coverage.ts && node -e "process.stdout.write('\n[verify:coverage] PASS — the suite and the coverage floor are green.\n[verify:coverage] ' + (process.env.VERIFY_GATES_SEPAR` |
 | `npm run verify:site-identity` | `tsx scripts/verify-site-identity.ts` |
 | `npm run verify:indexability` | `tsx scripts/verify-indexability.ts` |
 | `npm run verify:facades` | `tsx scripts/verify-facades.ts` |
