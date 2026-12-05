@@ -21,8 +21,9 @@
  * Two more generated files get a mechanical merge here: `scripts/chunk-budget.json` via the
  * `merge=budget` driver (the larger measurement per key, so a merge can never loosen a ceiling), and
  * the append-only audit log via git's own `merge=union`. `.githooks/pre-push` is installed by the
- * `core.hooksPath` above; it runs `pre-merge:check --merged`, the gates on the tree a merge would
- * land, so an inherited red is caught before it is pushed rather than after.
+ * `core.hooksPath` above; it blocks a direct push to `main` (the Merge Train is `main`'s only writer)
+ * and a push carrying conflict markers, while the merged-tree `verify:gates` run belongs to
+ * `scripts/merge-train.ts`, which is the process that actually advances `main`.
  *
  * Idempotent, and a no-op outside a Git checkout or in CI (where nothing is committed back).
  */

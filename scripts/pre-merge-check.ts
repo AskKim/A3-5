@@ -2,11 +2,12 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: `npm run handoff:sync` runs this for you whenever `origin/main` is ahead, so
- * the normal route is to read its report and merge. Run `npm run pre-merge:check` on its own to check
- * main without syncing, or `npm run pre-merge:check -- --merged` to check the tree a merge would
- * actually land (your commit and main together) — that is the tree an inherited red lives in, and the
- * one `.githooks/pre-push` checks before a push. It checks out the fetched main commit in a throwaway worktree and runs every
+ * PART 1 — FOR HUMANS: `npm run handoff:sync -- --check-main` runs this for you when `origin/main` is
+ * ahead, so the normal route is to read its report and merge. Run `npm run pre-merge:check` on its
+ * own to check main without syncing, or `npm run pre-merge:check -- --merged` to check the tree a
+ * merge would actually land (your commit and main together) — that is the tree an inherited red
+ * lives in. It is an opt-in diagnostic; the Merge Train's own `verify:gates` run covers every tree
+ * that reaches `main`. It checks out the fetched main commit in a throwaway worktree and runs every
  * gate against it, so a gate that is already red because another chat landed it red is named
  * *before* the merge instead of showing up afterwards as if your merge broke it. A gate that dies on a
  * dependency the fetched commit declares is reported as a stale local install (exit 2), not as a red
@@ -43,11 +44,6 @@
  *     check exits 1 with the commands that fix them. Only the tree at `HEAD` is judged this way: the
  *     fetched tip moves every few minutes here, and a render it needs is refreshed by the merge
  *     commit the pusher writes, so blaming the pusher for it would make every push a red herring;
- *   - `--require-tip <sha>` is the serialized-landing check: the gates run against the merge of `HEAD`
- *     with that tip, and when the push is about to leave the fetched tip is read again. A tip that
- *     moved means another chat landed while this tree was being verified, so the push is refused (1)
- *     with both shas named instead of landing a green run that describes a commit main no longer has.
- *     `.githooks/pre-push` passes the tip it fetched, which makes gate-run-plus-push one window.
  *   - a gate whose failure is `Cannot find module '<name>'` for a package the fetched `package.json`
  *     declares and this clone's `node_modules` does not hold is reported as `STALE`, not `FAIL`: the
  *     fetched commit is not red, the install is behind, and the run closes with exit 2 (unevaluated)
@@ -61,8 +57,9 @@
  *
  * Exit codes: 0 `origin/main` is green, 1 `origin/main` is already red (the merge will carry it) or
  * `--merged` produced a conflict, 2 the check could not be evaluated (fetch failed, no `node_modules`,
- * worktree refused) — a skip is not a pass, and the caller must not read 2 as green. `handoff:sync` runs this with `--no-fetch`
- * when a merge is pending and exits 2 itself when this exits 2.
+ * worktree refused) — a skip is not a pass, and the caller must not read 2 as green. `handoff:sync
+ * --check-main` runs this with `--no-fetch` when a merge is pending and exits 2 itself when this
+ * exits 2.
  */
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -76,12 +73,6 @@ const REF = ((): string => {
   return at >= 0 && args[at + 1] ? String(args[at + 1]) : 'origin/main';
 })();
 const NO_FETCH = args.includes('--no-fetch');
-// The tip a caller's gates ran against. When it no longer matches the fetched tip, another chat
-// landed while the gates ran, so this tree is not the tree the push would land.
-const REQUIRE_TIP = ((): string | undefined => {
-  const at = args.indexOf('--require-tip');
-  return at >= 0 && args[at + 1] ? String(args[at + 1]) : undefined;
-})();
 const KEEP = args.includes('--keep');
 const MERGED = args.includes('--merged');
 const PARALLEL = args.includes('--parallel');
@@ -90,12 +81,6 @@ function git(argv: string[]): { status: number; output: string } {
   const result = spawnSync('git', argv, { cwd: ROOT, encoding: 'utf8' });
   return { status: result.status ?? 1, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
 }
-
-/** The tip this run started from: what `--merged` verified, and what a landing must still be on. */
-const START_TIP = ((): string | undefined => {
-  const resolved = git(['rev-parse', '--verify', '--quiet', 'FETCH_HEAD^{commit}']);
-  return resolved.status === 0 ? resolved.output.trim() || undefined : undefined;
-})();
 
 function fail(code: number, message: string): never {
   process.stdout.write(`[pre-merge] FAIL — ${message}\n`);
@@ -520,28 +505,6 @@ try {
         'caused by this branch, and they still have to be repaired before anything lands.\n'
     );
     process.exitCode = 1;
-  }
-  // Re-fetch last, after the gates: a tip that moved while they ran means the tree they verified is
-  // not the tree this push would land, which is why the hook passes `--require-tip`.
-  // `--merged` is the pre-push path, so the window is its default: a caller that did not pin a tip
-  // gets the one it fetched, and a push that skips the local hook still cannot land a stale merge.
-  const pinnedTip = REQUIRE_TIP ?? (MERGED ? START_TIP : undefined);
-  if (process.exitCode === 0 && pinnedTip !== undefined) {
-    const refetched = git(['fetch', '--quiet', 'origin', 'main']);
-    if (refetched.status !== 0) {
-      process.stdout.write(
-        '[pre-merge] WARN — origin/main could not be re-read after the gates, so the landing window was not checked (a skip is not a pass).\n'
-      );
-      process.exitCode = 2;
-    } else {
-      const tip = git(['rev-parse', '--verify', '--quiet', 'FETCH_HEAD^{commit}']).output.trim();
-      if (tip !== pinnedTip) {
-        process.stdout.write(
-          `[pre-merge] FAIL — origin/main moved while these gates ran (${pinnedTip.slice(0, 7)} → ${tip.slice(0, 7)}): another chat landed, so this tree is not the tree the push would land. Merge the new tip, re-run, and push again.\n`
-        );
-        process.exitCode = 1;
-      }
-    }
   }
 } finally {
   cleanup();

@@ -1,36 +1,32 @@
 #!/usr/bin/env tsx
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
- * PART 1 — FOR HUMANS: Lands this chat's commit on `main` even when `main` refuses a
- * direct push, and never by force. It parks the commit on its own branch, waits for the
- * checks the ruleset requires, then moves `main` forward only if that is a fast-forward.
- * PART 2 — FOR AI / DEVELOPERS: `npm run land` — the landing path that survives required checks.
+ * PART 1 — FOR HUMANS: Lands this chat's commit on `main` through the single-writer Merge Train.
+ * `main` refuses direct pushes, so this script parks the commit on its own `queue-*` branch, waits
+ * for the train to merge it, rebuild the renders, run the gates and fast-forward `main`, and then
+ * reports where it landed. Nothing is forced, and a branch the train quarantines is preserved as
+ * `failed-*` so no commit is ever lost.
+ * PART 2 — FOR AI / DEVELOPERS: `npm run land` — the only landing path.
  *
- * A ruleset that requires status checks refuses a direct push of a sha no run has seen, and
- * the checks only run once the commit is on a branch. This script breaks that chicken-and-egg
- * without a pull request and without git credentials, because it talks to the API instead:
+ * `main` has one writer: `askkim-merge-train[bot]`, driven by `.github/workflows/land-queue.yml` and
+ * `scripts/merge-train.ts`. This script enqueues and then polls the published result:
  *
- *   1. refuses a dirty tree, and warns when the tree does not yet contain `origin/main` —
- *      pushing the branch is harmless either way, and the promotion step re-checks ancestry;
- *   2. runs the merged-tree gate chain (`pre-merge:check --merged`) unless `--skip-gates`;
- *   3. pushes the sha to `refs/heads/land-<sha>` with the API token — the branch is what
- *      puts the commit on GitHub at all, so the required workflows can start on it (the name
- *      has no `/`: `branches: ["*"]` does not match a branch with a slash, so `land/<sha>`
- *      would silently never start `Preflight CI` and nothing could ever be promoted);
- *   4. polls the sha's check runs until every required check is green;
- *   5. re-reads `main` and moves it to the sha ONLY if the sha still contains it
- *      (`force: false`, so GitHub refuses anything but a fast-forward), then deletes the branch.
- *
- * Every refusal keeps the branch and names it: the gate run behind it is not thrown away.
+ *   1. refuses a dirty tree and a tree carrying `<<<<<<<` lines;
+ *   2. pushes the sha to `refs/heads/queue-<unix_ms>-<shortsha>` (the name has no `/`: `branches:
+ *      ["*"]` does not match a branch with a slash, so a slash would never start the train);
+ *   3. polls `origin/main` for the sha's ancestry, and the `failed-<id>` branch plus the `merge-train`
+ *      commit status for a quarantine — a quarantined branch is reported by name and never touched.
  *
  * Usage:
- *   npm run land -- --dry-run        # print the plan and the checks now on the sha; change nothing
- *   npm run land                     # land HEAD
- *   npm run land -- --skip-gates     # when the merged-tree gates already ran in this window
- *   npm run land -- --require "preflight|Validate Workflows, Protected Folders & Architecture"
+ *   npm run land -- --dry-run        # print what would be enqueued; change nothing
+ *   npm run land                     # enqueue HEAD and poll until it lands or is quarantined
+ *   npm run land -- --no-wait        # enqueue and return
+ *   npm run land -- --branch <name>  # enqueue under this name instead of queue-<ts>-<sha>
+ *   npm run land -- --sha <sha> --repo <owner/name> --timeout <ms>
  *
- * Token: `GH_TOKEN` or `GITHUB_TOKEN` with `contents:write` (and `repo` for a private repo).
- * Exit: 0 landed · 1 refused or failed · 2 environment or usage problem.
+ * Token: `GH_TOKEN`/`GITHUB_TOKEN` (or `gh auth`) is used to read the `merge-train` commit status;
+ * the push itself uses the remote. Exit: 0 landed · 1 refused, quarantined or timed out · 2 usage or
+ * environment problem.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -39,30 +35,6 @@ const API = 'https://api.github.com';
 const POLL_INTERVAL_MS = 15_000;
 const DEFAULT_TIMEOUT_MS = 20 * 60_000;
 const MAIN = 'main';
-// These are check contexts, not workflow or job titles: `Preflight CI` is the workflow's display
-// name, while the context GitHub reports (and a ruleset must require) is the job id, `preflight`.
-const DEFAULT_REQUIRED: readonly string[] = [
-  'preflight',
-  'Validate Workflows, Protected Folders & Architecture',
-];
-
-interface CheckRun {
-  id: number;
-  name: string;
-  status: string;
-  conclusion: string | null;
-  html_url: string | null;
-  started_at: string | null;
-}
-
-interface CheckRunsResponse {
-  total_count: number;
-  check_runs: CheckRun[];
-}
-
-interface RefResponse {
-  object: { sha: string };
-}
 
 class ApiError extends Error {
   constructor(
@@ -168,57 +140,6 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** Newer runs win: the API returns many runs per name when a sha was pushed more than once. */
-function latestByName(runs: readonly CheckRun[]): Map<string, CheckRun> {
-  const byName = new Map<string, CheckRun>();
-  const ordered = [...runs].sort((a, b) => (a.started_at ?? '').localeCompare(b.started_at ?? ''));
-  for (const run of ordered) byName.set(run.name, run);
-  return byName;
-}
-
-async function checksFor(repo: string, sha: string): Promise<Map<string, CheckRun>> {
-  const response = (await api(
-    `/repos/${repo}/commits/${sha}/check-runs?per_page=100&filter=all`,
-  )) as CheckRunsResponse;
-  return latestByName(response.check_runs ?? []);
-}
-
-/** Returns the problems left on the sha; an empty array means every required check is green. */
-async function waitForChecks(
-  repo: string,
-  sha: string,
-  required: readonly string[],
-  timeoutMs: number,
-): Promise<string[]> {
-  const deadline = Date.now() + timeoutMs;
-  for (;;) {
-    const byName = await checksFor(repo, sha);
-    const problems: string[] = [];
-    const pending: string[] = [];
-    for (const name of required) {
-      const run = byName.get(name);
-      if (!run) {
-        pending.push(name);
-        continue;
-      }
-      if (run.status !== 'completed') {
-        pending.push(`${name} (${run.status})`);
-        continue;
-      }
-      if (run.conclusion === 'success' || run.conclusion === 'skipped') continue;
-      problems.push(`${name} → ${run.conclusion ?? 'no conclusion'}${run.html_url ? ` ${run.html_url}` : ''}`);
-    }
-    if (problems.length > 0) return problems;
-    if (pending.length === 0) return [];
-    if (Date.now() > deadline) {
-      return pending.map((entry) => `${entry} — not reported within ${Math.round(timeoutMs / 1000)}s`);
-    }
-    const seen = [...byName.keys()].join(', ') || 'none yet';
-    console.log(`[land] waiting — pending: ${pending.join('; ')} — checks on this sha: ${seen}`);
-    await sleep(POLL_INTERVAL_MS);
-  }
-}
-
 function fastForwardable(from: string, to: string): boolean {
   if (!from || !to) return false;
   try {
@@ -230,16 +151,11 @@ function fastForwardable(from: string, to: string): boolean {
   }
 }
 
-async function mainBranchSha(repo: string): Promise<string> {
-  const ref = (await api(`/repos/${repo}/git/ref/heads/${MAIN}`)) as RefResponse;
-  return ref.object.sha;
-}
-
 /**
- * A commit nothing has pushed does not exist on the remote, so a `POST /git/refs` at it fails
- * with `No commit found for SHA` — the branch push is what puts the sha there in the first place.
- * `--no-verify` is deliberate: the gate decision is this script's own step above (or the caller's
- * `--skip-gates`), and the pre-push hook would re-refuse on a `main` that moved mid-wait.
+ * A commit nothing has pushed does not exist on the remote, so the branch push is what puts the sha
+ * there in the first place. `--no-verify` is deliberate: this pushes a `queue-*` branch, and the
+ * Merge Train runs the gates on the merged tree; the local guard would only re-check conflict
+ * markers this script has already checked.
  */
 function pushBranch(repo: string, branch: string, sha: string): void {
   const secret = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? '';
@@ -253,7 +169,7 @@ function pushBranch(repo: string, branch: string, sha: string): void {
     // git's own refusal is the useful part; redact any token if present.
     const raw = error instanceof Error && 'stderr' in error ? String(error.stderr) : '';
     const detail = (secret ? raw.split(secret).join('***') : raw).trim().split('\n').slice(-3).join('\n');
-    fail(1, `could not push ${sha.slice(0, 7)} to ${branch} — nothing was promoted and ${MAIN} is untouched.${detail ? `\n${detail}` : ''}`);
+    fail(1, `could not push ${sha.slice(0, 7)} to ${branch} — nothing was enqueued and ${MAIN} is untouched.${detail ? `\n${detail}` : ''}`);
   }
 }
 
@@ -290,15 +206,7 @@ async function mergeTrainStatus(repo: string, sha: string): Promise<{ state: str
 async function main(): Promise<void> {
   const repo = detectRepo();
   const dryRun = has('--dry-run');
-  const skipGates = has('--skip-gates');
-  const direct = has('--direct');
   const noWait = has('--no-wait');
-  // `|` and not `,`: a real check name contains a comma (`Validate Workflows, Protected Folders &
-  // Architecture`), so splitting on commas would ask for two checks that do not exist.
-  const requireArg = flag('--require');
-  const required = requireArg
-    ? requireArg.split('|').map((entry) => entry.trim()).filter(Boolean)
-    : [...DEFAULT_REQUIRED];
   const timeoutMs = Number(flag('--timeout') ?? DEFAULT_TIMEOUT_MS);
   const sha = flag('--sha') ?? git(['rev-parse', 'HEAD']);
   if (!sha) fail(2, 'cannot read HEAD; commit something first.');
@@ -311,132 +219,49 @@ async function main(): Promise<void> {
   const marked = conflictMarkers();
   if (marked) fail(1, `these tracked files still contain conflict markers — resolve them first:\n${marked}`);
 
-  if (!direct) {
-    const branch = flag('--branch') ?? `queue-${Date.now()}-${sha.slice(0, 7)}`;
-    const failedBranch = branch.replace(/^queue-/, 'failed-');
-    if (dryRun) {
-      console.log(`[land] dry run — would push ${sha.slice(0, 7)} to refs/heads/${branch} and ${noWait ? 'exit (--no-wait)' : `poll until landed on ${MAIN} or ${failedBranch}`}.`);
-      return;
-    }
-    pushBranch(repo, branch, sha);
-    console.log(`[land] enqueued ${branch} at ${sha.slice(0, 7)}.`);
-    if (noWait) {
-      console.log(`[land] ENQUEUED ${branch} (${sha.slice(0, 7)}) — not waiting (--no-wait).`);
-      return;
-    }
-    const deadline = Date.now() + timeoutMs;
-    while (Date.now() < deadline) {
-      git(['fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main']);
-      if (fastForwardable(sha, 'origin/main')) {
-        const mergeSha = git(['rev-parse', '--short', 'origin/main']);
-        console.log(`[land] LANDED ${mergeSha} on ${MAIN}`);
-        return;
-      }
-      const status = await mergeTrainStatus(repo, sha);
-      const quarantined = remoteBranchExists(failedBranch);
-      if (quarantined || status?.state === 'failure' || status?.state === 'error') {
-        const detail = status?.description ? `${status.description} ` : '';
-        fail(1, `${detail}(preserved branch: ${failedBranch})`);
-      }
-      console.log(`[land] waiting for merge-train on ${branch}...`);
-      await sleep(POLL_INTERVAL_MS);
-    }
-    fail(1, `timed out after ${Math.round(timeoutMs / 1000)}s waiting for ${branch} to land on ${MAIN}`);
-  }
-
   // No `/` in the name, for the reason in the header: `branches: ["*"]` does not match it.
-  const branch = flag('--branch') ?? `land-${sha.slice(0, 7)}`;
-
-  git(['fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main']);
-  const remoteMain = git(['rev-parse', '--short', 'origin/main']);
-  if (!remoteMain) fail(2, 'cannot read origin/main; is `origin` reachable?');
-  if (!fastForwardable('origin/main', sha)) {
-    // Pushing the branch is harmless when main is ahead (nothing is promoted here), and main
-    // moves every minute or two, so this is a note rather than a refusal: the promotion step
-    // re-reads main and refuses unless the sha still contains it.
-    console.log(
-      `[land] note — origin/main (${remoteMain}) is ahead of ${sha.slice(0, 7)}; merge it and re-run the gates before relying on this promotion.`,
-    );
-  }
-
-  if (!skipGates) {
-    console.log('[land] running the merged-tree gates (pre-merge:check --merged)…');
-    try {
-      execFileSync('npm', ['run', '-s', 'pre-merge:check', '--', '--merged'], { stdio: 'inherit' });
-    } catch {
-      // The gate chain prints its own failing gate; this only adds the landing consequence.
-      fail(1, 'the merged-tree gates are not green, so nothing was created and nothing was pushed.');
-    }
-  } else {
-    console.log('[land] --skip-gates: trusting that the merged-tree gates already ran in this window.');
-  }
+  const branch = flag('--branch') ?? `queue-${Date.now()}-${sha.slice(0, 7)}`;
+  const failedBranch = branch.replace(/^queue-/, 'failed-');
 
   if (dryRun) {
-    console.log(`[land] dry run — would push ${sha.slice(0, 7)} to refs/heads/${branch}, wait for:`);
-    try {
-      const byName = await checksFor(repo, sha);
-      console.log(
-        required
-          .map((name) => {
-            const run = byName.get(name);
-            if (!run) return `  - ${name}: no run on this sha`;
-            return `  - ${name}: ${run.status}${run.conclusion ? ` (${run.conclusion})` : ''}`;
-          })
-          .join('\n'),
-      );
-      const seen = [...byName.keys()];
-      if (seen.length > 0) console.log(`[land] check names on this sha: ${seen.join(', ')}`);
-    } catch (error) {
-      // A local-only commit has no check runs and the API says so; that is the expected answer.
-      if (error instanceof ApiError && error.status === 422) {
-        console.log(`[land] this sha is not on GitHub yet, so it has no check runs — the push creates it.`);
-      } else {
-        throw error;
-      }
-    }
-    console.log(`[land] then PATCH refs/heads/${MAIN} to ${sha.slice(0, 7)} (force:false) and delete ${branch}.`);
+    git(['fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main']);
+    const remoteMain = git(['rev-parse', '--short', 'origin/main']);
+    console.log(
+      `[land] dry run — would push ${sha.slice(0, 7)} to refs/heads/${branch} and ${
+        noWait ? 'exit (--no-wait)' : `poll until it lands on ${MAIN} or appears as ${failedBranch}`
+      }.`,
+    );
+    console.log(
+      `[land] origin/main is at ${remoteMain || 'unknown'}; the Merge Train merges onto it, so no ancestry check happens here.`,
+    );
     return;
   }
 
   pushBranch(repo, branch, sha);
-  console.log(`[land] pushed ${branch} at ${sha.slice(0, 7)} — waiting for ${required.length} check(s).`);
-
-  const problems = await waitForChecks(repo, sha, required, timeoutMs);
-  if (problems.length > 0) {
-    fail(
-      1,
-      `the required checks are not green, so ${MAIN} was not touched:\n  - ${problems.join('\n  - ')}\nbranch ${branch} is kept so the run behind it is not lost.`,
-    );
+  console.log(`[land] enqueued ${branch} at ${sha.slice(0, 7)}.`);
+  if (noWait) {
+    console.log(`[land] ENQUEUED ${branch} (${sha.slice(0, 7)}) — not waiting (--no-wait).`);
+    return;
   }
 
-  git(['fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main']);
-  const nowMain = git(['rev-parse', 'origin/main']);
-  if (!fastForwardable(nowMain, sha)) {
-    fail(
-      1,
-      `${MAIN} moved to ${nowMain.slice(0, 7)} while the checks ran, so ${sha.slice(0, 7)} is no longer a fast-forward: merge origin/main, re-run the gates and land again. Branch ${branch} is kept.`,
-    );
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    git(['fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main']);
+    if (fastForwardable(sha, 'origin/main')) {
+      const mergeSha = git(['rev-parse', '--short', 'origin/main']);
+      console.log(`[land] LANDED ${mergeSha} on ${MAIN}`);
+      return;
+    }
+    const status = await mergeTrainStatus(repo, sha);
+    const quarantined = remoteBranchExists(failedBranch);
+    if (quarantined || status?.state === 'failure' || status?.state === 'error') {
+      const detail = status?.description ? `${status.description} ` : '';
+      fail(1, `${detail}(preserved branch: ${failedBranch})`);
+    }
+    console.log(`[land] waiting for merge-train on ${branch}...`);
+    await sleep(POLL_INTERVAL_MS);
   }
-
-  try {
-    await api(`/repos/${repo}/git/refs/heads/${MAIN}`, 'PATCH', { sha, force: false });
-  } catch (error) {
-    // The refusal is reported by fail() with GitHub's own message; nothing may run after it.
-    fail(1, `the promotion was refused, nothing moved: ${describeError(error)}`);
-  }
-
-  const landed = await mainBranchSha(repo);
-  if (landed !== sha) fail(1, `${MAIN} reads ${landed.slice(0, 7)} after the promotion, not ${sha.slice(0, 7)}.`);
-
-  try {
-    await api(`/repos/${repo}/git/refs/heads/${branch}`, 'DELETE');
-    console.log(`[land] deleted ${branch}.`);
-  } catch (error) {
-    // The landing already happened; a leftover branch is a cleanup note, never a failure.
-    console.log(`[land] landed, but ${branch} could not be deleted: ${describeError(error)}`);
-  }
-
-  console.log(`[land] LANDED ${sha.slice(0, 7)} on ${MAIN} — ${repo}`);
+  fail(1, `timed out after ${Math.round(timeoutMs / 1000)}s waiting for ${branch} to land on ${MAIN}`);
 }
 
 main().catch((error: unknown) => {

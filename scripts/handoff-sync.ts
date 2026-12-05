@@ -6,9 +6,10 @@
  * top-level block of it. It tells you the two things that cost this project the most wasted work:
  * whether `origin/main` has moved past your branch (someone else already changed the code you are
  * about to touch), and whether you are carrying commits that never landed (another chat will solve
- * the same thing from scratch because it cannot see them). When `origin/main` is ahead, it also runs
- * `pre-merge:check` on that commit itself before you merge it, so a gate another chat landed red is
- * named here instead of after the merge.
+ * the same thing from scratch because it cannot see them). `origin/main` is gate-green because only
+ * the Merge Train advances it and it runs `verify:gates` on every merged tree, so the expensive
+ * `pre-merge:check` report is opt-in: pass `--check-main` when you want it on the commit you are
+ * about to merge.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Read-only sync report (`scripts/handoff-sync.ts`). No file is written, nothing is pushed.
@@ -23,9 +24,10 @@
  *     exception, for a mid-block look, and it says so in the output.
  *   - a live plan claim whose `baseSha` is no longer an ancestor of `origin/main` is reported as a
  *     stale hold — that plan was measured against a tree main has moved past.
- *   - when `origin/main` is ahead (a merge is pending) `pre-merge:check` runs on that commit, with
+ *   - with `--check-main` and a merge pending, `pre-merge:check` runs on the fetched commit, with
  *     `--no-fetch` because this run already fetched. Its exit 2 is this script's exit 2: a gate run
- *     that could not be evaluated never prints as green, here or upstream.
+ *     that could not be evaluated never prints as green. Without the flag the Merge Train's own
+ *     merged-tree run is what covers that commit, and this check costs one fetch.
  *
  * `npm run plans:claim -- claim` runs the same `behind` check and refuses a claim on a stale tree.
  * Exit codes: 0 green, 1 sync needed, 2 origin unreachable or the pre-merge gate run could not be
@@ -43,6 +45,8 @@ const BASE_REF = 'origin/main';
 const args = process.argv.slice(2);
 /** `--strict` is accepted as a no-op: strict is the default now, and old scripts pass the flag. */
 const ALLOW_UNLANDED = args.includes('--allow-unlanded');
+/** Opt-in: run the full `pre-merge:check` gate chain on the commit this sync would merge. */
+const CHECK_MAIN = args.includes('--check-main');
 
 function git(argv: string[]): string {
   return execFileSync('git', argv, { encoding: 'utf8' }).trim();
@@ -167,10 +171,11 @@ if (fs.existsSync(CLAIMS_DIR)) {
   }
 }
 
-// A pending merge is the only moment the pre-merge gate report is useful, and the only moment it is
-// affordable: with nothing to merge there is no fetched tree to question, so nothing is spawned.
+// The Merge Train already ran the gates on every tree that reached `main`, so the full gate chain
+// here is opt-in: `--check-main` asks for it, and with nothing to merge there is no fetched tree to
+// question and nothing is spawned.
 let preMergeNote = '';
-if (behind > 0) {
+if (behind > 0 && CHECK_MAIN) {
   const preMerge = preMergeReport(mainSha);
   const rawLines = preMerge.output.split('\n').map((line) => line.replace(/\r$/, ''));
   const lines = rawLines.map((line) => line.trim());
