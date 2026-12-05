@@ -1316,10 +1316,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 33 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 34 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-05 | docs/PRODUCT_CHARTER.md is the canonical product charter: offline-first with zero central server or telemetry before 1.0, lossless preservation of imported user data, best-effort ARBA-inspired pedigrees without gatekeeping, rabbitry-first rollout, plain-English non-techy copy, and forward-compatible schema lock at Beta. |
 | 2026-12-05 | The supported runtime is Node 22 declared major-only in .nvmrc (22) and package.json#engines.node (>=22) with @types/node ^22 and no engine-strict=true in .npmrc, so platforms on slightly different 22.x minors stay compatible while CI resolves the latest 22.x. |
 | 2026-12-05 | The single-writer Merge Train owns merged-tree verify:gates execution (parallelized from scripts/gates.json); queue-* and failed-* branches skip redundant push CI, .githooks/pre-push only blocks direct main pushes and conflict markers, and handoff:sync skips pre-merge:check unless --check-main is passed. |
 | 2026-12-04 | The handoff protocol and the carrier files keep the pins that verify:agent-config does not already check: pushback, owner-only releases and tags, the sync-by-merge wording, the PLAN opener block and the runner-specific Freebuff paragraphs. |
@@ -1331,7 +1332,6 @@ usually a scar.
 | 2026-12-04 | A rejected push is answered by merging origin/main and re-running the gates, never by forcing, rebasing or resetting another chat's commits away. |
 | 2026-12-04 | Settled cross-cutting choices are logged as soft, rule or gated rows in docs/decisions/decisions.json, a build-excluded ledger checked by npm run verify:decisions. |
 | 2026-12-04 | A finished run reports verification as one verdict line, and an agent pushes back in one or two sentences when a request rests on a wrong premise or weakens a gate. |
-| 2026-12-04 | A module switched to hidden leaves the release build through the omit-hidden plugins, while its source, suite and dev server still include it. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

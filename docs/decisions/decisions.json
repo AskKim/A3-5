@@ -701,6 +701,16 @@
           "forbiddenSubstrings": ["engine-strict=true"]
         }
       ]
+    },
+    {
+      "id": "2026-12-05-product-charter-and-data-ownership",
+      "decidedOn": "2026-12-05",
+      "decision": "docs/PRODUCT_CHARTER.md is the canonical product charter: offline-first with zero central server or telemetry before 1.0, lossless preservation of imported user data, best-effort ARBA-inspired pedigrees without gatekeeping, rabbitry-first rollout, plain-English non-techy copy, and forward-compatible schema lock at Beta.",
+      "why": "Settled during the /grill-me product identity review so future UI, importer, pedigree, and public-facing copy decisions stay aligned with founder intent without trapping breeder records or gatekeeping 4-H/homestead users.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/PRODUCT_CHARTER.md",
+      "gate": "verify:decisions"
     }
   ]
 }
