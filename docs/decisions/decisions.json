@@ -672,6 +672,16 @@
           "requiredSubstrings": ["id: 'landing'", "Landing Authority", "path: 'FREEBUFF.md'"]
         }
       ]
+    },
+    {
+      "id": "2026-12-05-merge-train-authoritative-gates",
+      "decidedOn": "2026-12-05",
+      "decision": "The single-writer Merge Train owns merged-tree verify:gates execution (parallelized from scripts/gates.json); queue-* and failed-* branches skip redundant push CI, .githooks/pre-push only blocks direct main pushes and conflict markers, and handoff:sync skips pre-merge:check unless --check-main is passed.",
+      "why": "Running all static gates serially in pre-push, handoff:sync, Merge Train, and queue-branch CI duplicated work 5x per commit and caused racy local rejections after Merge Train already serialized landings.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/LANDING_WINDOW.md",
+      "gate": "verify:gates"
     }
   ]
 }
