@@ -83,7 +83,7 @@ function task(overrides: Partial<WorkspaceTask> & Pick<WorkspaceTask, 'id' | 'ti
     species: species.name,
     category: 'Care',
     priority: 'Normal',
-    dueDateIso: '2026-12-05',
+    dueDateIso: todayDateIso(),
     linkedAnimalId: '',
     linkedAnimalName: '',
     linkedBreedingId: '',

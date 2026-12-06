@@ -1,0 +1,284 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The Admin -> Module Maintenance section. Every module in this build, whether it is on or off, the switch that prints module ids on screen, and one copyable block that is the edit which hides a module.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Module Maintenance Section (`@components/ModuleMaintenanceSection`).
+ *
+ * The Admin page's working surface for the Module Hider. It is deliberately read-only: the switch
+ * is one word in `MODULE_STATUS` (`@app/moduleHiderIds`), reviewed as code at release time, so this
+ * section emits that edit as a copyable block instead of writing it.
+ *
+ * - The table is built from the registry itself (`FRAMEWORK_MODULE_IDS` then `CONTENT_MODULE_IDS`),
+ *   so a module added to either list appears here without a second edit, and its status is the live
+ *   `MODULE_STATUS` value.
+ * - The active/hidden filter narrows the table in place and keeps the counts above it on the whole
+ *   registry.
+ * - "Show Module Badges" drives `@components/ModuleBadgeInspector`, which draws the exact module id
+ *   on each screen and hideable panel. It is off by default and remembered on this device only.
+ * - The copyable helper restates `MODULE_STATUS` exactly as the source spells it, so the owner can
+ *   paste it back and flip one word. `buildModuleStatusSnippet` is exported so the suite can prove
+ *   the block it copies is the registry it read.
+ */
+
+import { useCallback, useMemo, useState } from 'react';
+import { ClipboardCopy, Layers, ScanEye } from 'lucide-react';
+import {
+  CONTENT_MODULE_IDS,
+  FRAMEWORK_MODULE_IDS,
+  MODULE_OWNERS,
+  MODULE_STATUS,
+  type AppModuleId,
+  type AppModuleStatus,
+} from '../app/ModuleHider';
+import { useModuleBadgeEnabled } from './ModuleBadgeInspector';
+
+const CARD_CLASS =
+  'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
+const BADGE_CLASS =
+  'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap';
+
+/** One registry row as the section renders it. */
+export interface ModuleMaintenanceRow {
+  readonly id: AppModuleId;
+  readonly category: 'framework' | 'content';
+  /** The live switch word from `MODULE_STATUS`. */
+  readonly status: AppModuleStatus;
+  /** The module whose switch also takes this one, when it follows an owner. */
+  readonly owner: AppModuleId | undefined;
+}
+
+export type ModuleStatusFilter = 'all' | AppModuleStatus;
+
+/** Every registered module, framework first, in registry order. */
+export function buildModuleStatusRows(): readonly ModuleMaintenanceRow[] {
+  const framework = FRAMEWORK_MODULE_IDS.map(
+    (id): ModuleMaintenanceRow => ({
+      id,
+      category: 'framework',
+      status: MODULE_STATUS[id],
+      owner: MODULE_OWNERS[id],
+    })
+  );
+  const content = CONTENT_MODULE_IDS.map(
+    (id): ModuleMaintenanceRow => ({
+      id,
+      category: 'content',
+      status: MODULE_STATUS[id],
+      owner: MODULE_OWNERS[id],
+    })
+  );
+  return [...framework, ...content];
+}
+
+/** A key as `MODULE_STATUS` writes it: bare when it is an identifier, quoted when it is not. */
+function moduleStatusKey(id: string): string {
+  return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(id) ? id : `'${id}'`;
+}
+
+/**
+ * The copyable `MODULE_STATUS` block, spelled exactly as `@app/moduleHiderIds` spells it.
+ *
+ * The owner pastes it over the existing record and flips one word; nothing here writes.
+ */
+export function buildModuleStatusSnippet(
+  rows: readonly ModuleMaintenanceRow[] = buildModuleStatusRows()
+): string {
+  return [
+    '// src/app/moduleHiderIds.ts — paste over MODULE_STATUS, then flip one word to hide a module.',
+    'export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Object.freeze({',
+    ...rows.map((row) => `  ${moduleStatusKey(row.id)}: '${row.status}',`),
+    '});',
+  ].join('\n');
+}
+
+/** Writes the block to the clipboard; `false` when the host blocks or lacks the API. */
+export async function copyTextToClipboard(text: string): Promise<boolean> {
+  try {
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) return false;
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function StatusBadge({ status }: { status: AppModuleStatus }) {
+  return status === 'hidden' ? (
+    <span
+      className={`${BADGE_CLASS} border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-danger)]`}
+    >
+      Hidden
+    </span>
+  ) : (
+    <span className={`${BADGE_CLASS} border-[var(--workspace-border)] text-[var(--workspace-muted)]`}>
+      Active
+    </span>
+  );
+}
+
+export function ModuleMaintenanceSection() {
+  const [badgesEnabled, setBadgesEnabled] = useModuleBadgeEnabled();
+  const [filter, setFilter] = useState<ModuleStatusFilter>('all');
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+
+  const rows = useMemo(() => buildModuleStatusRows(), []);
+  const activeCount = rows.filter((row) => row.status === 'active').length;
+  const hiddenCount = rows.length - activeCount;
+  const visibleRows = useMemo(
+    () => (filter === 'all' ? rows : rows.filter((row) => row.status === filter)),
+    [filter, rows]
+  );
+  const snippet = useMemo(() => buildModuleStatusSnippet(rows), [rows]);
+
+  const handleCopy = useCallback(async () => {
+    const copied = await copyTextToClipboard(snippet);
+    setCopyState(copied ? 'copied' : 'failed');
+  }, [snippet]);
+
+  const filters: readonly { id: ModuleStatusFilter; label: string }[] = [
+    { id: 'all', label: `All ${rows.length}` },
+    { id: 'active', label: `Active ${activeCount}` },
+    { id: 'hidden', label: `Hidden ${hiddenCount}` },
+  ];
+
+  return (
+    <section className="space-y-3" aria-labelledby="module-maintenance-title">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Layers className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+          <h2
+            id="module-maintenance-title"
+            className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+          >
+            Module Maintenance
+          </h2>
+        </div>
+        <p className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
+          {rows.length} modules · {activeCount} active · {hiddenCount} hidden
+        </p>
+      </div>
+      <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)] max-w-2xl">
+        Everything this build registers, framework first, with the status word it ships with. This
+        section never flips a switch: hiding stays a one-word edit in{' '}
+        <span className="font-mono">src/app/moduleHiderIds.ts</span>, which every release reviews as
+        code. The block at the bottom is that edit, ready to copy.
+      </p>
+
+      <div className={`${CARD_CLASS} flex flex-wrap items-center justify-between gap-3`}>
+        <label className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--workspace-ink)]">
+          <input
+            type="checkbox"
+            checked={badgesEnabled}
+            onChange={(event) => setBadgesEnabled(event.target.checked)}
+            className="h-4 w-4 accent-[var(--workspace-sage)]"
+          />
+          <ScanEye className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+          <span>Show Module Badges</span>
+        </label>
+        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)] max-w-md">
+          {badgesEnabled
+            ? 'On: each screen and hideable panel prints its exact module id in the corner. Saved on this device only.'
+            : 'Off by default. Turning it on prints the exact module id in the corner of each screen and hideable panel, so an unfinished one can be found on a phone and hidden in one edit.'}
+        </p>
+      </div>
+
+      <div
+        role="group"
+        aria-label="Filter modules by status"
+        className="flex flex-wrap items-center gap-2"
+      >
+        {filters.map((entry) => (
+          <button
+            key={entry.id}
+            type="button"
+            aria-pressed={filter === entry.id}
+            onClick={() => setFilter(entry.id)}
+            className={`min-h-[36px] px-3 py-1 rounded-xl border text-xs font-semibold inline-flex items-center ${
+              filter === entry.id
+                ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
+                : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)]'
+            }`}
+          >
+            {entry.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="overflow-x-auto rounded-2xl border border-[var(--workspace-border)]">
+        <table className="w-full min-w-[560px] border-collapse text-left align-top">
+          <caption className="sr-only">
+            Every module in this build, framework first, with its live active or hidden status
+          </caption>
+          <thead>
+            <tr className="bg-[var(--workspace-canvas)] text-[10px] uppercase tracking-wider text-[var(--workspace-muted)]">
+              <th scope="col" className="px-3 py-2 font-semibold">
+                Module
+              </th>
+              <th scope="col" className="px-3 py-2 font-semibold">
+                Group
+              </th>
+              <th scope="col" className="px-3 py-2 font-semibold">
+                Status
+              </th>
+              <th scope="col" className="px-3 py-2 font-semibold">
+                Follows
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {visibleRows.map((row) => (
+              <tr key={row.id} className="border-t border-[var(--workspace-border)]">
+                <th scope="row" className="px-3 py-2 font-mono text-[11px] font-semibold">
+                  {row.id}
+                </th>
+                <td className="px-3 py-2 text-[11px] text-[var(--workspace-muted)]">
+                  {row.category}
+                </td>
+                <td className="px-3 py-2">
+                  <StatusBadge status={row.status} />
+                </td>
+                <td className="px-3 py-2 font-mono text-[11px] text-[var(--workspace-muted)]">
+                  {row.owner ?? '—'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {visibleRows.length === 0 ? (
+        <p className="text-[11px] text-[var(--workspace-muted)]">
+          No module is {filter} in this build.
+        </p>
+      ) : null}
+
+      <div className={`${CARD_CLASS} space-y-2`}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-xs font-bold text-[var(--workspace-ink)]">
+            MODULE_STATUS — copy and flip one word
+          </h3>
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <ClipboardCopy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{copyState === 'copied' ? 'Copied' : 'Copy MODULE_STATUS'}</span>
+          </button>
+        </div>
+        <pre className="overflow-x-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 font-mono text-[10px] leading-relaxed text-[var(--workspace-ink)]">
+          {snippet}
+        </pre>
+        <p role="status" aria-live="polite" className="text-[11px] text-[var(--workspace-muted)]">
+          {copyState === 'copied'
+            ? 'Copied — paste over MODULE_STATUS and set anything unfinished to hidden.'
+            : copyState === 'failed'
+            ? 'Copy blocked on this device — select the block above and copy it by hand.'
+            : 'Paste the block over MODULE_STATUS in src/app/moduleHiderIds.ts.'}
+        </p>
+      </div>
+    </section>
+  );
+}
