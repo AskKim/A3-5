@@ -141,6 +141,17 @@ describe('ModuleMaintenanceSection', () => {
     expect(document.querySelector('[data-module-badge]')).toBeNull();
   });
 
+  it('keeps an inline pill in the header flow instead of over a panel control', () => {
+    window.localStorage.setItem(MODULE_BADGE_STORAGE_KEY, '1');
+    render(<ModuleBadge moduleId="backup-vault" placement="inline" />);
+
+    const pill = document.querySelector('[data-module-badge="backup-vault"]');
+    expect(pill?.textContent).toBe('backup-vault');
+    // An inline pill sits in the header row: it must not be lifted onto the corner button.
+    expect(pill?.className).not.toContain('absolute');
+    expect(pill?.className).not.toContain('fixed');
+  });
+
   it('copies the MODULE_STATUS block the page shows', async () => {
     renderSection();
 

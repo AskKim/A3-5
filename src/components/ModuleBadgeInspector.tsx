@@ -14,7 +14,8 @@
  *
  * - `ModuleBadge` is the one renderer. `placement: 'screen'` pins the pill to the viewport corner
  *   (it cannot disturb a screen's layout), `placement: 'panel'` pins it to the top-right of a
- *   `relative` panel container.
+ *   `relative` panel container, and `placement: 'inline'` flows it into a header row so a panel
+ *   whose corner already holds a control stays readable.
  * - The id is read from the registry's leaf list (`@app/moduleHiderIds`), so a shell route that is
  *   not a module (`home`, `settings`, `development`) renders no badge at all instead of inventing
  *   an id.
@@ -125,9 +126,10 @@ interface ModuleBadgeProps {
   readonly moduleId: string;
   /**
    * Where the pill sits. `screen` is fixed to the viewport corner so it can never move a screen's
-   * layout; `panel` sits in the top-right of a container that is already `relative`.
+   * layout; `panel` sits in the top-right of a container that is already `relative`; `inline`
+   * leaves the pill in the flow, for a header whose own top-right corner already holds a button.
    */
-  readonly placement?: 'screen' | 'panel';
+  readonly placement?: 'screen' | 'panel' | 'inline';
 }
 
 /**
@@ -141,7 +143,9 @@ export function ModuleBadge({ moduleId, placement = 'panel' }: ModuleBadgeProps)
   const position =
     placement === 'screen'
       ? 'fixed left-2 bottom-24 z-40 sm:bottom-2'
-      : 'absolute right-1 top-1 z-10';
+      : placement === 'inline'
+        ? ''
+        : 'absolute right-1 top-1 z-10';
 
   return (
     <span
