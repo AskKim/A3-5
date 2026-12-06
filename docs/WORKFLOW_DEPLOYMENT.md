@@ -66,6 +66,7 @@ Twenty-three reusable workflows and two callers exist. Nine of the reusable file
 | `preflight.yml` | `push` (ignores transient/backup), `pull_request`, `workflow_dispatch` | Zero-install PreFlight manifest & context validation |
 | `repo-ops.yml` | `workflow_dispatch`, weekly `0 2 * * 0` (Sunday 02:00) | health, hygiene, web-extras, security-data |
 | `promote-to-pedigree.yml` | `workflow_dispatch` | Cross-repo `main` promotion (`dry_run: true`, timestamped source/target backup branches) |
+| `push-to-dev-repo.yml` | `workflow_dispatch`, `workflow_call` | Reusable dev-repo launcher: resolves or auto-creates a dev repo and pushes `main` to it (`dry_run: true` default) |
 | `ai-studio-1-launch-dev-repo.yml` / `ai-studio-2-sync-back-pr.yml` | `workflow_dispatch` | Lean (<1,000 file) AI Studio snapshot push and PR sync-back |
 | `export_repo_to_md.yml` / `unzip.yml` | `workflow_dispatch` | Thin caller for `scripts/export-repo-to-md.py` (`commit_to_repo: false` default) and zip-slip-guarded unpacker (`dry_run: true` default) |
 

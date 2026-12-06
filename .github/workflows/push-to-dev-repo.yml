@@ -1,0 +1,220 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Copies this repository's `main` branch into a Dev repository. If no dev
+#   repo is assigned or it doesn't exist yet, it creates one automatically (`dry_run: true` by
+#   default so you can preview first).
+# PART 2 — FOR AI / DEVELOPERS: Dual `workflow_dispatch` + `workflow_call` dev-repo launcher.
+#   Reads `DEV_REPO_PUSH_TOKEN` (or `PEDIGREE_PROMOTE_TOKEN`) via `GIT_ASKPASS`; optional `DEV_REPO`
+#   secret sets the default target. Auto-creation of personal-account repos requires a Classic PAT
+#   (`repo` + `workflow`), as GitHub Fine-grained PATs cannot call `POST /user/repos`.
+
+name: Push Main to Dev Repo
+
+on:
+  workflow_dispatch:
+    inputs:
+      dev_repo:
+        description: "Target dev repo ('owner/repo' or 'RepoName'; blank = DEV_REPO secret or '<this-repo>-dev')"
+        required: false
+        default: ""
+        type: string
+      source_branch:
+        description: "Branch in this repo to copy"
+        required: false
+        default: "main"
+        type: string
+      target_branch:
+        description: "Branch in the dev repo to update"
+        required: false
+        default: "main"
+        type: string
+      visibility:
+        description: "Visibility if creating a new dev repo ('private' or 'public')"
+        required: false
+        default: "private"
+        type: string
+      dry_run:
+        description: "Preview target repo resolution/creation & diff without pushing"
+        required: false
+        default: true
+        type: boolean
+  workflow_call:
+    inputs:
+      dev_repo:
+        description: "Target dev repo ('owner/repo' or 'RepoName'; blank = DEV_REPO secret or '<this-repo>-dev')"
+        required: false
+        default: ""
+        type: string
+      source_branch:
+        description: "Branch in this repo to copy"
+        required: false
+        default: "main"
+        type: string
+      target_branch:
+        description: "Branch in the dev repo to update"
+        required: false
+        default: "main"
+        type: string
+      visibility:
+        description: "Visibility if creating a new dev repo ('private' or 'public')"
+        required: false
+        default: "private"
+        type: string
+      dry_run:
+        description: "Preview target repo resolution/creation & diff without pushing"
+        required: false
+        default: true
+        type: boolean
+
+# ==============================================================================
+# ADJUSTABLE WORKFLOW CONFIGURATION
+# ==============================================================================
+env:
+  DEFAULT_DEV_SUFFIX: dev
+  DEFAULT_VISIBILITY: private
+  PROTECTED_REPOS: AskKim/Pedigree
+  PROTECTED_BRANCHES: release,gh-pages,live
+
+permissions:
+  contents: read
+
+concurrency:
+  group: push-to-dev-repo-${{ github.repository }}-${{ inputs.target_branch }}
+  cancel-in-progress: false
+
+jobs:
+  push-to-dev:
+    name: Ensure Dev Repo & Push ${{ inputs.source_branch }} -> ${{ inputs.target_branch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout source branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.source_branch }}
+          fetch-depth: 0
+
+      - name: Resolve target dev repo, create if missing, and push
+        shell: bash
+        env:
+          INPUT_DEV_REPO: ${{ inputs.dev_repo }}
+          SECRET_DEV_REPO: ${{ secrets.DEV_REPO }}
+          SRC_BRANCH: ${{ inputs.source_branch }}
+          DST_BRANCH: ${{ inputs.target_branch }}
+          INPUT_VISIBILITY: ${{ inputs.visibility }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          THIS_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN || secrets.PEDIGREE_PROMOTE_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Missing secret DEV_REPO_PUSH_TOKEN (or PEDIGREE_PROMOTE_TOKEN). Set it in GitHub: Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+          VISIBILITY="$(printf '%s' "${INPUT_VISIBILITY:-$DEFAULT_VISIBILITY}" | xargs)"
+          case "$VISIBILITY" in
+            private|public) ;;
+            *)
+              echo "::error::visibility must be 'private' or 'public' (got '${VISIBILITY}')."
+              exit 1
+              ;;
+          esac
+
+          SRC_BRANCH="$(printf '%s' "$SRC_BRANCH" | xargs)"
+          DST_BRANCH="$(printf '%s' "$DST_BRANCH" | xargs)"
+          if [ -z "$SRC_BRANCH" ] || [ -z "$DST_BRANCH" ]; then
+            echo "::error::source_branch and target_branch must not be empty."
+            exit 1
+          fi
+
+          if [[ ",${PROTECTED_BRANCHES}," == *",${DST_BRANCH},"* ]]; then
+            echo "::error::Refusing to push to protected branch '${DST_BRANCH}'."
+            exit 1
+          fi
+
+          RAW_REPO="${INPUT_DEV_REPO:-$SECRET_DEV_REPO}"
+          RAW_REPO="$(printf '%s' "$RAW_REPO" | xargs)"
+          if [ -z "$RAW_REPO" ]; then
+            FULL_REPO="${THIS_REPO}-${DEFAULT_DEV_SUFFIX}"
+          elif [[ "$RAW_REPO" != */* ]]; then
+            FULL_REPO="${OWNER}/${RAW_REPO}"
+          else
+            FULL_REPO="$RAW_REPO"
+          fi
+
+          if [ "$FULL_REPO" = "$THIS_REPO" ] || [[ ",${PROTECTED_REPOS}," == *",${FULL_REPO},"* ]]; then
+            echo "::error::Refusing to target '${FULL_REPO}' — target must be a separate dev repository."
+            exit 1
+          fi
+
+          SRC_SHA="$(git rev-parse HEAD)"
+          echo "Source: ${THIS_REPO}@${SRC_BRANCH} (${SRC_SHA})"
+          echo "Target: ${FULL_REPO}@${DST_BRANCH}"
+
+          REPO_EXISTS=false
+          if GH_TOKEN="$TOKEN" gh repo view "$FULL_REPO" --json name >/dev/null 2>&1; then
+            REPO_EXISTS=true
+            echo "Target dev repo '${FULL_REPO}' exists."
+          else
+            echo "Target dev repo '${FULL_REPO}' does not exist yet."
+          fi
+
+          if [ "$DRY_RUN" = "true" ]; then
+            echo ""
+            echo "DRY RUN ONLY — no repo created and nothing pushed."
+            if [ "$REPO_EXISTS" = "false" ]; then
+              echo "Would create ${VISIBILITY} repository '${FULL_REPO}'."
+            fi
+            echo "Would force-push ${THIS_REPO}@${SRC_BRANCH} (${SRC_SHA}) -> ${FULL_REPO}@${DST_BRANCH}."
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              {
+                echo "### Push Main to Dev Repo (Dry Run)"
+                echo ""
+                echo "- **Source:** \`${THIS_REPO}@${SRC_BRANCH}\` (\`${SRC_SHA:0:7}\`)"
+                echo "- **Target:** \`${FULL_REPO}@${DST_BRANCH}\`"
+                echo "- **Repo Exists:** \`${REPO_EXISTS}\` (would create \`${VISIBILITY}\` if false)"
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
+            exit 0
+          fi
+
+          CREATED_REPO=false
+          if [ "$REPO_EXISTS" = "false" ]; then
+            echo "Creating ${VISIBILITY} repository '${FULL_REPO}'..."
+            if ! GH_TOKEN="$TOKEN" gh repo create "$FULL_REPO" "--${VISIBILITY}"; then
+              echo "::error::Failed to create '${FULL_REPO}'. Note: GitHub Fine-grained PATs cannot create new personal-account repositories — either create an empty '${FULL_REPO}' repo in GitHub UI first, or use a Classic PAT with 'repo' + 'workflow' scopes."
+              exit 1
+            fi
+            CREATED_REPO=true
+          fi
+
+          ASKPASS_SCRIPT="$(mktemp)"
+          trap 'rm -f "$ASKPASS_SCRIPT"' EXIT
+          cat <<'EOF' > "$ASKPASS_SCRIPT"
+          #!/usr/bin/env bash
+          case "$1" in
+            *Username*) printf '%s\n' "x-access-token" ;;
+            *Password*) printf '%s\n' "$TOKEN" ;;
+            *) printf '%s\n' "" ;;
+          esac
+          EOF
+          chmod 700 "$ASKPASS_SCRIPT"
+          export GIT_ASKPASS="$ASKPASS_SCRIPT"
+          export GIT_TERMINAL_PROMPT=0
+
+          git push --force "https://github.com/${FULL_REPO}.git" "${SRC_SHA}:refs/heads/${DST_BRANCH}"
+          echo "Done: pushed ${SRC_SHA} -> ${FULL_REPO}@${DST_BRANCH}."
+
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            {
+              echo "### Push Main to Dev Repo"
+              echo ""
+              echo "- **Source:** \`${THIS_REPO}@${SRC_BRANCH}\` (\`${SRC_SHA:0:7}\`)"
+              echo "- **Target:** \`${FULL_REPO}@${DST_BRANCH}\`"
+              echo "- **Created New Repo:** \`${CREATED_REPO}\` (\`${VISIBILITY}\`)"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi

@@ -6,7 +6,7 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 - Every workflow (outside locked live hosting) opens with a compact `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` header and places repo/branch/path constants right at the top (`env:` or `inputs:`).
 - Derived apps built on `@engine/*` only need to adjust those top-of-file constants (`env:` / `with:`).
 
-## Top-Level Workflows (15)
+## Top-Level Workflows (16)
 
 | Workflow | Purpose |
 | --- | --- |
@@ -19,6 +19,7 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 | `workflows/deploy-pages.yml` | **LIVE / OFF-LIMITS:** Manual-only (`workflow_dispatch`) Bun-only GitHub Pages publisher. |
 | `workflows/release.yml` | **LIVE / OFF-LIMITS:** Manual/tag dual PWA + Android release bundler with PreFlight wart gate. |
 | `workflows/promote-to-pedigree.yml` | Manual cross-repo `main` promotion (`dry_run: true` + `create_backups: true` defaults; uses `secrets.PEDIGREE_PROMOTE_TOKEN`). |
+| `workflows/push-to-dev-repo.yml` | Reusable (`workflow_call` + `workflow_dispatch`) dev-repo launcher: resolves or auto-creates a dev repo and pushes `main` to it (`dry_run: true` default). |
 | `workflows/ai-studio-1-launch-dev-repo.yml` | Manual lean (<1,000 files) snapshot push to a reusable AI Studio dev repo. |
 | `workflows/ai-studio-2-sync-back-pr.yml` | Manual runtime-only sync PR back from an AI Studio dev repo. |
 | `workflows/repo-ops.yml` | Weekly Sunday health, build hygiene, build determinism (`prompts-manifest.json,build.json` ignored), and security-data sweep. |
