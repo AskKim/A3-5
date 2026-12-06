@@ -1,0 +1,18 @@
+# Pre-V4 / post-Alpha-3 hygiene: split oversized (>1,450-line) source files into focused modules so smaller models can edit them without reading 50-85 KB per file.
+target_release: v0.1.0-alpha.4 or later
+goal: Split the 14 non-boot-locked oversized source files (>1,450 lines) into focused, barrel-re-exported modules with zero behavior change.
+status:
+  - [TODO] src/engine/primitives/deviceCapabilityProfile.ts | Split 1,766-line capability profile into focused sub-modules (detection/profiles/helpers) with barrel re-export; keep zero domain terms/DOM.
+  - [TODO] src/storage/opfsStorage.ts + src/storage/localSyncChannels.ts + src/storage/crashLogger.ts | Split oversized storage modules (1,755 / 1,597 / 1,546 lines) into focused helpers preserving public exports.
+  - [TODO] src/hooks/useWorkspaceStore.ts | Extract cohesive slice/action helpers from 1,578-line store hook while preserving existing hook return contract.
+  - [TODO] src/domain/sampleData.ts + src/domain/syncAndExports.ts + src/domain/backupVault.ts | Split oversized domain modules (1,714 / 1,624 / 1,457 lines) keeping pure TS (zero DOM/window).
+  - [TODO] src/domain/importers/universalPedigreeImporter.ts + pedigreeOcrParser.ts + herdBossTables.ts | Split oversized importer modules (1,658 / 1,510 / 1,453 lines) preserving importer contracts.
+  - [TODO] src/components/AnimalEditorModal.tsx + SpeciesDashboardScreen.tsx + GrowthAndSurvivalLab.tsx | Split oversized UI screens (2,003 / 1,942 / 1,777 lines) into sub-components/hooks with zero UI change.
+  - [TODO] KNOWLEDGE_BASE.md | Regenerate ledgers (npm run knowledge:write) and run npm run verify:gates, npm run verify:coverage, npm run build, and npm run verify:build before npm run land.
+constraints:
+  - Do NOT split or edit src/App.tsx (1,661 lines) while BOOT_ENTRY_LOCK_CHECKSUMS in src/domain/bootEntryLocks.ts guards it, unless explicitly unlocked by owner.
+  - Pure mechanical splits only: preserve all existing public exports (use barrel re-exports if needed) and zero behavioral changes.
+  - Respect three-layer boundaries (@engine -> @features -> @domain -> @app) and never silence TypeScript errors with as any, @ts-ignore, or @ts-expect-error.
+  - Check chunk budgets (verify:chunks) and hidden-omission (verify:hidden-omission) after splitting UI/import graphs.
+verified: tsc=pending | test=pending | build=pending
+next_action: Claim with npm run plans:claim -- claim --plan handoff-large-file-splits --mine c<hex6>, run npm run handoff:sync, and start with src/engine/primitives/deviceCapabilityProfile.ts (one slice per run).
