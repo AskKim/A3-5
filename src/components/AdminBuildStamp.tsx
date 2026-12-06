@@ -175,10 +175,15 @@ export function AdminBuildStamp() {
       <span className="font-semibold text-[var(--workspace-ink)]">v{appVersion}</span>
       <span aria-hidden="true">·</span>
       <span>build {running}</span>
-      {builtAt && (
+      {builtAt ? (
         <>
           <span aria-hidden="true">·</span>
           <span>built {builtAt}</span>
+        </>
+      ) : (
+        <>
+          <span aria-hidden="true">·</span>
+          <span>{import.meta.env.DEV ? 'no build number on a dev server' : 'no build manifest'}</span>
         </>
       )}
       {state === 'current' && <span className="text-[var(--workspace-sage)]">· up to date</span>}

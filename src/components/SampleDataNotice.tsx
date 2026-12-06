@@ -40,6 +40,20 @@ export function SampleDataNotice({
   const [busy, setBusy] = useState(false);
   const setup = useMemo(() => evaluateSetupState(snapshot), [snapshot]);
 
+  /**
+   * Species that have a profile but no sample records yet — the only thing "Explore more" can add.
+   *
+   * Computed at render instead of inside the click so the button is not offered when there is
+   * nothing left to load: pressing it there ended in "Choose at least one species", an error with
+   * no species control on this surface to satisfy.
+   */
+  const missingSampleSpecies = useMemo(() => {
+    const withSamples = new Set(setup.sampleSpeciesNames.map((name) => name.trim().toLowerCase()));
+    return snapshot.speciesProfiles
+      .filter((profile) => !withSamples.has(profile.name.trim().toLowerCase()))
+      .map((profile) => profile.name);
+  }, [setup.sampleSpeciesNames, snapshot.speciesProfiles]);
+
   const perSpecies = useMemo(
     () =>
       snapshot.speciesProfiles
@@ -81,19 +95,11 @@ export function SampleDataNotice({
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {onLoadSampleData && setup.sampleSpeciesNames.length > 0 && (
+            {onLoadSampleData && missingSampleSpecies.length > 0 && (
               <button
                 type="button"
                 disabled={busy}
-                onClick={() =>
-                  void run(() => {
-                    const loaded = new Set(setup.sampleSpeciesNames.map((n) => n.toLowerCase()));
-                    const missing = snapshot.speciesProfiles
-                      .filter((sp) => !loaded.has(sp.name.trim().toLowerCase()))
-                      .map((sp) => sp.name);
-                    return onLoadSampleData(missing);
-                  })
-                }
+                onClick={() => void run(() => onLoadSampleData(missingSampleSpecies))}
                 className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
               >
                 Explore more
@@ -155,7 +161,7 @@ export function SampleDataNotice({
   }
 
   if (setup.realRecordCount > 0 || setup.sampleAnimalCount > 0) return null;
-  if (!onLoadSampleData) return null;
+  if (!onLoadSampleData || snapshot.speciesProfiles.length === 0) return null;
 
   return (
     <section
