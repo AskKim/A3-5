@@ -1,0 +1,237 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# ==============================================================================
+# PROMOTE DEV `main` -> `AskKim/Pedigree` `main` (REPLACING CONTENTS)
+# ==============================================================================
+# Manual workflow_dispatch only. Works in EITHER direction:
+#   - Shove from Dev: Run in a dev repo (e.g. AskKim/A3-5) with `source_repo`
+#     blank -> pushes this repo's `main` to `AskKim/Pedigree` `main`.
+#   - Grab from Live: Run in `AskKim/Pedigree` with `source_repo` set to a dev
+#     repo (e.g. `AskKim/A3-5`) -> pulls dev `main` and replaces `main` here.
+#
+# REQUIRED SECRET (GitHub UI: Settings -> Secrets and variables -> Actions):
+#   Name: `PEDIGREE_PROMOTE_TOKEN`
+#   Type: Fine-grained PAT (broadly scoped to "All repositories", or
+#         `AskKim/Pedigree` + your dev repos so it works across any dev repo)
+#   Permissions:
+#     - Contents: Read and write
+#     - Workflows: Read and write  (required to push `.github/workflows/*`!)
+#     - Metadata: Read
+#   (Classic PAT equivalent: `repo` + `workflow` scopes.)
+#
+# SAFETY:
+#   - `dry_run` defaults to `true` so an accidental click never mutates target.
+#   - Target branch `release` (live GitHub Pages) and `gh-pages` are hard-blocked.
+# ==============================================================================
+
+name: Promote Main to Pedigree
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_repo:
+        description: "Source dev repo ('owner/repo' or 'RepoName'; blank = this repo)"
+        required: false
+        default: ""
+      source_branch:
+        description: "Source branch to copy from"
+        required: false
+        default: "main"
+      target_repo:
+        description: "Target repo to replace ('owner/repo' or 'RepoName')"
+        required: false
+        default: "AskKim/Pedigree"
+      target_branch:
+        description: "Target branch to replace (never 'release')"
+        required: false
+        default: "main"
+      mode:
+        description: "replace-history (force-push exact commit) or replace-tree (new commit on top of target)"
+        type: choice
+        required: true
+        default: "replace-history"
+        options:
+          - replace-history
+          - replace-tree
+      dry_run:
+        description: "Preview diff & verify token without pushing (uncheck to actually replace)"
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promote-to-pedigree-${{ inputs.target_repo }}-${{ inputs.target_branch }}
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    name: Promote ${{ inputs.source_branch }} -> ${{ inputs.target_repo }}@${{ inputs.target_branch }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve and validate inputs & secret
+        id: cfg
+        shell: bash
+        env:
+          INPUT_SOURCE_REPO: ${{ inputs.source_repo }}
+          INPUT_SOURCE_BRANCH: ${{ inputs.source_branch }}
+          INPUT_TARGET_REPO: ${{ inputs.target_repo }}
+          INPUT_TARGET_BRANCH: ${{ inputs.target_branch }}
+          THIS_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          PROMOTE_TOKEN: ${{ secrets.PEDIGREE_PROMOTE_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$PROMOTE_TOKEN" ]; then
+            echo "::error::Missing Actions secret PEDIGREE_PROMOTE_TOKEN. Add it in GitHub: Settings -> Secrets and variables -> Actions -> New repository secret (Fine-grained PAT with Contents: Read & write + Workflows: Read & write)."
+            exit 1
+          fi
+
+          normalize_repo() {
+            local raw="$1"
+            raw="$(printf '%s' "$raw" | xargs)"
+            if [ -z "$raw" ]; then
+              printf '%s' "$THIS_REPO"
+            elif [[ "$raw" != */* ]]; then
+              printf '%s/%s' "$OWNER" "$raw"
+            else
+              printf '%s' "$raw"
+            fi
+          }
+
+          SRC_REPO="$(normalize_repo "$INPUT_SOURCE_REPO")"
+          DST_REPO="$(normalize_repo "$INPUT_TARGET_REPO")"
+          SRC_BRANCH="$(printf '%s' "$INPUT_SOURCE_BRANCH" | xargs)"
+          DST_BRANCH="$(printf '%s' "$INPUT_TARGET_BRANCH" | xargs)"
+
+          if [ -z "$SRC_BRANCH" ] || [ -z "$DST_BRANCH" ]; then
+            echo "::error::source_branch and target_branch must not be empty."
+            exit 1
+          fi
+
+          case "$DST_BRANCH" in
+            release|gh-pages|live)
+              echo "::error::Refusing to overwrite protected/live branch '$DST_BRANCH'."
+              exit 1
+              ;;
+          esac
+
+          if [ "$SRC_REPO" = "$DST_REPO" ] && [ "$SRC_BRANCH" = "$DST_BRANCH" ]; then
+            echo "::error::Source and target are identical (${SRC_REPO}@${SRC_BRANCH})."
+            exit 1
+          fi
+
+          {
+            echo "source_repo=${SRC_REPO}"
+            echo "source_branch=${SRC_BRANCH}"
+            echo "target_repo=${DST_REPO}"
+            echo "target_branch=${DST_BRANCH}"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "Source: ${SRC_REPO}@${SRC_BRANCH}"
+          echo "Target: ${DST_REPO}@${DST_BRANCH}"
+
+      - name: Fetch source and target, preview diff, and promote
+        shell: bash
+        env:
+          SRC_REPO: ${{ steps.cfg.outputs.source_repo }}
+          SRC_BRANCH: ${{ steps.cfg.outputs.source_branch }}
+          DST_REPO: ${{ steps.cfg.outputs.target_repo }}
+          DST_BRANCH: ${{ steps.cfg.outputs.target_branch }}
+          MODE: ${{ inputs.mode }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          PROMOTE_TOKEN: ${{ secrets.PEDIGREE_PROMOTE_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          WORK_DIR="$(mktemp -d)"
+          ASKPASS_SCRIPT="$(mktemp)"
+          cleanup() {
+            rm -rf "$WORK_DIR" "$ASKPASS_SCRIPT"
+          }
+          trap cleanup EXIT
+
+          cat <<'EOF' > "$ASKPASS_SCRIPT"
+          #!/usr/bin/env bash
+          case "$1" in
+            *Username*) printf '%s\n' "x-access-token" ;;
+            *Password*) printf '%s\n' "$PROMOTE_TOKEN" ;;
+            *) printf '%s\n' "" ;;
+          esac
+          EOF
+          chmod 700 "$ASKPASS_SCRIPT"
+          export GIT_ASKPASS="$ASKPASS_SCRIPT"
+          export GIT_TERMINAL_PROMPT=0
+
+          SRC_URL="https://github.com/${SRC_REPO}.git"
+          DST_URL="https://github.com/${DST_REPO}.git"
+
+          git init "$WORK_DIR/repo" >/dev/null
+          cd "$WORK_DIR/repo"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git remote add src "$SRC_URL"
+          git remote add dst "$DST_URL"
+
+          echo "Fetching ${SRC_REPO}@${SRC_BRANCH}..."
+          git fetch src "refs/heads/${SRC_BRANCH}:refs/remotes/src/${SRC_BRANCH}"
+
+          SRC_SHA="$(git rev-parse "refs/remotes/src/${SRC_BRANCH}")"
+          echo "Source SHA: ${SRC_SHA}"
+
+          DST_EXISTS=true
+          if git ls-remote --exit-code --heads dst "$DST_BRANCH" >/dev/null 2>&1; then
+            echo "Fetching ${DST_REPO}@${DST_BRANCH}..."
+            git fetch --depth=1 dst "refs/heads/${DST_BRANCH}:refs/remotes/dst/${DST_BRANCH}"
+            DST_SHA="$(git rev-parse "refs/remotes/dst/${DST_BRANCH}")"
+            echo "Current target SHA: ${DST_SHA}"
+          else
+            DST_EXISTS=false
+            DST_SHA="(branch does not exist yet)"
+            echo "Current target branch does not exist yet on ${DST_REPO}."
+          fi
+
+          if [ "$DST_EXISTS" = "true" ]; then
+            if [ "$SRC_SHA" = "$DST_SHA" ]; then
+              echo "Target ${DST_REPO}@${DST_BRANCH} is already at ${SRC_SHA}. Nothing to do."
+              exit 0
+            fi
+            echo "=== Diff summary (${DST_REPO}@${DST_BRANCH} -> ${SRC_REPO}@${SRC_BRANCH}) ==="
+            git diff --stat "refs/remotes/dst/${DST_BRANCH}" "refs/remotes/src/${SRC_BRANCH}" || true
+          fi
+
+          if [ "$DRY_RUN" = "true" ]; then
+            echo ""
+            echo "DRY RUN ONLY — no changes pushed."
+            echo "Would promote ${SRC_REPO}@${SRC_BRANCH} (${SRC_SHA}) -> ${DST_REPO}@${DST_BRANCH} using mode '${MODE}'."
+            exit 0
+          fi
+
+          if [ "$MODE" = "replace-history" ]; then
+            echo "Force-pushing ${SRC_SHA} -> ${DST_REPO}@${DST_BRANCH}..."
+            git push --force dst "${SRC_SHA}:refs/heads/${DST_BRANCH}"
+          elif [ "$MODE" = "replace-tree" ]; then
+            if [ "$DST_EXISTS" = "true" ]; then
+              git checkout -B "$DST_BRANCH" "refs/remotes/dst/${DST_BRANCH}"
+              git read-tree --reset -u "refs/remotes/src/${SRC_BRANCH}"
+              if git diff --cached --quiet; then
+                echo "Target tree already matches source tree. Nothing to commit."
+                exit 0
+              fi
+              git commit -m "chore(promote): replace ${DST_BRANCH} contents from ${SRC_REPO}@${SRC_BRANCH} (${SRC_SHA:0:7})"
+              git push dst "HEAD:refs/heads/${DST_BRANCH}"
+            else
+              echo "Target branch ${DST_BRANCH} does not exist yet; pushing ${SRC_SHA} directly."
+              git push dst "${SRC_SHA}:refs/heads/${DST_BRANCH}"
+            fi
+          else
+            echo "::error::Unknown mode '${MODE}'."
+            exit 1
+          fi
+
+          echo "Done: ${DST_REPO}@${DST_BRANCH} replaced from ${SRC_REPO}@${SRC_BRANCH} (${SRC_SHA})."
