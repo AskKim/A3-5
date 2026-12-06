@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       dev_repo:
-        description: "Target dev repo ('owner/repo' or 'RepoName'; blank = DEV_REPO secret or '<this-repo>-dev')"
+        description: "Target dev repo ('owner/repo' or 'RepoName'; blank = DEV_REPO var/secret or '<this-repo>-dev')"
         required: false
         default: ""
         type: string
@@ -50,7 +50,7 @@ on:
   workflow_call:
     inputs:
       dev_repo:
-        description: "Target dev repo ('owner/repo' or 'RepoName'; blank = DEV_REPO secret or '<this-repo>-dev')"
+        description: "Target dev repo ('owner/repo' or 'RepoName'; blank = DEV_REPO var/secret or '<this-repo>-dev')"
         required: false
         default: ""
         type: string
@@ -118,7 +118,9 @@ jobs:
         shell: bash
         env:
           INPUT_DEV_REPO: ${{ inputs.dev_repo }}
+          VAR_DEV_REPO: ${{ vars.DEV_REPO }}
           SECRET_DEV_REPO: ${{ secrets.DEV_REPO }}
+          EXTRA_PROTECTED_REPOS: ${{ vars.PROTECTED_REPOS }}
           SRC_BRANCH: ${{ inputs.source_branch }}
           DST_BRANCH: ${{ inputs.target_branch }}
           INPUT_VISIBILITY: ${{ inputs.visibility }}
@@ -155,7 +157,7 @@ jobs:
             exit 1
           fi
 
-          RAW_REPO="${INPUT_DEV_REPO:-$SECRET_DEV_REPO}"
+          RAW_REPO="${INPUT_DEV_REPO:-${VAR_DEV_REPO:-$SECRET_DEV_REPO}}"
           RAW_REPO="$(printf '%s' "$RAW_REPO" | xargs)"
           if [ -z "$RAW_REPO" ]; then
             FULL_REPO="${THIS_REPO}-${DEFAULT_DEV_SUFFIX}"
@@ -172,7 +174,8 @@ jobs:
 
           FULL_LOWER="${FULL_REPO,,}"
           THIS_LOWER="${THIS_REPO,,}"
-          PROTECTED_LOWER=",${PROTECTED_REPOS// /},"
+          ALL_PROTECTED="${PROTECTED_REPOS}${EXTRA_PROTECTED_REPOS:+,${EXTRA_PROTECTED_REPOS}}"
+          PROTECTED_LOWER=",${ALL_PROTECTED// /},"
           PROTECTED_LOWER="${PROTECTED_LOWER,,}"
           if [ "$FULL_LOWER" = "$THIS_LOWER" ] || [[ "$PROTECTED_LOWER" == *",${FULL_LOWER},"* ]]; then
             echo "::error::Refusing to target '${FULL_REPO}' — target must be a separate dev repository."

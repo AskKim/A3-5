@@ -6,9 +6,9 @@
 # PART 2 — FOR AI / DEVELOPERS: Strips tests/docs/wrappers, runs tsc + vite build, and force-pushes
 #   an orphan commit via GIT_ASKPASS. Adjust protected targets & stripped folders in top-level `env:`.
 #
-# ONE-TIME SETUP (Actions secrets in GitHub UI -> Settings -> Secrets and variables -> Actions):
-#   - DEV_REPO_PUSH_TOKEN : Fine-grained PAT with Contents: Read and write
-#   - AI_STUDIO_DEV_REPO  : Default dev repo (e.g. `Pedigree-AIStudio`), optional if entered at dispatch
+# ONE-TIME SETUP (Actions secrets/variables in GitHub -> Settings -> Secrets and variables -> Actions):
+#   - DEV_REPO_PUSH_TOKEN (or PEDIGREE_PROMOTE_TOKEN) : Fine-grained PAT with Contents: Read and write
+#   - AI_STUDIO_DEV_REPO (optional var or secret)   : Default dev repo (e.g. `Pedigree-AIStudio`)
 
 name: AI Studio (1/2) — Build & Push Lean Dev Repo
 
@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       dev_repo:
-        description: "Reusable dev repo ('RepoName' or 'AskKim/RepoName'; blank = AI_STUDIO_DEV_REPO secret)"
+        description: "Reusable dev repo ('owner/repo' or 'RepoName'; blank = AI_STUDIO_DEV_REPO var/secret)"
         required: false
         default: ""
       target_branch:
@@ -37,7 +37,7 @@ on:
         description: "Strip & verify lean tree without pushing to the dev repo"
         type: boolean
         required: false
-        default: false
+        default: true
 
 # ==============================================================================
 # ADJUSTABLE WORKFLOW CONFIGURATION
@@ -67,27 +67,29 @@ jobs:
         shell: bash
         env:
           INPUT_REPO: ${{ inputs.dev_repo }}
+          VAR_DEV_REPO: ${{ vars.AI_STUDIO_DEV_REPO }}
           DEFAULT_REPO: ${{ secrets.AI_STUDIO_DEV_REPO }}
+          EXTRA_PROTECTED_REPOS: ${{ vars.PROTECTED_REPOS }}
           OWNER: ${{ github.repository_owner }}
           THIS_REPO: ${{ github.repository }}
           TARGET_BRANCH: ${{ inputs.target_branch }}
-          DEV_TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN }}
+          DEV_TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN || secrets.PEDIGREE_PROMOTE_TOKEN }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
 
           if [ "$DRY_RUN" != "true" ] && [ -z "$DEV_TOKEN" ]; then
-            echo "::error::Missing secret DEV_REPO_PUSH_TOKEN. Set it in GitHub: Settings -> Secrets and variables -> Actions."
+            echo "::error::Missing secret DEV_REPO_PUSH_TOKEN (or PEDIGREE_PROMOTE_TOKEN). Set it in GitHub: Settings -> Secrets and variables -> Actions."
             exit 1
           fi
 
-          RAW_REPO="${INPUT_REPO:-$DEFAULT_REPO}"
+          RAW_REPO="${INPUT_REPO:-${VAR_DEV_REPO:-$DEFAULT_REPO}}"
           RAW_REPO="$(printf '%s' "$RAW_REPO" | xargs)"
           if [ -z "$RAW_REPO" ]; then
             if [ "$DRY_RUN" = "true" ]; then
               RAW_REPO="dry-run-preview"
             else
-              echo "::error::No dev repo specified. Enter 'dev_repo' in Run workflow or set the AI_STUDIO_DEV_REPO secret."
+              echo "::error::No dev repo specified. Enter 'dev_repo' in Run workflow or set AI_STUDIO_DEV_REPO."
               exit 1
             fi
           fi
@@ -98,9 +100,15 @@ jobs:
             FULL_REPO="$RAW_REPO"
           fi
 
+          if ! [[ "$FULL_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]]; then
+            echo "::error::Invalid dev_repo '${RAW_REPO}'. Use 'RepoName' or 'owner/repo' (not a URL)."
+            exit 1
+          fi
+
           FULL_LOWER="${FULL_REPO,,}"
           THIS_LOWER="${THIS_REPO,,}"
-          PROTECTED_LOWER=",${PROTECTED_REPOS// /},"
+          ALL_PROTECTED="${PROTECTED_REPOS}${EXTRA_PROTECTED_REPOS:+,${EXTRA_PROTECTED_REPOS}}"
+          PROTECTED_LOWER=",${ALL_PROTECTED// /},"
           PROTECTED_LOWER="${PROTECTED_LOWER,,}"
           if [ "$FULL_LOWER" = "$THIS_LOWER" ] || [[ "$PROTECTED_LOWER" == *",${FULL_LOWER},"* ]]; then
             echo "::error::Refusing to push to '$FULL_REPO' — target must be a separate reusable dev repository."
@@ -170,7 +178,7 @@ jobs:
           SOURCE_REF: ${{ github.ref_name }}
           SOURCE_SHA: ${{ github.sha }}
           DRY_RUN: ${{ inputs.dry_run }}
-          DEV_TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN }}
+          DEV_TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN || secrets.PEDIGREE_PROMOTE_TOKEN }}
         run: |
           set -euo pipefail
 

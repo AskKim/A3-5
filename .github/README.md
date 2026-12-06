@@ -18,11 +18,11 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 | `workflows/build-android-apk.yml` | Runs `npm test` + `npm run verify:gates`, builds root PWA, packages debug/release Android APKs. |
 | `workflows/deploy-pages.yml` | **LIVE / OFF-LIMITS:** Manual-only (`workflow_dispatch`) Bun-only GitHub Pages publisher. |
 | `workflows/release.yml` | **LIVE / OFF-LIMITS:** Manual/tag dual PWA + Android release bundler with PreFlight wart gate. |
-| `workflows/promote-to-pedigree.yml` | Manual cross-repo `main` promotion (`dry_run: true` + `create_backups: true` defaults; uses `secrets.PEDIGREE_PROMOTE_TOKEN`). |
+| `workflows/promote-to-pedigree.yml` | Manual cross-repo `main` promotion (`dry_run: true` + `create_backups: true` defaults; uses `PEDIGREE_PROMOTE_TOKEN` or `DEV_REPO_PUSH_TOKEN`, optional `PROMOTE_TARGET_REPO`). |
 | `workflows/push-to-dev-repo.yml` | Reusable (`workflow_call` + `workflow_dispatch`) dev-repo launcher: resolves or auto-creates a dev repo and pushes `main` to it (`dry_run: true` default). |
-| `workflows/ai-studio-1-launch-dev-repo.yml` | Manual lean (<1,000 files) snapshot push to a reusable AI Studio dev repo. |
+| `workflows/ai-studio-1-launch-dev-repo.yml` | Manual lean (<1,000 files) snapshot push to a reusable AI Studio dev repo (`dry_run: true` default). |
 | `workflows/ai-studio-2-sync-back-pr.yml` | Manual runtime-only sync PR back from an AI Studio dev repo. |
-| `workflows/repo-ops.yml` | Weekly Sunday health, build hygiene, build determinism (`prompts-manifest.json,build.json` ignored), and security-data sweep. |
+| `workflows/repo-ops.yml` | Weekly Sunday health (auto-detected Pages URL & workflow mode), build hygiene, build determinism (`prompts-manifest.json,build.json` ignored), and security-data sweep. |
 | `workflows/security-audit.yml` | Weekly Monday & dependency-edit secret-file check, wrapper SDK policy, and `npm audit`. |
 | `workflows/export_repo_to_md.yml` | Thin manual caller for `scripts/export-repo-to-md.py` (`commit_to_repo: false` artifact-only default). |
 | `workflows/unzip.yml` | Manual zip-slip-guarded archive unpacker (`dry_run: true` default; opens PR on `main`). |

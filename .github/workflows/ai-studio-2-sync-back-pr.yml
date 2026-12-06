@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       dev_repo:
-        description: "Reusable dev repo ('RepoName' or 'AskKim/RepoName'; blank = AI_STUDIO_DEV_REPO secret)"
+        description: "Reusable dev repo ('owner/repo' or 'RepoName'; blank = AI_STUDIO_DEV_REPO var/secret)"
         required: false
         default: ""
       dev_branch:
@@ -52,6 +52,7 @@ jobs:
         shell: bash
         env:
           INPUT_REPO: ${{ inputs.dev_repo }}
+          VAR_DEV_REPO: ${{ vars.AI_STUDIO_DEV_REPO }}
           DEFAULT_REPO: ${{ secrets.AI_STUDIO_DEV_REPO }}
           PR_BRANCH: ${{ inputs.pr_branch }}
           OWNER: ${{ github.repository_owner }}
@@ -64,10 +65,10 @@ jobs:
             exit 1
           fi
 
-          RAW_REPO="${INPUT_REPO:-$DEFAULT_REPO}"
+          RAW_REPO="${INPUT_REPO:-${VAR_DEV_REPO:-$DEFAULT_REPO}}"
           RAW_REPO="$(printf '%s' "$RAW_REPO" | xargs)"
           if [ -z "$RAW_REPO" ]; then
-            echo "::error::No dev repo specified. Enter 'dev_repo' in Run workflow or set the AI_STUDIO_DEV_REPO secret."
+            echo "::error::No dev repo specified. Enter 'dev_repo' in Run workflow or set AI_STUDIO_DEV_REPO."
             exit 1
           fi
           if [[ "$RAW_REPO" != */* ]]; then
@@ -75,7 +76,11 @@ jobs:
           else
             FULL_REPO="$RAW_REPO"
           fi
-          if [ "$FULL_REPO" = "$THIS_REPO" ]; then
+          if ! [[ "$FULL_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]]; then
+            echo "::error::Invalid dev_repo '${RAW_REPO}'. Use 'RepoName' or 'owner/repo' (not a URL)."
+            exit 1
+          fi
+          if [ "${FULL_REPO,,}" = "${THIS_REPO,,}" ]; then
             echo "::error::Source dev repo cannot be the same repository."
             exit 1
           fi
@@ -95,7 +100,7 @@ jobs:
           DEV_REPO: ${{ steps.source.outputs.repo }}
           DEV_BRANCH: ${{ inputs.dev_branch }}
           PR_BRANCH: ${{ steps.source.outputs.pr_branch }}
-          DEV_TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN }}
+          DEV_TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN || secrets.PEDIGREE_PROMOTE_TOKEN }}
         run: |
           set -euo pipefail
 
@@ -117,7 +122,7 @@ jobs:
             export GIT_TERMINAL_PROMPT=0
           fi
 
-          git clone --depth=50 --branch "$DEV_BRANCH" "https://github.com/${DEV_REPO}.git" "$DEV_DIR"
+          git -c http.https://github.com/.extraheader= clone --depth=50 --branch "$DEV_BRANCH" "https://github.com/${DEV_REPO}.git" "$DEV_DIR"
 
           BASE_COMMIT=$(git -C "$DEV_DIR" log --grep="chore(ai-studio): lean snapshot" --format="%H" -n 1 || true)
           if [ -z "$BASE_COMMIT" ]; then
