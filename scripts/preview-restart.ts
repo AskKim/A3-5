@@ -98,6 +98,7 @@ function isAlive(pid: number): boolean {
     process.kill(pid, 0);
     return true;
   } catch {
+    // ESRCH means the process is already gone, which is exactly what "not alive" answers here.
     return false;
   }
 }
