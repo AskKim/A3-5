@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 580
+- **Total Non-Test Source Modules:** 582
 - **Reusable Framework (non-content-specific):** 71 (12.2%)
   - Engine Foundation (`src/engine/`): 37
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 509 (87.8%)
+- **Content-Specific Modules:** 511 (87.8%)
   - Domain Engines (`src/domain/`): 127
   - App Composition & Configs (`src/app/`): 37
   - Storage Adapters & Workers (`src/storage/`): 37
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 65
-  - UI Screens & Modals (`src/components/`): 238
+  - UI Screens & Modals (`src/components/`): 240
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -122,7 +122,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (509)
+## 2. Content-Specific Modules (511)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (127)
 
@@ -416,7 +416,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (238)
+### Content-Specific UI Screens & Modals (`src/components/`) (240)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -565,6 +565,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/JudgeNotebookScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MarkdownLite.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MileageTaxPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/ModuleBadgeInspector.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/ModuleMaintenanceSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ModuleReferenceScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PairingComparisonMatrix.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/pedigree/BlankTemplatePrintPreview.tsx` | Content-specific React screen, panel, or modal component. |
