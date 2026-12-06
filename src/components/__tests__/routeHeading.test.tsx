@@ -8,15 +8,16 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * `RouteHeading` and `useRouteChrome` are the only code that writes `document.title` and moves focus
- * after a navigation, and until this file no test mentioned either one. These cases pin the four
- * promises their module headers make: the tab name per route, focus on the new route's heading after
+ * after a navigation, and until this file no test mentioned either one. These cases pin the promises
+ * their module headers make: the tab name per route, the scroll reset that starts a route at the top,
+ * focus on the new route's heading after
  * a navigation, no focus stolen on first paint, and the `<main>` fallback once the heading's frame
  * window has passed. `requestAnimationFrame` is replaced by a queue the tests flush by hand, because
  * jsdom's own rAF is timing-based and the hook retries over a bounded number of frames.
  */
 
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { APP_TITLE_SUFFIX, routeDocumentTitle, useRouteChrome } from '../../hooks/useRouteChrome';
 import {
   ROUTE_TITLES,
@@ -116,6 +117,23 @@ describe('useRouteChrome — focus follows a navigation', () => {
     flushFrames(1);
 
     expect(document.activeElement).toBe(screen.getByTestId('route-heading'));
+  });
+});
+
+describe('useRouteChrome — a new route starts at the top', () => {
+  // A single-page route change keeps the window offset, so Home opened from deep in Import / Export
+  // rendered part-way down. The scroll belongs to the same navigation as the focus move.
+  it('scrolls the window to the top on a navigation and never on first paint', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+
+    const { rerender } = render(<ChromeHarness route="herd" heading="main" />);
+    flushFrames(2);
+    expect(scrollTo).not.toHaveBeenCalled();
+
+    rerender(<ChromeHarness route="settings" heading="main" />);
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'auto' });
+
+    scrollTo.mockRestore();
   });
 });
 

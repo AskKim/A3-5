@@ -11,7 +11,13 @@
  * A single-page app keeps the boot `<title>` and leaves focus on the nav button it was clicked
  * from, so a route change is silent for anyone not watching the pixels (WCAG 2.4.2 Page Titled and
  * 2.4.3 Focus Order). This hook sets `document.title` from `ROUTE_TITLES` and, after a navigation
- * (never on first paint, which would steal focus on load), moves focus to the new route's `<h1>`.
+ * (never on first paint, which would steal focus on load), scrolls the window back to the top and
+ * moves focus to the new route's `<h1>`.
+ *
+ * The scroll is the fix for a screen that opened halfway down: a single-page route change keeps the
+ * window's offset, so Home opened from deep in Import / Export rendered 470px down with no way to
+ * tell it had started mid-page. Focus then uses `preventScroll`, because a focus that scrolls can
+ * undo the same frame's jump (a heading below the fold, a lazy screen that mounts late).
  */
 
 import { useEffect, useRef } from 'react';
@@ -37,6 +43,9 @@ export function useRouteChrome(route: WorkspaceRoute): void {
       return;
     }
 
+    // Start the new screen at the top, before the focus move below can scroll it anywhere.
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+
     // Screens are lazy: the heading can mount a frame or two after the route changes, so look for
     // it over a short window and only fall back to `<main>` when it never appears (a loading or
     // error screen). Focus always leaves the old control either way.
@@ -46,7 +55,7 @@ export function useRouteChrome(route: WorkspaceRoute): void {
       const heading = document.querySelector<HTMLElement>('main h1, #page-title');
       if (heading) {
         if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
-        heading.focus({ preventScroll: false });
+        heading.focus({ preventScroll: true });
         return;
       }
       if (frames < 30) {
@@ -54,7 +63,7 @@ export function useRouteChrome(route: WorkspaceRoute): void {
         frameId = window.requestAnimationFrame(focusRouteHeading);
         return;
       }
-      document.getElementById('main-content')?.focus({ preventScroll: false });
+      document.getElementById('main-content')?.focus({ preventScroll: true });
     };
     frameId = window.requestAnimationFrame(focusRouteHeading);
     return () => window.cancelAnimationFrame(frameId);
