@@ -1,0 +1,15 @@
+goal: Hide species switcher on Admin pages, minimize Admin header copy, remove leaked links, and add an Admin Workflows directory page.
+status:
+  - [TODO] src/App.tsx | Hide the header species switcher whenever the active route is admin or an admin-owned route (prompts, suggestions, modules, engine-extraction, workflows).
+  - [TODO] src/components/AdminScreen.tsx | Trim the descriptive paragraph under the Admin page title to super-minimal generic copy suitable for engine extraction, and add a Workflows card.
+  - [TODO] src/components/AboutModal.tsx | Remove the Prompts Directory link/card from the About modal (Admin should only be entered via Settings -> Admin).
+  - [TODO] src/components/SettingsAndSyncScreen.tsx | Audit and remove any remaining direct triggers/links to admin-owned screens (e.g. prompts, suggestions, modules) other than the single Admin link.
+  - [TODO] src/components/AdminWorkflowsScreen.tsx + src/app/moduleHiderIds.ts | Add read-only Admin Workflows page (owned by admin in MODULE_OWNERS, wired in routes & adminModuleReference) listing .github/workflows/*.yml grouped by utility, with a tooltip/info icon opening a modal showing each workflow's PART 1 — FOR HUMANS text.
+  - [TODO] src/components/__tests__/adminScreen.render.test.tsx | Update/add render tests covering minimal Admin copy, hidden species switcher on admin routes, removal of leaked About/Settings links, and AdminWorkflowsScreen + modal.
+  - [TODO] KNOWLEDGE_BASE.md | Run npm run knowledge:write, npm run verify:gates, npm run verify:coverage, and npm run build before landing via npm run land.
+constraints:
+  - Live-branch caution: if editing src/App.tsx is required for the species switcher, check BOOT_ENTRY_LOCK_CHECKSUMS in src/domain/bootEntryLocks.ts first — prefer hiding inside the header/layout component rather than altering boot-locked files.
+  - Never silence TypeScript errors with as any, @ts-ignore, or @ts-expect-error.
+  - Keep Admin self-contained: the only external entry point to Admin and its owned sub-pages should be the Admin link on Settings.
+verified: tsc=pending | test=pending | build=pending
+next_action: Search src/components/ for the species switcher dropdown component and inspect src/components/AdminScreen.tsx and src/components/AboutModal.tsx.

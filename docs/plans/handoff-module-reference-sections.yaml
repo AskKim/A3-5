@@ -1,0 +1,16 @@
+goal: Add Admin-owned framework modules, non-disableable Developer/Shell self-rescue subsection, and hidden-in-build visibility to Module Reference.
+status:
+  - [TODO] src/app/moduleHiderIds.ts | Audit MODULE_OWNERS, APP_MODULES, and SHELL_ROUTE_IDS so admin-owned, hidden, and non-disableable shell/developer items are accounted for.
+  - [TODO] src/app/adminModuleReference.ts | Expose admin-owned framework grouping (MODULE_OWNERS['...'] === 'admin') and non-disableable shell/developer entries without breaking chart counts.
+  - [TODO] src/components/ModuleReferenceScreen.tsx | Add Admin-owned framework section + quick-jump, hidden-in-build visibility per row, and a non-disableable Developer/Self-Rescue subsection well below Content modules.
+  - [TODO] src/app/__tests__/adminModuleReference.test.ts | Add unit tests for admin-owned framework grouping and dynamic inclusion of hidden modules.
+  - [TODO] src/components/__tests__/moduleReferenceScreen.render.test.tsx | Add render tests for the new section, quick-jump button, and hidden-in-build badge/visibility.
+  - [TODO] KNOWLEDGE_BASE.md | Run npm run knowledge:write if module/chart structure or counts change, then verify all gates.
+  - [TODO] docs/decisions/decisions.json | Ask owner if the admin-owned chart grouping should be logged, then run npm run verify:decisions.
+constraints:
+  - Live-branch caution: work additively with guardrails; never touch release, deploy-pages.yml, release.yml, or BOOT_ENTRY_LOCK_CHECKSUMS (src/App.tsx, src/main.tsx, index.html).
+  - Never silence TypeScript errors with as any, @ts-ignore, or @ts-expect-error.
+  - Keep ModuleReferenceScreen read-only; moduleHiderIds.ts remains the single edit point for hiding modules.
+  - Run npm run verify:gates, npm run verify:coverage, and npm run build before landing via npm run land.
+verified: tsc=pending | test=pending | build=pending
+next_action: Read src/app/moduleHiderIds.ts (MODULE_OWNERS) and src/app/adminModuleReference.ts (buildAdminModuleChart, summarizeAdminModuleChart) to design the admin-owned framework grouping.

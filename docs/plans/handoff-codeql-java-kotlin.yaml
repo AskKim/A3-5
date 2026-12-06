@@ -1,0 +1,11 @@
+goal: Replace GitHub Default CodeQL setup with an Advanced .github/workflows/codeql.yml that stages web assets before Analyze (java-kotlin).
+status:
+  - [TODO] .github/workflows/codeql.yml | Confirm owner switched CodeQL from Default to Advanced in GitHub Settings (STOP if still Default), then create codeql.yml scanning actions, javascript-typescript, and java-kotlin (running npm ci, npm run build -- --base=/, and ./gradlew syncWebAssets before java-kotlin analysis).
+  - [TODO] .github/WORKFLOWS_GUIDE.md + .github/README.md | Document codeql.yml in the workflows guide and README so verify:gates and workflow parity checks stay green.
+  - [TODO] KNOWLEDGE_BASE.md | Run npm run knowledge:write if required, then run npm run verify:gates and npm run build before landing via npm run land.
+constraints:
+  - OWNER PREREQUISITE: Before starting/landing this handoff, the owner must switch GitHub Settings -> Code security & analysis -> CodeQL analysis from Default to Advanced.
+  - NEVER weaken or bypass :app:verifyWebAssets in android-wrapper/app/build.gradle.kts; stage real dist/ web assets instead.
+  - Do NOT touch release, deploy-pages.yml, or release.yml.
+verified: tsc=pending | test=pending | build=pending
+next_action: Ask owner to confirm CodeQL Default setup has been switched to Advanced in GitHub Settings, or run gh api repos/AskKim/Pedigree/code-scanning/default-setup to verify state is not-configured before creating .github/workflows/codeql.yml.

@@ -1,0 +1,18 @@
+goal: Refocus ModuleReferenceScreen as the Admin Module Hider page and add a separate Admin Engine Extraction page.
+status:
+  - [TODO] src/components/ModuleReferenceScreen.tsx | Refocus copy/headings on V3 Module Hider switchboard (remove engine-extraction ambiguity from Framework wording).
+  - [TODO] src/components/AdminScreen.tsx | Update Module Reference card copy to Module Hider and add an Engine Extraction tool card linking to the new route.
+  - [TODO] src/app/moduleHiderIds.ts | Register engine-extraction id (owned by admin in MODULE_OWNERS), route descriptor, and ADMIN_MODULE_REFERENCE entry.
+  - [TODO] src/app/engineExtractionReport.ts | Build read-only summary data for @engine/* and @features/* exports, @domain/@app interfaces, and extraction readiness (no runtime fs reads).
+  - [TODO] src/components/EngineExtractionScreen.tsx | Create read-only Admin screen displaying @engine/* contents, content-facing interfaces, and decoupling status.
+  - [TODO] src/components/routes/index.tsx | Wire the lazy engine-extraction route respecting ModuleHider gating and routeDescriptors.
+  - [TODO] src/components/__tests__/engineExtractionScreen.render.test.tsx | Add render tests for EngineExtractionScreen, AdminScreen navigation, and module-hider ownership gating.
+  - [TODO] KNOWLEDGE_BASE.md | Run npm run knowledge:write, then npm run verify:gates, npm run verify:coverage, and npm run build before npm run land.
+constraints:
+  - Live-branch caution: work additively with guardrails; never touch release, deploy-pages.yml, release.yml, or BOOT_ENTRY_LOCK_CHECKSUMS (src/App.tsx, src/main.tsx, index.html).
+  - Layer boundary: EngineExtractionScreen and its app helper may read @app/*/@engine/* metadata, but @engine/* must stay zero-domain-terms and zero-DOM.
+  - Module hidability: new module id must be properly wired so verify:module-hidability and verify:hidden-omission pass.
+  - Never silence TypeScript errors with as any, @ts-ignore, or @ts-expect-error.
+  - Keep both Admin pages strictly read-only.
+verified: tsc=pending | test=pending | build=pending
+next_action: Read src/components/AdminScreen.tsx, src/components/routes/modules.tsx, and src/app/moduleHiderIds.ts to mirror the exact route and MODULE_OWNERS pattern used by the modules screen.

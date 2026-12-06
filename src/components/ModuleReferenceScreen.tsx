@@ -310,14 +310,17 @@ export function ModuleReferenceScreen({ onBackToAdmin }: ModuleReferenceScreenPr
           </div>
         </div>
 
-        <ul className="space-y-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-          {MODULE_CHART_LEGEND.map((line) => (
-            <li key={line} className="flex gap-1.5">
-              <span aria-hidden="true">·</span>
-              <span>{line}</span>
-            </li>
-          ))}
-        </ul>
+        <div className={`${CARD_CLASS} space-y-1.5`}>
+          <h3 className="text-xs font-bold text-[var(--workspace-ink)]">Chart legend</h3>
+          <ul className="space-y-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+            {MODULE_CHART_LEGEND.map((line) => (
+              <li key={line} className="flex gap-1.5">
+                <span aria-hidden="true">·</span>
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <section id={FRAMEWORK_SECTION_ID} className="space-y-2 scroll-mt-4">

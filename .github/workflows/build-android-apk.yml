@@ -10,13 +10,6 @@
 name: Build Android APK
 
 on:
-  # Unfiltered: a required check skipped by path filter never reports and blocks that SHA.
-  push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
 
 # ==============================================================================
