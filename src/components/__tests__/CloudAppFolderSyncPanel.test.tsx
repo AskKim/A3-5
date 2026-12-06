@@ -15,6 +15,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -94,12 +95,13 @@ const enabledState = (overrides: Partial<CloudSyncClientState> = {}) =>
 
 describe('CloudAppFolderSyncPanel', () => {
   it('is off by default and enables only when the keeper asks', () => {
-    const { onUpdateSettings } = renderPanel(makeState());
+    const { container, onUpdateSettings } = renderPanel(makeState());
+    const panel = within(container);
 
-    expect(screen.getByText('Off (Zero Cloud)')).toBeTruthy();
-    expect(screen.queryByText('Sync Cloud App-Folder Now')).toBeNull();
+    expect(panel.getByText('Off (Zero Cloud)')).toBeTruthy();
+    expect(panel.queryByText('Sync Cloud App-Folder Now')).toBeNull();
 
-    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(panel.getByRole('checkbox'));
     expect(onUpdateSettings).toHaveBeenCalledWith({ enabled: true });
   });
 
