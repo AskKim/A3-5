@@ -1,0 +1,73 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * The Admin Workflows page is a read-only list of the repo's workflows, so the suite checks that it
+ * groups them, opens a file's own human summary, and says plainly when a file has no summary yet.
+ */
+
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ADMIN_WORKFLOWS, ADMIN_WORKFLOW_SECTIONS } from '../../app/adminWorkflows';
+import { AdminWorkflowsScreen } from '../AdminWorkflowsScreen';
+
+afterEach(cleanup);
+
+describe('AdminWorkflowsScreen', () => {
+  it('lists every workflow under its utility group', () => {
+    render(<AdminWorkflowsScreen onBackToAdmin={vi.fn()} />);
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Workflows' })).toBeTruthy();
+    for (const section of ADMIN_WORKFLOW_SECTIONS) {
+      expect(screen.getByRole('heading', { level: 2, name: section.group })).toBeTruthy();
+    }
+    expect(screen.getAllByRole('listitem')).toHaveLength(ADMIN_WORKFLOWS.length);
+  });
+
+  it('opens a workflow summary from its info button and closes it again', () => {
+    const withSummary = ADMIN_WORKFLOWS.find((entry) => entry.humans.length > 0);
+    expect(withSummary).toBeTruthy();
+    render(<AdminWorkflowsScreen onBackToAdmin={vi.fn()} />);
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `Read the human summary for ${withSummary!.name}`,
+      })
+    );
+
+    const dialog = screen.getByRole('dialog');
+    expect(
+      within(dialog).getByRole('heading', { level: 2, name: withSummary!.name })
+    ).toBeTruthy();
+    expect(dialog.textContent).toContain(withSummary!.humans);
+    expect(dialog.textContent).not.toContain('PART 2');
+
+    fireEvent.click(within(dialog).getByRole('button', { name: /Close/i }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('admits when a workflow has no human summary yet', () => {
+    const withoutSummary = ADMIN_WORKFLOWS.find((entry) => entry.humans.length === 0);
+    expect(withoutSummary).toBeTruthy();
+    render(<AdminWorkflowsScreen onBackToAdmin={vi.fn()} />);
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `Read the human summary for ${withoutSummary!.name}`,
+      })
+    );
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.textContent).toContain('has no');
+    expect(dialog.textContent).toContain(withoutSummary!.file);
+  });
+
+  it('returns to Admin from the back button', () => {
+    const onBackToAdmin = vi.fn();
+    render(<AdminWorkflowsScreen onBackToAdmin={onBackToAdmin} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Back to Admin/i }));
+    expect(onBackToAdmin).toHaveBeenCalledTimes(1);
+  });
+});

@@ -67,6 +67,7 @@ export const FRAMEWORK_MODULE_IDS = [
   'prompts',
   'suggestions',
   'modules',
+  'workflows',
 ] as const;
 
 /** Screens and feature packs the owner can switch off; each screen id matches its route id. */
@@ -126,6 +127,7 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   prompts: 'active',
   suggestions: 'active',
   modules: 'active',
+  workflows: 'active',
   dashboard: 'active',
   herd: 'active',
   bench: 'active',
@@ -251,7 +253,20 @@ export const MODULE_OWNERS: Readonly<Partial<Record<AppModuleId, AppModuleId>>> 
   prompts: 'admin',
   suggestions: 'admin',
   modules: 'admin',
+  workflows: 'admin',
 });
+
+/**
+ * True for the Admin room and every screen that follows it.
+ *
+ * Admin ownership is declared once, in `MODULE_OWNERS`, so a screen added under Admin is
+ * suppressed alongside it without a second list to keep in step — the species switcher and the
+ * Admin cards both read this instead of naming the sub-pages themselves.
+ */
+export function isAdminOwnedRoute(routeId: string): boolean {
+  if (routeId === 'admin') return true;
+  return MODULE_OWNERS[routeId as AppModuleId] === 'admin';
+}
 
 /** One panel a hidden module owns alone: the module and the named export its importer uses. */
 export interface HiddenBuildStubSpec {

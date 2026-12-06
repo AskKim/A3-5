@@ -20,6 +20,7 @@ function renderAdmin() {
     onOpenPrompts: vi.fn(),
     onOpenSuggestions: vi.fn(),
     onOpenModules: vi.fn(),
+    onOpenWorkflows: vi.fn(),
   };
   render(<AdminScreen {...props} />);
   return props;
@@ -33,7 +34,19 @@ describe('AdminScreen', () => {
     expect(screen.getByRole('button', { name: /Prompts directory/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Suggestion backlog/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Module reference/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Workflows/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Human attention/i })).toBeTruthy();
+  });
+
+  it('keeps the header copy minimal enough to survive engine extraction', () => {
+    renderAdmin();
+
+    const intro = screen.getByText(/Nothing here changes your records/i);
+    expect(intro.textContent).toBe(
+      "The owner's tools in one room. Nothing here changes your records, and nothing here switches a module off."
+    );
+    expect(screen.queryByText(/live here now/i)).toBeNull();
+    expect(screen.queryByText(/ModuleHider\.ts/)).toBeNull();
   });
 
   it('opens each existing screen from its card', () => {
@@ -47,6 +60,9 @@ describe('AdminScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Module reference/i }));
     expect(props.onOpenModules).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: /Workflows/i }));
+    expect(props.onOpenWorkflows).toHaveBeenCalledTimes(1);
   });
 
   it('returns to Settings from the back button', () => {
@@ -85,7 +101,7 @@ describe('AdminScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Human attention/i }));
     expect(screen.getByRole('heading', { level: 1, name: /Human attention/i })).toBeTruthy();
-    expect(screen.getByRole('checkbox', { name: /Exercise the 33 module surfaces/i })).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: /Exercise the 34 module surfaces/i })).toBeTruthy();
     expect(screen.queryByRole('heading', { level: 1, name: 'Admin' })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: /Back to Admin/i }));

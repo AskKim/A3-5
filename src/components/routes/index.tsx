@@ -37,6 +37,7 @@ import { promptsRoute } from './prompts';
 import { reportsRoute } from './reports';
 import { settingsRoute } from './settings';
 import { suggestionsRoute } from './suggestions';
+import { workflowsRoute } from './workflows';
 import { ModuleBadge } from '../ModuleBadgeInspector';
 import type { RouteView } from './types';
 
@@ -84,6 +85,7 @@ export const ROUTES = {
   suggestions: 'suggestions',
   admin: 'admin',
   modules: 'modules',
+  workflows: 'workflows',
 } as const satisfies Record<WorkspaceRoute, WorkspaceRoute>;
 
 /** Every route's module, in route-id order. A missing entry fails the `Record` type. */
@@ -108,6 +110,7 @@ export const ROUTE_VIEWS: Record<WorkspaceRoute, RouteView> = {
   suggestions: withModuleBadge(suggestionsRoute),
   admin: withModuleBadge(adminRoute),
   modules: withModuleBadge(modulesRoute),
+  workflows: withModuleBadge(workflowsRoute),
 };
 
 /** The label a route shows in the header, its touch target and its loading skeleton. */
@@ -132,4 +135,5 @@ export const ROUTE_LABELS: Record<WorkspaceRoute, string> = {
   suggestions: suggestionsRoute.label,
   admin: adminRoute.label,
   modules: modulesRoute.label,
+  workflows: workflowsRoute.label,
 };

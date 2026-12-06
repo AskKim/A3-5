@@ -33,6 +33,7 @@ export const adminRoute = {
         }}
         onOpenSuggestions={() => navigate('suggestions')}
         onOpenModules={() => navigate('modules')}
+        onOpenWorkflows={() => navigate('workflows')}
       />
     </DevelopmentErrorBoundary>
   ),

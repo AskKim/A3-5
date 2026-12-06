@@ -20,21 +20,28 @@ function configWithHidden(...hiddenIds: readonly string[]): IPedigreeAppConfigur
 }
 
 describe('Module Hider ownership', () => {
-  it('ships the owner toolkit open: admin, prompts, suggestions and modules all reachable', () => {
-    expect(MODULE_OWNERS).toEqual({ prompts: 'admin', suggestions: 'admin', modules: 'admin' });
+  it('ships the owner toolkit open: admin, prompts, suggestions, modules and workflows all reachable', () => {
+    expect(MODULE_OWNERS).toEqual({
+      prompts: 'admin',
+      suggestions: 'admin',
+      modules: 'admin',
+      workflows: 'admin',
+    });
     expect(isRouteVisibleIn(PEDIGREE_APP_CONFIG, 'admin')).toBe(true);
     expect(isRouteVisibleIn(PEDIGREE_APP_CONFIG, 'prompts')).toBe(true);
     expect(isRouteVisibleIn(PEDIGREE_APP_CONFIG, 'suggestions')).toBe(true);
     expect(isRouteVisibleIn(PEDIGREE_APP_CONFIG, 'modules')).toBe(true);
+    expect(isRouteVisibleIn(PEDIGREE_APP_CONFIG, 'workflows')).toBe(true);
   });
 
-  it('takes prompts, suggestions and modules with admin, even while their own status stays active', () => {
+  it('takes prompts, suggestions, modules and workflows with admin, even while their own status stays active', () => {
     const config = configWithHidden('admin');
 
     expect(isRouteVisibleIn(config, 'admin')).toBe(false);
     expect(isRouteVisibleIn(config, 'prompts')).toBe(false);
     expect(isRouteVisibleIn(config, 'suggestions')).toBe(false);
     expect(isRouteVisibleIn(config, 'modules')).toBe(false);
+    expect(isRouteVisibleIn(config, 'workflows')).toBe(false);
   });
 
   it('still hides a child on its own, and never hides a sibling of the owner', () => {

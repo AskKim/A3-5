@@ -117,6 +117,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Route id — hiding it removes the page, its Settings launcher, and the Prompts Directory and Suggestion Backlog it owns, plus the Module reference page it hosts. The change lands at the next build.',
   },
+  workflows: {
+    id: 'workflows',
+    title: 'Admin workflows',
+    summary:
+      'The read-only workflow directory: every .github/workflows file, grouped by the work it does, with the human summary from the top of each file. Owned by Admin, so it leaves with it.',
+    suite: 'src/app/__tests__/adminWorkflowsCatalog.test.ts',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote:
+      'Follows Admin: hiding Admin removes this page, its card and the generated catalog with it. The change lands at the next build.',
+  },
   prompts: {
     id: 'prompts',
     title: 'Prompts Directory',

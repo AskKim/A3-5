@@ -48,6 +48,7 @@ import { PlatformBridgeProvider } from '@app/PlatformBridgeContext';
 import type { IPlatformBridge } from '@engine/bridge';
 import { AsyncErrorToastHost } from './components/AsyncErrorToastHost';
 import { RouteHeading } from './components/RouteHeading';
+import { ActiveSpeciesSwitcher } from './components/ActiveSpeciesSwitcher';
 import { formatSystemTaskTitle } from './domain/calendarExport';
 import { routeHrefFor } from './domain/routePaths';
 import {
@@ -1480,50 +1481,14 @@ return (
         )}
 
         {/* Contextual Species Switcher Bar inside any Species Workspace */}
-        {route !== ROUTES.home &&
-          route !== ROUTES.settings &&
-          route !== ROUTES.importExport &&
-          route !== ROUTES.development &&
-          route !== ROUTES.prompts &&
-          route !== ROUTES.suggestions && (
-          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <label
-                htmlFor="active-species-switcher"
-                className="text-xs text-[var(--workspace-muted)]"
-              >
-                Species:
-              </label>
-              <select
-                id="active-species-switcher"
-                value={activeSpeciesName}
-                onChange={(e) => store.selectSpeciesWorkspace(e.target.value, route)}
-                className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-semibold"
-              >
-                {snapshot.speciesProfiles.map((sp) => (
-                  <option key={sp.id} value={sp.name}>
-                    {sp.name}
-                  </option>
-                ))}
-              </select>
-
-              <span className="text-xs text-[var(--workspace-muted)] hidden md:inline">
-                {activeSpeciesData.speciesProfile.maleLabel} /{' '}
-                {activeSpeciesData.speciesProfile.femaleLabel} /{' '}
-                {activeSpeciesData.speciesProfile.offspringLabel} ·{' '}
-                {activeSpeciesData.speciesProfile.gestationDays}d gestation
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setRoute(ROUTES.home)}
-              className="text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap inline-flex items-center min-h-[24px] px-1 -mx-1"
-            >
-              Switch Species Home
-            </button>
-          </div>
-        )}
+        <ActiveSpeciesSwitcher
+          route={route}
+          activeSpeciesName={activeSpeciesName}
+          speciesProfiles={snapshot.speciesProfiles}
+          profile={activeSpeciesData.speciesProfile}
+          onSelectSpecies={(name) => store.selectSpeciesWorkspace(name, route)}
+          onSwitchSpeciesHome={() => setRoute(ROUTES.home)}
+        />
 
         {/* Active Screen Viewport */}
         {route === ROUTES.home ? (

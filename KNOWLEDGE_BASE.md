@@ -113,22 +113,22 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 582 TypeScript/TSX/CSS files, 214,188 lines.
-- **Tests:** 480 test files, 121,057 lines, run by Vitest.
-- **Module split:** 582 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 511 content-specific modules.
-- **npm scripts:** 78 declared in `package.json`.
+- **Source files:** 587 TypeScript/TSX/CSS files, 214,858 lines.
+- **Tests:** 484 test files, 121,339 lines, run by Vitest.
+- **Module split:** 587 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 516 content-specific modules.
+- **npm scripts:** 79 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 240 | 87,769 |
+| `src/components/` | 243 | 88,021 |
 | `src/domain/` | 127 | 62,537 |
 | `src/storage/` | 37 | 19,904 |
-| `src/hooks/` | 65 | 17,728 |
+| `src/hooks/` | 65 | 17,731 |
 | `src/engine/` | 37 | 12,112 |
-| `src/app/` | 37 | 4,090 |
+| `src/app/` | 39 | 4,540 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
-| `src/App.tsx/` | 1 | 1,662 |
+| `src/App.tsx/` | 1 | 1,627 |
 | `src/native/` | 1 | 1,300 |
 | `src/index.css/` | 1 | 582 |
 | `src/sw.ts/` | 1 | 305 |
@@ -140,17 +140,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 37 | 6.4% |
-| Non-content features (`src/features/`) | 22 | 3.8% |
-| Reusable utilities (`src/utils/`) | 12 | 2.1% |
-| Domain engines (`src/domain/`) | 127 | 21.8% |
-| App composition (`src/app/`) | 37 | 6.4% |
-| Storage adapters (`src/storage/`) | 37 | 6.4% |
+| Engine foundation (`src/engine/`) | 37 | 6.3% |
+| Non-content features (`src/features/`) | 22 | 3.7% |
+| Reusable utilities (`src/utils/`) | 12 | 2.0% |
+| Domain engines (`src/domain/`) | 127 | 21.6% |
+| App composition (`src/app/`) | 39 | 6.6% |
+| Storage adapters (`src/storage/`) | 37 | 6.3% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
-| State hooks (`src/hooks/`) | 65 | 11.2% |
-| UI screens (`src/components/`) | 240 | 41.2% |
+| State hooks (`src/hooks/`) | 65 | 11.1% |
+| UI screens (`src/components/`) | 243 | 41.4% |
 | Root entry & styles (`src/`) | 4 | 0.7% |
-| **Total** | 582 | 100% |
+| **Total** | 587 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -209,7 +209,7 @@ and `?route=` deep link all disappear together.
 
 **Route table (generated).**
 
-The table below is generated from `src/components/routes/index.tsx` (the ids), each route module's `label`, `src/domain/deepLinkRoutes.ts` and `MODULE_STATUS`. 20 routes exist; 11 accept an outside `?route=` link.
+The table below is generated from `src/components/routes/index.tsx` (the ids), each route module's `label`, `src/domain/deepLinkRoutes.ts` and `MODULE_STATUS`. 21 routes exist; 11 accept an outside `?route=` link.
 
 A route that is not deep-linkable is reachable by in-app navigation only: a `?route=` for it (or for an id that does not exist) resolves to the dashboard. A `hidden` module loses its route, navigation item, shortcut and deep link together, and the build stops emitting its screen module.
 
@@ -233,8 +233,9 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `development` | Development | no | shell | `src/components/routes/development.tsx` | 51 |
 | `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 32 |
 | `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 32 |
-| `admin` | Admin | no | active | `src/components/routes/admin.tsx` | 40 |
+| `admin` | Admin | no | active | `src/components/routes/admin.tsx` | 41 |
 | `modules` | Module Reference | no | active | `src/components/routes/modules.tsx` | 32 |
+| `workflows` | Workflows | no | active | `src/components/routes/workflows.tsx` | 33 |
 
 Adding a screen is one module in `src/components/routes/` (file name = route id) plus one row in each of
 `ROUTES`, `ROUTE_VIEWS` and `ROUTE_LABELS`; `App.tsx` is never touched. `lazyRoute.tsx` wraps each module
@@ -1020,7 +1021,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-78 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+79 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1121,11 +1122,12 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:engine` | `COVERAGE_AREA=engine vitest run src/engine --coverage && node -e "console.log('[coverage:engine] the engine shard is green: its tests pass and its coverage is in coverage/shards/engine/ — reported, not enforced, because ` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
-**Other (6)**
+**Other (7)**
 
 | Script | Command |
 | --- | --- |
 | `npm run build:audit` | `PEDIGREE_HIDDEN_AUDIT=1 vite build` |
+| `npm run workflows:write` | `tsx scripts/workflow-catalog.ts --write` |
 | `npm run payloads:write` | `tsx scripts/hidden-payload-manifest.ts --write` |
 | `npm run changelog:modules` | `tsx scripts/changelog-modules.ts --write` |
 | `npm run lint:code` | `oxlint --config .oxlintrc.json src scripts` |
@@ -1141,8 +1143,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.3` | 9 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.83.0` | 169 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 238 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.83.0` | 170 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 241 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 11 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |

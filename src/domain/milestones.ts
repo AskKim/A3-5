@@ -46,7 +46,7 @@ export const ALPHA_3_MILESTONES: ReleaseMilestone = {
       id: 'automated-tested-modules',
       title: 'Automated-tested module surfaces (human testing pending)',
       description:
-        'The 33 modules the Admin module chart marks `tested` are on the Alpha 3 list because a suite in this repo drives each one. Automated coverage is not human sign-off: every one of them still has to be exercised by a person on real data before this release counts it as verified.',
+        'The 34 modules the Admin module chart marks `tested` are on the Alpha 3 list because a suite in this repo drives each one. Automated coverage is not human sign-off: every one of them still has to be exercised by a person on real data before this release counts it as verified.',
       targetRelease: '0.1.0-alpha.3',
       status: 'in_progress',
       details: [

@@ -23,7 +23,7 @@
  * `src/app/ModuleHider.ts`, which is what the release flow reviews. This screen must never write.
  */
 
-import { ArrowLeft, BookOpen, ClipboardCheck, FileCode2, Layers, LayoutGrid, Lightbulb, ScrollText, ShieldCheck, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, ClipboardCheck, FileCode2, Layers, LayoutGrid, Lightbulb, ScrollText, ShieldCheck, Workflow, X } from 'lucide-react';
 import React, { useState } from 'react';
 // Both pages live under `src/app/adminDocs/` so they ride this Admin chunk. A root-level `docs/`
 // import is a layer violation (`verify:layers`), and a `.md` import outside a chunk would either
@@ -40,6 +40,7 @@ interface AdminScreenProps {
   onOpenPrompts: () => void;
   onOpenSuggestions: () => void;
   onOpenModules: () => void;
+  onOpenWorkflows: () => void;
 }
 
 const CARD_CLASS =
@@ -74,6 +75,7 @@ export function AdminScreen({
   onOpenPrompts,
   onOpenSuggestions,
   onOpenModules,
+  onOpenWorkflows,
 }: AdminScreenProps) {
   const [openDoc, setOpenDoc] = useState<OperatorDocId | null>(null);
   const [showAttentionRegister, setShowAttentionRegister] = useState(false);
@@ -100,12 +102,8 @@ export function AdminScreen({
             </h1>
           </div>
           <p className="text-xs text-[var(--workspace-muted)] max-w-2xl leading-relaxed">
-            The owner's toolkit: the Prompts Directory, the Suggestion Backlog and the Module
-            reference live here now. This whole cluster follows one switch — hiding the{' '}
-            <span className="font-mono">admin</span> module takes this page, all three screens and their shortcuts together. Nothing here changes your records, and nothing here switches a
-            module off: the Module Hider stays a one-word edit in{' '}
-            <span className="font-mono">src/app/ModuleHider.ts</span> so every release reviews it as
-            code.
+            The owner&apos;s tools in one room. Nothing here changes your records, and nothing here
+            switches a module off.
           </p>
         </div>
         <button
@@ -176,6 +174,23 @@ export function AdminScreen({
             <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
               Every framework and content module in this build, what hiding each one actually
               removes, and the suite that drives it.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenWorkflows}
+            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
+          >
+            <div className="flex items-center gap-2">
+              <Workflow className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
+                Workflows
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+              Every GitHub workflow in this build, grouped by the work it does, with the human
+              summary from the top of each file.
             </p>
           </button>
 
