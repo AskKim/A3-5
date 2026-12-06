@@ -19,108 +19,20 @@
  * 6. Backup, Sync, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
  */
 
-import {
-  AlertTriangle,
-  ArrowLeftRight,
-  Bell,
-  BookOpen,
-  CalendarPlus,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  Compass,
-  ExternalLink,
-  FileCode2,
-  FolderSync,
-  HardDrive,
-  HeartPulse,
-  HelpCircle,
-  Image as ImageIcon,
-  Info,
-  LogOut,
-  Moon,
-  Palette,
-  Plus,
-  RefreshCw,
-  RotateCcw,
-  Save,
-  Settings,
-  ShieldCheck,
-  Sliders,
-  Smartphone,
-  Sparkles,
-  Sun,
-  Terminal,
-  Upload,
-  X,
-} from 'lucide-react';
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { DialogShell } from '../DialogShell';
+import React from 'react';
 import { BackupStatusEvaluation } from '../../domain/backupStatus';
 import { VaultBackupMetadata } from '../../domain/backupVault';
-import {
-  CALENDAR_ALARM_LEAD_OPTIONS,
-  formatCalendarAlarmSummary,
-} from '../../domain/calendarExport';
-import {
-  calculateSavingsPercent,
-  formatByteSizePure,
-  IMAGE_OPTIMIZATION_PRESETS,
-  ImageOptimizationPresetId,
-} from '../../domain/imageOptimizationSpec';
 import {
   WorkspaceSnapshot,
   WorkspaceSettings,
   WorkspaceTask,
-  CalendarDeliveryMode,
-  CalendarSyncSettings,
-  normalizeCalendarAlarmList,
-  normalizeCalendarSyncSettings,
-  normalizeCurrencyCode,
   SpeciesProfile,
   WeightUnit,
 } from '../../domain/models';
-import {
-  CustomThemeColors,
-  DEFAULT_WARM_THEME_COLORS,
-  WARM_THEME_PRESETS,
-} from '../../domain/themePalette';
-import { sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
-import { isAppRouteEnabled } from '@app/ModuleHider';
-import { PEDIGREE_APP_CONFIG } from '@app/ModuleHider';
-import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
-import { hasShippedGoogleCalendarClientId } from '../../app/pedigreeCalendarClient';
-import { CalendarImportModal } from '../CalendarImportModal';
-import {
-  normalizeCalendarImportSettings,
-  normalizeSpeciesCalendarCode,
-  speciesClaimingCode,
-  speciesCodeFor,
-  withSpeciesCalendarCode,
-  type CalendarImportSettings,
-} from '../../domain/calendarImportSettings';
-import { getImageOptimizerPort } from '../../app/ports/imageOptimizer';
-import {
-  RollingBackupMeta,
-  StorageProtectionStatus,
-  usePWAInstall,
-} from '../../app/ports/storageProtection';
-import {
-  fetchUpcomingGoogleCalendarEvents,
-  getGoogleCalendarAccessToken,
-  setGoogleCalendarAccessToken,
-  type GoogleCalendarEventSummary,
-  type GoogleCalendarOption,
-} from '../../utils/googleCalendarClient';
-import { AdminBuildStamp } from '../AdminBuildStamp';
-import { DeviceCapabilityCard } from '../DeviceCapabilityCard';
-import { SampleDataNotice } from '../SampleDataNotice';
-import { ImageCompressionNotice } from '../ImageCompressionNotice';
+import { RollingBackupMeta, StorageProtectionStatus } from '../../app/ports/storageProtection';
+import { type GoogleCalendarOption } from '../../utils/googleCalendarClient';
 import type { ImportExportHubSection } from '../ImportExportHubScreen';
-import { SpeciesEditorModal } from '../SpeciesEditorModal';
-import { AboutModal } from '../AboutModal';
-import { PromptsDirectoryScreen } from '../PromptsDirectoryScreen';
 import type {
   CloudSyncClientState,
   RunCloudAppFolderSyncResult,
