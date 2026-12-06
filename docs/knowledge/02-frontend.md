@@ -101,8 +101,9 @@ selected animal ids so one species' records cannot leak into another's screens. 
 deep-link allowlist), and `sampleData.ts` backs the "explore with a sample herd" path.
 `useLastRouteMemory` stores the last deep-linkable route (a share link still wins, and unknown values
 are ignored).
-`useRouteChrome` sets `document.title` and moves focus to the route heading, which is how a screen
-change is announced to a screen reader.
+`useRouteChrome` sets `document.title`, scrolls the window back to the top and moves focus to the
+route heading, which is how a screen change is announced to a screen reader and starts at the top
+instead of wherever the previous screen had been scrolled.
 
 **Design system.** Tailwind v4 is imported in `src/index.css` (`@import "tailwindcss"`), with a
 `@custom-variant dark` on `.dark`. Design tokens are CSS custom properties, not Tailwind theme colours:

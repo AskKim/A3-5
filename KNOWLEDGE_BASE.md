@@ -113,8 +113,8 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 582 TypeScript/TSX/CSS files, 214,171 lines.
-- **Tests:** 480 test files, 121,015 lines, run by Vitest.
+- **Source files:** 582 TypeScript/TSX/CSS files, 214,180 lines.
+- **Tests:** 480 test files, 121,033 lines, run by Vitest.
 - **Module split:** 582 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 511 content-specific modules.
 - **npm scripts:** 78 declared in `package.json`.
 
@@ -123,7 +123,7 @@ claim to be current.
 | `src/components/` | 240 | 87,769 |
 | `src/domain/` | 127 | 62,537 |
 | `src/storage/` | 37 | 19,904 |
-| `src/hooks/` | 65 | 17,711 |
+| `src/hooks/` | 65 | 17,720 |
 | `src/engine/` | 37 | 12,112 |
 | `src/app/` | 37 | 4,090 |
 | `src/utils/` | 12 | 3,480 |
@@ -286,8 +286,9 @@ selected animal ids so one species' records cannot leak into another's screens. 
 deep-link allowlist), and `sampleData.ts` backs the "explore with a sample herd" path.
 `useLastRouteMemory` stores the last deep-linkable route (a share link still wins, and unknown values
 are ignored).
-`useRouteChrome` sets `document.title` and moves focus to the route heading, which is how a screen
-change is announced to a screen reader.
+`useRouteChrome` sets `document.title`, scrolls the window back to the top and moves focus to the
+route heading, which is how a screen change is announced to a screen reader and starts at the top
+instead of wherever the previous screen had been scrolled.
 
 **Design system.** Tailwind v4 is imported in `src/index.css` (`@import "tailwindcss"`), with a
 `@custom-variant dark` on `.dark`. Design tokens are CSS custom properties, not Tailwind theme colours:
