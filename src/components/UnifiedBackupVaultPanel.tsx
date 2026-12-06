@@ -135,8 +135,7 @@ export function UnifiedBackupVaultPanel({
   const totalEntries = opfsBackups.length + rollingBackups.length;
 
   return (
-    <div className="relative space-y-4 border-t border-[var(--workspace-border)] pt-4">
-      <ModuleBadge moduleId="backup-vault" />
+    <div className="space-y-4 border-t border-[var(--workspace-border)] pt-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold text-[var(--workspace-ink)] flex items-center gap-2">
@@ -150,17 +149,20 @@ export function UnifiedBackupVaultPanel({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenArchivedHerdsModal}
-          className="min-h-[40px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
-        >
-          <Archive className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-          <span>
-            Archived Herds ({archivedBundlesCount}
-            {archivedAnimalsCount > 0 ? ` · ${archivedAnimalsCount} animals` : ''})
-          </span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <ModuleBadge moduleId="backup-vault" placement="inline" />
+          <button
+            type="button"
+            onClick={onOpenArchivedHerdsModal}
+            className="min-h-[40px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Archive className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+            <span>
+              Archived Herds ({archivedBundlesCount}
+              {archivedAnimalsCount > 0 ? ` · ${archivedAnimalsCount} animals` : ''})
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* Unbacked Prune / Sync-Retained Warning Alert */}
