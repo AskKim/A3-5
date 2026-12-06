@@ -55,6 +55,23 @@ Where to add keys in GitHub's website (never paste tokens or passwords into code
 
 ---
 
+## Understanding the Toggles & Options (Plain English)
+
+When you click **Run workflow**, GitHub shows checkboxes, dropdowns, and text boxes. Here is what every toggle means, why it has its default, and when to change it:
+
+| Toggle / Option | Where It Appears | Default | What It Does & When Each Choice Is Valuable |
+| --- | --- | --- | --- |
+| **`dry_run`** *(Preview mode)* | **Promote Main to Pedigree**, **Push Main to Dev Repo**, **AI Studio (1/2)**, **Extract Android Wrapper** | **Checked (`true`)** | **Preview without changing anything.** Checks your token, verifies branch names, and prints a file-by-file diff or ZIP listing. **Always run with `dry_run` checked first** when targeting a new repo or branch; uncheck it only after the preview looks right. |
+| **`create_backups` / `create_backup`** | **Promote Main to Pedigree**, **Push Main to Dev Repo** | **Checked (`true`)** | **Safety net before replacing a branch.** Saves timestamped `backup/pre-promote-...` or `backup/pre-dev-sync-...` branches pointing to the old commits before anything is overwritten. **Keep this checked** for real runs so you can undo a mistake in one click; uncheck only for disposable scratch repos. |
+| **`mode`** (`replace-history` vs `replace-tree`) *(Force vs Commit)* | **Promote Main to Pedigree** | **`replace-history`** | **`replace-history`** force-pushes the exact commit SHA so the target `main` becomes byte-for-byte identical (including commit history) — best when promoting a complete dev milestone (like V2 → V3) or keeping dev/live commits aligned. **`replace-tree`** keeps the target's existing commit history and adds one clean `"chore(promote): replace ..."` commit on top — valuable if you want to preserve live repo commit history or avoid force-pushing. *(Note: **Push Main to Dev Repo** and **AI Studio (1/2)** always force-push a clean replacement to the dev repo.)* |
+| **`visibility`** (`private` vs `public`) | **Push Main to Dev Repo** | **`private`** | Only used when creating a brand-new dev repo that does not exist yet. **`private`** is best for active experiments and unfinished work; choose **`public`** if you want external testers or public AI tools to clone it without auth. *(Note: creating a new personal repo requires a Classic PAT with `repo` + `workflow` scopes; Fine-grained PATs can push to an empty repo you created in the GitHub UI first.)* |
+| **`commit_to_repo`** | **Export Codebase to Markdown** | **Unchecked (`false`)** | **Unchecked** saves the ZIPs only under the run's **Artifacts** tab (keeps git history clean — best 99% of the time). **Checked** commits the ZIPs into the repo (opens a PR when run on `main`) — only useful if you want the ZIPs checked into git for external download links. |
+| **`include_rules`** | **AI Studio (1/2)** | **Checked (`true`)** | **Checked** keeps `AGENTS.md`, `GEMINI.md`, and `prompts/master_system_prompt.md` so AI Studio stays aligned with project rules. Uncheck only if you need a few extra slots under the 1,000-file cap. |
+| **`verify_build`** | **AI Studio (1/2)** | **Checked (`true`)** | **Checked** runs `tsc --noEmit` and `npm run build` on the trimmed tree before pushing, proving the slim snapshot actually compiles. Uncheck only for an emergency fast snapshot when you already verified the build. |
+| **`allow-live-target`** / **`prune-branches`** *(template flags)* | Reusable templates (`reusable-branch-promote`, `reusable-repo-transfer`, `reusable-build-hygiene`) | **`false`** | Deliberately **off** by default so scheduled or reusable jobs never delete branches or overwrite live branches (`release`, `gh-pages`, `live`) by accident. Only enable in a deliberate one-off run after reading a `dry-run` preview. |
+
+---
+
 ## Key Workflows Step by Step
 
 ### Promote Main to Pedigree (`promote-to-pedigree.yml`) — *Move Dev `main` into Live `main`*
@@ -64,9 +81,14 @@ Where to add keys in GitHub's website (never paste tokens or passwords into code
 - **To replace the target `main`:** Run again with `dry_run` **unchecked**, leaving `create_backups` checked. It automatically saves timestamped `backup/pre-promote-...` branches on both the source and target repos before updating `main`.
 
 ### Push Main to Dev Repo (`push-to-dev-repo.yml`) — *Spin Up or Refresh a Dev Repo*
-- **Safe defaults:** `dry_run` starts **checked (`true`)** and `create_backup` starts **checked (`true`)**. Target defaults to `DEV_REPO` secret, or `<this-repo>-dev` if left blank.
-- **First preview:** Leave `dry_run` checked → click **Run workflow** → check the summary to see whether the repo exists, whether it would be created (`private`/`public`), and the diff against `main`.
+- **Safe defaults:** `dry_run` starts **checked (`true`)** and `create_backup` starts **checked (`true`)**. Target defaults to `DEV_REPO` var/secret, or `<this-repo>-dev` if left blank.
+- **First preview:** Leave `dry_run` checked → click **Run workflow** → check the summary to see whether the target repo exists, whether a new repo would be created (`private`/`public`), and the diff against `main`.
+- **To replace the dev repo's `main`:** Run again with `dry_run` **unchecked**. It force-pushes a complete replacement of `main` in the dev repo (creating a backup branch first if the branch already existed).
 - **Auto-creating a new repo:** GitHub Fine-grained PATs can push to any existing repo, **but cannot create new personal-account repositories**. Either create an empty repo in GitHub first, or use a Classic PAT (`repo` + `workflow`) in `DEV_REPO_PUSH_TOKEN` if you want it created automatically.
+
+### AI Studio (1/2) & (2/2) — *Work in AI Studio Without Hitting the 1,000-File Limit*
+- **Step 1 (`ai-studio-1-launch-dev-repo.yml`):** Leave `dry_run` checked first to verify the file count (< 1,000) and build. Uncheck `dry_run` to push the slim snapshot to your AI Studio dev repo (`dev_repo` or `AI_STUDIO_DEV_REPO`).
+- **Step 2 (`ai-studio-2-sync-back-pr.yml`):** After editing in AI Studio, run this workflow to copy only your changed runtime files (`src/`, `public/`, `index.html`, etc.) back into a Pull Request on `main` — leaving tests, docs, scripts, and native wrappers untouched.
 
 ### Deploy to GitHub Pages (`deploy-pages.yml`) — *Publish the Live Website*
 - **Manual only:** Never runs automatically on push. Only press **Actions → Deploy to GitHub Pages → Run workflow** (usually from the `release` branch after promoting `main` to `release`).
