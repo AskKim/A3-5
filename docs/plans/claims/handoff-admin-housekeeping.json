@@ -1,9 +1,0 @@
-{
-  "plan": "handoff-admin-housekeeping",
-  "label": "c98053d",
-  "kind": "chat",
-  "claimedAt": "2026-12-06T21:46:28Z",
-  "heartbeatAt": "2026-12-06T21:46:28Z",
-  "branch": "freebuff/98053db031d33204711866b7",
-  "baseSha": "1856838d52016810b2517dbcfca92dfbdd409740"
-}
