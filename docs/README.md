@@ -113,11 +113,6 @@ render is stale.
   `npm run verify:decisions` checks the whole file (schema, ids, dates, `supersededBy`, paths, gates
   and the on-disk invariants). Build-excluded: only `tsx` reads it.
 
-### Sample pages
-
-- [`SAMPLE_TEST_DOC.md`](./SAMPLE_TEST_DOC.md) — a documentation-only smoke test of the write → index → gate → land path; safe to delete once that path is confirmed.
-- [`LANDING_FLOW_PROBE.md`](./LANDING_FLOW_PROBE.md) — a documentation-only probe used to time the full verification and `npm run land` flow.
-
 ### Audit records
 
 - [`code-spaghetti-audit.md](./code-spaghetti-audit.md) — evidence-backed map of the structural
