@@ -59,6 +59,11 @@ on:
         type: boolean
         required: true
         default: true
+      create_backups:
+        description: "Create timestamped backup branches on both source and target before replacing"
+        type: boolean
+        required: true
+        default: true
 
 permissions:
   contents: read
@@ -144,6 +149,7 @@ jobs:
           DST_BRANCH: ${{ steps.cfg.outputs.target_branch }}
           MODE: ${{ inputs.mode }}
           DRY_RUN: ${{ inputs.dry_run }}
+          CREATE_BACKUPS: ${{ inputs.create_backups }}
           PROMOTE_TOKEN: ${{ secrets.PEDIGREE_PROMOTE_TOKEN }}
         run: |
           set -euo pipefail
@@ -205,11 +211,30 @@ jobs:
             git diff --stat "refs/remotes/dst/${DST_BRANCH}" "refs/remotes/src/${SRC_BRANCH}" || true
           fi
 
+          STAMP="$(date -u +%Y%m%d-%H%M%SZ)"
+          SRC_BACKUP="backup/pre-promote-${SRC_BRANCH}-${STAMP}"
+          DST_BACKUP="backup/pre-promote-${DST_BRANCH}-${STAMP}"
+
           if [ "$DRY_RUN" = "true" ]; then
             echo ""
             echo "DRY RUN ONLY — no changes pushed."
+            if [ "$CREATE_BACKUPS" = "true" ]; then
+              echo "Would create source backup: ${SRC_REPO}@${SRC_BACKUP} (${SRC_SHA})"
+              if [ "$DST_EXISTS" = "true" ]; then
+                echo "Would create target backup: ${DST_REPO}@${DST_BACKUP} (${DST_SHA})"
+              fi
+            fi
             echo "Would promote ${SRC_REPO}@${SRC_BRANCH} (${SRC_SHA}) -> ${DST_REPO}@${DST_BRANCH} using mode '${MODE}'."
             exit 0
+          fi
+
+          if [ "$CREATE_BACKUPS" = "true" ]; then
+            echo "Creating source backup branch ${SRC_REPO}@${SRC_BACKUP} (${SRC_SHA})..."
+            git push src "${SRC_SHA}:refs/heads/${SRC_BACKUP}"
+            if [ "$DST_EXISTS" = "true" ]; then
+              echo "Creating target backup branch ${DST_REPO}@${DST_BACKUP} (${DST_SHA})..."
+              git push dst "${DST_SHA}:refs/heads/${DST_BACKUP}"
+            fi
           fi
 
           if [ "$MODE" = "replace-history" ]; then
