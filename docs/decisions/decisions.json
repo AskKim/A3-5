@@ -711,6 +711,30 @@
       "status": "active",
       "where": "docs/PRODUCT_CHARTER.md",
       "gate": "verify:decisions"
+    },
+    {
+      "id": "2026-12-06-workflow-hardening-and-dev-promotion",
+      "decidedOn": "2026-12-06",
+      "decision": "Non-live GitHub Actions workflows carry PART 1 / PART 2 dual-audience headers, top-of-file env/inputs config, job timeout-minutes, secrets-only cross-repo tokens via GIT_ASKPASS with persist-credentials=false, dry_run/backup-branch safety defaults on promotion/dev-launch/unpack flows, and automated actionlint + shellcheck in guardrails.yml.",
+      "why": "Keeps CI/automation safe, token-lean, and directly reusable across rotating dev repos and future @engine/* apps while preventing credential leaks, checkout extraheader conflicts, and silent live-branch overwrites.",
+      "level": "gated",
+      "status": "active",
+      "where": "docs/WORKFLOW_DEPLOYMENT.md",
+      "gate": "verify:decisions",
+      "invariants": [
+        {
+          "filePath": ".github/workflows/guardrails.yml",
+          "requiredSubstrings": ["reusable-actionlint.yml", "timeout-minutes:"]
+        },
+        {
+          "filePath": ".github/workflows/promote-to-pedigree.yml",
+          "requiredSubstrings": ["GIT_ASKPASS", "PROTECTED_TARGET_BRANCHES", "BACKUP_BRANCH_PREFIX", "timeout-minutes:"]
+        },
+        {
+          "filePath": ".github/workflows/push-to-dev-repo.yml",
+          "requiredSubstrings": ["persist-credentials: false", "GIT_ASKPASS", "BACKUP_BRANCH_PREFIX", "timeout-minutes:"]
+        }
+      ]
     }
   ]
 }
