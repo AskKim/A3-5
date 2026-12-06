@@ -31,7 +31,7 @@ Where to add keys in GitHub's website (never paste tokens or passwords into code
 
 ---
 
-## Quick Overview of All 15 Workflows
+## Quick Overview of All 16 Workflows
 
 | Workflow Name (in GitHub Actions) | File | When It Runs | What It Does in Plain English |
 | --- | --- | --- | --- |
@@ -44,6 +44,7 @@ Where to add keys in GitHub's website (never paste tokens or passwords into code
 | **Deploy to GitHub Pages** | `deploy-pages.yml` | **Manual only** — press Run workflow | Runs Bun checks and publishes the live website on GitHub Pages (never automatic on push). |
 | **Release PWA & Android Bundle** | `release.yml` | Manual dispatch (or `v*.*.*` tag push) | Verifies versions & PreFlight gates, packages the PWA `.zip` and `.apk` with SHA-256 checksums, and can publish a GitHub Release. |
 | **Promote Main to Pedigree** | `promote-to-pedigree.yml` | **Manual only** | Copies dev `main` → `AskKim/Pedigree` `main` (or grabs from dev when run from live), previewing diffs (`dry_run: true`) and creating backup branches (`create_backups: true`) by default. |
+| **Push Main to Dev Repo** | `push-to-dev-repo.yml` | **Manual** or reusable (`workflow_call`) | Copies this repo's `main` to a Dev repo (auto-creating `<this-repo>-dev` if unassigned/missing; `dry_run: true` default). |
 | **AI Studio (1/2) — Build & Push Lean Dev Repo** | `ai-studio-1-launch-dev-repo.yml` | **Manual only** | Strips tests/docs/wrappers (<1,000 files), verifies TypeScript + build, and pushes a slim copy for AI Studio. |
 | **AI Studio (2/2) — Sync Dev Repo Changes Back (PR)** | `ai-studio-2-sync-back-pr.yml` | **Manual only** | Pulls code edits from your AI Studio dev repo back into a Pull Request while keeping tests, docs, and wrappers safe. |
 | **Repository Operations** | `repo-ops.yml` | Weekly (Sundays 02:00 UTC), or manual | Checks live site uptime, doc links, build reproducibility, image sizes, expired artifacts, and security advisories. |
