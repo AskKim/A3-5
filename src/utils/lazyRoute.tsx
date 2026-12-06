@@ -247,6 +247,8 @@ interface RouteErrorBoundaryState {
   hasError: boolean;
   error: Error | null;
   retryNonce: number;
+  /** The route this boundary last rendered; a change clears a caught error on the next render. */
+  routeKey: string;
 }
 
 export class RouteErrorBoundary extends React.Component<
@@ -259,6 +261,7 @@ export class RouteErrorBoundary extends React.Component<
       hasError: false,
       error: null,
       retryNonce: 0,
+      routeKey: props.routeKey,
     };
   }
 
@@ -269,10 +272,12 @@ export class RouteErrorBoundary extends React.Component<
     };
   }
 
-  componentDidUpdate(prevProps: RouteErrorBoundaryProps): void {
-    if (prevProps.routeKey !== this.props.routeKey && this.state.hasError) {
-      this.setState({ hasError: false, error: null });
-    }
+  static getDerivedStateFromProps(
+    props: RouteErrorBoundaryProps,
+    state: RouteErrorBoundaryState,
+  ): Partial<RouteErrorBoundaryState> | null {
+    if (state.routeKey === props.routeKey) return null;
+    return { routeKey: props.routeKey, hasError: false, error: null };
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo): void {

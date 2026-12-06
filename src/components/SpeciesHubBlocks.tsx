@@ -702,6 +702,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
             if (blockId === 'breedings') {
               return (
                 <SpeciesBreedingsBlock
+                  key={blockId}
                   blockKey={blockId}
                   dragProps={dragProps}
                   cardClass={cardClass}

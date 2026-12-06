@@ -1450,7 +1450,4 @@ return {
       shows,
       schemaDiagnosticReport: reportLines.join('\n'),
     };
-  state.deferredMediaBytes = deferredMediaBytes;
-  state.deferredMediaCount = deferredMediaCount;
-  state.missingPhotoZipRefsCount = missingPhotoZipRefsCount;
 }
