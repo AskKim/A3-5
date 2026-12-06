@@ -22,7 +22,7 @@ constraints:
   - "`/import/`, `/export/`, `/upload/` and `/old/` are read-only staging. Never execute, test, bundle or import from them."
   - "Never hand-edit generated files — regenerate with `npx tsx scripts/list-modules.ts --write` (`MODULES.md`), `npm run regen:ledgers` (`PROMPT_CHANGES.md`), `npx tsx scripts/verify-inventory.ts --write` (`EXTRACTION_INVENTORY.md`), and `npm run knowledge:write` (`KNOWLEDGE_BASE.md`)."
   - "No type escapes (`as any`, `@ts-ignore`, `@ts-expect-error`). Zero upward imports from `@engine/*`/`@features/*` into `@domain`, `@app`, `src/storage`, `src/hooks`, or `src/components`."
-  - "Do not rewrite already-clean framework layers (`src/engine/primitives/qrCodec.ts`, `src/features/ocr-parser/ocrTextPipeline.ts`) or move Alpha-2 compatibility facades that already delegate to `@engine/primitives/*` (`src/domain/importers/pdfScanExtractor.ts`, `src/domain/themePalette.ts`)."
+  - "Do not rewrite already-clean framework layers (`src/engine/primitives/qrCodec.ts`, `src/features/ocr-parser/ocrTextPipeline.ts`), and keep already-delegated thin wrappers in Pedigree rather than re-extracting them (`src/domain/importers/pdfScanExtractor.ts`, `src/domain/themePalette.ts`, `src/storage/passphraseCrypto.ts`, `src/storage/p2pLanChannel.ts`, `src/storage/opfsTempStream.ts`, `src/app/ModuleHider.ts`)."
   - "Claim with `npm run plans:claim -- claim --plan handoff-v4-engine-extraction --mine c<hex6>`, run `npm run handoff:sync` at block boundaries, and land each completed slice via `npm run land`."
 decisions:
   - "ONE PACKAGE, NOT TWO — extract engine + features + only genuinely reusable utils; do not publish `src/utils/` as a standalone library."
@@ -34,11 +34,23 @@ decisions:
 post_extraction_candidates:
   domain_helpers:
     - src/domain/pdf/pdfDocument.ts
+    - src/domain/pdf/pdfPrimitives.ts # move with pdfDocument.ts; leave formatAncestorLabel in Pedigree
+    - src/domain/imageOptimizationSpec.ts
+    - src/domain/cloudAppFolderSync.ts # generic PKCE/transport/delta core only
+    - src/domain/shareTargetInbox.ts
     - src/domain/shareTargetIntake.ts
+    - src/domain/syncRetention.ts
     - src/domain/syncConflictExpiry.ts
     - src/domain/upgradeGate.ts
     - src/domain/syncOutbox/conflictTypes.ts
-  storage_runtime:
+  storage_runtime: # parameterize hard-coded 'pedigree_*' storage keys on move
+    - src/storage/crashLogger.ts # backs Prep Set 2 IDiagnosticSink
+    - src/storage/localSyncChannels.ts
+    - src/storage/cloudAppFolderSync.ts
+    - src/storage/storageProtection.ts
+    - src/storage/webImageOptimizer.ts
+    - src/storage/pwaUpdateManager.ts
+    - src/storage/sqliteIdbPersistence.ts
     - src/storage/ocrEngineAssets.ts
     - src/storage/backgroundFreezeCoordinator.ts
     - src/storage/themeColorSync.ts
@@ -47,13 +59,20 @@ post_extraction_candidates:
     - src/storage/deviceCapabilityDetector.ts
     - src/storage/storageProbes.ts
     - src/storage/reminderScheduler.ts
-  hooks:
+  starter_shell_and_build:
+    - src/sw.ts
+    - src/app/PlatformBridgeContext.tsx
     - src/hooks/useLastRouteMemory.ts
     - src/hooks/useRouteChrome.ts
-  starter_ui:
     - src/components/DialogShell.tsx
     - src/components/AsyncErrorToastHost.tsx
     - src/components/PWAInstallButton.tsx
     - src/components/CloudAppFolderSyncPanel.tsx
+    - scripts/vite-plugin-omit-hidden-screens.ts # parameterize moduleHiderIds
+    - scripts/vite-plugin-omit-hidden-payloads.ts # parameterize moduleHiderIds
+    - scripts/vite-plugin-csp.ts # parameterize plugin name
+  optional_future_splits: # not core Engine; evaluate only when needed
+    - src/storage/weatherForecast.ts # optional @features/weather
+    - src/storage/vetDocsFolder.ts # split generic linked-folder picker from vet-wiki rules
 verified: "2026-12-05 baseline: verify:gates PASS (34 active decisions); verify:modules PASS (71 framework: 37 engine, 22 features, 12 utils; 509 content; 580 total); verify:extraction PASS; 41 non-test (43 total) external @engine/@features specifiers; 215 non-test (290 total) relative ../utils imports; chunk-budget.json 117 chunks / 742 static edges / 0 cycles / boot 35 chunks / 1292 KiB / largestChunkKiB 371 / precache 155 entries / 5596 KiB. Re-verify in M1 before editing."
 next_action: "Post-0.1.0-alpha.3 only: check `git tag` to confirm `0.1.0-alpha.3` is released (STOP if not). Then claim with `npm run plans:claim -- claim --plan handoff-v4-engine-extraction --mine c<hex6>`, run `npm run handoff:sync`, and execute M0 (confirm/run `docs/plans/v4-engine-prep-set-1-of-5-boundary-hooks.md` through `5-of-5`) before starting M1."
