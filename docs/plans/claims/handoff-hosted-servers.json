@@ -1,0 +1,9 @@
+{
+  "plan": "handoff-hosted-servers",
+  "label": "c98053d",
+  "kind": "chat",
+  "claimedAt": "2026-12-06T23:55:14Z",
+  "heartbeatAt": "2026-12-06T23:55:14Z",
+  "branch": "freebuff/98053db031d33204711866b7",
+  "baseSha": "153a65226caa16631b69c7600b014cb41f5ce2f9"
+}
