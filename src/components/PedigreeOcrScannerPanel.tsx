@@ -45,6 +45,7 @@ import {
   scanPedigreeDocumentFile,
 } from '../app/ports/pedigreeOcrScanner';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { ModuleBadge } from './ModuleBadgeInspector';
 
 interface PedigreeOcrScannerPanelProps {
   snapshot: WorkspaceSnapshot;
@@ -349,8 +350,9 @@ export function PedigreeOcrScannerPanel({
   return (
     <div
       id="pedigree-ocr-scanner"
-      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-4"
+      className="relative bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-4"
     >
+      <ModuleBadge moduleId="ocr-parser" />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-sage)]">

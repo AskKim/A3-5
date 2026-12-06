@@ -31,6 +31,7 @@ import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
+import { ModuleBadge } from './ModuleBadgeInspector';
 import {
   canShareHtmlDocument,
   downloadTextFile,
@@ -129,6 +130,7 @@ export async function runPrintPreviewFileAction(params: {
 export function PrintPreviewModal(props: PrintPreviewModalProps) {
   const {
     title,
+    moduleBadgeId,
     filename,
     htmlContent,
     headerNotice,
@@ -769,7 +771,8 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
       onBackdropDismiss={onClose}
       className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
-      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-5xl kb-h-92 kb-h-88vh-sm max-h-full flex flex-col overflow-hidden shadow-2xl">
+      <div className="relative bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-5xl kb-h-92 kb-h-88vh-sm max-h-full flex flex-col overflow-hidden shadow-2xl">
+        {moduleBadgeId ? <ModuleBadge moduleId={moduleBadgeId} /> : null}
         <PreviewToolbar {...props} {...controller} />
         <PedigreeStylePanel {...props} {...controller} />
         <BinderOptionsPanel {...props} {...controller} />
