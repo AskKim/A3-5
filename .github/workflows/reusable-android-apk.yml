@@ -123,7 +123,7 @@ jobs:
           read -r -a task_args <<< "$GRADLE_TASK"
           gradle "${task_args[@]}" --no-daemon --max-workers=2
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.artifact-name }}
           path: ${{ inputs.artifact-path }}

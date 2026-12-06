@@ -10,6 +10,11 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # `.nvmrc` pins Node 22 LTS, so `@types/node` stays on `^22` until Node moves.
+    ignore:
+      - dependency-name: '@types/node'
+        update-types:
+          - version-update:semver-major
     groups:
       dev-dependencies:
         patterns:
@@ -23,17 +28,19 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
-    # Two bumps in this ecosystem are decisions rather than routine updates, so they are not
+    # Three bumps in this ecosystem are decisions rather than routine updates, so they are not
     # allowed to open PRs that can never go green:
     #  - the wrapper stays pinned to the distribution CI installs (IMP-083); moving it means moving
     #    the pin in `gradle-wrapper.properties`, the playbook and CI together, not a lone bump;
     #  - the Android Gradle Plugin major needs an assemble run on a machine that can build it, and
-    #    the last major (`9.5.3`) fails `android-apk / build-apk` before it reaches review.
+    #    the last major (`9.5.3`) fails `android-apk / build-apk` before it reaches review;
+    #  - Kotlin Gradle Plugin 2.5+ requires Gradle 8.14+, which conflicts with the pinned Gradle 8.13.
     ignore:
       - dependency-name: 'gradle-wrapper'
       - dependency-name: 'com.android.application'
         update-types:
           - version-update:semver-major
+      - dependency-name: 'org.jetbrains.kotlin.android'
     groups:
       android-minor:
         patterns:
