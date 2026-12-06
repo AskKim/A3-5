@@ -8,6 +8,7 @@
 
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { existsSync, readFileSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
@@ -19,6 +20,24 @@ import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-scree
 import { omitHiddenPayloadsPlugin } from './scripts/vite-plugin-omit-hidden-payloads.ts';
 import { VITE_HMR_CLIENT_STUB_SOURCE } from './src/app/devHmrClientStub.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
+
+/**
+ * The hosts the built-app preview server (`npm run preview`) may answer for.
+ *
+ * Preview hostnames change per sandbox, so none is hardcoded: `PREVIEW_ALLOWED_HOSTS` (comma or
+ * space separated) wins, then the gitignored `.preview-hosts` file. Only named hosts are admitted —
+ * never a blanket allowlist. Without either source the server stays reachable from localhost only,
+ * which is what Vite already does.
+ */
+function previewAllowedHosts(): string[] {
+  const fromEnv = process.env.PREVIEW_ALLOWED_HOSTS?.trim();
+  const text =
+    fromEnv ?? (existsSync('.preview-hosts') ? readFileSync('.preview-hosts', 'utf8') : '');
+  return text
+    .split(/[\s,]+/)
+    .map((host) => host.trim())
+    .filter(Boolean);
+}
 
 async function collectPromptFiles(
   dir: string,
@@ -866,6 +885,14 @@ export default defineConfig(() => {
       hmr: false,
       ws: false as const,
       watch: null,
+    },
+    preview: {
+      // The built-app preview serves `dist/` exactly as it ships, and it is reached from another
+      // host than localhost in a sandbox or on a phone. It answered 403 for those hosts because it
+      // had no allowlist and no wildcard bind, so it gets the same treatment as the dev server.
+      host: '0.0.0.0',
+      port: Number.parseInt(process.env.PREVIEW_PORT ?? '', 10) || 4173,
+      allowedHosts: previewAllowedHosts(),
     },
   };
 });
