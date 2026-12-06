@@ -2,12 +2,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # PART 1 — FOR HUMANS: Copies this repository's `main` branch into a Dev repository. If no dev
-#   repo is assigned or it doesn't exist yet, it creates one automatically (`dry_run: true` by
-#   default so you can preview first).
+#   repo is assigned or it doesn't exist yet, it creates one automatically (`dry_run: true` and
+#   `create_backup: true` by default so you can preview diffs safely first).
 # PART 2 — FOR AI / DEVELOPERS: Dual `workflow_dispatch` + `workflow_call` dev-repo launcher.
-#   Reads `DEV_REPO_PUSH_TOKEN` (or `PEDIGREE_PROMOTE_TOKEN`) via `GIT_ASKPASS`; optional `DEV_REPO`
-#   secret sets the default target. Auto-creation of personal-account repos requires a Classic PAT
-#   (`repo` + `workflow`), as GitHub Fine-grained PATs cannot call `POST /user/repos`.
+#   Validates inputs/token/repo existence before checkout (`persist-credentials: false`), previews
+#   `git diff --stat`, creates REST API backups, and pushes via `GIT_ASKPASS`. Note: GitHub
+#   Fine-grained PATs cannot create personal-account repos (`POST /user/repos` needs Classic PAT).
 
 name: Push Main to Dev Repo
 
@@ -30,12 +30,20 @@ on:
         default: "main"
         type: string
       visibility:
-        description: "Visibility if creating a new dev repo ('private' or 'public')"
+        description: "Visibility if creating a new dev repo"
+        type: choice
         required: false
         default: "private"
-        type: string
+        options:
+          - private
+          - public
+      create_backup:
+        description: "Save a timestamped backup branch on the dev repo before replacing target_branch"
+        required: false
+        default: true
+        type: boolean
       dry_run:
-        description: "Preview target repo resolution/creation & diff without pushing"
+        description: "Preview target repo check, backup plan & diff without modifying anything"
         required: false
         default: true
         type: boolean
@@ -61,11 +69,26 @@ on:
         required: false
         default: "private"
         type: string
-      dry_run:
-        description: "Preview target repo resolution/creation & diff without pushing"
+      create_backup:
+        description: "Save a timestamped backup branch on the dev repo before replacing target_branch"
         required: false
         default: true
         type: boolean
+      dry_run:
+        description: "Preview target repo check, backup plan & diff without modifying anything"
+        required: false
+        default: true
+        type: boolean
+    secrets:
+      DEV_REPO_PUSH_TOKEN:
+        description: "PAT with write access to dev repos (and repo scope if creating new personal repos)"
+        required: false
+      PEDIGREE_PROMOTE_TOKEN:
+        description: "Fallback PAT if DEV_REPO_PUSH_TOKEN is not set"
+        required: false
+      DEV_REPO:
+        description: "Optional default dev repo name when inputs.dev_repo is blank"
+        required: false
 
 # ==============================================================================
 # ADJUSTABLE WORKFLOW CONFIGURATION
@@ -75,12 +98,13 @@ env:
   DEFAULT_VISIBILITY: private
   PROTECTED_REPOS: AskKim/Pedigree
   PROTECTED_BRANCHES: release,gh-pages,live
+  BACKUP_BRANCH_PREFIX: backup/pre-dev-sync
 
 permissions:
   contents: read
 
 concurrency:
-  group: push-to-dev-repo-${{ github.repository }}-${{ inputs.target_branch }}
+  group: push-to-dev-repo-${{ github.repository }}-${{ inputs.dev_repo || 'default' }}-${{ inputs.target_branch }}
   cancel-in-progress: false
 
 jobs:
@@ -89,13 +113,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout source branch
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.source_branch }}
-          fetch-depth: 0
-
-      - name: Resolve target dev repo, create if missing, and push
+      - name: Validate inputs, secret & target repo state
+        id: cfg
         shell: bash
         env:
           INPUT_DEV_REPO: ${{ inputs.dev_repo }}
@@ -103,7 +122,6 @@ jobs:
           SRC_BRANCH: ${{ inputs.source_branch }}
           DST_BRANCH: ${{ inputs.target_branch }}
           INPUT_VISIBILITY: ${{ inputs.visibility }}
-          DRY_RUN: ${{ inputs.dry_run }}
           THIS_REPO: ${{ github.repository }}
           OWNER: ${{ github.repository_owner }}
           TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN || secrets.PEDIGREE_PROMOTE_TOKEN }}
@@ -131,7 +149,8 @@ jobs:
             exit 1
           fi
 
-          if [[ ",${PROTECTED_BRANCHES}," == *",${DST_BRANCH},"* ]]; then
+          PROTECTED_BRANCHES_CLEAN="${PROTECTED_BRANCHES// /}"
+          if [[ ",${PROTECTED_BRANCHES_CLEAN}," == *",${DST_BRANCH},"* ]]; then
             echo "::error::Refusing to push to protected branch '${DST_BRANCH}'."
             exit 1
           fi
@@ -146,51 +165,77 @@ jobs:
             FULL_REPO="$RAW_REPO"
           fi
 
-          if [ "$FULL_REPO" = "$THIS_REPO" ] || [[ ",${PROTECTED_REPOS}," == *",${FULL_REPO},"* ]]; then
+          if ! [[ "$FULL_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]]; then
+            echo "::error::Invalid dev_repo '${RAW_REPO}'. Use 'RepoName' or 'owner/repo' (not a URL)."
+            exit 1
+          fi
+
+          FULL_LOWER="${FULL_REPO,,}"
+          THIS_LOWER="${THIS_REPO,,}"
+          PROTECTED_LOWER=",${PROTECTED_REPOS// /},"
+          PROTECTED_LOWER="${PROTECTED_LOWER,,}"
+          if [ "$FULL_LOWER" = "$THIS_LOWER" ] || [[ "$PROTECTED_LOWER" == *",${FULL_LOWER},"* ]]; then
             echo "::error::Refusing to target '${FULL_REPO}' — target must be a separate dev repository."
             exit 1
           fi
 
-          SRC_SHA="$(git rev-parse HEAD)"
-          echo "Source: ${THIS_REPO}@${SRC_BRANCH} (${SRC_SHA})"
-          echo "Target: ${FULL_REPO}@${DST_BRANCH}"
+          HTTP_CODE=$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer ${TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${FULL_REPO}")
 
           REPO_EXISTS=false
-          if GH_TOKEN="$TOKEN" gh repo view "$FULL_REPO" --json name >/dev/null 2>&1; then
-            REPO_EXISTS=true
-            echo "Target dev repo '${FULL_REPO}' exists."
-          else
-            echo "Target dev repo '${FULL_REPO}' does not exist yet."
-          fi
-
-          if [ "$DRY_RUN" = "true" ]; then
-            echo ""
-            echo "DRY RUN ONLY — no repo created and nothing pushed."
-            if [ "$REPO_EXISTS" = "false" ]; then
-              echo "Would create ${VISIBILITY} repository '${FULL_REPO}'."
-            fi
-            echo "Would force-push ${THIS_REPO}@${SRC_BRANCH} (${SRC_SHA}) -> ${FULL_REPO}@${DST_BRANCH}."
-            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
-              {
-                echo "### Push Main to Dev Repo (Dry Run)"
-                echo ""
-                echo "- **Source:** \`${THIS_REPO}@${SRC_BRANCH}\` (\`${SRC_SHA:0:7}\`)"
-                echo "- **Target:** \`${FULL_REPO}@${DST_BRANCH}\`"
-                echo "- **Repo Exists:** \`${REPO_EXISTS}\` (would create \`${VISIBILITY}\` if false)"
-              } >> "$GITHUB_STEP_SUMMARY"
-            fi
-            exit 0
-          fi
-
-          CREATED_REPO=false
-          if [ "$REPO_EXISTS" = "false" ]; then
-            echo "Creating ${VISIBILITY} repository '${FULL_REPO}'..."
-            if ! GH_TOKEN="$TOKEN" gh repo create "$FULL_REPO" "--${VISIBILITY}"; then
-              echo "::error::Failed to create '${FULL_REPO}'. Note: GitHub Fine-grained PATs cannot create new personal-account repositories — either create an empty '${FULL_REPO}' repo in GitHub UI first, or use a Classic PAT with 'repo' + 'workflow' scopes."
+          case "$HTTP_CODE" in
+            200)
+              REPO_EXISTS=true
+              echo "Target dev repo '${FULL_REPO}' exists."
+              ;;
+            404)
+              USER_CODE=$(curl -sS -o /dev/null -w '%{http_code}' \
+                -H "Authorization: Bearer ${TOKEN}" \
+                -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/user")
+              if [ "$USER_CODE" != "200" ]; then
+                echo "::error::Token authentication failed (GET /user returned HTTP ${USER_CODE}); check DEV_REPO_PUSH_TOKEN / PEDIGREE_PROMOTE_TOKEN."
+                exit 1
+              fi
+              echo "Target dev repo '${FULL_REPO}' does not exist yet (verified token auth)."
+              ;;
+            *)
+              echo "::error::GitHub API check for '${FULL_REPO}' failed with HTTP ${HTTP_CODE}."
               exit 1
-            fi
-            CREATED_REPO=true
-          fi
+              ;;
+          esac
+
+          {
+            echo "target_repo=${FULL_REPO}"
+            echo "source_branch=${SRC_BRANCH}"
+            echo "target_branch=${DST_BRANCH}"
+            echo "visibility=${VISIBILITY}"
+            echo "repo_exists=${REPO_EXISTS}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Checkout source branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.cfg.outputs.source_branch }}
+          fetch-depth: ${{ inputs.dry_run && 1 || 0 }}
+          persist-credentials: false
+
+      - name: Preview diff, create repo/backup if needed, and push
+        shell: bash
+        env:
+          FULL_REPO: ${{ steps.cfg.outputs.target_repo }}
+          SRC_BRANCH: ${{ steps.cfg.outputs.source_branch }}
+          DST_BRANCH: ${{ steps.cfg.outputs.target_branch }}
+          VISIBILITY: ${{ steps.cfg.outputs.visibility }}
+          REPO_EXISTS: ${{ steps.cfg.outputs.repo_exists }}
+          CREATE_BACKUP: ${{ inputs.create_backup }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          THIS_REPO: ${{ github.repository }}
+          TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN || secrets.PEDIGREE_PROMOTE_TOKEN }}
+        run: |
+          set -euo pipefail
 
           ASKPASS_SCRIPT="$(mktemp)"
           trap 'rm -f "$ASKPASS_SCRIPT"' EXIT
@@ -206,15 +251,94 @@ jobs:
           export GIT_ASKPASS="$ASKPASS_SCRIPT"
           export GIT_TERMINAL_PROMPT=0
 
-          git push --force "https://github.com/${FULL_REPO}.git" "${SRC_SHA}:refs/heads/${DST_BRANCH}"
-          echo "Done: pushed ${SRC_SHA} -> ${FULL_REPO}@${DST_BRANCH}."
+          SRC_SHA="$(git rev-parse HEAD)"
+          DST_URL="https://github.com/${FULL_REPO}.git"
+          DST_EXISTS=false
+          DST_SHA="(new branch)"
 
-          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
-            {
-              echo "### Push Main to Dev Repo"
-              echo ""
-              echo "- **Source:** \`${THIS_REPO}@${SRC_BRANCH}\` (\`${SRC_SHA:0:7}\`)"
-              echo "- **Target:** \`${FULL_REPO}@${DST_BRANCH}\`"
-              echo "- **Created New Repo:** \`${CREATED_REPO}\` (\`${VISIBILITY}\`)"
-            } >> "$GITHUB_STEP_SUMMARY"
+          echo "Source: ${THIS_REPO}@${SRC_BRANCH} (${SRC_SHA})"
+          echo "Target: ${FULL_REPO}@${DST_BRANCH}"
+
+          if [ "$REPO_EXISTS" = "true" ] && git -c http.https://github.com/.extraheader= ls-remote --exit-code --heads "$DST_URL" "$DST_BRANCH" >/dev/null 2>&1; then
+            DST_EXISTS=true
+            echo "Fetching ${FULL_REPO}@${DST_BRANCH}..."
+            git -c http.https://github.com/.extraheader= fetch --no-tags --depth=1 "$DST_URL" "refs/heads/${DST_BRANCH}:refs/remotes/dev-target/${DST_BRANCH}"
+            DST_SHA="$(git rev-parse "refs/remotes/dev-target/${DST_BRANCH}")"
+            echo "Current target SHA: ${DST_SHA}"
           fi
+
+          STAMP="$(date -u +%Y%m%d-%H%M%SZ)"
+          BACKUP_BRANCH="${BACKUP_BRANCH_PREFIX}-${DST_BRANCH}-${STAMP}"
+
+          write_summary() {
+            local outcome="$1"
+            local created_note="$2"
+            local backup_note="$3"
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              {
+                echo "### Push Main to Dev Repo"
+                echo ""
+                echo "| Field | Value |"
+                echo "| --- | --- |"
+                echo "| Source | \`${THIS_REPO}@${SRC_BRANCH}\` (\`${SRC_SHA:0:7}\`) |"
+                echo "| Target | \`${FULL_REPO}@${DST_BRANCH}\` (\`${DST_SHA:0:7}\`) |"
+                echo "| Created New Repo | ${created_note} |"
+                echo "| Backup Branch | ${backup_note} |"
+                echo "| Outcome | ${outcome} |"
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
+          }
+
+          if [ "$DST_EXISTS" = "true" ]; then
+            if [ "$SRC_SHA" = "$DST_SHA" ]; then
+              echo "Target ${FULL_REPO}@${DST_BRANCH} is already at ${SRC_SHA}. Nothing to do."
+              write_summary "No-op (already up to date)" "No" "None needed"
+              exit 0
+            fi
+            echo "=== Diff summary (${FULL_REPO}@${DST_BRANCH} -> ${THIS_REPO}@${SRC_BRANCH}) ==="
+            git diff --stat "refs/remotes/dev-target/${DST_BRANCH}" "${SRC_SHA}" || true
+          fi
+
+          if [ "$DRY_RUN" = "true" ]; then
+            echo ""
+            echo "DRY RUN ONLY — no repo created and nothing pushed."
+            CREATED_NOTE="No (already exists)"
+            if [ "$REPO_EXISTS" = "false" ]; then
+              echo "Would create ${VISIBILITY} repository '${FULL_REPO}'."
+              CREATED_NOTE="Planned (${VISIBILITY})"
+            fi
+            BACKUP_NOTE="Disabled"
+            if [ "$DST_EXISTS" = "true" ] && [ "$CREATE_BACKUP" = "true" ]; then
+              echo "Would create target backup: ${FULL_REPO}@${BACKUP_BRANCH} (${DST_SHA})"
+              BACKUP_NOTE="Planned: \`${BACKUP_BRANCH}\`"
+            elif [ "$DST_EXISTS" = "false" ]; then
+              BACKUP_NOTE="None (new branch)"
+            fi
+            echo "Would force-push ${THIS_REPO}@${SRC_BRANCH} (${SRC_SHA}) -> ${FULL_REPO}@${DST_BRANCH}."
+            write_summary "Dry run only (no changes made)" "$CREATED_NOTE" "$BACKUP_NOTE"
+            exit 0
+          fi
+
+          CREATED_NOTE="No (already exists)"
+          if [ "$REPO_EXISTS" = "false" ]; then
+            echo "Creating ${VISIBILITY} repository '${FULL_REPO}'..."
+            if ! GH_TOKEN="$TOKEN" gh repo create "$FULL_REPO" "--${VISIBILITY}"; then
+              echo "::error::Failed to create '${FULL_REPO}'. Note: GitHub Fine-grained PATs cannot create new personal-account repositories — either create an empty '${FULL_REPO}' repo in GitHub UI first, or use a Classic PAT with 'repo' + 'workflow' scopes."
+              exit 1
+            fi
+            CREATED_NOTE="Yes (${VISIBILITY})"
+          fi
+
+          BACKUP_NOTE="Disabled"
+          if [ "$DST_EXISTS" = "true" ] && [ "$CREATE_BACKUP" = "true" ]; then
+            echo "Creating target backup branch ${FULL_REPO}@${BACKUP_BRANCH} (${DST_SHA})..."
+            GH_TOKEN="$TOKEN" gh api "repos/${FULL_REPO}/git/refs" -X POST \
+              -f "ref=refs/heads/${BACKUP_BRANCH}" -f "sha=${DST_SHA}" >/dev/null
+            BACKUP_NOTE="\`${BACKUP_BRANCH}\`"
+          elif [ "$DST_EXISTS" = "false" ]; then
+            BACKUP_NOTE="None (new branch)"
+          fi
+
+          git -c http.https://github.com/.extraheader= push --force "$DST_URL" "${SRC_SHA}:refs/heads/${DST_BRANCH}"
+          echo "Done: pushed ${SRC_SHA} -> ${FULL_REPO}@${DST_BRANCH}."
+          write_summary "Pushed successfully" "$CREATED_NOTE" "$BACKUP_NOTE"

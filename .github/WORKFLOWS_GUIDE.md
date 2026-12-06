@@ -22,12 +22,13 @@ Where to add keys in GitHub's website (never paste tokens or passwords into code
 | Secret Name | Used By | What to Put In It |
 | --- | --- | --- |
 | `PEDIGREE_PROMOTE_TOKEN` | **Promote Main to Pedigree** | Fine-grained PAT (`All repositories` or your dev + live repos) with **Contents: Read & write**, **Workflows: Read & write**, **Metadata: Read**. |
-| `DEV_REPO_PUSH_TOKEN` | **AI Studio (1/2) & (2/2)** | Same PAT as above (or a dev-repo PAT with **Contents: Read & write**). |
+| `DEV_REPO_PUSH_TOKEN` | **AI Studio (1/2) & (2/2)**, **Push Main to Dev Repo** | Same PAT as above (note: auto-creating a brand-new personal repo requires a Classic PAT with `repo` + `workflow`). |
+| `DEV_REPO` | **Push Main to Dev Repo** | Optional default dev repo name (blank defaults to `<this-repo>-dev`). |
 | `AI_STUDIO_DEV_REPO` | **AI Studio (1/2) & (2/2)** | Optional default dev repo name, e.g. `Pedigree-AIStudio`. |
 | `MERGE_TRAIN_APP_ID` & `MERGE_TRAIN_APP_PRIVATE_KEY` | **Merge Train** | Your `askkim-merge-train` GitHub App ID and `.pem` private key (only needed in repos using `npm run land`). |
 | `ANDROID_KEYSTORE_*` *(optional)* | **Build Android APK** & **Release** | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` for Play Store signing (debug-signed automatically if omitted). |
 
-> **Tip when rotating dev repos:** Save `PEDIGREE_PROMOTE_TOKEN` and `DEV_REPO_PUSH_TOKEN` once in `AskKim/Pedigree`. After your initial move, you can trigger **Promote Main to Pedigree** and **AI Studio (1/2)/(2/2)** from `AskKim/Pedigree` and type any dev repo name into the box — no need to re-enter secrets in every new dev repo.
+> **Tip when rotating dev repos:** Save `PEDIGREE_PROMOTE_TOKEN` and `DEV_REPO_PUSH_TOKEN` once in `AskKim/Pedigree`. After your initial move, you can trigger **Promote Main to Pedigree**, **Push Main to Dev Repo**, and **AI Studio (1/2)/(2/2)** from `AskKim/Pedigree` and type any dev repo name into the box — no need to re-enter secrets in every new dev repo.
 
 ---
 
@@ -44,7 +45,7 @@ Where to add keys in GitHub's website (never paste tokens or passwords into code
 | **Deploy to GitHub Pages** | `deploy-pages.yml` | **Manual only** — press Run workflow | Runs Bun checks and publishes the live website on GitHub Pages (never automatic on push). |
 | **Release PWA & Android Bundle** | `release.yml` | Manual dispatch (or `v*.*.*` tag push) | Verifies versions & PreFlight gates, packages the PWA `.zip` and `.apk` with SHA-256 checksums, and can publish a GitHub Release. |
 | **Promote Main to Pedigree** | `promote-to-pedigree.yml` | **Manual only** | Copies dev `main` → `AskKim/Pedigree` `main` (or grabs from dev when run from live), previewing diffs (`dry_run: true`) and creating backup branches (`create_backups: true`) by default. |
-| **Push Main to Dev Repo** | `push-to-dev-repo.yml` | **Manual** or reusable (`workflow_call`) | Copies this repo's `main` to a Dev repo (auto-creating `<this-repo>-dev` if unassigned/missing; `dry_run: true` default). |
+| **Push Main to Dev Repo** | `push-to-dev-repo.yml` | **Manual** or reusable (`workflow_call`) | Copies this repo's `main` to a Dev repo (auto-creating `<this-repo>-dev` if unassigned/missing; `dry_run: true` & `create_backup: true` defaults). |
 | **AI Studio (1/2) — Build & Push Lean Dev Repo** | `ai-studio-1-launch-dev-repo.yml` | **Manual only** | Strips tests/docs/wrappers (<1,000 files), verifies TypeScript + build, and pushes a slim copy for AI Studio. |
 | **AI Studio (2/2) — Sync Dev Repo Changes Back (PR)** | `ai-studio-2-sync-back-pr.yml` | **Manual only** | Pulls code edits from your AI Studio dev repo back into a Pull Request while keeping tests, docs, and wrappers safe. |
 | **Repository Operations** | `repo-ops.yml` | Weekly (Sundays 02:00 UTC), or manual | Checks live site uptime, doc links, build reproducibility, image sizes, expired artifacts, and security advisories. |
@@ -60,6 +61,11 @@ Where to add keys in GitHub's website (never paste tokens or passwords into code
 - **Safe defaults:** `dry_run` starts **checked (`true`)** and `create_backups` starts **checked (`true`)**. Live branches (`release`, `gh-pages`, `live`) are always blocked.
 - **First preview:** Leave `dry_run` checked → click **Run workflow** → check the log/Summary to see the diff summary and verify your token works.
 - **To replace `AskKim/Pedigree` `main`:** Run again with `dry_run` **unchecked**, leaving `create_backups` checked. It automatically saves timestamped `backup/pre-promote-...` branches on both the dev repo and `AskKim/Pedigree` before updating `main`.
+
+### Push Main to Dev Repo (`push-to-dev-repo.yml`) — *Spin Up or Refresh a Dev Repo*
+- **Safe defaults:** `dry_run` starts **checked (`true`)** and `create_backup` starts **checked (`true`)**. Target defaults to `DEV_REPO` secret, or `<this-repo>-dev` if left blank.
+- **First preview:** Leave `dry_run` checked → click **Run workflow** → check the summary to see whether the repo exists, whether it would be created (`private`/`public`), and the diff against `main`.
+- **Auto-creating a new repo:** GitHub Fine-grained PATs can push to any existing repo, **but cannot create new personal-account repositories**. Either create an empty repo in GitHub first, or use a Classic PAT (`repo` + `workflow`) in `DEV_REPO_PUSH_TOKEN` if you want it created automatically.
 
 ### Deploy to GitHub Pages (`deploy-pages.yml`) — *Publish the Live Website*
 - **Manual only:** Never runs automatically on push. Only press **Actions → Deploy to GitHub Pages → Run workflow** (usually from the `release` branch after promoting `main` to `release`).

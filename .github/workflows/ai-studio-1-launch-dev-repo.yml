@@ -98,7 +98,11 @@ jobs:
             FULL_REPO="$RAW_REPO"
           fi
 
-          if [ "$FULL_REPO" = "$THIS_REPO" ] || [[ ",${PROTECTED_REPOS}," == *",${FULL_REPO},"* ]]; then
+          FULL_LOWER="${FULL_REPO,,}"
+          THIS_LOWER="${THIS_REPO,,}"
+          PROTECTED_LOWER=",${PROTECTED_REPOS// /},"
+          PROTECTED_LOWER="${PROTECTED_LOWER,,}"
+          if [ "$FULL_LOWER" = "$THIS_LOWER" ] || [[ "$PROTECTED_LOWER" == *",${FULL_LOWER},"* ]]; then
             echo "::error::Refusing to push to '$FULL_REPO' — target must be a separate reusable dev repository."
             exit 1
           fi
@@ -114,6 +118,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Set up Node.js
         if: ${{ inputs.verify_build }}
@@ -210,5 +215,5 @@ jobs:
           export GIT_TERMINAL_PROMPT=0
 
           git commit -m "chore(ai-studio): lean snapshot from ${SOURCE_SHA:0:7} (${FILE_COUNT} files)"
-          git push "https://github.com/${TARGET_REPO}.git" "HEAD:refs/heads/${TARGET_BRANCH}" --force
+          git -c http.https://github.com/.extraheader= push "https://github.com/${TARGET_REPO}.git" "HEAD:refs/heads/${TARGET_BRANCH}" --force
           echo "Pushed ${FILE_COUNT} files to ${TARGET_REPO}@${TARGET_BRANCH}."
