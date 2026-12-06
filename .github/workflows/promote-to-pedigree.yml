@@ -1,12 +1,12 @@
 # SPDX-FileCopyrightText: 2024-2026 AskKim
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# PART 1 — FOR HUMANS: Safely promotes `main` from a dev repo into `AskKim/Pedigree` `main`
+# PART 1 — FOR HUMANS: Safely promotes `main` from a source repo into a target repo's `main`
 #   (replacing its contents). Previews changes (`dry_run: true`) and creates timestamped backup
 #   branches on both repos (`create_backups: true`) by default. Never touches `release`.
-# PART 2 — FOR AI / DEVELOPERS: Manual cross-repo promotion (shove from dev or grab from live)
-#   using `secrets.PEDIGREE_PROMOTE_TOKEN` via `GIT_ASKPASS` and REST API ref backups.
-#   Required secret: `PEDIGREE_PROMOTE_TOKEN` (PAT with Contents + Workflows Read/write).
+# PART 2 — FOR AI / DEVELOPERS: Manual cross-repo promotion (push to target or pull into this repo)
+#   using `PEDIGREE_PROMOTE_TOKEN` or `DEV_REPO_PUSH_TOKEN` via `GIT_ASKPASS` and REST API ref backups.
+#   Accepts optional `PROMOTE_TARGET_REPO` var/secret; blank target defaults to this repository.
 
 name: Promote Main to Pedigree
 
@@ -22,9 +22,9 @@ on:
         required: false
         default: "main"
       target_repo:
-        description: "Target repo to replace ('owner/repo' or 'RepoName')"
+        description: "Target repo ('owner/repo' or 'RepoName'; blank = PROMOTE_TARGET_REPO var/secret or this repo)"
         required: false
-        default: "AskKim/Pedigree"
+        default: ""
       target_branch:
         description: "Target branch to replace (never 'release')"
         required: false
@@ -52,7 +52,6 @@ on:
 # ADJUSTABLE WORKFLOW CONFIGURATION
 # ==============================================================================
 env:
-  DEFAULT_TARGET_REPO: AskKim/Pedigree
   PROTECTED_TARGET_BRANCHES: release,gh-pages,live
   BACKUP_BRANCH_PREFIX: backup/pre-promote
 
@@ -60,12 +59,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: promote-to-pedigree-${{ inputs.target_repo }}-${{ inputs.target_branch }}
+  group: promote-to-pedigree-${{ inputs.target_repo || github.repository }}-${{ inputs.target_branch }}
   cancel-in-progress: false
 
 jobs:
   promote:
-    name: Promote ${{ inputs.source_branch }} -> ${{ inputs.target_repo }}@${{ inputs.target_branch }}
+    name: Promote ${{ inputs.source_branch }} -> ${{ inputs.target_repo || 'this-repo' }}@${{ inputs.target_branch }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -76,15 +75,17 @@ jobs:
           INPUT_SOURCE_REPO: ${{ inputs.source_repo }}
           INPUT_SOURCE_BRANCH: ${{ inputs.source_branch }}
           INPUT_TARGET_REPO: ${{ inputs.target_repo }}
+          VAR_TARGET_REPO: ${{ vars.PROMOTE_TARGET_REPO }}
+          SECRET_TARGET_REPO: ${{ secrets.PROMOTE_TARGET_REPO }}
           INPUT_TARGET_BRANCH: ${{ inputs.target_branch }}
           THIS_REPO: ${{ github.repository }}
           OWNER: ${{ github.repository_owner }}
-          PROMOTE_TOKEN: ${{ secrets.PEDIGREE_PROMOTE_TOKEN }}
+          PROMOTE_TOKEN: ${{ secrets.PEDIGREE_PROMOTE_TOKEN || secrets.DEV_REPO_PUSH_TOKEN }}
         run: |
           set -euo pipefail
 
           if [ -z "$PROMOTE_TOKEN" ]; then
-            echo "::error::Missing Actions secret PEDIGREE_PROMOTE_TOKEN. Add it in GitHub: Settings -> Secrets and variables -> Actions (Fine-grained PAT with Contents: Read & write + Workflows: Read & write)."
+            echo "::error::Missing Actions secret PEDIGREE_PROMOTE_TOKEN (or DEV_REPO_PUSH_TOKEN). Add it in GitHub: Settings -> Secrets and variables -> Actions (Fine-grained PAT with Contents: Read & write + Workflows: Read & write)."
             exit 1
           fi
 
@@ -101,10 +102,15 @@ jobs:
           }
 
           SRC_REPO="$(normalize_repo "$INPUT_SOURCE_REPO")"
-          TARGET_RAW="${INPUT_TARGET_REPO:-$DEFAULT_TARGET_REPO}"
+          TARGET_RAW="${INPUT_TARGET_REPO:-${VAR_TARGET_REPO:-$SECRET_TARGET_REPO}}"
           DST_REPO="$(normalize_repo "$TARGET_RAW")"
           SRC_BRANCH="$(printf '%s' "$INPUT_SOURCE_BRANCH" | xargs)"
           DST_BRANCH="$(printf '%s' "$INPUT_TARGET_BRANCH" | xargs)"
+
+          if ! [[ "$SRC_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || ! [[ "$DST_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]]; then
+            echo "::error::Invalid repository slug (source='${SRC_REPO}', target='${DST_REPO}'). Use 'RepoName' or 'owner/repo' (not a URL)."
+            exit 1
+          fi
 
           if [ -z "$SRC_BRANCH" ] || [ -z "$DST_BRANCH" ]; then
             echo "::error::source_branch and target_branch must not be empty."
@@ -116,8 +122,8 @@ jobs:
             exit 1
           fi
 
-          if [ "$SRC_REPO" = "$DST_REPO" ] && [ "$SRC_BRANCH" = "$DST_BRANCH" ]; then
-            echo "::error::Source and target are identical (${SRC_REPO}@${SRC_BRANCH})."
+          if [ "${SRC_REPO,,}" = "${DST_REPO,,}" ] && [ "$SRC_BRANCH" = "$DST_BRANCH" ]; then
+            echo "::error::Source and target are identical (${SRC_REPO}@${SRC_BRANCH}). Specify source_repo (to grab into this repo) or target_repo (to push to another repo), or set PROMOTE_TARGET_REPO."
             exit 1
           fi
 
@@ -141,7 +147,7 @@ jobs:
           MODE: ${{ inputs.mode }}
           DRY_RUN: ${{ inputs.dry_run }}
           CREATE_BACKUPS: ${{ inputs.create_backups }}
-          PROMOTE_TOKEN: ${{ secrets.PEDIGREE_PROMOTE_TOKEN }}
+          PROMOTE_TOKEN: ${{ secrets.PEDIGREE_PROMOTE_TOKEN || secrets.DEV_REPO_PUSH_TOKEN }}
         run: |
           set -euo pipefail
 

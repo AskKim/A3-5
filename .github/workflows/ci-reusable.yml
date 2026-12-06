@@ -4,7 +4,7 @@
 # PART 1 — FOR HUMANS: Runs modular reusable checks on Pull Requests (or manually) to audit PWA
 #   bundle size, licenses, actionlint, protected paths, and backup round-trip tests.
 # PART 2 — FOR AI / DEVELOPERS: Thin reusable-caller CI suite for this app and future engine apps.
-#   Adjust the 4 app-specific values (`site-url`, `max-gzip-kb`, `test-command`, `license-id`) below.
+#   Adjust the 3 app-specific values (`max-gzip-kb`, `test-command`, `license-id`) below; `site-url` auto-detects.
 #   Triggers deliberately exclude `release` (live GitHub Pages branch).
 
 name: CI (Reusable Trial)
@@ -15,6 +15,12 @@ on:
     paths-ignore:
       - 'old/**'
   workflow_dispatch:
+    inputs:
+      site_url:
+        description: "Deployed URL to smoke-test (blank = auto-detect from repo Pages or package.json#homepage)"
+        required: false
+        default: ""
+        type: string
 
 concurrency:
   group: ci-reusable-${{ github.ref }}
@@ -51,7 +57,7 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' }}
     uses: ./.github/workflows/reusable-smoke-test.yml
     with:
-      site-url: https://askkim.github.io/Pedigree/
+      site-url: ${{ inputs.site_url || vars.SITE_URL || '' }}
 
   pwa-audit:
     needs: build

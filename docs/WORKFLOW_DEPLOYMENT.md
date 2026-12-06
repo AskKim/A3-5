@@ -64,10 +64,10 @@ Twenty-three reusable workflows and two callers exist. Nine of the reusable file
 | `land-queue.yml` | `push` (`queue-*`), `*/5` cron, `workflow_dispatch` | Single-writer Merge Train (`scripts/merge-train.ts`); skips polls cleanly when secrets or queue are empty |
 | `guardrails.yml` | `push` (ignores transient/backup), `pull_request`, `workflow_dispatch` | Parallel `reusable-actionlint.yml` + YAML/protected-folder/React-entrypoint checks |
 | `preflight.yml` | `push` (ignores transient/backup), `pull_request`, `workflow_dispatch` | Zero-install PreFlight manifest & context validation |
-| `repo-ops.yml` | `workflow_dispatch`, weekly `0 2 * * 0` (Sunday 02:00) | health, hygiene, web-extras, security-data |
-| `promote-to-pedigree.yml` | `workflow_dispatch` | Cross-repo `main` promotion (`dry_run: true`, timestamped source/target backup branches) |
+| `repo-ops.yml` | `workflow_dispatch`, weekly `0 2 * * 0` (Sunday 02:00) | health (`auto` Pages probe / `workflow` mode), hygiene, web-extras, security-data |
+| `promote-to-pedigree.yml` | `workflow_dispatch` | Cross-repo `main` promotion (`dry_run: true`, timestamped source/target backup branches; `PEDIGREE_PROMOTE_TOKEN` or `DEV_REPO_PUSH_TOKEN`) |
 | `push-to-dev-repo.yml` | `workflow_dispatch`, `workflow_call` | Reusable dev-repo launcher: resolves or auto-creates a dev repo and pushes `main` to it (`dry_run: true` default) |
-| `ai-studio-1-launch-dev-repo.yml` / `ai-studio-2-sync-back-pr.yml` | `workflow_dispatch` | Lean (<1,000 file) AI Studio snapshot push and PR sync-back |
+| `ai-studio-1-launch-dev-repo.yml` / `ai-studio-2-sync-back-pr.yml` | `workflow_dispatch` | Lean (<1,000 file) AI Studio snapshot push (`dry_run: true` default) and PR sync-back |
 | `export_repo_to_md.yml` / `unzip.yml` | `workflow_dispatch` | Thin caller for `scripts/export-repo-to-md.py` (`commit_to_repo: false` default) and zip-slip-guarded unpacker (`dry_run: true` default) |
 
 ### Wired library
@@ -83,8 +83,8 @@ Twenty-three reusable workflows and two callers exist. Nine of the reusable file
 | `reusable-roundtrip-test.yml` | Scoped to the five backup/import/export suites |
 | `reusable-schema-guard.yml` | Blocking, called from `ci.yml` on push and pull_request via `execFileSync` |
 | `reusable-license-check.yml` | AGPL-3.0 substring check; SPDX headers off by default |
-| `reusable-smoke-test.yml` | `workflow_dispatch` only; Playwright `1.65.1`; waits for `navigator.serviceWorker.ready` before cutting network |
-| `reusable-repo-health.yml` | Six checks using `RUNNER_TEMP` & `execFileSync`; files/updates one digest issue only when findings exist |
+| `reusable-smoke-test.yml` | `workflow_dispatch` only; auto-detects Pages or `package.json#homepage` when `site-url` is blank; Playwright `1.65.1`; waits for `navigator.serviceWorker.ready` before cutting network |
+| `reusable-repo-health.yml` | Six checks using `RUNNER_TEMP` & `execFileSync`; handles `auto` live URL and `workflow` Pages builds without false alerts |
 | `reusable-build-hygiene.yml` | Cache warm, bundle delta, expired artifacts (`RUNNER_TEMP`), branch pruning (`dry-run: true` default) |
 | `reusable-web-extras.yml` | Determinism (`RUNNER_TEMP`) and media sizes; Lighthouse and sitemap off |
 | `reusable-security-data.yml` | Secret scan, advisory audit, pinned `license-checker@25.0.1` check, JSON validation |
@@ -110,7 +110,7 @@ Twenty-three reusable workflows and two callers exist. Nine of the reusable file
 | `typecheck-command` (§2.1) | `npx tsc --noEmit` | `npm run lint` | `lint` *is* `tsc --noEmit` |
 | `test-command` (§2.6) | `npm test -- --run` | `npm test -- <five suites>` | `test` is already `vitest run`; the filter keeps the job on round-trip suites |
 | `max-gzip-kb` (§1.3) | `500` | `2900`, advisory | Measured 2,630 KB gzip + 10% |
-| `site-urls` (§1.1) | `[]` | `["https://askkim.github.io/Pedigree/"]` | The live Pages URL |
+| `site-urls` (§1.1) | `[]` | `vars.LIVE_SITE_URLS \|\| 'auto'` | Auto-probes the active repository's GitHub Pages URL when configured (or skips cleanly without filing a false issue) |
 | `docs-globs` (§1.1) | `README.md,CONTRIBUTING.md,docs` | add `ARCHITECTURE.md`, `ROADMAP.md` | Both carry external links |
 | `source-dirs` (§1.2) | `src,android-wrapper` | `scripts,android-wrapper` | `MODULES.md` is generated from `src` and gated by `verify:modules` |
 | `architecture-doc` (§1.2) | `docs/ARCHITECTURE.md` | `ARCHITECTURE.md` | Kept at the root here |
@@ -307,14 +307,14 @@ Automated link-checking and external resource verification tasks are subject to 
 
 ## Adapting Workflows for a New Engine-Based App
 
-Every workflow places repository-specific names and paths near the top of the file (`env:` or `with:`). When cloning or extracting `@engine/*` into a new app, update only these spots:
+Every workflow places repository-specific names and paths near the top of the file (`env:` or `with:`). Most repository slugs, subpaths, and Pages URLs now auto-detect from GitHub metadata (`github.repository`, Pages API, and `package.json#homepage`). When cloning or extracting `@engine/*` into a new app, update only what differs:
 
-1. **Repository & Pages identity:**
-   - `ci.yml` (`env.DEFAULT_REPO_NAME`)
-   - `ci-reusable.yml` (`smoke.with.site-url`, `pwa-audit.with.max-gzip-kb`, `roundtrip.with.test-command`, `license-check.with.license-id`)
-   - `repo-ops.yml` (`health.with.site-urls`, `health.with.docs-globs`, `web-extras.with.asset-dirs`, `web-extras.with.determinism-ignore`)
-   - `promote-to-pedigree.yml` (`env.DEFAULT_TARGET_REPO`, if promoting to a different live repo)
-   - `ai-studio-1-launch-dev-repo.yml` (`env.PROTECTED_REPOS`)
+1. **App & site overrides (optional — auto-detected by default):**
+   - `ci.yml` derives `SUBPATH` automatically from `github.repository` and owner (root `/` for `<owner>.github.io`).
+   - `ci-reusable.yml` (`smoke.with.site-url` reads `inputs.site_url` / `vars.SITE_URL` or auto-detects; adjust `pwa-audit.with.max-gzip-kb`, `roundtrip.with.test-command`, `license-check.with.license-id`).
+   - `repo-ops.yml` (`health.with.site-urls` auto-detects or reads `vars.LIVE_SITE_URLS`, `expected-pages-branch: workflow`, `health.with.docs-globs`, `web-extras.with.asset-dirs`, `web-extras.with.determinism-ignore`).
+   - `promote-to-pedigree.yml` (pass `target_repo` or set `PROMOTE_TARGET_REPO` var/secret; blank target pulls `source_repo` into the current repo).
+   - `push-to-dev-repo.yml` & `ai-studio-1-launch-dev-repo.yml` (`env.PROTECTED_REPOS` or `vars.PROTECTED_REPOS`).
 2. **Android wrapper (optional):**
    - `build-android-apk.yml` (`env.APP_SLUG`, `env.WRAPPER_DIR`, `env.ASSETS_DIR`)
    - `security-audit.yml` (`env.ANDROID_GRADLE_FILES` — already skips cleanly if no wrapper exists)

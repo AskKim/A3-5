@@ -4,8 +4,8 @@
 # PART 1 — FOR HUMANS: Runs automatically on every save/PR to test code, check architecture rules,
 #   build the app, and confirm it renders properly on phones and GitHub Pages.
 # PART 2 — FOR AI / DEVELOPERS: Authoritative CI pipeline. Keep gate parity with `scripts/gates.json`
-#   (`verify:sweep-parity`) and keep `verify:coverage` instead of bare `npm test`. Adjust fallback
-#   repo name in `env:` and storage schema paths in `schema-guard` below.
+#   (`verify:sweep-parity`) and keep `verify:coverage` instead of bare `npm test`. Adjust storage
+#   schema paths in `schema-guard` below.
 
 name: CI
 
@@ -19,12 +19,6 @@ on:
       - "failed-*"
       - "backup/*"
   pull_request:
-
-# ==============================================================================
-# ADJUSTABLE WORKFLOW CONFIGURATION
-# ==============================================================================
-env:
-  DEFAULT_REPO_NAME: Pedigree
 
 concurrency:
   # `main` takes frequent landings, so pushes to `main` always finish; PRs cancel superseded runs.
@@ -175,9 +169,15 @@ jobs:
         env:
           NODE_ENV: production
           REPO_NAME: ${{ github.event.repository.name }}
+          OWNER: ${{ github.repository_owner }}
         run: |
-          TARGET_REPO_NAME="${REPO_NAME:-$DEFAULT_REPO_NAME}"
-          SUBPATH="/${TARGET_REPO_NAME}/"
+          TARGET_REPO_NAME="${REPO_NAME:-${GITHUB_REPOSITORY#*/}}"
+          TARGET_REPO_NAME="${TARGET_REPO_NAME:-app}"
+          if [ "${TARGET_REPO_NAME,,}" = "${OWNER,,}.github.io" ]; then
+            SUBPATH="/"
+          else
+            SUBPATH="/${TARGET_REPO_NAME}/"
+          fi
           npm run build -- --base="$SUBPATH"
           test -f dist/robots.txt || { echo "Missing dist/robots.txt" >&2; exit 1; }
           test -f dist/sitemap.xml || { echo "Missing dist/sitemap.xml" >&2; exit 1; }

@@ -12,7 +12,7 @@ on:
   workflow_call:
     inputs:
       site-urls:
-        description: JSON array of URLs to probe
+        description: JSON array of URLs to probe, or "auto" to probe the repository GitHub Pages URL when configured
         type: string
         default: "[]"
       docs-globs:
@@ -20,7 +20,7 @@ on:
         type: string
         default: "README.md,CONTRIBUTING.md,docs"
       expected-pages-branch:
-        description: Branch the Pages site is expected to be served from
+        description: Branch the Pages site is expected to be served from, or "workflow" for GitHub Actions Pages
         type: string
         default: "release"
       max-link-checks:
@@ -99,9 +99,35 @@ jobs:
             };
 
             (async () => {
+              // Query Pages metadata once so "auto" site URL and Pages source checks share it.
+              let pagesData = null;
+              const rawPages = safeFile("gh", ["api", `repos/${process.env.REPO}/pages`]);
+              try {
+                const parsedPages = JSON.parse(rawPages || "null");
+                if (
+                  parsedPages &&
+                  typeof parsedPages === "object" &&
+                  !parsedPages.status &&
+                  (parsedPages.html_url || parsedPages.build_type || parsedPages.source)
+                ) {
+                  pagesData = parsedPages;
+                }
+              } catch {
+                // Non-JSON or empty output leaves pagesData null.
+              }
+
               // 1. Live sites.
+              const rawSiteUrls = (process.env.SITE_URLS || "[]").trim();
               let urls = [];
-              try { urls = JSON.parse(process.env.SITE_URLS || "[]"); } catch { note("site-urls", "input is not valid JSON; skipped"); }
+              if (rawSiteUrls === "auto") {
+                if (pagesData && pagesData.html_url) {
+                  urls = [pagesData.html_url];
+                } else {
+                  findings.push("- (note) live site probe skipped: no GitHub Pages site configured on this repository");
+                }
+              } else {
+                try { urls = JSON.parse(rawSiteUrls || "[]"); } catch { note("site-urls", "input is not valid JSON; skipped"); }
+              }
               for (const url of urls) {
                 const res = await withTimeout(url, Number(process.env.LINK_TIMEOUT) * 1000);
                 if (!res.ok) note("live site", `${url} returned ${res.status}`);
@@ -159,12 +185,17 @@ jobs:
               console.log(`Checked ${checked.length} of ${external.size} external URL(s); ${dead} dead.`);
 
               // 4. Pages source drift.
-              const pages = safeFile("gh", ["api", `repos/${process.env.REPO}/pages`]);
-              const branch = /"branch"\s*:\s*"([^"]+)"/.exec(pages)?.[1];
-              if (branch && branch !== process.env.EXPECTED_PAGES_BRANCH) {
-                note("Pages source", `serving \`${branch}\`, expected \`${process.env.EXPECTED_PAGES_BRANCH}\``);
-              } else if (!branch) {
-                findings.push("- **Pages source:** unavailable (no Pages site, or the token cannot read settings)");
+              if (!pagesData) {
+                findings.push("- (note) Pages source: no GitHub Pages site configured on this repository (or token cannot read settings)");
+              } else if (pagesData.build_type === "workflow") {
+                findings.push(`- (note) Pages source: GitHub Actions workflow (${pagesData.html_url || "configured"})`);
+              } else if (process.env.EXPECTED_PAGES_BRANCH === "workflow") {
+                note("Pages source", `build_type is \`${pagesData.build_type || "legacy"}\`, expected \`workflow\``);
+              } else {
+                const branch = pagesData.source && pagesData.source.branch;
+                if (branch && branch !== process.env.EXPECTED_PAGES_BRANCH) {
+                  note("Pages source", `serving \`${branch}\`, expected \`${process.env.EXPECTED_PAGES_BRANCH}\``);
+                }
               }
 
               // 5. Action pinning.
