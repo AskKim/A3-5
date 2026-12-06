@@ -196,4 +196,28 @@ describe('workspace store render loop', () => {
     });
     await waitFor(() => expect(window.location.pathname).toBe('/herd/'));
   });
+
+  // Reported from a phone: Herd, then All Species, then Settings, then the header's Back left the
+  // keeper on Settings instead of returning Home — the step-back closure was still holding the
+  // route from before the Home visit, so it took the "already Home" branch and did nothing.
+  it('returns to Home from Settings after a Home visit, never to the screen before it', async () => {
+    const { view } = renderStore();
+    await booted(view);
+    await waitFor(() => expect(window.location.pathname).toBe('/herd/'));
+
+    await act(async () => {
+      view.result.current.setRoute('home');
+    });
+    await waitFor(() => expect(window.location.pathname).toBe('/'));
+
+    await act(async () => {
+      view.result.current.setRoute('settings');
+    });
+    await waitFor(() => expect(window.location.pathname).toBe('/settings/'));
+
+    await act(async () => {
+      view.result.current.goBack();
+    });
+    await waitFor(() => expect(window.location.pathname).toBe('/'));
+  });
 });

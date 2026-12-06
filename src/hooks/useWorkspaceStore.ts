@@ -222,7 +222,16 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   }, []);
   const [route, setRoute] = useState<WorkspaceRoute>('home');
   const routeHistoryRef = useRef<WorkspaceRoute[]>([]);
-  const isApplyingHistoryStepRef = useRef<boolean>(false);
+  /**
+   * The one route a history step already recorded, so the route-writing effect does not record it
+   * twice.
+   *
+   * A route, not a boolean, on purpose: a boolean is consumed by whichever effect run comes next, so
+   * a step whose `setRoute` re-rendered to the same route left it set and the *following* navigation
+   * was skipped instead. That is how a keeper's Home visit stopped resetting the stack, and Back from
+   * Settings then stepped to Herd. A stale route can only ever skip the route it already recorded.
+   */
+  const skippedHistoryRouteRef = useRef<WorkspaceRoute | null>(null);
   const [activeSpeciesName, setActiveSpeciesName] = useState<string>('Rabbit');
   const activeSpeciesNameRef = useRef<string>(activeSpeciesName);
   activeSpeciesNameRef.current = activeSpeciesName;
@@ -452,10 +461,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     const stack = routeHistoryRef.current;
     const isWrapped = activeBridge.getCapabilities().hasNativeBridge;
 
-    if (isApplyingHistoryStepRef.current) {
-      isApplyingHistoryStepRef.current = false;
-      return;
-    }
+    const skippedRoute = skippedHistoryRouteRef.current;
+    skippedHistoryRouteRef.current = null;
+    if (skippedRoute === route) return;
 
     if (stack.length === 0) {
       stack.push(route);
@@ -537,7 +545,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
         (state && state.pedigreeRoute) ||
         stack[stack.length - 1] ||
         'home';
-      isApplyingHistoryStepRef.current = true;
+      skippedHistoryRouteRef.current = nextRoute;
       setRoute(nextRoute);
     };
     window.addEventListener('popstate', onPopState);
@@ -556,7 +564,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     if (stack.length > 1) {
       stack.pop();
       const prevRoute = stack[stack.length - 1] || 'home';
-      isApplyingHistoryStepRef.current = true;
+      skippedHistoryRouteRef.current = prevRoute;
       setRoute(prevRoute);
       try {
         window.history.replaceState(
@@ -570,7 +578,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       return true;
     }
     routeHistoryRef.current = ['home'];
-    isApplyingHistoryStepRef.current = true;
+    skippedHistoryRouteRef.current = 'home';
     setRoute('home');
     try {
       window.history.replaceState(
