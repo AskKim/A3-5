@@ -1,0 +1,98 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The "Species:" bar that sits above a species workspace, with the quick
+ * switch back to All Species. It stays out of the way on screens that are not about one species —
+ * Home, Settings, the Import/Export hub, Developer, and the whole Admin room.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * The contextual species switcher (`ActiveSpeciesSwitcher`), lifted out of the boot-locked
+ * `src/App.tsx`.
+ *
+ * It decides for itself whether it belongs on the current route, which is the whole point of the
+ * extraction: Admin-owned screens (`admin`, `prompts`, `suggestions`, `modules`, `workflows`) are
+ * suppressed by ownership through `isAdminOwnedRoute`, so a new Admin sub-page needs no new shell
+ * edit and no new boot-hash re-pin. The shell keeps passing the data; this component owns the
+ * visibility rule.
+ */
+
+import React from 'react';
+import { isAdminOwnedRoute } from '@app/moduleHiderIds';
+import type { WorkspaceRoute } from '../hooks/workspaceStore/storeFacades';
+
+/** Routes that show no single species, on top of everything Admin owns. */
+const SPECIES_FREE_ROUTES: ReadonlySet<WorkspaceRoute> = new Set<WorkspaceRoute>([
+  'home',
+  'settings',
+  'importExport',
+  'development',
+]);
+
+interface SpeciesProfileLabels {
+  readonly maleLabel: string;
+  readonly femaleLabel: string;
+  readonly offspringLabel: string;
+  readonly gestationDays: number;
+}
+
+interface ActiveSpeciesSwitcherProps {
+  readonly route: WorkspaceRoute;
+  readonly activeSpeciesName: string;
+  readonly speciesProfiles: readonly { readonly id: string; readonly name: string }[];
+  readonly profile: SpeciesProfileLabels;
+  readonly onSelectSpecies: (speciesName: string) => void;
+  readonly onSwitchSpeciesHome: () => void;
+}
+
+/** True when the bar belongs on this route: a species workspace that Admin does not own. */
+export function showsSpeciesSwitcher(route: WorkspaceRoute): boolean {
+  if (SPECIES_FREE_ROUTES.has(route)) return false;
+  return !isAdminOwnedRoute(route);
+}
+
+export function ActiveSpeciesSwitcher({
+  route,
+  activeSpeciesName,
+  speciesProfiles,
+  profile,
+  onSelectSpecies,
+  onSwitchSpeciesHome,
+}: ActiveSpeciesSwitcherProps) {
+  if (!showsSpeciesSwitcher(route)) return null;
+
+  return (
+    <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <label htmlFor="active-species-switcher" className="text-xs text-[var(--workspace-muted)]">
+          Species:
+        </label>
+        <select
+          id="active-species-switcher"
+          value={activeSpeciesName}
+          onChange={(e) => onSelectSpecies(e.target.value)}
+          className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-semibold"
+        >
+          {speciesProfiles.map((sp) => (
+            <option key={sp.id} value={sp.name}>
+              {sp.name}
+            </option>
+          ))}
+        </select>
+
+        <span className="text-xs text-[var(--workspace-muted)] hidden md:inline">
+          {profile.maleLabel} / {profile.femaleLabel} / {profile.offspringLabel} ·{' '}
+          {profile.gestationDays}d gestation
+        </span>
+      </div>
+
+      <button
+        type="button"
+        onClick={onSwitchSpeciesHome}
+        className="text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap inline-flex items-center min-h-[24px] px-1 -mx-1"
+      >
+        Switch Species Home
+      </button>
+    </div>
+  );
+}

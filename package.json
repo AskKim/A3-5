@@ -21,6 +21,7 @@
     "plans:claim": "tsx scripts/plan-claim.ts",
     "list:modules": "tsx scripts/list-modules.ts",
     "knowledge:write": "tsx scripts/knowledge-base.ts --write",
+    "workflows:write": "tsx scripts/workflow-catalog.ts --write",
     "payloads:write": "tsx scripts/hidden-payload-manifest.ts --write",
     "verify:knowledge-base": "tsx scripts/knowledge-base.ts --check",
     "verify:modules": "tsx scripts/list-modules.ts --check",

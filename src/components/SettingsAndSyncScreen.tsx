@@ -108,8 +108,6 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
     setShowCustomSpeciesModal,
     showInternalAboutModal,
     setShowInternalAboutModal,
-    showPromptsModal,
-    setShowPromptsModal,
     savedNotice,
     setSavedNotice,
     baseId,
@@ -154,7 +152,6 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
     totalVaultCount,
     openAndroidReleases,
     handleOpenAboutTrigger,
-    handleOpenPromptsTrigger,
     sectionJumpItems,
     storageQuotaSummary,
     safeBreederLogoDataUrl,
@@ -332,47 +329,10 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
           onClose={() => setShowInternalAboutModal(false)}
           onOpenHelpDocs={onOpenHelpDocs}
           onOpenDevelopment={onOpenDevelopment}
-          onOpenPromptsDirectory={
-            isAppRouteEnabled('prompts') ? handleOpenPromptsTrigger : undefined
-          }
           onOpenImportExportHub={onOpenImportExportHub ? () => onOpenImportExportHub('all') : undefined}
         />
       )}
 
-      {/* Prompts Directory Modal (when standalone or without external route handler) */}
-      {showPromptsModal && (
-        <div
-          role="presentation"
-          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center overflow-y-auto"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowPromptsModal(false);
-          }}
-        >
-          <DialogShell
-            ariaLabel="Prompts Directory"
-            tabIndex={null}
-            className="w-full max-w-4xl kb-sheet-90vh bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-3xl p-5 overflow-y-auto space-y-4 shadow-2xl"
-          >
-            <div className="flex items-center justify-between border-b border-[var(--workspace-border)] pb-3">
-              <div className="flex items-center gap-2">
-                <FileCode2 className="w-5 h-5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                <h2 className="font-display text-lg font-bold text-[var(--workspace-ink)]">
-                  Prompts Directory
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowPromptsModal(false)}
-                aria-label="Close Prompts Directory"
-                className="w-8 h-8 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] transition-colors"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-            <PromptsDirectoryScreen onBackToDevelopment={() => setShowPromptsModal(false)} />
-          </DialogShell>
-        </div>
-      )}
     </div>
   );
 }

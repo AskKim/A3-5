@@ -100,10 +100,11 @@ describe('hidden screen omission plan', () => {
       'modules',
       'prompts',
       'suggestions',
+      'workflows',
     ]);
     expect(planHiddenOmission(parsed, hiddenRouteIdsFor(parsed.routeIds, ['admin'])).map(
       (screen) => screen.id
-    )).toEqual(['admin', 'modules', 'prompts', 'suggestions']);
+    )).toEqual(['admin', 'modules', 'prompts', 'suggestions', 'workflows']);
     expect(hiddenRouteIdsFor(parsed.routeIds, ['judge'])).toEqual(['judge']);
     expect(hiddenRouteIdsFor(parsed.routeIds, [])).toEqual([]);
   });

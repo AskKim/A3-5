@@ -15,7 +15,6 @@ import {
   Code2,
   Database,
   ExternalLink,
-  FileCode2,
   HardDrive,
   Info,
   Layers,
@@ -36,7 +35,6 @@ interface AboutModalProps {
   onClose: () => void;
   onOpenHelpDocs?: () => void;
   onOpenDevelopment?: () => void;
-  onOpenPromptsDirectory?: () => void;
   onOpenImportExportHub?: () => void;
 }
 
@@ -45,7 +43,6 @@ export function AboutModal({
   onClose,
   onOpenHelpDocs,
   onOpenDevelopment,
-  onOpenPromptsDirectory,
   onOpenImportExportHub,
 }: AboutModalProps) {
   const dialogRef = useAccessibleDialog({ isOpen, onClose });
@@ -196,26 +193,6 @@ export function AboutModal({
                   <div className="min-w-0">
                     <div className="font-semibold text-[var(--workspace-ink)] truncate">Development</div>
                     <div className="text-[10px] text-[var(--workspace-muted)] truncate">Developer console &amp; diagnostics</div>
-                  </div>
-                </div>
-                <span className="text-xs text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] shrink-0">&rarr;</span>
-              </button>
-            )}
-
-            {onOpenPromptsDirectory && (
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onOpenPromptsDirectory();
-                }}
-                className="p-3 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-left flex items-center justify-between gap-2 group transition-colors"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <FileCode2 className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-                  <div className="min-w-0">
-                    <div className="font-semibold text-[var(--workspace-ink)] truncate">Prompts Directory</div>
-                    <div className="text-[10px] text-[var(--workspace-muted)] truncate">System instructions &amp; prompts catalog</div>
                   </div>
                 </div>
                 <span className="text-xs text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] shrink-0">&rarr;</span>

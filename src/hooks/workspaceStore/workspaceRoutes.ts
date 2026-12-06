@@ -33,7 +33,8 @@ export type WorkspaceRoute =
   | 'prompts'
   | 'suggestions'
   | 'admin'
-  | 'modules';
+  | 'modules'
+  | 'workflows';
 
 /** Routes outside a species: no species records are selected while one of these is showing. */
 export const NON_SPECIES_ROUTES = new Set<WorkspaceRoute>([
@@ -45,6 +46,7 @@ export const NON_SPECIES_ROUTES = new Set<WorkspaceRoute>([
   'suggestions',
   'admin',
   'modules',
+  'workflows',
 ]);
 
 /**
@@ -72,6 +74,7 @@ export const ROUTE_TITLES: Readonly<Record<WorkspaceRoute, string>> = {
   suggestions: 'Suggestions Backlog',
   admin: 'Admin',
   modules: 'Module Reference',
+  workflows: 'Workflows',
 };
 
 /**
