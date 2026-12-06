@@ -1,13 +1,12 @@
-name: Reusable Community Ops
-
-# Modes, all driven by an issue or pull-request event:
-#   triage-new        — ask a new issue for the details a maintainer will need
-#   onboard-label     — greet an issue the moment a starter label is applied
-#   first-pr-welcome  — thank a first-time contributor on their first pull request
-#   stale-needs-info  — nudge, then optionally close, issues waiting too long on the reporter
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Every comment carries a hidden marker and is skipped when the marker is already present, so a
-# re-run or a duplicate event cannot comment twice. Closing is opt-in (`close-stale: false`).
+# PART 1 — FOR HUMANS: Welcomes new contributors and asks bug reporters for missing details on
+#   issues and Pull Requests, skipping duplicates automatically.
+# PART 2 — FOR AI / DEVELOPERS: Reusable community responder (`triage-new`, `onboard-label`,
+#   `first-pr-welcome`, `stale-needs-info`). Fixed job `if:` so scheduled `stale-needs-info` runs.
+
+name: Reusable Community Ops
 
 on:
   workflow_call:
@@ -44,8 +43,9 @@ permissions:
 
 jobs:
   community-ops:
-    if: ${{ github.event.issue != null || github.event.pull_request != null }}
+    if: ${{ inputs.mode == 'stale-needs-info' || github.event.issue != null || github.event.pull_request != null }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Ask New Issues for Details
         if: ${{ inputs.mode == 'triage-new' && github.event.issue != null && github.event.action == 'opened' }}
@@ -63,15 +63,16 @@ jobs:
           if gh issue view "$NUM" --repo "$REPO" --json comments --jq '.comments[].body' | grep -Fq "$MARKER"; then
             echo "Triage comment already present."; exit 0
           fi
-          BODY="${MARKER}
-          Thanks for the report. To act on it we need a few specifics:
-
-          - What you expected, and what happened instead
-          - The steps that reproduce it, in order
-          - Browser or device, and whether it happens offline or only online
-          - Whether the data was imported, restored, or entered by hand
-
-          \`${GUIDE}\` explains the conventions. A maintainer will label this once it is reproducible."
+          BODY=$(printf '%s\n' \
+            "${MARKER}" \
+            "Thanks for the report. To act on it we need a few specifics:" \
+            "" \
+            "- What you expected, and what happened instead" \
+            "- The steps that reproduce it, in order" \
+            "- Browser or device, and whether it happens offline or only online" \
+            "- Whether the data was imported, restored, or entered by hand" \
+            "" \
+            "\`${GUIDE}\` explains the conventions. A maintainer will label this once it is reproducible.")
           gh issue comment "$NUM" --repo "$REPO" --body "$BODY"
 
       - name: Greet Starter Issues
@@ -91,10 +92,11 @@ jobs:
           if gh issue view "$NUM" --repo "$REPO" --json comments --jq '.comments[].body' | grep -Fq "$MARKER"; then
             echo "Onboarding comment already present."; exit 0
           fi
-          BODY="${MARKER}
-          This one is marked as a good place to start. Read \`${GUIDE}\` first — the build, the test suite and the no-type-escapes rule are all enforced in CI, so a green local run is the shortest path to a review.
-
-          Comment here if anything in the setup is unclear; that is a documentation bug, and worth fixing too."
+          BODY=$(printf '%s\n' \
+            "${MARKER}" \
+            "This one is marked as a good place to start. Read \`${GUIDE}\` first — the build, the test suite and the no-type-escapes rule are all enforced in CI, so a green local run is the shortest path to a review." \
+            "" \
+            "Comment here if anything in the setup is unclear; that is a documentation bug, and worth fixing too.")
           gh issue comment "$NUM" --repo "$REPO" --body "$BODY"
 
       - name: Welcome First-Time Contributors
@@ -114,8 +116,9 @@ jobs:
           if gh pr view "$NUM" --repo "$REPO" --json comments --jq '.comments[].body' | grep -Fq "$MARKER"; then
             echo "Welcome already posted."; exit 0
           fi
-          BODY="${MARKER}
-          Thanks for the first pull request. CI runs the typecheck, the test suite and the invariant gates; \`${GUIDE}\` covers what each one is for. Review may take a few days — a maintainer will say so rather than leave it silent."
+          BODY=$(printf '%s\n' \
+            "${MARKER}" \
+            "Thanks for the first pull request. CI runs the typecheck, the test suite and the invariant gates; \`${GUIDE}\` covers what each one is for. Review may take a few days — a maintainer will say so rather than leave it silent.")
           gh pr comment "$NUM" --repo "$REPO" --body "$BODY"
 
       - name: Nudge Stale Needs-Info Issues
@@ -129,8 +132,9 @@ jobs:
           CLOSE: ${{ inputs.close-stale }}
         run: |
           set -euo pipefail
+          LIST_FILE="${RUNNER_TEMP}/needs-info.txt"
           gh issue list --repo "$REPO" --state open --label "$LABEL" --limit 100 \
-            --json number,title,updatedAt --jq '.[] | [.number, .updatedAt] | @tsv' > /tmp/needs-info.txt || true
+            --json number,title,updatedAt --jq '.[] | [.number, .updatedAt] | @tsv' > "$LIST_FILE" || true
           NOW=$(date -u +%s)
           while IFS=$'\t' read -r NUM UPDATED; do
             [ -z "${NUM:-}" ] && continue
@@ -141,10 +145,12 @@ jobs:
             if gh issue view "$NUM" --repo "$REPO" --json comments --jq '.comments[].body' | grep -Fq "$MARKER"; then
               echo "#${NUM}: already nudged"; continue
             fi
-            gh issue comment "$NUM" --repo "$REPO" --body "${MARKER}
-          This has waited ${AGE} days for the details above. If the information is still coming, say so and the label stays; otherwise it will be closed so the list keeps meaning something."
+            BODY=$(printf '%s\n' \
+              "${MARKER}" \
+              "This has waited ${AGE} days for the details above. If the information is still coming, say so and the label stays; otherwise it will be closed so the list keeps meaning something.")
+            gh issue comment "$NUM" --repo "$REPO" --body "$BODY"
             if [ "$CLOSE" = "true" ]; then
               gh issue close "$NUM" --repo "$REPO" --reason "not planned"
             fi
             echo "#${NUM}: nudged (age ${AGE}d)"
-          done < /tmp/needs-info.txt
+          done < "$LIST_FILE"

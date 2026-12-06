@@ -1,3 +1,11 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Installs dependencies, checks TypeScript types, builds the web bundle, and
+#   uploads the built folder as a downloadable artifact.
+# PART 2 — FOR AI / DEVELOPERS: Generic Node/Vite reusable build job. Commands pass through `env:`
+#   to prevent shell interpolation. Adjust paths and commands via caller inputs.
+
 name: Reusable Build & Typecheck
 
 on:
@@ -31,6 +39,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: ${{ inputs.working-directory }}
@@ -47,9 +56,32 @@ jobs:
           cache: "npm"
           cache-dependency-path: "${{ inputs.working-directory }}/package-lock.json"
 
-      - run: ${{ inputs.install-command }}
-      - run: ${{ inputs.typecheck-command }}
-      - run: ${{ inputs.build-command }}
+      - name: Install dependencies
+        shell: bash
+        env:
+          CMD: ${{ inputs.install-command }}
+        run: |
+          set -euo pipefail
+          read -r -a cmd <<< "$CMD"
+          "${cmd[@]}"
+
+      - name: Typecheck
+        shell: bash
+        env:
+          CMD: ${{ inputs.typecheck-command }}
+        run: |
+          set -euo pipefail
+          read -r -a cmd <<< "$CMD"
+          "${cmd[@]}"
+
+      - name: Build production bundle
+        shell: bash
+        env:
+          CMD: ${{ inputs.build-command }}
+        run: |
+          set -euo pipefail
+          read -r -a cmd <<< "$CMD"
+          "${cmd[@]}"
 
       - uses: actions/upload-artifact@v4
         with:

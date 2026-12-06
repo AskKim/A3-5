@@ -1,11 +1,16 @@
-# Hybrid APK Packaging Pipeline:
-# 1. The web app is ALWAYS the React + Vite + TypeScript PWA in /src/ (compiled to dist/).
-# 2. android-wrapper/ is ONLY a thin Kotlin WebView shell serving dist/ from assets/www/.
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Builds the Android `.apk` files (debug and release) wrapping the verified web
+#   app so you can download and install them from the run's Artifacts section.
+# PART 2 — FOR AI / DEVELOPERS: Hybrid APK build (`npm test` + `npm run verify:gates`, Gradle 8.13,
+#   Java 17). Preserves `gradle-version: "8.13"` (`verify:android`) and `NODE_ENV: production` scope
+#   (`releaseReadiness.test.ts`). Adjust app slug & wrapper paths in top-level `env:`.
+
 name: Build Android APK
 
 on:
-  # Unfiltered for the same reason as `ci.yml`: a required check that a path filter skips never
-  # reports, and an unreported check blocks that SHA for good.
+  # Unfiltered: a required check skipped by path filter never reports and blocks that SHA.
   push:
     branches:
       - main
@@ -14,12 +19,21 @@ on:
       - main
   workflow_dispatch:
 
+# ==============================================================================
+# ADJUSTABLE WORKFLOW CONFIGURATION
+# ==============================================================================
+env:
+  APP_SLUG: pedigree
+  WRAPPER_DIR: android-wrapper
+  ASSETS_DIR: app/src/main/assets/www
+  JAVA_VERSION: "17"
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Xmx1536m -XX:MaxMetaspaceSize=512m"
+
 permissions:
   contents: read
 
 concurrency:
-  # A release-shaped APK build should not be killed by the next landing on `main`; pull requests
-  # still cancel their superseded run.
+  # Releases/main APK builds must not be cancelled mid-run; PRs cancel superseded runs.
   group: build-android-apk-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
@@ -27,6 +41,7 @@ jobs:
   build-android:
     name: Build React PWA dist & Thin Android WebView APKs
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -50,14 +65,10 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-npm-
 
-      # Builds and verifies the TypeScript bridge + web bundle before packaging into Android assets.
-      # Ensure Vite builds with `--base=/` so all asset URLs resolve cleanly from
-      # https://appassets.androidplatform.net/index.html.
-      # One aggregate gate, not a hand-picked list: this step used to name eight of the chain's
-      # gates and silently stopped covering every gate added after that. `verify:sweep-parity`
-      # now fails if this workflow stops running `npm run verify:gates` or hand-picks one again.
+      # One aggregate gate (`verify:gates`, checked by `verify:sweep-parity`).
       - name: Install PWA dependencies & run verification suite
         run: |
+          set -euo pipefail
           if [ -f bun.lock ] || [ -f bun.lockb ]; then
             bun install --frozen-lockfile || bun install
           elif [ -f package-lock.json ]; then
@@ -73,20 +84,21 @@ jobs:
           NODE_ENV: production
         run: npm run build -- --base=/
 
-      # Copies the built web bundle into android-wrapper/app/src/main/assets/www/ so
-      # PedigreeAssetPathHandler can serve the entire app 100% offline.
+      # Copies built web bundle into wrapper assets so AssetPathHandler serves 100% offline.
       - name: Bundle dist/ into android-wrapper assets/www/
         run: |
-          rm -rf android-wrapper/app/src/main/assets/www
-          mkdir -p android-wrapper/app/src/main/assets/www
-          cp -R dist/. android-wrapper/app/src/main/assets/www/
-          test -f android-wrapper/app/src/main/assets/www/index.html
+          set -euo pipefail
+          TARGET="${WRAPPER_DIR:?}/${ASSETS_DIR:?}"
+          rm -rf "$TARGET"
+          mkdir -p "$TARGET"
+          cp -R dist/. "$TARGET/"
+          test -f "$TARGET/index.html"
 
       - name: Setup Java 17
         uses: actions/setup-java@v6
         with:
           distribution: "temurin"
-          java-version: "17"
+          java-version: ${{ env.JAVA_VERSION }}
 
       - name: Setup Gradle 8.13
         uses: gradle/actions/setup-gradle@v6
@@ -99,8 +111,9 @@ jobs:
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
+          set -euo pipefail
           if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
-            KEYSTORE_FILE="${RUNNER_TEMP}/pedigree-release.jks"
+            KEYSTORE_FILE="${RUNNER_TEMP}/${APP_SLUG}-release.jks"
             printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
             echo "keystore_path=$KEYSTORE_FILE" >> "$GITHUB_OUTPUT"
             echo "signed=true" >> "$GITHUB_OUTPUT"
@@ -111,6 +124,7 @@ jobs:
 
       - name: Accept Android SDK licenses
         run: |
+          set -euo pipefail
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
           if [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
@@ -119,14 +133,15 @@ jobs:
           test -f "$SDK_DIR/licenses/android-sdk-license"
 
       - name: Build Debug APK
-        working-directory: android-wrapper
+        working-directory: ${{ env.WRAPPER_DIR }}
         run: gradle assembleDebug --no-daemon
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: pedigree-debug-apk
-          path: android-wrapper/app/build/outputs/apk/debug/*.apk
+          name: ${{ env.APP_SLUG }}-debug-apk
+          path: ${{ env.WRAPPER_DIR }}/app/build/outputs/apk/debug/*.apk
+          retention-days: 14
           if-no-files-found: error
 
       - name: Warn when the release APK falls back to the debug signing key
@@ -135,7 +150,7 @@ jobs:
           echo "::warning::No ANDROID_KEYSTORE_BASE64 secret is configured, so the release APK is signed with the debug key. It installs for testing but cannot be published to a store under this identity."
 
       - name: Build Release APK
-        working-directory: android-wrapper
+        working-directory: ${{ env.WRAPPER_DIR }}
         env:
           ANDROID_KEYSTORE_PATH: ${{ steps.keystore.outputs.keystore_path }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -143,12 +158,11 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: gradle assembleRelease --no-daemon
 
-      # An unsigned APK cannot be installed, so every upload is verified here instead of
-      # shipping a file the owner can only watch Android reject.
       - name: Verify both APKs are signed
         run: |
-          BUILD_TOOLS="$(ls -d "${ANDROID_HOME}/build-tools/"* | sort -V | tail -n 1)"
-          for apk in android-wrapper/app/build/outputs/apk/debug/*.apk android-wrapper/app/build/outputs/apk/release/*.apk; do
+          set -euo pipefail
+          BUILD_TOOLS="$(find "${ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          for apk in "${WRAPPER_DIR}"/app/build/outputs/apk/debug/*.apk "${WRAPPER_DIR}"/app/build/outputs/apk/release/*.apk; do
             case "$apk" in
               *-unsigned.apk) echo "::error::$apk is unsigned and cannot be installed"; exit 1 ;;
             esac
@@ -158,11 +172,14 @@ jobs:
 
       - name: Clean up temporary keystore
         if: always() && steps.keystore.outputs.keystore_path != ''
-        run: rm -f "${{ steps.keystore.outputs.keystore_path }}"
+        env:
+          KEYSTORE_PATH: ${{ steps.keystore.outputs.keystore_path }}
+        run: rm -f "$KEYSTORE_PATH"
 
       - name: Upload Release APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: pedigree-release-apk
-          path: android-wrapper/app/build/outputs/apk/release/*.apk
+          name: ${{ env.APP_SLUG }}-release-apk
+          path: ${{ env.WRAPPER_DIR }}/app/build/outputs/apk/release/*.apk
+          retention-days: 14
           if-no-files-found: error

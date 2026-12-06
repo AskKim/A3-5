@@ -1,8 +1,11 @@
-name: Reusable Workflow Linter
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Checks every workflow YAML file for syntax mistakes and shell script bugs.
+# PART 2 — FOR AI / DEVELOPERS: Reusable actionlint + shellcheck (`--severity=warning`) gate.
+#   Inputs control version (`1.7.12`), paths, and shellcheck toggle.
 
-# Stricter than `guardrails.yml`, which only checks that `name`, `on` and `jobs` exist.
-# actionlint validates expressions, contexts, runner labels, shellcheck over `run:` blocks and
-# reusable-workflow contracts. No reviewdog dependency, so it works in any repository.
+name: Reusable Workflow Linter
 
 on:
   workflow_call:
@@ -26,6 +29,7 @@ permissions:
 jobs:
   lint-workflows:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
         with:

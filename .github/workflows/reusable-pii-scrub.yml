@@ -1,8 +1,12 @@
-name: Reusable Fixture PII Scrubber
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Scans test fixture folders for real emails or phone numbers so personal
+#   contact details never sneak into the repository.
+# PART 2 — FOR AI / DEVELOPERS: Reusable PII regex scanner (`tests/fixtures,public/samples`).
+#   Skips cleanly when no fixture directories exist. Configure dirs/regex via caller inputs.
 
-# Fixtures are copied from real exports, and a real export carries real people: names, emails,
-# phone numbers, addresses. This scans the fixture directories for contact-shaped strings so one
-# cannot land in a commit. Missing directories are skipped, so a repo without fixtures is a no-op.
+name: Reusable Fixture PII Scrubber
 
 on:
   workflow_call:
@@ -26,6 +30,7 @@ permissions:
 jobs:
   scrub-pii:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
         with:

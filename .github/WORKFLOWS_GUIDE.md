@@ -1,119 +1,74 @@
 # GitHub Actions Workflows — Beginner's Guide
 
-GitHub Actions are automated helpers that run on GitHub's servers whenever you save code or click a button. You do **not** need to install developer tools on your own computer to use them.
+GitHub Actions are automated helpers that run on GitHub's servers whenever you save code or click a button. You do **not** need developer tools installed on your own computer to use them.
 
 ## Where to Find and Run Workflows on GitHub
 
-1. Open your repository on GitHub (`AskKim/Pedigree`).
+1. Open your repository on GitHub (for example `AskKim/Pedigree` or a dev repo like `AskKim/A3-5`).
 2. Click the **Actions** tab near the top of the page.
 3. On the left sidebar, click the workflow you want to view or run.
 4. For **manual** workflows (or any workflow that supports manual runs):
    - Click the **Run workflow** button on the right.
-   - Choose your branch (usually `main`), fill in any optional boxes, and click the green **Run workflow** button.
-5. When the run finishes with a green checkmark, click the run title to see the summary and download any attached **Artifacts** (ZIPs or APKs) at the bottom of the page.
+   - Choose your branch (usually `main`), check the options (safe preview options like `dry_run` are turned on by default), and click the green **Run workflow** button.
+5. When the run finishes with a green checkmark, click the run title to read its **Summary** and download any attached **Artifacts** (ZIPs or Android APKs) at the bottom of the page.
 
 ---
 
-## Quick Overview of All 10 Workflows
+## Settings, Secrets & Reuse (No Coding Required)
+
+Where to add keys in GitHub's website (never paste tokens or passwords into code files):
+- Go to **Repo → Settings → Secrets and variables → Actions → New repository secret**.
+
+| Secret Name | Used By | What to Put In It |
+| --- | --- | --- |
+| `PEDIGREE_PROMOTE_TOKEN` | **Promote Main to Pedigree** | Fine-grained PAT (`All repositories` or your dev + live repos) with **Contents: Read & write**, **Workflows: Read & write**, **Metadata: Read**. |
+| `DEV_REPO_PUSH_TOKEN` | **AI Studio (1/2) & (2/2)** | Same PAT as above (or a dev-repo PAT with **Contents: Read & write**). |
+| `AI_STUDIO_DEV_REPO` | **AI Studio (1/2) & (2/2)** | Optional default dev repo name, e.g. `Pedigree-AIStudio`. |
+| `MERGE_TRAIN_APP_ID` & `MERGE_TRAIN_APP_PRIVATE_KEY` | **Merge Train** | Your `askkim-merge-train` GitHub App ID and `.pem` private key (only needed in repos using `npm run land`). |
+| `ANDROID_KEYSTORE_*` *(optional)* | **Build Android APK** & **Release** | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` for Play Store signing (debug-signed automatically if omitted). |
+
+> **Tip when rotating dev repos:** Save `PEDIGREE_PROMOTE_TOKEN` and `DEV_REPO_PUSH_TOKEN` once in `AskKim/Pedigree`. After your initial move, you can trigger **Promote Main to Pedigree** and **AI Studio (1/2)/(2/2)** from `AskKim/Pedigree` and type any dev repo name into the box — no need to re-enter secrets in every new dev repo.
+
+---
+
+## Quick Overview of All 15 Workflows
 
 | Workflow Name (in GitHub Actions) | File | When It Runs | What It Does in Plain English |
 | --- | --- | --- | --- |
-| **CI** | `ci.yml` | Automatic on every push & Pull Request | Runs all unit tests, checks code/layer rules, rehearses engine extraction, verifies the build has no circular chunks, and checks both path builds plus site identity. |
-| **Deploy to GitHub Pages** | `deploy-pages.yml` | Manual only — press Run workflow (there is deliberately no push trigger) | Verifies tests/layers/types via Bun, then builds and publishes the live website on GitHub Pages. |
-| **Build Android APK** | `build-android-apk.yml` | Push/PR to `main`, or manual | Verifies the web app, packages it inside the Android wrapper, and produces downloadable `.apk` files. |
-| **Export Codebase to Markdown** | `export_repo_to_md.yml` | Manual only | Splits the codebase into <= 100 KB pieces, converts each to Markdown, and saves two flat ZIPs inside `export/`. |
-| **Extract Android Wrapper** | `unzip.yml` | Manual only | Unpacks a `.zip` file placed at the repo root into `android-wrapper/` and cleans up the `.zip`. |
-| **Repo Guardrails & Workflow Validation** | `guardrails.yml` | Automatic on every push & PR, or manual | Checks that workflow files are valid and protected folders (`import/`, `export/`, `upload/`, `old/`) are intact. |
-| **Security & Dependency Hygiene Audit** | `security-audit.yml` | Weekly (Mondays), dependency edits, or manual | Checks that no secret keys were committed and checks packages for known security issues. |
-| **Release PWA & Android Bundle** | `release.yml` | Manual dispatch only in this repo's release process (a `v*.*.*` tag push also triggers it — never push one) | Verifies version alignment, builds the PWA `.zip` and thin Android WebView `.apk` files with `.sha256` checksums, and attaches both to the GitHub Release. |
-| **Repository Operations** | `repo-ops.yml` | Weekly (Sundays), or manual | Collects the repo health, hygiene and security-data digests into one report so a weekly drift is read in one place. |
-| **Preflight CI** | `preflight.yml` | Automatic on every push & PR, or manual | Validates the preflight manifest schema, generates wiring/TOC helpers, and runs the preflight context script. |
+| **CI** | `ci.yml` | Automatic on pushes (`main`/feature branches) & PRs | Runs every unit test, coverage floor, all repo gates, root + subpath builds, and mobile reflow checks. |
+| **CI (Reusable Trial)** | `ci-reusable.yml` | PRs to `main`, or manual | Modular trial pipeline checking changed areas, bundle gzip budget, AGPL license, workflow lint, and round-trip tests. |
+| **Merge Train (`queue-* -> main`)** | `land-queue.yml` | Automatic on `queue-*` push, 5-min poll, or manual | Safely merges `npm run land` branches onto `main` one by one and checks every gate (parks broken ones on `failed-*`). Skips polls cleanly if secrets aren't set. |
+| **Repo Guardrails & Workflow Validation** | `guardrails.yml` | Automatic on pushes & PRs, or manual | Checks workflow syntax (`actionlint`), protected folders (`import/`, `export/`, `upload/`, `old/`), and React entrypoints. |
+| **Preflight CI** | `preflight.yml` | Automatic on pushes & PRs, or manual | Validates the PreFlight checklists and release-readiness manifest. |
+| **Build Android APK** | `build-android-apk.yml` | Push/PR to `main`, or manual | Runs all gates + builds the Android `.apk` files (debug and release) wrapping the web app. |
+| **Deploy to GitHub Pages** | `deploy-pages.yml` | **Manual only** — press Run workflow | Runs Bun checks and publishes the live website on GitHub Pages (never automatic on push). |
+| **Release PWA & Android Bundle** | `release.yml` | Manual dispatch (or `v*.*.*` tag push) | Verifies versions & PreFlight gates, packages the PWA `.zip` and `.apk` with SHA-256 checksums, and can publish a GitHub Release. |
+| **Promote Main to Pedigree** | `promote-to-pedigree.yml` | **Manual only** | Copies dev `main` → `AskKim/Pedigree` `main` (or grabs from dev when run from live), previewing diffs (`dry_run: true`) and creating backup branches (`create_backups: true`) by default. |
+| **AI Studio (1/2) — Build & Push Lean Dev Repo** | `ai-studio-1-launch-dev-repo.yml` | **Manual only** | Strips tests/docs/wrappers (<1,000 files), verifies TypeScript + build, and pushes a slim copy for AI Studio. |
+| **AI Studio (2/2) — Sync Dev Repo Changes Back (PR)** | `ai-studio-2-sync-back-pr.yml` | **Manual only** | Pulls code edits from your AI Studio dev repo back into a Pull Request while keeping tests, docs, and wrappers safe. |
+| **Repository Operations** | `repo-ops.yml` | Weekly (Sundays 02:00 UTC), or manual | Checks live site uptime, doc links, build reproducibility, image sizes, expired artifacts, and security advisories. |
+| **Security & Dependency Hygiene Audit** | `security-audit.yml` | Weekly (Mondays 06:00 UTC), dependency edits, or manual | Checks no keys/`.env` files were committed, verifies Android wrapper dependency policy, and runs `npm audit`. |
+| **Export Codebase to Markdown** | `export_repo_to_md.yml` | **Manual only** | Splits code & docs into `<= 100 KB` Markdown parts and saves two flat ZIPs in Artifacts (commits via PR only if you check `commit_to_repo`). |
+| **Extract Android Wrapper** | `unzip.yml` | **Manual only** | Previews (`dry_run: true`) or safely unpacks an uploaded `.zip` file into a folder (default `android-wrapper/`) and opens a PR on `main`. |
 
 ---
 
-## Detailed Guide for Each Workflow
+## Key Workflows Step by Step
 
-### 1. CI (`ci.yml`) — *Automatic Quality Check*
-- **When to use it:** It runs by itself every time you push changes or open a Pull Request. You don't have to click anything.
-- **What it checks:**
-  1. Runs all automated tests (`npm test`).
-  2. Checks that no saved app features, decisions, or prompt guardrails were accidentally overwritten (`npm run verify:decisions`).
-  3. Verifies layer boundaries (`npm run verify:layers`), isolated engine compilation (`npm run verify:engine`), and temp-directory engine extraction (`npm run verify:extraction`).
-  4. Checks TypeScript code for mistakes (`npm run lint`).
-  5. Builds for the root path and checks the chunk graph for new circular imports (`npm run verify:chunks`).
-  6. Builds for the GitHub Pages subpath, asserts the Pages artifacts and manifest scopes, and runs the site-identity gate (`npm run verify:site-identity`).
+### Promote Main to Pedigree (`promote-to-pedigree.yml`) — *Move Dev `main` into Live `main`*
+- **Safe defaults:** `dry_run` starts **checked (`true`)** and `create_backups` starts **checked (`true`)**. Live branches (`release`, `gh-pages`, `live`) are always blocked.
+- **First preview:** Leave `dry_run` checked → click **Run workflow** → check the log/Summary to see the diff summary and verify your token works.
+- **To replace `AskKim/Pedigree` `main`:** Run again with `dry_run` **unchecked**, leaving `create_backups` checked. It automatically saves timestamped `backup/pre-promote-...` branches on both the dev repo and `AskKim/Pedigree` before updating `main`.
 
-CI runs a subset of `npm run verify`: the registry, prompt, module, Android and store-contract gates run locally and in the other workflows, so a local `npm run verify` is still the complete check.
-- **How to read results:** Green checkmark = safe to merge. Red X = click the run to see which test or build step failed.
+### Deploy to GitHub Pages (`deploy-pages.yml`) — *Publish the Live Website*
+- **Manual only:** Never runs automatically on push. Only press **Actions → Deploy to GitHub Pages → Run workflow** (usually from the `release` branch after promoting `main` to `release`).
+- **One-time GitHub setup:** **Settings → Pages → Source: GitHub Actions**.
+- **Important:** Intentionally uses **Bun** (do not switch to npm/Node).
 
-### 2. Deploy to GitHub Pages (`deploy-pages.yml`) — *Publish the Live Website*
-- **When to use it:** When you want to publish the latest web app to your live `github.io` link.
-- **One-time GitHub setup:** In your GitHub repository go to **Settings → Pages** and set **Source** to **GitHub Actions**.
-- **How to run it:**
-  - **Automatic:** Push or merge code into the `main` or `release` branch.
-  - **Manual:** Go to **Actions → Deploy to GitHub Pages → Run workflow**.
-- **What it runs:** Runs `bun run test`, `bun run verify:decisions`, `bun run verify:layers`, `bun run verify:engine`, `bun run verify:extraction`, `bun run lint`, and `bun run build --base=...`.
-- **Note:** This workflow intentionally uses **Bun** (do not replace Bun with npm here).
+### Build Android APK (`build-android-apk.yml`) & Release (`release.yml`)
+- **To grab a test APK:** Open any green **Build Android APK** run → scroll to **Artifacts** → download `pedigree-debug-apk` or `pedigree-release-apk`.
+- **To cut a full release:** See [How to Create a GitHub Release](../docs/HOW_TO_CREATE_A_RELEASE.md) and [How to Update the `release` Branch From `main`](../docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md).
 
-### 3. Build Android APK (`build-android-apk.yml`) — *Create the Android App*
-- **When to use it:** Whenever you want an `.apk` file you can install on an Android phone or tablet.
-- **How to run it:**
-  - Runs automatically on pushes/PRs to `main`, or click **Actions → Build Android APK → Run workflow**.
-- **How to get the APK:**
-  1. Open the finished workflow run.
-  2. Scroll down to **Artifacts**.
-  3. Download **`pedigree-debug-apk`** (easiest for testing on your own phone) or **`pedigree-release-apk`**.
-- **What it verifies first:** the unit suite plus `npm run verify:gates` — the same gate chain CI runs, so a gate added later reaches the APK build too (it used to name eight gates by hand and miss the rest).
-- **Optional release signing:** If you add `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` under **Settings → Secrets and variables → Actions**, the release APK will be signed automatically.
-
-### 4. Export Codebase to Markdown (`export_repo_to_md.yml`) — *Save a Readable Snapshot*
-- **When to use it:** When you want a clean, easy-to-share snapshot of all source code and docs split into small (<= 100 KB) pieces so AI tools or viewers don't cut them off.
-- **How to run it:**
-  1. Click **Actions → Export Codebase to Markdown → Run workflow**.
-  2. Optional inputs:
-     - **`output_dir`**: Folder to save into (default: `export`).
-     - **`max_part_kb`**: Max size per part in KB (default: `100`; enter `0` for one single unsplit file).
-  3. Click **Run workflow**.
-- **What you get:**
-  - Inside `export/<RepoName>-<YYYY-MM-DD>/` (committed to the repo and also attached under **Artifacts**), it creates **two flat ZIP files** (with no internal folders inside either ZIP):
-    1. **`<RepoName>-export-files-<YYYY-MM-DD>.zip`** — contains `index.md` and `part-001.md`, `part-002.md`, ... directly at the root of the ZIP.
-    2. **`<RepoName>-markdown-files-<YYYY-MM-DD>.zip`** — contains a converted `*-converted.md` file (with a Table of Contents and verification checksum) for every export file directly at the root of the ZIP.
-
-### 5. Extract Android Wrapper (`unzip.yml`) — *Unpack a Zipped Android Wrapper*
-- **When to use it:** Only when you upload a `.zip` containing `android-wrapper` files to the top/root folder of the repository and want GitHub to unzip it for you.
-- **How to run it:**
-  1. Upload your `.zip` file to the root of the repository (same level as `package.json`).
-  2. Go to **Actions → Extract Android Wrapper → Run workflow**.
-  3. It unzips the files into `android-wrapper/`, deletes the `.zip`, and commits the extracted files.
-
-### 6. Repo Guardrails & Workflow Validation (`guardrails.yml`) — *Safety & Structure Check*
-- **When to use it:** Runs automatically on every push and Pull Request (or manually via **Run workflow**).
-- **What it protects:**
-  - Makes sure all workflow `.yml` files have valid syntax.
-  - Verifies the protected folders (`import/`, `export/`, `upload/`, `old/` and their `.gitkeep` files) and `prompts/master_system_prompt.md` have not been deleted.
-  - Confirms `/import/` and `/old/` are never accidentally imported into the live React app, and verifies `tsconfig.engine.json` and `scripts/layer-allowlist.json` remain valid.
-
-### 7. Security & Dependency Hygiene Audit (`security-audit.yml`) — *Weekly Safety Check*
-- **When to use it:** Runs automatically every Monday at 06:00 UTC, when dependencies or Android Gradle files change, or manually via **Run workflow**.
-- **What it checks:**
-  - Confirms no `.env` secret files or keystore files (`.jks`, `.keystore`, `.pem`, `.p12`) were accidentally committed.
-  - Confirms `android-wrapper/` stays free of tracking/Play Services/Firebase SDKs.
-  - Runs an advisory `npm audit` report to flag known high/critical package vulnerabilities.
-
-### 8. Release PWA & Android Bundle (`release.yml`) — *Create a Versioned Release (PWA + Android APK)*
-- **When to use it:** When you are ready to package a clean build of both the web PWA and the Android WebView APK for distribution or create an official GitHub Release.
-- **Can it run on other branches?** Yes — in **Actions → Release PWA & Android Bundle → Run workflow**, use the **Use workflow from** dropdown to pick any branch that already has `.github/workflows/release.yml` on it. *(Note: if an older branch like `release` was created before `release.yml` existed, use GitHub's **Releases → Draft a new release** page instead and set **Target** to that branch!)*
-- **How to run it:**
-  - **Manual test/download (or publish from a branch):** Go to **Actions → Release PWA & Android Bundle → Run workflow**, choose the branch, type a version like `v0.1.0-alpha.3`, and optionally check **Also create an official GitHub Release & tag on the selected branch** (check pre-release for alpha/beta versions).
-  - **Official GitHub Release:** use that same **Run workflow** press and tick **Also create an official GitHub Release & tag on the selected branch**. The run verifies version sync, runs the unit suite plus `npm run verify:gates` (the same gate chain CI runs), checks the chunk and precache budgets on the build it is about to ship, builds the PWA `.zip` and Android `.apk` packages, generates `.sha256` checksums, creates the tag, and attaches everything to the GitHub Release under **Releases**. Do not push a `v*` tag yourself: `release.yml` also triggers on tag pushes, so a pushed tag starts a release with no form and no press.
-
-### 9. Preflight CI (`preflight.yml`) — *Preflight Manifest & Context Verification*
-- **When to use it:** Runs automatically on pushes and Pull Requests, or manually via **Run workflow** with optional `branch`, `version`, and `dry_run` inputs.
-- **What it checks:** Validates `prompts/preflight/uni/manifest/preflight.manifest.json` against its JSON Schema (`ajv`), regenerates preflight wiring/TOC outputs (`gen-preflight.mjs`), and executes `preflight-run-context.mjs`.
-
----
-
-## Related Step-by-Step Guides
-- [How to Create a GitHub Release (Now & After Updating)](../docs/HOW_TO_CREATE_A_RELEASE.md)
-- [How to Update the `release` Branch From `main`](../docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md)
-
+### Export Codebase to Markdown (`export_repo_to_md.yml`) & Extract Archive (`unzip.yml`)
+- **Export:** By default (`commit_to_repo: false`), ZIPs attach under **Artifacts** without cluttering git history. Tick `commit_to_repo` only if you want them committed (opens a PR when run on `main`).
+- **Unzip:** By default (`dry_run: true`), lists the archive contents safely first. Uncheck `dry_run` when ready to unpack into `target_dir` (default `android-wrapper`).

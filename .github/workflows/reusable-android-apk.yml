@@ -1,8 +1,10 @@
-name: Reusable Android Wrapper APK Builder
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Builds the web app, copies it into the Android wrapper, and compiles an `.apk`.
+# PART 2 — FOR AI / DEVELOPERS: Reusable debug/wrapper APK builder. Configurable via inputs at top.
 
-# Additive debug-artifact builder: the live `build-android-apk.yml` remains the release path.
-# The wrapper serves the compiled PWA from `app/src/main/assets/www/`, so the web bundle is
-# staged before Gradle runs — without that step the APK ships an empty shell.
+name: Reusable Android Wrapper APK Builder
 
 on:
   workflow_call:
@@ -62,6 +64,7 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     env:
       NODE_OPTIONS: "--max-old-space-size=1536"
       GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx1536m -XX:MaxMetaspaceSize=512m"
@@ -112,7 +115,13 @@ jobs:
 
       - name: Assemble APK
         working-directory: ${{ inputs.wrapper-dir }}
-        run: gradle ${{ inputs.gradle-task }} --no-daemon --max-workers=2
+        shell: bash
+        env:
+          GRADLE_TASK: ${{ inputs.gradle-task }}
+        run: |
+          set -euo pipefail
+          read -r -a task_args <<< "$GRADLE_TASK"
+          gradle "${task_args[@]}" --no-daemon --max-workers=2
 
       - uses: actions/upload-artifact@v4
         with:

@@ -1,16 +1,20 @@
 # SPDX-FileCopyrightText: 2024-2026 AskKim
 # SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Checks the release-readiness PreFlight checklists and manifest automatically
+#   so release gates stay consistent.
+# PART 2 — FOR AI / DEVELOPERS: Runs built-in-Node preflight scripts (no npm install or full clone
+#   needed). Preserves `require('./package.json').version` & `steps.target_version.outputs.version`.
 
 name: Preflight CI
 
 on:
-  # GitHub Actions forbids `branches` and `branches-ignore` on the same trigger, so the wildcard is
-  # spelled as a negation: `queue-*` and `failed-*` are the Merge Train's ephemeral branches, and the
-  # same commit is preflighted here once it lands on `main`.
+  # `queue-*`, `failed-*`, and `backup/*` skip duplicate runs on transient/backup branches.
   push:
     branches-ignore:
       - "queue-*"
       - "failed-*"
+      - "backup/*"
   pull_request:
     branches: ["*"]
   workflow_dispatch:
@@ -23,10 +27,16 @@ on:
         description: "Target version tag (blank = package.json version)"
         required: false
         default: ""
-      dry_run:
-        description: "Run launcher in dry‑run mode"
-        required: false
-        default: "false"
+
+# ==============================================================================
+# ADJUSTABLE WORKFLOW CONFIGURATION
+# ==============================================================================
+env:
+  PREFLIGHT_SCRIPTS_DIR: prompts/preflight/uni/scripts
+
+concurrency:
+  group: preflight-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -34,47 +44,31 @@ permissions:
 jobs:
   preflight:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
 
-      - name: Cache npm downloads
-        uses: actions/cache@v6
-        with:
-          path: ~/.npm
-          key: ${{ runner.os }}-npm-${{ hashFiles('package.json', 'package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-npm-
-
-      - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci || npm install --legacy-peer-deps --no-audit --no-fund
-          else
-            npm install --legacy-peer-deps --no-audit --no-fund
-          fi
-
       - name: Validate preflight JSON, anchors & integrity
-        run: npm run preflight:lint
+        run: node "$PREFLIGHT_SCRIPTS_DIR/preflight-lint.mjs"
 
       - name: Validate preflight manifest
-        run: node prompts/preflight/uni/scripts/gen-preflight.mjs
+        run: node "$PREFLIGHT_SCRIPTS_DIR/gen-preflight.mjs"
 
       - name: Resolve target version
         id: target_version
         shell: bash
         env:
-          # A dispatch input is owner-controlled but still attacker-shaped data: it travels through
-          # `env:` and is quoted, never interpolated into the shell source.
           INPUT_VERSION: ${{ github.event.inputs.version }}
         run: |
+          set -euo pipefail
           version="${INPUT_VERSION:-}"
           if [ -z "$version" ]; then
             version="$(node -p "require('./package.json').version")"
@@ -85,4 +79,4 @@ jobs:
         env:
           TARGET_BRANCH: ${{ github.event.inputs.branch || github.ref_name }}
           TARGET_VERSION: ${{ steps.target_version.outputs.version }}
-        run: node prompts/preflight/uni/scripts/preflight-run-context.mjs --branch "$TARGET_BRANCH" --version "$TARGET_VERSION" --dry-run
+        run: node "$PREFLIGHT_SCRIPTS_DIR/preflight-run-context.mjs" --branch "$TARGET_BRANCH" --version "$TARGET_VERSION" --dry-run

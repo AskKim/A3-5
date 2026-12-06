@@ -1,10 +1,12 @@
-name: Reusable Build Hygiene
-
-# Build-efficiency housekeeping in one job: warm the dependency cache, report how the bundle moved,
-# and retire the things that accumulate silently — expired artifacts and merged branches.
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Destructive steps default to the safe side: artifacts are only ever deleted after GitHub has
-# already expired them, and branch pruning is a dry run until a caller flips it.
+# PART 1 — FOR HUMANS: Keeps the repo tidy by warming package caches, reporting bundle size,
+#   and previewing/cleaning expired artifacts and merged branches (`dry-run: true` by default).
+# PART 2 — FOR AI / DEVELOPERS: Reusable hygiene job (`NODE_OPTIONS` capped at 1536 MB, scratch
+#   in `RUNNER_TEMP`). Callers setting `prune-branches: true` + `dry-run: false` need `contents: write`.
+
+name: Reusable Build Hygiene
 
 on:
   workflow_call:
@@ -61,6 +63,9 @@ permissions:
 jobs:
   hygiene:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NODE_OPTIONS: "--max-old-space-size=1536"
     steps:
       - uses: actions/checkout@v7
         with:
@@ -128,10 +133,10 @@ jobs:
           DRY_RUN: ${{ inputs.dry-run }}
         run: |
           set -euo pipefail
-          # `expired` is GitHub's own flag: the artifact is past retention and already unusable.
+          EXPIRED_FILE="${RUNNER_TEMP}/expired-artifacts.txt"
           gh api --paginate "repos/$REPO/actions/artifacts?per_page=100" \
-            --jq '.artifacts[] | select(.expired == true) | [.id, .name, .workflow_run.head_branch] | @tsv' > /tmp/expired.txt || true
-          COUNT=$(wc -l < /tmp/expired.txt)
+            --jq '.artifacts[] | select(.expired == true) | [.id, .name, .workflow_run.head_branch] | @tsv' > "$EXPIRED_FILE" || true
+          COUNT=$(wc -l < "$EXPIRED_FILE")
           echo "Expired artifacts: ${COUNT} (retention ${RETAIN} days)"
           [ "$COUNT" -eq 0 ] && exit 0
           while IFS=$'\t' read -r ID NAME BRANCH; do
@@ -140,7 +145,7 @@ jobs:
             else
               gh api -X DELETE "repos/$REPO/actions/artifacts/$ID" && echo "deleted ${NAME} (${BRANCH})"
             fi
-          done < /tmp/expired.txt
+          done < "$EXPIRED_FILE"
 
       - name: Prune Merged Branches
         if: ${{ inputs.prune-branches }}
@@ -153,20 +158,22 @@ jobs:
           DRY_RUN: ${{ inputs.dry-run }}
         run: |
           set -euo pipefail
-          PROTECTED="${DEFAULT_BRANCH},${PROTECTED}"
-          gh api --paginate "repos/$REPO/branches?per_page=100" --jq '.[].name' > /tmp/branches.txt
-          gh pr list --repo "$REPO" --state merged --limit 200 --json headRefName --jq '.[].headRefName' | sort -u > /tmp/merged.txt
+          PROTECTED="${DEFAULT_BRANCH},${PROTECTED// /}"
+          BRANCHES_FILE="${RUNNER_TEMP}/branches.txt"
+          MERGED_FILE="${RUNNER_TEMP}/merged.txt"
+          gh api --paginate "repos/$REPO/branches?per_page=100" --jq '.[].name' > "$BRANCHES_FILE"
+          gh pr list --repo "$REPO" --state merged --limit 200 --json headRefName --jq '.[].headRefName' | sort -u > "$MERGED_FILE"
 
           CANDIDATES=0
           while read -r BRANCH; do
             [ -z "$BRANCH" ] && continue
             if [[ ",$PROTECTED," == *",$BRANCH,"* ]]; then continue; fi
-            if ! grep -Fxq "$BRANCH" /tmp/merged.txt; then continue; fi
+            if ! grep -Fxq "$BRANCH" "$MERGED_FILE"; then continue; fi
             CANDIDATES=$((CANDIDATES + 1))
             if [ "$DRY_RUN" = "true" ]; then
               echo "would delete branch ${BRANCH}"
             else
               gh api -X DELETE "repos/$REPO/git/refs/heads/$BRANCH" && echo "deleted branch ${BRANCH}"
             fi
-          done < /tmp/branches.txt
+          done < "$BRANCHES_FILE"
           echo "Merged-branch candidates: ${CANDIDATES}"

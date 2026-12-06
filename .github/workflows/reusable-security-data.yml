@@ -1,8 +1,12 @@
-name: Reusable Security & Data Checks
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Scans for accidentally committed secrets, checks package security
+#   advisories and open-source licenses, and validates JSON data files.
+# PART 2 — FOR AI / DEVELOPERS: Reusable static security/license/JSON check. Pins
+#   `license-checker@25.0.1` via input and reads `node-version-file` (`.nvmrc`).
 
-# Four static checks that need no build: tracked secret material, vulnerable dependencies, licences
-# that cannot ship, and JSON data files that do not parse. Reading only; `npm audit` never runs
-# `fix`, and licence findings are advisory by default because transitive licences surprise.
+name: Reusable Security & Data Checks
 
 on:
   workflow_call:
@@ -47,6 +51,14 @@ on:
         description: Comma-separated directories whose JSON files must parse
         type: string
         default: ""
+      node-version-file:
+        description: File holding the Node.js version (repo root `.nvmrc`)
+        type: string
+        default: ".nvmrc"
+      license-checker-package:
+        description: Pinned license-checker package spec for npx
+        type: string
+        default: "license-checker@25.0.1"
 
 permissions:
   contents: read
@@ -54,6 +66,7 @@ permissions:
 jobs:
   security-data:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -61,7 +74,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .nvmrc
+          node-version-file: ${{ inputs.node-version-file }}
           cache: "npm"
 
       - name: Scan for Tracked Secret Material
@@ -134,16 +147,17 @@ jobs:
         continue-on-error: ${{ inputs.license-advisory }}
         env:
           DENIED: ${{ inputs.denied-licenses }}
+          LICENSE_PKG: ${{ inputs.license-checker-package }}
         run: |
           set -euo pipefail
           if [ ! -d node_modules ]; then npm ci; fi
           if [ -z "$DENIED" ]; then
-            npx --yes license-checker --summary
+            npx --yes "$LICENSE_PKG" --summary
             exit 0
           fi
           FAIL="$DENIED"
           echo "Denied licences: ${FAIL}"
-          npx --yes license-checker --failOn "$FAIL"
+          npx --yes "$LICENSE_PKG" --failOn "$FAIL"
 
       - name: Validate JSON Data Files
         shell: bash

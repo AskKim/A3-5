@@ -1,10 +1,12 @@
-name: Reusable Storage Schema Migration Guard
-
-# A storage schema change without a version bump ships a silent migration: on-device data opens
-# against a shape the code no longer writes. This flags that case on the PR diff.
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# `advisory: true` reports the finding without failing, for the period where the glob is still
-# broad enough to catch ordinary storage refactors.
+# PART 1 — FOR HUMANS: Checks that any change to database tables also bumps the database version
+#   number so saved user data opens cleanly without silent corruption.
+# PART 2 — FOR AI / DEVELOPERS: Reusable storage schema guard (`execFileSync`). Configure
+#   `schema-globs`, `version-file`, `version-pattern`, and `advisory` via caller inputs.
+
+name: Reusable Storage Schema Migration Guard
 
 on:
   workflow_call:
@@ -32,11 +34,10 @@ permissions:
 jobs:
   check-migration:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
         with:
-          # Full history: on a push the comparison base is the commit the push replaced, not the
-          # tip's parent, so a multi-commit push is seen whole instead of only its last commit.
           fetch-depth: 0
 
       - name: Require Schema Version Bump When Storage Files Change
@@ -56,8 +57,6 @@ jobs:
               BASE="origin/${GITHUB_BASE_REF}"
             fi
           elif [ -n "${EVENT_BEFORE:-}" ] && [ "$EVENT_BEFORE" != "0000000000000000000000000000000000000000" ] && git rev-parse --verify "${EVENT_BEFORE}^{commit}" >/dev/null 2>&1; then
-            # A push to `main`: compare against what was there before it, so every commit in the push
-            # is in the diff and a schema edit in the first of several cannot slip past.
             BASE="$EVENT_BEFORE"
           fi
           if ! git rev-parse --verify "${BASE}^{commit}" >/dev/null 2>&1; then
@@ -66,13 +65,11 @@ jobs:
           fi
           export BASE
           node -e '
-            const { execSync } = require("child_process");
+            const { execFileSync } = require("child_process");
             const base = process.env.BASE;
-            const files = execSync(`git diff --name-only ${base} HEAD`, { encoding: "utf8" })
+            const files = execFileSync("git", ["diff", "--name-only", base, "HEAD"], { encoding: "utf8" })
               .trim().split("\n").filter(Boolean);
 
-            // Glob -> RegExp with real `**` semantics: `**/` spans zero or more directories,
-            // a trailing `/**` also matches the directory itself, and `*` never crosses a `/`.
             const globToRegExp = (glob) => {
               const parts = [];
               for (let i = 0; i < glob.length; i++) {
@@ -114,7 +111,7 @@ jobs:
               process.exit(0);
             }
 
-            const versionDiff = execSync(`git diff ${base} HEAD -- "${process.env.VERSION_FILE}"`, { encoding: "utf8" });
+            const versionDiff = execFileSync("git", ["diff", base, "HEAD", "--", process.env.VERSION_FILE], { encoding: "utf8" });
             const bumped = new RegExp(`^[+-].*${process.env.VERSION_RE}`, "m").test(versionDiff);
             if (bumped) {
               console.log(`Schema files changed and ${process.env.VERSION_FILE} carries a version change.`);

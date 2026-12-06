@@ -1,10 +1,12 @@
-name: Reusable Dual-Artifact Release
-
-# NOT WIRED in this repository (owner decision): `release.yml` is the live tag-release path and
-# nothing here publishes. This is the template a second site can call.
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# The APK job builds and stages the web bundle first: the wrapper serves `dist/` from
-# `app/src/main/assets/www/`, so assembling without that step yields an empty shell.
+# PART 1 — FOR HUMANS: Packages both the web bundle ZIP and optional Android APK with SHA-256
+#   checksums and publishes a GitHub Release (template for derived apps; `release.yml` is live here).
+# PART 2 — FOR AI / DEVELOPERS: Reusable dual-artifact release template. Stages `dist/` into
+#   Android wrapper assets before Gradle, env-routes `gradle-task`, and uses safe arg arrays.
+
+name: Reusable Dual-Artifact Release
 
 on:
   workflow_call:
@@ -64,6 +66,7 @@ permissions:
 jobs:
   package-web:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       NODE_OPTIONS: "--max-old-space-size=1536"
     steps:
@@ -100,6 +103,7 @@ jobs:
   package-apk:
     if: ${{ inputs.build-apk }}
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     env:
       NODE_OPTIONS: "--max-old-space-size=1536"
       GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx1536m -XX:MaxMetaspaceSize=512m"
@@ -124,7 +128,6 @@ jobs:
           DIST: ${{ inputs.dist-dir }}
         run: |
           set -euo pipefail
-          # `:?` so an empty input can never expand this to `rm -rf /`.
           rm -rf "${WRAPPER:?}/${ASSETS:?}"
           mkdir -p "${WRAPPER}/${ASSETS}"
           cp -R "${DIST}/." "${WRAPPER}/${ASSETS}/"
@@ -145,9 +148,11 @@ jobs:
         env:
           WRAPPER: ${{ inputs.wrapper-dir }}
           PREFIX: ${{ inputs.archive-prefix }}
+          GRADLE_TASK: ${{ inputs.gradle-task }}
         run: |
           set -euo pipefail
-          ( cd "$WRAPPER" && gradle ${{ inputs.gradle-task }} --no-daemon --max-workers=2 )
+          read -r -a task_args <<< "$GRADLE_TASK"
+          ( cd "$WRAPPER" && gradle "${task_args[@]}" --no-daemon --max-workers=2 )
           mkdir -p release-artifacts
           APK_SRC=$(find "$WRAPPER" -name "*.apk" -path "*outputs/apk*" | head -n 1)
           test -n "$APK_SRC"
@@ -165,6 +170,7 @@ jobs:
     needs: [package-web, package-apk]
     if: ${{ always() && needs.package-web.result == 'success' && (needs.package-apk.result == 'success' || needs.package-apk.result == 'skipped') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -187,6 +193,7 @@ jobs:
           PREV_TAG=$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || echo "")
           RANGE="${PREV_TAG:+${PREV_TAG}..}${TAG}"
           NOTES_FILE=$(mktemp)
+          trap 'rm -f "$NOTES_FILE"' EXIT
           if [ -f "$UNRELEASED" ] && [ -s "$UNRELEASED" ]; then
             cat "$UNRELEASED" >> "$NOTES_FILE"
             echo "" >> "$NOTES_FILE"
@@ -194,13 +201,12 @@ jobs:
           echo "### Changes" >> "$NOTES_FILE"
           git log "$RANGE" --pretty=format:"- %s (%h)" --no-merges >> "$NOTES_FILE"
 
-          PRERELEASE_FLAG=""
+          EXTRA_ARGS=()
           if [[ "$TAG" =~ $PRERELEASE_RE ]]; then
-            PRERELEASE_FLAG="--prerelease"
+            EXTRA_ARGS+=(--prerelease)
           fi
 
-          # shellcheck disable=SC2086
           gh release create "$TAG" collected-artifacts/* \
             --title "$TAG" \
             --notes-file "$NOTES_FILE" \
-            $PRERELEASE_FLAG
+            "${EXTRA_ARGS[@]}"

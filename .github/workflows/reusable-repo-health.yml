@@ -1,16 +1,12 @@
-name: Reusable Weekly Repo-Ops & Health Digest
-
-# One weekly sweep that collects every "is this repository still healthy?" signal and files them as
-# a single issue, updated in place on later runs. Nothing here writes to the repository: the only
-# side effect is the digest issue, and only when there is something to say.
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Checks:
-#   1. live site uptime      — one request per URL in `site-urls`
-#   2. internal links        — local href/src targets in built HTML resolve (skipped without `dist/`)
-#   3. external references   — URLs in the docs are still reachable (bounded by max-link-checks)
-#   4. Pages source drift    — the Pages branch matches `expected-pages-branch`
-#   5. action pinning        — `uses:` entries pinned to a commit SHA rather than a moving tag
-#   6. dependency digest     — `npm outdated`, reported, never fixed
+# PART 1 — FOR HUMANS: Checks live site uptime, doc links, Pages branch settings, action pinning,
+#   and outdated packages, then writes one weekly digest issue (only when findings exist).
+# PART 2 — FOR AI / DEVELOPERS: Reusable repo health digest (`execFileSync`, `RUNNER_TEMP`).
+#   Configure URLs, docs globs, and `expected-pages-branch` via caller inputs.
+
+name: Reusable Weekly Repo-Ops & Health Digest
 
 on:
   workflow_call:
@@ -55,6 +51,7 @@ permissions:
 jobs:
   digest:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -77,16 +74,16 @@ jobs:
           REPO: ${{ github.repository }}
           REPORT_PINS: ${{ inputs.report-action-pinning }}
         run: |
-          set -uo pipefail
+          set -euo pipefail
           node -e '
             const fs = require("fs");
             const path = require("path");
-            const { execSync } = require("child_process");
+            const { execFileSync } = require("child_process");
             const findings = [];
             const note = (section, line) => findings.push(`- **${section}:** ${line}`);
 
-            const safe = (cmd) => {
-              try { return execSync(cmd, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }); }
+            const safeFile = (cmd, args) => {
+              try { return execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }); }
               catch (err) { return err.stdout ? String(err.stdout) : ""; }
             };
 
@@ -128,9 +125,6 @@ jobs:
                     if (/^(?:https?:|mailto:|tel:|data:|#|\/\/)/.test(ref)) continue;
                     const clean = ref.split(/[?#]/)[0];
                     if (!clean) continue;
-                    // A root-absolute ref is a site path, not a file next to the document: resolve
-                    // it under dist, and under dist with its first segment dropped, so a Pages
-                    // subpath like /Pedigree/ still maps to dist/index.html.
                     const candidates = clean.startsWith("/")
                       ? [path.join("dist", clean), path.join("dist", clean.split("/").slice(2).join("/") || "index.html")]
                       : [path.resolve("dist", clean.replace(/^\.\//, ""))];
@@ -153,10 +147,6 @@ jobs:
               process.env.DOCS_GLOBS.split(",").map((s) => s.trim()).filter(Boolean).forEach(collect);
               const external = new Set();
               for (const file of files) {
-                // Whitelist of URL characters. Brackets and parentheses are excluded: they are
-                // markdown syntax around a link, so `[![badge](x.svg)](https://y)` would otherwise
-                // extract `x.svg)](https://y`. A quote or backtick here would close the shell
-                // quoting that wraps this script.
                 for (const m of fs.readFileSync(file, "utf8").matchAll(/https?:\/\/[A-Za-z0-9\-._~:/?#@!$&*+,;=%]+/g)) external.add(m[0].replace(/[.,;]+$/, ""));
               }
               const budget = Number(process.env.MAX_LINK_CHECKS) || 0;
@@ -169,7 +159,7 @@ jobs:
               console.log(`Checked ${checked.length} of ${external.size} external URL(s); ${dead} dead.`);
 
               // 4. Pages source drift.
-              const pages = safe(`gh api repos/${process.env.REPO}/pages 2>/dev/null`);
+              const pages = safeFile("gh", ["api", `repos/${process.env.REPO}/pages`]);
               const branch = /"branch"\s*:\s*"([^"]+)"/.exec(pages)?.[1];
               if (branch && branch !== process.env.EXPECTED_PAGES_BRANCH) {
                 note("Pages source", `serving \`${branch}\`, expected \`${process.env.EXPECTED_PAGES_BRANCH}\``);
@@ -192,7 +182,6 @@ jobs:
                     if (!/^[0-9a-f]{40}$/.test(pin)) pins.push(ref.replace(/^actions\//, ""));
                   }
                 }
-                // Summarised, not listed: one line per pin turned a six-line digest into 88 lines.
                 if (pins.length) {
                   const sample = pins.slice(0, 6).join(", ");
                   const more = pins.length > 6 ? `, +${pins.length - 6} more` : "";
@@ -201,7 +190,7 @@ jobs:
               }
 
               // 6. Dependency digest.
-              const outdated = safe("npm outdated --json --long 2>/dev/null");
+              const outdated = safeFile("npm", ["outdated", "--json", "--long"]);
               try {
                 const parsed = JSON.parse(outdated || "{}");
                 const names = Object.keys(parsed);
@@ -216,7 +205,7 @@ jobs:
                 "",
                 ...findings,
               ].join("\n");
-              fs.writeFileSync("/tmp/repo-health.md", body);
+              fs.writeFileSync(path.join(process.env.RUNNER_TEMP || "/tmp", "repo-health.md"), body);
               console.log(`Findings: ${findings.length}`);
             })().catch((err) => { console.error(err); process.exit(1); });
           '
@@ -230,18 +219,19 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
-          if ! grep -q '^- \*\*' /tmp/repo-health.md; then
+          HEALTH_FILE="${RUNNER_TEMP}/repo-health.md"
+          if ! grep -q '^- \*\*' "$HEALTH_FILE"; then
             echo "No findings; no issue filed."
             exit 0
           fi
 
-          printf '\n---\nLast checked: %s UTC — [run](%s)\n' "$(date -u +%Y-%m-%dT%H:%MZ)" "$RUN_URL" >> /tmp/repo-health.md
+          printf '\n---\nLast checked: %s UTC — [run](%s)\n' "$(date -u +%Y-%m-%dT%H:%MZ)" "$RUN_URL" >> "$HEALTH_FILE"
           EXISTING=$(gh issue list --repo "$REPO" --state open --search 'repo-health-digest in:body' --json number --jq '.[0].number // empty')
 
           if [ -n "$EXISTING" ]; then
-            gh issue comment "$EXISTING" --repo "$REPO" --body-file /tmp/repo-health.md
+            gh issue comment "$EXISTING" --repo "$REPO" --body-file "$HEALTH_FILE"
             echo "Updated issue #${EXISTING}."
           else
             gh label create "$LABEL" --repo "$REPO" --color "0e8a16" --description "Weekly repository health digest" --force >/dev/null 2>&1 || true
-            gh issue create --repo "$REPO" --title "Repository health digest" --label "$LABEL" --body-file /tmp/repo-health.md
+            gh issue create --repo "$REPO" --title "Repository health digest" --label "$LABEL" --body-file "$HEALTH_FILE"
           fi

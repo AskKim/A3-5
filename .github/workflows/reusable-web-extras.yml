@@ -1,11 +1,12 @@
-name: Reusable Web Quality, Media & Determinism Checks
-
-# Four independent checks for a built web app, each switchable so a caller can adopt them one at a
-# time. Determinism is the one that finds real drift: a build that differs between two runs on the
-# same commit is non-reproducible, and its caches and CDN entries can never be trusted.
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# The sitemap generator is off by default: if a repository already owns a sitemap and gates it with
-# a site-identity check, generated output must not become a second source of truth.
+# PART 1 — FOR HUMANS: Checks image file sizes, tests whether building the app twice produces
+#   identical files, and optionally builds a sitemap or runs a Lighthouse quality report.
+# PART 2 — FOR AI / DEVELOPERS: Reusable web quality/determinism checks (`NODE_OPTIONS` 1536 MB,
+#   scratch in `RUNNER_TEMP`). Configure `determinism-ignore` and asset caps via caller inputs.
+
+name: Reusable Web Quality, Media & Determinism Checks
 
 on:
   workflow_call:
@@ -69,6 +70,9 @@ permissions:
 jobs:
   web-extras:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NODE_OPTIONS: "--max-old-space-size=1536"
     steps:
       - uses: actions/checkout@v7
         with:
@@ -131,21 +135,22 @@ jobs:
           set -euo pipefail
           read -r -a build_cmd <<< "$BUILD"
 
-          # Per-file hashes: a tree-wide hash says "different", which is useless for finding why.
           snapshot() {
             ( cd "$DIST" && find . -type f -print0 | sort -z | xargs -0 sha256sum ) > "$1"
           }
 
           "${build_cmd[@]}"
           [ -d "$DIST" ] || { echo "::error::$DIST was not produced"; exit 1; }
-          snapshot /tmp/determinism-first.txt
+          snapshot "${RUNNER_TEMP}/determinism-first.txt"
           rm -rf "$DIST"
 
           "${build_cmd[@]}"
-          snapshot /tmp/determinism-second.txt
+          snapshot "${RUNNER_TEMP}/determinism-second.txt"
 
           node -e '
             const fs = require("fs");
+            const path = require("path");
+            const tmp = process.env.RUNNER_TEMP || "/tmp";
             const parse = (file) => {
               const map = new Map();
               for (const line of fs.readFileSync(file, "utf8").split("\n").filter(Boolean)) {
@@ -154,8 +159,8 @@ jobs:
               }
               return map;
             };
-            const first = parse("/tmp/determinism-first.txt");
-            const second = parse("/tmp/determinism-second.txt");
+            const first = parse(path.join(tmp, "determinism-first.txt"));
+            const second = parse(path.join(tmp, "determinism-second.txt"));
             const ignore = (process.env.IGNORE || "").split(",").map((s) => s.trim()).filter(Boolean);
             const differing = [];
             for (const key of new Set([...first.keys(), ...second.keys()])) {

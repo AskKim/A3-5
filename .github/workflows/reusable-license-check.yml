@@ -1,8 +1,12 @@
-name: Reusable Open-Source License Check
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Checks that the repository has a matching open-source `LICENSE` file (and
+#   optionally checks SPDX headers in source files).
+# PART 2 — FOR AI / DEVELOPERS: Reusable license & SPDX header verifier. Adjust `license-id`,
+#   `expected-text`, `check-headers`, and `source-dirs` via caller inputs.
 
-# AGPL compliance is mostly a promise the repository keeps in its LICENSE file and, where a build
-# is shipped, in a visible source offer. This verifies the LICENSE file is present and matches the
-# declared licence, and optionally that source files carry their SPDX header.
+name: Reusable Open-Source License Check
 
 on:
   workflow_call:
@@ -34,6 +38,7 @@ permissions:
 jobs:
   verify-license:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
         with:
@@ -78,7 +83,9 @@ jobs:
             [ -d "$DIR" ] || continue
             FOUND=$(find "$DIR" -type f \( -name "*.ts" -o -name "*.tsx" -o -name "*.kt" \) \
               ! -path "*/node_modules/*" ! -name "*.d.ts" -exec grep -L "$HEADER_STR" {} + || true)
-            MISSING="${MISSING}${FOUND}"
+            if [ -n "$FOUND" ]; then
+              MISSING="${MISSING}${MISSING:+$'\n'}${FOUND}"
+            fi
           done
 
           if [ -n "$MISSING" ]; then

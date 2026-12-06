@@ -1,28 +1,36 @@
-# `.github/` — CI, Guardrails and Assistant Instructions
+# `.github/` — CI, Guardrails, Reuse Library & Assistant Instructions
 
-Everything GitHub runs or reads for this repo. The workflow list, their triggers and how they relate to
-the local gates are documented once, in
-[`../docs/WORKFLOW_DEPLOYMENT.md`](../docs/WORKFLOW_DEPLOYMENT.md); the click-by-click walkthrough is
-[`WORKFLOWS_GUIDE.md`](./WORKFLOWS_GUIDE.md). This file only says what lives here.
+Everything GitHub runs or reads for this repository. For architecture, rollout rules, and adapting workflows to future engine-based apps, see [`../docs/WORKFLOW_DEPLOYMENT.md`](../docs/WORKFLOW_DEPLOYMENT.md); for the beginner click-by-click walkthrough, see [`WORKFLOWS_GUIDE.md`](./WORKFLOWS_GUIDE.md).
 
-| Path | Contains |
+## Convention (Low-Token Editing & Reuse)
+- Every workflow (outside locked live hosting) opens with a compact `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` header and places repo/branch/path constants right at the top (`env:` or `inputs:`).
+- Derived apps built on `@engine/*` only need to adjust those top-of-file constants (`env:` / `with:`).
+
+## Top-Level Workflows (15)
+
+| Workflow | Purpose |
 | --- | --- |
-| `workflows/ci.yml`, `guardrails.yml`, `preflight.yml` | The gates that run on every push and pull request. |
-| `workflows/deploy-pages.yml` | The live Pages publication path (Bun-only, manual `workflow_dispatch`, `release` only). |
-| `workflows/release.yml`, `build-android-apk.yml`, `security-audit.yml` | Release, APK and audit pipelines. |
-| `workflows/repo-ops.yml` | The weekly repository-operations digest (health, hygiene and security data), or manual. |
-| `workflows/export_repo_to_md.yml`, `unzip.yml` | Manual maintenance jobs: split and convert the codebase to Markdown, and unpack an Android wrapper ZIP. |
-| `workflows/reusable-*.yml` | Shared building blocks the workflows above call. |
-| `WORKFLOWS_GUIDE.md` | Plain-English walkthrough of the Actions tab: which button runs what, and how to read a finished run. |
-| `instructions/android-wrapper.instructions.md` | Path-scoped assistant rules for `android-wrapper/**`. |
-| `instructions/engine-and-features.instructions.md` | Path-scoped assistant rules for `src/engine/**`, `src/features/**`, `src/utils/**`. |
+| `workflows/ci.yml` | Full test suite + coverage floor, all `scripts/gates.json` gates, builds, mobile reflow, `schema-guard`. |
+| `workflows/ci-reusable.yml` | Modular PR/dispatch trial calling `reusable-*` (paths filter, actionlint, repo guard, build, PWA audit, APK, round-trip, license, smoke). |
+| `workflows/land-queue.yml` | Single-writer Merge Train (`queue-* -> main` via `scripts/merge-train.ts`); skips polls cleanly when unconfigured or idle. |
+| `workflows/guardrails.yml` | Fast YAML + `actionlint` + protected folder (`import/`, `export/`, `upload/`, `old/`) + React entrypoint checks. |
+| `workflows/preflight.yml` | Zero-install PreFlight manifest & context validation. |
+| `workflows/build-android-apk.yml` | Runs `npm test` + `npm run verify:gates`, builds root PWA, packages debug/release Android APKs. |
+| `workflows/deploy-pages.yml` | **LIVE / OFF-LIMITS:** Manual-only (`workflow_dispatch`) Bun-only GitHub Pages publisher. |
+| `workflows/release.yml` | **LIVE / OFF-LIMITS:** Manual/tag dual PWA + Android release bundler with PreFlight wart gate. |
+| `workflows/promote-to-pedigree.yml` | Manual cross-repo `main` promotion (`dry_run: true` + `create_backups: true` defaults; uses `secrets.PEDIGREE_PROMOTE_TOKEN`). |
+| `workflows/ai-studio-1-launch-dev-repo.yml` | Manual lean (<1,000 files) snapshot push to a reusable AI Studio dev repo. |
+| `workflows/ai-studio-2-sync-back-pr.yml` | Manual runtime-only sync PR back from an AI Studio dev repo. |
+| `workflows/repo-ops.yml` | Weekly Sunday health, build hygiene, build determinism (`prompts-manifest.json,build.json` ignored), and security-data sweep. |
+| `workflows/security-audit.yml` | Weekly Monday & dependency-edit secret-file check, wrapper SDK policy, and `npm audit`. |
+| `workflows/export_repo_to_md.yml` | Thin manual caller for `scripts/export-repo-to-md.py` (`commit_to_repo: false` artifact-only default). |
+| `workflows/unzip.yml` | Manual zip-slip-guarded archive unpacker (`dry_run: true` default; opens PR on `main`). |
+
+## Shared Reusable Library (`workflows/reusable-*.yml`, 23 modules)
+- **Active callers use:** `reusable-actionlint.yml`, `reusable-android-apk.yml`, `reusable-build.yml`, `reusable-build-hygiene.yml`, `reusable-license-check.yml`, `reusable-paths-filter.yml`, `reusable-pwa-audit.yml`, `reusable-repo-guard.yml`, `reusable-repo-health.yml`, `reusable-roundtrip-test.yml`, `reusable-schema-guard.yml`, `reusable-security-data.yml`, `reusable-smoke-test.yml`, `reusable-web-extras.yml`.
+- **Unwired templates for reuse/derived apps:** `reusable-archive-snapshot.yml`, `reusable-branch-promote.yml`, `reusable-community-ops.yml`, `reusable-doc-generators.yml`, `reusable-docs-sync.yml`, `reusable-pii-scrub.yml`, `reusable-release.yml`, `reusable-repo-transfer.yml`, `reusable-triage-core.yml`.
 
 ## Rules
-
-- **Local equivalents first.** `npm run verify` is the single local command; CI runs the same scripts.
-  A new gate is added as an `npm run verify:*` script and wired into `ci.yml`.
-- **Live plumbing is not scaffolding.** `deploy-pages.yml` and the Pages settings are production: do not
-  delete, retarget or "modernise" them (Bun there is deliberate). `npm run verify:pages-publication`
-  enforces that.
-- **Workflows need all three keys.** Every `.github/workflows/*.yml` declares `name`, `on` and `jobs`;
-  `guardrails.yml` checks it.
+- **Local equivalents first.** `npm run verify` is the single local command; CI runs the same scripts. A new gate is added to `scripts/gates.json` and wired into `ci.yml`.
+- **Live plumbing is off-limits.** `deploy-pages.yml` and `release.yml` must not be modified without an explicit owner request; `npm run verify:pages-publication` guards `deploy-pages.yml`.
+- **Workflows need all three keys.** Every `.github/workflows/*.yml` declares `name`, `on`, and `jobs`, passes `actionlint`, and sets `timeout-minutes` on every job.

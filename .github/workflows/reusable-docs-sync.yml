@@ -1,11 +1,12 @@
-name: Reusable Docs & Inventory Sync
-
-# Regenerates the generated inventory block of an architecture document and checks that the
-# documentation's own relative links resolve.
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# The block is rewritten only between its markers. Without markers the workflow prints the block it
-# would write instead of inventing a section in someone's document. `commit-changes: false` is the
-# safe mode: the diff is printed and nothing is pushed.
+# PART 1 — FOR HUMANS: Checks relative links in documentation and updates the auto-generated
+#   inventory summary block inside a doc (`commit-changes: false` previews diffs without pushing).
+# PART 2 — FOR AI / DEVELOPERS: Reusable doc link checker and `AUTO-DOC:<marker>` block updater.
+#   Scratch output goes to `RUNNER_TEMP`. Configure source dirs, doc path, and marker via inputs.
+
+name: Reusable Docs & Inventory Sync
 
 on:
   workflow_call:
@@ -43,14 +44,13 @@ on:
         type: string
         default: ".nvmrc"
 
-# Write access is requested because the commit path needs it; nothing is pushed unless the caller
-# passes `commit-changes: true`, and the job is unwired until a caller decides that.
 permissions:
   contents: write
 
 jobs:
   docs-sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -86,7 +86,6 @@ jobs:
               for (const m of text.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
                 const target = m[1];
                 if (/^(?:[a-z]+:|#|\/)/i.test(target)) continue;
-                // `[\d{1,2}](...)` in prose is a regex, not a link: braces never appear in a path.
                 if (/[\\{}]/.test(target)) continue;
                 const bare = target.split("#")[0];
                 if (!bare) continue;
@@ -152,7 +151,8 @@ jobs:
             const doc = process.env.DOC;
             const start = `<!-- AUTO-DOC:${process.env.MARKER}:start -->`;
             const end = `<!-- AUTO-DOC:${process.env.MARKER}:end -->`;
-            fs.writeFileSync("/tmp/inventory.md", block + "\n");
+            const tmpOut = path.join(process.env.RUNNER_TEMP || "/tmp", "inventory.md");
+            fs.writeFileSync(tmpOut, block + "\n");
 
             if (!fs.existsSync(doc)) {
               console.log(`No ${doc}; block printed below.`);

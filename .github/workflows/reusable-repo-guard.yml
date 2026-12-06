@@ -1,17 +1,21 @@
-name: Reusable Repo Guardrail
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Guards Pull Requests against accidental edits to protected folders (like
+#   native wrappers or workflows without the `allow-infra-edit` label), banned files, or app logic
+#   leaking into native shells.
+# PART 2 — FOR AI / DEVELOPERS: PR-only read-only guardrail (`execFileSync` git diff + `*-wrapper`
+#   domain confinement). Configure globs and override label via caller inputs.
 
-# PR-only by design: protected-path enforcement depends on a pull-request label, so a push
-# would fail every commit that touches `android-wrapper/`. Read-only: every check inspects the
-# diff or the tree, so the token stays at `contents: read` and no caller has to grant more.
+name: Reusable Repo Guardrail
 
 on:
   workflow_call:
     inputs:
       protected-paths:
         description: >-
-          Comma-separated globs protected from deletion or unauthorized edits. `*-wrapper/**`
-          covers every native shell (Android today, plus the iOS/iPadOS-tablet/Windows
-          placeholders) without needing an edit when a new one is added.
+          Comma-separated globs protected from deletion or unauthorized edits (`*-wrapper/**`
+          covers every native shell automatically).
         type: string
         default: "*-wrapper/**,.github/workflows/**,LICENSE"
       allow-label:
@@ -24,8 +28,8 @@ on:
         default: "**/*.zip,**/*.bak,**/.DS_Store,**/Thumbs.db,**/tmp/**"
       confinement-dirs:
         description: >-
-          Native wrapper directories that must hold zero domain logic. A `*` expands against
-          top-level directory names, so `*-wrapper` picks up future shells automatically.
+          Native wrapper directories that must hold zero domain logic (`*-wrapper` expands
+          against top-level directories).
         type: string
         default: "*-wrapper"
       check-confinement:
@@ -41,6 +45,7 @@ jobs:
   guard:
     if: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     env:
       NODE_OPTIONS: "--max-old-space-size=1024"
     steps:
@@ -57,21 +62,27 @@ jobs:
           BANNED_GLOBS: ${{ inputs.banned-globs }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
         run: |
-          BASE="HEAD~1"
-          if [ -n "$GITHUB_BASE_REF" ]; then
+          set -euo pipefail
+          BASE=""
+          if [ -n "${GITHUB_BASE_REF:-}" ]; then
             git fetch --no-tags --depth=1 origin "$GITHUB_BASE_REF" >/dev/null 2>&1 || true
-            if git rev-parse --verify "origin/${GITHUB_BASE_REF}" >/dev/null 2>&1; then
+            if git rev-parse --verify "origin/${GITHUB_BASE_REF}^{commit}" >/dev/null 2>&1; then
               BASE="origin/${GITHUB_BASE_REF}"
             fi
           fi
+          if [ -z "$BASE" ] && git rev-parse --verify "HEAD~1^{commit}" >/dev/null 2>&1; then
+            BASE="HEAD~1"
+          fi
+          if [ -z "$BASE" ]; then
+            echo "No usable diff base (${GITHUB_BASE_REF:-HEAD~1}); skipping diff guard."
+            exit 0
+          fi
           export BASE
           node -e '
-            const { execSync } = require("child_process");
-            const diff = execSync(`git diff --name-status ${process.env.BASE} HEAD`, { encoding: "utf8" }).trim();
+            const { execFileSync } = require("child_process");
+            const diff = execFileSync("git", ["diff", "--name-status", process.env.BASE, "HEAD"], { encoding: "utf8" }).trim();
             if (!diff) process.exit(0);
 
-            // Glob -> RegExp with real `**` semantics: `**/` spans zero or more directories,
-            // a trailing `/**` also matches the directory itself, and `*` never crosses a `/`.
             const globToRegExp = (glob) => {
               const parts = [];
               for (let i = 0; i < glob.length; i++) {
@@ -135,11 +146,10 @@ jobs:
         env:
           CONFINEMENT_DIRS: ${{ inputs.confinement-dirs }}
         run: |
+          set -euo pipefail
           node -e '
             const fs = require("fs");
             const path = require("path");
-            // A `*` entry expands against top-level directories, so `*-wrapper` covers every
-            // native shell without a config edit when a new one appears.
             const expand = (entry) => {
               if (!entry.includes("*")) return fs.existsSync(entry) ? [entry] : [];
               const [prefix, suffix] = entry.split("*");
@@ -152,8 +162,6 @@ jobs:
             const nativeExts = new Set([".kt", ".java", ".swift", ".m", ".mm"]);
             const scriptExts = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"]);
             const skipDirs = new Set(["node_modules", ".gradle", "build", ".git"]);
-            // `src/` covers path-style imports (TS/Swift); `.src.` covers dotted package imports
-            // (Kotlin/Java) that mirror the app source tree.
             const appImport = /(@engine\/|@\/|(^|[^.\w])src\/|\.src\.|\.\.\/src)/;
 
             const walk = (dir, visit) => {
@@ -166,7 +174,6 @@ jobs:
               }
             };
 
-            // Wrappers are pure containers: native host code only, no app imports, no domain logic.
             for (const dir of dirs) {
               walk(dir, (file) => {
                 const ext = path.extname(file);
@@ -183,8 +190,6 @@ jobs:
               });
             }
 
-            // The PWA never imports wrapper code. Paths may still be *mentioned* as data
-            // (the decision ledger and docs may mention wrapper files), so only import syntax counts.
             const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             walk("src", (file) => {
               if (!/\.(ts|tsx|js|jsx|mjs|cjs)$/.test(file)) return;

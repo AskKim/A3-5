@@ -1,8 +1,12 @@
-name: Reusable Post-Deploy Smoke Test
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Opens a live site URL in a headless browser and tests that it loads both
+#   online and offline (via its service worker) with zero page errors.
+# PART 2 — FOR AI / DEVELOPERS: Read-only Playwright smoke check (`site-url`, `required-selector`,
+#   `test-offline`, `playwright-version`, `node-version-file`).
 
-# Read-only: loads a deployed URL in headless Chromium, waits for the app root, and (optionally)
-# reloads with the network cut to prove the service worker serves the shell offline. Nothing is
-# written, published or promoted, so it is safe to point at a live site.
+name: Reusable Post-Deploy Smoke Test
 
 on:
   workflow_call:
@@ -22,7 +26,11 @@ on:
       playwright-version:
         description: Playwright package version to install
         type: string
-        default: "1.49.1"
+        default: "1.65.1"
+      node-version-file:
+        description: File holding the Node.js version (repo root `.nvmrc`)
+        type: string
+        default: ".nvmrc"
 
 permissions:
   contents: read
@@ -30,6 +38,7 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       NODE_OPTIONS: "--max-old-space-size=1024"
     steps:
@@ -39,7 +48,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .nvmrc
+          node-version-file: ${{ inputs.node-version-file }}
 
       - name: Install Playwright And Chromium
         shell: bash
@@ -57,6 +66,7 @@ jobs:
           SELECTOR: ${{ inputs.required-selector }}
           TEST_OFFLINE: ${{ inputs.test-offline }}
         run: |
+          set -euo pipefail
           node -e '
             const { chromium } = require("playwright");
             (async () => {

@@ -55,48 +55,52 @@ Reusable workflows must maintain backward compatibility across all invocation ta
 
 Twenty-three reusable workflows and two callers exist. Nine of the reusable files are deliberate templates: they work, nothing calls them, and each one either writes to a repository or needs a credential this repository does not have.
 
-### Callers
+### Callers & Top-Level Helpers
 
-| Caller | Triggers | Jobs |
+| Workflow | Triggers | Purpose |
 | --- | --- | --- |
-| `ci-reusable.yml` | `pull_request` → `main`, `workflow_dispatch` | changes, lint-workflows, guard, build, pwa-audit, android-apk, roundtrip, license-check, smoke |
+| `ci.yml` | `push` (ignores `queue-*`, `failed-*`, `backup/*`), `pull_request` | Full suite (`verify:coverage`), all `scripts/gates.json` gates, builds, mobile reflow, `schema-guard` |
+| `ci-reusable.yml` | `pull_request` → `main`, `workflow_dispatch` | Reusable trial: changes, lint-workflows, guard, build, pwa-audit, android-apk, roundtrip, license-check, smoke |
+| `land-queue.yml` | `push` (`queue-*`), `*/5` cron, `workflow_dispatch` | Single-writer Merge Train (`scripts/merge-train.ts`); skips polls cleanly when secrets or queue are empty |
+| `guardrails.yml` | `push` (ignores transient/backup), `pull_request`, `workflow_dispatch` | Parallel `reusable-actionlint.yml` + YAML/protected-folder/React-entrypoint checks |
+| `preflight.yml` | `push` (ignores transient/backup), `pull_request`, `workflow_dispatch` | Zero-install PreFlight manifest & context validation |
 | `repo-ops.yml` | `workflow_dispatch`, weekly `0 2 * * 0` (Sunday 02:00) | health, hygiene, web-extras, security-data |
-
-`ci.yml` keeps gating `main` on every push and pull request and also calls the storage-schema guard,
-so a direct landing is covered; `ci-reusable.yml` runs beside it as the trial.
+| `promote-to-pedigree.yml` | `workflow_dispatch` | Cross-repo `main` promotion (`dry_run: true`, timestamped source/target backup branches) |
+| `ai-studio-1-launch-dev-repo.yml` / `ai-studio-2-sync-back-pr.yml` | `workflow_dispatch` | Lean (<1,000 file) AI Studio snapshot push and PR sync-back |
+| `export_repo_to_md.yml` / `unzip.yml` | `workflow_dispatch` | Thin caller for `scripts/export-repo-to-md.py` (`commit_to_repo: false` default) and zip-slip-guarded unpacker (`dry_run: true` default) |
 
 ### Wired library
 
 | Workflow | Notes |
 | --- | --- |
-| `reusable-paths-filter.yml` | Diffs `origin/$GITHUB_BASE_REF…HEAD`, so a multi-commit PR is seen whole |
-| `reusable-build.yml` | `typecheck-command: npm run lint`; heap capped at 1536 MB |
-| `reusable-pwa-audit.yml` | `require-local-only: false` (the bundle legitimately links external sites); gzip budget 2,900 KB, still advisory |
-| `reusable-repo-guard.yml` | PR-only. Two checks: protected paths with the `allow-infra-edit` override, and wrapper confinement. Version sync and `auto-format` were deleted as duplicates |
-| `reusable-android-apk.yml` | Stages `dist/` into `app/src/main/assets/www/` before Gradle; runs only when `android-wrapper/**` changes |
-| `reusable-actionlint.yml` | Pinned to actionlint 1.7.12 |
+| `reusable-paths-filter.yml` | Diffs `origin/$GITHUB_BASE_REF…HEAD` via `execFileSync` (guards single-commit checkouts) |
+| `reusable-build.yml` | `typecheck-command: npm run lint`; commands pass via `env:`; heap capped at 1536 MB |
+| `reusable-pwa-audit.yml` | `require-local-only: false` (legitimate external links); gzip budget 2,900 KB, advisory; reads `.nvmrc` |
+| `reusable-repo-guard.yml` | PR-only (`execFileSync`). Protected paths (`allow-infra-edit` override) and `*-wrapper` confinement |
+| `reusable-android-apk.yml` | Stages `dist/` into `app/src/main/assets/www/` before Gradle; env-routed `gradle-task` |
+| `reusable-actionlint.yml` | Pinned to actionlint 1.7.12 with `shellcheck --severity=warning`; wired in `guardrails.yml` & `ci-reusable.yml` |
 | `reusable-roundtrip-test.yml` | Scoped to the five backup/import/export suites |
-| `reusable-schema-guard.yml` | Blocking, called from `ci.yml` on push and pull_request. Globs name the schema surface (DDL, schema modules, both adapters); a push diffs the commit it replaced, so a multi-commit landing is seen whole |
-| `reusable-license-check.yml` | AGPL-3.0 substring check; SPDX headers off (no file carries one) |
-| `reusable-smoke-test.yml` | `workflow_dispatch` only; waits for `navigator.serviceWorker.ready` before cutting the network |
-| `reusable-repo-health.yml` | Six checks; files or updates one digest issue, and only when it has findings |
-| `reusable-build-hygiene.yml` | Cache warm, bundle delta (no baseline yet), expired artifacts; branch pruning is a dry run |
-| `reusable-web-extras.yml` | Determinism and media sizes; Lighthouse and sitemap off |
-| `reusable-security-data.yml` | Secret scan, advisory audit, advisory licence check, JSON validation |
+| `reusable-schema-guard.yml` | Blocking, called from `ci.yml` on push and pull_request via `execFileSync` |
+| `reusable-license-check.yml` | AGPL-3.0 substring check; SPDX headers off by default |
+| `reusable-smoke-test.yml` | `workflow_dispatch` only; Playwright `1.65.1`; waits for `navigator.serviceWorker.ready` before cutting network |
+| `reusable-repo-health.yml` | Six checks using `RUNNER_TEMP` & `execFileSync`; files/updates one digest issue only when findings exist |
+| `reusable-build-hygiene.yml` | Cache warm, bundle delta, expired artifacts (`RUNNER_TEMP`), branch pruning (`dry-run: true` default) |
+| `reusable-web-extras.yml` | Determinism (`RUNNER_TEMP`) and media sizes; Lighthouse and sitemap off |
+| `reusable-security-data.yml` | Secret scan, advisory audit, pinned `license-checker@25.0.1` check, JSON validation |
 
 ### Templates (shipped, deliberately unwired)
 
 | Workflow | Why unwired |
 | --- | --- |
 | `reusable-release.yml` | `release.yml` is the live tag pipeline |
-| `reusable-branch-promote.yml` | Writes to `release`; refuses live branches unless explicitly overridden |
-| `reusable-archive-snapshot.yml` | Creates and deletes tags; `dry-run: true` prints the plan |
+| `reusable-branch-promote.yml` | Writes to `release`; refuses live branches unless explicitly overridden; `dry-run: true` default |
+| `reusable-archive-snapshot.yml` | Creates and deletes tags; `dry-run: true` default prints the plan |
 | `reusable-pii-scrub.yml` | No fixture directories in this repository |
 | `reusable-triage-core.yml` | Both modes write, and it needs an issue-context caller |
 | `reusable-docs-sync.yml` | Commits documentation; `commit-changes: false` is the safe mode |
-| `reusable-doc-generators.yml` | Writes references or uploads screenshots; `commit-changes: false` |
-| `reusable-repo-transfer.yml` | Needs `TRANSFER_TOKEN` and a mirror remote that do not exist |
-| `reusable-community-ops.yml` | Comments on and closes issues; needs issue/PR triggers of its own |
+| `reusable-doc-generators.yml` | Writes references or uploads screenshots (`playwright-version: 1.65.1`); `commit-changes: false` |
+| `reusable-repo-transfer.yml` | Uses `secrets.token`, `GIT_ASKPASS`, zip-slip checks, and `protect-branches` guard on `mirror-push` |
+| `reusable-community-ops.yml` | Comments on and closes issues; `stale-needs-info` job condition fixed for scheduled callers |
 
 ### Input overrides this repository needs
 
@@ -116,7 +120,7 @@ so a direct landing is covered; `ci-reusable.yml` runs beside it as the trial.
 
 ### How a workflow change is verified
 
-`npm run verify` does not lint workflow YAML. Use `actionlint -no-color .github/workflows/*.yml` (exit 0, all 34 files on 2026-11-28), and remember that any PR touching `.github/workflows/**` needs the `allow-infra-edit` label or the guard stops it.
+`npm run verify` does not lint workflow YAML; `guardrails.yml` and `ci-reusable.yml` run `reusable-actionlint.yml` (`actionlint` + `shellcheck --severity=warning`) on every push and PR, and any PR touching `.github/workflows/**` needs the `allow-infra-edit` label.
 
 ### Local execution trial (2026-11-28)
 
@@ -133,8 +137,8 @@ Every `run:` block in the eight secondary workflows was executed against this tr
 
 Two findings about the repository rather than the workflows:
 
-- **The build is not byte-reproducible.** `dist/prompts-manifest.json` embeds `scannedAtIso`, so one file of 145 differs between two builds of the same commit. The determinism check is per-file and names the differing files; `repo-ops.yml` passes `determinism-ignore: prompts-manifest.json`, which still lists the file as an ignored difference instead of hiding it.
-- **107 of 107 `uses:` entries pin a moving tag** (`actions/checkout@v7` and friends) rather than a commit SHA. The digest reports this every week by design; pinning is a supply-chain decision, not something a workflow should silently rewrite.
+- **The build embeds timestamps in two manifests.** `dist/assets/prompts-manifest.json` (`scannedAtIso`) and `dist/build.json` (`builtAt`) differ between two builds of the same commit by design (`vite.config.ts`). `repo-ops.yml` passes `determinism-ignore: prompts-manifest.json,build.json`, which logs them as timestamped-by-design instead of failing.
+- **Every `uses:` entry pins a major tag** (`actions/checkout@v7` and friends) rather than a commit SHA. The digest reports this every week by design; pinning is a supply-chain decision, not something a workflow should silently rewrite.
 
 ## Phased Development & Rollout Sequence
 
@@ -189,10 +193,10 @@ Recorded 2026-11-28 from the repository settings. Before this date nothing was p
 | `main` | `Main` (Active) | Restrict deletions, Block force pushes | Require a pull request, required status checks, required deployments, signed commits, code scanning |
 | `release` | `Release` (Active) | Restrict deletions, Block force pushes | everything else — and it currently matches no branch (see below) |
 
-- The `Main` ruleset targets `Default` (i.e. `main`) with an **empty bypass list**, so it binds admins and app integrations alike: no force-push, no deletion, by anyone.
-- Direct pushes to `main` still work, which keeps the AI Studio write path intact. That is also why `reusable-repo-guard.yml` (PR-only by design) never sees those commits: it gates the review path, not the repository.
+- The `Main` ruleset targets `Default` (`main`) and restricts direct landings so **`askkim-merge-train[bot]`** (`land-queue.yml` via `npm run land`) is the single writer of `main`; no force-push, no deletion.
+- Pull requests into `main` run `reusable-repo-guard.yml` (and the `allow-infra-edit` override) on the review path, while `land-queue.yml` runs `verify:gates` on every merged commit before advancing `main`.
 - Required status checks stay off until a PR has produced the check names; with an empty picker the rule would block every merge.
-- The `Release` ruleset was saved on 2026-11-28: `Include by pattern` → `release`, empty bypass, Active, same two rules as `Main`, and no "Require a pull request" because promotion into `release` is a push. GitHub reports **"Applies to 0 targets"**, and that number is correct rather than a UI glitch: this repository has no `release` branch. `git ls-remote --heads origin` returns `main`, `alpha3-preflight` and the `freebuff/*` chat branches, nothing else. The live `release` branch belongs to the separate Pages repository, so protecting it is a change to be made there. Here the ruleset is inert but harmless, and it takes effect the moment a `release` branch exists.
+- The `Release` ruleset protects `release` (restrict deletions, block force-pushes) and matches no branch until a `release` branch exists in the repository; the live `release` branch lives on `AskKim/Pedigree`.
 
 ## Branch Promotion & GitHub Pages Deployment Flow
 
@@ -299,3 +303,23 @@ Automated link-checking and external resource verification tasks are subject to 
 
 - **Soft Failure Handlers:** Wrap external network steps in standard retry loops or configure step execution to continue on failure (`continue-on-error: true`) during routine CI builds.
 - **Non-Blocking Status:** External link failures must generate warning summaries rather than failing the core pull request integration pipeline unless explicitly flagged for production release audits.
+
+## Adapting Workflows for a New Engine-Based App
+
+Every workflow places repository-specific names and paths near the top of the file (`env:` or `with:`). When cloning or extracting `@engine/*` into a new app, update only these spots:
+
+1. **Repository & Pages identity:**
+   - `ci.yml` (`env.DEFAULT_REPO_NAME`)
+   - `ci-reusable.yml` (`smoke.with.site-url`, `pwa-audit.with.max-gzip-kb`, `roundtrip.with.test-command`, `license-check.with.license-id`)
+   - `repo-ops.yml` (`health.with.site-urls`, `health.with.docs-globs`, `web-extras.with.asset-dirs`, `web-extras.with.determinism-ignore`)
+   - `promote-to-pedigree.yml` (`env.DEFAULT_TARGET_REPO`, if promoting to a different live repo)
+   - `ai-studio-1-launch-dev-repo.yml` (`env.PROTECTED_REPOS`)
+2. **Android wrapper (optional):**
+   - `build-android-apk.yml` (`env.APP_SLUG`, `env.WRAPPER_DIR`, `env.ASSETS_DIR`)
+   - `security-audit.yml` (`env.ANDROID_GRADLE_FILES` — already skips cleanly if no wrapper exists)
+3. **Storage & structure guards:**
+   - `ci.yml` (`schema-guard.with.schema-globs`, `schema-guard.with.version-file`)
+   - `guardrails.yml` (`env.PROTECTED_DIRS`, `env.MASTER_PROMPT`, `env.REQUIRED_ENTRYPOINTS`)
+4. **Merge Train (`land-queue.yml`):**
+   - `land-queue.yml` (`env.BOT_NAME`, `env.BOT_EMAIL`, or omit `MERGE_TRAIN_APP_ID`/`MERGE_TRAIN_APP_PRIVATE_KEY` secrets — scheduled polls skip cleanly when unconfigured).
+

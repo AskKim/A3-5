@@ -1,7 +1,12 @@
-name: Reusable Archive Snapshot
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Creates timestamped backup tags on a branch and cleans up older snapshot
+#   tags (`dry-run: true` by default so nothing changes until you explicitly opt in).
+# PART 2 — FOR AI / DEVELOPERS: Reusable archive tagger/pruner. Caller needs `contents: write`
+#   and `dry-run: false` to push/delete tags. `keep-count` is floored at 1.
 
-# Tags a timestamped pointer at a branch head and prunes all but the newest N. Writes tags, so the
-# caller has to grant `contents: write`; `dry-run: true` prints the tags it would create and prune.
+name: Reusable Archive Snapshot
 
 on:
   workflow_call:
@@ -15,13 +20,13 @@ on:
         type: string
         default: "archive/"
       keep-count:
-        description: How many snapshots to keep
+        description: How many snapshots to keep (minimum 1)
         type: number
         default: 10
       dry-run:
         description: Print the planned tags without creating or deleting any
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: write
@@ -29,6 +34,7 @@ permissions:
 jobs:
   snapshot:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -43,6 +49,10 @@ jobs:
           DRY_RUN: ${{ inputs.dry-run }}
         run: |
           set -euo pipefail
+          if [ "$KEEP" -lt 1 ]; then
+            echo "::error::keep-count must be at least 1 (got '${KEEP}')."
+            exit 1
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin "$SRC" --tags
