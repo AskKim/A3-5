@@ -30,7 +30,7 @@ on:
         default: "main"
         type: string
       visibility:
-        description: "Visibility if creating a new dev repo"
+        description: "New-repo visibility (creating a brand-new repo needs a Classic PAT, or create an empty repo in GitHub first)"
         type: choice
         required: false
         default: "private"
