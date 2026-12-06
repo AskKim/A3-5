@@ -34,6 +34,7 @@ import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import { BackupSyncStatus } from '../app/ports/localSyncChannels';
 import type { OpfsPruneSyncWarning } from '../app/ports/opfsStorage';
 import type { RollingBackupMeta } from '../app/ports/storageProtection';
+import { ModuleBadge } from './ModuleBadgeInspector';
 
 interface UnifiedBackupVaultPanelProps {
   opfsSupported: boolean;
@@ -134,7 +135,8 @@ export function UnifiedBackupVaultPanel({
   const totalEntries = opfsBackups.length + rollingBackups.length;
 
   return (
-    <div className="space-y-4 border-t border-[var(--workspace-border)] pt-4">
+    <div className="relative space-y-4 border-t border-[var(--workspace-border)] pt-4">
+      <ModuleBadge moduleId="backup-vault" />
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold text-[var(--workspace-ink)] flex items-center gap-2">

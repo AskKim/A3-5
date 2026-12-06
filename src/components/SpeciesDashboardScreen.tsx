@@ -1347,6 +1347,7 @@ export function SpeciesDashboardScreen({
           binderPrintOptions={binderOptions}
           onChangeBinderPrintOptions={setBinderOptions}
           binderArchivedCount={activeData.archivedAnimals.length}
+          moduleBadgeId="binder"
           headerNotice={
             <p className="text-[11px] text-[var(--workspace-muted)]">
               White-paper ink-safe layout &middot; Unset species preferences automatically inherit global Workspace Settings ({settings.workspaceName || 'Pedigree'}).

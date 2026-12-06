@@ -10,10 +10,49 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PrintPreviewModal } from '../PrintPreviewModal';
+import {
+  resetModuleBadgeCache,
+  setModuleBadgeEnabled,
+} from '../ModuleBadgeInspector';
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+});
+
+describe('PrintPreviewModal module badge', () => {
+  afterEach(() => {
+    setModuleBadgeEnabled(false);
+    resetModuleBadgeCache();
+    window.localStorage.clear();
+  });
+
+  // The print modal is shared, so only the preview that names its module (the binder) carries the
+  // inventory pill; a borrowed modal would otherwise claim a module it does not belong to.
+  it('prints the owning module id only for a preview that names one', () => {
+    setModuleBadgeEnabled(true);
+    const binder = render(
+      <PrintPreviewModal
+        title="Binder"
+        filename="binder.htm"
+        htmlContent="<h1>Binder</h1>"
+        onClose={vi.fn()}
+        moduleBadgeId="binder"
+      />
+    );
+    expect(binder.container.querySelector('[data-module-badge="binder"]')).not.toBeNull();
+    binder.unmount();
+
+    const borrowed = render(
+      <PrintPreviewModal
+        title="Pedigree Preview"
+        filename="pedigree.htm"
+        htmlContent="<h1>Willow</h1>"
+        onClose={vi.fn()}
+      />
+    );
+    expect(borrowed.container.querySelector('[data-module-badge]')).toBeNull();
+  });
 });
 
 describe('PrintPreviewModal', () => {

@@ -85,6 +85,7 @@ import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { downloadBlobDirect } from '../utils/webFileActions';
 import { DialogShell } from './DialogShell';
+import { ModuleBadge } from './ModuleBadgeInspector';
 
 interface ActivePdfPreview {
   id: string;
@@ -595,7 +596,11 @@ export function HealthReferencePanel({
     wikiGroups.otherSpeciesReferences.length;
 
   return (
-    <div aria-labelledby={headingId} className="space-y-6 text-[var(--workspace-ink)]">
+    <div
+      aria-labelledby={headingId}
+      className="relative space-y-6 text-[var(--workspace-ink)]"
+    >
+      <ModuleBadge moduleId="healthReference" />
       {/* Header Summary */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1 min-w-0">

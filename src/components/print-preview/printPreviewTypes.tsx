@@ -13,6 +13,7 @@ import type { ReactNode } from 'react';
 import type { BinderOptions } from '../../domain/binder';
 import type { BatchPrintOptions } from '../../domain/batchPrint';
 import type { PedigreePrintOptions } from '../../domain/syncAndExports';
+import type { AppModuleId } from '../../app/moduleHiderIds';
 
 export type PrintPreviewFileActionKind = 'download' | 'share' | 'pdf';
 
@@ -50,6 +51,14 @@ export interface PrintPreviewModalProps {
   mailtoUrl?: string;
   plainTextSummary?: string;
   onClose: () => void;
+  /**
+   * The module this preview belongs to, when the preview is that module's own surface.
+   *
+   * The print modal is shared, so it carries no id of its own: the binder preview passes `binder`
+   * and every other caller leaves it off, which keeps the inspector's pill off a screen that is
+   * only borrowing the modal.
+   */
+  moduleBadgeId?: AppModuleId;
 }
 
 
