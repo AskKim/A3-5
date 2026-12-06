@@ -170,7 +170,7 @@ jobs:
           echo "sha_path=release_out/${BUNDLE_NAME}.zip.sha256" >> "$GITHUB_OUTPUT"
 
       - name: Upload verified root dist/ for Android WebView packaging
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-pwa-dist
           path: dist/
@@ -178,7 +178,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload PWA release archive artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.package.outputs.bundle_name }}
           path: |
@@ -208,7 +208,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Download verified React PWA dist/ into Android assets/www/
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: release-pwa-dist
           path: android-wrapper/app/src/main/assets/www
@@ -297,7 +297,7 @@ jobs:
           ls -lh android_release_out/
 
       - name: Upload Android release APK artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-android-apks
           path: android_release_out/*
@@ -310,13 +310,13 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v') || inputs.publish_github_release
     steps:
       - name: Download PWA release archive
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ${{ needs.release-pwa.outputs.bundle_name }}
           path: release_assets
 
       - name: Download Android APK release artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: release-android-apks
           path: release_assets
