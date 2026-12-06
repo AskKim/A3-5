@@ -1,20 +1,10 @@
 # SPDX-FileCopyrightText: 2024-2026 AskKim
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# ==============================================================================
-# PIECE 2 OF 2: BRING AI STUDIO CHANGES BACK FROM REUSABLE DEV REPO (VIA PR)
-# ==============================================================================
-# WHY THIS OPENS A PULL REQUEST (AND DOES NOT PUSH STRAIGHT TO `main`):
-#   1. The reusable dev repo omits tests, docs, and scripts; merging it directly
-#      would delete them. Instead, this workflow extracts ONLY changed runtime
-#      files onto `sync/from-ai-studio` in this repository.
-#   2. `main` is protected and requires CI checks to pass first. Opening a PR
-#      lets GitHub run the full test and gate suite before merging.
-#
-# THE 2-PIECE AI STUDIO WORKFLOW SET:
-#   - Piece 1:             `ai-studio-1-launch-dev-repo.yml` -> "AI Studio (1/2) — Build & Push Lean Dev Repo"
-#   - Piece 2 (this file): `ai-studio-2-sync-back-pr.yml`    -> "AI Studio (2/2) — Sync Dev Repo Changes Back (PR)"
-# ==============================================================================
+# PART 1 — FOR HUMANS: Copies code changes you made in your AI Studio dev repo back into this
+#   repository as a Pull Request (keeping tests, docs, scripts, and native wrappers intact).
+# PART 2 — FOR AI / DEVELOPERS: Piece 2 of 2 (`ai-studio-1-launch-dev-repo.yml` is Piece 1).
+#   Clones dev repo via GIT_ASKPASS, diffs since lean snapshot base, opens PR against `BASE_BRANCH`.
 
 name: AI Studio (2/2) — Sync Dev Repo Changes Back (PR)
 
@@ -34,26 +24,48 @@ on:
         required: false
         default: "sync/from-ai-studio"
 
+# ==============================================================================
+# ADJUSTABLE WORKFLOW CONFIGURATION
+# ==============================================================================
+env:
+  BASE_BRANCH: main
+  PROTECTED_PR_BRANCHES: main,release,gh-pages
+
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+
+concurrency:
+  group: ai-studio-sync-back-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   sync-back-pr:
     name: Open PR from Dev Repo Changes
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Resolve source dev repository
         id: source
+        shell: bash
         env:
           INPUT_REPO: ${{ inputs.dev_repo }}
           DEFAULT_REPO: ${{ secrets.AI_STUDIO_DEV_REPO }}
+          PR_BRANCH: ${{ inputs.pr_branch }}
           OWNER: ${{ github.repository_owner }}
           THIS_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          PR_BRANCH="$(printf '%s' "$PR_BRANCH" | xargs)"
+          if [ -z "$PR_BRANCH" ] || [[ ",${PROTECTED_PR_BRANCHES}," == *",${PR_BRANCH},"* ]]; then
+            echo "::error::Invalid or protected pr_branch '${PR_BRANCH}'."
+            exit 1
+          fi
+
           RAW_REPO="${INPUT_REPO:-$DEFAULT_REPO}"
-          RAW_REPO="$(echo "$RAW_REPO" | xargs)"
+          RAW_REPO="$(printf '%s' "$RAW_REPO" | xargs)"
           if [ -z "$RAW_REPO" ]; then
             echo "::error::No dev repo specified. Enter 'dev_repo' in Run workflow or set the AI_STUDIO_DEV_REPO secret."
             exit 1
@@ -68,29 +80,44 @@ jobs:
             exit 1
           fi
           echo "repo=${FULL_REPO}" >> "$GITHUB_OUTPUT"
+          echo "pr_branch=${PR_BRANCH}" >> "$GITHUB_OUTPUT"
 
-      - name: Checkout main in this repo
+      - name: Checkout base branch in this repo
         uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ env.BASE_BRANCH }}
           fetch-depth: 0
 
       - name: Fetch dev repo and extract runtime changes
         id: extract
+        shell: bash
         env:
           DEV_REPO: ${{ steps.source.outputs.repo }}
           DEV_BRANCH: ${{ inputs.dev_branch }}
-          PR_BRANCH: ${{ inputs.pr_branch }}
+          PR_BRANCH: ${{ steps.source.outputs.pr_branch }}
           DEV_TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN }}
         run: |
           set -euo pipefail
 
           DEV_DIR=$(mktemp -d)
+          ASKPASS_SCRIPT=$(mktemp)
+          trap 'rm -rf "$DEV_DIR" "$ASKPASS_SCRIPT"' EXIT
+
           if [ -n "$DEV_TOKEN" ]; then
-            git clone --depth=50 --branch "$DEV_BRANCH" "https://x-access-token:${DEV_TOKEN}@github.com/${DEV_REPO}.git" "$DEV_DIR"
-          else
-            git clone --depth=50 --branch "$DEV_BRANCH" "https://github.com/${DEV_REPO}.git" "$DEV_DIR"
+            cat <<'EOF' > "$ASKPASS_SCRIPT"
+          #!/usr/bin/env bash
+          case "$1" in
+            *Username*) printf '%s\n' "x-access-token" ;;
+            *Password*) printf '%s\n' "$DEV_TOKEN" ;;
+            *) printf '%s\n' "" ;;
+          esac
+          EOF
+            chmod 700 "$ASKPASS_SCRIPT"
+            export GIT_ASKPASS="$ASKPASS_SCRIPT"
+            export GIT_TERMINAL_PROMPT=0
           fi
+
+          git clone --depth=50 --branch "$DEV_BRANCH" "https://github.com/${DEV_REPO}.git" "$DEV_DIR"
 
           BASE_COMMIT=$(git -C "$DEV_DIR" log --grep="chore(ai-studio): lean snapshot" --format="%H" -n 1 || true)
           if [ -z "$BASE_COMMIT" ]; then
@@ -149,22 +176,23 @@ jobs:
           git commit -m "chore(sync): import AI Studio changes from ${DEV_REPO}@${DEV_BRANCH}"
           git push origin "HEAD:refs/heads/${PR_BRANCH}" --force
 
-      - name: Open Pull Request on main
+      - name: Open Pull Request on base branch
         if: ${{ steps.extract.outputs.changed == 'true' }}
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DEV_REPO: ${{ steps.source.outputs.repo }}
           DEV_BRANCH: ${{ inputs.dev_branch }}
-          PR_BRANCH: ${{ inputs.pr_branch }}
+          PR_BRANCH: ${{ steps.source.outputs.pr_branch }}
           APPLIED: ${{ steps.extract.outputs.applied }}
         run: |
           set -euo pipefail
-          EXISTING=$(gh pr list --head "$PR_BRANCH" --base main --json number --jq '.[0].number // empty')
+          EXISTING=$(gh pr list --head "$PR_BRANCH" --base "$BASE_BRANCH" --json number --jq '.[0].number // empty')
           if [ -n "$EXISTING" ]; then
             echo "Updated existing PR #${EXISTING}."
           else
             gh pr create \
-              --base main \
+              --base "$BASE_BRANCH" \
               --head "$PR_BRANCH" \
               --title "Sync AI Studio changes from ${DEV_REPO}@${DEV_BRANCH}" \
               --body "Automated runtime-only sync of **${APPLIED}** changed file(s) from \`${DEV_REPO}@${DEV_BRANCH}\`.\n\nTests, docs, and scripts were preserved untouched. Run \`npm run verify\` (and update \`docs/decisions/decisions.json\` / \`npm run verify:decisions\` if a cross-cutting decision changed) before merging."

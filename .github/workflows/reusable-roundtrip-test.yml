@@ -1,7 +1,12 @@
-name: Reusable Backup & Export Round-Trip Tester
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Runs backup, import, and export serialization tests in isolation so data
+#   round-trip regressions are easy to spot.
+# PART 2 — FOR AI / DEVELOPERS: Reusable round-trip test runner (`NODE_OPTIONS` 1536 MB). Adjust
+#   `test-command`, `install-command`, and optional `fixture-dir` via caller inputs.
 
-# Runs the serialization / import-export suite on its own runner so a round-trip regression is
-# named as such instead of hiding inside the general test job. Nothing is written.
+name: Reusable Backup & Export Round-Trip Tester
 
 on:
   workflow_call:
@@ -29,6 +34,7 @@ permissions:
 jobs:
   roundtrip:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       NODE_OPTIONS: "--max-old-space-size=1536"
     steps:

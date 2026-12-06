@@ -1,29 +1,12 @@
 # SPDX-FileCopyrightText: 2024-2026 AskKim
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# ==============================================================================
-# PROMOTE DEV `main` -> `AskKim/Pedigree` `main` (REPLACING CONTENTS)
-# ==============================================================================
-# Manual workflow_dispatch only. Works in EITHER direction:
-#   - Shove from Dev: Run in a dev repo (e.g. AskKim/A3-5) with `source_repo`
-#     blank -> pushes this repo's `main` to `AskKim/Pedigree` `main`.
-#   - Grab from Live: Run in `AskKim/Pedigree` with `source_repo` set to a dev
-#     repo (e.g. `AskKim/A3-5`) -> pulls dev `main` and replaces `main` here.
-#
-# REQUIRED SECRET (GitHub UI: Settings -> Secrets and variables -> Actions):
-#   Name: `PEDIGREE_PROMOTE_TOKEN`
-#   Type: Fine-grained PAT (broadly scoped to "All repositories", or
-#         `AskKim/Pedigree` + your dev repos so it works across any dev repo)
-#   Permissions:
-#     - Contents: Read and write
-#     - Workflows: Read and write  (required to push `.github/workflows/*`!)
-#     - Metadata: Read
-#   (Classic PAT equivalent: `repo` + `workflow` scopes.)
-#
-# SAFETY:
-#   - `dry_run` defaults to `true` so an accidental click never mutates target.
-#   - Target branch `release` (live GitHub Pages) and `gh-pages` are hard-blocked.
-# ==============================================================================
+# PART 1 — FOR HUMANS: Safely promotes `main` from a dev repo into `AskKim/Pedigree` `main`
+#   (replacing its contents). Previews changes (`dry_run: true`) and creates timestamped backup
+#   branches on both repos (`create_backups: true`) by default. Never touches `release`.
+# PART 2 — FOR AI / DEVELOPERS: Manual cross-repo promotion (shove from dev or grab from live)
+#   using `secrets.PEDIGREE_PROMOTE_TOKEN` via `GIT_ASKPASS` and REST API ref backups.
+#   Required secret: `PEDIGREE_PROMOTE_TOKEN` (PAT with Contents + Workflows Read/write).
 
 name: Promote Main to Pedigree
 
@@ -65,6 +48,14 @@ on:
         required: true
         default: true
 
+# ==============================================================================
+# ADJUSTABLE WORKFLOW CONFIGURATION
+# ==============================================================================
+env:
+  DEFAULT_TARGET_REPO: AskKim/Pedigree
+  PROTECTED_TARGET_BRANCHES: release,gh-pages,live
+  BACKUP_BRANCH_PREFIX: backup/pre-promote
+
 permissions:
   contents: read
 
@@ -76,6 +67,7 @@ jobs:
   promote:
     name: Promote ${{ inputs.source_branch }} -> ${{ inputs.target_repo }}@${{ inputs.target_branch }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Resolve and validate inputs & secret
         id: cfg
@@ -92,7 +84,7 @@ jobs:
           set -euo pipefail
 
           if [ -z "$PROMOTE_TOKEN" ]; then
-            echo "::error::Missing Actions secret PEDIGREE_PROMOTE_TOKEN. Add it in GitHub: Settings -> Secrets and variables -> Actions -> New repository secret (Fine-grained PAT with Contents: Read & write + Workflows: Read & write)."
+            echo "::error::Missing Actions secret PEDIGREE_PROMOTE_TOKEN. Add it in GitHub: Settings -> Secrets and variables -> Actions (Fine-grained PAT with Contents: Read & write + Workflows: Read & write)."
             exit 1
           fi
 
@@ -109,7 +101,8 @@ jobs:
           }
 
           SRC_REPO="$(normalize_repo "$INPUT_SOURCE_REPO")"
-          DST_REPO="$(normalize_repo "$INPUT_TARGET_REPO")"
+          TARGET_RAW="${INPUT_TARGET_REPO:-$DEFAULT_TARGET_REPO}"
+          DST_REPO="$(normalize_repo "$TARGET_RAW")"
           SRC_BRANCH="$(printf '%s' "$INPUT_SOURCE_BRANCH" | xargs)"
           DST_BRANCH="$(printf '%s' "$INPUT_TARGET_BRANCH" | xargs)"
 
@@ -118,12 +111,10 @@ jobs:
             exit 1
           fi
 
-          case "$DST_BRANCH" in
-            release|gh-pages|live)
-              echo "::error::Refusing to overwrite protected/live branch '$DST_BRANCH'."
-              exit 1
-              ;;
-          esac
+          if [[ ",${PROTECTED_TARGET_BRANCHES}," == *",${DST_BRANCH},"* ]]; then
+            echo "::error::Refusing to overwrite protected/live branch '$DST_BRANCH'."
+            exit 1
+          fi
 
           if [ "$SRC_REPO" = "$DST_REPO" ] && [ "$SRC_BRANCH" = "$DST_BRANCH" ]; then
             echo "::error::Source and target are identical (${SRC_REPO}@${SRC_BRANCH})."
@@ -185,7 +176,7 @@ jobs:
           git remote add dst "$DST_URL"
 
           echo "Fetching ${SRC_REPO}@${SRC_BRANCH}..."
-          git fetch src "refs/heads/${SRC_BRANCH}:refs/remotes/src/${SRC_BRANCH}"
+          git fetch --no-tags src "refs/heads/${SRC_BRANCH}:refs/remotes/src/${SRC_BRANCH}"
 
           SRC_SHA="$(git rev-parse "refs/remotes/src/${SRC_BRANCH}")"
           echo "Source SHA: ${SRC_SHA}"
@@ -193,47 +184,76 @@ jobs:
           DST_EXISTS=true
           if git ls-remote --exit-code --heads dst "$DST_BRANCH" >/dev/null 2>&1; then
             echo "Fetching ${DST_REPO}@${DST_BRANCH}..."
-            git fetch --depth=1 dst "refs/heads/${DST_BRANCH}:refs/remotes/dst/${DST_BRANCH}"
+            git fetch --no-tags dst "refs/heads/${DST_BRANCH}:refs/remotes/dst/${DST_BRANCH}"
             DST_SHA="$(git rev-parse "refs/remotes/dst/${DST_BRANCH}")"
             echo "Current target SHA: ${DST_SHA}"
           else
             DST_EXISTS=false
-            DST_SHA="(branch does not exist yet)"
+            DST_SHA="(new branch)"
             echo "Current target branch does not exist yet on ${DST_REPO}."
           fi
+
+          STAMP="$(date -u +%Y%m%d-%H%M%SZ)"
+          SRC_BACKUP="${BACKUP_BRANCH_PREFIX}-${SRC_BRANCH}-${STAMP}"
+          DST_BACKUP="${BACKUP_BRANCH_PREFIX}-${DST_BRANCH}-${STAMP}"
+
+          write_summary() {
+            local outcome="$1"
+            local backups_note="$2"
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              {
+                echo "### Promote Main to Pedigree"
+                echo ""
+                echo "| Field | Value |"
+                echo "| --- | --- |"
+                echo "| Source | \`${SRC_REPO}@${SRC_BRANCH}\` (\`${SRC_SHA:0:7}\`) |"
+                echo "| Target | \`${DST_REPO}@${DST_BRANCH}\` (\`${DST_SHA:0:7}\`) |"
+                echo "| Mode | \`${MODE}\` |"
+                echo "| Dry Run | \`${DRY_RUN}\` |"
+                echo "| Backups | ${backups_note} |"
+                echo "| Outcome | ${outcome} |"
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
+          }
 
           if [ "$DST_EXISTS" = "true" ]; then
             if [ "$SRC_SHA" = "$DST_SHA" ]; then
               echo "Target ${DST_REPO}@${DST_BRANCH} is already at ${SRC_SHA}. Nothing to do."
+              write_summary "No-op (already up to date)" "None needed"
               exit 0
             fi
             echo "=== Diff summary (${DST_REPO}@${DST_BRANCH} -> ${SRC_REPO}@${SRC_BRANCH}) ==="
             git diff --stat "refs/remotes/dst/${DST_BRANCH}" "refs/remotes/src/${SRC_BRANCH}" || true
           fi
 
-          STAMP="$(date -u +%Y%m%d-%H%M%SZ)"
-          SRC_BACKUP="backup/pre-promote-${SRC_BRANCH}-${STAMP}"
-          DST_BACKUP="backup/pre-promote-${DST_BRANCH}-${STAMP}"
-
           if [ "$DRY_RUN" = "true" ]; then
             echo ""
             echo "DRY RUN ONLY — no changes pushed."
+            BACKUP_DESC="Disabled"
             if [ "$CREATE_BACKUPS" = "true" ]; then
               echo "Would create source backup: ${SRC_REPO}@${SRC_BACKUP} (${SRC_SHA})"
+              BACKUP_DESC="Planned: \`${SRC_BACKUP}\`"
               if [ "$DST_EXISTS" = "true" ]; then
                 echo "Would create target backup: ${DST_REPO}@${DST_BACKUP} (${DST_SHA})"
+                BACKUP_DESC="Planned: \`${SRC_BACKUP}\`, \`${DST_BACKUP}\`"
               fi
             fi
             echo "Would promote ${SRC_REPO}@${SRC_BRANCH} (${SRC_SHA}) -> ${DST_REPO}@${DST_BRANCH} using mode '${MODE}'."
+            write_summary "Dry run only (no changes pushed)" "$BACKUP_DESC"
             exit 0
           fi
 
+          BACKUP_DESC="Disabled"
           if [ "$CREATE_BACKUPS" = "true" ]; then
             echo "Creating source backup branch ${SRC_REPO}@${SRC_BACKUP} (${SRC_SHA})..."
-            git push src "${SRC_SHA}:refs/heads/${SRC_BACKUP}"
+            GH_TOKEN="$PROMOTE_TOKEN" gh api "repos/${SRC_REPO}/git/refs" -X POST \
+              -f "ref=refs/heads/${SRC_BACKUP}" -f "sha=${SRC_SHA}" >/dev/null
+            BACKUP_DESC="\`${SRC_REPO}@${SRC_BACKUP}\`"
             if [ "$DST_EXISTS" = "true" ]; then
               echo "Creating target backup branch ${DST_REPO}@${DST_BACKUP} (${DST_SHA})..."
-              git push dst "${DST_SHA}:refs/heads/${DST_BACKUP}"
+              GH_TOKEN="$PROMOTE_TOKEN" gh api "repos/${DST_REPO}/git/refs" -X POST \
+                -f "ref=refs/heads/${DST_BACKUP}" -f "sha=${DST_SHA}" >/dev/null
+              BACKUP_DESC="${BACKUP_DESC}, \`${DST_REPO}@${DST_BACKUP}\`"
             fi
           fi
 
@@ -246,6 +266,7 @@ jobs:
               git read-tree --reset -u "refs/remotes/src/${SRC_BRANCH}"
               if git diff --cached --quiet; then
                 echo "Target tree already matches source tree. Nothing to commit."
+                write_summary "No-op (target tree already matches source)" "$BACKUP_DESC"
                 exit 0
               fi
               git commit -m "chore(promote): replace ${DST_BRANCH} contents from ${SRC_REPO}@${SRC_BRANCH} (${SRC_SHA:0:7})"
@@ -260,3 +281,4 @@ jobs:
           fi
 
           echo "Done: ${DST_REPO}@${DST_BRANCH} replaced from ${SRC_REPO}@${SRC_BRANCH} (${SRC_SHA})."
+          write_summary "Promoted successfully" "$BACKUP_DESC"

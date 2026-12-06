@@ -1,5 +1,11 @@
 # SPDX-FileCopyrightText: 2024-2026 AskKim
 # SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Processes `npm run land` queue branches one at a time, runs checks, and
+#   safely advances `main` (or parks broken changes on a `failed-*` branch).
+# PART 2 — FOR AI / DEVELOPERS: Single-writer Merge Train (`scripts/merge-train.ts`). Pre-flight
+#   gate skips scheduled polls cleanly when App secrets are unset or no `queue-*` branches exist.
+#   Required secrets: `MERGE_TRAIN_APP_ID`, `MERGE_TRAIN_APP_PRIVATE_KEY`.
 
 name: Merge Train (queue-* -> main)
 
@@ -10,6 +16,15 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+
+# ==============================================================================
+# ADJUSTABLE WORKFLOW CONFIGURATION
+# ==============================================================================
+env:
+  QUEUE_PREFIX: queue-
+  BOT_NAME: askkim-merge-train[bot]
+  BOT_EMAIL: askkim-merge-train[bot]@users.noreply.github.com
+  MERGE_TRAIN_SCRIPT: scripts/merge-train.ts
 
 concurrency:
   group: main-merge-train
@@ -22,18 +37,42 @@ permissions:
 jobs:
   drain-queue:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - name: Verify Merge Train App secrets are configured
+      - name: Check secrets & pending queue branches
+        id: gate
+        shell: bash
         env:
           APP_ID: ${{ secrets.MERGE_TRAIN_APP_ID }}
           APP_KEY: ${{ secrets.MERGE_TRAIN_APP_PRIVATE_KEY }}
+          EVENT_NAME: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
+          set -euo pipefail
           if [ -z "$APP_ID" ] || [ -z "$APP_KEY" ]; then
+            if [ "$EVENT_NAME" = "schedule" ]; then
+              echo "Merge Train secrets not configured; skipping scheduled poll."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             echo "::error::MERGE_TRAIN_APP_ID and MERGE_TRAIN_APP_PRIVATE_KEY secrets are required for land-queue.yml"
             exit 1
           fi
 
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            PENDING=$(gh api "repos/${REPO}/git/matching-refs/heads/${QUEUE_PREFIX}" --jq 'length' 2>/dev/null || echo 1)
+            if [ "$PENDING" = "0" ]; then
+              echo "No ${QUEUE_PREFIX}* branches waiting."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+
+          echo "should_run=true" >> "$GITHUB_OUTPUT"
+
       - name: Mint GitHub App installation token
+        if: ${{ steps.gate.outputs.should_run == 'true' }}
         id: app-token
         uses: actions/create-github-app-token@v2
         with:
@@ -41,17 +80,20 @@ jobs:
           private-key: ${{ secrets.MERGE_TRAIN_APP_PRIVATE_KEY }}
 
       - name: Checkout repository (full history for merge-integrity)
+        if: ${{ steps.gate.outputs.should_run == 'true' }}
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
           token: ${{ steps.app-token.outputs.token }}
 
       - name: Set up Node.js
+        if: ${{ steps.gate.outputs.should_run == 'true' }}
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
 
       - name: Cache npm downloads
+        if: ${{ steps.gate.outputs.should_run == 'true' }}
         uses: actions/cache@v6
         with:
           path: ~/.npm
@@ -60,16 +102,19 @@ jobs:
             ${{ runner.os }}-npm-
 
       - name: Install dependencies
+        if: ${{ steps.gate.outputs.should_run == 'true' }}
         run: npm ci
 
       - name: Configure git author for merge commits
+        if: ${{ steps.gate.outputs.should_run == 'true' }}
         run: |
-          git config user.name "askkim-merge-train[bot]"
-          git config user.email "askkim-merge-train[bot]@users.noreply.github.com"
+          git config user.name "$BOT_NAME"
+          git config user.email "$BOT_EMAIL"
 
       - name: Drain queue-* branches onto main
+        if: ${{ steps.gate.outputs.should_run == 'true' }}
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           MERGE_TRAIN: "1"
-        run: npx tsx scripts/merge-train.ts
+        run: npx tsx "$MERGE_TRAIN_SCRIPT"

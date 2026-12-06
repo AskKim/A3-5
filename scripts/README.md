@@ -116,6 +116,7 @@ page differs by. It can also run standalone (`tsx scripts/prerender.ts --dist di
 | `node scripts/android-build-remote.mjs --ref <branch>` | `android-build-remote.mjs` | A `GH_TOKEN` with `actions:write`. Dispatches `build-android-apk.yml` and reports the conclusion, because the SDK cannot be installed here. |
 | `npm run audit:long-functions` | `count-long-functions.ts` | Nothing. Counts brace-matched function bodies over 250 lines across `src/`. |
 | `npm run land` | `land.ts` | A clean tree. Enqueues `queue-<unix_ms>-<shortsha>` for the Merge Train and polls until `origin/main` contains the commit or `failed-<id>` appears, naming the quarantined branch and never touching it; `--dry-run` and `--no-wait` change nothing else. `GH_TOKEN`/`GITHUB_TOKEN` (or `gh auth`) reads the `merge-train` commit status. |
+| `python3 scripts/export-repo-to-md.py` | `export-repo-to-md.py` | Nothing by default (reads env vars). Splits tracked source & docs into `<= 100 KB` Markdown parts, converts each to standalone Markdown, and writes two flat ZIPs inside `export/<repo>-<YYYY-MM-DD>/` (called by `export_repo_to_md.yml`). |
 
 ## Adding a gate
 

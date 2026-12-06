@@ -1,17 +1,13 @@
-name: CI (Reusable Trial)
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Runs modular reusable checks on Pull Requests (or manually) to audit PWA
+#   bundle size, licenses, actionlint, protected paths, and backup round-trip tests.
+# PART 2 — FOR AI / DEVELOPERS: Thin reusable-caller CI suite for this app and future engine apps.
+#   Adjust the 4 app-specific values (`site-url`, `max-gzip-kb`, `test-command`, `license-id`) below.
+#   Triggers deliberately exclude `release` (live GitHub Pages branch).
 
-# Parallel trial for the reusable library. The existing ci.yml stays untouched and keeps
-# running its fourteen inline gates; this workflow proves the reusable jobs cover the same
-# ground before anything is folded together. The Android debug artifact joins in a later
-# milestone.
-#
-# PWA audit runs with `require-local-only: false`: the built bundle legitimately links FDA
-# recall pages and Graph/Outlook deeplinks (user-initiated navigations, not resource loads), so
-# failing on any external URL would be a false positive. They are reported as warnings instead.
-# Brand faces are self-hosted under `public/fonts/` and precached, so no font CDN, no font
-# stylesheet and no cross-origin font request appears anywhere in the build.
-#
-# Triggers deliberately exclude `release`: that branch serves the live GitHub Pages site.
+name: CI (Reusable Trial)
 
 on:
   pull_request:
@@ -36,9 +32,7 @@ jobs:
 
   guard:
     if: ${{ github.event_name == 'pull_request' }}
-    # A `uses:` job inherits the caller's workflow-level permissions, where every scope left out is
-    # `none` — so the guard's own `pull-requests: read` must be granted here or GitHub rejects the
-    # entire file with startup_failure before any job runs.
+    # `uses:` jobs inherit workflow-level permissions, so `pull-requests: read` must be set here.
     permissions:
       contents: read
       pull-requests: read
@@ -46,14 +40,13 @@ jobs:
 
   build:
     needs: changes
-    if: ${{ needs.changes.outputs.web == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || needs.changes.outputs.web == 'true' }}
     uses: ./.github/workflows/reusable-build.yml
     with:
       typecheck-command: npm run lint
       artifact-name: web-dist-trial
 
-  # Targets the deployed site, so it only makes sense on a deliberate dispatch — never on a PR,
-  # where it would test the released build rather than the one under review.
+  # Targets the live deployed site, so only run on explicit manual dispatch.
   smoke:
     if: ${{ github.event_name == 'workflow_dispatch' }}
     uses: ./.github/workflows/reusable-smoke-test.yml
@@ -65,14 +58,12 @@ jobs:
     uses: ./.github/workflows/reusable-pwa-audit.yml
     with:
       artifact-name: web-dist-trial
-      # 2,900 KB = the measured 2,630 KB gzip total plus 10% headroom (owner decision, 2026-11-28).
-      # Still advisory until the first real run reports its own number; then flip fail-on-exceed.
+      # 2,900 KB = measured 2,630 KB gzip total + 10% headroom; advisory until threshold stabilizes.
       max-gzip-kb: 2900
       fail-on-exceed: false
       require-local-only: false
 
-  # Only when the wrapper changes: a full Gradle assemble on every PR is not worth the runner
-  # minutes, and the live `build-android-apk.yml` already builds on every push to main.
+  # Only when the wrapper changes: full Gradle assemble on every PR wastes runner minutes.
   android-apk:
     needs: changes
     if: ${{ needs.changes.outputs.android == 'true' }}
@@ -80,18 +71,13 @@ jobs:
     with:
       artifact-name: android-debug-trial
 
-  # Scoped to the backup/import/export suites: the full `npm test` run already happens in ci.yml,
-  # so this job exists to name a round-trip regression, not to run the unit suite twice.
+  # Scoped to backup/import/export round-trip suites (full suite runs in ci.yml).
   roundtrip:
     needs: changes
-    if: ${{ needs.changes.outputs.web == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || needs.changes.outputs.web == 'true' }}
     uses: ./.github/workflows/reusable-roundtrip-test.yml
     with:
       test-command: npm test -- resilienceAndUniversalImport postImportHardening syncAndExports backupVault crmReportsAndBackupSanitization
-
-  # The schema guard is no longer called here: it moved to `ci.yml`, which also runs on every push to
-  # `main`, so the guard covers direct landings instead of only the pull-request path. Calling it in
-  # both workflows would run the same diff check twice on every PR.
 
   license-check:
     uses: ./.github/workflows/reusable-license-check.yml

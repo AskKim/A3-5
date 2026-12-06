@@ -1,10 +1,12 @@
-name: Reusable Branch Promotion
-
-# NOT WIRED in this repository (owner decision): promoting into `release` republishes the live
-# Pages site, which is the owner's call, never a CI side effect.
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# The guard below refuses to write any branch named in `live-branches` unless the caller
-# explicitly opts in, so a mis-wired caller fails instead of republishing production.
+# PART 1 — FOR HUMANS: Promotes one branch into another (`fast-forward`, `merge`, or `open-pr`)
+#   while blocking accidental writes to live branches (`release`) and defaulting to preview mode.
+# PART 2 — FOR AI / DEVELOPERS: Reusable branch promotion template with live-branch guard and
+#   `dry-run: true` default. Adjust branch names and strategy via caller inputs.
+
+name: Reusable Branch Promotion
 
 on:
   workflow_call:
@@ -29,6 +31,10 @@ on:
         description: Permit writing a branch listed in live-branches
         type: boolean
         default: false
+      dry-run:
+        description: Preview promotion without pushing or opening a PR
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -37,6 +43,7 @@ permissions:
 jobs:
   promote:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -70,11 +77,26 @@ jobs:
           SRC: ${{ inputs.source-branch }}
           DST: ${{ inputs.target-branch }}
           STRATEGY: ${{ inputs.strategy }}
+          DRY_RUN: ${{ inputs.dry-run }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin "$SRC" "$DST"
+          git fetch origin "$SRC"
+          DST_EXISTS=false
+          if git ls-remote --exit-code --heads origin "$DST" >/dev/null 2>&1; then
+            git fetch origin "$DST"
+            DST_EXISTS=true
+          fi
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "dry-run: would promote origin/${SRC} -> ${DST} via '${STRATEGY}'."
+            if [ "$DST_EXISTS" = "true" ]; then
+              git log --oneline "origin/${DST}..origin/${SRC}" | head -n 20 || true
+            else
+              echo "Target branch '${DST}' does not exist yet on origin."
+            fi
+            exit 0
+          fi
           case "$STRATEGY" in
             open-pr)
               if ! gh pr create --base "$DST" --head "$SRC" \
@@ -84,9 +106,13 @@ jobs:
               fi
               ;;
             merge)
-              git checkout -B "$DST" "origin/$DST"
-              git merge --no-edit "origin/$SRC"
-              git push origin "$DST"
+              if [ "$DST_EXISTS" = "true" ]; then
+                git checkout -B "$DST" "origin/$DST"
+                git merge --no-edit "origin/$SRC"
+                git push origin "$DST"
+              else
+                git push origin "origin/${SRC}:refs/heads/${DST}"
+              fi
               ;;
             fast-forward)
               git push origin "origin/${SRC}:refs/heads/${DST}"

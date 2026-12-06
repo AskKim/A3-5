@@ -1,9 +1,12 @@
-name: Reusable Triage & Release Queue
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Automatically adds completed issues to `UNRELEASED.md` or keeps GitHub
+#   issue labels consistent across repositories.
+# PART 2 — FOR AI / DEVELOPERS: Reusable issue triage (`queue-item`, `sync-labels`). Callers
+#   must grant `contents: write` / `issues: write`. Configure labels and file via caller inputs.
 
-# Two modes, both invoked from an issue-context caller:
-#   queue-item  — on a completed issue, append a line to the rolling unreleased changelog
-#   sync-labels — reconcile the label taxonomy
-# Both write, so the caller must grant `contents: write` (queue) or `issues: write` (labels).
+name: Reusable Triage & Release Queue
 
 on:
   workflow_call:
@@ -33,6 +36,7 @@ jobs:
   queue-release-note:
     if: ${{ inputs.mode == 'queue-item' && github.event.issue != null }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -48,6 +52,7 @@ jobs:
           TITLE: ${{ github.event.issue.title }}
         run: |
           set -euo pipefail
+          TRACKED="${TRACKED// /}"
           MATCH=false
           IFS=',' read -r -a L_ARR <<< "$LABELS"
           for L in "${L_ARR[@]}"; do
@@ -75,6 +80,7 @@ jobs:
   sync-labels:
     if: ${{ inputs.mode == 'sync-labels' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Sync Standard Label Taxonomy
         shell: bash

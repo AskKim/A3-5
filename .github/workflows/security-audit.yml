@@ -1,9 +1,21 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Weekly Monday check ensuring no private keys/secrets were accidentally saved
+#   in git, no tracking SDKs exist in the Android wrapper, and dependencies have no high CVEs.
+# PART 2 — FOR AI / DEVELOPERS: Static secret/wrapper policy + `npm audit`. Guarded so derived
+#   apps without `android-wrapper/` skip cleanly. Adjust patterns and audit level in top-level `env:`.
+
 name: Security & Dependency Hygiene Audit
 
 on:
   schedule:
     - cron: "0 6 * * 1"
   push:
+    branches-ignore:
+      - "queue-*"
+      - "failed-*"
+      - "backup/*"
     paths:
       - "package.json"
       - "package-lock.json"
@@ -15,12 +27,21 @@ on:
       - "android-wrapper/app/build.gradle.kts"
   workflow_dispatch:
 
+# ==============================================================================
+# ADJUSTABLE WORKFLOW CONFIGURATION
+# ==============================================================================
+env:
+  FORBIDDEN_FILES_REGEX: '(^|/)\.env($|\.)|(\.jks|\.keystore|\.pem|\.p12)$'
+  ALLOWED_FILES_REGEX: '(^|/)\.env\.example$'
+  BANNED_ANDROID_SDKS_REGEX: 'com\.google\.firebase|com\.google\.android\.gms|capacitor|crashlytics|amplitude|mixpanel'
+  ANDROID_GRADLE_FILES: 'android-wrapper/app/build.gradle.kts android-wrapper/build.gradle.kts'
+  AUDIT_LEVEL: high
+
 permissions:
   contents: read
 
 concurrency:
-  # `push` here fires on a dependency change; a landing burst must not cancel the audit before its
-  # report. Pull requests still cancel their superseded run.
+  # Pushes to `main` always finish; PRs cancel superseded runs.
   group: security-audit-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
@@ -28,6 +49,7 @@ jobs:
   audit:
     name: Secrets, Wrapper Policy & Dependency Audit
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -39,7 +61,8 @@ jobs:
 
       - name: Verify no sensitive keystores or .env secrets are tracked in Git
         run: |
-          FORBIDDEN=$(git ls-files | grep -E '(^|/)\.env($|\.)|(\.jks|\.keystore|\.pem|\.p12)$' | grep -vE '(^|/)\.env\.example$' || true)
+          set -euo pipefail
+          FORBIDDEN=$(git ls-files | grep -E "$FORBIDDEN_FILES_REGEX" | grep -vE "$ALLOWED_FILES_REGEX" || true)
           if [ -n "$FORBIDDEN" ]; then
             echo "ERROR: Forbidden secret/keystore files are tracked in Git:" >&2
             echo "$FORBIDDEN" >&2
@@ -49,7 +72,16 @@ jobs:
 
       - name: Verify Android wrapper minimal-dependency policy
         run: |
-          if grep -vE '^\s*(//|/\*|\*)' android-wrapper/app/build.gradle.kts android-wrapper/build.gradle.kts | grep -qiE 'com\.google\.firebase|com\.google\.android\.gms|capacitor|crashlytics|amplitude|mixpanel'; then
+          set -euo pipefail
+          EXISTING=()
+          for f in $ANDROID_GRADLE_FILES; do
+            [ -f "$f" ] && EXISTING+=("$f")
+          done
+          if [ "${#EXISTING[@]}" -eq 0 ]; then
+            echo "No Android Gradle wrapper files present; skipping wrapper policy check."
+            exit 0
+          fi
+          if grep -vE '^\s*(//|/\*|\*)' "${EXISTING[@]}" | grep -qiE "$BANNED_ANDROID_SDKS_REGEX"; then
             echo "ERROR: android-wrapper must remain free of Google Play Services, Firebase, Capacitor, and analytics SDKs." >&2
             exit 1
           fi
@@ -57,7 +89,8 @@ jobs:
 
       - name: Run npm security audit (fails on high/critical)
         run: |
+          set -euo pipefail
           if [ ! -f package-lock.json ]; then
             npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           fi
-          npm audit --audit-level=high
+          npm audit --audit-level="$AUDIT_LEVEL"

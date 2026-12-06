@@ -1,41 +1,182 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Safely previews (`dry_run: true` by default) and extracts an uploaded `.zip`
+#   archive into a folder (default `android-wrapper/`), then deletes the `.zip` and commits (via PR on `main`).
+# PART 2 — FOR AI / DEVELOPERS: Manual archive unpacker with zip-slip traversal validation,
+#   configurable target directory, and protected-branch PR fallback. Adjust defaults in `env:`.
+
 name: Extract Android Wrapper
+
 on:
   workflow_dispatch:
+    inputs:
+      target_dir:
+        description: "Destination folder inside the repo (relative path)"
+        required: false
+        default: "android-wrapper"
+        type: string
+      zip_path:
+        description: "Path to .zip archive (blank = auto-detect root *.zip)"
+        required: false
+        default: ""
+        type: string
+      dry_run:
+        description: "Preview ZIP contents without extracting or committing (uncheck to unpack)"
+        required: true
+        default: true
+        type: boolean
+
+# ==============================================================================
+# ADJUSTABLE WORKFLOW CONFIGURATION
+# ==============================================================================
+env:
+  DEFAULT_TARGET_DIR: android-wrapper
+  PROTECTED_TARGET_PREFIXES: .git,.github
+  PROTECTED_BRANCHES: release,gh-pages
+
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: unzip-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   unzip:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
-      - uses: actions/checkout@v7
-      - name: Extract and flatten into target folder
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Validate target & ZIP archive, preview or extract
+        id: unpack
         shell: bash
+        env:
+          INPUT_TARGET: ${{ inputs.target_dir }}
+          INPUT_ZIP: ${{ inputs.zip_path }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          shopt -s nullglob dotglob
-          ZIPS=(*.zip)
-          if [ ${#ZIPS[@]} -eq 0 ]; then
-            echo "No .zip archive found at repository root; nothing to extract."
+          set -euo pipefail
+
+          TARGET_DIR="${INPUT_TARGET:-$DEFAULT_TARGET_DIR}"
+          TARGET_DIR="$(printf '%s' "$TARGET_DIR" | sed -E 's#^/+##; s#/+$##')"
+          if [ -z "$TARGET_DIR" ] || [[ "$TARGET_DIR" == /* ]] || [[ "$TARGET_DIR" == *..* ]]; then
+            echo "::error::Invalid target_dir '${INPUT_TARGET}'."
             exit 1
           fi
-          ZIP_FILE="${ZIPS[0]}"
-          mkdir -p temp_extract android-wrapper
-          unzip -o "$ZIP_FILE" -d temp_extract
-          TOP_ITEMS=(temp_extract/*)
-          if [ ${#TOP_ITEMS[@]} -eq 1 ] && [ -d "${TOP_ITEMS[0]}" ]; then
-            cp -a "${TOP_ITEMS[0]}/." android-wrapper/
+          IFS=',' read -r -a blocked_prefixes <<< "$PROTECTED_TARGET_PREFIXES"
+          for prefix in "${blocked_prefixes[@]}"; do
+            if [ "$TARGET_DIR" = "$prefix" ] || [[ "$TARGET_DIR" == "$prefix/"* ]]; then
+              echo "::error::Refusing to extract into protected directory '${TARGET_DIR}'."
+              exit 1
+            fi
+          done
+
+          if [ -n "$INPUT_ZIP" ]; then
+            ZIP_FILE="$INPUT_ZIP"
+            if [ ! -f "$ZIP_FILE" ]; then
+              echo "::error::zip_path not found: '${ZIP_FILE}'."
+              exit 1
+            fi
           else
-            cp -a temp_extract/. android-wrapper/
+            shopt -s nullglob
+            ZIPS=(*.zip)
+            shopt -u nullglob
+            if [ "${#ZIPS[@]}" -eq 0 ]; then
+              echo "::error::No .zip archive found at repository root; nothing to extract."
+              exit 1
+            fi
+            ZIP_FILE="${ZIPS[0]}"
           fi
-          rm -rf temp_extract "$ZIP_FILE"
-      - name: Commit extracted files
+
+          # Zip-slip guard: reject absolute paths or parent-directory traversal inside archive.
+          ENTRIES=$(unzip -Z1 "$ZIP_FILE")
+          ENTRY_COUNT=$(printf '%s\n' "$ENTRIES" | grep -c . || true)
+          while IFS= read -r entry; do
+            [ -z "$entry" ] && continue
+            case "$entry" in
+              /*|..|../*|*/../*|*/..)
+                echo "::error::Unsafe archive entry path '${entry}' in '${ZIP_FILE}'."
+                exit 1
+                ;;
+            esac
+          done <<< "$ENTRIES"
+
+          echo "Archive: ${ZIP_FILE} (${ENTRY_COUNT} entries) -> ${TARGET_DIR}/"
+          echo "target_dir=${TARGET_DIR}" >> "$GITHUB_OUTPUT"
+          echo "zip_file=${ZIP_FILE}" >> "$GITHUB_OUTPUT"
+
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "DRY RUN ONLY — first 40 archive entries:"
+            printf '%s\n' "$ENTRIES" | head -n 40
+            exit 0
+          fi
+
+          WORK_DIR=$(mktemp -d)
+          trap 'rm -rf "$WORK_DIR"' EXIT
+          unzip -q -o "$ZIP_FILE" -d "$WORK_DIR"
+          mkdir -p "$TARGET_DIR"
+
+          shopt -s nullglob dotglob
+          TOP_ITEMS=("$WORK_DIR"/*)
+          shopt -u nullglob dotglob
+          if [ "${#TOP_ITEMS[@]}" -eq 1 ] && [ -d "${TOP_ITEMS[0]}" ]; then
+            cp -a "${TOP_ITEMS[0]}/." "$TARGET_DIR/"
+          else
+            cp -a "$WORK_DIR/." "$TARGET_DIR/"
+          fi
+          rm -f "$ZIP_FILE"
+
+      - name: Commit extracted files (via PR when run on main)
+        if: ${{ !inputs.dry_run }}
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_DIR: ${{ steps.unpack.outputs.target_dir }}
+          ZIP_FILE: ${{ steps.unpack.outputs.zip_file }}
+          BRANCH_NAME: ${{ github.ref_name }}
         run: |
+          set -euo pipefail
+          if [[ ",${PROTECTED_BRANCHES}," == *",${BRANCH_NAME},"* ]]; then
+            echo "::error::Refusing to commit onto protected branch '${BRANCH_NAME}'."
+            exit 1
+          fi
+
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add .
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [ "$BRANCH_NAME" = "main" ]; then
+            SAFE_DIR="${TARGET_DIR//\//-}"
+            PR_BRANCH="unpack/${SAFE_DIR}"
+            git checkout -B "$PR_BRANCH"
+          fi
+
+          git add -A -- "$TARGET_DIR"
+          git rm -f --ignore-unmatch -- "$ZIP_FILE" || true
+
           if git diff --cached --quiet; then
             echo "No extracted file changes to commit."
+            exit 0
+          fi
+
+          git commit -m "chore: unpack ${ZIP_FILE} into ${TARGET_DIR}"
+          if [ "$BRANCH_NAME" = "main" ]; then
+            git push origin "HEAD:refs/heads/${PR_BRANCH}" --force
+            EXISTING=$(gh pr list --head "$PR_BRANCH" --base main --json number --jq '.[0].number // empty')
+            if [ -n "$EXISTING" ]; then
+              echo "Updated existing unpack PR #${EXISTING}."
+            else
+              gh pr create --base main --head "$PR_BRANCH" \
+                --title "chore: unpack ${ZIP_FILE} into ${TARGET_DIR}" \
+                --body "Extracted \`${ZIP_FILE}\` into \`${TARGET_DIR}/\` via \`unzip.yml\`."
+            fi
           else
-            git commit -m "Add Android wrapper files"
-            git push
+            git push origin "HEAD:refs/heads/${BRANCH_NAME}"
           fi

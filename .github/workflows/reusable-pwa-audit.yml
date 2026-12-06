@@ -1,3 +1,11 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Checks the built web app's manifest, icons, offline service worker,
+#   bundle size budget, and external links.
+# PART 2 — FOR AI / DEVELOPERS: Reusable static PWA auditor (`dist/` or prebuilt artifact).
+#   Configure thresholds, CSP enforcement, and `node-version-file` via caller inputs.
+
 name: Reusable Static & PWA Verification Gate
 
 on:
@@ -39,6 +47,10 @@ on:
         description: Optional prebuilt artifact name to download instead of building
         type: string
         default: ""
+      node-version-file:
+        description: File holding the Node.js version (repo root `.nvmrc`)
+        type: string
+        default: ".nvmrc"
 
 permissions:
   contents: read
@@ -46,6 +58,7 @@ permissions:
 jobs:
   audit-pwa:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       NODE_OPTIONS: "--max-old-space-size=1024"
     steps:
@@ -56,7 +69,7 @@ jobs:
       - uses: actions/setup-node@v7
         if: ${{ inputs.artifact-name == '' }}
         with:
-          node-version-file: .nvmrc
+          node-version-file: ${{ inputs.node-version-file }}
           cache: "npm"
 
       - name: Download Prebuilt Dist Artifact
@@ -70,6 +83,7 @@ jobs:
         if: ${{ inputs.artifact-name == '' }}
         shell: bash
         run: |
+          set -euo pipefail
           npm ci
           npm run build
 
@@ -85,6 +99,7 @@ jobs:
           REQUIRE_LOCAL: ${{ inputs.require-local-only }}
           STRICT_CSP: ${{ inputs.strict-csp }}
         run: |
+          set -euo pipefail
           node -e '
             const fs = require("fs");
             const path = require("path");

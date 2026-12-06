@@ -1,3 +1,11 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Checks which parts of the codebase changed (web, Android, docs, or CI) so
+#   Pull Requests skip unnecessary builds.
+# PART 2 — FOR AI / DEVELOPERS: Reusable glob-based change filter using `execFileSync` (safe for
+#   single-commit repos where `HEAD~1` is absent). Configure path groups via caller inputs.
+
 name: Reusable Smart Change-Filter Gate
 
 on:
@@ -35,6 +43,7 @@ permissions:
 jobs:
   filter:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       web: ${{ steps.detect.outputs.web }}
       android: ${{ steps.detect.outputs.android }}
@@ -53,25 +62,33 @@ jobs:
           DOCS_PATHS: ${{ inputs.docs-paths }}
           CI_PATHS: ${{ inputs.ci-paths }}
         run: |
-          # Compare the whole pull-request diff, not just the last commit: `origin/<base>` is
-          # fetched when the caller runs on a PR, and `HEAD~1` is only the fallback for a
-          # push or manual run where there is no base ref.
-          BASE="HEAD~1"
-          if [ -n "$GITHUB_BASE_REF" ]; then
+          set -euo pipefail
+          BASE=""
+          if [ -n "${GITHUB_BASE_REF:-}" ]; then
             git fetch --no-tags --depth=1 origin "$GITHUB_BASE_REF" >/dev/null 2>&1 || true
-            if git rev-parse --verify "origin/${GITHUB_BASE_REF}" >/dev/null 2>&1; then
+            if git rev-parse --verify "origin/${GITHUB_BASE_REF}^{commit}" >/dev/null 2>&1; then
               BASE="origin/${GITHUB_BASE_REF}"
             fi
           fi
+          if [ -z "$BASE" ] && git rev-parse --verify "HEAD~1^{commit}" >/dev/null 2>&1; then
+            BASE="HEAD~1"
+          fi
+          if [ -z "$BASE" ]; then
+            # Initial commit or shallow single-commit checkout: treat all groups as changed.
+            {
+              echo "web=true"
+              echo "android=true"
+              echo "docs=true"
+              echo "ci=true"
+            } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           export BASE
           node -e '
-            const { execSync } = require("child_process");
+            const { execFileSync } = require("child_process");
             const fs = require("fs");
-            const files = execSync(`git diff --name-only ${process.env.BASE} HEAD`, { encoding: "utf8" })
+            const files = execFileSync("git", ["diff", "--name-only", process.env.BASE, "HEAD"], { encoding: "utf8" })
               .trim().split("\n").filter(Boolean);
-            // Glob -> RegExp with real `**` semantics: `**/` spans zero or more directories (so
-            // `**/*.md` matches a root README.md), a trailing `/**` also matches the directory
-            // itself, and a single `*` never crosses a `/`.
             const globToRegExp = (glob) => {
               const parts = [];
               for (let i = 0; i < glob.length; i++) {

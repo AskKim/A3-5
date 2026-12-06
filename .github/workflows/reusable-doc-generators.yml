@@ -1,13 +1,12 @@
-name: Reusable Documentation Generators
-
-# Generated documentation that is cheap to produce and expensive to maintain by hand:
-#   types     — an exported-type reference for a directory
-#   routes    — a catalogue of the routes declared in the app
-#   adr-index — a table of the decision records on disk
-#   screens    — screenshots of a served build (uploaded, never committed)
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# `commit-changes: false` is the default for every mode: the output is printed into the job summary
-# or uploaded as an artifact, and only a caller that says so writes it back.
+# PART 1 — FOR HUMANS: Auto-generates reference tables (types, routes, decision index) or mobile
+#   and desktop screenshots without overwriting repository files unless `commit-changes: true`.
+# PART 2 — FOR AI / DEVELOPERS: Reusable generator template (`types`, `routes`, `adr-index`, `screens`).
+#   Uses `.nvmrc`, `playwright-version` input, quoted git pathspecs, and `timeout-minutes: 15`.
+
+name: Reusable Documentation Generators
 
 on:
   workflow_call:
@@ -44,19 +43,26 @@ on:
         description: Comma-separated width x height pairs
         type: string
         default: "390x844,1440x900"
+      node-version-file:
+        description: File holding the Node.js version (repo root `.nvmrc`)
+        type: string
+        default: ".nvmrc"
+      playwright-version:
+        description: Playwright version used in screens mode
+        type: string
+        default: "1.65.1"
       commit-changes:
         description: Write the generated output into the repository
         type: boolean
         default: false
 
-# Needed only by the `commit-changes: true` path; the default mode writes into the job summary or an
-# artifact and leaves the repository untouched.
 permissions:
   contents: write
 
 jobs:
   generate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -64,7 +70,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .nvmrc
+          node-version-file: ${{ inputs.node-version-file }}
 
       - name: Type Reference
         if: ${{ inputs.mode == 'types' }}
@@ -191,11 +197,12 @@ jobs:
         env:
           URL: ${{ inputs.screens-url }}
           VIEWPORTS: ${{ inputs.screens-viewports }}
+          PLAYWRIGHT_VERSION: ${{ inputs.playwright-version }}
         run: |
           set -euo pipefail
           if [ -z "$URL" ]; then echo "::error::screens needs screens-url"; exit 1; fi
-          if [ ! -d node_modules ]; then npm ci; fi
-          npx --yes playwright@1.49.x install --with-deps chromium
+          npm install --no-save --no-audit --no-fund "playwright@${PLAYWRIGHT_VERSION}"
+          npx playwright install --with-deps chromium
           mkdir -p screenshots
           node -e '
             const { chromium } = require("playwright");
@@ -229,14 +236,11 @@ jobs:
           ADR_INDEX: ${{ inputs.adr-index-path }}
         run: |
           set -euo pipefail
-          # Only the file this mode generates: staging all of docs/ would sweep up unrelated edits.
           if [ "$MODE" = "adr-index" ]; then PATHS="$ADR_INDEX"; else PATHS="$OUT"; fi
           if [ -z "$PATHS" ]; then
             echo "No output path configured for ${MODE}; nothing to write."
             exit 0
           fi
-          # An absolute path outside the workspace is not ours to commit; say so instead of letting
-          # git print a fatal for a path it cannot see.
           case "$PATHS" in
             /*)
               case "$PATHS" in
@@ -245,13 +249,13 @@ jobs:
               esac
               ;;
           esac
-          if [ -z "$(git status --porcelain -- $PATHS)" ]; then
+          if [ -z "$(git status --porcelain -- "$PATHS")" ]; then
             echo "Generated docs already current."
             exit 0
           fi
-          git --no-pager diff --stat -- $PATHS
+          git --no-pager diff --stat -- "$PATHS"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- $PATHS
+          git add -- "$PATHS"
           git commit -m "docs: regenerate ${MODE} output"
           git push

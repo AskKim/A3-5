@@ -1,11 +1,13 @@
-name: Repository Operations
-
-# Caller for the secondary operational library. Only the read-only jobs are wired: nothing here
-# writes to the repository. The first dispatch run (46225696398, 2026-11-29) finished green on all
-# four jobs, so the weekly sweep is armed below.
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# The four write-capable workflows shipped as templates, deliberately unwired — see the commented
-# block at the bottom for the exact shape each caller would take.
+# PART 1 — FOR HUMANS: Weekly Sunday maintenance sweep checking live-site uptime, broken doc
+#   links, build reproducibility, oversized images, expired artifacts, and security advisories.
+# PART 2 — FOR AI / DEVELOPERS: Read-only caller for secondary reusable workflows. To adapt for
+#   a derived app, edit ONLY the 4 settings below (`site-urls`, `docs-globs`, `asset-dirs`,
+#   `determinism-ignore`). Write-capable template callers remain commented at the bottom.
+
+name: Repository Operations
 
 on:
   workflow_dispatch:
@@ -21,6 +23,9 @@ permissions:
   contents: read
 
 jobs:
+  # ============================================================================
+  # ADJUSTABLE APP SETTINGS (for derived apps, adjust site-urls / globs / ignore)
+  # ============================================================================
   health:
     uses: ./.github/workflows/reusable-repo-health.yml
     permissions:
@@ -44,16 +49,14 @@ jobs:
       prune-branches: false
       dry-run: true
 
-  # Determinism and media size only. Lighthouse needs a served build and measured floors, sitemap
-  # stays with public/sitemap.xml and verify:site-identity.
+  # Determinism and media size only. Both prompts-manifest.json and build.json embed a build
+  # timestamp by design (vite.config.ts), so they are ignored/listed rather than failing the build.
   web-extras:
     uses: ./.github/workflows/reusable-web-extras.yml
     with:
       asset-dirs: public
       check-determinism: true
-      # The build bakes a scan timestamp into this file, so it can never be byte-identical. Named
-      # rather than dropped: the summary still lists it as an ignored difference.
-      determinism-ignore: prompts-manifest.json
+      determinism-ignore: prompts-manifest.json,build.json
       check-image-sizes: true
       run-lighthouse: false
       generate-sitemap: false
@@ -90,4 +93,4 @@ jobs:
   #       issues: { types: [opened, labeled] }
   #       pull_request_target: { types: [opened] }
   #
-  #   repo-transfer needs a token and a remote that do not exist, so it stays a template entirely.
+  #   repo-transfer needs a token secret and mirror remote, so it stays a template entirely.

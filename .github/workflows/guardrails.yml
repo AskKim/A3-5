@@ -1,28 +1,49 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Checks on every save that required folders (`import/`, `export/`, `upload/`,
+#   `old/`), React app entrypoints, and GitHub workflow YAML files are valid and intact.
+# PART 2 — FOR AI / DEVELOPERS: Fast structural & actionlint gate. Adjust protected dirs, prompt,
+#   entrypoints, and tsconfig/allowlist paths in top-level `env:`.
+
 name: Repo Guardrails & Workflow Validation
 
 on:
-  # `queue-*` and `failed-*` are the Merge Train's ephemeral branches; the same commit is checked here
-  # when it lands on `main`, so validating the transient branch duplicates every push.
+  # `queue-*`, `failed-*`, and `backup/*` skip duplicate runs on transient/backup branches.
   push:
     branches-ignore:
       - "queue-*"
       - "failed-*"
+      - "backup/*"
   pull_request:
   workflow_dispatch:
+
+# ==============================================================================
+# ADJUSTABLE WORKFLOW CONFIGURATION
+# ==============================================================================
+env:
+  PROTECTED_DIRS: "import export upload old"
+  MASTER_PROMPT: prompts/master_system_prompt.md
+  REQUIRED_ENTRYPOINTS: "src/App.tsx src/main.tsx"
+  ENGINE_TSCONFIG: tsconfig.engine.json
+  LAYER_ALLOWLIST: scripts/layer-allowlist.json
 
 permissions:
   contents: read
 
 concurrency:
-  # Same reason as `ci.yml`: this workflow runs on every push, so on `main` a flat `true` killed
-  # each run at the next landing and left no completed guardrail run to read.
+  # Pushes to `main` always finish; PRs cancel superseded runs.
   group: guardrails-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  lint-workflows:
+    uses: ./.github/workflows/reusable-actionlint.yml
+
   validate-guardrails:
     name: Validate Workflows, Protected Folders & Architecture
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -41,7 +62,6 @@ jobs:
           try:
               import yaml
           except ImportError:
-              # Fallback check via PyYAML installed on runner or install pyyaml
               import subprocess
               subprocess.check_call([sys.executable, "-m", "pip", "install", "--quiet", "pyyaml"])
               import yaml
@@ -56,7 +76,6 @@ jobs:
               if not isinstance(data, dict):
                   print(f"{wf}: expected mapping at root", file=sys.stderr)
                   sys.exit(1)
-              # PyYAML parses bare `on:` as boolean True
               has_on = "on" in data or True in data
               if not data.get("name") or not has_on or not data.get("jobs"):
                   print(f"{wf}: missing required 'name', 'on', or 'jobs' key", file=sys.stderr)
@@ -64,21 +83,25 @@ jobs:
               print(f"OK: {wf}")
           EOF
 
-      - name: Verify protected folders (import, export, upload, old) and master prompt exist
+      - name: Verify protected folders and master prompt exist
         run: |
-          for dir in import export upload old; do
+          set -euo pipefail
+          for dir in $PROTECTED_DIRS; do
             test -d "$dir" || { echo "Missing required directory: $dir" >&2; exit 1; }
             test -f "$dir/.gitkeep" || { echo "Missing .gitkeep marker in: $dir" >&2; exit 1; }
           done
-          test -f "prompts/master_system_prompt.md" || { echo "Missing prompts/master_system_prompt.md" >&2; exit 1; }
+          test -f "$MASTER_PROMPT" || { echo "Missing $MASTER_PROMPT" >&2; exit 1; }
 
       - name: Enforce /import/ and /old/ isolation and the React-only web app boundary
         run: |
+          set -euo pipefail
           if grep -rnE "from ['\"](@/)?(import|old)/|import\(['\"](@/)?(import|old)/" src index.html 2>/dev/null; then
             echo "ERROR: /import/ and /old/ must never be imported into src/ or index.html." >&2
             exit 1
           fi
-          test -f "src/App.tsx" && test -f "src/main.tsx" || { echo "Core React PWA entrypoints missing!" >&2; exit 1; }
+          for ep in $REQUIRED_ENTRYPOINTS; do
+            test -f "$ep" || { echo "Core React PWA entrypoint missing: $ep" >&2; exit 1; }
+          done
           grep -q '"react"' package.json || { echo "The web app must depend on React!" >&2; exit 1; }
-          test -f "tsconfig.engine.json" || { echo "Missing tsconfig.engine.json!" >&2; exit 1; }
-          python3 -c 'import json; data = json.load(open("scripts/layer-allowlist.json")); assert isinstance(data, list)'
+          test -f "$ENGINE_TSCONFIG" || { echo "Missing $ENGINE_TSCONFIG!" >&2; exit 1; }
+          python3 -c 'import json, os; data = json.load(open(os.environ["LAYER_ALLOWLIST"])); assert isinstance(data, list)'

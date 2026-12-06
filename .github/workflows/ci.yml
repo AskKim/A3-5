@@ -1,21 +1,33 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Runs automatically on every save/PR to test code, check architecture rules,
+#   build the app, and confirm it renders properly on phones and GitHub Pages.
+# PART 2 — FOR AI / DEVELOPERS: Authoritative CI pipeline. Keep gate parity with `scripts/gates.json`
+#   (`verify:sweep-parity`) and keep `verify:coverage` instead of bare `npm test`. Adjust fallback
+#   repo name in `env:` and storage schema paths in `schema-guard` below.
+
 name: CI
 
 on:
   # Deliberately unfiltered on paths: `Test, Typecheck & Build` can be a required check on `main`, and
-  # a check skipped for a path never reports — which would block that SHA forever. Running on an
-  # `old/**`-only change costs one cached install, and a blocked tip costs far more.
-  # `queue-*` and `failed-*` are the Merge Train's ephemeral branches: the same commit runs here once it
-  # lands on `main`, so running the full suite on the transient branch duplicates every push.
+  # a check skipped for a path never reports — which would block that SHA forever.
+  # `queue-*`, `failed-*`, and `backup/*` skip duplicate runs on transient/backup branches.
   push:
     branches-ignore:
       - "queue-*"
       - "failed-*"
+      - "backup/*"
   pull_request:
 
+# ==============================================================================
+# ADJUSTABLE WORKFLOW CONFIGURATION
+# ==============================================================================
+env:
+  DEFAULT_REPO_NAME: Pedigree
+
 concurrency:
-  # `main` takes a push every minute or two while several chats land at once, so a flat `true`
-  # cancelled each run before its last steps and the tip was never seen green. A push to `main`
-  # always finishes; pull requests still cancel the superseded run.
+  # `main` takes frequent landings, so pushes to `main` always finish; PRs cancel superseded runs.
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
@@ -26,6 +38,7 @@ jobs:
   verify:
     name: Test, Typecheck & Build
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repository
@@ -51,8 +64,6 @@ jobs:
           npm ci
 
       # One execution, not two: verify:coverage runs the whole suite and enforces the floors.
-      # Gates run as their own steps in this job, so the coverage half says exactly that instead
-      # of reporting the gate row as missing.
       - name: Run domain unit tests and enforce the coverage floor
         env:
           VERIFY_GATES_SEPARATE: '1'
@@ -163,12 +174,10 @@ jobs:
       - name: Verify GitHub Pages subpath build
         env:
           NODE_ENV: production
+          REPO_NAME: ${{ github.event.repository.name }}
         run: |
-          REPO_NAME="${{ github.event.repository.name }}"
-          if [ -z "$REPO_NAME" ]; then
-            REPO_NAME="CPP2"
-          fi
-          SUBPATH="/${REPO_NAME}/"
+          TARGET_REPO_NAME="${REPO_NAME:-$DEFAULT_REPO_NAME}"
+          SUBPATH="/${TARGET_REPO_NAME}/"
           npm run build -- --base="$SUBPATH"
           test -f dist/robots.txt || { echo "Missing dist/robots.txt" >&2; exit 1; }
           test -f dist/sitemap.xml || { echo "Missing dist/sitemap.xml" >&2; exit 1; }
@@ -180,11 +189,7 @@ jobs:
           grep -q "${SUBPATH}manifest.webmanifest" dist/index.html
           npm run verify:site-identity -- --base="$SUBPATH"
 
-  # A storage-schema change without a `SQLITE_SCHEMA_VERSION` bump ships a silent migration: on-device
-  # data opens against a shape the code no longer writes. This runs on every push as well as every pull
-  # request, because `main` takes direct pushes and a PR-only guard watched the one path that never
-  # happens. The globs name the schema surface and the version file is the module that holds the
-  # constant, so a bump written there — not a re-export of it — is what satisfies the check.
+  # Storage-schema guard: fails if storage schema files change without a SQLITE_SCHEMA_VERSION bump.
   schema-guard:
     uses: ./.github/workflows/reusable-schema-guard.yml
     with:
