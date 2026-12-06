@@ -71,6 +71,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Flatten the Uploaded Zip
         if: ${{ inputs.mode == 'flatten-zip' }}
@@ -178,7 +179,7 @@ jobs:
 
           if [ "$DRY_RUN" = "true" ]; then
             echo "dry-run: would push ${REF} to ${MIRROR}"
-            git ls-remote "$MIRROR" | head -5 || true
+            git -c http.https://github.com/.extraheader= ls-remote "$MIRROR" | head -5 || true
             exit 0
           fi
-          git push --force "$MIRROR" "$REF"
+          git -c http.https://github.com/.extraheader= push --force "$MIRROR" "$REF"
