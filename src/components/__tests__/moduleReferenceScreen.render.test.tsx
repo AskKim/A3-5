@@ -91,6 +91,7 @@ describe('ModuleReferenceScreen', () => {
 
     expect(screen.getByRole('heading', { name: 'Hiding removes' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Hiding leaves alone' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Chart legend' })).toBeTruthy();
     expect(
       screen.getAllByText(/leaves a hidden screen’s module out of the bundle/i).length
     ).toBeGreaterThan(0);
