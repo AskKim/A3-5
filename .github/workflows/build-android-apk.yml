@@ -137,7 +137,7 @@ jobs:
         run: gradle assembleDebug --no-daemon
 
       - name: Upload Debug APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ env.APP_SLUG }}-debug-apk
           path: ${{ env.WRAPPER_DIR }}/app/build/outputs/apk/debug/*.apk
@@ -177,7 +177,7 @@ jobs:
         run: rm -f "$KEYSTORE_PATH"
 
       - name: Upload Release APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ env.APP_SLUG }}-release-apk
           path: ${{ env.WRAPPER_DIR }}/app/build/outputs/apk/release/*.apk
