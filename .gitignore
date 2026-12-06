@@ -33,3 +33,7 @@ android-wrapper/app/src/main/assets/www/*
 sites/public/
 sites/.wrangler/
 node_modules
+
+# Local preview restart (scripts/preview-restart.ts): per-sandbox host allowlist and its log
+/.preview-hosts
+/.preview-*.log

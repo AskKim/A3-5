@@ -116,7 +116,7 @@ claim to be current.
 - **Source files:** 587 TypeScript/TSX/CSS files, 214,858 lines.
 - **Tests:** 484 test files, 121,339 lines, run by Vitest.
 - **Module split:** 587 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 516 content-specific modules.
-- **npm scripts:** 79 declared in `package.json`.
+- **npm scripts:** 80 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1021,7 +1021,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-79 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+80 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1122,11 +1122,12 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:engine` | `COVERAGE_AREA=engine vitest run src/engine --coverage && node -e "console.log('[coverage:engine] the engine shard is green: its tests pass and its coverage is in coverage/shards/engine/ — reported, not enforced, because ` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
-**Other (7)**
+**Other (8)**
 
 | Script | Command |
 | --- | --- |
 | `npm run build:audit` | `PEDIGREE_HIDDEN_AUDIT=1 vite build` |
+| `npm run preview:restart` | `tsx scripts/preview-restart.ts` |
 | `npm run workflows:write` | `tsx scripts/workflow-catalog.ts --write` |
 | `npm run payloads:write` | `tsx scripts/hidden-payload-manifest.ts --write` |
 | `npm run changelog:modules` | `tsx scripts/changelog-modules.ts --write` |
@@ -1171,7 +1172,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 1 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
-| `vite` | `^8.4.0` | 5 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `vite` | `^8.4.0` | 6 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 3 | The test runner for the 336 suites under `src/**/__tests__`. |
 
