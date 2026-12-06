@@ -101,6 +101,7 @@ export async function copyTextToClipboard(text: string): Promise<boolean> {
     await navigator.clipboard.writeText(text);
     return true;
   } catch {
+    // Capability probe: a blocked clipboard answers `false`, and the caller shows the by-hand path.
     return false;
   }
 }

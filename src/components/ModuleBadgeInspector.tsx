@@ -65,6 +65,7 @@ export function readModuleBadgeEnabled(): boolean {
     cachedEnabled = window.localStorage.getItem(MODULE_BADGE_STORAGE_KEY) === '1';
     return cachedEnabled;
   } catch {
+    // Absence is the answer: blocked or corrupt storage reads as "inspector off".
     return false;
   }
 }
