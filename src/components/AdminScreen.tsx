@@ -162,23 +162,6 @@ export function AdminScreen({
 
           <button
             type="button"
-            onClick={onOpenModules}
-            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
-          >
-            <div className="flex items-center gap-2">
-              <Layers className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
-                Module reference
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-              Every framework and content module in this build, what hiding each one actually
-              removes, and the suite that drives it.
-            </p>
-          </button>
-
-          <button
-            type="button"
             onClick={onOpenWorkflows}
             className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
           >
@@ -213,7 +196,36 @@ export function AdminScreen({
         </div>
       </section>
 
-      <ModuleMaintenanceSection />
+      <section className="space-y-3" aria-labelledby="admin-module-hider-title">
+        <div className="flex items-center gap-2">
+          <Layers className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+          <h2
+            id="admin-module-hider-title"
+            className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+          >
+            Module hider
+          </h2>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <button
+            type="button"
+            onClick={onOpenModules}
+            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
+          >
+            <div className="flex items-center gap-2">
+              <Layers className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
+                Module reference
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+              Every framework and content module in this build, what hiding each one actually
+              removes, and the suite that drives it.
+            </p>
+          </button>
+        </div>
+        <ModuleMaintenanceSection />
+      </section>
 
       <section className="space-y-3" aria-labelledby="admin-docs-title">
         <div className="flex items-center gap-2">
