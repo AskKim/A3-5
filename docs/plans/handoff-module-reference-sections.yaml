@@ -1,8 +1,8 @@
-goal: Add an Admin-owned framework modules section and clear hidden-in-build visibility to the Module Reference screen.
+goal: Add Admin-owned framework modules, non-disableable Developer/Shell self-rescue subsection, and hidden-in-build visibility to Module Reference.
 status:
-  - [TODO] src/app/moduleHiderIds.ts | Audit MODULE_OWNERS and APP_MODULES so all framework modules owned by admin and all hidden modules in code are accounted for.
-  - [TODO] src/app/adminModuleReference.ts | Expose admin-owned framework grouping (via MODULE_OWNERS['...'] === 'admin') and summary counts without breaking existing chart invariants.
-  - [TODO] src/components/ModuleReferenceScreen.tsx | Add Admin-owned framework modules section + quick-jump button, and make hidden-in-current-build status unmistakably visible per row.
+  - [TODO] src/app/moduleHiderIds.ts | Audit MODULE_OWNERS, APP_MODULES, and SHELL_ROUTE_IDS so admin-owned, hidden, and non-disableable shell/developer items are accounted for.
+  - [TODO] src/app/adminModuleReference.ts | Expose admin-owned framework grouping (MODULE_OWNERS['...'] === 'admin') and non-disableable shell/developer entries without breaking chart counts.
+  - [TODO] src/components/ModuleReferenceScreen.tsx | Add Admin-owned framework section + quick-jump, hidden-in-build visibility per row, and a non-disableable Developer/Self-Rescue subsection well below Content modules.
   - [TODO] src/app/__tests__/adminModuleReference.test.ts | Add unit tests for admin-owned framework grouping and dynamic inclusion of hidden modules.
   - [TODO] src/components/__tests__/moduleReferenceScreen.render.test.tsx | Add render tests for the new section, quick-jump button, and hidden-in-build badge/visibility.
   - [TODO] KNOWLEDGE_BASE.md | Run npm run knowledge:write if module/chart structure or counts change, then verify all gates.
