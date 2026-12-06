@@ -19,232 +19,59 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimalConflictSummary } from '../domain/animalConflicts';
 import {
-  analyzeWorkspaceAnimalConflicts,
-  AnimalConflictSummary,
-  AnimalSaveDraft,
-  ConcurrentEditConflictError,
-  LitterOffspringDraft,
-  mergeConcurrentAnimalEdit,
-} from '../domain/animalConflicts';
-import type { P2pReconciliationSummary } from '../domain/p2pSyncProtocol';
-import type { PhotoStorageFootprintReport } from '../domain/photoMaintenance';
-import {
-  calculateSavingsPercent,
-  formatByteSizePure,
-  ImageOptimizationPresetId,
-  OptimizedImagePayload,
-} from '../domain/imageOptimizationSpec';
-import {
-  addDaysIso,
   Animal,
-  AnimalConflictKind,
-  AnimalPhoto,
-  AnimalReservation,
-  applyAnimalNamePrefix,
   WorkspaceSnapshot,
-  JournalEntry,
-  WorkspaceSettings,
-  WorkspaceTask,
-  BreedingRecord,
-  CageLocation,
-  CareLog,
-  ClientContact,
-  countAllSpeciesRecords,
-  countSpeciesNonTestingRecords,
-  countSpeciesTestingRecords,
-  FeedAllocation,
-  FeedBatch,
-  FeedPurgeWindowDays,
-  generateUuid,
-  isAnimalArchived,
   isSameSpecies,
-  isSampleTestingId,
-  JudgeAssignment,
-  JudgeClubContact,
-  JudgeExpense,
-  LedgerEntry,
-  LitterWeightMilestone,
-  MileageLog,
-  normalizeBreedScheduleOverrides,
-  normalizeCalendarSyncSettings,
   normalizeDefaultPedigreeGenerations,
   normalizeFeedPurgeWindowDays,
-  normalizeLedgerCategory,
-  normalizeClientKind,
-  normalizeLedgerEntryType,
-  normalizeLitterWeightMilestones,
-  normalizePeltGrade,
-  normalizePreferredContactMethod,
-  normalizeProcessingStatus,
-  normalizeReservationStatus,
-  normalizeRufusLevel,
-  normalizeServiceFeeDirection,
-  normalizeSpeciesHubBlockOrder,
-  normalizeTargetWeightCurve,
-  normalizeUltrasoundResult,
-  normalizeWaitlistIntent,
-  normalizeWaitlistStatus,
-  normalizeYouthOrgType,
-  normalizeYouthProjectFeedLogs,
   PedigreeGenerationDepth,
-  PREDEFINED_SPECIES_PRESETS,
-  ProcessingLog,
-  reconcileCarrierTraitLists,
-  resolveSpeciesProfile,
-  ServiceFeeDirection,
-  ShowEvent,
-  SpeciesHubBlockId,
-  SpeciesProfile,
-  TargetWeightPoint,
-  todayDateIso,
-  UltrasoundResult,
-  WaitlistEntry,
-  WoolHarvest,
-  YouthProjectBook,
 } from '../domain/models';
-import {
-  selectSpeciesAnimalReservations,
-  selectSpeciesAnimals,
-  selectSpeciesBreedings,
-  selectSpeciesCages,
-  selectSpeciesCareLogs,
-  selectSpeciesClientContacts,
-  selectSpeciesFeedAllocations,
-  selectSpeciesFeedBatches,
-  selectSpeciesJudgeAssignments,
-  selectSpeciesJudgeClubs,
-  selectSpeciesJudgeExpenses,
-  selectSpeciesJournalEntries,
-  selectSpeciesLedgerEntries,
-  selectSpeciesMileageLogs,
-  selectSpeciesPhotoIndex,
-  selectSpeciesProcessingLogs,
-  selectSpeciesShows,
-  selectSpeciesTasks,
-  selectSpeciesWaitlistEntries,
-  selectSpeciesWoolHarvests,
-  selectSpeciesYouthProjectBooks,
-} from './workspaceStore/speciesSelectors';
 
-import { normalizeJournalEntry } from '../domain/journal';
 import { PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
-import {
-  normalizeJudgeAssignment,
-  normalizeJudgeClubContact,
-  normalizeJudgeExpense,
-} from '../domain/judgeNotebook';
-import { normalizeMileageLog } from '../domain/mileageTaxLog';
-import { normalizeWoolHarvest } from '../domain/woolFiber';
-import type { CrmFollowUpReminder } from '../domain/clientCrm';
-import { buildTaskAppDeepLink } from '../domain/calendarExport';
-import {
-  BackupStatusEvaluation,
-  evaluateBackupStatus,
-  LastBackupMeta,
-} from '../domain/backupStatus';
+import { LastBackupMeta } from '../domain/backupStatus';
 import type {
   ArchivedHerdIndexEntry,
   VaultBackupMetadata,
 } from '../domain/backupVault';
-import { CURRENT_APP_VERSION } from '../domain/upgradeGate';
-import {
-  buildSpeciesHerdMap,
-  calculatePairingCoi,
-  CoiAnalysis,
-  createSpeciesCoiEvaluator,
-} from '../domain/pedigreeCalculator';
-import {
-  computeShowLegDeltas,
-  mergeEnteredAnimalIdsWithResults,
-  normalizeShowResults,
-} from '../domain/showResults';
-import {
-  createOutboxOperation,
-  diffEntityFieldsToOperations,
-  mergeDeltaOperations,
-  stripPhotoBlobsForSync,
-  SyncConflictEntry,
-  SyncEntityType,
-  SyncOperation,
-} from '../domain/syncOutbox';
-import {
-  generateCascadedTasksForBreeding,
-  getPendingBreedingCleanupTasks,
-  recalculatePostBirthTasksForBreeding,
-  resolveEffectiveSpeciesProfileForBreeding,
-} from '../domain/taskMaster';
-import { sanitizeSpeciesMemo } from '../domain/speciesMemo';
+import { CoiAnalysis } from '../domain/pedigreeCalculator';
+import { SyncConflictEntry, SyncOperation } from '../domain/syncOutbox';
 import {
   allocateNextLogicalCounter,
-  appendSyncConflictsToIdb,
   queueSyncOperations,
   BackupSyncStatus,
-  buildDeltaFilePayload,
   clearAllSyncStateInIdb,
-  configureBackupSyncFolder,
-  disconnectBackupSyncFolder,
   getOrCreateLocalDeviceId,
-  reauthorizeBackupSyncFolder,
   saveSyncConflictInIdb,
 } from '../storage/localSyncChannels';
 import {
-  acknowledgeCloudCircuitBreakerWarning,
   clearAllCloudSyncState,
   CloudSyncClientState,
   getCloudSyncClientState,
-  resetPersistedCloudCircuitBreaker,
-  runCloudAppFolderSync,
-  RunCloudAppFolderSyncResult,
 } from '../storage/cloudAppFolderSync';
-import {
-  assertForegroundOrPause,
-  BackgroundPausedError,
-  clearPausedBackgroundJob,
-} from '../storage/backgroundFreezeCoordinator';
+import { BackgroundPausedError, clearPausedBackgroundJob } from '../storage/backgroundFreezeCoordinator';
 import {
   emitAsyncErrorToast,
   isMemoryLikeError,
   logDiagnosticEvent,
 } from '../storage/crashLogger';
-import { hydrateSnapshotWithPhotoDataUrls } from '../storage/photoHydration';
 import { StorageAdapter } from '../storage/storageAdapter';
 import {
-  deleteRollingSnapshotBackup,
   getAdjustedNowIsoUtc,
-  getAdjustedNowMs,
   getEffectiveOnlineStatus,
   isQuotaExceededError,
   RollingBackupMeta,
-  saveRollingSnapshotBackup,
   StorageProtectionStatus,
   useConnectivityStatus,
 } from '../storage/storageProtection';
-import { markPreUpgradeBackupVerified } from '../storage/pwaUpdateManager';
 import {
-  clearOpfsPruneSyncWarning,
-  clearPriorUseSentinel,
-  deleteOpfsHerdArchive,
-  deleteOpfsVaultBackup,
-  flushOpfsBackupsToSyncFolder,
   isOpfsSupported,
-  loadOpfsHerdArchive,
-  loadOpfsVaultBackup,
   OpfsPruneSyncWarning,
-  readOpfsHerdArchiveBlob,
   readOpfsPruneSyncWarning,
-  readOpfsVaultBackupBlob,
-  saveOpfsHerdArchive,
   WipedStorageRecoveryContext,
 } from '../storage/opfsStorage';
-import { purgeStaleBrowserCaches } from '../storage/webSqliteAdapter';
 import type { GoogleCalendarOption } from '../app/pedigreeCalendarClient';
-import {
-  copyTextWithFallback,
-  downloadBlobDirect,
-  downloadTempOpfsExport,
-  downloadTextFile,
-} from '../utils/webFileActions';
 import {
   createPedigreeDomainStorageAdapter,
   getDefaultPedigreeBridge,
@@ -261,7 +88,6 @@ import {
   clearStoredBackupReminderState,
   readStoredLastBackupMeta,
   readStoredSnoozedUntilMs,
-  resolveEffectiveSnoozedUntilMs,
 } from './workspaceStore/backupReminder';
 import { useCareLogActions } from './workspaceStore/useCareLogActions';
 import { useSpeciesOrdering } from './workspaceStore/useSpeciesOrdering';
@@ -301,20 +127,8 @@ import { useOpfsArchiveOffload } from './workspaceStore/useOpfsArchiveOffload';
 import { useEntityAdapters } from './workspaceStore/useEntityAdapters';
 import { useSyncOutbox } from './workspaceStore/useSyncOutbox';
 import { useBreedingAndTasks } from './workspaceStore/useBreedingAndTasks';
-import {
-  useSpeciesProfileActions,
-  type SpeciesProfileAdapter,
-} from './workspaceStore/useSpeciesProfileActions';
+import { useSpeciesProfileActions } from './workspaceStore/useSpeciesProfileActions';
 import { useBackupReminderActions } from './workspaceStore/useBackupReminderActions';
-import {
-  deleteEntityRecord,
-  saveEntityRecord,
-  type EntityCrudPorts,
-} from './workspaceStore/entityCrudController';
-import {
-  installImportedSnapshot,
-  type BackupImportPorts,
-} from './workspaceStore/backupImportController';
 import {
   createSliceCorePorts,
   createSliceRestorePorts,
