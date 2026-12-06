@@ -37,7 +37,27 @@ import { promptsRoute } from './prompts';
 import { reportsRoute } from './reports';
 import { settingsRoute } from './settings';
 import { suggestionsRoute } from './suggestions';
+import { ModuleBadge } from '../ModuleBadgeInspector';
 import type { RouteView } from './types';
+
+/**
+ * One route's screen, with the inspector's pill in its corner.
+ *
+ * The badge is off unless Admin -> Module Maintenance turns it on, and it renders nothing for a
+ * shell route that is not a registered module (`home`, `settings`, `development`). It is fixed to
+ * the viewport corner, so a route's own layout is never moved by switching the inspector on.
+ */
+function withModuleBadge(view: RouteView): RouteView {
+  return {
+    ...view,
+    render: (context) => (
+      <>
+        {view.render(context)}
+        <ModuleBadge moduleId={view.id} placement="screen" />
+      </>
+    ),
+  };
+}
 
 /**
  * Canonical route names, one spelling per screen. Navigation, shortcuts and conditional screens
@@ -68,26 +88,26 @@ export const ROUTES = {
 
 /** Every route's module, in route-id order. A missing entry fails the `Record` type. */
 export const ROUTE_VIEWS: Record<WorkspaceRoute, RouteView> = {
-  home: homeRoute,
-  dashboard: dashboardRoute,
-  herd: herdRoute,
-  bench: benchRoute,
-  breeding: breedingRoute,
-  pedigree: pedigreeRoute,
-  feed: feedRoute,
-  economics: economicsRoute,
-  crm: crmRoute,
-  reports: reportsRoute,
-  memo: memoRoute,
-  journal: journalRoute,
-  judge: judgeRoute,
-  importExport: importExportRoute,
-  settings: settingsRoute,
-  development: developmentRoute,
-  prompts: promptsRoute,
-  suggestions: suggestionsRoute,
-  admin: adminRoute,
-  modules: modulesRoute,
+  home: withModuleBadge(homeRoute),
+  dashboard: withModuleBadge(dashboardRoute),
+  herd: withModuleBadge(herdRoute),
+  bench: withModuleBadge(benchRoute),
+  breeding: withModuleBadge(breedingRoute),
+  pedigree: withModuleBadge(pedigreeRoute),
+  feed: withModuleBadge(feedRoute),
+  economics: withModuleBadge(economicsRoute),
+  crm: withModuleBadge(crmRoute),
+  reports: withModuleBadge(reportsRoute),
+  memo: withModuleBadge(memoRoute),
+  journal: withModuleBadge(journalRoute),
+  judge: withModuleBadge(judgeRoute),
+  importExport: withModuleBadge(importExportRoute),
+  settings: withModuleBadge(settingsRoute),
+  development: withModuleBadge(developmentRoute),
+  prompts: withModuleBadge(promptsRoute),
+  suggestions: withModuleBadge(suggestionsRoute),
+  admin: withModuleBadge(adminRoute),
+  modules: withModuleBadge(modulesRoute),
 };
 
 /** The label a route shows in the header, its touch target and its loading skeleton. */

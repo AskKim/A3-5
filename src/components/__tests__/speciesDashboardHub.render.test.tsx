@@ -25,7 +25,7 @@ import type {
   BreedingRecord,
   SpeciesProfile,
 } from '../../domain/models';
-import { addDaysIso, todayDateIso } from '../../domain/models';
+import { todayDateIso } from '../../domain/models';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 
 vi.mock('../SchedulerGantt', () => ({
@@ -83,9 +83,7 @@ function task(overrides: Partial<WorkspaceTask> & Pick<WorkspaceTask, 'id' | 'ti
     species: species.name,
     category: 'Care',
     priority: 'Normal',
-    // relative, so a task that must still read as "Due" does not turn overdue when the clock passes
-    // a hardcoded date
-    dueDateIso: addDaysIso(todayDateIso(), 7),
+    dueDateIso: todayDateIso(),
     linkedAnimalId: '',
     linkedAnimalName: '',
     linkedBreedingId: '',

@@ -31,6 +31,7 @@ import React, { useState } from 'react';
 import AGENT_EXPECTATIONS_MARKDOWN from '../app/adminDocs/AGENT_EXPECTATIONS.md?raw';
 import PRE_RELEASE_VERIFICATION_MARKDOWN from '../app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md?raw';
 import { HumanAttentionRegisterPage } from './HumanAttentionRegisterPage';
+import { ModuleMaintenanceSection } from './ModuleMaintenanceSection';
 import { MarkdownLite } from './MarkdownLite';
 import { DialogShell } from './DialogShell';
 
@@ -196,6 +197,8 @@ export function AdminScreen({
           </button>
         </div>
       </section>
+
+      <ModuleMaintenanceSection />
 
       <section className="space-y-3" aria-labelledby="admin-docs-title">
         <div className="flex items-center gap-2">

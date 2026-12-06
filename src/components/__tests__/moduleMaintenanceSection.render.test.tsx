@@ -1,0 +1,157 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * The Module Maintenance section is the owner's release-time surface for the Module Hider, so the
+ * suite checks the three things that would make it lie: the table must be the registry (every
+ * framework and content id, with its live status), the filter must narrow to the status it names,
+ * and the badge switch must reach a mounted badge and survive a reload. The copy helper is checked
+ * against the block it claims to copy, not against a hand-written string.
+ */
+
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  buildModuleStatusSnippet,
+  ModuleMaintenanceSection,
+} from '../ModuleMaintenanceSection';
+import {
+  getModuleBadgeEnabled,
+  MODULE_BADGE_STORAGE_KEY,
+  ModuleBadge,
+  resetModuleBadgeCache,
+} from '../ModuleBadgeInspector';
+import {
+  CONTENT_MODULE_IDS,
+  FRAMEWORK_MODULE_IDS,
+  MODULE_STATUS,
+} from '../../app/ModuleHider';
+
+const writeText = vi.fn<(text: string) => Promise<void>>();
+
+beforeEach(() => {
+  window.localStorage.clear();
+  resetModuleBadgeCache();
+  writeText.mockReset();
+  writeText.mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText },
+    configurable: true,
+  });
+});
+
+afterEach(() => {
+  cleanup();
+  window.localStorage.clear();
+  resetModuleBadgeCache();
+  delete (navigator as { clipboard?: unknown }).clipboard;
+});
+
+function renderSection() {
+  render(
+    <>
+      <ModuleMaintenanceSection />
+      <ModuleBadge moduleId="herd" placement="screen" />
+    </>
+  );
+}
+
+describe('ModuleMaintenanceSection', () => {
+  it('lists every registered module, framework first, with its live status', () => {
+    renderSection();
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Module Maintenance' })
+    ).toBeTruthy();
+
+    const table = screen.getByRole('table', {
+      name: /every module in this build/i,
+    });
+    const rows = within(table).getAllByRole('rowheader');
+    expect(rows.length).toBe(FRAMEWORK_MODULE_IDS.length + CONTENT_MODULE_IDS.length);
+
+    const firstRow = rows[0];
+    expect(firstRow.textContent).toBe(FRAMEWORK_MODULE_IDS[0]);
+    expect(firstRow.closest('tr')?.textContent).toContain(
+      MODULE_STATUS[FRAMEWORK_MODULE_IDS[0]] === 'hidden' ? 'Hidden' : 'Active'
+    );
+
+    // The one hidden module in the registry must read as hidden, not as a generic state.
+    const hiddenRow = within(table).getByText('ocr-parser').closest('tr');
+    expect(hiddenRow?.textContent).toContain('Hidden');
+    const activeRow = within(table).getByText('herd').closest('tr');
+    expect(activeRow?.textContent).toContain('Active');
+  });
+
+  it('filters the table to the status it names without changing the counts', () => {
+    renderSection();
+
+    expect(
+      screen.getByText(
+        `${FRAMEWORK_MODULE_IDS.length + CONTENT_MODULE_IDS.length} modules · ${
+          Object.values(MODULE_STATUS).filter((status) => status === 'active').length
+        } active · ${
+          Object.values(MODULE_STATUS).filter((status) => status === 'hidden').length
+        } hidden`
+      )
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Hidden \d+$/ }));
+    const table = screen.getByRole('table', { name: /every module in this build/i });
+    const rows = within(table).getAllByRole('rowheader');
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(MODULE_STATUS[row.textContent as keyof typeof MODULE_STATUS]).toBe('hidden');
+    }
+    expect(within(table).queryByText('herd')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /^All \d+$/ }));
+    expect(
+      within(screen.getByRole('table', { name: /every module in this build/i })).getAllByRole(
+        'rowheader'
+      ).length
+    ).toBe(FRAMEWORK_MODULE_IDS.length + CONTENT_MODULE_IDS.length);
+  });
+
+  it('turns the badge inspector on for a mounted screen and remembers it on this device', () => {
+    renderSection();
+
+    const toggle = screen.getByRole('checkbox', { name: /Show Module Badges/i });
+    expect((toggle as HTMLInputElement).checked).toBe(false);
+    expect(document.querySelector('[data-module-badge="herd"]')).toBeNull();
+
+    fireEvent.click(toggle);
+
+    expect(getModuleBadgeEnabled()).toBe(true);
+    expect(window.localStorage.getItem(MODULE_BADGE_STORAGE_KEY)).toBe('1');
+    const badge = document.querySelector('[data-module-badge="herd"]');
+    expect(badge?.textContent).toBe('herd');
+
+    fireEvent.click(toggle);
+    expect(getModuleBadgeEnabled()).toBe(false);
+    expect(window.localStorage.getItem(MODULE_BADGE_STORAGE_KEY)).toBe('0');
+    expect(document.querySelector('[data-module-badge="herd"]')).toBeNull();
+  });
+
+  it('never badges a shell route that is not a registered module', () => {
+    window.localStorage.setItem(MODULE_BADGE_STORAGE_KEY, '1');
+    render(<ModuleBadge moduleId="home" placement="screen" />);
+
+    expect(document.querySelector('[data-module-badge]')).toBeNull();
+  });
+
+  it('copies the MODULE_STATUS block the page shows', async () => {
+    renderSection();
+
+    const snippet = buildModuleStatusSnippet();
+    expect(snippet).toContain('export const MODULE_STATUS');
+    expect(snippet).toContain("  'ocr-parser': 'hidden',");
+    expect(snippet).toContain("  importExport: 'active',");
+
+    fireEvent.click(screen.getByRole('button', { name: /Copy MODULE_STATUS/i }));
+
+    expect(writeText).toHaveBeenCalledWith(snippet);
+    expect(await screen.findByText(/Copied — paste over MODULE_STATUS/i)).toBeTruthy();
+  });
+});

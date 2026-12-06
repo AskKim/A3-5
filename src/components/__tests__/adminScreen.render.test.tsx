@@ -56,11 +56,15 @@ describe('AdminScreen', () => {
     expect(props.onBackToSettings).toHaveBeenCalledTimes(1);
   });
 
-  it('no longer charts modules itself, so the page stays a tool list', () => {
+  it('hosts Module Maintenance without taking over the module reference chart', () => {
     renderAdmin();
 
-    expect(screen.queryByRole('table')).toBeNull();
+    // The maintenance table is the live registry; the chart's prose and its two grouped tables
+    // still belong to the reference screen, so this page does not grow a second copy of them.
+    expect(screen.getByRole('heading', { level: 2, name: 'Module Maintenance' })).toBeTruthy();
+    expect(screen.getByRole('table')).toBeTruthy();
     expect(screen.queryByRole('heading', { name: /Framework modules/i })).toBeNull();
+    expect(screen.queryByRole('heading', { name: /Hiding removes/i })).toBeNull();
   });
 
   it('opens the pre-release sweep as a formatted page and closes it again', () => {
