@@ -185,10 +185,10 @@ export function AdminBuildStamp() {
       <section
         role="status"
         aria-label="Build version"
-        className={`${SHELL_CLASS} border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-danger)]`}
+        className={`${SHELL_CLASS} border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)]`}
       >
-        <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-        <span className="font-semibold">v{appVersion}</span>
+        <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
+        <span className="font-semibold text-[var(--workspace-ink)]">v{appVersion}</span>
         <span aria-hidden="true">·</span>
         <span>build {commit}-dev</span>
         <span aria-hidden="true">·</span>
