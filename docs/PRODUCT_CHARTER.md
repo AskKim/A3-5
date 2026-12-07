@@ -44,7 +44,7 @@ As the project matures, it is growing toward a simple, modular family of tools:
 
 ### Open Source & Stewardship
 
-- **Licensing:** Currently published under **AGPL-3.0-or-later**, with contributor files dual-licensed so the project or its underlying engine can move to **Apache-2.0** if that best serves the community later.
+- **Licensing:** Published under **AGPL-3.0-or-later**, with every contribution dual-licensed inbound so the project or its underlying engine can also ship under **Apache-2.0** — needed to work closely with Apache-2.0 public-interest tooling such as USDA's, and for mobile-store builds.
 - **Stewardship:** Steered directly by the founder during Alpha to keep the vision focused and cohesive, opening up to broader community contributors around Beta.
 
 ---
