@@ -350,7 +350,7 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
       onOpenAbout,
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Backup Hub' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Import / Export & Backup' }));
     fireEvent.click(screen.getByRole('button', { name: 'Health Library' }));
     fireEvent.click(screen.getByRole('button', { name: 'Help Guides' }));
     fireEvent.click(screen.getByRole('button', { name: 'Developer' }));

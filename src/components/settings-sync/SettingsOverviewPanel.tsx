@@ -184,7 +184,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                     title="Open Consolidated Import, Export & Backup Hub"
                   >
                     <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>Backup Hub</span>
+                    <span>Import / Export &amp; Backup</span>
                   </button>
                 )}
 
