@@ -11,7 +11,18 @@ By submitting a pull request or other contribution to the The Free Pedigree Proj
 3. **Permissive Dependencies Only:** To preserve compatibility with Apache 2.0 and mobile app store distribution, any new third-party dependencies introduced to the shared codebase must use permissive licenses (such as MIT, Apache 2.0, BSD, or ISC).
 4. **Attribution:** You retain the copyright to your contributions, and attribution will be maintained in the project's version control history and contributor records.
 
-The two licence texts are [LICENSE](./LICENSE) (AGPL-3.0) and [LICENSE-APACHE](./LICENSE-APACHE) (Apache License 2.0).
+The two licence texts are [LICENSE](./LICENSE) (AGPL-3.0) and [LICENSE-APACHE](./LICENSE-APACHE) (Apache License 2.0), and the project notice is [NOTICE](./NOTICE).
+
+### Developer Certificate of Origin (commit sign-off)
+
+Every commit in a pull request must carry a `Signed-off-by:` line whose address matches the commit author. That line certifies the [Developer Certificate of Origin 1.1](./DCO), and it is the provenance record behind the dual-licence grant above — so the Apache-2.0 half of the grant is auditable for every contribution, not just promised in this file.
+
+```bash
+git commit -s                     # sign off each new commit
+git rebase --signoff origin/main  # add sign-off to commits already written
+```
+
+CI checks this on pull requests, which is where third-party contributions arrive. The maintainer's own commits on `main` (including merge-train landings) are not third-party contributions and are not required to carry a trailer.
 
 ---
 

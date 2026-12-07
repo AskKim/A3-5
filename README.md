@@ -133,7 +133,7 @@ All automated checks, builds, website deployments, Android APKs, and codebase ex
 
 ### License
 
-This project is licensed under the **GNU Affero General Public License, version 3 or later (AGPL-3.0-or-later)**. See the [LICENSE](LICENSE) file for full details. Every contribution is dual-licensed inbound (see [CONTRIBUTING.md](./CONTRIBUTING.md)), so the same code can also be distributed under the **Apache License 2.0** — the [LICENSE-APACHE](LICENSE-APACHE) text — for official mobile builds on platforms with restrictive terms (such as the Apple App Store) and for integration with Apache-2.0 public-interest tooling.
+This project is licensed under the **GNU Affero General Public License, version 3 or later (AGPL-3.0-or-later)**. See the [LICENSE](LICENSE) file for full details. Every contribution is dual-licensed inbound (see [CONTRIBUTING.md](./CONTRIBUTING.md)), so the same code can also be distributed under the **Apache License 2.0** — the [LICENSE-APACHE](LICENSE-APACHE) text — for official mobile builds on platforms with restrictive terms (such as the Apple App Store) and for integration with Apache-2.0 public-interest tooling. The copyright and AGPL-3.0-or-later statement live in [NOTICE](./NOTICE); contributor sign-off follows the [DCO](./DCO).
 
 #### Public Agencies and Research Collaborations
 

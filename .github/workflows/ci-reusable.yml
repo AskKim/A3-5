@@ -89,3 +89,7 @@ jobs:
     uses: ./.github/workflows/reusable-license-check.yml
     with:
       license-id: AGPL-3.0
+
+  dco:
+    if: ${{ github.event_name == 'pull_request' }}
+    uses: ./.github/workflows/reusable-dco.yml
