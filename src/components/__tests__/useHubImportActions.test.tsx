@@ -13,6 +13,16 @@ import { button, deltaInput, jsonFile, renderHub } from './support/hubFixture';
 import { parseDeltaFileTextAsync } from '../../app/ports/localSyncChannels';
 import type { SyncOperation } from '../../domain/syncOutbox';
 
+// `p2p-sync` is switched off in the shipped build; the peer-delta cases below are its surface.
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      id === 'p2p-sync' || actual.isModuleEnabled(config, id),
+  };
+});
+
 vi.mock('../../app/ports/localSyncChannels', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../app/ports/localSyncChannels')>();
   const op: SyncOperation = {

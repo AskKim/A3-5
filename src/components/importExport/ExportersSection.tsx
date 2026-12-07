@@ -109,7 +109,7 @@ export function ExportersSection({
               Exporters (Non-Native Formats)
             </h2>
             <p className="text-xs text-[var(--workspace-muted)]">
-              Generate spreadsheets, Evans-compatible pedigree sheets, printable herd binders,
+              Generate spreadsheets, formal pedigree certificates, printable herd binders,
               normalized report DTOs, and iCalendar task feeds. New external format schemas
               plug directly into the exporter registry.
             </p>
