@@ -7,9 +7,11 @@ Thank you for your interest in contributing to the The Free Pedigree Project!
 By submitting a pull request or other contribution to the The Free Pedigree Project, you agree to the following:
 
 1. **Original Work:** You represent that your contribution is your own original work (or that you have the legal right to submit it) and that it does not infringe on any third-party copyrights or patents.
-2. **Dual-Licensed Inbound:** While this repository is currently distributed under the AGPL-3.0, you grant the project maintainer a perpetual, worldwide, royalty-free license to use, modify, and redistribute your contribution under **both** the **AGPL-3.0** and the **Apache License 2.0** (including for distribution of official builds on platforms such as the Apple App Store).
+2. **Dual-Licensed Inbound (required — this is what keeps Apache-2.0 distribution possible):** The project is distributed under the **AGPL-3.0-or-later**, and may also be distributed under the **Apache License 2.0** — the route needed to work closely with Apache-2.0 public-interest tooling (such as USDA-aligned software and research tools) and to ship official builds on platforms with restrictive terms (such as the Apple App Store). By submitting a contribution you therefore grant AskKim and the project's maintainers and successors a perpetual, irrevocable, worldwide, non-exclusive, royalty-free, transferable copyright and patent licence to use, reproduce, modify, prepare derivative works of, publicly display, sublicense and distribute your contribution, in source and object form, under **both** the AGPL-3.0-or-later and the Apache License 2.0. The Apache-2.0 side of that grant includes the patent licence in Section 3 of the Apache License 2.0. You keep the copyright in your contribution; this licence is a condition of the contribution being accepted, so do not submit a pull request if you cannot agree to it.
 3. **Permissive Dependencies Only:** To preserve compatibility with Apache 2.0 and mobile app store distribution, any new third-party dependencies introduced to the shared codebase must use permissive licenses (such as MIT, Apache 2.0, BSD, or ISC).
 4. **Attribution:** You retain the copyright to your contributions, and attribution will be maintained in the project's version control history and contributor records.
+
+The two licence texts are [LICENSE](./LICENSE) (AGPL-3.0) and [LICENSE-APACHE](./LICENSE-APACHE) (Apache License 2.0).
 
 ---
 

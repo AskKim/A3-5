@@ -20,7 +20,7 @@ install it to a phone or tablet home screen.
 | Runs on | any modern browser; an Android APK from the build or release workflow; the iPhone/iPad and desktop folders are blueprints, not released apps |
 | Cost and accounts | free, no login, no subscription |
 | Your data | stored on your device, exportable at any time |
-| Licence | GNU AGPLv3 — see [LICENSE](./LICENSE) |
+| Licence | AGPL-3.0-or-later — see [LICENSE](./LICENSE); Apache-2.0 distribution available — see [LICENSE-APACHE](./LICENSE-APACHE) |
 | Package | `pedigree` |
 | Permanent home | [`AskKim/Pedigree`](https://github.com/AskKim/Pedigree) — a copy running anywhere else is a development copy |
 
@@ -133,10 +133,10 @@ All automated checks, builds, website deployments, Android APKs, and codebase ex
 
 ### License
 
-This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See the [LICENSE](LICENSE) file for full details. Official mobile builds distributed through platforms with restrictive terms (such as the Apple App Store) may be released under the Apache License 2.0 to comply with platform requirements.
+This project is licensed under the **GNU Affero General Public License, version 3 or later (AGPL-3.0-or-later)**. See the [LICENSE](LICENSE) file for full details. Every contribution is dual-licensed inbound (see [CONTRIBUTING.md](./CONTRIBUTING.md)), so the same code can also be distributed under the **Apache License 2.0** — the [LICENSE-APACHE](LICENSE-APACHE) text — for official mobile builds on platforms with restrictive terms (such as the Apple App Store) and for integration with Apache-2.0 public-interest tooling.
 
 #### Public Agencies and Research Collaborations
 
-We actively welcome collaboration with public agricultural agencies, land-grant universities, and open research initiatives (including the USDA and related breeding programs). If your organization needs alternative licensing terms—such as Apache 2.0—to integrate this work into public-interest tools, please open an issue or contact the project maintainer directly to discuss a separate licensing agreement.
+We actively welcome collaboration with public agricultural agencies, land-grant universities, and open research initiatives (including the USDA and related breeding programs). Because every contribution is dual-licensed inbound, this work can be distributed under **Apache-2.0** to integrate with Apache-licensed public-interest tools without a separate negotiation; contact the maintainer only for terms other than AGPL-3.0-or-later or Apache-2.0.
 
 
