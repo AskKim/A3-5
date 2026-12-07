@@ -68,6 +68,7 @@ import {
   DeviceCapabilityController,
 } from '../app/ports/deviceCapabilityDetector';
 import { supportsDirectoryPicker } from '../app/ports/localSyncChannels';
+import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import { supportsPassphraseCrypto } from '../app/ports/passphraseCrypto';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { ExportersSection } from './importExport/ExportersSection';
@@ -227,6 +228,7 @@ export function ImportExportHubScreen({
     onResetAndRetryCloudSync,
     onDismissCloudCircuitBreakerWarning,
   } = useSyncStateSlice();
+  const platformBridge = usePlatformBridge();
   const baseId = useId();
   const [sectionView, setSectionView] = useState<ImportExportHubSection>(initialSection);
 
@@ -350,6 +352,9 @@ export function ImportExportHubScreen({
     !activeBrowserCompat.signals.wasmSupported || /json fallback/i.test(engineName);
   const dirPickerSupported = supportsDirectoryPicker();
   const webShareSupported = activeBrowserCompat.signals.webShareFilesSupported;
+  // Inside the Android/iOS wrapper the delta export shares through the native bridge rather than
+  // `navigator.share`, so the shell's own share capability has to count here too.
+  const nativeShareSupported = platformBridge.getCapabilities().canShareBinary;
   const unresolvedConflicts = syncConflictsProp.filter((c) => !c.resolved);
   const totalVaultEntries = opfsVaultBackups.length + rollingBackups.length;
 
@@ -563,6 +568,7 @@ export function ImportExportHubScreen({
           folderSyncLock,
           handleDeltaFilesUpload,
           handleDirectorySync,
+          nativeShareSupported,
           onConnectCloudSyncToken,
           onDisconnectCloudSync,
           onDismissCloudCircuitBreakerWarning,

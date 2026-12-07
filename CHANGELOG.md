@@ -52,3 +52,4 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Evans .HTM pedigree import is not in this build (`evans-importer` is switched off for now).
 - Normalized report DTO export is not in this build (`report-dto` is switched off for now).
 - Local network (P2P) sync is not in this build (`p2p-sync` is switched off for now).
+- Cloud folder sync is not in this build (`cloud-sync` is switched off for now).

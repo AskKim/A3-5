@@ -53,6 +53,13 @@ import {
 import { encryptTextWithPassphrase } from '../../storage/passphraseCrypto';
 import { ImportExportHubScreen } from '../ImportExportHubScreen';
 
+// These cases drive the shared sync panel, which ships hidden with `p2p-sync` and `cloud-sync`.
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  const { withForcedEnabledModules } = await import('./support/forcedEnabledModules');
+  return { ...actual, isModuleEnabled: withForcedEnabledModules(actual.isModuleEnabled) };
+});
+
 const downloaded: {
   text: unknown[];
   textChunks: unknown[];

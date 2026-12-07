@@ -61,6 +61,10 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'Local network (P2P) sync',
     terms: ['LAN sync', 'peer-to-peer'],
   },
+  'cloud-sync': {
+    label: 'Cloud folder sync',
+    terms: ['cloud folder', 'folder sync'],
+  },
   'report-dto': {
     label: 'Normalized report DTO export',
     terms: ['report DTO'],

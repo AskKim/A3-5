@@ -35,7 +35,7 @@ describe('HubBackupPanel', () => {
   });
 
   it('stays out of the way when another section is active', () => {
-    const { container } = renderHub({ section: 'sync' });
+    const { container } = renderHub({ section: 'exporters' });
     expect(container.querySelector('#hub-section-backup')).toBeNull();
     expect(screen.queryByRole('button', { name: /Timestamped Full Backup/ })).toBeNull();
   });

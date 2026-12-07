@@ -181,6 +181,7 @@ describe('hidden module stubs', () => {
     expect(hiddenBuildStubs(HIDDEN_MODULE_IDS).map((stub) => stub.exportName)).toEqual([
       'PedigreeOcrScannerPanel',
       'HealthReferenceModal',
+      'HubSyncPanel',
     ]);
   });
 });
