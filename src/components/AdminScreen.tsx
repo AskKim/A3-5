@@ -16,8 +16,9 @@
  *   fourth route: it is owner-only, hidden with `admin`, and a route would cost a module id, a
  *   lazy chunk and a chunk-budget re-pin for a page no adopter ever opens. It has its own
  *   "Back to Admin" so it still reads as a page.
- * - The module chart itself lives on `ModuleReferenceScreen`, which keeps this page short enough
- *   to read as a tool list.
+ * - "Hide Module Helper" is one door to the Hide Module Helper page, which holds the module
+ *   chart and the live switch list together. Nothing module-related stays behind as a second
+ *   entry point on this page, so there is one heading and one place to edit a module.
  *
  * It is deliberately not a control panel: the Module Hider stays a one-word edit in
  * `src/app/ModuleHider.ts`, which is what the release flow reviews. This screen must never write.
@@ -31,7 +32,6 @@ import React, { useState } from 'react';
 import AGENT_EXPECTATIONS_MARKDOWN from '../app/adminDocs/AGENT_EXPECTATIONS.md?raw';
 import PRE_RELEASE_VERIFICATION_MARKDOWN from '../app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md?raw';
 import { HumanAttentionRegisterPage } from './HumanAttentionRegisterPage';
-import { ModuleMaintenanceSection } from './ModuleMaintenanceSection';
 import { MarkdownLite } from './MarkdownLite';
 import { DialogShell } from './DialogShell';
 
@@ -47,9 +47,28 @@ const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
 
 /**
- * The two operator documents, read in place. They are modal rather than routes because they are
- * prose: a route would add a lazy chunk for text this page already ships.
+ * The "Hide Module Helper" door: one button to the page that owns both halves of module hiding,
+ * so Admin carries no module table and no second title of its own.
  */
+function HideModuleHelperButton({ onOpen }: { onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
+    >
+      <div className="flex items-center gap-2">
+        <Layers className="h-4 w-4 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
+        <span className="text-sm font-semibold text-[var(--workspace-ink)]">Hide Module Helper</span>
+      </div>
+      <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+        The module chart and the live switch list: every module, what hiding it removes, and the
+        copyable <span className="font-mono">MODULE_STATUS</span> block.
+      </p>
+    </button>
+  );
+}
+
 const OPERATOR_DOCS = [
   {
     id: 'release' as const,
@@ -207,24 +226,8 @@ export function AdminScreen({
           </h2>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <button
-            type="button"
-            onClick={onOpenModules}
-            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
-          >
-            <div className="flex items-center gap-2">
-              <Layers className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
-                Module reference
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-              Every framework and content module in this build, what hiding each one actually
-              removes, and the suite that drives it.
-            </p>
-          </button>
+          <HideModuleHelperButton onOpen={onOpenModules} />
         </div>
-        <ModuleMaintenanceSection />
       </section>
 
       <section className="space-y-3" aria-labelledby="admin-docs-title">

@@ -735,6 +735,35 @@
           "requiredSubstrings": ["persist-credentials: false", "GIT_ASKPASS", "BACKUP_BRANCH_PREFIX", "timeout-minutes:"]
         }
       ]
+    },
+    {
+      "id": "2026-12-07-dev-server-file-watching-stays-enabled",
+      "decidedOn": "2026-12-07",
+      "decision": "The Vite dev server keeps `hmr: false` and `ws: false` and always keeps `server.watch` enabled; `watch` is never `null`.",
+      "why": "`hmr` and `ws` are what stop iframe reload loops and preview flicker, but watching is the only thing that invalidates Vite's in-memory transform cache: with `watch: null` the dev server keeps serving the code it transformed first, so an edit reaches the browser only after a restart and every client — including a clean browser profile — sees the stale module.",
+      "level": "gated",
+      "status": "active",
+      "where": "vite.config.ts",
+      "gate": "verify:decisions",
+      "invariants": [
+        {
+          "filePath": "vite.config.ts",
+          "requiredSubstrings": [
+            "hmr: false",
+            "ws: false as const",
+            "watch: { ignored: ['**/node_modules/**', '**/.git/**', '**/dist/**'] }"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-hide-module-helper-owns-both-halves",
+      "decidedOn": "2026-12-07",
+      "decision": "Admin keeps exactly one module door, which opens the Hide Module Helper page; that page — the `modules` route — holds both halves of module hiding as two independent disclosures that start closed.",
+      "why": "The chart and the switch list answer one question, and splitting them across Admin and a second page duplicated the title and lost a block whenever the two drifted. Admin stays a framework module on purpose — it is the dev team's tool and is meant to be hidden out of a release build — so its own screens (prompts, suggestions, modules, workflows) are charted as 'travels with Admin' rather than as shell plumbing.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/components/HideModuleHelperPage.tsx"
     }
   ]
 }

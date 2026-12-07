@@ -113,14 +113,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 587 TypeScript/TSX/CSS files, 214,922 lines.
-- **Tests:** 485 test files, 121,438 lines, run by Vitest.
-- **Module split:** 587 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 516 content-specific modules.
+- **Source files:** 588 TypeScript/TSX/CSS files, 215,126 lines.
+- **Tests:** 486 test files, 121,592 lines, run by Vitest.
+- **Module split:** 588 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 517 content-specific modules.
 - **npm scripts:** 80 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 243 | 88,078 |
+| `src/components/` | 244 | 88,282 |
 | `src/domain/` | 127 | 62,537 |
 | `src/storage/` | 37 | 19,904 |
 | `src/hooks/` | 65 | 17,731 |
@@ -148,9 +148,9 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Storage adapters (`src/storage/`) | 37 | 6.3% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
 | State hooks (`src/hooks/`) | 65 | 11.1% |
-| UI screens (`src/components/`) | 243 | 41.4% |
+| UI screens (`src/components/`) | 244 | 41.5% |
 | Root entry & styles (`src/`) | 4 | 0.7% |
-| **Total** | 587 | 100% |
+| **Total** | 588 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -234,7 +234,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 32 |
 | `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 32 |
 | `admin` | Admin | no | active | `src/components/routes/admin.tsx` | 41 |
-| `modules` | Module Reference | no | active | `src/components/routes/modules.tsx` | 32 |
+| `modules` | Hide Module Helper | no | active | `src/components/routes/modules.tsx` | 38 |
 | `workflows` | Workflows | no | active | `src/components/routes/workflows.tsx` | 33 |
 
 Adding a screen is one module in `src/components/routes/` (file name = route id) plus one row in each of
@@ -1144,8 +1144,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.3` | 9 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.83.0` | 170 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 241 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.83.0` | 171 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 242 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 11 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1320,10 +1320,12 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 35 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 37 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-07 | Admin keeps exactly one module door, which opens the Hide Module Helper page; that page — the `modules` route — holds both halves of module hiding as two independent disclosures that start closed. |
+| 2026-12-07 | The Vite dev server keeps `hmr: false` and `ws: false` and always keeps `server.watch` enabled; `watch` is never `null`. |
 | 2026-12-06 | Non-live GitHub Actions workflows carry PART 1 / PART 2 dual-audience headers, top-of-file env/inputs config, job timeout-minutes, secrets-only cross-repo tokens via GIT_ASKPASS with persist-credentials=false, dry_run/backup-branch safety defaults on promotion/dev-launch/unpack flows, and automated actionlint + shellcheck in guardrails.yml. |
 | 2026-12-05 | docs/PRODUCT_CHARTER.md is the canonical product charter: offline-first with zero central server or telemetry before 1.0, lossless preservation of imported user data, best-effort ARBA-inspired pedigrees without gatekeeping, rabbitry-first rollout, plain-English non-techy copy, and forward-compatible schema lock at Beta. |
 | 2026-12-05 | The supported runtime is Node 22 declared major-only in .nvmrc (22) and package.json#engines.node (>=22) with @types/node ^22 and no engine-strict=true in .npmrc, so platforms on slightly different 22.x minors stay compatible while CI resolves the latest 22.x. |
@@ -1334,8 +1336,6 @@ usually a scar.
 | 2026-12-04 | The backlog start and resume prompts and the error-log prompt keep their protection flag, their handoff scan rules and their decision-ledger pointer, and MISSION_GOALS keeps its self-solve and claim entry points. |
 | 2026-12-04 | Every superseded master prompt copy keeps its do-not-remove flag and its archived-for-reference banner instead of being deleted or quietly revived. |
 | 2026-12-04 | The protected core prompt keeps its protection flag, alignment and clock lines, one close-out rule, pushback, owner-only releases and tags, self-solve, the open-plan next request and the decision-ledger pointer. |
-| 2026-12-04 | A rejected push is answered by merging origin/main and re-running the gates, never by forcing, rebasing or resetting another chat's commits away. |
-| 2026-12-04 | Settled cross-cutting choices are logged as soft, rule or gated rows in docs/decisions/decisions.json, a build-excluded ledger checked by npm run verify:decisions. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 
