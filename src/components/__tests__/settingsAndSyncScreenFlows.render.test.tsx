@@ -56,6 +56,17 @@ const optimizerState = vi.hoisted(() => ({
   })),
 }));
 
+// The health library is switched off in the shipped build; this case exercises its Settings launcher
+// next to the others, so the module switch is forced on here.
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      id === 'healthReference' ? true : actual.isModuleEnabled(config, id),
+  };
+});
+
 vi.mock('@app/PlatformBridgeContext', () => ({
   usePlatformBridge: () => ({
     getCapabilities: () => ({

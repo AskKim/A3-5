@@ -194,8 +194,8 @@ describe('HerdScreen registry list', () => {
     renderHerd();
     const search = screen.getByLabelText('Search Rabbit by name, ID, or tag');
 
-    expect(screen.getByRole('button', { name: 'All (4)' }).getAttribute('aria-pressed')).toBe('true');
-    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Pip', 'Hazel']);
+    expect((screen.getByLabelText('Herd status') as HTMLSelectElement).value).toBe('Active');
+    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Pip']);
 
     fireEvent.change(search, { target: { value: 'ced' } });
     expect(rowNames()).toEqual(['Cedar']);
@@ -207,11 +207,13 @@ describe('HerdScreen registry list', () => {
     fireEvent.change(search, { target: { value: 'blue' } });
     expect(rowNames()).toEqual(['Pip']);
 
+    // Hazel is archived, so she is reached through the status, not the Active list.
+    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
     fireEvent.change(search, { target: { value: 'r-4' } });
     expect(rowNames()).toEqual(['Hazel']);
 
     fireEvent.click(screen.getByLabelText('Clear herd search'));
-    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Pip', 'Hazel']);
+    expect(rowNames()).toEqual(['Hazel']);
   });
 
   it('shows the empty state with a clear-search affordance', () => {
@@ -222,20 +224,30 @@ describe('HerdScreen registry list', () => {
 
     expect(screen.getByText(/No rabbit records match this filter/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Clear Search “nobody”/ }));
-    expect(rowNames()).toHaveLength(4);
+    expect(rowNames()).toHaveLength(3);
   });
 
-  it('applies the live filter tabs, including For Sale and Withdrawal', () => {
+  it('scopes the category tabs to the chosen status, including For Sale and Withdrawal', () => {
     renderHerd();
+    const status = screen.getByLabelText('Herd status');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Does (3)' }));
-    expect(rowNames()).toEqual(['Willow', 'Pip', 'Hazel']);
+    fireEvent.click(screen.getByRole('button', { name: 'Does (2)' }));
+    expect(rowNames()).toEqual(['Willow', 'Pip']);
 
     fireEvent.click(screen.getByRole('button', { name: 'Juniors (1)' }));
     expect(rowNames()).toEqual(['Pip']);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Archived (1)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Juniors (1)' }));
+    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Pip']);
+
+    fireEvent.change(status, { target: { value: 'Archived' } });
     expect(rowNames()).toEqual(['Hazel']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Does (1)' }));
+    expect(rowNames()).toEqual(['Hazel']);
+
+    fireEvent.change(status, { target: { value: 'Active' } });
+    expect(rowNames()).toEqual(['Willow', 'Pip']);
 
     fireEvent.click(screen.getByRole('button', { name: 'For Sale (1)' }));
     expect(rowNames()).toEqual(['Willow']);
@@ -247,8 +259,8 @@ describe('HerdScreen registry list', () => {
       'true'
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'All (4)' }));
-    expect(rowNames()).toHaveLength(4);
+    fireEvent.click(screen.getByRole('button', { name: 'Withdrawal (2)' }));
+    expect(rowNames()).toHaveLength(3);
   });
 
   it('sorts by name, tattoo and newest birth date', () => {
@@ -256,13 +268,13 @@ describe('HerdScreen registry list', () => {
     const sort = screen.getByLabelText('Sort herd list');
 
     fireEvent.change(sort, { target: { value: 'name' } });
-    expect(rowNames()).toEqual(['Cedar', 'Hazel', 'Pip', 'Willow']);
+    expect(rowNames()).toEqual(['Cedar', 'Pip', 'Willow']);
 
     fireEvent.change(sort, { target: { value: 'tattoo' } });
-    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Hazel', 'Pip']);
+    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Pip']);
 
     fireEvent.change(sort, { target: { value: 'newest_dob' } });
-    expect(rowNames()).toEqual(['Pip', 'Willow', 'Cedar', 'Hazel']);
+    expect(rowNames()).toEqual(['Pip', 'Willow', 'Cedar']);
 
     fireEvent.change(sort, { target: { value: 'withdrawal_soonest' } });
     expect(rowNames().slice(0, 2)).toEqual(['Cedar', 'Willow']);
@@ -271,21 +283,21 @@ describe('HerdScreen registry list', () => {
   it('selects all shown rows and completes a two-step batch delete', () => {
     renderHerd();
 
-    fireEvent.click(screen.getByLabelText(/Select All Shown \(4\)/));
-    expect(screen.getByText('4 Rabbits selected')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText(/Select All Shown \(3\)/));
+    expect(screen.getByText('3 Rabbits selected')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Selected' }));
-    expect(screen.getByRole('button', { name: 'Confirm Delete (4)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Confirm Delete (3)' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('button', { name: 'Confirm Delete (4)' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Confirm Delete (3)' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Delete Selected' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Selected' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm Delete (4)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Delete (3)' }));
 
-    expect(screen.queryByText('4 Rabbits selected')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Confirm Delete (4)' })).toBeNull();
+    expect(screen.queryByText('3 Rabbits selected')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Confirm Delete (3)' })).toBeNull();
   });
 
   it('archives, restores, compares and clears a single checked animal', () => {
@@ -517,7 +529,7 @@ describe('HerdScreen sample data', () => {
   it('opens the archived ancestors only after the active herd in a sample-only workspace', () => {
     renderHerd({ logs: [], roster: [seedDoe, seedAncestor] });
     expect(rowNames()).toEqual(['Sample Willow']);
-    fireEvent.click(screen.getByRole('button', { name: /Archived \(1\)/ }));
+    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
     expect(rowNames()).toEqual(['Sample Hazel']);
   });
 

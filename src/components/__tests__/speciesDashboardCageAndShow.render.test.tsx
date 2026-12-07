@@ -51,6 +51,17 @@ import {
   type ImageOptimizerPort,
 } from '../../app/ports/imageOptimizer';
 
+// The binder is switched off in the shipped build, and the opener follows that switch. These cases
+// exercise the binder preview plumbing, so they keep the module on rather than losing their subject.
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      id === 'binder' ? true : actual.isModuleEnabled(config, id),
+  };
+});
+
 Object.defineProperty(Element.prototype, 'scrollIntoView', {
   configurable: true,
   writable: true,

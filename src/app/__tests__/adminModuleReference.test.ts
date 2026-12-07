@@ -63,7 +63,11 @@ describe('adminModuleReference — the chart is the registry, described', () => 
       .filter((module) => module.status === 'hidden')
       .map((module) => module.id);
     expect(rows.find((row) => row.id === hiddenId)?.status).toBe('hidden');
-    expect(rows.filter((row) => row.status === 'hidden').map((row) => row.id)).toEqual(hiddenIds);
+    // The chart is sorted framework-then-title, the registry is in declaration order, so the two
+    // lists only agree as sets — with `binder` hidden, "Binder" now sorts before "Breeding".
+    expect(rows.filter((row) => row.status === 'hidden').map((row) => row.id).sort()).toEqual(
+      [...hiddenIds].sort()
+    );
     expect(summarizeAdminModuleChart(rows).hidden).toBe(hiddenIds.length);
   });
 

@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The herd screen's filter, sort and bulk-selection state in one place — the
- * search box, the filter tab, the sort order, the carrier filters and the ticked animals.
+ * search box, the status scope (Active or Archived), the filter tab, the sort order, the carrier
+ * filters and the ticked animals.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * IMP-526. One action-typed reducer for the seven pieces of list state that were separate
@@ -14,14 +15,19 @@
 import { useMemo, useReducer } from 'react';
 import { HerdCarrierFilterMode } from '../../domain/carrierGenetics';
 
+/** Which records the herd list is scoped to; the category tabs filter inside it. */
+export type HerdStatusFilter = 'Active' | 'Archived';
+
+/**
+ * The category tab: `all` means every type within the chosen status, so a click on the pressed
+ * category clears back to it.
+ */
 export type HerdFilterTab =
   | 'all'
   | 'Male'
   | 'Female'
   | 'Junior'
-  | 'Active'
   | 'ForSale'
-  | 'Archived'
   | 'Sample'
   | 'Withdrawal'
   | 'NeedsAttention'
@@ -37,6 +43,7 @@ export type HerdSortOption =
 
 export interface HerdFilterState {
   query: string;
+  statusFilter: HerdStatusFilter;
   filterKey: HerdFilterTab;
   sortBy: HerdSortOption;
   carrierFilterMode: HerdCarrierFilterMode;
@@ -49,6 +56,7 @@ type Setter<T> = (value: T | ((prev: T) => T)) => void;
 
 export type HerdFilterSetters = {
   setQuery: Setter<string>;
+  setStatusFilter: Setter<HerdStatusFilter>;
   setFilterKey: Setter<HerdFilterTab>;
   setSortBy: Setter<HerdSortOption>;
   setCarrierFilterMode: Setter<HerdCarrierFilterMode>;
@@ -59,6 +67,10 @@ export type HerdFilterSetters = {
 
 export type HerdFilterAction =
   | { type: 'query'; value: string | ((prev: string) => string) }
+  | {
+      type: 'statusFilter';
+      value: HerdStatusFilter | ((prev: HerdStatusFilter) => HerdStatusFilter);
+    }
   | { type: 'filterKey'; value: HerdFilterTab | ((prev: HerdFilterTab) => HerdFilterTab) }
   | { type: 'sortBy'; value: HerdSortOption | ((prev: HerdSortOption) => HerdSortOption) }
   | {
@@ -77,6 +89,8 @@ function herdFilterReducer(state: HerdFilterState, action: HerdFilterAction): He
   switch (action.type) {
     case 'query':
       return { ...state, query: resolve(state.query, action.value) };
+    case 'statusFilter':
+      return { ...state, statusFilter: resolve(state.statusFilter, action.value) };
     case 'filterKey':
       return { ...state, filterKey: resolve(state.filterKey, action.value) };
     case 'sortBy':
@@ -94,6 +108,7 @@ function herdFilterReducer(state: HerdFilterState, action: HerdFilterAction): He
 
 const INITIAL: HerdFilterState = {
   query: '',
+  statusFilter: 'Active',
   filterKey: 'all',
   sortBy: 'default',
   carrierFilterMode: 'all',
@@ -111,6 +126,7 @@ export function useHerdFilterState(defaultFilterKey: HerdFilterTab) {
   const setters = useMemo<HerdFilterSetters>(
     () => ({
       setQuery: (value) => dispatch({ type: 'query', value }),
+      setStatusFilter: (value) => dispatch({ type: 'statusFilter', value }),
       setFilterKey: (value) => dispatch({ type: 'filterKey', value }),
       setSortBy: (value) => dispatch({ type: 'sortBy', value }),
       setCarrierFilterMode: (value) => dispatch({ type: 'carrierFilterMode', value }),

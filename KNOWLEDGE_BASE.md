@@ -113,19 +113,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 588 TypeScript/TSX/CSS files, 215,108 lines.
-- **Tests:** 486 test files, 121,591 lines, run by Vitest.
+- **Source files:** 588 TypeScript/TSX/CSS files, 215,161 lines.
+- **Tests:** 486 test files, 121,702 lines, run by Vitest.
 - **Module split:** 588 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 517 content-specific modules.
 - **npm scripts:** 81 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 244 | 88,258 |
+| `src/components/` | 244 | 88,295 |
 | `src/domain/` | 127 | 62,537 |
 | `src/storage/` | 37 | 19,904 |
 | `src/hooks/` | 65 | 17,731 |
 | `src/engine/` | 37 | 12,112 |
-| `src/app/` | 39 | 4,546 |
+| `src/app/` | 39 | 4,562 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,627 |
@@ -221,10 +221,10 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 35 |
 | `breeding` | Breeding Lab | yes | active | `src/components/routes/breeding.tsx` | 43 |
 | `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 58 |
-| `feed` | Feed Ledger | no | active | `src/components/routes/feed.tsx` | 44 |
+| `feed` | Feed Ledger | no | hidden | `src/components/routes/feed.tsx` | 44 |
 | `economics` | Economics & 4-H Ledger | yes | active | `src/components/routes/economics.tsx` | 43 |
 | `crm` | Client CRM & Waitlist | no | active | `src/components/routes/crm.tsx` | 43 |
-| `reports` | Reports | yes | active | `src/components/routes/reports.tsx` | 35 |
+| `reports` | Reports | yes | hidden | `src/components/routes/reports.tsx` | 35 |
 | `memo` | Species Memo | yes | active | `src/components/routes/memo.tsx` | 31 |
 | `journal` | Personal Journal | yes | active | `src/components/routes/journal.tsx` | 37 |
 | `judge` | Judge's Notebook | no | active | `src/components/routes/judge.tsx` | 40 |

@@ -37,9 +37,14 @@ import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import type { StorageProtectionStatus } from '../../storage/storageProtection';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 
-const { HIDDEN_MODULES, mocks } = vi.hoisted(() => ({
+const { HIDDEN_MODULES, FORCED_ENABLED, mocks } = vi.hoisted(() => ({
   /** Modules this file treats as flipped to `hidden`; each case adds what it needs. */
   HIDDEN_MODULES: new Set<string>(['breeding']),
+  /**
+   * Ids this file keeps on even when the shipped switch is `hidden`, so a case can test the
+   * `active` direction of a module the release now leaves out (the binder, for one).
+   */
+  FORCED_ENABLED: new Set<string>(),
   mocks: { route: 'breeding', setRoute: vi.fn() },
 }));
 
@@ -50,8 +55,10 @@ vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
   return {
     ...actual,
-    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
-      HIDDEN_MODULES.has(id) ? false : actual.isModuleEnabled(config, id),
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) => {
+      if (FORCED_ENABLED.has(id)) return true;
+      return HIDDEN_MODULES.has(id) ? false : actual.isModuleEnabled(config, id);
+    },
   };
 });
 
@@ -360,8 +367,12 @@ describe('module gating — wiki / local library', () => {
   });
 
   it('keeps the species-page launcher while the module is active', () => {
+    // The shipped switch now leaves the library out, so this case forces it on to test the
+    // `active` direction rather than the default catalogue.
+    FORCED_ENABLED.add(HEALTH_MODULE_ID);
     renderHub();
     expect(screen.getAllByText(/health wikis/i).length).toBeGreaterThan(0);
+    FORCED_ENABLED.delete(HEALTH_MODULE_ID);
   });
 
   it('drops the animal-page launcher and keeps its neighbours', () => {
@@ -372,8 +383,10 @@ describe('module gating — wiki / local library', () => {
     cleanup();
 
     HIDDEN_MODULES.delete(HEALTH_MODULE_ID);
+    FORCED_ENABLED.add(HEALTH_MODULE_ID);
     renderHerd();
     expect(screen.getAllByText(/health wikis/i).length).toBeGreaterThan(0);
+    FORCED_ENABLED.delete(HEALTH_MODULE_ID);
   });
 
   it('drops both Settings entry points', () => {
@@ -384,8 +397,10 @@ describe('module gating — wiki / local library', () => {
     cleanup();
 
     HIDDEN_MODULES.delete(HEALTH_MODULE_ID);
+    FORCED_ENABLED.add(HEALTH_MODULE_ID);
     renderSettings();
     expect(screen.getByText('Health Library')).toBeTruthy();
+    FORCED_ENABLED.delete(HEALTH_MODULE_ID);
   });
 });
 
@@ -496,10 +511,12 @@ describe('module registry gating coverage', () => {
     cleanup();
 
     HIDDEN_MODULES.delete('binder');
+    FORCED_ENABLED.add('binder');
     renderHub();
     expect(
       screen.getByRole('button', { name: `Printable ${speciesProfile.name} Binder` })
     ).toBeTruthy();
     expect(screen.getAllByRole('button', { name: /^printable binder/i }).length).toBeGreaterThan(0);
+    FORCED_ENABLED.delete('binder');
   });
 });

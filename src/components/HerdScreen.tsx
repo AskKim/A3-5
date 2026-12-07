@@ -10,7 +10,8 @@
  * Strictly displays ONLY animals where `animal.species === activeData.speciesProfile.name`.
  * Features:
  * - Multi-select checkboxes + Bulk actions (Move to Archived, Restore to Active, Move Species, Delete)
- * - Live (N) counts on all 6 filter tabs (All, Males, Females, Juniors, Active, Archived)
+ * - A status dropdown (Active by default, or Archived) that scopes the list, with live (N) counts
+ *   on the category tabs inside it (Males, Females, Juniors, For Sale, and the alert tabs)
  * - Dedicated full-width Animal Page when inspecting/editing a specific animal
  * - Option to embed primary animal photo on printed .HTM / PDF pedigrees
  */
@@ -41,6 +42,7 @@ import {
 import React, { ComponentProps, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   HerdFilterTab,
+  HerdStatusFilter,
   HerdSortOption,
   useHerdFilterState,
 } from './herd/useHerdFilterState';
@@ -248,6 +250,8 @@ export function HerdScreen({
   const {
     query,
     setQuery,
+    statusFilter,
+    setStatusFilter,
     filterKey,
     setFilterKey,
     sortBy,
@@ -260,7 +264,7 @@ export function HerdScreen({
     setCheckedIds,
     confirmBatchDelete,
     setConfirmBatchDelete,
-  } = useHerdFilterState(sampleOnlyWorkspace ? 'Active' : 'all');
+  } = useHerdFilterState('all');
   const [migrationModalState, setMigrationModalState] = useState<{
     mode: 'single' | 'multi-select';
     animalIds: string[];
@@ -640,8 +644,8 @@ export function HerdScreen({
     needsAttentionCount,
     withdrawalCount,
   } = useMemo(
-    () => countHerdFilterTabCounts(animals, withdrawalByAnimalId),
-    [animals, withdrawalByAnimalId]
+    () => countHerdFilterTabCounts(animals, withdrawalByAnimalId, statusFilter),
+    [animals, withdrawalByAnimalId, statusFilter]
   );
 
   const speciesGeneticsSpec = useMemo(
@@ -666,6 +670,7 @@ export function HerdScreen({
       filterAndSortHerdAnimals({
         animals,
         query,
+        statusFilter,
         filterKey,
         sortBy,
         hasCarrierFilter,
@@ -678,6 +683,7 @@ export function HerdScreen({
     [
       animals,
       query,
+      statusFilter,
       filterKey,
       sortBy,
       hasCarrierFilter,
@@ -785,7 +791,7 @@ export function HerdScreen({
     estimateSize: 80,
     overscan: isConstrainedDevice ? 3 : 8,
     initialFallbackCount: isConstrainedDevice ? 20 : HERD_PAGE_SIZE,
-    resetKey: `${speciesProfile.name}::${filterKey}::${sortBy}::${query}::${carrierFilterMode}::${carrierTraitQuery}`,
+    resetKey: `${speciesProfile.name}::${statusFilter}::${filterKey}::${sortBy}::${query}::${carrierFilterMode}::${carrierTraitQuery}`,
   });
 
   const visibleAnimals = useMemo(
@@ -1129,17 +1135,27 @@ export function HerdScreen({
               </div>
 
               <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] overflow-x-auto scrollbar-hidden">
+                <label htmlFor="herd-status-select" className="sr-only">
+                  Herd status
+                </label>
+                <select
+                  id="herd-status-select"
+                  aria-label="Herd status"
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value as HerdStatusFilter)}
+                  className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-xs font-medium shrink-0 tabular-nums"
+                >
+                  <option value="Active">Active ({activeCount})</option>
+                  <option value="Archived">Archived ({archivedCount})</option>
+                </select>
                 {(
                   [
-                    ['all', `All (${animals.length})`],
                     ['Male', `${speciesProfile.maleLabel}s (${maleCount})`],
                     ['Female', `${speciesProfile.femaleLabel}s (${femaleCount})`],
                     ['Junior', `Juniors (${juniorCount})`],
-                    ['Active', `Active (${activeCount})`],
                     ...(forSaleCount > 0 || filterKey === 'ForSale'
                       ? ([['ForSale', `For Sale (${forSaleCount})`]] as const)
                       : []),
-                    ['Archived', `Archived (${archivedCount})`],
                     ...(speciesSampleRecordCount > 0 || filterKey === 'Sample'
                       ? ([['Sample', 'Sample']] as const)
                       : []),
@@ -1158,7 +1174,7 @@ export function HerdScreen({
                     key={key}
                     type="button"
                     aria-pressed={filterKey === key}
-                    onClick={() => setFilterKey(key)}
+                    onClick={() => setFilterKey(filterKey === key ? 'all' : key)}
                     className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                       filterKey === key
                         ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'

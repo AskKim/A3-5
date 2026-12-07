@@ -37,3 +37,7 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
   (they open an animal's record in the app), but nothing scans one or receives a herd; the feature is
   planned for `v0.1.0-alpha.4` (see `ROADMAP.md`).
 - OCR document scanning is not in this build (`ocr-parser` is switched off for now).
+- Reports is not in this build (`reports` is switched off for now).
+- Binder is not in this build (`binder` is switched off for now).
+- Feed tracking is not in this build (`feed` is switched off for now).
+- Local wiki & vet PDF library is not in this build (`healthReference` is switched off for now).
