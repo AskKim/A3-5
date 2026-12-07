@@ -143,7 +143,7 @@ import {
 import { computeAnimalShowSummary } from '../domain/showResults';
 import {
   buildDefaultBreederContactLine,
-  generateEvansPedigreeHtml,
+  generateFormalPedigreeHtml,
   generateThermalCageCardHtml,
   PedigreePrintOptions,
 } from '../domain/syncAndExports';
@@ -333,7 +333,7 @@ export function HerdScreen({
     showBreederLogo: true,
     colorPreset: 'classic_sage',
     borderStyle: 'classic_rule',
-    layoutPreset: 'evans_standard',
+    layoutPreset: 'classic_standard',
   });
   const [previewDoc, setPreviewDoc] = useState<{
     title: string;
@@ -949,7 +949,7 @@ export function HerdScreen({
       filename: `pedigree-${subject.tattoo || subject.id}.htm`,
       isPedigree: true,
       pedigreeSubject: subject,
-      html: generateEvansPedigreeHtml(
+      html: generateFormalPedigreeHtml(
         subject,
         allAnimals,
         speciesProfiles,
@@ -1341,7 +1341,7 @@ export function HerdScreen({
             familyPortraitPhotosByAnimalId,
             finishSampleAsk,
             generateBreederShowcaseHtml,
-            generateEvansPedigreeHtml,
+            generateFormalPedigreeHtml,
             generatePetBirthCertificateHtml,
             generateShareablePedigreeCardHtml,
             generateThermalCageCardHtml,

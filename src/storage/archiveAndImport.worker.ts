@@ -62,6 +62,7 @@ export type ArchiveWorkerRequest = (
         backupScope?: 'workspace' | 'species';
         backupReason?: SpeciesBackupReason;
         targetSpecies?: string;
+    includeBinders?: boolean;
       };
     }
   | {
@@ -73,6 +74,7 @@ export type ArchiveWorkerRequest = (
         backupScope?: 'workspace' | 'species';
         backupReason?: SpeciesBackupReason;
         targetSpecies?: string;
+    includeBinders?: boolean;
       };
     }
   | {

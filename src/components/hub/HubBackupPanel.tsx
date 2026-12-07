@@ -9,7 +9,7 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
-import { Archive, Database, Download, Eye, EyeOff, Images, Loader2, Lock, Settings, ShieldCheck } from 'lucide-react';
+import { Archive, Database, Download, Eye, EyeOff, FileSpreadsheet, Images, Loader2, Lock, Settings, ShieldCheck } from 'lucide-react';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import {
@@ -35,11 +35,14 @@ export interface HubBackupPanelProps {
   backupStatus: BackupStatusEvaluation | null;
   backupSyncStatus: BackupSyncStatus | null;
   backupVaultEnabled: boolean;
+  /** False when `binder-export` is hidden, so the complete archive button cannot promise binders. */
+  binderExportEnabled: boolean;
   baseId: string;
   cryptoSupported: boolean;
   encryptBackupExport: boolean;
   handleDownloadCompleteZip: (skipCaution?: boolean) => Promise<void>;
   handleDownloadDatabaseOnlyBackup: () => Promise<void>;
+  handleDownloadRecordsCsv: () => Promise<void>;
   handleDownloadPhotosOnlyZip: (skipCaution?: boolean) => Promise<void>;
   handleDownloadSqlite: () => Promise<void>;
   handleDownloadTimestampedFullBackup: () => Promise<void>;
@@ -71,7 +74,7 @@ export interface HubBackupPanelProps {
   showBackupExportPassphrase: boolean;
   showBackupSection: boolean;
   sqliteExportLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
-  zipExportBusy: "complete" | "json" | "json-light" | "photos" | null;
+  zipExportBusy: "complete" | "json" | "json-light" | "photos" | "csv" | null;
   onDeleteRollingBackup?: (key: string) => Promise<void>;
   onDownloadOpfsVaultBackup?: (key: string) => Promise<void>;
 }
@@ -89,11 +92,13 @@ export function HubBackupPanel({
   backupStatus,
   backupSyncStatus,
   backupVaultEnabled,
+  binderExportEnabled,
   baseId,
   cryptoSupported,
   encryptBackupExport,
   handleDownloadCompleteZip,
   handleDownloadDatabaseOnlyBackup,
+  handleDownloadRecordsCsv,
   handleDownloadPhotosOnlyZip,
   handleDownloadSqlite,
   handleDownloadTimestampedFullBackup,
@@ -146,8 +151,9 @@ export function HubBackupPanel({
           System Backup
         </h2>
         <p className="text-xs text-[var(--workspace-muted)]">
-          Download self-contained system archives (.ZIP, .JSON, or raw .SQLITE) and manage
-          redundant local snapshots across OPFS, IndexedDB, and connected backup folders.
+          Download self-contained system archives (.ZIP, .JSON, .CSV, or raw .SQLITE) and manage
+          redundant local snapshots across OPFS, IndexedDB, and connected backup folders. Only the
+          .JSON and .ZIP archives can be restored; the .CSV is the same records in a spreadsheet.
         </p>
       </div>
       <ShieldCheck className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
@@ -271,14 +277,20 @@ export function HubBackupPanel({
           disabled={zipExportBusy !== null || archiveExportLock.isSubmitting}
           aria-busy={zipExportBusy === 'complete'}
           onClick={() => void handleDownloadCompleteZip()}
-          title="Includes database JSON, organized animal photos, and printable Binder .HTM per species"
+          title={
+            binderExportEnabled
+              ? 'Includes database JSON, records CSV, organized animal photos, and printable Binder .HTM per species'
+              : 'Includes database JSON, records CSV, and organized animal photos (Printable Binders are switched off)'
+          }
           className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
         >
           <Archive className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>
             {zipExportBusy === 'complete'
               ? 'Building Archive (.ZIP)...'
-              : 'Complete Archive + Binders (.ZIP)'}
+              : binderExportEnabled
+              ? 'Complete Archive + Binders (.ZIP)'
+              : 'Complete Archive (.ZIP)'}
           </span>
         </button>
 
@@ -310,6 +322,22 @@ export function HubBackupPanel({
             {zipExportBusy === 'json-light'
               ? 'Preparing Records (.JSON)...'
               : 'Database Only (.JSON, Skip Photos)'}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          disabled={zipExportBusy !== null || archiveExportLock.isSubmitting}
+          aria-busy={zipExportBusy === 'csv'}
+          onClick={() => void handleDownloadRecordsCsv()}
+          title="The herd roster as a UTF-8 CSV for Excel, Sheets or LibreOffice — readable anywhere, not restorable; restore from .JSON or .ZIP"
+          className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
+        >
+          <FileSpreadsheet className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+          <span>
+            {zipExportBusy === 'csv'
+              ? 'Preparing Records (.CSV)...'
+              : 'Herd Records Spreadsheet (.CSV)'}
           </span>
         </button>
 

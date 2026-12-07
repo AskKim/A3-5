@@ -117,6 +117,13 @@ describe('backupArchive — species-scoped and streamed archives', () => {
     const entries = Object.keys(unzipSync(archive.bytes));
     expect(entries).toContain('binder/rabbit-binder.htm');
     expect(entries).toContain('pedigree-backup.json');
+    // A records spreadsheet rides along, readable without this app or a restore step.
+    expect(entries).toContain('records/animals.csv');
+    const csv = strFromU8(unzipSync(archive.bytes)['records/animals.csv']);
+    expect(csv).toContain('Species,Tattoo_ID,Name');
+    const csvRows = csv.replace(/^\uFEFF/, '').split('\r\n').filter(Boolean);
+    expect(csvRows.length - 1).toBe(archive.animalCount);
+    expect(csvRows.slice(1).every((row) => row.startsWith('Rabbit,'))).toBe(true);
     expect(entries.some((entry) => /^binder\//.test(entry) && /sheep|goat/i.test(entry))).toBe(
       false
     );
@@ -165,6 +172,20 @@ describe('backupArchive — species-scoped and streamed archives', () => {
     expect(backupJson).toContain('"targetSpecies": "Sheep"');
     expect(backupJson).toContain('"backupReason": "pre-remove-species"');
     expect(Object.keys(entries)).toContain('binder/sheep-binder.htm');
+  });
+
+  it('leaves the binder out and stops claiming one when the binder exporter is switched off', () => {
+    const snapshot = makeCompactSampleSnapshot();
+    const archive = buildCompleteBackupZipArchive(snapshot, 'Rabbit', { includeBinders: false });
+
+    const entries = unzipSync(archive.bytes);
+    expect(archive.binderCount).toBe(0);
+    expect(Object.keys(entries).some((entry) => entry.startsWith('binder/'))).toBe(false);
+    const readme = strFromU8(entries['README.txt']);
+    expect(readme).toContain('records/animals.csv');
+    expect(readme).not.toContain('binder/*.htm');
+    // The records themselves are unchanged; only the human-readable book is gone.
+    expect(Object.keys(entries)).toContain('pedigree-backup.json');
   });
 
   it('streams a species-scoped archive whose chunks reassemble into the same backup', async () => {

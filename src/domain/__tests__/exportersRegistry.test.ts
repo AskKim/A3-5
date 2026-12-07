@@ -43,7 +43,7 @@ describe('exporters/registry — extensible non-native format exporters', () => 
     );
   });
 
-  it('executes CSV, Evans .HTM, Breeder Showcase .HTML, Binder .HTM, Report DTO .JSON, .ICS, HerdBoss .ZIP, and Registry Worksheet .CSV in pure TS', () => {
+  it('executes CSV, formal .HTM, Breeder Showcase .HTML, Binder .HTM, Report DTO .JSON, .ICS, HerdBoss .ZIP, and Registry Worksheet .CSV in pure TS', () => {
     const snapshot = buildFullPredefinedSampleSnapshot();
     const rabbit = snapshot.animals.find((a) => a.species === 'Rabbit')!;
 
@@ -55,15 +55,15 @@ describe('exporters/registry — extensible non-native format exporters', () => 
     expect(csv.content.charCodeAt(0)).toBe(0xfeff);
     expect(csv.recordCount).toBeGreaterThan(0);
 
-    const evans = runExternalExporter('evans-htm', {
+    const formalPedigree = runExternalExporter('formal-pedigree-htm', {
       snapshot,
       speciesName: 'Rabbit',
       animalId: rabbit.id,
       generations: 8,
     });
-    expect(evans.filename.endsWith('.htm')).toBe(true);
-    expect(evans.content).toContain(rabbit.name);
-    expect(evans.content).toContain('8-Generation');
+    expect(formalPedigree.filename.endsWith('.htm')).toBe(true);
+    expect(formalPedigree.content).toContain(rabbit.name);
+    expect(formalPedigree.content).toContain('8-Generation');
 
     const card = runExternalExporter('shareable-pedigree-card', {
       snapshot,

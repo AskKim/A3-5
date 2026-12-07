@@ -34,7 +34,7 @@ export type PedigreeBorderStyleId =
   | 'minimal_lines';
 
 export type PedigreeLayoutPresetId =
-  | 'evans_standard'
+  | 'classic_standard'
   | 'show_certificate'
   | 'compact_ledger'
   | 'family_portrait'
@@ -172,9 +172,9 @@ export const PEDIGREE_BORDER_STYLES: readonly PedigreeBorderStyleSpec[] = [
 
 export const PEDIGREE_LAYOUT_PRESETS: readonly PedigreeLayoutPresetSpec[] = [
   {
-    id: 'evans_standard',
-    label: 'Evans Classic',
-    description: 'Standard Evans-style header, subject summary strip, and full rowspan matrix.',
+    id: 'classic_standard',
+    label: 'Classic Full Tree',
+    description: 'Classic full-width header, subject summary strip, and full rowspan matrix.',
   },
   {
     id: 'show_certificate',
@@ -200,12 +200,12 @@ export const PEDIGREE_LAYOUT_PRESETS: readonly PedigreeLayoutPresetSpec[] = [
 
 export const PEDIGREE_QUICK_STYLE_PRESETS: readonly PedigreeQuickPresetSpec[] = [
   {
-    id: 'evans-classic',
-    label: 'Evans Classic',
-    description: 'Sage · Classic Rule · Evans Layout',
+    id: 'classic-full',
+    label: 'Classic Full Tree',
+    description: 'Sage · Classic Rule · Classic Layout',
     colorPreset: 'classic_sage',
     borderStyle: 'classic_rule',
-    layoutPreset: 'evans_standard',
+    layoutPreset: 'classic_standard',
   },
   {
     id: 'grand-champion',
@@ -301,7 +301,7 @@ function normalizeBorderStyleId(raw: unknown): PedigreeBorderStyleId {
 
 function normalizeLayoutPresetId(raw: unknown): PedigreeLayoutPresetId {
   if (
-    raw === 'evans_standard' ||
+    raw === 'classic_standard' ||
     raw === 'show_certificate' ||
     raw === 'compact_ledger' ||
     raw === 'family_portrait' ||
@@ -309,7 +309,7 @@ function normalizeLayoutPresetId(raw: unknown): PedigreeLayoutPresetId {
   ) {
     return raw;
   }
-  return 'evans_standard';
+  return 'classic_standard';
 }
 
 export function resolvePedigreePrintTheme(

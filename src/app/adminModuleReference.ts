@@ -263,7 +263,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     id: 'pedigree-print',
     title: 'Formal pedigree certificate',
     summary:
-      'Writes the formal multi-generation pedigree as .HTM for browser print or PDF — the same document the pedigree screen previews and prints. “Evans Classic” is only one layout preset of it, not a file format or another app’s file.',
+      'Writes the formal multi-generation pedigree as .HTM for browser print or PDF — the same document the pedigree screen previews and prints. “Classic Full Tree” is only one layout preset of it, not a file format or another app’s file.',
     suite: 'src/domain/__tests__/exportersRegistry.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',

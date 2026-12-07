@@ -94,6 +94,16 @@ export function ExportersSection({
   resolvedBinderSpecies,
   handleRunExporter,
 }: ExportersSectionProps) {
+  // The scope bar is shared by every format, so a control that only one format reads is shown only
+  // while that format's card is here: a hidden module must not leave a depth or binder toggle behind
+  // that promises an export the hub no longer offers.
+  const hasPedigreeDepth = exporters.some(
+    (exp) =>
+      exp.id === 'formal-pedigree-htm' ||
+      exp.id === 'shareable-pedigree-card' ||
+      exp.id === 'binder-htm'
+  );
+  const hasBinder = exporters.some((exp) => exp.id === 'binder-htm');
   return (
       <section
         id="hub-section-exporters"
@@ -109,9 +119,9 @@ export function ExportersSection({
               Exporters (Non-Native Formats)
             </h2>
             <p className="text-xs text-[var(--workspace-muted)]">
-              Generate spreadsheets, formal pedigree certificates, printable herd binders,
-              normalized report DTOs, and iCalendar task feeds. New external format schemas
-              plug directly into the exporter registry.
+              Generate the open formats listed below; each card names the file it writes. A
+              format whose module is switched off leaves this list entirely rather than leaving
+              a button for a file the app no longer builds.
             </p>
           </div>
           <FileSpreadsheet className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
@@ -144,41 +154,45 @@ export function ExportersSection({
             </select>
           </div>
 
-          <div>
-            <label
-              htmlFor={`${baseId}-exporter-pedigree-depth`}
-              className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
-            >
-              Pedigree Depth (Evans .HTM &amp; Binder)
-            </label>
-            <select
-              id={`${baseId}-exporter-pedigree-depth`}
-              value={exporterGenerations}
-              onChange={(e) =>
-                setExporterGenerations(normalizePedigreeGenerationDepth(Number(e.target.value), 3))
-              }
-              className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium"
-            >
-              <option value={3}>3 Generations (Standard 1-Page)</option>
-              <option value={4}>4 Generations</option>
-              <option value={5}>5 Generations (Compact)</option>
-              <option value={6}>6 Generations (Dense Archival)</option>
-              <option value={7}>7 Generations (Evans .HTM / Share Card)</option>
-              <option value={8}>8 Generations (Full Deep Ancestry)</option>
-            </select>
-          </div>
+          {hasPedigreeDepth && (
+            <div>
+              <label
+                htmlFor={`${baseId}-exporter-pedigree-depth`}
+                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+              >
+                Pedigree Depth{hasBinder ? ' (Formal Pedigree & Binder)' : ''}
+              </label>
+              <select
+                id={`${baseId}-exporter-pedigree-depth`}
+                value={exporterGenerations}
+                onChange={(e) =>
+                  setExporterGenerations(normalizePedigreeGenerationDepth(Number(e.target.value), 3))
+                }
+                className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium"
+              >
+                <option value={3}>3 Generations (Standard 1-Page)</option>
+                <option value={4}>4 Generations</option>
+                <option value={5}>5 Generations (Compact)</option>
+                <option value={6}>6 Generations (Dense Archival)</option>
+                <option value={7}>7 Generations (Formal Pedigree / Share Card)</option>
+                <option value={8}>8 Generations (Full Deep Ancestry)</option>
+              </select>
+            </div>
+          )}
 
-          <div className="flex items-end">
-            <label className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] flex items-center gap-2 cursor-pointer text-xs">
-              <input
-                type="checkbox"
-                checked={binderIncludeArchived}
-                onChange={(e) => setBinderIncludeArchived(e.target.checked)}
-                className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
-              />
-              <span>Include archived / sold in Binder</span>
-            </label>
-          </div>
+          {hasBinder && (
+            <div className="flex items-end">
+              <label className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] flex items-center gap-2 cursor-pointer text-xs">
+                <input
+                  type="checkbox"
+                  checked={binderIncludeArchived}
+                  onChange={(e) => setBinderIncludeArchived(e.target.checked)}
+                  className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                />
+                <span>Include archived / sold in Binder</span>
+              </label>
+            </div>
+          )}
         </div>
 
         {exporterError && (
@@ -261,13 +275,13 @@ export function ExportersSection({
                   {isSingleAnimal && (
                     <div className="pt-1">
                       <label
-                        htmlFor={`${baseId}-evans-animal-select`}
+                        htmlFor={`${baseId}-pedigree-animal-select`}
                         className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
                       >
                         Subject Animal
                       </label>
                       <select
-                        id={`${baseId}-evans-animal-select`}
+                        id={`${baseId}-pedigree-animal-select`}
                         value={exporterAnimalId}
                         onChange={(e) => setExporterAnimalId(e.target.value)}
                         disabled={scopedExporterAnimals.length === 0}

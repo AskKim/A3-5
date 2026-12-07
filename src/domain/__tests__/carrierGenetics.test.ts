@@ -16,7 +16,7 @@ import { getPlatformImporterById } from '../importers/registry';
 import { buildSpeciesHerdMap } from '../pedigreeCalculator';
 import {
   exportWorkspaceBackupJson,
-  generateEvansPedigreeHtml,
+  generateFormalPedigreeHtml,
   parseWorkspaceBackupJson,
 } from '../syncAndExports';
 import {
@@ -199,7 +199,7 @@ describe('carrierGenetics & pedigree disclosure outputs', () => {
       suspectedCarrierOf: ['REW (cc)'],
     });
 
-    const html3 = generateEvansPedigreeHtml(kit, [kit, sire, grandsire], profiles, settings, 3);
+    const html3 = generateFormalPedigreeHtml(kit, [kit, sire, grandsire], profiles, settings, 3);
     expect(html3).toContain('Suspected: REW (cc)');
     expect(html3).toContain('Lineage Potential: Dilute (dd) (Sire), Satin Coat (Sire)');
     expect(html3).toContain('Confirmed: Dilute (dd) · Suspected: Satin Coat');
@@ -207,7 +207,7 @@ describe('carrierGenetics & pedigree disclosure outputs', () => {
     expect(html3).toContain('High');
 
     // Even in compact 6-gen mode, ancestor carrier disclosures remain visible
-    const html6 = generateEvansPedigreeHtml(kit, [kit, sire, grandsire], profiles, settings, 6);
+    const html6 = generateFormalPedigreeHtml(kit, [kit, sire, grandsire], profiles, settings, 6);
     expect(html6).toContain('Suspected: REW (cc)');
     expect(html6).toContain('Conf: Dilute (dd)');
     expect(html6).toContain('Susp: Satin Coat');

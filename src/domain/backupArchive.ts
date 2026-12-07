@@ -23,6 +23,7 @@ import {
   Zippable,
 } from 'fflate';
 import { generateSpeciesBinderHtml } from './binder';
+import { exportAnimalsCsv } from './csvExport';
 import {
   base64ToBytesPure,
   binaryToDataUrl,
@@ -375,6 +376,8 @@ export function buildCompleteBackupZipFiles(
     backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
+    /** False when the binder module is switched off, so the archive does not promise one. */
+    includeBinders?: boolean;
   }
 ): {
   zipFiles: Zippable;
@@ -446,8 +449,10 @@ export function buildCompleteBackupZipFiles(
         animalPhotos: [],
       };
 
+  // `includeBinders` is a choice for this archive, not part of the backup's own metadata.
+  const { includeBinders = true, ...backupMeta } = extraMeta ?? {};
   const resolvedMeta = extraMeta
-    ? extraMeta
+    ? backupMeta
     : filterSpecies
     ? {
         backupScope: 'species' as const,
@@ -458,6 +463,20 @@ export function buildCompleteBackupZipFiles(
 
   const mainJsonText = exportWorkspaceBackupJson(scopedSnapshot, resolvedMeta);
   zipFiles['pedigree-backup.json'] = [strToU8(mainJsonText), { level: 6 }];
+
+  // The same records in a spreadsheet anyone can open without this app or a restore step.
+  zipFiles['records/animals.csv'] = [
+    strToU8(
+      exportAnimalsCsv(
+        scopedSnapshot.animals,
+        scopedSnapshot.speciesProfiles,
+        scopedSnapshot.settings,
+        filterSpecies,
+        snapshot.animalPhotos ?? []
+      )
+    ),
+    { level: 6 },
+  ];
 
   // Always auto-include human-readable Printable Binder (.HTM) per species
   // with ALL records (including archived/sold/deceased), photos, and all dossier sections.
@@ -486,7 +505,7 @@ export function buildCompleteBackupZipFiles(
 
   let binderCount = 0;
   const usedBinderPaths = new Set<string>();
-  for (const spName of targetSpeciesNames) {
+  for (const spName of includeBinders ? targetSpeciesNames : []) {
     const spSlug = sanitizePathSegment(spName.toLowerCase(), 'species');
     let binderPath = `binder/${spSlug}-binder.htm`;
     let suffix = 2;
@@ -537,7 +556,12 @@ export function buildCompleteBackupZipFiles(
         '',
         'Contents:',
         '- pedigree-backup.json: Complete herd, lineage, breeding, chore, care log, and species memo pad database.',
-        '- binder/*.htm: Complete human-readable Printable Binder per species (pedigrees, health, litters, shows, kinship, photos, and signature page).',
+        '- records/animals.csv: The herd roster as a spreadsheet (UTF-8 CSV), readable without this app.',
+        ...(binderCount > 0
+          ? [
+              '- binder/*.htm: Complete human-readable Printable Binder per species (pedigrees, health, litters, shows, kinship, photos, and signature page).',
+            ]
+          : []),
         '- photos/: Standard viewable image files organized by species and animal.',
         '- photos/manifest.json: Index linking every image file to its animal UUID, tattoo, cover flag, and caption.',
         '',
@@ -566,6 +590,7 @@ export function buildCompleteBackupZipArchive(
     backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
+    includeBinders?: boolean;
   }
 ): BackupArchiveBuildResult {
   const { zipFiles, photoCount, animalCount, binderCount, totalImageBinaryBytes, skippedPhotoCount } =
@@ -846,6 +871,8 @@ export async function streamCompleteBackupZipArchive(
     backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
+    /** False when the binder module is switched off, so the archive does not promise one. */
+    includeBinders?: boolean;
   }
 ): Promise<StreamingZipArchiveSummary> {
   const { zip, flushChunks, getTotalZipBytes } = createStreamingZipDriver(onChunk);
@@ -915,8 +942,10 @@ export async function streamCompleteBackupZipArchive(
           animalPhotos: [],
         };
 
+    // `includeBinders` is a choice for this archive, not part of the backup's own metadata.
+    const { includeBinders = true, ...backupMeta } = extraMeta ?? {};
     const resolvedMeta = extraMeta
-      ? extraMeta
+      ? backupMeta
       : filterSpecies
       ? {
           backupScope: 'species' as const,
@@ -929,6 +958,20 @@ export async function streamCompleteBackupZipArchive(
       zip,
       'pedigree-backup.json',
       generateWorkspaceBackupJsonChunks(scopedSnapshot, resolvedMeta),
+      flushChunks
+    );
+
+    // The same records in a spreadsheet anyone can open without this app or a restore step.
+    await pushTextToZipDeflate(
+      zip,
+      'records/animals.csv',
+      exportAnimalsCsv(
+        scopedSnapshot.animals,
+        scopedSnapshot.speciesProfiles,
+        scopedSnapshot.settings,
+        filterSpecies,
+        snapshot.animalPhotos ?? []
+      ),
       flushChunks
     );
 
@@ -959,7 +1002,7 @@ export async function streamCompleteBackupZipArchive(
 
     let binderCount = 0;
     const usedBinderPaths = new Set<string>();
-    for (const spName of targetSpeciesNames) {
+    for (const spName of includeBinders ? targetSpeciesNames : []) {
       const spSlug = sanitizePathSegment(spName.toLowerCase(), 'species');
       let binderPath = `binder/${spSlug}-binder.htm`;
       let suffix = 2;
@@ -997,7 +1040,12 @@ export async function streamCompleteBackupZipArchive(
       '',
       'Contents:',
       '- pedigree-backup.json: Complete herd, lineage, breeding, chore, care log, and species memo pad database.',
-      '- binder/*.htm: Complete human-readable Printable Binder per species (pedigrees, health, litters, shows, kinship, photos, and signature page).',
+      '- records/animals.csv: The herd roster as a spreadsheet (UTF-8 CSV), readable without this app.',
+      ...(binderCount > 0
+        ? [
+            '- binder/*.htm: Complete human-readable Printable Binder per species (pedigrees, health, litters, shows, kinship, photos, and signature page).',
+          ]
+        : []),
       '- photos/: Standard viewable image files organized by species and animal.',
       '- photos/manifest.json: Index linking every image file to its animal UUID, tattoo, cover flag, and caption.',
       '',

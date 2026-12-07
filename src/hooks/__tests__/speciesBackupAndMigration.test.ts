@@ -24,6 +24,7 @@ vi.mock('../../storage/offThreadWorkerClient', async (importOriginal) => {
       blob: null,
       animalCount: 3,
       photoCount: 2,
+      binderCount: 1,
     })),
   };
 });
@@ -120,7 +121,12 @@ describe('exportTimestampedSpeciesBackupAction', () => {
     expect(buildCompleteBackupZipToOpfsTmpOffThread).toHaveBeenCalledWith(
       h.deps.snapshot,
       'Rabbit',
-      { backupScope: 'species', backupReason: 'manual', targetSpecies: 'Rabbit' }
+      {
+        backupScope: 'species',
+        backupReason: 'manual',
+        targetSpecies: 'Rabbit',
+        includeBinders: true,
+      }
     );
     expect(downloadTempOpfsExport).toHaveBeenCalledWith(
       'herd-Rabbit-manual.zip',
@@ -129,7 +135,7 @@ describe('exportTimestampedSpeciesBackupAction', () => {
     );
     expect(h.recordBackupExport).toHaveBeenCalledWith('zip', 'herd-Rabbit-manual.zip');
     expect(h.notify).toHaveBeenCalledWith(
-      'Saved Rabbit backup archive: herd-Rabbit-manual.zip (3 animals, 2 photos, Printable Binder included)'
+      'Saved Rabbit backup archive: herd-Rabbit-manual.zip (3 animals, 2 photos, records CSV, Printable Binder included)'
     );
   });
 });

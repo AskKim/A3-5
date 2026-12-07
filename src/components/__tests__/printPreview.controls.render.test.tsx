@@ -292,7 +292,7 @@ describe('PrintPreviewModal option rails', () => {
       'Pedigree layout preset'
     ) as HTMLSelectElement;
     const altLayout =
-      PEDIGREE_LAYOUT_PRESETS.find((layout) => layout.id !== 'evans_standard') ??
+      PEDIGREE_LAYOUT_PRESETS.find((layout) => layout.id !== 'classic_standard') ??
       PEDIGREE_LAYOUT_PRESETS[0];
     fireEvent.change(layoutSelect, { target: { value: altLayout.id } });
     expect(layoutSelect.value).toBe(altLayout.id);

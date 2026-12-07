@@ -13,7 +13,7 @@
  *    pre-upgrade verification, and downloadable full/records-only archives (.ZIP/.JSON/.SQLITE).
  * 2. Imports — Native system restore/merge and zero-cloud peer delta sync first,
  *    followed by external format importers (HerdBoss, Evans .HTM, CSV, JSON).
- * 3. Exporters — Extensible registry of non-native format exporters (.CSV, Evans .HTM,
+ * 3. Exporters — Extensible registry of non-native format exporters (.CSV, formal pedigree .HTM,
  *    Printable Binder .HTM, Normalized Report DTO .JSON, .ICS Calendar) ready
  *    for future external platform schemas.
  */
@@ -95,7 +95,7 @@ const EXPORTER_MODULE_IDS: Readonly<Record<string, string>> = Object.freeze({
   'clean-csv': 'csv-exporter',
   'registry-worksheet-csv': 'csv-exporter',
   'herdboss-transfer-bundle': 'herdboss',
-  'evans-htm': 'pedigree-print',
+  'formal-pedigree-htm': 'pedigree-print',
   'shareable-pedigree-card': 'pedigree-cards',
   'breeder-showcase-html': 'pedigree-cards',
   'binder-htm': 'binder-export',
@@ -244,7 +244,7 @@ export function ImportExportHubScreen({
   const [backupExportPassphrase, setBackupExportPassphrase] = useState('');
   const [showBackupExportPassphrase, setShowBackupExportPassphrase] = useState(false);
   const [zipExportBusy, setZipExportBusy] = useState<
-    'complete' | 'photos' | 'json' | 'json-light' | null
+    'complete' | 'photos' | 'json' | 'json-light' | 'csv' | null
   >(null);
   const [pendingHeavyZipExport, setPendingHeavyZipExport] = useState<'complete' | 'photos' | null>(
     null
@@ -323,6 +323,9 @@ export function ImportExportHubScreen({
   const deltaImportRef = useRef<HTMLInputElement | null>(null);
 
   const settings = snapshot.settings;
+  // The complete archive writes one Printable Binder per species, so it may only promise one while
+  // the binder exporter is switched on. Read here because the backup handlers are built below.
+  const binderExportEnabled = isAppRouteEnabled('binder-export');
   const allPhotos = snapshot.animalPhotos ?? [];
   const totalStoredPhotoBytes = useMemo(
     () => allPhotos.reduce((acc, p) => acc + p.storedBytes, 0),
@@ -393,6 +396,7 @@ export function ImportExportHubScreen({
   // =========================================================================
 
   const {
+    handleDownloadRecordsCsv,
     handleDownloadTimestampedFullBackup,
     handleDownloadDatabaseOnlyBackup,
     handleDownloadCompleteZip,
@@ -410,6 +414,7 @@ export function ImportExportHubScreen({
     backupExportPassphrase,
     encryptBackupExport,
     heavyZipGate,
+    includeBinders: binderExportEnabled,
     pendingRestoreInspection,
     pendingRestorePassphrasePrompt,
     restoreCommitLock,
@@ -615,6 +620,8 @@ export function ImportExportHubScreen({
           baseId,
           cryptoSupported,
           encryptBackupExport,
+          binderExportEnabled,
+          handleDownloadRecordsCsv,
           handleDownloadCompleteZip,
           handleDownloadDatabaseOnlyBackup,
           handleDownloadPhotosOnlyZip,
