@@ -1327,10 +1327,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 39 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 40 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-07 | The owner's working context — a coding novice on an Android phone, by voice-to-text and swipe typing, on a small screen — is one compact bullet at the top of `AGENTS.md` §1, and a homophone such as `main`/`Maine` or `sync`/`sink` is speech input, never a rename, branch or feature. |
 | 2026-12-07 | The engine/content split divides code by protocol versus meaning, never by read versus write: a stateless transport, format reader or writer stays in the engine even when it writes, while interpretation, task mapping, payload builders, user settings and persistence stay in Pedigree and reach the engine through a contract. |
 | 2026-12-07 | The incremental OPFS SQLite driver is `opfs-sahpool` behind a capability probe, never a COOP/COEP workaround, and the existing whole-image `sql.js` writer stays the supported path whenever that probe fails; browser floor stays ES2018. |
 | 2026-12-07 | Admin keeps exactly one module door, which opens the Hide Module Helper page; that page — the `modules` route — holds both halves of module hiding as two independent disclosures that start closed. |
@@ -1342,7 +1343,6 @@ usually a scar.
 | 2026-12-04 | The handoff protocol and the carrier files keep the pins that verify:agent-config does not already check: pushback, owner-only releases and tags, the sync-by-merge wording, the PLAN opener block and the runner-specific Freebuff paragraphs. |
 | 2026-12-04 | Each PreFlight audit prompt keeps its section headings and verdict vocabulary, and its report template keeps Unresolved plus the machine-readable severity and attribution lines. |
 | 2026-12-04 | The PreFlight launcher keeps its phase markers and manifest coverage, and the release runner refuses a release while a PreFlight wart is still open. |
-| 2026-12-04 | The backlog start and resume prompts and the error-log prompt keep their protection flag, their handoff scan rules and their decision-ledger pointer, and MISSION_GOALS keeps its self-solve and claim entry points. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

@@ -16,6 +16,7 @@ Import with no feature edits: read `prompts/master_system_prompt.md` first, then
 
 ## 1. System Rules Directive & Canonical References
 
+- **Owner:** coding novice; Android phone, voice-to-text and swipe typing, small screen, weak eyes. Explain syntax and names where they decide the outcome, name the thing described, do file/git/build steps yourself, ask in a word or a choice; `Maine`/`main`, `sink`/`sync`, etc. are speech artifacts, never a rename, branch or feature.
 - **Start Here (Read Cheap, Read Once):** `docs/agent/AGENT_READING_MAP.md` is the one-screen map of what to read on a coding task, in what order, what to skip, and where each rule lives — read it before scanning this repository.
 - **Canonical Rules: `AGENTS.md`.** This file is canonical and is the one most tools auto-load; every platform copy names it as its source, and when a copy and this file disagree, `AGENTS.md` wins and the copy is the bug. `prompts/master_system_prompt.md` remains the protected core prompt — do not delete, move, or edit it without explicit confirmation from the user — and is binding where it is read.
 - **Freebuff-Specific Rules:** the runner's own rules — one-line verify verdict, five-minute shell, sandbox reset, single Cloud browser — live in [`FREEBUFF.md`](FREEBUFF.md) beside this file; read it with the three binding documents.
@@ -151,7 +152,9 @@ there — condensed, current, and paste-ready as the chat name.
 - **Condense rather than scramble:** a commit SHA appears only when it is the only useful fact
   (`STATUS: APK fix pushed (b4c6027)`).
 - **Omit it only where the other status lines are omitted** — import-only fast-boot (§0), read-only
-  Q&A, inline completions, and handoff-only requests.
+  Q&A, inline completions, and handoff-only requests. On a read-only Q&A round that means all of it:
+  no `ALIGNED`, no clock line, no `PLANS:`, no `EXISTING INCOMPLETE:`, no `STATUS:` — not a shorter
+  version of the block.
 
 ---
 
@@ -208,7 +211,7 @@ answer is never mistaken for a finished job.
   stale tree; a block with red gates is fixed or reverted, never landed to be fixed later.
 - **Merge Train serializes landings:** `.githooks/pre-push` blocks direct pushes to `main` and conflict markers locally; `npm run land` enqueues `queue-<ts>-<sha>` for `.github/workflows/land-queue.yml`, which merges onto `main`, rebuilds renders and runs `verify:gates` (quarantining failures to `failed-*`). Rule: [`docs/agent/LANDING_WINDOW.md`](docs/agent/LANDING_WINDOW.md).
 - **Check and clean up the landing:** `git fetch origin main` and confirm the run's SHA is in `origin/main` before reporting it; delete a branch pushed only to land once its commits are on `main`, stop the dev server you started, remove `/tmp` scratch, and never delete a branch whose commits are not on `main` or that is live/release. Detail: [`docs/agent/RULE_DETAILS.md`](docs/agent/RULE_DETAILS.md).
-- **Omit it only where the other status lines are omitted** (§7, §0).
+- **Omit it only where the other status lines are omitted** (§7, §0). On a read-only Q&A round the opener block and this line are both dropped: answer and stop.
 
 ---
 
