@@ -23,7 +23,6 @@ afterEach(cleanup);
 
 function renderReference() {
   render(<ModuleReferenceScreen />);
-  return undefined;
 }
 
 describe('ModuleReferenceScreen', () => {
