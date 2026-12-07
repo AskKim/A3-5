@@ -6,12 +6,9 @@ Before reading code, answering questions, or proposing edits, run `npm run rules
 
 ## 1. Verification is one verdict line, never a gate list
 
-A checklist of the gate row costs the owner more than the change it describes. When a task ran checks, the reply carries one line: `Verified: PASS`, or `Verified: FAIL — <the one check that failed>`.
+The report is `Verified: PASS`, or `Verified: FAIL — <the one check that failed>`, and nothing else: no gate names, command lines, test counts, timings or run order, and a number only when it changes a decision. A failure is quoted by its first failing line, and a check that could not run is named as not run.
 
-- No gate names, no command lines, no test counts, no timings, no run order, and no "then I ran X".
-- A number appears only when it changes a decision — a moved bundle budget, a coverage figure — and then it appears alone.
-- A failure is quoted by its first failing line, never summarised into silence; a check that could not run is named as not run, never folded into a pass.
-- The rule covers a half too: `npm run verify` is two commands, and each half names the half it did not run, so a green `verify:gates` is reported as exactly the half it is.
+The rule is `AGENTS.md` §5.3. Here it also covers a half: `npm run verify` is two commands, so each half names the half it did not run, and a green `verify:gates` is reported as exactly the half it is.
 
 ## 2. The shell is one five-minute command, with no background mode
 
