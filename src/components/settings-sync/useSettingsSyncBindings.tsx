@@ -121,7 +121,6 @@ import {
   type GoogleCalendarEventSummary,
   type GoogleCalendarOption,
 } from '../../utils/googleCalendarClient';
-import { AdminBuildStamp } from '../AdminBuildStamp';
 import { DeviceCapabilityCard } from '../DeviceCapabilityCard';
 import { SampleDataNotice } from '../SampleDataNotice';
 import { ImageCompressionNotice } from '../ImageCompressionNotice';
