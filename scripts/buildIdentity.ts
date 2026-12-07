@@ -35,6 +35,7 @@ export function readBuildIdentity(cwd: string = process.cwd()): BuildIdentity {
     const dirty = git(cwd, ['status', '--porcelain']).length > 0;
     return { commit: commit || 'unknown', dirty };
   } catch {
+    // git can be absent (tarball, slim CI image): report `unknown` rather than invent a build.
     return { commit: 'unknown', dirty: false };
   }
 }
