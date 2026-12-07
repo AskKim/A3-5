@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 587
+- **Total Non-Test Source Modules:** 588
 - **Reusable Framework (non-content-specific):** 71 (12.1%)
   - Engine Foundation (`src/engine/`): 37
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 516 (87.9%)
+- **Content-Specific Modules:** 517 (87.9%)
   - Domain Engines (`src/domain/`): 127
   - App Composition & Configs (`src/app/`): 39
   - Storage Adapters & Workers (`src/storage/`): 37
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 65
-  - UI Screens & Modals (`src/components/`): 243
+  - UI Screens & Modals (`src/components/`): 244
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -122,7 +122,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (516)
+## 2. Content-Specific Modules (517)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (127)
 
@@ -418,7 +418,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (243)
+### Content-Specific UI Screens & Modals (`src/components/`) (244)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -542,6 +542,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/herd/WeightTrendSvg.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/HerdScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herdScreenStoreProps.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/HideModuleHelperPage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/HomeSpeciesScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/HubBackupPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/HubHeader.tsx` | Content-specific React screen, panel, or modal component. |

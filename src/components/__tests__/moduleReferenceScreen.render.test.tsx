@@ -22,37 +22,51 @@ import {
 afterEach(cleanup);
 
 function renderReference() {
-  const props = { onBackToAdmin: vi.fn() };
-  render(<ModuleReferenceScreen {...props} />);
-  return props;
+  render(<ModuleReferenceScreen />);
+  return undefined;
 }
 
 describe('ModuleReferenceScreen', () => {
-  it('renders the page title and returns to Admin', () => {
-    const props = renderReference();
+  it('renders the jump bar and the chart, with no back button of its own', () => {
+    renderReference();
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Module reference' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Back to Admin/i }));
-    expect(props.onBackToAdmin).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('navigation', { name: 'Jump to a module group' })).toBeTruthy();
+    expect(screen.getByText(/How hiding works/)).toBeTruthy();
   });
 
-  it('charts every registered module, framework first, with its id visible', () => {
+  it('charts every registered module across the four groups, with its id visible', () => {
     renderReference();
 
     const frameworkTable = screen.getByRole('table', {
       name: /Framework modules: plumbing the shell ships/i,
     });
+    const adminTable = screen.getByRole('table', {
+      name: /Travels with Admin: framework modules that leave when Admin does/i,
+    });
     const contentTable = screen.getByRole('table', {
       name: /Content modules: screens and feature packs/i,
     });
+    const notHideableTable = screen.getByRole('table', {
+      name: /Not hideable: modules whose switch changes nothing/i,
+    });
 
-    const frameworkRows = within(frameworkTable).getAllByRole('rowheader');
-    const contentRows = within(contentTable).getAllByRole('rowheader');
+    const rowCount = (table: HTMLElement) => within(table).getAllByRole('rowheader').length;
 
-    expect(frameworkRows.length + contentRows.length).toBe(APP_MODULES.length);
+    expect(
+      rowCount(frameworkTable) +
+        rowCount(adminTable) +
+        rowCount(contentTable) +
+        rowCount(notHideableTable)
+    ).toBe(APP_MODULES.length);
     expect(within(frameworkTable).getByText('csv-importer')).toBeTruthy();
-    expect(within(frameworkTable).getByText('modules')).toBeTruthy();
+    // Admin's own screens are charted under the framework table, not inside it.
+    expect(within(adminTable).getByText('modules')).toBeTruthy();
+    expect(within(adminTable).getByText('prompts')).toBeTruthy();
+    expect(within(frameworkTable).queryByText('modules')).toBeNull();
     expect(within(contentTable).getByText('herd')).toBeTruthy();
+    // A module whose switch reads nowhere is not offered as if it were switchable.
+    expect(within(notHideableTable).getByText('genetics')).toBeTruthy();
+    expect(within(contentTable).queryByText('genetics')).toBeNull();
   });
 
   it('names who checked a module outside its suite, AI and person side by side', () => {
@@ -73,10 +87,10 @@ describe('ModuleReferenceScreen', () => {
   it('states the hide outcome and test evidence for a module, so the chart is actionable', () => {
     renderReference();
 
-    const frameworkTable = screen.getByRole('table', {
-      name: /Framework modules: plumbing the shell ships/i,
+    const adminTable = screen.getByRole('table', {
+      name: /Travels with Admin: framework modules that leave when Admin does/i,
     });
-    const adminRow = within(frameworkTable).getByText('modules').closest('tr');
+    const adminRow = within(adminTable).getByText('modules').closest('tr');
     expect(adminRow).toBeTruthy();
     const row = within(adminRow as HTMLElement);
 

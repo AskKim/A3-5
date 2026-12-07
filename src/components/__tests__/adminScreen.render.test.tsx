@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * The Admin page is a list of doors, so the suite checks the doors: every tool card opens the
- * screen that owns the work, and the back button returns to Settings. The module chart has its own
- * suite (`moduleReferenceScreen.render.test.tsx`).
+ * screen that owns the work, and the back button returns to Settings. "Hide Module Helper" is one
+ * door to the Hide Module Helper page, which carries the module chart and the live switch list.
  */
 
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -33,20 +33,9 @@ describe('AdminScreen', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Admin' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Prompts directory/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Suggestion backlog/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Module reference/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Workflows/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Human attention/i })).toBeTruthy();
-  });
-
-  it('keeps the header copy minimal enough to survive engine extraction', () => {
-    renderAdmin();
-
-    const intro = screen.getByText(/Nothing here changes your records/i);
-    expect(intro.textContent).toBe(
-      "The owner's tools in one room. Nothing here changes your records, and nothing here switches a module off."
-    );
-    expect(screen.queryByText(/live here now/i)).toBeNull();
-    expect(screen.queryByText(/ModuleHider\.ts/)).toBeNull();
+    expect(screen.getByRole('button', { name: /Hide Module Helper/i })).toBeTruthy();
   });
 
   it('opens each existing screen from its card', () => {
@@ -57,9 +46,6 @@ describe('AdminScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Suggestion backlog/i }));
     expect(props.onOpenSuggestions).toHaveBeenCalledTimes(1);
-
-    fireEvent.click(screen.getByRole('button', { name: /Module reference/i }));
-    expect(props.onOpenModules).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: /Workflows/i }));
     expect(props.onOpenWorkflows).toHaveBeenCalledTimes(1);
@@ -72,17 +58,20 @@ describe('AdminScreen', () => {
     expect(props.onBackToSettings).toHaveBeenCalledTimes(1);
   });
 
-  it('hosts the Hide Module Helper without taking over the module reference chart', () => {
+  it('opens the Hide Module Helper page from the admin door', () => {
+    const props = renderAdmin();
+
+    fireEvent.click(screen.getByRole('button', { name: /Hide Module Helper/i }));
+    expect(props.onOpenModules).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps no module control of its own on the admin page', () => {
     renderAdmin();
 
-    // The maintenance table is the live registry; the chart's prose and its two grouped tables
-    // still belong to the reference screen, so this page does not grow a second copy of them.
-    expect(
-      screen.getByRole('heading', { level: 2, name: 'Hide Module Helper' })
-    ).toBeTruthy();
-    expect(screen.getByRole('table')).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: /Framework modules/i })).toBeNull();
-    expect(screen.queryByRole('heading', { name: /Hiding removes/i })).toBeNull();
+    // The chart and the maintenance list both live on the other page, so nothing is duplicated.
+    expect(screen.queryByRole('table', { name: /every module in this build/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Copy MODULE_STATUS/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Show Module Badges/i })).toBeNull();
   });
 
   it('opens the pre-release sweep as a formatted page and closes it again', () => {

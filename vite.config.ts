@@ -880,11 +880,15 @@ export default defineConfig(() => {
       fs: {
         deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', 'import', 'import/**', 'old', 'old/**'],
       },
-      // HMR, WebSocket server, and file watching are hardcoded disabled to prevent preview flickering,
-      // mobile iframe reload loops, and AI Studio env-var prompts (production/Pages builds are unaffected).
+      // `hmr: false` and `ws: false` are what stop preview flickering, mobile iframe reload loops
+      // and AI Studio env-var prompts: with no live channel there is nothing to push at the page,
+      // so it only changes when it is reloaded (production/Pages builds are unaffected).
+      // `watch` MUST stay enabled: watching is how Vite invalidates its in-memory transform cache
+      // when a file changes on disk. Do NOT set it to `null` — the dev server then keeps serving
+      // the code it transformed first, and edits only appear after a restart.
       hmr: false,
       ws: false as const,
-      watch: null,
+      watch: { ignored: ['**/node_modules/**', '**/.git/**', '**/dist/**'] },
     },
     preview: {
       // The built-app preview serves `dist/` exactly as it ships, and it is reached from another

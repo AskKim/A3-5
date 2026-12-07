@@ -21,9 +21,19 @@
  * - The two are compared over the network with `cache: 'no-store'`. `build.json` is deliberately
  *   outside the Workbox precache glob, so unlike `index.html` it cannot be answered from the
  *   installed service worker's cache — a cached answer would make a stale copy claim to be current.
+ * - A manifest with no entry is never called "current": the copy is not compared, and the stamp says
+ *   so. Claiming current without a comparison is how an old copy talks about itself.
  *
- * States: `current` (same entry file), `outdated` (a different entry file is deployed, so a reload
- * will pick up a newer copy), `unknown` (dev server or no `build.json`, where no claim is made),
+ * Dev server, where there is no build to report: `/build.json` is 404 by design (the manifest
+ * plugin only emits it on a production build), so there is no manifest to compare and no entry
+ * file to name. The stamp shows the version and the reference `dev`, and adds a trailing
+ * "dev server" marker instead of a bare "no build manifest" that would look like a server problem.
+ * The reference beside it is the dev module path (`/src/main.tsx`), which `buildReference` renders
+ * as `dev`, so the line never prints a path that looks like a build id.
+ *
+ * States: `current` (same entry file as the server's manifest), `outdated` (a different entry file
+ * is deployed, so a reload will pick up a newer copy), `uncomparable` (a manifest without an entry),
+ * `dev` (no manifest on a dev server, by design), `unknown` (no manifest and not a dev server),
  * `checking` (the request is in flight).
  */
 
@@ -31,7 +41,7 @@ import { AlertTriangle, RefreshCw, ShieldCheck } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { isAppRouteEnabled, PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
 
-type BuildState = 'checking' | 'current' | 'outdated' | 'unknown';
+type BuildState = 'checking' | 'current' | 'outdated' | 'uncomparable' | 'unknown' | 'dev';
 
 interface BuildManifest {
   readonly entry?: unknown;
@@ -39,11 +49,13 @@ interface BuildManifest {
 }
 
 /**
- * The module file this component lives in — the fallback when the document names no entry.
+ * The module file this component lives in — the last-resort reference when the document names no entry.
  *
- * It is NOT the build id: each screen is its own lazy chunk, so `import.meta.url` here points at
- * the Settings chunk and changes even when the entry has not. `runningBuildEntry()` reads the
- * document instead, and that is what the stamp compares.
+ * It is NOT a build id: each screen is its own lazy chunk, so `import.meta.url` here points at the
+ * Settings chunk and changes even when the entry has not. `runningBuildEntry()` reads the document
+ * instead, and that is what the stamp compares. `buildReference()` renders a dev module path
+ * (`src/main.tsx`) as `dev`, so a dev server that has no document entry still says something
+ * instead of printing a path that looks like a build id.
  */
 export const RUNNING_BUILD_ENTRY = (import.meta.url.split('/').pop() ?? '').split('?')[0];
 
@@ -59,7 +71,13 @@ export function buildReference(entry: string): string {
   const base = entry.split('/').pop() ?? entry;
   const hashed = /-([A-Za-z0-9_-]{6,})\.js$/.exec(base);
   if (hashed) return hashed[1];
-  return import.meta.env.DEV ? 'dev' : base.replace(/\.js$/, '');
+  // A dev server serves the source module, `/src/main.tsx`, which is a module path and not a
+  // build: say so in one word instead of printing a path that looks like a build id. Test the
+  // whole entry, not `base`, because splitting the path first leaves `main.tsx` and the
+  // directory that proves it came from `src/` is gone.
+  return /(?:^|\/)src\/.*\.(?:tsx?|jsx?)$/.test(entry) || /\.(?:tsx?|jsx?)$/.test(base)
+    ? 'dev'
+    : base.replace(/\.js$/, '');
 }
 
 function formatBuiltAt(value: unknown): string | null {
@@ -119,11 +137,13 @@ export function AdminBuildStamp() {
         setRemoteEntry(entryFile || null);
         setBuiltAt(formatBuiltAt(manifest.builtAt));
         const running = runningBuildEntry();
-        setState(entryFile ? (entryFile !== running ? 'outdated' : 'current') : 'unknown');
+        // A manifest with no entry cannot be compared; "current" without a comparison would be a guess.
+        setState(entryFile ? (entryFile === running ? 'current' : 'outdated') : 'uncomparable');
       } catch {
         if (cancelled) return;
-        // A dev server has no build.json and an offline copy cannot ask: no claim either way.
-        setState('unknown');
+        // A dev server has no `/build.json` by design, so it says "dev". A real server that lost
+        // its manifest is "unknown" rather than guessed into a build number it may not have.
+        setState(import.meta.env.DEV ? 'dev' : 'unknown');
       }
     };
 
@@ -180,13 +200,11 @@ export function AdminBuildStamp() {
           <span aria-hidden="true">·</span>
           <span>built {builtAt}</span>
         </>
-      ) : (
-        <>
-          <span aria-hidden="true">·</span>
-          <span>{import.meta.env.DEV ? 'no build number on a dev server' : 'no build manifest'}</span>
-        </>
-      )}
+      ) : null}
       {state === 'current' && <span className="text-[var(--workspace-sage)]">· up to date</span>}
+      {state === 'uncomparable' && <span className="opacity-70">· no build manifest to check against</span>}
+      {state === 'dev' && <span className="opacity-70">· dev server</span>}
+      {state === 'unknown' && <span className="opacity-70">· no build manifest to check against</span>}
       {state === 'checking' && <span className="opacity-70">· checking…</span>}
     </section>
   );

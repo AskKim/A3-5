@@ -2,29 +2,30 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The module unit's own page. A straight answer to "what is in this build, and what happens if I switch it off before a release?", with a jump straight to either half of the list.
+ * PART 1 — FOR HUMANS: The module chart: every module this build registers, what hiding it actually removes, and which suite drives it.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Module Reference Screen (`ModuleReferenceScreen`).
  *
- * The read-only module chart, given its own route so the Admin page stays a list of tools. Reached
- * from the Admin tool list and owned by the same `admin` module (`MODULE_OWNERS`), so hiding the
- * owner's toolkit takes this page with the rest of the cluster.
+ * The read-only module chart: the app's registry (`@app/ModuleHider`) joined to the human copy in
+ * `@app/adminModuleReference`, grouped framework-then-content, each row showing the module's
+ * registration state, what hiding it removes, and the suite that drives it.
  *
- * - `buildAdminModuleChart()` joins the app's registry (`@app/ModuleHider`) to the copy in
- *   `@app/adminModuleReference`, grouped framework-then-content, and shows each module's
- *   registration state, what hiding it actually removes, and the suite that drives it.
+ * - `buildAdminModuleChart()` is the single join between registry and copy, and the compiler
+ *   enforces that both sides agree on ids.
  * - The "what hiding removes / what it leaves alone" block is rendered from
  *   `MODULE_HIDER_BEHAVIOUR`, so the page cannot disagree with the README about whether hiding is
  *   a surface switch or a code switch.
  * - The quick-jump bar scrolls to either group in place rather than filtering, so the two lists
  *   stay comparable and the summary line keeps counting the whole registry.
+ * - This is only the chart. The live switch list (`ModuleMaintenanceSection`) is a sibling on the
+ *   Hide Module Helper page, not a child of this screen: one copy of it exists, in
+ *   `HideModuleHelperPage`, which is why nothing here imports it.
  *
  * It is deliberately not a control panel: the Module Hider stays a one-word edit in
  * `src/app/moduleHiderIds.ts`, which is what the release flow reviews. This screen must never write.
  */
-
-import { ArrowLeft, ArrowUpRight, FileCode2, Layers, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, FileCode2, Layers, ShieldCheck } from 'lucide-react';
 import React, { useMemo } from 'react';
 import {
   buildAdminModuleChart,
@@ -36,17 +37,17 @@ import {
   summarizeAdminModuleChart,
   type AdminModuleRow,
 } from '../app/adminModuleReference';
-
-interface ModuleReferenceScreenProps {
-  onBackToAdmin: () => void;
-}
-
-/** Section ids the quick-jump bar targets; also the scroll anchors. */
-const FRAMEWORK_SECTION_ID = 'module-reference-framework';
-const CONTENT_SECTION_ID = 'module-reference-content';
+import { MODULE_OWNERS } from '../app/ModuleHider';
 
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
+
+/** Section ids the quick-jump bar targets; also the scroll anchors. */
+const FRAMEWORK_SECTION_ID = 'module-reference-framework';
+const ADMIN_FRAMEWORK_SECTION_ID = 'module-reference-admin-framework';
+const CONTENT_SECTION_ID = 'module-reference-content';
+const NOT_HIDEABLE_SECTION_ID = 'module-reference-not-hideable';
+
 const BADGE_CLASS =
   'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap';
 
@@ -193,45 +194,30 @@ function ModuleTable({ caption, rows }: { caption: string; rows: readonly AdminM
   );
 }
 
-export function ModuleReferenceScreen({ onBackToAdmin }: ModuleReferenceScreenProps) {
+export function ModuleReferenceScreen() {
   const rows = useMemo(() => buildAdminModuleChart(), []);
   const summary = useMemo(() => summarizeAdminModuleChart(rows), [rows]);
-  const frameworkRows = useMemo(() => rows.filter((row) => row.category === 'framework'), [rows]);
-  const contentRows = useMemo(() => rows.filter((row) => row.category === 'content'), [rows]);
+  // Admin's own screens are framework modules, but they are not plumbing the shell ships: they
+  // travel with the Admin switch (`MODULE_OWNERS`), so they are charted under the framework table
+  // rather than inside it. A module whose switch reads nowhere cannot be hidden at all, so it is
+  // charted on its own beneath the content table instead of being offered as if it were switchable.
+  const adminFrameworkRows = useMemo(
+    () => rows.filter((row) => row.category === 'framework' && MODULE_OWNERS[row.id] === 'admin'),
+    [rows]
+  );
+  const frameworkRows = useMemo(
+    () => rows.filter((row) => row.category === 'framework' && MODULE_OWNERS[row.id] !== 'admin'),
+    [rows]
+  );
+  const notHideableRows = useMemo(() => rows.filter((row) => row.hideEffect === 'none'), [rows]);
+  const contentRows = useMemo(
+    () => rows.filter((row) => row.category === 'content' && row.hideEffect !== 'none'),
+    [rows]
+  );
 
   return (
-    <section className="space-y-5" aria-labelledby="module-reference-title">
-      <header className={`${CARD_CLASS} flex flex-wrap items-start justify-between gap-3`}>
-        <div className="min-w-0 space-y-1">
-          <div className="flex items-center gap-2">
-            <Layers className="h-5 w-5 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
-            <h1
-              id="module-reference-title"
-              className="font-display text-xl font-bold text-[var(--workspace-ink)]"
-            >
-              Module reference
-            </h1>
-          </div>
-          <p className="text-xs text-[var(--workspace-muted)] max-w-2xl leading-relaxed">
-            Every module this build registers, in two groups: the framework plumbing the shell ships
-            and the content screens and feature packs you can switch off. An Admin tool, owned by the{' '}
-            <span className="font-mono">admin</span> module, so hiding Admin takes this page too.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onBackToAdmin}
-          className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
-        >
-          <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          <span>Back to Admin</span>
-        </button>
-      </header>
-
-      <nav
-        aria-label="Jump to a module group"
-        className={`${CARD_CLASS} flex flex-wrap items-center gap-2`}
-      >
+    <>
+      <nav aria-label="Jump to a module group" className="flex flex-wrap items-center gap-2">
         <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
         <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--workspace-muted)]">
           Jump to
@@ -248,12 +234,32 @@ export function ModuleReferenceScreen({ onBackToAdmin }: ModuleReferenceScreenPr
         </button>
         <button
           type="button"
+          aria-controls={ADMIN_FRAMEWORK_SECTION_ID}
+          onClick={() => jumpToSection(ADMIN_FRAMEWORK_SECTION_ID)}
+          className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+        >
+          <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>Travels with Admin ({adminFrameworkRows.length})</span>
+          <ArrowUpRight className="w-3 h-3 shrink-0" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
           aria-controls={CONTENT_SECTION_ID}
           onClick={() => jumpToSection(CONTENT_SECTION_ID)}
           className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
         >
           <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>Content modules ({contentRows.length})</span>
+          <ArrowUpRight className="w-3 h-3 shrink-0" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          aria-controls={NOT_HIDEABLE_SECTION_ID}
+          onClick={() => jumpToSection(NOT_HIDEABLE_SECTION_ID)}
+          className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+        >
+          <FileCode2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>Not hideable ({notHideableRows.length})</span>
           <ArrowUpRight className="w-3 h-3 shrink-0" aria-hidden="true" />
         </button>
         <p className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)] sm:ml-auto">
@@ -264,23 +270,21 @@ export function ModuleReferenceScreen({ onBackToAdmin }: ModuleReferenceScreenPr
       </nav>
 
       <section className="space-y-3" aria-labelledby="module-reference-how-title">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2
-            id="module-reference-how-title"
-            className="font-display text-sm font-bold text-[var(--workspace-ink)]"
-          >
-            How hiding works
-          </h2>
-        </div>
+        <h2
+          id="module-reference-how-title"
+          className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+        >
+          How hiding works
+        </h2>
         <p className="text-xs leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
           Read straight from the Module Hider. A module is taken off the app by setting it to{' '}
           <span className="font-mono">status: 'hidden'</span> in{' '}
           <span className="font-mono">src/app/moduleHiderIds.ts</span>; this chart tells you what
           that edit would actually remove. Hiding is a build switch as well as a surface switch: the
           next release build leaves a hidden screen’s module out of the bundle and out of the
-          precache list, so the code cannot be served or held offline. <span className="font-mono">npm run dev</span>{' '}
-          still serves it, because the build plugin is build-only — the change lands at the next
-          build.
+          precache list, so the code cannot be served or held offline.{' '}
+          <span className="font-mono">npm run dev</span> still serves it, because the build plugin
+          is build-only — the change lands at the next build.
         </p>
 
         <div className="grid gap-3 sm:grid-cols-2">
@@ -296,9 +300,7 @@ export function ModuleReferenceScreen({ onBackToAdmin }: ModuleReferenceScreenPr
             </ul>
           </div>
           <div className={`${CARD_CLASS} space-y-1.5`}>
-            <h3 className="text-xs font-bold text-[var(--workspace-ink)]">
-              Hiding leaves alone
-            </h3>
+            <h3 className="text-xs font-bold text-[var(--workspace-ink)]">Hiding leaves alone</h3>
             <ul className="space-y-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
               {MODULE_HIDER_BEHAVIOUR.keeps.map((line) => (
                 <li key={line} className="flex gap-1.5">
@@ -330,12 +332,40 @@ export function ModuleReferenceScreen({ onBackToAdmin }: ModuleReferenceScreenPr
         <ModuleTable caption="Framework modules: plumbing the shell ships" rows={frameworkRows} />
       </section>
 
+      <section id={ADMIN_FRAMEWORK_SECTION_ID} className="space-y-2 scroll-mt-4">
+        <h2 className="font-display text-xs font-bold uppercase tracking-wider text-[var(--workspace-muted)]">
+          Travels with Admin ({adminFrameworkRows.length})
+        </h2>
+        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
+          Framework modules whose switch follows Admin's (`MODULE_OWNERS`): hiding Admin takes these
+          with it, whatever their own status says.
+        </p>
+        <ModuleTable
+          caption="Travels with Admin: framework modules that leave when Admin does"
+          rows={adminFrameworkRows}
+        />
+      </section>
+
       <section id={CONTENT_SECTION_ID} className="space-y-2 scroll-mt-4">
         <h2 className="font-display text-xs font-bold uppercase tracking-wider text-[var(--workspace-muted)]">
           Content modules ({contentRows.length})
         </h2>
         <ModuleTable caption="Content modules: screens and feature packs" rows={contentRows} />
       </section>
-    </section>
+
+      <section id={NOT_HIDEABLE_SECTION_ID} className="space-y-2 scroll-mt-4">
+        <h2 className="font-display text-xs font-bold uppercase tracking-wider text-[var(--workspace-muted)]">
+          Not hideable ({notHideableRows.length})
+        </h2>
+        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
+          Registered modules nothing reads the switch for, so there is no hiding to offer. They are
+          listed here rather than in the groups above, which are all switchable.
+        </p>
+        <ModuleTable
+          caption="Not hideable: modules whose switch changes nothing"
+          rows={notHideableRows}
+        />
+      </section>
+    </>
   );
 }

@@ -73,7 +73,7 @@ export const ROUTE_TITLES: Readonly<Record<WorkspaceRoute, string>> = {
   prompts: 'Prompts Directory',
   suggestions: 'Suggestions Backlog',
   admin: 'Admin',
-  modules: 'Module Reference',
+  modules: 'Hide Module Helper',
   workflows: 'Workflows',
 };
 

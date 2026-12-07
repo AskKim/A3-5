@@ -2,15 +2,15 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The contents of Admin -> Hide Module Helper. Every module in this build, whether it is on or off, the switch that prints module ids on screen, and one copyable block that is the edit which hides a module.
+ * PART 1 — FOR HUMANS: The module maintenance list on the Hide Module Helper page. Every module in this build, whether it is on or off, the switch that prints module ids on screen, and one copyable block that is the edit which hides a module.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Module maintenance contents (`@components/ModuleMaintenanceSection`), rendered inside the Admin
- * page's "Hide Module Helper" group rather than as a section of its own, so it carries no heading
- * and no intro prose.
+ * Module maintenance contents (`@components/ModuleMaintenanceSection`). The Hide Module Helper page
+ * owns the heading around this list; this component renders only the list, its filters and the copy
+ * block, so the page can use the body without repeating a title.
  *
- * The Admin page's working surface for the Module Hider. It is deliberately read-only: the switch
- * is one word in `MODULE_STATUS` (`@app/moduleHiderIds`), reviewed as code at release time, so this
+ * It is deliberately read-only: the switch is one word in `MODULE_STATUS`
+ * (`@app/moduleHiderIds`), reviewed as code at release time, so this
  * section emits that edit as a copyable block instead of writing it.
  *
  * - The table is built from the registry itself (`FRAMEWORK_MODULE_IDS` then `CONTENT_MODULE_IDS`),
@@ -148,11 +148,7 @@ export function ModuleMaintenanceSection() {
   ];
 
   return (
-    <div
-      className={`${CARD_CLASS} space-y-3`}
-      role="group"
-      aria-label="Module maintenance"
-    >
+    <div className={`${CARD_CLASS} space-y-3`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <label className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--workspace-ink)]">
           <input

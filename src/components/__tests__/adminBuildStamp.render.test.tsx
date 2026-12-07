@@ -86,19 +86,35 @@ describe('AdminBuildStamp', () => {
     expect(screen.getByRole('button', { name: /Reload/i })).toBeTruthy();
   });
 
-  it('makes no claim when build.json is missing, which is every dev server', async () => {
+  it('refuses to claim current when build.json has no entry', async () => {
     adminEnabled.mockReturnValue(true);
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => new Response('not found', { status: 404 }))
-    );
+    stubBuildJson({ builtAt: '2026-11-30T15:51:21.348Z' });
 
     render(<AdminBuildStamp />);
 
     const stamp = await screen.findByRole('status', { name: 'Build version' });
     expect(stamp.textContent).toContain('v0.1.0-alpha.3');
     expect(stamp.textContent).not.toContain('up to date');
+    expect(stamp.textContent).toContain('no build manifest to check against');
+  });
+
+  it('says a dev server rather than a missing build number when running in dev', async () => {
+    adminEnabled.mockReturnValue(true);
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('not found', { status: 404 })));
+
+    render(<AdminBuildStamp />);
+
+    const stamp = await screen.findByRole('status', { name: 'Build version' });
+    expect(stamp.textContent).toContain('v0.1.0-alpha.3');
+    expect(stamp.textContent).toContain('build ');
+    expect(stamp.textContent).not.toContain('up to date');
     expect(stamp.textContent).not.toContain('Outdated');
+  });
+
+  it('names the dev entry instead of a build hash', () => {
+    expect(buildReference('/src/main.tsx')).toBe('dev');
+    expect(buildReference('src/main.tsx')).toBe('dev');
+    expect(buildReference('assets/index-DYPudGxk.js')).toBe('DYPudGxk');
   });
 
   it('clears the installed worker and its caches before reloading, so the reload cannot bounce back', async () => {
@@ -129,7 +145,7 @@ describe('AdminBuildStamp', () => {
     expect(reload).toHaveBeenCalledTimes(1);
   });
 
-  it('takes the running build from the document entry script, not from this component’s chunk', () => {
+  it('takes the running build from the document entry script, not from this chunk', () => {
     const script = document.createElement('script');
     script.type = 'module';
     script.src = '/assets/index-ABCDEF12.js';
