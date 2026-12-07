@@ -174,7 +174,12 @@ export interface SpeciesHubBlockDeps {
 
 /** Renders one `<section>` per hub block id, in the given order. */
 export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDeps; blockIds: readonly SpeciesHubBlockId[] }) {
-  return blockIds.map((blockId, index) => {
+  // The task block is the `tasks` module's hub surface: hiding that module drops it here, while the
+  // task records stay for breeding check-offs and the calendar export.
+  const visibleBlockIds = blockIds.filter(
+    (blockId) => blockId !== 'tasks' || isAppRouteEnabled('tasks')
+  );
+  return visibleBlockIds.map((blockId, index) => {
     const {
       activeBirthCheckoffTaskId,
       activeData,

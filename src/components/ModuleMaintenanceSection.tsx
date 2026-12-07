@@ -104,8 +104,11 @@ export function buildModuleStatusRows(): readonly ModuleMaintenanceRow[] {
         bracket: moduleBracketFor(category, owner, ADMIN_MODULE_REFERENCE[id].hideEffect),
       };
     };
-  const framework = FRAMEWORK_MODULE_IDS.map(toRow('framework'));
-  const content = CONTENT_MODULE_IDS.map(toRow('content'));
+  // Framework before content, and alphabetical by id inside each group, so a long list is found by
+  // reading rather than remembered order. The reference chart sorts by title instead; this table is
+  // the release-time checklist, where ids are what is scanned and flipped.
+  const framework = [...FRAMEWORK_MODULE_IDS].sort().map(toRow('framework'));
+  const content = [...CONTENT_MODULE_IDS].sort().map(toRow('content'));
   return [...framework, ...content];
 }
 

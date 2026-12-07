@@ -50,7 +50,7 @@ export const ALPHA_3_MILESTONES: ReleaseMilestone = {
       targetRelease: '0.1.0-alpha.3',
       status: 'in_progress',
       details: [
-        'Framework modules (18): admin, prompts, modules, suggestions, csv-importer, csv-exporter, backup-vault, ics-calendar, ocr-parser, p2p-sync, cloud-sync, herdboss, evans-importer, evans-export, pedigree-cards, binder-export, report-dto, importExport — each names its driving suite in `src/app/adminModuleReference.ts`.',
+        'Framework modules (18): admin, prompts, modules, suggestions, csv-importer, csv-exporter, backup-vault, ics-calendar, ocr-parser, p2p-sync, cloud-sync, herdboss, evans-importer, pedigree-print, pedigree-cards, binder-export, report-dto, importExport — each names its driving suite in `src/app/adminModuleReference.ts`.',
         'Content modules (15): dashboard, herd, bench, breeding, pedigree, feed, economics, crm, reports, memo, journal, judge, genetics, healthReference, binder — same rule, same table.',
         '`p2p-sync` here means the LAN sync protocol suite, not the unbuilt QR exchange; that feature is the `qr-device-to-device-sync` item below, now targeted at `0.1.0-alpha.4`.',
         'No module on this list has passed human-level testing yet: the automated suites are the only evidence so far.',

@@ -259,16 +259,16 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'The Evans entry leaves the Source Platform selector; the spreadsheet/JSON importer stays and refuses .HTM files rather than importing them through the wrong module. The shared importer panel is stubbed only once every importer module is hidden.',
   },
-  'evans-export': {
-    id: 'evans-export',
-    title: 'Evans pedigree certificate',
+  'pedigree-print': {
+    id: 'pedigree-print',
+    title: 'Formal pedigree certificate',
     summary:
-      'Writes an Evans-compatible multi-generation pedigree certificate as .HTM for browser print or PDF.',
+      'Writes the formal multi-generation pedigree as .HTM for browser print or PDF — the same document the pedigree screen previews and prints. “Evans Classic” is only one layout preset of it, not a file format or another app’s file.',
     suite: 'src/domain/__tests__/exportersRegistry.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Only the Evans Pedigree Certificate card leaves the hub; the other document formats stay. The exporter section is stubbed only once every export format is hidden.',
+      'Only the Formal Pedigree (.HTM / PDF) card leaves the hub; the pedigree screen’s own preview and print stay, because they call the same builder directly. The exporter section is stubbed only once every export format is hidden.',
   },
   'pedigree-cards': {
     id: 'pedigree-cards',
@@ -464,6 +464,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideEffect: 'screen',
     hideNote:
       'Hides the Genetics Lab screen and the hub launcher; the carrier engine still ships inside breeding and the bench, so those keep their predictions.',
+  },
+  tasks: {
+    id: 'tasks',
+    title: 'Tasks',
+    summary:
+      'The species chore list: add a chore, tick it off or delete it, and open the animal it belongs to; the hub task block and launcher are the same module.',
+    suite: 'src/components/__tests__/tasksScreen.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote:
+      'Hides the Tasks screen, its hub launcher and the hub task block; task records stay, so breeding check-offs and the calendar export keep working.',
   },
   healthReference: {
     id: 'healthReference',

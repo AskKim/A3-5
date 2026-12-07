@@ -14,6 +14,17 @@ import 'fake-indexeddb/auto';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// `p2p-sync` is switched off in the shipped build; the peer-delta and folder-sync cases are its
+// surface, so it is forced back on here.
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      id === 'p2p-sync' || actual.isModuleEnabled(config, id),
+  };
+});
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { SyncConflictSliceProvider } from '../../hooks/workspaceStore/syncConflictSlice';

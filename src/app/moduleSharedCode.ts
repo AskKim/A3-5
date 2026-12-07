@@ -111,7 +111,7 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
         'Every export format is one descriptor in the shared exporters registry rendered by the hub’s exporter section.',
       keptBy: ['src/domain/exporters/registry.ts', 'src/components/importExport/ExportersSection.tsx'],
     },
-    'evans-export': {
+    'pedigree-print': {
       reason:
         'Every export format is one descriptor in the shared exporters registry rendered by the hub’s exporter section.',
       keptBy: ['src/domain/exporters/registry.ts', 'src/components/importExport/ExportersSection.tsx'],

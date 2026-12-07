@@ -82,14 +82,16 @@ describe('ModuleMaintenanceSection', () => {
     const rows = within(table).getAllByRole('rowheader');
     expect(rows.length).toBe(FRAMEWORK_MODULE_IDS.length + CONTENT_MODULE_IDS.length);
 
+    // Framework first, alphabetical by id inside the group, so the list is readable in place.
+    const firstFrameworkId = [...FRAMEWORK_MODULE_IDS].sort()[0];
     const firstRow = rows[0];
-    expect(firstRow.textContent).toBe(FRAMEWORK_MODULE_IDS[0]);
+    expect(firstRow.textContent).toBe(firstFrameworkId);
     expect(firstRow.closest('tr')?.textContent).toContain(
-      MODULE_STATUS[FRAMEWORK_MODULE_IDS[0]] === 'hidden' ? 'Hidden' : 'Active'
+      MODULE_STATUS[firstFrameworkId] === 'hidden' ? 'Hidden' : 'Active'
     );
 
-    // The one hidden module in the registry must read as hidden, not as a generic state.
-    const hiddenRow = within(table).getByText('ocr-parser').closest('tr');
+    // A hidden module in the registry must read as hidden, not as a generic state.
+    const hiddenRow = within(table).getByText('herdboss').closest('tr');
     expect(hiddenRow?.textContent).toContain('Hidden');
     const activeRow = within(table).getByText('herd').closest('tr');
     expect(activeRow?.textContent).toContain('Active');

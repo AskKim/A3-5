@@ -38,6 +38,7 @@ import {
   LayoutGrid,
   Link2,
   List,
+  ListChecks,
   Loader2,
   Maximize2,
   Package,
@@ -1411,6 +1412,16 @@ export function SpeciesDashboardScreen({
             >
               <Dna className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
               <span>Genetics Lab</span>
+            </button>
+            )}
+            {isAppRouteEnabled('tasks') && (
+            <button
+              type="button"
+              onClick={() => onNavigate('tasks')}
+              className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-2"
+            >
+              <ListChecks className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <span>Tasks</span>
             </button>
             )}
             {isAppRouteEnabled('journal') && (

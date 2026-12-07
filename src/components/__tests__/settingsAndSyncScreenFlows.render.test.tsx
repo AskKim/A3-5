@@ -702,8 +702,8 @@ describe('SettingsAndSyncScreen calendar connection', () => {
     renderScreen();
     fireEvent.click(screen.getByRole('button', { name: 'Species & Units' }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Add Custom Livestock' }));
-    expect(screen.getByRole('dialog', { name: 'Add Custom Livestock Species' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Add Livestock' }));
+    expect(screen.getByRole('dialog', { name: 'Add Livestock Species' })).toBeTruthy();
   });
 
   it('opens the built-in About dialog when the shell offers no route', () => {

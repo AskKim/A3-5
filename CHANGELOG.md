@@ -48,5 +48,8 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Genetics panel is not in this build (`genetics` is switched off for now).
 - 4-H project books is not in this build (`youth-4h-books` is switched off for now).
 - FFA project books is not in this build (`youth-ffa-books` is switched off for now).
-- LAN device-to-device sync is not in this build (`p2p-sync` is switched off for now).
+- HerdBoss import and transfer bundle is not in this build (`herdboss` is switched off for now).
+- Evans .HTM pedigree import is not in this build (`evans-importer` is switched off for now).
+- Normalized report DTO export is not in this build (`report-dto` is switched off for now).
+- Local network (P2P) sync is not in this build (`p2p-sync` is switched off for now).
 - Cloud folder sync is not in this build (`cloud-sync` is switched off for now).

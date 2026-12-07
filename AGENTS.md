@@ -16,6 +16,7 @@ Import with no feature edits: read `prompts/master_system_prompt.md` first, then
 
 ## 1. System Rules Directive & Canonical References
 
+- **Owner:** coding novice; Android phone, voice-to-text and swipe typing, small screen, weak eyes. Explain syntax and names where they decide the outcome, name the thing described, do file/git/build steps yourself, ask in a word or a choice; `Maine`/`main`, `sink`/`sync`, etc. are speech artifacts, never a rename, branch or feature.
 - **Start Here (Read Cheap, Read Once):** `docs/agent/AGENT_READING_MAP.md` is the one-screen map of what to read on a coding task, in what order, what to skip, and where each rule lives — read it before scanning this repository.
 - **Canonical Rules: `AGENTS.md`.** This file is canonical and is the one most tools auto-load; every platform copy names it as its source, and when a copy and this file disagree, `AGENTS.md` wins and the copy is the bug. `prompts/master_system_prompt.md` remains the protected core prompt — do not delete, move, or edit it without explicit confirmation from the user — and is binding where it is read.
 - **Freebuff-Specific Rules:** the runner's own rules — one-line verify verdict, five-minute shell, sandbox reset, single Cloud browser — live in [`FREEBUFF.md`](FREEBUFF.md) beside this file; read it with the three binding documents.
@@ -100,27 +101,19 @@ The application must execute reliably across diverse host environments, and reac
 
 ## 6. Token-Sparing Edit Discipline (Required)
 
-Minimum tokens and minimum round trips are requirements here, not preferences. This extends the
-"Diffs First" rule in `prompts/master_system_prompt.md` §1 to file writes and tool usage.
+Minimum tokens and minimum round trips are requirements here, not preferences. The prose rules live
+once in `prompts/master_system_prompt.md` §1 — minimise spend, diffs first, read only what is needed,
+scope lock — plus the verdict line in §5.3 above; this section adds only the write-and-tool
+consequences.
 
 - **Diff-first writes:** Change an existing file with targeted edits (`str_replace` / patch hunks).
   Never whole-file-replace a file that already exists unless the user explicitly asks for a rewrite.
-- **Diff-first reporting:** Show `git diff -- <path>` or a minimal unified diff, never full file
-  contents. Collapse untouched regions with `// ... existing code ...`.
 - **Read the window, not the file:** Locate with `code_search` / `glob`, then read only the lines
   needed (`offset` / `limit`, tens of lines). Never re-read a file you just wrote to confirm an edit
   the tool already acknowledged.
 - **Moved detail:** baseline builds in a worktree (never `git stash -u`), re-recording a chunk budget a merge raised, incremental-doc and generator commands, and skill publishing (never re-publish the account skill in ordinary work) live in [`docs/agent/RULE_DETAILS.md`](docs/agent/RULE_DETAILS.md).
-- **Batch:** Put independent tool calls in one response, and run several checks in one command,
-  instead of serial round trips.
-- **Scope the output:** Summarise tool output and quote only the lines that change a decision. No
-  build logs, no unchanged code, no restating the prompt, no postmortems.
-- **Verification reporting — one line when it passes:** A green run is reported as one short
-  sentence ("All checks pass") and nothing else. Never enumerate the commands, test counts, exit
-  codes, timings or files behind a pass on any platform; that list is on request only. Name a check
-  only when it failed, could not run or was skipped, quoting just its failing output. Full-sweep
-  reports are the exception: one status row per check is their deliverable.
-- **Decision ledger (`docs/decisions/decisions.json`):** a settled cross-cutting choice is one `soft`/`rule`/`gated` row there, gated by `npm run verify:decisions`; routine steps and fixes are never logged. This file holds no prompt ledger bullet: prompt guardrails are `gated` rows in the same ledger, and routine prompt edit history lives in git. Row shape, ids and the gate rules: [`docs/AGENT_RULES_GENERATED_FILES.md`](docs/AGENT_RULES_GENERATED_FILES.md).
+- **Batch:** one response for independent tool calls, one command for several checks.
+- **Decision ledger (`docs/decisions/decisions.json`):** a settled cross-cutting choice is one `soft`/`rule`/`gated` row there, gated by `npm run verify:decisions`; routine steps and fixes are never logged, and prompt guardrails are the same ledger's `gated` rows. Row shape, ids and the gate rules: [`docs/AGENT_RULES_GENERATED_FILES.md`](docs/AGENT_RULES_GENERATED_FILES.md).
 
 ---
 
@@ -134,8 +127,8 @@ The owner reads progress from the chat title on a phone, so every reply opens wi
 there — condensed, current, and paste-ready as the chat name.
 
 - **The opener is an ordered block** under `ALIGNED`, one line each, never merged: the clock line
-  `NOW: <YYYY-MM-DD HH:MM CST|CDT>` — the real current date and time in Central USA time, read from
-  the environment clock at reply time, never estimated or copied from an earlier reply — then
+  `NOW: <YYYY-MM-DD HH:MM CST|CDT>` — real Central time from the environment clock at reply time,
+  never estimated or copied (`prompts/master_system_prompt.md` §0) — then
   `PLANS: mine=<topic|none> held=<n> open=<n>` (`quiet=<n>` appended when a hold has gone stale), then
   `EXISTING INCOMPLETE: handoff-<topic>, plan-<topic>` when other unfinished plan files remain in
   `docs/plans/`, then `STATUS: <state of the work now>`. Its length is not fixed: four lines on an
@@ -151,7 +144,9 @@ there — condensed, current, and paste-ready as the chat name.
 - **Condense rather than scramble:** a commit SHA appears only when it is the only useful fact
   (`STATUS: APK fix pushed (b4c6027)`).
 - **Omit it only where the other status lines are omitted** — import-only fast-boot (§0), read-only
-  Q&A, inline completions, and handoff-only requests.
+  Q&A, inline completions, and handoff-only requests. On a read-only Q&A round that means all of it:
+  no `ALIGNED`, no clock line, no `PLANS:`, no `EXISTING INCOMPLETE:`, no `STATUS:` — not a shorter
+  version of the block.
 
 ---
 
@@ -208,7 +203,7 @@ answer is never mistaken for a finished job.
   stale tree; a block with red gates is fixed or reverted, never landed to be fixed later.
 - **Merge Train serializes landings:** `.githooks/pre-push` blocks direct pushes to `main` and conflict markers locally; `npm run land` enqueues `queue-<ts>-<sha>` for `.github/workflows/land-queue.yml`, which merges onto `main`, rebuilds renders and runs `verify:gates` (quarantining failures to `failed-*`). Rule: [`docs/agent/LANDING_WINDOW.md`](docs/agent/LANDING_WINDOW.md).
 - **Check and clean up the landing:** `git fetch origin main` and confirm the run's SHA is in `origin/main` before reporting it; delete a branch pushed only to land once its commits are on `main`, stop the dev server you started, remove `/tmp` scratch, and never delete a branch whose commits are not on `main` or that is live/release. Detail: [`docs/agent/RULE_DETAILS.md`](docs/agent/RULE_DETAILS.md).
-- **Omit it only where the other status lines are omitted** (§7, §0).
+- **Omit it only where the other status lines are omitted** (§7, §0). On a read-only Q&A round the opener block and this line are both dropped: answer and stop.
 
 ---
 

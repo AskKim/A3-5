@@ -119,7 +119,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                         className="min-h-[34px] px-3 py-1 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shadow-2xs hover:opacity-95"
                       >
                         <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Add Custom Livestock</span>
+                        <span>Add Livestock</span>
                       </button>
                     </div>
 

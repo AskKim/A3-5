@@ -290,6 +290,7 @@ ${paragraphs}
 ${links}
           </ul>
         </nav>
+        <div class="pedigree-static-status" role="status">Loading&hellip; please wait.</div>
       `;
 }
 

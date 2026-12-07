@@ -49,13 +49,25 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'OCR document scanning',
     terms: ['OCR', 'tesseract'],
   },
+  herdboss: {
+    label: 'HerdBoss import and transfer bundle',
+    terms: ['HerdBoss'],
+  },
+  'evans-importer': {
+    label: 'Evans .HTM pedigree import',
+    terms: ['Evans importer', 'Evans .HTM'],
+  },
   'p2p-sync': {
-    label: 'LAN device-to-device sync',
-    terms: ['LAN sync', 'device-to-device sync', 'peer delta'],
+    label: 'Local network (P2P) sync',
+    terms: ['LAN sync', 'peer-to-peer'],
   },
   'cloud-sync': {
     label: 'Cloud folder sync',
     terms: ['cloud folder', 'folder sync'],
+  },
+  'report-dto': {
+    label: 'Normalized report DTO export',
+    terms: ['report DTO'],
   },
   reports: {
     label: 'Reports',

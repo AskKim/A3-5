@@ -22,6 +22,18 @@ import 'fake-indexeddb/auto';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// `p2p-sync` and `herdboss` are switched off in the shipped build; the LAN and HerdBoss transfer
+// cases are their surface, so they are forced back on here.
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  const forced = new Set(['p2p-sync', 'herdboss']);
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      forced.has(id) || actual.isModuleEnabled(config, id),
+  };
+});
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { detectCurrentBrowserCompatibility } from '../../storage/deviceCapabilityDetector';

@@ -1,0 +1,260 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The task list: every chore for the species in one place, overdue first, with
+ * add, tick off and delete, and a link back to the animal a chore belongs to.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Tasks screen (`src/components/TasksScreen.tsx`), mounted by `src/components/routes/tasks.tsx` as
+ * the `tasks` route.
+ *
+ * Tasks were a hub block and a home-screen alert with no screen and no module id. The `tasks` module
+ * needed a surface of its own — like genetics, an id with no route hides nothing — so this screen is
+ * that surface: the hub block and this route are what the switch removes.
+ *
+ * It owns no records: the list is `activeData.tasks`, and every write goes through the store actions
+ * the hub block already uses (`saveTask`, `toggleTaskCompleted`, `deleteTask`). The add form is the
+ * shared `NewTaskForm` the hub opens, with its field state held here so cancelling and reopening
+ * keeps the last category and priority.
+ */
+
+import { ArrowLeft, CheckCircle2, Circle, ListChecks, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
+import { formatReadableDate, todayDateIso, type TaskCategory, type TaskPriority, type WorkspaceTask } from '../domain/models';
+import { NewTaskForm } from './speciesDashboard/NewTaskForm';
+
+type TaskFilter = 'open' | 'done' | 'all';
+
+export interface TasksScreenProps {
+  activeData: ActiveSpeciesData;
+  onBackToHub: () => void;
+  onOpenAnimal: (animalId: string) => void;
+  onSaveTask: (
+    draft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+  ) => Promise<boolean>;
+  onToggleTaskCompleted: (task: WorkspaceTask) => void;
+  onDeleteTask: (taskId: string) => void;
+}
+
+const FILTERS: ReadonlyArray<{ id: TaskFilter; label: string }> = [
+  { id: 'open', label: 'Open' },
+  { id: 'done', label: 'Done' },
+  { id: 'all', label: 'All' },
+];
+
+function dueTone(task: WorkspaceTask): string {
+  if (task.completed) return 'text-[var(--workspace-muted)]';
+  if (!task.dueDateIso) return 'text-[var(--workspace-muted)]';
+  if (task.dueDateIso < todayDateIso()) return 'text-[var(--workspace-danger)] font-semibold';
+  if (task.dueDateIso === todayDateIso()) return 'text-[var(--workspace-sage)] font-semibold';
+  return 'text-[var(--workspace-muted)]';
+}
+
+export function TasksScreen({
+  activeData,
+  onBackToHub,
+  onOpenAnimal,
+  onSaveTask,
+  onToggleTaskCompleted,
+  onDeleteTask,
+}: TasksScreenProps) {
+  const { speciesProfile, tasks, activeAnimals } = activeData;
+  const [filter, setFilter] = useState<TaskFilter>('open');
+  const [showForm, setShowForm] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [taskTitle, setTaskTitle] = useState('');
+  const [taskCategory, setTaskCategory] = useState<TaskCategory>('Care');
+  const [taskPriority, setTaskPriority] = useState<TaskPriority>('Normal');
+  const [taskDueIso, setTaskDueIso] = useState(todayDateIso());
+  const [taskAnimalId, setTaskAnimalId] = useState('');
+
+  const sorted = useMemo(
+    () =>
+      [...tasks].sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        return (a.dueDateIso || '9999-12-31').localeCompare(b.dueDateIso || '9999-12-31');
+      }),
+    [tasks]
+  );
+  const openCount = sorted.filter((task) => !task.completed).length;
+  const doneCount = sorted.length - openCount;
+  const visible = sorted.filter((task) =>
+    filter === 'all' ? true : filter === 'done' ? task.completed : !task.completed
+  );
+
+  const submitTask = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!taskTitle.trim() || isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      const linked = taskAnimalId ? activeAnimals.find((animal) => animal.id === taskAnimalId) : undefined;
+      const saved = await onSaveTask({
+        species: speciesProfile.name,
+        title: taskTitle.trim(),
+        category: taskCategory,
+        priority: taskPriority,
+        dueDateIso: taskDueIso,
+        linkedAnimalId: linked?.id || '',
+        linkedAnimalName: linked?.name || '',
+        linkedBreedingId: '',
+        completed: false,
+      });
+      if (saved !== false) {
+        setTaskTitle('');
+        setShowForm(false);
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="font-display text-2xl font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-2">
+            <ListChecks className="w-5 h-5 text-[var(--workspace-sage)]" aria-hidden="true" />
+            Tasks — {speciesProfile.name}
+          </h1>
+          <p className="text-xs text-[var(--workspace-muted)]">
+            {openCount} open · {doneCount} done. Overdue chores first; tick one off or link it to an
+            animal.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onBackToHub}
+          className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+          Back to Workspace
+        </button>
+      </header>
+
+      <div className="flex flex-wrap items-center gap-2">
+        {FILTERS.map((entry) => (
+          <button
+            key={entry.id}
+            type="button"
+            aria-pressed={filter === entry.id}
+            onClick={() => setFilter(entry.id)}
+            className={`min-h-[36px] px-3 py-1 rounded-xl border text-xs font-semibold inline-flex items-center ${
+              filter === entry.id
+                ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
+                : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)]'
+            }`}
+          >
+            {entry.label}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => setShowForm((open) => !open)}
+          className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 sm:ml-auto"
+        >
+          {showForm ? 'Cancel' : 'Add a chore'}
+        </button>
+      </div>
+
+      {showForm && (
+        <NewTaskForm
+          speciesProfile={speciesProfile}
+          activeAnimals={activeAnimals}
+          taskTitle={taskTitle}
+          setTaskTitle={setTaskTitle}
+          taskCategory={taskCategory}
+          setTaskCategory={setTaskCategory}
+          taskPriority={taskPriority}
+          setTaskPriority={setTaskPriority}
+          taskDueIso={taskDueIso}
+          setTaskDueIso={setTaskDueIso}
+          taskAnimalId={taskAnimalId}
+          setTaskAnimalId={setTaskAnimalId}
+          submitTask={submitTask}
+          isSubmitting={isSubmitting}
+          onCancel={() => setShowForm(false)}
+        />
+      )}
+
+      <section
+        aria-label="Task list"
+        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl divide-y divide-[var(--workspace-border)]"
+      >
+        {visible.length === 0 ? (
+          <p className="p-5 text-sm text-[var(--workspace-muted)]">
+            {filter === 'done'
+              ? 'No chores are ticked off yet.'
+              : 'No chores here — add one above and it joins the hub board.'}
+          </p>
+        ) : (
+          visible.map((task) => (
+            <div key={task.id} className="p-3 sm:px-4 flex flex-wrap items-start gap-2.5">
+              <button
+                type="button"
+                onClick={() => onToggleTaskCompleted(task)}
+                aria-label={task.completed ? `Reopen ${task.title}` : `Complete ${task.title}`}
+                aria-pressed={task.completed}
+                className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center text-[var(--workspace-sage)]"
+              >
+                {task.completed ? (
+                  <CheckCircle2 className="w-4.5 h-4.5" aria-hidden="true" />
+                ) : (
+                  <Circle className="w-4.5 h-4.5" aria-hidden="true" />
+                )}
+              </button>
+              <div className="min-w-0 flex-1 space-y-1">
+                <div
+                  className={`text-sm ${
+                    task.completed
+                      ? 'line-through text-[var(--workspace-muted)]'
+                      : 'font-medium text-[var(--workspace-ink)]'
+                  }`}
+                >
+                  {task.title}
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className={`font-mono ${dueTone(task)}`}>
+                    {task.dueDateIso ? formatReadableDate(task.dueDateIso) : 'No due date'}
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] border border-[var(--workspace-border)]">
+                    {task.category}
+                  </span>
+                  {task.priority !== 'Normal' && (
+                    <span
+                      className={`px-1.5 py-0.5 rounded border font-semibold ${
+                        task.priority === 'High'
+                          ? 'border-[var(--workspace-danger)] text-[var(--workspace-danger)]'
+                          : 'border-[var(--workspace-border)] text-[var(--workspace-muted)]'
+                      }`}
+                    >
+                      {task.priority}
+                    </span>
+                  )}
+                  {task.linkedAnimalId && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenAnimal(task.linkedAnimalId)}
+                      className="min-h-[28px] px-1.5 py-0.5 rounded border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
+                    >
+                      {task.linkedAnimalName || task.linkedAnimalId}
+                    </button>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onDeleteTask(task.id)}
+                aria-label={`Delete ${task.title}`}
+                className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
+              >
+                <Trash2 className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          ))
+        )}
+      </section>
+    </div>
+  );
+}

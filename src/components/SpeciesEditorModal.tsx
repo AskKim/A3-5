@@ -353,7 +353,7 @@ export function SpeciesEditorModal({
   return (
     <DialogShell
       dialogRef={dialogRef}
-      ariaLabel={isEditing ? `Configure ${initialProfile?.name}` : 'Add Custom Livestock Species'}
+      ariaLabel={isEditing ? `Configure ${initialProfile?.name}` : 'Add Livestock Species'}
       className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh flex flex-col overflow-hidden">
@@ -362,10 +362,10 @@ export function SpeciesEditorModal({
             <h2 className="font-display text-lg font-semibold">
               {isEditing
                 ? `Edit ${initialProfile?.name} Livestock Schedule`
-                : 'Add Custom Livestock Species'}
+                : 'Add Livestock Species'}
             </h2>
             <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-              Define species name, prefix, gestation/weaning dates, sex terms, breeds, and Master Task List rules
+              Start from a preset template, or define a custom species: name, prefix, gestation/weaning dates, sex terms, breeds, and Master Task List rules
             </p>
           </div>
           <button
