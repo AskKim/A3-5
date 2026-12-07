@@ -171,37 +171,12 @@ export function AdminBuildStamp() {
   if (!isAppRouteEnabled('admin')) return null;
 
   const appVersion = PEDIGREE_APP_CONFIG.metadata.appVersion;
-  // A built copy is named by its entry hash. Only a surface with no build manifest at all — the dev
-  // server, or an offline copy that cannot ask — falls back to the compiled commit.
-  const running =
-    state === 'unknown' && import.meta.env.DEV
-      ? `${COMPILED_COMMIT}-dev`
-      : buildReference(runningBuildEntry());
-
   const commit = remoteCommit ?? COMPILED_COMMIT;
-
-  if (state === 'dev') {
-    return (
-      <section
-        role="status"
-        aria-label="Build version"
-        className={`${SHELL_CLASS} border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)]`}
-      >
-        <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
-        <span className="font-semibold text-[var(--workspace-ink)]">v{appVersion}</span>
-        <span aria-hidden="true">·</span>
-        <span>build {commit}-dev</span>
-        <span aria-hidden="true">·</span>
-        <span>dev server, not a deployed build</span>
-        {builtAt && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span>started {builtAt}</span>
-          </>
-        )}
-      </section>
-    );
-  }
+  // A dev server is not a deployment: it has a commit and a start time, not an entry hash. It is
+  // labelled in the same bar as every other state, so the panel never swaps design under the
+  // keeper — the earlier separate dev card used to flash over this one on the way in.
+  const isDevServer = state === 'dev' || (state === 'unknown' && import.meta.env.DEV);
+  const running = isDevServer ? `${commit}-dev` : buildReference(runningBuildEntry());
 
   if (state === 'outdated') {
     return (
@@ -240,11 +215,13 @@ export function AdminBuildStamp() {
       <span aria-hidden="true">·</span>
       <span>build {running}</span>
       <span aria-hidden="true">·</span>
-      <span>{commit}</span>
+      <span>{isDevServer ? 'dev server, not a deployed build' : commit}</span>
       {builtAt ? (
         <>
           <span aria-hidden="true">·</span>
-          <span>built {builtAt}</span>
+          <span>
+            {isDevServer ? 'started' : 'built'} {builtAt}
+          </span>
         </>
       ) : null}
       {state === 'current' && <span className="text-[var(--workspace-sage)]">· up to date</span>}
