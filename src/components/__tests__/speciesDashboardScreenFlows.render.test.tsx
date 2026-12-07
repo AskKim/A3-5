@@ -32,6 +32,18 @@ import { activeDataFrom } from './activeSpeciesDataFixture';
 import type { ShowEvent, WorkspaceSnapshot, WorkspaceTask } from '../../domain/models';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 
+// `feed` and `healthReference` are switched off in the shipped build; these cases exercise the hub
+// cards they add, so the module switches are forced on here.
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  const forced = new Set(['feed', 'healthReference']);
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      forced.has(id) ? true : actual.isModuleEnabled(config, id),
+  };
+});
+
 Object.defineProperty(Element.prototype, 'scrollIntoView', {
   configurable: true,
   writable: true,

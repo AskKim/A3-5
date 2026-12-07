@@ -49,6 +49,22 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'OCR document scanning',
     terms: ['OCR', 'tesseract'],
   },
+  reports: {
+    label: 'Reports',
+    terms: ['reports'],
+  },
+  binder: {
+    label: 'Binder',
+    terms: ['binder'],
+  },
+  feed: {
+    label: 'Feed tracking',
+    terms: ['feed tracking', 'feeding'],
+  },
+  healthReference: {
+    label: 'Local wiki & vet PDF library',
+    terms: ['wiki', 'vet PDF', 'health reference'],
+  },
 });
 
 /** One hidden module as the rule needs it, with its copy already resolved. */

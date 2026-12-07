@@ -3,8 +3,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The herd workbench as a breeder uses it — the six filter tabs and their live
- * counts, the search box that reaches every indexed field, the sort orders, selecting every shown row
+ * PART 1 — FOR HUMANS: The herd workbench as a breeder uses it — the Active/Archived status scope,
+ * the category tabs and their live counts, the search box that reaches every indexed field, the sort orders, selecting every shown row
  * and the bulk bar that archives, restores, compares growth or deletes in two steps. Then the animal
  * page's warning surfaces: a duplicate-tattoo conflict with its peer link, the ignored soft warning,
  * the show-honors card with its awards, legs, judge and E-Leg vault, and the offspring links.
@@ -246,13 +246,16 @@ describe('HerdScreen filter tabs and live counts', () => {
   it('counts every tab from the roster and narrows the rows to the chosen one', () => {
     renderHerd();
 
-    expect(screen.getByRole('button', { name: 'All (6)' }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('button', { name: 'Does (5)' })).toBeTruthy();
+    const status = screen.getByLabelText('Herd status');
+    expect((status as HTMLSelectElement).value).toBe('Active');
+    expect(screen.getByRole('option', { name: 'Active (5)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Archived (1)' })).toBeTruthy();
+    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Pip', 'Sage', 'Clover']);
+
+    expect(screen.getByRole('button', { name: 'Does (4)' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Bucks (1)' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Juniors (2)' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Active (5)' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'For Sale (1)' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Archived (1)' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Needs Attention (1)' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Withdrawal (1)' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Conflicts (2)' })).toBeTruthy();
@@ -260,8 +263,18 @@ describe('HerdScreen filter tabs and live counts', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Bucks (1)' }));
     expect(rowNames()).toEqual(['Cedar']);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Archived (1)' }));
+    fireEvent.change(status, { target: { value: 'Archived' } });
+    expect(screen.getByRole('button', { name: 'Bucks (0)' })).toBeTruthy();
+    expect(rowNames()).toEqual([]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Does (1)' }));
     expect(rowNames()).toEqual(['Hazel']);
+
+    fireEvent.change(status, { target: { value: 'Active' } });
+    expect(rowNames()).toEqual(['Willow', 'Pip', 'Sage', 'Clover']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Does (4)' }));
+    expect(rowNames()).toHaveLength(5);
 
     fireEvent.click(screen.getByRole('button', { name: 'Withdrawal (1)' }));
     expect(rowNames()).toEqual(['Cedar']);
@@ -274,9 +287,6 @@ describe('HerdScreen filter tabs and live counts', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Conflicts (2)' }));
     expect(rowNames()).toEqual(['Willow', 'Sage']);
-
-    fireEvent.click(screen.getByRole('button', { name: 'All (6)' }));
-    expect(rowNames()).toHaveLength(6);
   });
 
   it('searches the registration and grand-champion fields, and clears a no-match search', () => {
@@ -293,7 +303,7 @@ describe('HerdScreen filter tabs and live counts', () => {
     expect(screen.getByText('No rabbit records match this filter.')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear Search “zzz”' }));
-    expect(rowNames()).toHaveLength(6);
+    expect(rowNames()).toHaveLength(5);
   });
 });
 
@@ -303,14 +313,14 @@ describe('HerdScreen sort orders', () => {
     const sort = screen.getByLabelText('Sort herd list');
 
     fireEvent.change(sort, { target: { value: 'name' } });
-    expect(rowNames()).toEqual(['Cedar', 'Clover', 'Hazel', 'Pip', 'Sage', 'Willow']);
+    expect(rowNames()).toEqual(['Cedar', 'Clover', 'Pip', 'Sage', 'Willow']);
 
     fireEvent.change(sort, { target: { value: 'tattoo' } });
     // Both A-9 rows tie on tattoo, so the name orders them.
-    expect(rowNames()).toEqual(['Sage', 'Willow', 'Cedar', 'Hazel', 'Clover', 'Pip']);
+    expect(rowNames()).toEqual(['Sage', 'Willow', 'Cedar', 'Clover', 'Pip']);
 
     fireEvent.change(sort, { target: { value: 'newest_dob' } });
-    expect(rowNames()).toEqual(['Clover', 'Pip', 'Sage', 'Willow', 'Cedar', 'Hazel']);
+    expect(rowNames()).toEqual(['Clover', 'Pip', 'Sage', 'Willow', 'Cedar']);
 
     fireEvent.change(sort, { target: { value: 'conflicts_first' } });
     // Both duplicate-tattoo records sort ahead of the clean ones, then tie-break by name.
@@ -325,12 +335,12 @@ describe('HerdScreen multi-select bulk actions', () => {
   it('selects every shown row, reports the count and clears the selection', () => {
     renderHerd();
 
-    fireEvent.click(screen.getByLabelText('Select All Shown (6)'));
-    expect(screen.getByText('6 Rabbits selected')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Batch Print (6)' })).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Select All Shown (5)'));
+    expect(screen.getByText('5 Rabbits selected')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Batch Print (5)' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
-    expect(screen.queryByText('6 Rabbits selected')).toBeNull();
+    expect(screen.queryByText('5 Rabbits selected')).toBeNull();
   });
 
   it('archives the checked animals and empties the selection', async () => {
@@ -346,6 +356,8 @@ describe('HerdScreen multi-select bulk actions', () => {
   it('restores the checked animals to the active herd', async () => {
     const harness = renderHerd();
 
+    // Hazel is archived, so she is listed under the Archived status, not the Active one.
+    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
     fireEvent.click(screen.getByLabelText('Select Hazel'));
     fireEvent.click(screen.getByRole('button', { name: 'Restore to Active' }));
 
@@ -391,13 +403,13 @@ describe('HerdScreen multi-select bulk actions', () => {
   it('clears every shown row when the select-all box is unticked', () => {
     renderHerd();
 
-    const selectAll = screen.getByLabelText('Select All Shown (6)') as HTMLInputElement;
+    const selectAll = screen.getByLabelText('Select All Shown (5)') as HTMLInputElement;
     fireEvent.click(selectAll);
     expect(selectAll.checked).toBe(true);
 
     fireEvent.click(selectAll);
     expect(selectAll.checked).toBe(false);
-    expect(screen.queryByText('6 Rabbits selected')).toBeNull();
+    expect(screen.queryByText('5 Rabbits selected')).toBeNull();
   });
 });
 

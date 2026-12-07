@@ -133,16 +133,16 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   bench: 'active',
   breeding: 'active',
   pedigree: 'active',
-  feed: 'active',
+  feed: 'hidden',
   economics: 'active',
   crm: 'active',
-  reports: 'active',
+  reports: 'hidden',
   memo: 'active',
   journal: 'active',
   judge: 'active',
   genetics: 'active',
-  healthReference: 'active',
-  binder: 'active',
+  healthReference: 'hidden',
+  binder: 'hidden',
 });
 
 /** Every module whose status word is `hidden`; what the build plugin reads to drop a screen. */

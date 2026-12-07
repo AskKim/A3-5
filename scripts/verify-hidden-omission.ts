@@ -51,6 +51,8 @@ interface ChunkBudget {
   readonly chunkCount: number;
   readonly precacheEntries: number;
   readonly precacheKiB: number;
+  /** Base names (hash stripped) of chunks whose bytes are data, not code; see `verify-chunk-graph.ts`. */
+  readonly dataChunks?: readonly string[];
 }
 
 const DIST = path.resolve('dist');
@@ -382,9 +384,17 @@ if (!manifest) {
     }
   }
 
-  // Same reading as `verify-chunk-graph.ts`, so a run of either gate reports the same number.
+  // Same reading as `verify-chunk-graph.ts`, so a run of either gate reports the same number: a
+  // declared data chunk is bounded by its own derived ceiling, so its bytes stay out of the code
+  // budget here too. Comparing the raw total against the code-only budget failed every flip that
+  // omitted a screen, by the size of the prompt prose alone.
+  const dataChunkNames = budget.dataChunks ?? [];
+  const chunkBaseName = (file: string) => file.replace(/-[A-Za-z0-9_-]{8}\.js$/, '');
+  const isDataChunkUrl = (url: string) =>
+    dataChunkNames.some((name) => chunkBaseName(path.basename(url)).startsWith(name));
   const precacheCount = precacheUrls.length;
   const precacheBytes = precacheUrls.reduce((sum, url) => {
+    if (isDataChunkUrl(url)) return sum;
     const file = path.join(DIST, url);
     return sum + (fs.existsSync(file) ? fs.statSync(file).size : 0);
   }, 0);

@@ -178,6 +178,7 @@ describe('hidden module stubs', () => {
     // A silently disabled switch is a failing test here, exactly as for the payload above.
     expect(hiddenBuildStubs(HIDDEN_MODULE_IDS).map((stub) => stub.exportName)).toEqual([
       'PedigreeOcrScannerPanel',
+      'HealthReferenceModal',
     ]);
   });
 });

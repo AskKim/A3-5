@@ -17,7 +17,7 @@ import type { AnimalCarrierLineageAnalysis, HerdCarrierFilterMode } from '../../
 import { analyzeAnimalCarrierLineage, doesAnimalMatchCarrierFilter } from '../../domain/carrierGenetics';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
-import type { HerdFilterTab, HerdSortOption } from './useHerdFilterState';
+import type { HerdFilterTab, HerdStatusFilter, HerdSortOption } from './useHerdFilterState';
 import { getConflictSortPriority } from '../../domain/animalConflicts';
 import { createSpeciesCoiEvaluator } from '../../domain/pedigreeCalculator';
 import {
@@ -40,7 +40,8 @@ export interface HerdFilterTabCounts {
 
 export function countHerdFilterTabCounts(
   animals: Animal[],
-  withdrawalByAnimalId: Map<string, AnimalWithdrawalEvaluation>
+  withdrawalByAnimalId: Map<string, AnimalWithdrawalEvaluation>,
+  statusFilter: HerdStatusFilter
 ): HerdFilterTabCounts {
   let male = 0;
   let female = 0;
@@ -51,11 +52,15 @@ export function countHerdFilterTabCounts(
   let needsAttention = 0;
   let withdrawal = 0;
   for (const a of animals) {
+    const isArchived = isAnimalArchived(a);
+    // The two status totals label the dropdown, so they always count the whole herd; every
+    // category total counts only the records in the selected status.
+    if (isArchived) archived++;
+    else active++;
+    if ((statusFilter === 'Archived') !== isArchived) continue;
     if (a.sex === 'Male') male++;
     else if (a.sex === 'Female') female++;
     if (a.status === 'Junior') junior++;
-    if (isAnimalArchived(a)) archived++;
-    else active++;
     if (isAnimalAvailableForSale(a)) forSale++;
     if (doesAnimalNeedAttention(a)) needsAttention++;
     if (withdrawalByAnimalId.get(a.id)?.isActive) withdrawal++;
@@ -88,6 +93,7 @@ export function buildFullCarrierAnalysisById(
 export interface HerdFilterAndSortInputs {
   animals: Animal[];
   query: string;
+  statusFilter: HerdStatusFilter;
   filterKey: HerdFilterTab;
   sortBy: HerdSortOption;
   hasCarrierFilter: boolean;
@@ -102,6 +108,7 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
   const {
     animals,
     query,
+    statusFilter,
     filterKey,
     sortBy,
     hasCarrierFilter,
@@ -113,13 +120,11 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
   } = inputs;
   const q = query.trim().toLowerCase();
   const filtered = animals.filter((a) => {
-    const archived = isAnimalArchived(a);
+    if ((statusFilter === 'Archived') !== isAnimalArchived(a)) return false;
     if (filterKey === 'Male' && a.sex !== 'Male') return false;
     if (filterKey === 'Female' && a.sex !== 'Female') return false;
     if (filterKey === 'Junior' && a.status !== 'Junior') return false;
-    if (filterKey === 'Active' && archived) return false;
     if (filterKey === 'ForSale' && !isAnimalAvailableForSale(a)) return false;
-    if (filterKey === 'Archived' && !archived) return false;
     if (filterKey === 'Withdrawal' && !withdrawalByAnimalId.get(a.id)?.isActive) return false;
     if (filterKey === 'NeedsAttention' && !doesAnimalNeedAttention(a)) return false;
     if (filterKey === 'Sample' && !isSampleTestingId(a.id)) return false;

@@ -12,9 +12,10 @@ import { describe, expect, it } from 'vitest';
 import { useHerdFilterState } from '../herd/useHerdFilterState';
 
 describe('useHerdFilterState', () => {
-  it('starts on the default tab passed by the screen', () => {
-    const { result } = renderHook(() => useHerdFilterState('Active'));
-    expect(result.current.filterKey).toBe('Active');
+  it('starts on the default tab passed by the screen, scoped to Active', () => {
+    const { result } = renderHook(() => useHerdFilterState('Male'));
+    expect(result.current.filterKey).toBe('Male');
+    expect(result.current.statusFilter).toBe('Active');
     expect(result.current.query).toBe('');
     expect(result.current.sortBy).toBe('default');
     expect(result.current.carrierFilterMode).toBe('all');
@@ -33,6 +34,10 @@ describe('useHerdFilterState', () => {
 
     act(() => result.current.setQuery('willow'));
     expect(result.current.query).toBe('willow');
+    expect(result.current.filterKey).toBe('all');
+
+    act(() => result.current.setStatusFilter('Archived'));
+    expect(result.current.statusFilter).toBe('Archived');
     expect(result.current.filterKey).toBe('all');
 
     act(() => result.current.setFilterKey('ForSale'));

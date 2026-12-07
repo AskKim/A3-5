@@ -100,6 +100,7 @@ function filterInputs(overrides: Partial<Parameters<typeof filterAndSortHerdAnim
   return {
     animals: roster,
     query: '',
+    statusFilter: 'Active' as const,
     filterKey: 'all' as const,
     sortBy: 'default' as const,
     hasCarrierFilter: false,
@@ -116,9 +117,9 @@ function filterInputs(overrides: Partial<Parameters<typeof filterAndSortHerdAnim
 
 describe('countHerdFilterTabCounts', () => {
   it('counts each tab in a single pass with the same predicates the list uses', () => {
-    expect(countHerdFilterTabCounts(roster, withdrawals)).toEqual({
+    expect(countHerdFilterTabCounts(roster, withdrawals, 'Active')).toEqual({
       maleCount: 2,
-      femaleCount: 3,
+      femaleCount: 2,
       juniorCount: 1,
       activeCount: 4,
       forSaleCount: 1,
@@ -128,8 +129,21 @@ describe('countHerdFilterTabCounts', () => {
     });
   });
 
+  it('scopes the category totals to the selected status and keeps the status totals whole', () => {
+    expect(countHerdFilterTabCounts(roster, withdrawals, 'Archived')).toEqual({
+      maleCount: 0,
+      femaleCount: 1,
+      juniorCount: 0,
+      activeCount: 4,
+      forSaleCount: 0,
+      archivedCount: 1,
+      needsAttentionCount: 0,
+      withdrawalCount: 0,
+    });
+  });
+
   it('counts nothing for an empty herd', () => {
-    expect(countHerdFilterTabCounts([], new Map())).toEqual({
+    expect(countHerdFilterTabCounts([], new Map(), 'Active')).toEqual({
       maleCount: 0,
       femaleCount: 0,
       juniorCount: 0,
@@ -145,7 +159,16 @@ describe('countHerdFilterTabCounts', () => {
 describe('filterAndSortHerdAnimals', () => {
   it('returns the filtered array untouched for the default sort', () => {
     const result = filterAndSortHerdAnimals(filterInputs());
-    expect(ids(result)).toEqual(ids(roster));
+    expect(ids(result)).toEqual(['a-doe', 'a-buck', 'a-junior', 'a-kin']);
+  });
+
+  it('scopes the list to the status before the category', () => {
+    expect(ids(filterAndSortHerdAnimals(filterInputs({ statusFilter: 'Archived' })))).toEqual([
+      'a-arch',
+    ]);
+    expect(
+      filterAndSortHerdAnimals(filterInputs({ statusFilter: 'Archived', filterKey: 'Male' }))
+    ).toEqual([]);
   });
 
   it('applies every filter tab', () => {
@@ -155,15 +178,6 @@ describe('filterAndSortHerdAnimals', () => {
     ]);
     expect(ids(filterAndSortHerdAnimals(filterInputs({ filterKey: 'Junior' })))).toEqual([
       'a-junior',
-    ]);
-    expect(ids(filterAndSortHerdAnimals(filterInputs({ filterKey: 'Active' })))).toEqual([
-      'a-doe',
-      'a-buck',
-      'a-junior',
-      'a-kin',
-    ]);
-    expect(ids(filterAndSortHerdAnimals(filterInputs({ filterKey: 'Archived' })))).toEqual([
-      'a-arch',
     ]);
     expect(ids(filterAndSortHerdAnimals(filterInputs({ filterKey: 'ForSale' })))).toEqual([
       'a-doe',
@@ -184,7 +198,7 @@ describe('filterAndSortHerdAnimals', () => {
       ['p-3', ['a-junior']],
       ['blue', ['a-junior']],
       ['s-1', ['a-kin']],
-      ['new zealand', ['a-doe', 'a-buck', 'a-junior', 'a-arch', 'a-kin']],
+      ['new zealand', ['a-doe', 'a-buck', 'a-junior', 'a-kin']],
     ] as const) {
       expect(ids(filterAndSortHerdAnimals(filterInputs({ query })))).toEqual([...expected]);
     }
@@ -194,16 +208,16 @@ describe('filterAndSortHerdAnimals', () => {
   it('sorts by name, tattoo, newest birth date and namesake fallbacks', () => {
     expect(
       ids(filterAndSortHerdAnimals(filterInputs({ sortBy: 'name' })))
-    ).toEqual(['a-buck', 'a-arch', 'a-kin', 'a-junior', 'a-doe']);
+    ).toEqual(['a-buck', 'a-kin', 'a-junior', 'a-doe']);
     expect(
       ids(filterAndSortHerdAnimals(filterInputs({ sortBy: 'tattoo' })))
-    ).toEqual(['a-doe', 'a-buck', 'a-arch', 'a-kin', 'a-junior']);
+    ).toEqual(['a-doe', 'a-buck', 'a-kin', 'a-junior']);
     expect(
       ids(filterAndSortHerdAnimals(filterInputs({ sortBy: 'newest_dob' })))
-    ).toEqual(['a-junior', 'a-kin', 'a-doe', 'a-buck', 'a-arch']);
+    ).toEqual(['a-junior', 'a-kin', 'a-doe', 'a-buck']);
     expect(
       ids(filterAndSortHerdAnimals(filterInputs({ sortBy: 'withdrawal_soonest' })))
-    ).toEqual(['a-buck', 'a-doe', 'a-arch', 'a-kin', 'a-junior']);
+    ).toEqual(['a-buck', 'a-doe', 'a-kin', 'a-junior']);
   });
 
   it('keeps the default order stable for equal keys', () => {
