@@ -27,6 +27,7 @@ import {
   Check,
   CheckSquare,
   DollarSign,
+  Dna,
   Download,
   Edit3,
   FileText,
@@ -1400,6 +1401,16 @@ export function SpeciesDashboardScreen({
               </span>
               <span>Open {speciesProfile.name} Note / Memo Pad</span>
               <ArrowRight className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+            </button>
+            )}
+            {isAppRouteEnabled('genetics') && (
+            <button
+              type="button"
+              onClick={() => onNavigate('genetics')}
+              className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-2"
+            >
+              <Dna className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <span>Genetics Lab</span>
             </button>
             )}
             {isAppRouteEnabled('journal') && (

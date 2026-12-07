@@ -75,10 +75,12 @@ describe('hidden screen omission plan', () => {
   it('names hidden content modules that no route renders', () => {
     const parsed = parseRouteScreens(routeSources());
 
-    expect(hiddenContentModulesWithoutRoute(parsed.routeIds, ['genetics'])).toEqual(['genetics']);
+    expect(hiddenContentModulesWithoutRoute(parsed.routeIds, ['healthReference'])).toEqual([
+      'healthReference',
+    ]);
     expect(
-      hiddenContentModulesWithoutRoute(parsed.routeIds, ['judge', 'genetics', 'ocr-parser'])
-    ).toEqual(['genetics']);
+      hiddenContentModulesWithoutRoute(parsed.routeIds, ['judge', 'healthReference', 'genetics'])
+    ).toEqual(['healthReference']);
     expect(hiddenContentModulesWithoutRoute(parsed.routeIds, ['ocr-parser'])).toEqual([]);
     expect(hiddenContentModulesWithoutRoute(parsed.routeIds, [])).toEqual([]);
   });

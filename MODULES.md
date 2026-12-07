@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 588
-- **Reusable Framework (non-content-specific):** 71 (12.1%)
+- **Total Non-Test Source Modules:** 590
+- **Reusable Framework (non-content-specific):** 71 (12.0%)
   - Engine Foundation (`src/engine/`): 37
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 517 (87.9%)
+- **Content-Specific Modules:** 519 (88.0%)
   - Domain Engines (`src/domain/`): 127
   - App Composition & Configs (`src/app/`): 39
   - Storage Adapters & Workers (`src/storage/`): 37
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 65
-  - UI Screens & Modals (`src/components/`): 244
+  - UI Screens & Modals (`src/components/`): 246
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -122,7 +122,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (517)
+## 2. Content-Specific Modules (519)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (127)
 
@@ -418,7 +418,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (244)
+### Content-Specific UI Screens & Modals (`src/components/`) (246)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -524,6 +524,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/feed-ledger/useFeedLedgerBindings.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/FeedLedgerScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/FounderAndHeritabilityPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/GeneticsScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/GettingStartedScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/GrowthAndSurvivalLab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/HealthReferencePanel.tsx` | Content-specific React screen, panel, or modal component. |
@@ -607,6 +608,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/routes/development.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/economics.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/feed.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/routes/genetics.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/herd.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/home.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/importExport.tsx` | Content-specific React screen, panel, or modal component. |
