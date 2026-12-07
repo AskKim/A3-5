@@ -94,7 +94,7 @@ const EXPORTER_MODULE_IDS: Readonly<Record<string, string>> = Object.freeze({
   'clean-csv': 'csv-exporter',
   'registry-worksheet-csv': 'csv-exporter',
   'herdboss-transfer-bundle': 'herdboss',
-  'evans-htm': 'evans-export',
+  'evans-htm': 'pedigree-print',
   'shareable-pedigree-card': 'pedigree-cards',
   'breeder-showcase-html': 'pedigree-cards',
   'binder-htm': 'binder-export',

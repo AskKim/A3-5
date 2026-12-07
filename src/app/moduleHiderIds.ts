@@ -53,7 +53,7 @@ export const FRAMEWORK_MODULE_IDS = [
   'csv-importer',
   'evans-importer',
   'csv-exporter',
-  'evans-export',
+  'pedigree-print',
   'pedigree-cards',
   'binder-export',
   'report-dto',
@@ -111,18 +111,18 @@ export type AppModuleStatus = 'active' | 'hidden';
  * error until it has a status, and a typo is a compile error too.
  */
 export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Object.freeze({
-  herdboss: 'active',
+  herdboss: 'hidden',
   'csv-importer': 'active',
-  'evans-importer': 'active',
+  'evans-importer': 'hidden',
   'csv-exporter': 'active',
-  'evans-export': 'active',
+  'pedigree-print': 'active',
   'pedigree-cards': 'active',
   'binder-export': 'active',
-  'report-dto': 'active',
+  'report-dto': 'hidden',
   'backup-vault': 'active',
   'ics-calendar': 'active',
   'ocr-parser': 'hidden',
-  'p2p-sync': 'active',
+  'p2p-sync': 'hidden',
   'cloud-sync': 'active',
   importExport: 'active',
   admin: 'active',
@@ -221,7 +221,7 @@ export const MODULE_BUILD_STUBS: Readonly<
     {
       modulePath: 'src/components/importExport/ExportersSection',
       exportName: 'ExportersSection',
-      whenAllHidden: ['evans-export', 'pedigree-cards', 'binder-export', 'report-dto'],
+      whenAllHidden: ['pedigree-print', 'pedigree-cards', 'binder-export', 'report-dto'],
     },
   ],
   // Lazy panels of a route-less module: `ShellModals` imports each of these dynamically, and a

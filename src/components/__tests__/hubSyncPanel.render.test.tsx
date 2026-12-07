@@ -7,8 +7,19 @@
  * field only once encryption is switched on, and shows a conflict when the store carries one.
  */
 import { fireEvent, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { button, renderHub } from './support/hubFixture';
+
+// `p2p-sync` is switched off in the shipped build; these cases exercise the LAN transports it adds,
+// so it is forced back on here rather than the assertions being weakened.
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      id === 'p2p-sync' || actual.isModuleEnabled(config, id),
+  };
+});
 
 describe('HubSyncPanel', () => {
   it('offers the peer, folder and device-delta transports', () => {

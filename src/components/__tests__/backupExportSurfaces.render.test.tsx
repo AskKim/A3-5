@@ -26,14 +26,20 @@ const downloadTextFileMock = vi.fn(
 );
 
 /** Framework modules this file flips to `hidden`; the real predicate handles every other id. */
-const { HIDDEN_MODULES } = vi.hoisted(() => ({ HIDDEN_MODULES: new Set<string>() }));
+const { HIDDEN_MODULES, FORCED_ON } = vi.hoisted(() => ({
+  HIDDEN_MODULES: new Set<string>(),
+  // Switched off in the shipped build, so this suite forces them back on to test the surfaces they
+  // add: the LAN panel, the HerdBoss transfer bundle, the Evans .HTM import option and the JSON
+  // report export. A hidden-id assertion does not belong in this file.
+  FORCED_ON: new Set<string>(['p2p-sync', 'herdboss', 'evans-importer', 'report-dto']),
+}));
 
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
   return {
     ...actual,
     isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
-      HIDDEN_MODULES.has(id) ? false : actual.isModuleEnabled(config, id),
+      HIDDEN_MODULES.has(id) ? false : FORCED_ON.has(id) || actual.isModuleEnabled(config, id),
   };
 });
 
@@ -147,7 +153,9 @@ describe('ImportExportHubScreen backup & export workspaces', () => {
       'true'
     );
     for (const exporter of BUILTIN_NON_NATIVE_EXPORTERS.slice(0, 3)) {
-      expect(screen.getAllByText(new RegExp(exporter.name, 'i')).length).toBeGreaterThan(0);
+      // Names carry punctuation now (“Formal Pedigree (.HTM / PDF)”), so match them literally.
+      const literal = exporter.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      expect(screen.getAllByText(new RegExp(literal, 'i')).length).toBeGreaterThan(0);
     }
   });
 
@@ -232,13 +240,15 @@ describe('ImportExportHubScreen framework-module gating', () => {
     expect(
       screen.queryAllByRole('heading', { name: /Breed Registry & Show Worksheets/i })
     ).toHaveLength(0);
-    expect(screen.getAllByRole('heading', { name: /Evans Pedigree Certificate/i }).length).toBe(1);
+    expect(screen.getAllByRole('heading', { name: /Formal Pedigree \(\.HTM \/ PDF\)/i }).length).toBe(1);
     cleanup();
 
     HIDDEN_MODULES.clear();
-    HIDDEN_MODULES.add('evans-export');
+    HIDDEN_MODULES.add('pedigree-print');
     renderHub();
-    expect(screen.queryAllByRole('heading', { name: /Evans Pedigree Certificate/i })).toHaveLength(0);
+    expect(
+      screen.queryAllByRole('heading', { name: /Formal Pedigree \(\.HTM \/ PDF\)/i })
+    ).toHaveLength(0);
     expect(screen.getAllByRole('heading', { name: /Herd Roster Spreadsheet/i }).length).toBe(1);
     cleanup();
 
@@ -287,7 +297,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
   it('removes the whole exporters workspace once no export format module is active', () => {
     for (const moduleId of [
       'csv-exporter',
-      'evans-export',
+      'pedigree-print',
       'pedigree-cards',
       'binder-export',
       'report-dto',
@@ -310,7 +320,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
       'csv-importer',
       'evans-importer',
       'csv-exporter',
-      'evans-export',
+      'pedigree-print',
       'pedigree-cards',
       'binder-export',
       'report-dto',

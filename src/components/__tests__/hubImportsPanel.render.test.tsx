@@ -44,6 +44,18 @@ const inspection: PreRestoreArchiveInspection = {
   mergeImpact: { newAnimalsToAdd: 2, existingAnimalsMatched: 10, newPhotosToAdd: 1, existingPhotosMatched: 4 },
 };
 
+// `herdboss` and `evans-importer` are switched off in the shipped build; these cases exercise the
+// picker entries they add, so they are forced back on here.
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  const forced = new Set(['herdboss', 'evans-importer']);
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      forced.has(id) || actual.isModuleEnabled(config, id),
+  };
+});
+
 vi.mock('../../app/ports/offThreadWorkerClient', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../app/ports/offThreadWorkerClient')>();
   return { ...actual, inspectBackupArchiveOffThread: vi.fn(async () => ({ inspection })) };
