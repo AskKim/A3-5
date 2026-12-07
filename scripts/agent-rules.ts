@@ -54,10 +54,10 @@ const RULES: readonly { path: string; role: string }[] = [
 /** The opener and closer every reply owes the owner, copied from `AGENTS.md` §7 and §8. */
 const PROTOCOL: readonly string[] = [
   'ALIGNED',
-  'NOW: <YYYY-MM-DD HH:MM CST|CDT>   (real current Central USA time, read from the clock)',
   'PLANS: mine=<topic|none> held=<n> open=<n>   (or NO PENDING WORK when docs/plans/ is empty)',
   'EXISTING INCOMPLETE: <names>   (only when another chat\'s plan files remain open)',
   'STATUS: <what the work is now, ≤ 45 characters>',
+  'NOW: <YYYY-MM-DD HH:MM CST|CDT>   (closer: real Central time from the clock, after Verified:/Landed:)',
   'Need from you: <the one thing that unblocks it, or "nothing.">',
 ];
 

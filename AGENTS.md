@@ -10,7 +10,7 @@ Before reading code, answering questions, or proposing edits, load all three bin
 
 ## 0. AI Studio GitHub Import Fast-Boot & Compact Output
 
-Import with no feature edits: read `prompts/master_system_prompt.md` first, then follow [`docs/agent/AI_STUDIO_FAST_BOOT.md`](docs/agent/AI_STUDIO_FAST_BOOT.md); reply only `ALIGNED` / `NOW: <YYYY-MM-DD HH:MM CST|CDT>` / `Ready: The Free Pedigree Project (port 3000).`
+Import with no feature edits: read `prompts/master_system_prompt.md` first, then follow [`docs/agent/AI_STUDIO_FAST_BOOT.md`](docs/agent/AI_STUDIO_FAST_BOOT.md); reply only `ALIGNED` / `Ready: The Free Pedigree Project (port 3000).` / `NOW: <YYYY-MM-DD HH:MM CST|CDT>`.
 
 ---
 
@@ -126,16 +126,19 @@ Renders, merge hooks and claim pairs — procedure and fold-in rules: [`docs/AGE
 The owner reads progress from the chat title on a phone, so every reply opens with one line that fits
 there — condensed, current, and paste-ready as the chat name.
 
-- **The opener is an ordered block** under `ALIGNED`, one line each, never merged: the clock line
-  `NOW: <YYYY-MM-DD HH:MM CST|CDT>` — real Central time from the environment clock at reply time,
-  never estimated or copied (`prompts/master_system_prompt.md` §0) — then
+- **The opener is an ordered block** under `ALIGNED`, one line each, never merged:
   `PLANS: mine=<topic|none> held=<n> open=<n>` (`quiet=<n>` appended when a hold has gone stale), then
   `EXISTING INCOMPLETE: handoff-<topic>, plan-<topic>` when other unfinished plan files remain in
-  `docs/plans/`, then `STATUS: <state of the work now>`. Its length is not fixed: four lines on an
-  ordinary run, five with `EXISTING INCOMPLETE:` present, and more whenever `STATUS:` wraps — so a
+  `docs/plans/`, then `STATUS: <state of the work now>`. Its length is not fixed: three lines on an
+  ordinary run, four with `EXISTING INCOMPLETE:` present, and more whenever `STATUS:` wraps — so a
   rule states the block and its order, never a count. The `PLANS:` line answers whether this chat is on a plan and
   how many others are claimed; `STATUS:` is the working title — the owner reads it on a phone, so it
   names the plan or the patch in hand, never a finished step.
+- **The clock line closes the reply, never opens it:** `NOW: <YYYY-MM-DD HH:MM CST|CDT>` — the real
+  current date and time in Central USA time, read from the environment clock when the reply is written,
+  never estimated or copied (`prompts/master_system_prompt.md` §0) — sits after `Verified:`/`Landed:`
+  and immediately before `Need from you:`, so it is read beside the closing checks rather than costing
+  a call before the work starts.
 - **One line, ≤ 45 characters in total — the `STATUS:` line** — phone-width. No second line, no
   paths, no trailing period, no full sentences.
 - **Say what is true now:** the plan or handoff being worked, or the patch in hand

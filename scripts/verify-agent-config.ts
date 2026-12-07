@@ -387,16 +387,38 @@ const deltaOnlyPaths: ReadonlySet<string> = new Set(
 );
 
 /**
- * The startup-check sentence, pinned as an ordered token list: a block that names the five reply
- * lines in any other order, or drops one, teaches a protocol the owner's phone title cannot read.
+ * The opener, pinned as an ordered token list: a block that names its lines in any other order, or
+ * drops one, teaches a protocol the owner's phone title cannot read. The clock line is not here —
+ * it closes the reply, so `CLOSE_ORDER` pins that half instead.
  */
 const STARTUP_ORDER: readonly string[] = [
   'ALIGNED',
-  'NOW:',
   'PLANS:',
   'EXISTING INCOMPLETE:',
   'STATUS:',
 ];
+
+/**
+ * The closer, pinned the same way. `NOW:` is read at the end of the run, beside the gate row and the
+ * landing, so it costs no call before the work starts — but it must stay ahead of the `Need from
+ * you:` line the owner reads last.
+ */
+const CLOSE_ORDER: readonly string[] = ['NOW:', 'Need from you:'];
+
+/** True when one block of a rule file names every token, in order. */
+const inOrder = (text: string, tokens: readonly string[]): boolean =>
+  text
+    .split(/\n\s*\n|\n(?=- )/)
+    .map(normalizeRuleText)
+    .some((block) => {
+      let from = 0;
+      return tokens.every((token) => {
+        const at = block.indexOf(token, from);
+        if (at === -1) return false;
+        from = at + token.length;
+        return true;
+      });
+    });
 
 const problems: string[] = [];
 const readIfPresent = (relPath: string): string | undefined => {
@@ -598,21 +620,14 @@ for (const [filePath, text] of [...fullTargets, ...bindingFiles]) {
 // 1f-startup. The startup-check sentence is pinned in the two documents that state it in full.
 for (const [filePath, text] of fullTargets) {
   if (filePath !== 'AGENTS.md' && filePath !== DIGEST_PATH) continue;
-  const ordered = text
-    .split(/\n\s*\n|\n(?=- )/)
-    .map(normalizeRuleText)
-    .some((block) => {
-      let from = 0;
-      return STARTUP_ORDER.every((token) => {
-        const at = block.indexOf(token, from);
-        if (at === -1) return false;
-        from = at + token.length;
-        return true;
-      });
-    });
-  if (!ordered) {
+  if (!inOrder(text, STARTUP_ORDER)) {
     problems.push(
       `${filePath} — the startup-check sentence no longer names ${STARTUP_ORDER.join(' → ')} in one bullet, in that order`
+    );
+  }
+  if (!inOrder(text, CLOSE_ORDER)) {
+    problems.push(
+      `${filePath} — the clock line no longer closes the reply before \`Need from you:\` (${CLOSE_ORDER.join(' → ')} in one bullet, in that order)`
     );
   }
 }
