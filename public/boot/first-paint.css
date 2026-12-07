@@ -105,8 +105,9 @@
   }
 }
 /* Static first paint: real content for a crawler without JavaScript, and for the visitor
-   while the SQLite WASM bundle boots. React clears #root on mount; the guard below removes
-   this block if a slow or failed boot would otherwise leave it on screen. */
+   while the SQLite WASM bundle boots. It stays on screen until React puts the app's own
+   content in #root, so a slow boot shows this copy and its status line rather than a blank
+   page; a failed boot shows the guard notice instead. */
 .pedigree-static-intro {
   max-width: 680px;
   margin: 0 auto;
