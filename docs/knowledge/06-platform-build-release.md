@@ -32,9 +32,12 @@ published by pushing a tag.
 
 #### The Vite build (`vite.config.ts`)
 
-Server: `host: '0.0.0.0'`, port `3000` (overridable with `PORT`), `hmr: false`, `ws: false`,
-`watch: null`. Those are not accidents: the preview must not flicker or reload-loop on a phone, and AI
-Studio must not be prompted for environment variables. `base` is hard-coded `/`; the Pages subpath is
+Server: `host: '0.0.0.0'`, port `3000` (overridable with `PORT`), `hmr: false`, `ws: false`, and
+`watch: { ignored: ['**/node_modules/**', '**/.git/**', '**/dist/**'] }`. The switches are not
+accidents: `hmr`/`ws` are what stop the preview flickering or reload-looping on a phone, and they keep
+AI Studio from being prompted for environment variables. `watch` is deliberately **enabled** — it is
+the only thing that invalidates Vite's in-memory transform cache, so `watch: null` makes the dev
+server serve the code it transformed first and hides an edit until the next restart. `base` is hard-coded `/`; the Pages subpath is
 passed on the CLI (`--base=/Pedigree/`) by the deploy workflow. `fs.deny` blocks `.env*`, certificates,
 `.git`, and the `import`/`old` folders.
 
