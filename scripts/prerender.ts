@@ -41,8 +41,11 @@ export interface PrerenderPageCopy {
   readonly title: string;
   /** The one description sentence shared by meta, Open Graph, Twitter and JSON-LD. */
   readonly description: string;
-  /** Two static paragraphs: the no-JavaScript copy a crawler can read. */
-  readonly paragraphs: readonly [string, string];
+  /**
+   * At least one static paragraph: the no-JavaScript copy a crawler can read. The landing page
+   * carries one; every screen page carries two. Never empty — the copy is the crawlable text.
+   */
+  readonly paragraphs: readonly [string, ...string[]];
 }
 
 /** Copy for the eleven deep-linkable screens; the landing page keeps its own. */
@@ -157,7 +160,6 @@ export const LANDING_PAGE_COPY: PrerenderPageCopy = Object.freeze({
     'Free, open-source, offline-first multi-species livestock registry, pedigree generator, chore manager, and Wright COI genetics lab. Works 100% offline with local SQLite.',
   paragraphs: [
     'A free, open-source livestock registry and pedigree generator that runs entirely on your own device. Keep herd records, breeding dates, chores and printed pedigrees for rabbits, goats, sheep, swine and cattle in local storage — no account and no cloud.',
-    'It calculates Wright coefficients of inbreeding across three to six generations, predicts coat-colour genetics, cascades care tasks from breeding dates, and prints pedigree certificates and cage cards.',
   ] as const,
 });
 
@@ -268,7 +270,6 @@ function structuredDataBlocks(
 
 function introRegion(
   identity: SiteIdentity,
-  routeName: DeepLinkableRouteName | null,
   copy: PrerenderPageCopy,
   visibleRoutes: readonly DeepLinkableRouteName[]
 ): string {
@@ -278,17 +279,17 @@ function introRegion(
         ROUTE_LABELS[name]
       )}</a></li>`
   ).join('\n');
-  const openHref = routeName ? routeHrefFor(routeName, identity.base) : identity.base;
+  const paragraphs = copy.paragraphs
+    .map((paragraph) => `        <p>${escapeHtml(paragraph)}</p>`)
+    .join('\n');
   return `
         <h1>${escapeHtml(copy.title)}</h1>
-        <p>${escapeHtml(copy.paragraphs[0])}</p>
-        <p>${escapeHtml(copy.paragraphs[1])}</p>
+${paragraphs}
         <nav class="pedigree-static-nav" aria-label="App screens">
           <ul>
 ${links}
           </ul>
         </nav>
-        <p><a href="${openHref}">Open ${escapeHtml(copy.title)}</a></p>
       `;
 }
 
@@ -343,7 +344,7 @@ function buildPageHtml(
   }
 
   html = replaceRegion(html, INTRO_START, INTRO_END, () =>
-    introRegion(identity, routeName, copy, visibleRoutes)
+    introRegion(identity, copy, visibleRoutes)
   );
 
   let websiteBlock = '';
