@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { verifyIndexability } from '../../../scripts/verify-indexability';
+import { landingCopyProblems, verifyIndexability } from '../../../scripts/verify-indexability';
 
 const scratchDirs: string[] = [];
 
@@ -27,6 +27,40 @@ describe('verify-indexability', () => {
     expect(result.problems).toContain(
       'assets/prompts-manifest.json is missing — the Prompts screen has no corpus.'
     );
+  });
+
+  it('accepts an authored landing introduction that matches LANDING_PAGE_COPY', () => {
+    const root = makeDist();
+    fs.writeFileSync(
+      path.join(root, 'index.html'),
+      [
+        '<!-- PRERENDER_INTRO_START -->',
+        '<h1>The Free Pedigree Project</h1>',
+        '<p>',
+        '  A free, open-source livestock registry and pedigree generator that runs entirely on your',
+        '  own device. Keep herd records, breeding dates, chores and printed pedigrees for rabbits,',
+        '  goats, sheep, swine and cattle in local storage &mdash; no account and no cloud.',
+        '</p>',
+        '<!-- PRERENDER_INTRO_END -->',
+      ].join('\n')
+    );
+    expect(landingCopyProblems(root)).toEqual([]);
+  });
+
+  it('flags a landing introduction that drifted from LANDING_PAGE_COPY', () => {
+    const root = makeDist();
+    fs.writeFileSync(
+      path.join(root, 'index.html'),
+      [
+        '<!-- PRERENDER_INTRO_START -->',
+        '<h1>The Free Pedigree Project</h1>',
+        '<p>A free, open-source livestock registry and pedigree generator that runs entirely on your own device. Keep herd records, breeding dates, chores and printed pedigrees for rabbits, goats, sheep, swine and cattle in local storage &mdash; no account and no cloud.</p>',
+        '<p>A second paragraph the build would overwrite.</p>',
+        '<!-- PRERENDER_INTRO_END -->',
+      ].join('\n')
+    );
+    const problems = landingCopyProblems(root);
+    expect(problems.some((problem) => problem.includes('LANDING_PAGE_COPY has 1'))).toBe(true);
   });
 
   it('flags missing intro markers, short copy, invalid JSON-LD, and stray IndexNow keys', () => {
