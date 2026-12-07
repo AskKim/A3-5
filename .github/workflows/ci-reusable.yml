@@ -89,6 +89,8 @@ jobs:
     uses: ./.github/workflows/reusable-license-check.yml
     with:
       license-id: AGPL-3.0
+      # The dual licence is what Apache-2.0 interop (USDA-style tooling) depends on.
+      dual-licence: true
 
   dco:
     if: ${{ github.event_name == 'pull_request' }}

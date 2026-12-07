@@ -764,6 +764,15 @@
       "level": "rule",
       "status": "active",
       "where": "src/components/HideModuleHelperPage.tsx"
+    },
+    {
+      "id": "2026-12-07-opfs-sahpool-upgrade-path-not-floor",
+      "decidedOn": "2026-12-07",
+      "decision": "The incremental OPFS SQLite driver is `opfs-sahpool` behind a capability probe, never a COOP/COEP workaround, and the existing whole-image `sql.js` writer stays the supported path whenever that probe fails; browser floor stays ES2018.",
+      "why": "GitHub Pages cannot send COOP/COEP, which rules out the default `opfs` VFS but not OPFS itself: sqlite.org recommends `opfs-sahpool` for exactly that case. Making it an upgrade path keeps older browsers and devices on the storage path that already works, so a performance win cannot turn into lost functionality.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/plans/handoff-v4-engine-extraction.yaml"
     }
   ]
 }
