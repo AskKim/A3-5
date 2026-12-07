@@ -90,7 +90,9 @@ export function SpeciesEditorModal({
   const canDeleteEmptySpecies =
     isEditing && Boolean(onDelete) && recordCount === 0 && existingNames.length > 1;
 
-  const [creationMode, setCreationMode] = useState<'custom' | 'preset'>('custom');
+  // New species open on the preset picker so standardized templates are the default path;
+  // a blank custom species is one explicit tap away.
+  const [creationMode, setCreationMode] = useState<'custom' | 'preset'>('preset');
 
   const [name, setName] = useState(initialProfile?.name || '');
   const [defaultAnimalPrefix, setDefaultAnimalPrefix] = useState(
