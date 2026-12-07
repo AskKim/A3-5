@@ -31,6 +31,10 @@ on:
         description: Comma-separated directories scanned for headers
         type: string
         default: "src"
+      dual-licence:
+        description: Require LICENSE-APACHE and NOTICE to keep stating the AGPL-3.0-or-later + Apache-2.0 terms
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -52,6 +56,7 @@ jobs:
           CHECK_HEADERS: ${{ inputs.check-headers }}
           HEADER_STR: ${{ inputs.header-substring }}
           SRC_DIRS: ${{ inputs.source-dirs }}
+          DUAL_LICENCE: ${{ inputs.dual-licence }}
         run: |
           set -euo pipefail
           if [ ! -f LICENSE ]; then
@@ -72,6 +77,42 @@ jobs:
             exit 1
           fi
           echo "LICENSE matches $LICENSE_ID."
+
+          # The dual licence is what Apache-2.0 interop (USDA-style tooling) depends on, so it fails
+          # closed: a deleted file or a softened term is a red check, not a silent drift.
+          if [ "$DUAL_LICENCE" = "true" ]; then
+            dual_fail=0
+            for required in LICENSE-APACHE NOTICE; do
+              if [ ! -f "$required" ]; then
+                echo "::error::Missing $required — the dual licence (AGPL-3.0-or-later + Apache-2.0) is a project requirement."
+                dual_fail=1
+              fi
+            done
+            if [ -f LICENSE-APACHE ]; then
+              if ! grep -q "Apache License" LICENSE-APACHE; then
+                echo "::error::LICENSE-APACHE no longer contains the Apache License text."
+                dual_fail=1
+              fi
+              if ! grep -q "Version 2.0" LICENSE-APACHE; then
+                echo "::error::LICENSE-APACHE no longer names Apache License Version 2.0."
+                dual_fail=1
+              fi
+            fi
+            if [ -f NOTICE ]; then
+              if ! grep -q "AGPL-3.0-or-later" NOTICE; then
+                echo "::error::NOTICE no longer states AGPL-3.0-or-later."
+                dual_fail=1
+              fi
+              if ! grep -q "Apache-2.0" NOTICE; then
+                echo "::error::NOTICE no longer states the Apache-2.0 option."
+                dual_fail=1
+              fi
+            fi
+            if [ "$dual_fail" -ne 0 ]; then
+              exit 1
+            fi
+            echo "Dual licence: LICENSE-APACHE and NOTICE state the AGPL-3.0-or-later + Apache-2.0 terms."
+          fi
 
           if [ "$CHECK_HEADERS" != "true" ]; then
             echo "Header check disabled."
