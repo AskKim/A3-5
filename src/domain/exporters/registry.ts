@@ -148,10 +148,10 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
   },
   {
     id: 'evans-htm',
-    name: 'Evans Pedigree Certificate',
+    name: 'Formal Pedigree (.HTM / PDF)',
     formatExtension: '.HTM',
     category: 'pedigree_document',
-    targetPlatform: 'Evans Software / Browser / Print PDF',
+    targetPlatform: 'Browser / Print PDF',
     scopeMode: 'single_animal',
     supportsSpeciesFilter: true,
     status: 'ready',
@@ -175,7 +175,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
           : snapshot.animals[0]);
 
       if (!subject) {
-        throw new Error('Select an animal to export an Evans-compatible .HTM pedigree.');
+        throw new Error('Select an animal to export a formal .HTM pedigree.');
       }
 
       const depth = normalizePedigreeGenerationDepth(
@@ -209,7 +209,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         mimeType: 'text/html;charset=utf-8',
         content: html,
         recordCount: 1,
-        summary: `Exported ${depth}-generation Evans-compatible .HTM pedigree for ${subject.name}${
+        summary: `Exported ${depth}-generation formal .HTM pedigree for ${subject.name}${
           subject.tattoo ? ` (${subject.tattoo})` : ''
         }.`,
         warnings: [],

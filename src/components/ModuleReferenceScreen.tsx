@@ -38,6 +38,8 @@ import {
   type AdminModuleRow,
 } from '../app/adminModuleReference';
 import { MODULE_OWNERS } from '../app/ModuleHider';
+import { MODULE_TALKS_TO } from '../app/moduleCrosstalk';
+import type { AppModuleId } from '../app/moduleHiderIds';
 
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
@@ -108,6 +110,31 @@ function CheckCell({ row }: { row: AdminModuleRow }) {
   );
 }
 
+/**
+ * The modules this one mounts, reads records from, or hands data to, as mono chips.
+ *
+ * The data is `MODULE_TALKS_TO` (`src/app/moduleCrosstalk.ts`), read from real imports and wiring
+ * constants; an empty row is honest and renders as an em dash rather than a guess.
+ */
+function TalksToCell({ id }: { id: AppModuleId }) {
+  const neighbours = MODULE_TALKS_TO[id];
+  if (neighbours.length === 0) {
+    return <span className="text-[11px] text-[var(--workspace-muted)]">—</span>;
+  }
+  return (
+    <div className="flex flex-wrap gap-1 max-w-[16rem]">
+      {neighbours.map((neighbour) => (
+        <span
+          key={neighbour}
+          className="inline-flex items-center rounded border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--workspace-ink)] whitespace-nowrap"
+        >
+          {neighbour}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function StateBadge({ row }: { row: AdminModuleRow }) {
   return row.status === 'hidden' ? (
     <span
@@ -137,6 +164,9 @@ function ModuleTable({ caption, rows }: { caption: string; rows: readonly AdminM
             </th>
             <th scope="col" className="px-3 py-2 font-semibold">
               Hiding it
+            </th>
+            <th scope="col" className="px-3 py-2 font-semibold">
+              Talks to
             </th>
             <th scope="col" className="px-3 py-2 font-semibold">
               Tests
@@ -171,6 +201,9 @@ function ModuleTable({ caption, rows }: { caption: string; rows: readonly AdminM
               </td>
               <td className="px-3 py-3">
                 <HideEffectBadge row={row} />
+              </td>
+              <td className="px-3 py-3">
+                <TalksToCell id={row.id} />
               </td>
               <td className="px-3 py-3">
                 <EvidenceBadge row={row} />

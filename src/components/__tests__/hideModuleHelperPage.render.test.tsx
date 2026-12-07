@@ -63,7 +63,8 @@ describe('HideModuleHelperPage', () => {
     const maintenanceTable = screen.getByRole('table', { name: /every module in this build/i });
     const rows = within(maintenanceTable).getAllByRole('rowheader');
     expect(rows.length).toBe(FRAMEWORK_MODULE_IDS.length + CONTENT_MODULE_IDS.length);
-    expect(rows[0].textContent).toBe(FRAMEWORK_MODULE_IDS[0]);
+    // Framework first, alphabetical inside the group (the maintenance table's own order).
+    expect(rows[0].textContent).toBe([...FRAMEWORK_MODULE_IDS].sort()[0]);
     expect(MODULE_STATUS[rows[0].textContent as keyof typeof MODULE_STATUS]).toBeDefined();
   });
 
