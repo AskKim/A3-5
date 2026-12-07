@@ -12,6 +12,7 @@
   "verify:extraction",
   "verify:android",
   "verify:versions",
+  "verify:licence",
   "verify:changelog-modules",
   "verify:dual-audience",
   "verify:knowledge-base",

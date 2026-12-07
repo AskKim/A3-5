@@ -35,6 +35,7 @@
     "verify:extraction": "tsx scripts/rehearse-engine-extraction.ts",
     "verify:android": "tsx scripts/verify-android.ts",
     "verify:versions": "tsx scripts/verify-versions.ts",
+    "verify:licence": "tsx scripts/verify-licence.ts",
     "verify:changelog-modules": "tsx scripts/changelog-modules.ts",
     "changelog:modules": "tsx scripts/changelog-modules.ts --write",
     "verify:naming": "tsx scripts/verify-naming.ts",

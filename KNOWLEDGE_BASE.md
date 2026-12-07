@@ -113,10 +113,10 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 588 TypeScript/TSX/CSS files, 215,102 lines.
+- **Source files:** 588 TypeScript/TSX/CSS files, 215,108 lines.
 - **Tests:** 486 test files, 121,591 lines, run by Vitest.
 - **Module split:** 588 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 517 content-specific modules.
-- **npm scripts:** 80 declared in `package.json`.
+- **npm scripts:** 81 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -125,7 +125,7 @@ claim to be current.
 | `src/storage/` | 37 | 19,904 |
 | `src/hooks/` | 65 | 17,731 |
 | `src/engine/` | 37 | 12,112 |
-| `src/app/` | 39 | 4,540 |
+| `src/app/` | 39 | 4,546 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,627 |
@@ -983,7 +983,7 @@ explains every gate in one table. This chapter explains how the pieces fit and w
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 34 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 35 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -998,6 +998,7 @@ explains every gate in one table. This chapter explains how the pieces fit and w
 - `npm run verify:extraction`
 - `npm run verify:android`
 - `npm run verify:versions`
+- `npm run verify:licence`
 - `npm run verify:changelog-modules`
 - `npm run verify:dual-audience`
 - `npm run verify:knowledge-base`
@@ -1024,11 +1025,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-80 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+81 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (43)**
+**Verification gates (44)**
 
 | Script | Command |
 | --- | --- |
@@ -1044,6 +1045,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:extraction` | `tsx scripts/rehearse-engine-extraction.ts` |
 | `npm run verify:android` | `tsx scripts/verify-android.ts` |
 | `npm run verify:versions` | `tsx scripts/verify-versions.ts` |
+| `npm run verify:licence` | `tsx scripts/verify-licence.ts` |
 | `npm run verify:changelog-modules` | `tsx scripts/changelog-modules.ts` |
 | `npm run verify:naming` | `tsx scripts/verify-naming.ts` |
 | `npm run audit:long-functions` | `tsx scripts/count-long-functions.ts` |
