@@ -61,7 +61,7 @@ describe('ModuleMaintenanceSection', () => {
   it('lists every registered module, framework first, with its live status', () => {
     renderSection();
 
-    // The contents sit inside Admin's "Hide Module helper" group, so they carry no heading of
+    // The contents sit inside Admin's "Hide Module Helper" group, so they carry no heading of
     // their own; the registry counts are what proves the whole set rendered.
     expect(
       screen.getByText(
