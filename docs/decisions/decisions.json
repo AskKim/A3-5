@@ -782,6 +782,15 @@
       "level": "rule",
       "status": "active",
       "where": "docs/plans/handoff-v4-engine-extraction.yaml"
+    },
+    {
+      "id": "2026-12-07-owner-context-lives-in-agents-md",
+      "decidedOn": "2026-12-07",
+      "decision": "The owner's working context — a coding novice on an Android phone, by voice-to-text and swipe typing, on a small screen — is one compact bullet at the top of `AGENTS.md` §1, and a homophone such as `main`/`Maine` or `sync`/`sink` is speech input, never a rename, branch or feature.",
+      "why": "That context decides how every other rule is carried out — explain syntax, name the thing described, do file and git steps, ask in a word — and a rule the agent must infer is re-guessed each run; the homophone half stops a voice artifact from becoming unrequested scope.",
+      "level": "rule",
+      "status": "active",
+      "where": "AGENTS.md"
     }
   ]
 }
