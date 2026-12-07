@@ -80,7 +80,7 @@ export interface HerdOverlaysProps {
   familyPortraitPhotosByAnimalId: Record<string, string>;
   finishSampleAsk: (removeFirst: boolean) => Promise<void>;
   generateBreederShowcaseHtml: (snapshot: WorkspaceSnapshot, options?: BreederShowcaseOptions) => string;
-  generateEvansPedigreeHtml: (subject: Animal, allAnimals: Animal[], speciesProfiles: SpeciesProfile[], settings: WorkspaceSettings, generations?: PedigreeGenerationDepth, primaryPhotoDataUrl?: string | undefined, printOptions?: PedigreePrintOptions | undefined) => string;
+  generateFormalPedigreeHtml: (subject: Animal, allAnimals: Animal[], speciesProfiles: SpeciesProfile[], settings: WorkspaceSettings, generations?: PedigreeGenerationDepth, primaryPhotoDataUrl?: string | undefined, printOptions?: PedigreePrintOptions | undefined) => string;
   generatePetBirthCertificateHtml: (animal: Animal, allAnimals: Animal[], speciesProfiles: SpeciesProfile[], settings: WorkspaceSettings, options?: PetBirthCertificateOptions | undefined) => string;
   generateShareablePedigreeCardHtml: (subject: Animal, allAnimals: Animal[], speciesProfiles: SpeciesProfile[], settings: WorkspaceSettings, generations?: PedigreeGenerationDepth, primaryPhotoDataUrl?: string | undefined, options?: ShareablePedigreeCardOptions | undefined) => string;
   generateThermalCageCardHtml: (animal: Animal, allAnimals: Animal[], speciesProfiles: SpeciesProfile[], settings: WorkspaceSettings, options?: ThermalCageCardOptions | undefined) => string;
@@ -151,7 +151,7 @@ export function HerdOverlays({
   familyPortraitPhotosByAnimalId,
   finishSampleAsk,
   generateBreederShowcaseHtml,
-  generateEvansPedigreeHtml,
+  generateFormalPedigreeHtml,
   generatePetBirthCertificateHtml,
   generateShareablePedigreeCardHtml,
   generateThermalCageCardHtml,
@@ -414,7 +414,7 @@ export function HerdOverlays({
                     includeQrCode: Boolean(appBaseUrl),
                   }
                 )
-              : generateEvansPedigreeHtml(
+              : generateFormalPedigreeHtml(
                   resolvedPedigreeSubject,
                   allAnimals,
                   speciesProfiles,

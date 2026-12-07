@@ -800,11 +800,11 @@ export interface PedigreePrintOptions {
 }
 
 /**
- * Builds the download file name for an Evans-style pedigree, the same way the other document
+ * Builds the download file name for a formal pedigree, the same way the other document
  * generators expose their own `build…FileName` helper. Uses the subject tattoo, then name, then
  * id, so an unnamed animal still gets a stable file name.
  */
-export function buildEvansPedigreeFileName(
+export function buildFormalPedigreeFileName(
   subject: Animal,
   generations: PedigreeGenerationDepth,
   dateSlug?: string
@@ -816,13 +816,14 @@ export function buildEvansPedigreeFileName(
 }
 
 /**
- * Generates a standardized, self-contained `.HTM` multi-generation pedigree file compatible
- * with Evans Rabbit Register / ARBA breeder sharing conventions and direct PDF printing.
+ * Generates our own standardized, self-contained `.HTM` multi-generation pedigree file for
+ * breeder sharing and direct PDF printing. It is not another app's file format; the layout
+ * presets (Classic, Show Certificate, …) only change how this document is drawn.
  * Supports 3 through 8 generations, Landscape/Portrait 8.5"x11" sizing, customizable print
  * border/color/layout presets, optional breeder logo, ARBA `lbs.oz` dot weight notation,
  * multi-photo Family Portrait mode, IAGARB German Angora template, and fiber harvest totals.
  */
-export function generateEvansPedigreeHtml(
+export function generateFormalPedigreeHtml(
   subject: Animal,
   allAnimals: Animal[],
   speciesProfiles: SpeciesProfile[],
@@ -1325,7 +1326,7 @@ export function generateBlankPedigreeHtml(
     {
       colorPreset: options?.colorPreset ?? 'classic_sage',
       borderStyle: options?.borderStyle ?? 'classic_rule',
-      layoutPreset: 'evans_standard',
+      layoutPreset: 'classic_standard',
     },
     settings.customColors
   );

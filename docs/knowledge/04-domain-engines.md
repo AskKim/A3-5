@@ -25,7 +25,7 @@ hidden recessives from parents and offspring, warns about impossible genotypes, 
 possible colours of a litter with probabilities. This is labelled a prediction, not a guarantee,
 because it is not signed off by a breed expert.
 
-**What leaves the app.** Standard CSV, readable JSON backups, a raw SQLite database, Evans-compatible
+**What leaves the app.** Standard CSV, readable JSON backups, a raw SQLite database, formal, print-ready
 `.HTM` pedigrees, printable PDF certificates, 4×2-inch thermal cage cards with QR codes, ICS calendar
 files for breedings and chores, and report packs (rosters, inventory, financial summaries). None of it
 needs a server.

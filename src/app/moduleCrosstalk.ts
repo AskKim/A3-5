@@ -21,7 +21,7 @@
  *     control, and the dashboard's launchers read `isAppRouteEnabled` for genetics, journal, judge,
  *     economics and healthReference;
  *   - `src/components/HerdScreen.tsx` and `src/components/pedigree/usePedigreeScreenBindings.tsx`
- *     both call `generateEvansPedigreeHtml`, the pedigree-print module's builder, so herd and pedigree
+ *     both call `generateFormalPedigreeHtml`, the pedigree-print module's builder, so herd and pedigree
  *     talk to `pedigree-print`;
  *   - `src/components/breeding/useBreedingBindings.tsx` reads the carrier/genotype engine, so breeding
  *     talks to `genetics`; `GeneticsScreen` reads herd animals and hands a pairing to breeding;

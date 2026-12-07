@@ -174,7 +174,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                 <span className="text-[11px] font-medium text-[var(--workspace-muted)]">Layout:</span>
                 <select
                   aria-label="Pedigree layout preset"
-                  value={pedigreePrintOptions.layoutPreset ?? 'evans_standard'}
+                  value={pedigreePrintOptions.layoutPreset ?? 'classic_standard'}
                   onChange={(e) =>
                     onChangePedigreePrintOptions({
                       ...pedigreePrintOptions,
@@ -197,7 +197,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                 const isActive =
                   (pedigreePrintOptions.colorPreset ?? 'classic_sage') === qp.colorPreset &&
                   (pedigreePrintOptions.borderStyle ?? 'classic_rule') === qp.borderStyle &&
-                  (pedigreePrintOptions.layoutPreset ?? 'evans_standard') === qp.layoutPreset;
+                  (pedigreePrintOptions.layoutPreset ?? 'classic_standard') === qp.layoutPreset;
                 return (
                   <button
                     key={qp.id}

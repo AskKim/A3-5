@@ -1025,7 +1025,7 @@ export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams)
     {
       colorPreset: options?.colorPreset ?? 'classic_sage',
       borderStyle: options?.borderStyle ?? 'classic_rule',
-      layoutPreset: 'evans_standard',
+      layoutPreset: 'classic_standard',
     },
     settings.customColors
   );

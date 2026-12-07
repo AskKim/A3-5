@@ -1183,11 +1183,16 @@ export function SpeciesDashboardScreen({
           <button
             type="button"
             onClick={() => store.exportTimestampedSpeciesBackup(speciesProfile.name, 'manual')}
-            title="Downloads timestamped .ZIP with species JSON, organized photos, and Printable Binder (.HTM)"
+            title={
+              isAppRouteEnabled('binder-export')
+                ? 'Downloads timestamped .ZIP with species JSON, records CSV, organized photos, and a Printable Binder (.HTM)'
+                : 'Downloads timestamped .ZIP with species JSON, records CSV, and organized photos (Printable Binders are switched off)'
+            }
             className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-            Backup {speciesProfile.name} (.ZIP + Binder)
+            Backup {speciesProfile.name} (
+            {isAppRouteEnabled('binder-export') ? '.ZIP + Binder' : '.ZIP'})
           </button>
         )}
 

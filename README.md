@@ -82,7 +82,7 @@ The Free Pedigree Project is a digital pedigree book, breeding planner, and herd
 - **Automated Master Task List Chore Cascading:** Logging a breeding automatically calculates and schedules downstream chores (e.g., Day 14 Palpation, Day 28 Place Nestbox, Day 31 Expected Kindling, Day 42 Weaning, and Rebreed readiness).
 - **Recursive Pedigree & Wright COI Engine:** Interactive 3–8 generation pan/zoom Bezier pedigree trees with exact memoized coancestry COI, shared ancestor path decomposition, and linebreeding occurrence indicators (`2×`, `3×`).
 - **Coat Color Genetics & Allele Inference:** Structured multi-species coat color loci (including the ARBA Rabbit `A, B, C, D, E, W, En, V, Du` set, with species-specific presets where the species defines them), hidden recessive allele inference from parents and offspring, genetic conflict detection, and test-breeding Punnett predictions.
-- **Open Portability & Multi-Device Sync:** 1-click exports to raw `.sqlite`, `.json` (v6 backups, with backward-compatible import of v3/v4/v5 backups), `.csv`, Evans-compatible `.HTM` pedigrees, printable offline `.pdf` certificates, and 4"×2" thermal cage cards, plus deterministic UUID + ISO-8601 `updatedAt` multi-device file merging.
+- **Open Portability & Multi-Device Sync:** 1-click exports to raw `.sqlite`, `.json` (v6 backups, with backward-compatible import of v3/v4/v5 backups), `.csv`, formal, print-ready `.HTM` pedigrees, printable offline `.pdf` certificates, and 4"×2" thermal cage cards, plus deterministic UUID + ISO-8601 `updatedAt` multi-device file merging.
 
 ### Local Development & Verification
 

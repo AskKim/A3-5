@@ -113,17 +113,17 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 593 TypeScript/TSX/CSS files, 215,944 lines.
-- **Tests:** 488 test files, 122,138 lines, run by Vitest.
+- **Source files:** 593 TypeScript/TSX/CSS files, 216,116 lines.
+- **Tests:** 488 test files, 122,191 lines, run by Vitest.
 - **Module split:** 593 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 522 content-specific modules.
 - **npm scripts:** 81 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 248 | 88,937 |
-| `src/domain/` | 127 | 62,537 |
-| `src/storage/` | 37 | 19,904 |
-| `src/hooks/` | 65 | 17,735 |
+| `src/components/` | 248 | 89,052 |
+| `src/domain/` | 127 | 62,586 |
+| `src/storage/` | 37 | 19,908 |
+| `src/hooks/` | 65 | 17,739 |
 | `src/engine/` | 37 | 12,112 |
 | `src/app/` | 40 | 4,766 |
 | `src/utils/` | 12 | 3,480 |
@@ -529,7 +529,7 @@ hidden recessives from parents and offspring, warns about impossible genotypes, 
 possible colours of a litter with probabilities. This is labelled a prediction, not a guarantee,
 because it is not signed off by a breed expert.
 
-**What leaves the app.** Standard CSV, readable JSON backups, a raw SQLite database, Evans-compatible
+**What leaves the app.** Standard CSV, readable JSON backups, a raw SQLite database, formal, print-ready
 `.HTM` pedigrees, printable PDF certificates, 4×2-inch thermal cage cards with QR codes, ICS calendar
 files for breedings and chores, and report packs (rosters, inventory, financial summaries). None of it
 needs a server.

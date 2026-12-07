@@ -19,14 +19,14 @@ import {
   buildBlankPedigreeTemplateFileName,
   buildCleanBackupFileName,
   buildDefaultBreederContactLine,
-  buildEvansPedigreeFileName,
+  buildFormalPedigreeFileName,
   buildSpeciesSafetyBackupFileName,
   exportAnimalsCsv,
   exportWorkspaceBackupJson,
   exportSpeciesBackupJson,
   generateWorkspaceBackupJsonChunks,
   generateBlankPedigreeHtml,
-  generateEvansPedigreeHtml,
+  generateFormalPedigreeHtml,
   generateThermalCageCardHtml,
   mergeWorkspaceSnapshots,
   parseWorkspaceBackupJson,
@@ -188,7 +188,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     });
     const snap = makeEmptySnapshot({ animals: [sire, dam, subj] });
 
-    const html5 = generateEvansPedigreeHtml(
+    const html5 = generateFormalPedigreeHtml(
       subj,
       snap.animals,
       snap.speciesProfiles,
@@ -201,7 +201,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(html5).toContain('Champion &lt;Red&gt;');
     expect(html5).toContain('rowspan="16"');
 
-    const html6 = generateEvansPedigreeHtml(
+    const html6 = generateFormalPedigreeHtml(
       subj,
       snap.animals,
       snap.speciesProfiles,
@@ -351,7 +351,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     });
     const snap = makeEmptySnapshot({ animals: [subj] });
 
-    const customerHtml = generateEvansPedigreeHtml(
+    const customerHtml = generateFormalPedigreeHtml(
       subj,
       snap.animals,
       snap.speciesProfiles,
@@ -371,7 +371,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(customerHtml).toContain('https://oakridge-example.test · (555) 010-2000');
     expect(customerHtml).toContain('Breeder Signature:');
 
-    const noFooterHtml = generateEvansPedigreeHtml(
+    const noFooterHtml = generateFormalPedigreeHtml(
       subj,
       snap.animals,
       snap.speciesProfiles,
@@ -398,7 +398,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     const darkThemeSettings = makeSettings({ themeMode: 'dark' });
     const snap = makeEmptySnapshot({ settings: darkThemeSettings, animals: [subj] });
 
-    const pedigreeHtml = generateEvansPedigreeHtml(
+    const pedigreeHtml = generateFormalPedigreeHtml(
       subj,
       snap.animals,
       snap.speciesProfiles,
@@ -541,7 +541,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     const profiles = [makeSpeciesProfile('Rabbit')];
     const settings = makeSettings({ workspaceName: 'Heritage Hutch' });
 
-    const html8 = generateEvansPedigreeHtml(subject, animals, profiles, settings, 8, undefined, {
+    const html8 = generateFormalPedigreeHtml(subject, animals, profiles, settings, 8, undefined, {
       colorPreset: 'royal_navy',
       borderStyle: 'double_frame',
       layoutPreset: 'show_certificate',
@@ -592,7 +592,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     });
 
     expect(buildShareablePedigreeCardFileName(subject)).toBe('pedigree-card-dzy-42.html');
-    expect(buildEvansPedigreeFileName(subject, 3, '2026-11-16')).toBe(
+    expect(buildFormalPedigreeFileName(subject, 3, '2026-11-16')).toBe(
       'pedigree-dzy-42-3gen-2026-11-16.htm'
     );
 
@@ -737,7 +737,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
 
     const samplePng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 
-    const familyHtml = generateEvansPedigreeHtml(
+    const familyHtml = generateFormalPedigreeHtml(
       subject,
       [subject, sire, dam],
       [makeSpeciesProfile('Rabbit')],
@@ -758,7 +758,7 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(familyHtml).toContain('family-strip');
     expect(familyHtml).toContain('anc-photo');
 
-    const iagarbHtml = generateEvansPedigreeHtml(
+    const iagarbHtml = generateFormalPedigreeHtml(
       subject,
       [subject, sire, dam],
       [makeSpeciesProfile('Rabbit')],

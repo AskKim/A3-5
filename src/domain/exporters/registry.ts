@@ -55,8 +55,8 @@ import {
 } from '../shareablePedigreeCard';
 import {
   buildPdfReadyWorkspaceSnapshot,
-  buildEvansPedigreeFileName,
-  generateEvansPedigreeHtml,
+  buildFormalPedigreeFileName,
+  generateFormalPedigreeHtml,
 } from '../syncAndExports';
 import {
   buildGenericExporterCatalog,
@@ -147,7 +147,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     },
   },
   {
-    id: 'evans-htm',
+    id: 'formal-pedigree-htm',
     name: 'Formal Pedigree (.HTM / PDF)',
     formatExtension: '.HTM',
     category: 'pedigree_document',
@@ -187,7 +187,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         .filter((p) => p.animalId === subject.id)
         .sort((a, b) => (a.isPrimary === b.isPrimary ? a.sortOrder - b.sortOrder : a.isPrimary ? -1 : 1))[0];
 
-      const html = generateEvansPedigreeHtml(
+      const html = generateFormalPedigreeHtml(
         subject,
         snapshot.animals,
         snapshot.speciesProfiles,
@@ -202,9 +202,9 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         }
       );
 
-      const filename = buildEvansPedigreeFileName(subject, depth);
+      const filename = buildFormalPedigreeFileName(subject, depth);
       return {
-        exporterId: 'evans-htm',
+        exporterId: 'formal-pedigree-htm',
         filename,
         mimeType: 'text/html;charset=utf-8',
         content: html,

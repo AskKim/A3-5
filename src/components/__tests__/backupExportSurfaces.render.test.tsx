@@ -342,7 +342,11 @@ describe('ImportExportHubScreen framework-module gating', () => {
     cleanup();
 
     renderHub({ initialSection: 'backup' });
-    expect(screen.getByRole('button', { name: /Complete Archive \+ Binders \(\.ZIP\)/i })).toBeTruthy();
+    // No format module is on, so the archive may not promise a binder it will not write; the
+    // spreadsheet is a native records door, so it stays.
+    expect(screen.queryByRole('button', { name: /Complete Archive \+ Binders/i })).toBeNull();
+    expect(screen.getByRole('button', { name: /Complete Archive \(\.ZIP\)/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Herd Records Spreadsheet \(\.CSV\)/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i })).toBeTruthy();
     expect(
       screen.getByRole('button', { name: /Database Only \(\.JSON, Skip Photos\)/i })

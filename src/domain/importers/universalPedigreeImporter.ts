@@ -733,7 +733,7 @@ function createMissingSpeciesProfile(
 }
 
 /** File families the shared pedigree parser reads; each registered importer picks one. */
-type PedigreeImportScope = 'tables' | 'evans-html';
+type PedigreeImportScope = 'tables' | 'formal-pedigree-html';
 
 const UNIVERSAL_IMPORTER_META = {
   id: 'universal-pedigree',
@@ -781,7 +781,7 @@ function parsePedigreeFiles(
       continue;
     }
 
-    if (scope === 'evans-html') {
+    if (scope === 'formal-pedigree-html') {
       state.warnings.push(
         `Skipped "${entry.baseName}": the Evans importer reads .HTM/.HTML pedigree charts only.`
       );
@@ -1654,5 +1654,5 @@ export const EvansPedigreeImporter: PlatformImporter = {
   instructions:
     'Drop one or more Evans `.HTM`/`.HTML` pedigree files or a `.ZIP` bundle of them. Rows become animals with their pedigree links; the subject row becomes the animal record.',
   parse: (inputs, existingSnapshot, options) =>
-    parsePedigreeFiles(EVANS_IMPORTER_META, 'evans-html', inputs, existingSnapshot, options),
+    parsePedigreeFiles(EVANS_IMPORTER_META, 'formal-pedigree-html', inputs, existingSnapshot, options),
 };
