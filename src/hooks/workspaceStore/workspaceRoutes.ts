@@ -20,6 +20,7 @@ export type WorkspaceRoute =
   | 'bench'
   | 'breeding'
   | 'genetics'
+  | 'tasks'
   | 'pedigree'
   | 'feed'
   | 'economics'
@@ -61,6 +62,7 @@ export const ROUTE_TITLES: Readonly<Record<WorkspaceRoute, string>> = {
   bench: 'Bench Mode',
   breeding: 'Breeding',
   genetics: 'Genetics Lab',
+  tasks: 'Tasks',
   pedigree: 'Pedigree',
   feed: 'Feed Ledger',
   economics: 'Economics',

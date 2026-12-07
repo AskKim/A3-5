@@ -465,6 +465,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Hides the Genetics Lab screen and the hub launcher; the carrier engine still ships inside breeding and the bench, so those keep their predictions.',
   },
+  tasks: {
+    id: 'tasks',
+    title: 'Tasks',
+    summary:
+      'The species chore list: add a chore, tick it off or delete it, and open the animal it belongs to; the hub task block and launcher are the same module.',
+    suite: 'src/components/__tests__/tasksScreen.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote:
+      'Hides the Tasks screen, its hub launcher and the hub task block; task records stay, so breeding check-offs and the calendar export keep working.',
+  },
   healthReference: {
     id: 'healthReference',
     title: 'Health library',
