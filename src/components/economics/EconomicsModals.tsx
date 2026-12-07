@@ -9,6 +9,7 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -899,7 +900,11 @@ export function EconomicsModals({
             }
             className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
           >
-            {YOUTH_ORG_OPTIONS.map((opt) => (
+            {YOUTH_ORG_OPTIONS.filter((opt) =>
+              opt.value === '4-H'
+                ? isAppRouteEnabled('youth-4h-books')
+                : isAppRouteEnabled('youth-ffa-books')
+            ).map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>

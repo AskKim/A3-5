@@ -87,6 +87,8 @@ export const CONTENT_MODULE_IDS = [
   'genetics',
   'healthReference',
   'binder',
+  'youth-4h-books',
+  'youth-ffa-books',
 ] as const;
 
 /**
@@ -134,15 +136,17 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   breeding: 'active',
   pedigree: 'active',
   feed: 'hidden',
-  economics: 'active',
-  crm: 'active',
+  economics: 'hidden',
+  crm: 'hidden',
   reports: 'hidden',
   memo: 'active',
-  journal: 'active',
-  judge: 'active',
-  genetics: 'active',
+  journal: 'hidden',
+  judge: 'hidden',
+  genetics: 'hidden',
   healthReference: 'hidden',
   binder: 'hidden',
+  'youth-4h-books': 'hidden',
+  'youth-ffa-books': 'hidden',
 });
 
 /** Every module whose status word is `hidden`; what the build plugin reads to drop a screen. */

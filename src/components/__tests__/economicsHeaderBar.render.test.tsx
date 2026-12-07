@@ -10,6 +10,18 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderEconomics } from './support/economicsFixture';
 
+// 4-H and FFA books are separate switches, both off in the shipped build; this suite exercises the
+// section itself, so both are forced on here.
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  const forced = new Set(['youth-4h-books', 'youth-ffa-books']);
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      forced.has(id) ? true : actual.isModuleEnabled(config, id),
+  };
+});
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();

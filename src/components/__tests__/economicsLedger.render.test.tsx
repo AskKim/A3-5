@@ -27,6 +27,18 @@ import {
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 
+// 4-H and FFA books are separate switches, both off in the shipped build; this suite exercises the
+// screen itself, so both are forced on here.
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  const forced = new Set(['youth-4h-books', 'youth-ffa-books']);
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      forced.has(id) ? true : actual.isModuleEnabled(config, id),
+  };
+});
+
 const TS = '2026-01-15T12:00:00.000Z';
 
 const ledgerEntry = (overrides: Partial<LedgerEntry> & Pick<LedgerEntry, 'id'>): LedgerEntry => ({

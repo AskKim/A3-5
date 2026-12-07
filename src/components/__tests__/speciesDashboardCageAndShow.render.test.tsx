@@ -58,7 +58,7 @@ vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   return {
     ...actual,
     isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
-      id === 'binder' ? true : actual.isModuleEnabled(config, id),
+      id === 'binder' || id === 'judge' ? true : actual.isModuleEnabled(config, id),
   };
 });
 

@@ -487,6 +487,28 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'No route: a print modal gated on the species dashboard hub block. Nothing is stubbed — the print modal and the binder generator are shared with screens that stay, which `MODULE_SHARED_CODE` records.',
   },
+  'youth-4h-books': {
+    id: 'youth-4h-books',
+    title: '4-H project books',
+    summary:
+      'One 4-H youth project record book per project year: member, club, enrolled stock, feed logs and a printable completion report.',
+    suite: 'src/components/__tests__/economicsLedger.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'No route of its own: a slice of the economics screen, gated where the 4-H books tab, list and New Book button are drawn. With it off, 4-H books are neither listed nor created; FFA books are unaffected.',
+  },
+  'youth-ffa-books': {
+    id: 'youth-ffa-books',
+    title: 'FFA project books',
+    summary:
+      'One FFA supervised agricultural experience book per project year: chapter, advisor, enrolled stock, feed logs and a printable completion report.',
+    suite: 'src/components/__tests__/economicsLedger.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'No route of its own: a slice of the economics screen, gated where the 4-H books tab, list and New Book button are drawn. With it off, FFA books are neither listed nor created; 4-H books are unaffected.',
+  },
 };
 
 /** How each hide effect reads in the chart, and what it means. */

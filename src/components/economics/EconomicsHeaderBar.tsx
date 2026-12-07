@@ -89,6 +89,7 @@ import {
   processingToDraft,
   projectToDraft,
 } from './ledgerDrafts';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import { getImageOptimizerPort } from '../../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
@@ -154,6 +155,15 @@ export function EconomicsHeaderBar({
   speciesProfile,
   youthProjectBooks,
 }: EconomicsHeaderBarProps) {
+  // 4-H and FFA books are separate switches; each one lists only its own organisation, and the tab
+  // disappears when neither is on.
+  const youth4hEnabled = isAppRouteEnabled('youth-4h-books');
+  const youthFfaEnabled = isAppRouteEnabled('youth-ffa-books');
+  const youthBooksEnabled = youth4hEnabled || youthFfaEnabled;
+  const visibleYouthBooks = youthProjectBooks.filter((book) =>
+    book.organization === '4-H' ? youth4hEnabled : youthFfaEnabled
+  );
+
   return (
     <>
 <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -231,11 +241,13 @@ export function EconomicsHeaderBar({
       </>
     )}
 
-    {activeTab === 'youth' && (
+    {activeTab === 'youth' && youthBooksEnabled && (
       <button
         type="button"
         onClick={() => {
-          setProjectDraft(makeEmptyProjectDraft(settings.breederName || ''));
+          setProjectDraft(
+            makeEmptyProjectDraft(settings.breederName || '', youth4hEnabled ? '4-H' : 'FFA')
+          );
           setProjectError(null);
           setProjectModalOpen(true);
         }}
@@ -305,6 +317,7 @@ export function EconomicsHeaderBar({
     )}
   </button>
 
+  {youthBooksEnabled && (
   <button
     type="button"
     role="tab"
@@ -317,8 +330,9 @@ export function EconomicsHeaderBar({
     }`}
   >
     <GraduationCap className="w-4 h-4" aria-hidden="true" />
-    4-H / FFA Project Books ({youthProjectBooks.length})
+    4-H / FFA Project Books ({visibleYouthBooks.length})
   </button>
+  )}
 
   <button
     type="button"

@@ -85,6 +85,16 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
         'The binder HTML generator is shared with the archive worker and the shared print modal six staying screens import; nothing here is owned alone.',
       keptBy: ['src/components/PrintPreviewModal.tsx', 'src/domain/backupArchive.ts'],
     },
+    'youth-4h-books': {
+      reason:
+        '4-H books are a slice of the economics ledger, not a file: the tab, the cards, the create/edit modal and the completion report are drawn by the economics screen, which owns the one switch that leaves with its own route.',
+      keptBy: ['src/components/EconomicsLedgerScreen.tsx', 'src/domain/economicsLedger.ts'],
+    },
+    'youth-ffa-books': {
+      reason:
+        'FFA books are a slice of the economics ledger, not a file: the tab, the cards, the create/edit modal and the completion report are drawn by the economics screen, which owns the one switch that leaves with its own route.',
+      keptBy: ['src/components/EconomicsLedgerScreen.tsx', 'src/domain/economicsLedger.ts'],
+    },
     genetics: {
       reason:
         'The carrier/genotype engine is mounted inside breeding and the species dashboard, which stay; the id itself reads nothing today.',
