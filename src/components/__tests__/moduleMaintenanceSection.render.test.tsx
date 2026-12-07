@@ -13,8 +13,11 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  buildModuleStatusRows,
   buildModuleStatusSnippet,
+  MODULE_BRACKET_LABELS,
   ModuleMaintenanceSection,
+  moduleBracketFor,
 } from '../ModuleMaintenanceSection';
 import {
   getModuleBadgeEnabled,
@@ -172,5 +175,32 @@ describe('ModuleMaintenanceSection', () => {
 
     expect(writeText).toHaveBeenCalledWith(snippet);
     expect(await screen.findByText(/Copied — paste over MODULE_STATUS/i)).toBeTruthy();
+  });
+
+  it('charts each row in the reference bracket it is drawn under', () => {
+    renderSection();
+
+    const table = screen.getByRole('table', { name: /every module in this build/i });
+    const bracketCell = (id: string) => {
+      const row = within(table).getByText(id).closest('tr');
+      expect(row).toBeTruthy();
+      return (row as HTMLElement).children[1].textContent;
+    };
+
+    // The two brackets the chart added: Admin's own screens travel with it, and the rest are their
+    // registry category.
+    expect(bracketCell('modules')).toBe(MODULE_BRACKET_LABELS.admin);
+    expect(bracketCell('herd')).toBe(MODULE_BRACKET_LABELS.content);
+    expect(bracketCell('csv-importer')).toBe(MODULE_BRACKET_LABELS.framework);
+  });
+
+  it('moves a module into the not-hideable bracket when its switch reads nowhere', () => {
+    expect(moduleBracketFor('content', undefined, 'none')).toBe('not-hideable');
+    expect(moduleBracketFor('framework', 'admin', 'none')).toBe('not-hideable');
+    expect(moduleBracketFor('framework', 'admin', 'screen')).toBe('admin');
+    expect(moduleBracketFor('content', undefined, 'launcher')).toBe('content');
+
+    // No registered module is inert in this build, so no row claims that bracket today.
+    expect(buildModuleStatusRows().filter((row) => row.bracket === 'not-hideable')).toEqual([]);
   });
 });

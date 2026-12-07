@@ -126,17 +126,6 @@
   line-height: 1.6;
   color: #4a4035;
 }
-.pedigree-static-intro a {
-  display: inline-block;
-  margin-top: 8px;
-  padding: 11px 20px;
-  border-radius: 10px;
-  background-color: #2d5e3f;
-  color: #fff8f0;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-}
 /* The static navigation is the crawlable link graph, so it is a real list of real anchors. */
 .pedigree-static-nav ul {
   display: flex;
@@ -163,9 +152,6 @@
   }
   .pedigree-static-intro p {
     color: #c2b8a6;
-  }
-  .pedigree-static-intro a {
-    background-color: #3a7550;
   }
   .pedigree-static-nav a {
     background: none;
