@@ -224,7 +224,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The hub loses its peer-delta workspace, encryption card and conflict review, and the All Species Gantt loses its LAN outbox trigger and drawer. Its code stays inside those screens — there is no P2P module for the build to stub — which `MODULE_SHARED_CODE` records.',
+      'The shared Sync / Multi-Device panel leaves the hub — stubbed out of the hub chunk at the next build once cloud folder sync is hidden too — and the All Species Gantt loses its LAN outbox trigger and drawer. The delta outbox and protocol facades stay, because the store and the scheduler drive them.',
   },
   'cloud-sync': {
     id: 'cloud-sync',
@@ -235,7 +235,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The hub loses its cloud app-folder panel — stubbed out of the hub chunk at the next build — and Settings loses the cloud quota alert and the peer/cloud preview notice; the folder adapter stays for the Settings actions.',
+      'The shared Sync / Multi-Device panel leaves the hub — stubbed out of the hub chunk at the next build because its peer half is hidden too — and Settings loses the cloud quota alert and the peer/cloud preview notice; the folder adapter stays for the Settings actions.',
   },
   herdboss: {
     id: 'herdboss',

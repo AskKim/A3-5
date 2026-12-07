@@ -13,6 +13,13 @@ import { button, deltaInput, jsonFile, renderHub } from './support/hubFixture';
 import { parseDeltaFileTextAsync } from '../../app/ports/localSyncChannels';
 import type { SyncOperation } from '../../domain/syncOutbox';
 
+// The delta workspace lives in the shared sync panel, which ships hidden; keep it on here.
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  const { withForcedEnabledModules } = await import('./support/forcedEnabledModules');
+  return { ...actual, isModuleEnabled: withForcedEnabledModules(actual.isModuleEnabled) };
+});
+
 vi.mock('../../app/ports/localSyncChannels', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../app/ports/localSyncChannels')>();
   const op: SyncOperation = {

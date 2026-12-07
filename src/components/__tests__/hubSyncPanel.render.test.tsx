@@ -7,8 +7,16 @@
  * field only once encryption is switched on, and shows a conflict when the store carries one.
  */
 import { fireEvent, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { button, renderHub } from './support/hubFixture';
+
+// `p2p-sync` and `cloud-sync` ship hidden, which leaves the shared panel out of the release; this
+// suite keeps both on to cover the panel's own behaviour.
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  const { withForcedEnabledModules } = await import('./support/forcedEnabledModules');
+  return { ...actual, isModuleEnabled: withForcedEnabledModules(actual.isModuleEnabled) };
+});
 
 describe('HubSyncPanel', () => {
   it('offers the peer, folder and device-delta transports', () => {

@@ -122,8 +122,8 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   'backup-vault': 'active',
   'ics-calendar': 'active',
   'ocr-parser': 'hidden',
-  'p2p-sync': 'active',
-  'cloud-sync': 'active',
+  'p2p-sync': 'hidden',
+  'cloud-sync': 'hidden',
   importExport: 'active',
   admin: 'active',
   prompts: 'active',
@@ -237,6 +237,15 @@ export const MODULE_BUILD_STUBS: Readonly<
     {
       modulePath: 'src/components/CalendarIntegrationModals',
       exportName: 'CalendarSyncConfirmModal',
+    },
+  ],
+  // The sync workspace is one panel for both transports, so it leaves only once peer delta and
+  // cloud folder sync are both hidden — hiding one alone must not take the other's UI with it.
+  'p2p-sync': [
+    {
+      modulePath: 'src/components/hub/HubSyncPanel',
+      exportName: 'HubSyncPanel',
+      whenAllHidden: ['cloud-sync'],
     },
   ],
 });

@@ -26,14 +26,21 @@ const downloadTextFileMock = vi.fn(
 );
 
 /** Framework modules this file flips to `hidden`; the real predicate handles every other id. */
-const { HIDDEN_MODULES } = vi.hoisted(() => ({ HIDDEN_MODULES: new Set<string>() }));
+const DEFAULT_FORCED = ['p2p-sync', 'cloud-sync'] as const;
+const { HIDDEN_MODULES, FORCED_ENABLED } = vi.hoisted(() => ({
+  HIDDEN_MODULES: new Set<string>(),
+  // The sync panel ships hidden with both sync modules; most cases here still drive it.
+  FORCED_ENABLED: new Set<string>(['p2p-sync', 'cloud-sync']),
+}));
 
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
   return {
     ...actual,
-    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
-      HIDDEN_MODULES.has(id) ? false : actual.isModuleEnabled(config, id),
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) => {
+      if (FORCED_ENABLED.has(id)) return true;
+      return HIDDEN_MODULES.has(id) ? false : actual.isModuleEnabled(config, id);
+    },
   };
 });
 
@@ -66,6 +73,8 @@ afterEach(() => {
   // Unmount before jsdom teardown so deferred React work cannot run without a window.
   cleanup();
   HIDDEN_MODULES.clear();
+  FORCED_ENABLED.clear();
+  for (const id of DEFAULT_FORCED) FORCED_ENABLED.add(id);
   downloadTextFileMock.mockClear();
   readEmergencyTraceSpy.mockClear();
   vi.restoreAllMocks();
@@ -345,8 +354,8 @@ describe('ImportExportHubScreen framework-module gating', () => {
   });
 
   it('drops the peer-delta workspace and its sync tab when nothing syncs any more', () => {
-    HIDDEN_MODULES.add('p2p-sync');
-    HIDDEN_MODULES.add('cloud-sync');
+    FORCED_ENABLED.delete('p2p-sync');
+    FORCED_ENABLED.delete('cloud-sync');
     renderHub({ initialSection: 'sync' });
 
     expect(screen.queryByRole('tab', { name: /Sync \/ Multi-Device/i })).toBeNull();
@@ -355,7 +364,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
   });
 
   it('keeps the cloud side when only peer sync is hidden', () => {
-    HIDDEN_MODULES.add('p2p-sync');
+    FORCED_ENABLED.delete('p2p-sync');
     renderHub({ initialSection: 'sync' });
 
     expect(screen.getByRole('tab', { name: /Sync \/ Multi-Device/i })).toBeTruthy();

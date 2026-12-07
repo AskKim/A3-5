@@ -49,6 +49,14 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'OCR document scanning',
     terms: ['OCR', 'tesseract'],
   },
+  'p2p-sync': {
+    label: 'LAN device-to-device sync',
+    terms: ['LAN sync', 'device-to-device sync', 'peer delta'],
+  },
+  'cloud-sync': {
+    label: 'Cloud folder sync',
+    terms: ['cloud folder', 'folder sync'],
+  },
   reports: {
     label: 'Reports',
     terms: ['reports'],

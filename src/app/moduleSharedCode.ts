@@ -23,8 +23,8 @@ import type { AppModuleId } from './moduleHiderIds';
  *
  * Every registered id must say how its code leaves the build: a route id leaves through its screen
  * stub, and a route-less id leaves through `MODULE_BUILD_PAYLOADS` or `MODULE_BUILD_STUBS`. An id
- * that legitimately keeps code beside a staying screen — the P2P workspace inside the hub, the
- * genetics engine inside breeding, an importer panel shared by several formats — names that code
+ *   that legitimately keeps code beside a staying screen — the delta outbox under a stubbed sync
+ * panel, the genetics engine inside breeding, an importer panel shared by several formats — names that code
  * here instead, with the files that keep importing it. The point is that silence is not an answer:
  * `npm run verify:module-hidability` fails an id that has none of the four, which is what stops a
  * new module from being added unhidable.
@@ -63,12 +63,8 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
     },
     'p2p-sync': {
       reason:
-        'The peer-delta workspace and its conflict review are inline in the hub screen, and the scheduler and store drive the protocol; only the launcher checks disappear.',
-      keptBy: [
-        'src/components/ImportExportHubScreen.tsx',
-        'src/components/SchedulerGantt.tsx',
-        'src/domain/syncOutbox.ts',
-      ],
+        'The hub panel is stubbed out of the release, but the delta outbox and the All Species Gantt keep driving the protocol facades, so that code stays for the store and the scheduler.',
+      keptBy: ['src/components/SchedulerGantt.tsx', 'src/domain/syncOutbox.ts'],
     },
     'ics-calendar': {
       reason:
