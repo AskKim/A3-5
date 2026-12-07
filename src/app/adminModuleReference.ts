@@ -461,9 +461,9 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
       'The carrier/genotype engine and the coat sandbox: predicted genotypes, carrier status and pairing outcomes.',
     suite: 'src/domain/__tests__/geneticsEngine.test.ts',
     evidence: 'tested',
-    hideEffect: 'none',
+    hideEffect: 'screen',
     hideNote:
-      'No route and no launcher reads this id — the engine ships inside breeding and the bench, so hiding the module hides nothing. The change lands at the next build.',
+      'Hides the Genetics Lab screen and the hub launcher; the carrier engine still ships inside breeding and the bench, so those keep their predictions.',
   },
   healthReference: {
     id: 'healthReference',

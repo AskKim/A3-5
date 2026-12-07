@@ -200,7 +200,8 @@ export function ModuleReferenceScreen() {
   // Admin's own screens are framework modules, but they are not plumbing the shell ships: they
   // travel with the Admin switch (`MODULE_OWNERS`), so they are charted under the framework table
   // rather than inside it. A module whose switch reads nowhere cannot be hidden at all, so it is
-  // charted on its own beneath the content table instead of being offered as if it were switchable.
+  // charted on its own beneath the content table instead of being offered as if it were switchable —
+  // and that group is only drawn while one such module exists, so an empty group is never offered.
   const adminFrameworkRows = useMemo(
     () => rows.filter((row) => row.category === 'framework' && MODULE_OWNERS[row.id] === 'admin'),
     [rows]
@@ -252,16 +253,18 @@ export function ModuleReferenceScreen() {
           <span>Content modules ({contentRows.length})</span>
           <ArrowUpRight className="w-3 h-3 shrink-0" aria-hidden="true" />
         </button>
-        <button
-          type="button"
-          aria-controls={NOT_HIDEABLE_SECTION_ID}
-          onClick={() => jumpToSection(NOT_HIDEABLE_SECTION_ID)}
-          className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
-        >
-          <FileCode2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          <span>Not hideable ({notHideableRows.length})</span>
-          <ArrowUpRight className="w-3 h-3 shrink-0" aria-hidden="true" />
-        </button>
+        {notHideableRows.length > 0 && (
+          <button
+            type="button"
+            aria-controls={NOT_HIDEABLE_SECTION_ID}
+            onClick={() => jumpToSection(NOT_HIDEABLE_SECTION_ID)}
+            className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+          >
+            <FileCode2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Not hideable ({notHideableRows.length})</span>
+            <ArrowUpRight className="w-3 h-3 shrink-0" aria-hidden="true" />
+          </button>
+        )}
         <p className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)] sm:ml-auto">
           {summary.framework} framework · {summary.content} content · {summary.hidden} hidden ·{' '}
           {summary.inert} with no effect · {summary.aiChecked} AI-checked ·{' '}
@@ -353,19 +356,21 @@ export function ModuleReferenceScreen() {
         <ModuleTable caption="Content modules: screens and feature packs" rows={contentRows} />
       </section>
 
-      <section id={NOT_HIDEABLE_SECTION_ID} className="space-y-2 scroll-mt-4">
-        <h2 className="font-display text-xs font-bold uppercase tracking-wider text-[var(--workspace-muted)]">
-          Not hideable ({notHideableRows.length})
-        </h2>
-        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
-          Registered modules nothing reads the switch for, so there is no hiding to offer. They are
-          listed here rather than in the groups above, which are all switchable.
-        </p>
-        <ModuleTable
-          caption="Not hideable: modules whose switch changes nothing"
-          rows={notHideableRows}
-        />
-      </section>
+      {notHideableRows.length > 0 && (
+        <section id={NOT_HIDEABLE_SECTION_ID} className="space-y-2 scroll-mt-4">
+          <h2 className="font-display text-xs font-bold uppercase tracking-wider text-[var(--workspace-muted)]">
+            Not hideable ({notHideableRows.length})
+          </h2>
+          <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
+            Registered modules nothing reads the switch for, so there is no hiding to offer. They
+            are listed here rather than in the groups above, which are all switchable.
+          </p>
+          <ModuleTable
+            caption="Not hideable: modules whose switch changes nothing"
+            rows={notHideableRows}
+          />
+        </section>
+      )}
     </>
   );
 }
