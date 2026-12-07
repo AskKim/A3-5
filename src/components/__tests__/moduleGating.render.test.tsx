@@ -294,18 +294,20 @@ describe('module gating in the shell', () => {
     expect(within(dialog).getByText('Bench')).toBeTruthy();
   });
 
-  it('withdraws every import/export door, including the shortcut-help row', () => {
+  it('withdraws the import/export shortcut-help row', () => {
+    // The header door is gone (the hub now lives in Settings), so the shortcut-help row is the
+    // remaining shell door this gate can withdraw.
     HIDDEN_MODULES.add('importExport');
     render(<App />);
 
-    expect(screen.queryByRole('button', { name: 'Import / Export Hub' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /keyboard shortcuts help/i }));
     expect(within(screen.getByRole('dialog')).queryByText(/Import \/ Export Hub/)).toBeNull();
     cleanup();
 
     HIDDEN_MODULES.delete('importExport');
     render(<App />);
-    expect(screen.getAllByRole('button', { name: 'Import / Export Hub' }).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: /keyboard shortcuts help/i }));
+    expect(within(screen.getByRole('dialog')).getByText(/Import \/ Export Hub/)).toBeTruthy();
   });
 
   it('ignores the hidden module key while its neighbour still navigates', () => {

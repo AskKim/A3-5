@@ -21,7 +21,6 @@
 
 import {
   AlertTriangle,
-  ArrowLeftRight,
   ArrowRight,
   BookOpen,
   CalendarCheck,
@@ -31,13 +30,11 @@ import {
   HelpCircle,
   Home,
   ListFilter,
-  Moon,
   MoreHorizontal,
   RefreshCw,
   Settings,
   ShieldAlert,
   Sparkles,
-  Sun,
   WifiOff,
   X,
 } from 'lucide-react';
@@ -597,7 +594,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     { id: ROUTES.breeding, label: 'Breeding', shortcut: 'b' },
     { id: ROUTES.pedigree, label: 'Pedigree', shortcut: 'p' },
     { id: ROUTES.reports, label: 'Reports', shortcut: 'o' },
-    { id: ROUTES.importExport, label: 'Import / Export', shortcut: 'i' },
   ].filter((item) => isAppRouteEnabled(item.id));
 
   const footerHints: Array<{ route: WorkspaceRoute; key: string; label: string }> = [
@@ -790,33 +786,6 @@ return (
 
           <button
             type="button"
-            onClick={() =>
-              void store.updateSettings(
-                { themeMode: snapshot.settings.themeMode === 'dark' ? 'light' : 'dark' },
-                { silent: true }
-              )
-            }
-            title={
-              snapshot.settings.themeMode === 'dark'
-                ? 'Switch to Warm Light mode'
-                : 'Switch to Original Woodland Dark mode'
-            }
-            aria-label={
-              snapshot.settings.themeMode === 'dark'
-                ? 'Switch to Light mode'
-                : 'Switch to Dark mode'
-            }
-            className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors"
-          >
-            {snapshot.settings.themeMode === 'dark' ? (
-              <Sun className="w-4 h-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
-            ) : (
-              <Moon className="w-4 h-4 text-[var(--workspace-ink)]" aria-hidden="true" />
-            )}
-          </button>
-
-          <button
-            type="button"
             onClick={() => setShowShortcutsHelp(true)}
             title="Keyboard shortcuts help (?)"
             aria-label="Keyboard shortcuts help"
@@ -825,32 +794,6 @@ return (
           >
             <HelpCircle className="w-4 h-4" aria-hidden="true" />
           </button>
-
-          {isAppRouteEnabled(ROUTES.importExport) && (
-          <button
-            type="button"
-            onClick={() =>
-              route === ROUTES.importExport ? setRoute(ROUTES.dashboard) : openImportExportHub('all')
-            }
-            aria-current={route === ROUTES.importExport ? 'page' : undefined}
-            title={
-              route === ROUTES.importExport
-                ? `Back to ${activeSpeciesName}`
-                : 'Import / Export Hub (Shortcut: I)'
-            }
-            aria-label={
-              route === ROUTES.importExport ? `Back to ${activeSpeciesName}` : 'Import / Export Hub'
-            }
-            className={`max-[359.98px]:hidden md:hidden min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-1.5 ${
-              route === ROUTES.importExport
-                ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
-                : 'border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
-            }`}
-          >
-            <ArrowLeftRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span className="hidden sm:inline">Import / Export</span>
-          </button>
-          )}
 
           <button
             type="button"

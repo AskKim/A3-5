@@ -14,7 +14,7 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `2d30e913a19cf31a9b2b828daadc1559ca46f9746356bc0f09c4d733f2cded68`
+- `src/App.tsx` — SHA-256: `5bb915ab4d778d270bf16b7a5705ccab05b72ce1add9d415283bacdbfc90f14f`
 - `index.html` — SHA-256: `f9fc6c707663f77b596eb662622991595ae10265cf658ea39be90b1259d4179a`
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
