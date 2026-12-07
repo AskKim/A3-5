@@ -817,16 +817,6 @@ return (
 
           <button
             type="button"
-            onClick={() => setShowHelpDocs(true)}
-            title="Documentation & Species Guides"
-            aria-label="Open documentation and species guides"
-            className="max-[359.98px]:hidden min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
-          >
-            <BookOpen className="w-4 h-4" aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
             onClick={() => setShowShortcutsHelp(true)}
             title="Keyboard shortcuts help (?)"
             aria-label="Keyboard shortcuts help"
