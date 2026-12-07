@@ -72,13 +72,13 @@ describe('AdminScreen', () => {
     expect(props.onBackToSettings).toHaveBeenCalledTimes(1);
   });
 
-  it('hosts the Hide Module helper without taking over the module reference chart', () => {
+  it('hosts the Hide Module Helper without taking over the module reference chart', () => {
     renderAdmin();
 
     // The maintenance table is the live registry; the chart's prose and its two grouped tables
     // still belong to the reference screen, so this page does not grow a second copy of them.
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Hide Module helper' })
+      screen.getByRole('heading', { level: 2, name: 'Hide Module Helper' })
     ).toBeTruthy();
     expect(screen.getByRole('table')).toBeTruthy();
     expect(screen.queryByRole('heading', { name: /Framework modules/i })).toBeNull();

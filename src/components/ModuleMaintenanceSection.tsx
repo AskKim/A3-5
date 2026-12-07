@@ -2,11 +2,11 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The contents of Admin -> Hide Module helper. Every module in this build, whether it is on or off, the switch that prints module ids on screen, and one copyable block that is the edit which hides a module.
+ * PART 1 — FOR HUMANS: The contents of Admin -> Hide Module Helper. Every module in this build, whether it is on or off, the switch that prints module ids on screen, and one copyable block that is the edit which hides a module.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Module maintenance contents (`@components/ModuleMaintenanceSection`), rendered inside the Admin
- * page's "Hide Module helper" group rather than as a section of its own, so it carries no heading
+ * page's "Hide Module Helper" group rather than as a section of its own, so it carries no heading
  * and no intro prose.
  *
  * The Admin page's working surface for the Module Hider. It is deliberately read-only: the switch
