@@ -13,6 +13,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { buildIdentityLabel, readBuildIdentity, type BuildIdentity } from './scripts/buildIdentity.ts';
 import { emitPrerenderedPages } from './scripts/prerender.ts';
 import { readCliBase, resolveSiteIdentity, siteIdentityPlugin } from './scripts/siteIdentity.ts';
 import { cspMetaPlugin } from './scripts/vite-plugin-csp.ts';
@@ -470,10 +471,71 @@ function buildManifestPlugin(): Plugin {
         type: 'asset',
         fileName: 'build.json',
         source: JSON.stringify(
-          { entry: entry.fileName, appVersion, builtAt: new Date().toISOString() },
+          {
+            entry: entry.fileName,
+            appVersion,
+            builtAt: new Date().toISOString(),
+            commit: buildIdentityLabel(readBuildIdentity()),
+            dev: false,
+          },
           null,
           2
         ),
+      });
+    },
+  };
+}
+
+/**
+ * Answers `/build.json` on the dev server with the commit that server is actually serving.
+ *
+ * A dev server emits no build, so without this the stamp can only say "dev" and reads as an
+ * unresolved mismatch next to a deployed copy. This names the same identity a deployment does and
+ * flags `dev: true`, so the stamp can label the surface instead of guessing.
+ */
+function devBuildManifestPlugin(identity: BuildIdentity): Plugin {
+  return {
+    name: 'serve-dev-build-manifest',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = req.url?.split('?')[0] ?? '';
+        if (!url.endsWith('/build.json')) {
+          next();
+          return;
+        }
+        void (async () => {
+          let appVersion: string | null = null;
+          try {
+            const raw = await fs.readFile(
+              path.resolve(process.cwd(), 'public/version.json'),
+              'utf8'
+            );
+            const parsed: unknown = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object' && 'appVersion' in parsed) {
+              const candidate = (parsed as { appVersion?: unknown }).appVersion;
+              appVersion = typeof candidate === 'string' ? candidate : null;
+            }
+          } catch {
+            // version.json is optional here; the stamp falls back to the compiled version.
+          }
+          res.statusCode = 200;
+          res.setHeader('Content-Type', 'application/json; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.end(
+            JSON.stringify(
+              {
+                entry: 'dev',
+                dev: true,
+                appVersion,
+                builtAt: new Date().toISOString(),
+                commit: buildIdentityLabel(identity),
+              },
+              null,
+              2
+            )
+          );
+        })();
       });
     },
   };
@@ -548,10 +610,17 @@ export default defineConfig(() => {
   // Hardcoded '/' keeps AI Studio from prompting for VITE_BASE_PATH (IMP-008).
   // GitHub Pages subpath builds run via Bun in .github/workflows/deploy-pages.yml passing `--base=...` on CLI.
   const basePath = '/';
+  const identity = readBuildIdentity();
 
   return {
     base: basePath,
+    // The commit this surface runs, compiled into the bundle so the stamp can name it even when
+    // `/build.json` cannot be fetched (offline, or a dev server before this existed).
+    define: {
+      'import.meta.env.VITE_BUILD_COMMIT': JSON.stringify(buildIdentityLabel(identity)),
+    },
     plugins: [
+      devBuildManifestPlugin(identity),
       devLucideDirectImportPlugin(),
       devInlineSourcemapStripPlugin(),
       stripViteHmrClientPlugin(),

@@ -158,6 +158,18 @@ describe('AdminBuildStamp', () => {
     expect(runningBuildEntry()).toBe(RUNNING_BUILD_ENTRY);
   });
 
+  it('labels a dev-server manifest with the commit it serves instead of a placeholder', async () => {
+    stubBuildJson({ entry: 'dev', dev: true, commit: '4d94e452', builtAt: '2026-12-07T00:34:00.000Z' });
+
+    render(<AdminBuildStamp />);
+
+    const stamp = await screen.findByRole('status', { name: 'Build version' });
+    expect(stamp.textContent).toContain('4d94e452-dev');
+    expect(stamp.textContent).toContain('dev server, not a deployed build');
+    expect(stamp.textContent).not.toContain('up to date');
+    expect(stamp.textContent).not.toContain('checking');
+  });
+
   it('reads current against the document entry even when this chunk has another hash', async () => {
     const script = document.createElement('script');
     script.type = 'module';

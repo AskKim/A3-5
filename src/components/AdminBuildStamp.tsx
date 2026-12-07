@@ -46,7 +46,14 @@ type BuildState = 'checking' | 'current' | 'outdated' | 'uncomparable' | 'unknow
 interface BuildManifest {
   readonly entry?: unknown;
   readonly builtAt?: unknown;
+  /** The commit the served copy came from — the dev server answers with one too. */
+  readonly commit?: unknown;
+  /** True for the dev server's own manifest: it names a commit, not a deployment. */
+  readonly dev?: unknown;
 }
+
+/** The commit compiled into this bundle, used whenever `/build.json` cannot be read. */
+const COMPILED_COMMIT = import.meta.env.VITE_BUILD_COMMIT || 'unknown';
 
 /**
  * The module file this component lives in — the last-resort reference when the document names no entry.
@@ -117,6 +124,7 @@ export function AdminBuildStamp() {
   const [state, setState] = useState<BuildState>('checking');
   const [remoteEntry, setRemoteEntry] = useState<string | null>(null);
   const [builtAt, setBuiltAt] = useState<string | null>(null);
+  const [remoteCommit, setRemoteCommit] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isAppRouteEnabled('admin')) return;
@@ -136,6 +144,12 @@ export function AdminBuildStamp() {
         const entryFile = entry.split('/').pop() ?? '';
         setRemoteEntry(entryFile || null);
         setBuiltAt(formatBuiltAt(manifest.builtAt));
+        setRemoteCommit(typeof manifest.commit === 'string' ? manifest.commit : null);
+        if (manifest.dev === true) {
+          // The dev server names the commit it serves; there is no deployment to compare against.
+          setState('dev');
+          return;
+        }
         const running = runningBuildEntry();
         // A manifest with no entry cannot be compared; "current" without a comparison would be a guess.
         setState(entryFile ? (entryFile === running ? 'current' : 'outdated') : 'uncomparable');
@@ -157,7 +171,37 @@ export function AdminBuildStamp() {
   if (!isAppRouteEnabled('admin')) return null;
 
   const appVersion = PEDIGREE_APP_CONFIG.metadata.appVersion;
-  const running = buildReference(runningBuildEntry());
+  // A built copy is named by its entry hash. Only a surface with no build manifest at all — the dev
+  // server, or an offline copy that cannot ask — falls back to the compiled commit.
+  const running =
+    state === 'unknown' && import.meta.env.DEV
+      ? `${COMPILED_COMMIT}-dev`
+      : buildReference(runningBuildEntry());
+
+  const commit = remoteCommit ?? COMPILED_COMMIT;
+
+  if (state === 'dev') {
+    return (
+      <section
+        role="status"
+        aria-label="Build version"
+        className={`${SHELL_CLASS} border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-danger)]`}
+      >
+        <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <span className="font-semibold">v{appVersion}</span>
+        <span aria-hidden="true">·</span>
+        <span>build {commit}-dev</span>
+        <span aria-hidden="true">·</span>
+        <span>dev server, not a deployed build</span>
+        {builtAt && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>started {builtAt}</span>
+          </>
+        )}
+      </section>
+    );
+  }
 
   if (state === 'outdated') {
     return (
@@ -195,6 +239,8 @@ export function AdminBuildStamp() {
       <span className="font-semibold text-[var(--workspace-ink)]">v{appVersion}</span>
       <span aria-hidden="true">·</span>
       <span>build {running}</span>
+      <span aria-hidden="true">·</span>
+      <span>{commit}</span>
       {builtAt ? (
         <>
           <span aria-hidden="true">·</span>
@@ -203,7 +249,6 @@ export function AdminBuildStamp() {
       ) : null}
       {state === 'current' && <span className="text-[var(--workspace-sage)]">· up to date</span>}
       {state === 'uncomparable' && <span className="opacity-70">· no build manifest to check against</span>}
-      {state === 'dev' && <span className="opacity-70">· dev server</span>}
       {state === 'unknown' && <span className="opacity-70">· no build manifest to check against</span>}
       {state === 'checking' && <span className="opacity-70">· checking…</span>}
     </section>
