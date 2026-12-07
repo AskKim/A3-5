@@ -101,27 +101,19 @@ The application must execute reliably across diverse host environments, and reac
 
 ## 6. Token-Sparing Edit Discipline (Required)
 
-Minimum tokens and minimum round trips are requirements here, not preferences. This extends the
-"Diffs First" rule in `prompts/master_system_prompt.md` §1 to file writes and tool usage.
+Minimum tokens and minimum round trips are requirements here, not preferences. The prose rules live
+once in `prompts/master_system_prompt.md` §1 — minimise spend, diffs first, read only what is needed,
+scope lock — plus the verdict line in §5.3 above; this section adds only the write-and-tool
+consequences.
 
 - **Diff-first writes:** Change an existing file with targeted edits (`str_replace` / patch hunks).
   Never whole-file-replace a file that already exists unless the user explicitly asks for a rewrite.
-- **Diff-first reporting:** Show `git diff -- <path>` or a minimal unified diff, never full file
-  contents. Collapse untouched regions with `// ... existing code ...`.
 - **Read the window, not the file:** Locate with `code_search` / `glob`, then read only the lines
   needed (`offset` / `limit`, tens of lines). Never re-read a file you just wrote to confirm an edit
   the tool already acknowledged.
 - **Moved detail:** baseline builds in a worktree (never `git stash -u`), re-recording a chunk budget a merge raised, incremental-doc and generator commands, and skill publishing (never re-publish the account skill in ordinary work) live in [`docs/agent/RULE_DETAILS.md`](docs/agent/RULE_DETAILS.md).
-- **Batch:** Put independent tool calls in one response, and run several checks in one command,
-  instead of serial round trips.
-- **Scope the output:** Summarise tool output and quote only the lines that change a decision. No
-  build logs, no unchanged code, no restating the prompt, no postmortems.
-- **Verification reporting — one line when it passes:** A green run is reported as one short
-  sentence ("All checks pass") and nothing else. Never enumerate the commands, test counts, exit
-  codes, timings or files behind a pass on any platform; that list is on request only. Name a check
-  only when it failed, could not run or was skipped, quoting just its failing output. Full-sweep
-  reports are the exception: one status row per check is their deliverable.
-- **Decision ledger (`docs/decisions/decisions.json`):** a settled cross-cutting choice is one `soft`/`rule`/`gated` row there, gated by `npm run verify:decisions`; routine steps and fixes are never logged. This file holds no prompt ledger bullet: prompt guardrails are `gated` rows in the same ledger, and routine prompt edit history lives in git. Row shape, ids and the gate rules: [`docs/AGENT_RULES_GENERATED_FILES.md`](docs/AGENT_RULES_GENERATED_FILES.md).
+- **Batch:** one response for independent tool calls, one command for several checks.
+- **Decision ledger (`docs/decisions/decisions.json`):** a settled cross-cutting choice is one `soft`/`rule`/`gated` row there, gated by `npm run verify:decisions`; routine steps and fixes are never logged, and prompt guardrails are the same ledger's `gated` rows. Row shape, ids and the gate rules: [`docs/AGENT_RULES_GENERATED_FILES.md`](docs/AGENT_RULES_GENERATED_FILES.md).
 
 ---
 
@@ -135,8 +127,8 @@ The owner reads progress from the chat title on a phone, so every reply opens wi
 there — condensed, current, and paste-ready as the chat name.
 
 - **The opener is an ordered block** under `ALIGNED`, one line each, never merged: the clock line
-  `NOW: <YYYY-MM-DD HH:MM CST|CDT>` — the real current date and time in Central USA time, read from
-  the environment clock at reply time, never estimated or copied from an earlier reply — then
+  `NOW: <YYYY-MM-DD HH:MM CST|CDT>` — real Central time from the environment clock at reply time,
+  never estimated or copied (`prompts/master_system_prompt.md` §0) — then
   `PLANS: mine=<topic|none> held=<n> open=<n>` (`quiet=<n>` appended when a hold has gone stale), then
   `EXISTING INCOMPLETE: handoff-<topic>, plan-<topic>` when other unfinished plan files remain in
   `docs/plans/`, then `STATUS: <state of the work now>`. Its length is not fixed: four lines on an
