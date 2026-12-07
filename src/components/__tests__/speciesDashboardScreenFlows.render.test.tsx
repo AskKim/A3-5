@@ -36,7 +36,15 @@ import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 // cards they add, so the module switches are forced on here.
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
-  const forced = new Set(['feed', 'healthReference']);
+  const forced = new Set([
+    'feed',
+    'healthReference',
+    'judge',
+    'economics',
+    'journal',
+    'youth-4h-books',
+    'youth-ffa-books',
+  ]);
   return {
     ...actual,
     isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>

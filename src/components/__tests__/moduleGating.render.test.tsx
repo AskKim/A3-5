@@ -414,7 +414,13 @@ describe('module gating — wiki / local library', () => {
 const SHELL_ROUTE_IDS = ['home', 'settings', 'development', 'prompts', 'suggestions'];
 
 /** Content modules whose launcher is a modal rather than a route; each is gated at its opener. */
-const NON_ROUTE_MODULE_IDS = ['genetics', 'healthReference', 'binder'];
+const NON_ROUTE_MODULE_IDS = [
+  'genetics',
+  'healthReference',
+  'binder',
+  'youth-4h-books',
+  'youth-ffa-books',
+];
 
 function readWorkspaceRoutes(): string[] {
   // Vitest runs from the repo root, so the route map is read from the source the shell ships.

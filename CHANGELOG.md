@@ -41,3 +41,10 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Binder is not in this build (`binder` is switched off for now).
 - Feed tracking is not in this build (`feed` is switched off for now).
 - Local wiki & vet PDF library is not in this build (`healthReference` is switched off for now).
+- Economics ledger is not in this build (`economics` is switched off for now).
+- Client CRM & waitlist is not in this build (`crm` is switched off for now).
+- Journal is not in this build (`journal` is switched off for now).
+- Show judging & the judge notebook is not in this build (`judge` is switched off for now).
+- Genetics panel is not in this build (`genetics` is switched off for now).
+- 4-H project books is not in this build (`youth-4h-books` is switched off for now).
+- FFA project books is not in this build (`youth-ffa-books` is switched off for now).

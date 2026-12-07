@@ -9,6 +9,7 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -163,12 +164,20 @@ export function ProjectsTab({
   setReportPreview,
   speciesProfile,
 }: ProjectsTabProps) {
+  // Each book organisation has its own switch; hiding one drops its cards from the list.
+  const youth4hEnabled = isAppRouteEnabled('youth-4h-books');
+  const youthFfaEnabled = isAppRouteEnabled('youth-ffa-books');
+  const visibleProjectSummaries = projectSummaries.filter((summary) =>
+    summary.project.organization === '4-H' ? youth4hEnabled : youthFfaEnabled
+  );
+  const newBookOrganization = youth4hEnabled ? '4-H' : 'FFA';
+
   return (
     <>
 {/* TAB 3: 4-H / FFA YOUTH PROJECT RECORD BOOKS */}
 {activeTab === 'youth' && (
   <div className="space-y-4">
-    {projectSummaries.length === 0 ? (
+    {visibleProjectSummaries.length === 0 ? (
       <section className="bg-[var(--workspace-surface)] border border-dashed border-[var(--workspace-border)] rounded-2xl p-8 text-center space-y-3">
         <Award className="w-8 h-8 mx-auto text-[var(--workspace-sage)]" aria-hidden="true" />
         <h2 className="text-sm font-bold text-[var(--workspace-ink)]">
@@ -182,7 +191,9 @@ export function ProjectsTab({
         <button
           type="button"
           onClick={() => {
-            setProjectDraft(makeEmptyProjectDraft(settings.breederName || ''));
+            setProjectDraft(
+              makeEmptyProjectDraft(settings.breederName || '', newBookOrganization)
+            );
             setProjectError(null);
             setProjectModalOpen(true);
           }}
@@ -193,7 +204,7 @@ export function ProjectsTab({
         </button>
       </section>
     ) : (
-      projectSummaries.map((sum) => {
+      visibleProjectSummaries.map((sum) => {
         const { project } = sum;
         const feedDrawerOpen = expandedFeedProjectId === project.id;
         const deleting = deleteLock.isKeyLocked(`project:${project.id}`);

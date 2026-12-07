@@ -181,10 +181,13 @@ export function processingToDraft(
   };
 }
 
-export function makeEmptyProjectDraft(defaultMemberName: string): YouthProjectFormDraft {
+export function makeEmptyProjectDraft(
+  defaultMemberName: string,
+  organization: YouthOrgType = '4-H'
+): YouthProjectFormDraft {
   const today = todayDateIso();
   return {
-    organization: '4-H',
+    organization,
     projectTitle: '',
     memberName: defaultMemberName,
     clubOrChapter: '',

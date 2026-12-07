@@ -65,6 +65,34 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'Local wiki & vet PDF library',
     terms: ['wiki', 'vet PDF', 'health reference'],
   },
+  economics: {
+    label: 'Economics ledger',
+    terms: ['economics', 'ledger', 'profitability'],
+  },
+  crm: {
+    label: 'Client CRM & waitlist',
+    terms: ['CRM', 'waitlist'],
+  },
+  journal: {
+    label: 'Journal',
+    terms: ['journal'],
+  },
+  judge: {
+    label: 'Show judging & the judge notebook',
+    terms: ['judge notebook', 'judging', 'judge'],
+  },
+  genetics: {
+    label: 'Genetics panel',
+    terms: ['genetics', 'genotype'],
+  },
+  'youth-4h-books': {
+    label: '4-H project books',
+    terms: ['4-H project book', '4-H book', '4-H'],
+  },
+  'youth-ffa-books': {
+    label: 'FFA project books',
+    terms: ['FFA project book', 'FFA book', 'FFA'],
+  },
 });
 
 /** One hidden module as the rule needs it, with its copy already resolved. */
