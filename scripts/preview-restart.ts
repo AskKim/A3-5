@@ -5,17 +5,18 @@
  * PART 1 — FOR HUMANS: Brings the local preview back from the dead in one command. It stops
  * whatever is holding the preview port, starts a fresh server in the background, and only says it
  * worked once that server actually answers — so "the preview is stale again" is one command, not a
- * hunt for the right process. It leaves your source alone: no watching, no reload, the same frozen
- * preview the config asks for.
+ * hunt for the right process. It leaves your source alone: no reload, and the preview picks up an
+ * edit on the next request because the config keeps file watching on.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * `npm run preview:restart` (`scripts/preview-restart.ts`).
  *
- * Why it exists: `vite.config.ts` hard-disables HMR, the WebSocket server and file watching
- * (`hmr: false`, `ws: false`, `watch: null`) so the embedded preview cannot flicker or reload-loop,
- * and a chat VM does not keep the process alive between turns. The result is a preview that serves
- * the source as of its own start and is gone by the next turn. This script is the recovery path, not
- * a change to that design.
+ * Why it exists: `vite.config.ts` hard-disables HMR and the WebSocket server (`hmr: false`,
+ * `ws: false`) so the embedded preview cannot flicker or reload-loop, and a chat VM does not keep
+ * the process alive between turns. File watching stays on (`watch` with `node_modules`, `.git` and
+ * `dist` ignored) so an edit invalidates Vite's transform cache instead of needing a restart; the
+ * process itself is still gone by the next turn, which is what this script recovers from. This
+ * script is the recovery path, not a change to that design.
  *
  * Behaviour, in order:
  * 1. Find the listener on the port (`ss -ltnp`, falling back to `lsof -ti`) and terminate it,
