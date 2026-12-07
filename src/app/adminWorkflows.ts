@@ -151,6 +151,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Welcomes new contributors and asks bug reporters for missing details on issues and Pull Requests, skipping duplicates automatically.',
   },
   {
+    file: '.github/workflows/reusable-dco.yml',
+    name: 'Reusable DCO Check',
+    group: 'Reusable building blocks',
+    humans: 'Fails a pull request when a commit has no `Signed-off-by:` line, so the Apache-2.0 half of the dual-licence grant always has a provenance record.',
+  },
+  {
     file: '.github/workflows/reusable-docs-sync.yml',
     name: 'Reusable Docs & Inventory Sync',
     group: 'Reusable building blocks',

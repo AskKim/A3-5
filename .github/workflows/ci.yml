@@ -117,6 +117,9 @@ jobs:
           npm run verify:versions
           npm run verify:facades
 
+      - name: Verify the dual licence still states AGPL-3.0-or-later and Apache-2.0
+        run: npm run verify:licence
+
       - name: Verify every module can leave the build
         run: npm run verify:module-hidability
 
