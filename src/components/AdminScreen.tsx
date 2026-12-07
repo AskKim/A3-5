@@ -203,7 +203,7 @@ export function AdminScreen({
             id="admin-module-hider-title"
             className="font-display text-sm font-bold text-[var(--workspace-ink)]"
           >
-            Module hider
+            Hide Module helper
           </h2>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
