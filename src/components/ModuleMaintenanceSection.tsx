@@ -2,10 +2,12 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The Admin -> Module Maintenance section. Every module in this build, whether it is on or off, the switch that prints module ids on screen, and one copyable block that is the edit which hides a module.
+ * PART 1 — FOR HUMANS: The contents of Admin -> Hide Module helper. Every module in this build, whether it is on or off, the switch that prints module ids on screen, and one copyable block that is the edit which hides a module.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Module Maintenance Section (`@components/ModuleMaintenanceSection`).
+ * Module maintenance contents (`@components/ModuleMaintenanceSection`), rendered inside the Admin
+ * page's "Hide Module helper" group rather than as a section of its own, so it carries no heading
+ * and no intro prose.
  *
  * The Admin page's working surface for the Module Hider. It is deliberately read-only: the switch
  * is one word in `MODULE_STATUS` (`@app/moduleHiderIds`), reviewed as code at release time, so this
@@ -24,7 +26,7 @@
  */
 
 import { useCallback, useMemo, useState } from 'react';
-import { ClipboardCopy, Layers, ScanEye } from 'lucide-react';
+import { ClipboardCopy, ScanEye } from 'lucide-react';
 import {
   CONTENT_MODULE_IDS,
   FRAMEWORK_MODULE_IDS,
@@ -146,29 +148,12 @@ export function ModuleMaintenanceSection() {
   ];
 
   return (
-    <section className="space-y-3" aria-labelledby="module-maintenance-title">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Layers className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-          <h2
-            id="module-maintenance-title"
-            className="font-display text-sm font-bold text-[var(--workspace-ink)]"
-          >
-            Module Maintenance
-          </h2>
-        </div>
-        <p className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
-          {rows.length} modules · {activeCount} active · {hiddenCount} hidden
-        </p>
-      </div>
-      <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)] max-w-2xl">
-        Everything this build registers, framework first, with the status word it ships with. This
-        section never flips a switch: hiding stays a one-word edit in{' '}
-        <span className="font-mono">src/app/moduleHiderIds.ts</span>, which every release reviews as
-        code. The block at the bottom is that edit, ready to copy.
-      </p>
-
-      <div className={`${CARD_CLASS} flex flex-wrap items-center justify-between gap-3`}>
+    <div
+      className={`${CARD_CLASS} space-y-3`}
+      role="group"
+      aria-label="Module maintenance"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <label className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--workspace-ink)]">
           <input
             type="checkbox"
@@ -179,12 +164,15 @@ export function ModuleMaintenanceSection() {
           <ScanEye className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
           <span>Show Module Badges</span>
         </label>
-        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)] max-w-md">
-          {badgesEnabled
-            ? 'On: each screen and hideable panel prints its exact module id in the corner. Saved on this device only.'
-            : 'Off by default. Turning it on prints the exact module id in the corner of each screen and hideable panel, so an unfinished one can be found on a phone and hidden in one edit.'}
+        <p className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
+          {rows.length} modules · {activeCount} active · {hiddenCount} hidden
         </p>
       </div>
+      <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+        {badgesEnabled
+          ? 'On: each screen and hideable panel prints its exact module id in the corner. Saved on this device only.'
+          : 'Off by default. Turning it on prints the exact module id in the corner of each screen and hideable panel.'}
+      </p>
 
       <div
         role="group"
@@ -255,7 +243,7 @@ export function ModuleMaintenanceSection() {
         </p>
       ) : null}
 
-      <div className={`${CARD_CLASS} space-y-2`}>
+      <div className="space-y-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-xs font-bold text-[var(--workspace-ink)]">
             MODULE_STATUS — copy and flip one word
@@ -280,6 +268,6 @@ export function ModuleMaintenanceSection() {
             : 'Paste the block over MODULE_STATUS in src/app/moduleHiderIds.ts.'}
         </p>
       </div>
-    </section>
+    </div>
   );
 }

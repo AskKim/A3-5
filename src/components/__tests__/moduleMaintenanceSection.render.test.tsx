@@ -61,8 +61,16 @@ describe('ModuleMaintenanceSection', () => {
   it('lists every registered module, framework first, with its live status', () => {
     renderSection();
 
+    // The contents sit inside Admin's "Hide Module helper" group, so they carry no heading of
+    // their own; the registry counts are what proves the whole set rendered.
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Module Maintenance' })
+      screen.getByText(
+        `${FRAMEWORK_MODULE_IDS.length + CONTENT_MODULE_IDS.length} modules · ${
+          Object.values(MODULE_STATUS).filter((status) => status === 'active').length
+        } active · ${
+          Object.values(MODULE_STATUS).filter((status) => status === 'hidden').length
+        } hidden`
+      )
     ).toBeTruthy();
 
     const table = screen.getByRole('table', {
