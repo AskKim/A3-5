@@ -289,7 +289,14 @@ registerRoute(
   cacheFirst('ocr-engine')
 );
 
-// Registering with `registerType: 'prompt'` means the page decides when to activate a new worker.
+// A deployed worker takes control on install instead of waiting for the page to ask. A keeper who
+// reloads once after a deployment gets the new precache: this worker activates, claims the page and
+// `cleanupOutdatedCaches()` drops the previous revision, so no cache clear or banner is needed.
+self.addEventListener('install', () => {
+  void workerSelf().skipWaiting();
+});
+
+// Kept as a fallback for a page that still posts the old request.
 self.addEventListener('message', (event) => {
   const data = (event as ServiceWorkerMessageEventLike).data as { type?: string } | undefined;
   if (data?.type === 'SKIP_WAITING') {

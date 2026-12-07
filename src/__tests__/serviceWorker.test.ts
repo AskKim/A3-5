@@ -745,6 +745,15 @@ describe('runtime caches — the two files kept out of the precache stay usable 
 });
 
 describe('worker lifecycle messages', () => {
+  it('takes control on install so one reload picks up a deployment', async () => {
+    const worker = await bootWorker();
+
+    worker.listenerFor('install')({} as unknown as Event);
+
+    // Without this the new worker sits in `waiting` and the old precache keeps serving a reload.
+    expect(bootHandles.skipWaiting).toHaveBeenCalledTimes(1);
+  });
+
   it('activates a waiting worker when the page asks it to', async () => {
     const worker = await bootWorker();
 
