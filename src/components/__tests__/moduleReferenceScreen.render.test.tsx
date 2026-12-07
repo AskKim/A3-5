@@ -33,7 +33,7 @@ describe('ModuleReferenceScreen', () => {
     expect(screen.getByText(/How hiding works/)).toBeTruthy();
   });
 
-  it('charts every registered module across the four groups, with its id visible', () => {
+  it('charts every registered module across its groups, with its id visible', () => {
     renderReference();
 
     const frameworkTable = screen.getByRole('table', {
@@ -45,27 +45,27 @@ describe('ModuleReferenceScreen', () => {
     const contentTable = screen.getByRole('table', {
       name: /Content modules: screens and feature packs/i,
     });
-    const notHideableTable = screen.getByRole('table', {
-      name: /Not hideable: modules whose switch changes nothing/i,
-    });
 
     const rowCount = (table: HTMLElement) => within(table).getAllByRole('rowheader').length;
 
+    // No module's switch is inert any more, so there is no not-hideable group to draw.
     expect(
-      rowCount(frameworkTable) +
-        rowCount(adminTable) +
-        rowCount(contentTable) +
-        rowCount(notHideableTable)
-    ).toBe(APP_MODULES.length);
+      screen.queryByRole('table', {
+        name: /Not hideable: modules whose switch changes nothing/i,
+      })
+    ).toBeNull();
+
+    expect(rowCount(frameworkTable) + rowCount(adminTable) + rowCount(contentTable)).toBe(
+      APP_MODULES.length
+    );
     expect(within(frameworkTable).getByText('csv-importer')).toBeTruthy();
     // Admin's own screens are charted under the framework table, not inside it.
     expect(within(adminTable).getByText('modules')).toBeTruthy();
     expect(within(adminTable).getByText('prompts')).toBeTruthy();
     expect(within(frameworkTable).queryByText('modules')).toBeNull();
     expect(within(contentTable).getByText('herd')).toBeTruthy();
-    // A module whose switch reads nowhere is not offered as if it were switchable.
-    expect(within(notHideableTable).getByText('genetics')).toBeTruthy();
-    expect(within(contentTable).queryByText('genetics')).toBeNull();
+    // Genetics has a screen of its own now, so it is charted with the switchable content modules.
+    expect(within(contentTable).getByText('genetics')).toBeTruthy();
   });
 
   it('names who checked a module outside its suite, AI and person side by side', () => {

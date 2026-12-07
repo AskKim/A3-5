@@ -16,6 +16,11 @@
  * - The table is built from the registry itself (`FRAMEWORK_MODULE_IDS` then `CONTENT_MODULE_IDS`),
  *   so a module added to either list appears here without a second edit, and its status is the live
  *   `MODULE_STATUS` value.
+ * - Its bracket column uses the same four brackets the chart above draws — Framework, Travels with
+ *   Admin, Content and Not hideable — so the list says, on the row itself, whether a switch travels
+ *   with Admin's or does nothing at all. The bracket is derived (`moduleBracketFor`) from the same
+ *   `MODULE_OWNERS` and `ADMIN_MODULE_REFERENCE` copy the chart reads, so the two halves cannot
+ *   disagree about a module.
  * - The active/hidden filter narrows the table in place and keeps the counts above it on the whole
  *   registry.
  * - "Show Module Badges" drives `@components/ModuleBadgeInspector`, which draws the exact module id
@@ -36,11 +41,40 @@ import {
   type AppModuleStatus,
 } from '../app/ModuleHider';
 import { useModuleBadgeEnabled } from './ModuleBadgeInspector';
+import { ADMIN_MODULE_REFERENCE, type ModuleHideEffect } from '../app/adminModuleReference';
 
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
 const BADGE_CLASS =
   'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap';
+
+/**
+ * The reference's four brackets, in the table's own vocabulary: the chart's Framework and Content
+ * groups, the Admin-tied group and the group whose switch changes nothing.
+ */
+export type ModuleBracket = 'framework' | 'admin' | 'content' | 'not-hideable';
+
+export const MODULE_BRACKET_LABELS: Readonly<Record<ModuleBracket, string>> = Object.freeze({
+  framework: 'Framework',
+  admin: 'Travels with Admin',
+  content: 'Content',
+  'not-hideable': 'Not hideable',
+});
+
+/**
+ * The bracket a row belongs to, by the chart's own rule: a switch that reads nowhere is not
+ * hideable; a framework module owned by Admin travels with the Admin switch; everything else is
+ * its registry category.
+ */
+export function moduleBracketFor(
+  category: 'framework' | 'content',
+  owner: AppModuleId | undefined,
+  hideEffect: ModuleHideEffect
+): ModuleBracket {
+  if (hideEffect === 'none') return 'not-hideable';
+  if (category === 'framework' && owner === 'admin') return 'admin';
+  return category;
+}
 
 /** One registry row as the section renders it. */
 export interface ModuleMaintenanceRow {
@@ -50,28 +84,28 @@ export interface ModuleMaintenanceRow {
   readonly status: AppModuleStatus;
   /** The module whose switch also takes this one, when it follows an owner. */
   readonly owner: AppModuleId | undefined;
+  /** Which of the reference's four brackets the row is charted under. */
+  readonly bracket: ModuleBracket;
 }
 
 export type ModuleStatusFilter = 'all' | AppModuleStatus;
 
 /** Every registered module, framework first, in registry order. */
 export function buildModuleStatusRows(): readonly ModuleMaintenanceRow[] {
-  const framework = FRAMEWORK_MODULE_IDS.map(
-    (id): ModuleMaintenanceRow => ({
-      id,
-      category: 'framework',
-      status: MODULE_STATUS[id],
-      owner: MODULE_OWNERS[id],
-    })
-  );
-  const content = CONTENT_MODULE_IDS.map(
-    (id): ModuleMaintenanceRow => ({
-      id,
-      category: 'content',
-      status: MODULE_STATUS[id],
-      owner: MODULE_OWNERS[id],
-    })
-  );
+  const toRow =
+    (category: 'framework' | 'content') =>
+    (id: AppModuleId): ModuleMaintenanceRow => {
+      const owner = MODULE_OWNERS[id];
+      return {
+        id,
+        category,
+        status: MODULE_STATUS[id],
+        owner,
+        bracket: moduleBracketFor(category, owner, ADMIN_MODULE_REFERENCE[id].hideEffect),
+      };
+    };
+  const framework = FRAMEWORK_MODULE_IDS.map(toRow('framework'));
+  const content = CONTENT_MODULE_IDS.map(toRow('content'));
   return [...framework, ...content];
 }
 
@@ -195,7 +229,8 @@ export function ModuleMaintenanceSection() {
       <div className="overflow-x-auto rounded-2xl border border-[var(--workspace-border)]">
         <table className="w-full min-w-[560px] border-collapse text-left align-top">
           <caption className="sr-only">
-            Every module in this build, framework first, with its live active or hidden status
+            Every module in this build, framework first, with its reference bracket and live active
+            or hidden status
           </caption>
           <thead>
             <tr className="bg-[var(--workspace-canvas)] text-[10px] uppercase tracking-wider text-[var(--workspace-muted)]">
@@ -203,7 +238,7 @@ export function ModuleMaintenanceSection() {
                 Module
               </th>
               <th scope="col" className="px-3 py-2 font-semibold">
-                Group
+                Bracket
               </th>
               <th scope="col" className="px-3 py-2 font-semibold">
                 Status
@@ -220,7 +255,7 @@ export function ModuleMaintenanceSection() {
                   {row.id}
                 </th>
                 <td className="px-3 py-2 text-[11px] text-[var(--workspace-muted)]">
-                  {row.category}
+                  {MODULE_BRACKET_LABELS[row.bracket]}
                 </td>
                 <td className="px-3 py-2">
                   <StatusBadge status={row.status} />

@@ -95,11 +95,6 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
         'FFA books are a slice of the economics ledger, not a file: the tab, the cards, the create/edit modal and the completion report are drawn by the economics screen, which owns the one switch that leaves with its own route.',
       keptBy: ['src/components/EconomicsLedgerScreen.tsx', 'src/domain/economicsLedger.ts'],
     },
-    genetics: {
-      reason:
-        'The carrier/genotype engine is mounted inside breeding and the species dashboard, which stay; the id itself reads nothing today.',
-      keptBy: ['src/components/BreedingScreen.tsx', 'src/components/SpeciesDashboardScreen.tsx'],
-    },
     herdboss: {
       reason:
         'The HerdBoss reader is one branch of the shared importer panel and the off-thread import worker, beside csv-importer and evans-importer.',
