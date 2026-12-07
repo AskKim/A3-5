@@ -773,6 +773,15 @@
       "level": "rule",
       "status": "active",
       "where": "docs/plans/handoff-v4-engine-extraction.yaml"
+    },
+    {
+      "id": "2026-12-07-split-by-protocol-not-by-read-write",
+      "decidedOn": "2026-12-07",
+      "decision": "The engine/content split divides code by protocol versus meaning, never by read versus write: a stateless transport, format reader or writer stays in the engine even when it writes, while interpretation, task mapping, payload builders, user settings and persistence stay in Pedigree and reach the engine through a contract.",
+      "why": "A read-versus-write boundary would either drag task mapping and range settings into the engine or strand the write transport in the app. Splitting by protocol keeps the engine reusable across providers (Google Calendar, OneDrive, ICS, LAN sync) and leaves every meaning in the content layer, so a file already flagged for the split is re-checked against this rule rather than carried over on its old label.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/plans/handoff-v4-engine-extraction.yaml"
     }
   ]
 }
