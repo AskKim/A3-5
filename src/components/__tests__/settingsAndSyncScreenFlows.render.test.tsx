@@ -701,7 +701,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
     renderScreen();
     fireEvent.click(screen.getByRole('button', { name: 'Species & Units' }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Add Custom Livestock' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add Livestock' }));
     expect(screen.getByRole('dialog', { name: 'Add Livestock Species' })).toBeTruthy();
   });
 
