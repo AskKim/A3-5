@@ -36,9 +36,9 @@ table is generated too, so its byte figures cannot drift.
 <!-- BEGIN:AGENT_SIZES -->
 | File | Read by | Bytes |
 | --- | --- | --- |
-| [`AGENTS.md`](../../AGENTS.md) | Canonical rules; auto-loaded (cap 24,000 B) | 21,504 |
+| [`AGENTS.md`](../../AGENTS.md) | Canonical rules; auto-loaded (cap 24,000 B) | 20,590 |
 | [`prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md) | Binding on every platform | 13,628 |
-| [`GEMINI.md`](../../GEMINI.md) | Generated delta: handoff-protocol pointer and Gemini notes | 2,238 |
+| [`GEMINI.md`](../../GEMINI.md) | Generated delta: handoff-protocol pointer and Gemini notes | 2,443 |
 | `FREEBUFF.md` | Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded); generated delta only | 7,279 |
 | `.cursor/rules/project.mdc` | Cursor; generated delta only | 929 |
 | `CLAUDE.md` | Claude Code; generated digest + delta | 2,905 |
@@ -47,9 +47,9 @@ table is generated too, so its byte figures cannot drift.
 | `.clinerules` | Cline; generated digest + delta | 2,699 |
 | `.roorules` | Roo Code (older releases); generated digest + delta | 2,824 |
 | `.roo/rules/project.md` | Roo Code (current releases; byte-identical twin); generated digest + delta | 2,824 |
-| Aider `read:` list | Both rule files together | 23,742 |
+| Aider `read:` list | Both rule files together | 23,033 |
 
-The per-request cost of the three-file route (`AGENTS.md` + `GEMINI.md` + `prompts/master_system_prompt.md`) is **37,370 B**; `AGENTS.md` alone must stay under 24,000 B.
+The per-request cost of the three-file route (`AGENTS.md` + `GEMINI.md` + `prompts/master_system_prompt.md`) is **36,661 B**; `AGENTS.md` alone must stay under 24,000 B.
 <!-- END:AGENT_SIZES -->
 
 Every copy names `AGENTS.md` as its canonical source. When a copy and `AGENTS.md` disagree,
