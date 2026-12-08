@@ -6,7 +6,7 @@ Before reading code, answering questions, or proposing edits, run `npm run rules
 
 ## 1. Verification is one verdict line, never a gate list
 
-The report is `Verified: PASS` or `Verified: FAIL — <the one check that failed>`; the rest of the rule is `prompts/master_system_prompt.md` §1 and `AGENTS.md` §5.3. What the runner adds: `npm run verify` is two commands, so each half names the half it did not run, and a green `verify:gates` is reported as exactly the half it is.
+The report is `Verified: PASS` or `Verified: FAIL — <the one check that failed>`; the rest of the rule is `prompts/master_system_prompt.md` §1 and [`AGENTS.md` §5.3](AGENTS.md#53-strict-typescript-verification-and-drift-invariants). What the runner adds: `npm run verify` is two commands, so each half names the half it did not run, and a green `verify:gates` is reported as exactly the half it is.
 
 ## 2. The shell is one five-minute command, with no background mode
 
