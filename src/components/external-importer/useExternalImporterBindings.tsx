@@ -41,7 +41,6 @@ import {
   PlatformImportPreview,
   RawArchiveInput,
 } from '../../domain/importers/importerTypes';
-import { mergePedigreeImportPreviews } from '../../domain/importers/pedigreeImportCore';
 import {
   getPlatformImporterById,
   PLATFORM_IMPORTERS,
@@ -76,11 +75,6 @@ import {
 import type {
   ExternalImporterPanelProps,
 } from './externalImporterTypes';
-
-/** True for the file the Evans reader owns: its `.HTM`/`.HTML` chart, never a table. */
-function isEvansChartInput(input: RawArchiveInput): boolean {
-  return /\.html?$/i.test(input.fileName);
-}
 
 export type ExternalImporterBindings = ReturnType<typeof useExternalImporterBindings>;
 export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
@@ -143,8 +137,9 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     ? selectedPlatformId
     : fallbackPlatformId;
   const importer = getPlatformImporterById(activePlatformId);
-  // An Evans `.HTM` chart dropped here belongs to the Evans reader, and that reader can only take it
-  // when its module ships; a hidden Evans module leaves the spreadsheet reader's warning in place.
+  // An Evans `.HTM` chart dropped here — or carried inside a dropped `.ZIP` — belongs to the Evans
+  // reader, and that reader can only take it when its module ships; a hidden Evans module leaves the
+  // spreadsheet reader's warning in place.
   const canRouteEvansCharts =
     importer.id === 'universal-pedigree' &&
     (availablePlatformIds ? availablePlatformIds.includes('evans-pedigree') : true);
@@ -351,31 +346,19 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
         Object.keys(csvColumnMapping).length > 0 ? csvColumnMapping : undefined,
       createPlaceholderAncestorsForUnlinked: createPlaceholdersForUnlinked,
     };
-    // A mixed drop stays one import: the table half is read here, the Evans `.HTM` half by the Evans
-    // reader, and the two previews are folded together so the review queue lists both.
-    const chartInputs = canRouteEvansCharts ? stagedArchives.filter(isEvansChartInput) : [];
-    const tableInputs =
-      chartInputs.length > 0
-        ? stagedArchives.filter((input) => !isEvansChartInput(input))
-        : stagedArchives;
-    const parses: Array<Promise<PlatformImportPreview>> = [];
-    if (tableInputs.length > 0) {
-      parses.push(
-        parseExternalImportOffThread(importer.id, tableInputs, snapshot, runOptions)
-      );
-    }
-    if (chartInputs.length > 0) {
-      parses.push(
-        parseExternalImportOffThread('evans-pedigree', chartInputs, snapshot, runOptions)
-      );
-    }
-
-    void Promise.all(parses)
-      .then((previews) => {
+    // A mixed drop stays one import: the selected reader takes the table half, and the parser routes
+    // any Evans `.HTM` chart — standalone or inside a `.ZIP` — to the Evans reader and folds the two
+    // previews together so the review queue lists both.
+    void parseExternalImportOffThread(
+      importer.id,
+      stagedArchives,
+      snapshot,
+      runOptions,
+      canRouteEvansCharts ? 'evans-pedigree' : undefined
+    )
+      .then((parsed) => {
         if (cancelled || parseRequestSeqRef.current !== reqId) return;
-        setArchivePreview(
-          previews.reduce((base, next) => mergePedigreeImportPreviews(base, next))
-        );
+        setArchivePreview(parsed);
         setPreviewParseError(null);
       })
       .catch((err: unknown) => {

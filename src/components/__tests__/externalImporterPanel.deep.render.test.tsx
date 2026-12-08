@@ -11,6 +11,7 @@
  */
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { strToU8, zipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Animal, AnimalPhoto, SpeciesProfile } from '../../domain/models';
 import type { AnimalImportConflict } from '../../domain/importers/conflictResolver';
@@ -861,32 +862,41 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
 });
 
 describe('ExternalImporterPanel Evans chart routing', () => {
-  const chartFile = () =>
-    new File(['<html><body><p>Name: Copper</p></body></html>'], 'copper.htm', {
-      type: 'text/html',
+  function mixedZipFile(): File {
+    const zip = zipSync({
+      'herd.csv': strToU8('Name,Tattoo,Sex\nClover,CLV1,Doe\n'),
+      'copper.htm': strToU8('<html><body><p>Name: Copper</p></body></html>'),
     });
+    return new File([zip], 'mixed.zip', { type: 'application/zip' });
+  }
 
-  it('hands an Evans .HTM chart dropped here to the Evans reader when that module ships', async () => {
+  function selectSpreadsheetImporter() {
+    fireEvent.change(screen.getByRole('combobox', { name: /Source Platform/i }), {
+      target: { value: 'universal-pedigree' },
+    });
+  }
+
+  it('asks the parser to route the Evans chart inside a .ZIP when that module ships', async () => {
     const { container } = renderPanel({
       availablePlatformIds: ['universal-pedigree', 'evans-pedigree'],
     });
+    selectSpreadsheetImporter();
 
-    stageFiles(container, [chartFile()]);
+    stageFiles(container, [mixedZipFile()]);
 
     await waitFor(() => expect(parseExternalImportMock).toHaveBeenCalled());
-    expect(parseExternalImportMock.mock.calls.map((call) => call[0])).toEqual([
-      'evans-pedigree',
-    ]);
+    const call = parseExternalImportMock.mock.calls[0];
+    expect(call[0]).toBe('universal-pedigree');
+    expect(call[4]).toBe('evans-pedigree');
   });
 
-  it('keeps the chart in the spreadsheet reader when the Evans module is hidden', async () => {
+  it('leaves the chart warning in the spreadsheet reader when the Evans module is hidden', async () => {
     const { container } = renderPanel({ availablePlatformIds: ['universal-pedigree'] });
+    selectSpreadsheetImporter();
 
-    stageFiles(container, [chartFile()]);
+    stageFiles(container, [mixedZipFile()]);
 
     await waitFor(() => expect(parseExternalImportMock).toHaveBeenCalled());
-    expect(parseExternalImportMock.mock.calls.map((call) => call[0])).toEqual([
-      'universal-pedigree',
-    ]);
+    expect(parseExternalImportMock.mock.calls[0][4]).toBeUndefined();
   });
 });
