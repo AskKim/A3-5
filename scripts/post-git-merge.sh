@@ -65,8 +65,10 @@ must 'inventory counts' npx tsx scripts/verify-inventory.ts --write
 # — which is the second reason they belong here rather than in one chat's habits.
 must 'knowledge base' npm run -s knowledge:write
 must 'owner-check doc' node prompts/preflight/uni/scripts/human-ack.mjs --render
-# The platform rule primers and the reading map's byte table are renders of AGENTS.md, the core digest
-# and docs/agent/platforms/: `.gitattributes` keeps the local copy on conflict, so they are rebuilt here.
+# The platform rule primers, the reading map's byte table and its skip-table ledger figures are renders
+# of AGENTS.md, the core digest and docs/agent/platforms/: `.gitattributes` keeps the local copy on
+# conflict, so they are rebuilt here — and the figures are measured from the ledgers this script just
+# rebuilt above, which is why a merge can no longer leave that page quoting a size the render moved.
 must 'agent config' npm run -s regen:agent-config
 # A plan hold is a pair (held_by marker + claims/<plan>.json). Git can merge one side from each
 # chat without a conflict, so the marker is rebuilt from the claim's heartbeat, never by hand.

@@ -36,20 +36,20 @@ table is generated too, so its byte figures cannot drift.
 <!-- BEGIN:AGENT_SIZES -->
 | File | Read by | Bytes |
 | --- | --- | --- |
-| [`AGENTS.md`](../../AGENTS.md) | Canonical rules; auto-loaded (cap 24,000 B) | 20,590 |
+| [`AGENTS.md`](../../AGENTS.md) | Canonical rules; auto-loaded (cap 24,000 B) | 20,722 |
 | [`prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md) | Binding on every platform | 13,628 |
-| [`GEMINI.md`](../../GEMINI.md) | Generated delta: handoff-protocol pointer and Gemini notes | 2,443 |
-| `FREEBUFF.md` | Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded); generated delta only | 7,279 |
+| [`GEMINI.md`](../../GEMINI.md) | Generated delta: handoff-protocol pointer and Gemini notes | 2,248 |
+| `FREEBUFF.md` | Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded); generated delta only | 7,347 |
 | `.cursor/rules/project.mdc` | Cursor; generated delta only | 929 |
 | `CLAUDE.md` | Claude Code; generated digest + delta | 2,905 |
-| `.github/copilot-instructions.md` | GitHub Copilot; generated digest + delta | 3,090 |
+| `.github/copilot-instructions.md` | GitHub Copilot; generated digest + delta | 3,140 |
 | `.windsurfrules` | Windsurf; generated digest + delta | 2,786 |
 | `.clinerules` | Cline; generated digest + delta | 2,699 |
 | `.roorules` | Roo Code (older releases); generated digest + delta | 2,824 |
 | `.roo/rules/project.md` | Roo Code (current releases; byte-identical twin); generated digest + delta | 2,824 |
-| Aider `read:` list | Both rule files together | 23,033 |
+| Aider `read:` list | Both rule files together | 22,970 |
 
-The per-request cost of the three-file route (`AGENTS.md` + `GEMINI.md` + `prompts/master_system_prompt.md`) is **36,661 B**; `AGENTS.md` alone must stay under 24,000 B.
+The per-request cost of the three-file route (`AGENTS.md` + `GEMINI.md` + `prompts/master_system_prompt.md`) is **36,598 B**; `AGENTS.md` alone must stay under 24,000 B.
 <!-- END:AGENT_SIZES -->
 
 Every copy names `AGENTS.md` as its canonical source. When a copy and `AGENTS.md` disagree,
@@ -64,7 +64,7 @@ than every source file in the project:
 | --- | --- | --- |
 | `EXTRACTION_INVENTORY.md` | 101,815 | grep the file path you care about |
 | `MODULES.md` | 70,679 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 124,958 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `KNOWLEDGE_BASE.md` | 125,127 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
 `docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the
@@ -76,10 +76,10 @@ bundle.
 | --- | --- |
 | Three-layer boundaries, engine/feature/domain rules | `AGENTS.md` §3, `ARCHITECTURE.md` |
 | Browser / WebView / Apple / desktop shells and bridge contracts | `AGENTS.md` §4.1, [`PLATFORM_SHELLS.md`](./PLATFORM_SHELLS.md) |
-| Token discipline, diff-first edits, ledgers | `AGENTS.md` §6 |
-| Status line and turn-end line | `AGENTS.md` §7, §8 |
-| Plan claims, hold lifetimes, handoff files | [`HANDOFF_PROTOCOL.md`](./HANDOFF_PROTOCOL.md) § *Startup Check*, `AGENTS.md` §8, [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) |
-| Live branches, Pages plumbing, blocked checks | `AGENTS.md` §8, [`LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) § *Live hosting is off-limits* |
+| Token discipline, diff-first edits, ledgers | [`AGENTS.md` §6](../../AGENTS.md#6-token-sparing-edit-discipline-required) |
+| Status line and turn-end line | [`AGENTS.md` §7](../../AGENTS.md#7-chat-title-status-line-required), [`§8`](../../AGENTS.md#8-turn-end-handoff-line-required) |
+| Plan claims, hold lifetimes, handoff files | [`HANDOFF_PROTOCOL.md` § *Startup Check*](./HANDOFF_PROTOCOL.md#startup-check-incomplete-plan--work-notice), [`AGENTS.md` §8](../../AGENTS.md#8-turn-end-handoff-line-required), [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) |
+| Live branches, Pages plumbing, blocked checks | [`AGENTS.md` §8](../../AGENTS.md#8-turn-end-handoff-line-required), [`LIVE_HOSTING_AND_TOPOLOGY.md` § *Live hosting is off-limits*](./LIVE_HOSTING_AND_TOPOLOGY.md#live-hosting-is-off-limits-unless-the-request-says-otherwise-owner-decision) |
 | Generated files, ids and merges | [`AGENT_RULES_GENERATED_FILES.md`](../AGENT_RULES_GENERATED_FILES.md) |
 | Full-sweep procedure | [`FULL_SWEEP_RUNBOOK.md`](./FULL_SWEEP_RUNBOOK.md), mirror [`FULL_SWEEP_SKILL.md`](../FULL_SWEEP_SKILL.md) |
 | Receipts report (non-blocking) | [`RECEIPTS_SKILL.md`](../RECEIPTS_SKILL.md) (trigger in `AGENTS.md` "Receipts") |

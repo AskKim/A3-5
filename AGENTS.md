@@ -132,7 +132,7 @@ is condensed, current and paste-ready as the chat name.
 - **The opener is an ordered block** under `ALIGNED`, one line each, never merged: `PLANS: mine=<topic|none> held=<n> open=<n>` (`quiet=<n>` when a hold has gone stale), then `EXISTING INCOMPLETE: handoff-<topic>, plan-<topic>` only when other unfinished plan files remain in `docs/plans/`, then `STATUS: <state of the work now>`. A rule states the block and its order, never a count.
 - **One line, ≤ 45 characters — the `STATUS:` line** — phone-width: no second line, no paths, no trailing period, no full sentences. It names the plan or the patch in hand, never a finished step, and is rewritten whenever the work moves; a SHA appears only when it is the only useful fact.
 - **The clock line closes the reply, never opens it:** `NOW: <YYYY-MM-DD HH:MM CST|CDT>`, the real Central time read from the environment clock, never estimated or copied (`prompts/master_system_prompt.md` §0); it sits after `Verified:`/`Landed:` and immediately before `Need from you:`.
-- **Omit the whole block** — `ALIGNED`, the clock line, `PLANS:`, `EXISTING INCOMPLETE:` and `STATUS:` alike — on import-only fast-boot (§0), read-only Q&A, inline completions and handoff-only requests.
+- **Omit the whole block** — `ALIGNED`, the clock line, `PLANS:`, `EXISTING INCOMPLETE:` and `STATUS:` alike — on import-only fast-boot (§0), read-only Q&A, inline completions, handoff-only requests and a background-wait yield turn, where the batched work and one terse wait line (`Waiting on <task>.`) stand in until the final reply.
 
 ---
 

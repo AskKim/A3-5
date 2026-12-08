@@ -26,9 +26,8 @@ import {
   DIGEST_PRIMER_HEADROOM_BYTES,
   driftedFiles,
   partTwo,
-  READING_MAP_LEDGERS,
-  refreshLedgerFigures,
   renderAll,
+  rewriteSkipRows,
   run,
 } from '../../../scripts/regen-agent-config';
 
@@ -184,6 +183,26 @@ describe('regen:agent-config', () => {
     expect(renderAll(outside).problems).toEqual([]);
   });
 
+  it('re-measures the skip-table figures from the ledgers on disk', () => {
+    const root = fixture();
+    put(root, 'MODULES.md', 'm'.repeat(70_000));
+    put(root, 'EXTRACTION_INVENTORY.md', 'e'.repeat(101_000));
+    put(root, 'KNOWLEDGE_BASE.md', 'k'.repeat(124_000));
+    put(
+      root,
+      'docs/agent/AGENT_READING_MAP.md',
+      `${MAP}\n| \`MODULES.md\` | 1 | \`npm run list:modules\` |\n| \`EXTRACTION_INVENTORY.md\` | 2 | grep it |\n| \`KNOWLEDGE_BASE.md\` | 3 | \`rg\` it |\n`
+    );
+    // The stale figures are what check mode refuses before any render is written.
+    expect(run(root, 'check')).toBe(1);
+    const map = renderAll(root).files.get('docs/agent/AGENT_READING_MAP.md') ?? '';
+    expect(map).toContain('| `MODULES.md` | 70,000 | `npm run list:modules` |');
+    expect(map).toContain('| `EXTRACTION_INVENTORY.md` | 101,000 | grep it |');
+    expect(map).toContain('| `KNOWLEDGE_BASE.md` | 124,000 | `rg` it |');
+    run(root, 'write');
+    expect(run(root, 'check')).toBe(0);
+  });
+
   it('rewrites the byte table between the markers and nothing around them', () => {
     const root = fixture();
     run(root, 'write');
@@ -237,8 +256,11 @@ describe('regen:agent-config reading-map figures', () => {
   ].join('\n');
 
   it('rewrites every ledger figure and leaves other rows alone', () => {
-    const sizes = new Map(READING_MAP_LEDGERS.map((ledger) => [ledger, 1234]));
-    const map = refreshLedgerFigures(SKIP_MAP, sizes);
+    const root = fixture();
+    put(root, 'MODULES.md', 'm'.repeat(1234));
+    put(root, 'EXTRACTION_INVENTORY.md', 'i'.repeat(1234));
+    put(root, 'KNOWLEDGE_BASE.md', 'k'.repeat(1234));
+    const map = rewriteSkipRows(SKIP_MAP, root, new Map());
     expect(map).toContain('| `MODULES.md` | 1,234 |');
     expect(map).toContain('| `EXTRACTION_INVENTORY.md` | 1,234 |');
     expect(map).toContain('| `KNOWLEDGE_BASE.md` | 1,234 |');

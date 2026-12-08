@@ -49,7 +49,14 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { rulesReceiptPath } from './agent-rules';
-import { AGENT_PRIMERS, DIGEST_CAP_BYTES, DIGEST_PATH, partTwo, renderAll } from './regen-agent-config';
+import {
+  AGENT_PRIMERS,
+  DIGEST_CAP_BYTES,
+  DIGEST_PATH,
+  SKIP_TABLE_LEDGERS,
+  partTwo,
+  renderAll,
+} from './regen-agent-config';
 
 interface AgentFile {
   path: string;
@@ -890,8 +897,9 @@ if (readingMapText === undefined) {
   }
   // 4b-ii. The skip table's own figures: it tells a reader to budget each render by its size, and
   // a remembered number there hides the render that grew. MODULES.md and EXTRACTION_INVENTORY.md
-  // were both stale by 2x when this check was written, so every row in that table is measured now.
-  const SKIP_TABLE_LEDGERS = ['MODULES.md', 'EXTRACTION_INVENTORY.md', 'KNOWLEDGE_BASE.md'];
+  // were both stale by 2x when this check was written, so every row in that table is measured now —
+  // and `regen:agent-config` re-measures the same three figures, so a merge hook's rebuild lands true.
+  // The list lives in the renderer so the two cannot disagree about which ledgers are budgeted.
   for (const ledger of SKIP_TABLE_LEDGERS) {
     const row = mapRows.find((line) => line.includes(`\`${ledger}\``) && /\d/.test(line));
     if (row === undefined) {

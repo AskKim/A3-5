@@ -8,15 +8,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 The app has to run in a browser, inside the Android WebView shell, and in the Apple and desktop
 containers that come later. Each of those ships a different way to print, to store a backup and to
 hand a file to the user, so the code talks to one bridge contract instead of to each shell. This page
-is the detail behind the one-line rule in `AGENTS.md` §4.1; the rule itself stays in the always-loaded
+is the detail behind the one-line rule in [`AGENTS.md` §4.1](../../AGENTS.md#41-browser-android-webview-apple--desktop-shells); the rule itself stays in the always-loaded
 file, the names and shapes live here.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Last-Edited:** 2026-12-03 · **Canonical source:** `AGENTS.md` §4.1.
+**Last-Edited:** 2026-12-03 · **Canonical source:** [`AGENTS.md` §4.1](../../AGENTS.md#41-browser-android-webview-apple--desktop-shells).
 
 The rule — capability sniffing in `@engine/bridge/*`, never a platform or user-agent check, and no
-shell-specific import in `@features/*` or `@domain/*` — is `AGENTS.md` §4.1. This page holds only what
+shell-specific import in `@features/*` or `@domain/*` — is [`AGENTS.md` §4.1](../../AGENTS.md#41-browser-android-webview-apple--desktop-shells). This page holds only what
 each shell offers behind that one contract.
 
 ### 1. Standard modern browsers (Chrome, Edge, Firefox, Safari)
@@ -47,4 +47,4 @@ each shell offers behind that one contract.
 
 WebKit evicts `IndexedDB` and `localStorage`, so a native Apple container routes persistence through
 the bridge to native SQLite instead. The eviction list, the mandatory route and desktop parity:
-[`IOS_STORAGE_ROUTING.md`](./IOS_STORAGE_ROUTING.md), and `AGENTS.md` §4.2 for the rule.
+[`IOS_STORAGE_ROUTING.md`](./IOS_STORAGE_ROUTING.md), and [`AGENTS.md` §4.2](../../AGENTS.md#42-ios-native-bridge--native-sqlite-storage-routing-guardrail) for the rule.

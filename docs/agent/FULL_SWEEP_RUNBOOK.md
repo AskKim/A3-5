@@ -129,7 +129,7 @@ Then state plainly what could not run and why, and the environment state left be
 **Hard stop, always in force.** A branch that serves real people is shared production in any repo,
 branch or dev copy; the lock itself — live branches, hosting plumbing, Bun/`workflow_dispatch`-only
 Pages, an explicit request before any change, and owner-only tags — is
-[`docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) § *Live hosting is
-off-limits* plus `AGENTS.md` §8. Sweep-specific: nothing there is live until the owner republishes
+[`LIVE_HOSTING_AND_TOPOLOGY.md` § *Live hosting is
+off-limits*](./LIVE_HOSTING_AND_TOPOLOGY.md#live-hosting-is-off-limits-unless-the-request-says-otherwise-owner-decision) plus [`AGENTS.md` §8](../../AGENTS.md#8-turn-end-handoff-line-required). Sweep-specific: nothing there is live until the owner republishes
 the live branch, so a sweep reports it **intentionally behind**, never as drift to repair — its
 topology table, sweep consequences and blocked-check remedy format included.
