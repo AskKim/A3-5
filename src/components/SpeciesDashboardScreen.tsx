@@ -429,7 +429,7 @@ export function SpeciesDashboardScreen({
   const [includeSingleCardQr, setIncludeSingleCardQr] = useState(true);
   const [cageBatchPrintOptions, setCageBatchPrintOptions] = useState<BatchPrintOptions>(() => ({
     ...buildDefaultBatchPrintOptions(settings),
-    layout: 'cage_cards',
+    layout: 'qr_cards',
     includeQrCodes: true,
   }));
 
@@ -637,7 +637,9 @@ export function SpeciesDashboardScreen({
     setIncludeSingleCardQr(withQr);
     setCageBatchPrintOptions({
       ...buildDefaultBatchPrintOptions(settings),
-      layout: 'cage_cards',
+      // The QR sheet is its own layout, so the picker never has to fall back to a cage-cards layout
+      // that `cage-cards` would hide.
+      layout: withQr ? 'qr_cards' : 'cage_cards',
       includeQrCodes: withQr,
     });
     setCageCardPrintState({ animals: targetAnimals, titleContext, withQr });

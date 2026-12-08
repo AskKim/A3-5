@@ -113,15 +113,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 598 TypeScript/TSX/CSS files, 216,973 lines.
-- **Tests:** 491 test files, 123,009 lines, run by Vitest.
+- **Source files:** 598 TypeScript/TSX/CSS files, 216,998 lines.
+- **Tests:** 491 test files, 123,057 lines, run by Vitest.
 - **Module split:** 598 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 527 content-specific modules.
 - **npm scripts:** 81 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 249 | 89,450 |
-| `src/domain/` | 130 | 62,803 |
+| `src/components/` | 249 | 89,458 |
+| `src/domain/` | 130 | 62,820 |
 | `src/storage/` | 37 | 19,908 |
 | `src/hooks/` | 65 | 17,758 |
 | `src/engine/` | 37 | 12,112 |
@@ -1326,7 +1326,7 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 45 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 46 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
@@ -1334,6 +1334,7 @@ usually a scar.
 | 2026-12-08 | Printed QR surfaces are their own content module, `qr-codes`: the species-hub and facility-board QR buttons, the batch-print QR toggle and the thermal card's QR block follow that switch, while `cage-cards` owns the plain card, sheet and tag. The QR system is not split into modules — one content-agnostic codec in `@engine/primitives/qrCodec` and the deep-link payload in `src/domain/qrCode.ts` — so the content half is this id. |
 | 2026-12-08 | `cage-cards` is hidden for this tag: the animal page loses Cage Card, the facility pen board loses its plain card buttons, and batch print loses the Cage Cards layout. The card builders stay because QR cards print through them under `qr-codes`. |
 | 2026-12-08 | The facility pen board carries two print actions: plain cage cards behind `cage-cards` and QR cards behind `qr-codes`. The pen card, each row and the board header print plain cards with `{ qr: false }` through the same cage-card preview; the QR variant stays its own button, and a hidden `qr-codes` can never leave the board with no printing at all. |
+| 2026-12-08 | The QR card sheet is its own batch-print layout, `qr_cards` ('QR Cards (8-Up)'), offered only while `qr-codes` is on and forcing its QR codes on. The QR previews (pen board, species hub, batch print) open on that layout; the plain sheet stays `cage_cards` under `cage-cards`. Hiding either module takes only its own layout out of the picker. |
 | 2026-12-07 | An exporter module's launchers follow its `MODULE_STATUS` word, and a finished exporter stays active until hiding it would also remove its code: `pedigree-cards` ships on because the shared exporters registry calls both of its builders inline, so switching it off would drop two working documents and omit no bytes. |
 | 2026-12-07 | The owner's working context — a coding novice on an Android phone, by voice-to-text and swipe typing, on a small screen — is one compact bullet at the top of `AGENTS.md` §1, and a homophone such as `main`/`Maine` or `sync`/`sink` is speech input, never a rename, branch or feature. |
 | 2026-12-07 | The engine/content split divides code by protocol versus meaning, never by read versus write: a stateless transport, format reader or writer stays in the engine even when it writes, while interpretation, task mapping, payload builders, user settings and persistence stay in Pedigree and reach the engine through a contract. |
@@ -1341,7 +1342,6 @@ usually a scar.
 | 2026-12-07 | Admin keeps exactly one module door, which opens the Hide Module Helper page; that page — the `hider-helper` route — holds both halves of module hiding as two independent disclosures that start closed. |
 | 2026-12-07 | The Vite dev server keeps `hmr: false` and `ws: false` and always keeps `server.watch` enabled; `watch` is never `null`. |
 | 2026-12-06 | Non-live GitHub Actions workflows carry PART 1 / PART 2 dual-audience headers, top-of-file env/inputs config, job timeout-minutes, secrets-only cross-repo tokens via GIT_ASKPASS with persist-credentials=false, dry_run/backup-branch safety defaults on promotion/dev-launch/unpack flows, and automated actionlint + shellcheck in guardrails.yml. |
-| 2026-12-05 | docs/PRODUCT_CHARTER.md is the canonical product charter: offline-first with zero central server or telemetry before 1.0, lossless preservation of imported user data, best-effort ARBA-inspired pedigrees without gatekeeping, rabbitry-first rollout, plain-English non-techy copy, and forward-compatible schema lock at Beta. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

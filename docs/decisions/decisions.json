@@ -803,6 +803,15 @@
       "where": "src/app/moduleHiderIds.ts"
     },
     {
+      "id": "2026-12-08-qr-sheet-layout-belongs-to-qr-codes",
+      "decidedOn": "2026-12-08",
+      "decision": "The QR card sheet is its own batch-print layout, `qr_cards` ('QR Cards (8-Up)'), offered only while `qr-codes` is on and forcing its QR codes on. The QR previews (pen board, species hub, batch print) open on that layout; the plain sheet stays `cage_cards` under `cage-cards`. Hiding either module takes only its own layout out of the picker.",
+      "why": "The QR print opened on the `cage_cards` layout, so once `cage-cards` was hidden the picker filtered the selected layout out from under the preview: no button was pressed, and the sheet on screen had no layout it owned.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/domain/batchPrint.ts"
+    },
+    {
       "id": "2026-12-08-pen-board-prints-plain-cards-too",
       "decidedOn": "2026-12-08",
       "decision": "The facility pen board carries two print actions: plain cage cards behind `cage-cards` and QR cards behind `qr-codes`. The pen card, each row and the board header print plain cards with `{ qr: false }` through the same cage-card preview; the QR variant stays its own button, and a hidden `qr-codes` can never leave the board with no printing at all.",
