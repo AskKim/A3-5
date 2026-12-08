@@ -77,9 +77,11 @@ describe('HideModuleHelperPage', () => {
     expect(titles.filter((t) => t === 'Module reference')).toHaveLength(1);
     expect(titles.filter((t) => t === 'The switch')).toHaveLength(1);
     expect(titles.filter((t) => t === 'UI item switches')).toHaveLength(1);
+    expect(titles.filter((t) => t === 'Engine extraction readiness')).toHaveLength(1);
     expect(screen.getByText(/src\/app\/adminModuleReference\.ts/)).toBeTruthy();
     expect(screen.getByText(/src\/app\/moduleHiderIds\.ts \(MODULE_STATUS\)/)).toBeTruthy();
     expect(screen.getByText(/src\/app\/uiItemSwitches\.ts \(UI_ITEM_SWITCHES\)/)).toBeTruthy();
+    expect(screen.getByText(/src\/app\/engineExtractionReport\.ts/)).toBeTruthy();
   });
 
   it('starts with all disclosures folded, so the headings are what the page shows first', () => {
@@ -88,9 +90,11 @@ describe('HideModuleHelperPage', () => {
     const chartToggle = screen.getByRole('button', { name: 'Module reference' });
     const switchToggle = screen.getByRole('button', { name: 'The switch' });
     const itemsToggle = screen.getByRole('button', { name: 'UI item switches' });
+    const extractionToggle = screen.getByRole('button', { name: 'Engine extraction readiness' });
     expect(chartToggle.getAttribute('aria-expanded')).toBe('false');
     expect(switchToggle.getAttribute('aria-expanded')).toBe('false');
     expect(itemsToggle.getAttribute('aria-expanded')).toBe('false');
+    expect(extractionToggle.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByRole('table')).toBeNull();
     expect(screen.queryByRole('checkbox', { name: /Show Module Badges/i })).toBeNull();
   });

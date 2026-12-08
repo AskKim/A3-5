@@ -317,6 +317,16 @@ export function ModuleReferenceScreen() {
         </p>
       </nav>
 
+      <p className="text-xs leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
+        This chart is the Module Hider switchboard, read-only: every module this build registers,
+        sorted into the four brackets the switch recognises — framework modules (plumbing the shell
+        ships), the framework modules that travel with Admin, content modules (screens and feature
+        packs), and the ids nothing reads, which cannot be hidden at all. “Framework” here means the
+        app’s plumbing, not the extractable engine package: extraction readiness has its own
+        disclosure on this page, and the one-word edit itself belongs to “The switch”, never to this
+        chart.
+      </p>
+
       <section className="space-y-3" aria-labelledby="module-reference-how-title">
         <h2
           id="module-reference-how-title"
