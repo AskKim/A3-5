@@ -156,7 +156,7 @@ export const EXTRACTION_SURFACES: readonly ExtractionSurface[] = Object.freeze([
   },
   {
     path: '@features/reminders',
-    owns: 'The on-device reminder schedule: what is due and when, with delivery left to the host.',
+    owns: 'The reminder schedule: what is due and when; delivery belongs to the host.',
     provenBy: 'npm run verify:extraction',
   },
 ]);
