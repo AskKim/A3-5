@@ -1,0 +1,44 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Hide Module (`hide-module`) & Hider Helper (`hider-helper`)
+
+## PART 1 — FOR HUMANS
+
+The **Hide Module** system (`hide-module`) is **not** a CSS/UI-only visibility toggle. Flipping a module to `'hidden'` in `src/app/moduleHiderIds.ts` removes its screens, launchers, shortcuts, and routes from the app **and** strips its screen code, stubbed panels, and `public/` assets out of the production build (`dist/`) and offline service-worker precache.
+
+It has two distinct halves so hiding Admin never disables the hider itself:
+
+1. **`hide-module` (permanent infrastructure, not hideable):** The switchboard and build/release machinery that reads `MODULE_STATUS` and acts on modules. It stays active in every build so it can keep `admin` and other hidden modules turned off.
+2. **`hider-helper` (Admin-owned UI, hideable):** The **Hide Module Helper** page (`src/components/HideModuleHelperPage.tsx`, route `hider-helper`), linked from Admin. It is read-only and outputs the copyable `MODULE_STATUS` block. When `admin` is hidden, `hider-helper` leaves the build while `hide-module` keeps running.
+
+## PART 2 — FOR AI / DEVELOPERS
+
+**Read this before claiming "hiding a module only hides UI."** The runtime switch and the build-time omission plugins work together across four parts:
+
+1. **Switch List & Runtime Surface Filter** — `src/app/moduleHiderIds.ts` + `src/app/ModuleHider.ts`
+   - `MODULE_STATUS` (`'active' | 'hidden'`) is the single source of truth; `moduleHiderIds.ts` has zero imports so Node/Vite build plugins can load it without `@engine/*` aliases.
+   - `isAppRouteEnabled` / `isRouteVisibleIn` gate routes, navigation, keyboard shortcuts, dashboard cards, launchers, and `?route=` deep links.
+   - `MODULE_OWNERS` ties `prompts`, `suggestions`, `hider-helper`, and `workflows` to `admin`. `hide-module` has no owner and `hideEffect: 'none'` (permanent infrastructure).
+2. **Build-Time Screen & Panel Stubber** — `scripts/vite-plugin-omit-hidden-screens.ts` + `scripts/hidden-omission-plan.ts`
+   - Runs with `apply: 'build'` during `vite build` (so `npm run dev` still serves all screens, and `npm run build:audit` with `PEDIGREE_HIDDEN_AUDIT=1` ships all modules for inspection).
+   - Replaces hidden route screens (`src/components/routes/*.tsx`) and declared panels in `MODULE_BUILD_STUBS` (including `whenAllHidden` shared panels and dynamic `import()` modals) with `export const Name = () => null` virtual stubs, and emits `dist/hidden-omitted.json`.
+3. **Build-Time `public/` Payload Pruner** — `scripts/vite-plugin-omit-hidden-payloads.ts`
+   - Runs in `closeBundle` during `vite build` and deletes `dist/`-relative folders/files declared in `MODULE_BUILD_PAYLOADS` (e.g. `ocr-parser` → `ocr/`) so Vite-copied static assets do not ship or precache.
+4. **Release-Note Synchronizer** — `scripts/changelog-modules.ts` + `src/app/moduleChangelog.ts`
+   - `npm run changelog:modules -- --write` strips feature bullets for hidden modules and manages `"Not in this release"` entries in `CHANGELOG.md` and Fastlane changelogs.
+
+### Four Ways a Module Declares How It Leaves the Build
+
+Every `AppModuleId` in `src/app/moduleHiderIds.ts` must declare at least one of these, enforced statically by `npm run verify:module-hidability`:
+
+1. **Route screen** (`src/components/routes/<id>.tsx`) — stubbed automatically by `omitHiddenScreensPlugin`.
+2. **`MODULE_BUILD_PAYLOADS`** (`src/app/moduleHiderIds.ts`) — `public/` assets deleted from `dist/` by `omitHiddenPayloadsPlugin`.
+3. **`MODULE_BUILD_STUBS`** (`src/app/moduleHiderIds.ts`) — exclusive panels/modals stubbed to `() => null` by `omitHiddenScreensPlugin`.
+4. **`MODULE_SHARED_CODE`** (`src/app/moduleSharedCode.ts`) — shared helpers legitimately kept because a staying screen, boot path, or storage/backup path (`keptBy`) imports them.
+
+### Verification Gates
+
+- Static: `npm run verify:module-hidability`, `npm run verify:changelog-modules` (both inside `npm run verify:gates`).
+- Post-build: `npm run build && npm run verify:chunks && npm run verify:hidden-omission` (verifies `dist/hidden-omitted.json`, asset/precache omission, and chunk budgets).
+- Stored user records in IndexedDB/OPFS/SQLite are never deleted when a module is hidden.

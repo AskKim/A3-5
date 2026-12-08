@@ -31,6 +31,7 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`LANDING_WINDOW.md`](./agent/LANDING_WINDOW.md) | How a landing works now: `npm run land` enqueues a `queue-*` branch, the single-writer Merge Train merges it, runs the gates and fast-forwards `main`, and what a quarantine means. |
 | [`PLAN_LIFECYCLE.md`](./agent/PLAN_LIFECYCLE.md) | Plan-claim lifetimes, parent/child claims, labels and reconcile. |
 | [`HANDOFF_PROTOCOL.md`](./agent/HANDOFF_PROTOCOL.md) | The startup `PLANS:` check, handoff YAML schema, registry milestone, resume and clear rules. |
+| [`HIDE_MODULE.md`](./agent/HIDE_MODULE.md) | The 4-part `hide-module` system (runtime filter, Vite screen/panel stubber, payload pruner, changelog sync) vs `hider-helper`. |
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./agent/LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting lock and how to report a blocked check. |
 | [`BROWSER_GATES_ROOTLESS.md`](./agent/BROWSER_GATES_ROOTLESS.md) | The per-session workaround that lets `verify:reflow-browser` run on a host without root: apt fetches the browser's libraries into a scratch folder instead of installing them system-wide. |
 | [`MERGE_INTEGRITY.md`](./agent/MERGE_INTEGRITY.md) | Why a landing merge dropped files that had already landed, why `git log` hid it, how to repair one, and what `verify:merge-integrity` catches. |

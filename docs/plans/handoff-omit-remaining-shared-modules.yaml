@@ -1,0 +1,17 @@
+goal: Reduce remaining MODULE_SHARED_CODE shipping when modules are hidden by adding build-time stubs (and guarded dynamic imports where a staying caller needs a fallback) for binder and economicsLedger.
+status:
+  - [TODO] src/app/moduleHiderIds.ts | add BinderOptionsPanel to MODULE_BUILD_STUBS under binder
+  - [TODO] src/domain/backupArchive.ts | guard generateSpeciesBinderHtml with dynamic import('./binder') only when includeBinders is true
+  - [TODO] src/app/moduleSharedCode.ts | update binder keptBy/reason to reflect that BinderOptionsPanel is stubbed and binder.ts is lazy-loaded only when includeBinders is true
+  - [TODO] src/hooks/workspaceStore/collectionFinanceActions.ts | guard dynamic import('../../domain/economicsLedger') with isAppRouteEnabled('economics') so hidden economics skips loading it
+  - [TODO] src/app/__tests__/hiddenOmissionPlan.test.ts | add unit tests verifying binder stub resolution in hiddenBuildStubs(['binder'])
+  - [TODO] verify | run npm run verify:gates, npm run build && npm run verify:chunks && npm run verify:hidden-omission (re-record chunk-budget.json only if precache drops/moves), and npm run verify:coverage
+constraints:
+  - Prefer build-time stubbing (MODULE_BUILD_STUBS) over lazy loading alone: a dynamic import() still emits and precaches a chunk unless stubbed or guarded; pair stubbing with a guarded dynamic import only where a staying caller (backupArchive.ts) conditionally needs a runtime fallback.
+  - Do NOT edit boot-locked files (src/App.tsx, src/main.tsx, index.html) — leave healthReference's App.tsx banner engine untouched.
+  - Do NOT use `as any`, `@ts-ignore`, or `@ts-expect-error`; fix root types cleanly.
+  - Do NOT delete or alter existing backup/restore behavior when `binder` is active (`includeBinders: true`).
+  - Keep `src/app/moduleHiderIds.ts` dependency-free (zero imports) so Vite's Node build plugins can load it without `@engine/*` aliases.
+decisions: Build-time stubbing (MODULE_BUILD_STUBS) is primary because it removes chunks from dist/ and sw.js precache; guarded dynamic import is used only where a staying caller conditionally invokes a domain helper.
+verified: tsc=pending | test=pending | build=pending
+next_action: Read src/components/PrintPreviewModal.tsx (line 40, 778) and src/domain/backupArchive.ts (line 25, 452-520), then add BinderOptionsPanel to MODULE_BUILD_STUBS in src/app/moduleHiderIds.ts.
