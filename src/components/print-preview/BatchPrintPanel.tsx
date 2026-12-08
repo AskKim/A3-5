@@ -11,6 +11,7 @@ import {
   getBatchPrintLayoutSpec,
 } from '../../domain/batchPrint';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
+import { ModuleOwned } from '../ModuleOwned';
 import type { PrintPreviewBindings } from './printPreviewTypes';
 
 export type BatchPrintPanelProps = Pick<
@@ -236,20 +237,22 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
                   </label>
                 )}
 
-                <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
-                  <input
-                    type="checkbox"
-                    checked={batchPrintOptions.showGenotypes}
-                    onChange={(e) =>
-                      onChangeBatchPrintOptions({
-                        ...batchPrintOptions,
-                        showGenotypes: e.target.checked,
-                      })
-                    }
-                    className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
-                  />
-                  <span>Include Coat Genotypes (Unverified · Under Dev)</span>
-                </label>
+                <ModuleOwned moduleId="genetics" label="Include Coat Genotypes">
+                  <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
+                    <input
+                      type="checkbox"
+                      checked={batchPrintOptions.showGenotypes}
+                      onChange={(e) =>
+                        onChangeBatchPrintOptions({
+                          ...batchPrintOptions,
+                          showGenotypes: e.target.checked,
+                        })
+                      }
+                      className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                    />
+                    <span>Include Coat Genotypes (Unverified · Under Dev)</span>
+                  </label>
+                </ModuleOwned>
 
                 {activeSpec.supportsBreederFooter && (
                   <>

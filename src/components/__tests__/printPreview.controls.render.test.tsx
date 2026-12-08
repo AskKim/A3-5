@@ -341,11 +341,9 @@ describe('PrintPreviewModal option rails', () => {
     render(<ModalHarness initialPedigree={{ showGenotypes: false, showWeights: false }} />);
     const toolbar = pedigreeToolbar();
 
-    const genotypeToggle = within(toolbar).getByLabelText(
-      'Include Coat Genotypes (Unverified · Under Dev)'
-    ) as HTMLInputElement;
-    fireEvent.click(genotypeToggle);
-    expect(genotypeToggle.checked).toBe(true);
+    expect(
+      within(toolbar).queryByLabelText('Include Coat Genotypes (Unverified · Under Dev)')
+    ).toBeNull();
     expect(screen.queryByRole('note')).toBeNull();
 
     fireEvent.click(within(toolbar).getByLabelText('Breeder Signature Footer'));
@@ -480,11 +478,9 @@ describe('PrintPreviewModal option rails', () => {
 
     fireEvent.click(within(toolbar).getByLabelText('Include Photos'));
     fireEvent.click(within(toolbar).getByLabelText('Show Weights'));
-    const genotypeToggle = within(toolbar).getByLabelText(
-      'Include Coat Genotypes (Unverified · Under Dev)'
-    ) as HTMLInputElement;
-    fireEvent.click(genotypeToggle);
-    expect(genotypeToggle.checked).toBe(true);
+    expect(
+      within(toolbar).queryByLabelText('Include Coat Genotypes (Unverified · Under Dev)')
+    ).toBeNull();
 
     fireEvent.click(within(toolbar).getByLabelText('Breeder Footer'));
     const contactInput = within(toolbar).getByLabelText(
