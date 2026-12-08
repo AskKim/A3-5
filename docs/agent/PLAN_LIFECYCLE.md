@@ -14,8 +14,8 @@ and the plan deleted once the work is finished.
 Moved out of `GEMINI.md` on 2026-12-02 to keep the file Gemini / AI Studio auto-loads on every
 request small; the rules are unchanged. What an agent must do every turn — emit the `PLANS:` line,
 claim before starting, touch on later runs, release when finishing, sync at block boundaries, land
-the block — stays in [`HANDOFF_PROTOCOL.md`](./HANDOFF_PROTOCOL.md) § *Startup Check* and the claim
-bullet in `AGENTS.md` §8. This page holds the mechanics behind those commands.
+the block — stays in [`HANDOFF_PROTOCOL.md` § *Startup Check*](./HANDOFF_PROTOCOL.md#startup-check-incomplete-plan--work-notice) and the claim
+bullet in [`AGENTS.md` §8](../../AGENTS.md#8-turn-end-handoff-line-required). This page holds the mechanics behind those commands.
 
 **The commands themselves:** `npm run plans:claim -- claim|touch|release|reconcile --plan
 handoff-<topic> --mine <label>`.

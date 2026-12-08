@@ -11,7 +11,7 @@ bridge works without changing the web app.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-The detail behind `AGENTS.md` §4.2. The rule that must bite stays there; this page holds the reason
+The detail behind [`AGENTS.md` §4.2](../../AGENTS.md#42-ios-native-bridge--native-sqlite-storage-routing-guardrail). The rule that must bite stays there; this page holds the reason
 and the mechanism.
 
 ## WebKit eviction vulnerability
@@ -28,7 +28,7 @@ looks in a desktop browser.
 
 ## Mandatory native SQLite routing
 
-The rule is `AGENTS.md` §4.2; the mechanism it leaves here:
+The rule is [`AGENTS.md` §4.2](../../AGENTS.md#42-ios-native-bridge--native-sqlite-storage-routing-guardrail); the mechanism it leaves here:
 
 - Native `SQLite` lives in the app sandbox — `Documents/` or the Application Support container —
   reached through the `IStorageAdapter` seam in `@engine/bridge/*`, so offline registries and records
