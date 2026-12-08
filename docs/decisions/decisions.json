@@ -133,8 +133,8 @@
     {
       "id": "2026-12-04-agents-md-cap-and-generated-carriers",
       "decidedOn": "2026-12-04",
-      "decision": "AGENTS.md is canonical and capped at 24,000 B, and every other platform rule file is generated from docs/agent/ by npm run regen:agent-config.",
-      "why": "A rule file past the cap is read by nobody, and hand-edited copies drift from the canonical text.",
+      "decision": "AGENTS.md is canonical and capped at 24,000 B, every other platform rule file is generated from docs/agent/ by npm run regen:agent-config, that same render measures the reading map's MODULES.md, EXTRACTION_INVENTORY.md and KNOWLEDGE_BASE.md skip-row byte figures from the files themselves, and verify:agent-config fails if scripts/post-git-merge.sh stops invoking `knowledge:write` or `regen:agent-config`.",
+      "why": "A rule file past the cap is read by nobody, hand-edited copies drift from the canonical text, and a hand-kept byte figure goes stale on every merge that rebuilds a ledger — three landings in a row were quarantined that way on 2026-12-08. The hook is the only thing that runs those renders after a merge, so losing a call there would matter just as much and had no gate at all.",
       "level": "gated",
       "status": "active",
       "where": "docs/agent/AGENT_READING_MAP.md",
@@ -871,8 +871,8 @@
     {
       "id": "2026-12-08-windowed-scrollers-keyboard-reachable",
       "decidedOn": "2026-12-08",
-      "decision": "Every useVirtualWindow scroll container is a labelled region a keyboard can focus (role=\"region\" + tabIndex={0}), the windowed reports table states aria-rowcount with a per-row aria-rowindex that counts the sticky header row, and every other scroll box in src/ either takes focus itself or holds something focusable.",
-      "why": "Rows outside the virtual window are absent from the DOM, so Tab stopped at the edge of the drawn set and a screen reader had no total; the same happens in a scroll box of plain text on the supported browser floor, which does not focus scroll containers on its own. verify:a11y-keyboard keeps both halves of the contract.",
+      "decision": "Every useVirtualWindow scroll container is a labelled region a keyboard can focus (role=\"region\" + tabIndex={0}), the windowed reports table states aria-rowcount with a per-row aria-rowindex that counts the sticky header row, and every other scroll box in src/ either takes focus itself or holds something focusable, with a box that opts into the Tab order through tabIndex carrying an aria-label or aria-labelledby.",
+      "why": "Rows outside the virtual window are absent from the DOM, so Tab stopped at the edge of the drawn set and a screen reader had no total; the same happens in a scroll box of plain text on the supported browser floor, which does not focus scroll containers on its own, and a focus stop with no name announces nothing useful. verify:a11y-keyboard keeps all of the contract.",
       "level": "gated",
       "status": "active",
       "where": "scripts/verify-a11y-keyboard.ts",
@@ -944,7 +944,7 @@
     {
       "id": "2026-12-08-reading-map-skip-table-render",
       "decidedOn": "2026-12-08",
-      "decision": "`regen:agent-config` re-measures the reading map's skip-table figures for `MODULES.md`, `EXTRACTION_INVENTORY.md` and `KNOWLEDGE_BASE.md` from the files on disk in the same pass that rewrites its byte table, so a landing merge that rebuilds those renders cannot leave the map stale; `verify:agent-config` still fails a hand-edited figure.",
+      "decision": "`regen:agent-config` re-measures every reading map skip-table figure it can resolve — `MODULES.md`, `EXTRACTION_INVENTORY.md` and `KNOWLEDGE_BASE.md` today, and any ledger added or page re-pointed later — from the render it holds or the file on disk, in the same pass that rewrites its byte table, so a landing merge that rebuilds those renders cannot leave the map stale; `verify:agent-config` still fails a hand-edited figure.",
       "why": "Every landing kept failing `verify:agent-config` on stale skip rows: `post-git-merge.sh` rebuilds the three ledgers, while their byte figures in `docs/agent/AGENT_READING_MAP.md` were hand-maintained, so each merge created work the gates then refused — three land attempts in one run died this way. Rendering the figures from the measured files makes the hook's own rebuild keep the map true.",
       "level": "gated",
       "status": "active",
@@ -956,7 +956,7 @@
           "requiredSubstrings": [
             "export const SKIP_TABLE_LEDGERS",
             "export function rewriteSkipRows",
-            "measuredSize(root, files, ledger)"
+            "measuredSize(root, files, rel)"
           ]
         }
       ]

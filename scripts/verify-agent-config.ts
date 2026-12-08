@@ -26,8 +26,9 @@
  *   2b. a rule file whose ending contradicts the canonical one, including the active prompts that
  *      instruct a runner how to close a run (`prompts/*.md`, archived `*_old_*` copies excepted),
  *      and the three `CLOSEOUT_FILES` that must keep landing their own work;
- *   3. a cited `npm run <script>` that is absent from `package.json#scripts`, or a cited
- *      `scripts/*.ts` / Aider `read:` path that does not exist;
+ *   3. a cited `npm run <script>` that is absent from `package.json#scripts`, a cited
+ *      `scripts/*.ts` / Aider `read:` path that does not exist, or `.aider.conf.yml` missing or no
+ *      longer reading `AGENTS.md` and `GEMINI.md`;
  *   4. `AGENTS.md` over the 24,000 B per-request budget (Antigravity truncates an auto-loaded rule
  *      file there, so a rule past it is read by nobody), or within `AGENTS_HEADROOM_BYTES` of it, so
  *      the next rule edit is caught while there is still room to trim;
@@ -35,12 +36,16 @@
  *      `docs/agent/CORE_DIGEST.md` over its 2,500 B budget or within `DIGEST_HEADROOM_BYTES` of it;
  *   4e. a generated primer (`npm run regen:agent-config`) that is stale or hand-edited, or a core
  *      digest that no longer carries every invariant, agreed bullet and the startup-check sentence;
+ *   4f. `scripts/post-git-merge.sh` no longer invoking `npm run knowledge:write` or
+ *      `npm run regen:agent-config` — the hook is what rebuilds the ledgers and the reading map's
+ *      byte figures after `main` moves, so losing a call lands them stale in silence;
  *   5. `metadata.json` claiming a server-side capability while `package.json` has no server;
  *   6. the three binding documents losing the pointer that makes each of them load the others, or a
  *      rules receipt whose digests no longer match the files (`npm run rules:load`);
  *   7. a copy that re-words the claim rule or names an invariant's token without stating the rule,
  *      an instruction that reverses an invariant, a binding primer with no claim protocol, or a
- *      path-scoped rule file that no longer names the `AGENTS.md` section that binds it.
+ *      path-scoped rule file that no longer names the `AGENTS.md` section that binds it or drops its
+ *      hard-stop bullet.
  *
  * No dependencies and no network: this runs in the same sandbox as `preflight:lint`.
  */
@@ -49,6 +54,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { rulesReceiptPath } from './agent-rules';
+import { missingMergeHookCommands } from './merge-hook-guard';
 import {
   AGENT_PRIMERS,
   DIGEST_CAP_BYTES,
@@ -244,6 +250,26 @@ const normalizeRuleText = (text: string): string => text.replace(/\s+/g, ' ').tr
  * lives in `regen-agent-config.ts`, beside the findings-page table that measures the same files, so a
  * fifth scoped file cannot be checked here while going unmeasured there.
  */
+/**
+ * The one bullet every path-scoped rule file must keep, checked token by token inside that bullet.
+ * The canonical pointer alone let the whole bullet delete with the gate green, so a scoped agent kept
+ * the layer boundary and lost the type-escape ban, the claim protocol and the close-out line — the
+ * hard stops `AGENTS.md` §5.3, §7 and §8 depend on.
+ */
+const SCOPED_HARD_STOPS: readonly string[] = [
+  'Hard stops for every edit here',
+  'as any',
+  '@ts-ignore',
+  '@ts-expect-error',
+  'src/main.tsx',
+  'src/App.tsx',
+  'index.html',
+  'PLANS:',
+  'plans:claim -- claim',
+  'handoff:sync',
+  'Verified:',
+  'Need from you:',
+];
 
 /**
  * Files every platform loads that are not a platform's own summary: `prompts/master_system_prompt.md`
@@ -429,6 +455,13 @@ const inOrder = (text: string, tokens: readonly string[]): boolean =>
       });
     });
 
+/** The one bullet carrying a scoped file's hard stops, or undefined when the bullet is gone. */
+const hardStopBullet = (text: string): string | undefined =>
+  text
+    .split(/\n\s*\n|\n(?=- )/)
+    .map(normalizeRuleText)
+    .find((block) => block.includes('Hard stops for every edit here'));
+
 const problems: string[] = [];
 const readIfPresent = (relPath: string): string | undefined => {
   try {
@@ -536,6 +569,16 @@ for (const file of SCOPED_RULES) {
   if (missing.length > 0) {
     problems.push(
       `${file.path} — ${file.platform} no longer names its canonical source (${missing.map((m) => `"${m}"`).join(', ')})`
+    );
+  }
+  const hardStops = hardStopBullet(text);
+  const stopsMissing =
+    hardStops === undefined
+      ? SCOPED_HARD_STOPS
+      : SCOPED_HARD_STOPS.filter((needle) => !hardStops.includes(needle));
+  if (stopsMissing.length > 0) {
+    problems.push(
+      `${file.path} — ${file.platform} no longer carries its hard-stop bullet (${stopsMissing.map((m) => `"${m}"`).join(', ')})`
     );
   }
 }
@@ -708,8 +751,15 @@ for (const citedFile of citedFiles) {
   }
 }
 
-const aider = readIfPresent('.aider.conf.yml');
-if (aider !== undefined) {
+// 3a. The Aider route: `.aider.conf.yml` is the only thing that hands an Aider agent the canonical
+// rules, and no gate read it — deleting the file, or either `read:` entry, left Aider on the 2 KB
+// Gemini delta alone with every other check green.
+const AIDER_PATH = '.aider.conf.yml';
+const AIDER_READ_FILES: readonly string[] = ['AGENTS.md', 'GEMINI.md'];
+const aider = readIfPresent(AIDER_PATH);
+if (aider === undefined) {
+  problems.push(`${AIDER_PATH} is missing — nothing hands an Aider agent the canonical rules`);
+} else {
   const inRead = aider.split('\n').reduce<{ active: boolean; entries: string[] }>(
     (state, line) => {
       if (/^read:/.test(line)) {
@@ -733,6 +783,12 @@ if (aider !== undefined) {
     if (!fs.existsSync(path.join(ROOT, entry))) {
       problems.push(`.aider.conf.yml read list names \`${entry}\`, which does not exist`);
     }
+  }
+  const routesMissing = AIDER_READ_FILES.filter((file) => !inRead.entries.includes(file));
+  if (routesMissing.length > 0) {
+    problems.push(
+      `${AIDER_PATH} read list no longer names ${routesMissing.map((m) => `\`${m}\``).join(', ')} — Aider would start without ${routesMissing.length === 1 ? 'that rule file' : 'the canonical rules'}`
+    );
   }
 }
 
@@ -953,6 +1009,23 @@ if (robotsText === undefined) {
   }
 }
 
+// 4c. The merge hook is what rebuilds these renders after `main` moves. If it stops calling one of
+// them, every figure in the reading map above goes stale on the next landing and nothing notices;
+// the hook's own banner still prints the command, so this guard reads invocations, not text.
+const MERGE_HOOK = 'scripts/post-git-merge.sh';
+const mergeHookText = readIfPresent(MERGE_HOOK);
+if (mergeHookText === undefined) {
+  problems.push(
+    `${MERGE_HOOK} is missing — the merge hook is what rebuilds the ledgers and the reading map's figures after \`main\` moves`
+  );
+} else {
+  for (const command of missingMergeHookCommands(mergeHookText)) {
+    problems.push(
+      `${MERGE_HOOK} no longer runs \`${command}\` — the merge hook is what rebuilds KNOWLEDGE_BASE.md and the reading map's figures after \`main\` moves, so they would land stale`
+    );
+  }
+}
+
 // 5. Metadata truth: a declared server-side capability needs a server to serve it.
 const metadataText = readIfPresent('metadata.json');
 if (metadataText !== undefined) {
@@ -978,5 +1051,5 @@ const agentsBytes = agentsText === undefined ? 0 : Buffer.byteLength(agentsText,
 const freebuffBytes = freebuffText === undefined ? 0 : Buffer.byteLength(freebuffText, 'utf8');
 const digestBytes = digestSource === undefined ? 0 : Buffer.byteLength(digestSource, 'utf8');
 console.log(
-  `[verify:agent-config] PASS — ${fullTargets.size} full-rule file(s) carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${bindingFiles.size} binding primer(s) teach the claim protocol, ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B, ${(AGENTS_BUDGET_BYTES - agentsBytes).toLocaleString('en-US')} B headroom) and FREEBUFF.md ${freebuffBytes.toLocaleString('en-US')} B (32 KiB cap, ${(FREEBUFF_BUDGET_BYTES - freebuffBytes).toLocaleString('en-US')} B headroom), CORE_DIGEST.md ${digestBytes.toLocaleString('en-US')} B (budget ${DIGEST_CAP_BYTES.toLocaleString('en-US')} B, ${(DIGEST_CAP_BYTES - digestBytes).toLocaleString('en-US')} B headroom); the reading map matches ${mapRowsChecked} file(s) and its route sum; both Roo primers agree; ${primersFresh} generated file(s) match their sources; site agent surface present; rules receipt ${rulesReceipt}.`
+  `[verify:agent-config] PASS — ${fullTargets.size} full-rule file(s) carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${bindingFiles.size} binding primer(s) teach the claim protocol, ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B, ${(AGENTS_BUDGET_BYTES - agentsBytes).toLocaleString('en-US')} B headroom) and FREEBUFF.md ${freebuffBytes.toLocaleString('en-US')} B (32 KiB cap, ${(FREEBUFF_BUDGET_BYTES - freebuffBytes).toLocaleString('en-US')} B headroom), CORE_DIGEST.md ${digestBytes.toLocaleString('en-US')} B (budget ${DIGEST_CAP_BYTES.toLocaleString('en-US')} B, ${(DIGEST_CAP_BYTES - digestBytes).toLocaleString('en-US')} B headroom); the reading map matches ${mapRowsChecked} file(s) and its route sum; both Roo primers agree; Aider reads ${AIDER_READ_FILES.join(' + ')}; ${primersFresh} generated file(s) match their sources; site agent surface present; rules receipt ${rulesReceipt}.`
 );

@@ -31,6 +31,7 @@ import {
   driftedFiles,
   partTwo,
   renderAll,
+  rewriteSkipRows,
   run,
 } from '../../../scripts/regen-agent-config';
 
@@ -323,5 +324,79 @@ describe('regen:agent-config', () => {
   it('embeds only the PART 2 half of a page', () => {
     expect(partTwo(DIGEST)).toBe('- **Digest rule:** one.');
     expect(partTwo('no headings here')).toBe('no headings here');
+  });
+});
+
+describe('regen:agent-config reading-map figures', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const SKIP_MAP = [
+    '# Map',
+    '',
+    '| File | Bytes | Ask it this way instead |',
+    '| --- | --- | --- |',
+    '| `MODULES.md` | 1 | `npm run list:modules` |',
+    '| `EXTRACTION_INVENTORY.md` | 2 | grep |',
+    '| `KNOWLEDGE_BASE.md` | 3 | rg |',
+    '| `OTHER.md` | 4 | read it |',
+    '',
+    '<!-- BEGIN:AGENT_SIZES -->',
+    'old',
+    '<!-- END:AGENT_SIZES -->',
+    '',
+  ].join('\n');
+
+  it('rewrites every ledger figure and leaves other rows alone', () => {
+    const root = fixture();
+    put(root, 'MODULES.md', 'm'.repeat(1234));
+    put(root, 'EXTRACTION_INVENTORY.md', 'i'.repeat(1234));
+    put(root, 'KNOWLEDGE_BASE.md', 'k'.repeat(1234));
+    const map = rewriteSkipRows(SKIP_MAP, root, new Map());
+    expect(map).toContain('| `MODULES.md` | 1,234 |');
+    expect(map).toContain('| `EXTRACTION_INVENTORY.md` | 1,234 |');
+    expect(map).toContain('| `KNOWLEDGE_BASE.md` | 1,234 |');
+    expect(map).toContain('| `OTHER.md` | 4 |');
+  });
+
+  it('measures a row that is not one of the named ledgers, so a ledger added later cannot go stale', () => {
+    const root = fixture();
+    put(root, 'IMPROVEMENTS_LEDGER.md', 'n'.repeat(4_321));
+    const map = rewriteSkipRows(`${SKIP_MAP}| \`IMPROVEMENTS_LEDGER.md\` | 9 | \`rg\` it |\n`, root, new Map());
+    expect(map).toContain('| `IMPROVEMENTS_LEDGER.md` | 4,321 |');
+  });
+
+  it('measures a row from the render this pass holds, for a page it writes and disk does not', () => {
+    const root = fixture();
+    const rendered = new Map([['RENDERED_LEDGER.md', 'r'.repeat(77)]]);
+    const map = rewriteSkipRows(`${SKIP_MAP}| \`RENDERED_LEDGER.md\` | 1 | see it |\n`, root, rendered);
+    expect(map).toContain('| `RENDERED_LEDGER.md` | 77 |');
+  });
+
+  it('leaves a sizes-table row alone, whose figure sits in a later column than the prose', () => {
+    const root = fixture();
+    const sizes = '| `FREEBUFF.md` | Freebuff delta only | 7,279 |';
+    expect(rewriteSkipRows(`${SKIP_MAP}${sizes}\n`, root, new Map())).toContain(sizes);
+  });
+
+  it('leaves a row alone when its path is neither rendered nor on disk', () => {
+    const root = fixture();
+    expect(rewriteSkipRows(SKIP_MAP, root, new Map())).toContain('| `OTHER.md` | 4 |');
+  });
+
+  it('measures the ledgers in renderAll, so a stale figure cannot land', () => {
+    const root = fixture();
+    put(root, 'MODULES.md', 'm'.repeat(70_679));
+    put(root, 'EXTRACTION_INVENTORY.md', 'i'.repeat(101_815));
+    put(root, 'KNOWLEDGE_BASE.md', 'k'.repeat(124_958));
+    put(root, 'docs/agent/AGENT_READING_MAP.md', SKIP_MAP);
+    const map = renderAll(root).files.get('docs/agent/AGENT_READING_MAP.md') ?? '';
+    expect(map).toContain('| `MODULES.md` | 70,679 |');
+    expect(map).toContain('| `EXTRACTION_INVENTORY.md` | 101,815 |');
+    expect(map).toContain('| `KNOWLEDGE_BASE.md` | 124,958 |');
+    expect(map).toContain('| `OTHER.md` | 4 |');
   });
 });

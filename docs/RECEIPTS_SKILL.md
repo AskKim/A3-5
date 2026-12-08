@@ -87,7 +87,7 @@ because this rule is present. Its worst outcome is a missing report line.
 Purpose: the evidence behind an answer is collected before the answer is written, and reported at the
 top of the reply — so a compacted context is visible while the result is read. The portable text, with
 the three states and the compaction vocabulary, is mirrored in
-[`docs/RECEIPTS_SKILL.md`](docs/RECEIPTS_SKILL.md) (pasted into agents outside this repo, never
+[`docs/RECEIPTS_SKILL.md`](RECEIPTS_SKILL.md) (pasted into agents outside this repo, never
 published as an account skill): text that must hold in every project belongs there, repo-specific
 refinements belong here, and the two halves move together.
 

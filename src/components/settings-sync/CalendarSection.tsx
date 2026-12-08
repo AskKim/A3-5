@@ -72,6 +72,7 @@ export type CalendarSectionProps = Pick<
   | 'googleTokenDraft'
   | 'googleUserEmail'
   | 'onDisconnectGoogleCalendar'
+  | 'onCreateCalendarBreedings'
   | 'onExportTasksToCalendar'
   | 'onRefreshGoogleCalendars'
   | 'onUpdateSettings'
@@ -96,7 +97,7 @@ export type CalendarSectionProps = Pick<
 >;
 
 export function CalendarSection(props: CalendarSectionProps) {
-  const { activeSpeciesName, applyGoogleTokenDraft, baseId, calendarImport, calendarImportOpen, calendarImportSample, calendarSync, connectGoogleCalendarNow, googleAuthConnected, googleCalendars, googleEvents, googleEventsBusy, googleEventsError, googleSyncBusy, googleTokenDraft, googleUserEmail, onDisconnectGoogleCalendar, onExportTasksToCalendar, onRefreshGoogleCalendars, onUpdateSettings, openCalendarImport, openDatedTasks, readUpcomingGoogleEvents, selectedAlarmOffsets, setCalendarImportOpen, setCalendarImportSample, setGoogleTokenDraft, setSpeciesCodeDrafts, shippedGoogleClientId, snapshot, speciesCodeDrafts, speciesProfiles, startSampleCalendarImport, subunitOpen, toggleAlarmOffset, toggleSubunit, updateCalendarImport, updateCalendarSync } = props;
+  const { activeSpeciesName, applyGoogleTokenDraft, baseId, calendarImport, calendarImportOpen, calendarImportSample, calendarSync, connectGoogleCalendarNow, googleAuthConnected, googleCalendars, googleEvents, googleEventsBusy, googleEventsError, googleSyncBusy, googleTokenDraft, googleUserEmail, onDisconnectGoogleCalendar, onCreateCalendarBreedings, onExportTasksToCalendar, onRefreshGoogleCalendars, onUpdateSettings, openCalendarImport, openDatedTasks, readUpcomingGoogleEvents, selectedAlarmOffsets, setCalendarImportOpen, setCalendarImportSample, setGoogleTokenDraft, setSpeciesCodeDrafts, shippedGoogleClientId, snapshot, speciesCodeDrafts, speciesProfiles, startSampleCalendarImport, subunitOpen, toggleAlarmOffset, toggleSubunit, updateCalendarImport, updateCalendarSync } = props;
 
   return (
     <>
@@ -338,6 +339,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                       animals={snapshot.animals}
                       settings={calendarImport}
                       initialIcsText={calendarImportSample}
+                      onCreateBreedings={onCreateCalendarBreedings}
                     />
 
                     {calendarSync.deliveryMode === 'google_calendar' && (

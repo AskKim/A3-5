@@ -46,7 +46,7 @@ lockfile is stale or a dependency change is intentional.
 | 2b | Code lint (JS/TS/React) | `npm run lint:code` (`oxlint --config .oxlintrc.json src scripts`) |
 | 3 | Typecheck (engine/features/utils) | `npm run verify:engine` |
 | 4 | Invariant gates | every `verify:*` step in the `npm run verify` chain — `verify:sweep-parity` holds CI and this table to the same list, so run step 5 rather than a hand-picked subset |
-| 4a | Agent doc links | `npm run verify:agent-doc-links` — resolves every Markdown link in `docs/agent` and in each generated primer against the folder that file is read from, and every `#fragment` against the headings of its target, so a page linked correctly at its own depth cannot 404 in the primer that repeats the sentence and a renamed section cannot leave its links landing nowhere |
+| 4a | Agent doc links | `npm run verify:agent-doc-links` — resolves every Markdown link in `docs/agent`, `docs/knowledge`, `docs/decisions`, the top-level `docs/*.md` pages and each generated primer against the folder that file is read from, and every `#fragment` against the headings of its target, so a page linked correctly at its own depth cannot 404 in the primer that repeats the sentence and a renamed section cannot leave its links landing nowhere |
 | 4b | Silent catches | `npm run verify:silent-catches` — fails a silent catch that neither reports nor carries a one-line reason comment; ratcheted by `scripts/silent-catch-baseline.json`, which may shrink but not grow without `--write-baseline` in the same diff |
 | 4c | Merge integrity | `npm run verify:merge-integrity` — fails a landing merge that dropped a path its other side still had, or a restored path missing from the tree; each `allowedDrops` entry excuses only the paths it names. The history leg skips (and says so) in a shallow clone, where the tree leg still runs |
 | 4d | Changelog modules | `npm run verify:changelog-modules` — fails a release note that offers a module this build hides, or a hidden module the note never mentions; `--write` reconciles the note |
@@ -111,11 +111,11 @@ dispatches the real `.github/workflows/build-android-apk.yml` build and reports 
 
 ### Phase 2 — Repo & Git environment
 
-Inventory, CI parity, dependencies, code size, hygiene markers and build output — the row-by-row table lives in [`docs/agent/FULL_SWEEP_PHASES.md`](./FULL_SWEEP_PHASES.md) § Phase 2.
+Inventory, CI parity, dependencies, code size, hygiene markers and build output — the row-by-row table lives in [`FULL_SWEEP_PHASES.md` § Phase 2](./FULL_SWEEP_PHASES.md#phase-2--repo--git-environment).
 
 ### Phase 3 — Agent environment
 
-Serve the app, inspect the real render (not a screenshot), take the accessibility baseline from the live DOM, measure runtime depth, and publish the report artifact — numbered steps in [`docs/agent/FULL_SWEEP_PHASES.md`](./FULL_SWEEP_PHASES.md) § Phase 3.
+Serve the app, inspect the real render (not a screenshot), take the accessibility baseline from the live DOM, measure runtime depth, and publish the report artifact — numbered steps in [`FULL_SWEEP_PHASES.md` § Phase 3](./FULL_SWEEP_PHASES.md#phase-3--agent-environment).
 
 ### Report contract
 
@@ -129,7 +129,7 @@ Then state plainly what could not run and why, and the environment state left be
 **Hard stop, always in force.** A branch that serves real people is shared production in any repo,
 branch or dev copy; the lock itself — live branches, hosting plumbing, Bun/`workflow_dispatch`-only
 Pages, an explicit request before any change, and owner-only tags — is
-[`docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) § *Live hosting is
-off-limits* plus `AGENTS.md` §8. Sweep-specific: nothing there is live until the owner republishes
+[`LIVE_HOSTING_AND_TOPOLOGY.md` § *Live hosting is
+off-limits*](./LIVE_HOSTING_AND_TOPOLOGY.md#live-hosting-is-off-limits-unless-the-request-says-otherwise-owner-decision) plus [`AGENTS.md` §8](../../AGENTS.md#8-turn-end-handoff-line-required). Sweep-specific: nothing there is live until the owner republishes
 the live branch, so a sweep reports it **intentionally behind**, never as drift to repair — its
 topology table, sweep consequences and blocked-check remedy format included.

@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 600
+- **Total Non-Test Source Modules:** 601
 - **Reusable Framework (non-content-specific):** 71 (11.8%)
   - Engine Foundation (`src/engine/`): 37
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 529 (88.2%)
+- **Content-Specific Modules:** 530 (88.2%)
   - Domain Engines (`src/domain/`): 131
   - App Composition & Configs (`src/app/`): 42
   - Storage Adapters & Workers (`src/storage/`): 37
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 65
-  - UI Screens & Modals (`src/components/`): 249
+  - UI Screens & Modals (`src/components/`): 250
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -122,7 +122,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (529)
+## 2. Content-Specific Modules (530)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (131)
 
@@ -425,7 +425,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (249)
+### Content-Specific UI Screens & Modals (`src/components/`) (250)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -507,6 +507,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/economics/ProcessingTab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/economics/ProjectsTab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/EconomicsLedgerScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/EngineExtractionSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/ArchiveStagingSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/ExternalImporterHeader.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/externalImporterTypes.ts` | Content-specific React screen, panel, or modal component. |

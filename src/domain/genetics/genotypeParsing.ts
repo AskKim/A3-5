@@ -157,19 +157,42 @@ export function setLocusInGenotypeString(
   return formatGenotypeArray(ordered);
 }
 
+/** Parsed pairs plus the raw tokens that matched no locus in the species spec. */
+export interface GenotypeParseOutcome {
+  pairs: GenotypeAllelePair[];
+  unmatchedTokens: string[];
+}
+
 /**
  * Parses a shorthand genotype string into structured `GenotypeAllelePair[]` for the given species.
  * Returns `[]` when `speciesName` is a custom/unrecognized species (zero Rabbit cross-bleed).
  */
 export function parseGenotypeString(raw: string, speciesName?: string): GenotypeAllelePair[] {
-  const clean = (raw || '').trim();
-  if (!clean) return [];
+  return parseGenotypeStringWithUnmatchedTokens(raw, speciesName).pairs;
+}
+
+/**
+ * Same parse as `parseGenotypeString`, plus the tokens that named no locus so the editor can
+ * show them. They are dropped from the pairs rather than stored as fake `L1`/`L2` loci, which
+ * no locus-keyed feature (inference, provenance, pairing) could ever match.
+ */
+export function parseGenotypeStringWithUnmatchedTokens(
+  raw: string,
+  speciesName?: string
+): GenotypeParseOutcome {
+  // Breeders write the two alleles of a pair with a slash (`B/b`, `En/en`, `D/_`).
+  // Storage and every formatter here use the compact form (`Bb Enen D_`), so drop
+  // the slash (and any spaces around it) before tokenizing; otherwise `B/b` falls
+  // through to an untyped `L1` locus and every locus-keyed feature misses it.
+  const clean = (raw || '').trim().replace(/\s*[/／]\s*/g, '');
+  if (!clean) return { pairs: [], unmatchedTokens: [] };
 
   const spec = getGeneticsSpecForSpecies(speciesName);
-  if (!spec) return [];
+  if (!spec) return { pairs: [], unmatchedTokens: [] };
 
   const tokens = clean.split(/\s+/);
   const result: GenotypeAllelePair[] = [];
+  const unmatchedTokens: string[] = [];
 
   const knownTokens = spec.loci.map((l) => ({
     def: l,
@@ -227,18 +250,14 @@ export function parseGenotypeString(raw: string, speciesName?: string): Genotype
       if (matched) break;
     }
 
-    if (!matched && token.length >= 2) {
-      const half = Math.ceil(token.length / 2);
-      const norm = normalizePairWithSpec(undefined, token.slice(0, half), token.slice(half) || '_');
-      result.push({
-        locus: `L${index + 1}`,
-        allele1: norm.allele1,
-        allele2: norm.allele2,
-      });
+    if (!matched) {
+      // Never invent an `L<n>` locus the genetics engine cannot reason about:
+      // hand the token back so the editor can name it and the breeder can fix it.
+      unmatchedTokens.push(token);
     }
   });
 
-  return result;
+  return { pairs: result, unmatchedTokens };
 }
 
 /** Explanation for one inferred allele. */
