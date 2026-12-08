@@ -22,8 +22,9 @@
  * `relink` resolves every embedded link against the source folder and re-expresses it against the
  * primer's. Source pages link correctly on GitHub, primers link correctly where they are read.
  * It also rewrites the byte table between `<!-- BEGIN:AGENT_SIZES -->` and `<!-- END:AGENT_SIZES -->`
- * in `docs/agent/AGENT_READING_MAP.md`, and fails when `AGENTS.md` exceeds 24,000 B, the core digest
- * enters the reserve under its own budget, or a digest primer enters the reserve under its cap.
+ * in `docs/agent/AGENT_READING_MAP.md`, re-measures that page's skip-table figures for the three
+ * generated ledgers, and fails when `AGENTS.md` exceeds 24,000 B, the core digest enters the reserve
+ * under its own budget, or a digest primer enters the reserve under its cap.
  *
  * `verify:agent-config` imports `renderAll` to prove each primer is exactly what this renders.
  */
@@ -62,6 +63,13 @@ export const DIGEST_PATH = 'docs/agent/CORE_DIGEST.md';
 export const READING_MAP_PATH = 'docs/agent/AGENT_READING_MAP.md';
 export const SIZES_BEGIN = '<!-- BEGIN:AGENT_SIZES -->';
 export const SIZES_END = '<!-- END:AGENT_SIZES -->';
+
+/**
+ * The reading map's skip table budgets these three renders by their byte size. `post-git-merge.sh`
+ * rebuilds all three, so their figures are the first thing a merge moves; the render measures them in
+ * the same pass instead of leaving every landing to patch them by hand after the gate refused it.
+ */
+export const SKIP_TABLE_LEDGERS = ['MODULES.md', 'EXTRACTION_INVENTORY.md', 'KNOWLEDGE_BASE.md'] as const;
 
 export interface PrimerSpec {
   /** Repo-relative path of the generated file. */
@@ -163,13 +171,33 @@ const readText = (root: string, rel: string): string | undefined => {
   }
 };
 
+/** Measured bytes of `rel`: the render this pass wrote when there is one, else the file on disk. */
+function measuredSize(root: string, files: Map<string, string>, rel: string): number | undefined {
+  const rendered = files.get(rel);
+  if (rendered !== undefined) return byteLength(rendered);
+  const text = readText(root, rel);
+  return text === undefined ? undefined : byteLength(text);
+}
+
+/**
+ * Re-measure the skip table's ledger figures. Each row the page already carries (`| \`MODULES.md\` |
+ * 70,570 | …`) keeps its prose and gets the measured byte count, so the merge hook's rebuild of those
+ * renders lands with a true map. A row the page does not carry, or a ledger not in the tree, is left
+ * alone for `verify:agent-config` to report rather than invented here.
+ */
+export function rewriteSkipRows(map: string, root: string, files: Map<string, string>): string {
+  let out = map;
+  for (const ledger of SKIP_TABLE_LEDGERS) {
+    const bytes = measuredSize(root, files, ledger);
+    if (bytes === undefined) continue;
+    const escaped = ledger.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    out = out.replace(new RegExp(`^(\\| \`${escaped}\` \\| )\\d[\\d,]*( \\|)`, 'm'), `$1${fmt(bytes)}$2`);
+  }
+  return out;
+}
+
 function sizesBlock(root: string, files: Map<string, string>): string {
-  const size = (rel: string): number => {
-    const rendered = files.get(rel);
-    if (rendered !== undefined) return byteLength(rendered);
-    const text = readText(root, rel);
-    return text === undefined ? 0 : byteLength(text);
-  };
+  const size = (rel: string): number => measuredSize(root, files, rel) ?? 0;
   const agents = size('AGENTS.md');
   const gemini = size('GEMINI.md');
   const master = size('prompts/master_system_prompt.md');
@@ -256,7 +284,11 @@ export function renderAll(root: string): Rendered {
     } else {
       files.set(
         READING_MAP_PATH,
-        `${map.slice(0, begin + SIZES_BEGIN.length)}\n${sizesBlock(root, files)}\n${map.slice(end)}`
+        rewriteSkipRows(
+          `${map.slice(0, begin + SIZES_BEGIN.length)}\n${sizesBlock(root, files)}\n${map.slice(end)}`,
+          root,
+          files
+        )
       );
     }
   }
