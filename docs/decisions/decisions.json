@@ -898,6 +898,27 @@
           ]
         }
       ]
+    },
+    {
+      "id": "2026-12-08-digest-primer-reserve",
+      "decidedOn": "2026-12-08",
+      "decision": "Every digest + delta primer is held 1,024 B below Windsurf's 6,000 B cap: `regen:agent-config` (and through it `verify:agent-config`) fails above `DIGEST_PRIMER_CAP_BYTES - DIGEST_PRIMER_HEADROOM_BYTES` (4,976 B), not only at 6,000 B.",
+      "why": "The cap alone fails too late — one measured rule edit moved `.windsurfrules` by up to 574 B, so a primer accepted at 5,900 B was one ordinary paragraph from a silent truncation, and `CLAUDE.md` had already sat at 6,446 B until a single commit had to cut 3,305 B to fit. One edit plus slack is reserved so the gate speaks while the delta can still be trimmed.",
+      "level": "gated",
+      "status": "active",
+      "where": "scripts/regen-agent-config.ts",
+      "gate": "verify:agent-config",
+      "invariants": [
+        {
+          "filePath": "scripts/regen-agent-config.ts",
+          "requiredSubstrings": [
+            "export const DIGEST_PRIMER_CAP_BYTES = 6_000;",
+            "export const DIGEST_PRIMER_HEADROOM_BYTES = 1_024;",
+            "bytes > DIGEST_PRIMER_CAP_BYTES - DIGEST_PRIMER_HEADROOM_BYTES",
+            "digest-primer cap"
+          ]
+        }
+      ]
     }
   ]
 }
