@@ -151,7 +151,12 @@ function StateBadge({ row }: { row: AdminModuleRow }) {
 
 function ModuleTable({ caption, rows }: { caption: string; rows: readonly AdminModuleRow[] }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-[var(--workspace-border)]">
+    <div
+      role="region"
+      tabIndex={0}
+      aria-label={`${caption} table`}
+      className="overflow-x-auto rounded-2xl border border-[var(--workspace-border)]"
+    >
       <table className="w-full min-w-[900px] border-collapse text-left align-top">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -333,6 +338,17 @@ export function ModuleReferenceScreen() {
           precache list, so the code cannot be served or held offline.{' '}
           <span className="font-mono">npm run dev</span> still serves it, because the build plugin
           is build-only — the change lands at the next build.
+        </p>
+
+        <p className="text-xs leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
+          The two brackets name what the switch does, not how the code could be split later.{' '}
+          <span className="font-semibold text-[var(--workspace-ink)]">Framework modules</span> are
+          this build’s own plumbing — the import/export families, backup, sync, OCR and the Admin
+          cluster — and{' '}
+          <span className="font-semibold text-[var(--workspace-ink)]">Content modules</span> are the
+          keeper-facing screens and feature packs. Hiding one moves it out of the next build; it
+          never extracts, moves or rewrites a module, and this chart is the switchboard reference,
+          not an extraction report.
         </p>
 
         <div className="grid gap-3 sm:grid-cols-2">

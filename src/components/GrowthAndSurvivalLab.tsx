@@ -1205,7 +1205,12 @@ export function GrowthAndSurvivalLab({
 
             {/* Comparative ADG Summary Table */}
             {plottedSeries.length > 0 && (
-              <div className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl">
+              <div
+                role="region"
+                tabIndex={0}
+                aria-label="Comparative average daily gain summary table"
+                className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl"
+              >
                 <table aria-label="Comparative average daily gain summary" className="w-full text-xs">
                   <thead className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[var(--workspace-muted)]">
                     <tr>
@@ -1623,7 +1628,12 @@ export function GrowthAndSurvivalLab({
             </div>
           ) : (
             <div className="space-y-3">
-              <div className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl">
+              <div
+                role="region"
+                tabIndex={0}
+                aria-label="Litter growth by parent table"
+                className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl"
+              >
                 <table aria-label="Litter growth by parent" className="w-full text-xs">
                   <thead className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[var(--workspace-muted)]">
                     <tr>

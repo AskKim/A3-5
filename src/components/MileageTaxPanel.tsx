@@ -467,7 +467,12 @@ export function MileageTaxPanel({
           <h2 className="text-sm font-bold text-[var(--workspace-ink)]">
             Deduction Breakdown by Business Purpose ({summary.yearLabel})
           </h2>
-          <div className="overflow-x-auto">
+          <div
+            role="region"
+            tabIndex={0}
+            aria-label="Deduction breakdown by business purpose table"
+            className="overflow-x-auto"
+          >
             <table aria-label="Deduction breakdown by business purpose" className="w-full text-xs border-collapse">
               <thead>
                 <tr className="border-b border-[var(--workspace-border)] text-left text-[11px] uppercase text-[var(--workspace-muted)]">
