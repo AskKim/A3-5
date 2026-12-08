@@ -39,6 +39,9 @@ const NEEDS_ISOLATION_RE =
  * Partitions test suites into four projects by DOM environment (`node` vs `jsdom`) and module-state
  * isolation (`isolate: false` vs `isolate: true`) so pure/clean files reuse one worker environment
  * while suites that mock modules, replace globals, fake timers or load `fake-indexeddb` stay isolated.
+ * Fake timers stay on that list: dropping them from it in V1 of the coverage-speedup plan sent
+ * `carrierTraitComboboxFlows.render.test.tsx` red twice in full `verify:coverage` runs (a stray
+ * `ExportersSection` select left in the shared document by a neighbour), measured slower as well.
  */
 function partitionTestProjects(scanRoot: string): TestProjectConfiguration[] {
   const rootDir = import.meta.dirname;
@@ -113,9 +116,13 @@ const config = defineConfig({
     testTimeout: 15000,
     // Root default stays isolated; clean suites opt into `isolate: false` inside `projects:` below.
     isolate: true,
-    // Keep 2 workers on 2-core VMs, allow all 4 cores on 4-core CI runners, and cap at 4 so a
-    // many-core host never spawns excess jsdom workers and swaps. Default forks pool stays.
-    maxWorkers: Math.min(4, Math.max(2, availableParallelism())),
+    // Keep 2 workers on a 2-core VM, use every core a 4-core runner has, and cap at 8 so a
+    // many-core host never spawns excess jsdom workers and swaps. The measured floor is the core
+    // count, not 2: the 2026-12-08 baseline (availableParallelism() = 4, 275.0 s wall against a
+    // 259.0 s sum of file durations, ~0.94 effective parallelism) showed the pool size was not the
+    // thing serialising the run, and a 2-worker floor only under-used a 4-core host. Default forks
+    // pool stays.
+    maxWorkers: Math.min(8, Math.max(4, availableParallelism())),
     exclude: [...configDefaults.exclude, 'import/**', 'old/**', 'android-wrapper/**'],
     projects: partitionTestProjects(
       areaName && areaName !== 'scripts' ? path.join('src', areaName) : 'src'
