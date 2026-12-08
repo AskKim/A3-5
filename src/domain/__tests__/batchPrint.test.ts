@@ -60,6 +60,7 @@ describe('batchPrint — multi-select cage cards, 4-up mini sheets, 4x6 photo ca
   it('computes accurate page counts and clean filenames across all four batch layouts', () => {
     expect(computeBatchPrintPageCount(0, { layout: 'cage_cards', photoCardPaperMode: 'letter_2up' })).toBe(0);
     expect(computeBatchPrintPageCount(9, { layout: 'cage_cards', photoCardPaperMode: 'letter_2up' })).toBe(2);
+    expect(computeBatchPrintPageCount(9, { layout: 'qr_cards', photoCardPaperMode: 'letter_2up' })).toBe(2);
     expect(computeBatchPrintPageCount(5, { layout: 'mini_pedigree_4up', photoCardPaperMode: 'letter_2up' })).toBe(2);
     expect(computeBatchPrintPageCount(3, { layout: 'photo_cards_4x6', photoCardPaperMode: 'letter_2up' })).toBe(2);
     expect(computeBatchPrintPageCount(3, { layout: 'photo_cards_4x6', photoCardPaperMode: 'photo_4x6' })).toBe(3);
@@ -68,6 +69,9 @@ describe('batchPrint — multi-select cage cards, 4-up mini sheets, 4x6 photo ca
     expect(
       buildBatchPrintFileName('My Workspace', 'Rabbit', 'cage_cards', 8, '2026-11-20')
     ).toBe('pedigree-rabbit-cage-cards-8-2026-11-20.htm');
+    expect(buildBatchPrintFileName('My Workspace', 'Rabbit', 'qr_cards', 8, '2026-11-20')).toBe(
+      'pedigree-rabbit-qr-cards-8-2026-11-20.htm'
+    );
     expect(
       buildBatchPrintFileName('Oak Ridge Rabbitry', 'Rabbit', 'mini_pedigree_4up', 6, '2026-11-20')
     ).toBe('oak-ridge-rabbitry-rabbit-mini-pedigrees-4up-6-2026-11-20.htm');
@@ -320,5 +324,22 @@ describe('batchPrint — multi-select cage cards, 4-up mini sheets, 4x6 photo ca
 
     expect(withoutQr).not.toContain('class="cage-qr"');
     expect(withoutQr).not.toContain('<svg ');
+
+    // The QR sheet owns its codes: they stay on even when the stored option is off.
+    const qrSheet = generateBatchPrintHtml({
+      subjects: [k1, k2],
+      allAnimals: [k1, k2],
+      speciesProfiles,
+      settings,
+      speciesName: 'Rabbit',
+      appBaseUrl: 'https://example.org/pedigree/',
+      options: {
+        layout: 'qr_cards',
+        includeQrCodes: false,
+      },
+    });
+
+    expect(qrSheet.match(/class="cage-qr"/g)?.length).toBe(2);
+    expect(qrSheet).toContain('Batch QR Cage Cards');
   });
 });

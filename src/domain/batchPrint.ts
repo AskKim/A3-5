@@ -52,6 +52,7 @@ import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
 type BatchPrintLayout =
   | 'cage_cards'
+  | 'qr_cards'
   | 'stacked_pedigrees'
   | 'mini_pedigree_4up'
   | 'photo_cards_4x6';
@@ -78,6 +79,19 @@ export const BATCH_PRINT_LAYOUTS: ReadonlyArray<BatchPrintLayoutSpec> = [
     label: 'Cage / Kennel Cards (8-Up)',
     shortLabel: 'Cage Cards (8-Up)',
     description: '8 kennel/hutch cards per Letter page (2×4 grid) with optional scannable QR profile codes.',
+    itemsPerPage: 8,
+    supportsGenerations: false,
+    supportsCutLines: true,
+    supportsPaperMode: false,
+    supportsBreederFooter: false,
+    supportsQrCode: true,
+    prefersFullResPhotos: false,
+  },
+  {
+    id: 'qr_cards',
+    label: 'QR Cage Cards (8-Up)',
+    shortLabel: 'QR Cards (8-Up)',
+    description: '8 scannable QR cards per Letter page (2×4 grid); the QR code is always on for this layout.',
     itemsPerPage: 8,
     supportsGenerations: false,
     supportsCutLines: true,
@@ -184,7 +198,7 @@ export function computeBatchPrintPageCount(
 ): number {
   const safeCount = Math.max(0, Math.floor(animalCount));
   if (safeCount === 0) return 0;
-  if (options.layout === 'cage_cards') return Math.ceil(safeCount / 8);
+  if (options.layout === 'cage_cards' || options.layout === 'qr_cards') return Math.ceil(safeCount / 8);
   if (options.layout === 'mini_pedigree_4up') return Math.ceil(safeCount / 4);
   if (options.layout === 'photo_cards_4x6') {
     return options.photoCardPaperMode === 'photo_4x6'
@@ -256,6 +270,8 @@ export function buildBatchPrintFileName(
   const layoutSlug =
     layout === 'cage_cards'
       ? 'cage-cards'
+      : layout === 'qr_cards'
+      ? 'qr-cards'
       : layout === 'mini_pedigree_4up'
       ? 'mini-pedigrees-4up'
       : layout === 'photo_cards_4x6'
@@ -429,7 +445,7 @@ function buildCageCardsDocument(params: {
             photoDataUrlByAnimalId
           );
           const profileUrl =
-            options.includeQrCodes && appBaseUrl
+            (options.includeQrCodes || options.layout === 'qr_cards') && appBaseUrl
               ? buildAnimalProfileDeepLink(appBaseUrl, animal)
               : '';
           const qrSvg = profileUrl
@@ -522,7 +538,7 @@ function buildCageCardsDocument(params: {
     })
     .join('\n');
 
-  const docTitle = `Batch Cage Cards (${subjects.length} ${sp.name}) - ${settings.workspaceName || 'The Free Pedigree Project'}`;
+  const docTitle = `${options.layout === 'qr_cards' ? 'Batch QR Cage Cards' : 'Batch Cage Cards'} (${subjects.length} ${sp.name}) - ${settings.workspaceName || 'The Free Pedigree Project'}`;
 
   return renderHtmlDocument({
     title: `${escapeHtml(docTitle)}`,
@@ -1193,6 +1209,7 @@ export function generateBatchPrintHtml(params: {
 
   switch (resolvedOptions.layout) {
     case 'cage_cards':
+    case 'qr_cards':
       return buildCageCardsDocument(shared);
     case 'stacked_pedigrees':
       return buildStackedPedigreesDocument(shared);

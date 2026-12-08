@@ -1011,6 +1011,11 @@ describe('SpeciesDashboardScreen non-testing clear and facility board', () => {
     expect(preview.textContent).toContain(
       'Scanning any printed QR code with a phone camera opens that animal'
     );
+    // The QR preview opens on the QR sheet it owns, not on a cage-cards layout the picker hides.
+    expect(
+      within(preview).getByRole('button', { name: 'QR Cards (8-Up)' }).getAttribute('aria-pressed')
+    ).toBe('true');
+    expect(within(preview).queryByRole('button', { name: 'Cage Cards (8-Up)' })).toBeNull();
 
     fireEvent.click(within(preview).getAllByRole('button', { name: 'Close preview' })[0]);
     await waitFor(() => expect(screen.queryByRole('dialog', { name: previewTitle })).toBeNull());
