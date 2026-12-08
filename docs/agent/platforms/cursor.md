@@ -11,4 +11,4 @@ Cursor loads `.cursor/rules/project.mdc` on every request (`alwaysApply`); path-
 
 - Applies to Cursor inline, Ask and agent modes; the frontmatter above this file's body keeps it always-on.
 - Path-scoped rules: `.cursor/rules/engine-and-features.mdc` and `.cursor/rules/android-wrapper.mdc`, each naming its `AGENTS.md` section.
-- `AGENTS.md` is auto-loaded by Cursor, so this carrier adds only this delta.
+- `AGENTS.md` is auto-loaded by Cursor, so this primer adds only this delta.

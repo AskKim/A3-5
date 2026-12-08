@@ -113,14 +113,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 599 TypeScript/TSX/CSS files, 217,102 lines.
-- **Tests:** 492 test files, 123,140 lines, run by Vitest.
+- **Source files:** 599 TypeScript/TSX/CSS files, 217,116 lines.
+- **Tests:** 494 test files, 123,255 lines, run by Vitest.
 - **Module split:** 599 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 528 content-specific modules.
-- **npm scripts:** 81 declared in `package.json`.
+- **npm scripts:** 82 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 249 | 89,441 |
+| `src/components/` | 249 | 89,455 |
 | `src/domain/` | 131 | 62,922 |
 | `src/storage/` | 37 | 19,912 |
 | `src/hooks/` | 65 | 17,758 |
@@ -1029,7 +1029,7 @@ explains every gate in one table. This chapter explains how the pieces fit and w
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 35 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 36 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1052,6 +1052,7 @@ explains every gate in one table. This chapter explains how the pieces fit and w
 - `npm run verify:contract`
 - `npm run verify:plans`
 - `npm run verify:plan-freshness`
+- `npm run verify:a11y-keyboard`
 - `npm run verify:a11y-targets`
 - `npm run verify:contrast`
 - `npm run verify:browser-floor`
@@ -1071,11 +1072,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-81 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+82 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (44)**
+**Verification gates (45)**
 
 | Script | Command |
 | --- | --- |
@@ -1106,6 +1107,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:plan-freshness` | `tsx scripts/verify-plan-freshness.ts` |
 | `npm run verify:agent-config` | `tsx scripts/verify-agent-config.ts` |
 | `npm run verify:sweep-parity` | `tsx scripts/verify-sweep-parity.ts` |
+| `npm run verify:a11y-keyboard` | `tsx scripts/verify-a11y-keyboard.ts` |
 | `npm run verify:a11y-targets` | `tsx scripts/verify-a11y-targets.ts` |
 | `npm run verify:contrast` | `tsx scripts/verify-contrast.ts` |
 | `npm run verify:browser-floor` | `tsx scripts/verify-browser-floor.ts` |
@@ -1391,10 +1393,12 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 47 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 49 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-08 | `FREEBUFF.md` is held to Freebuff's 32 KiB read cap: `verify:agent-config` fails above `FREEBUFF_BUDGET_BYTES - FREEBUFF_HEADROOM_BYTES` (30,720 B), not only at 32,768 B, and its pass line prints the remaining headroom beside the `AGENTS.md` figure. |
+| 2026-12-08 | Every useVirtualWindow scroll container is a labelled region a keyboard can focus (role="region" + tabIndex={0}), and the windowed reports table states aria-rowcount with a per-row aria-rowindex that counts the sticky header row. |
 | 2026-12-08 | `AGENTS.md` is held 1,000 B below its 24,000 B per-request budget: `verify:agent-config` fails above `AGENTS_BUDGET_BYTES - AGENTS_HEADROOM_BYTES` (23,000 B), not only above the cap, and its pass line prints the remaining headroom. |
 | 2026-12-08 | `pedigree-cards` is hidden: the shareable card, the zero-server breeder showcase with its for-sale catalog, and the For Sale listing editor and its two launchers leave the app together, while the standard pedigree stays — `pedigree-print` builds it, and the preview's Print PDF, Download .HTM and Share .HTM actions never read `pedigree-cards`. |
 | 2026-12-08 | Printed QR surfaces are their own content module, `qr-codes`: the species-hub and facility-board QR buttons, the batch-print QR toggle and the thermal card's QR block follow that switch, while `cage-cards` owns the plain card, sheet and tag. The QR system is not split into modules — one content-agnostic codec in `@engine/primitives/qrCodec` and the deep-link payload in `src/domain/qrCode.ts` — so the content half is this id. |
@@ -1405,8 +1409,6 @@ usually a scar.
 | 2026-12-07 | The owner's working context — a coding novice on an Android phone, by voice-to-text and swipe typing, on a small screen — is one compact bullet at the top of `AGENTS.md` §1, and a homophone such as `main`/`Maine` or `sync`/`sink` is speech input, never a rename, branch or feature. |
 | 2026-12-07 | The engine/content split divides code by protocol versus meaning, never by read versus write: a stateless transport, format reader or writer stays in the engine even when it writes, while interpretation, task mapping, payload builders, user settings and persistence stay in Pedigree and reach the engine through a contract. |
 | 2026-12-07 | The incremental OPFS SQLite driver is `opfs-sahpool` behind a capability probe, never a COOP/COEP workaround, and the existing whole-image `sql.js` writer stays the supported path whenever that probe fails; browser floor stays ES2018. |
-| 2026-12-07 | Admin keeps exactly one module door, which opens the Hide Module Helper page; that page — the `hider-helper` route — holds both halves of module hiding as two independent disclosures that start closed. |
-| 2026-12-07 | The Vite dev server keeps `hmr: false` and `ws: false` and always keeps `server.watch` enabled; `watch` is never `null`. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 
