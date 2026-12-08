@@ -36,7 +36,8 @@ function declaredScripts(): string[] {
 }
 
 describe('engine extraction report drift guard', () => {
-  for (const { layer, alias } of EXTRACTION_LAYERS) {
+  for (const layer of EXTRACTION_LAYERS) {
+    const alias = `@${layer}`;
     it(`charts every ${alias} package exactly once`, () => {
       // `toEqual` on sorted names reports a new, renamed, removed or duplicated package alike.
       expect(chartedUnder(alias), `${alias} packages and ${alias} rows must agree`).toEqual(
@@ -47,7 +48,7 @@ describe('engine extraction report drift guard', () => {
 
   it('keeps every row under a framework layer', () => {
     // A row outside both aliases would be invisible to the checks above, so name it here.
-    const aliases: string[] = EXTRACTION_LAYERS.map(({ alias }) => alias);
+    const aliases: string[] = EXTRACTION_LAYERS.map((layer) => `@${layer}`);
 
     for (const surface of EXTRACTION_SURFACES) {
       expect(aliases, `${surface.path} is not under a framework layer`).toContain(

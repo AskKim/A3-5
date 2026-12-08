@@ -130,7 +130,9 @@ try {
     stdio: 'inherit',
   });
 
-  console.log('[verify:extraction] PASS — isolated engine + features + utils compiled with zero domain/app/storage files.');
+  console.log(
+    `[verify:extraction] PASS — isolated ${EXTRACTION_TREES.join(' + ')} compiled with zero domain/app/storage files.`
+  );
 } finally {
   fs.rmSync(tempRoot, { recursive: true, force: true });
 }

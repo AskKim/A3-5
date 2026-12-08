@@ -19,68 +19,52 @@
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 
-/** One aliased layer that leaves, with the directory the tree keeps it in. */
-export interface ExtractionLayer {
-  readonly layer: 'engine' | 'features';
-  readonly alias: string;
-  readonly directory: string;
-}
+/**
+ * The two aliased layers whose first-level entries leave with the engine. Each name is the whole
+ * fact: `engine` yields the alias `@engine` and the directory `src/engine`, so a path cannot
+ * disagree with the list.
+ */
+export const EXTRACTION_LAYERS = Object.freeze(['engine', 'features'] as const);
 
-/** The two aliased layers whose first-level entries leave with the engine. */
-export const EXTRACTION_LAYERS: readonly ExtractionLayer[] = Object.freeze([
-  { layer: 'engine', alias: '@engine', directory: 'src/engine' },
-  { layer: 'features', alias: '@features', directory: 'src/features' },
-]);
+/** One aliased layer that leaves. */
+export type ExtractionLayer = (typeof EXTRACTION_LAYERS)[number];
 
 /**
- * Trees the rehearsal also copies and compiles, though no alias reaches them, so the panel has no
- * path to chart: they travel with the layers, but they are not packages.
+ * Every tree the isolated rehearsal copies and compiles. `src/utils` travels with the layers but
+ * answers no alias, so the panel has no path to chart it: support, not a package.
  */
-export const EXTRACTION_SUPPORT_TREES: readonly string[] = Object.freeze(['src/utils']);
-
-/** Every tree the isolated rehearsal copies and compiles, in one list. */
 export const EXTRACTION_TREES: readonly string[] = Object.freeze([
-  ...EXTRACTION_LAYERS.map(({ directory }) => directory),
-  ...EXTRACTION_SUPPORT_TREES,
+  ...EXTRACTION_LAYERS.map((layer) => `src/${layer}`),
+  'src/utils',
 ]);
 
 /** A first-level entry that carries no runtime code of its own, so it is not a package. */
 const NON_PACKAGE_ENTRY = /^(index\.tsx?|.*\.(test|interface|types|d)\.tsx?)$/;
 
-/** Whether a first-level entry name is outside the package list on purpose. */
-export function isNonPackageEntry(name: string): boolean {
-  return NON_PACKAGE_ENTRY.test(name);
-}
-
 /** Whether a folder carries TypeScript source outside its `__tests__`. */
 function holdsSource(directory: string): boolean {
-  for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    const entryPath = path.join(directory, entry.name);
-    if (entry.isDirectory()) {
-      if (entry.name !== '__tests__' && holdsSource(entryPath)) return true;
-      continue;
-    }
-    if (/\.tsx?$/.test(entry.name)) return true;
-  }
-  return false;
+  return readdirSync(directory, { withFileTypes: true }).some((entry) =>
+    entry.isDirectory()
+      ? entry.name !== '__tests__' && holdsSource(path.join(directory, entry.name))
+      : /\.tsx?$/.test(entry.name),
+  );
 }
 
 /**
  * Package names one layer carries, sorted: a folder with source beneath it, or a top-level module.
  * These are exactly the entries the isolated build compiles, minus the barrel and the contracts.
  */
-export function packagesUnder(root: string, layer: ExtractionLayer['layer']): string[] {
+export function packagesUnder(root: string, layer: ExtractionLayer): string[] {
   const directory = path.join(root, 'src', layer);
   const names: string[] = [];
 
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    if (entry.name === '__tests__' || isNonPackageEntry(entry.name)) continue;
+    if (entry.name === '__tests__' || NON_PACKAGE_ENTRY.test(entry.name)) continue;
 
-    const bundled = entry.isDirectory() && holdsSource(path.join(directory, entry.name));
-    const module = entry.isFile() && /\.tsx?$/.test(entry.name);
-    if (!bundled && !module) continue;
-
-    names.push(entry.name.replace(/\.tsx?$/, ''));
+    const carriesCode = entry.isDirectory()
+      ? holdsSource(path.join(directory, entry.name))
+      : /\.tsx?$/.test(entry.name);
+    if (carriesCode) names.push(entry.name.replace(/\.tsx?$/, ''));
   }
 
   return names.sort();
