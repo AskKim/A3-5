@@ -16,14 +16,19 @@ import {
 } from '../ModuleBadgeInspector';
 
 /** Module ids this file switches off; the real predicate decides every other id. */
-const { HIDDEN_MODULES } = vi.hoisted(() => ({ HIDDEN_MODULES: new Set<string>() }));
+const { HIDDEN_MODULES, FORCED_MODULES } = vi.hoisted(() => ({
+  HIDDEN_MODULES: new Set<string>(),
+  // `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite
+  // forces it back on to drive the format button it owns; the hiding case below still wins.
+  FORCED_MODULES: new Set<string>(['pedigree-cards']),
+}));
 
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
   return {
     ...actual,
     isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
-      HIDDEN_MODULES.has(id) ? false : actual.isModuleEnabled(config, id),
+      HIDDEN_MODULES.has(id) ? false : FORCED_MODULES.has(id) || actual.isModuleEnabled(config, id),
   };
 });
 

@@ -279,7 +279,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The two shareable document cards leave the hub together; the certificate and binder stay. The exporter section is stubbed only once every export format is hidden.',
+      'The two shareable document cards leave the hub, the herd toolbar loses its For-Sale Catalog button, the animal page loses Showcase, and the animal editor stops offering the For Sale listing block. The formal certificate, its print/save and Share .HTM stay. The exporter section is stubbed only once every export format is hidden.',
   },
   'binder-export': {
     id: 'binder-export',

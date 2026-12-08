@@ -31,6 +31,19 @@ import {
 } from '../../app/ports/imageOptimizer';
 import { PrintPreviewModal } from '../PrintPreviewModal';
 
+// `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
+// it back on to drive the format button it owns.
+const { FORCED_MODULES } = vi.hoisted(() => ({ FORCED_MODULES: new Set<string>(['pedigree-cards']) }));
+
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      FORCED_MODULES.has(id) || actual.isModuleEnabled(config, id),
+  };
+});
+
 const BASE_HTML =
   '<html><head><title>Willow Docs</title><style>@page { size: letter landscape; } #workspace-print-stage h1 { color: #234; }</style></head><body><h1>Willow</h1></body></html>';
 
