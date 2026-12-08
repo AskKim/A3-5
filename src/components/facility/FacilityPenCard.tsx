@@ -17,6 +17,7 @@ import {
   CheckCircle2,
   Edit3,
   Package,
+  Printer,
   QrCode,
   Trash2,
   Wrench,
@@ -51,7 +52,11 @@ interface FacilityPenCardProps {
   speciesProfile: SpeciesProfile;
   actionLock: ReturnType<typeof useAsyncKeyedLock>;
   onOpenAnimal: (animalId: string) => void;
-  onPrintCageCardsForAnimals: (animals: Animal[], titleContext: string) => void;
+  onPrintCageCardsForAnimals: (
+    animals: Animal[],
+    titleContext: string,
+    options?: { qr?: boolean }
+  ) => void;
   onDeleteCage: (id: string) => void;
   onAssignAnimalToCage?: (animalId: string, nextCageLabel: string) => Promise<boolean | void> | void;
   handleUnassign: (cageId: string, animalId: string) => Promise<void>;
@@ -158,6 +163,23 @@ export function FacilityPenCard({
           </div>
 
           <div className="flex items-center gap-0.5 shrink-0">
+            {occupancy.occupants.length > 0 && isAppRouteEnabled('cage-cards') && (
+              <button
+                type="button"
+                onClick={() =>
+                  onPrintCageCardsForAnimals(
+                    occupancy.occupants,
+                    `${cage.label} (${occupancy.occupants.length})`,
+                    { qr: false }
+                  )
+                }
+                aria-label={`Print cage cards for ${cage.label}`}
+                title={`Print cage card${occupancy.occupants.length === 1 ? '' : 's'} for ${cage.label}`}
+                className="min-h-[32px] min-w-[32px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+              >
+                <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            )}
             {occupancy.occupants.length > 0 && isAppRouteEnabled('qr-codes') && (
               <button
                 type="button"

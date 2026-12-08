@@ -93,7 +93,11 @@ export interface SpeciesHubBlockDeps {
   feedSummary: ReturnType<typeof evaluateFeedInventorySummary>;
   handleConfirmOverCapacityAssign: () => Promise<void>;
   handleDropOnBlock: (targetId: SpeciesHubBlockId) => void;
-  handlePrintCageCardsForAnimals: (targetAnimals: Animal[], titleContext: string) => void;
+  handlePrintCageCardsForAnimals: (
+    targetAnimals: Animal[],
+    titleContext: string,
+    options?: { qr?: boolean }
+  ) => void;
   handleQuickAssignSelect: (cage: CageLocation, animalId: string) => Promise<void>;
   handleSaveEditedCage: (cage: CageLocation) => Promise<void>;
   handleUnassignFromCage: (cageId: string, animalId: string) => Promise<void>;
