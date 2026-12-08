@@ -791,6 +791,15 @@
       "level": "rule",
       "status": "active",
       "where": "AGENTS.md"
+    },
+    {
+      "id": "2026-12-07-exporter-launchers-follow-the-module-switch",
+      "decidedOn": "2026-12-07",
+      "decision": "An exporter module's launchers follow its `MODULE_STATUS` word, and a finished exporter stays active until hiding it would also remove its code: `pedigree-cards` ships on because the shared exporters registry calls both of its builders inline, so switching it off would drop two working documents and omit no bytes.",
+      "why": "Hiding is meant to take a module off the app and out of the build; an id whose builders sit in the shared registry only loses its launchers, which is a product regression with no payload win. Flipping the word stays a one-edit change when the owner wants the features gone.",
+      "level": "soft",
+      "status": "active",
+      "where": "src/app/moduleHiderIds.ts"
     }
   ]
 }
