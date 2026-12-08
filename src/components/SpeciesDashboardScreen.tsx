@@ -432,116 +432,8 @@ export function SpeciesDashboardScreen({
     return `${window.location.origin}${window.location.pathname}`;
   }, []);
 
-  // Show & Results modal state
-  const [showName, setShowName] = useState('');
-  const [showLocation, setShowLocation] = useState('');
-  const [showSanction, setShowSanction] = useState(SHOW_SANCTIONS[0]);
-  const [showDateIso, setShowDateIso] = useState('');
-  const [showDeadlineIso, setShowDeadlineIso] = useState('');
-  const [showNotes, setShowNotes] = useState('');
-  const [showAnimalIds, setShowAnimalIds] = useState<string[]>([]);
-  const [showResultsByAnimalId, setShowResultsByAnimalId] = useState<
-    Record<string, ShowAnimalResult>
-  >({});
-  const [showIncludeArchivedEntries, setShowIncludeArchivedEntries] = useState(false);
-  const [showPhotoBusyAnimalId, setShowPhotoBusyAnimalId] = useState<string | null>(null);
-  const [showPhotoError, setShowPhotoError] = useState<string | null>(null);
-  const [eLegLightbox, setELegLightbox] = useState<{
-    imageUrl: string;
-    title: string;
-    subtitle?: string;
-  } | null>(null);
-  const [pendingShowWithdrawalWarning, setPendingShowWithdrawalWarning] =
-    useState<ShowWithdrawalConflictEvaluation | null>(null);
-  const [showDocPreview, setShowDocPreview] = useState<{
-    show: ShowEvent;
-    kind: 'entry_form' | 'remark_cards';
-    division: ShowEntryDivision;
-    exhibitorName: string;
-    exhibitorAddress: string;
-    exhibitorPhone: string;
-    exhibitorEmail: string;
-    exhibitorArbaNumber: string;
-    secretaryEmail: string;
-    entryFeePerAnimal: string;
-    remarkLayout: RemarkCardLayoutMode;
-    includeFurWool: boolean;
-  } | null>(null);
-
-  const closeShowEditor = useCallback(() => {
-    setPendingShowWithdrawalWarning(null);
-    setShowPhotoError(null);
-    setShowEditorOpen(false);
-  }, []);
-
-  const showEditorDialogRef = useAccessibleDialog({
-    isOpen: showEditorOpen,
-    onClose: closeShowEditor,
-    closeOnEscape: !eLegLightbox,
-  });
-
-  const closeELegLightbox = useCallback(() => setELegLightbox(null), []);
-  const eLegLightboxRef = useAccessibleDialog({
-    isOpen: Boolean(eLegLightbox),
-    onClose: closeELegLightbox,
-  });
-
-  const openNewShowEditor = () => {
-    setEditingShowId(null);
-    setShowName('');
-    setShowLocation('');
-    setShowSanction(SHOW_SANCTIONS[0]);
-    setShowDateIso(today);
-    setShowDeadlineIso('');
-    setShowNotes('');
-    setShowAnimalIds([]);
-    setShowResultsByAnimalId({});
-    setShowIncludeArchivedEntries(false);
-    setShowPhotoError(null);
-    setPendingShowWithdrawalWarning(null);
-    setShowEditorOpen(true);
-  };
-
-  const openEditShowEditor = (show: ShowEvent) => {
-    setEditingShowId(show.id);
-    setShowName(show.name);
-    setShowLocation(show.location || '');
-    setShowSanction(show.sanctioningBody || SHOW_SANCTIONS[0]);
-    setShowDateIso(show.eventDateIso || today);
-    setShowDeadlineIso(show.entryDeadlineIso || '');
-    setShowNotes(show.notes || '');
-    const normalizedResults = normalizeShowResults(show.results ?? [], { dropEmpty: false });
-    const resultMap: Record<string, ShowAnimalResult> = {};
-    for (const r of normalizedResults) {
-      resultMap[r.animalId] = r;
-    }
-    const mergedIds = mergeEnteredAnimalIdsWithResults(
-      show.enteredAnimalIds ?? [],
-      normalizedResults
-    );
-    const hasArchived = mergedIds.some((id) => {
-      const a = herdById.get(id);
-      return a ? !activeData.activeAnimals.some((act) => act.id === a.id) : false;
-    });
-    setShowAnimalIds(mergedIds);
-    setShowResultsByAnimalId(resultMap);
-    setShowIncludeArchivedEntries(hasArchived);
-    setShowPhotoError(null);
-    setPendingShowWithdrawalWarning(null);
-    setShowEditorOpen(true);
-  };
-
-  const showDateWithdrawalByAnimalId = useMemo<Map<string, AnimalWithdrawalEvaluation>>(
-    () =>
-      showEditorOpen && showDateIso
-        ? buildWithdrawalByAnimalMap(careLogs, { todayIso: showDateIso })
-        : EMPTY_WITHDRAWAL_MAP,
-    [showEditorOpen, showDateIso, careLogs]
-  );
-
   const taskSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
   const cageSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
-  const showSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
   const taskToggleLock = useAsyncKeyedLock();
   const breedingRecalcLock = useAsyncKeyedLock();
   const cageAssignLock = useAsyncKeyedLock();
@@ -557,7 +449,6 @@ export function SpeciesDashboardScreen({
     setActiveBirthCheckoffTaskId(null);
     setShowFullFacilityBoard(false);
     setCageCardPrintState(null);
-    setShowDocPreview(null);
   });
 
   useEffect(() => {
@@ -709,93 +600,6 @@ export function SpeciesDashboardScreen({
     photoDataUrlByAnimalId,
   ]);
 
-  const openShowDocumentPreview = (
-    show: ShowEvent,
-    kind: 'entry_form' | 'remark_cards'
-  ) => {
-    setShowDocPreview({
-      show,
-      kind,
-      division: 'Open',
-      exhibitorName: settings.breederName || '',
-      exhibitorAddress: '',
-      exhibitorPhone: '',
-      exhibitorEmail: '',
-      exhibitorArbaNumber: '',
-      secretaryEmail: '',
-      entryFeePerAnimal: '',
-      remarkLayout: '4up',
-      includeFurWool: false,
-    });
-  };
-
-  const renderedShowDocument = useMemo(() => {
-    if (!showDocPreview) return null;
-    const entryOpts = {
-      division: showDocPreview.division,
-      exhibitorName: showDocPreview.exhibitorName,
-      exhibitorWorkspace: settings.workspaceName,
-      exhibitorAddress: showDocPreview.exhibitorAddress,
-      exhibitorPhone: showDocPreview.exhibitorPhone,
-      exhibitorEmail: showDocPreview.exhibitorEmail,
-      exhibitorArbaNumber: showDocPreview.exhibitorArbaNumber,
-      secretaryEmail: showDocPreview.secretaryEmail,
-      entryFeePerAnimal: showDocPreview.entryFeePerAnimal,
-      defaultEnterFurWool: showDocPreview.includeFurWool,
-    };
-    if (showDocPreview.kind === 'entry_form') {
-      return {
-        title: `Show Entry Form — ${showDocPreview.show.name}`,
-        filename: buildShowDocumentFileName(showDocPreview.show, 'entry-form'),
-        html: generateShowEntryFormHtml(
-          showDocPreview.show,
-          animals,
-          speciesProfile,
-          settings,
-          entryOpts
-        ),
-        mailtoUrl: buildShowEntryMailtoUrl(
-          showDocPreview.show,
-          animals,
-          speciesProfile,
-          settings,
-          entryOpts
-        ),
-        plainTextSummary: buildShowEntryPlainTextSummary(
-          showDocPreview.show,
-          animals,
-          speciesProfile,
-          settings,
-          entryOpts
-        ),
-      };
-    }
-    return {
-      title: `Show Remark Cards — ${showDocPreview.show.name}`,
-      filename: buildShowDocumentFileName(showDocPreview.show, 'remark-cards'),
-      html: generateShowRemarkCardsHtml(
-        showDocPreview.show,
-        animals,
-        speciesProfile,
-        settings,
-        {
-          layoutMode: showDocPreview.remarkLayout,
-          division: showDocPreview.division,
-          exhibitorName: showDocPreview.exhibitorName || settings.breederName || settings.workspaceName,
-          includeExistingJudgeNotes: true,
-        }
-      ),
-      mailtoUrl: undefined,
-      plainTextSummary: buildShowEntryPlainTextSummary(
-        showDocPreview.show,
-        animals,
-        speciesProfile,
-        settings,
-        entryOpts
-      ),
-    };
-  }, [showDocPreview, animals, speciesProfile, settings]);
-
   const visibleTasks = tasks.filter((t) => (taskFilter === 'open' ? !t.completed : t.completed));
 
   const submitTask = async (e: React.FormEvent) => {
@@ -945,142 +749,6 @@ export function SpeciesDashboardScreen({
     });
   };
 
-  const updateAnimalShowResult = (
-    animalId: string,
-    updater: (prev: ShowAnimalResult) => ShowAnimalResult
-  ) => {
-    setShowResultsByAnimalId((prev) => {
-      const base: ShowAnimalResult = prev[animalId] ?? {
-        animalId,
-        classPlacement: '',
-        awards: [],
-        judgeName: '',
-        judgeNotes: '',
-        legsEarned: 0,
-        pointsEarned: undefined,
-        legCertificateNumber: '',
-        eLegAttachments: [],
-      };
-      return {
-        ...prev,
-        [animalId]: updater(base),
-      };
-    });
-  };
-
-  const toggleAnimalShowAward = (animalId: string, award: ShowAwardCode) => {
-    updateAnimalShowResult(animalId, (prev) => {
-      const hasAward = prev.awards.includes(award);
-      return {
-        ...prev,
-        awards: hasAward
-          ? prev.awards.filter((code) => code !== award)
-          : [...prev.awards, award],
-      };
-    });
-  };
-
-  const handleUploadELegFiles = async (animalId: string, files: FileList | null) => {
-    if (!files || files.length === 0) return;
-    const existingCount = showResultsByAnimalId[animalId]?.eLegAttachments.length ?? 0;
-    const remainingSlots = Math.max(0, MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT - existingCount);
-    if (remainingSlots <= 0) {
-      setShowPhotoError(
-        `Maximum ${MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT} e-leg certificates per animal per show reached.`
-      );
-      return;
-    }
-
-    setShowPhotoBusyAnimalId(animalId);
-    setShowPhotoError(null);
-    const addedAttachments: ShowELegAttachment[] = [];
-    try {
-      const selected = Array.from(files).slice(0, remainingSlots);
-      for (const file of selected) {
-        const optimized = await getImageOptimizerPort().optimizeImageFile(file, settings.imageOptimizationPreset);
-        addedAttachments.push({
-          id: `eleg-${Date.now().toString(36)}-${randomHexToken(3)}`,
-          fileName: optimized.originalFileName || file.name || 'e-leg-certificate',
-          mimeType: optimized.mimeType,
-          width: optimized.width,
-          height: optimized.height,
-          storedBytes: optimized.storedBytes,
-          thumbnailDataUrl: optimized.thumbnailDataUrl,
-          dataUrl: optimized.dataUrl,
-          addedAtIso: new Date().toISOString(),
-        });
-      }
-      if (addedAttachments.length > 0) {
-        updateAnimalShowResult(animalId, (prev) => ({
-          ...prev,
-          eLegAttachments: [
-            ...prev.eLegAttachments,
-            ...addedAttachments,
-          ].slice(0, MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT),
-        }));
-      }
-    } catch (err) {
-      // Surfaced to user via setShowPhotoError.
-      setShowPhotoError(err instanceof Error ? err.message : 'Unable to process certificate image.');
-    } finally {
-      setShowPhotoBusyAnimalId(null);
-    }
-  };
-
-  const executeSaveShow = async () => {
-    if (!showName.trim() || !showDateIso) return;
-    setPendingShowWithdrawalWarning(null);
-    await showSubmitLock.runLocked(async () => {
-      const enteredIds = showAnimalIds.slice(0, 50);
-      const rawResults = enteredIds
-        .map((id) => showResultsByAnimalId[id])
-        .filter((r): r is ShowAnimalResult => Boolean(r));
-      const cleanResults = normalizeShowResults(rawResults, { dropEmpty: true });
-      const saved = await store.saveShow({
-        ...(editingShowId ? { id: editingShowId } : {}),
-        species: speciesProfile.name,
-        name: showName.trim(),
-        location: showLocation.trim(),
-        sanctioningBody: showSanction,
-        eventDateIso: showDateIso,
-        entryDeadlineIso: showDeadlineIso,
-        enteredAnimalIds: enteredIds,
-        results: cleanResults.length > 0 ? cleanResults : undefined,
-        notes: showNotes.trim(),
-      });
-      if (saved !== false) {
-        setEditingShowId(null);
-        setShowName('');
-        setShowLocation('');
-        setShowNotes('');
-        setShowAnimalIds([]);
-        setShowResultsByAnimalId({});
-        setPendingShowWithdrawalWarning(null);
-        setShowEditorOpen(false);
-      }
-    });
-  };
-
-  const submitShow = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!showName.trim() || !showDateIso) return;
-    const enteredAnimals = showAnimalIds
-      .map((id) => herdById.get(id))
-      .filter((a): a is Animal => Boolean(a));
-    const conflictEval = evaluateShowWithdrawalConflicts(
-      enteredAnimals,
-      showAnimalIds,
-      careLogs,
-      showDateIso,
-      { withdrawalByAnimalIdOnShowDate: showDateWithdrawalByAnimalId }
-    );
-    if (conflictEval.hasConflict) {
-      setPendingShowWithdrawalWarning(conflictEval);
-      return;
-    }
-    await executeSaveShow();
-  };
-
   const overlayDeps: SpeciesDashboardOverlayDeps = {
     activeData,
     animals,
@@ -1095,17 +763,10 @@ export function SpeciesDashboardScreen({
     calendarImportSettings,
     cages,
     canRemoveEmptySpecies,
-    closeELegLightbox,
-    closeShowEditor,
-    eLegLightbox,
-    eLegLightboxRef,
-    editingShowId,
-    executeSaveShow,
     existingSpeciesNames,
     facilityBoardModel,
     feedBatches,
     handlePrintCageCardsForAnimals,
-    handleUploadELegFiles,
     herdById,
     highlightedCageId,
     hubDeleteConfirm,
@@ -1118,59 +779,26 @@ export function SpeciesDashboardScreen({
     onOpenImportExportHub,
     onOpenSettings,
     openBinder,
-    openShowDocumentPreview,
-    pendingShowWithdrawalWarning,
-    renderedShowDocument,
     setBinderOptions,
     setCageBatchPrintOptions,
     setCageCardPrintState,
-    setELegLightbox,
     setHubDeleteConfirm,
     setIncludeSingleCardQr,
-    setPendingShowWithdrawalWarning,
-    setShowAnimalIds,
     setShowBinderPreview,
     setShowBulkMigrateModal,
-    setShowDateIso,
-    setShowDeadlineIso,
-    setShowDocPreview,
     setShowFullFacilityBoard,
-    setShowIncludeArchivedEntries,
-    setShowLocation,
-    setShowName,
-    setShowNotes,
-    setShowSanction,
     setShowSpeciesConfigModal,
     settings,
-    showAnimalIds,
     showBinderPreview,
     showBulkMigrateModal,
-    showDateIso,
-    showDateWithdrawalByAnimalId,
-    showDeadlineIso,
-    showDocPreview,
-    showEditorDialogRef,
-    showEditorOpen,
     showFullFacilityBoard,
-    showIncludeArchivedEntries,
-    showLocation,
-    showName,
-    showNotes,
-    showPhotoBusyAnimalId,
-    showPhotoError,
-    showResultsByAnimalId,
-    showSanction,
     showSpeciesConfigModal,
-    showSubmitLock,
     snapshot,
     speciesProfile,
     store,
-    submitShow,
     testingRecordCount,
     today,
-    toggleAnimalShowAward,
     totalRecordCount,
-    updateAnimalShowResult,
   };
 
   const speciesSettingsSection = (
@@ -1346,10 +974,8 @@ export function SpeciesDashboardScreen({
     onMoveHubBlock,
     onNavigate,
     onOpenAnimal,
+    onOpenShows: () => onNavigate('shows'),
     onResolveSyncConflict,
-    openEditShowEditor,
-    openNewShowEditor,
-    openShowDocumentPreview,
     openTasksCount,
     orderedBlockIds,
     pendingCageAssignConfirm,
@@ -1377,7 +1003,6 @@ export function SpeciesDashboardScreen({
     setEditingCageId,
     setEditingCageLabel,
     setEditingCageSection,
-    setELegLightbox,
     setPendingCageAssignConfirm,
     setQuickBirthDateIso,
     setQuickLiveCount,
@@ -1396,7 +1021,6 @@ export function SpeciesDashboardScreen({
     setTaskViewMode,
     settings,
     showCageAdvancedFields,
-    showEditorOpen,
     showNewCageForm,
     showNewTaskForm,
     shows,
@@ -1419,7 +1043,6 @@ export function SpeciesDashboardScreen({
     taskViewMode,
     today,
     visibleTasks,
-    setShowEditorOpen,
   };
 return (
     <div className="space-y-6">

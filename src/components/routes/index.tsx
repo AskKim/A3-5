@@ -38,6 +38,7 @@ import { promptsRoute } from './prompts';
 import { reportsRoute } from './reports';
 import { settingsRoute } from './settings';
 import { tasksRoute } from './tasks';
+import { showsRoute } from './shows';
 import { suggestionsRoute } from './suggestions';
 import { workflowsRoute } from './workflows';
 import { ModuleBadge } from '../ModuleBadgeInspector';
@@ -74,6 +75,7 @@ export const ROUTES = {
   breeding: 'breeding',
   genetics: 'genetics',
   tasks: 'tasks',
+  shows: 'shows',
   pedigree: 'pedigree',
   feed: 'feed',
   economics: 'economics',
@@ -101,6 +103,7 @@ export const ROUTE_VIEWS: Record<WorkspaceRoute, RouteView> = {
   breeding: withModuleBadge(breedingRoute),
   genetics: withModuleBadge(geneticsRoute),
   tasks: withModuleBadge(tasksRoute),
+  shows: withModuleBadge(showsRoute),
   pedigree: withModuleBadge(pedigreeRoute),
   feed: withModuleBadge(feedRoute),
   economics: withModuleBadge(economicsRoute),
@@ -128,6 +131,7 @@ export const ROUTE_LABELS: Record<WorkspaceRoute, string> = {
   breeding: breedingRoute.label,
   genetics: geneticsRoute.label,
   tasks: tasksRoute.label,
+  shows: showsRoute.label,
   pedigree: pedigreeRoute.label,
   feed: feedRoute.label,
   economics: economicsRoute.label,

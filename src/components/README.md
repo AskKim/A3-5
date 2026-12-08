@@ -29,6 +29,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `routes/journal.tsx` | The Personal Journal route: date-organized notes with tags and ratings. |
 | `routes/judge.tsx` | The Judge's Notebook route: show schedule, bids and expenses. |
 | `routes/tasks.tsx` | The Tasks route: the species chore list with add, tick-off and delete. |
+| `routes/shows.tsx` | The Shows & Events route: a species' show entries, placements, awards and E-Legs. |
 | `routes/memo.tsx` | The Species Memo route: free-form per-species notes. |
 | `routes/hider-helper.tsx` | The Hide Module Helper route: the module reference chart and live switch list. |
 | `routes/pedigree.tsx` | The Pedigree Explorer route: the 3-6 generation ancestry tree. |
@@ -48,6 +49,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `SpeciesDashboardScreen.tsx` | The at-a-glance hub for one species: pregnancies, today's chores, what needs attention. |
 | `GeneticsScreen.tsx` | The Genetics Lab: carrier status across the herd, the coat sandbox and predicted pairing outcomes. |
 | `TasksScreen.tsx` | The task list: open chores first, add, tick off, delete, and open the animal a chore belongs to. |
+| `ShowsScreen.tsx` | The show ledger for one species: show strings and entry deadlines, entered animals, placements, awards, judge notes, E-Leg certificates, and the entry-form and remark-card previews. |
 | `SpeciesHubBlocks.tsx` | The hub's block map, moved out of the screen unchanged: one section per block id in the order the screen hands over; ordering and handlers stay with the screen. |
 | `SpeciesHubBlocks.tsx` | The hub's block map: each panel (attention alerts, breedings, feed, cages, shows, chores) mounted from one typed deps object, so the screen keeps state and the block markup moves out of it. |
 | `speciesDashboardStoreProps.ts` | The dashboard's store seam: narrows the facades to the screen's own key door and holds the adapter calls its panels take. |
