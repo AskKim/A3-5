@@ -10,9 +10,9 @@
  * Render guards for `CalendarImportModal`. The modal takes `initialIcsText` so the whole read → match →
  * review path runs without a file picker.
  */
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CalendarImportModal } from '../CalendarImportModal';
+import { CalendarImportModal, type CalendarImportApplyRow } from '../CalendarImportModal';
 import { createEmptyAnimal, type SpeciesProfile } from '../../domain/models';
 import { makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 
@@ -101,5 +101,34 @@ describe('CalendarImportModal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(screen.getByText(/Creating pairings from these rows is the next step/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Create .* pairing/ })).toBeNull();
+  });
+
+  it('hands only confirmed rows to the host write path, with the event date', async () => {
+    const onCreateBreedings = vi.fn(async (_rows: CalendarImportApplyRow[]) => 1);
+    render(
+      <CalendarImportModal
+        open
+        onClose={vi.fn()}
+        speciesProfiles={profiles}
+        animals={animals}
+        settings={settings}
+        initialIcsText={ICS}
+        onCreateBreedings={onCreateBreedings}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Create 1 pairing' }));
+    await waitFor(() => expect(onCreateBreedings).toHaveBeenCalledTimes(1));
+    const rows = onCreateBreedings.mock.calls[0]?.[0] ?? [];
+    // The near miss on e-2 and the unknown code on e-3 are suggestions, not confirmations.
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      eventId: 'e-1',
+      speciesName: 'Rabbit',
+      bredDateIso: '2026-12-03',
+    });
+    expect(rows[0].sire.id).toBe('a-buck');
+    expect(rows[0].dam.id).toBe('a-doe');
+    expect(screen.getByRole('status').textContent).toContain('Created 1 breeding record.');
   });
 });
