@@ -114,7 +114,7 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 600 TypeScript/TSX/CSS files, 217,646 lines.
-- **Tests:** 491 test files, 123,404 lines, run by Vitest.
+- **Tests:** 491 test files, 123,427 lines, run by Vitest.
 - **Module split:** 600 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 529 content-specific modules.
 - **npm scripts:** 83 declared in `package.json`.
 
@@ -1395,10 +1395,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 50 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 51 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-08 | `docs/agent/CORE_DIGEST.md` is held 200 B below its 2,500 B budget: `regen:agent-config` (and through it `verify:agent-config`) fails above `DIGEST_CAP_BYTES - DIGEST_HEADROOM_BYTES` (2,300 B), not only at 2,500 B, and the `verify:agent-config` pass line prints the digest's remaining headroom beside the `AGENTS.md` and `FREEBUFF.md` figures. |
 | 2026-12-08 | Every digest + delta primer is held 1,024 B below Windsurf's 6,000 B cap: `regen:agent-config` (and through it `verify:agent-config`) fails above `DIGEST_PRIMER_CAP_BYTES - DIGEST_PRIMER_HEADROOM_BYTES` (4,976 B), not only at 6,000 B. |
 | 2026-12-08 | `FREEBUFF.md` is held to Freebuff's 32 KiB read cap: `verify:agent-config` fails above `FREEBUFF_BUDGET_BYTES - FREEBUFF_HEADROOM_BYTES` (30,720 B), not only at 32,768 B, and its pass line prints the remaining headroom beside the `AGENTS.md` figure. |
 | 2026-12-08 | Every useVirtualWindow scroll container is a labelled region a keyboard can focus (role="region" + tabIndex={0}), the windowed reports table states aria-rowcount with a per-row aria-rowindex that counts the sticky header row, and every other scroll box in src/ either takes focus itself or holds something focusable, with a box that opts into the Tab order through tabIndex carrying an aria-label or aria-labelledby. |
@@ -1410,7 +1411,6 @@ usually a scar.
 | 2026-12-08 | The QR card sheet is its own batch-print layout, `qr_cards` ('QR Cards (8-Up)'), offered only while `qr-codes` is on and forcing its QR codes on. The QR previews (pen board, species hub, batch print) open on that layout; the plain sheet stays `cage_cards` under `cage-cards`. Hiding either module takes only its own layout out of the picker. |
 | 2026-12-07 | An exporter module's launchers follow its `MODULE_STATUS` word, and a finished exporter stays active until hiding it would also remove its code: `pedigree-cards` ships on because the shared exporters registry calls both of its builders inline, so switching it off would drop two working documents and omit no bytes. |
 | 2026-12-07 | The owner's working context — a coding novice on an Android phone, by voice-to-text and swipe typing, on a small screen — is one compact bullet at the top of `AGENTS.md` §1, and a homophone such as `main`/`Maine` or `sync`/`sink` is speech input, never a rename, branch or feature. |
-| 2026-12-07 | The engine/content split divides code by protocol versus meaning, never by read versus write: a stateless transport, format reader or writer stays in the engine even when it writes, while interpretation, task mapping, payload builders, user settings and persistence stay in Pedigree and reach the engine through a contract. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

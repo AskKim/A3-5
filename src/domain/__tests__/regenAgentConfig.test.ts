@@ -20,6 +20,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   AGENTS_CAP_BYTES,
   AGENT_PRIMERS,
+  DIGEST_CAP_BYTES,
+  DIGEST_HEADROOM_BYTES,
   DIGEST_PRIMER_CAP_BYTES,
   DIGEST_PRIMER_HEADROOM_BYTES,
   driftedFiles,
@@ -156,6 +158,27 @@ describe('regen:agent-config', () => {
 
     const outside = fixture();
     grow(outside, DIGEST_PRIMER_CAP_BYTES - DIGEST_PRIMER_HEADROOM_BYTES);
+    expect(renderAll(outside).problems).toEqual([]);
+  });
+
+  it('refuses a core digest inside the reserve below its budget, and accepts one just outside it', () => {
+    expect(DIGEST_CAP_BYTES).toBe(2_500);
+    expect(DIGEST_HEADROOM_BYTES).toBe(200);
+    // The digest is measured as written, so padding it to the target is exact.
+    const grow = (root: string, target: number): void => {
+      const pad = Math.max(0, target - Buffer.byteLength(DIGEST));
+      put(root, 'docs/agent/CORE_DIGEST.md', `${DIGEST}${'x'.repeat(pad)}`);
+      expect(Buffer.byteLength(read(root, 'docs/agent/CORE_DIGEST.md'))).toBe(target);
+    };
+    const inside = fixture();
+    grow(inside, DIGEST_CAP_BYTES - DIGEST_HEADROOM_BYTES + 1);
+    const insideProblems = renderAll(inside).problems.join('\n');
+    expect(insideProblems).toContain('inside the last 200 B');
+    expect(insideProblems).toContain('199 B left');
+    expect(run(inside, 'check')).toBe(1);
+
+    const outside = fixture();
+    grow(outside, DIGEST_CAP_BYTES - DIGEST_HEADROOM_BYTES);
     expect(renderAll(outside).problems).toEqual([]);
   });
 
