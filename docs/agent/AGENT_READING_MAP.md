@@ -82,7 +82,7 @@ bundle.
 | Generated files, ids and merges | [`AGENT_RULES_GENERATED_FILES.md`](../AGENT_RULES_GENERATED_FILES.md) |
 | Full-sweep procedure | [`FULL_SWEEP_RUNBOOK.md`](./FULL_SWEEP_RUNBOOK.md), mirror [`FULL_SWEEP_SKILL.md`](../FULL_SWEEP_SKILL.md) |
 | Receipts report (non-blocking) | [`RECEIPTS_SKILL.md`](../RECEIPTS_SKILL.md) (trigger in `AGENTS.md` "Receipts") |
-| Writing a new module: how its code leaves the build when hidden | `src/app/moduleHiderIds.ts` header (route, payload, stub or `MODULE_SHARED_CODE` — `verify:module-hidability` fails an id with none) |
+| Hide Module (`hide-module`) & Hider Helper (`hider-helper`): 4-part build/runtime omission & `MODULE_SHARED_CODE` | [`HIDE_MODULE.md`](./HIDE_MODULE.md), `src/app/moduleHiderIds.ts` (`verify:module-hidability`) |
 | Every gate | `npm run verify`; `.github/workflows/ci.yml` |
 
 ## 5. Budgets — keep them by moving detail, not by dropping rules
