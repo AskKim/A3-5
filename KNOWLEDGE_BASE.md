@@ -113,18 +113,18 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 598 TypeScript/TSX/CSS files, 216,998 lines.
-- **Tests:** 491 test files, 123,057 lines, run by Vitest.
-- **Module split:** 598 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 527 content-specific modules.
+- **Source files:** 599 TypeScript/TSX/CSS files, 217,102 lines.
+- **Tests:** 492 test files, 123,140 lines, run by Vitest.
+- **Module split:** 599 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 528 content-specific modules.
 - **npm scripts:** 81 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 249 | 89,458 |
-| `src/domain/` | 130 | 62,820 |
-| `src/storage/` | 37 | 19,908 |
+| `src/components/` | 249 | 89,441 |
+| `src/domain/` | 131 | 62,922 |
+| `src/storage/` | 37 | 19,912 |
 | `src/hooks/` | 65 | 17,758 |
-| `src/engine/` | 37 | 12,112 |
+| `src/engine/` | 37 | 12,127 |
 | `src/app/` | 41 | 4,988 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
@@ -143,14 +143,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 37 | 6.2% |
 | Non-content features (`src/features/`) | 22 | 3.7% |
 | Reusable utilities (`src/utils/`) | 12 | 2.0% |
-| Domain engines (`src/domain/`) | 130 | 21.7% |
-| App composition (`src/app/`) | 41 | 6.9% |
+| Domain engines (`src/domain/`) | 131 | 21.9% |
+| App composition (`src/app/`) | 41 | 6.8% |
 | Storage adapters (`src/storage/`) | 37 | 6.2% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
 | State hooks (`src/hooks/`) | 65 | 10.9% |
 | UI screens (`src/components/`) | 249 | 41.6% |
 | Root entry & styles (`src/`) | 4 | 0.7% |
-| **Total** | 598 | 100% |
+| **Total** | 599 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -275,7 +275,7 @@ directly instead of going through a facade.
 **The store.** `src/hooks/useWorkspaceStore.ts` is the one public state surface — a flat object of
 state plus actions with **205 frozen keys**, checked by `verify:contract` against
 `src/hooks/__tests__/storeContract.keys.json` and documented in `docs/contracts/store-contract.md`.
-Its internals are 64 modules / ~17,000 lines under `src/hooks/workspaceStore/`, split by concern rather
+Its internals are 61 modules under `src/hooks/workspaceStore/`, split by concern rather
 than by feature: pure policy (`backupReminder`, `photoCacheBudget`, `speciesSelectors`), controllers
 (`entityCrudController`, `backupImportController`, `restoreOrchestrator`), ports and slice plumbing
 (`slicePorts`, `storePorts`, `collectionActionDeps`), context slices (`syncStateSlice`,
@@ -1391,10 +1391,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 46 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 47 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-08 | `AGENTS.md` is held 1,000 B below its 24,000 B per-request budget: `verify:agent-config` fails above `AGENTS_BUDGET_BYTES - AGENTS_HEADROOM_BYTES` (23,000 B), not only above the cap, and its pass line prints the remaining headroom. |
 | 2026-12-08 | `pedigree-cards` is hidden: the shareable card, the zero-server breeder showcase with its for-sale catalog, and the For Sale listing editor and its two launchers leave the app together, while the standard pedigree stays — `pedigree-print` builds it, and the preview's Print PDF, Download .HTM and Share .HTM actions never read `pedigree-cards`. |
 | 2026-12-08 | Printed QR surfaces are their own content module, `qr-codes`: the species-hub and facility-board QR buttons, the batch-print QR toggle and the thermal card's QR block follow that switch, while `cage-cards` owns the plain card, sheet and tag. The QR system is not split into modules — one content-agnostic codec in `@engine/primitives/qrCodec` and the deep-link payload in `src/domain/qrCode.ts` — so the content half is this id. |
 | 2026-12-08 | `cage-cards` is hidden for this tag: the animal page loses Cage Card, the facility pen board loses its plain card buttons, and batch print loses the Cage Cards layout. The card builders stay because QR cards print through them under `qr-codes`. |
@@ -1406,7 +1407,6 @@ usually a scar.
 | 2026-12-07 | The incremental OPFS SQLite driver is `opfs-sahpool` behind a capability probe, never a COOP/COEP workaround, and the existing whole-image `sql.js` writer stays the supported path whenever that probe fails; browser floor stays ES2018. |
 | 2026-12-07 | Admin keeps exactly one module door, which opens the Hide Module Helper page; that page — the `hider-helper` route — holds both halves of module hiding as two independent disclosures that start closed. |
 | 2026-12-07 | The Vite dev server keeps `hmr: false` and `ws: false` and always keeps `server.watch` enabled; `watch` is never `null`. |
-| 2026-12-06 | Non-live GitHub Actions workflows carry PART 1 / PART 2 dual-audience headers, top-of-file env/inputs config, job timeout-minutes, secrets-only cross-repo tokens via GIT_ASKPASS with persist-credentials=false, dry_run/backup-branch safety defaults on promotion/dev-launch/unpack flows, and automated actionlint + shellcheck in guardrails.yml. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

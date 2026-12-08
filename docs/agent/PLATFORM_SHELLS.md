@@ -15,9 +15,9 @@ file, the names and shapes live here.
 
 **Last-Edited:** 2026-12-03 · **Canonical source:** `AGENTS.md` §4.1.
 
-The application must execute reliably across diverse host environments, and it does that by capability
-sniffing in `@engine/bridge/*` — never by a platform or user-agent check in feature code. A shell
-implements the contract; nothing in `@features/*` or `@domain/*` learns which shell it is running in.
+The rule — capability sniffing in `@engine/bridge/*`, never a platform or user-agent check, and no
+shell-specific import in `@features/*` or `@domain/*` — is `AGENTS.md` §4.1. This page holds only what
+each shell offers behind that one contract.
 
 ### 1. Standard modern browsers (Chrome, Edge, Firefox, Safari)
 
@@ -48,9 +48,3 @@ implements the contract; nothing in `@features/*` or `@domain/*` learns which sh
 WebKit evicts `IndexedDB` and `localStorage`, so a native Apple container routes persistence through
 the bridge to native SQLite instead. The eviction list, the mandatory route and desktop parity:
 [`IOS_STORAGE_ROUTING.md`](./IOS_STORAGE_ROUTING.md), and `AGENTS.md` §4.2 for the rule.
-
-### 5. What this page does not hold
-
-The rule that survives in `AGENTS.md` §4.1 is the one that has to bite before the first edit: shells
-are reached through `@engine/bridge/*`, never rewritten per platform. Anything that would make a
-feature import a shell-specific module is a bug in the feature, not a gap in this page.

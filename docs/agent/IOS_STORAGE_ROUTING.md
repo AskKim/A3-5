@@ -28,11 +28,10 @@ looks in a desktop browser.
 
 ## Mandatory native SQLite routing
 
-- In any native Apple `WKWebView` wrapper or hybrid shell, persistence **must be routed through a
-  native bridge** (`@engine/bridge/*` -> `IStorageAdapter`) to native iOS `SQLite` / app sandbox
-  storage (`Documents/` or the Application Support container) rather than relying on evictable
-  `WebKit` storage.
-- The `@engine/storage/` adapter layer must support bridge-delegated persistence so offline
-  registries and records survive OS eviction policies permanently.
+The rule is `AGENTS.md` §4.2; the mechanism it leaves here:
+
+- Native `SQLite` lives in the app sandbox — `Documents/` or the Application Support container —
+  reached through the `IStorageAdapter` seam in `@engine/bridge/*`, so offline registries and records
+  survive OS eviction policies permanently.
 - Desktop shells (Electron / Tauri) use the same adapter seam with their own filesystem
   permission model; the bridge contract is unchanged, only the host implementation differs.

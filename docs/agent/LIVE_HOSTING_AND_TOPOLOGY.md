@@ -11,13 +11,13 @@ a check that could not run instead of quietly skipping it.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-Moved out of `AGENTS.md` on 2026-12-02 to keep that file inside its 40,960 B per-request budget;
+Moved out of `AGENTS.md` on 2026-12-02 to keep that file inside its per-request budget;
 the rules are unchanged. `AGENTS.md` still carries the hard stop that bites within a few tool calls
 (never touch a live branch, the Pages plumbing or the release path without a request that names it).
 This page holds the topology table, the sweep consequences and the remedy format for a blocked check.
 
-**Binding:** everything below is a rule, not background. `GEMINI.md` § *Live Hosting* is the
-condensed copy for Gemini / AI Studio.
+**Binding:** everything below is a rule, not background. `GEMINI.md` § *Live Hosting* points Gemini /
+AI Studio here and to `AGENTS.md` §8, adding only the AI Studio single-branch fact.
 
 ## Branch topology and hosting (read before touching deploy workflows)
 

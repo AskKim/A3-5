@@ -1,8 +1,8 @@
 {
-  "chunkCount": 115,
+  "chunkCount": 116,
   "staticEdges": 631,
   "largestChunkKiB": 369,
-  "precacheEntries": 150,
+  "precacheEntries": 151,
   "precacheKiB": 4918,
   "dataChunks": [
     "prompts-prose"

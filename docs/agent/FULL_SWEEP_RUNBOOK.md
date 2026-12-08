@@ -125,25 +125,10 @@ Then state plainly what could not run and why, and the environment state left be
 
 ### Live hosting is off-limits unless the request says otherwise (owner decision)
 
-**Hard stop, always in force.** Some branches serve **real people right now**, and the live copy may
-not be the one you are in — in any repo, branch or dev copy:
-
-- **Live branches stay as they are.** `release` — and any other branch a Pages site, app-store build
-  or installer actually serves — keeps serving what it serves today: never push to it, rebase it,
-  force-push it, port fixes into it or delete it.
-- **Hosting plumbing is live infrastructure.** `.github/workflows/deploy-pages.yml`, the deploy steps
-  in `release.yml`, the Pages source setting, the custom domain and the `404.html` / site-identity
-  wiring are not dev scaffolding: never delete, disable, rename, retarget, "tidy up" or edit them to
-  make a local gate pass. `deploy-pages.yml` is deliberately Bun-only and `workflow_dispatch`-only —
-  change neither.
-- **An explicit request is required.** Change any of the above only when the current request names it
-  ("update release", "change the Pages source", "edit deploy-pages.yml"). Working in a dev copy is
-  never permission to clean up the live path, and a failing live-side check is reported, not fixed.
-- **Releases and tags are the owner's own procedures.** Never create or push a tag (`git tag`,
-  `git push --tags`) or press **Release PWA & Android Bundle → Run workflow**; an agent's last step
-  is the gate row on the landed tip plus the `Need from you:` line. Development branches stay
-  unrestricted, and nothing here is live until the owner republishes the live branch — a sweep
-  reports it **intentionally behind**, never as drift to repair.
-
-Topology table, sweep consequences and the blocked-check remedy format:
-[`docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md).
+**Hard stop, always in force.** A branch that serves real people is shared production in any repo,
+branch or dev copy; the lock itself — live branches, hosting plumbing, Bun/`workflow_dispatch`-only
+Pages, an explicit request before any change, and owner-only tags — is
+[`docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) § *Live hosting is
+off-limits* plus `AGENTS.md` §8. Sweep-specific: nothing there is live until the owner republishes
+the live branch, so a sweep reports it **intentionally behind**, never as drift to repair — its
+topology table, sweep consequences and blocked-check remedy format included.

@@ -25,6 +25,9 @@
  * The book is deliberately prose-plus-tables rather than a module dump: `MODULES.md` already lists
  * every source file, and duplicating it here would be a second thing to keep in sync for no reader.
  *
+ * A count a chapter writes in prose is not re-rendered, so `PROSE_COUNTS` pins each one to a live
+ * measurement and the render fails naming the file, the stated number and the measured one.
+ *
  * Flags:
  *   --write  Regenerate KNOWLEDGE_BASE.md on disk
  *   --check  Fail when the document is stale, a chapter is missing, or a purpose is missing
@@ -464,6 +467,51 @@ function countEntries(): number {
   return loadDecisions().length;
 }
 
+/**
+ * Numbers a chapter writes in prose, and the measurement each one claims.
+ *
+ * Everything in a `KB:GENERATED` block is re-rendered from the tree, so it cannot go stale quietly.
+ * A count written into the surrounding prose is different: nothing re-derives it, so it drifts and
+ * every reader trusts it because the document itself passes its freshness gate. Each row here pins
+ * one of those claims to a live measurement; keep it a short list of counts a reader acts on.
+ */
+interface ProseCount {
+  file: string;
+  label: string;
+  pattern: RegExp;
+  measure: () => number;
+}
+
+const PROSE_COUNTS: readonly ProseCount[] = [
+  {
+    file: 'docs/knowledge/02-frontend.md',
+    label: 'src/hooks/workspaceStore/ code modules',
+    pattern: /(\d+) modules under `src\/hooks\/workspaceStore\//,
+    measure: () =>
+      walk(path.join(ROOT, 'src', 'hooks', 'workspaceStore')).filter(
+        (file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file)
+      ).length,
+  },
+];
+
+function auditProseCounts(): void {
+  const problems: string[] = [];
+  for (const claim of PROSE_COUNTS) {
+    const stated = Number(claim.pattern.exec(readIfExists(claim.file))?.[1] ?? NaN);
+    const measured = claim.measure();
+    if (Number.isNaN(stated)) {
+      problems.push(`${claim.file} no longer states "${claim.label}" in the gated form the claim expects`);
+    } else if (stated !== measured) {
+      problems.push(
+        `${claim.file} says "${claim.label}" is ${stated}; the tree measures ${measured} — update the chapter, then regenerate`
+      );
+    }
+  }
+  if (problems.length > 0) {
+    throw new Error(`Knowledge-base prose counts are stale:\n- ${problems.join('\n- ')}`);
+  }
+}
+
 const GENERATORS: Readonly<Record<string, () => string>> = {
   INVENTORY: generatedInventory,
   ROUTES: generatedRoutes,
@@ -520,6 +568,7 @@ function render(): string {
   if (leftOver) throw new Error(`Unresolved knowledge-base token(s): ${leftOver.join(', ')}`);
 
   auditCitedPaths(rendered);
+  auditProseCounts();
 
   return [
     '# The Free Pedigree Project — Knowledge Base',
@@ -575,6 +624,26 @@ function auditCitedPaths(text: string): void {
   }
 }
 
+/**
+ * Why the file is stale, in the terms an agent can act on. The generic "a dependency, route, table,
+ * script, module count or chapter changed" used to send a ledger-only drift looking for a code change,
+ * so the ledger count and the changed generated blocks are named first.
+ */
+function staleReason(onDisk: string): string {
+  const statement = /`docs\/decisions\/decisions\.json` holds (\d+) settled decisions/.exec(onDisk);
+  const stated = Number(statement?.[1] ?? NaN);
+  if (!Number.isNaN(stated) && stated !== countEntries()) {
+    return `the ledger now holds ${countEntries()} settled decisions and the file states ${stated}`;
+  }
+  const stale = Object.entries(GENERATORS)
+    .filter(([, generate]) => !onDisk.includes(generate()))
+    .map(([name]) => name);
+  if (stale.length > 0) {
+    return `the ${stale.join(', ')} generated block(s) changed`;
+  }
+  return 'the rendered text differs (a chapter, dependency, route, table, script or module count changed)';
+}
+
 function main(): void {
   const writeMode = process.argv.includes('--write');
   let output: string;
@@ -599,9 +668,7 @@ function main(): void {
   }
   const onDisk = fs.readFileSync(OUTPUT, 'utf8');
   if (onDisk !== output) {
-    console.error(
-      '[knowledge-base] FAIL — KNOWLEDGE_BASE.md is out of date with the code (a dependency, route, table, script, module count or chapter changed). Run `npm run knowledge:write` and commit the result.'
-    );
+    console.error(`[knowledge-base] FAIL — KNOWLEDGE_BASE.md is out of date with the code: ${staleReason(onDisk)}. Run \`npm run knowledge:write\` and commit the result.`);
     process.exit(1);
   }
 

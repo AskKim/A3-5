@@ -25,7 +25,7 @@ import {
   StreamingZipArchiveSummary,
 } from '../domain/backupArchive';
 import type { ImporterRunOptions, RawArchiveInput } from '../domain/importers/importerTypes';
-import { getPlatformImporterById } from '../domain/importers/registry';
+import { runExternalImportParse } from '../domain/importers/pedigreeImportRouting';
 import {
   type WorkspaceSnapshot,
   type WorkspaceSettings,
@@ -100,6 +100,8 @@ export type ArchiveWorkerRequest = (
       id: string;
       kind: 'parseExternalImport';
       platformId: string;
+      /** Set when the selected panel may also be carrying Evans `.HTM` charts inside the drop. */
+      chartPlatformId?: string;
       inputs: RawArchiveInput[];
       existingSnapshot: WorkspaceSnapshot;
       options: ImporterRunOptions;
@@ -249,11 +251,12 @@ async function handleWorkerRequest(req: ArchiveWorkerRequest): Promise<void> {
     }
 
     if (req.kind === 'parseExternalImport') {
-      const importer = getPlatformImporterById(req.platformId);
-      const result = importer.parse(
+      const result = runExternalImportParse(
+        req.platformId,
         req.inputs,
         req.existingSnapshot,
-        req.options
+        req.options,
+        req.chartPlatformId
       );
       workerScope.postMessage({ id: req.id, ok: true, result });
       return;

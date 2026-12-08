@@ -29,7 +29,8 @@
  *   3. a cited `npm run <script>` that is absent from `package.json#scripts`, or a cited
  *      `scripts/*.ts` / Aider `read:` path that does not exist;
  *   4. `AGENTS.md` over the 24,000 B per-request budget (Antigravity truncates an auto-loaded rule
- *      file there, so a rule past it is read by nobody);
+ *      file there, so a rule past it is read by nobody), or within `AGENTS_HEADROOM_BYTES` of it, so
+ *      the next rule edit is caught while there is still room to trim;
  *   4e. a generated carrier (`npm run regen:agent-config`) that is stale or hand-edited, or a core
  *      digest that no longer carries every invariant, agreed bullet and the startup-check sentence;
  *   5. `metadata.json` claiming a server-side capability while `package.json` has no server;
@@ -374,6 +375,14 @@ const STALE: readonly { pattern: RegExp; why: string }[] = [
  * and late-biting detail live under `docs/agent/` behind one-line pointers.
  */
 const AGENTS_BUDGET_BYTES = 24_000;
+
+/**
+ * Reserve kept below that budget. The cap alone fails too late: a rule edit landed at 23,900 B is
+ * still under it, and the next ordinary paragraph — 300-900 B — breaches the budget in a commit that
+ * had nothing to do with size. One edit's worth of room is held back, so the gate fails while the
+ * file can still be trimmed rather than after a platform has started truncating it.
+ */
+const AGENTS_HEADROOM_BYTES = 1_000;
 
 /**
  * Delta-only carriers (`GEMINI.md`, `FREEBUFF.md`, `.cursor/rules/project.mdc`) sit beside an
@@ -790,6 +799,11 @@ if (agentsText !== undefined) {
     problems.push(
       `AGENTS.md is ${bytes.toLocaleString('en-US')} B, over the ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B per-request budget — move detail into docs/ and keep a pointer`
     );
+  } else if (bytes > AGENTS_BUDGET_BYTES - AGENTS_HEADROOM_BYTES) {
+    const left = AGENTS_BUDGET_BYTES - bytes;
+    problems.push(
+      `AGENTS.md is ${bytes.toLocaleString('en-US')} B, inside the last ${AGENTS_HEADROOM_BYTES.toLocaleString('en-US')} B of its ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B per-request budget (${left.toLocaleString('en-US')} B left) — trim redundant prose or move detail into docs/ behind a pointer before the next rule edit breaches the cap`
+    );
   }
 }
 
@@ -942,5 +956,5 @@ if (problems.length > 0) {
 
 const agentsBytes = agentsText === undefined ? 0 : Buffer.byteLength(agentsText, 'utf8');
 console.log(
-  `[verify:agent-config] PASS — ${fullTargets.size} full-rule file(s) carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${bindingFiles.size} binding carrier(s) teach the claim protocol, ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B); the reading map matches ${mapRowsChecked} file(s) and its route sum; both Roo carriers agree; ${carriersFresh} generated file(s) match their sources; site agent surface present; rules receipt ${rulesReceipt}.`
+  `[verify:agent-config] PASS — ${fullTargets.size} full-rule file(s) carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${bindingFiles.size} binding carrier(s) teach the claim protocol, ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B, ${(AGENTS_BUDGET_BYTES - agentsBytes).toLocaleString('en-US')} B headroom); the reading map matches ${mapRowsChecked} file(s) and its route sum; both Roo carriers agree; ${carriersFresh} generated file(s) match their sources; site agent surface present; rules receipt ${rulesReceipt}.`
 );
