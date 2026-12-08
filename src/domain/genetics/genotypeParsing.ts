@@ -162,7 +162,11 @@ export function setLocusInGenotypeString(
  * Returns `[]` when `speciesName` is a custom/unrecognized species (zero Rabbit cross-bleed).
  */
 export function parseGenotypeString(raw: string, speciesName?: string): GenotypeAllelePair[] {
-  const clean = (raw || '').trim();
+  // Breeders write the two alleles of a pair with a slash (`B/b`, `En/en`, `D/_`).
+  // Storage and every formatter here use the compact form (`Bb Enen D_`), so drop
+  // the slash (and any spaces around it) before tokenizing; otherwise `B/b` falls
+  // through to an untyped `L1` locus and every locus-keyed feature misses it.
+  const clean = (raw || '').trim().replace(/\s*[/／]\s*/g, '');
   if (!clean) return [];
 
   const spec = getGeneticsSpecForSpecies(speciesName);
