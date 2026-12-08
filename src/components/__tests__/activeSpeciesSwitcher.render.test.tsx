@@ -50,7 +50,7 @@ describe('ActiveSpeciesSwitcher', () => {
   });
 
   it('stays out of the Admin room and every screen Admin owns', () => {
-    for (const route of ['admin', 'prompts', 'suggestions', 'modules', 'workflows'] as const) {
+    for (const route of ['admin', 'prompts', 'suggestions', 'hider-helper', 'workflows'] as const) {
       expect(showsSpeciesSwitcher(route)).toBe(false);
       cleanup();
       renderSwitcher(route);

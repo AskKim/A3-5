@@ -131,4 +131,9 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
         'Every export format is one descriptor in the shared exporters registry rendered by the hub’s exporter section.',
       keptBy: ['src/domain/exporters/registry.ts', 'src/components/importExport/ExportersSection.tsx'],
     },
+    'hide-module': {
+      reason:
+        'The Module Hider itself (MODULE_STATUS, runtime route filter, Vite omission plugins, and changelog sync) is permanent boot and build infrastructure; it stays active so it can keep admin and other hidden modules turned off.',
+      keptBy: ['src/App.tsx', 'src/components/routes/index.tsx', 'vite.config.ts'],
+    },
   });

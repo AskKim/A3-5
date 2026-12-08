@@ -139,16 +139,27 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Follows Admin: its own status is only half the answer — hiding Admin removes this screen, its card and its Admin card too. The change lands at the next build.',
   },
-  modules: {
-    id: 'modules',
-    title: 'Module reference',
+  'hider-helper': {
+    id: 'hider-helper',
+    title: 'Hide Module Helper',
     summary:
-      'The read-only module chart: every framework and content module, what hiding it removes, and which suite drives it. Owned by Admin, so it is reached from there and leaves with it.',
-    suite: 'src/components/__tests__/moduleReferenceScreen.render.test.tsx',
+      'The read-only Admin helper for the hide-module system: the module reference chart and the live switch list with the copyable MODULE_STATUS block. Owned by Admin, so it leaves with it.',
+    suite: 'src/components/__tests__/hideModuleHelperPage.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Follows Admin: its own status is only half the answer — hiding Admin removes this page, its card and its Admin card too. The change lands at the next build.',
+      'Follows Admin: hiding Admin removes this helper page, its card and its Admin door, while the hide-module engine itself stays active.',
+  },
+  'hide-module': {
+    id: 'hide-module',
+    title: 'Hide Module (Module Hider)',
+    summary:
+      'The four-part module-hiding engine: runtime surface filter (moduleHiderIds.ts / ModuleHider.ts), build-time screen/panel stubber (vite-plugin-omit-hidden-screens.ts), public/ payload pruner (vite-plugin-omit-hidden-payloads.ts), and changelog synchronizer (changelog-modules.ts).',
+    suite: 'src/app/__tests__/moduleHider.test.ts',
+    evidence: 'tested',
+    hideEffect: 'none',
+    hideNote:
+      'Not hideable: this is the switchboard itself. It stays active in every build so it can keep admin (including hider-helper) and other hidden modules turned off.',
   },
   suggestions: {
     id: 'suggestions',

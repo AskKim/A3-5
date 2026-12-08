@@ -1446,7 +1446,7 @@ return (
           route !== ROUTES.development &&
           route !== ROUTES.prompts &&
           route !== ROUTES.suggestions &&
-          route !== ROUTES.modules && (
+          route !== ROUTES['hider-helper'] && (
           <footer className="hidden md:flex items-center justify-between gap-4 pt-3 pb-1 border-t border-[var(--workspace-border)]/60 text-[11px] text-[var(--workspace-muted)]">
             <span>
               Shortcuts:{' '}

@@ -67,21 +67,22 @@ describe('ModuleReferenceScreen', () => {
 
     const rowCount = (table: HTMLElement) => within(table).getAllByRole('rowheader').length;
 
-    // No module's switch is inert any more, so there is no not-hideable group to draw.
-    expect(
-      screen.queryByRole('table', {
-        name: /Not hideable: modules whose switch changes nothing/i,
-      })
-    ).toBeNull();
+    const notHideableTable = screen.getByRole('table', {
+      name: /Not hideable: modules whose switch changes nothing/i,
+    });
 
-    expect(rowCount(frameworkTable) + rowCount(adminTable) + rowCount(contentTable)).toBe(
-      APP_MODULES.length
-    );
+    expect(
+      rowCount(frameworkTable) +
+        rowCount(adminTable) +
+        rowCount(contentTable) +
+        rowCount(notHideableTable)
+    ).toBe(APP_MODULES.length);
     expect(rowFor(frameworkTable, 'csv-importer')).toBeTruthy();
-    // Admin's own screens are charted under the framework table, not inside it.
-    expect(rowFor(adminTable, 'modules')).toBeTruthy();
+    expect(rowFor(notHideableTable, 'hide-module')).toBeTruthy();
+    // Admin's own screens are charted under the Admin table, not inside framework.
+    expect(rowFor(adminTable, 'hider-helper')).toBeTruthy();
     expect(rowFor(adminTable, 'prompts')).toBeTruthy();
-    expect(queryRow(frameworkTable, 'modules')).toBeUndefined();
+    expect(queryRow(frameworkTable, 'hider-helper')).toBeUndefined();
     expect(rowFor(contentTable, 'herd')).toBeTruthy();
     // Genetics has a screen of its own now, so it is charted with the switchable content modules.
     expect(rowFor(contentTable, 'genetics')).toBeTruthy();
@@ -106,7 +107,7 @@ describe('ModuleReferenceScreen', () => {
     const adminTable = screen.getByRole('table', {
       name: /Travels with Admin: framework modules that leave when Admin does/i,
     });
-    const row = within(rowFor(adminTable, 'modules'));
+    const row = within(rowFor(adminTable, 'hider-helper'));
 
     // Read from the table, not from the copy: the badge labels are the chart's own vocabulary.
     expect(row.getByText(MODULE_HIDE_EFFECT_LABELS.screen)).toBeTruthy();

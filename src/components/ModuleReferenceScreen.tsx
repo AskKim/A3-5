@@ -236,11 +236,23 @@ export function ModuleReferenceScreen() {
   // charted on its own beneath the content table instead of being offered as if it were switchable —
   // and that group is only drawn while one such module exists, so an empty group is never offered.
   const adminFrameworkRows = useMemo(
-    () => rows.filter((row) => row.category === 'framework' && MODULE_OWNERS[row.id] === 'admin'),
+    () =>
+      rows.filter(
+        (row) =>
+          row.category === 'framework' &&
+          MODULE_OWNERS[row.id] === 'admin' &&
+          row.hideEffect !== 'none'
+      ),
     [rows]
   );
   const frameworkRows = useMemo(
-    () => rows.filter((row) => row.category === 'framework' && MODULE_OWNERS[row.id] !== 'admin'),
+    () =>
+      rows.filter(
+        (row) =>
+          row.category === 'framework' &&
+          MODULE_OWNERS[row.id] !== 'admin' &&
+          row.hideEffect !== 'none'
+      ),
     [rows]
   );
   const notHideableRows = useMemo(() => rows.filter((row) => row.hideEffect === 'none'), [rows]);

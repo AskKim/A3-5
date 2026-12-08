@@ -759,8 +759,8 @@
     {
       "id": "2026-12-07-hide-module-helper-owns-both-halves",
       "decidedOn": "2026-12-07",
-      "decision": "Admin keeps exactly one module door, which opens the Hide Module Helper page; that page — the `modules` route — holds both halves of module hiding as two independent disclosures that start closed.",
-      "why": "The chart and the switch list answer one question, and splitting them across Admin and a second page duplicated the title and lost a block whenever the two drifted. Admin stays a framework module on purpose — it is the dev team's tool and is meant to be hidden out of a release build — so its own screens (prompts, suggestions, modules, workflows) are charted as 'travels with Admin' rather than as shell plumbing.",
+      "decision": "Admin keeps exactly one module door, which opens the Hide Module Helper page; that page — the `hider-helper` route — holds both halves of module hiding as two independent disclosures that start closed.",
+      "why": "The chart and the switch list answer one question, and splitting them across Admin and a second page duplicated the title and lost a block whenever the two drifted. Admin stays a framework module on purpose — it is the dev team's tool and is meant to be hidden out of a release build — so its own screens (prompts, suggestions, hider-helper, workflows) are charted as 'travels with Admin' rather than as shell plumbing.",
       "level": "rule",
       "status": "active",
       "where": "src/components/HideModuleHelperPage.tsx"
