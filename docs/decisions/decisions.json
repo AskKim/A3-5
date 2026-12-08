@@ -846,6 +846,27 @@
       "level": "rule",
       "status": "active",
       "where": "src/app/moduleHiderIds.ts"
+    },
+    {
+      "id": "2026-12-08-agents-md-headroom-gate",
+      "decidedOn": "2026-12-08",
+      "decision": "`AGENTS.md` is held 1,000 B below its 24,000 B per-request budget: `verify:agent-config` fails above `AGENTS_BUDGET_BYTES - AGENTS_HEADROOM_BYTES` (23,000 B), not only above the cap, and its pass line prints the remaining headroom.",
+      "why": "The cap alone fails too late — the file is auto-loaded and truncated around 24 KB, so a rule landing at 23,900 B passed every gate and the next ordinary paragraph breached the budget in a commit about something else. One edit's worth of reserve trips the gate while the file can still be trimmed, rather than after a platform has started cutting rules out of it.",
+      "level": "gated",
+      "status": "active",
+      "where": "scripts/verify-agent-config.ts",
+      "gate": "verify:agent-config",
+      "invariants": [
+        {
+          "filePath": "scripts/verify-agent-config.ts",
+          "requiredSubstrings": [
+            "const AGENTS_BUDGET_BYTES = 24_000;",
+            "const AGENTS_HEADROOM_BYTES = 1_000;",
+            "bytes > AGENTS_BUDGET_BYTES - AGENTS_HEADROOM_BYTES",
+            "B headroom"
+          ]
+        }
+      ]
     }
   ]
 }
