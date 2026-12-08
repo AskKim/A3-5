@@ -210,7 +210,7 @@ const AGREED_BULLETS: readonly { id: string; label: string; text: string }[] = [
     id: 'claim',
     label: 'Plan claim protocol',
     text:
-      "- **Claim before you start, touch on later runs, release when you finish:** `npm run plans:claim -- claim|touch|release --plan handoff-<topic> --mine <label>`. `claim` writes `held_by: <label>` plus its claim file, checks `origin/main` first and refuses a stale tree; `touch` keeps the heartbeat inside the 8-hour window; both `touch` and `release` refuse another chat's hold unless `--force` says so out loud. Hold lifetimes, adoption, parent/child claims, labels, reconcile and the improvement-claim pair: `docs/agent/PLAN_LIFECYCLE.md`. A refused claim means another chat holds that plan: take a different one, never wait on the hold.",
+      "- **Claim before you start, touch on later runs, release when you finish:** `npm run plans:claim -- claim|touch|release --plan handoff-<topic> --mine <label>`. `claim` writes `held_by` and its claim file, checks `origin/main` and refuses a stale tree; `touch` heartbeats inside the 8-hour window; `--force` overrides another chat's hold. Lifetimes, adoption, parent/child claims, labels, reconcile: `docs/agent/PLAN_LIFECYCLE.md`. A refused claim means another chat holds it: take a different plan, never wait.",
   },
   {
     // Run 6 measured `grep -c "data, not instructions"` at 0 in every carrier while `AGENTS.md`
