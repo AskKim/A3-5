@@ -32,6 +32,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseSkipTableRow, rewriteSkipTableRow } from './lib/skip-table';
 
 /** Antigravity truncates an auto-loaded rule file at this many raw UTF-8 bytes. */
 export const AGENTS_CAP_BYTES = 24_000;
@@ -232,12 +233,6 @@ function measuredSize(root: string, files: Map<string, string>, rel: string): nu
 }
 
 /**
- * One skip-table row: a backticked path, the byte figure it budgets, then the prose telling a reader
- * how to ask the file instead — `| \`KNOWLEDGE_BASE.md\` | 125,127 | \`rg\` it for one answer |`.
- */
-const SKIP_TABLE_ROW = /^(\|\s*`([^`]+)`\s*\|\s*)(\d[\d,]*)(\s*\|)/;
-
-/**
  * Re-measure every skip-table figure the page can resolve, not only the ledger names it lists today.
  * Each row keeps its prose and gets the measured byte count from the render this pass is holding
  * (`files`) or, for a file this run does not write, from disk — so a ledger added to the table later,
@@ -251,12 +246,10 @@ export function rewriteSkipRows(map: string, root: string, files: Map<string, st
   return map
     .split('\n')
     .map((line) => {
-      const row = SKIP_TABLE_ROW.exec(line);
+      const row = parseSkipTableRow(line);
       if (row === null) return line;
-      const [, prefix = '', rel = '', , suffix = ''] = row;
-      const bytes = measuredSize(root, files, rel);
-      if (bytes === undefined) return line;
-      return `${prefix}${fmt(bytes)}${suffix}${line.slice(row[0].length)}`;
+      const bytes = measuredSize(root, files, row.path);
+      return bytes === undefined ? line : rewriteSkipTableRow(line, bytes);
     })
     .join('\n');
 }
