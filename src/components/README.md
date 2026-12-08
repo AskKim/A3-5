@@ -87,7 +87,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `AnimalPhotoGallery.tsx` | The profile photo gallery with downscaling and full-size viewing. |
 | `SearchableParentPicker.tsx` | Searchable parent selection, including archived animals on request. |
 | `CarrierTraitCombobox.tsx` | Type-ahead multi-select for suspected/confirmed carrier traits. |
-| `SpeciesEditorModal.tsx` | A species' biological schedule (gestation, milestones) and master task list. |
+| `SpeciesEditorModal.tsx` | A species' biological schedule (gestation, milestones), master task list, and — when the host supplies the settings writer — its 2–3 character calendar-import code, saved with the species through the shared `calendarImport` settings. |
 | `SpeciesMigrationModal.tsx` | Move animals and linked records to another species. |
 | `ArchivedHerdsModal.tsx` | Retired herds packed into archive files, with restore. |
 
@@ -98,7 +98,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `BreedingScreen.tsx` | The breeding workspace: pair selection, possible coat colours, logging. |
 | `BreedingCalendarPanel.tsx` | The offline month calendar with moon phases and the opt-in weather strip. |
 | `CalendarIntegrationModals.tsx` | Google Calendar dispatch dialogs and their offline fallback. |
-| `CalendarImportModal.tsx` | Calendar-import review: matched rows, every entry behind one checkbox, a picker for what did not match, and an injected `onCreateBreedings` write path that creates breedings only for confirmed rows (read-only when the host supplies none). |
+| `CalendarImportModal.tsx` | Calendar-import review: matched rows from an `.ics` file or from entries a caller already fetched (`initialEvents`, same matcher), every entry behind one checkbox, a picker for what did not match, and an injected `onCreateBreedings` write path that creates breedings only for confirmed rows (read-only when the host supplies none). |
 | `CoatExplorerSandbox.tsx` | What-if pairing playground for coat colours. |
 | `ColoredGenotypeDisplay.tsx` | Colour-coded genotype rendering with its legend. |
 | `ColorGeneticsNotice.tsx` | The inline "this is a prediction, not a certainty" note. |

@@ -42,6 +42,16 @@ interface SpeciesEditorModalProps {
   onSave: (profile: SpeciesProfile) => Promise<boolean | void> | boolean | void;
   onDelete?: (profile: SpeciesProfile) => void;
   onDownloadTimestampedBackup?: (speciesName: string) => void;
+  /**
+   * The calendar-import code editor is host-supplied, not store-aware: the host passes this species'
+   * current code, the uniqueness lookup and the writer, so this modal imports none of the domain
+   * rules and a host with no settings writer simply gets no editor.
+   */
+  initialCalendarCode?: string;
+  /** The species that already owns a code (case-insensitive), or null when the code is free. */
+  calendarCodeOwner?: (code: string, speciesName: string) => string | null;
+  /** Persists the code for a species name (the same `calendarImport` extra JSON Settings writes). */
+  onSaveCalendarCode?: (speciesName: string, code: string) => void;
   onClose: () => void;
 }
 
@@ -76,6 +86,9 @@ export function SpeciesEditorModal({
   onSave,
   onDelete,
   onDownloadTimestampedBackup,
+  initialCalendarCode,
+  calendarCodeOwner,
+  onSaveCalendarCode,
   onClose,
 }: SpeciesEditorModalProps) {
   const baseId = useId();
@@ -135,6 +148,16 @@ export function SpeciesEditorModal({
   const [breedOverrides, setBreedOverrides] = useState<BreedScheduleOverride[]>(() =>
     normalizeBreedScheduleOverrides(initialProfile?.breedOverrides)
   );
+  const [calendarCode, setCalendarCode] = useState(initialCalendarCode ?? '');
+
+  // Two or three alphanumerics is the whole code grammar; the uniqueness answer comes from the host,
+  // which owns the settings map (and answers null for "free" or "your own code").
+  const cleanedCalendarCode = calendarCode.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
+  const showCalendarCode = Boolean(calendarCodeOwner && onSaveCalendarCode);
+  const heldCodeOwner =
+    showCalendarCode && cleanedCalendarCode.length >= 2
+      ? calendarCodeOwner?.(cleanedCalendarCode, initialProfile?.name ?? name) ?? null
+      : null;
 
   // Draft milestone rule inputs
   const [ruleLabel, setRuleLabel] = useState('');
@@ -345,6 +368,20 @@ export function SpeciesEditorModal({
         updatedAt: ts,
       });
       if (saved !== false) {
+        // The code is written with the species, not before it: a refused save leaves the map alone,
+        // and a code another species already holds is dropped rather than stolen (the hint says so).
+        const nextCode = calendarCode.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
+        const ownedBy =
+          nextCode.length >= 2
+            ? calendarCodeOwner?.(nextCode, initialProfile?.name ?? cleanName) ?? null
+            : null;
+        if (
+          onSaveCalendarCode &&
+          !ownedBy &&
+          nextCode !== (initialCalendarCode ?? '')
+        ) {
+          onSaveCalendarCode(cleanName, nextCode);
+        }
         onClose();
       }
     });
@@ -485,6 +522,35 @@ export function SpeciesEditorModal({
               />
             </div>
           </div>
+
+          {showCalendarCode && (
+            <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-1.5">
+              <label
+                htmlFor={`${baseId}-calendar-code`}
+                className="block text-xs font-medium text-[var(--workspace-muted)]"
+              >
+                Calendar code (2–3 letters or numbers)
+              </label>
+              <input
+                id={`${baseId}-calendar-code`}
+                type="text"
+                maxLength={3}
+                value={calendarCode}
+                onChange={(e) => setCalendarCode(e.target.value.toUpperCase())}
+                placeholder="RAB"
+                className="w-24 min-h-[38px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-mono uppercase"
+              />
+              <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                An entry like <code>RAB - bred Buck x Dam</code> uses this to know the species. It is
+                saved with the species, case never matters, and one code belongs to one species.
+              </p>
+              {heldCodeOwner && (
+                <p className="text-[11px] text-[var(--workspace-terracotta)]">
+                  Used by {heldCodeOwner}
+                </p>
+              )}
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>

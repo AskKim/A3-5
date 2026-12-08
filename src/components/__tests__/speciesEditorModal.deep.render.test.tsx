@@ -353,6 +353,53 @@ describe('SpeciesEditorModal empty-species removal', () => {
   });
 });
 
+describe('SpeciesEditorModal calendar code', () => {
+  // The host owns the settings map; this stands in for speciesClaimingCode's answer.
+  const codeOwner = (code: string, speciesName: string): string | null => {
+    const owners: Record<string, string> = { HRS: 'Horse', SHP: 'Sheep' };
+    const owner = owners[code];
+    return owner && owner.toLowerCase() !== speciesName.toLowerCase() ? owner : null;
+  };
+
+  it('reads the species code here instead of Settings and saves a change with the species', async () => {
+    const onSaveCalendarCode = vi.fn();
+    renderModal({
+      initialProfile: horseProfile(),
+      existingNames: ['Horse', 'Rabbit'],
+      initialCalendarCode: 'HRS',
+      calendarCodeOwner: codeOwner,
+      onSaveCalendarCode,
+    });
+    const code = field(/Calendar code/);
+    expect(code.value).toBe('HRS');
+
+    fireEvent.change(code, { target: { value: 'hor' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Livestock Schedule' }));
+    await vi.waitFor(() => expect(onSaveCalendarCode).toHaveBeenCalledWith('Horse', 'HOR'));
+  });
+
+  it('names the species that already owns a code and refuses to steal it', async () => {
+    const onSaveCalendarCode = vi.fn();
+    renderModal({
+      initialProfile: horseProfile(),
+      existingNames: ['Horse', 'Rabbit'],
+      initialCalendarCode: 'HRS',
+      calendarCodeOwner: codeOwner,
+      onSaveCalendarCode,
+    });
+    fireEvent.change(field(/Calendar code/), { target: { value: 'shp' } });
+    expect(screen.getByText('Used by Sheep')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save Livestock Schedule' }));
+    await vi.waitFor(() => expect(onSaveCalendarCode).not.toHaveBeenCalled());
+  });
+
+  it('offers no code editor when the host has no settings writer', () => {
+    renderModal();
+    expect(screen.queryByLabelText(/Calendar code/)).toBeNull();
+  });
+});
+
 describe('SpeciesEditorModal dismissal', () => {
   it('closes through the X, the cancel button and the Escape key', () => {
     const { onClose } = renderModal();

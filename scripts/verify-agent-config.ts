@@ -54,6 +54,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { rulesReceiptPath } from './agent-rules';
+import { skipTableFigureProblems, skipTableRows } from './lib/skip-table';
 import { missingMergeHookCommands } from './merge-hook-guard';
 import {
   AGENT_PRIMERS,
@@ -932,33 +933,30 @@ if (readingMapText === undefined) {
     }
     mapRowsChecked += 1;
   }
-  // 4b-ii. The skip table's own figures: it tells a reader to budget each render by its size, and
-  // a remembered number there hides the render that grew. MODULES.md and EXTRACTION_INVENTORY.md
-  // were both stale by 2x when this check was written, so every row in that table is measured now —
-  // and `regen:agent-config` re-measures the same figures and writes any row a listed ledger lacks,
-  // so a merge hook's rebuild lands true. The list lives in the renderer, one spec per row, so the
-  // two cannot disagree about which ledgers are budgeted.
+  // 4b-ii. The skip table's own figures: it tells a reader to budget each file by its size, and a
+  // remembered number there hides the file that grew. MODULES.md and EXTRACTION_INVENTORY.md were
+  // both stale by 2x when this check was written. It measures every skip row the page carries — the
+  // same rows `regen:agent-config` rewrites — so a fourth ledger or a re-pointed page is checked
+  // without anyone remembering to add it, and the row shape itself lives in `scripts/lib/skip-table.ts`
+  // so the render and this gate cannot disagree about what a row is.
+  const skipRows = skipTableRows(readingMapText);
+  for (const problem of skipTableFigureProblems(readingMapText, (rel) => {
+    const text = readIfPresent(rel);
+    return text === undefined ? undefined : Buffer.byteLength(text, 'utf8');
+  })) {
+    problems.push(`${READING_MAP} — ${problem}`);
+  }
+  // A row the map stops carrying is invisible to the check above, so the renders the map budgets
+  // today must still be named: dropping a row is how a reader ends up opening the file whole. The
+  // render writes the row when it can measure the file, so this only speaks if it is still missing.
   for (const { path: ledger } of SKIP_TABLE_LEDGERS) {
-    const row = mapRows.find((line) => line.includes(`\`${ledger}\``) && /\d/.test(line));
-    if (row === undefined) {
+    if (!skipRows.some((row) => row.path === ledger)) {
       problems.push(
         `${READING_MAP} — the skip table has no row for \`${ledger}\`; a render it stops naming is a render someone opens whole`
       );
-      continue;
     }
-    const ledgerPath = path.join(ROOT, ledger);
-    if (!fs.existsSync(ledgerPath)) {
-      problems.push(`${READING_MAP} — the skip table names \`${ledger}\`, which is not in the tree`);
-      continue;
-    }
-    const size = fs.statSync(ledgerPath).size;
-    if (!row.includes(String(size)) && !row.includes(size.toLocaleString('en-US'))) {
-      problems.push(
-        `${READING_MAP} — the skip row for \`${ledger}\` states a byte figure that is not its measured ${size.toLocaleString('en-US')} B; re-measure with \`wc -c\``
-      );
-    }
-    mapRowsChecked += 1;
   }
+  mapRowsChecked += skipRows.length;
 
   const routeSum = ['AGENTS.md', 'GEMINI.md', 'prompts/master_system_prompt.md'].reduce(
     (total, file) => total + fs.statSync(path.join(ROOT, file)).size,

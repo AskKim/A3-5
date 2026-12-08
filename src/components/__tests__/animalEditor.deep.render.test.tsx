@@ -225,6 +225,21 @@ describe('AnimalEditorModal listing and identity', () => {
   });
 });
 
+describe('AnimalEditorModal genetics warnings', () => {
+  it('names a genotype token that matches no locus and clears the warning once it is fixed', () => {
+    renderEditor({ animal: kit });
+    const genotypeInput = screen.getByLabelText(/Coat Color Genotype Loci/);
+    expect(screen.queryByText(/Not matched to a Rabbit locus/)).toBeNull();
+
+    fireEvent.change(genotypeInput, { target: { value: 'Bb Qq En/en' } });
+    expect(screen.getByText(/Not matched to a Rabbit locus/)).toBeTruthy();
+    expect(screen.getByText('Qq')).toBeTruthy();
+
+    fireEvent.change(genotypeInput, { target: { value: 'Bb Enen' } });
+    expect(screen.queryByText(/Not matched to a Rabbit locus/)).toBeNull();
+  });
+});
+
 describe('AnimalEditorModal guards', () => {
   it('blocks a sex change that would orphan recorded offspring', async () => {
     const spies = renderEditor({ animal: buck });

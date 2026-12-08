@@ -944,7 +944,7 @@
     {
       "id": "2026-12-08-reading-map-skip-table-render",
       "decidedOn": "2026-12-08",
-      "decision": "`regen:agent-config` re-measures every reading map skip-table figure it can resolve — `MODULES.md`, `EXTRACTION_INVENTORY.md` and `KNOWLEDGE_BASE.md` today, and any ledger added or page re-pointed later — from the render it holds or the file on disk, in the same pass that rewrites its byte table, so a landing merge that rebuilds those renders cannot leave the map stale; `verify:agent-config` still fails a hand-edited figure.",
+      "decision": "`regen:agent-config` re-measures every reading map skip-table figure it can resolve — `MODULES.md`, `EXTRACTION_INVENTORY.md` and `KNOWLEDGE_BASE.md` today, and any ledger added or page re-pointed later — from the render it holds or the file on disk, in the same pass that rewrites its byte table, so a landing merge that rebuilds those renders cannot leave the map stale; `verify:agent-config` measures the same rows and fails any figure that disagrees with its file, wherever in the table it sits, not only the three ledgers named today.",
       "why": "Every landing kept failing `verify:agent-config` on stale skip rows: `post-git-merge.sh` rebuilds the three ledgers, while their byte figures in `docs/agent/AGENT_READING_MAP.md` were hand-maintained, so each merge created work the gates then refused — three land attempts in one run died this way. Rendering the figures from the measured files makes the hook's own rebuild keep the map true.",
       "level": "gated",
       "status": "active",

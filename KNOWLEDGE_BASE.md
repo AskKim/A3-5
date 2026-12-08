@@ -113,18 +113,18 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 601 TypeScript/TSX/CSS files, 217,986 lines.
-- **Tests:** 496 test files, 124,212 lines, run by Vitest.
-- **Module split:** 601 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 530 content-specific modules.
+- **Source files:** 604 TypeScript/TSX/CSS files, 218,143 lines.
+- **Tests:** 497 test files, 124,433 lines, run by Vitest.
+- **Module split:** 604 non-test modules — 73 reusable framework modules (engine, features, reusable utils) and 531 content-specific modules.
 - **npm scripts:** 84 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 250 | 89,930 |
-| `src/domain/` | 131 | 63,067 |
+| `src/components/` | 250 | 90,009 |
+| `src/domain/` | 132 | 63,102 |
 | `src/storage/` | 37 | 19,912 |
 | `src/hooks/` | 65 | 17,758 |
-| `src/engine/` | 37 | 12,127 |
+| `src/engine/` | 39 | 12,170 |
 | `src/app/` | 42 | 5,238 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
@@ -140,17 +140,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 37 | 6.2% |
-| Non-content features (`src/features/`) | 22 | 3.7% |
+| Engine foundation (`src/engine/`) | 39 | 6.5% |
+| Non-content features (`src/features/`) | 22 | 3.6% |
 | Reusable utilities (`src/utils/`) | 12 | 2.0% |
-| Domain engines (`src/domain/`) | 131 | 21.8% |
+| Domain engines (`src/domain/`) | 132 | 21.9% |
 | App composition (`src/app/`) | 42 | 7.0% |
-| Storage adapters (`src/storage/`) | 37 | 6.2% |
+| Storage adapters (`src/storage/`) | 37 | 6.1% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
 | State hooks (`src/hooks/`) | 65 | 10.8% |
-| UI screens (`src/components/`) | 250 | 41.6% |
+| UI screens (`src/components/`) | 250 | 41.4% |
 | Root entry & styles (`src/`) | 4 | 0.7% |
-| **Total** | 601 | 100% |
+| **Total** | 604 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -1402,7 +1402,7 @@ usually a scar.
 | Date | Decision |
 | --- | --- |
 | 2026-12-08 | `regen:agent-config` re-measures every current file size on `docs/agent/PLATFORM_RULES_FINDINGS.md` — both size tables, the ten-primer and path-scoped totals, the master-prompt and route sentences, and the sentences that quote `AGENTS.md`'s size — while the restructure record and the platform measurements stay the dated evidence they are. A sentence whose wording no longer holds its figure makes the render fail instead of leaving a stale number. |
-| 2026-12-08 | `regen:agent-config` re-measures every reading map skip-table figure it can resolve — `MODULES.md`, `EXTRACTION_INVENTORY.md` and `KNOWLEDGE_BASE.md` today, and any ledger added or page re-pointed later — from the render it holds or the file on disk, in the same pass that rewrites its byte table, so a landing merge that rebuilds those renders cannot leave the map stale; `verify:agent-config` still fails a hand-edited figure. |
+| 2026-12-08 | `regen:agent-config` re-measures every reading map skip-table figure it can resolve — `MODULES.md`, `EXTRACTION_INVENTORY.md` and `KNOWLEDGE_BASE.md` today, and any ledger added or page re-pointed later — from the render it holds or the file on disk, in the same pass that rewrites its byte table, so a landing merge that rebuilds those renders cannot leave the map stale; `verify:agent-config` measures the same rows and fails any figure that disagrees with its file, wherever in the table it sits, not only the three ledgers named today. |
 | 2026-12-08 | `docs/agent/CORE_DIGEST.md` is held 200 B below its 2,500 B budget: `regen:agent-config` (and through it `verify:agent-config`) fails above `DIGEST_CAP_BYTES - DIGEST_HEADROOM_BYTES` (2,300 B), not only at 2,500 B, and the `verify:agent-config` pass line prints the digest's remaining headroom beside the `AGENTS.md` and `FREEBUFF.md` figures. |
 | 2026-12-08 | Every digest + delta primer is held 1,024 B below Windsurf's 6,000 B cap: `regen:agent-config` (and through it `verify:agent-config`) fails above `DIGEST_PRIMER_CAP_BYTES - DIGEST_PRIMER_HEADROOM_BYTES` (4,976 B), not only at 6,000 B. |
 | 2026-12-08 | `FREEBUFF.md` is held to Freebuff's 32 KiB read cap: `verify:agent-config` fails above `FREEBUFF_BUDGET_BYTES - FREEBUFF_HEADROOM_BYTES` (30,720 B), not only at 32,768 B, and its pass line prints the remaining headroom beside the `AGENTS.md` figure. |

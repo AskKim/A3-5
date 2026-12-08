@@ -6,12 +6,11 @@
 import { describe, expect, it } from 'vitest';
 import { buildPedigreePdfBytes } from '../pdfExporter';
 import { extractPedigreePdfPages } from '../importers/pdfScanExtractor';
+import { OcrWordBox, parsePedigreeSlotLines } from '../importers/pedigreeOcrParser';
 import {
   buildPlatformImportPreviewFromOcrDrafts,
-  OcrWordBox,
   parsePedigreeOcrResult,
-  parsePedigreeSlotLines,
-} from '../importers/pedigreeOcrParser';
+} from '../importers/pedigreeOcrLayoutAndPreview';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from './testFixtures';
 
 function makeWordRow(

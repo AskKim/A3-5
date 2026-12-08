@@ -22,7 +22,8 @@
  * `relink` resolves every embedded link against the source folder and re-expresses it against the
  * primer's. Source pages link correctly on GitHub, primers link correctly where they are read.
  * It also rewrites the byte table between `<!-- BEGIN:AGENT_SIZES -->` and `<!-- END:AGENT_SIZES -->`
- * in `docs/agent/AGENT_READING_MAP.md`, re-measures every skip-table figure that page carries,
+ * in `docs/agent/AGENT_READING_MAP.md`, re-measures every skip-table figure that page carries and
+ * writes the row a listed ledger lacks,
  * re-measures every file size in `docs/agent/PLATFORM_RULES_FINDINGS.md` (its two tables, the totals
  * and the route sentences, writing the row for a scoped rule file the page lacks), and fails when
  * `AGENTS.md` exceeds 24,000 B, the core digest enters the
@@ -33,6 +34,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseSkipTableRow, rewriteSkipTableRow } from './lib/skip-table';
 
 /** Antigravity truncates an auto-loaded rule file at this many raw UTF-8 bytes. */
 export const AGENTS_CAP_BYTES = 24_000;
@@ -266,12 +268,6 @@ function measuredSize(root: string, files: Map<string, string>, rel: string): nu
 }
 
 /**
- * One skip-table row: a backticked path, the byte figure it budgets, then the prose telling a reader
- * how to ask the file instead — `| \`KNOWLEDGE_BASE.md\` | 125,127 | \`rg\` it for one answer |`.
- */
-const SKIP_TABLE_ROW = /^(\|\s*`([^`]+)`\s*\|\s*)(\d[\d,]*)(\s*\|)/;
-
-/**
  * Re-measure every skip-table figure the page can resolve, not only the ledger names it lists today.
  * Each row keeps its prose and gets the measured byte count from the render this pass is holding
  * (`files`) or, for a file this run does not write, from disk — so a ledger added to the table later,
@@ -294,22 +290,17 @@ export function rewriteSkipRows(
   let text = map
     .split('\n')
     .map((line) => {
-      const row = SKIP_TABLE_ROW.exec(line);
+      const row = parseSkipTableRow(line);
       if (row === null) return line;
-      const [, prefix = '', rel = '', , suffix = ''] = row;
-      const bytes = measuredSize(root, files, rel);
-      if (bytes === undefined) return line;
-      return `${prefix}${fmt(bytes)}${suffix}${line.slice(row[0].length)}`;
+      const bytes = measuredSize(root, files, row.path);
+      return bytes === undefined ? line : rewriteSkipTableRow(line, bytes);
     })
     .join('\n');
 
   // A required ledger the page does not name gets its row written from the spec, not refused: the
   // spec is the one edit, and the row arrives measured beside the others.
   const hasRow = (rel: string): boolean =>
-    text.split('\n').some((line) => {
-      const row = SKIP_TABLE_ROW.exec(line);
-      return row !== null && row[2] === rel;
-    });
+    text.split('\n').some((line) => parseSkipTableRow(line)?.path === rel);
   const added: string[] = [];
   for (const ledger of ledgers) {
     if (hasRow(ledger.path)) continue;

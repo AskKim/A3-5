@@ -98,8 +98,19 @@ import { isAppRouteEnabled } from '@app/ModuleHider';
 import { PEDIGREE_APP_CONFIG } from '@app/ModuleHider';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
-import { hasShippedGoogleCalendarClientId } from '../../app/pedigreeCalendarClient';
-import { CalendarImportModal, type CalendarImportApplyRow } from '../CalendarImportModal';
+import {
+  fetchUpcomingGoogleCalendarEvents,
+  getGoogleCalendarAccessToken,
+  hasShippedGoogleCalendarClientId,
+  setGoogleCalendarAccessToken,
+  type GoogleCalendarEventSummary,
+  type GoogleCalendarOption,
+} from '@app/pedigreeCalendarClient';
+import {
+  CalendarImportModal,
+  type CalendarImportApplyRow,
+  type CalendarImportSourceEvent,
+} from '../CalendarImportModal';
 import {
   normalizeCalendarImportSettings,
   normalizeSpeciesCalendarCode,
@@ -114,13 +125,6 @@ import {
   StorageProtectionStatus,
   usePWAInstall,
 } from '../../app/ports/storageProtection';
-import {
-  fetchUpcomingGoogleCalendarEvents,
-  getGoogleCalendarAccessToken,
-  setGoogleCalendarAccessToken,
-  type GoogleCalendarEventSummary,
-  type GoogleCalendarOption,
-} from '../../utils/googleCalendarClient';
 import { DeviceCapabilityCard } from '../DeviceCapabilityCard';
 import { SampleDataNotice } from '../SampleDataNotice';
 import { ImageCompressionNotice } from '../ImageCompressionNotice';
@@ -266,9 +270,11 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   const [googleTokenDraft, setGoogleTokenDraft] = useState('');
   const [calendarImportOpen, setCalendarImportOpen] = useState(false);
   const [calendarImportSample, setCalendarImportSample] = useState<string | undefined>(undefined);
+  const [calendarImportEvents, setCalendarImportEvents] = useState<
+    CalendarImportSourceEvent[] | undefined
+  >(undefined);
   // Code drafts are kept as typed so a single character is visible while it is being entered; the
   // settings update normalises (upper-case, 2–3 alphanumerics) when the field is left.
-  const [speciesCodeDrafts, setSpeciesCodeDrafts] = useState<Record<string, string>>({});
   const [googleEvents, setGoogleEvents] = useState<GoogleCalendarEventSummary[]>([]);
   const [googleEventsBusy, setGoogleEventsBusy] = useState(false);
   const [googleEventsError, setGoogleEventsError] = useState<string | null>(null);
@@ -319,6 +325,21 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     } finally {
       setGoogleEventsBusy(false);
     }
+  };
+
+  // Reviewing the fetched entries is click-only and offline: the events already in memory become
+  // review rows through the same matcher an `.ics` file uses, and no request is made here.
+  const reviewGoogleCalendarEvents = () => {
+    if (googleEvents.length === 0) return;
+    setCalendarImportEvents(
+      googleEvents.map((event) => ({
+        id: event.id,
+        summary: event.summary,
+        dateIso: event.startIso,
+        allDay: event.allDay,
+      }))
+    );
+    setCalendarImportOpen(true);
   };
 
   const openDatedTasks = snapshot.tasks.filter((t) => !t.completed && Boolean(t.dueDateIso));
@@ -761,12 +782,13 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setGoogleTokenDraft,
     calendarImportOpen,
     calendarImportSample,
+    calendarImportEvents,
+    setCalendarImportEvents,
+    reviewGoogleCalendarEvents,
     setCalendarImportSample,
     openCalendarImport,
     startSampleCalendarImport,
     setCalendarImportOpen,
-    speciesCodeDrafts,
-    setSpeciesCodeDrafts,
     googleEvents,
     setGoogleEvents,
     googleEventsBusy,
