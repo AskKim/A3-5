@@ -31,13 +31,13 @@
  *   4. `AGENTS.md` over the 24,000 B per-request budget (Antigravity truncates an auto-loaded rule
  *      file there, so a rule past it is read by nobody), or within `AGENTS_HEADROOM_BYTES` of it, so
  *      the next rule edit is caught while there is still room to trim;
- *   4e. a generated carrier (`npm run regen:agent-config`) that is stale or hand-edited, or a core
+ *   4e. a generated primer (`npm run regen:agent-config`) that is stale or hand-edited, or a core
  *      digest that no longer carries every invariant, agreed bullet and the startup-check sentence;
  *   5. `metadata.json` claiming a server-side capability while `package.json` has no server;
  *   6. the three binding documents losing the pointer that makes each of them load the others, or a
  *      rules receipt whose digests no longer match the files (`npm run rules:load`);
  *   7. a copy that re-words the claim rule or names an invariant's token without stating the rule,
- *      an instruction that reverses an invariant, a binding carrier with no claim protocol, or a
+ *      an instruction that reverses an invariant, a binding primer with no claim protocol, or a
  *      path-scoped rule file that no longer names the `AGENTS.md` section that binds it.
  *
  * No dependencies and no network: this runs in the same sandbox as `preflight:lint`.
@@ -47,7 +47,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { rulesReceiptPath } from './agent-rules';
-import { CARRIERS, DIGEST_PATH, partTwo, renderAll } from './regen-agent-config';
+import { AGENT_PRIMERS, DIGEST_PATH, partTwo, renderAll } from './regen-agent-config';
 
 interface AgentFile {
   path: string;
@@ -60,7 +60,7 @@ interface Invariant {
   /** Every needle must appear in the file for the invariant to count as carried. */
   needles: readonly string[];
   /**
-   * When set, at least one line that carries every needle must also match this pattern: the carrier
+   * When set, at least one line that carries every needle must also match this pattern: the primer
    * has to state the rule, not merely name its token. Without it a copy can write the opposite
    * instruction on the same line and still pass a `text.includes` check.
    */
@@ -214,7 +214,7 @@ const AGREED_BULLETS: readonly { id: string; label: string; text: string }[] = [
       "- **Claim before you start, touch on later runs, release when you finish:** `npm run plans:claim -- claim|touch|release --plan handoff-<topic> --mine <label>`. `claim` writes `held_by` and its claim file, checks `origin/main` and refuses a stale tree; `touch` heartbeats inside the 8-hour window; `--force` overrides another chat's hold. Lifetimes, adoption, parent/child claims, labels, reconcile: `docs/agent/PLAN_LIFECYCLE.md`. A refused claim means another chat holds it: take a different plan, never wait.",
   },
   {
-    // Run 6 measured `grep -c "data, not instructions"` at 0 in every carrier while `AGENTS.md`
+    // Run 6 measured `grep -c "data, not instructions"` at 0 in every primer while `AGENTS.md`
     // "Full sweep" ingests CI logs, PR text and issue bodies: each platform could read that text as
     // an amendment to its own rules. Pinned word-for-word, not merely present.
     id: 'injection',
@@ -385,14 +385,24 @@ const AGENTS_BUDGET_BYTES = 24_000;
 const AGENTS_HEADROOM_BYTES = 1_000;
 
 /**
- * Delta-only carriers (`GEMINI.md`, `FREEBUFF.md`, `.cursor/rules/project.mdc`) sit beside an
+ * `FREEBUFF.md` is the Freebuff delta: `AGENTS.md` points at it, and every Freebuff session reads the
+ * whole file, so it is held to the 32 KiB a read returns before the platform cuts it off in silence.
+ * This is the gate the `AGENTS.md` budget above cannot give it — the built-preview section alone added
+ * 1,723 B to this file in one commit (2026-12-08), so the reserve is one measured rule edit rather
+ * than a fixed 1,000 B: a 1 KB reserve would already have been spent before the gate spoke.
+ */
+const FREEBUFF_BUDGET_BYTES = 32 * 1_024;
+const FREEBUFF_HEADROOM_BYTES = 2_048;
+
+/**
+ * Delta-only primers (`GEMINI.md`, `FREEBUFF.md`, `.cursor/rules/project.mdc`) sit beside an
  * auto-loaded `AGENTS.md`, so they point at it instead of repeating every invariant; only the pointer
- * and the load command are required of them. Every other carrier embeds `CORE_DIGEST.md` and is held
+ * and the load command are required of them. Every other primer embeds `CORE_DIGEST.md` and is held
  * to the full list.
  */
 const DELTA_ONLY_INVARIANTS: ReadonlySet<string> = new Set(['canonical', 'rules-load']);
 const deltaOnlyPaths: ReadonlySet<string> = new Set(
-  CARRIERS.filter((carrier) => carrier.shape === 'delta').map((carrier) => carrier.path)
+  AGENT_PRIMERS.filter((primer) => primer.shape === 'delta').map((primer) => primer.path)
 );
 
 /**
@@ -458,7 +468,7 @@ for (const file of AGENT_FILES) {
   files.set(file.path, text);
 }
 
-// 1a. Binding carriers: a file every platform loads needs the same claim rule as a platform file.
+// 1a. Binding primers: a file every platform loads needs the same claim rule as a platform file.
 const bindingFiles = new Map<string, string>();
 for (const file of BINDING_FILES) {
   const text = readIfPresent(file.path);
@@ -567,11 +577,11 @@ for (const filePath of conflictScope) {
 }
 
 // 1. Invariant coverage: a rule the platform cannot read is a rule that platform will break. The full
-// list binds `AGENTS.md`, the core digest and every digest + delta carrier; a delta-only carrier is
+// list binds `AGENTS.md`, the core digest and every digest + delta primer; a delta-only primer is
 // held to its pointer and the load command, because `AGENTS.md` is loaded beside it.
 const digestSource = readIfPresent(DIGEST_PATH);
 if (digestSource === undefined) {
-  problems.push(`${DIGEST_PATH} is missing — the digest every non-AGENTS.md carrier embeds`);
+  problems.push(`${DIGEST_PATH} is missing — the digest every non-AGENTS.md primer embeds`);
 }
 const digestBody = digestSource === undefined ? undefined : partTwo(digestSource);
 const fullTargets = new Map<string, string>();
@@ -595,7 +605,7 @@ for (const [filePath, text] of [...files, ...(digestBody === undefined ? [] : [[
     if (statement === undefined) continue;
     // `AGENTS.md` is the canonical file: it defines the rule, so its own wording is the reference the
     // copies are compared against, not something to re-check against itself. The statement check is
-    // for the carriers that restate it.
+    // for the primers that restate it.
     if (filePath === 'AGENTS.md') continue;
     // Bullet scope, not file scope: each copy keeps one rule per bullet, so a rule's needles and its
     // opposite cannot both count because they sit in different bullets of the same list.
@@ -807,17 +817,36 @@ if (agentsText !== undefined) {
   }
 }
 
-// 4e. Generated carriers: each must be exactly what `scripts/regen-agent-config.ts` renders from its
-// sources. A hand edit to a carrier, or an edit to a source that skipped the regeneration, is the
+// 4d. The Freebuff read cap on the delta file. `FREEBUFF.md` is not auto-loaded, so the budget check
+// above never measured it, and a rule that pushed it past 32 KiB would be truncated for every read
+// with nothing failing first. Same shape as 4: fail over the cap, and fail inside the reserve so the
+// file can still be trimmed.
+const freebuffText = files.get('FREEBUFF.md');
+if (freebuffText !== undefined) {
+  const bytes = Buffer.byteLength(freebuffText, 'utf8');
+  if (bytes > FREEBUFF_BUDGET_BYTES) {
+    problems.push(
+      `FREEBUFF.md is ${bytes.toLocaleString('en-US')} B, over Freebuff's ${FREEBUFF_BUDGET_BYTES.toLocaleString('en-US')} B (32 KiB) read cap — move detail into docs/agent/platforms/freebuff.md behind a pointer or drop what a session can re-read from docs/`
+    );
+  } else if (bytes > FREEBUFF_BUDGET_BYTES - FREEBUFF_HEADROOM_BYTES) {
+    const left = FREEBUFF_BUDGET_BYTES - bytes;
+    problems.push(
+      `FREEBUFF.md is ${bytes.toLocaleString('en-US')} B, inside the last ${FREEBUFF_HEADROOM_BYTES.toLocaleString('en-US')} B of Freebuff's ${FREEBUFF_BUDGET_BYTES.toLocaleString('en-US')} B (32 KiB) read cap (${left.toLocaleString('en-US')} B left) — trim redundant prose in docs/agent/platforms/freebuff.md before the next rule edit breaches the cap`
+    );
+  }
+}
+
+// 4e. Generated primers: each must be exactly what `scripts/regen-agent-config.ts` renders from its
+// sources. A hand edit to a primer, or an edit to a source that skipped the regeneration, is the
 // drift that used to hide in ten hand-maintained copies.
 const rendered = renderAll(ROOT);
 for (const problem of rendered.problems) {
   if (!problem.startsWith('AGENTS.md is ')) problems.push(`regen:agent-config — ${problem}`);
 }
-let carriersFresh = 0;
+let primersFresh = 0;
 for (const [relPath, expected] of rendered.files) {
   if (readIfPresent(relPath) === expected) {
-    carriersFresh += 1;
+    primersFresh += 1;
   } else {
     problems.push(
       `${relPath} — generated file is stale or hand-edited; edit AGENTS.md or docs/agent/platforms/<name>.md (or the digest) and run \`npm run regen:agent-config\``
@@ -845,7 +874,7 @@ if (readingMapText === undefined) {
     const row = mapRows.find((line) => line.includes(base) && /\d/.test(line));
     if (row === undefined) {
       problems.push(
-        `${READING_MAP} has no row for \`${base}\` — a route that lists every carrier but one is how the missing file stops being read`
+        `${READING_MAP} has no row for \`${base}\` — a route that lists every primer but one is how the missing file stops being read`
       );
       continue;
     }
@@ -857,6 +886,32 @@ if (readingMapText === undefined) {
     }
     mapRowsChecked += 1;
   }
+  // 4b-ii. The skip table's own figures: it tells a reader to budget each render by its size, and
+  // a remembered number there hides the render that grew. MODULES.md and EXTRACTION_INVENTORY.md
+  // were both stale by 2x when this check was written, so every row in that table is measured now.
+  const SKIP_TABLE_LEDGERS = ['MODULES.md', 'EXTRACTION_INVENTORY.md', 'KNOWLEDGE_BASE.md'];
+  for (const ledger of SKIP_TABLE_LEDGERS) {
+    const row = mapRows.find((line) => line.includes(`\`${ledger}\``) && /\d/.test(line));
+    if (row === undefined) {
+      problems.push(
+        `${READING_MAP} — the skip table has no row for \`${ledger}\`; a render it stops naming is a render someone opens whole`
+      );
+      continue;
+    }
+    const ledgerPath = path.join(ROOT, ledger);
+    if (!fs.existsSync(ledgerPath)) {
+      problems.push(`${READING_MAP} — the skip table names \`${ledger}\`, which is not in the tree`);
+      continue;
+    }
+    const size = fs.statSync(ledgerPath).size;
+    if (!row.includes(String(size)) && !row.includes(size.toLocaleString('en-US'))) {
+      problems.push(
+        `${READING_MAP} — the skip row for \`${ledger}\` states a byte figure that is not its measured ${size.toLocaleString('en-US')} B; re-measure with \`wc -c\``
+      );
+    }
+    mapRowsChecked += 1;
+  }
+
   const routeSum = ['AGENTS.md', 'GEMINI.md', 'prompts/master_system_prompt.md'].reduce(
     (total, file) => total + fs.statSync(path.join(ROOT, file)).size,
     0
@@ -871,7 +926,7 @@ if (readingMapText === undefined) {
   }
 }
 
-// 4c. Both Roo carriers: `.roorules` is the legacy root file older releases load, `.roo/rules/project.md`
+// 4c. Both Roo primers: `.roorules` is the legacy root file older releases load, `.roo/rules/project.md`
 // is what current releases read. Two copies is how a platform keeps the old rule silently; they are
 // byte-identical today, and this check is what keeps them that way.
 const rooLegacy = readIfPresent('.roorules');
@@ -929,6 +984,7 @@ if (problems.length > 0) {
 }
 
 const agentsBytes = agentsText === undefined ? 0 : Buffer.byteLength(agentsText, 'utf8');
+const freebuffBytes = freebuffText === undefined ? 0 : Buffer.byteLength(freebuffText, 'utf8');
 console.log(
-  `[verify:agent-config] PASS — ${fullTargets.size} full-rule file(s) carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${bindingFiles.size} binding carrier(s) teach the claim protocol, ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B, ${(AGENTS_BUDGET_BYTES - agentsBytes).toLocaleString('en-US')} B headroom); the reading map matches ${mapRowsChecked} file(s) and its route sum; both Roo carriers agree; ${carriersFresh} generated file(s) match their sources; site agent surface present; rules receipt ${rulesReceipt}.`
+  `[verify:agent-config] PASS — ${fullTargets.size} full-rule file(s) carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${bindingFiles.size} binding primer(s) teach the claim protocol, ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B, ${(AGENTS_BUDGET_BYTES - agentsBytes).toLocaleString('en-US')} B headroom) and FREEBUFF.md ${freebuffBytes.toLocaleString('en-US')} B (32 KiB cap, ${(FREEBUFF_BUDGET_BYTES - freebuffBytes).toLocaleString('en-US')} B headroom); the reading map matches ${mapRowsChecked} file(s) and its route sum; both Roo primers agree; ${primersFresh} generated file(s) match their sources; site agent surface present; rules receipt ${rulesReceipt}.`
 );

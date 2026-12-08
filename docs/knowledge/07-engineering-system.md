@@ -41,10 +41,15 @@ explains every gate in one table. This chapter explains how the pieces fit and w
 
 <!-- KB:GENERATED:DEPENDENCIES -->
 
-**Tests.** Test files live beside their subject in `__tests__/` folders (the live count is generated in chapter 01) and run under Vitest with
-jsdom + `fake-indexeddb`. Coverage is enforced by `verify:coverage` with per-area floors; the shard
+**Tests.** Test files live beside their subject in `__tests__/` folders (the live count is generated in chapter 01) and run under Vitest. Suites default to the `node` environment, and a file that needs a DOM opts in per file with an `@vitest-environment jsdom` pragma; `fake-indexeddb` supplies storage to those. Coverage is enforced by `verify:coverage` with per-area floors and collected by the `v8` provider, never `istanbul`; the shard
 commands (`coverage:domain|components|storage|hooks|engine`) measure one area and enforce no floor, so
-they are a diagnostic, never a substitute. A change to the SQLite split, a restore path, the store
+they are a diagnostic, never a substitute.
+
+**Measured baseline (2026-12-08).** A full `verify:coverage` run took **275.0 s wall clock** while its
+per-file durations summed to **259.0 s** across **491 files** and **4,653 tests** — an effective
+parallelism of about **0.94**, so the run is near-serial and the wall time is set by the slowest
+worker, not by the suite size. That baseline is what a pool, worker-count or isolation-heuristic
+change is measured against, before and after; it is a measurement, not a target. A change to the SQLite split, a restore path, the store
 contract or an engine should add or update a test in the matching folder; the component suites render
 real components with only ports mocked. For the V4 framework split, note four gate couplings: (1)
 `tsconfig.engine.json` currently inherits `"types": ["vite/client", "vite-plugin-pwa/client"]` and
