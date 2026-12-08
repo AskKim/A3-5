@@ -31,6 +31,7 @@
  *   4. `AGENTS.md` over the 24,000 B per-request budget (Antigravity truncates an auto-loaded rule
  *      file there, so a rule past it is read by nobody), or within `AGENTS_HEADROOM_BYTES` of it, so
  *      the next rule edit is caught while there is still room to trim;
+ *   4d. `FREEBUFF.md` over Freebuff's 32 KiB read cap or within `FREEBUFF_HEADROOM_BYTES` of it;
  *   4e. a generated primer (`npm run regen:agent-config`) that is stale or hand-edited, or a core
  *      digest that no longer carries every invariant, agreed bullet and the startup-check sentence;
  *   5. `metadata.json` claiming a server-side capability while `package.json` has no server;

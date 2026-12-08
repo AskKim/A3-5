@@ -16,9 +16,10 @@
  *     auto-loads `AGENTS.md`, so the file is a canonical pointer plus the platform delta only;
  *   - digest + delta (`CLAUDE.md`, Copilot, Windsurf, Cline, both Roo files): the platform does not
  *     load `AGENTS.md`, so the file is a pointer, `docs/agent/CORE_DIGEST.md` and the delta, and must
- *     stay within `DIGEST_PRIMER_CAP_BYTES` (Windsurf's tightest cap).
+ *     stay below `DIGEST_PRIMER_CAP_BYTES` (Windsurf's tightest cap) by its reserve.
  * It also rewrites the byte table between `<!-- BEGIN:AGENT_SIZES -->` and `<!-- END:AGENT_SIZES -->`
- * in `docs/agent/AGENT_READING_MAP.md`, and fails when `AGENTS.md` exceeds 24,000 B.
+ * in `docs/agent/AGENT_READING_MAP.md`, and fails when `AGENTS.md` exceeds 24,000 B or a digest primer
+ * enters the reserve under its cap.
  *
  * `verify:agent-config` imports `renderAll` to prove each primer is exactly what this renders.
  */
@@ -30,8 +31,18 @@ import { fileURLToPath } from 'node:url';
 export const AGENTS_CAP_BYTES = 24_000;
 /** The digest every non-`AGENTS.md` primer embeds. */
 export const DIGEST_CAP_BYTES = 2_500;
-/** Windsurf's tightest per-file cap; every digest + delta primer must fit. */
+/** Windsurf's tightest per-file cap; every digest + delta primer must fit under it. */
 export const DIGEST_PRIMER_CAP_BYTES = 6_000;
+
+/**
+ * Reserve kept below that cap, for the same reason `AGENTS_HEADROOM_BYTES` holds `AGENTS.md` below
+ * 24,000 B: the cap alone fails too late. Measured over the last 40 commits, one rule edit moved
+ * `.windsurfrules` by up to 574 B, so a primer accepted at 5,900 B is one ordinary paragraph from a
+ * silent truncation; and these files have lived at the edge before — `CLAUDE.md` sat at 6,446 B and
+ * was cut by 3,305 B in a single commit when the cap finally bit. One edit plus slack is held back,
+ * so the gate speaks while the delta can still be trimmed.
+ */
+export const DIGEST_PRIMER_HEADROOM_BYTES = 1_024;
 
 export const DIGEST_PATH = 'docs/agent/CORE_DIGEST.md';
 export const READING_MAP_PATH = 'docs/agent/AGENT_READING_MAP.md';
@@ -180,8 +191,18 @@ export function renderAll(root: string): Rendered {
     }
     const out = renderPrimer(spec, digest, partTwo(source));
     files.set(spec.path, out);
-    if (spec.shape === 'digest' && byteLength(out) > DIGEST_PRIMER_CAP_BYTES) {
-      problems.push(`${spec.path} renders to ${fmt(byteLength(out))} B, over the ${fmt(DIGEST_PRIMER_CAP_BYTES)} B digest-primer cap`);
+    if (spec.shape === 'digest') {
+      const bytes = byteLength(out);
+      if (bytes > DIGEST_PRIMER_CAP_BYTES) {
+        problems.push(
+          `${spec.path} renders to ${fmt(bytes)} B, over the ${fmt(DIGEST_PRIMER_CAP_BYTES)} B digest-primer cap — move detail into docs/ behind a pointer`
+        );
+      } else if (bytes > DIGEST_PRIMER_CAP_BYTES - DIGEST_PRIMER_HEADROOM_BYTES) {
+        const left = DIGEST_PRIMER_CAP_BYTES - bytes;
+        problems.push(
+          `${spec.path} renders to ${fmt(bytes)} B, inside the last ${fmt(DIGEST_PRIMER_HEADROOM_BYTES)} B of the ${fmt(DIGEST_PRIMER_CAP_BYTES)} B digest-primer cap (${fmt(left)} B left) — trim the delta in docs/agent/platforms/${spec.source}.md before the next rule edit breaches the cap`
+        );
+      }
     }
   }
 
