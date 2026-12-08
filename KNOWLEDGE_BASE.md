@@ -113,14 +113,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 600 TypeScript/TSX/CSS files, 217,646 lines.
+- **Source files:** 601 TypeScript/TSX/CSS files, 217,810 lines.
 - **Tests:** 493 test files, 123,594 lines, run by Vitest.
-- **Module split:** 600 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 529 content-specific modules.
+- **Module split:** 601 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 530 content-specific modules.
 - **npm scripts:** 83 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 249 | 89,618 |
+| `src/components/` | 250 | 89,782 |
 | `src/domain/` | 131 | 63,046 |
 | `src/storage/` | 37 | 19,912 |
 | `src/hooks/` | 65 | 17,758 |
@@ -148,9 +148,9 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Storage adapters (`src/storage/`) | 37 | 6.2% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
 | State hooks (`src/hooks/`) | 65 | 10.8% |
-| UI screens (`src/components/`) | 249 | 41.5% |
+| UI screens (`src/components/`) | 250 | 41.6% |
 | Root entry & styles (`src/`) | 4 | 0.7% |
-| **Total** | 600 | 100% |
+| **Total** | 601 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
