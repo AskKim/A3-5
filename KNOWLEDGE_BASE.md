@@ -113,9 +113,9 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 599 TypeScript/TSX/CSS files, 217,403 lines.
+- **Source files:** 600 TypeScript/TSX/CSS files, 217,646 lines.
 - **Tests:** 491 test files, 123,371 lines, run by Vitest.
-- **Module split:** 599 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 528 content-specific modules.
+- **Module split:** 600 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 529 content-specific modules.
 - **npm scripts:** 83 declared in `package.json`.
 
 | Layer | Files | Lines |
@@ -125,7 +125,7 @@ claim to be current.
 | `src/storage/` | 37 | 19,912 |
 | `src/hooks/` | 65 | 17,758 |
 | `src/engine/` | 37 | 12,127 |
-| `src/app/` | 41 | 4,988 |
+| `src/app/` | 42 | 5,231 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,561 |
@@ -143,14 +143,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 37 | 6.2% |
 | Non-content features (`src/features/`) | 22 | 3.7% |
 | Reusable utilities (`src/utils/`) | 12 | 2.0% |
-| Domain engines (`src/domain/`) | 131 | 21.9% |
-| App composition (`src/app/`) | 41 | 6.8% |
+| Domain engines (`src/domain/`) | 131 | 21.8% |
+| App composition (`src/app/`) | 42 | 7.0% |
 | Storage adapters (`src/storage/`) | 37 | 6.2% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
-| State hooks (`src/hooks/`) | 65 | 10.9% |
-| UI screens (`src/components/`) | 249 | 41.6% |
+| State hooks (`src/hooks/`) | 65 | 10.8% |
+| UI screens (`src/components/`) | 249 | 41.5% |
 | Root entry & styles (`src/`) | 4 | 0.7% |
-| **Total** | 599 | 100% |
+| **Total** | 600 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
