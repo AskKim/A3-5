@@ -60,12 +60,12 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Initialize CodeQL for ${{ matrix.language }}
-        uses: github/codeql-action/init@v3
+        uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
 
       - name: Analyze ${{ matrix.language }}
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@v4
         with:
           category: "/language:${{ matrix.language }}"
 
@@ -91,7 +91,7 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
 
       - name: Initialize CodeQL for java-kotlin
-        uses: github/codeql-action/init@v3
+        uses: github/codeql-action/init@v4
         with:
           languages: java-kotlin
           build-mode: manual
@@ -117,6 +117,6 @@ jobs:
           "$WRAPPER_DIR/gradlew" -p "$WRAPPER_DIR" "$WRAPPER_BUILD_TASK" --no-daemon --max-workers=2
 
       - name: Analyze java-kotlin
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@v4
         with:
           category: "/language:java-kotlin"
