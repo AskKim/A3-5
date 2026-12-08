@@ -253,7 +253,12 @@ export function SpeciesMigrationModal({
               )}
 
               {showFullAnimalList ? (
-                <div className="max-h-40 overflow-y-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2 space-y-1 text-[11px]">
+                <div
+                  role="region"
+                  tabIndex={0}
+                  aria-label="All animals included in this migration"
+                  className="max-h-40 overflow-y-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2 space-y-1 text-[11px]"
+                >
                   {animalsToMove.map((a) => (
                     <div key={a.id} className="flex items-center justify-between gap-2">
                       <span className="truncate font-medium text-[var(--workspace-ink)]">
@@ -529,7 +534,12 @@ export function SpeciesMigrationModal({
                     <div className="font-medium text-[var(--workspace-muted)]">
                       Animals included in this migration ({animalsToMove.length}):
                     </div>
-                    <div className="max-h-36 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-2.5 space-y-1 text-[11px]">
+                    <div
+                      role="region"
+                      tabIndex={0}
+                      aria-label="Animals included in this migration"
+                      className="max-h-36 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-2.5 space-y-1 text-[11px]"
+                    >
                       {animalsToMove.map((a) => (
                         <div key={a.id} className="flex items-center justify-between gap-2">
                           <span className="truncate font-medium text-[var(--workspace-ink)]">

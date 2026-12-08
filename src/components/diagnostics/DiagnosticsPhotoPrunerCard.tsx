@@ -186,7 +186,12 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                   <div className="px-3 py-1.5 border-b border-[var(--workspace-border)] text-[11px] font-semibold text-[var(--workspace-muted)]">
                     Per-Species Photo Breakdown
                   </div>
-                  <div className="divide-y divide-[var(--workspace-border)] max-h-40 overflow-y-auto text-[11px]">
+                  <div
+                    role="region"
+                    tabIndex={0}
+                    aria-label="Per-species photo breakdown"
+                    className="divide-y divide-[var(--workspace-border)] max-h-40 overflow-y-auto text-[11px]"
+                  >
                     {photoFootprint.speciesBreakdown.map((sp) => (
                       <div
                         key={sp.species}

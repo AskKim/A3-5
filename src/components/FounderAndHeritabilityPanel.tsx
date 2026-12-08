@@ -146,7 +146,12 @@ export function FounderAndHeritabilityPanel({
 
     return (
       <div className="space-y-3">
-        <div className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3 overflow-x-auto">
+        <div
+          role="region"
+          tabIndex={0}
+          aria-label="Birth-year cohort trend chart, scrolls sideways"
+          className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3 overflow-x-auto"
+        >
           <svg
             viewBox={`0 0 ${width} ${height}`}
             role="img"
@@ -264,7 +269,12 @@ export function FounderAndHeritabilityPanel({
           </div>
         </div>
 
-        <div className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl">
+        <div
+          role="region"
+          tabIndex={0}
+          aria-label="Founder weight and COI chart data table"
+          className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl"
+        >
           <table aria-label="Founder weight and COI chart data" className="w-full text-left text-xs">
             <thead className="bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]">
               <tr>

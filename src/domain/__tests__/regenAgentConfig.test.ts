@@ -20,7 +20,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   AGENTS_CAP_BYTES,
   AGENT_PRIMERS,
+  DIGEST_CAP_BYTES,
+  DIGEST_HEADROOM_BYTES,
   DIGEST_PRIMER_CAP_BYTES,
+  DIGEST_PRIMER_HEADROOM_BYTES,
   driftedFiles,
   partTwo,
   renderAll,
@@ -133,6 +136,70 @@ describe('regen:agent-config', () => {
     const { problems } = renderAll(root);
     expect(problems.join('\n')).toContain('CLAUDE.md renders to');
     expect(run(root, 'check')).toBe(1);
+  });
+
+  it('refuses a digest primer inside the reserve below its cap, and accepts one just outside it', () => {
+    expect(DIGEST_PRIMER_CAP_BYTES).toBe(6_000);
+    expect(DIGEST_PRIMER_HEADROOM_BYTES).toBe(1_024);
+    // Pad the delta so `CLAUDE.md` renders to exactly `target` bytes: partTwo keeps a newline before
+    // the filler, hence the `- 1`.
+    const grow = (root: string, target: number): void => {
+      const base = renderAll(root).files.get('CLAUDE.md') ?? '';
+      const pad = Math.max(0, target - Buffer.byteLength(base) - 1);
+      put(root, 'docs/agent/platforms/claude.md', `${platformPage('claude')}${'x'.repeat(pad)}`);
+      expect(Buffer.byteLength(renderAll(root).files.get('CLAUDE.md') ?? '')).toBe(target);
+    };
+    const inside = fixture();
+    grow(inside, DIGEST_PRIMER_CAP_BYTES - DIGEST_PRIMER_HEADROOM_BYTES + 1);
+    const insideProblems = renderAll(inside).problems.join('\n');
+    expect(insideProblems).toContain('inside the last 1,024 B');
+    expect(insideProblems).toContain('1,023 B left');
+    expect(run(inside, 'check')).toBe(1);
+
+    const outside = fixture();
+    grow(outside, DIGEST_PRIMER_CAP_BYTES - DIGEST_PRIMER_HEADROOM_BYTES);
+    expect(renderAll(outside).problems).toEqual([]);
+  });
+
+  it('refuses a core digest inside the reserve below its budget, and accepts one just outside it', () => {
+    expect(DIGEST_CAP_BYTES).toBe(2_500);
+    expect(DIGEST_HEADROOM_BYTES).toBe(200);
+    // The digest is measured as written, so padding it to the target is exact.
+    const grow = (root: string, target: number): void => {
+      const pad = Math.max(0, target - Buffer.byteLength(DIGEST));
+      put(root, 'docs/agent/CORE_DIGEST.md', `${DIGEST}${'x'.repeat(pad)}`);
+      expect(Buffer.byteLength(read(root, 'docs/agent/CORE_DIGEST.md'))).toBe(target);
+    };
+    const inside = fixture();
+    grow(inside, DIGEST_CAP_BYTES - DIGEST_HEADROOM_BYTES + 1);
+    const insideProblems = renderAll(inside).problems.join('\n');
+    expect(insideProblems).toContain('inside the last 200 B');
+    expect(insideProblems).toContain('199 B left');
+    expect(run(inside, 'check')).toBe(1);
+
+    const outside = fixture();
+    grow(outside, DIGEST_CAP_BYTES - DIGEST_HEADROOM_BYTES);
+    expect(renderAll(outside).problems).toEqual([]);
+  });
+
+  it('re-measures the skip-table figures from the ledgers on disk', () => {
+    const root = fixture();
+    put(root, 'MODULES.md', 'm'.repeat(70_000));
+    put(root, 'EXTRACTION_INVENTORY.md', 'e'.repeat(101_000));
+    put(root, 'KNOWLEDGE_BASE.md', 'k'.repeat(124_000));
+    put(
+      root,
+      'docs/agent/AGENT_READING_MAP.md',
+      `${MAP}\n| \`MODULES.md\` | 1 | \`npm run list:modules\` |\n| \`EXTRACTION_INVENTORY.md\` | 2 | grep it |\n| \`KNOWLEDGE_BASE.md\` | 3 | \`rg\` it |\n`
+    );
+    // The stale figures are what check mode refuses before any render is written.
+    expect(run(root, 'check')).toBe(1);
+    const map = renderAll(root).files.get('docs/agent/AGENT_READING_MAP.md') ?? '';
+    expect(map).toContain('| `MODULES.md` | 70,000 | `npm run list:modules` |');
+    expect(map).toContain('| `EXTRACTION_INVENTORY.md` | 101,000 | grep it |');
+    expect(map).toContain('| `KNOWLEDGE_BASE.md` | 124,000 | `rg` it |');
+    run(root, 'write');
+    expect(run(root, 'check')).toBe(0);
   });
 
   it('rewrites the byte table between the markers and nothing around them', () => {

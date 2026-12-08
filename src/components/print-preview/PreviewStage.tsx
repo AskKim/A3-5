@@ -26,6 +26,9 @@ export function PreviewStage(props: PreviewStageProps) {
   return (
         <div
           ref={viewportRef}
+          role="region"
+          tabIndex={0}
+          aria-label={`${title} preview page, scrolls to the rest of the sheet`}
           style={{
             touchAction: 'pan-x pan-y',
             overscrollBehavior: 'contain',

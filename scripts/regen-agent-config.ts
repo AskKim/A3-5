@@ -16,13 +16,15 @@
  *     auto-loads `AGENTS.md`, so the file is a canonical pointer plus the platform delta only;
  *   - digest + delta (`CLAUDE.md`, Copilot, Windsurf, Cline, both Roo files): the platform does not
  *     load `AGENTS.md`, so the file is a pointer, `docs/agent/CORE_DIGEST.md` and the delta, and must
- *     stay within `DIGEST_PRIMER_CAP_BYTES` (Windsurf's tightest cap).
+ *     stay below `DIGEST_PRIMER_CAP_BYTES` (Windsurf's tightest cap) by its reserve.
  * A delta or digest page writes its `.md` links the way GitHub resolves them from its own folder; a
  * primer sits at a different depth (`GEMINI.md` at the root, `.roo/rules/project.md` two down), so
  * `relink` resolves every embedded link against the source folder and re-expresses it against the
  * primer's. Source pages link correctly on GitHub, primers link correctly where they are read.
  * It also rewrites the byte table between `<!-- BEGIN:AGENT_SIZES -->` and `<!-- END:AGENT_SIZES -->`
- * in `docs/agent/AGENT_READING_MAP.md`, and fails when `AGENTS.md` exceeds 24,000 B.
+ * in `docs/agent/AGENT_READING_MAP.md`, re-measures that page's skip-table figures for the three
+ * generated ledgers, and fails when `AGENTS.md` exceeds 24,000 B, the core digest enters the reserve
+ * under its own budget, or a digest primer enters the reserve under its cap.
  *
  * `verify:agent-config` imports `renderAll` to prove each primer is exactly what this renders.
  */
@@ -34,13 +36,40 @@ import { fileURLToPath } from 'node:url';
 export const AGENTS_CAP_BYTES = 24_000;
 /** The digest every non-`AGENTS.md` primer embeds. */
 export const DIGEST_CAP_BYTES = 2_500;
-/** Windsurf's tightest per-file cap; every digest + delta primer must fit. */
+
+/**
+ * Reserve kept below that budget, for the same reason the primers hold one below 6,000 B: the cap
+ * alone fails too late. This file has already lived at the edge — it was created at 2,474 B and pushed
+ * to 2,494 B, 6 B under the cap, then had to be cut 266 B over three commits. It grows one bullet at a
+ * time, and its ten bullets run 90-511 B with a median near 200 B, so one median bullet is held back:
+ * at 2,228 B the file keeps 72 B of usable room, and the gate speaks on the next bullet while a
+ * bullet can still be trimmed.
+ */
+export const DIGEST_HEADROOM_BYTES = 200;
+/** Windsurf's tightest per-file cap; every digest + delta primer must fit under it. */
 export const DIGEST_PRIMER_CAP_BYTES = 6_000;
+
+/**
+ * Reserve kept below that cap, for the same reason `AGENTS_HEADROOM_BYTES` holds `AGENTS.md` below
+ * 24,000 B: the cap alone fails too late. Measured over the last 40 commits, one rule edit moved
+ * `.windsurfrules` by up to 574 B, so a primer accepted at 5,900 B is one ordinary paragraph from a
+ * silent truncation; and these files have lived at the edge before — `CLAUDE.md` sat at 6,446 B and
+ * was cut by 3,305 B in a single commit when the cap finally bit. One edit plus slack is held back,
+ * so the gate speaks while the delta can still be trimmed.
+ */
+export const DIGEST_PRIMER_HEADROOM_BYTES = 1_024;
 
 export const DIGEST_PATH = 'docs/agent/CORE_DIGEST.md';
 export const READING_MAP_PATH = 'docs/agent/AGENT_READING_MAP.md';
 export const SIZES_BEGIN = '<!-- BEGIN:AGENT_SIZES -->';
 export const SIZES_END = '<!-- END:AGENT_SIZES -->';
+
+/**
+ * The reading map's skip table budgets these three renders by their byte size. `post-git-merge.sh`
+ * rebuilds all three, so their figures are the first thing a merge moves; the render measures them in
+ * the same pass instead of leaving every landing to patch them by hand after the gate refused it.
+ */
+export const SKIP_TABLE_LEDGERS = ['MODULES.md', 'EXTRACTION_INVENTORY.md', 'KNOWLEDGE_BASE.md'] as const;
 
 export interface PrimerSpec {
   /** Repo-relative path of the generated file. */
@@ -142,13 +171,33 @@ const readText = (root: string, rel: string): string | undefined => {
   }
 };
 
+/** Measured bytes of `rel`: the render this pass wrote when there is one, else the file on disk. */
+function measuredSize(root: string, files: Map<string, string>, rel: string): number | undefined {
+  const rendered = files.get(rel);
+  if (rendered !== undefined) return byteLength(rendered);
+  const text = readText(root, rel);
+  return text === undefined ? undefined : byteLength(text);
+}
+
+/**
+ * Re-measure the skip table's ledger figures. Each row the page already carries (`| \`MODULES.md\` |
+ * 70,570 | …`) keeps its prose and gets the measured byte count, so the merge hook's rebuild of those
+ * renders lands with a true map. A row the page does not carry, or a ledger not in the tree, is left
+ * alone for `verify:agent-config` to report rather than invented here.
+ */
+export function rewriteSkipRows(map: string, root: string, files: Map<string, string>): string {
+  let out = map;
+  for (const ledger of SKIP_TABLE_LEDGERS) {
+    const bytes = measuredSize(root, files, ledger);
+    if (bytes === undefined) continue;
+    const escaped = ledger.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    out = out.replace(new RegExp(`^(\\| \`${escaped}\` \\| )\\d[\\d,]*( \\|)`, 'm'), `$1${fmt(bytes)}$2`);
+  }
+  return out;
+}
+
 function sizesBlock(root: string, files: Map<string, string>): string {
-  const size = (rel: string): number => {
-    const rendered = files.get(rel);
-    if (rendered !== undefined) return byteLength(rendered);
-    const text = readText(root, rel);
-    return text === undefined ? 0 : byteLength(text);
-  };
+  const size = (rel: string): number => measuredSize(root, files, rel) ?? 0;
   const agents = size('AGENTS.md');
   const gemini = size('GEMINI.md');
   const master = size('prompts/master_system_prompt.md');
@@ -190,6 +239,11 @@ export function renderAll(root: string): Rendered {
   if (digestSource === undefined) problems.push(`${DIGEST_PATH} is missing`);
   else if (byteLength(digestSource) > DIGEST_CAP_BYTES) {
     problems.push(`${DIGEST_PATH} is ${fmt(byteLength(digestSource))} B, over its ${fmt(DIGEST_CAP_BYTES)} B budget`);
+  } else if (byteLength(digestSource) > DIGEST_CAP_BYTES - DIGEST_HEADROOM_BYTES) {
+    const left = DIGEST_CAP_BYTES - byteLength(digestSource);
+    problems.push(
+      `${DIGEST_PATH} is ${fmt(byteLength(digestSource))} B, inside the last ${fmt(DIGEST_HEADROOM_BYTES)} B of its ${fmt(DIGEST_CAP_BYTES)} B budget (${fmt(left)} B left) — trim a bullet in ${DIGEST_PATH} before the next rule edit breaches the cap`
+    );
   }
   const digest = partTwo(digestSource ?? '');
 
@@ -206,8 +260,18 @@ export function renderAll(root: string): Rendered {
       relink(partTwo(source), 'docs/agent/platforms', primerDir)
     );
     files.set(spec.path, out);
-    if (spec.shape === 'digest' && byteLength(out) > DIGEST_PRIMER_CAP_BYTES) {
-      problems.push(`${spec.path} renders to ${fmt(byteLength(out))} B, over the ${fmt(DIGEST_PRIMER_CAP_BYTES)} B digest-primer cap`);
+    if (spec.shape === 'digest') {
+      const bytes = byteLength(out);
+      if (bytes > DIGEST_PRIMER_CAP_BYTES) {
+        problems.push(
+          `${spec.path} renders to ${fmt(bytes)} B, over the ${fmt(DIGEST_PRIMER_CAP_BYTES)} B digest-primer cap — move detail into docs/ behind a pointer`
+        );
+      } else if (bytes > DIGEST_PRIMER_CAP_BYTES - DIGEST_PRIMER_HEADROOM_BYTES) {
+        const left = DIGEST_PRIMER_CAP_BYTES - bytes;
+        problems.push(
+          `${spec.path} renders to ${fmt(bytes)} B, inside the last ${fmt(DIGEST_PRIMER_HEADROOM_BYTES)} B of the ${fmt(DIGEST_PRIMER_CAP_BYTES)} B digest-primer cap (${fmt(left)} B left) — trim the delta in docs/agent/platforms/${spec.source}.md before the next rule edit breaches the cap`
+        );
+      }
     }
   }
 
@@ -220,7 +284,11 @@ export function renderAll(root: string): Rendered {
     } else {
       files.set(
         READING_MAP_PATH,
-        `${map.slice(0, begin + SIZES_BEGIN.length)}\n${sizesBlock(root, files)}\n${map.slice(end)}`
+        rewriteSkipRows(
+          `${map.slice(0, begin + SIZES_BEGIN.length)}\n${sizesBlock(root, files)}\n${map.slice(end)}`,
+          root,
+          files
+        )
       );
     }
   }

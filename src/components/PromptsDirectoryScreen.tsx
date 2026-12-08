@@ -255,7 +255,12 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
         </p>
 
         {isExpanded && typeof entry.rawContent === 'string' && (
-          <pre className="mt-2 p-3.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-mono text-[var(--workspace-ink)] overflow-x-auto max-h-96 overflow-y-auto whitespace-pre-wrap break-words leading-relaxed">
+          <pre
+            role="region"
+            tabIndex={0}
+            aria-label="Prompt file content"
+            className="mt-2 p-3.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-mono text-[var(--workspace-ink)] overflow-x-auto max-h-96 overflow-y-auto whitespace-pre-wrap break-words leading-relaxed"
+          >
             {entry.rawContent}
           </pre>
         )}

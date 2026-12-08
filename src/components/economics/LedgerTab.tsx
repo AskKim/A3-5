@@ -557,7 +557,12 @@ export function LedgerTab({
             No breeding / litter records found for this species and date window yet.
           </p>
         ) : (
-          <div className="overflow-x-auto">
+          <div
+            role="region"
+            tabIndex={0}
+            aria-label="Litter margin breakdown table"
+            className="overflow-x-auto"
+          >
             <table aria-label="Litter margin breakdown" className="w-full text-xs border-collapse">
               <thead>
                 <tr className="border-b border-[var(--workspace-border)] text-left text-[11px] uppercase text-[var(--workspace-muted)]">
@@ -614,7 +619,12 @@ export function LedgerTab({
           No individual animals have financial revenue or expenses in this window yet.
         </p>
       ) : (
-        <div className="overflow-x-auto">
+        <div
+          role="region"
+          tabIndex={0}
+          aria-label="Animal margin breakdown table"
+          className="overflow-x-auto"
+        >
           <table aria-label="Animal margin breakdown" className="w-full text-xs border-collapse">
             <thead>
               <tr className="border-b border-[var(--workspace-border)] text-left text-[11px] uppercase text-[var(--workspace-muted)]">
