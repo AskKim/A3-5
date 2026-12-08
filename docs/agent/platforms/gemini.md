@@ -15,8 +15,7 @@ Read [`docs/agent/HANDOFF_PROTOCOL.md`](./docs/agent/HANDOFF_PROTOCOL.md) before
 - **Closing status lines:** Put a blank line before each of `Verified:`, `Landed:`, and `Need from you:` so each renders on its own line instead of wrapping into one paragraph.
 
 ## Canonical Repository Home
-- `https://github.com/AskKim/Pedigree` is the permanent home of this codebase. A branch of it is the only expected variant; a copy running anywhere else (another repo, a fork, an AI Studio import, an agent sandbox) is a **development copy** — its branch, workflow failures and missing Pages site say nothing about the home repo.
-- This weakens only in part once the shared framework (`@engine/*`, `@features/*`) is split into its own repository; this app's home stays `AskKim/Pedigree`.
+- Home repo, **development copy** rule and the framework-split caveat: `AGENTS.md` §1 *Canonical Repository Home*.
 
 ## Live Hosting: Never Without A Request
 - `release` — and any other branch a live Pages site, app-store build or installer actually serves — is live infrastructure in active use, possibly in a different repo or dev copy. Never push to it, rebase it, force-push it, port fixes into it, or delete it.
