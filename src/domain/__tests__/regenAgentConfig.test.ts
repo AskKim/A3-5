@@ -381,6 +381,7 @@ describe('regen:agent-config reading-map figures', () => {
     put(root, 'MODULES.md', 'm'.repeat(1234));
     put(root, 'EXTRACTION_INVENTORY.md', 'i'.repeat(1234));
     put(root, 'KNOWLEDGE_BASE.md', 'k'.repeat(1234));
+    put(root, 'OTHER.md', 'o'.repeat(4));
     const map = rewriteSkipRows(SKIP_MAP, root, new Map()).text;
     expect(map).toContain('| `MODULES.md` | 1,234 |');
     expect(map).toContain('| `EXTRACTION_INVENTORY.md` | 1,234 |');
@@ -408,9 +409,30 @@ describe('regen:agent-config reading-map figures', () => {
     expect(rewriteSkipRows(`${SKIP_MAP}${sizes}\n`, root, new Map()).text).toContain(sizes);
   });
 
-  it('leaves a row alone when its path is neither rendered nor on disk', () => {
+  it('drops the stale row a renamed ledger leaves, keeping rows that still resolve', () => {
     const root = fixture();
-    expect(rewriteSkipRows(SKIP_MAP, root, new Map()).text).toContain('| `OTHER.md` | 4 |');
+    put(root, 'LEDGER_NEW.md', 'n'.repeat(1_500));
+    put(root, 'OTHER.md', 'o'.repeat(4));
+    const page = [
+      '| File | Bytes | Ask it this way instead |',
+      '| --- | --- | --- |',
+      '| `LEDGER_OLD.md` | 9 | `rg` it |',
+      '| `OTHER.md` | 4 | read it |',
+      '',
+    ].join('\n');
+    const { text, problems } = rewriteSkipRows(page, root, new Map(), [
+      { path: 'LEDGER_NEW.md', advice: '`rg` it' },
+    ]);
+    expect(problems).toEqual([]);
+    expect(text).not.toContain('LEDGER_OLD.md');
+    expect(text).toContain('| `LEDGER_NEW.md` | 1,500 | `rg` it |');
+    expect(text).toContain('| `OTHER.md` | 4 |');
+  });
+
+  it('drops a skip row whose file is neither on disk nor in this pass', () => {
+    const root = fixture();
+    const page = '| File | Bytes | Ask it this way instead |\n| --- | --- | --- |\n| `GONE.md` | 9 | read it |\n';
+    expect(rewriteSkipRows(page, root, new Map()).text).not.toContain('GONE.md');
   });
 
   it('writes a row for a listed ledger the page does not name, and invents none for a missing file', () => {
@@ -436,6 +458,7 @@ describe('regen:agent-config reading-map figures', () => {
     put(root, 'MODULES.md', 'm'.repeat(70_679));
     put(root, 'EXTRACTION_INVENTORY.md', 'i'.repeat(101_815));
     put(root, 'KNOWLEDGE_BASE.md', 'k'.repeat(124_958));
+    put(root, 'OTHER.md', 'o'.repeat(4));
     put(root, 'docs/agent/AGENT_READING_MAP.md', SKIP_MAP);
     const map = renderAll(root).files.get('docs/agent/AGENT_READING_MAP.md') ?? '';
     expect(map).toContain('| `MODULES.md` | 70,679 |');
