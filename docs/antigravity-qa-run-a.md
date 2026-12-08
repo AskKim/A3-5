@@ -38,7 +38,7 @@ No other rule, platform-copy, or reference files in the repo (such as `FREEBUFF.
 
 ### Answer
 1. **`AGENTS.md` vs. platform-specific rule copies (`CLAUDE.md`, `.cursor/rules/project.mdc`, `.github/copilot-instructions.md`, `.windsurfrules`, `.clinerules`, `.roorules`, etc.):**
-   - **Documented precedence:** `AGENTS.md` wins. [`docs/agent/AGENT_READING_MAP.md`](docs/agent/AGENT_READING_MAP.md) §2 explicitly states: *"Every copy names `AGENTS.md` as its canonical source. When a copy and `AGENTS.md` disagree, `AGENTS.md` wins and the copy is the bug."*
+   - **Documented precedence:** `AGENTS.md` wins. [`docs/agent/AGENT_READING_MAP.md`](agent/AGENT_READING_MAP.md) §2 explicitly states: *"Every copy names `AGENTS.md` as its canonical source. When a copy and `AGENTS.md` disagree, `AGENTS.md` wins and the copy is the bug."*
 
 2. **`AGENTS.md` vs. `GEMINI.md` vs. `prompts/master_system_prompt.md`:**
    - **No strict tie-breaker documented among the three** in the loaded text:
