@@ -5,12 +5,12 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 607
+- **Total Non-Test Source Modules:** 608
 - **Reusable Framework (non-content-specific):** 73 (12.0%)
   - Engine Foundation (`src/engine/`): 39
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 534 (88.0%)
+- **Content-Specific Modules:** 535 (88.0%)
   - Domain Engines (`src/domain/`): 133
   - App Composition & Configs (`src/app/`): 42
   - Storage Adapters & Workers (`src/storage/`): 39
@@ -124,7 +124,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (534)
+## 2. Content-Specific Modules (535)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (133)
 
