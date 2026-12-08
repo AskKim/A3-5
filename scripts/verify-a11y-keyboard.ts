@@ -28,6 +28,10 @@
  * with neither is a dead end for a keyboard on the browsers this app supports, which do not focus
  * scroll containers on their own.
  *
+ * A box that does opt itself into the Tab order with `tabIndex` also has to say what it is: without
+ * `aria-label` or `aria-labelledby` the focus stop announces an unnamed region, which is worse than
+ * no stop at all. Only `tabIndex` triggers that half — a composite role keeps its own rule.
+ *
  * A scroll box whose own markup ends before its closing tag (self-closing, or a fragment it cannot
  * follow) is skipped rather than failed, so the gate never invents a problem it cannot read.
  *
@@ -147,10 +151,22 @@ export function overflowContainerProblems(sources: SourceFile[]): string[] {
       }
       const line = text.slice(0, start).split('\n').length;
       const key = `${file}:${line}`;
-      const reachable = /\btabIndex=|\btabindex=/.test(tag);
+      // `tabIndex={undefined}` is the explicit "stay out of the Tab order" form, not a focus stop.
+      const reachable =
+        /\btabIndex=|\btabindex=/.test(tag) && !/\btabIndex=\{(?:undefined|null)\}/.test(tag);
+      // A component can forward the camelCase prop (`ariaLabel`, `ariaLabelledBy`) to the attribute.
+      const named = /\baria-label(?:ledby)?=|\bariaLabel(?:ledBy)?=/.test(tag);
       const role = /role="([a-z]+)"/.exec(tag)?.[1];
       const ownsFocus = role !== undefined && COMPOSITE_ROLES.has(role);
       const emptyBox = /\/\s*>$/.test(tag);
+      if (reachable && !named && !reported.has(key)) {
+        reported.add(key);
+        problems.push(
+          `${file}:${line}: focusable scroll container has no accessible name — add aria-label or aria-labelledby`
+        );
+        match = OVERFLOW_CLASS.exec(text);
+        continue;
+      }
       if (!reachable && !ownsFocus && !emptyBox && !reported.has(key)) {
         const close = elementEnd(text, start, end);
         const body = close === null ? null : text.slice(end, close);
@@ -234,6 +250,6 @@ if (invokedDirectly) {
     process.exit(1);
   }
   console.log(
-    `verify:a11y-keyboard: ${sources.length} source files, every windowed scroller named and keyboard reachable, every scroll box either focusable or holding something focusable.`
+    `verify:a11y-keyboard: ${sources.length} source files, every windowed scroller named and keyboard reachable, every other scroll box either named and focusable or holding something focusable.`
   );
 }
