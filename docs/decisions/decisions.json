@@ -871,8 +871,8 @@
     {
       "id": "2026-12-08-windowed-scrollers-keyboard-reachable",
       "decidedOn": "2026-12-08",
-      "decision": "Every useVirtualWindow scroll container is a labelled region a keyboard can focus (role=\"region\" + tabIndex={0}), the windowed reports table states aria-rowcount with a per-row aria-rowindex that counts the sticky header row, and every other scroll box in src/ either takes focus itself or holds something focusable.",
-      "why": "Rows outside the virtual window are absent from the DOM, so Tab stopped at the edge of the drawn set and a screen reader had no total; the same happens in a scroll box of plain text on the supported browser floor, which does not focus scroll containers on its own. verify:a11y-keyboard keeps both halves of the contract.",
+      "decision": "Every useVirtualWindow scroll container is a labelled region a keyboard can focus (role=\"region\" + tabIndex={0}), the windowed reports table states aria-rowcount with a per-row aria-rowindex that counts the sticky header row, and every other scroll box in src/ either takes focus itself or holds something focusable, with a box that opts into the Tab order through tabIndex carrying an aria-label or aria-labelledby.",
+      "why": "Rows outside the virtual window are absent from the DOM, so Tab stopped at the edge of the drawn set and a screen reader had no total; the same happens in a scroll box of plain text on the supported browser floor, which does not focus scroll containers on its own, and a focus stop with no name announces nothing useful. verify:a11y-keyboard keeps all of the contract.",
       "level": "gated",
       "status": "active",
       "where": "scripts/verify-a11y-keyboard.ts",
