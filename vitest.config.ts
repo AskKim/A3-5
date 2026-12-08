@@ -32,13 +32,16 @@ if (areaName && !COVERAGE_AREAS.some((area) => area === areaName)) {
 
 const SKIP_DIRS = new Set(['import', 'old', 'android-wrapper', 'node_modules']);
 const JSDOM_ENV_RE = /@vitest-environment\s+jsdom/;
+const JSDOM_SETUP = path.resolve(import.meta.dirname, 'vitest.setup.jsdom.ts');
 const NEEDS_ISOLATION_RE =
-  /\bvi\.(mock|doMock|resetModules|stubGlobal|stubEnv|useFakeTimers)\s*\(|fake-indexeddb|Object\.defineProperty\(\s*(?:globalThis|window|navigator|document|URL)\b/;
+  /\bvi\.(mock|doMock|resetModules|stubGlobal|stubEnv)\s*\(|fake-indexeddb|Object\.defineProperty\(\s*(?:globalThis|window|navigator|document|URL)\b/;
 
 /**
  * Partitions test suites into four projects by DOM environment (`node` vs `jsdom`) and module-state
  * isolation (`isolate: false` vs `isolate: true`) so pure/clean files reuse one worker environment
- * while suites that mock modules, replace globals, fake timers or load `fake-indexeddb` stay isolated.
+ * while suites that mock modules, replace globals or load `fake-indexeddb` stay isolated. Fake
+ * timers are not on that list: `vi.useFakeTimers()` is undone by `vi.useRealTimers()` and by the
+ * per-file DOM reset in `vitest.setup.jsdom.ts`, so isolating the whole file bought nothing.
  */
 function partitionTestProjects(scanRoot: string): TestProjectConfiguration[] {
   const rootDir = import.meta.dirname;
@@ -93,6 +96,9 @@ function partitionTestProjects(scanRoot: string): TestProjectConfiguration[] {
         environment: candidate.environment,
         isolate: candidate.isolate,
         include: candidate.include,
+        // Shared jsdom workers reuse one document, so one file's leftover markup is the next
+        // file's stray element; this resets it after every test (see vitest.setup.jsdom.ts).
+        ...(candidate.environment === 'jsdom' ? { setupFiles: [JSDOM_SETUP] } : {}),
       },
     }));
 }
@@ -113,9 +119,13 @@ const config = defineConfig({
     testTimeout: 15000,
     // Root default stays isolated; clean suites opt into `isolate: false` inside `projects:` below.
     isolate: true,
-    // Keep 2 workers on 2-core VMs, allow all 4 cores on 4-core CI runners, and cap at 4 so a
-    // many-core host never spawns excess jsdom workers and swaps. Default forks pool stays.
-    maxWorkers: Math.min(4, Math.max(2, availableParallelism())),
+    // Keep 2 workers on a 2-core VM, use every core a 4-core runner has, and cap at 8 so a
+    // many-core host never spawns excess jsdom workers and swaps. The measured floor is the core
+    // count, not 2: the 2026-12-08 baseline (availableParallelism() = 4, 275.0 s wall against a
+    // 259.0 s sum of file durations, ~0.94 effective parallelism) showed the pool size was not the
+    // thing serialising the run, and a 2-worker floor only under-used a 4-core host. Default forks
+    // pool stays.
+    maxWorkers: Math.min(8, Math.max(4, availableParallelism())),
     exclude: [...configDefaults.exclude, 'import/**', 'old/**', 'android-wrapper/**'],
     projects: partitionTestProjects(
       areaName && areaName !== 'scripts' ? path.join('src', areaName) : 'src'

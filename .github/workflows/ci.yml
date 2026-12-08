@@ -137,6 +137,7 @@ jobs:
           npm run verify:layers
           npm run verify:engine
           npm run verify:extraction
+          npm run verify:a11y-keyboard
           npm run verify:a11y-targets
           npm run verify:contrast
           npm run verify:browser-floor

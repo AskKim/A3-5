@@ -134,7 +134,7 @@ function sizesBlock(root: string, files: Map<string, string>): string {
   const rows: [string, string, number][] = [
     ['[`AGENTS.md`](../../AGENTS.md)', `Canonical rules; auto-loaded (cap ${fmt(AGENTS_CAP_BYTES)} B)`, agents],
     ['[`prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md)', 'Binding on every platform', master],
-    ['[`GEMINI.md`](../../GEMINI.md)', 'Generated delta: handoff and plan protocol', gemini],
+    ['[`GEMINI.md`](../../GEMINI.md)', 'Generated delta: handoff-protocol pointer and Gemini notes', gemini],
     ...AGENT_PRIMERS.filter((c) => c.path !== 'GEMINI.md').map((c): [string, string, number] => [
       `\`${c.path}\``,
       `${c.loadedBy}; generated ${c.shape === 'delta' ? 'delta only' : 'digest + delta'}`,

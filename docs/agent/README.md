@@ -21,8 +21,8 @@ only together with the pointer to it in the always-loaded file.
 | Page | What it holds |
 | --- | --- |
 | [`AGENT_READING_MAP.md`](./AGENT_READING_MAP.md) | Read order, per-platform file, ledgers to query instead of open, and where each rule's canonical text lives. |
-| [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) | Claim lifetimes, parent/child claims, labels, `verify:plans` and the improvement-claim pair. |
-| [`HANDOFF_PROTOCOL.md`](./HANDOFF_PROTOCOL.md) | Startup `PLANS:` check, handoff YAML schema, registry milestone, resume and clear rules. |
+| [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) | Claim lifetimes, parent/child claims, labels, `verify:plans` and why the decision ledger needs no claim pair. |
+| [`HANDOFF_PROTOCOL.md`](./HANDOFF_PROTOCOL.md) | Startup `PLANS:` check, handoff YAML schema, decision-ledger milestone, resume and clear rules. |
 | [`HIDE_MODULE.md`](./HIDE_MODULE.md) | The 4-part `hide-module` system (runtime filter, Vite screen/panel stubber, payload pruner, changelog sync) vs `hider-helper`. |
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting hard stops and the blocked-check remedy format. |
 | [`IOS_STORAGE_ROUTING.md`](./IOS_STORAGE_ROUTING.md) | WebKit eviction, the mandatory native-SQLite bridge route and desktop-shell parity. |
@@ -39,7 +39,7 @@ only together with the pointer to it in the always-loaded file.
 | [`RULE_DETAILS.md`](./RULE_DETAILS.md) | Late-biting rule detail moved out of `AGENTS.md`: coverage timing, baseline builds, budget re-records, skill publishing, landing follow-through. |
 | [`CORE_DIGEST.md`](./CORE_DIGEST.md) | The 2,500 B digest of non-negotiables that every generated primer for a platform without `AGENTS.md` auto-load embeds. |
 | [`platforms/freebuff.md`](./platforms/freebuff.md) | Freebuff-only delta: one-line verdict, five-minute shell, sandbox reset, single Cloud browser, `cloud_git`. |
-| [`platforms/gemini.md`](./platforms/gemini.md) | Gemini / AI Studio / Antigravity delta: startup check, plan claims, auto-handoff schema, resume and cleanup. |
+| [`platforms/gemini.md`](./platforms/gemini.md) | Gemini / AI Studio / Antigravity delta: the handoff-protocol pointer, live-hosting pointer, yield-turn and closing-line notes. |
 | [`platforms/claude.md`](./platforms/claude.md) | Claude Code delta, embedded after the core digest in `CLAUDE.md`. |
 | [`platforms/copilot.md`](./platforms/copilot.md) | GitHub Copilot delta, embedded after the core digest in `.github/copilot-instructions.md`. |
 | [`platforms/cursor.md`](./platforms/cursor.md) | Cursor delta, the body of `.cursor/rules/project.mdc`. |
