@@ -23,8 +23,9 @@
  * primer's. Source pages link correctly on GitHub, primers link correctly where they are read.
  * It also rewrites the byte table between `<!-- BEGIN:AGENT_SIZES -->` and `<!-- END:AGENT_SIZES -->`
  * in `docs/agent/AGENT_READING_MAP.md`, re-measures that page's skip-table figures for the three
- * generated ledgers, and fails when `AGENTS.md` exceeds 24,000 B, the core digest enters the reserve
- * under its own budget, or a digest primer enters the reserve under its cap.
+ * generated ledgers, re-measures every file size in `docs/agent/PLATFORM_RULES_FINDINGS.md` (its two
+ * tables, the totals and the route sentences), and fails when `AGENTS.md` exceeds 24,000 B, the core
+ * digest enters the reserve under its own budget, or a digest primer enters the reserve under its cap.
  *
  * `verify:agent-config` imports `renderAll` to prove each primer is exactly what this renders.
  */
@@ -70,6 +71,31 @@ export const SIZES_END = '<!-- END:AGENT_SIZES -->';
  * the same pass instead of leaving every landing to patch them by hand after the gate refused it.
  */
 export const SKIP_TABLE_LEDGERS = ['MODULES.md', 'EXTRACTION_INVENTORY.md', 'KNOWLEDGE_BASE.md'] as const;
+
+/** The survey page whose two size tables, totals and route sentences are measured, not remembered. */
+export const FINDINGS_PATH = 'docs/agent/PLATFORM_RULES_FINDINGS.md';
+
+/** The ten full-rule primers the findings table budgets; `AGENTS.md` first, then every generated one. */
+export const FINDINGS_PRIMERS = [
+  'AGENTS.md',
+  'GEMINI.md',
+  'FREEBUFF.md',
+  'CLAUDE.md',
+  '.github/copilot-instructions.md',
+  '.roorules',
+  '.roo/rules/project.md',
+  '.clinerules',
+  '.cursor/rules/project.mdc',
+  '.windsurfrules',
+] as const;
+
+/** The four path-scoped rule files the findings page counts apart from the primers. */
+export const FINDINGS_SCOPED = [
+  '.cursor/rules/engine-and-features.mdc',
+  '.github/instructions/engine-and-features.instructions.md',
+  '.cursor/rules/android-wrapper.mdc',
+  '.github/instructions/android-wrapper.instructions.md',
+] as const;
 
 export interface PrimerSpec {
   /** Repo-relative path of the generated file. */
@@ -196,6 +222,117 @@ export function rewriteSkipRows(map: string, root: string, files: Map<string, st
   return out;
 }
 
+/**
+ * Re-measure `docs/agent/PLATFORM_RULES_FINDINGS.md`. Its prose is hand-written and stays that way,
+ * but every file size it states is a measurement of this tree: the two tables' cells, the totals,
+ * the master-prompt and route figures, and the sentences that describe `AGENTS.md`'s current size.
+ * Each sentence anchor is required — when an edit moves the wording so a figure can no longer be
+ * found, this reports a problem instead of leaving a stale number behind. Dated records on the page
+ * (the restructure's before/after table, the run tables) are deliberately not matched.
+ */
+export function rewriteFindingsSizes(
+  page: string,
+  root: string,
+  files: Map<string, string>
+): { text: string; problems: string[] } {
+  const problems: string[] = [];
+  let out = page;
+  const need = (rel: string): number => {
+    const bytes = measuredSize(root, files, rel);
+    if (bytes === undefined) {
+      problems.push(`${FINDINGS_PATH} names \`${rel}\`, which is not in the tree`);
+      return 0;
+    }
+    return bytes;
+  };
+  const each = (pattern: RegExp, compute: () => string, label: string): void => {
+    if (!pattern.test(out)) {
+      problems.push(
+        `${FINDINGS_PATH} — the ${label} no longer matches, so its figure cannot be re-measured; restore the wording or drop the measurement`
+      );
+      return;
+    }
+    out = out.replace(pattern, () => compute());
+  };
+
+  const sizes = new Map<string, number>();
+  for (const rel of [...FINDINGS_PRIMERS, ...FINDINGS_SCOPED]) sizes.set(rel, need(rel));
+  const primerTotal = FINDINGS_PRIMERS.reduce((sum, rel) => sum + (sizes.get(rel) ?? 0), 0);
+  const scopedTotal = FINDINGS_SCOPED.reduce((sum, rel) => sum + (sizes.get(rel) ?? 0), 0);
+  const agents = sizes.get('AGENTS.md') ?? 0;
+  const gemini = sizes.get('GEMINI.md') ?? 0;
+  const freebuff = sizes.get('FREEBUFF.md') ?? 0;
+  const master = need('prompts/master_system_prompt.md');
+  const route = agents + gemini + master;
+  const agentsChars = (readText(root, 'AGENTS.md') ?? '').length;
+
+  for (const rel of [...FINDINGS_PRIMERS, ...FINDINGS_SCOPED]) {
+    const escaped = rel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const row = new RegExp(`^(\\| \`${escaped}\` \\| )\\d[\\d,]*( \\|)`, 'm');
+    if (!row.test(out)) {
+      problems.push(`${FINDINGS_PATH} — the size table has no row for \`${rel}\``);
+      continue;
+    }
+    out = out.replace(row, (_match, head: string, tail: string) => `${head}${fmt(sizes.get(rel) ?? 0)}${tail}`);
+  }
+
+  each(/Ten primers, \*\*[\d,]+ bytes\*\* in total\./, () => `Ten primers, **${fmt(primerTotal)} bytes** in total.`, 'ten-primer total');
+  each(
+    /counted apart\. \*\*[\d,]+ bytes\*\*, which makes \*\*[\d,]+ bytes across fourteen/,
+    () => `counted apart. **${fmt(scopedTotal)} bytes**, which makes **${fmt(primerTotal + scopedTotal)} bytes across fourteen`,
+    'path-scoped total'
+  );
+  each(
+    /\`prompts\/master_system_prompt\.md\` \([\d,]+ bytes\) is binding/,
+    () => `\`prompts/master_system_prompt.md\` (${fmt(master)} bytes) is binding`,
+    'master-prompt size'
+  );
+  each(/that prompt = \*\*[\d,]+ bytes\*\*/, () => `that prompt = **${fmt(route)} bytes**`, 'three-file route');
+  each(
+    /\`FREEBUFF\.md\` spends \*\*[\d,]+ bytes\*\*/,
+    () => `\`FREEBUFF.md\` spends **${fmt(route + freebuff)} bytes**`,
+    'Freebuff route'
+  );
+  each(
+    /restructure \`AGENTS\.md\` is \*\*[\d,]+ bytes\*\* — under both measured caps for the first time,\s+with [\d,]+ bytes of headroom on the tighter one\./,
+    () =>
+      `restructure \`AGENTS.md\` is **${fmt(agents)} bytes** — under both measured caps for the first time,\n   with ${fmt(AGENTS_CAP_BYTES - agents)} bytes of headroom on the tighter one.`,
+    'AGENTS.md current size'
+  );
+  each(
+    /file cap with [\d,]+ B to spare, and \`AGENTS\.md\` \+ \`GEMINI\.md\` = [\d,]+ B,/,
+    () => `file cap with ${fmt(AGENTS_CAP_BYTES - agents)} B to spare, and \`AGENTS.md\` + \`GEMINI.md\` = ${fmt(agents + gemini)} B,`,
+    'restructure consequence pair'
+  );
+  each(
+    /\| No — the file is [\d,]+ B, and with \`GEMINI\.md\` the pair is [\d,]+ B,/,
+    () => `| No — the file is ${fmt(agents)} B, and with \`GEMINI.md\` the pair is ${fmt(agents + gemini)} B,`,
+    'cut-today row'
+  );
+  each(
+    /\([\d,]+ B since the restructure, so this one is clear today\)/,
+    () => `(${fmt(agents)} B since the restructure, so this one is clear today)`,
+    'Freebuff 32 KiB check'
+  );
+  each(
+    /returns all [\d,]+ bytes, so a session can quote any part of it — whether the injection carried it all cannot be seen, though at [\d,]+ B against a 32 KiB default/,
+    () =>
+      `returns all ${fmt(agents)} bytes, so a session can quote any part of it — whether the injection carried it all cannot be seen, though at ${fmt(agents)} B against a 32 KiB default`,
+    'Freebuff truncation answer'
+  );
+  each(
+    /\`AGENTS\.md\` is [\d,]+ B, so the gate stays green\./,
+    () => `\`AGENTS.md\` is ${fmt(agents)} B, so the gate stays green.`,
+    'constant-move note'
+  );
+  each(
+    /\`AGENTS\.md\` is [\d,]+ bytes but [\d,]+ characters/,
+    () => `\`AGENTS.md\` is ${fmt(agents)} bytes but ${fmt(agentsChars)} characters`,
+    'byte-versus-character note'
+  );
+  return { text: out, problems };
+}
+
 function sizesBlock(root: string, files: Map<string, string>): string {
   const size = (rel: string): number => measuredSize(root, files, rel) ?? 0;
   const agents = size('AGENTS.md');
@@ -291,6 +428,13 @@ export function renderAll(root: string): Rendered {
         )
       );
     }
+  }
+
+  const findings = readText(root, FINDINGS_PATH);
+  if (findings !== undefined) {
+    const rewritten = rewriteFindingsSizes(findings, root, files);
+    problems.push(...rewritten.problems);
+    files.set(FINDINGS_PATH, rewritten.text);
   }
   return { files, problems };
 }
