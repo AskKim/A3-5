@@ -22,8 +22,8 @@
  * `relink` resolves every embedded link against the source folder and re-expresses it against the
  * primer's. Source pages link correctly on GitHub, primers link correctly where they are read.
  * It also rewrites the byte table between `<!-- BEGIN:AGENT_SIZES -->` and `<!-- END:AGENT_SIZES -->`
- * in `docs/agent/AGENT_READING_MAP.md`, re-measures that page's skip-table figures for the three
- * generated ledgers, and fails when `AGENTS.md` exceeds 24,000 B, the core digest enters the reserve
+ * in `docs/agent/AGENT_READING_MAP.md`, re-measures every skip-table figure that page carries, and
+ * fails when `AGENTS.md` exceeds 24,000 B, the core digest enters the reserve
  * under its own budget, or a digest primer enters the reserve under its cap.
  *
  * `verify:agent-config` imports `renderAll` to prove each primer is exactly what this renders.
@@ -66,8 +66,9 @@ export const SIZES_END = '<!-- END:AGENT_SIZES -->';
 
 /**
  * The reading map's skip table budgets these three renders by their byte size. `post-git-merge.sh`
- * rebuilds all three, so their figures are the first thing a merge moves; the render measures them in
- * the same pass instead of leaving every landing to patch them by hand after the gate refused it.
+ * rebuilds all three, so their figures are the first thing a merge moves; `verify:agent-config`
+ * checks exactly these rows. The render is not limited to them — `rewriteSkipRows` measures every row
+ * the page resolves, so a fourth ledger or a renamed page cannot go stale either.
  */
 export const SKIP_TABLE_LEDGERS = ['MODULES.md', 'EXTRACTION_INVENTORY.md', 'KNOWLEDGE_BASE.md'] as const;
 
@@ -180,20 +181,33 @@ function measuredSize(root: string, files: Map<string, string>, rel: string): nu
 }
 
 /**
- * Re-measure the skip table's ledger figures. Each row the page already carries (`| \`MODULES.md\` |
- * 70,570 | …`) keeps its prose and gets the measured byte count, so the merge hook's rebuild of those
- * renders lands with a true map. A row the page does not carry, or a ledger not in the tree, is left
- * alone for `verify:agent-config` to report rather than invented here.
+ * One skip-table row: a backticked path, the byte figure it budgets, then the prose telling a reader
+ * how to ask the file instead — `| \`KNOWLEDGE_BASE.md\` | 125,127 | \`rg\` it for one answer |`.
+ */
+const SKIP_TABLE_ROW = /^(\|\s*`([^`]+)`\s*\|\s*)(\d[\d,]*)(\s*\|)/;
+
+/**
+ * Re-measure every skip-table figure the page can resolve, not only the ledger names it lists today.
+ * Each row keeps its prose and gets the measured byte count from the render this pass is holding
+ * (`files`) or, for a file this run does not write, from disk — so a ledger added to the table later,
+ * or a page renamed and re-pointed, is measured by the same pass instead of going stale until a gate
+ * refuses the next landing. A row naming a path that is neither rendered nor on disk is left alone:
+ * inventing a figure would hide the broken pointer instead of leaving it to `verify:agent-config`.
+ * A sizes-table row such as `| \`FREEBUFF.md\` | Freebuff delta only | 7,279 |` has prose in the
+ * figure's column, so it never matches and its own render keeps ownership of that table.
  */
 export function rewriteSkipRows(map: string, root: string, files: Map<string, string>): string {
-  let out = map;
-  for (const ledger of SKIP_TABLE_LEDGERS) {
-    const bytes = measuredSize(root, files, ledger);
-    if (bytes === undefined) continue;
-    const escaped = ledger.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    out = out.replace(new RegExp(`^(\\| \`${escaped}\` \\| )\\d[\\d,]*( \\|)`, 'm'), `$1${fmt(bytes)}$2`);
-  }
-  return out;
+  return map
+    .split('\n')
+    .map((line) => {
+      const row = SKIP_TABLE_ROW.exec(line);
+      if (row === null) return line;
+      const [, prefix = '', rel = '', , suffix = ''] = row;
+      const bytes = measuredSize(root, files, rel);
+      if (bytes === undefined) return line;
+      return `${prefix}${fmt(bytes)}${suffix}${line.slice(row[0].length)}`;
+    })
+    .join('\n');
 }
 
 function sizesBlock(root: string, files: Map<string, string>): string {
