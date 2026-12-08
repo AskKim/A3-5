@@ -292,6 +292,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'The two shareable document cards leave the hub, the herd toolbar loses its For-Sale Catalog button, the animal page loses Showcase, and the animal editor stops offering the For Sale listing block. The formal certificate, its print/save and Share .HTM stay. The exporter section is stubbed only once every export format is hidden.',
   },
+  'cage-cards': {
+    id: 'cage-cards',
+    title: 'Cage, hutch & pen cards',
+    summary:
+      'The 4×2 thermal cage card, hutch card and pen name tag, the 8-up cage-card sheet with cut guides, and the QR cards printed from the animal page, facility board and species hub.',
+    suite: 'src/domain/__tests__/batchPrint.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'The animal page loses Cage Card, the facility board and species hub lose their QR card buttons, and batch print loses its Cage Cards layout and QR toggle; the pedigree layouts and the shared card builders stay.',
+  },
   'binder-export': {
     id: 'binder-export',
     title: 'Printable binder export',

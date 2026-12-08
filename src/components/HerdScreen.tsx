@@ -381,7 +381,10 @@ export function HerdScreen({
   } | null>(null);
   const [batchPrintSubjects, setBatchPrintSubjects] = useState<Animal[] | null>(null);
   const [batchPrintOptions, setBatchPrintOptions] = useState<BatchPrintOptions>(() =>
-    buildDefaultBatchPrintOptions(settings)
+    buildDefaultBatchPrintOptions(
+      settings,
+      isAppRouteEnabled('cage-cards') ? undefined : { layout: 'stacked_pedigrees' }
+    )
   );
   const [batchHydratedPhotos, setBatchHydratedPhotos] = useState<Record<string, string>>({});
   const [batchPhotoHydrating, setBatchPhotoHydrating] = useState(false);

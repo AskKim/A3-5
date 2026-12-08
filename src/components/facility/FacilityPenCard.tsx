@@ -28,6 +28,7 @@ import { formatHousingUnitTypeLabel } from '../../domain/facilityBoard';
 import type { FacilityPenCardModel } from '../../domain/facilityBoard';
 import type { Animal, CageLocation, FeedBatch, SpeciesProfile } from '../../domain/models';
 import type { useAsyncKeyedLock } from '../../utils/useAsyncSubmitLock';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { FacilityPenAssignment, PendingCageAssignConfirm } from './FacilityPenAssignment';
 import {
   buildEditDraftFromCage,
@@ -157,7 +158,7 @@ export function FacilityPenCard({
           </div>
 
           <div className="flex items-center gap-0.5 shrink-0">
-            {occupancy.occupants.length > 0 && (
+            {occupancy.occupants.length > 0 && isAppRouteEnabled('cage-cards') && (
               <button
                 type="button"
                 onClick={() =>
