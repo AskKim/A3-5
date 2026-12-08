@@ -19,6 +19,7 @@ import { AnimalEditorArchivePrompt } from './animalEditor/AnimalEditorArchivePro
 import { AnimalEditorPhotoSection } from './animalEditor/AnimalEditorPhotoSection';
 import { AnimalEditorGeneticsSection } from './animalEditor/AnimalEditorGeneticsSection';
 import { AnimalEditorSpeciesFields } from './animalEditor/AnimalEditorSpeciesFields';
+import { ModuleOwned } from './ModuleOwned';
 import {
   AnimalConcurrentConflictField,
   AnimalSaveDraft,
@@ -1066,36 +1067,38 @@ export function AnimalEditorModal({
             </div>
           </div>
 
-          <AnimalEditorGeneticsSection
-            speciesProfile={speciesProfile}
-            baseId={baseId}
-            sex={sex}
-            speciesGeneticsSpec={speciesGeneticsSpec}
-            speciesVarietyPresets={speciesVarietyPresets}
-            parsedLocusPairsByCode={parsedLocusPairsByCode}
-            genotypeRaw={genotypeRaw}
-            setGenotypeRaw={setGenotypeRaw}
-            showLocusBuilder={showLocusBuilder}
-            setShowLocusBuilder={setShowLocusBuilder}
-            rufusLevel={rufusLevel}
-            setRufusLevel={setRufusLevel}
-            stagedPreset={stagedPreset}
-            setStagedPreset={setStagedPreset}
-            stagedPresetChecks={stagedPresetChecks}
-            setStagedPresetChecks={setStagedPresetChecks}
-            handleSelectVarietyPreset={handleSelectVarietyPreset}
-            handleApplyStagedPreset={handleApplyStagedPreset}
-            carrierTraitSuggestions={carrierTraitSuggestions}
-            suspectedCarrierOf={suspectedCarrierOf}
-            setSuspectedCarrierOf={setSuspectedCarrierOf}
-            confirmedCarrierOf={confirmedCarrierOf}
-            setConfirmedCarrierOf={setConfirmedCarrierOf}
-            clearedCarrierOf={clearedCarrierOf}
-            setClearedCarrierOf={setClearedCarrierOf}
-            handleClearedTraitsChange={handleClearedTraitsChange}
-            updateClearedProof={updateClearedProof}
-            liveHomozygousClearances={liveHomozygousClearances}
-          />
+          <ModuleOwned moduleId="genetics" label="Animal Genetics & Carrier Records">
+            <AnimalEditorGeneticsSection
+              speciesProfile={speciesProfile}
+              baseId={baseId}
+              sex={sex}
+              speciesGeneticsSpec={speciesGeneticsSpec}
+              speciesVarietyPresets={speciesVarietyPresets}
+              parsedLocusPairsByCode={parsedLocusPairsByCode}
+              genotypeRaw={genotypeRaw}
+              setGenotypeRaw={setGenotypeRaw}
+              showLocusBuilder={showLocusBuilder}
+              setShowLocusBuilder={setShowLocusBuilder}
+              rufusLevel={rufusLevel}
+              setRufusLevel={setRufusLevel}
+              stagedPreset={stagedPreset}
+              setStagedPreset={setStagedPreset}
+              stagedPresetChecks={stagedPresetChecks}
+              setStagedPresetChecks={setStagedPresetChecks}
+              handleSelectVarietyPreset={handleSelectVarietyPreset}
+              handleApplyStagedPreset={handleApplyStagedPreset}
+              carrierTraitSuggestions={carrierTraitSuggestions}
+              suspectedCarrierOf={suspectedCarrierOf}
+              setSuspectedCarrierOf={setSuspectedCarrierOf}
+              confirmedCarrierOf={confirmedCarrierOf}
+              setConfirmedCarrierOf={setConfirmedCarrierOf}
+              clearedCarrierOf={clearedCarrierOf}
+              setClearedCarrierOf={setClearedCarrierOf}
+              handleClearedTraitsChange={handleClearedTraitsChange}
+              updateClearedProof={updateClearedProof}
+              liveHomozygousClearances={liveHomozygousClearances}
+            />
+          </ModuleOwned>
 
 <AnimalEditorLineageParents
               baseId={baseId}

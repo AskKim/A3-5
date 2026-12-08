@@ -321,6 +321,10 @@ export const MODULE_MOUNTED_PANELS: Readonly<
       modulePath: 'src/components/FounderAndHeritabilityPanel',
       exportName: 'FounderAndHeritabilityPanel',
     },
+    {
+      modulePath: 'src/components/animalEditor/AnimalEditorGeneticsSection',
+      exportName: 'AnimalEditorGeneticsSection',
+    },
   ],
 });
 
