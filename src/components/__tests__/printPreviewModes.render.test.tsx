@@ -661,11 +661,9 @@ describe('PrintPreviewModal remaining option rails', () => {
     fireEvent.change(contact, { target: { value: 'willow.example' } });
     expect(contact.value).toBe('willow.example');
 
-    const genotypes = within(toolbar).getByLabelText(
-      'Include Coat Genotypes (Unverified · Under Dev)'
-    ) as HTMLInputElement;
-    fireEvent.click(genotypes);
-    expect(genotypes.checked).toBe(true);
+    expect(
+      within(toolbar).queryByLabelText('Include Coat Genotypes (Unverified · Under Dev)')
+    ).toBeNull();
   });
 
   it('shows caller toolbar content, a header notice and the email entry link', () => {
