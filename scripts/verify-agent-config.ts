@@ -32,6 +32,8 @@
  *   4. `AGENTS.md` over the 24,000 B per-request budget (Antigravity truncates an auto-loaded rule
  *      file there, so a rule past it is read by nobody), or within `AGENTS_HEADROOM_BYTES` of it, so
  *      the next rule edit is caught while there is still room to trim;
+ *   4b-iii. a row of the survey page's path-scoped table naming a path that is not in the tree — the
+ *      row a rename leaves behind — even when no `SCOPED_RULES` entry mentions that path;
  *   4d. `FREEBUFF.md` over Freebuff's 32 KiB read cap or within `FREEBUFF_HEADROOM_BYTES` of it, and
  *      `docs/agent/CORE_DIGEST.md` over its 2,500 B budget or within `DIGEST_HEADROOM_BYTES` of it;
  *   4e. a generated primer (`npm run regen:agent-config`) that is stale or hand-edited, or a core
@@ -54,12 +56,14 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { rulesReceiptPath } from './agent-rules';
+import { pathScopedRowProblems } from './lib/path-scoped-table';
 import { skipTableFigureProblems, skipTableRows } from './lib/skip-table';
 import { missingMergeHookCommands } from './merge-hook-guard';
 import {
   AGENT_PRIMERS,
   DIGEST_CAP_BYTES,
   DIGEST_PATH,
+  FINDINGS_PATH,
   SCOPED_RULES,
   SKIP_TABLE_LEDGERS,
   partTwo,
@@ -969,6 +973,21 @@ if (readingMapText === undefined) {
     problems.push(
       `${READING_MAP} — the route cost it orders is ${routeSum.toLocaleString('en-US')} B across three files; the page states no such sum`
     );
+  }
+}
+
+// 4b-iii. The survey page's path-scoped table: every row it carries must name a file in the tree.
+// `regen:agent-config` drops a row whose file is gone, so a passing render leaves none — but a hand
+// edit can put one back for a path no `SCOPED_RULES` entry mentions, and nothing else would read it.
+// Every row is checked here, not only the spec's, so a stale row cannot land unread.
+const findingsText = readIfPresent(FINDINGS_PATH);
+if (findingsText === undefined) {
+  problems.push(
+    `${FINDINGS_PATH} is missing — its path-scoped table is where the scoped rule files are measured`
+  );
+} else {
+  for (const problem of pathScopedRowProblems(findingsText, (rel) => fs.existsSync(path.join(ROOT, rel)))) {
+    problems.push(`${FINDINGS_PATH} — ${problem}`);
   }
 }
 
