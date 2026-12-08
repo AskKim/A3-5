@@ -114,7 +114,7 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 593 TypeScript/TSX/CSS files, 216,179 lines.
-- **Tests:** 488 test files, 122,403 lines, run by Vitest.
+- **Tests:** 489 test files, 122,525 lines, run by Vitest.
 - **Module split:** 593 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 522 content-specific modules.
 - **npm scripts:** 81 declared in `package.json`.
 
