@@ -310,6 +310,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `pedigree/PedigreeLinkParentDialog.tsx` | The assign-parent dialog: candidate list, archived toggle, search, inline create form and footer. |
 | `pedigree/BlankTemplatePrintPreview.tsx` | The blank-pedigree print preview modal, with its generation and farm-header options and PDF download. |
 | `pedigree/PedigreeEmptyState.tsx` | The pedigree empty state before a subject exists, plus the blank-template print entry. |
+| `breeding/GrowthSurvivalPanels.tsx` | The growth lab's two results tables — the side-by-side rate-of-gain summary, and the per-parent survival ranking with its litter drilldown and milestone badges; presentational, with the lab's state, guards and handlers passed in. |
 | `breeding/PairingLoggerSection.tsx` | The cage-side pairing logger: sire and dam pickers, quick-add, date, status, service fee, notes and the auto-scheduled task preview. |
 | `breeding/GeneticsBreakdownSection.tsx` | The live Wright COI and coat-colour Punnett column for the selected pair. |
 | `breeding/BreedingLabsPanels.tsx` | The coat explorer, comparison matrix, growth lab, heritability trends and breeding calendar wrappers beneath the logger. |
