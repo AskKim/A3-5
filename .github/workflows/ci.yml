@@ -87,6 +87,9 @@ jobs:
       - name: Verify every agent rule file still agrees with the canonical rules
         run: npm run verify:agent-config
 
+      - name: Verify the agent docs and primers link only to files that exist
+        run: npm run verify:agent-doc-links
+
       - name: Verify the decision ledger, its gates and its on-disk invariants
         run: npm run verify:decisions
 
