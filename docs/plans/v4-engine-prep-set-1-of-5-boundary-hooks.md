@@ -21,6 +21,11 @@ STARTUP & GUARDRAILS (mandatory before any edit):
 5. NEVER edit `prompts/master_system_prompt.md`, `src/main.tsx`, `src/App.tsx`, `index.html`, `.github/workflows/deploy-pages.yml`, `.github/workflows/release.yml`, or the `release` branch.
 6. Every moved/new `.ts` file MUST keep `@license` / `SPDX-License-Identifier: AGPL-3.0-or-later`, `PART 1 — FOR HUMANS` above `PART 2 — FOR AI / DEVELOPERS`, zero domain terms in `src/utils/`, and zero upward imports from `src/utils/` into `@domain`, `@app`, `src/storage`, `src/hooks`, or `src/components`.
 
+SMALL-MODEL EXECUTION RULES (Hydrogen & below):
+- Read <= 80-line slices with `rg -n`; NEVER open `MODULES.md`, `EXTRACTION_INVENTORY.md`, `KNOWLEDGE_BASE.md`, or `/import/`.
+- Touch ONLY the files named in `EXACT CHANGES` below (no side-quest refactoring).
+- During edits run `npm run verify:layers && npm run verify:engine && npm run verify:extraction`; run full verification once at the end.
+
 EXACT CHANGES:
 
 1. Move `src/hooks/useKeyboardInset.ts` -> `src/utils/useKeyboardInset.ts`:
