@@ -25,21 +25,23 @@ STARTUP & GUARDRAILS (mandatory before any edit):
 EXACT CHANGES:
 
 1. Extend `src/engine/primitives/appConfig.ts` (V4 route/shell descriptor surface — keep all existing exports untouched):
+   - Add optional `readonly ownerId?: string` to `AppModuleRegistration` so parent-child ownership (`MODULE_OWNERS`) is expressible in the engine contract without Pedigree-specific maps, and update `isModuleEnabled` to walk `ownerId` with a visited-set cycle guard.
    - Export `AppRouteDescriptor`:
      - `readonly id: string`
-     - `readonly moduleId?: string` (optional link to `AppModuleRegistration.id`; when present, hidden modules automatically disable the route)
+     - `readonly moduleId?: string` (optional link to `AppModuleRegistration.id`; when present, hidden modules automatically disable the route; when omitted, the route is a shell route and always enabled)
      - `readonly title: string`
      - `readonly deepLinkable: boolean`
      - `readonly requiresSelection?: boolean`
    - Extend `IAppConfiguration` with `readonly routes?: readonly AppRouteDescriptor[]`.
    - Export pure helpers:
-     - `isRouteEnabled(config: IAppConfiguration, routeId: string): boolean` (false if unknown or if its `moduleId` is not active via `isModuleEnabled`).
+     - `isRouteEnabled(config: IAppConfiguration, routeId: string): boolean` (false if unknown; true if `moduleId` is omitted; otherwise delegates to `isModuleEnabled(config, route.moduleId)`).
      - `listVisibleDeepLinkRoutes(config: IAppConfiguration): readonly AppRouteDescriptor[]` (returns enabled routes where `deepLinkable === true`).
      - `formatAppDocumentTitle(config: IAppConfiguration, routeId?: string): string` (returns `${route.title} — ${config.metadata.appName}` when an enabled route is found, else `config.metadata.appName`).
    - Add a V4 pre-split comment noting this surface prepares generic deep-link routing, route memory, and document-title formatting for V4 engine adopters.
 
 2. Add unit tests in `src/engine/__tests__/appConfigRoutes.test.ts`:
-   - Test `isRouteEnabled` with active vs hidden `moduleId` and route without `moduleId`.
+   - Test `isModuleEnabled` with `ownerId` (active owner, hidden owner, cycle guard).
+   - Test `isRouteEnabled` with active vs hidden `moduleId` and shell route without `moduleId`.
    - Test `listVisibleDeepLinkRoutes` filtering out hidden-module routes and non-deep-linkable routes.
    - Test `formatAppDocumentTitle` for valid route, hidden/unknown route, and omitted route.
 
