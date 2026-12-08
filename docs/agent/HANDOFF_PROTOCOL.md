@@ -23,7 +23,7 @@ Whenever project rules are loaded for a coding task (§7 lists the rounds that d
 - **A split keeps both claims.** Splitting is not handing the parent off: claim the child with
   `--parent handoff-<parent>`, `touch` the child on later runs, and release the pair only with
   `--with-children`; `verify:plans` fails a child whose parent is not live under the same label.
-  [`docs/agent/PLAN_LIFECYCLE.md`](./docs/agent/PLAN_LIFECYCLE.md).
+  [`docs/agent/PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md).
 - **Sync at each block boundary.** `npm run handoff:sync` before a handoff's first step and after each top-level block; what each check enforces and how a block ends: `AGENTS.md` §8.
 - **Landing Authority, then the next claim.** Policy, guardrails and the `npm run land` recipe are `AGENTS.md` §8; the train and its quarantine: [`LANDING_WINDOW.md`](./LANDING_WINDOW.md). Before claiming a new handoff, fetch `main` and confirm the previous run's work is in it (a merge commit counts); when it is not — an unpushed branch or a pending queue item — finish that landing first.
 - Example, this chat's own plan still open: `PLANS: mine=<topic> held=<n> open=<n>` / … / `Landed: <sha> on main` / `Need from you: continue — next slice: <row>.`
