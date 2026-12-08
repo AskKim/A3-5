@@ -11,17 +11,11 @@
  * differs from the block it replaced.
  */
 
-import { CertificateLightbox } from './CertificateLightbox';
 import { DialogShell } from '../DialogShell';
 import { FacilityPenBoard } from '../FacilityPenBoard';
 import { PrintPreviewModal } from '../PrintPreviewModal';
 import { SpeciesEditorModal } from '../SpeciesEditorModal';
 import { SpeciesMigrationModal } from '../SpeciesMigrationModal';
-import { SpeciesShowEditorHeader } from './SpeciesShowEditorHeader';
-import { SpeciesShowFieldsGrid } from './SpeciesShowFieldsGrid';
-import { SpeciesShowFooter } from './SpeciesShowFooter';
-import { SpeciesShowResultsEditor } from './SpeciesShowResultsEditor';
-import { SpeciesShowWithdrawalWarning } from './SpeciesShowWithdrawalWarning';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { Animal, ShowAnimalResult, ShowAwardCode, ShowEvent } from '../../domain/models';
 import type {
@@ -105,11 +99,8 @@ export interface SpeciesDashboardOverlayDeps {
   highlightedCageId: SpeciesDashboardScreenProps['store']['highlightedCageId'];
   onNavigate: SpeciesDashboardScreenProps['onNavigate'];
   onOpenAnimal: SpeciesDashboardScreenProps['onOpenAnimal'];
-  openShowDocumentPreview: (show: ShowEvent, kind: 'entry_form' | 'remark_cards') => void;
-  setELegLightbox: Dispatch<SetStateAction<ELegLightboxState>>;
   setShowFullFacilityBoard: Dispatch<SetStateAction<boolean>>;
   settings: SpeciesDashboardScreenProps['snapshot']['settings'];
-  showEditorOpen: boolean;
   speciesProfile: SpeciesDashboardScreenProps['activeData']['speciesProfile'];
   store: SpeciesDashboardScreenProps['store'];
   today: ReturnType<typeof todayDateIso>;
@@ -121,14 +112,7 @@ export interface SpeciesDashboardOverlayDeps {
   cageCardPrintState: CageCardPrintState | null;
   calendarImportSettings: CalendarImportSettings;
   canRemoveEmptySpecies: boolean;
-  closeELegLightbox: () => void;
-  closeShowEditor: () => void;
-  eLegLightbox: ELegLightboxState;
-  eLegLightboxRef: DialogRef;
-  editingShowId: string | null;
-  executeSaveShow: () => Promise<void>;
   existingSpeciesNames: string[];
-  handleUploadELegFiles: (animalId: string, files: FileList | null) => Promise<void>;
   hubDeleteConfirm: 'testing' | 'non-testing' | 'all' | 'remove-species' | null;
   includeSingleCardQr: boolean;
   isPinned: boolean;
@@ -141,8 +125,6 @@ export interface SpeciesDashboardOverlayDeps {
   onOpenImportExportHub: ((section?: ImportExportHubSection) => void) | undefined;
   onOpenSettings: () => void;
   openBinder: (() => void) | undefined;
-  pendingShowWithdrawalWarning: ShowWithdrawalConflictEvaluation | null;
-  renderedShowDocument: RenderedShowDocument | null;
   setBinderOptions: Dispatch<SetStateAction<BinderOptions>>;
   setCageBatchPrintOptions: Dispatch<SetStateAction<BatchPrintOptions>>;
   setCageCardPrintState: Dispatch<SetStateAction<CageCardPrintState | null>>;
@@ -150,49 +132,16 @@ export interface SpeciesDashboardOverlayDeps {
     SetStateAction<'testing' | 'non-testing' | 'all' | 'remove-species' | null>
   >;
   setIncludeSingleCardQr: Dispatch<SetStateAction<boolean>>;
-  setPendingShowWithdrawalWarning: Dispatch<
-    SetStateAction<ShowWithdrawalConflictEvaluation | null>
-  >;
-  setShowAnimalIds: Dispatch<SetStateAction<string[]>>;
   setShowBinderPreview: Dispatch<SetStateAction<boolean>>;
   setShowBulkMigrateModal: Dispatch<SetStateAction<boolean>>;
-  setShowDateIso: Dispatch<SetStateAction<string>>;
-  setShowDeadlineIso: Dispatch<SetStateAction<string>>;
-  setShowDocPreview: Dispatch<SetStateAction<ShowDocumentPreviewState | null>>;
-  setShowIncludeArchivedEntries: Dispatch<SetStateAction<boolean>>;
-  setShowLocation: Dispatch<SetStateAction<string>>;
-  setShowName: Dispatch<SetStateAction<string>>;
-  setShowNotes: Dispatch<SetStateAction<string>>;
-  setShowSanction: Dispatch<SetStateAction<string>>;
   setShowSpeciesConfigModal: Dispatch<SetStateAction<boolean>>;
-  showAnimalIds: string[];
   showBinderPreview: boolean;
   showBulkMigrateModal: boolean;
-  showDateIso: string;
-  showDateWithdrawalByAnimalId: Map<string, AnimalWithdrawalEvaluation>;
-  showDeadlineIso: string;
-  showDocPreview: ShowDocumentPreviewState | null;
-  showEditorDialogRef: DialogRef;
   showFullFacilityBoard: boolean;
-  showIncludeArchivedEntries: boolean;
-  showLocation: string;
-  showName: string;
-  showNotes: string;
-  showPhotoBusyAnimalId: string | null;
-  showPhotoError: string | null;
-  showResultsByAnimalId: Record<string, ShowAnimalResult>;
-  showSanction: string;
   showSpeciesConfigModal: boolean;
-  showSubmitLock: SubmitLock;
   snapshot: WorkspaceSnapshot;
-  submitShow: (e: React.FormEvent) => Promise<void>;
   testingRecordCount: number;
-  toggleAnimalShowAward: (animalId: string, award: ShowAwardCode) => void;
   totalRecordCount: number;
-  updateAnimalShowResult: (
-    animalId: string,
-    updater: (prev: ShowAnimalResult) => ShowAnimalResult,
-  ) => void;
 }
 import { ArrowLeftRight, ArrowRightLeft, BookOpen, Download, Pin, Plus, Settings, SlidersHorizontal, Trash2 } from 'lucide-react';
 import {
@@ -222,17 +171,10 @@ export function SpeciesDashboardSettingsSection({
     calendarImportSettings,
     cages,
     canRemoveEmptySpecies,
-    closeELegLightbox,
-    closeShowEditor,
-    eLegLightbox,
-    eLegLightboxRef,
-    editingShowId,
-    executeSaveShow,
     existingSpeciesNames,
     facilityBoardModel,
     feedBatches,
     handlePrintCageCardsForAnimals,
-    handleUploadELegFiles,
     herdById,
     highlightedCageId,
     hubDeleteConfirm,
@@ -245,59 +187,26 @@ export function SpeciesDashboardSettingsSection({
     onOpenImportExportHub,
     onOpenSettings,
     openBinder,
-    openShowDocumentPreview,
-    pendingShowWithdrawalWarning,
-    renderedShowDocument,
     setBinderOptions,
     setCageBatchPrintOptions,
     setCageCardPrintState,
-    setELegLightbox,
     setHubDeleteConfirm,
     setIncludeSingleCardQr,
-    setPendingShowWithdrawalWarning,
-    setShowAnimalIds,
     setShowBinderPreview,
     setShowBulkMigrateModal,
-    setShowDateIso,
-    setShowDeadlineIso,
-    setShowDocPreview,
     setShowFullFacilityBoard,
-    setShowIncludeArchivedEntries,
-    setShowLocation,
-    setShowName,
-    setShowNotes,
-    setShowSanction,
     setShowSpeciesConfigModal,
     settings,
-    showAnimalIds,
     showBinderPreview,
     showBulkMigrateModal,
-    showDateIso,
-    showDateWithdrawalByAnimalId,
-    showDeadlineIso,
-    showDocPreview,
-    showEditorDialogRef,
-    showEditorOpen,
     showFullFacilityBoard,
-    showIncludeArchivedEntries,
-    showLocation,
-    showName,
-    showNotes,
-    showPhotoBusyAnimalId,
-    showPhotoError,
-    showResultsByAnimalId,
-    showSanction,
     showSpeciesConfigModal,
-    showSubmitLock,
     snapshot,
     speciesProfile,
     store,
-    submitShow,
     testingRecordCount,
     today,
-    toggleAnimalShowAward,
     totalRecordCount,
-    updateAnimalShowResult,
   } = deps;
   return (
     <section
@@ -625,17 +534,10 @@ export function SpeciesDashboardOverlays({ deps }: { deps: SpeciesDashboardOverl
     calendarImportSettings,
     cages,
     canRemoveEmptySpecies,
-    closeELegLightbox,
-    closeShowEditor,
-    eLegLightbox,
-    eLegLightboxRef,
-    editingShowId,
-    executeSaveShow,
     existingSpeciesNames,
     facilityBoardModel,
     feedBatches,
     handlePrintCageCardsForAnimals,
-    handleUploadELegFiles,
     herdById,
     highlightedCageId,
     hubDeleteConfirm,
@@ -648,59 +550,26 @@ export function SpeciesDashboardOverlays({ deps }: { deps: SpeciesDashboardOverl
     onOpenImportExportHub,
     onOpenSettings,
     openBinder,
-    openShowDocumentPreview,
-    pendingShowWithdrawalWarning,
-    renderedShowDocument,
     setBinderOptions,
     setCageBatchPrintOptions,
     setCageCardPrintState,
-    setELegLightbox,
     setHubDeleteConfirm,
     setIncludeSingleCardQr,
-    setPendingShowWithdrawalWarning,
-    setShowAnimalIds,
     setShowBinderPreview,
     setShowBulkMigrateModal,
-    setShowDateIso,
-    setShowDeadlineIso,
-    setShowDocPreview,
     setShowFullFacilityBoard,
-    setShowIncludeArchivedEntries,
-    setShowLocation,
-    setShowName,
-    setShowNotes,
-    setShowSanction,
     setShowSpeciesConfigModal,
     settings,
-    showAnimalIds,
     showBinderPreview,
     showBulkMigrateModal,
-    showDateIso,
-    showDateWithdrawalByAnimalId,
-    showDeadlineIso,
-    showDocPreview,
-    showEditorDialogRef,
-    showEditorOpen,
     showFullFacilityBoard,
-    showIncludeArchivedEntries,
-    showLocation,
-    showName,
-    showNotes,
-    showPhotoBusyAnimalId,
-    showPhotoError,
-    showResultsByAnimalId,
-    showSanction,
     showSpeciesConfigModal,
-    showSubmitLock,
     snapshot,
     speciesProfile,
     store,
-    submitShow,
     testingRecordCount,
     today,
-    toggleAnimalShowAward,
     totalRecordCount,
-    updateAnimalShowResult,
   } = deps;
   return (
     <>
@@ -770,251 +639,6 @@ export function SpeciesDashboardOverlays({ deps }: { deps: SpeciesDashboardOverl
         />
       )}
 
-      {/* Show Entry Form & Remark Cards Print / Email Preview */}
-      {showDocPreview && renderedShowDocument && (
-        <PrintPreviewModal
-          title={renderedShowDocument.title}
-          filename={renderedShowDocument.filename}
-          htmlContent={renderedShowDocument.html}
-          mailtoUrl={renderedShowDocument.mailtoUrl}
-          plainTextSummary={renderedShowDocument.plainTextSummary}
-          onClose={() => setShowDocPreview(null)}
-          extraToolbarContent={
-            <div className="w-full flex flex-wrap items-end gap-2 pt-2 border-t border-[var(--workspace-border)] text-xs">
-              <label className="flex flex-col gap-0.5">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
-                  Document
-                </span>
-                <select
-                  value={showDocPreview.kind}
-                  onChange={(e) =>
-                    setShowDocPreview((prev) =>
-                      prev
-                        ? {
-                            ...prev,
-                            kind: e.target.value === 'remark_cards' ? 'remark_cards' : 'entry_form',
-                          }
-                        : prev
-                    )
-                  }
-                  className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
-                >
-                  <option value="entry_form">Show Entry Form</option>
-                  <option value="remark_cards">Show Remark Cards</option>
-                </select>
-              </label>
-
-              <label className="flex flex-col gap-0.5">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
-                  Division
-                </span>
-                <select
-                  value={showDocPreview.division}
-                  onChange={(e) =>
-                    setShowDocPreview((prev) =>
-                      prev
-                        ? { ...prev, division: e.target.value === 'Youth' ? 'Youth' : 'Open' }
-                        : prev
-                    )
-                  }
-                  className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
-                >
-                  <option value="Open">Open</option>
-                  <option value="Youth">Youth</option>
-                </select>
-              </label>
-
-              <label className="flex flex-col gap-0.5">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
-                  Exhibitor
-                </span>
-                <input
-                  type="text"
-                  value={showDocPreview.exhibitorName}
-                  onChange={(e) =>
-                    setShowDocPreview((prev) =>
-                      prev ? { ...prev, exhibitorName: e.target.value } : prev
-                    )
-                  }
-                  placeholder="Exhibitor Name"
-                  className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs w-36"
-                />
-              </label>
-
-              {showDocPreview.kind === 'entry_form' ? (
-                <>
-                  <label className="flex flex-col gap-0.5">
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
-                      Secretary Email
-                    </span>
-                    <input
-                      type="email"
-                      value={showDocPreview.secretaryEmail}
-                      onChange={(e) =>
-                        setShowDocPreview((prev) =>
-                          prev ? { ...prev, secretaryEmail: e.target.value } : prev
-                        )
-                      }
-                      placeholder="secretary@club.org"
-                      className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs w-40"
-                    />
-                  </label>
-                  <label className="flex flex-col gap-0.5">
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
-                      Fee / Animal ($)
-                    </span>
-                    <input
-                      type="text"
-                      value={showDocPreview.entryFeePerAnimal}
-                      onChange={(e) =>
-                        setShowDocPreview((prev) =>
-                          prev ? { ...prev, entryFeePerAnimal: e.target.value } : prev
-                        )
-                      }
-                      placeholder="e.g. 5.00"
-                      className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs w-20"
-                    />
-                  </label>
-                  <label className="inline-flex items-center gap-1.5 min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={showDocPreview.includeFurWool}
-                      onChange={(e) =>
-                        setShowDocPreview((prev) =>
-                          prev ? { ...prev, includeFurWool: e.target.checked } : prev
-                        )
-                      }
-                    />
-                    <span>Enter Fur / Wool</span>
-                  </label>
-                </>
-              ) : (
-                <label className="flex flex-col gap-0.5">
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
-                    Card Layout
-                  </span>
-                  <select
-                    value={showDocPreview.remarkLayout}
-                    onChange={(e) =>
-                      setShowDocPreview((prev) =>
-                        prev
-                          ? { ...prev, remarkLayout: e.target.value === '1up' ? '1up' : '4up' }
-                          : prev
-                      )
-                    }
-                    className="min-h-[32px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
-                  >
-                    <option value="4up">4-Up Letter Sheet</option>
-                    <option value="1up">1-Up (4x6 Index / Thermal)</option>
-                  </select>
-                </label>
-              )}
-            </div>
-          }
-        />
-      )}
-
-      {/* Structured Show, Placements, Awards, Judge Notes & E-Leg Vault Editor Modal */}
-      {showEditorOpen && (
-        <DialogShell
-          dialogRef={showEditorDialogRef}
-          ariaLabel={editingShowId ? 'Edit Show & Results' : 'Add Show & Results'}
-          onBackdropDismiss={() => {
-            if (!showSubmitLock.isSubmitting) closeShowEditor();
-          }}
-          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center kb-overlay overflow-y-auto"
-        >
-          <form
-            onSubmit={submitShow}
-            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-92 flex flex-col overflow-hidden shadow-xl"
-          >
-            <SpeciesShowEditorHeader
-              editingShowId={editingShowId}
-              speciesName={speciesProfile.name}
-              isSubmitting={showSubmitLock.isSubmitting}
-              onClose={closeShowEditor}
-            />
-
-            <div className="p-5 overflow-y-auto space-y-4 text-xs flex-1">
-              <SpeciesShowFieldsGrid
-                baseId={baseId}
-                showName={showName}
-                showLocation={showLocation}
-                setShowName={setShowName}
-                setShowLocation={setShowLocation}
-                showSanction={showSanction}
-                setShowSanction={setShowSanction}
-                showDateIso={showDateIso}
-                setShowDateIso={setShowDateIso}
-                showDeadlineIso={showDeadlineIso}
-                setShowDeadlineIso={setShowDeadlineIso}
-                showNotes={showNotes}
-                setShowNotes={setShowNotes}
-                showPhotoError={showPhotoError}
-                showIncludeArchivedEntries={showIncludeArchivedEntries}
-                setShowIncludeArchivedEntries={setShowIncludeArchivedEntries}
-                showAnimalIds={showAnimalIds}
-                setShowAnimalIds={setShowAnimalIds}
-                showDateWithdrawalByAnimalId={showDateWithdrawalByAnimalId}
-                setPendingShowWithdrawalWarning={setPendingShowWithdrawalWarning}
-                animals={animals}
-                activeAnimals={activeData.activeAnimals}
-                speciesProfile={activeData.speciesProfile}
-              />
-
-
-              {/* Per-Animal Structured Placements, Awards, Judge Notes & E-Leg Vault */}
-              <SpeciesShowResultsEditor
-                baseId={baseId}
-                showName={showName}
-                showPhotoBusyAnimalId={showPhotoBusyAnimalId}
-                showAnimalIds={showAnimalIds}
-                setShowAnimalIds={setShowAnimalIds}
-                showResultsByAnimalId={showResultsByAnimalId}
-                herdById={herdById}
-                showDateWithdrawalByAnimalId={showDateWithdrawalByAnimalId}
-                updateAnimalShowResult={updateAnimalShowResult}
-                toggleAnimalShowAward={toggleAnimalShowAward}
-                handleUploadELegFiles={handleUploadELegFiles}
-                onOpenELegLightbox={setELegLightbox}
-              />
-
-              <SpeciesShowWithdrawalWarning
-                warning={pendingShowWithdrawalWarning}
-                isSubmitting={showSubmitLock.isSubmitting}
-                onAdjustSelection={() => setPendingShowWithdrawalWarning(null)}
-                onSaveAnyway={() => void executeSaveShow()}
-              />
-            </div>
-
-            <SpeciesShowFooter
-              showAnimalIds={showAnimalIds}
-              showSubmitLock={showSubmitLock}
-              showPhotoBusyAnimalId={showPhotoBusyAnimalId}
-              editingShowId={editingShowId}
-              closeShowEditor={closeShowEditor}
-              openShowDocumentPreview={openShowDocumentPreview}
-              speciesProfile={activeData.speciesProfile}
-              showName={showName}
-              showLocation={showLocation}
-              showSanction={showSanction}
-              showDateIso={showDateIso}
-              showDeadlineIso={showDeadlineIso}
-              showNotes={showNotes}
-              today={today}
-              showResultsByAnimalId={showResultsByAnimalId}
-            />
-          </form>
-        </DialogShell>
-      )}
-
-      {eLegLightbox && (
-        <CertificateLightbox
-          eLegLightbox={eLegLightbox}
-          closeELegLightbox={closeELegLightbox}
-          eLegLightboxRef={eLegLightboxRef}
-        />
-      )}
     </>
   );
 }
