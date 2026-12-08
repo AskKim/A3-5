@@ -284,7 +284,12 @@ export function hiddenStubId(exportName: string): string {
  * @returns Module source for the virtual stub
  */
 export function hiddenStubSource(exportName: string): string {
-  return `// Hidden at build time (IMP: hidden module omission).\nexport const ${exportName} = () => null;\nexport default ${exportName};\n`;
+  const names = exportName
+    .split(',')
+    .map((n) => n.trim())
+    .filter(Boolean);
+  const exports = names.map((name) => `export const ${name} = () => null;`).join('\n');
+  return `// Hidden at build time (IMP: hidden module omission).\n${exports}\nexport default ${names[0]};\n`;
 }
 
 /**

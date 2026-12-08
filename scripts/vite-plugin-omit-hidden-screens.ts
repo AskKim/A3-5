@@ -110,7 +110,7 @@ export function omitHiddenScreensPlugin(): Plugin {
         stubPaths.set(resolved.key, {
           moduleId: stub.moduleId,
           modulePath: stub.modulePath,
-          exportName: stub.exportName,
+          exportName: [stub.exportName, ...(stub.extraExports ?? [])].join(','),
         });
       }
     },

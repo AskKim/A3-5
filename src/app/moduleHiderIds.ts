@@ -333,6 +333,11 @@ export const MODULE_MOUNTED_PANELS: Readonly<
       modulePath: 'src/components/herd/HerdCarrierFilter',
       exportName: 'HerdCarrierFilter',
     },
+    {
+      modulePath: 'src/components/ColoredGenotypeDisplay',
+      exportName: 'ColoredGenotypeDisplay',
+      extraExports: ['AlleleProvenanceLegend'],
+    },
   ],
 });
 
@@ -373,6 +378,8 @@ export interface HiddenBuildStubSpec {
   readonly modulePath: string;
   /** Named export the importing screen uses, e.g. `PedigreeOcrScannerPanel`. */
   readonly exportName: string;
+  /** Additional named component exports from the same file to stub as `() => null`. */
+  readonly extraExports?: readonly string[];
   /**
    * Other module ids that must all be hidden before this stub applies.
    *
