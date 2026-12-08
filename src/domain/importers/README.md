@@ -25,6 +25,7 @@ which column is a tattoo, how a sire link is resolved, what counts as a contradi
 | `pedigreeImportCore.ts` | What every pedigree reader shares: the import state, species resolution, parent links, the ancestor-cell parser and the preview builder. |
 | `pedigreeImportRouting.ts` | Splits a mixed drop — including Evans `.HTM` charts inside a `.ZIP` — between the spreadsheet and Evans readers, and folds the two previews into one. |
 | `pedigreeOcrParser.ts` | Turns the text read from a paper pedigree into records, and places them in a queue for you to check. |
+| `pedigreeOcrLayoutAndPreview.ts` | Where each name sits on the scan: the 2D word-box columns, the line heuristics, and the review-queue preview built from the edited slots. |
 | `registry.ts` | The list of import formats, so a new source can be added without touching the screens. |
 | `universalPedigreeImporter.ts` | The old front door for the spreadsheet and Evans importers; re-exports them for existing imports, so nothing in the app graph reaches the readers through it. |
 
