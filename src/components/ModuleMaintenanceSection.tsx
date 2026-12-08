@@ -41,6 +41,7 @@ import {
   type AppModuleStatus,
 } from '../app/ModuleHider';
 import { useModuleBadgeEnabled } from './ModuleBadgeInspector';
+import { ModuleOwnershipInventory } from './ModuleOwnershipInventory';
 import { ADMIN_MODULE_REFERENCE, type ModuleHideEffect } from '../app/adminModuleReference';
 
 const CARD_CLASS =
@@ -206,6 +207,8 @@ export function ModuleMaintenanceSection() {
           ? 'On: each screen and hideable panel prints its exact module id in the corner. Saved on this device only.'
           : 'Off by default. Turning it on prints the exact module id in the corner of each screen and hideable panel.'}
       </p>
+
+      <ModuleOwnershipInventory />
 
       <div
         role="group"
