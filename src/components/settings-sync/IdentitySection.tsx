@@ -37,6 +37,7 @@ import {
   X,
 } from 'lucide-react';
 import React from 'react';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 
@@ -147,7 +148,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                         htmlFor={`${baseId}-breederName`}
                         className="block text-xs font-semibold text-[var(--workspace-ink)] mb-1"
                       >
-                        Breeder Name (for Pedigrees &amp; Showcase)
+                        Breeder Name (for Pedigrees)
                       </label>
                       <input
                         id={`${baseId}-breederName`}
@@ -367,6 +368,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                         />
                       </div>
 
+                      {isAppRouteEnabled('pedigree-cards') && (
                       <div className="sm:col-span-2">
                         <label
                           htmlFor={`${baseId}-showcaseTagline`}
@@ -383,6 +385,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                         />
                       </div>
+                      )}
                     </div>
                   </div>
                 </div>

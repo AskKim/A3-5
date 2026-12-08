@@ -14,6 +14,7 @@
  */
 
 import { Package, Plus, QrCode, X } from 'lucide-react';
+import { isAppRouteEnabled } from '../app/ModuleHider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CageAssignmentCapacityWarning,
@@ -381,7 +382,7 @@ export function FacilityPenBoard({
             </select>
           )}
 
-          {allOccupiedAnimals.length > 0 && (
+          {allOccupiedAnimals.length > 0 && isAppRouteEnabled('cage-cards') && (
             <button
               type="button"
               onClick={() =>
@@ -551,7 +552,7 @@ export function FacilityPenBoard({
                     </span>
                   )}
                 </div>
-                {sec.occupantAnimals.length > 0 && (
+                {sec.occupantAnimals.length > 0 && isAppRouteEnabled('cage-cards') && (
                   <button
                     type="button"
                     onClick={() =>

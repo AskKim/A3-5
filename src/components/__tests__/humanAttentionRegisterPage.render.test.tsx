@@ -66,7 +66,7 @@ describe('HumanAttentionRegisterPage', () => {
   it('tracks a tick across a remount and keeps it in local storage', () => {
     renderPage();
 
-    const row = screen.getByRole('checkbox', { name: /Exercise the 34 module surfaces/i });
+    const row = screen.getByRole('checkbox', { name: /Exercise the \d+ module surfaces/i });
     expect((row as HTMLInputElement).checked).toBe(false);
 
     fireEvent.click(row);
@@ -76,14 +76,14 @@ describe('HumanAttentionRegisterPage', () => {
 
     cleanup();
     renderPage();
-    const restored = screen.getByRole('checkbox', { name: /Exercise the 34 module surfaces/i });
+    const restored = screen.getByRole('checkbox', { name: /Exercise the \d+ module surfaces/i });
     expect((restored as HTMLInputElement).checked).toBe(true);
   });
 
   it('clears every tick and returns to the untouched list', () => {
     renderPage();
 
-    fireEvent.click(screen.getByRole('checkbox', { name: /Exercise the 34 module surfaces/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Exercise the \d+ module surfaces/i }));
     fireEvent.click(screen.getByRole('checkbox', { name: /Add the four Android signing secrets/i }));
     expect(screen.getByText(/[012] of \d+ owner rows ticked on this device/i)).toBeTruthy();
 
@@ -91,7 +91,7 @@ describe('HumanAttentionRegisterPage', () => {
     expect(screen.getByText(/[012] of \d+ owner rows ticked on this device/i)).toBeTruthy();
     expect(
       (screen.getByRole('checkbox', {
-        name: /Exercise the 34 module surfaces/i,
+        name: /Exercise the \d+ module surfaces/i,
       }) as HTMLInputElement).checked
     ).toBe(false);
   });

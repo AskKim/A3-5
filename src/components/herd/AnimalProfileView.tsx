@@ -606,6 +606,7 @@ export function AnimalProfileView({
             <GitFork className="w-3.5 h-3.5" aria-hidden="true" />
             Pedigree Tree
           </button>
+          {isAppRouteEnabled('cage-cards') && (
           <button
             type="button"
             onClick={() =>
@@ -633,6 +634,7 @@ export function AnimalProfileView({
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
             Cage Card
           </button>
+          )}
           <button
             type="button"
             onClick={() => openFormalPedigreePreview(activeAnimal)}

@@ -174,7 +174,7 @@ export function ExportersSection({
                 <option value={4}>4 Generations</option>
                 <option value={5}>5 Generations (Compact)</option>
                 <option value={6}>6 Generations (Dense Archival)</option>
-                <option value={7}>7 Generations (Formal Pedigree / Share Card)</option>
+                <option value={7}>7 Generations (Formal Pedigree)</option>
                 <option value={8}>8 Generations (Full Deep Ancestry)</option>
               </select>
             </div>
