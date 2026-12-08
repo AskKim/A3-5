@@ -49,7 +49,8 @@ evictable IndexedDB.
 
 | File | Owns |
 | --- | --- |
-| `localSyncChannels.ts` | `device_id`, monotonic `logical_counter`, `sync_outbox`, `sync_conflicts`, file-based and P2P delta transport. |
+| `localSyncChannels.ts` | `sync_conflicts` review log, outbox read/replace, cross-tab commit bus and the public sync API. Re-exports the storage core, delta files and folder handles from `localSyncFolderHandles.ts`. |
+| `localSyncFolderHandles.ts` | Sync IndexedDB core (`pedigree_sync_v1` open/lock, checkpoint and outbox rows), `device_id`/`logical_counter`, delta payload build/parse, persisted `sync_handles` and the File System Access folder sync. |
 | `p2pLanChannel.ts` | LAN WebRTC data channel facade (`@engine/storage/lanWebRtcTransport`) with the `CP-LAN1:` signalling prefix. |
 | `cloudAppFolderSync.ts` | Optional cloud app-folder transport with a memory-only OAuth token store. |
 
