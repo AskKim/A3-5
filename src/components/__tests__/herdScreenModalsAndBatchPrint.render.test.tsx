@@ -28,6 +28,19 @@ import {
   makeSpeciesProfile,
 } from '../../domain/__tests__/testFixtures';
 
+// `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
+// it back on to drive the For-Sale catalog the herd toolbar owns.
+const { FORCED_MODULES } = vi.hoisted(() => ({ FORCED_MODULES: new Set<string>(['pedigree-cards']) }));
+
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      FORCED_MODULES.has(id) || actual.isModuleEnabled(config, id),
+  };
+});
+
 const TS = '2026-01-15T12:00:00.000Z';
 const THUMB =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';

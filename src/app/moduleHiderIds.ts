@@ -118,7 +118,7 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   'evans-importer': 'hidden',
   'csv-exporter': 'active',
   'pedigree-print': 'active',
-  'pedigree-cards': 'active',
+  'pedigree-cards': 'hidden',
   'binder-export': 'hidden',
   'report-dto': 'hidden',
   'backup-vault': 'active',

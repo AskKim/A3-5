@@ -54,6 +54,7 @@ import {
   filterAndSortHerdAnimals,
   sliceVisibleHerdAnimals,
 } from './herd/herdSelectors';
+import { isAppRouteEnabled } from '../app/ModuleHider';
 import { lazyNamedRoute } from '../utils/lazyRoute';
 import { HerdModalSuspenseBoundary } from './herd/HerdModalSuspenseBoundary';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
@@ -1210,7 +1211,7 @@ export function HerdScreen({
                 <option value="newest_dob">Sort: Newest DOB</option>
               </select>
 
-              {forSaleCount > 0 && (
+              {forSaleCount > 0 && isAppRouteEnabled('pedigree-cards') && (
                 <button
                   type="button"
                   onClick={() =>

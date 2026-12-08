@@ -54,3 +54,4 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Local network (P2P) sync is not in this build (`p2p-sync` is switched off for now).
 - Cloud folder sync is not in this build (`cloud-sync` is switched off for now).
 - Printable binder export is not in this build (`binder-export` is switched off for now).
+- Shareable pedigree card & breeder showcase is not in this build (`pedigree-cards` is switched off for now).

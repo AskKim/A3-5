@@ -15,6 +15,19 @@ import type { Animal, CageLocation } from '../../domain/models';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
 import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 
+// `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
+// it back on to drive the For Sale listing block it owns.
+const { FORCED_MODULES } = vi.hoisted(() => ({ FORCED_MODULES: new Set<string>(['pedigree-cards']) }));
+
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      FORCED_MODULES.has(id) || actual.isModuleEnabled(config, id),
+  };
+});
+
 const TS = '2026-01-15T12:00:00.000Z';
 
 const speciesProfile = makeSpeciesProfile('Rabbit');
@@ -279,5 +292,17 @@ describe('AnimalEditorModal guards', () => {
       expect.objectContaining({ id: 'a-kit' })
     ));
     expect(spies.onClose).toHaveBeenCalled();
+  });
+});
+
+describe('AnimalEditorModal pedigree-cards gate', () => {
+  it('takes the For Sale listing block away with the module', () => {
+    FORCED_MODULES.delete('pedigree-cards');
+    try {
+      renderEditor({ animal: doe });
+      expect(screen.queryByRole('checkbox', { name: /Mark Available For Sale/ })).toBeNull();
+    } finally {
+      FORCED_MODULES.add('pedigree-cards');
+    }
   });
 });
