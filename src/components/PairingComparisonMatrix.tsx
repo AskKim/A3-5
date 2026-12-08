@@ -620,7 +620,12 @@ export function PairingComparisonMatrix({
               </button>
             </div>
           ) : matrixResult ? (
-            <div className="overflow-x-auto rounded-xl border border-[var(--workspace-border)]">
+            <div
+              role="region"
+              tabIndex={0}
+              aria-label="Pairing comparison matrix table"
+              className="overflow-x-auto rounded-xl border border-[var(--workspace-border)]"
+            >
               <table aria-label="Pairing comparison matrix" className="w-full text-left border-collapse text-xs min-w-[780px]">
                 <thead>
                   <tr className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[11px] font-semibold text-[var(--workspace-muted)]">

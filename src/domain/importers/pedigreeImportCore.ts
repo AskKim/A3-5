@@ -730,6 +730,45 @@ export function mergePedigreeImportPreviews(
     const seen = new Set(left.map((row) => row.id));
     return [...left, ...right.filter((row) => !seen.has(row.id))];
   };
+  /**
+   * The same animal can arrive from two readers of one mixed drop — a table row and a chart entry that
+   * share a tattoo — and both derive the same id. Dropping the second copy would also drop the chart's
+   * sire/dam links and any field only the chart carries, so the surviving record fills its blanks from
+   * the duplicate while keeping the importer it came from first (the panel's own selection) for any
+   * value both records set.
+   */
+  const mergeSameAnimal = (base: Animal, extra: Animal): Animal => ({
+    ...base,
+    sireId: base.sireId || extra.sireId,
+    damId: base.damId || extra.damId,
+    breed: base.breed || extra.breed,
+    variety: base.variety || extra.variety,
+    sex: base.sex === 'Unknown' && extra.sex !== 'Unknown' ? extra.sex : base.sex,
+    birthDateIso: base.birthDateIso || extra.birthDateIso,
+    weightGrams: base.weightGrams || extra.weightGrams,
+    registrationNumber: base.registrationNumber || extra.registrationNumber,
+    grandChampionNumber: base.grandChampionNumber || extra.grandChampionNumber,
+    legsCount: base.legsCount || extra.legsCount,
+    genotypeRaw: base.genotypeRaw || extra.genotypeRaw,
+    genotype: base.genotypeRaw ? base.genotype : extra.genotype,
+    breederName: base.breederName || extra.breederName,
+    ownerName: base.ownerName || extra.ownerName,
+    cageLocation: base.cageLocation || extra.cageLocation,
+  });
+  const mergedAnimals = (left: Animal[], right: Animal[]): Animal[] => {
+    const byId = new Map(left.map((animal) => [animal.id, animal]));
+    const order = left.map((animal) => animal.id);
+    for (const animal of right) {
+      const existing = byId.get(animal.id);
+      if (!existing) {
+        byId.set(animal.id, animal);
+        order.push(animal.id);
+      } else {
+        byId.set(animal.id, mergeSameAnimal(existing, animal));
+      }
+    }
+    return order.map((id) => byId.get(id)).filter((animal): animal is Animal => Boolean(animal));
+  };
   const profilesByName = (left: SpeciesProfile[], right: SpeciesProfile[]): SpeciesProfile[] => {
     const seen = new Set(left.map((profile) => profile.name.trim().toLowerCase()));
     return [...left, ...right.filter((p) => !seen.has(p.name.trim().toLowerCase()))];
@@ -760,7 +799,7 @@ export function mergePedigreeImportPreviews(
     warnings: [...base.warnings, ...extra.warnings],
     speciesDetected: Array.from(new Set([...base.speciesDetected, ...extra.speciesDetected])),
     newSpeciesProfiles: profilesByName(base.newSpeciesProfiles, extra.newSpeciesProfiles),
-    animals: mergedById(base.animals, extra.animals),
+    animals: mergedAnimals(base.animals, extra.animals),
     matchedExistingAnimalsCount:
       base.matchedExistingAnimalsCount + extra.matchedExistingAnimalsCount,
     conflicts: Array.from(conflictsByAnimal.values()),

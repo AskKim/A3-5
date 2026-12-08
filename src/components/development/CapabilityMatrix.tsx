@@ -106,7 +106,12 @@ export function CapabilityMatrix({ assessment, snapshot, deviceCapability, baseI
             </div>
 
             {/* High-Density Comparison Table */}
-            <div className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl">
+            <div
+              role="region"
+              tabIndex={0}
+              aria-label="Device capability tier comparison table"
+              className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl"
+            >
               <table aria-label="Device capability tier comparison" className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[11px] font-mono uppercase tracking-wide text-[var(--workspace-muted)]">

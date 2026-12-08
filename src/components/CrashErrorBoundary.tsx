@@ -325,6 +325,9 @@ export class CrashErrorBoundary extends React.Component<
             {showDetails && (
               <pre
                 id="crash-technical-details"
+                role="region"
+                tabIndex={0}
+                aria-label="Technical crash details"
                 className="mt-2 p-2.5 rounded-lg bg-black/5 text-[10px] font-mono overflow-x-auto max-h-44 whitespace-pre-wrap break-words"
               >
                 {[error?.stack, componentStack].filter(Boolean).join('\n\n')}

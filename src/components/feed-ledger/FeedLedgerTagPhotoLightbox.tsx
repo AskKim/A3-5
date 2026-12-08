@@ -84,7 +84,12 @@ export function FeedLedgerTagPhotoLightbox({
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-4 bg-[var(--workspace-canvas)] flex justify-center max-h-[75vh] overflow-auto">
+            <div
+              role="region"
+              tabIndex={0}
+              aria-label="Feed tag photo, full size"
+              className="p-4 bg-[var(--workspace-canvas)] flex justify-center max-h-[75vh] overflow-auto"
+            >
               <img
                 src={
                   lightboxBatch.tagPhotoDataUrl ||
