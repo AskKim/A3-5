@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 603
+- **Total Non-Test Source Modules:** 604
 - **Reusable Framework (non-content-specific):** 73 (12.1%)
   - Engine Foundation (`src/engine/`): 39
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 530 (87.9%)
-  - Domain Engines (`src/domain/`): 131
+- **Content-Specific Modules:** 531 (87.9%)
+  - Domain Engines (`src/domain/`): 132
   - App Composition & Configs (`src/app/`): 42
   - Storage Adapters & Workers (`src/storage/`): 37
   - Native Bridge (`src/native/`): 1
@@ -124,9 +124,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (530)
+## 2. Content-Specific Modules (531)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (131)
+### Domain Engines & Compatibility Facades (`src/domain/`) (132)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -187,6 +187,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/importers/pdfScanExtractor.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/pedigreeImportCore.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/pedigreeImportRouting.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/pedigreeOcrLayoutAndPreview.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/pedigreeOcrParser.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/registry.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/universalPedigreeImporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
