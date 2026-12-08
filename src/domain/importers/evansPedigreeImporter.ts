@@ -73,9 +73,14 @@ function decodeHtmlEntities(raw: string): string {
 
 const HTML_SCRIPT_BLOCK_RE = /<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi;
 const HTML_STYLE_BLOCK_RE = /<style\b[^>]*>[\s\S]*?<\/style\b[^>]*>/gi;
+// The page title is read from the raw HTML by its own `<title>` match, so it is removed from the text
+// passes entirely: left in, `Pedigree - Copper (CP-1)` landed on the same line as the first body text
+// and was taken as the subject's name.
+const HTML_HEAD_BLOCK_RE = /<head\b[^>]*>[\s\S]*?<\/head\b[^>]*>/gi;
+const HTML_TITLE_BLOCK_RE = /<title\b[^>]*>[\s\S]*?<\/title\b[^>]*>/gi;
 
 /**
- * Removes script and style bodies before the rest of the parser reads tags.
+ * Removes script, style and head bodies before the rest of the parser reads tags.
  *
  * Repeated to a fixed point because deleting an inner block can splice a tag out of its two halves;
  * each regex also accepts any end tag the HTML parser accepts — `</script >`, `</script data-x>`,
@@ -84,11 +89,35 @@ const HTML_STYLE_BLOCK_RE = /<style\b[^>]*>[\s\S]*?<\/style\b[^>]*>/gi;
 function stripScriptAndStyleBlocks(html: string): string {
   let stripped = html;
   for (let pass = 0; pass < 4; pass += 1) {
-    const next = stripped.replace(HTML_SCRIPT_BLOCK_RE, ' ').replace(HTML_STYLE_BLOCK_RE, ' ');
+    const next = stripped
+      .replace(HTML_SCRIPT_BLOCK_RE, ' ')
+      .replace(HTML_STYLE_BLOCK_RE, ' ')
+      .replace(HTML_HEAD_BLOCK_RE, ' ')
+      .replace(HTML_TITLE_BLOCK_RE, ' ');
     if (next === stripped) return next;
     stripped = next;
   }
   return stripped;
+}
+
+/** Field labels that end a name, so `Name: Copper Ear Tag: CP-1` still yields `Copper`. */
+const NAME_TRAILING_FIELD_RE =
+  /\s+(?=(?:ear\s*tag|tag|tattoo|tat|sex|dob|born|reg|registration|wt|weight|breed)\s*:)/i;
+
+/** Splits a page title such as `Pedigree - Copper (CP-1)` into its subject name and tattoo. */
+function parseTitleSubject(titleText: string): { name: string; tattoo: string } {
+  const titleMatch = titleText.match(/pedigree\s*(?:-|for|:)\s*(.+)$/i);
+  if (!titleMatch) return { name: '', tattoo: '' };
+  const tail = titleMatch[1].trim();
+  const tattooMatch = tail.match(/\(([^)]+)\)\s*$/);
+  const name = sanitizeSingleLineText(
+    (tattooMatch ? tail.slice(0, tattooMatch.index) : tail).trim(),
+    140
+  );
+  return {
+    name,
+    tattoo: tattooMatch ? sanitizeSingleLineText(tattooMatch[1].trim(), 60) : '',
+  };
 }
 
 function htmlFragmentToLines(fragment: string): string[] {
@@ -173,13 +202,36 @@ function parseEvansHtmlEntry(
   const titleText = titleMatch ? decodeHtmlEntities(titleMatch[1]).replace(/\s+/g, ' ').trim() : '';
 
   const subjectMeta = parseAncestorTextLines(bodyLines, 'Unknown');
+  const titleSubject = parseTitleSubject(titleText);
+
+  // A header block names the subject on its own labelled line; that line wins over whatever text came
+  // first in the page (a masthead div, or a title that lost its block boundaries).
+  const labelledName = bodyLines
+    .map((line) => line.match(/^(?:name|animal)\s*:\s*(.+)$/i)?.[1])
+    .find((value): value is string => Boolean(value && value.trim()));
+  if (labelledName) {
+    const cleaned = sanitizeSingleLineText(labelledName.split(NAME_TRAILING_FIELD_RE)[0].trim(), 140);
+    if (cleaned && cleaned !== subjectMeta.name) {
+      subjectMeta.name = cleaned;
+      subjectMeta.isUnknown = false;
+    }
+  }
+
+  // A chart whose header starts with `Tattoo:` (or any other field) has no name of its own; the first
+  // line was only borrowed as one, so drop it and let the title name the subject.
+  if (
+    /^(?:id|ear(?:\s*tag|\s*#)?|tag|tattoo|tat\.?|dob|born|birth(?:\s*date)?|reg(?:istration)?|gc|legs?|wt|weight|sex|breed)\s*:/i.test(
+      subjectMeta.name
+    )
+  ) {
+    subjectMeta.name = '';
+  }
+
   if (!subjectMeta.name || subjectMeta.name === 'Imported Ancestor') {
-    const titleNameMatch = titleText.match(/pedigree\s*(?:-|for|:)\s*([^(]+?)(?:\s*\(([^)]+)\))?$/i);
-    if (titleNameMatch) {
-      subjectMeta.name = sanitizeSingleLineText(titleNameMatch[1].trim(), 140);
-      if (!subjectMeta.tattoo && titleNameMatch[2]) {
-        subjectMeta.tattoo = sanitizeSingleLineText(titleNameMatch[2].trim(), 60);
-      }
+    if (titleSubject.name) {
+      subjectMeta.name = titleSubject.name;
+      subjectMeta.isUnknown = false;
+      if (!subjectMeta.tattoo && titleSubject.tattoo) subjectMeta.tattoo = titleSubject.tattoo;
     }
   }
 
@@ -272,7 +324,7 @@ function parseEvansHtmlEntry(
     animalsImported++;
   } else {
     const fallbackName = sanitizeSingleLineText(
-      titleText.replace(/^pedigree\s*[-:]?\s*/i, '') || entry.baseName.replace(/\.[^.]+$/, ''),
+      titleSubject.name || entry.baseName.replace(/\.[^.]+$/, ''),
       120
     );
     subjectAnimal = createAnimalRecord(
