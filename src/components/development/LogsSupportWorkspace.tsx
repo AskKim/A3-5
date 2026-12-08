@@ -7,10 +7,14 @@
  *
  * One render region of `DevelopmentScreen.tsx`, moved here verbatim by IMP-577: markup, class
  * strings, copy, ordering and formatting are byte-identical to the console they came from. The
- * screen owns every hook, state value and handler; this module renders the bindings it is given and
- * nothing else, so the panel keeps its own guard only where it had one.
+ * screen owns the data and the handlers; this module renders the bindings it is given, so the panel
+ * keeps its own guard only where it had one. One exception: the manual trigger's level, message and
+ * note are local state here, so typing in that form re-renders this panel instead of all four
+ * console workspaces, and the screen validates and records the values on submit via
+ * `onInjectDiagnosticTrigger`.
  */
 
+import { useState } from 'react';
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import type { DevelopmentScreenProps } from './developmentTypes';
 import { DeveloperConsoleSubunitId, DiagnosticEventCategoryOverride, DiagnosticEventLevelOverride } from '../../domain/developmentGuardrails';
@@ -23,21 +27,31 @@ export interface LogsSupportWorkspaceProps extends Pick<DevelopmentScreenProps, 
   subunitOpen: Record<DeveloperConsoleSubunitId, boolean>;
   toggleSubunit: (id: DeveloperConsoleSubunitId) => void;
   destructiveLabLock: ReturnType<typeof useAsyncSubmitLock>;
-  handleInjectDiagnosticTrigger: (e: React.FormEvent) => void;
-  triggerLevel: DiagnosticEventLevelOverride;
-  setTriggerLevel: Dispatch<SetStateAction<DiagnosticEventLevelOverride>>;
+  onInjectDiagnosticTrigger: (values: {
+    level: DiagnosticEventLevelOverride;
+    message: string;
+    note: string;
+  }) => boolean;
   triggerCategory: DiagnosticEventCategoryOverride;
   setTriggerCategory: Dispatch<SetStateAction<DiagnosticEventCategoryOverride>>;
-  triggerMessage: string;
-  setTriggerMessage: Dispatch<SetStateAction<string>>;
-  triggerNote: string;
-  setTriggerNote: Dispatch<SetStateAction<string>>;
   triggerError: string | null;
   triggerFeedback: string | null;
   setTriggerFeedback: Dispatch<SetStateAction<string | null>>;
 }
 
-export function LogsSupportWorkspace({ snapshot, storageStatus, deviceCapability, onRefreshStorageStatus, onAnalyzePhotoFootprint, onPruneOrphanPhotos, onReoptimizeOversizedPhotos, onPruneFullResPhotoPayloads, onScanDatabaseHealth, onRepairDatabaseHealth, onResetDatabaseConnection, onPurgeCorruptedCaches, onLocateConflicts, onHydrateSnapshotForExport, onSeedAllSpecies, baseId, subunitOpen, toggleSubunit, destructiveLabLock, handleInjectDiagnosticTrigger, triggerLevel, setTriggerLevel, triggerCategory, setTriggerCategory, triggerMessage, setTriggerMessage, triggerNote, setTriggerNote, triggerError, triggerFeedback, setTriggerFeedback }: LogsSupportWorkspaceProps) {
+export function LogsSupportWorkspace({ snapshot, storageStatus, deviceCapability, onRefreshStorageStatus, onAnalyzePhotoFootprint, onPruneOrphanPhotos, onReoptimizeOversizedPhotos, onPruneFullResPhotoPayloads, onScanDatabaseHealth, onRepairDatabaseHealth, onResetDatabaseConnection, onPurgeCorruptedCaches, onLocateConflicts, onHydrateSnapshotForExport, onSeedAllSpecies, baseId, subunitOpen, toggleSubunit, destructiveLabLock, onInjectDiagnosticTrigger, triggerCategory, setTriggerCategory, triggerError, triggerFeedback, setTriggerFeedback }: LogsSupportWorkspaceProps) {
+  const [triggerLevel, setTriggerLevel] = useState<DiagnosticEventLevelOverride>('info');
+  const [triggerMessage, setTriggerMessage] = useState('');
+  const [triggerNote, setTriggerNote] = useState('');
+
+  const handleInjectDiagnosticTrigger = (e: FormEvent) => {
+    e.preventDefault();
+    if (onInjectDiagnosticTrigger({ level: triggerLevel, message: triggerMessage, note: triggerNote })) {
+      setTriggerMessage('');
+      setTriggerNote('');
+    }
+  };
+
   return (
         <div role="tabpanel" aria-label="Logs & Support" className="space-y-5">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
