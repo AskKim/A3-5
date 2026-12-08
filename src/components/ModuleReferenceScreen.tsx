@@ -340,6 +340,17 @@ export function ModuleReferenceScreen() {
           is build-only — the change lands at the next build.
         </p>
 
+        <p className="text-xs leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
+          The two brackets name what the switch does, not how the code could be split later.{' '}
+          <span className="font-semibold text-[var(--workspace-ink)]">Framework modules</span> are
+          this build’s own plumbing — the import/export families, backup, sync, OCR and the Admin
+          cluster — and{' '}
+          <span className="font-semibold text-[var(--workspace-ink)]">Content modules</span> are the
+          keeper-facing screens and feature packs. Hiding one moves it out of the next build; it
+          never extracts, moves or rewrites a module, and this chart is the switchboard reference,
+          not an extraction report.
+        </p>
+
         <div className="grid gap-3 sm:grid-cols-2">
           <div className={`${CARD_CLASS} space-y-1.5`}>
             <h3 className="text-xs font-bold text-[var(--workspace-ink)]">Hiding removes</h3>
