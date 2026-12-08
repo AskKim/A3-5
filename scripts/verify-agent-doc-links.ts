@@ -2,15 +2,16 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The agent rule pages link to each other, and the same text is copied into the
- * generated primer that runs the platform (GEMINI.md at the repo root, .roo/rules/project.md two
- * folders down). A page under docs/agent resolves `./PLAN_LIFECYCLE.md` from its own folder, while
- * the primer carrying that sentence is read from a different depth — so a path that opens on one is
- * a dead link on the other. On 2026-12-08 four such links were broken and nothing caught them, because
- * every gate reads text and no gate resolves a path. This one resolves every Markdown link in
- * docs/agent and in each generated primer against the folder of the file it appears in, and fails when
- * the target is not there. A `#section` that no heading in the target produces fails too: that link
- * opens the file and lands nowhere. Run it with `npm run verify:agent-doc-links`.
+ * PART 1 — FOR HUMANS: The docs link to each other, and the agent pages are copied into generated
+ * primers that run the platform (GEMINI.md at the repo root, .roo/rules/project.md two folders
+ * down). A page under docs/agent resolves `./PLAN_LIFECYCLE.md` from its own folder, while the primer
+ * carrying that sentence is read from a different depth — so a path that opens on one is a dead link
+ * on the other. On 2026-12-08 four such links were broken and nothing caught them, because every gate
+ * reads text and no gate resolves a path. This one resolves every Markdown link in the docs tree —
+ * docs/agent, docs/knowledge, docs/decisions and the top-level docs pages — and in each generated
+ * primer, against the folder of the file it appears in, and fails when the target is not there. A
+ * `#section` that no heading in the target produces fails too: that link opens the file and lands
+ * nowhere. Run it with `npm run verify:agent-doc-links`.
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -20,7 +21,9 @@
  *      reader browsing GitHub, the only way the owner reads these docs on a phone;
  *   2. a site-root path (`/docs/agent/x.md`), which GitHub resolves against github.com rather than
  *      the repository, so it can never open;
- *   3. a `#fragment` that no heading in the target file produces — the page opens and lands nowhere,
+ *   3. a doc folder the gate reads (`docs/agent`, `docs/knowledge`, `docs/decisions`) that is missing,
+ *      which would leave every link inside it silently unchecked;
+ *   4. a `#fragment` that no heading in the target file produces — the page opens and lands nowhere,
  *      so a reader looking for the renamed section never finds it. GitHub's own slug rules are
  *      reproduced (lowercase, punctuation dropped, spaces to hyphens, and `-1`, `-2` on repeats),
  *      plus explicit `<a id>` / `<a name>` anchors. Only Markdown targets carry headings; a fragment
@@ -34,13 +37,28 @@ import path from 'node:path';
 import { AGENT_PRIMERS } from './regen-agent-config';
 
 const ROOT = process.cwd();
-const DOCS_DIR = 'docs/agent';
+/** Every folder of hand-written docs the gate reads; the top-level `docs/*.md` pages join them. */
+const DOC_ROOTS = ['docs/agent', 'docs/knowledge', 'docs/decisions'] as const;
+const TOP_LEVEL_DOCS = 'docs';
 
 interface BrokenLink {
   file: string;
   line: number;
   target: string;
   reason: string;
+}
+
+/**
+ * Every Markdown file the gate checks: the doc folders recursively, the `docs/*.md` pages beside them
+ * (not the folders under `docs/`, which the roots above already cover), then each generated primer.
+ */
+function docFiles(): string[] {
+  const pages = fs
+    .readdirSync(path.join(ROOT, TOP_LEVEL_DOCS), { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
+    .map((entry) => `${TOP_LEVEL_DOCS}/${entry.name}`)
+    .sort((left, right) => left.localeCompare(right));
+  return [...DOC_ROOTS.flatMap((root) => markdownUnder(root)), ...pages];
 }
 
 /** Every Markdown file under a repo-relative folder, sorted so the failure list reads the same twice. */
@@ -168,7 +186,15 @@ function brokenReason(file: string, target: string): string | null {
   return null;
 }
 
-const files = [...markdownUnder(DOCS_DIR), ...AGENT_PRIMERS.map((spec) => spec.path)];
+const missingRoots = DOC_ROOTS.filter((root) => !fs.existsSync(path.join(ROOT, root)));
+if (missingRoots.length > 0) {
+  console.error(
+    `[verify:agent-doc-links] FAIL — ${missingRoots.length} doc folder(s) missing, so their links are unchecked: ${missingRoots.join(', ')}`
+  );
+  process.exit(1);
+}
+
+const files = [...docFiles(), ...AGENT_PRIMERS.map((spec) => spec.path)];
 const broken: BrokenLink[] = [];
 let linkCount = 0;
 let fragmentCount = 0;
@@ -198,5 +224,5 @@ if (broken.length > 0) {
 }
 
 console.log(
-  `[verify:agent-doc-links] PASS — ${linkCount} Markdown link(s) across ${fileCount} file(s) (${DOCS_DIR} plus ${AGENT_PRIMERS.length} generated primer(s)) resolve from the folder each is written in, and ${fragmentCount} \`#fragment\`(s) match a heading in the file they open.`
+  `[verify:agent-doc-links] PASS — ${linkCount} Markdown link(s) across ${fileCount} file(s) (${DOC_ROOTS.join(', ')} and the top-level ${TOP_LEVEL_DOCS}/*.md pages, plus ${AGENT_PRIMERS.length} generated primer(s)) resolve from the folder each is written in, and ${fragmentCount} \`#fragment\`(s) match a heading in the file they open.`
 );
