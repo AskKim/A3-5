@@ -19,6 +19,9 @@ const scratchDirs: string[] = [];
 const scratchRepo = (docs: Record<string, string>): string => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-doc-links-'));
   scratchDirs.push(dir);
+  for (const root of ['docs/agent', 'docs/knowledge', 'docs/decisions']) {
+    fs.mkdirSync(path.join(dir, root), { recursive: true });
+  }
   for (const primer of AGENT_PRIMERS) {
     const file = path.join(dir, primer.path);
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -85,6 +88,28 @@ describe('verify:agent-doc-links fragments', () => {
     expect(result.output).toContain(
       'no heading `#phase-9--renamed-section` in docs/agent/target.md'
     );
+  });
+
+  it('checks the knowledge, decision and top-level docs pages too', () => {
+    const dir = scratchRepo({
+      'docs/knowledge/01-overview.md': '[the map](../knowledge/missing-chapter.md)\n',
+      'docs/decisions/README.md': '[a page](./notes.md)\n',
+      'docs/SKILL.md': '[a spec](./SKILL_SPEC.md)\n',
+    });
+    const result = runGate(dir);
+    expect(result.code).toBe(1);
+    expect(result.output).toContain('no such file (docs/knowledge/missing-chapter.md)');
+    expect(result.output).toContain('no such file (docs/decisions/notes.md)');
+    expect(result.output).toContain('no such file (docs/SKILL_SPEC.md)');
+  });
+
+  it('fails closed when a doc folder it reads is gone, instead of silently checking nothing', () => {
+    const dir = scratchRepo({});
+    fs.rmSync(path.join(dir, 'docs/knowledge'), { recursive: true, force: true });
+    const result = runGate(dir);
+    expect(result.code).toBe(1);
+    expect(result.output).toContain('docs/knowledge');
+    expect(result.output).toContain('unchecked');
   });
 
   it('resolves an anchor-only link against its own file, including inside a generated primer', () => {
