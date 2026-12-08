@@ -72,6 +72,14 @@
         "scripts/merge-integrity.json"
       ],
       "reason": "The other side carried the pre-fix copy of both files (the silent revert this pass found and recorded: 55a5adbf lost the guard from 5a0dae26) and an out-of-range rationale ledger edit. This branch re-applies the fix, its test and the allowedDrops bookkeeping, so my copy is the corrected one."
+    },
+    {
+      "merge": "00262e9740372f088a40962398e57cbdc9455ec9",
+      "paths": [
+        "src/app/__tests__/engineExtractionReport.test.ts",
+        "src/components/__tests__/hideModuleHelperPage.render.test.tsx"
+      ],
+      "reason": "Both sides built the same extraction-readiness panel: main landed it in chat cf58bd1 as EXTRACTION_SURFACES, this branch as a FRAMEWORK_AREAS chart. Merging took main's landed design, so this branch's chart test and its edit to the helper-page suite were rolled back on purpose; the test path immediately came back as the drift guard for main's list, which is why it still exists with different content."
     }
   ]
 }

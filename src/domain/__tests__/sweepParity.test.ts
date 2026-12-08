@@ -18,7 +18,11 @@ import { describe, expect, it } from 'vitest';
 
 const ROOT = process.cwd();
 const SCRIPT = join(ROOT, 'scripts/verify-sweep-parity.ts');
-const TSX = join(ROOT, 'node_modules/tsx/dist/cli.mjs');
+// Register tsx's hooks in this process instead of paying for the `tsx` CLI, which starts a second
+// Node just to hand the script back to a loader: 57 ms against 225 ms of startup, measured twelve
+// times per run below. The loader is loaded by absolute path because each run's cwd is a throwaway
+// fixture directory with no `node_modules` to resolve `tsx` from.
+const TSX_LOADER = join(ROOT, 'node_modules/tsx/dist/loader.mjs');
 
 /** A chain, its CI twin, and the five build-only gates the script knows by name. */
 const PACKAGE = {
@@ -171,7 +175,10 @@ function fixture(
 }
 
 const run = (dir: string) =>
-  spawnSync(process.execPath, [TSX, SCRIPT], { cwd: dir, encoding: 'utf8' });
+  spawnSync(process.execPath, ['--import', TSX_LOADER, SCRIPT], {
+    cwd: dir,
+    encoding: 'utf8',
+  });
 
 describe('sweep-table parity', () => {
   it('accepts a table that names the aggregate and every build-only gate', () => {

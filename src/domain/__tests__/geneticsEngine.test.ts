@@ -31,6 +31,20 @@ describe('geneticsEngine — genotype parsing, allele inference & Punnett simula
     expect(formatGenotypeArray(parsed)).toBe('Aat Bb Cchd D_ ee Ww Enen');
   });
 
+  it('accepts breeder slash notation (B/b En/en) and hands back the compact form', () => {
+    const slashed = parseGenotypeString('B/b En/en D/_', 'Rabbit');
+    expect(slashed).toEqual(parseGenotypeString('Bb Enen D_', 'Rabbit'));
+    expect(slashed.map((p) => p.locus)).toEqual(['B', 'En', 'D']);
+    expect(formatGenotypeArray(slashed)).toBe('Bb Enen D_');
+    expect(formatGenotypeArray(slashed)).not.toContain('/');
+
+    // Spacing around the slash and a full-width slash parse the same way.
+    expect(parseGenotypeString('B / b  En / en', 'Rabbit')).toEqual(
+      parseGenotypeString('Bb Enen', 'Rabbit')
+    );
+    expect(parseGenotypeString('B／b', 'Rabbit')).toEqual(parseGenotypeString('Bb', 'Rabbit'));
+  });
+
   it('normalizes leading blanks (_a -> a_) during parsing and inference', () => {
     const parsed = parseGenotypeString('_a _b CC D_ E_', 'Rabbit');
     expect(formatGenotypeArray(parsed)).toBe('a_ b_ CC D_ E_');

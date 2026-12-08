@@ -1,9 +1,9 @@
 {
   "plan": "handoff-codeql-java-kotlin",
   "label": "cfa8f3e",
-  "kind": "chat",
   "claimedAt": "2026-12-08T18:49:59Z",
-  "heartbeatAt": "2026-12-08T18:49:59Z",
+  "heartbeatAt": "2026-12-08T19:13:43Z",
   "branch": "freebuff/fa8f3eae5379ed2f30191b78",
-  "baseSha": "2a69dd41bb86880d67866c38b13a87e85f681768"
+  "baseSha": "2a69dd41bb86880d67866c38b13a87e85f681768",
+  "kind": "chat"
 }
