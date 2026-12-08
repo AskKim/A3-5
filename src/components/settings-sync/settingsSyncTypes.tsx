@@ -32,7 +32,7 @@ import {
 import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 import type { WorkspaceStore } from '../../hooks/workspaceStore/storeFacades';
 import { RollingBackupMeta, StorageProtectionStatus } from '../../app/ports/storageProtection';
-import { type GoogleCalendarOption } from '../../utils/googleCalendarClient';
+import { type GoogleCalendarOption } from '@app/pedigreeCalendarClient';
 import type { ImportExportHubSection } from '../ImportExportHubScreen';
 import type {
   CloudSyncClientState,

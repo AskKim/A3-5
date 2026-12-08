@@ -32,6 +32,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseSkipTableRow, rewriteSkipTableRow } from './lib/skip-table';
 
 /** Antigravity truncates an auto-loaded rule file at this many raw UTF-8 bytes. */
 export const AGENTS_CAP_BYTES = 24_000;
@@ -90,13 +91,38 @@ export const FINDINGS_PRIMERS = [
   '.windsurfrules',
 ] as const;
 
-/** The four path-scoped rule files the findings page counts apart from the primers. */
-export const FINDINGS_SCOPED = [
-  '.cursor/rules/engine-and-features.mdc',
-  '.github/instructions/engine-and-features.instructions.md',
-  '.cursor/rules/android-wrapper.mdc',
-  '.github/instructions/android-wrapper.instructions.md',
-] as const;
+/**
+ * Path-scoped rule files carry one directory's subset of the rules. The findings page measures them
+ * and `verify:agent-config` checks each names the `AGENTS.md` section that binds it, so the list — and
+ * the needle that makes that check mean something — lives here, once, and both read it. A fifth scoped
+ * file added here is measured on the survey page by `FINDINGS_SCOPED` and checked by the gate without
+ * a second edit; a row missing from the page makes the render fail rather than go unmeasured.
+ */
+export const SCOPED_RULES: readonly { path: string; platform: string; needles: readonly string[] }[] = [
+  {
+    path: '.cursor/rules/engine-and-features.mdc',
+    platform: 'Cursor (engine / features / utils)',
+    needles: ['**Canonical source:** `AGENTS.md` §3'],
+  },
+  {
+    path: '.cursor/rules/android-wrapper.mdc',
+    platform: 'Cursor (android wrapper)',
+    needles: ['**Canonical source:** `AGENTS.md` §2'],
+  },
+  {
+    path: '.github/instructions/engine-and-features.instructions.md',
+    platform: 'Copilot (engine / features / utils)',
+    needles: ['**Canonical source:** `AGENTS.md` §3'],
+  },
+  {
+    path: '.github/instructions/android-wrapper.instructions.md',
+    platform: 'Copilot (android wrapper)',
+    needles: ['**Canonical source:** `AGENTS.md` §2'],
+  },
+];
+
+/** The path-scoped rule files the findings page counts apart from the primers, from that same list. */
+export const FINDINGS_SCOPED = SCOPED_RULES.map((rule) => rule.path);
 
 export interface PrimerSpec {
   /** Repo-relative path of the generated file. */
@@ -207,12 +233,6 @@ function measuredSize(root: string, files: Map<string, string>, rel: string): nu
 }
 
 /**
- * One skip-table row: a backticked path, the byte figure it budgets, then the prose telling a reader
- * how to ask the file instead — `| \`KNOWLEDGE_BASE.md\` | 125,127 | \`rg\` it for one answer |`.
- */
-const SKIP_TABLE_ROW = /^(\|\s*`([^`]+)`\s*\|\s*)(\d[\d,]*)(\s*\|)/;
-
-/**
  * Re-measure every skip-table figure the page can resolve, not only the ledger names it lists today.
  * Each row keeps its prose and gets the measured byte count from the render this pass is holding
  * (`files`) or, for a file this run does not write, from disk — so a ledger added to the table later,
@@ -226,12 +246,10 @@ export function rewriteSkipRows(map: string, root: string, files: Map<string, st
   return map
     .split('\n')
     .map((line) => {
-      const row = SKIP_TABLE_ROW.exec(line);
+      const row = parseSkipTableRow(line);
       if (row === null) return line;
-      const [, prefix = '', rel = '', , suffix = ''] = row;
-      const bytes = measuredSize(root, files, rel);
-      if (bytes === undefined) return line;
-      return `${prefix}${fmt(bytes)}${suffix}${line.slice(row[0].length)}`;
+      const bytes = measuredSize(root, files, row.path);
+      return bytes === undefined ? line : rewriteSkipTableRow(line, bytes);
     })
     .join('\n');
 }

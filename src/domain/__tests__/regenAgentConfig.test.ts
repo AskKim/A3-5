@@ -27,6 +27,7 @@ import {
   FINDINGS_PATH,
   FINDINGS_PRIMERS,
   FINDINGS_SCOPED,
+  SCOPED_RULES,
   driftedFiles,
   partTwo,
   renderAll,
@@ -279,12 +280,22 @@ describe('regen:agent-config', () => {
     expect(renderAll(root).problems).toEqual([]);
   });
 
+  it('measures exactly the scoped files the gate checks', () => {
+    // One list, two readers: adding a fifth scoped rule file must not leave the survey page measuring
+    // four of them, so the page's list is derived rather than repeated.
+    expect(FINDINGS_SCOPED).toEqual(SCOPED_RULES.map((rule) => rule.path));
+    expect(FINDINGS_SCOPED).toHaveLength(SCOPED_RULES.length);
+  });
+
   it('reports a survey sentence whose figure it can no longer place', () => {
     const root = fixture();
     put(root, FINDINGS_PATH, '# Findings\n\n| `AGENTS.md` | 1 | all tools |\n');
     const { problems } = renderAll(root);
     expect(problems.some((problem) => problem.includes('ten-primer total'))).toBe(true);
     expect(problems.some((problem) => problem.includes('no row for `GEMINI.md`'))).toBe(true);
+    expect(problems.some((problem) => problem.includes('no row for `.cursor/rules/android-wrapper.mdc`'))).toBe(
+      true
+    );
   });
 
   it('rewrites the byte table between the markers and nothing around them', () => {
