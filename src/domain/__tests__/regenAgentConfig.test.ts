@@ -13,7 +13,7 @@
  * the generator's inputs, so no test touches the real primers.
  */
 
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -322,6 +322,31 @@ describe('regen:agent-config', () => {
     );
     expect(lines[lastListed + 1]).toBe(`| \`${extra.path}\` | 4 | Cursor (new scope) |`);
     expect(lines[lastListed + 2]).toBe('');
+  });
+
+  it('drops the stale path-scoped row a renamed rule file leaves, keeping rows that still resolve', () => {
+    const root = fixture();
+    put(root, FINDINGS_PATH, FINDINGS);
+    for (const rel of FINDINGS_SCOPED) put(root, rel, 's'.repeat(10));
+    run(root, 'write');
+    rmSync(join(root, '.cursor/rules/android-wrapper.mdc'));
+    const renamed = SCOPED_RULES.map((rule) =>
+      rule.path === '.cursor/rules/android-wrapper.mdc'
+        ? { ...rule, path: '.cursor/rules/renamed-wrapper.mdc', platform: 'Cursor (renamed wrapper)' }
+        : rule
+    );
+    put(root, '.cursor/rules/renamed-wrapper.mdc', 'r'.repeat(50));
+    put(root, '.cursor/rules/extra.mdc', 'e'.repeat(7));
+    const page = readFileSync(join(root, FINDINGS_PATH), 'utf8').replace(
+      '| `.github/instructions/android-wrapper.instructions.md` | 10 | Copilot |\n',
+      '| `.github/instructions/android-wrapper.instructions.md` | 10 | Copilot |\n| `.cursor/rules/extra.mdc` | 7 | Cursor (extra) |\n'
+    );
+    const result = rewriteFindingsSizes(page, root, new Map(), renamed);
+    expect(result.problems).toEqual([]);
+    expect(result.text).not.toContain('android-wrapper.mdc');
+    expect(result.text).toContain('| `.cursor/rules/renamed-wrapper.mdc` | 50 | Cursor (renamed wrapper) |');
+    expect(result.text).toContain('| `.cursor/rules/extra.mdc` | 7 | Cursor (extra) |');
+    expect(result.text).toContain('| `.cursor/rules/engine-and-features.mdc` | 10 | Cursor |');
   });
 
   it('rewrites the byte table between the markers and nothing around them', () => {
