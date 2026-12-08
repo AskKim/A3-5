@@ -19,8 +19,8 @@ set -u
 
 cd "$(git rev-parse --show-toplevel)" || exit 0
 
-RENDERED="MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md, docs/HUMAN_ACK.md, the generated agent carriers"
-AGENT_CARRIERS="GEMINI.md FREEBUFF.md CLAUDE.md .github/copilot-instructions.md .cursor/rules/project.mdc .windsurfrules .clinerules .roorules .roo/rules/project.md docs/agent/AGENT_READING_MAP.md"
+RENDERED="MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md, docs/HUMAN_ACK.md, the generated agent primers"
+AGENT_PRIMERS="GEMINI.md FREEBUFF.md CLAUDE.md .github/copilot-instructions.md .cursor/rules/project.mdc .windsurfrules .clinerules .roorules .roo/rules/project.md docs/agent/AGENT_READING_MAP.md"
 
 stale() {
   {
@@ -65,7 +65,7 @@ must 'inventory counts' npx tsx scripts/verify-inventory.ts --write
 # — which is the second reason they belong here rather than in one chat's habits.
 must 'knowledge base' npm run -s knowledge:write
 must 'owner-check doc' node prompts/preflight/uni/scripts/human-ack.mjs --render
-# The platform rule carriers and the reading map's byte table are renders of AGENTS.md, the core digest
+# The platform rule primers and the reading map's byte table are renders of AGENTS.md, the core digest
 # and docs/agent/platforms/: `.gitattributes` keeps the local copy on conflict, so they are rebuilt here.
 must 'agent config' npm run -s regen:agent-config
 # A plan hold is a pair (held_by marker + claims/<plan>.json). Git can merge one side from each
@@ -76,7 +76,7 @@ echo "[merge] Regenerated MODULES.md from its source."
 echo "[merge] Reconciled every held_by marker with its claim file."
 if [ "${1:-}" = "--stage" ]; then
   # Inside `pre-commit`, so the fresh renders belong to the commit being created.
-  if ! git add -- MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md docs/HUMAN_ACK.md $AGENT_CARRIERS; then
+  if ! git add -- MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md docs/HUMAN_ACK.md $AGENT_PRIMERS; then
     stale "staging the fresh renders failed."
   fi
   echo "[merge] Staged them with this commit."

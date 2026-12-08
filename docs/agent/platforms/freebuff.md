@@ -45,6 +45,13 @@ port, so test `dist/` by serving it there for the length of the test.
   panel hostname, and restore the dev server with `PORT=3002 npm run preview:restart` afterwards.
   `--bypass-lock` is required because Vite refuses a second preview process for the project:
   `Found another Vite preview process for this project at http://localhost:4173/ (PID …)`.
+- The preview server admits only the hosts in `.preview-hosts` (`vite.config.ts`
+  `previewAllowedHosts()`), so the chat's panel hostname must be in that file *before* it starts; a
+  hostname minted later answers 403 until it is added and the server restarted. The dev server reads
+  the same file, so one entry covers both.
+- The swap leaves a short window with nothing on 3002. A built page still controlled by its service
+  worker logs one `502` there while it tries to update itself (`A bad HTTP response code (502) was
+  received when fetching the script.`); it clears on the reload after the dev server is back.
 - The build registers a service worker on that origin, and it can serve the built page from cache
   after dev is restored. The dev server answers `/sw.js` with a self-destructing worker, so the next
   dev load unregisters it — check `navigator.serviceWorker.getRegistrations()` before believing a

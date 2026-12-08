@@ -21,5 +21,5 @@ Before reading code, answering questions, or proposing edits, read and strictly 
 
 ## Windsurf delta
 
-- Windsurf caps `.windsurfrules` at 6,000 B; the generator fails any digest-plus-delta carrier above that, so keep this delta short.
+- Windsurf caps `.windsurfrules` at 6,000 B; the generator fails any digest-plus-delta primer above that, so keep this delta short.
 - No path-scoped rules here: `AGENTS.md` stays the rulebook.
