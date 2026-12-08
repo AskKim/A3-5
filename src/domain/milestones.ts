@@ -46,12 +46,12 @@ export const ALPHA_3_MILESTONES: ReleaseMilestone = {
       id: 'automated-tested-modules',
       title: 'Automated-tested module surfaces (human testing pending)',
       description:
-        'The 39 modules the Admin module chart marks `tested` are on the Alpha 3 list because a suite in this repo drives each one. Automated coverage is not human sign-off: every one of them still has to be exercised by a person on real data before this release counts it as verified.',
+        'The 40 modules the Admin module chart marks `tested` are on the Alpha 3 list because a suite in this repo drives each one. Automated coverage is not human sign-off: every one of them still has to be exercised by a person on real data before this release counts it as verified.',
       targetRelease: '0.1.0-alpha.3',
       status: 'in_progress',
       details: [
         'Framework modules (21): admin, prompts, suggestions, hider-helper, hide-module, workflows, csv-importer, csv-exporter, backup-vault, ics-calendar, ocr-parser, p2p-sync, cloud-sync, herdboss, evans-importer, pedigree-print, pedigree-cards, cage-cards, binder-export, report-dto, importExport — each names its driving suite in `src/app/adminModuleReference.ts`.',
-        'Content modules (18): dashboard, herd, bench, breeding, pedigree, feed, economics, crm, reports, memo, journal, judge, genetics, tasks, healthReference, binder, youth-4h-books, youth-ffa-books — same rule, same table.',
+        'Content modules (19): dashboard, herd, bench, breeding, pedigree, feed, economics, crm, reports, memo, journal, judge, genetics, tasks, healthReference, binder, qr-codes, youth-4h-books, youth-ffa-books — same rule, same table.',
         '`p2p-sync` here means the LAN sync protocol suite, not the unbuilt QR exchange; that feature is the `qr-device-to-device-sync` item below, now targeted at `0.1.0-alpha.4`.',
         'No module on this list has passed human-level testing yet: the automated suites are the only evidence so far.',
         'Owner decision 2026-12-01: human-level testing is waived for this pin and carried to `0.1.0-alpha.4` — `src/domain/humanAttentionRegister.ts` keeps every owner row and marks it waived, so this release counts the modules as automated-tested only, and the dispatch prints the owner-check queue and continues (`allow_unacked` is retained only for older dispatch links).',

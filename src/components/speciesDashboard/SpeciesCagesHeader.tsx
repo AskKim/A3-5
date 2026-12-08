@@ -135,7 +135,7 @@ export function SpeciesCagesHeader({
           <Maximize2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span className="hidden sm:inline">Expand</span>
         </button>
-        {totalOccupants > 0 && isAppRouteEnabled('cage-cards') && (
+        {totalOccupants > 0 && isAppRouteEnabled('qr-codes') && (
           <button
             type="button"
             onClick={onPrintQrCards}

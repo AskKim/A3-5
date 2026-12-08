@@ -619,7 +619,7 @@ export function AnimalProfileView({
                   speciesProfiles,
                   settings,
                   {
-                    includeQrCode: includeThermalCageCardQr,
+                    includeQrCode: isAppRouteEnabled('qr-codes') && includeThermalCageCardQr,
                     appBaseUrl,
                   }
                 ),

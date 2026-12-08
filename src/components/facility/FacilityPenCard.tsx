@@ -158,7 +158,7 @@ export function FacilityPenCard({
           </div>
 
           <div className="flex items-center gap-0.5 shrink-0">
-            {occupancy.occupants.length > 0 && isAppRouteEnabled('cage-cards') && (
+            {occupancy.occupants.length > 0 && isAppRouteEnabled('qr-codes') && (
               <button
                 type="button"
                 onClick={() =>

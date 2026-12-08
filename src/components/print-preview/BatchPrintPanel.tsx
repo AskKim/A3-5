@@ -196,7 +196,7 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
                   <span>Show Weights</span>
                 </label>
 
-                {activeSpec.supportsQrCode && cageCardsEnabled && (
+                {activeSpec.supportsQrCode && isAppRouteEnabled('qr-codes') && (
                   <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
                     <input
                       type="checkbox"

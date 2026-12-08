@@ -148,11 +148,11 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
     items: [
       {
         id: 'release-human-testing',
-        title: 'Exercise the 39 module surfaces yourself',
+        title: 'Exercise the 40 module surfaces yourself',
         summary:
-          'The chart marks 39 modules as automated-tested, and not one has been through human testing yet — the suites are the only evidence so far.',
+          'The chart marks 40 modules as automated-tested, and not one has been through human testing yet — the suites are the only evidence so far.',
         action:
-          'Use each surface on real data far enough to import, export, save and print where that is its job. The list is in the Admin module chart, split 21 framework and 18 content.',
+          'Use each surface on real data far enough to import, export, save and print where that is its job. The list is in the Admin module chart, split 21 framework and 19 content.',
         doneWhen: 'You are willing to say each surface behaved correctly, with the date recorded.',
         evidence: [{ path: 'src/domain/milestones.ts', contains: 'automated-tested-modules' }],
       },

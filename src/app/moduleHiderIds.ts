@@ -90,6 +90,7 @@ export const CONTENT_MODULE_IDS = [
   'tasks',
   'healthReference',
   'binder',
+  'qr-codes',
   'youth-4h-books',
   'youth-ffa-books',
 ] as const;
@@ -151,6 +152,7 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   tasks: 'active',
   healthReference: 'hidden',
   binder: 'hidden',
+  'qr-codes': 'active',
   'youth-4h-books': 'hidden',
   'youth-ffa-books': 'hidden',
 });

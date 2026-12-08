@@ -616,24 +616,39 @@ describe('PrintPreviewModal file actions', () => {
   });
 });
 
-describe('BatchPrintPanel cage-cards gate', () => {
-  it('drops the cage-card layout and its QR toggle with the module', () => {
+function renderBatchPanel() {
+  return render(
+    <BatchPrintPanel
+      batchAnimalCount={1}
+      batchPageCount={1}
+      batchPhotoHydrating={false}
+      batchPrintOptions={DEFAULT_BATCH}
+      onChangeBatchPrintOptions={vi.fn()}
+    />
+  );
+}
+
+describe('BatchPrintPanel module gates', () => {
+  it('drops the cage-card layout with cage-cards', () => {
     HIDDEN_MODULES.add('cage-cards');
     try {
-      render(
-        <BatchPrintPanel
-          batchAnimalCount={1}
-          batchPageCount={1}
-          batchPhotoHydrating={false}
-          batchPrintOptions={DEFAULT_BATCH}
-          onChangeBatchPrintOptions={vi.fn()}
-        />
-      );
+      renderBatchPanel();
       expect(screen.queryByRole('button', { name: 'Cage Cards (8-Up)' })).toBeNull();
       expect(screen.getByRole('button', { name: 'Stacked Pedigrees' })).toBeTruthy();
-      expect(screen.queryByLabelText('QR Profile Codes')).toBeNull();
     } finally {
       HIDDEN_MODULES.delete('cage-cards');
+      cleanup();
+    }
+  });
+
+  it('drops the QR toggle with qr-codes, keeping the cage-card layout', () => {
+    HIDDEN_MODULES.add('qr-codes');
+    try {
+      renderBatchPanel();
+      expect(screen.getByRole('button', { name: 'Cage Cards (8-Up)' })).toBeTruthy();
+      expect(screen.queryByLabelText('QR Profile Codes')).toBeNull();
+    } finally {
+      HIDDEN_MODULES.delete('qr-codes');
     }
   });
 });

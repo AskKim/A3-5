@@ -32,6 +32,7 @@ import { generateBreederShowcaseHtml } from '../../domain/breederShowcase';
 
 type BreederShowcaseOptions = NonNullable<Parameters<typeof generateBreederShowcaseHtml>[1]>;
 import { buildBreederShowcaseFileName } from '../../domain/breederShowcase';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type { PedigreePrintOptions } from '../../domain/syncAndExports';
 import type { ShareablePedigreeCardOptions } from '../../domain/shareablePedigreeCard';
@@ -479,10 +480,14 @@ export function HerdOverlays({
                 : undefined
         }
         includeCageCardQr={
-          previewDoc.cageCardSubject ? includeThermalCageCardQr : undefined
+          previewDoc.cageCardSubject && isAppRouteEnabled('qr-codes')
+            ? includeThermalCageCardQr
+            : undefined
         }
         onToggleIncludeCageCardQr={
-          previewDoc.cageCardSubject ? setIncludeThermalCageCardQr : undefined
+          previewDoc.cageCardSubject && isAppRouteEnabled('qr-codes')
+            ? setIncludeThermalCageCardQr
+            : undefined
         }
         pedigreePrintOptions={previewDoc.isPedigree ? pedigreePrintOptions : undefined}
         onChangePedigreePrintOptions={
