@@ -17,6 +17,7 @@ an agent should read before changing code. Follow the one link you need rather t
 | --- | --- |
 | [`../README.md`](../README.md) | What the app is, how to run it, the verification commands, the workflow list. |
 | [`PRODUCT_CHARTER.md`](./PRODUCT_CHARTER.md) | Why the project exists, who it serves, non-negotiable data/privacy promises, and product roadmap. |
+| [`V3_SHIPPABLE_SURFACE.md`](./V3_SHIPPABLE_SURFACE.md) | What the V3 build shows and what must stay hidden, in plain terms, for agents working near the release. |
 | [`BARN_UX_SPEC.md`](./BARN_UX_SPEC.md) | Day-one vs. opt-in modules, Barn Quick-Entry, fostering, non-blocking pedigrees, and cull/archive lifecycle. |
 | [`LOSSLESS_IMPORTS_SPEC.md`](./LOSSLESS_IMPORTS_SPEC.md) | Lossless unmapped field preservation, conflict resolution, dual pre-import backups, and cross-platform export vision. |
 | [`BACKUP_RECOVERY_SPEC.md`](./BACKUP_RECOVERY_SPEC.md) | Off-device "two is one, one is none" backups, multi-format safety nets, device transfer, and self-rescue recovery. |
