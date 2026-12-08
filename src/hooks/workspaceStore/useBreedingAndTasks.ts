@@ -28,6 +28,7 @@ import {
   normalizeCalendarSyncSettings,
 } from '../../domain/models';
 import { downloadTextFile, shareTextFileOrDownload } from '../../utils/webFileActions';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { saveEntityRecord, type EntityCrudPorts } from './entityCrudController';
 import type { SliceCorePorts } from './slicePorts';
 import {
@@ -89,7 +90,13 @@ export async function saveTaskAction(
         const calConfig = normalizeCalendarSyncSettings(currentSnapshot?.settings.calendarSync);
         if (!calConfig.autoAddNewTasks || !calConfig.includeManualTasks) return undefined;
         const isOnline = deps.isOnline();
-        if (calConfig.deliveryMode === 'google_calendar' && isOnline) {
+        // The Google hand-off queue belongs to the calendar module: with it hidden there is no modal
+        // to open, so the chore takes the `.ICS` path below instead of queuing an invisible prompt.
+        if (
+          calConfig.deliveryMode === 'google_calendar' &&
+          isOnline &&
+          isAppRouteEnabled('ics-calendar')
+        ) {
           deps.setPendingCalendarSync({
             tasks: [task],
             filenameHint: formatSystemTaskTitle(task, calConfig, currentSnapshot ?? undefined),

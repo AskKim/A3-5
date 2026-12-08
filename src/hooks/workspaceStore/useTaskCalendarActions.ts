@@ -34,6 +34,7 @@ import {
 } from '../../domain/syncOutbox';
 import { getEffectiveOnlineStatus } from '../../storage/storageProtection';
 import { copyTextWithFallback } from '../../utils/webFileActions';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { GoogleCalendarOption } from '../../app/pedigreeCalendarClient';
 import { deleteEntityRecord, type EntityCrudPorts } from './entityCrudController';
 import { downloadOfflineIcsForTasksAction } from './useBreedingAndTasks';
@@ -82,7 +83,9 @@ function exportTasksToCalendarAction(
   const calConfig = normalizeCalendarSyncSettings(snapshot.settings.calendarSync);
   const isOnline = getEffectiveOnlineStatus();
 
-  if (calConfig.deliveryMode === 'google_calendar') {
+  // A hidden calendar module has no modal to open, so a Google-mode export falls through to the
+  // `.ICS` download instead of leaving a queued prompt nothing can show.
+  if (calConfig.deliveryMode === 'google_calendar' && isAppRouteEnabled('ics-calendar')) {
     if (!isOnline) {
       return downloadOfflineIcsForTasksAction(deps, dated, filenameHint, {
         fallbackPrefix: 'Device is offline —',
