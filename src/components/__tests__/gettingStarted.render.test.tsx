@@ -39,7 +39,7 @@ describe('GettingStartedScreen', () => {
     expect(screen.queryByDisplayValue('Copper Creek')).toBeNull();
   });
 
-  it('walks identity → species → records and finishes with the default empty workspace', async () => {
+  it('walks identity → species → records and finishes with the default sample herd', async () => {
     const { onComplete } = renderScreen();
 
     fireEvent.change(screen.getByLabelText(/Workspace Name/i), {
@@ -61,7 +61,7 @@ describe('GettingStartedScreen', () => {
       expect(onComplete).toHaveBeenCalledWith({
         workspaceName: 'Copper Creek',
         speciesNames: ['Rabbit'],
-        mode: 'empty',
+        mode: 'sample',
       })
     );
   });
@@ -74,13 +74,12 @@ describe('GettingStartedScreen', () => {
     expect(rabbit.checked).toBe(true);
   });
 
-  it('keeps the empty workspace as the recommended default', () => {
+  it('keeps the sample herd as the recommended default', () => {
     renderScreen();
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     expect(
-      (screen.getByRole('radio', { name: /Start with an empty workspace/i }) as HTMLInputElement)
-        .checked
+      (screen.getByRole('radio', { name: /Start with a sample herd/i }) as HTMLInputElement).checked
     ).toBe(true);
     expect(screen.getByText(/Recommended/i)).toBeTruthy();
   });
