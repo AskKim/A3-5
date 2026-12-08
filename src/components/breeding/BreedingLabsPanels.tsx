@@ -13,6 +13,7 @@ import React, { ComponentProps, Suspense } from 'react';
 import { BreedingCalendarPanel } from '../BreedingCalendarPanel';
 import { CoatExplorerSandbox } from '../CoatExplorerSandbox';
 import { GrowthAndSurvivalLab } from '../GrowthAndSurvivalLab';
+import { ModuleOwned } from '../ModuleOwned';
 import { PairingComparisonMatrix } from '../PairingComparisonMatrix';
 import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../../utils/lazyRoute';
 import type { BreedingBindings } from './useBreedingBindings';
@@ -53,24 +54,28 @@ export function BreedingLabsPanels(props: BreedingLabsPanelsProps) {
   return (
     <>
     {/* Genetic Variety / Coat Explorer Sandbox */}
-    <CoatExplorerSandbox
-      speciesProfile={speciesProfile}
-      males={males}
-      females={females}
-      activeSire={selectedSire}
-      activeDam={selectedDam}
-    />
+    <ModuleOwned moduleId="genetics" label="Coat Explorer Sandbox">
+      <CoatExplorerSandbox
+        speciesProfile={speciesProfile}
+        males={males}
+        females={females}
+        activeSire={selectedSire}
+        activeDam={selectedDam}
+      />
+    </ModuleOwned>
 
     {/* Side-by-Side Multi-Candidate Pairing Comparison Matrix */}
-    <PairingComparisonMatrix
-      speciesProfile={speciesProfile}
-      males={males}
-      females={females}
-      herdById={herdById}
-      activeSireId={selectedSire?.id}
-      activeDamId={selectedDam?.id}
-      onLoadPairingInLogger={handleLoadPairingFromMatrix}
-    />
+    <ModuleOwned moduleId="genetics" label="Pairing Comparison Matrix">
+      <PairingComparisonMatrix
+        speciesProfile={speciesProfile}
+        males={males}
+        females={females}
+        herdById={herdById}
+        activeSireId={selectedSire?.id}
+        activeDamId={selectedDam?.id}
+        onLoadPairingInLogger={handleLoadPairingFromMatrix}
+      />
+    </ModuleOwned>
 
     {/* Comparative Rate of Gain, Target Curve & Litter Survival Lab */}
     <GrowthAndSurvivalLab
@@ -83,24 +88,26 @@ export function BreedingLabsPanels(props: BreedingLabsPanelsProps) {
     />
 
     {/* Heritability (h²) Trends & Founder-Loss Analytics */}
-    <RouteErrorBoundary
-      routeKey={`breeding-founder:${speciesProfile.name}`}
-      routeLabel="Heritability & Founder Analytics"
-    >
-      <Suspense fallback={<RouteLoadingFallback label="Heritability & Founder Analytics" />}>
-        <FounderAndHeritabilityPanel
-          mode="breeding"
-          speciesProfile={speciesProfile}
-          animals={animals}
-          herdById={herdById}
-          breedings={breedings}
-          careLogs={activeData.careLogs}
-          selectedSire={selectedSire ?? null}
-          selectedDam={selectedDam ?? null}
-          preferredUnit={effectiveWeightUnit}
-        />
-      </Suspense>
-    </RouteErrorBoundary>
+    <ModuleOwned moduleId="genetics" label="Heritability & Founder Analytics">
+      <RouteErrorBoundary
+        routeKey={`breeding-founder:${speciesProfile.name}`}
+        routeLabel="Heritability & Founder Analytics"
+      >
+        <Suspense fallback={<RouteLoadingFallback label="Heritability & Founder Analytics" />}>
+          <FounderAndHeritabilityPanel
+            mode="breeding"
+            speciesProfile={speciesProfile}
+            animals={animals}
+            herdById={herdById}
+            breedings={breedings}
+            careLogs={activeData.careLogs}
+            selectedSire={selectedSire ?? null}
+            selectedDam={selectedDam ?? null}
+            preferredUnit={effectiveWeightUnit}
+          />
+        </Suspense>
+      </RouteErrorBoundary>
+    </ModuleOwned>
 
     {/* Monthly Breeding Calendar with Moon Phases, Holidays & Opt-In Weather */}
     <BreedingCalendarPanel

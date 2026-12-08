@@ -240,7 +240,7 @@ describe('BreedingScreen pairing logger', () => {
         `Auto-adds to ${profile.name} Herd as ${profile.maleLabel} (Needs Attention)`
       )
     ).toBeTruthy();
-    expect(screen.getByText(/Quick-added parent records start with unknown lineage/)).toBeTruthy();
+    expect(screen.queryByText(/Quick-added parent records start with unknown lineage/)).toBeNull();
 
     fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
       target: { value: 'Stranger' },
@@ -285,10 +285,12 @@ describe('BreedingScreen pairing logger', () => {
     expect((picker as HTMLInputElement).value).toBe('');
   });
 
-  it('shows COI completeness and toggles the cascaded chore preview', () => {
+  it('hides COI completeness and genetics labs while keeping the cascaded chore toggle', () => {
     renderScreen();
-    expect(screen.getByText('Projected Offspring Inbreeding Coefficient')).toBeTruthy();
-    expect(screen.getByText(/3-Gen Known: \d+ \/ \d+/)).toBeTruthy();
+    expect(screen.queryByText('Projected Offspring Inbreeding Coefficient')).toBeNull();
+    expect(screen.queryByText(/3-Gen Known: \d+ \/ \d+/)).toBeNull();
+    expect(screen.queryByText(/Coat Explorer/i)).toBeNull();
+    expect(screen.queryByText(/Pairing Comparison Matrix/i)).toBeNull();
     const cascade = screen.getByRole('checkbox', { name: /Auto-cascade/ });
     expect((cascade as HTMLInputElement).checked).toBe(true);
     fireEvent.click(cascade);

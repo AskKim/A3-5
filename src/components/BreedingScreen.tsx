@@ -18,6 +18,7 @@ import { BreedingLedgerSection } from './breeding/BreedingLedgerSection';
 import { GeneticsBreakdownSection } from './breeding/GeneticsBreakdownSection';
 import { LitterOutcomeModal } from './breeding/LitterOutcomeModal';
 import { PairingLoggerSection } from './breeding/PairingLoggerSection';
+import { ModuleOwned } from './ModuleOwned';
 import { useBreedingBindings } from './breeding/useBreedingBindings';
 import type { BreedingScreenProps } from './breeding/useBreedingBindings';
 
@@ -198,18 +199,20 @@ export function BreedingScreen(props: BreedingScreenProps) {
         usingQuickDam={usingQuickDam}
         usingQuickSire={usingQuickSire}
       />
-      <GeneticsBreakdownSection
-        coiAnalysis={coiAnalysis}
-        damProvenance={damProvenance}
-        geneticsPreview={geneticsPreview}
-        pairingCarrierRisks={pairingCarrierRisks}
-        selectedDam={selectedDam}
-        selectedSire={selectedSire}
-        sireProvenance={sireProvenance}
-        speciesProfile={speciesProfile}
-        usingQuickDam={usingQuickDam}
-        usingQuickSire={usingQuickSire}
-      />
+      <ModuleOwned moduleId="genetics" label="Wright COI & Punnett Breakdown">
+        <GeneticsBreakdownSection
+          coiAnalysis={coiAnalysis}
+          damProvenance={damProvenance}
+          geneticsPreview={geneticsPreview}
+          pairingCarrierRisks={pairingCarrierRisks}
+          selectedDam={selectedDam}
+          selectedSire={selectedSire}
+          sireProvenance={sireProvenance}
+          speciesProfile={speciesProfile}
+          usingQuickDam={usingQuickDam}
+          usingQuickSire={usingQuickSire}
+        />
+      </ModuleOwned>
       </div>
       <BreedingLabsPanels
         activeData={activeData}

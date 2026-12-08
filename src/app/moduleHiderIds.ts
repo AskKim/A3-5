@@ -303,7 +303,26 @@ export const MODULE_BUILD_STUBS: Readonly<
  */
 export const MODULE_MOUNTED_PANELS: Readonly<
   Partial<Record<AppModuleId, readonly HiddenBuildStubSpec[]>>
-> = Object.freeze({});
+> = Object.freeze({
+  genetics: [
+    {
+      modulePath: 'src/components/CoatExplorerSandbox',
+      exportName: 'CoatExplorerSandbox',
+    },
+    {
+      modulePath: 'src/components/PairingComparisonMatrix',
+      exportName: 'PairingComparisonMatrix',
+    },
+    {
+      modulePath: 'src/components/breeding/GeneticsBreakdownSection',
+      exportName: 'GeneticsBreakdownSection',
+    },
+    {
+      modulePath: 'src/components/FounderAndHeritabilityPanel',
+      exportName: 'FounderAndHeritabilityPanel',
+    },
+  ],
+});
 
 // `MODULE_SHARED_CODE` lives in `./moduleSharedCode.ts` so its prose stays out of the boot graph.
 

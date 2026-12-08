@@ -78,6 +78,7 @@ import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
 import { AnimalEditorModal } from './../AnimalEditorModal';
 import { AlleleProvenanceLegend, ColoredGenotypeDisplay } from './../ColoredGenotypeDisplay';
 import { ColorGeneticsNotice } from './../ColorGeneticsNotice';
+import { ModuleOwned } from './../ModuleOwned';
 import { PrintPreviewModal } from './../PrintPreviewModal';
 import { DialogShell } from './../DialogShell';
 import { computeZoomAnchor, computeZoomScrollTargets } from '@features/viewport/zoomFocalPoint';
@@ -106,7 +107,7 @@ export type PedigreeFounderAnalyticsProps = Pick<
 export function PedigreeFounderAnalytics(props: PedigreeFounderAnalyticsProps) {
   const { animals, breedings, careLogs, handleDrillToAnimal, herdById, settings, speciesProfile, subject } = props;
   return (
-    <>
+    <ModuleOwned moduleId="genetics" label="Founder & Heritability Analytics">
       {/* Founder Contributions & Genetic Bottleneck Analytics */}
       {subject && (
         <RouteErrorBoundary
@@ -129,6 +130,6 @@ export function PedigreeFounderAnalytics(props: PedigreeFounderAnalyticsProps) {
         </RouteErrorBoundary>
       )}
 
-    </>
+    </ModuleOwned>
   );
 }
