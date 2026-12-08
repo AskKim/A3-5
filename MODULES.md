@@ -5,15 +5,15 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 606
+- **Total Non-Test Source Modules:** 607
 - **Reusable Framework (non-content-specific):** 73 (12.0%)
   - Engine Foundation (`src/engine/`): 39
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 533 (88.0%)
+- **Content-Specific Modules:** 534 (88.0%)
   - Domain Engines (`src/domain/`): 133
   - App Composition & Configs (`src/app/`): 42
-  - Storage Adapters & Workers (`src/storage/`): 38
+  - Storage Adapters & Workers (`src/storage/`): 39
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 65
   - UI Screens & Modals (`src/components/`): 250
@@ -124,7 +124,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (533)
+## 2. Content-Specific Modules (534)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (133)
 
@@ -311,7 +311,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/ports/webSqliteMaintenance.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/uiItemSwitches.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 
-### Content-Bound Storage Adapters & Workers (`src/storage/`) (38)
+### Content-Bound Storage Adapters & Workers (`src/storage/`) (39)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -323,6 +323,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/storage/deviceCapabilityDetector.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/feedTagOcr.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/localSyncChannels.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
+| `src/storage/localSyncFolderHandles.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/ocrEngineAssets.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/offThreadWorkerClient.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/opfsNamespaceAndCanary.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |

@@ -113,16 +113,16 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 606 TypeScript/TSX/CSS files, 218,320 lines.
+- **Source files:** 607 TypeScript/TSX/CSS files, 218,383 lines.
 - **Tests:** 497 test files, 124,465 lines, run by Vitest.
-- **Module split:** 606 non-test modules — 73 reusable framework modules (engine, features, reusable utils) and 533 content-specific modules.
+- **Module split:** 607 non-test modules — 73 reusable framework modules (engine, features, reusable utils) and 534 content-specific modules.
 - **npm scripts:** 84 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 250 | 90,077 |
 | `src/domain/` | 133 | 63,120 |
-| `src/storage/` | 38 | 20,003 |
+| `src/storage/` | 39 | 20,066 |
 | `src/hooks/` | 65 | 17,758 |
 | `src/engine/` | 39 | 12,170 |
 | `src/app/` | 42 | 5,238 |
@@ -145,12 +145,12 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Reusable utilities (`src/utils/`) | 12 | 2.0% |
 | Domain engines (`src/domain/`) | 133 | 21.9% |
 | App composition (`src/app/`) | 42 | 6.9% |
-| Storage adapters (`src/storage/`) | 38 | 6.3% |
+| Storage adapters (`src/storage/`) | 39 | 6.4% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
 | State hooks (`src/hooks/`) | 65 | 10.7% |
-| UI screens (`src/components/`) | 250 | 41.3% |
+| UI screens (`src/components/`) | 250 | 41.2% |
 | Root entry & styles (`src/`) | 4 | 0.7% |
-| **Total** | 606 | 100% |
+| **Total** | 607 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
