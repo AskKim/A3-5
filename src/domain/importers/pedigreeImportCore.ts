@@ -719,8 +719,8 @@ export function buildPedigreeImportPreview(
  * Folds a second pedigree preview into the first.
  *
  * The importer panel hands the Evans `.HTM` half of a mixed drop to its own reader, so the two
- * previews it gets back describe one import and have to read as one: rows are unioned by id, counts
- * are summed and the two diagnostic reports sit one after the other.
+ * previews it gets back describe one import and have to read as one: rows are unioned by id, names
+ * are unioned, counts are summed and the two diagnostic reports sit one after the other.
  */
 export function mergePedigreeImportPreviews(
   base: PlatformImportPreview,
@@ -744,7 +744,7 @@ export function mergePedigreeImportPreviews(
   return {
     platformId: base.platformId,
     platformName: base.platformName,
-    archiveNames: [...base.archiveNames, ...extra.archiveNames],
+    archiveNames: Array.from(new Set([...base.archiveNames, ...extra.archiveNames])),
     diagnostics: [...base.diagnostics, ...extra.diagnostics],
     stagedPhotos: mergedById(base.stagedPhotos, extra.stagedPhotos),
     stagedPhotosRawBytes: base.stagedPhotosRawBytes + extra.stagedPhotosRawBytes,

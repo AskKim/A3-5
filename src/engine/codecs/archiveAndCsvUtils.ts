@@ -345,6 +345,15 @@ export function extractVirtualEntries(
   };
 
   for (const input of inputs) {
+    // A routing layer that already unpacked this input (the chart/table split in
+    // `src/domain/importers/pedigreeImportRouting.ts`) hands its entries back here, so one `.ZIP`
+    // is inflated once per import instead of once per reader.
+    if (input.entries) {
+      for (const entry of input.entries) {
+        entries.push({ ...entry, archiveName: input.fileName });
+      }
+      continue;
+    }
     processBuffer(input.fileName, input.fileName, input.bytes, 0);
   }
 

@@ -113,18 +113,18 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 598 TypeScript/TSX/CSS files, 216,998 lines.
-- **Tests:** 491 test files, 123,057 lines, run by Vitest.
-- **Module split:** 598 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 527 content-specific modules.
+- **Source files:** 599 TypeScript/TSX/CSS files, 217,099 lines.
+- **Tests:** 492 test files, 123,138 lines, run by Vitest.
+- **Module split:** 599 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 528 content-specific modules.
 - **npm scripts:** 81 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 249 | 89,458 |
-| `src/domain/` | 130 | 62,820 |
-| `src/storage/` | 37 | 19,908 |
+| `src/components/` | 249 | 89,441 |
+| `src/domain/` | 131 | 62,919 |
+| `src/storage/` | 37 | 19,912 |
 | `src/hooks/` | 65 | 17,758 |
-| `src/engine/` | 37 | 12,112 |
+| `src/engine/` | 37 | 12,127 |
 | `src/app/` | 41 | 4,988 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
@@ -143,14 +143,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 37 | 6.2% |
 | Non-content features (`src/features/`) | 22 | 3.7% |
 | Reusable utilities (`src/utils/`) | 12 | 2.0% |
-| Domain engines (`src/domain/`) | 130 | 21.7% |
-| App composition (`src/app/`) | 41 | 6.9% |
+| Domain engines (`src/domain/`) | 131 | 21.9% |
+| App composition (`src/app/`) | 41 | 6.8% |
 | Storage adapters (`src/storage/`) | 37 | 6.2% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
 | State hooks (`src/hooks/`) | 65 | 10.9% |
 | UI screens (`src/components/`) | 249 | 41.6% |
 | Root entry & styles (`src/`) | 4 | 0.7% |
-| **Total** | 598 | 100% |
+| **Total** | 599 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
