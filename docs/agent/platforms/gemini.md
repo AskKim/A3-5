@@ -11,7 +11,7 @@ Gemini-family runners also read `AGENTS.md`. This page holds what only they need
 
 Read [`docs/agent/HANDOFF_PROTOCOL.md`](../HANDOFF_PROTOCOL.md) before any plan, handoff, resume or clear request, and at every startup (it holds the `PLANS:` line, claim, sync and landing-window rules, the handoff YAML schema, and the decision-ledger milestone). Home repo, **development copy** and framework-split caveat: `AGENTS.md` §1 *Canonical Repository Home*.
 
-- **Background-wait yield turns:** When a command moves to the background and the runner harness requires ending the turn to wait for completion, batch any independent work first; when yielding, emit only a single terse wait line (for example, `Waiting on <task>.`) and omit the `ALIGNED` / `NOW` / `PLANS` / `STATUS` / `Need from you` blocks until the final reply.
+- **Background-wait yield turns:** When a command moves to the background and the runner harness requires ending the turn to wait for completion, batch any independent work first. The yield is still a reply, so it keeps `AGENTS.md` §7's opener and the `Need from you:` close — §7's four omission cases are the only ones — with `STATUS:` naming the wait (for example, `waiting on verify:coverage`) and a single terse wait line as the body.
 - **Closing status lines:** Put a blank line before each of `Verified:`, `Landed:`, and `Need from you:` so each renders on its own line instead of wrapping into one paragraph.
 
 ## Live Hosting: Never Without A Request
