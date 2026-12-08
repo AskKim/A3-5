@@ -113,19 +113,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 600 TypeScript/TSX/CSS files, 217,650 lines.
-- **Tests:** 492 test files, 123,452 lines, run by Vitest.
-- **Module split:** 600 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 529 content-specific modules.
-- **npm scripts:** 83 declared in `package.json`.
+- **Source files:** 601 TypeScript/TSX/CSS files, 217,821 lines.
+- **Tests:** 495 test files, 123,926 lines, run by Vitest.
+- **Module split:** 601 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 530 content-specific modules.
+- **npm scripts:** 84 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 249 | 89,618 |
+| `src/components/` | 250 | 89,782 |
 | `src/domain/` | 131 | 63,050 |
 | `src/storage/` | 37 | 19,912 |
 | `src/hooks/` | 65 | 17,758 |
 | `src/engine/` | 37 | 12,127 |
-| `src/app/` | 42 | 5,231 |
+| `src/app/` | 42 | 5,238 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,561 |
@@ -148,9 +148,9 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Storage adapters (`src/storage/`) | 37 | 6.2% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
 | State hooks (`src/hooks/`) | 65 | 10.8% |
-| UI screens (`src/components/`) | 249 | 41.5% |
+| UI screens (`src/components/`) | 250 | 41.6% |
 | Root entry & styles (`src/`) | 4 | 0.7% |
-| **Total** | 600 | 100% |
+| **Total** | 601 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -1029,7 +1029,7 @@ explains every gate in one table. This chapter explains how the pieces fit and w
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 37 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 38 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1060,6 +1060,7 @@ explains every gate in one table. This chapter explains how the pieces fit and w
 - `npm run verify:human-ack`
 - `npm run verify:human-register`
 - `npm run verify:agent-config`
+- `npm run verify:rule-duplication`
 - `npm run verify:agent-doc-links`
 - `npm run verify:silent-catches`
 - `npm run verify:merge-integrity`
@@ -1073,11 +1074,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-83 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+84 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (46)**
+**Verification gates (47)**
 
 | Script | Command |
 | --- | --- |
@@ -1107,6 +1108,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:decisions` | `tsx scripts/verify-decisions.ts` |
 | `npm run verify:plan-freshness` | `tsx scripts/verify-plan-freshness.ts` |
 | `npm run verify:agent-config` | `tsx scripts/verify-agent-config.ts` |
+| `npm run verify:rule-duplication` | `tsx scripts/verify-rule-duplication.ts` |
 | `npm run verify:agent-doc-links` | `tsx scripts/verify-agent-doc-links.ts` |
 | `npm run verify:sweep-parity` | `tsx scripts/verify-sweep-parity.ts` |
 | `npm run verify:a11y-keyboard` | `tsx scripts/verify-a11y-keyboard.ts` |
@@ -1395,13 +1397,15 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 50 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 52 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-08 | `regen:agent-config` re-measures the reading map's skip-table figures for `MODULES.md`, `EXTRACTION_INVENTORY.md` and `KNOWLEDGE_BASE.md` from the files on disk in the same pass that rewrites its byte table, so a landing merge that rebuilds those renders cannot leave the map stale; `verify:agent-config` still fails a hand-edited figure. |
+| 2026-12-08 | `docs/agent/CORE_DIGEST.md` is held 200 B below its 2,500 B budget: `regen:agent-config` (and through it `verify:agent-config`) fails above `DIGEST_CAP_BYTES - DIGEST_HEADROOM_BYTES` (2,300 B), not only at 2,500 B, and the `verify:agent-config` pass line prints the digest's remaining headroom beside the `AGENTS.md` and `FREEBUFF.md` figures. |
 | 2026-12-08 | Every digest + delta primer is held 1,024 B below Windsurf's 6,000 B cap: `regen:agent-config` (and through it `verify:agent-config`) fails above `DIGEST_PRIMER_CAP_BYTES - DIGEST_PRIMER_HEADROOM_BYTES` (4,976 B), not only at 6,000 B. |
 | 2026-12-08 | `FREEBUFF.md` is held to Freebuff's 32 KiB read cap: `verify:agent-config` fails above `FREEBUFF_BUDGET_BYTES - FREEBUFF_HEADROOM_BYTES` (30,720 B), not only at 32,768 B, and its pass line prints the remaining headroom beside the `AGENTS.md` figure. |
-| 2026-12-08 | Every useVirtualWindow scroll container is a labelled region a keyboard can focus (role="region" + tabIndex={0}), the windowed reports table states aria-rowcount with a per-row aria-rowindex that counts the sticky header row, and every other scroll box in src/ either takes focus itself or holds something focusable. |
+| 2026-12-08 | Every useVirtualWindow scroll container is a labelled region a keyboard can focus (role="region" + tabIndex={0}), the windowed reports table states aria-rowcount with a per-row aria-rowindex that counts the sticky header row, and every other scroll box in src/ either takes focus itself or holds something focusable, with a box that opts into the Tab order through tabIndex carrying an aria-label or aria-labelledby. |
 | 2026-12-08 | `AGENTS.md` is held 1,000 B below its 24,000 B per-request budget: `verify:agent-config` fails above `AGENTS_BUDGET_BYTES - AGENTS_HEADROOM_BYTES` (23,000 B), not only above the cap, and its pass line prints the remaining headroom. |
 | 2026-12-08 | `pedigree-cards` is hidden: the shareable card, the zero-server breeder showcase with its for-sale catalog, and the For Sale listing editor and its two launchers leave the app together, while the standard pedigree stays — `pedigree-print` builds it, and the preview's Print PDF, Download .HTM and Share .HTM actions never read `pedigree-cards`. |
 | 2026-12-08 | Printed QR surfaces are their own content module, `qr-codes`: the species-hub and facility-board QR buttons, the batch-print QR toggle and the thermal card's QR block follow that switch, while `cage-cards` owns the plain card, sheet and tag. The QR system is not split into modules — one content-agnostic codec in `@engine/primitives/qrCodec` and the deep-link payload in `src/domain/qrCode.ts` — so the content half is this id. |
@@ -1409,8 +1413,6 @@ usually a scar.
 | 2026-12-08 | The facility pen board carries two print actions: plain cage cards behind `cage-cards` and QR cards behind `qr-codes`. The pen card, each row and the board header print plain cards with `{ qr: false }` through the same cage-card preview; the QR variant stays its own button, and a hidden `qr-codes` can never leave the board with no printing at all. |
 | 2026-12-08 | The QR card sheet is its own batch-print layout, `qr_cards` ('QR Cards (8-Up)'), offered only while `qr-codes` is on and forcing its QR codes on. The QR previews (pen board, species hub, batch print) open on that layout; the plain sheet stays `cage_cards` under `cage-cards`. Hiding either module takes only its own layout out of the picker. |
 | 2026-12-07 | An exporter module's launchers follow its `MODULE_STATUS` word, and a finished exporter stays active until hiding it would also remove its code: `pedigree-cards` ships on because the shared exporters registry calls both of its builders inline, so switching it off would drop two working documents and omit no bytes. |
-| 2026-12-07 | The owner's working context — a coding novice on an Android phone, by voice-to-text and swipe typing, on a small screen — is one compact bullet at the top of `AGENTS.md` §1, and a homophone such as `main`/`Maine` or `sync`/`sink` is speech input, never a rename, branch or feature. |
-| 2026-12-07 | The engine/content split divides code by protocol versus meaning, never by read versus write: a stateless transport, format reader or writer stays in the engine even when it writes, while interpretation, task mapping, payload builders, user settings and persistence stay in Pedigree and reach the engine through a contract. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 
