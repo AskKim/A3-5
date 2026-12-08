@@ -20,8 +20,6 @@ import { SpeciesBreedingsBlock as SpeciesBreedingsBlock } from './speciesDashboa
 import { SpeciesCagesHeader as SpeciesCagesHeader } from './speciesDashboard/SpeciesCagesHeader';
 import { SpeciesCagesList as SpeciesCagesList } from './speciesDashboard/SpeciesCagesList';
 import { SpeciesFeedBlock as SpeciesFeedBlock } from './speciesDashboard/SpeciesFeedBlock';
-import { SpeciesShowsHeader as SpeciesShowsHeader } from './speciesDashboard/SpeciesShowsHeader';
-import { SpeciesShowsList as SpeciesShowsList } from './speciesDashboard/SpeciesShowsList';
 import { BirthCheckoffTray as BirthCheckoffTray, TaskQuickCheckoff as TaskQuickCheckoff } from './speciesDashboard/TaskCheckoffTray';
 import { TaskRowActions as TaskRowActions, TaskRowHeader as TaskRowHeader } from './speciesDashboard/TaskRowChrome';
 import { bindSpeciesDashboardActions as bindSpeciesDashboardActions } from './speciesDashboardStoreProps';
@@ -31,10 +29,8 @@ import React, { Suspense as Suspense } from 'react';
 import { EMPTY_SYNC_CONFLICTS, NO_CONFLICT_REVIEW, type SpeciesDashboardScreenProps } from './SpeciesDashboardScreen';
 
 /** The screen bindings the hub block map reads: its state, derived values and handlers. */
-type ELegLightboxState = { imageUrl: string; title: string; subtitle?: string } | null;
 
 export interface SpeciesHubBlockDeps {
-  setELegLightbox: React.Dispatch<React.SetStateAction<ELegLightboxState>>;
   setShowFullFacilityBoard: React.Dispatch<React.SetStateAction<boolean>>;
   activeBirthCheckoffTaskId: string | null;
   setActiveBirthCheckoffTaskId: React.Dispatch<React.SetStateAction<string | null>>;
@@ -109,10 +105,8 @@ export interface SpeciesHubBlockDeps {
   onMoveHubBlock: ReturnType<typeof bindSpeciesDashboardActions>['onMoveHubBlock'];
   onNavigate: SpeciesDashboardScreenProps['onNavigate'];
   onOpenAnimal: SpeciesDashboardScreenProps['onOpenAnimal'];
+  onOpenShows: () => void;
   onResolveSyncConflict: typeof NO_CONFLICT_REVIEW;
-  openEditShowEditor: (show: ShowEvent) => void;
-  openNewShowEditor: () => void;
-  openShowDocumentPreview: (show: ShowEvent, kind: 'entry_form' | 'remark_cards') => void;
   openTasksCount: number;
   orderedBlockIds: SpeciesHubBlockId[];
   pendingCageAssignConfirm: {
@@ -141,8 +135,6 @@ export interface SpeciesHubBlockDeps {
   settings: SpeciesDashboardScreenProps['snapshot']['settings'];
   showCageAdvancedFields: boolean;
   setShowCageAdvancedFields: React.Dispatch<React.SetStateAction<boolean>>;
-  showEditorOpen: boolean;
-  setShowEditorOpen: React.Dispatch<React.SetStateAction<boolean>>;
   showNewCageForm: boolean;
   setShowNewCageForm: React.Dispatch<React.SetStateAction<boolean>>;
   showNewTaskForm: boolean;
@@ -235,10 +227,8 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
       onMoveHubBlock,
       onNavigate,
       onOpenAnimal,
+      onOpenShows,
       onResolveSyncConflict,
-      openEditShowEditor,
-      openNewShowEditor,
-      openShowDocumentPreview,
       openTasksCount,
       orderedBlockIds,
       pendingCageAssignConfirm,
@@ -266,7 +256,6 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
       setEditingCageId,
       setEditingCageLabel,
       setEditingCageSection,
-      setELegLightbox,
       setPendingCageAssignConfirm,
       setQuickBirthDateIso,
       setQuickLiveCount,
@@ -285,7 +274,6 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
       setTaskViewMode,
       settings,
       showCageAdvancedFields,
-      showEditorOpen,
       showNewCageForm,
       showNewTaskForm,
       shows,
@@ -841,28 +829,43 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
             }
 
             if (blockId === 'shows') {
+              // The hub keeps the show count and the door; the list, editor and document previews
+              // live on the Shows & Events screen so the block stays light and the module can be
+              // switched off on its own.
+              const upcomingShows = shows.filter(
+                (s) => !s.eventDateIso || s.eventDateIso >= todayDateIso()
+              ).length;
               return (
                 <section key={blockId} {...dragProps} className={cardClass}>
-                <SpeciesShowsHeader
-                  speciesName={speciesProfile.name}
-                  index={index}
-                  showEditorOpen={showEditorOpen}
-                  onAddShow={openNewShowEditor}
-                  reorderControls={renderReorderControls()}
-                />
-
-                <SpeciesShowsList
-                  shows={shows}
-                  onEditShow={openEditShowEditor}
-                  onOpenShowDocumentPreview={openShowDocumentPreview}
-                  onDeleteShow={store.deleteShow}
-                  herdById={herdById}
-                  onOpenELegLightbox={setELegLightbox}
-                  onOpenAnimal={onOpenAnimal}
-                />
-              </section>
-            );
-          }
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <h2 className="font-display text-lg font-semibold truncate">
+                          Shows &amp; Events
+                        </h2>
+                        <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
+                          #{index + 1}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[var(--workspace-muted)]">
+                        {upcomingShows} upcoming · {shows.length} recorded for{' '}
+                        {speciesProfile.name}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 max-w-full">
+                      {renderReorderControls()}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onOpenShows}
+                    className="min-h-[38px] self-start px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5"
+                  >
+                    Open Shows &amp; Events
+                  </button>
+                </section>
+              );
+            }
 
           if (blockId === 'feed') {
             return (

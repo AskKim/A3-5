@@ -197,46 +197,4 @@ describe('species dashboard residual flows', () => {
     expect(order).toHaveLength(5);
   });
 
-  it('opens the show entry form and fills in the exhibitor details', async () => {
-    renderHub();
-    fireEvent.click(await screen.findByRole('button', { name: /Entry Form/ }));
-
-    expect(
-      await screen.findByRole('heading', { name: 'Show Entry Form — Spring Classic' })
-    ).toBeTruthy();
-
-    const documentKind = screen.getByLabelText('Document');
-    fireEvent.change(documentKind, { target: { value: 'remark_cards' } });
-    expect(
-      await screen.findByRole('heading', { name: 'Show Remark Cards — Spring Classic' })
-    ).toBeTruthy();
-    expect(screen.getByLabelText('Card Layout')).toBeTruthy();
-
-    fireEvent.change(screen.getByLabelText('Card Layout'), { target: { value: '1up' } });
-    fireEvent.change(screen.getByLabelText('Division'), { target: { value: 'Youth' } });
-    fireEvent.change(screen.getByLabelText('Exhibitor'), { target: { value: 'Ada Lovelace' } });
-    expect((screen.getByLabelText('Exhibitor') as HTMLInputElement).value).toBe('Ada Lovelace');
-
-    fireEvent.change(documentKind, { target: { value: 'entry_form' } });
-    expect(
-      await screen.findByRole('heading', { name: 'Show Entry Form — Spring Classic' })
-    ).toBeTruthy();
-
-    const secretary = screen.getByLabelText('Secretary Email');
-    fireEvent.change(secretary, { target: { value: 'secretary@club.org' } });
-    expect((secretary as HTMLInputElement).value).toBe('secretary@club.org');
-
-    const fee = screen.getByLabelText('Fee / Animal ($)');
-    fireEvent.change(fee, { target: { value: '5.00' } });
-    expect((fee as HTMLInputElement).value).toBe('5.00');
-
-    const furWool = screen.getByRole('checkbox', { name: 'Enter Fur / Wool' });
-    fireEvent.click(furWool);
-    expect((furWool as HTMLInputElement).checked).toBe(true);
-
-    fireEvent.click(screen.getAllByLabelText('Close preview')[0]);
-    await waitFor(() =>
-      expect(screen.queryByRole('heading', { name: /Show Entry Form/ })).toBeNull()
-    );
-  });
 });

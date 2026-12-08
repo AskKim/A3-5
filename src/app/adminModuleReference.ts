@@ -498,6 +498,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Hides the Tasks screen, its hub launcher and the hub task block; task records stay, so breeding check-offs and the calendar export keep working.',
   },
+  shows: {
+    id: 'shows',
+    title: 'Shows & Events',
+    summary:
+      'The exhibitor show ledger for a species: show strings, entry deadlines, entered animals, placements, awards, judge notes, E-Leg certificates, and the entry-form and remark-card documents.',
+    suite: 'src/components/__tests__/showsScreen.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote:
+      'Hides the Shows & Events screen and its screen chunk; the species hub keeps its show count card, show records stay, and the judge notebook in judge is unaffected.',
+  },
   healthReference: {
     id: 'healthReference',
     title: 'Health library',

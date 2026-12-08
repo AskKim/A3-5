@@ -1,0 +1,437 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The Shows & Events screen keeps the promises the hub used to keep — a show
+ * saves with only the animals actually entered, a medication withdrawal is caught before an entry
+ * goes out, a stored show reopens with its results, an E-Leg certificate is capped and stored, and
+ * the entry form and remark cards can be filled in and printed.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `src/components/__tests__/showsScreen.render.test.tsx` — the `shows` screen's own suite, moved out
+ * of `speciesDashboardCageAndShow.render.test.tsx` and `speciesDashboardScreenFlows.render.test.tsx`
+ * when the show editor left the hub. The fixtures and assertions are the dashboard's own, so a
+ * behaviour that regresses here regresses exactly as it did before the move.
+ */
+
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Mock } from 'vitest';
+import { ShowsScreen, type ShowsScreenProps } from '../ShowsScreen';
+import type { CareLog, ShowAnimalResult, ShowEvent } from '../../domain/models';
+import { todayDateIso } from '../../domain/models';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
+import { activeDataFrom } from './activeSpeciesDataFixture';
+import {
+  resetImageOptimizerPort,
+  setImageOptimizerPort,
+  type ImageOptimizerPort,
+} from '../../app/ports/imageOptimizer';
+
+const snapshot = makeCompactSampleSnapshot();
+const species = snapshot.speciesProfiles[0];
+const baseData = activeDataFrom(snapshot, species.name);
+const timestamps = { createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' };
+
+type HerdAnimal = ReturnType<typeof activeDataFrom>['animals'][number];
+
+function animalFixture(id: string, name: string): HerdAnimal {
+  return {
+    ...baseData.animals[0],
+    id,
+    name,
+    cageLocation: '',
+    tattoo: id.toUpperCase(),
+    status: 'Active',
+    archived: false,
+    offloadedArchiveKey: undefined,
+  };
+}
+
+function showFixture(overrides: Partial<ShowEvent> & Pick<ShowEvent, 'id' | 'name'>): ShowEvent {
+  return {
+    species: species.name,
+    location: 'Fairgrounds',
+    sanctioningBody: 'ARBA',
+    eventDateIso: '2026-12-05',
+    entryDeadlineIso: '',
+    enteredAnimalIds: [],
+    notes: '',
+    ...timestamps,
+    ...overrides,
+  };
+}
+
+function resultFixture(animalId: string, overrides?: Partial<ShowAnimalResult>): ShowAnimalResult {
+  return {
+    animalId,
+    classPlacement: '',
+    awards: [],
+    judgeName: '',
+    judgeNotes: '',
+    legsEarned: 0,
+    legCertificateNumber: '',
+    eLegAttachments: [],
+    ...overrides,
+  };
+}
+
+function withdrawLog(animalId: string): CareLog {
+  return {
+    id: `care-withdrawal-${animalId}`,
+    species: species.name,
+    animalId,
+    dateIso: todayDateIso(),
+    type: 'Health / Vet',
+    title: 'Antibiotic course',
+    weightGrams: 0,
+    showLegEarned: false,
+    medicationName: 'Baytril',
+    withdrawalDays: 30,
+    notes: '',
+    ...timestamps,
+  };
+}
+
+function renderShows(options?: {
+  animals?: HerdAnimal[];
+  careLogs?: CareLog[];
+  shows?: ShowEvent[];
+}) {
+  const animals = options?.animals ?? baseData.animals;
+  const onSaveShow = vi.fn<ShowsScreenProps['onSaveShow']>(async () => true);
+  const onDeleteShow = vi.fn<ShowsScreenProps['onDeleteShow']>();
+  render(
+    <ShowsScreen
+      shows={options?.shows ?? []}
+      animals={animals}
+      careLogs={options?.careLogs ?? []}
+      speciesProfile={species}
+      settings={snapshot.settings}
+      herdById={new Map(animals.map((a) => [a.id, a]))}
+      today={todayDateIso()}
+      onBackToHub={vi.fn()}
+      onOpenAnimal={vi.fn()}
+      onSaveShow={onSaveShow}
+      onDeleteShow={onDeleteShow}
+    />
+  );
+  return { onSaveShow, onDeleteShow };
+}
+
+function tickAnimalCheckbox(animalName: string): void {
+  const label = screen.getByText(animalName).closest('label');
+  if (!label) throw new Error(`No checkbox label for ${animalName}`);
+  fireEvent.click(within(label).getByRole('checkbox'));
+}
+
+afterEach(() => {
+  cleanup();
+  resetImageOptimizerPort();
+  vi.clearAllMocks();
+});
+
+describe('ShowsScreen show editor', () => {
+  it('saves a new show with one entered animal and no empty result rows', async () => {
+    const animal = animalFixture('animal-show-one', 'Rosie');
+    const { onSaveShow } = renderShows({ animals: [animal] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
+    fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
+      target: { value: '  Spring Classic  ' },
+    });
+    tickAnimalCheckbox('Rosie');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
+
+    await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
+    const payload = onSaveShow.mock.calls[0][0] as {
+      name: string;
+      species: string;
+      enteredAnimalIds: string[];
+      results?: ShowAnimalResult[];
+    };
+    expect(payload.name).toBe('Spring Classic');
+    expect(payload.species).toBe(species.name);
+    expect(payload.enteredAnimalIds).toEqual([animal.id]);
+    expect(payload.results).toBeUndefined();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('warns when a withdrawal hold overlaps the show date and saves anyway on confirmation', async () => {
+    const animal = animalFixture('animal-withdrawal', 'Hazel');
+    const { onSaveShow } = renderShows({
+      animals: [animal],
+      careLogs: [withdrawLog(animal.id)],
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
+    fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
+      target: { value: 'Fall Double Open' },
+    });
+    tickAnimalCheckbox('Hazel');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
+
+    const warning = await screen.findByRole('alert');
+    expect(warning.textContent).toContain('Medication Withdrawal Overlaps Show Date');
+    expect(warning.textContent).toContain('Baytril');
+    expect(onSaveShow).not.toHaveBeenCalled();
+
+    fireEvent.click(within(warning).getByRole('button', { name: 'Adjust Selection' }));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(onSaveShow).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
+    fireEvent.click(
+      within(await screen.findByRole('alert')).getByRole('button', { name: 'Save Show Anyway' })
+    );
+    await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
+  });
+
+  it('opens the stored show for editing with its results and saves a toggled award', async () => {
+    const animal = animalFixture('animal-results', 'Willow');
+    const storedShow = showFixture({
+      id: 'show-results',
+      name: 'Heartland Classic',
+      enteredAnimalIds: [animal.id],
+      results: [resultFixture(animal.id, { classPlacement: '1st Sr. Doe', awards: ['BOB'] })],
+    });
+    const { onSaveShow } = renderShows({ animals: [animal], shows: [storedShow] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Results' }));
+    const dialog = screen.getByRole('dialog', { name: 'Edit Show & Results' });
+    expect((within(dialog).getByLabelText('Show Name *') as HTMLInputElement).value).toBe(
+      'Heartland Classic'
+    );
+    expect(
+      (within(dialog).getByLabelText(`Class placement for ${animal.name}`) as HTMLInputElement)
+        .value
+    ).toBe('1st Sr. Doe');
+    expect(within(dialog).getByRole('button', { name: 'BOB' }).getAttribute('aria-pressed')).toBe(
+      'true'
+    );
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'BOS' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show & Results' }));
+
+    await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
+    const payload = onSaveShow.mock.calls[0][0] as {
+      id?: string;
+      results?: ShowAnimalResult[];
+    };
+    expect(payload.id).toBe('show-results');
+    expect(payload.results?.[0].awards).toEqual(['BOB', 'BOS']);
+    expect(payload.results?.[0].classPlacement).toBe('1st Sr. Doe');
+  });
+});
+
+const ELEG_DATA_URL = 'data:image/png;base64,eleg';
+
+function optimizedFixture(fileName: string) {
+  return {
+    originalFileName: fileName,
+    mimeType: 'image/png',
+    width: 640,
+    height: 480,
+    originalBytes: 2048,
+    storedBytes: 1024,
+    savingsPercent: 50,
+    thumbnailDataUrl: ELEG_DATA_URL,
+    dataUrl: ELEG_DATA_URL,
+  };
+}
+
+function installOptimizer(
+  impl: ImageOptimizerPort['optimizeImageFile']
+): Mock<ImageOptimizerPort['optimizeImageFile']> {
+  const spy = vi.fn(impl);
+  setImageOptimizerPort({
+    optimizeImageFile: spy as unknown as ImageOptimizerPort['optimizeImageFile'],
+    optimizeStagedImporterPhotos:
+      vi.fn() as unknown as ImageOptimizerPort['optimizeStagedImporterPhotos'],
+  });
+  return spy;
+}
+
+function certificateFiles(count: number): File[] {
+  return Array.from(
+    { length: count },
+    (_, index) => new File(['cert'], `cert-${index + 1}.png`, { type: 'image/png' })
+  );
+}
+
+function openShowEditorFor(animalName: string): HTMLElement {
+  fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+  const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
+  fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
+    target: { value: 'E-Leg Classic' },
+  });
+  tickAnimalCheckbox(animalName);
+  return dialog;
+}
+
+function eLegFileInput(): HTMLInputElement {
+  const input = document.querySelector('input[type="file"]');
+  if (!input) throw new Error('No E-Leg file input rendered');
+  return input as HTMLInputElement;
+}
+
+function attachCertificateFiles(files: File[]): void {
+  fireEvent.change(eLegFileInput(), { target: { files } });
+}
+
+function vaultLabel(): string {
+  return screen.getByText(/E-Leg Certificate Vault \(/).textContent ?? '';
+}
+
+describe('ShowsScreen E-Leg certificate vault', () => {
+  const animal = animalFixture('animal-eleg', 'Juniper');
+
+  it('attaches an optimized certificate, keeps its caption and saves it with the result', async () => {
+    const optimize = installOptimizer(async () => optimizedFixture('optimized.png'));
+    const { onSaveShow } = renderShows({ animals: [animal] });
+    const dialog = openShowEditorFor('Juniper');
+
+    attachCertificateFiles(certificateFiles(1));
+
+    await waitFor(() => expect(vaultLabel()).toContain('(1/6)'));
+    expect(optimize).toHaveBeenCalledTimes(1);
+    expect(optimize.mock.calls[0][1]).toBe('balanced');
+    expect(screen.getByAltText('optimized.png').getAttribute('src')).toBe(ELEG_DATA_URL);
+
+    fireEvent.change(within(dialog).getByLabelText('Caption for optimized.png'), {
+      target: { value: 'Sr. Doe e-leg' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Class placement for Juniper'), {
+      target: { value: '1st Sr. Doe' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
+
+    await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
+    const payload = onSaveShow.mock.calls[0][0] as { results?: ShowAnimalResult[] };
+    const attachment = payload.results?.[0].eLegAttachments[0];
+    expect(attachment?.fileName).toBe('optimized.png');
+    expect(attachment?.caption).toBe('Sr. Doe e-leg');
+    expect(attachment?.storedBytes).toBe(1024);
+  });
+
+  it('stops the selection at the six-certificate cap and says why', async () => {
+    const optimize = installOptimizer(async () => optimizedFixture('optimized.png'));
+    renderShows({ animals: [animal] });
+    openShowEditorFor('Juniper');
+
+    attachCertificateFiles(certificateFiles(7));
+
+    await waitFor(() => expect(vaultLabel()).toContain('(6/6)'));
+    expect(optimize).toHaveBeenCalledTimes(6);
+    expect(eLegFileInput().disabled).toBe(true);
+
+    attachCertificateFiles(certificateFiles(1));
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Maximum 6 e-leg certificates per animal per show reached.'
+    );
+    expect(optimize).toHaveBeenCalledTimes(6);
+  });
+
+  it('reports an optimizer failure, attaches nothing and clears the busy state', async () => {
+    installOptimizer(async () => {
+      throw new Error('Canvas unavailable');
+    });
+    renderShows({ animals: [animal] });
+    openShowEditorFor('Juniper');
+
+    attachCertificateFiles(certificateFiles(1));
+
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toContain('Canvas unavailable')
+    );
+    expect(vaultLabel()).toContain('(0/6)');
+    expect(screen.getByText('Attach E-Leg Photo')).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Save Show' }) as HTMLButtonElement).disabled).toBe(
+      false
+    );
+  });
+
+  it('holds the busy state across an in-flight upload instead of accepting a second one', async () => {
+    let resolveUpload: (value: ReturnType<typeof optimizedFixture>) => void = () => undefined;
+    installOptimizer(
+      () =>
+        new Promise((resolve) => {
+          resolveUpload = resolve;
+        }) as unknown as ReturnType<ImageOptimizerPort['optimizeImageFile']>
+    );
+    renderShows({ animals: [animal] });
+    openShowEditorFor('Juniper');
+
+    attachCertificateFiles(certificateFiles(1));
+
+    await waitFor(() => expect(screen.getByText('Compressing...')).toBeTruthy());
+    expect((screen.getByRole('button', { name: 'Save Show' }) as HTMLButtonElement).disabled).toBe(
+      true
+    );
+    expect(eLegFileInput().disabled).toBe(true);
+
+    resolveUpload(optimizedFixture('cert-1.png'));
+
+    await waitFor(() => expect(vaultLabel()).toContain('(1/6)'));
+    expect((screen.getByRole('button', { name: 'Save Show' }) as HTMLButtonElement).disabled).toBe(
+      false
+    );
+  });
+});
+
+describe('ShowsScreen documents and hub door', () => {
+  it('opens the entry form and fills in the exhibitor details', async () => {
+    renderShows({ shows: baseData.shows });
+    fireEvent.click(await screen.findByRole('button', { name: /Entry Form/ }));
+
+    expect(
+      await screen.findByRole('heading', { name: /Show Entry Form —/ })
+    ).toBeTruthy();
+
+    const documentKind = screen.getByLabelText('Document');
+    fireEvent.change(documentKind, { target: { value: 'remark_cards' } });
+    expect(
+      await screen.findByRole('heading', { name: /Show Remark Cards —/ })
+    ).toBeTruthy();
+    expect(screen.getByLabelText('Card Layout')).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Card Layout'), { target: { value: '1up' } });
+    fireEvent.change(screen.getByLabelText('Division'), { target: { value: 'Youth' } });
+    fireEvent.change(screen.getByLabelText('Exhibitor'), { target: { value: 'Ada Lovelace' } });
+    expect((screen.getByLabelText('Exhibitor') as HTMLInputElement).value).toBe('Ada Lovelace');
+
+    fireEvent.change(documentKind, { target: { value: 'entry_form' } });
+    expect(await screen.findByRole('heading', { name: /Show Entry Form —/ })).toBeTruthy();
+
+    const secretary = screen.getByLabelText('Secretary Email');
+    fireEvent.change(secretary, { target: { value: 'secretary@club.org' } });
+    expect((secretary as HTMLInputElement).value).toBe('secretary@club.org');
+
+    fireEvent.click(screen.getAllByLabelText('Close preview')[0]);
+    await waitFor(() => expect(screen.queryByRole('heading', { name: /Show Entry Form/ })).toBeNull());
+  });
+
+  it('returns to the hub when its back control is used', () => {
+    const onBackToHub = vi.fn();
+    render(
+      <ShowsScreen
+        shows={baseData.shows}
+        animals={baseData.animals}
+        careLogs={baseData.careLogs}
+        speciesProfile={species}
+        settings={snapshot.settings}
+        herdById={baseData.herdById}
+        today={todayDateIso()}
+        onBackToHub={onBackToHub}
+        onOpenAnimal={vi.fn()}
+        onSaveShow={vi.fn()}
+        onDeleteShow={vi.fn()}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`Back to .* Hub`) }));
+    expect(onBackToHub).toHaveBeenCalledTimes(1);
+  });
+});
