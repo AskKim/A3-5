@@ -4,10 +4,10 @@
 
 Before reading code, answering questions, or proposing edits, run `npm run rules:load` and follow all binding rules in `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`. **Canonical source:** `AGENTS.md`, which this platform loads on its own; this file adds only the Gemini / AI Studio / Antigravity delta, and when it and `AGENTS.md` disagree, `AGENTS.md` wins and this file is wrong.
 
-Read [`docs/agent/HANDOFF_PROTOCOL.md`](docs/agent/HANDOFF_PROTOCOL.md) before any plan, handoff, resume or clear request, and at every startup (it holds the `PLANS:` line, claim, sync and landing-window rules, the handoff YAML schema, and the decision-ledger milestone). Home repo, **development copy** and framework-split caveat: `AGENTS.md` §1 *Canonical Repository Home*.
+Read [`docs/agent/HANDOFF_PROTOCOL.md`](docs/agent/HANDOFF_PROTOCOL.md) before any plan, handoff, resume or clear request, and at the startup of a coding or handoff task — skip it, and `docs/agent/AGENT_READING_MAP.md`, on a pure read-only Q&A round (it holds the `PLANS:` line, claim, sync and landing-window rules, the handoff YAML schema, and the decision-ledger milestone). Home repo, **development copy** and framework-split caveat: `AGENTS.md` §1 *Canonical Repository Home*.
 
 - **Background-wait yield turns:** When a command moves to the background and the runner harness requires ending the turn to wait for completion, batch any independent work first; when yielding, emit only a single terse wait line (for example, `Waiting on <task>.`) and omit the `ALIGNED` / `NOW` / `PLANS` / `STATUS` / `Need from you` blocks until the final reply.
-- **Closing status lines:** Put a blank line before each of `Verified:`, `Landed:`, and `Need from you:` so each renders on its own line instead of wrapping into one paragraph.
+- **Status lines get their own line:** Put a blank line before each opener line (`ALIGNED`, `PLANS:`, `EXISTING INCOMPLETE:`, `STATUS:`) and before each of `Verified:`, `Landed:`, and `Need from you:`, so each renders on its own line instead of wrapping into one paragraph.
 
 ## Live Hosting: Never Without A Request
 - The lock — `release` and every branch a live site or installer serves, the Pages/release workflows and Pages source, the Bun-only manual `deploy-pages.yml`, and the owner-only tags and releases — is `AGENTS.md` §8 and [`docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md`](docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md) § *Live hosting is off-limits*; change it only when the current request names it, and a failing live-side check is reported, not repaired.
