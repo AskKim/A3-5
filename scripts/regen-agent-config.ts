@@ -163,13 +163,39 @@ const readText = (root: string, rel: string): string | undefined => {
   }
 };
 
+/** Bytes this render (or the file on disk) puts on the wire for `rel`. */
+function fileSize(root: string, files: Map<string, string>, rel: string): number {
+  const rendered = files.get(rel);
+  if (rendered !== undefined) return byteLength(rendered);
+  const text = readText(root, rel);
+  return text === undefined ? 0 : byteLength(text);
+}
+
+/** Ledger renders whose bytes the reading map's skip table quotes. */
+export const READING_MAP_LEDGERS = ['MODULES.md', 'EXTRACTION_INVENTORY.md', 'KNOWLEDGE_BASE.md'] as const;
+
+/**
+ * Rewrite the byte figure in each skip-table row with the measured size. Those ledgers are renders,
+ * so the number that quotes one is a render too: a merge rebuilds the ledger, and a figure kept by
+ * hand went stale every time `main` moved — on 2026-12-08 that quarantined three landings in a row.
+ */
+export function refreshLedgerFigures(map: string, sizes: ReadonlyMap<string, number>): string {
+  return map
+    .split('\n')
+    .map((line) => {
+      const ledger = READING_MAP_LEDGERS.find((name) => line.startsWith(`| \`${name}\` |`));
+      const size = ledger === undefined ? undefined : sizes.get(ledger);
+      if (ledger === undefined || size === undefined) return line;
+      const cells = line.split('|');
+      if (cells.length < 3) return line;
+      cells[2] = ` ${fmt(size)} `;
+      return cells.join('|');
+    })
+    .join('\n');
+}
+
 function sizesBlock(root: string, files: Map<string, string>): string {
-  const size = (rel: string): number => {
-    const rendered = files.get(rel);
-    if (rendered !== undefined) return byteLength(rendered);
-    const text = readText(root, rel);
-    return text === undefined ? 0 : byteLength(text);
-  };
+  const size = (rel: string): number => fileSize(root, files, rel);
   const agents = size('AGENTS.md');
   const gemini = size('GEMINI.md');
   const master = size('prompts/master_system_prompt.md');
@@ -249,14 +275,18 @@ export function renderAll(root: string): Rendered {
 
   const map = readText(root, READING_MAP_PATH);
   if (map !== undefined) {
-    const begin = map.indexOf(SIZES_BEGIN);
-    const end = map.indexOf(SIZES_END);
+    const ledgerSizes = new Map<string, number>(
+      READING_MAP_LEDGERS.map((ledger) => [ledger, fileSize(root, files, ledger)])
+    );
+    const sized = refreshLedgerFigures(map, ledgerSizes);
+    const begin = sized.indexOf(SIZES_BEGIN);
+    const end = sized.indexOf(SIZES_END);
     if (begin === -1 || end === -1 || end < begin) {
       problems.push(`${READING_MAP_PATH} lost its ${SIZES_BEGIN} / ${SIZES_END} markers`);
     } else {
       files.set(
         READING_MAP_PATH,
-        `${map.slice(0, begin + SIZES_BEGIN.length)}\n${sizesBlock(root, files)}\n${map.slice(end)}`
+        `${sized.slice(0, begin + SIZES_BEGIN.length)}\n${sizesBlock(root, files)}\n${sized.slice(end)}`
       );
     }
   }

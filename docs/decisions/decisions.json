@@ -133,8 +133,8 @@
     {
       "id": "2026-12-04-agents-md-cap-and-generated-carriers",
       "decidedOn": "2026-12-04",
-      "decision": "AGENTS.md is canonical and capped at 24,000 B, and every other platform rule file is generated from docs/agent/ by npm run regen:agent-config.",
-      "why": "A rule file past the cap is read by nobody, and hand-edited copies drift from the canonical text.",
+      "decision": "AGENTS.md is canonical and capped at 24,000 B, every other platform rule file is generated from docs/agent/ by npm run regen:agent-config, and that same render measures the reading map's MODULES.md, EXTRACTION_INVENTORY.md and KNOWLEDGE_BASE.md skip-row byte figures from the files themselves.",
+      "why": "A rule file past the cap is read by nobody, hand-edited copies drift from the canonical text, and a hand-kept byte figure goes stale on every merge that rebuilds a ledger — three landings in a row were quarantined that way on 2026-12-08.",
       "level": "gated",
       "status": "active",
       "where": "docs/agent/AGENT_READING_MAP.md",

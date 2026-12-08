@@ -1,0 +1,16 @@
+# The reading map's skip-table byte figures are the one hand-measured number in the landing path:
+# every merge regenerates the ledgers, so a figure measured on a queue branch goes stale the moment
+# main moves and `verify:agent-config` quarantines the landing. Make the existing render own them.
+held_by: c1d338c
+target_release: v0.1.0-alpha.4
+goal: Remove the hand-measured byte figures from the landing path — `npm run regen:agent-config` (already run by the post-merge hook) rewrites the reading map's `MODULES.md` / `EXTRACTION_INVENTORY.md` / `KNOWLEDGE_BASE.md` skip-row figures from the files it measures, so a merge can no longer land them stale and `verify:agent-config` keeps its check.
+status:
+  - [TODO] scripts/regen-agent-config.ts + src/domain/__tests__/regenAgentConfig.test.ts | R1 render the three ledger figures — GREEN COMMIT (no broken build). Export `READING_MAP_LEDGERS` and a pure `refreshLedgerFigures(map, sizes)` that rewrites the numeric cell of each `| \`<ledger>\` | <n> | … |` row, then call it in `renderAll` before the `<!-- BEGIN:AGENT_SIZES -->` block is injected, measuring each ledger's on-disk bytes (the hook runs the ledger renders before this step, so on-disk is the merged truth). Keep `verify:agent-config`'s 4b-ii check exactly as it is: it still fails a hand-edited figure, and now the render restores it. Tests: a fixture map with a stale `MODULES.md` row is rewritten to the measured bytes after `renderAll`; a `KNOWLEDGE_BASE.md` row likewise; a row for an unlisted file is left untouched; `--write` then `--check` is clean. DO NOT touch the generated sizes block, the primer rendering, the caps, or any other map section. Verify: `npx vitest run src/domain/__tests__/regenAgentConfig.test.ts`, then `npm run regen:agent-config && npm run verify:agent-config`.
+  - [TODO] scripts/README.md + docs/decisions/decisions.json + land | R2 docs and landing — GREEN COMMIT (no broken build). Say in the `regen:agent-config` row that the reading map's skip-row figures are renders, and extend the existing gated agent-config decision row's `decision`/`why` with the merge-staleness reason. Run `npm run knowledge:write && npm run regen:agent-config && npm run verify:gates && npm run verify:coverage && npm run build`, land through the Merge Train (no hand-measured figure needed: the hook refreshes it), then delete this plan and release the claim.
+constraints:
+  - "Diff-first edits only; read the window, never the whole file."
+  - "No `as any`, `@ts-ignore`, `@ts-expect-error`; no new dependency."
+  - "Never weaken `verify:agent-config`: the figure check must still fail a map edited by hand. The render is what makes the landing path independent of a hand measurement."
+  - "DO NOT TOUCH: `release`, `.github/workflows/deploy-pages.yml`, `.github/workflows/release.yml`, `prompts/master_system_prompt.md`, `/import/`, `/old/`, `/upload/`, the Pages site or any tag."
+verified: "2026-12-08 read: `scripts/post-git-merge.sh` already runs `list-modules --write`, `verify-inventory --write`, `knowledge:write` and `regen:agent-config`, and stages the map; `regen-agent-config.ts` owns only the marked sizes block, so the skip table was the last hand-kept figure. tsc=pending | test=pending | build=pending"
+next_action: "Claim, then add `refreshLedgerFigures` and its fixtures."

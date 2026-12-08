@@ -26,6 +26,8 @@ import {
   DIGEST_PRIMER_HEADROOM_BYTES,
   driftedFiles,
   partTwo,
+  READING_MAP_LEDGERS,
+  refreshLedgerFigures,
   renderAll,
   run,
 } from '../../../scripts/regen-agent-config';
@@ -208,5 +210,51 @@ describe('regen:agent-config', () => {
   it('embeds only the PART 2 half of a page', () => {
     expect(partTwo(DIGEST)).toBe('- **Digest rule:** one.');
     expect(partTwo('no headings here')).toBe('no headings here');
+  });
+});
+
+describe('regen:agent-config reading-map figures', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const SKIP_MAP = [
+    '# Map',
+    '',
+    '| File | Bytes | Ask it this way instead |',
+    '| --- | --- | --- |',
+    '| `MODULES.md` | 1 | `npm run list:modules` |',
+    '| `EXTRACTION_INVENTORY.md` | 2 | grep |',
+    '| `KNOWLEDGE_BASE.md` | 3 | rg |',
+    '| `OTHER.md` | 4 | read it |',
+    '',
+    '<!-- BEGIN:AGENT_SIZES -->',
+    'old',
+    '<!-- END:AGENT_SIZES -->',
+    '',
+  ].join('\n');
+
+  it('rewrites every ledger figure and leaves other rows alone', () => {
+    const sizes = new Map(READING_MAP_LEDGERS.map((ledger) => [ledger, 1234]));
+    const map = refreshLedgerFigures(SKIP_MAP, sizes);
+    expect(map).toContain('| `MODULES.md` | 1,234 |');
+    expect(map).toContain('| `EXTRACTION_INVENTORY.md` | 1,234 |');
+    expect(map).toContain('| `KNOWLEDGE_BASE.md` | 1,234 |');
+    expect(map).toContain('| `OTHER.md` | 4 |');
+  });
+
+  it('measures the ledgers in renderAll, so a stale figure cannot land', () => {
+    const root = fixture();
+    put(root, 'MODULES.md', 'm'.repeat(70_679));
+    put(root, 'EXTRACTION_INVENTORY.md', 'i'.repeat(101_815));
+    put(root, 'KNOWLEDGE_BASE.md', 'k'.repeat(124_958));
+    put(root, 'docs/agent/AGENT_READING_MAP.md', SKIP_MAP);
+    const map = renderAll(root).files.get('docs/agent/AGENT_READING_MAP.md') ?? '';
+    expect(map).toContain('| `MODULES.md` | 70,679 |');
+    expect(map).toContain('| `EXTRACTION_INVENTORY.md` | 101,815 |');
+    expect(map).toContain('| `KNOWLEDGE_BASE.md` | 124,958 |');
+    expect(map).toContain('| `OTHER.md` | 4 |');
   });
 });
