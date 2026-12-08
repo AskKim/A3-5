@@ -173,12 +173,11 @@ export function DevelopmentScreen({
   const [labFeedback, setLabFeedback] = useState<string | null>(null);
   const [labError, setLabError] = useState<string | null>(null);
 
-  // Validated diagnostic event trigger form state
-  const [triggerLevel, setTriggerLevel] = useState<DiagnosticEventLevelOverride>('info');
+  // Validated diagnostic event trigger form state. The level, message and note are owned by
+  // `LogsSupportWorkspace` so a keystroke in the trigger form re-renders that panel only;
+  // the category, error and feedback stay here because this screen reads them on submit.
   const [triggerCategory, setTriggerCategory] =
     useState<DiagnosticEventCategoryOverride>('lifecycle');
-  const [triggerMessage, setTriggerMessage] = useState('');
-  const [triggerNote, setTriggerNote] = useState('');
   const [triggerError, setTriggerError] = useState<string | null>(null);
   const [triggerFeedback, setTriggerFeedback] = useState<string | null>(null);
 
@@ -374,19 +373,22 @@ export function DevelopmentScreen({
     setUpdateCheckFeedback(`Update policy set to "${check.policy}".`);
   };
 
-  const handleInjectDiagnosticTrigger = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleInjectDiagnosticTrigger = (values: {
+    level: DiagnosticEventLevelOverride;
+    message: string;
+    note: string;
+  }): boolean => {
     setTriggerError(null);
     setTriggerFeedback(null);
     const result = validateDiagnosticTriggerInput({
-      level: triggerLevel,
+      level: values.level,
       category: triggerCategory,
-      message: triggerMessage,
-      note: triggerNote,
+      message: values.message,
+      note: values.note,
     });
     if (!result.ok) {
       setTriggerError(result.error);
-      return;
+      return false;
     }
 
     getDiagnosticsPort().logDiagnosticEvent({
@@ -400,11 +402,10 @@ export function DevelopmentScreen({
         ...(result.value.note ? { note: result.value.note } : {}),
       },
     });
-    setTriggerMessage('');
-    setTriggerNote('');
     setTriggerFeedback(
       `Recorded validated [${result.value.level}/${result.value.category}] event into diagnostic log.`
     );
+    return true;
   };
 
   const handleDownloadPreResetJson = async () => {
@@ -694,15 +695,9 @@ export function DevelopmentScreen({
           subunitOpen={subunitOpen}
           toggleSubunit={toggleSubunit}
           destructiveLabLock={destructiveLabLock}
-          handleInjectDiagnosticTrigger={handleInjectDiagnosticTrigger}
-          triggerLevel={triggerLevel}
-          setTriggerLevel={setTriggerLevel}
+          onInjectDiagnosticTrigger={handleInjectDiagnosticTrigger}
           triggerCategory={triggerCategory}
           setTriggerCategory={setTriggerCategory}
-          triggerMessage={triggerMessage}
-          setTriggerMessage={setTriggerMessage}
-          triggerNote={triggerNote}
-          setTriggerNote={setTriggerNote}
           triggerError={triggerError}
           triggerFeedback={triggerFeedback}
           setTriggerFeedback={setTriggerFeedback}

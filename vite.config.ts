@@ -863,7 +863,7 @@ export default defineConfig(() => {
                 // rebuilt a crossTabSync <-> offThreadWorkerClient <-> storage-sqlite <-> storage-sync
                 // cycle that the frozen ratchet refuses as new.
                 name: 'storage-sync',
-                test: /[\\/]src[\\/](?:storage[\\/](?:localSyncChannels|cloudAppFolderSync|passphraseCrypto)|engine[\\/]storage[\\/]crossTabSync)\.ts$/,
+                test: /[\\/]src[\\/](?:storage[\\/](?:localSyncChannels|localSyncFolderHandles|cloudAppFolderSync|passphraseCrypto)|engine[\\/]storage[\\/]crossTabSync)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },

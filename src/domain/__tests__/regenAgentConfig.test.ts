@@ -13,7 +13,7 @@
  * the generator's inputs, so no test touches the real primers.
  */
 
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -324,6 +324,31 @@ describe('regen:agent-config', () => {
     expect(lines[lastListed + 2]).toBe('');
   });
 
+  it('drops the stale path-scoped row a renamed rule file leaves, keeping rows that still resolve', () => {
+    const root = fixture();
+    put(root, FINDINGS_PATH, FINDINGS);
+    for (const rel of FINDINGS_SCOPED) put(root, rel, 's'.repeat(10));
+    run(root, 'write');
+    rmSync(join(root, '.cursor/rules/android-wrapper.mdc'));
+    const renamed = SCOPED_RULES.map((rule) =>
+      rule.path === '.cursor/rules/android-wrapper.mdc'
+        ? { ...rule, path: '.cursor/rules/renamed-wrapper.mdc', platform: 'Cursor (renamed wrapper)' }
+        : rule
+    );
+    put(root, '.cursor/rules/renamed-wrapper.mdc', 'r'.repeat(50));
+    put(root, '.cursor/rules/extra.mdc', 'e'.repeat(7));
+    const page = readFileSync(join(root, FINDINGS_PATH), 'utf8').replace(
+      '| `.github/instructions/android-wrapper.instructions.md` | 10 | Copilot |\n',
+      '| `.github/instructions/android-wrapper.instructions.md` | 10 | Copilot |\n| `.cursor/rules/extra.mdc` | 7 | Cursor (extra) |\n'
+    );
+    const result = rewriteFindingsSizes(page, root, new Map(), renamed);
+    expect(result.problems).toEqual([]);
+    expect(result.text).not.toContain('android-wrapper.mdc');
+    expect(result.text).toContain('| `.cursor/rules/renamed-wrapper.mdc` | 50 | Cursor (renamed wrapper) |');
+    expect(result.text).toContain('| `.cursor/rules/extra.mdc` | 7 | Cursor (extra) |');
+    expect(result.text).toContain('| `.cursor/rules/engine-and-features.mdc` | 10 | Cursor |');
+  });
+
   it('rewrites the byte table between the markers and nothing around them', () => {
     const root = fixture();
     run(root, 'write');
@@ -381,6 +406,7 @@ describe('regen:agent-config reading-map figures', () => {
     put(root, 'MODULES.md', 'm'.repeat(1234));
     put(root, 'EXTRACTION_INVENTORY.md', 'i'.repeat(1234));
     put(root, 'KNOWLEDGE_BASE.md', 'k'.repeat(1234));
+    put(root, 'OTHER.md', 'o'.repeat(4));
     const map = rewriteSkipRows(SKIP_MAP, root, new Map()).text;
     expect(map).toContain('| `MODULES.md` | 1,234 |');
     expect(map).toContain('| `EXTRACTION_INVENTORY.md` | 1,234 |');
@@ -408,9 +434,30 @@ describe('regen:agent-config reading-map figures', () => {
     expect(rewriteSkipRows(`${SKIP_MAP}${sizes}\n`, root, new Map()).text).toContain(sizes);
   });
 
-  it('leaves a row alone when its path is neither rendered nor on disk', () => {
+  it('drops the stale row a renamed ledger leaves, keeping rows that still resolve', () => {
     const root = fixture();
-    expect(rewriteSkipRows(SKIP_MAP, root, new Map()).text).toContain('| `OTHER.md` | 4 |');
+    put(root, 'LEDGER_NEW.md', 'n'.repeat(1_500));
+    put(root, 'OTHER.md', 'o'.repeat(4));
+    const page = [
+      '| File | Bytes | Ask it this way instead |',
+      '| --- | --- | --- |',
+      '| `LEDGER_OLD.md` | 9 | `rg` it |',
+      '| `OTHER.md` | 4 | read it |',
+      '',
+    ].join('\n');
+    const { text, problems } = rewriteSkipRows(page, root, new Map(), [
+      { path: 'LEDGER_NEW.md', advice: '`rg` it' },
+    ]);
+    expect(problems).toEqual([]);
+    expect(text).not.toContain('LEDGER_OLD.md');
+    expect(text).toContain('| `LEDGER_NEW.md` | 1,500 | `rg` it |');
+    expect(text).toContain('| `OTHER.md` | 4 |');
+  });
+
+  it('drops a skip row whose file is neither on disk nor in this pass', () => {
+    const root = fixture();
+    const page = '| File | Bytes | Ask it this way instead |\n| --- | --- | --- |\n| `GONE.md` | 9 | read it |\n';
+    expect(rewriteSkipRows(page, root, new Map()).text).not.toContain('GONE.md');
   });
 
   it('writes a row for a listed ledger the page does not name, and invents none for a missing file', () => {
@@ -436,6 +483,7 @@ describe('regen:agent-config reading-map figures', () => {
     put(root, 'MODULES.md', 'm'.repeat(70_679));
     put(root, 'EXTRACTION_INVENTORY.md', 'i'.repeat(101_815));
     put(root, 'KNOWLEDGE_BASE.md', 'k'.repeat(124_958));
+    put(root, 'OTHER.md', 'o'.repeat(4));
     put(root, 'docs/agent/AGENT_READING_MAP.md', SKIP_MAP);
     const map = renderAll(root).files.get('docs/agent/AGENT_READING_MAP.md') ?? '';
     expect(map).toContain('| `MODULES.md` | 70,679 |');

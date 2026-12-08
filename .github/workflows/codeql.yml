@@ -3,8 +3,11 @@
 #
 # PART 1 — FOR HUMANS: Checks the workflow files, the React PWA and the Android wrapper for security
 #   problems on every save and once a week, and reports what it finds on the repository's Security tab.
-# PART 2 — FOR AI / DEVELOPERS: Advanced CodeQL setup (this file replaces GitHub's Default setup; do
-#   not re-enable Default alongside it). `actions` and `javascript-typescript` are analyzed without a
+# PART 2 — FOR AI / DEVELOPERS: Advanced CodeQL setup. This file is meant to replace GitHub's Default
+#   setup, and the two cannot run together: while Default setup is enabled, `analyze` uploads are
+#   rejected with "CodeQL analyses from advanced configurations cannot be processed when the default
+#   setup is enabled". Turn Default off in Settings -> Code security -> CodeQL analysis before relying
+#   on this workflow. `actions` and `javascript-typescript` are analyzed without a
 #   build. `java-kotlin` runs a manual build: the PWA is built and staged into the wrapper before
 #   Gradle runs, so `:app:verifyWebAssets` passes instead of failing the analysis. Tune versions,
 #   tasks and the schedule in top-level `env:` and `on:`.

@@ -57,7 +57,6 @@ import {
   resolveImageOptimizationPreset,
 } from '../domain/imageOptimizationSpec';
 import {
-  ANIMAL_STATUSES,
   Animal,
   AnimalStatus,
   BiologicalSex,
@@ -75,16 +74,13 @@ import {
   normalizeCurrencyCode,
   normalizeOwnershipType,
   normalizeRufusLevel,
-  OWNERSHIP_TYPES,
   parseWeightInputToGrams,
   SpeciesProfile,
-  todayDateIso,
   WeightUnit,
 } from '../domain/models';
 import {
   buildSpeciesHerdMap,
   calculatePairingCoi,
-  getPedigreeCompletenessSummary,
   wouldCreateCycle,
 } from '../domain/pedigreeCalculator';
 import {
@@ -96,8 +92,21 @@ import { isAppRouteEnabled } from '../app/ModuleHider';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
-import { SearchableParentPicker } from './SearchableParentPicker';
 import { DialogShell } from './DialogShell';
+import {
+  AnimalEditorRemoteUpdateBanner,
+  AnimalEditorIdentityFields,
+  AnimalEditorDuplicateOverride,
+  AnimalEditorDuplicateNote,
+  AnimalEditorSexAndStatusFields,
+  AnimalEditorOwnershipFields,
+  AnimalEditorSaleDetails,
+  AnimalEditorLossDetails,
+  AnimalEditorVisibilityToggles,
+  AnimalEditorShowcasePanel,
+  AnimalEditorCullPanel,
+  AnimalEditorLineageParents,
+} from './herd/AnimalEditorSections';
 
 interface AnimalEditorModalProps {
   initialAnimal: Animal | null;
@@ -854,441 +863,107 @@ export function AnimalEditorModal({
         ) : (
         <form onSubmit={(e) => void handleSubmit(e)} className="flex-1 overflow-y-auto p-6 space-y-5">
           {remoteUpdatedWhileOpen && initialAnimal && !concurrentConflict && (
-            <div
-              role="status"
-              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)]/75 border border-[var(--workspace-terracotta)]/70 flex flex-wrap items-center justify-between gap-2 text-xs"
-            >
-              <div className="flex items-start gap-2 min-w-0">
-                <AlertTriangle
-                  className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
-                  aria-hidden="true"
-                />
-                <span>
-                  Another tab saved newer changes to <strong>{initialAnimal.name}</strong> while
-                  this editor was open. Disjoint edits will merge automatically on save.
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => applyLatestRemoteAnimalToForm(initialAnimal)}
-                className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] shrink-0"
-              >
-                Load Latest From Other Tab
-              </button>
-            </div>
+<AnimalEditorRemoteUpdateBanner
+              initialAnimal={initialAnimal}
+              applyLatestRemoteAnimalToForm={applyLatestRemoteAnimalToForm}
+            />
           )}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="sm:col-span-2">
-              <label
-                htmlFor={`${baseId}-name`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-              >
-                Animal Name *
-              </label>
-              <input
-                id={`${baseId}-name`}
-                ref={nameInputRef}
-                type="text"
-                required
-                placeholder="e.g. Copper Creek Ruby Rose"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor={`${baseId}-tattoo`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-              >
-                {idLabels.fieldLabel}
-              </label>
-              <input
-                id={`${baseId}-tattoo`}
-                type="text"
-                placeholder={idLabels.placeholder}
-                value={tattoo}
-                onChange={(e) => {
-                  setTattoo(e.target.value);
-                  setSubmitGuardError(null);
-                }}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
-              />
-            </div>
-          </div>
+<AnimalEditorIdentityFields
+              baseId={baseId}
+              name={name}
+              setName={setName}
+              nameInputRef={nameInputRef}
+              idLabels={idLabels}
+              tattoo={tattoo}
+              setTattoo={setTattoo}
+              setSubmitGuardError={setSubmitGuardError}
+            />
 
           {requiresDuplicateOverrideOnCreate && (
-            <div
-              role="alert"
-              className="p-3.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2.5 text-xs"
-            >
-              <div className="flex items-start gap-2">
-                <AlertTriangle
-                  className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
-                  aria-hidden="true"
-                />
-                <div className="space-y-1">
-                  <div className="font-semibold text-[var(--workspace-ink)]">
-                    Duplicate {idLabels.shortLabel} for Same-Sex {speciesProfile.name}
-                  </div>
-                  <p className="text-[var(--workspace-ink)]/90">
-                    <span className="font-mono font-semibold">{tattoo.trim()}</span> is already used by{' '}
-                    {sameSexTattooCollisions
-                      .slice(0, 3)
-                      .map((c) => `${c.name}${isAnimalArchived(c) ? ' [Archived]' : ''}`)
-                      .join(', ')}
-                    {sameSexTattooCollisions.length > 3
-                      ? ` (+${sameSexTattooCollisions.length - 3} more)`
-                      : ''}{' '}
-                    ({formatSexForSpecies(sex, speciesProfile)}). Please enter a unique{' '}
-                    {idLabels.shortLabel.toLowerCase()} to avoid pedigree &amp; show mix-ups.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-0.5">
-                <label
-                  htmlFor={`${baseId}-dup-override`}
-                  className="text-[11px] font-medium text-[var(--workspace-ink)] shrink-0"
-                >
-                  To reuse anyway, type <code className="font-mono font-semibold">override</code>:
-                </label>
-                <input
-                  id={`${baseId}-dup-override`}
-                  ref={overrideInputRef}
-                  type="text"
-                  autoComplete="off"
-                  placeholder="Type override"
-                  value={duplicateOverrideInput}
-                  onChange={(e) => {
-                    setDuplicateOverrideInput(e.target.value);
-                    setSubmitGuardError(null);
-                  }}
-                  className="w-full sm:w-44 min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono"
-                />
-                {overrideConfirmed && (
-                  <span className="text-[11px] font-semibold text-[var(--workspace-sage)]">
-                    Override confirmed
-                  </span>
-                )}
-              </div>
-            </div>
+<AnimalEditorDuplicateOverride
+              baseId={baseId}
+              idLabels={idLabels}
+              speciesProfile={speciesProfile}
+              tattoo={tattoo}
+              sex={sex}
+              sameSexTattooCollisions={sameSexTattooCollisions}
+              overrideInputRef={overrideInputRef}
+              duplicateOverrideInput={duplicateOverrideInput}
+              setDuplicateOverrideInput={setDuplicateOverrideInput}
+              setSubmitGuardError={setSubmitGuardError}
+              overrideConfirmed={overrideConfirmed}
+            />
           )}
 
           {!requiresDuplicateOverrideOnCreate && allSameSpeciesTattooPeers.length > 0 && (
-            <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-terracotta)]/50 text-xs text-[var(--workspace-muted)] flex items-start gap-2">
-              <AlertTriangle
-                className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
-                aria-hidden="true"
-              />
-              <span>
-                Note: <span className="font-mono text-[var(--workspace-ink)]">{tattoo.trim()}</span> also
-                appears on {allSameSpeciesTattooPeers.length} other {speciesProfile.name.toLowerCase()}{' '}
-                record(s):{' '}
-                {allSameSpeciesTattooPeers
-                  .slice(0, 3)
-                  .map((p) => `${p.name} (${formatSexForSpecies(p.sex, speciesProfile)})`)
-                  .join(', ')}
-                .
-              </span>
-            </div>
+<AnimalEditorDuplicateNote
+              tattoo={tattoo}
+              allSameSpeciesTattooPeers={allSameSpeciesTattooPeers}
+              speciesProfile={speciesProfile}
+            />
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <span className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
-                Sex{forcedSex ? ` (Locked to ${forcedSex} for pedigree slot)` : ''}
-              </span>
-              <div
-                role="group"
-                aria-label="Sex"
-                className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
-              >
-                {(
-                  [
-                    ['Male', speciesProfile.maleLabel],
-                    ['Female', speciesProfile.femaleLabel],
-                    ['Unknown', 'Unknown'],
-                  ] as const
-                ).map(([val, label]) => {
-                  const lockedOut = Boolean(forcedSex && forcedSex !== val);
-                  return (
-                    <button
-                      key={val}
-                      type="button"
-                      disabled={lockedOut}
-                      aria-pressed={sex === val}
-                      onClick={() => {
-                        setSex(val);
-                        setSubmitGuardError(null);
-                      }}
-                      className={`min-h-[36px] px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
-                        sex === val
-                          ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                          : lockedOut
-                          ? 'opacity-40 cursor-not-allowed'
-                          : 'hover:bg-[var(--workspace-subtle)]'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
-              {sexChangeMismatchError && (
-                <p role="alert" className="text-[11px] text-[var(--workspace-danger)] font-medium mt-1">
-                  {sexChangeMismatchError}
-                </p>
-              )}
-            </div>
+<AnimalEditorSexAndStatusFields
+              baseId={baseId}
+              sex={sex}
+              setSex={setSex}
+              forcedSex={forcedSex}
+              speciesProfile={speciesProfile}
+              sexChangeMismatchError={sexChangeMismatchError}
+              setSubmitGuardError={setSubmitGuardError}
+              status={status}
+              setStatus={setStatus}
+              setArchived={setArchived}
+              setForSale={setForSale}
+              setPendingWithdrawalWarning={setPendingWithdrawalWarning}
+              setPendingCapacityWarning={setPendingCapacityWarning}
+              soldDateIso={soldDateIso}
+              setSoldDateIso={setSoldDateIso}
+              deceasedDateIso={deceasedDateIso}
+              setDeceasedDateIso={setDeceasedDateIso}
+            />
 
-            <div>
-              <label
-                htmlFor={`${baseId}-status`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-              >
-                Herd Status
-              </label>
-              <select
-                id={`${baseId}-status`}
-                value={status}
-                onChange={(e) => {
-                  const next = e.target.value as AnimalStatus;
-                  setStatus(next);
-                  setPendingWithdrawalWarning(null);
-                  setPendingCapacityWarning(null);
-                  if (next === 'Deceased' || next === 'Sold' || next === 'Archived') {
-                    setArchived(true);
-                    setForSale(false);
-                  }
-                  if (next === 'Sold' && !soldDateIso) {
-                    setSoldDateIso(todayDateIso());
-                  }
-                  if (next === 'Deceased' && !deceasedDateIso) {
-                    setDeceasedDateIso(todayDateIso());
-                  }
-                }}
-                className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
-              >
-                {ANIMAL_STATUSES.map((st) => (
-                  <option key={st} value={st}>
-                    {st}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
-            <div className="sm:col-span-2">
-              <span className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
-                Ownership Classification
-              </span>
-              <div
-                role="group"
-                aria-label="Ownership Classification"
-                className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
-              >
-                {OWNERSHIP_TYPES.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    aria-pressed={ownershipType === opt.value}
-                    onClick={() => setOwnershipType(opt.value)}
-                    className={`min-h-[36px] px-2 py-1 rounded-md text-xs font-medium transition-colors truncate ${
-                      ownershipType === opt.value
-                        ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                        : 'hover:bg-[var(--workspace-subtle)]'
-                    }`}
-                  >
-                    {opt.value === 'Owned'
-                      ? 'Owned'
-                      : opt.value === 'Reference'
-                      ? 'Reference'
-                      : 'Outside'}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor={`${baseId}-purchase-cost`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-              >
-                Acquisition Cost ({resolvedCurrency}, opt.)
-              </label>
-              <input
-                id={`${baseId}-purchase-cost`}
-                type="number"
-                step="0.01"
-                min="0"
-                placeholder="0.00"
-                value={purchaseCostInput}
-                onChange={(e) => setPurchaseCostInput(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
-              />
-            </div>
-          </div>
+<AnimalEditorOwnershipFields
+              baseId={baseId}
+              ownershipType={ownershipType}
+              setOwnershipType={setOwnershipType}
+              purchaseCostInput={purchaseCostInput}
+              setPurchaseCostInput={setPurchaseCostInput}
+              resolvedCurrency={resolvedCurrency}
+            />
 
           {status === 'Sold' && (
-            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
-              <div className="text-xs font-semibold text-[var(--workspace-ink)]">Sold Stock Details</div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label
-                    htmlFor={`${baseId}-sold-date`}
-                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-                  >
-                    Sold Date
-                  </label>
-                  <input
-                    id={`${baseId}-sold-date`}
-                    type="date"
-                    value={soldDateIso}
-                    onChange={(e) => setSoldDateIso(e.target.value)}
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor={`${baseId}-sale-price`}
-                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-                  >
-                    Sale Price ({resolvedCurrency})
-                  </label>
-                  <input
-                    id={`${baseId}-sale-price`}
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    placeholder="0.00"
-                    value={salePriceInput}
-                    onChange={(e) => setSalePriceInput(e.target.value)}
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor={`${baseId}-buyer-name`}
-                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-                  >
-                    Buyer Name
-                  </label>
-                  <input
-                    id={`${baseId}-buyer-name`}
-                    type="text"
-                    placeholder="Buyer / Farm name"
-                    value={buyerName}
-                    onChange={(e) => setBuyerName(e.target.value)}
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
-                  />
-                </div>
-              </div>
-            </div>
+<AnimalEditorSaleDetails
+              baseId={baseId}
+              soldDateIso={soldDateIso}
+              setSoldDateIso={setSoldDateIso}
+              resolvedCurrency={resolvedCurrency}
+              salePriceInput={salePriceInput}
+              setSalePriceInput={setSalePriceInput}
+              buyerName={buyerName}
+              setBuyerName={setBuyerName}
+            />
           )}
 
           {status === 'Deceased' && (
-            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
-              <div className="text-xs font-semibold text-[var(--workspace-ink)]">
-                Mortality / Loss Details
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label
-                    htmlFor={`${baseId}-deceased-date`}
-                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-                  >
-                    Date Deceased
-                  </label>
-                  <input
-                    id={`${baseId}-deceased-date`}
-                    type="date"
-                    value={deceasedDateIso}
-                    onChange={(e) => setDeceasedDateIso(e.target.value)}
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor={`${baseId}-death-cause`}
-                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-                  >
-                    Cause / Category
-                  </label>
-                  <input
-                    id={`${baseId}-death-cause`}
-                    type="text"
-                    list="death-cause-suggestions"
-                    placeholder="e.g. Illness, Predator, Birth Complication"
-                    value={deathCause}
-                    onChange={(e) => setDeathCause(e.target.value)}
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
-                  />
-                  <datalist id="death-cause-suggestions">
-                    <option value="Illness" />
-                    <option value="Birth Complication" />
-                    <option value="Predator" />
-                    <option value="Injury" />
-                    <option value="Heat / Weather Stress" />
-                    <option value="Old Age" />
-                    <option value="Unknown" />
-                  </datalist>
-                </div>
-              </div>
-            </div>
+<AnimalEditorLossDetails
+              baseId={baseId}
+              deceasedDateIso={deceasedDateIso}
+              setDeceasedDateIso={setDeceasedDateIso}
+              deathCause={deathCause}
+              setDeathCause={setDeathCause}
+            />
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs cursor-pointer">
-              <input
-                type="checkbox"
-                checked={archived}
-                onChange={(e) => {
-                  const checked = e.target.checked;
-                  setArchived(checked);
-                  if (checked) setForSale(false);
-                  setPendingCapacityWarning(null);
-                }}
-                className="mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
-              />
-              <span>
-                <strong className="text-[var(--workspace-ink)]">
-                  Archived / Non-Active (Retain for Pedigrees Only)
-                </strong>
-                <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                  Moves this animal out of the active herd and active chores while keeping its
-                  lineage available when linking pedigrees.
-                </span>
-              </span>
-            </label>
-
-            <label
-              className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs cursor-pointer transition-colors ${
-                needsAttention
-                  ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)]'
-                  : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)]'
-              }`}
-            >
-              <input
-                type="checkbox"
-                checked={needsAttention}
-                onChange={(e) => setNeedsAttention(e.target.checked)}
-                className="mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-terracotta)]"
-              />
-              <span>
-                <strong className="text-[var(--workspace-ink)] inline-flex items-center gap-1">
-                  <AlertCircle className="w-3.5 h-3.5 text-[var(--workspace-terracotta)]" aria-hidden="true" />
-                  Needs Attention (Review / Complete Record)
-                </strong>
-                <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                  Shows a reminder on Home &amp; Species Hub until details ({idLabels.shortLabel.toLowerCase()}, pedigree, breed)
-                  are finished. Uncheck once resolved.
-                </span>
-              </span>
-            </label>
-          </div>
+<AnimalEditorVisibilityToggles
+              archived={archived}
+              setArchived={setArchived}
+              setForSale={setForSale}
+              setPendingCapacityWarning={setPendingCapacityWarning}
+              needsAttention={needsAttention}
+              setNeedsAttention={setNeedsAttention}
+              idLabels={idLabels}
+            />
 
           {isAppRouteEnabled('pedigree-cards') &&
             status !== 'Sold' &&
@@ -1296,160 +971,29 @@ export function AnimalEditorModal({
             status !== 'Archived' &&
             !archived &&
             ownershipType !== 'Reference' && (
-              <div
-                className={`rounded-xl border p-3.5 space-y-3 text-xs transition-colors ${
-                  forSale
-                    ? 'bg-[var(--workspace-sage-tint)]/45 border-[var(--workspace-sage)]'
-                    : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)]'
-                }`}
-              >
-                <label className="flex items-start gap-2.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={forSale}
-                    onChange={(e) => setForSale(e.target.checked)}
-                    className="mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
-                  />
-                  <span>
-                    <strong className="text-[var(--workspace-ink)]">
-                      Mark Available For Sale (Include in Breeder Showcase Catalog)
-                    </strong>
-                    <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                      Lists this animal with photo, asking price, and summarized pedigree in your
-                      zero-server For-Sale Showcase HTML &amp; printable buyer stock sheet.
-                    </span>
-                  </span>
-                </label>
-
-                {forSale && (
-                  <div className="space-y-3 pt-1">
-                    {activeWithdrawal?.isActive && (
-                      <div
-                        role="status"
-                        className="p-2.5 rounded-lg bg-[var(--workspace-terracotta-tint)]/75 border border-[var(--workspace-terracotta)]/70 flex items-start gap-2 text-[11px]"
-                      >
-                        <ShieldAlert
-                          className="w-3.5 h-3.5 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>
-                          <strong>Active Withdrawal Advisory:</strong> Medication withdrawal clears{' '}
-                          {formatReadableDate(activeWithdrawal.clearDateIso)}. Showcase exports will
-                          display a withdrawal hold notice until cleared.
-                        </span>
-                      </div>
-                    )}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div>
-                        <label
-                          htmlFor={`${baseId}-asking-price`}
-                          className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-                        >
-                          Asking Price ({resolvedCurrency}, opt.)
-                        </label>
-                        <input
-                          id={`${baseId}-asking-price`}
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          placeholder="Leave blank for Inquire"
-                          value={askingPriceInput}
-                          onChange={(e) => setAskingPriceInput(e.target.value)}
-                          className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
-                        />
-                      </div>
-                      <div className="sm:col-span-2">
-                        <label
-                          htmlFor={`${baseId}-sale-notes`}
-                          className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-                        >
-                          Buyer / Showcase Description (opt.)
-                        </label>
-                        <input
-                          id={`${baseId}-sale-notes`}
-                          type="text"
-                          placeholder="e.g. Show prospect, sweet temperament, ready for pickup after weaning"
-                          value={saleNotes}
-                          onChange={(e) => setSaleNotes(e.target.value)}
-                          className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
+<AnimalEditorShowcasePanel
+              forSale={forSale}
+              setForSale={setForSale}
+              activeWithdrawal={activeWithdrawal}
+              baseId={baseId}
+              resolvedCurrency={resolvedCurrency}
+              askingPriceInput={askingPriceInput}
+              setAskingPriceInput={setAskingPriceInput}
+              saleNotes={saleNotes}
+              setSaleNotes={setSaleNotes}
+            />
             )}
 
-          <div className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3 space-y-3 text-xs">
-            <label className="flex items-start gap-2.5 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={culled}
-                onChange={(e) => {
-                  const checked = e.target.checked;
-                  setCulled(checked);
-                  setPendingWithdrawalWarning(null);
-                  if (checked && !cullDateIso) {
-                    setCullDateIso(todayDateIso());
-                  }
-                }}
-                className="mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-terracotta)]"
-              />
-              <span>
-                <strong className="text-[var(--workspace-ink)]">
-                  Flagged for Cull / Breeding Removal
-                </strong>
-                <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                  Marks this animal for the Cull Decision Report with optional date and reason.
-                </span>
-              </span>
-            </label>
-
-            {culled && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <div>
-                  <label
-                    htmlFor={`${baseId}-cull-date`}
-                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-                  >
-                    Cull / Decision Date
-                  </label>
-                  <input
-                    id={`${baseId}-cull-date`}
-                    type="date"
-                    value={cullDateIso}
-                    onChange={(e) => setCullDateIso(e.target.value)}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor={`${baseId}-cull-reason`}
-                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-                  >
-                    Cull Reason
-                  </label>
-                  <input
-                    id={`${baseId}-cull-reason`}
-                    type="text"
-                    list="cull-reason-suggestions"
-                    placeholder="e.g. Conformation, Low Production, Disposition"
-                    value={cullReason}
-                    onChange={(e) => setCullReason(e.target.value)}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
-                  />
-                  <datalist id="cull-reason-suggestions">
-                    <option value="Conformation" />
-                    <option value="Low Production" />
-                    <option value="Mothering / Fertility" />
-                    <option value="Disposition" />
-                    <option value="Chronic Health" />
-                    <option value="Herd Size Reduction" />
-                  </datalist>
-                </div>
-              </div>
-            )}
-          </div>
+<AnimalEditorCullPanel
+              baseId={baseId}
+              culled={culled}
+              setCulled={setCulled}
+              setPendingWithdrawalWarning={setPendingWithdrawalWarning}
+              cullDateIso={cullDateIso}
+              setCullDateIso={setCullDateIso}
+              cullReason={cullReason}
+              setCullReason={setCullReason}
+            />
 
           <AnimalEditorSpeciesFields
             speciesProfile={speciesProfile}
@@ -1553,134 +1097,24 @@ export function AnimalEditorModal({
             liveHomozygousClearances={liveHomozygousClearances}
           />
 
-          <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="text-xs font-medium text-[var(--workspace-muted)]">
-                  Lineage Parents ({speciesProfile.name} Only)
-                </span>
-                {archivedParentCount > 0 && (
-                  <label className="inline-flex items-center gap-1.5 text-xs text-[var(--workspace-ink)] cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={includeArchivedParents}
-                      onChange={(e) => setIncludeArchivedParents(e.target.checked)}
-                      className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
-                    />
-                    Include Archived ({archivedParentCount})
-                  </label>
-                )}
-              </div>
-              {projectedCoi && (() => {
-                const comp = getPedigreeCompletenessSummary(projectedCoi);
-                return (
-                  <span className="text-xs font-mono tabular-nums text-[var(--workspace-sage)]">
-                    Projected COI: {projectedCoi.coiPercent.toFixed(2)}% ({projectedCoi.risk.label}) ·{' '}
-                    {comp.known3Gen}/{comp.max3Gen} 3-gen
-                    {comp.isIncompleteZeroOutcross ? ' (incomplete pedigree)' : ''}
-                  </span>
-                );
-              })()}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label
-                  htmlFor={`${baseId}-sire`}
-                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-                >
-                  Sire ({speciesProfile.maleLabel})
-                </label>
-                {includeArchivedParents ? (
-                  <SearchableParentPicker
-                    id={`${baseId}-sire`}
-                    label={`Sire (${speciesProfile.maleLabel})`}
-                    value={sireId}
-                    candidates={sireCandidates}
-                    unknownLabel={`Unknown / Foundation ${speciesProfile.maleLabel}`}
-                    placeholder={`Search ${speciesProfile.maleLabel}s (incl. archived)...`}
-                    onChange={(id) => setSireId(id)}
-                  />
-                ) : (
-                  <select
-                    id={`${baseId}-sire`}
-                    value={sireId}
-                    onChange={(e) => setSireId(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
-                  >
-                    <option value="">Unknown / Foundation {speciesProfile.maleLabel}</option>
-                    {sireId && !sireCandidates.some((c) => c.id === sireId) && (
-                      <option value={sireId}>
-                        {currentSireObj
-                          ? `[Sex Mismatch: ${currentSireObj.name} (${currentSireObj.sex}) — unlink or change parent sex]`
-                          : `[Unlisted / Missing Sire ID: ${sireId.slice(0, 8)} — select Unknown to unlink]`}
-                      </option>
-                    )}
-                    {sireCandidates.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name} {c.tattoo ? `(${c.tattoo})` : ''}
-                        {isAnimalArchived(c) ? ' [Archived]' : ''}
-                      </option>
-                    ))}
-                  </select>
-                )}
-                {hasMismatchedCurrentSire && currentSireObj && (
-                  <p className="text-[11px] text-[var(--workspace-terracotta)] font-medium mt-1">
-                    Warning: Linked sire &ldquo;{currentSireObj.name}&rdquo; is recorded as{' '}
-                    {currentSireObj.sex}. Select a {speciesProfile.maleLabel} or Unknown to resolve.
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <label
-                  htmlFor={`${baseId}-dam`}
-                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-                >
-                  Dam ({speciesProfile.femaleLabel})
-                </label>
-                {includeArchivedParents ? (
-                  <SearchableParentPicker
-                    id={`${baseId}-dam`}
-                    label={`Dam (${speciesProfile.femaleLabel})`}
-                    value={damId}
-                    candidates={damCandidates}
-                    unknownLabel={`Unknown / Foundation ${speciesProfile.femaleLabel}`}
-                    placeholder={`Search ${speciesProfile.femaleLabel}s (incl. archived)...`}
-                    onChange={(id) => setDamId(id)}
-                  />
-                ) : (
-                  <select
-                    id={`${baseId}-dam`}
-                    value={damId}
-                    onChange={(e) => setDamId(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
-                  >
-                    <option value="">Unknown / Foundation {speciesProfile.femaleLabel}</option>
-                    {damId && !damCandidates.some((c) => c.id === damId) && (
-                      <option value={damId}>
-                        {currentDamObj
-                          ? `[Sex Mismatch: ${currentDamObj.name} (${currentDamObj.sex}) — unlink or change parent sex]`
-                          : `[Unlisted / Missing Dam ID: ${damId.slice(0, 8)} — select Unknown to unlink]`}
-                      </option>
-                    )}
-                    {damCandidates.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name} {c.tattoo ? `(${c.tattoo})` : ''}
-                        {isAnimalArchived(c) ? ' [Archived]' : ''}
-                      </option>
-                    ))}
-                  </select>
-                )}
-                {hasMismatchedCurrentDam && currentDamObj && (
-                  <p className="text-[11px] text-[var(--workspace-terracotta)] font-medium mt-1">
-                    Warning: Linked dam &ldquo;{currentDamObj.name}&rdquo; is recorded as{' '}
-                    {currentDamObj.sex}. Select a {speciesProfile.femaleLabel} or Unknown to resolve.
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
+<AnimalEditorLineageParents
+              baseId={baseId}
+              speciesProfile={speciesProfile}
+              archivedParentCount={archivedParentCount}
+              includeArchivedParents={includeArchivedParents}
+              setIncludeArchivedParents={setIncludeArchivedParents}
+              projectedCoi={projectedCoi}
+              sireId={sireId}
+              setSireId={setSireId}
+              sireCandidates={sireCandidates}
+              currentSireObj={currentSireObj}
+              hasMismatchedCurrentSire={hasMismatchedCurrentSire}
+              damId={damId}
+              setDamId={setDamId}
+              damCandidates={damCandidates}
+              currentDamObj={currentDamObj}
+              hasMismatchedCurrentDam={hasMismatchedCurrentDam}
+            />
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div>
