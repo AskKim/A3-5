@@ -151,7 +151,12 @@ function StateBadge({ row }: { row: AdminModuleRow }) {
 
 function ModuleTable({ caption, rows }: { caption: string; rows: readonly AdminModuleRow[] }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-[var(--workspace-border)]">
+    <div
+      role="region"
+      tabIndex={0}
+      aria-label={`${caption} table`}
+      className="overflow-x-auto rounded-2xl border border-[var(--workspace-border)]"
+    >
       <table className="w-full min-w-[900px] border-collapse text-left align-top">
         <caption className="sr-only">{caption}</caption>
         <thead>

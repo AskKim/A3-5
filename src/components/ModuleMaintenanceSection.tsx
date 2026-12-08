@@ -291,7 +291,12 @@ export function ModuleMaintenanceSection() {
             <span>{copyState === 'copied' ? 'Copied' : 'Copy MODULE_STATUS'}</span>
           </button>
         </div>
-        <pre className="overflow-x-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 font-mono text-[10px] leading-relaxed text-[var(--workspace-ink)]">
+        <pre
+          role="region"
+          tabIndex={0}
+          aria-label="MODULE_STATUS snippet, scrolls sideways"
+          className="overflow-x-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 font-mono text-[10px] leading-relaxed text-[var(--workspace-ink)]"
+        >
           {snippet}
         </pre>
         <p role="status" aria-live="polite" className="text-[11px] text-[var(--workspace-muted)]">

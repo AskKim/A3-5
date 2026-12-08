@@ -190,7 +190,12 @@ export class DevelopmentErrorBoundary extends React.Component<
           </button>
 
           {this.state.showDetails && (
-            <pre className="mt-2 p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[11px] overflow-x-auto max-h-60 whitespace-pre-wrap break-words text-[var(--workspace-muted)]">
+            <pre
+              role="region"
+              tabIndex={0}
+              aria-label="Technical stack trace"
+              className="mt-2 p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[11px] overflow-x-auto max-h-60 whitespace-pre-wrap break-words text-[var(--workspace-muted)]"
+            >
               {this.state.error?.stack || message}
               {this.state.componentStack ? `\n\nComponent Stack:\n${this.state.componentStack}` : ''}
             </pre>

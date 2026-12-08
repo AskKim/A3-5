@@ -514,7 +514,12 @@ export function CalendarSection(props: CalendarSectionProps) {
                                 </p>
                               )}
                               {googleEvents.length > 0 && (
-                                <ul className="space-y-1 text-[11px] text-[var(--workspace-muted)] max-h-40 overflow-y-auto">
+                                <ul
+                                  role="region"
+                                  tabIndex={0}
+                                  aria-label="Upcoming Google Calendar events"
+                                  className="space-y-1 text-[11px] text-[var(--workspace-muted)] max-h-40 overflow-y-auto"
+                                >
                                   {googleEvents.map((event) => (
                                     <li
                                       key={event.id}
