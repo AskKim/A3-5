@@ -36,6 +36,9 @@
  *      `docs/agent/CORE_DIGEST.md` over its 2,500 B budget or within `DIGEST_HEADROOM_BYTES` of it;
  *   4e. a generated primer (`npm run regen:agent-config`) that is stale or hand-edited, or a core
  *      digest that no longer carries every invariant, agreed bullet and the startup-check sentence;
+ *   4f. `scripts/post-git-merge.sh` no longer invoking `npm run knowledge:write` or
+ *      `npm run regen:agent-config` — the hook is what rebuilds the ledgers and the reading map's
+ *      byte figures after `main` moves, so losing a call lands them stale in silence;
  *   5. `metadata.json` claiming a server-side capability while `package.json` has no server;
  *   6. the three binding documents losing the pointer that makes each of them load the others, or a
  *      rules receipt whose digests no longer match the files (`npm run rules:load`);
@@ -51,10 +54,13 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { rulesReceiptPath } from './agent-rules';
+import { skipTableFigureProblems, skipTableRows } from './lib/skip-table';
+import { missingMergeHookCommands } from './merge-hook-guard';
 import {
   AGENT_PRIMERS,
   DIGEST_CAP_BYTES,
   DIGEST_PATH,
+  SCOPED_RULES,
   SKIP_TABLE_LEDGERS,
   partTwo,
   renderAll,
@@ -241,7 +247,9 @@ const normalizeRuleText = (text: string): string => text.replace(/\s+/g, ' ').tr
 /**
  * Path-scoped rule files carry one directory's subset of the rules. They are not full copies, so they
  * cannot carry the invariants above — but each must name the `AGENTS.md` section that binds it, or an
- * edit to `AGENTS.md` leaves the scoped file teaching the old boundary with every gate green.
+ * edit to `AGENTS.md` leaves the scoped file teaching the old boundary with every gate green. The list
+ * lives in `regen-agent-config.ts`, beside the findings-page table that measures the same files, so a
+ * fifth scoped file cannot be checked here while going unmeasured there.
  */
 /**
  * The one bullet every path-scoped rule file must keep, checked token by token inside that bullet.
@@ -262,29 +270,6 @@ const SCOPED_HARD_STOPS: readonly string[] = [
   'handoff:sync',
   'Verified:',
   'Need from you:',
-];
-
-const SCOPED_FILES: readonly { path: string; platform: string; needles: readonly string[] }[] = [
-  {
-    path: '.cursor/rules/engine-and-features.mdc',
-    platform: 'Cursor (engine / features / utils)',
-    needles: ['**Canonical source:** `AGENTS.md` §3'],
-  },
-  {
-    path: '.cursor/rules/android-wrapper.mdc',
-    platform: 'Cursor (android wrapper)',
-    needles: ['**Canonical source:** `AGENTS.md` §2'],
-  },
-  {
-    path: '.github/instructions/engine-and-features.instructions.md',
-    platform: 'Copilot (engine / features / utils)',
-    needles: ['**Canonical source:** `AGENTS.md` §3'],
-  },
-  {
-    path: '.github/instructions/android-wrapper.instructions.md',
-    platform: 'Copilot (android wrapper)',
-    needles: ['**Canonical source:** `AGENTS.md` §2'],
-  },
 ];
 
 /**
@@ -574,7 +559,7 @@ if (indexText === undefined) {
 
 // 1d-scoped. Path-scoped rule files: one directory's subset, each pointing at the section that binds it.
 const scopedRules = new Map<string, string>();
-for (const file of SCOPED_FILES) {
+for (const file of SCOPED_RULES) {
   const text = readIfPresent(file.path);
   if (text === undefined) {
     problems.push(`${file.path} is missing (${file.platform} has no scoped rule file)`);
@@ -726,7 +711,7 @@ for (const [filePath, text] of [...files, ...closeout]) {
 // itself and must not count as teaching the old line; an imperative is the defect.
 const endingScope = [
   ...files.keys(),
-  ...SCOPED_FILES.map((file) => file.path),
+  ...SCOPED_RULES.map((file) => file.path),
   ...fs
     .readdirSync(path.join(ROOT, 'prompts'))
     .filter((name) => name.endsWith('.md') && !name.includes('_old_'))
@@ -948,32 +933,30 @@ if (readingMapText === undefined) {
     }
     mapRowsChecked += 1;
   }
-  // 4b-ii. The skip table's own figures: it tells a reader to budget each render by its size, and
-  // a remembered number there hides the render that grew. MODULES.md and EXTRACTION_INVENTORY.md
-  // were both stale by 2x when this check was written, so every row in that table is measured now —
-  // and `regen:agent-config` re-measures the same three figures, so a merge hook's rebuild lands true.
-  // The list lives in the renderer so the two cannot disagree about which ledgers are budgeted.
-  for (const ledger of SKIP_TABLE_LEDGERS) {
-    const row = mapRows.find((line) => line.includes(`\`${ledger}\``) && /\d/.test(line));
-    if (row === undefined) {
+  // 4b-ii. The skip table's own figures: it tells a reader to budget each file by its size, and a
+  // remembered number there hides the file that grew. MODULES.md and EXTRACTION_INVENTORY.md were
+  // both stale by 2x when this check was written. It measures every skip row the page carries — the
+  // same rows `regen:agent-config` rewrites — so a fourth ledger or a re-pointed page is checked
+  // without anyone remembering to add it, and the row shape itself lives in `scripts/lib/skip-table.ts`
+  // so the render and this gate cannot disagree about what a row is.
+  const skipRows = skipTableRows(readingMapText);
+  for (const problem of skipTableFigureProblems(readingMapText, (rel) => {
+    const text = readIfPresent(rel);
+    return text === undefined ? undefined : Buffer.byteLength(text, 'utf8');
+  })) {
+    problems.push(`${READING_MAP} — ${problem}`);
+  }
+  // A row the map stops carrying is invisible to the check above, so the renders the map budgets
+  // today must still be named: dropping a row is how a reader ends up opening the file whole. The
+  // render writes the row when it can measure the file, so this only speaks if it is still missing.
+  for (const { path: ledger } of SKIP_TABLE_LEDGERS) {
+    if (!skipRows.some((row) => row.path === ledger)) {
       problems.push(
         `${READING_MAP} — the skip table has no row for \`${ledger}\`; a render it stops naming is a render someone opens whole`
       );
-      continue;
     }
-    const ledgerPath = path.join(ROOT, ledger);
-    if (!fs.existsSync(ledgerPath)) {
-      problems.push(`${READING_MAP} — the skip table names \`${ledger}\`, which is not in the tree`);
-      continue;
-    }
-    const size = fs.statSync(ledgerPath).size;
-    if (!row.includes(String(size)) && !row.includes(size.toLocaleString('en-US'))) {
-      problems.push(
-        `${READING_MAP} — the skip row for \`${ledger}\` states a byte figure that is not its measured ${size.toLocaleString('en-US')} B; re-measure with \`wc -c\``
-      );
-    }
-    mapRowsChecked += 1;
   }
+  mapRowsChecked += skipRows.length;
 
   const routeSum = ['AGENTS.md', 'GEMINI.md', 'prompts/master_system_prompt.md'].reduce(
     (total, file) => total + fs.statSync(path.join(ROOT, file)).size,
@@ -1022,6 +1005,23 @@ if (robotsText === undefined) {
   }
   if (!/^\s*Sitemap:/m.test(robotsText)) {
     problems.push('public/robots.txt has no Sitemap line — crawlers cannot find the sitemap');
+  }
+}
+
+// 4c. The merge hook is what rebuilds these renders after `main` moves. If it stops calling one of
+// them, every figure in the reading map above goes stale on the next landing and nothing notices;
+// the hook's own banner still prints the command, so this guard reads invocations, not text.
+const MERGE_HOOK = 'scripts/post-git-merge.sh';
+const mergeHookText = readIfPresent(MERGE_HOOK);
+if (mergeHookText === undefined) {
+  problems.push(
+    `${MERGE_HOOK} is missing — the merge hook is what rebuilds the ledgers and the reading map's figures after \`main\` moves`
+  );
+} else {
+  for (const command of missingMergeHookCommands(mergeHookText)) {
+    problems.push(
+      `${MERGE_HOOK} no longer runs \`${command}\` — the merge hook is what rebuilds KNOWLEDGE_BASE.md and the reading map's figures after \`main\` moves, so they would land stale`
+    );
   }
 }
 

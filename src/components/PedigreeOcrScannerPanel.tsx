@@ -28,11 +28,11 @@ import {
 } from 'lucide-react';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
-  buildPlatformImportPreviewFromOcrDrafts,
   createEmptyPedigreeOcrSlots,
   PedigreeOcrSlotDraft,
   PedigreeOcrSlotKey,
 } from '../domain/importers/pedigreeOcrParser';
+import { buildPlatformImportPreviewFromOcrDrafts } from '../domain/importers/pedigreeOcrLayoutAndPreview';
 import type { PlatformImportPreview } from '../domain/importers/importerTypes';
 import {
   WorkspaceSnapshot,

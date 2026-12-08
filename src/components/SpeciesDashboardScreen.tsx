@@ -158,6 +158,12 @@ import { BackupSyncStatus } from '../app/ports/localSyncChannels';
 import { FacilityPenBoard } from './FacilityPenBoard';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { SpeciesEditorModal } from './SpeciesEditorModal';
+import {
+  normalizeCalendarImportSettings,
+  speciesClaimingCode,
+  speciesCodeFor,
+  withSpeciesCalendarCode,
+} from '../domain/calendarImportSettings';
 import { SpeciesMigrationModal } from './SpeciesMigrationModal';
 import type { ImportExportHubSection } from './ImportExportHubScreen';
 import { SpeciesAttentionAlerts } from './speciesDashboard/SpeciesAttentionAlerts';
@@ -229,6 +235,9 @@ export function SpeciesDashboardScreen({
     onLocateConflicts,
   } = bindSpeciesDashboardActions(store, snapshot);
   const settings = snapshot.settings;
+  // The calendar codes the species modal edits live in this block, so the dashboard reads them the
+  // same way Settings does.
+  const calendarImportSettings = normalizeCalendarImportSettings(settings.calendarImport);
   const existingSpeciesNames = snapshot.speciesProfiles.map((sp) => sp.name);
   const { deviceId, syncOperations, highlightedTaskId, highlightedCageId, backupSyncStatus } = store;
   // No conflict review reaches the hub: the shell supplies no conflicts and no review handlers.
@@ -1343,6 +1352,24 @@ export function SpeciesDashboardScreen({
           onDownloadTimestampedBackup={(name) =>
             store.exportTimestampedSpeciesBackup(name, 'pre-remove-species')
           }
+          initialCalendarCode={
+            speciesProfile ? speciesCodeFor(calendarImportSettings, speciesProfile.name) : ''
+          }
+          calendarCodeOwner={(code, speciesName) =>
+            speciesClaimingCode(calendarImportSettings, code, speciesName)
+          }
+          onSaveCalendarCode={(speciesName, code) => {
+            void store.updateSettings(
+              {
+                calendarImport: withSpeciesCalendarCode(
+                  settings.calendarImport,
+                  speciesName,
+                  code
+                ),
+              },
+              { silent: true }
+            );
+          }}
           onClose={() => setShowSpeciesConfigModal(false)}
         />
       )}

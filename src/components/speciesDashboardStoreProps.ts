@@ -64,6 +64,7 @@ export type SpeciesDashboardStoreSources =
 export type SpeciesDashboardStore = Pick<
   WorkspaceStore,
   | 'activeSpeciesName'
+  | 'updateSettings'
   | 'applySmartTaskEscalations'
   | 'assignAnimalToCage'
   | 'backupSyncStatus'

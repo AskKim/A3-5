@@ -1,25 +1,27 @@
-# Agent Optimization Audit | 2026-12-08T17:16:24Z | freebuff | prompt v7
+# Agent Optimization Audit | 2026-12-08T20:27:28Z | freebuff | prompt v7
 
-DELTA: was 88 → now 86 | resolved reading-map byte rows, 67,849 B route sum, GEMINI stamp, IMPROVEMENTS.md pointer, scoped T/P/N/B/C/S | new: GEMINI's fifth opener omission, ungated `.aider.conf.yml`, scoped gate needles, two stale stamps | still open: AGENTS headroom, Aider auto-test, scoped G/R
+DELTA: was 86 → now 97 | resolved: GEMINI's fifth opener omission, ungated `.aider.conf.yml`, unenforced scoped hard-stops, `AGENTS.md` budget, both stale stamps, scoped G / engine R, Aider `auto-test` | new: the reading map still says "carrier" twice, the digest sits 72 B from its own headroom warning | still open: none
 
 ## Verdict
-SCORE 86/100 | FLAG (flagged=11 unresolved=7)
+SCORE 97/100 | FLAG (flagged=2 unresolved=2)
+
+Three HIGH gate holes closed since run 11 and each proved by a real defect; the tree now fails loudly where it used to drift. Two WARNs remain, both one-line fixes no gate reads.
 
 ## Score
 
 | Dimension | Weight | Score | Evidence |
 | --- | --- | --- | --- |
-| Canonical clarity | 12 | 9 | `AGENTS.md` stamp 2026-12-03 vs last commit 2026-12-08; reading-map stamp 2026-12-02 vs 2026-12-08; `GEMINI.md` adds an omission case §7 does not list — rules 1/31 |
-| Cross-file coherence | 15 | 12 | no retired protocol and no `carrier` left in the digest, the platform pages, `AGENTS.md` or the master prompt (`grep -ric carrier` = 0); one opener contradiction (GEMINI delta vs `AGENTS.md` §7) |
-| Invariant coverage | 15 | 13 | 9 root primers + `CORE_DIGEST.md` carry all 17 invariants (gate exit 0); 3 delta-only primers by owner decision; scoped files still blank on G, engine pair on R |
-| Concurrency safety | 12 | 12 | `plans:claim` and `handoff:sync` in all 8 digest primers; the 3 deltas order `HANDOFF_PROTOCOL.md`, which holds both; Aider reads `AGENTS.md` |
-| Citation integrity | 12 | 12 | gate resolves 18 cited scripts and 0 cited paths; every byte figure in the reading map re-measured this run; `test-cmd: npm test` and `lint-cmd: npm run lint` resolve |
-| Context cost | 8 | 6 | `AGENTS.md` 21,504 B = 89.6% of 24,000 B; three-file route 37,372 B, under the 60 KB line; generated ledgers guarded by the skip table |
-| Enforcement & instrument parity | 14 | 10 | budget, map, digest, close-out and Roo twin enforced; `.aider.conf.yml` ungated, scoped files checked for one line only, stamps unchecked |
-| Site agent surface | 6 | 6 | `llms.txt` 1,033 B, `robots.txt` names CCBot/ClaudeBot/GPTBot/Google-Extended, sitemap + canonical share `%SITE_URL%`, one runtime `h1` |
-| Evidence discipline | 6 | 6 | every byte measured with `wc -c`, every finding carries the search or the gate output that proves it |
+| Canonical clarity | 12 | 12 | one canonical file; `AGENTS.md` stamp 2026-12-08 = `git log -1 --format=%cs`; map and all four scoped files stamped 2026-12-08 |
+| Cross-file coherence | 15 | 14 | no retired protocol, no contradicting opener, `grep -ric carrier` = 0 everywhere except the reading map (lines 32–33) |
+| Invariant coverage | 15 | 15 | 7 full-rule primers carry all 17 invariants and the claim protocol (gate); all four scoped files carry R, G and the pinned hard-stop bullet |
+| Concurrency safety | 12 | 12 | claim/touch/release, the 8-hour heartbeat and block-boundary sync in every digest primer; the three deltas order `HANDOFF_PROTOCOL.md`, which holds them |
+| Citation integrity | 12 | 12 | gate resolves 18 cited scripts and 0 cited script paths; the map's 13 byte rows and its 36,911 B route sum each re-measured with `wc -c` this run |
+| Context cost | 8 | 7 | `AGENTS.md` 19,432 B = 81.0% of 24,000 B; pair 23,283 B, three-file route 36,911 B, both under the 54,925 B demotion floor; digest 2,228 of 2,500 B |
+| Enforcement & instrument parity | 14 | 13 | budget, map byte table, digest, close-out, Roo twin, Aider `read:`, scoped canonical line and the twelve hard stops all fail the gate; route-page vocabulary and per-column scoped coverage are still unread |
+| Site agent surface | 6 | 6 | `llms.txt` 1,033 B, robots names CCBot/ClaudeBot/GPTBot/Google-Extended, sitemap + canonical share `%SITE_URL%`, both JSON-LD blocks parse, one runtime `h1` |
+| Evidence discipline | 6 | 6 | every figure below is a `wc -c` or gate line from this run; the one absence quotes its search |
 
-**TOTAL 86/100** (run 10 88, run 9 91, run 8 100, run 7 93, run 6 89).
+**TOTAL 97/100** (run 11 86, run 10 88, run 9 91, run 8 100, run 7 93, run 6 89).
 
 ## Coverage Matrix
 
@@ -36,48 +38,59 @@ SCORE 86/100 | FLAG (flagged=11 unresolved=7)
 | `.windsurfrules` (digest + delta) | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
 | `.github/copilot-instructions.md` (digest + delta) | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
 | Aider `read:` set (`AGENTS.md` + `GEMINI.md`) | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
-| `.cursor/rules/android-wrapper.mdc` (scoped) | Y | . | . | Y | . | . | Y | Y | Y | Y | Y |
-| `.cursor/rules/engine-and-features.mdc` (scoped) | . | . | Y | Y | Y | . | Y | Y | Y | Y | Y |
-| `.github/instructions/android-wrapper.instructions.md` (scoped) | Y | . | . | Y | . | . | Y | Y | Y | Y | Y |
-| `.github/instructions/engine-and-features.instructions.md` (scoped) | . | . | Y | Y | Y | . | Y | Y | Y | Y | Y |
+| `.cursor/rules/android-wrapper.mdc` (scoped) | Y | . | . | Y | . | Y | Y | Y | Y | Y | Y |
+| `.github/instructions/android-wrapper.instructions.md` (scoped) | Y | . | . | Y | . | Y | Y | Y | Y | Y | Y |
+| `.cursor/rules/engine-and-features.mdc` (scoped) | Y | . | Y | Y | Y | Y | Y | Y | Y | Y | Y |
+| `.github/instructions/engine-and-features.instructions.md` (scoped) | Y | . | Y | Y | Y | Y | Y | Y | Y | Y | Y |
 | `docs/agent/CORE_DIGEST.md` (source) | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
 | `scripts/verify-agent-config.ts` (gate) | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
 
 ## Inventory
 
-Surface, `wc -c` this run: `AGENTS.md` 21,504 · `FREEBUFF.md` 7,279 · `.github/copilot-instructions.md` 3,090 · `CLAUDE.md` 2,905 · `.roorules` and `.roo/rules/project.md` 2,824 each · `.windsurfrules` 2,786 · `.clinerules` 2,699 · `GEMINI.md` 2,240 · `.cursor/rules/project.mdc` 929 · `.cursor/rules/engine-and-features.mdc` 957 · `.github/instructions/engine-and-features.instructions.md` 819 · `.cursor/rules/android-wrapper.mdc` 720 · `.github/instructions/android-wrapper.instructions.md` 532 · `.aider.conf.yml` 108.
-Per-request load: one root primer (0.1–21.5 KB); AI Studio/Antigravity root pair `AGENTS.md` + `GEMINI.md` = 23,744 B and `GEMINI.md` then obliges `docs/agent/HANDOFF_PROTOCOL.md` (9,662 B), so 33,406 B before a first edit; Aider reads the same 23,744 B; three-file route 37,372 B (map line 52, re-measured).
-Generated files measured, never opened: `KNOWLEDGE_BASE.md` 124,593 · `EXTRACTION_INVENTORY.md` 101,380 · `MODULES.md` 70,449 · `docs/decisions/decisions.json` 46,270 B — all four are skip-table rows with a cheap alternative named.
-Discoverability: `.github/structure.txt` names the nine root primers, `.aider.conf.yml` and both scoped directories (lines 15/30/77–87); `docs/agent/README.md` names every primer except `.aider.conf.yml`, which the structure file covers.
-Instrument: `npm run verify:agent-config` PASS exit 0 — "7 full-rule file(s) carry 17 invariants and 2 word-for-word rule(s) … AGENTS.md 21,504 B (budget 24,000 B, 2,496 B headroom); the reading map matches 14 file(s) and its route sum; both Roo primers agree; 10 generated file(s) match their sources"; `npm run rules:load` exit 0; `npm run regen:agent-config -- --check` exit 0. Both launchers print the v7 noun (`scoped primers`) — the rename this prompt received this run is live in its render.
+Surface, `wc -c` this run: `AGENTS.md` 19,432 · `prompts/master_system_prompt.md` 13,628 · `FREEBUFF.md` 7,347 · `GEMINI.md` 3,851 · `.github/copilot-instructions.md` 3,140 · `CLAUDE.md` 2,905 · `.roorules` and `.roo/rules/project.md` 2,824 each (identical sha `96a1e8e3`) · `.windsurfrules` 2,786 · `.clinerules` 2,699 · `.cursor/rules/engine-and-features.mdc` 1,801 · `.github/instructions/engine-and-features.instructions.md` 1,663 · `.cursor/rules/android-wrapper.mdc` 1,585 · `.github/instructions/android-wrapper.instructions.md` 1,397 · `.cursor/rules/project.mdc` 929 · `.aider.conf.yml` 109. Sources and route pages: `docs/agent/CORE_DIGEST.md` 2,228 · `docs/agent/AGENT_READING_MAP.md` 6,834 · `docs/agent/HANDOFF_PROTOCOL.md` 9,751 · `docs/agent/README.md` 5,354 · `docs/agent/PLATFORM_RULES_FINDINGS.md` 27,851 · `docs/FULL_SWEEP_SKILL.md` 10,535 · `.github/structure.txt` 7,942.
 
-[HIGH] `GEMINI.md` — adds a fifth opener omission ("Background-wait yield turns … omit the `ALIGNED` / `NOW` / `PLANS` / `STATUS` / `Need from you` blocks until the final reply") while `AGENTS.md` §7 closes its list at four ("import-only fast-boot (§0), read-only Q&A, inline completions and handoff-only requests"), so a Gemini/AI Studio agent drops the block mid-run and a Claude/Cline agent on the digest keeps it → move the exception into §7's list, or drop it here · gate: none
-[HIGH] `.aider.conf.yml` — the 108 B config is the only thing handing an Aider agent the canonical rules and no gate reads it (`grep -n aider scripts/verify-agent-config.ts` empty), so deleting `- AGENTS.md` leaves Aider with the 2,240 B GEMINI delta and `verify:agent-config` green → add the file to `AGENT_FILES` with a `read:` needle · gate: none
-[HIGH] four scoped rules — the gate's needles are the canonical-source line alone (`SCOPED_FILES` → `['**Canonical source:** `AGENTS.md` §3']`), so the shared "Hard stops for every edit here" bullet (no `as any`, `PLANS:`, `plans:claim`, `handoff:sync`, `Need from you:`) deletes clean with the gate still green → add one needle per hard stop or a pinned bullet · gate: none
-[WARN] `AGENTS.md` — 21,504 B is 89.6% of the gate's 24,000 B (2,496 B left, ~5,376 tokens), at or above the 85% line rule 6 draws → move one block behind a pointer · gate: budget
-[WARN] `AGENTS.md` — header 2026-12-03, `git log -1 --format=%cs` 2026-12-08 (`5e26455e Trim AGENTS.md prose…`): the stamp predates its own text by five days · gate: none
-[WARN] `docs/agent/AGENT_READING_MAP.md` — header 2026-12-02, last commit 2026-12-08 (the byte re-measure this run inherits) → refresh the stamp with the edit · gate: none
-[WARN] four scoped rules — no logging destination (G) in any of them and no React lock (R) in the two engine files; their `globs` cannot reach the deploy workflows or boot files L and B guard, but every edit can log to the wrong place · gate: none
-[WARN] `.aider.conf.yml` — `auto-test: true` with `test-cmd: npm test` (`vitest run`) fires the 470-file suite after every Aider edit beside `auto-lint`/`tsc`; measured cost, not a preference (rule 12) → set it false and keep `npm run verify` at block boundaries · gate: none
-[INFO] `GEMINI.md`, `FREEBUFF.md`, `.cursor/rules/project.mdc` — the "." cells are delta-only by owner decision (2026-12-04): `AGENTS.md` is loaded beside them, and the gate enforces exactly the pointer plus `rules:load` (`DELTA_ONLY_INVARIANTS`); Cursor's claim that it auto-loads `AGENTS.md` is not among the measured platform facts, so it is a design assumption, not a finding
-[INFO] `.roorules` and `.roo/rules/project.md` — byte-identical 2,824 B twins, each carrying the GENERATED marker that names `docs/agent/platforms/roo.md`, so rule 5 provenance holds and the gate's "both Roo primers agree" check is the one to keep
-[INFO] `index.html` — two static `h1` elements (`pedigree-preflight-title` in the no-JS card, the prerender intro); with the no-JS fallback removed the runtime document has one, so rule 15 holds on static evidence only — no browser ran this step
+| Surface | Bytes | Per-request load | Platform | Role |
+| --- | --- | --- | --- | --- |
+| `AGENTS.md` | 19,432 | 19,432 | every platform that auto-loads it | canonical, hand-written |
+| `prompts/master_system_prompt.md` | 13,628 | +13,628 on the three-file route | all | canonical, protected |
+| AI Studio root pair | 23,283 | +9,751 (`HANDOFF_PROTOCOL.md`) = 33,034 | AI Studio, Antigravity | canonical + delta |
+| Aider `read:` set | 23,283 | 23,283 | Aider | two canonical files, no page of its own |
+| `GEMINI.md` | 3,851 | pair above | Gemini / AI Studio | generated delta |
+| `FREEBUFF.md` | 7,347 | pointer-loaded from `AGENTS.md` §1 | Freebuff | generated delta |
+| `CLAUDE.md` | 2,905 | 2,905 | Claude Code | generated digest + delta |
+| `.github/copilot-instructions.md` | 3,140 | 3,140 | GitHub Copilot | generated digest + delta |
+| `.windsurfrules` / `.clinerules` | 2,786 / 2,699 | 2,786 / 2,699 | Windsurf / Cline | generated digest + delta |
+| `.roorules` + `.roo/rules/project.md` | 2,824 each | 2,824 | Roo Code, old and current | generated digest + delta, byte-identical |
+| `.cursor/rules/project.mdc` | 929 | 929 | Cursor | generated delta |
+| four scoped rule files | 1,397–1,801 | 1,397–1,801, only while matching files are open | Cursor / Copilot | generated scoped |
+| `docs/agent/CORE_DIGEST.md` | 2,228 | embedded in 10 primers | — | generation source |
+| `scripts/verify-agent-config.ts` | — | — | — | the instrument |
 
-SCOPE: 31 files read | 17 matrix rows (10 root, 4 scoped, 1 config, 1 digest, 1 gate) | 18 cited commands resolved | 2 route docs re-measured | 4 generated files measured not opened | gate exit 0
+Per-request ceilings from `scripts/regen-agent-config.ts` / `scripts/verify-agent-config.ts`: `AGENTS_BUDGET_BYTES` 24,000 (per file, whole-line cut at that cap), aggregate demotion floor 54,925 B, `DIGEST_CAP_BYTES` 2,500 with `DIGEST_HEADROOM_BYTES` 200. `AGENTS.md` is 81.0% of its cap; no platform pair is near the floor.
+
+Findings, ordered by severity:
+
+HIGH: none — the three run-11 HIGHs are closed and each is now gated (see DELTA).
+
+[WARN] `docs/agent/AGENT_READING_MAP.md` — still says "Every carrier except `AGENTS.md` and the master prompt is written by …" and "never the carrier" (lines 32–33) after v7 renamed those files **primers** everywhere else, so the page every new agent reads first teaches a noun the prompt, gate and platform pages no longer use → replace both with "primer" · gate: none (no gate reads route-page vocabulary)
+[WARN] `docs/agent/CORE_DIGEST.md` — 2,228 B is 72 B short of the 2,300 B line (`DIGEST_CAP_BYTES` 2_500 − `DIGEST_HEADROOM_BYTES` 200) where `npm run regen:agent-config -- --check` starts warning, and all 10 non-`AGENTS.md` primers embed it, so the next rule sentence either trips that warning or rewrites 10 files → trim one bullet here · gate: digest headroom (`regen-agent-config -- --check`, in the `verify` chain)
+
+[INFO] `.cursor/rules/project.mdc`, `GEMINI.md`, `FREEBUFF.md` — the "." cells are delta-only by owner decision (2026-12-04) and the gate enforces exactly the canonical pointer plus `rules:load` (`DELTA_ONLY_INVARIANTS`); `GEMINI.md`'s C and S cells are `Y` through its `HANDOFF_PROTOCOL.md` pointer, which names claim, sync and landing
+[INFO] four scoped files — their remaining "." cells are out of glob, not omissions: `globs: android-wrapper/**` and `src/engine/**`, `src/features/**`, `src/utils/**` cannot reach the deploy workflows (L), the boot-locked entries or a live release; the android pair names §5.3 for the verify command instead of restating it
+[INFO] `.aider.conf.yml` — 109 B carries `read: AGENTS.md, GEMINI.md`, `auto-lint: true`, `auto-test: false`; its matrix row is that `read:` set at 23,283 B, and the only per-edit command left is `npm run lint` = `tsc --noEmit`, measured at 8 s this run, so the 497-file suite no longer runs on every edit
+[INFO] `.github/structure.txt` line 78 is the only route that names `.aider.conf.yml`; `docs/agent/README.md` names every other primer and Aider has no summary page of its own, so rule 9 is satisfied by the structure file alone
+[INFO] `src/components/PromptsDirectoryScreen.tsx` eagerly globs `/prompts/**/*.md` into the app, but `src/domain/promptsCatalog.ts` excludes `reports/`, so this report costs the bundle 0 B; `index.html` has two static `h1` (the no-JS card) and one runtime one, and both JSON-LD blocks parse
+
+SCOPE: 24 files read | 17 matrix rows (10 root, 4 scoped, 1 config, 1 digest, 1 gate) | 18 cited commands resolved | 3 route docs re-measured | 4 generated ledgers measured not opened | gate exit 0
 
 ## Unresolved
-- `GEMINI.md`'s fifth opener omission vs `AGENTS.md` §7's closed list — owner action: fold it into §7 or delete the bullet.
-- `.aider.conf.yml` has no gate row — owner action: add it to `AGENT_FILES` with a `read:` needle.
-- The scoped hard-stops bullet is unenforced — owner action: extend `SCOPED_FILES` needles.
-- `AGENTS.md` at 89.6% of budget, 2,496 B headroom — owner action: one block behind a pointer.
-- Two stale stamps (`AGENTS.md`, `AGENT_READING_MAP.md`) — owner action: one-line edits each.
-- Aider `auto-test` over 470 test files — owner action: `auto-test: false`.
-- Scoped G (and engine R) gaps — owner action: one bullet in each pair.
+- `docs/agent/AGENT_READING_MAP.md` lines 32–33 still say "carrier" — owner action: two words, "primer".
+- `docs/agent/CORE_DIGEST.md` 2,228 B, 72 B from its headroom warning — owner action: trim one bullet before the next rule edit.
 
 ## Files Changed
 `prompts/preflight/uni/reports/agent-optimization-audit.md`
 `prompts/preflight/uni/reports/_triage.md`
 
-`docs/handoff-state.json` was **not** written: `preflight-log.mjs --step agent-optimization-audit` refused with `STATE_BRANCH_MISMATCH` (the state is stamped for `freebuff/c6d4b256055330dd8245c665`). `--adopt` would re-point it to this branch and reset that run's phase statuses, so the history entry is left for a launcher run on this branch — the report and the triage line stand on their own.
+`docs/handoff-state.json` is **not** written by this run: `preflight-log.mjs --step agent-optimization-audit` refused with `STATE_BRANCH_MISMATCH` (the state is stamped for `freebuff/c6d4b256055330dd8245c665`). `--adopt` would re-point it to this branch and reset that run's phase statuses, so the history entry is left for a launcher run on this branch — the report and the triage line stand on their own.
 
-SEVERITY: crit=0 high=3 med=5 low=0 info=3
+SEVERITY: crit=0 high=0 med=2 low=0 info=5

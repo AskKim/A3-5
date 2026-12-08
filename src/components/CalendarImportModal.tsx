@@ -17,8 +17,9 @@
  * - A row whose animal did not match offers a picker of that species' animals, preselected with the
  *   suggestion, so the keeper can accept or correct it without retyping the title.
  *
- * Nothing is written here yet: the dialog reports what it matched. Creating the pairings is the next
- * slice, and keeping the review read-only until then means a wrong match cannot become a record.
+ * The dialog never touches storage itself. Writing the pairings is an injected callback prop
+ * (`onCreateBreedings`), and only rows the keeper confirmed are handed to it — a suggestion nobody
+ * confirmed can never become a record. Without that prop the review stays read-only.
  */
 import { useEffect, useMemo, useState } from 'react';
 import type { Animal, SpeciesProfile } from '../domain/models';
@@ -27,8 +28,26 @@ import {
   type CalendarImportRow,
 } from '../domain/calendarImportMatching';
 import type { CalendarImportSettings } from '../domain/calendarImportSettings';
-import { parseIcsEvents } from '../features/ics-calendar/icsReader';
+import { parseIcsEvents } from '@features/ics-calendar/icsReader';
 import { ModuleBadge } from './ModuleBadgeInspector';
+
+/** A calendar entry from a fetched account, shaped like one VEVENT so both paths match alike. */
+export interface CalendarImportSourceEvent {
+  id: string;
+  summary: string;
+  dateIso: string;
+  allDay?: boolean;
+}
+
+/** One confirmed row, ready to become a breeding record. */
+export interface CalendarImportApplyRow {
+  eventId: string;
+  speciesName: string;
+  sire: Animal;
+  dam: Animal;
+  /** The calendar entry's own date, which becomes the bred date. */
+  bredDateIso: string;
+}
 
 interface CalendarImportModalProps {
   open: boolean;
@@ -38,6 +57,16 @@ interface CalendarImportModalProps {
   settings?: CalendarImportSettings;
   /** Text to review without a file picker; used by tests and by a caller that already has the bytes. */
   initialIcsText?: string;
+  /**
+   * Entries a caller already fetched (the Google account path), reviewed through the same matcher as
+   * an `.ics` file. Reading them never performs a network call of its own.
+   */
+  initialEvents?: CalendarImportSourceEvent[];
+  /**
+   * Writes the keeper's confirmed rows and resolves with how many were created. Injected by the host
+   * panel so this dialog owns no storage path; when it is absent the review is read-only.
+   */
+  onCreateBreedings?: (rows: CalendarImportApplyRow[]) => Promise<number>;
 }
 
 interface ManualPick {
@@ -58,38 +87,59 @@ export function CalendarImportModal({
   animals,
   settings,
   initialIcsText,
+  initialEvents,
+  onCreateBreedings,
 }: CalendarImportModalProps) {
-  const rowsFor = (text: string): CalendarImportRow[] =>
+  // One matcher for both sources: a VEVENT and a fetched account entry become the same review row,
+  // so a spelling the `.ics` path understands is understood here too.
+  const rowsFromEvents = (events: CalendarImportSourceEvent[]): CalendarImportRow[] =>
     matchCalendarEvents({
-      events: parseIcsEvents(text).map((event, index) => ({
-        eventId: event.uid || `event-${index}`,
+      events: events.map((event, index) => ({
+        eventId: event.id || `event-${index}`,
         summary: event.summary,
-        dateIso: event.startIso,
-        allDay: event.allDay,
+        dateIso: event.dateIso,
+        allDay: event.allDay ?? false,
       })),
       speciesProfiles,
       animals,
       settings,
     });
 
+  const rowsFor = (text: string): CalendarImportRow[] =>
+    rowsFromEvents(
+      parseIcsEvents(text).map((event, index) => ({
+        id: event.uid || `event-${index}`,
+        summary: event.summary,
+        dateIso: event.startIso,
+        allDay: event.allDay,
+      }))
+    );
+
+  const seedLabel = initialIcsText ? 'Sample calendar' : initialEvents ? 'Google Calendar' : '';
+
   const [rows, setRows] = useState<CalendarImportRow[]>(() =>
-    initialIcsText ? rowsFor(initialIcsText) : []
+    initialIcsText ? rowsFor(initialIcsText) : initialEvents ? rowsFromEvents(initialEvents) : []
   );
-  const [fileName, setFileName] = useState(initialIcsText ? 'Sample calendar' : '');
+  const [fileName, setFileName] = useState(seedLabel);
   const [showAll, setShowAll] = useState(false);
   const [picks, setPicks] = useState<Record<string, ManualPick>>({});
+  const [applyBusy, setApplyBusy] = useState(false);
+  const [applyMessage, setApplyMessage] = useState('');
 
   // A caller can reopen the dialog with a different built-in calendar (the Settings sample): seeding it
   // on open is what makes "load the sample" work more than once, since this component stays mounted.
   useEffect(() => {
-    if (!open || !initialIcsText) return;
-    setRows(rowsFor(initialIcsText));
-    setFileName('Sample calendar');
+    if (!open) return;
+    if (!initialIcsText && !initialEvents) return;
+    setRows(initialIcsText ? rowsFor(initialIcsText) : rowsFromEvents(initialEvents ?? []));
+    setFileName(initialIcsText ? 'Sample calendar' : 'Google Calendar');
     setPicks({});
     setShowAll(false);
-    // rowsFor closes over animals/settings; re-seeding on every render of those would wipe manual picks.
+    setApplyMessage('');
+    // rowsFor/rowsFromEvents close over animals/settings; re-seeding on every render of those would
+    // wipe manual picks.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, initialIcsText]);
+  }, [open, initialIcsText, initialEvents]);
 
   const animalsById = useMemo(() => {
     const map = new Map<string, Animal>();
@@ -114,23 +164,59 @@ export function CalendarImportModal({
   const matchedCount = rows.filter(rowMatched).length;
   const visibleRows = showAll ? rows : rows.filter(rowMatched);
 
+  // What a write would create: only confirmed matches that resolve to two real animals and carry the
+  // calendar entry's own date. A near miss with only a suggestion in it is not in this list.
+  const pendingRows: CalendarImportApplyRow[] = [];
+  rows.forEach((row) => {
+    if (!rowMatched(row) || !row.dateIso) return;
+    const sire = animalsById.get(rowConfirmedSire(row));
+    const dam = animalsById.get(rowConfirmedDam(row));
+    if (!sire || !dam) return;
+    pendingRows.push({
+      eventId: row.eventId,
+      speciesName: row.speciesName,
+      sire,
+      dam,
+      bredDateIso: row.dateIso,
+    });
+  });
+
+  const applyConfirmed = async () => {
+    if (!onCreateBreedings || applyBusy || pendingRows.length === 0) return;
+    setApplyBusy(true);
+    setApplyMessage('');
+    try {
+      const created = await onCreateBreedings(pendingRows);
+      if (created >= pendingRows.length) {
+        const applied = new Set(pendingRows.map((row) => row.eventId));
+        setRows((current) => current.filter((row) => !applied.has(row.eventId)));
+        setPicks((current) => {
+          const next = { ...current };
+          applied.forEach((eventId) => delete next[eventId]);
+          return next;
+        });
+      }
+      setApplyMessage(
+        created === 1
+          ? 'Created 1 breeding record.'
+          : `Created ${created} of ${pendingRows.length} breeding records; the rest are still listed.`
+      );
+    } catch {
+      // Silent by design: the store already reports a persistence failure to the keeper, and the
+      // status line below is this dialog's whole error surface.
+      setApplyMessage('Nothing was written — the pairings could not be created.');
+    } finally {
+      setApplyBusy(false);
+    }
+  };
+
   const readFile = async (file: File | undefined) => {
     if (!file) return;
     const text = await file.text();
     setFileName(file.name);
     setPicks({});
     setRows(
-      matchCalendarEvents({
-        events: parseIcsEvents(text).map((event, index) => ({
-          eventId: event.uid || `event-${index}`,
-          summary: event.summary,
-          dateIso: event.startIso,
-          allDay: event.allDay,
-        })),
-        speciesProfiles,
-        animals,
-        settings,
-      })
+      rowsFor(text)
     );
   };
 
@@ -287,9 +373,33 @@ export function CalendarImportModal({
               </p>
             )}
 
-            <p className="text-[11px] text-[var(--workspace-muted)] border-t border-[var(--workspace-border)] pt-2">
-              Creating pairings from these rows is the next step; this review writes nothing.
-            </p>
+            {onCreateBreedings ? (
+              <div className="space-y-2 border-t border-[var(--workspace-border)] pt-2">
+                <button
+                  type="button"
+                  onClick={() => void applyConfirmed()}
+                  disabled={applyBusy || pendingRows.length === 0}
+                  className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
+                >
+                  {applyBusy
+                    ? 'Creating…'
+                    : `Create ${pendingRows.length} pairing${pendingRows.length === 1 ? '' : 's'}`}
+                </button>
+                <p className="text-[11px] text-[var(--workspace-muted)]">
+                  Only matched rows become breeding records: the calendar entry&rsquo;s date is the
+                  bred date and the species profile&rsquo;s gestation sets the due date.
+                </p>
+                {applyMessage && (
+                  <p role="status" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+                    {applyMessage}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="text-[11px] text-[var(--workspace-muted)] border-t border-[var(--workspace-border)] pt-2">
+                Creating pairings from these rows is the next step; this review writes nothing.
+              </p>
+            )}
           </div>
         )}
       </div>

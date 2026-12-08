@@ -1,0 +1,9 @@
+{
+  "plan": "handoff-large-file-splits",
+  "label": "cf58bd1",
+  "claimedAt": "2026-12-08T19:42:43Z",
+  "heartbeatAt": "2026-12-08T20:24:25Z",
+  "branch": "freebuff/f58bd1b623e5ab498c6bd102",
+  "baseSha": "b8dc3888a79f876765a54571b9678891300b43fd",
+  "kind": "chat"
+}

@@ -87,7 +87,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `AnimalPhotoGallery.tsx` | The profile photo gallery with downscaling and full-size viewing. |
 | `SearchableParentPicker.tsx` | Searchable parent selection, including archived animals on request. |
 | `CarrierTraitCombobox.tsx` | Type-ahead multi-select for suspected/confirmed carrier traits. |
-| `SpeciesEditorModal.tsx` | A species' biological schedule (gestation, milestones) and master task list. |
+| `SpeciesEditorModal.tsx` | A species' biological schedule (gestation, milestones), master task list, and — when the host supplies the settings writer — its 2–3 character calendar-import code, saved with the species through the shared `calendarImport` settings. |
 | `SpeciesMigrationModal.tsx` | Move animals and linked records to another species. |
 | `ArchivedHerdsModal.tsx` | Retired herds packed into archive files, with restore. |
 
@@ -98,7 +98,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `BreedingScreen.tsx` | The breeding workspace: pair selection, possible coat colours, logging. |
 | `BreedingCalendarPanel.tsx` | The offline month calendar with moon phases and the opt-in weather strip. |
 | `CalendarIntegrationModals.tsx` | Google Calendar dispatch dialogs and their offline fallback. |
-| `CalendarImportModal.tsx` | Calendar-import review: matched rows, every entry behind one checkbox, and a picker for what did not match. |
+| `CalendarImportModal.tsx` | Calendar-import review: matched rows from an `.ics` file or from entries a caller already fetched (`initialEvents`, same matcher), every entry behind one checkbox, a picker for what did not match, and an injected `onCreateBreedings` write path that creates breedings only for confirmed rows (read-only when the host supplies none). |
 | `CoatExplorerSandbox.tsx` | What-if pairing playground for coat colours. |
 | `ColoredGenotypeDisplay.tsx` | Colour-coded genotype rendering with its legend. |
 | `ColorGeneticsNotice.tsx` | The inline "this is a prediction, not a certainty" note. |
@@ -253,7 +253,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `hub/HubHeader.tsx` | The import/export hub's page header, quick route controls, telemetry strip and section jump bar. |
 | `hub/HubSyncPanel.tsx` | Hub section: pairing and provider controls, passphrase options, folder sync, the cloud circuit-breaker warning and both bulk-conflict controls. |
 | `hub/HubBackupPanel.tsx` | Hub section: the backup card, optional encryption, redundant full-system archives and the OPFS vault card. |
-| `hub/HubImportsPanel.tsx` | Hub section: native merge/replace/SQLite entries, the encrypted-archive prompt, dry-run inspector, external importers and the paper OCR scanner. |
+| `hub/HubImportsPanel.tsx` | Hub section: native merge/replace/SQLite entries, the encrypted-archive prompt, dry-run inspector, external importers, the paper OCR scanner and the calendar (`.ICS`) review entry. |
 | `hub/useHubBackupActions.ts` | The hub's backup export handlers: timestamped JSON, records-only JSON, complete and photos-only ZIPs, raw SQLite dump, archive upload and the pending-restore commit. |
 | `hub/useHubImportActions.ts` | The hub's import and sync handlers: delta uploads, resumable directory sync and the exporter runner. |
 | `judge/JudgeHeader.tsx` | The notebook's header: back-to-hub and economics links, year filter, CSVs, annual report, re-enable banner, double-booking warning, KPI strip and tab bar. |

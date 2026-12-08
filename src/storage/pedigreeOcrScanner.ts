@@ -26,9 +26,9 @@
 import {
   createEmptyPedigreeOcrSlots,
   OcrWordBox,
-  parsePedigreeOcrResult,
   PedigreeOcrParseResult,
 } from '../domain/importers/pedigreeOcrParser';
+import { parsePedigreeOcrResult } from '../domain/importers/pedigreeOcrLayoutAndPreview';
 import { OCR_ENGINE_PATHS } from './ocrEngineAssets';
 import {
   extractPedigreePdfPages,

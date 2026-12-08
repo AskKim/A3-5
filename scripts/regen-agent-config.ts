@@ -22,15 +22,19 @@
  * `relink` resolves every embedded link against the source folder and re-expresses it against the
  * primer's. Source pages link correctly on GitHub, primers link correctly where they are read.
  * It also rewrites the byte table between `<!-- BEGIN:AGENT_SIZES -->` and `<!-- END:AGENT_SIZES -->`
- * in `docs/agent/AGENT_READING_MAP.md`, re-measures that page's skip-table figures for the three
- * generated ledgers, and fails when `AGENTS.md` exceeds 24,000 B, the core digest enters the reserve
- * under its own budget, or a digest primer enters the reserve under its cap.
+ * in `docs/agent/AGENT_READING_MAP.md`, re-measures every skip-table figure that page carries and
+ * writes the row a listed ledger lacks,
+ * re-measures every file size in `docs/agent/PLATFORM_RULES_FINDINGS.md` (its two tables, the totals
+ * and the route sentences, writing the row for a scoped rule file the page lacks), and fails when
+ * `AGENTS.md` exceeds 24,000 B, the core digest enters the
+ * reserve under its own budget, or a digest primer enters the reserve under its cap.
  *
  * `verify:agent-config` imports `renderAll` to prove each primer is exactly what this renders.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseSkipTableRow, rewriteSkipTableRow } from './lib/skip-table';
 
 /** Antigravity truncates an auto-loaded rule file at this many raw UTF-8 bytes. */
 export const AGENTS_CAP_BYTES = 24_000;
@@ -66,10 +70,94 @@ export const SIZES_END = '<!-- END:AGENT_SIZES -->';
 
 /**
  * The reading map's skip table budgets these three renders by their byte size. `post-git-merge.sh`
- * rebuilds all three, so their figures are the first thing a merge moves; the render measures them in
- * the same pass instead of leaving every landing to patch them by hand after the gate refused it.
+ * rebuilds all three, so their figures are the first thing a merge moves; `verify:agent-config`
+ * checks exactly these rows. The render is not limited to them — `rewriteSkipRows` measures every row
+ * the page resolves and writes the row, with the advice beside it, for one of these the page does not
+ * list, so adding or renaming a ledger here is the one edit its row needs.
  */
-export const SKIP_TABLE_LEDGERS = ['MODULES.md', 'EXTRACTION_INVENTORY.md', 'KNOWLEDGE_BASE.md'] as const;
+export const SKIP_TABLE_LEDGERS: readonly { path: string; advice: string }[] = [
+  { path: 'MODULES.md', advice: '`npm run list:modules`' },
+  { path: 'EXTRACTION_INVENTORY.md', advice: 'grep the file path you care about' },
+  {
+    path: 'KNOWLEDGE_BASE.md',
+    advice: '`rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward',
+  },
+];
+
+/** The survey page whose two size tables, totals and route sentences are measured, not remembered. */
+export const FINDINGS_PATH = 'docs/agent/PLATFORM_RULES_FINDINGS.md';
+
+/** The ten full-rule primers the findings table budgets; `AGENTS.md` first, then every generated one. */
+export const FINDINGS_PRIMERS = [
+  'AGENTS.md',
+  'GEMINI.md',
+  'FREEBUFF.md',
+  'CLAUDE.md',
+  '.github/copilot-instructions.md',
+  '.roorules',
+  '.roo/rules/project.md',
+  '.clinerules',
+  '.cursor/rules/project.mdc',
+  '.windsurfrules',
+] as const;
+
+/**
+ * Path-scoped rule files carry one directory's subset of the rules. The findings page measures them
+ * and `verify:agent-config` checks each names the `AGENTS.md` section that binds it, so the list — and
+ * the needle that makes that check mean something — lives here, once, and both read it. A fifth scoped
+ * file added here is measured on the survey page by `FINDINGS_SCOPED` and checked by the gate without
+ * a second edit; a row missing from the page makes the render fail rather than go unmeasured.
+ */
+export const SCOPED_RULES: readonly { path: string; platform: string; needles: readonly string[] }[] = [
+  {
+    path: '.cursor/rules/engine-and-features.mdc',
+    platform: 'Cursor (engine / features / utils)',
+    needles: ['**Canonical source:** `AGENTS.md` §3'],
+  },
+  {
+    path: '.cursor/rules/android-wrapper.mdc',
+    platform: 'Cursor (android wrapper)',
+    needles: ['**Canonical source:** `AGENTS.md` §2'],
+  },
+  {
+    path: '.github/instructions/engine-and-features.instructions.md',
+    platform: 'Copilot (engine / features / utils)',
+    needles: ['**Canonical source:** `AGENTS.md` §3'],
+  },
+  {
+    path: '.github/instructions/android-wrapper.instructions.md',
+    platform: 'Copilot (android wrapper)',
+    needles: ['**Canonical source:** `AGENTS.md` §2'],
+  },
+];
+
+/** The path-scoped rule files the findings page counts apart from the primers, from that same list. */
+export const FINDINGS_SCOPED = SCOPED_RULES.map((rule) => rule.path);
+
+/** Words the survey page uses for small counts; past these the render reports instead of guessing. */
+const COUNT_WORDS = [
+  'zero',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+  'ten',
+  'eleven',
+  'twelve',
+  'thirteen',
+  'fourteen',
+  'fifteen',
+  'sixteen',
+  'seventeen',
+  'eighteen',
+  'nineteen',
+  'twenty',
+];
 
 export interface PrimerSpec {
   /** Repo-relative path of the generated file. */
@@ -180,20 +268,217 @@ function measuredSize(root: string, files: Map<string, string>, rel: string): nu
 }
 
 /**
- * Re-measure the skip table's ledger figures. Each row the page already carries (`| \`MODULES.md\` |
- * 70,570 | …`) keeps its prose and gets the measured byte count, so the merge hook's rebuild of those
- * renders lands with a true map. A row the page does not carry, or a ledger not in the tree, is left
- * alone for `verify:agent-config` to report rather than invented here.
+ * Re-measure every skip-table figure the page can resolve, not only the ledger names it lists today.
+ * Each row keeps its prose and gets the measured byte count from the render this pass is holding
+ * (`files`) or, for a file this run does not write, from disk — so a ledger added to the table later,
+ * or a page renamed and re-pointed, is measured by the same pass instead of going stale until a gate
+ * refuses the next landing. A ledger in `SKIP_TABLE_LEDGERS` with no row gets one written, measured,
+ * with that spec's advice as its last cell, so adding or renaming a ledger stays a one-edit change;
+ * a ledger that is neither rendered nor on disk — like any other row naming such a path — is left
+ * alone, so no invented figure hides the broken pointer and `verify:agent-config` still names it.
+ * A sizes-table row such as
+ * `| \`FREEBUFF.md\` | Freebuff delta only | 7,279 |` has prose in the figure's column, so it never
+ * matches and its own render keeps ownership of that table.
  */
-export function rewriteSkipRows(map: string, root: string, files: Map<string, string>): string {
-  let out = map;
-  for (const ledger of SKIP_TABLE_LEDGERS) {
-    const bytes = measuredSize(root, files, ledger);
+export function rewriteSkipRows(
+  map: string,
+  root: string,
+  files: Map<string, string>,
+  ledgers: readonly { path: string; advice: string }[] = SKIP_TABLE_LEDGERS
+): { text: string; problems: string[] } {
+  const problems: string[] = [];
+  let text = map
+    .split('\n')
+    .map((line) => {
+      const row = parseSkipTableRow(line);
+      if (row === null) return line;
+      const bytes = measuredSize(root, files, row.path);
+      return bytes === undefined ? line : rewriteSkipTableRow(line, bytes);
+    })
+    .join('\n');
+
+  // A required ledger the page does not name gets its row written from the spec, not refused: the
+  // spec is the one edit, and the row arrives measured beside the others.
+  const hasRow = (rel: string): boolean =>
+    text.split('\n').some((line) => parseSkipTableRow(line)?.path === rel);
+  const added: string[] = [];
+  for (const ledger of ledgers) {
+    if (hasRow(ledger.path)) continue;
+    const bytes = measuredSize(root, files, ledger.path);
     if (bytes === undefined) continue;
-    const escaped = ledger.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    out = out.replace(new RegExp(`^(\\| \`${escaped}\` \\| )\\d[\\d,]*( \\|)`, 'm'), `$1${fmt(bytes)}$2`);
+    added.push(`| \`${ledger.path}\` | ${fmt(bytes)} | ${ledger.advice} |`);
   }
-  return out;
+  if (added.length > 0) {
+    const lines = text.split('\n');
+    const headerAt = lines.indexOf('| File | Bytes | Ask it this way instead |');
+    if (headerAt === -1) {
+      problems.push(`${READING_MAP_PATH} — the skip table header is gone, so a missing ledger row cannot be written`);
+    } else {
+      let lastRow = headerAt + 1;
+      while (lines[lastRow + 1]?.startsWith('|')) lastRow += 1;
+      lines.splice(lastRow + 1, 0, ...added);
+      text = lines.join('\n');
+    }
+  }
+  return { text, problems };
+}
+
+/**
+ * Re-measure `docs/agent/PLATFORM_RULES_FINDINGS.md`. Its prose is hand-written and stays that way,
+ * but every file size it states is a measurement of this tree: the two tables' cells, the totals,
+ * the master-prompt and route figures, and the sentences that describe `AGENTS.md`'s current size.
+ * Each sentence anchor is required — when an edit moves the wording so a figure can no longer be
+ * found, this reports a problem instead of leaving a stale number behind. A scoped rule file the
+ * page does not yet list gets its row written from `SCOPED_RULES` — measured, with the platform as
+ * its "Read by" cell — so adding one stays a one-edit change. Dated records on the page (the
+ * restructure's before/after table, the run tables) are deliberately not matched.
+ */
+export function rewriteFindingsSizes(
+  page: string,
+  root: string,
+  files: Map<string, string>,
+  scoped: readonly { path: string; platform: string; needles: readonly string[] }[] = SCOPED_RULES
+): { text: string; problems: string[] } {
+  const problems: string[] = [];
+  let out = page;
+  const need = (rel: string): number => {
+    const bytes = measuredSize(root, files, rel);
+    if (bytes === undefined) {
+      problems.push(`${FINDINGS_PATH} names \`${rel}\`, which is not in the tree`);
+      return 0;
+    }
+    return bytes;
+  };
+  const each = (pattern: RegExp, compute: () => string, label: string): void => {
+    if (!pattern.test(out)) {
+      problems.push(
+        `${FINDINGS_PATH} — the ${label} no longer matches, so its figure cannot be re-measured; restore the wording or drop the measurement`
+      );
+      return;
+    }
+    out = out.replace(pattern, () => compute());
+  };
+
+  const scopedPaths = scoped.map((rule) => rule.path);
+  const sizes = new Map<string, number>();
+  for (const rel of [...FINDINGS_PRIMERS, ...scopedPaths]) sizes.set(rel, need(rel));
+  const primerTotal = FINDINGS_PRIMERS.reduce((sum, rel) => sum + (sizes.get(rel) ?? 0), 0);
+  const scopedTotal = scopedPaths.reduce((sum, rel) => sum + (sizes.get(rel) ?? 0), 0);
+  const totalFiles = FINDINGS_PRIMERS.length + scoped.length;
+  const scopedWord = COUNT_WORDS[scoped.length];
+  const totalWord = COUNT_WORDS[totalFiles];
+  if (scopedWord === undefined || totalWord === undefined) {
+    problems.push(
+      `${FINDINGS_PATH} — ${totalFiles} instruction files has no word in the renderer's count table; extend COUNT_WORDS or write the sentence by hand`
+    );
+  }
+  const agents = sizes.get('AGENTS.md') ?? 0;
+  const gemini = sizes.get('GEMINI.md') ?? 0;
+  const freebuff = sizes.get('FREEBUFF.md') ?? 0;
+  const master = need('prompts/master_system_prompt.md');
+  const route = agents + gemini + master;
+  const agentsChars = (readText(root, 'AGENTS.md') ?? '').length;
+
+  const rowPattern = (rel: string): RegExp =>
+    new RegExp(`^(\\| \`${rel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\` \\| )\\d[\\d,]*( \\|)`, 'm');
+  for (const rel of FINDINGS_PRIMERS) {
+    const row = rowPattern(rel);
+    if (!row.test(out)) {
+      problems.push(`${FINDINGS_PATH} — the primer table has no row for \`${rel}\``);
+      continue;
+    }
+    out = out.replace(row, (_match, head: string, tail: string) => `${head}${fmt(sizes.get(rel) ?? 0)}${tail}`);
+  }
+  // A scoped rule file the page does not list is written, not refused: `SCOPED_RULES` is the one
+  // edit, and the row arrives measured beside the others. Its "Read by" cell states the platform
+  // from that spec, so the prose can be refined by hand without moving the figure.
+  const added: string[] = [];
+  for (const rule of scoped) {
+    const row = rowPattern(rule.path);
+    if (row.test(out)) {
+      out = out.replace(row, (_match, head: string, tail: string) => `${head}${fmt(sizes.get(rule.path) ?? 0)}${tail}`);
+    } else {
+      added.push(`| \`${rule.path}\` | ${fmt(sizes.get(rule.path) ?? 0)} | ${rule.platform} |`);
+    }
+  }
+  if (added.length > 0) {
+    const lines = out.split('\n');
+    const headerAt = lines.indexOf('| Path-scoped rule file | Bytes | Read by |');
+    if (headerAt === -1) {
+      problems.push(`${FINDINGS_PATH} — the path-scoped table header is gone, so a scoped file cannot be measured`);
+    } else {
+      let lastRow = headerAt + 1;
+      while (lines[lastRow + 1]?.startsWith('|')) lastRow += 1;
+      lines.splice(lastRow + 1, 0, ...added);
+      out = lines.join('\n');
+    }
+  }
+
+  each(/Ten primers, \*\*[\d,]+ bytes\*\* in total\./, () => `Ten primers, **${fmt(primerTotal)} bytes** in total.`, 'ten-primer total');
+  each(
+    /counted apart\. \*\*[\d,]+ bytes\*\*, which makes \*\*[\d,]+ bytes across [a-z]+/,
+    () => `counted apart. **${fmt(scopedTotal)} bytes**, which makes **${fmt(primerTotal + scopedTotal)} bytes across ${totalWord ?? 'fourteen'}`,
+    'path-scoped total'
+  );
+  each(
+    /[A-Z][a-z]+ more files are path-scoped/,
+    () => `${(scopedWord ?? 'four').replace(/^./, (c) => c.toUpperCase())} more files are path-scoped`,
+    'scoped-file count'
+  );
+  each(
+    /instruction files\s+means [a-z]+\./,
+    () => `instruction files\nmeans ${totalWord ?? 'fourteen'}.`,
+    'instruction-file count'
+  );
+  each(
+    /\`prompts\/master_system_prompt\.md\` \([\d,]+ bytes\) is binding/,
+    () => `\`prompts/master_system_prompt.md\` (${fmt(master)} bytes) is binding`,
+    'master-prompt size'
+  );
+  each(/that prompt = \*\*[\d,]+ bytes\*\*/, () => `that prompt = **${fmt(route)} bytes**`, 'three-file route');
+  each(
+    /\`FREEBUFF\.md\` spends \*\*[\d,]+ bytes\*\*/,
+    () => `\`FREEBUFF.md\` spends **${fmt(route + freebuff)} bytes**`,
+    'Freebuff route'
+  );
+  each(
+    /restructure \`AGENTS\.md\` is \*\*[\d,]+ bytes\*\* — under both measured caps for the first time,\s+with [\d,]+ bytes of headroom on the tighter one\./,
+    () =>
+      `restructure \`AGENTS.md\` is **${fmt(agents)} bytes** — under both measured caps for the first time,\n   with ${fmt(AGENTS_CAP_BYTES - agents)} bytes of headroom on the tighter one.`,
+    'AGENTS.md current size'
+  );
+  each(
+    /file cap with [\d,]+ B to spare, and \`AGENTS\.md\` \+ \`GEMINI\.md\` = [\d,]+ B,/,
+    () => `file cap with ${fmt(AGENTS_CAP_BYTES - agents)} B to spare, and \`AGENTS.md\` + \`GEMINI.md\` = ${fmt(agents + gemini)} B,`,
+    'restructure consequence pair'
+  );
+  each(
+    /\| No — the file is [\d,]+ B, and with \`GEMINI\.md\` the pair is [\d,]+ B,/,
+    () => `| No — the file is ${fmt(agents)} B, and with \`GEMINI.md\` the pair is ${fmt(agents + gemini)} B,`,
+    'cut-today row'
+  );
+  each(
+    /\([\d,]+ B since the restructure, so this one is clear today\)/,
+    () => `(${fmt(agents)} B since the restructure, so this one is clear today)`,
+    'Freebuff 32 KiB check'
+  );
+  each(
+    /returns all [\d,]+ bytes, so a session can quote any part of it — whether the injection carried it all cannot be seen, though at [\d,]+ B against a 32 KiB default/,
+    () =>
+      `returns all ${fmt(agents)} bytes, so a session can quote any part of it — whether the injection carried it all cannot be seen, though at ${fmt(agents)} B against a 32 KiB default`,
+    'Freebuff truncation answer'
+  );
+  each(
+    /\`AGENTS\.md\` is [\d,]+ B, so the gate stays green\./,
+    () => `\`AGENTS.md\` is ${fmt(agents)} B, so the gate stays green.`,
+    'constant-move note'
+  );
+  each(
+    /\`AGENTS\.md\` is [\d,]+ bytes but [\d,]+ characters/,
+    () => `\`AGENTS.md\` is ${fmt(agents)} bytes but ${fmt(agentsChars)} characters`,
+    'byte-versus-character note'
+  );
+  return { text: out, problems };
 }
 
 function sizesBlock(root: string, files: Map<string, string>): string {
@@ -282,15 +567,21 @@ export function renderAll(root: string): Rendered {
     if (begin === -1 || end === -1 || end < begin) {
       problems.push(`${READING_MAP_PATH} lost its ${SIZES_BEGIN} / ${SIZES_END} markers`);
     } else {
-      files.set(
-        READING_MAP_PATH,
-        rewriteSkipRows(
-          `${map.slice(0, begin + SIZES_BEGIN.length)}\n${sizesBlock(root, files)}\n${map.slice(end)}`,
-          root,
-          files
-        )
+      const rewrittenMap = rewriteSkipRows(
+        `${map.slice(0, begin + SIZES_BEGIN.length)}\n${sizesBlock(root, files)}\n${map.slice(end)}`,
+        root,
+        files
       );
+      problems.push(...rewrittenMap.problems);
+      files.set(READING_MAP_PATH, rewrittenMap.text);
     }
+  }
+
+  const findings = readText(root, FINDINGS_PATH);
+  if (findings !== undefined) {
+    const rewritten = rewriteFindingsSizes(findings, root, files);
+    problems.push(...rewritten.problems);
+    files.set(FINDINGS_PATH, rewritten.text);
   }
   return { files, problems };
 }

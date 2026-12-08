@@ -83,6 +83,8 @@ import { HubImportsPanel } from './hub/HubImportsPanel';
 import { useHubBackupActions } from './hub/useHubBackupActions';
 import { useHubImportActions } from './hub/useHubImportActions';
 import { ArchivedHerdsModal } from './ArchivedHerdsModal';
+import { CalendarImportModal } from './CalendarImportModal';
+import { normalizeCalendarImportSettings } from '../domain/calendarImportSettings';
 
 /** Shared lock key for the bulk conflict-resolve buttons (never a real conflict id). */
 const BULK_RESOLVE_LOCK_KEY = '__bulk_conflict_resolve__';
@@ -300,6 +302,7 @@ export function ImportExportHubScreen({
     normalizePedigreeGenerationDepth(snapshot.settings.defaultGenerations, 3)
   );
   const [binderIncludeArchived, setBinderIncludeArchived] = useState(false);
+  const [showCalendarImport, setShowCalendarImport] = useState(false);
   const [exporterFeedback, setExporterFeedback] = useState<{
     message: string;
     warnings: string[];
@@ -694,6 +697,7 @@ export function ImportExportHubScreen({
           deviceCapability,
           onApplyPlatformImport,
           snapshot,
+          onOpenCalendarImport: () => setShowCalendarImport(true),
         }}
       />
       {/* =================================================================== */}
@@ -746,6 +750,15 @@ export function ImportExportHubScreen({
           }
         }}
         onClose={() => setShowArchivedHerdsModal(false)}
+      />
+
+      {/* Calendar review: no `onCreateBreedings`, because this door only inspects a file. */}
+      <CalendarImportModal
+        open={showCalendarImport}
+        onClose={() => setShowCalendarImport(false)}
+        speciesProfiles={snapshot.speciesProfiles}
+        animals={snapshot.animals}
+        settings={normalizeCalendarImportSettings(snapshot.settings.calendarImport)}
       />
     </div>
   );

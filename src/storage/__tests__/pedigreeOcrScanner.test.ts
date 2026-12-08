@@ -15,7 +15,7 @@ const parserStub = vi.hoisted(() => ({
     Math.min(15, (text.match(/\b[A-Z]{3,}\b/g) ?? []).length),
 }));
 
-vi.mock('../../domain/importers/pedigreeOcrParser', () => ({
+vi.mock('../../domain/importers/pedigreeOcrLayoutAndPreview', () => ({
   parsePedigreeOcrResult: (
     input: { rawText: string; pageIndex: number },
     options: { fallbackSpecies: string }
@@ -31,6 +31,9 @@ vi.mock('../../domain/importers/pedigreeOcrParser', () => ({
       warnings: [],
     };
   },
+}));
+
+vi.mock('../../domain/importers/pedigreeOcrParser', () => ({
   createEmptyPedigreeOcrSlots: () => [],
 }));
 

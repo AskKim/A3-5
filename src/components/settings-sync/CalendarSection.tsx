@@ -43,13 +43,7 @@ import {
 } from '../../domain/calendarExport';
 import { CalendarDeliveryMode } from '../../domain/models';
 import { CalendarImportModal } from '.././CalendarImportModal';
-import {
-  normalizeSpeciesCalendarCode,
-  speciesClaimingCode,
-  speciesCodeFor,
-  withSpeciesCalendarCode,
-  type CalendarImportSettings,
-} from '../../domain/calendarImportSettings';
+import { type CalendarImportSettings } from '../../domain/calendarImportSettings';
 
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 
@@ -59,6 +53,7 @@ export type CalendarSectionProps = Pick<
   | 'applyGoogleTokenDraft'
   | 'baseId'
   | 'calendarImport'
+  | 'calendarImportEvents'
   | 'calendarImportOpen'
   | 'calendarImportSample'
   | 'calendarSync'
@@ -72,20 +67,21 @@ export type CalendarSectionProps = Pick<
   | 'googleTokenDraft'
   | 'googleUserEmail'
   | 'onDisconnectGoogleCalendar'
+  | 'onCreateCalendarBreedings'
   | 'onExportTasksToCalendar'
   | 'onRefreshGoogleCalendars'
   | 'onUpdateSettings'
   | 'openCalendarImport'
   | 'openDatedTasks'
   | 'readUpcomingGoogleEvents'
+  | 'reviewGoogleCalendarEvents'
   | 'selectedAlarmOffsets'
+  | 'setCalendarImportEvents'
   | 'setCalendarImportOpen'
   | 'setCalendarImportSample'
   | 'setGoogleTokenDraft'
-  | 'setSpeciesCodeDrafts'
   | 'shippedGoogleClientId'
   | 'snapshot'
-  | 'speciesCodeDrafts'
   | 'speciesProfiles'
   | 'startSampleCalendarImport'
   | 'subunitOpen'
@@ -96,7 +92,7 @@ export type CalendarSectionProps = Pick<
 >;
 
 export function CalendarSection(props: CalendarSectionProps) {
-  const { activeSpeciesName, applyGoogleTokenDraft, baseId, calendarImport, calendarImportOpen, calendarImportSample, calendarSync, connectGoogleCalendarNow, googleAuthConnected, googleCalendars, googleEvents, googleEventsBusy, googleEventsError, googleSyncBusy, googleTokenDraft, googleUserEmail, onDisconnectGoogleCalendar, onExportTasksToCalendar, onRefreshGoogleCalendars, onUpdateSettings, openCalendarImport, openDatedTasks, readUpcomingGoogleEvents, selectedAlarmOffsets, setCalendarImportOpen, setCalendarImportSample, setGoogleTokenDraft, setSpeciesCodeDrafts, shippedGoogleClientId, snapshot, speciesCodeDrafts, speciesProfiles, startSampleCalendarImport, subunitOpen, toggleAlarmOffset, toggleSubunit, updateCalendarImport, updateCalendarSync } = props;
+  const { activeSpeciesName, applyGoogleTokenDraft, baseId, calendarImport, calendarImportEvents, calendarImportOpen, calendarImportSample, calendarSync, connectGoogleCalendarNow, googleAuthConnected, googleCalendars, googleEvents, googleEventsBusy, googleEventsError, googleSyncBusy, googleTokenDraft, googleUserEmail, onDisconnectGoogleCalendar, onCreateCalendarBreedings, onExportTasksToCalendar, onRefreshGoogleCalendars, onUpdateSettings, openCalendarImport, openDatedTasks, readUpcomingGoogleEvents, reviewGoogleCalendarEvents, selectedAlarmOffsets, setCalendarImportEvents, setCalendarImportOpen, setCalendarImportSample, setGoogleTokenDraft, shippedGoogleClientId, snapshot, speciesProfiles, startSampleCalendarImport, subunitOpen, toggleAlarmOffset, toggleSubunit, updateCalendarImport, updateCalendarSync } = props;
 
   return (
     <>
@@ -201,70 +197,12 @@ export function CalendarSection(props: CalendarSectionProps) {
 
                     <div className="mt-2 p-3.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2.5">
                       <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
-                        Calendar import codes
+                        Calendar import matching
                       </div>
                       <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-                        Two or three letters or numbers per species, so an entry like{' '}
-                        <code>RAB - bred Buck x Dam</code> knows which species it belongs to. Case never
-                        matters, and a code can only belong to one species.
+                        Each species code is set on its own species page, beside the name. This is only
+                        how an entry is matched once a code has identified the species.
                       </p>
-                      <div className="space-y-1.5">
-                        {speciesProfiles.map((sp) => {
-                          const draft =
-                            speciesCodeDrafts[sp.name] ?? speciesCodeFor(calendarImport, sp.name);
-                          const cleaned = normalizeSpeciesCalendarCode(draft);
-                          const owner = cleaned
-                            ? speciesClaimingCode(calendarImport, cleaned, sp.name)
-                            : null;
-                          return (
-                            <div key={sp.name} className="flex items-center gap-2">
-                              <label
-                                htmlFor={`species-code-${sp.id}`}
-                                className="flex-1 text-xs text-[var(--workspace-ink)]"
-                              >
-                                {sp.name}
-                              </label>
-                              <input
-                                id={`species-code-${sp.id}`}
-                                aria-label={`${sp.name} calendar code`}
-                                type="text"
-                                maxLength={3}
-                                value={draft}
-                                onChange={(e) =>
-                                  setSpeciesCodeDrafts((current) => ({
-                                    ...current,
-                                    [sp.name]: e.target.value.toUpperCase(),
-                                  }))
-                                }
-                                onBlur={() => {
-                                  onUpdateSettings(
-                                    {
-                                      calendarImport: withSpeciesCalendarCode(
-                                        calendarImport,
-                                        sp.name,
-                                        draft
-                                      ),
-                                    },
-                                    { silent: true }
-                                  );
-                                  setSpeciesCodeDrafts((current) => {
-                                    const next = { ...current };
-                                    delete next[sp.name];
-                                    return next;
-                                  });
-                                }}
-                                placeholder="RAB"
-                                className="w-20 min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-mono uppercase"
-                              />
-                              {owner && (
-                                <span className="text-[11px] text-[var(--workspace-terracotta)]">
-                                  Used by {owner}
-                                </span>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <label className="text-[11px] text-[var(--workspace-muted)]">
                           Entries name animals by
@@ -333,11 +271,14 @@ export function CalendarSection(props: CalendarSectionProps) {
                       onClose={() => {
                         setCalendarImportOpen(false);
                         setCalendarImportSample(undefined);
+                        setCalendarImportEvents(undefined);
                       }}
                       speciesProfiles={speciesProfiles}
                       animals={snapshot.animals}
                       settings={calendarImport}
                       initialIcsText={calendarImportSample}
+                      initialEvents={calendarImportEvents}
+                      onCreateBreedings={onCreateCalendarBreedings}
                     />
 
                     {calendarSync.deliveryMode === 'google_calendar' && (
@@ -468,7 +409,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                               </div>
                             </div>
 
-                            {googleCalendars.length > 0 && (
+                            {googleCalendars.length > 1 && (
                               <div className="space-y-1">
                                 <label
                                   htmlFor="google-target-calendar"
@@ -512,6 +453,15 @@ export function CalendarSection(props: CalendarSectionProps) {
                                 <p className="text-[11px] text-[var(--workspace-terracotta)]">
                                   {googleEventsError}
                                 </p>
+                              )}
+                              {googleEvents.length > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={reviewGoogleCalendarEvents}
+                                  className="inline-flex items-center min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
+                                >
+                                  Review these entries…
+                                </button>
                               )}
                               {googleEvents.length > 0 && (
                                 <ul
