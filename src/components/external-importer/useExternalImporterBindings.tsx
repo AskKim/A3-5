@@ -137,6 +137,12 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     ? selectedPlatformId
     : fallbackPlatformId;
   const importer = getPlatformImporterById(activePlatformId);
+  // An Evans `.HTM` chart dropped here — or carried inside a dropped `.ZIP` — belongs to the Evans
+  // reader, and that reader can only take it when its module ships; a hidden Evans module leaves the
+  // spreadsheet reader's warning in place.
+  const canRouteEvansCharts =
+    importer.id === 'universal-pedigree' &&
+    (availablePlatformIds ? availablePlatformIds.includes('evans-pedigree') : true);
 
   useEffect(() => {
     if (snapshot.settings.imageOptimizationPreset) {
@@ -332,14 +338,24 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     setIsParsingArchive(true);
     setPreviewParseError(null);
 
-    void parseExternalImportOffThread(importer.id, stagedArchives, snapshot, {
+    const runOptions = {
       fallbackSpeciesName: fallbackSpecies.trim() || 'Rabbit',
       customSpeciesOverrides,
       appendDeferredImageFilenamesToNotes: notePhotoFilenames,
       csvColumnMapping:
         Object.keys(csvColumnMapping).length > 0 ? csvColumnMapping : undefined,
       createPlaceholderAncestorsForUnlinked: createPlaceholdersForUnlinked,
-    })
+    };
+    // A mixed drop stays one import: the selected reader takes the table half, and the parser routes
+    // any Evans `.HTM` chart — standalone or inside a `.ZIP` — to the Evans reader and folds the two
+    // previews together so the review queue lists both.
+    void parseExternalImportOffThread(
+      importer.id,
+      stagedArchives,
+      snapshot,
+      runOptions,
+      canRouteEvansCharts ? 'evans-pedigree' : undefined
+    )
       .then((parsed) => {
         if (cancelled || parseRequestSeqRef.current !== reqId) return;
         setArchivePreview(parsed);
@@ -364,6 +380,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
   }, [
     stagedArchives,
     importer.id,
+    canRouteEvansCharts,
     snapshot,
     fallbackSpecies,
     customSpeciesOverrides,

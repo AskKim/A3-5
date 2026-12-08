@@ -1,0 +1,790 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: the scaffolding both spreadsheet and Evans-chart imports share — the working
+ * import state, the parent-link bookkeeping and the preview the importer panel shows.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Shared core of the pedigree importers (`src/domain/importers/pedigreeImportCore.ts`).
+ *
+ * The format-specific readers live in their own modules so a hidden format can leave the build:
+ * `csvPedigreeImporter.ts` owns the CSV/TSV/pipe and JSON reader, `evansPedigreeImporter.ts` owns the
+ * Evans `.HTM` chart reader. Anything both of them need — the mutable import state, the resolved
+ * genotype parsing, the ancestor cell parser and `buildPedigreeImportPreview` — stays here, so a stub
+ * can drop one reader without breaking the other.
+ *
+ * CROSS-PLATFORM MIGRATION GUARDRAIL: 100% pure TypeScript, zero DOM dependencies.
+ */
+
+import { fnv1a32Base36 } from '@engine/primitives/crypto';
+import { parseGenotypeString } from '../geneticsEngine';
+import { sanitizePlainText, sanitizeSingleLineText, slugifySegment } from '../inputSanitization';
+import {
+  Animal,
+  BiologicalSex,
+  WorkspaceSnapshot,
+  isAnimalArchived,
+  isSameSpecies,
+  nowIsoUtc,
+  PREDEFINED_SPECIES_PRESETS,
+  resolveSpeciesProfile,
+  SpeciesProfile,
+} from '../models';
+import {
+  extractVirtualEntries,
+  normalizeFlexibleDateIso,
+  parseFlexibleWeightToGrams,
+} from '@engine/codecs/archiveAndCsvUtils';
+import {
+  AnimalImportConflict,
+  buildAnimalContradictions,
+  findPreexistingAnimalMatch,
+  PreexistingAnimalMatch,
+} from './conflictResolver';
+import type { CsvTableColumnResolution } from './csvColumnMapper';
+import type {
+  CsvTableMappingSummary,
+  CsvTargetFieldKey,
+  CustomSpeciesImportOverride,
+  DetectedTableDiagnostic,
+  ImporterRunOptions,
+  PlatformImportPreview,
+  UnresolvedParentLink,
+  VirtualArchiveEntry,
+} from './importerTypes';
+
+export function deterministicEntityId(prefix: string, species: string, seed: string): string {
+  const sSlug = slugifySegment(species, 'item');
+  const cleanSeed = seed.trim().toLowerCase();
+  return `${prefix}-${sSlug}-${fnv1a32Base36(cleanSeed)}`;
+}
+
+export interface ParsedCellMeta {
+  name: string;
+  tattoo: string;
+  variety: string;
+  breed: string;
+  weightGrams: number;
+  birthDateIso: string;
+  registrationNumber: string;
+  grandChampionNumber: string;
+  legsCount: number;
+  genotypeRaw: string;
+  sex: BiologicalSex;
+  notes: string;
+  isUnknown: boolean;
+}
+
+export function parseAncestorTextLines(
+  lines: string[],
+  defaultSex: BiologicalSex,
+  weightHintUnit?: string
+): ParsedCellMeta {
+  const joined = lines.join(' · ');
+  const isEmptyOrUnknown =
+    lines.length === 0 ||
+    lines.every((l) =>
+      /^(?:unknown|none|n\/a|na|-|—|\?|(?:buck|doe|sire|dam|ram|ewe|bull|cow|boar|sow|stallion|mare|male|female)\s*(?:-|—|:)?\s*unknown)$/i.test(
+        l.trim()
+      )
+    );
+
+  if (isEmptyOrUnknown) {
+    return {
+      name: '',
+      tattoo: '',
+      variety: '',
+      breed: '',
+      weightGrams: 0,
+      birthDateIso: '',
+      registrationNumber: '',
+      grandChampionNumber: '',
+      legsCount: 0,
+      genotypeRaw: '',
+      sex: defaultSex,
+      notes: '',
+      isUnknown: true,
+    };
+  }
+
+  let name = lines[0] || '';
+  name = name.replace(/^(?:name|animal|sire|dam)\s*:\s*/i, '').trim();
+  let tattoo = '';
+  let variety = '';
+  let breed = '';
+  let weightGrams = 0;
+  let birthDateIso = '';
+  let registrationNumber = '';
+  let grandChampionNumber = '';
+  let legsCount = 0;
+  let genotypeRaw = '';
+  let sex: BiologicalSex = defaultSex;
+  const extraParts: string[] = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const tokens = lines[i].split(/\s*[·|•;]\s*/).map((t) => t.trim()).filter(Boolean);
+    for (let tIdx = 0; tIdx < tokens.length; tIdx++) {
+      const tok = tokens[tIdx];
+      if (i === 0 && tIdx === 0 && !/^(?:id|ear|tattoo|dob|born|reg|gc|legs|wt|weight)\s*:/i.test(tok)) {
+        name = tok.replace(/^(?:name|animal)\s*:\s*/i, '').trim();
+        continue;
+      }
+
+      const idMatch = tok.match(/^(?:id|ear(?:\s*tag|\s*#)?|tattoo|tat\.?)\s*:?\s*(.+)$/i);
+      if (idMatch && !tattoo) {
+        tattoo = sanitizeSingleLineText(idMatch[1], 60);
+        continue;
+      }
+
+      const dobMatch = tok.match(/^(?:dob|born|birth(?:\s*date)?)\s*:?\s*(.+)$/i);
+      if (dobMatch && !birthDateIso) {
+        birthDateIso = normalizeFlexibleDateIso(dobMatch[1]);
+        continue;
+      }
+
+      const regMatch = tok.match(/^(?:reg(?:istration)?(?:\s*#|\s*no\.?)?)\s*:?\s*(.+)$/i);
+      if (regMatch && !registrationNumber) {
+        registrationNumber = sanitizeSingleLineText(regMatch[1], 60);
+        continue;
+      }
+
+      const gcMatch = tok.match(/^(?:gc|grand\s*champ(?:ion)?(?:\s*#)?)\s*:?\s*(.+)$/i);
+      if (gcMatch && !grandChampionNumber) {
+        grandChampionNumber = sanitizeSingleLineText(gcMatch[1], 60);
+        continue;
+      }
+
+      const legsMatch = tok.match(/^legs?\s*:?\s*(\d+)$/i);
+      if (legsMatch) {
+        legsCount = Math.max(0, Number(legsMatch[1]) || 0);
+        continue;
+      }
+
+      const wtMatch = tok.match(/^(?:wt|weight)\s*:?\s*(.+)$/i);
+      if (wtMatch && weightGrams === 0) {
+        weightGrams = parseFlexibleWeightToGrams(wtMatch[1], weightHintUnit);
+        continue;
+      }
+
+      if (
+        !weightGrams &&
+        /^\d+(?:\.\d+)?\s*(?:lbs?|#|oz|g|gm|grams?|kg)\b/i.test(tok)
+      ) {
+        weightGrams = parseFlexibleWeightToGrams(tok, weightHintUnit);
+        continue;
+      }
+
+      const varMatch = tok.match(/^(?:var(?:iety)?|color|coat)\s*:?\s*(.+)$/i);
+      if (varMatch && !variety) {
+        variety = sanitizeSingleLineText(varMatch[1], 100);
+        continue;
+      }
+
+      const breedMatch = tok.match(/^breed\s*:?\s*(.+)$/i);
+      if (breedMatch && !breed) {
+        breed = sanitizeSingleLineText(breedMatch[1], 100);
+        continue;
+      }
+
+      const sexMatch = tok.match(/^sex\s*:?\s*(.+)$/i);
+      if (sexMatch) {
+        sex = normalizeSexLoose(sexMatch[1], defaultSex);
+        continue;
+      }
+
+      const genoMatch = tok.match(/^(?:geno(?:type)?)\s*:?\s*(.+)$/i);
+      if (genoMatch && !genotypeRaw) {
+        genotypeRaw = sanitizeSingleLineText(genoMatch[1], 120);
+        continue;
+      }
+
+      // Heuristic variety/color if no label and on line >= 1
+      if (
+        !variety &&
+        i > 0 &&
+        tok.length >= 3 &&
+        tok.length <= 40 &&
+        !/\d/.test(tok) &&
+        !/^(?:unknown|none)$/i.test(tok)
+      ) {
+        variety = tok;
+        continue;
+      }
+
+      if (tok && tok !== name) {
+        extraParts.push(tok);
+      }
+    }
+  }
+
+  // Extract parenthetical tattoo if embedded in name e.g. "Oakridge Bramble (OR-101)"
+  const parenTag = name.match(/^(.+?)\s*\(([A-Za-z0-9#-]{2,20})\)\s*$/);
+  if (parenTag && !tattoo) {
+    name = parenTag[1].trim();
+    tattoo = parenTag[2].trim();
+  }
+
+  return {
+    name: sanitizeSingleLineText(name || tattoo || 'Imported Ancestor', 140),
+    tattoo,
+    variety,
+    breed,
+    weightGrams,
+    birthDateIso,
+    registrationNumber,
+    grandChampionNumber,
+    legsCount,
+    genotypeRaw,
+    sex,
+    notes: extraParts.length > 0 && joined.length <= 300 ? '' : sanitizePlainText(extraParts.join(' · '), 500),
+    isUnknown: false,
+  };
+}
+
+export function normalizeSexLoose(raw: string | undefined, fallback: BiologicalSex = 'Unknown'): BiologicalSex {
+  const s = (raw || '').trim().toLowerCase();
+  if (!s) return fallback;
+  if (
+    /^(?:m|male|buck|ram|bull|boar|stallion|stud|rooster|cock|drake|gander|tom|billy|jack|hob|dog|sire)$/.test(
+      s
+    ) ||
+    /\b(?:male|buck|ram|bull|boar|stallion|sire)\b/.test(s)
+  ) {
+    return 'Male';
+  }
+  if (
+    /^(?:f|female|doe|ewe|cow|heifer|sow|gilt|mare|hen|duck|goose|queen|nanny|jenny|jill|bitch|dam)$/.test(
+      s
+    ) ||
+    /\b(?:female|doe|ewe|cow|heifer|sow|mare|dam)\b/.test(s)
+  ) {
+    return 'Female';
+  }
+  return fallback;
+}
+
+export function detectSpeciesFromText(
+  rawText: string,
+  fileName: string,
+  fallbackSpecies: string
+): string {
+  const combined = `${fileName} ${rawText.slice(0, 2500)}`.toLowerCase();
+  for (const preset of PREDEFINED_SPECIES_PRESETS) {
+    const pLower = preset.name.toLowerCase();
+    if (combined.includes(pLower)) return preset.name;
+  }
+  if (/\b(?:arba|kindling|hutch|holland lop|mini rex|netherland dwarf|lionhead|new zealand)\b/.test(combined)) {
+    return 'Rabbit';
+  }
+  if (/\b(?:kidding|adga|nigerian dwarf|boer|nubian|lamancha|alpine|saanen|wether)\b/.test(combined)) {
+    return 'Goat';
+  }
+  if (/\b(?:lambing|ewe|ram|suffolk|dorper|katahdin|hampshire)\b/.test(combined)) {
+    return 'Sheep';
+  }
+  if (/\b(?:calving|heifer|bull|steer|angus|hereford|holstein|simmental)\b/.test(combined)) {
+    return 'Cattle';
+  }
+  if (/\b(?:farrowing|boar|sow|gilt|berkshire|duroc|yorkshire|kunekune)\b/.test(combined)) {
+    return 'Swine / Pig';
+  }
+  if (/\b(?:cavy|cavies|guinea pig|abyssinian|american cavy|peruvian|silkie|teddy)\b/.test(combined)) {
+    return 'Guinea Pig';
+  }
+  return fallbackSpecies || 'Rabbit';
+}
+
+export function createMissingSpeciesProfile(
+  speciesName: string,
+  sortOrder: number,
+  ts: string,
+  override?: CustomSpeciesImportOverride
+): SpeciesProfile {
+  const preset = PREDEFINED_SPECIES_PRESETS.find((p) => isSameSpecies(p.name, speciesName));
+  if (preset && !override) {
+    return { ...preset, sortOrder, createdAt: ts, updatedAt: ts };
+  }
+  const base = resolveSpeciesProfile(speciesName, []);
+  return {
+    ...base,
+    id: preset?.id || `species-${slugifySegment(speciesName, 'item')}`,
+    name: speciesName,
+    sortOrder,
+    gestationDays: Math.max(1, Math.round(override?.gestationDays ?? base.gestationDays)),
+    weanDaysAfterBirth: Math.max(1, Math.round(override?.weanDaysAfterBirth ?? base.weanDaysAfterBirth)),
+    rebreedDaysAfterBirth: Math.max(1, Math.round(override?.rebreedDaysAfterBirth ?? base.rebreedDaysAfterBirth)),
+    maleLabel: (override?.maleLabel || '').trim() || base.maleLabel,
+    femaleLabel: (override?.femaleLabel || '').trim() || base.femaleLabel,
+    offspringLabel: (override?.offspringLabel || '').trim() || base.offspringLabel,
+    birthEventLabel: (override?.birthEventLabel || '').trim() || base.birthEventLabel,
+    createdAt: ts,
+    updatedAt: ts,
+  };
+}
+
+/** File families the shared pedigree parser reads; each registered importer picks one. */
+export type PedigreeImportScope = 'tables' | 'formal-pedigree-html';
+
+    interface PendingCsvParentRow {
+      entryPath: string;
+      rowNumber: number;
+      row: Record<string, string>;
+      resolution: CsvTableColumnResolution;
+      subject: Animal;
+      species: string;
+      breed: string;
+    }
+
+export type PedigreeImportState = ReturnType<typeof createPedigreeImportState>;
+
+export function createPedigreeImportState(
+  existingSnapshot: WorkspaceSnapshot,
+  options: ImporterRunOptions
+) {
+    const ts = nowIsoUtc();
+    const warnings: string[] = [];
+    const diagnostics: DetectedTableDiagnostic[] = [];
+
+    const workingSpeciesProfiles: SpeciesProfile[] = [...existingSnapshot.speciesProfiles];
+    const newSpeciesProfiles: SpeciesProfile[] = [];
+    const speciesDetectedSet = new Set<string>();
+
+    const ensureSpecies = (rawSpecies: string | undefined, hintText: string, fileName: string): SpeciesProfile => {
+      const candidate =
+        (rawSpecies || '').trim() ||
+        detectSpeciesFromText(hintText, fileName, options.fallbackSpeciesName || 'Rabbit');
+      speciesDetectedSet.add(candidate);
+      const existing = workingSpeciesProfiles.find((p) => isSameSpecies(p.name, candidate));
+      if (existing) return existing;
+      const override = options.customSpeciesOverrides?.[candidate.trim().toLowerCase()];
+      const created = createMissingSpeciesProfile(
+        candidate,
+        workingSpeciesProfiles.length,
+        ts,
+        override
+      );
+      workingSpeciesProfiles.push(created);
+      newSpeciesProfiles.push(created);
+      return created;
+    };
+
+    const animalsById = new Map<string, Animal>();
+    const matchedExistingByAnimalId = new Map<string, PreexistingAnimalMatch>();
+    const animalLookup = new Map<string, string>();
+    const resolvedRealAnimalIds = new Set<string>();
+    const csvTables: CsvTableMappingSummary[] = [];
+    const unresolvedParentLinks: UnresolvedParentLink[] = [];
+    let parentLinksResolved = 0;
+    let placeholderAncestorsCreated = 0;
+
+    const pendingCsvParentRows: PendingCsvParentRow[] = [];
+
+    const existingWorkspaceById = new Map<string, Animal>();
+    const existingWorkspaceLookup = new Map<string, Animal>();
+    const existingWorkspaceNameCounts = new Map<string, number>();
+    for (const ex of existingSnapshot.animals) {
+      existingWorkspaceById.set(ex.id, ex);
+      const spKey = ex.species.trim().toLowerCase();
+      const nameClean = (ex.name || '').trim().toLowerCase();
+      if (nameClean) {
+        const nk = `${spKey}::${nameClean}`;
+        existingWorkspaceNameCounts.set(nk, (existingWorkspaceNameCounts.get(nk) || 0) + 1);
+      }
+    }
+    for (const ex of existingSnapshot.animals) {
+      const spKey = ex.species.trim().toLowerCase();
+      const regClean = (ex.registrationNumber || '').trim().toLowerCase();
+      const tatClean = (ex.tattoo || '').trim().toLowerCase();
+      const idClean = (ex.id || '').trim().toLowerCase();
+      const nameClean = (ex.name || '').trim().toLowerCase();
+      if (idClean && !existingWorkspaceLookup.has(`${spKey}::id::${idClean}`)) {
+        existingWorkspaceLookup.set(`${spKey}::id::${idClean}`, ex);
+      }
+      if (regClean && !existingWorkspaceLookup.has(`${spKey}::reg::${regClean}`)) {
+        existingWorkspaceLookup.set(`${spKey}::reg::${regClean}`, ex);
+      }
+      if (tatClean && !existingWorkspaceLookup.has(`${spKey}::tat::${tatClean}`)) {
+        existingWorkspaceLookup.set(`${spKey}::tat::${tatClean}`, ex);
+      }
+      if (
+        nameClean &&
+        (existingWorkspaceNameCounts.get(`${spKey}::${nameClean}`) || 0) === 1 &&
+        !existingWorkspaceLookup.has(`${spKey}::name::${nameClean}`)
+      ) {
+        existingWorkspaceLookup.set(`${spKey}::name::${nameClean}`, ex);
+      }
+    }
+
+    const findExistingWorkspaceParent = (
+      species: string,
+      tokens: Array<string | undefined>
+    ): Animal | undefined => {
+      const spKey = species.trim().toLowerCase();
+      for (const rawTok of tokens) {
+        const clean = (rawTok || '').trim().toLowerCase();
+        if (!clean) continue;
+        const hit =
+          existingWorkspaceLookup.get(`${spKey}::id::${clean}`) ||
+          existingWorkspaceLookup.get(`${spKey}::reg::${clean}`) ||
+          existingWorkspaceLookup.get(`${spKey}::tat::${clean}`) ||
+          existingWorkspaceLookup.get(`${spKey}::name::${clean}`);
+        if (hit) return hit;
+      }
+      return undefined;
+    };
+
+    const registerToken = (species: string, token: string | undefined, id: string) => {
+      const clean = (token || '').trim().toLowerCase();
+      if (!clean) return;
+      const key = `${species.trim().toLowerCase()}::${clean}`;
+      if (!animalLookup.has(key)) animalLookup.set(key, id);
+    };
+
+    const resolveOrInsertAnimal = (
+      species: string,
+      meta: ParsedCellMeta & {
+        status?: Animal['status'];
+        archived?: boolean;
+        cageLocation?: string;
+        breederName?: string;
+        ownerName?: string;
+        rufusLevel?: Animal['rufusLevel'];
+        needsAttention?: boolean;
+        ownershipType?: Animal['ownershipType'];
+        culled?: boolean;
+        cullDateIso?: string;
+        cullReason?: string;
+        soldDateIso?: string;
+        salePriceCents?: number;
+        buyerName?: string;
+        deceasedDateIso?: string;
+        deathCause?: string;
+      },
+      seedHint: string,
+      defaultBreed = '',
+      markAsRealSubject = false
+    ): Animal => {
+      const spLower = species.trim().toLowerCase();
+      const lookupCandidates = [meta.tattoo, meta.registrationNumber, meta.name]
+        .map((t) => (t || '').trim().toLowerCase())
+        .filter((t) => t.length > 0 && t !== 'imported ancestor');
+
+      for (const tok of lookupCandidates) {
+        const hitId = animalLookup.get(`${spLower}::${tok}`);
+        if (hitId) {
+          const existing = animalsById.get(hitId);
+          if (existing) {
+            if (!existing.tattoo && meta.tattoo) existing.tattoo = meta.tattoo;
+            if (!existing.variety && meta.variety) existing.variety = meta.variety;
+            if (!existing.breed && (meta.breed || defaultBreed)) existing.breed = meta.breed || defaultBreed;
+            if (!existing.birthDateIso && meta.birthDateIso) existing.birthDateIso = meta.birthDateIso;
+            if (!existing.weightGrams && meta.weightGrams) existing.weightGrams = meta.weightGrams;
+            if (!existing.registrationNumber && meta.registrationNumber) existing.registrationNumber = meta.registrationNumber;
+            if (!existing.grandChampionNumber && meta.grandChampionNumber) existing.grandChampionNumber = meta.grandChampionNumber;
+            if (!existing.rufusLevel && meta.rufusLevel) existing.rufusLevel = meta.rufusLevel;
+            if (!existing.ownershipType && meta.ownershipType) existing.ownershipType = meta.ownershipType;
+            if (existing.archived === undefined && meta.archived !== undefined) existing.archived = meta.archived;
+            if (existing.needsAttention === undefined && meta.needsAttention !== undefined) existing.needsAttention = meta.needsAttention;
+            if (existing.culled === undefined && meta.culled !== undefined) existing.culled = meta.culled;
+            if (!existing.cullDateIso && meta.cullDateIso) existing.cullDateIso = meta.cullDateIso;
+            if (!existing.cullReason && meta.cullReason) existing.cullReason = meta.cullReason;
+            if (!existing.soldDateIso && meta.soldDateIso) existing.soldDateIso = meta.soldDateIso;
+            if (!existing.salePriceCents && meta.salePriceCents) existing.salePriceCents = meta.salePriceCents;
+            if (!existing.buyerName && meta.buyerName) existing.buyerName = meta.buyerName;
+            if (!existing.deceasedDateIso && meta.deceasedDateIso) existing.deceasedDateIso = meta.deceasedDateIso;
+            if (!existing.deathCause && meta.deathCause) existing.deathCause = meta.deathCause;
+            if (!existing.legsCount && meta.legsCount) existing.legsCount = meta.legsCount;
+            if (!existing.cageLocation && meta.cageLocation) existing.cageLocation = meta.cageLocation;
+            if (!existing.breederName && meta.breederName) existing.breederName = meta.breederName;
+            if (!existing.ownerName && meta.ownerName) existing.ownerName = meta.ownerName;
+            if (!existing.genotypeRaw && meta.genotypeRaw) {
+              existing.genotypeRaw = meta.genotypeRaw;
+              existing.genotype = parseGenotypeString(meta.genotypeRaw, species);
+            }
+            if (existing.sex === 'Unknown' && meta.sex !== 'Unknown') existing.sex = meta.sex;
+            if (markAsRealSubject) resolvedRealAnimalIds.add(existing.id);
+            return existing;
+          }
+        }
+      }
+
+      const detId = deterministicEntityId(
+        'univ',
+        species,
+        meta.tattoo || meta.registrationNumber || meta.name || seedHint
+      );
+      const preexisting = findPreexistingAnimalMatch(existingSnapshot.animals, {
+        species,
+        candidateDeterministicId: detId,
+        tattoo: meta.tattoo,
+        registrationNumber: meta.registrationNumber,
+        name: meta.name,
+        birthDateIso: meta.birthDateIso,
+      });
+
+      const finalId = preexisting ? preexisting.animal.id : detId;
+      if (preexisting && !matchedExistingByAnimalId.has(finalId)) {
+        matchedExistingByAnimalId.set(finalId, preexisting);
+      }
+
+      const resolvedStatus = meta.status ?? 'Active';
+      const resolvedArchived =
+        meta.archived !== undefined ? meta.archived : isAnimalArchived({ status: resolvedStatus });
+
+      const created: Animal = {
+        id: finalId,
+        tattoo: meta.tattoo,
+        name: meta.name || meta.tattoo || 'Imported Animal',
+        species,
+        breed: meta.breed || defaultBreed,
+        variety: meta.variety,
+        sex: meta.sex,
+        status: resolvedStatus,
+        archived: resolvedArchived,
+        birthDateIso: meta.birthDateIso,
+        weightGrams: meta.weightGrams,
+        genotype: meta.genotypeRaw ? parseGenotypeString(meta.genotypeRaw, species) : [],
+        genotypeRaw: meta.genotypeRaw,
+        registrationNumber: meta.registrationNumber,
+        grandChampionNumber: meta.grandChampionNumber,
+        legsCount: meta.legsCount,
+        cageLocation: meta.cageLocation || '',
+        breederName: meta.breederName || '',
+        ownerName: meta.ownerName || '',
+        ...(meta.rufusLevel ? { rufusLevel: meta.rufusLevel } : {}),
+        ...(meta.ownershipType ? { ownershipType: meta.ownershipType } : {}),
+        ...(meta.needsAttention !== undefined ? { needsAttention: meta.needsAttention } : {}),
+        ...(meta.culled !== undefined ? { culled: meta.culled } : {}),
+        ...(meta.cullDateIso ? { cullDateIso: meta.cullDateIso } : {}),
+        ...(meta.cullReason ? { cullReason: meta.cullReason } : {}),
+        ...(meta.soldDateIso ? { soldDateIso: meta.soldDateIso } : {}),
+        ...(meta.salePriceCents ? { salePriceCents: meta.salePriceCents } : {}),
+        ...(meta.buyerName ? { buyerName: meta.buyerName } : {}),
+        ...(meta.deceasedDateIso ? { deceasedDateIso: meta.deceasedDateIso } : {}),
+        ...(meta.deathCause ? { deathCause: meta.deathCause } : {}),
+        sireId: '',
+        damId: '',
+        notes: meta.notes,
+        createdAt: preexisting?.animal.createdAt || ts,
+        updatedAt: ts,
+      };
+      animalsById.set(finalId, created);
+      if (markAsRealSubject || preexisting) {
+        resolvedRealAnimalIds.add(finalId);
+      }
+      registerToken(species, meta.tattoo, finalId);
+      registerToken(species, meta.registrationNumber, finalId);
+      registerToken(species, meta.name, finalId);
+      return created;
+    };
+
+    const linkParentSafe = (
+      child: Animal,
+      role: 'sire' | 'dam',
+      parent: Pick<Animal, 'id'>
+    ) => {
+      if (child.id === parent.id) return;
+      if (role === 'sire' && child.sireId !== parent.id) {
+        child.sireId = parent.id;
+        parentLinksResolved++;
+      } else if (role === 'dam' && child.damId !== parent.id) {
+        child.damId = parent.id;
+        parentLinksResolved++;
+      }
+    };
+
+    const binaryUnsupportedNames: string[] = [];
+
+
+  return {
+    ts,
+    warnings,
+    diagnostics,
+    workingSpeciesProfiles,
+    newSpeciesProfiles,
+    speciesDetectedSet,
+    ensureSpecies,
+    animalsById,
+    matchedExistingByAnimalId,
+    animalLookup,
+    resolvedRealAnimalIds,
+    registerToken,
+    csvTables,
+    unresolvedParentLinks,
+    get parentLinksResolved() { return parentLinksResolved; },
+    set parentLinksResolved(v: number) { parentLinksResolved = v; },
+    get placeholderAncestorsCreated() { return placeholderAncestorsCreated; },
+    set placeholderAncestorsCreated(v: number) { placeholderAncestorsCreated = v; },
+    pendingCsvParentRows,
+    findExistingWorkspaceParent,
+    resolveOrInsertAnimal,
+    linkParentSafe,
+    binaryUnsupportedNames,
+  };
+}
+
+export function buildPedigreeImportPreview(
+  descriptor: { readonly id: string; readonly name: string },
+  state: PedigreeImportState,
+  existingSnapshot: WorkspaceSnapshot,
+  archiveNames: string[]
+): PlatformImportPreview {
+  const {
+    binaryUnsupportedNames, warnings, animalsById, matchedExistingByAnimalId,
+    workingSpeciesProfiles, diagnostics, parentLinksResolved,
+    speciesDetectedSet, newSpeciesProfiles, placeholderAncestorsCreated,
+    csvTables, unresolvedParentLinks,
+  } = state;
+    if (binaryUnsupportedNames.length > 0) {
+      const sample = binaryUnsupportedNames.slice(0, 4).join(', ');
+      warnings.push(
+        `Skipped unsupported binary file(s) (${sample}). For Excel (.XLSX/.XLS), save as CSV or UTF-8 CSV; for desktop programs (Evans/Kintracs/ZooEasy), export .HTM/.HTML pedigrees or CSV/TSV tables.`
+      );
+    }
+
+    const allKnownAnimalsById = new Map<string, Animal>();
+    for (const ex of existingSnapshot.animals) allKnownAnimalsById.set(ex.id, ex);
+    for (const inc of animalsById.values()) {
+      if (!allKnownAnimalsById.has(inc.id)) allKnownAnimalsById.set(inc.id, inc);
+    }
+
+    const conflicts: AnimalImportConflict[] = [];
+    for (const [animalId, match] of matchedExistingByAnimalId.entries()) {
+      const inc = animalsById.get(animalId);
+      if (!inc) continue;
+      const contradictions = buildAnimalContradictions(match.animal, inc, {
+        preferredUnit: existingSnapshot.settings.preferredUnit,
+        speciesProfiles: workingSpeciesProfiles,
+        allKnownAnimalsById,
+      });
+      if (contradictions.length > 0) {
+        conflicts.push({
+          animalId,
+          species: match.animal.species,
+          displayName: match.animal.name || inc.name,
+          displayTag: match.animal.tattoo || inc.tattoo,
+          matchedBy: match.matchedBy,
+          existingAnimal: match.animal,
+          incomingAnimal: inc,
+          contradictions,
+        });
+      }
+    }
+
+    const reportLines: string[] = [
+      `Importer: ${descriptor.name}`,
+      `Files (${archiveNames.length}): ${archiveNames.join(', ')}`,
+      `Animals & Ancestors Parsed: ${animalsById.size} (${parentLinksResolved} parent links resolved)`,
+      ...diagnostics.map(
+        (d) =>
+          `- [${d.classification}] ${d.entryPath} (${d.rowCount} items) | Matched: ${d.matchedColumns.join(', ')}`
+      ),
+    ];
+
+    return {
+      platformId: descriptor.id,
+      platformName: descriptor.name,
+      archiveNames,
+      diagnostics,
+      stagedPhotos: [],
+      stagedPhotosRawBytes: 0,
+      missingPhotoZipRefsCount: 0,
+      deferredMediaCount: 0,
+      deferredMediaBytes: 0,
+      deferredMediaSampleNames: [],
+      deferredManifestRowCount: 0,
+      animalsWithMultipleImagesCount: 0,
+      warnings,
+      speciesDetected: Array.from(speciesDetectedSet),
+      newSpeciesProfiles,
+      animals: Array.from(animalsById.values()),
+      matchedExistingAnimalsCount: matchedExistingByAnimalId.size,
+      conflicts,
+      parentLinksResolved,
+      placeholderAncestorsCreated,
+      cages: [],
+      breedings: [],
+      tasks: [],
+      careLogs: [],
+      shows: [],
+      csvTables,
+      unresolvedParentLinks,
+      schemaDiagnosticReport: reportLines.join('\n'),
+    };
+
+}
+
+/**
+ * Folds a second pedigree preview into the first.
+ *
+ * The importer panel hands the Evans `.HTM` half of a mixed drop to its own reader, so the two
+ * previews it gets back describe one import and have to read as one: rows are unioned by id, names
+ * are unioned, counts are summed and the two diagnostic reports sit one after the other.
+ */
+export function mergePedigreeImportPreviews(
+  base: PlatformImportPreview,
+  extra: PlatformImportPreview
+): PlatformImportPreview {
+  const mergedById = <T extends { id: string }>(left: T[], right: T[]): T[] => {
+    const seen = new Set(left.map((row) => row.id));
+    return [...left, ...right.filter((row) => !seen.has(row.id))];
+  };
+  const profilesByName = (left: SpeciesProfile[], right: SpeciesProfile[]): SpeciesProfile[] => {
+    const seen = new Set(left.map((profile) => profile.name.trim().toLowerCase()));
+    return [...left, ...right.filter((p) => !seen.has(p.name.trim().toLowerCase()))];
+  };
+  const conflictsByAnimal = new Map(base.conflicts.map((conflict) => [conflict.animalId, conflict]));
+  for (const conflict of extra.conflicts) {
+    if (!conflictsByAnimal.has(conflict.animalId)) {
+      conflictsByAnimal.set(conflict.animalId, conflict);
+    }
+  }
+
+  return {
+    platformId: base.platformId,
+    platformName: base.platformName,
+    archiveNames: Array.from(new Set([...base.archiveNames, ...extra.archiveNames])),
+    diagnostics: [...base.diagnostics, ...extra.diagnostics],
+    stagedPhotos: mergedById(base.stagedPhotos, extra.stagedPhotos),
+    stagedPhotosRawBytes: base.stagedPhotosRawBytes + extra.stagedPhotosRawBytes,
+    missingPhotoZipRefsCount: base.missingPhotoZipRefsCount + extra.missingPhotoZipRefsCount,
+    deferredMediaCount: base.deferredMediaCount + extra.deferredMediaCount,
+    deferredMediaBytes: base.deferredMediaBytes + extra.deferredMediaBytes,
+    deferredMediaSampleNames: Array.from(
+      new Set([...base.deferredMediaSampleNames, ...extra.deferredMediaSampleNames])
+    ),
+    deferredManifestRowCount: base.deferredManifestRowCount + extra.deferredManifestRowCount,
+    animalsWithMultipleImagesCount:
+      base.animalsWithMultipleImagesCount + extra.animalsWithMultipleImagesCount,
+    warnings: [...base.warnings, ...extra.warnings],
+    speciesDetected: Array.from(new Set([...base.speciesDetected, ...extra.speciesDetected])),
+    newSpeciesProfiles: profilesByName(base.newSpeciesProfiles, extra.newSpeciesProfiles),
+    animals: mergedById(base.animals, extra.animals),
+    matchedExistingAnimalsCount:
+      base.matchedExistingAnimalsCount + extra.matchedExistingAnimalsCount,
+    conflicts: Array.from(conflictsByAnimal.values()),
+    parentLinksResolved: base.parentLinksResolved + extra.parentLinksResolved,
+    placeholderAncestorsCreated:
+      base.placeholderAncestorsCreated + extra.placeholderAncestorsCreated,
+    cages: mergedById(base.cages, extra.cages),
+    breedings: mergedById(base.breedings, extra.breedings),
+    tasks: mergedById(base.tasks, extra.tasks),
+    careLogs: mergedById(base.careLogs, extra.careLogs),
+    shows: mergedById(base.shows, extra.shows),
+    ...(base.csvTables || extra.csvTables
+      ? { csvTables: [...(base.csvTables ?? []), ...(extra.csvTables ?? [])] }
+      : {}),
+    ...(base.unresolvedParentLinks || extra.unresolvedParentLinks
+      ? {
+          unresolvedParentLinks: [
+            ...(base.unresolvedParentLinks ?? []),
+            ...(extra.unresolvedParentLinks ?? []),
+          ],
+        }
+      : {}),
+    schemaDiagnosticReport: [base.schemaDiagnosticReport, extra.schemaDiagnosticReport]
+      .filter(Boolean)
+      .join('\n\n'),
+  };
+}

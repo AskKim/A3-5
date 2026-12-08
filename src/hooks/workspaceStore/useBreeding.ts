@@ -51,6 +51,7 @@ import {
   type SyncOperation,
 } from '../../domain/syncOutbox';
 import { downloadTextFile } from '../../utils/webFileActions';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 
 export type BreedingTaskCheckoffAction =
   | { kind: 'palpated_positive' }
@@ -266,7 +267,13 @@ export async function logBreedingAction(
         const dated = cascaded.filter((t) => /^\d{4}-\d{2}-\d{2}$/.test(t.dueDateIso || ''));
         if (dated.length > 0) {
           const isOnline = deps.isOnline();
-          if (calConfig.deliveryMode === 'google_calendar' && isOnline) {
+          // The queue opens a calendar modal that does not exist when the module is hidden, so the
+          // chores fall to the `.ICS` branch below rather than waiting behind an invisible prompt.
+          if (
+            calConfig.deliveryMode === 'google_calendar' &&
+            isOnline &&
+            isAppRouteEnabled('ics-calendar')
+          ) {
             deps.setPendingCalendarSync({
               tasks: dated,
               filenameHint: `${resolvedDam.name}-breeding-chores`,

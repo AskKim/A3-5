@@ -112,6 +112,12 @@ export function createGenericExporterRegistry<
 export interface RawArchiveInput {
   fileName: string;
   bytes: Uint8Array;
+  /**
+   * Entries a routing layer already unpacked from this input. When present, readers reuse them
+   * instead of inflating the same archive again, so `bytes` may be empty. A caller that has not
+   * opened the archive leaves this out and the readers unpack `bytes` themselves.
+   */
+  entries?: VirtualArchiveEntry[];
 }
 
 export interface VirtualArchiveEntry {

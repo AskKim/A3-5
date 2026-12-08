@@ -11,7 +11,7 @@
  * - 3/4/5/6-gen depth selector
  * - Native two-finger pinch-to-zoom (`touch-action: none`) + pan & +/- zoom controls (25%–200%)
  * - Active-first parent linking with optional "Include Archived" toggle
- * - Optional primary animal photo embedding in exported Evans `.HTM` / PDF pedigrees
+ * - Optional primary animal photo embedding in exported formal `.HTM` / PDF pedigrees
  */
 
 import type { PedigreeScreenProps } from './pedigree/pedigreeTypes';

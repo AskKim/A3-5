@@ -24,6 +24,20 @@ import {
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 
+// `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
+// it back on to drive the For-Sale catalog the herd toolbar owns; the shipped absence is asserted in
+// `backupExportSurfaces.render.test.tsx`.
+const { FORCED_MODULES } = vi.hoisted(() => ({ FORCED_MODULES: new Set<string>(['pedigree-cards']) }));
+
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      FORCED_MODULES.has(id) || actual.isModuleEnabled(config, id),
+  };
+});
+
 const TS = '2026-01-15T12:00:00.000Z';
 
 function makeLog(
@@ -549,5 +563,18 @@ describe('HerdScreen sample data', () => {
     // finishSampleAsk opens the lazy AnimalEditorModal right after removing sample rows;
     // wait for it to finish mounting so its dynamic import never aborts during teardown.
     await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy(), { timeout: 5_000 });
+  });
+});
+
+describe('HerdScreen pedigree-cards gate', () => {
+  it('takes the For-Sale catalog away with the module, keeping the For Sale filter', () => {
+    FORCED_MODULES.delete('pedigree-cards');
+    try {
+      renderHerd();
+      expect(screen.queryByRole('button', { name: /For-Sale Catalog/ })).toBeNull();
+      expect(screen.getByRole('button', { name: 'For Sale (1)' })).toBeTruthy();
+    } finally {
+      FORCED_MODULES.add('pedigree-cards');
+    }
   });
 });

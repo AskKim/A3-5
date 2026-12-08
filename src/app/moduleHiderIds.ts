@@ -6,9 +6,10 @@
  * on. `active` keeps a module; `hidden` takes its screens off the app and keeps its screen module out
  * of the release build — and, for a module that also owns files under `public/` for itself alone, drops
  * those files from `dist/` too (`MODULE_BUILD_PAYLOADS`). A module with no route of its own names the
- * panels only it owns in `MODULE_BUILD_STUBS`, so those leave the graph as well. Code the rest of the app shares
- * (`judgeNotebook`, `carrierGenetics`, the importers behind the hub) still ships, because boot,
- * storage or a staying screen imports it.
+ * panels or format readers only it owns in `MODULE_BUILD_STUBS`, so those leave the graph as well —
+ * including from a Web Worker build. Code the rest of the app shares (`judgeNotebook`,
+ * `carrierGenetics`, the exporter registry) still ships, because boot, storage or a staying screen
+ * imports it.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * The leaf half of the Module Hider: module ids, their status word, the ownership map and the pure
@@ -55,6 +56,7 @@ export const FRAMEWORK_MODULE_IDS = [
   'csv-exporter',
   'pedigree-print',
   'pedigree-cards',
+  'cage-cards',
   'binder-export',
   'report-dto',
   'backup-vault',
@@ -66,7 +68,8 @@ export const FRAMEWORK_MODULE_IDS = [
   'admin',
   'prompts',
   'suggestions',
-  'modules',
+  'hider-helper',
+  'hide-module',
   'workflows',
 ] as const;
 
@@ -88,6 +91,7 @@ export const CONTENT_MODULE_IDS = [
   'tasks',
   'healthReference',
   'binder',
+  'qr-codes',
   'youth-4h-books',
   'youth-ffa-books',
 ] as const;
@@ -117,19 +121,21 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   'evans-importer': 'hidden',
   'csv-exporter': 'active',
   'pedigree-print': 'active',
-  'pedigree-cards': 'active',
-  'binder-export': 'active',
+  'pedigree-cards': 'hidden',
+  'cage-cards': 'hidden',
+  'binder-export': 'hidden',
   'report-dto': 'hidden',
   'backup-vault': 'active',
   'ics-calendar': 'active',
   'ocr-parser': 'hidden',
   'p2p-sync': 'hidden',
-  'cloud-sync': 'active',
+  'cloud-sync': 'hidden',
   importExport: 'active',
   admin: 'active',
   prompts: 'active',
   suggestions: 'active',
-  modules: 'active',
+  'hider-helper': 'active',
+  'hide-module': 'active',
   workflows: 'active',
   dashboard: 'active',
   herd: 'active',
@@ -147,6 +153,7 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   tasks: 'active',
   healthReference: 'hidden',
   binder: 'hidden',
+  'qr-codes': 'active',
   'youth-4h-books': 'hidden',
   'youth-ffa-books': 'hidden',
 });
@@ -195,7 +202,9 @@ export const MODULE_BUILD_PAYLOADS: Readonly<Partial<Record<AppModuleId, readonl
  * build time, which takes the panel's module — and anything only it imports — out of the graph.
  *
  * Paths are from the project root and may omit the extension (`.tsx`, `.ts`, `index.tsx` are tried); a
- * path that resolves to no file fails the build instead of quietly stubbing nothing. A panel shared
+ * path that resolves to no file fails the build instead of quietly stubbing nothing. The redirect
+ * works on any resolved module, so a route-less module whose reader is a whole file of its own — not
+ * a panel — names that file here too. A panel shared
  * by a family of formats carries `whenAllHidden`, so the first id switched off cannot take the
  * siblings' UI with it, and a lazily imported modal is covered too — the redirect keys on the
  * resolved path, which a dynamic `import()` shares with a static one.
@@ -209,13 +218,35 @@ export const MODULE_BUILD_STUBS: Readonly<
       exportName: 'PedigreeOcrScannerPanel',
     },
   ],
+  // The HerdBoss reader is a file of its own, imported only by the shared importer registry, so the
+  // redirect takes the reader and everything that exists for it alone out of the graph. The shared
+  // panel stays: the CSV importer is active and keeps mounting it.
+  herdboss: [
+    {
+      modulePath: 'src/domain/importers/herdBossImporter',
+      exportName: 'HerdBossImporter',
+    },
+  ],
   // The importer panel is one mount for three formats; it leaves only when no importer is left, or
-  // hiding the spreadsheet reader alone would take HerdBoss and Evans with it.
+  // hiding the spreadsheet reader alone would take HerdBoss and Evans with it. The second row is the
+  // reader itself: the spreadsheet/JSON half of the pedigree parser lives in its own module, so this
+  // id can drop it without the Evans half.
   'csv-importer': [
     {
       modulePath: 'src/components/ExternalImporterPanel',
       exportName: 'ExternalImporterPanel',
       whenAllHidden: ['herdboss', 'evans-importer'],
+    },
+    {
+      modulePath: 'src/domain/importers/csvPedigreeImporter',
+      exportName: 'UniversalPedigreeImporter',
+    },
+  ],
+  // The other half of the same parser: the Evans `.HTM` chart reader, owned by this id alone.
+  'evans-importer': [
+    {
+      modulePath: 'src/domain/importers/evansPedigreeImporter',
+      exportName: 'EvansPedigreeImporter',
     },
   ],
   // Likewise the exporters section renders every format from one shared registry.
@@ -241,6 +272,23 @@ export const MODULE_BUILD_STUBS: Readonly<
       exportName: 'CalendarSyncConfirmModal',
     },
   ],
+  // The binder option bar is mounted by the shared print preview, so its own id takes the bar while
+  // the binder HTML generator stays for the screens and the archive that print it.
+  binder: [
+    {
+      modulePath: 'src/components/print-preview/BinderOptionsPanel',
+      exportName: 'BinderOptionsPanel',
+    },
+  ],
+  // The sync workspace is one panel for both transports, so it leaves only once peer delta and
+  // cloud folder sync are both hidden — hiding one alone must not take the other's UI with it.
+  'p2p-sync': [
+    {
+      modulePath: 'src/components/hub/HubSyncPanel',
+      exportName: 'HubSyncPanel',
+      whenAllHidden: ['cloud-sync'],
+    },
+  ],
 });
 
 // `MODULE_SHARED_CODE` lives in `./moduleSharedCode.ts` so its prose stays out of the boot graph.
@@ -258,7 +306,7 @@ export const SHELL_ROUTE_IDS: readonly string[] = Object.freeze(['home', 'settin
 export const MODULE_OWNERS: Readonly<Partial<Record<AppModuleId, AppModuleId>>> = Object.freeze({
   prompts: 'admin',
   suggestions: 'admin',
-  modules: 'admin',
+  'hider-helper': 'admin',
   workflows: 'admin',
 });
 

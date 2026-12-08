@@ -420,15 +420,16 @@ export function SpeciesDashboardScreen({
     warning: CageAssignmentCapacityWarning;
   } | null>(null);
 
-  // QR Cage Card Print Preview state (single pen or batch row/facility)
-  const [cageQrPrintState, setCageQrPrintState] = useState<{
+  // Cage Card Print Preview state (single pen or batch row/facility), with or without QR
+  const [cageCardPrintState, setCageCardPrintState] = useState<{
     animals: Animal[];
     titleContext: string;
+    withQr: boolean;
   } | null>(null);
   const [includeSingleCardQr, setIncludeSingleCardQr] = useState(true);
   const [cageBatchPrintOptions, setCageBatchPrintOptions] = useState<BatchPrintOptions>(() => ({
     ...buildDefaultBatchPrintOptions(settings),
-    layout: 'cage_cards',
+    layout: 'qr_cards',
     includeQrCodes: true,
   }));
 
@@ -561,7 +562,7 @@ export function SpeciesDashboardScreen({
   useSpeciesReset(speciesProfile.name, () => {
     setActiveBirthCheckoffTaskId(null);
     setShowFullFacilityBoard(false);
-    setCageQrPrintState(null);
+    setCageCardPrintState(null);
     setShowDocPreview(null);
   });
 
@@ -624,15 +625,24 @@ export function SpeciesDashboardScreen({
     [animals]
   );
 
-  const handlePrintCageCardsForAnimals = (targetAnimals: Animal[], titleContext: string) => {
+  const handlePrintCageCardsForAnimals = (
+    targetAnimals: Animal[],
+    titleContext: string,
+    options: { qr?: boolean } = {}
+  ) => {
     if (targetAnimals.length === 0) return;
-    setIncludeSingleCardQr(true);
+    // A plain card is a `cage-cards` print; only the QR variant needs the QR module. The caller's
+    // request wins over the default, but a hidden QR module always prints without codes.
+    const withQr = (options.qr ?? true) && isAppRouteEnabled('qr-codes');
+    setIncludeSingleCardQr(withQr);
     setCageBatchPrintOptions({
       ...buildDefaultBatchPrintOptions(settings),
-      layout: 'cage_cards',
-      includeQrCodes: true,
+      // The QR sheet is its own layout, so the picker never has to fall back to a cage-cards layout
+      // that `cage-cards` would hide.
+      layout: withQr ? 'qr_cards' : 'cage_cards',
+      includeQrCodes: withQr,
     });
-    setCageQrPrintState({ animals: targetAnimals, titleContext });
+    setCageCardPrintState({ animals: targetAnimals, titleContext, withQr });
   };
 
   const photoDataUrlByAnimalId = useMemo(() => {
@@ -647,17 +657,18 @@ export function SpeciesDashboardScreen({
     return map;
   }, [snapshot.animalPhotos]);
 
-  const cageQrPreviewDoc = useMemo(() => {
-    if (!cageQrPrintState || cageQrPrintState.animals.length === 0) return null;
-    if (cageQrPrintState.animals.length === 1) {
-      const single = cageQrPrintState.animals[0];
+  const cageCardPreviewDoc = useMemo(() => {
+    if (!cageCardPrintState || cageCardPrintState.animals.length === 0) return null;
+    if (cageCardPrintState.animals.length === 1) {
+      const single = cageCardPrintState.animals[0];
       const safeName = (single.tattoo || single.name || 'animal')
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-');
       return {
         mode: 'single' as const,
-        title: `QR Cage Card — ${single.name}`,
-        filename: `${safeName}-qr-cage-card.html`,
+        withQr: cageCardPrintState.withQr,
+        title: `${cageCardPrintState.withQr ? 'QR Cage Card' : 'Cage Card'} — ${single.name}`,
+        filename: `${safeName}-${cageCardPrintState.withQr ? 'qr-' : ''}cage-card.html`,
         html: generateThermalCageCardHtml(
           single,
           animals,
@@ -672,15 +683,16 @@ export function SpeciesDashboardScreen({
     }
     return {
       mode: 'batch' as const,
-      title: `QR Cage Cards — ${cageQrPrintState.titleContext} (${cageQrPrintState.animals.length})`,
+      withQr: cageCardPrintState.withQr,
+      title: `${cageCardPrintState.withQr ? 'QR Cage Cards' : 'Cage Cards'} — ${cageCardPrintState.titleContext} (${cageCardPrintState.animals.length})`,
       filename: buildBatchPrintFileName(
         settings.workspaceName,
         speciesProfile.name,
         cageBatchPrintOptions.layout,
-        cageQrPrintState.animals.length
+        cageCardPrintState.animals.length
       ),
       html: generateBatchPrintHtml({
-        subjects: cageQrPrintState.animals,
+        subjects: cageCardPrintState.animals,
         allAnimals: animals,
         speciesProfiles: snapshot.speciesProfiles,
         settings,
@@ -691,7 +703,7 @@ export function SpeciesDashboardScreen({
       }),
     };
   }, [
-    cageQrPrintState,
+    cageCardPrintState,
     speciesProfile,
     settings,
     includeSingleCardQr,
@@ -1183,11 +1195,16 @@ export function SpeciesDashboardScreen({
           <button
             type="button"
             onClick={() => store.exportTimestampedSpeciesBackup(speciesProfile.name, 'manual')}
-            title="Downloads timestamped .ZIP with species JSON, organized photos, and Printable Binder (.HTM)"
+            title={
+              isAppRouteEnabled('binder-export')
+                ? 'Downloads timestamped .ZIP with species JSON, records CSV, organized photos, and a Printable Binder (.HTM)'
+                : 'Downloads timestamped .ZIP with species JSON, records CSV, and organized photos (Printable Binders are switched off)'
+            }
             className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-            Backup {speciesProfile.name} (.ZIP + Binder)
+            Backup {speciesProfile.name} (
+            {isAppRouteEnabled('binder-export') ? '.ZIP + Binder' : '.ZIP'})
           </button>
         )}
 
@@ -1684,34 +1701,40 @@ return (
         />
       )}
 
-      {/* QR-Coded Cage Cards Print Preview (Single Thermal Card or 8-Up Batch Sheet) */}
-      {cageQrPreviewDoc && (
+      {/* Cage Card Print Preview (plain or QR-coded: single thermal card or 8-up batch sheet) */}
+      {cageCardPreviewDoc && (
         <PrintPreviewModal
-          title={cageQrPreviewDoc.title}
-          filename={cageQrPreviewDoc.filename}
-          htmlContent={cageQrPreviewDoc.html}
+          title={cageCardPreviewDoc.title}
+          filename={cageCardPreviewDoc.filename}
+          htmlContent={cageCardPreviewDoc.html}
           includeCageCardQr={
-            cageQrPreviewDoc.mode === 'single' ? includeSingleCardQr : undefined
+            cageCardPreviewDoc.mode === 'single' && cageCardPreviewDoc.withQr
+              ? includeSingleCardQr
+              : undefined
           }
           onToggleIncludeCageCardQr={
-            cageQrPreviewDoc.mode === 'single' ? setIncludeSingleCardQr : undefined
+            cageCardPreviewDoc.mode === 'single' && cageCardPreviewDoc.withQr
+              ? setIncludeSingleCardQr
+              : undefined
           }
           batchPrintOptions={
-            cageQrPreviewDoc.mode === 'batch' ? cageBatchPrintOptions : undefined
+            cageCardPreviewDoc.mode === 'batch' ? cageBatchPrintOptions : undefined
           }
           onChangeBatchPrintOptions={
-            cageQrPreviewDoc.mode === 'batch' ? setCageBatchPrintOptions : undefined
+            cageCardPreviewDoc.mode === 'batch' ? setCageBatchPrintOptions : undefined
           }
           batchAnimalCount={
-            cageQrPreviewDoc.mode === 'batch' ? cageQrPrintState?.animals.length : undefined
+            cageCardPreviewDoc.mode === 'batch' ? cageCardPrintState?.animals.length : undefined
           }
           headerNotice={
-            <p className="text-[11px] text-[var(--workspace-muted)]">
-              Scanning any printed QR code with a phone camera opens that animal&apos;s local
-              profile directly in this PWA.
-            </p>
+            cageCardPreviewDoc.withQr ? (
+              <p className="text-[11px] text-[var(--workspace-muted)]">
+                Scanning any printed QR code with a phone camera opens that animal&apos;s local
+                profile directly in this PWA.
+              </p>
+            ) : undefined
           }
-          onClose={() => setCageQrPrintState(null)}
+          onClose={() => setCageCardPrintState(null)}
         />
       )}
 

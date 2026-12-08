@@ -23,11 +23,12 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// `p2p-sync` and `herdboss` are switched off in the shipped build; the LAN and HerdBoss transfer
-// cases are their surface, so they are forced back on here.
+// `p2p-sync`, `cloud-sync`, `herdboss`, `binder-export` and `pedigree-cards` are switched off in the
+// shipped build; the LAN, cloud, HerdBoss transfer, binder archive and breeder-showcase cases are
+// their surface, so they are forced back on here.
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
-  const forced = new Set(['p2p-sync', 'herdboss']);
+  const forced = new Set(['p2p-sync', 'cloud-sync', 'herdboss', 'binder-export', 'pedigree-cards']);
   return {
     ...actual,
     isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
@@ -60,6 +61,7 @@ import {
 import type { VaultBackupMetadata } from '../../domain/backupVault';
 import type { RollingBackupMeta } from '../../storage/storageProtection';
 import type { ArchivedHerdIndexEntry } from '../../domain/backupVault';
+import type { IPlatformBridge } from '@engine/bridge';
 import { ImportExportHubScreen } from '../ImportExportHubScreen';
 
 const downloads = {
@@ -68,6 +70,41 @@ const downloads = {
   text: [] as unknown[],
   failText: false,
 };
+
+const hubBridge = vi.hoisted(() => {
+  const state = { canShareBinary: false };
+  const capabilities = () => ({
+    shell: 'web-browser' as const,
+    hasNativeBridge: state.canShareBinary,
+    hasPersistentStorage: true,
+    requiresIosStorageBridge: false,
+    supportsOpfs: true,
+    supportsIndexedDb: true,
+    supportsWebSqlite: true,
+    supportsWebWorkers: true,
+    canPrintDirect: true,
+    canShareBinary: state.canShareBinary,
+    canAccessFileSystem: false,
+    hasHardwareBackNavigation: false,
+    hasNfc: false,
+  });
+  const bridge: IPlatformBridge = {
+    get shellType() {
+      return state.canShareBinary ? 'android-webview' : 'web-browser';
+    },
+    detectCapabilities: async () => capabilities(),
+    getCapabilities: () => capabilities(),
+    exportBinary: async () => ({ ok: true, handledBy: 'web-download' }),
+    printDocument: async () => true,
+    registerBackHandler: () => () => undefined,
+    logDiagnostic: () => undefined,
+  };
+  return { state, bridge };
+});
+
+vi.mock('@app/PlatformBridgeContext', () => ({
+  usePlatformBridge: () => hubBridge.bridge,
+}));
 
 vi.mock('../../utils/webFileActions', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
@@ -406,6 +443,7 @@ function fileInput(accept: string): HTMLInputElement {
 }
 
 beforeEach(() => {
+  hubBridge.state.canShareBinary = false;
   inspectionOverride = null;
   downloads.binary.length = 0;
   downloads.temp.length = 0;
@@ -836,6 +874,23 @@ describe('SQLite import without a preview step', () => {
       expect(onImportSqliteBytes).toHaveBeenCalledWith(expect.any(Uint8Array))
     );
     expect(screen.queryByRole('region', { name: /Pre-Restore Archive Inspector/i })).toBeNull();
+  });
+});
+
+describe('native shell share capability', () => {
+  it('hides the missing Share Sheet note when the shell bridge provides sharing', () => {
+    hubBridge.state.canShareBinary = true;
+    renderHub({ initialSection: 'sync' });
+
+    expect(screen.queryByText(/Native Share Sheet is unavailable/i)).toBeNull();
+    // The folder-picker limit is a separate, still-true notice in the same block.
+    expect(screen.getByText(/Direct local folder picking isn/i)).toBeTruthy();
+  });
+
+  it('keeps the note in a browser with neither the Web Share API nor a shell bridge', () => {
+    renderHub({ initialSection: 'sync' });
+
+    expect(screen.getByText(/Native Share Sheet is unavailable/i)).toBeTruthy();
   });
 });
 

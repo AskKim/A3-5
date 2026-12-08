@@ -16,7 +16,7 @@ import {
 import { migrateAnimalsToSpecies } from '../speciesMigration';
 import {
   exportWorkspaceBackupJson,
-  generateEvansPedigreeHtml,
+  generateFormalPedigreeHtml,
   parseWorkspaceBackupJson,
 } from '../syncAndExports';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from './testFixtures';
@@ -325,7 +325,7 @@ describe('showResults — structured placements, awards, GC progress & E-Leg vau
     });
 
     // 1. Evans .HTM Pedigree
-    const evansHtml = generateEvansPedigreeHtml(kit, [sire, doe, kit], profiles, settings, 3, undefined, {
+    const evansHtml = generateFormalPedigreeHtml(kit, [sire, doe, kit], profiles, settings, 3, undefined, {
       shows: [show],
       careLogs: [],
     });

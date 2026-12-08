@@ -139,16 +139,27 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Follows Admin: its own status is only half the answer — hiding Admin removes this screen, its card and its Admin card too. The change lands at the next build.',
   },
-  modules: {
-    id: 'modules',
-    title: 'Module reference',
+  'hider-helper': {
+    id: 'hider-helper',
+    title: 'Hide Module Helper',
     summary:
-      'The read-only module chart: every framework and content module, what hiding it removes, and which suite drives it. Owned by Admin, so it is reached from there and leaves with it.',
-    suite: 'src/components/__tests__/moduleReferenceScreen.render.test.tsx',
+      'The read-only Admin helper for the hide-module system: the module reference chart and the live switch list with the copyable MODULE_STATUS block. Owned by Admin, so it leaves with it.',
+    suite: 'src/components/__tests__/hideModuleHelperPage.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Follows Admin: its own status is only half the answer — hiding Admin removes this page, its card and its Admin card too. The change lands at the next build.',
+      'Follows Admin: hiding Admin removes this helper page, its card and its Admin door, while the hide-module engine itself stays active.',
+  },
+  'hide-module': {
+    id: 'hide-module',
+    title: 'Hide Module (Module Hider)',
+    summary:
+      'The four-part module-hiding engine: runtime surface filter (moduleHiderIds.ts / ModuleHider.ts), build-time screen/panel stubber (vite-plugin-omit-hidden-screens.ts), public/ payload pruner (vite-plugin-omit-hidden-payloads.ts), and changelog synchronizer (changelog-modules.ts).',
+    suite: 'src/app/__tests__/moduleHider.test.ts',
+    evidence: 'tested',
+    hideEffect: 'none',
+    hideNote:
+      'Not hideable: this is the switchboard itself. It stays active in every build so it can keep admin (including hider-helper) and other hidden modules turned off.',
   },
   suggestions: {
     id: 'suggestions',
@@ -224,7 +235,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The hub loses its peer-delta workspace, encryption card and conflict review, and the All Species Gantt loses its LAN outbox trigger and drawer. Its code stays inside those screens — there is no P2P module for the build to stub — which `MODULE_SHARED_CODE` records.',
+      'The shared Sync / Multi-Device panel leaves the hub — stubbed out of the hub chunk at the next build once cloud folder sync is hidden too — and the All Species Gantt loses its LAN outbox trigger and drawer. The delta outbox and protocol facades stay, because the store and the scheduler drive them.',
   },
   'cloud-sync': {
     id: 'cloud-sync',
@@ -235,7 +246,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The hub loses its cloud app-folder panel — stubbed out of the hub chunk at the next build — and Settings loses the cloud quota alert and the peer/cloud preview notice; the folder adapter stays for the Settings actions.',
+      'The shared Sync / Multi-Device panel leaves the hub — stubbed out of the hub chunk at the next build because its peer half is hidden too — and Settings loses the cloud quota alert and the peer/cloud preview notice; the folder adapter stays for the Settings actions.',
   },
   herdboss: {
     id: 'herdboss',
@@ -246,7 +257,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Both directions leave together — the HerdBoss entry in the Source Platform selector and the HerdBoss Transfer Tables card. The shared importer panel is stubbed only once every importer module is hidden.',
+      'Both directions leave together — the HerdBoss entry in the Source Platform selector and the HerdBoss Transfer Tables card leave the hub, and its reader is stubbed out of the build at the next build, taking the four-table parsing files with it. The transfer-table exporter descriptor stays in the shared exporters registry, where the hub still lists it.',
   },
   'evans-importer': {
     id: 'evans-importer',
@@ -263,7 +274,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     id: 'pedigree-print',
     title: 'Formal pedigree certificate',
     summary:
-      'Writes the formal multi-generation pedigree as .HTM for browser print or PDF — the same document the pedigree screen previews and prints. “Evans Classic” is only one layout preset of it, not a file format or another app’s file.',
+      'Writes the formal multi-generation pedigree as .HTM for browser print or PDF — the same document the pedigree screen previews and prints. “Classic Full Tree” is only one layout preset of it, not a file format or another app’s file.',
     suite: 'src/domain/__tests__/exportersRegistry.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
@@ -279,7 +290,18 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The two shareable document cards leave the hub together; the certificate and binder stay. The exporter section is stubbed only once every export format is hidden.',
+      'The two shareable document cards leave the hub, the herd toolbar loses its For-Sale Catalog button, the animal page loses Showcase, and the animal editor stops offering the For Sale listing block. The formal certificate, its print/save and Share .HTM stay. The exporter section is stubbed only once every export format is hidden.',
+  },
+  'cage-cards': {
+    id: 'cage-cards',
+    title: 'Cage, hutch & pen cards',
+    summary:
+      'The 4×2 thermal cage card, hutch card and pen name tag, and the 8-up cage-card sheet with cut guides.',
+    suite: 'src/domain/__tests__/batchPrint.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'The animal page loses Cage Card, the facility pen board loses its plain card buttons, and batch print loses its Cage Cards layout; the pedigree layouts and the shared card builders stay. The QR card buttons belong to `qr-codes`, not to this module, and keep printing with QR codes still inside them.',
   },
   'binder-export': {
     id: 'binder-export',
@@ -497,6 +519,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideEffect: 'launcher',
     hideNote:
       'No route: a print modal gated on the species dashboard hub block. Nothing is stubbed — the print modal and the binder generator are shared with screens that stay, which `MODULE_SHARED_CODE` records.',
+  },
+  'qr-codes': {
+    id: 'qr-codes',
+    title: 'QR codes & scannable cards',
+    summary:
+      'The offline QR payload and its printed home: the QR card buttons on the species hub and facility board, the batch-print QR toggle, and the QR block on a thermal cage card.',
+    suite: 'src/domain/__tests__/qrCode.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'No route: the QR buttons leave the species hub and facility board, batch print loses its QR toggle and its QR Cards (8-Up) layout, and a cage card prints without its QR block; the cards themselves, the QR codec and the deep-link payload stay.',
   },
   'youth-4h-books': {
     id: 'youth-4h-books',

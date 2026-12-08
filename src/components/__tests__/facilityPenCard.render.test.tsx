@@ -20,6 +20,24 @@ import { FacilityPenCard } from '../facility/FacilityPenCard';
 import { buildEditDraftFromCage } from '../facility/FacilityPenEditDraft';
 import type { PendingCageAssignConfirm } from '../facility/FacilityPenAssignment';
 
+// QR-card printing belongs to the `qr-codes` content module; this suite hides it once to prove the
+// pen card loses the button without losing the card itself.
+const { HIDDEN_MODULES, FORCED_MODULES } = vi.hoisted(() => ({
+  HIDDEN_MODULES: new Set<string>(),
+  FORCED_MODULES: new Set<string>(),
+}));
+
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      HIDDEN_MODULES.has(id)
+        ? false
+        : FORCED_MODULES.has(id) || actual.isModuleEnabled(config, id),
+  };
+});
+
 const TS = '2026-01-15T12:00:00.000Z';
 const speciesProfile = makeSpeciesProfile('Rabbit');
 
@@ -145,7 +163,11 @@ function renderCard(over: Partial<CardProps> = {}) {
   return { props, ...render(<FacilityPenCard {...props} />) };
 }
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  HIDDEN_MODULES.clear();
+  FORCED_MODULES.clear();
+});
 
 describe('FacilityPenCard', () => {
   it('renders the pen label, unit type, capacity, occupants, feed and maintenance strips', () => {
@@ -171,6 +193,34 @@ describe('FacilityPenCard', () => {
     );
     fireEvent.click(screen.getByText('Willow'));
     expect(props.onOpenAnimal).toHaveBeenCalledWith('a1');
+  });
+
+  it('keeps the pen card but takes the QR print button away with qr-codes', () => {
+    HIDDEN_MODULES.add('qr-codes');
+    renderCard();
+    expect(screen.getByText('R-1')).toBeTruthy();
+    expect(screen.queryByLabelText('Print QR cage cards for R-1')).toBeNull();
+  });
+
+  it('prints a plain card from the cage-cards button while qr-codes is hidden', () => {
+    FORCED_MODULES.add('cage-cards');
+    HIDDEN_MODULES.add('qr-codes');
+    const { props } = renderCard();
+    fireEvent.click(screen.getByLabelText('Print cage cards for R-1'));
+    expect(props.onPrintCageCardsForAnimals).toHaveBeenCalledWith(
+      expect.arrayContaining([expect.objectContaining({ name: 'Willow' })]),
+      'R-1 (2)',
+      { qr: false }
+    );
+    expect(screen.queryByLabelText('Print QR cage cards for R-1')).toBeNull();
+  });
+
+  it('keeps the pen card but takes the plain print button away with cage-cards', () => {
+    HIDDEN_MODULES.add('cage-cards');
+    renderCard();
+    expect(screen.getByText('R-1')).toBeTruthy();
+    expect(screen.queryByLabelText('Print cage cards for R-1')).toBeNull();
+    expect(screen.getByLabelText('Print QR cage cards for R-1')).toBeTruthy();
   });
 
   it('removes an occupant through the chip button', () => {

@@ -8,7 +8,7 @@
  * Species-Isolated Animal Registry Editor Modal.
  *
  * Strictly filters Sire and Dam candidates to the animal's exact `species` AND validates
- * against pedigree cycles (`wouldCreateCycle`). Includes Evans-inspired phenotype-to-genotype
+ * against pedigree cycles (`wouldCreateCycle`). Includes classic phenotype-to-genotype
  * baseline presets (`New Zealand Red -> A_ B_ C_ D_ ee ww`, etc.) when editing Rabbits.
  */
 
@@ -92,6 +92,7 @@ import {
   MAX_PHOTO_UPLOAD_BYTES,
   validateUploadFileSize,
 } from '../domain/inputSanitization';
+import { isAppRouteEnabled } from '../app/ModuleHider';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
@@ -1289,7 +1290,8 @@ export function AnimalEditorModal({
             </label>
           </div>
 
-          {status !== 'Sold' &&
+          {isAppRouteEnabled('pedigree-cards') &&
+            status !== 'Sold' &&
             status !== 'Deceased' &&
             status !== 'Archived' &&
             !archived &&

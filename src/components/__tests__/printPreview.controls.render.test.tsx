@@ -35,6 +35,23 @@ import {
   type ImageOptimizerPort,
 } from '../../app/ports/imageOptimizer';
 import { PrintPreviewModal } from '../PrintPreviewModal';
+import { BatchPrintPanel } from '../print-preview/BatchPrintPanel';
+
+// `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
+// it back on to drive the format button it owns.
+const { FORCED_MODULES, HIDDEN_MODULES } = vi.hoisted(() => ({
+  FORCED_MODULES: new Set<string>(['pedigree-cards', 'cage-cards']),
+  HIDDEN_MODULES: new Set<string>(),
+}));
+
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      HIDDEN_MODULES.has(id) ? false : FORCED_MODULES.has(id) || actual.isModuleEnabled(config, id),
+  };
+});
 
 const LOGO_URL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==';
@@ -292,7 +309,7 @@ describe('PrintPreviewModal option rails', () => {
       'Pedigree layout preset'
     ) as HTMLSelectElement;
     const altLayout =
-      PEDIGREE_LAYOUT_PRESETS.find((layout) => layout.id !== 'evans_standard') ??
+      PEDIGREE_LAYOUT_PRESETS.find((layout) => layout.id !== 'classic_standard') ??
       PEDIGREE_LAYOUT_PRESETS[0];
     fireEvent.change(layoutSelect, { target: { value: altLayout.id } });
     expect(layoutSelect.value).toBe(altLayout.id);
@@ -596,5 +613,64 @@ describe('PrintPreviewModal file actions', () => {
     expect(mocks.printDocument).toHaveBeenCalledWith(
       expect.objectContaining({ title: expect.any(String) })
     );
+  });
+});
+
+function renderBatchPanel() {
+  return render(
+    <BatchPrintPanel
+      batchAnimalCount={1}
+      batchPageCount={1}
+      batchPhotoHydrating={false}
+      batchPrintOptions={DEFAULT_BATCH}
+      onChangeBatchPrintOptions={vi.fn()}
+    />
+  );
+}
+
+describe('BatchPrintPanel module gates', () => {
+  it('drops the cage-card layout with cage-cards', () => {
+    HIDDEN_MODULES.add('cage-cards');
+    try {
+      renderBatchPanel();
+      expect(screen.queryByRole('button', { name: 'Cage Cards (8-Up)' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Stacked Pedigrees' })).toBeTruthy();
+    } finally {
+      HIDDEN_MODULES.delete('cage-cards');
+      cleanup();
+    }
+  });
+
+  it('drops the QR toggle with qr-codes, keeping the cage-card layout', () => {
+    HIDDEN_MODULES.add('qr-codes');
+    try {
+      renderBatchPanel();
+      expect(screen.getByRole('button', { name: 'Cage Cards (8-Up)' })).toBeTruthy();
+      expect(screen.queryByLabelText('QR Profile Codes')).toBeNull();
+    } finally {
+      HIDDEN_MODULES.delete('qr-codes');
+    }
+  });
+
+  it('opens the QR sheet with cage-cards hidden, with no QR toggle to turn it off', () => {
+    FORCED_MODULES.delete('cage-cards');
+    try {
+      render(
+        <BatchPrintPanel
+          batchAnimalCount={2}
+          batchPageCount={1}
+          batchPhotoHydrating={false}
+          batchPrintOptions={{ ...DEFAULT_BATCH, layout: 'qr_cards', includeQrCodes: true }}
+          onChangeBatchPrintOptions={vi.fn()}
+        />
+      );
+      const qrSheet = screen.getByRole('button', { name: 'QR Cards (8-Up)' });
+      expect(qrSheet.getAttribute('aria-pressed')).toBe('true');
+      expect(screen.queryByRole('button', { name: 'Cage Cards (8-Up)' })).toBeNull();
+      expect(screen.queryByLabelText('QR Profile Codes')).toBeNull();
+    } finally {
+      FORCED_MODULES.add('cage-cards');
+      cleanup();
+    }
   });
 });

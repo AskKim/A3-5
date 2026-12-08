@@ -54,6 +54,7 @@ import {
   filterAndSortHerdAnimals,
   sliceVisibleHerdAnimals,
 } from './herd/herdSelectors';
+import { isAppRouteEnabled } from '../app/ModuleHider';
 import { lazyNamedRoute } from '../utils/lazyRoute';
 import { HerdModalSuspenseBoundary } from './herd/HerdModalSuspenseBoundary';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
@@ -143,7 +144,7 @@ import {
 import { computeAnimalShowSummary } from '../domain/showResults';
 import {
   buildDefaultBreederContactLine,
-  generateEvansPedigreeHtml,
+  generateFormalPedigreeHtml,
   generateThermalCageCardHtml,
   PedigreePrintOptions,
 } from '../domain/syncAndExports';
@@ -333,7 +334,7 @@ export function HerdScreen({
     showBreederLogo: true,
     colorPreset: 'classic_sage',
     borderStyle: 'classic_rule',
-    layoutPreset: 'evans_standard',
+    layoutPreset: 'classic_standard',
   });
   const [previewDoc, setPreviewDoc] = useState<{
     title: string;
@@ -380,7 +381,10 @@ export function HerdScreen({
   } | null>(null);
   const [batchPrintSubjects, setBatchPrintSubjects] = useState<Animal[] | null>(null);
   const [batchPrintOptions, setBatchPrintOptions] = useState<BatchPrintOptions>(() =>
-    buildDefaultBatchPrintOptions(settings)
+    buildDefaultBatchPrintOptions(
+      settings,
+      isAppRouteEnabled('cage-cards') ? undefined : { layout: 'stacked_pedigrees' }
+    )
   );
   const [batchHydratedPhotos, setBatchHydratedPhotos] = useState<Record<string, string>>({});
   const [batchPhotoHydrating, setBatchPhotoHydrating] = useState(false);
@@ -949,7 +953,7 @@ export function HerdScreen({
       filename: `pedigree-${subject.tattoo || subject.id}.htm`,
       isPedigree: true,
       pedigreeSubject: subject,
-      html: generateEvansPedigreeHtml(
+      html: generateFormalPedigreeHtml(
         subject,
         allAnimals,
         speciesProfiles,
@@ -1210,7 +1214,7 @@ export function HerdScreen({
                 <option value="newest_dob">Sort: Newest DOB</option>
               </select>
 
-              {forSaleCount > 0 && (
+              {forSaleCount > 0 && isAppRouteEnabled('pedigree-cards') && (
                 <button
                   type="button"
                   onClick={() =>
@@ -1341,7 +1345,7 @@ export function HerdScreen({
             familyPortraitPhotosByAnimalId,
             finishSampleAsk,
             generateBreederShowcaseHtml,
-            generateEvansPedigreeHtml,
+            generateFormalPedigreeHtml,
             generatePetBirthCertificateHtml,
             generateShareablePedigreeCardHtml,
             generateThermalCageCardHtml,

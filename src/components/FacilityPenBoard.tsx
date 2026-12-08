@@ -13,7 +13,8 @@
  * cage card printing (`IMP-035` / `IMP-036`) for single pens or entire workspace rows.
  */
 
-import { Package, Plus, QrCode, X } from 'lucide-react';
+import { Package, Plus, Printer, QrCode, X } from 'lucide-react';
+import { isAppRouteEnabled } from '../app/ModuleHider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CageAssignmentCapacityWarning,
@@ -59,7 +60,11 @@ interface FacilityPenBoardProps {
   onSaveTask: (
     draft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'>
   ) => Promise<boolean | void> | void;
-  onPrintCageCardsForAnimals: (animals: Animal[], titleContext: string) => void;
+  onPrintCageCardsForAnimals: (
+    animals: Animal[],
+    titleContext: string,
+    options?: { qr?: boolean }
+  ) => void;
   feedBatches?: FeedBatch[];
   onOpenFeedLedger?: () => void;
   fullScreen?: boolean;
@@ -381,7 +386,25 @@ export function FacilityPenBoard({
             </select>
           )}
 
-          {allOccupiedAnimals.length > 0 && (
+          {allOccupiedAnimals.length > 0 && isAppRouteEnabled('cage-cards') && (
+            <button
+              type="button"
+              onClick={() =>
+                onPrintCageCardsForAnimals(
+                  allOccupiedAnimals,
+                  `${speciesProfile.name} Facility (${allOccupiedAnimals.length})`,
+                  { qr: false }
+                )
+              }
+              title="Print plain cage cards for every housed animal"
+              className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Printer className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+              Print All Cage Cards
+            </button>
+          )}
+
+          {allOccupiedAnimals.length > 0 && isAppRouteEnabled('qr-codes') && (
             <button
               type="button"
               onClick={() =>
@@ -551,7 +574,24 @@ export function FacilityPenBoard({
                     </span>
                   )}
                 </div>
-                {sec.occupantAnimals.length > 0 && (
+                {sec.occupantAnimals.length > 0 && isAppRouteEnabled('cage-cards') && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onPrintCageCardsForAnimals(
+                        sec.occupantAnimals,
+                        `${sec.sectionName} (${sec.occupantAnimals.length})`,
+                        { qr: false }
+                      )
+                    }
+                    title={`Print plain cage cards for ${sec.sectionName}`}
+                    className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
+                  >
+                    <Printer className="w-3 h-3 text-[var(--workspace-sage)]" aria-hidden="true" />
+                    Print Row Cards ({sec.occupantAnimals.length})
+                  </button>
+                )}
+                {sec.occupantAnimals.length > 0 && isAppRouteEnabled('qr-codes') && (
                   <button
                     type="button"
                     onClick={() =>

@@ -317,6 +317,7 @@ export async function buildCompleteBackupZipToOpfsTmpOffThread(
     backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
+    includeBinders?: boolean;
   }
 ): Promise<OpfsTempZipBuildResult> {
   const workerPromise = runInWorker<OpfsTempZipBuildResult>((id) => ({
@@ -371,6 +372,7 @@ export async function buildCompleteBackupZipOffThread(
     backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
+    includeBinders?: boolean;
   }
 ): Promise<BackupArchiveBuildResult> {
   const workerPromise = runInWorker<BackupArchiveBuildResult>((id) => ({
@@ -433,13 +435,15 @@ export async function parseExternalImportOffThread(
   platformId: string,
   inputs: RawArchiveInput[],
   existingSnapshot: WorkspaceSnapshot,
-  options: ImporterRunOptions
+  options: ImporterRunOptions,
+  chartPlatformId?: string
 ): Promise<PlatformImportPreview> {
   const lightSnapshot = buildImporterWorkerSnapshot(existingSnapshot);
   const workerPromise = runInWorker<PlatformImportPreview>((id) => ({
     id,
     kind: 'parseExternalImport',
     platformId,
+    ...(chartPlatformId ? { chartPlatformId } : {}),
     inputs,
     existingSnapshot: lightSnapshot,
     options,
@@ -448,9 +452,8 @@ export async function parseExternalImportOffThread(
     return workerPromise;
   }
   await yieldToUiFrame();
-  const { getPlatformImporterById } = await import('../domain/importers/registry');
-  const importer = getPlatformImporterById(platformId);
-  return importer.parse(inputs, lightSnapshot, options);
+  const { runExternalImportParse } = await import('../domain/importers/pedigreeImportRouting');
+  return runExternalImportParse(platformId, inputs, lightSnapshot, options, chartPlatformId);
 }
 
 /** Builds the diagnostic support bundle off the main thread. */

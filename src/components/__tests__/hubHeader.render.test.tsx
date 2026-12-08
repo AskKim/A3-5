@@ -7,8 +7,16 @@
  * section jump bar both marks the active section and moves the screen to the section a click picks.
  */
 import { fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderHub } from './support/hubFixture';
+
+// The jump bar's Sync / Multi-Device tab ships hidden with `p2p-sync` and `cloud-sync`; this suite
+// keeps both on so the tab-marking and tab-move behaviour is still covered.
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  const { withForcedEnabledModules } = await import('./support/forcedEnabledModules');
+  return { ...actual, isModuleEnabled: withForcedEnabledModules(actual.isModuleEnabled) };
+});
 
 afterEach(() => {
   // The fixture cleans its own root on every mount.

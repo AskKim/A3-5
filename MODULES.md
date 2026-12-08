@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 593
-- **Reusable Framework (non-content-specific):** 71 (12.0%)
+- **Total Non-Test Source Modules:** 599
+- **Reusable Framework (non-content-specific):** 71 (11.9%)
   - Engine Foundation (`src/engine/`): 37
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 522 (88.0%)
-  - Domain Engines (`src/domain/`): 127
-  - App Composition & Configs (`src/app/`): 40
+- **Content-Specific Modules:** 528 (88.1%)
+  - Domain Engines (`src/domain/`): 131
+  - App Composition & Configs (`src/app/`): 41
   - Storage Adapters & Workers (`src/storage/`): 37
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 65
-  - UI Screens & Modals (`src/components/`): 248
+  - UI Screens & Modals (`src/components/`): 249
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -122,9 +122,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (522)
+## 2. Content-Specific Modules (528)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (127)
+### Domain Engines & Compatibility Facades (`src/domain/`) (131)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -174,13 +174,17 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/importedAnimalCompleteness.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/conflictResolver.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/csvColumnMapper.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/csvPedigreeImporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/csvStarterTemplate.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/evansPedigreeImporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/herdBossImporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/herdBossNormalization.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/herdBossRunState.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/herdBossTables.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/importerTypes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/pdfScanExtractor.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/pedigreeImportCore.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/pedigreeImportRouting.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/pedigreeOcrParser.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/registry.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/universalPedigreeImporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -256,7 +260,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (40)
+### Application Composition & Configs (`src/app/`, `@app/*`) (41)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -300,6 +304,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/ports/vetDocsFolder.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/weatherForecast.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/webSqliteMaintenance.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/uiItemSwitches.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 
 ### Content-Bound Storage Adapters & Workers (`src/storage/`) (37)
 
@@ -419,7 +424,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (248)
+### Content-Specific UI Screens & Modals (`src/components/`) (249)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -611,13 +616,13 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/routes/feed.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/genetics.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/herd.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/routes/hider-helper.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/home.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/importExport.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/index.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/journal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/judge.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/memo.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/routes/modules.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/pedigree.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/prompts.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/reports.tsx` | Content-specific React screen, panel, or modal component. |
@@ -668,6 +673,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/SpeciesMigrationModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SuggestionsBacklogScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/TasksScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/UiItemSwitchesSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/UnifiedBackupVaultPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WipedStorageRecoveryModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WoolHarvestPanel.tsx` | Content-specific React screen, panel, or modal component. |

@@ -23,8 +23,8 @@ import type { AppModuleId } from './moduleHiderIds';
  *
  * Every registered id must say how its code leaves the build: a route id leaves through its screen
  * stub, and a route-less id leaves through `MODULE_BUILD_PAYLOADS` or `MODULE_BUILD_STUBS`. An id
- * that legitimately keeps code beside a staying screen — the P2P workspace inside the hub, the
- * genetics engine inside breeding, an importer panel shared by several formats — names that code
+ *   that legitimately keeps code beside a staying screen — the delta outbox under a stubbed sync
+ * panel, the genetics engine inside breeding, an importer panel shared by several formats — names that code
  * here instead, with the files that keep importing it. The point is that silence is not an answer:
  * `npm run verify:module-hidability` fails an id that has none of the four, which is what stops a
  * new module from being added unhidable.
@@ -63,12 +63,8 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
     },
     'p2p-sync': {
       reason:
-        'The peer-delta workspace and its conflict review are inline in the hub screen, and the scheduler and store drive the protocol; only the launcher checks disappear.',
-      keptBy: [
-        'src/components/ImportExportHubScreen.tsx',
-        'src/components/SchedulerGantt.tsx',
-        'src/domain/syncOutbox.ts',
-      ],
+        'The hub panel is stubbed out of the release, but the delta outbox and the All Species Gantt keep driving the protocol facades, so that code stays for the store and the scheduler.',
+      keptBy: ['src/components/SchedulerGantt.tsx', 'src/domain/syncOutbox.ts'],
     },
     'ics-calendar': {
       reason:
@@ -82,8 +78,13 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
     },
     binder: {
       reason:
-        'The binder HTML generator is shared with the archive worker and the shared print modal six staying screens import; nothing here is owned alone.',
-      keptBy: ['src/components/PrintPreviewModal.tsx', 'src/domain/backupArchive.ts'],
+        'The binder option bar leaves through MODULE_BUILD_STUBS; the HTML generator itself cannot, because the species dashboard, the shared exporter registry, the sync/export facade and the backup export all print through it. A lazy import was measured and rejected: the generator still ships for those callers, so it only duplicated the chunk and added precache weight.',
+      keptBy: [
+        'src/components/SpeciesDashboardScreen.tsx',
+        'src/domain/exporters/registry.ts',
+        'src/domain/syncAndExports.ts',
+        'src/domain/backupArchive.ts',
+      ],
     },
     'youth-4h-books': {
       reason:
@@ -94,21 +95,6 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
       reason:
         'FFA books are a slice of the economics ledger, not a file: the tab, the cards, the create/edit modal and the completion report are drawn by the economics screen, which owns the one switch that leaves with its own route.',
       keptBy: ['src/components/EconomicsLedgerScreen.tsx', 'src/domain/economicsLedger.ts'],
-    },
-    herdboss: {
-      reason:
-        'The HerdBoss reader is one branch of the shared importer panel and the off-thread import worker, beside csv-importer and evans-importer.',
-      keptBy: ['src/components/ExternalImporterPanel.tsx', 'src/storage/offThreadWorkerClient.ts'],
-    },
-    'csv-importer': {
-      reason:
-        'The spreadsheet/JSON reader is one branch of the shared importer panel and the off-thread import worker, beside herdboss and evans-importer.',
-      keptBy: ['src/components/ExternalImporterPanel.tsx', 'src/storage/offThreadWorkerClient.ts'],
-    },
-    'evans-importer': {
-      reason:
-        'The Evans chart reader is one branch of the shared importer panel and the off-thread import worker, beside herdboss and csv-importer.',
-      keptBy: ['src/components/ExternalImporterPanel.tsx', 'src/storage/offThreadWorkerClient.ts'],
     },
     'csv-exporter': {
       reason:
@@ -125,6 +111,20 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
         'Every export format is one descriptor in the shared exporters registry rendered by the hub’s exporter section.',
       keptBy: ['src/domain/exporters/registry.ts', 'src/components/importExport/ExportersSection.tsx'],
     },
+    'qr-codes': {
+      reason:
+        'The QR matrix and the animal deep-link payload are rendered inside the cage-card, pedigree and binder documents, so the QR launchers leave while the shared codec and payload stay.',
+      keptBy: ['src/domain/batchPrint.ts', 'src/domain/syncAndExports/thermalCageCard.ts'],
+    },
+    'cage-cards': {
+      reason:
+        'The cage, hutch and pen card builders are the batch-print and print-preview document code the pedigree sheets also use — and the QR card buttons keep printing through them on `qr-codes` — so the plain launchers leave while the builders stay.',
+      keptBy: [
+        'src/domain/batchPrint.ts',
+        'src/domain/syncAndExports/thermalCageCard.ts',
+        'src/components/print-preview/BatchPrintPanel.tsx',
+      ],
+    },
     'binder-export': {
       reason:
         'Every export format is one descriptor in the shared exporters registry rendered by the hub’s exporter section.',
@@ -134,5 +134,10 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
       reason:
         'Every export format is one descriptor in the shared exporters registry rendered by the hub’s exporter section.',
       keptBy: ['src/domain/exporters/registry.ts', 'src/components/importExport/ExportersSection.tsx'],
+    },
+    'hide-module': {
+      reason:
+        'The Module Hider itself (MODULE_STATUS, runtime route filter, Vite omission plugins, and changelog sync) is permanent boot and build infrastructure; it stays active so it can keep admin and other hidden modules turned off.',
+      keptBy: ['src/App.tsx', 'src/components/routes/index.tsx', 'vite.config.ts'],
     },
   });

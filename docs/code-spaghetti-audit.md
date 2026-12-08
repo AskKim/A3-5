@@ -345,7 +345,7 @@ points" below count `if(`, `else if(`, `case`, `? :`, `&&` and `||` inside a fun
 | `useWorkspaceStore` | [hooks/useWorkspaceStore.ts:431](../src/hooks/useWorkspaceStore.ts#L431) | 498 | 6,100 | 0.08 |
 | `buildReportBody` | [domain/reportGenerators.ts:401](../src/domain/reportGenerators.ts#L401) | 284 | 2,476 | 0.11 |
 | `parseBarnBackupJson` | [domain/syncAndExports.ts:726](../src/domain/syncAndExports.ts#L726) | 235 | 998 | **0.24** |
-| `generateEvansPedigreeHtml` | [domain/syncAndExports.ts:1810](../src/domain/syncAndExports.ts#L1810) | 143 | 441 | **0.32** |
+| `generateFormalPedigreeHtml` | [domain/syncAndExports.ts:1810](../src/domain/syncAndExports.ts#L1810) | 143 | 441 | **0.32** |
 | `buildPedigreePdfBytes` | [domain/pdfExporter.ts:215](../src/domain/pdfExporter.ts#L215) | 120 | 760 | 0.16 |
 | `generateSpeciesBinderHtml` | [domain/binder.ts:635](../src/domain/binder.ts#L635) | 91 | 1,179 | 0.08 |
 | `renderPageStream` | [domain/pdfExporter.ts:383](../src/domain/pdfExporter.ts#L383) | 91 | 472 | 0.19 |
@@ -357,7 +357,7 @@ points" below count `if(`, `else if(`, `case`, `? :`, `&&` and `||` inside a fun
 
 Fifteen functions carry ≥40 decision points. The god hook has the most raw branches but is not the
 densest: `collectUsedSpeciesNames` (0.58/line), `classifyRabbitPhenotype` (0.48) and
-`generateEvansPedigreeHtml` (0.32) are where a single function is effectively a decision table.
+`generateFormalPedigreeHtml` (0.32) are where a single function is effectively a decision table.
 
 ### 4.2 Screen × store coupling (exact JSX block ranges in `App.tsx`)
 

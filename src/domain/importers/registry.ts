@@ -17,16 +17,26 @@
 import { createGenericImporterRegistry } from '@engine/primitives/genericRegistries';
 import { HerdBossImporter } from './herdBossImporter';
 import { PlatformImporter } from './importerTypes';
-import { EvansPedigreeImporter, UniversalPedigreeImporter } from './universalPedigreeImporter';
+import { UniversalPedigreeImporter } from './csvPedigreeImporter';
+import { EvansPedigreeImporter } from './evansPedigreeImporter';
 
 export const PLATFORM_IMPORTERS: PlatformImporter[] = [
   HerdBossImporter,
   EvansPedigreeImporter,
   UniversalPedigreeImporter,
-];
+  // A hidden module's reader is stubbed to `() => null` at build time, so an entry with no id is
+  // dropped here; otherwise `getById` would fall back to it and hand a function back as an importer.
+].filter((importer) => typeof importer.id === 'string');
 
-const DEFAULT_IMPORTER_REGISTRY = createGenericImporterRegistry(PLATFORM_IMPORTERS);
+// A build can hide every format at once (`verify:hidden-builds` does), which leaves this list empty:
+// the registry contract wants at least one importer, so build it only when something ships rather
+// than throw while the worker or the hub is merely being loaded.
+const DEFAULT_IMPORTER_REGISTRY =
+  PLATFORM_IMPORTERS.length > 0 ? createGenericImporterRegistry(PLATFORM_IMPORTERS) : null;
 
 export function getPlatformImporterById(id: string): PlatformImporter {
+  if (DEFAULT_IMPORTER_REGISTRY === null) {
+    throw new Error(`No import format ships in this build (asked for "${id}").`);
+  }
   return DEFAULT_IMPORTER_REGISTRY.getById(id);
 }

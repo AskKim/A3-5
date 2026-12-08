@@ -14,7 +14,12 @@ import { button, renderHub } from './support/hubFixture';
 describe('HubBackupPanel', () => {
   it('offers every archive shape', () => {
     renderHub({ section: 'backup' });
-    expect(button(/Complete Archive \+ Binders/)).toBeTruthy();
+    // `binder-export` is hidden in the shipped build, so the archive cannot promise binders; the
+    // binder-inclusive label is covered in the hub suites that force the module on.
+    expect(button(/Complete Archive \(\.ZIP\)/)).toBeTruthy();
+    expect(
+      screen.queryByRole('button', { name: /Complete Archive \+ Binders/ })
+    ).toBeNull();
     expect(button(/Timestamped Full Backup/)).toBeTruthy();
     expect(button(/Database Only/)).toBeTruthy();
     expect(button(/Download Raw \.SQLITE DB/)).toBeTruthy();
@@ -35,7 +40,7 @@ describe('HubBackupPanel', () => {
   });
 
   it('stays out of the way when another section is active', () => {
-    const { container } = renderHub({ section: 'sync' });
+    const { container } = renderHub({ section: 'exporters' });
     expect(container.querySelector('#hub-section-backup')).toBeNull();
     expect(screen.queryByRole('button', { name: /Timestamped Full Backup/ })).toBeNull();
   });

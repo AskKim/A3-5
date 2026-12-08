@@ -11,7 +11,7 @@
  * - 3/4/5/6-gen depth selector
  * - Native two-finger pinch-to-zoom (`touch-action: none`) + pan & +/- zoom controls (25%–200%)
  * - Active-first parent linking with optional "Include Archived" toggle
- * - Optional primary animal photo embedding in exported Evans `.HTM` / PDF pedigrees
+ * - Optional primary animal photo embedding in exported formal `.HTM` / PDF pedigrees
  */
 
 import {
@@ -69,7 +69,7 @@ import {
   buildBlankPedigreeTemplateFileName,
   buildDefaultBreederContactLine,
   generateBlankPedigreeHtml,
-  generateEvansPedigreeHtml,
+  generateFormalPedigreeHtml,
   PedigreePrintOptions,
 } from '../../domain/syncAndExports';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
@@ -338,7 +338,7 @@ export function PedigreeLinkParentDialog(props: PedigreeLinkParentDialogProps) {
                       includeQrCode: Boolean(appBaseUrl),
                     }
                   )
-                : generateEvansPedigreeHtml(
+                : generateFormalPedigreeHtml(
                     subject,
                     mergedPrintAnimals,
                     speciesProfiles,

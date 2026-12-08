@@ -32,7 +32,7 @@ export const adminRoute = {
           navigate('prompts');
         }}
         onOpenSuggestions={() => navigate('suggestions')}
-        onOpenModules={() => navigate('modules')}
+        onOpenModules={() => navigate('hider-helper')}
         onOpenWorkflows={() => navigate('workflows')}
       />
     </DevelopmentErrorBoundary>

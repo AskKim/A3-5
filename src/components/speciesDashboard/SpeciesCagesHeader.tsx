@@ -13,6 +13,7 @@
 import type { ReactNode } from 'react';
 import { GripVertical, LayoutGrid, List, Maximize2, Plus, QrCode } from 'lucide-react';
 import type { SpeciesProfile } from '../../domain/models';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 
 export interface SpeciesCagesHeaderProps {
   speciesProfile: SpeciesProfile;
@@ -134,7 +135,7 @@ export function SpeciesCagesHeader({
           <Maximize2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span className="hidden sm:inline">Expand</span>
         </button>
-        {totalOccupants > 0 && (
+        {totalOccupants > 0 && isAppRouteEnabled('qr-codes') && (
           <button
             type="button"
             onClick={onPrintQrCards}

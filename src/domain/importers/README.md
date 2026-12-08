@@ -13,6 +13,8 @@ which column is a tattoo, how a sire link is resolved, what counts as a contradi
 | --- | --- |
 | `conflictResolver.ts` | When an import matches an animal you already have, it works out whether the two records agree and asks before overwriting. |
 | `csvColumnMapper.ts` | Lets you match the columns in a spreadsheet to the fields the app uses. |
+| `csvPedigreeImporter.ts` | The spreadsheet/JSON reader: turns wide CSV/TSV/pipe tables and generic JSON trees into records. Its own module so hiding this format drops the reader alone. |
+| `evansPedigreeImporter.ts` | The Evans `.HTM` reader: turns an Evans/ARBA chart page into records. Its own module so hiding this format drops the reader alone. |
 | `csvStarterTemplate.ts` | Generates a blank spreadsheet with the right headings, so an import has something correct to start from. |
 | `herdBossImporter.ts` | Reads the files another pedigree program exports, and turns them into records here: the platform entry and the pass order. |
 | `herdBossNormalization.ts` | The HerdBoss importer's pure vocabulary: species names, sexes, statuses, table classification and invented species profiles. |
@@ -20,9 +22,11 @@ which column is a tattoo, how a sire link is resolved, what counts as a contradi
 | `herdBossTables.ts` | The three ordered import passes that turn classified HerdBoss tables into animals, lineage, care records and photos. |
 | `importerTypes.ts` | The rules every import format has to follow. |
 | `pdfScanExtractor.ts` | The older entry point for reading a scanned pedigree, kept so existing code still works. |
+| `pedigreeImportCore.ts` | What every pedigree reader shares: the import state, species resolution, parent links, the ancestor-cell parser and the preview builder. |
+| `pedigreeImportRouting.ts` | Splits a mixed drop — including Evans `.HTM` charts inside a `.ZIP` — between the spreadsheet and Evans readers, and folds the two previews into one. |
 | `pedigreeOcrParser.ts` | Turns the text read from a paper pedigree into records, and places them in a queue for you to check. |
 | `registry.ts` | The list of import formats, so a new source can be added without touching the screens. |
-| `universalPedigreeImporter.ts` | The general-purpose importer: handles pedigree pages and spreadsheets from several other systems. |
+| `universalPedigreeImporter.ts` | The old front door for the spreadsheet and Evans importers; re-exports them for existing imports, so nothing in the app graph reaches the readers through it. |
 
 ## Rules
 

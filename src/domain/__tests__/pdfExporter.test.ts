@@ -11,7 +11,7 @@ import {
 import { buildBlankPedigreePdfBytes, buildPedigreePdfBytes } from '../pdfExporter';
 import {
   exportWorkspaceBackupJson,
-  generateEvansPedigreeHtml,
+  generateFormalPedigreeHtml,
   parseWorkspaceBackupJson,
 } from '../syncAndExports';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from './testFixtures';
@@ -40,7 +40,7 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
     expect(formatPedigreeWeight(Math.round(164 * 28.349523125), 'kg', true)).toBe('10.04');
   });
 
-  it('supports Landscape/Portrait orientation, breeder logo, and lbs.oz notation in generateEvansPedigreeHtml', () => {
+  it('supports Landscape/Portrait orientation, breeder logo, and lbs.oz notation in generateFormalPedigreeHtml', () => {
     const profiles = [makeSpeciesProfile('Rabbit')];
     const sire = makeAnimal('s1', {
       name: 'Copper King',
@@ -65,7 +65,7 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
     const logoUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
     const settings = makeSettings({ breederLogoDataUrl: logoUrl });
 
-    const portraitHtml = generateEvansPedigreeHtml(
+    const portraitHtml = generateFormalPedigreeHtml(
       kit,
       [kit, sire, dam],
       profiles,
@@ -88,7 +88,7 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
     expect(portraitHtml).toContain('10.12');
 
     // Can disable logo & use SVG-rejected safety
-    const hiddenLogoHtml = generateEvansPedigreeHtml(
+    const hiddenLogoHtml = generateFormalPedigreeHtml(
       kit,
       [kit, sire, dam],
       profiles,

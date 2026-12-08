@@ -23,8 +23,8 @@ const HideModuleHelperPage = lazyNamedRoute<
   ComponentProps<typeof import('../HideModuleHelperPage')['HideModuleHelperPage']>
 >(() => import('../HideModuleHelperPage'), 'HideModuleHelperPage', 'Hide Module Helper');
 
-export const modulesRoute = {
-  id: 'modules',
+export const hiderHelperRoute = {
+  id: 'hider-helper',
   label: 'Hide Module Helper',
   render: ({ navigate }: RouteRenderContext) => (
     <DevelopmentErrorBoundary

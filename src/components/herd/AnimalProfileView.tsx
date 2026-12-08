@@ -13,6 +13,7 @@
 import React, { Suspense } from 'react';
 import type { ComponentProps, ComponentType, Dispatch, FormEvent, LazyExoticComponent, SetStateAction } from 'react';
 import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowLeft, ArrowRightLeft, Award, CheckCircle2, Edit3, FileText, GitFork, Printer, RotateCcw, ShieldAlert, Tag } from 'lucide-react';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { lazyNamedRoute } from '../../utils/lazyRoute';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type {
@@ -605,6 +606,7 @@ export function AnimalProfileView({
             <GitFork className="w-3.5 h-3.5" aria-hidden="true" />
             Pedigree Tree
           </button>
+          {isAppRouteEnabled('cage-cards') && (
           <button
             type="button"
             onClick={() =>
@@ -617,7 +619,7 @@ export function AnimalProfileView({
                   speciesProfiles,
                   settings,
                   {
-                    includeQrCode: includeThermalCageCardQr,
+                    includeQrCode: isAppRouteEnabled('qr-codes') && includeThermalCageCardQr,
                     appBaseUrl,
                   }
                 ),
@@ -632,6 +634,7 @@ export function AnimalProfileView({
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
             Cage Card
           </button>
+          )}
           <button
             type="button"
             onClick={() => openFormalPedigreePreview(activeAnimal)}
@@ -649,7 +652,7 @@ export function AnimalProfileView({
             <Award className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             Birth Cert
           </button>
-          {isAnimalAvailableForSale(activeAnimal) && (
+          {isAppRouteEnabled('pedigree-cards') && isAnimalAvailableForSale(activeAnimal) && (
             <button
               type="button"
               onClick={() =>

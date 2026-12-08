@@ -10,15 +10,12 @@ import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { button, renderHub } from './support/hubFixture';
 
-// `p2p-sync` is switched off in the shipped build; these cases exercise the LAN transports it adds,
-// so it is forced back on here rather than the assertions being weakened.
+// `p2p-sync` and `cloud-sync` ship hidden, which leaves the shared panel out of the release; this
+// suite keeps both on to cover the panel's own behaviour.
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
-  return {
-    ...actual,
-    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
-      id === 'p2p-sync' || actual.isModuleEnabled(config, id),
-  };
+  const { withForcedEnabledModules } = await import('./support/forcedEnabledModules');
+  return { ...actual, isModuleEnabled: withForcedEnabledModules(actual.isModuleEnabled) };
 });
 
 describe('HubSyncPanel', () => {

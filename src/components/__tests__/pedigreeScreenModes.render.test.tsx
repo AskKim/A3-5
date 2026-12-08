@@ -31,6 +31,19 @@ import type { CoiAnalysis } from '../../domain/pedigreeCalculator';
 import { makeCompactSampleSnapshot, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 
+// `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
+// it back on to drive the document-mode switch it owns.
+const { FORCED_MODULES } = vi.hoisted(() => ({ FORCED_MODULES: new Set<string>(['pedigree-cards']) }));
+
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      FORCED_MODULES.has(id) || actual.isModuleEnabled(config, id),
+  };
+});
+
 vi.mock('../FounderAndHeritabilityPanel', () => ({
   FounderAndHeritabilityPanel: ({ subject }: { subject?: Animal }) => (
     <div data-testid="founder-panel-stub">{subject ? `Founder panel · ${subject.name}` : ''}</div>

@@ -19,6 +19,24 @@ import { todayDateIso } from '../../domain/models';
 import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import { FacilityPenBoard } from '../FacilityPenBoard';
 
+// Plain cards belong to the `cage-cards` framework module and QR cards to `qr-codes`; the board has
+// to keep a print action whichever of the two is hidden, so each case drives one of the sets.
+const { HIDDEN_MODULES, FORCED_MODULES } = vi.hoisted(() => ({
+  HIDDEN_MODULES: new Set<string>(),
+  FORCED_MODULES: new Set<string>(),
+}));
+
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      HIDDEN_MODULES.has(id)
+        ? false
+        : FORCED_MODULES.has(id) || actual.isModuleEnabled(config, id),
+  };
+});
+
 const TS = '2026-01-15T12:00:00.000Z';
 const TODAY = '2026-01-15';
 const speciesProfile = makeSpeciesProfile('Rabbit');
@@ -102,6 +120,8 @@ const text = () => document.body.textContent ?? '';
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  HIDDEN_MODULES.clear();
+  FORCED_MODULES.clear();
 });
 
 describe('FacilityPenBoard — filters and grouping', () => {
@@ -169,6 +189,46 @@ describe('FacilityPenBoard — filters and grouping', () => {
       expect.arrayContaining([expect.objectContaining({ name: 'Maple' })]),
       'Row A (3)'
     );
+  });
+
+  it('prints plain cage cards from the header, a row and a pen with qr-codes hidden', () => {
+    FORCED_MODULES.add('cage-cards');
+    HIDDEN_MODULES.add('qr-codes');
+    const { props } = renderBoard();
+
+    fireEvent.click(screen.getByRole('button', { name: /Print All Cage Cards/ }));
+    expect(props.onPrintCageCardsForAnimals).toHaveBeenCalledWith(
+      expect.arrayContaining([expect.objectContaining({ name: 'Willow' })]),
+      'Rabbit Facility (3)',
+      { qr: false }
+    );
+
+    const rowA = screen.getByRole('region', { name: 'Facility section Row A' });
+    fireEvent.click(within(rowA).getByRole('button', { name: /Print Row Cards \(3\)/ }));
+    expect(props.onPrintCageCardsForAnimals).toHaveBeenLastCalledWith(
+      expect.arrayContaining([expect.objectContaining({ name: 'Maple' })]),
+      'Row A (3)',
+      { qr: false }
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Print cage cards for R-1' }));
+    expect(props.onPrintCageCardsForAnimals).toHaveBeenLastCalledWith(
+      expect.arrayContaining([expect.objectContaining({ name: 'Willow' })]),
+      'R-1 (2)',
+      { qr: false }
+    );
+
+    expect(screen.queryByRole('button', { name: /Print All QR Cards/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Print Row QR Cards/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Print QR cage cards for R-1' })).toBeNull();
+  });
+
+  it('drops the plain card buttons with cage-cards and keeps the QR ones', () => {
+    renderBoard();
+    expect(screen.queryByRole('button', { name: /Print All Cage Cards/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Print Row Cards/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Print cage cards for R-1' })).toBeNull();
+    expect(screen.getByRole('button', { name: /Print All QR Cards/ })).toBeTruthy();
   });
 
   it('renders the section header occupancy and its maintenance/over-cap flags', () => {

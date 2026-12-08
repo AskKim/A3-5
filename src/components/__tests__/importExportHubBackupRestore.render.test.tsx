@@ -15,16 +15,6 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// `p2p-sync` is switched off in the shipped build; the peer-delta and folder-sync cases are its
-// surface, so it is forced back on here.
-vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
-  return {
-    ...actual,
-    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
-      id === 'p2p-sync' || actual.isModuleEnabled(config, id),
-  };
-});
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { SyncConflictSliceProvider } from '../../hooks/workspaceStore/syncConflictSlice';
@@ -52,6 +42,19 @@ import {
 } from '../../utils/webFileActions';
 import { encryptTextWithPassphrase } from '../../storage/passphraseCrypto';
 import { ImportExportHubScreen } from '../ImportExportHubScreen';
+
+// These cases drive the shared sync panel, which ships hidden with `p2p-sync` and `cloud-sync`,
+// and the binder-inclusive archive, which ships hidden with `binder-export`.
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  const { withForcedEnabledModules } = await import('./support/forcedEnabledModules');
+  const forced = withForcedEnabledModules(actual.isModuleEnabled);
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      id === 'binder-export' || forced(config, id),
+  };
+});
 
 const downloaded: {
   text: unknown[];

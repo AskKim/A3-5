@@ -10,6 +10,7 @@ import {
   BATCH_PRINT_LAYOUTS,
   getBatchPrintLayoutSpec,
 } from '../../domain/batchPrint';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { PrintPreviewBindings } from './printPreviewTypes';
 
 export type BatchPrintPanelProps = Pick<
@@ -34,6 +35,14 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
     return null;
   }
 
+  // Each card layout follows the module that owns it: the plain sheet is `cage-cards`, the QR sheet
+  // `qr-codes`. The QR path always opens with its own layout, so the picker never rests on a layout
+  // whose module is hidden.
+  const availableLayouts = BATCH_PRINT_LAYOUTS.filter((spec) => {
+    if (spec.id === 'cage_cards') return isAppRouteEnabled('cage-cards');
+    if (spec.id === 'qr_cards') return isAppRouteEnabled('qr-codes');
+    return true;
+  });
   const activeSpec = getBatchPrintLayoutSpec(batchPrintOptions.layout);
   const showCutLinesToggle =
     activeSpec.supportsCutLines &&
@@ -50,7 +59,7 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
                   aria-label="Batch print layout"
                   className="inline-flex flex-wrap items-center p-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] gap-0.5"
                 >
-                  {BATCH_PRINT_LAYOUTS.map((spec) => (
+                  {availableLayouts.map((spec) => (
                     <button
                       key={spec.id}
                       type="button"
@@ -191,7 +200,9 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
                   <span>Show Weights</span>
                 </label>
 
-                {activeSpec.supportsQrCode && (
+                {activeSpec.supportsQrCode &&
+                  batchPrintOptions.layout !== 'qr_cards' &&
+                  isAppRouteEnabled('qr-codes') && (
                   <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
                     <input
                       type="checkbox"

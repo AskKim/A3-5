@@ -61,9 +61,29 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'Local network (P2P) sync',
     terms: ['LAN sync', 'peer-to-peer'],
   },
+  'cloud-sync': {
+    label: 'Cloud folder sync',
+    terms: ['cloud folder', 'folder sync'],
+  },
   'report-dto': {
     label: 'Normalized report DTO export',
     terms: ['report DTO'],
+  },
+  'binder-export': {
+    label: 'Printable binder export',
+    terms: ['printable binder', 'binder export'],
+  },
+  'pedigree-cards': {
+    label: 'Shareable pedigree card & breeder showcase',
+    terms: ['shareable pedigree card', 'share card', 'breeder showcase', 'for-sale catalog', 'for-sale showcase'],
+  },
+  'cage-cards': {
+    label: 'Cage, hutch & pen cards',
+    terms: ['cage card', 'hutch card', 'cage tag', 'pen tag'],
+  },
+  'qr-codes': {
+    label: 'QR codes & scannable cards',
+    terms: ['QR code', 'QR card', 'scannable QR'],
   },
   reports: {
     label: 'Reports',
