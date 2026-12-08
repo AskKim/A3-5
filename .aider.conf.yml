@@ -3,5 +3,5 @@ read:
   - GEMINI.md
 auto-lint: true
 lint-cmd: npm run lint
-auto-test: true
+auto-test: false
 test-cmd: npm test
