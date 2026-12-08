@@ -886,6 +886,32 @@ if (readingMapText === undefined) {
     }
     mapRowsChecked += 1;
   }
+  // 4b-ii. The skip table's own figures: it tells a reader to budget each render by its size, and
+  // a remembered number there hides the render that grew. MODULES.md and EXTRACTION_INVENTORY.md
+  // were both stale by 2x when this check was written, so every row in that table is measured now.
+  const SKIP_TABLE_LEDGERS = ['MODULES.md', 'EXTRACTION_INVENTORY.md', 'KNOWLEDGE_BASE.md'];
+  for (const ledger of SKIP_TABLE_LEDGERS) {
+    const row = mapRows.find((line) => line.includes(`\`${ledger}\``) && /\d/.test(line));
+    if (row === undefined) {
+      problems.push(
+        `${READING_MAP} — the skip table has no row for \`${ledger}\`; a render it stops naming is a render someone opens whole`
+      );
+      continue;
+    }
+    const ledgerPath = path.join(ROOT, ledger);
+    if (!fs.existsSync(ledgerPath)) {
+      problems.push(`${READING_MAP} — the skip table names \`${ledger}\`, which is not in the tree`);
+      continue;
+    }
+    const size = fs.statSync(ledgerPath).size;
+    if (!row.includes(String(size)) && !row.includes(size.toLocaleString('en-US'))) {
+      problems.push(
+        `${READING_MAP} — the skip row for \`${ledger}\` states a byte figure that is not its measured ${size.toLocaleString('en-US')} B; re-measure with \`wc -c\``
+      );
+    }
+    mapRowsChecked += 1;
+  }
+
   const routeSum = ['AGENTS.md', 'GEMINI.md', 'prompts/master_system_prompt.md'].reduce(
     (total, file) => total + fs.statSync(path.join(ROOT, file)).size,
     0

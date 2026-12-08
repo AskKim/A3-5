@@ -869,6 +869,16 @@
       ]
     },
     {
+      "id": "2026-12-08-windowed-scrollers-keyboard-reachable",
+      "decidedOn": "2026-12-08",
+      "decision": "Every useVirtualWindow scroll container is a labelled region a keyboard can focus (role=\"region\" + tabIndex={0}), and the windowed reports table states aria-rowcount with a per-row aria-rowindex that counts the sticky header row.",
+      "why": "Rows outside the virtual window are absent from the DOM, so Tab stopped at the edge of the drawn set and a screen reader had no total; verify:a11y-keyboard keeps the contract.",
+      "level": "gated",
+      "status": "active",
+      "where": "scripts/verify-a11y-keyboard.ts",
+      "gate": "verify:a11y-keyboard"
+    },
+    {
       "id": "2026-12-08-freebuff-md-headroom-gate",
       "decidedOn": "2026-12-08",
       "decision": "`FREEBUFF.md` is held to Freebuff's 32 KiB read cap: `verify:agent-config` fails above `FREEBUFF_BUDGET_BYTES - FREEBUFF_HEADROOM_BYTES` (30,720 B), not only at 32,768 B, and its pass line prints the remaining headroom beside the `AGENTS.md` figure.",

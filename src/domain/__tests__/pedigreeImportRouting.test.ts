@@ -49,9 +49,11 @@ describe('pedigree import chart routing', () => {
   });
 
   it('leaves a table-only .ZIP to the selected reader', () => {
-    expect(
-      splitStagedChartEntries([zip('tables.zip', { 'herd.csv': TABLE })])
-    ).toBeNull();
+    const split = splitStagedChartEntries([zip('tables.zip', { 'herd.csv': TABLE })]);
+
+    expect(split.hasChartEntries).toBe(false);
+    expect(split.chartInputs).toEqual([]);
+    expect(split.tableInputs.map((input) => input.fileName)).toEqual(['tables.zip']);
   });
 
   it('keeps the chart warning in the spreadsheet reader when no chart reader is routed', () => {

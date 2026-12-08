@@ -62,6 +62,7 @@
     "pre-merge:check": "tsx scripts/pre-merge-check.ts",
     "land": "tsx scripts/land.ts",
     "verify:sweep-parity": "tsx scripts/verify-sweep-parity.ts",
+    "verify:a11y-keyboard": "tsx scripts/verify-a11y-keyboard.ts",
     "verify:a11y-targets": "tsx scripts/verify-a11y-targets.ts",
     "verify:contrast": "tsx scripts/verify-contrast.ts",
     "verify:browser-floor": "tsx scripts/verify-browser-floor.ts",
