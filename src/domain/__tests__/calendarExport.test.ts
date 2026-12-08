@@ -4,7 +4,6 @@ import {
   buildGoogleCalendarEventPayload,
   buildIcsCalendarForTasks,
   buildMultiSpeciesAgenda,
-  buildShowAppDeepLink,
   buildTaskAppDeepLink,
   formatCalendarAlarmSummary,
   formatExternalCalendarTaskSummary,
@@ -582,13 +581,11 @@ describe('calendarExport (.ics + VALARM)', () => {
       'SUMMARY:Copper Creek Fall Show [Rabbit]'
     );
     const unfolded = withoutDeadline!.icsContent.replace(/\r\n[ ]/g, '');
-    expect(unfolded).toContain(
-      `URL;VALUE=URI:${buildShowAppDeepLink('https://workspace.local/', {
-        id: 'show-1',
-        species: 'Rabbit',
-      })}`
-    );
     expect(unfolded).toContain('Location: Augusta');
+    // The app honours `taskId` at boot but has no route that opens a show, so a show event carries
+    // no URL rather than a link that would only land the reader on the dashboard.
+    expect(withoutDeadline!.icsContent).not.toContain('URL;VALUE=URI:');
+    expect(withoutDeadline!.icsContent).not.toContain('showId=');
     expect(unfolded).not.toContain('Entry Deadline:');
 
     const withDeadline = buildIcsCalendarForTasks([], undefined, 'Copper Creek', undefined, {

@@ -120,21 +120,6 @@ export function buildTaskAppDeepLink(
 }
 
 /**
- * Builds a deep link to the species dashboard where a show's record lives, shaped exactly like
- * `buildTaskAppDeepLink` (`route` + `species` + the record id).
- */
-export function buildShowAppDeepLink(
-  appBaseUrl: string | undefined,
-  show: Pick<ShowEvent, 'id' | 'species'>
-): string {
-  const cleanBase = (appBaseUrl || '').trim().split(/[?#]/)[0];
-  if (!cleanBase) return '';
-  return `${cleanBase}?route=dashboard&species=${encodeURIComponent(
-    show.species
-  )}&showId=${encodeURIComponent(show.id)}`;
-}
-
-/**
  * A due date the calendar can actually carry: the shape a form and an import both write, and a real
  * day on the calendar. `2026-13-01` and `2026-02-30` match the shape but emit `DTSTART:20261301` /
  * `DTSTART:20260230`, which a client drops without telling anyone the chore is missing.
@@ -470,7 +455,8 @@ export function buildIcsCalendarForTasks(
 
   let showEventCount = 0;
   for (const show of datedShows) {
-    const showDeepLink = buildShowAppDeepLink(context?.appBaseUrl, show);
+    // No URL on a show entry: the app has no route that opens a show, so a link here would only
+    // land the user on the dashboard. Task links keep theirs because `taskId` is honoured at boot.
     const entries: Array<{
       uid: string;
       dateIso: string;
@@ -487,7 +473,6 @@ export function buildIcsCalendarForTasks(
           show.location ? `Location: ${show.location}` : '',
           show.sanctioningBody ? `Sanctioning Body: ${show.sanctioningBody}` : '',
           show.entryDeadlineIso ? `Entry Deadline: ${show.entryDeadlineIso}` : '',
-          showDeepLink ? `Open Show in App: ${showDeepLink}` : '',
         ]
           .filter(Boolean)
           .join('\n'),
@@ -505,7 +490,6 @@ export function buildIcsCalendarForTasks(
           `Entry deadline for ${(show.name || '').trim() || 'the show'} on ${show.eventDateIso}`,
           show.location ? `Location: ${show.location}` : '',
           show.entryDeadlineIso ? `Entry Deadline: ${show.entryDeadlineIso}` : '',
-          showDeepLink ? `Open Show in App: ${showDeepLink}` : '',
         ]
           .filter(Boolean)
           .join('\n'),
@@ -522,7 +506,6 @@ export function buildIcsCalendarForTasks(
         dtEndLine,
         `SUMMARY:${escapeIcsText(entry.summary)}`,
         `DESCRIPTION:${escapeIcsText(entry.description)}`,
-        ...(showDeepLink ? [`URL;VALUE=URI:${showDeepLink}`] : []),
         `CATEGORIES:${escapeIcsText(show.species)},Show`,
         'STATUS:CONFIRMED'
       );
