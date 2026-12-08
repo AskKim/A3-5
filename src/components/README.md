@@ -98,7 +98,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `BreedingScreen.tsx` | The breeding workspace: pair selection, possible coat colours, logging. |
 | `BreedingCalendarPanel.tsx` | The offline month calendar with moon phases and the opt-in weather strip. |
 | `CalendarIntegrationModals.tsx` | Google Calendar dispatch dialogs and their offline fallback. |
-| `CalendarImportModal.tsx` | Calendar-import review: matched rows, every entry behind one checkbox, and a picker for what did not match. |
+| `CalendarImportModal.tsx` | Calendar-import review: matched rows, every entry behind one checkbox, a picker for what did not match, and an injected `onCreateBreedings` write path that creates breedings only for confirmed rows (read-only when the host supplies none). |
 | `CoatExplorerSandbox.tsx` | What-if pairing playground for coat colours. |
 | `ColoredGenotypeDisplay.tsx` | Colour-coded genotype rendering with its legend. |
 | `ColorGeneticsNotice.tsx` | The inline "this is a prediction, not a certainty" note. |
