@@ -313,7 +313,9 @@ function parseEvansHtmlEntry(
     const subSlot = occupied[0][0];
     const parsedCol0 = subSlot ? parseAncestorTextLines(subSlot.cell.textLines, 'Unknown') : null;
     const chosenMeta =
-      parsedCol0 && !parsedCol0.isUnknown ? parsedCol0 : subjectMeta;
+      parsedCol0 && !parsedCol0.isUnknown
+        ? fillSubjectMetaGaps(parsedCol0, subjectMeta)
+        : subjectMeta;
     if (!chosenMeta.isUnknown && chosenMeta.name) {
       subjectAnimal = createAnimalRecord(chosenMeta, `${entry.entryPath}-subject`);
       cellAnimals.set('0:0', subjectAnimal);
@@ -504,6 +506,29 @@ function parseEvansPedigreeFiles(
 /**
  * Evans Software / ARBA `.HTM` pedigree charts only; spreadsheets and JSON are skipped.
  */
+/**
+ * A chart splits the subject's record between the page header block and the pedigree tree's subject
+ * cell: Evans writes the name, tattoo and often the sex in the cell, but the DOB, breed or registration
+ * can appear only on the header lines above the table. The cell wins wherever it says something, and
+ * every field it leaves blank — or a sex it could not determine — is filled from the header.
+ */
+function fillSubjectMetaGaps(cell: ParsedCellMeta, header: ParsedCellMeta): ParsedCellMeta {
+  return {
+    ...cell,
+    tattoo: cell.tattoo || header.tattoo,
+    variety: cell.variety || header.variety,
+    breed: cell.breed || header.breed,
+    weightGrams: cell.weightGrams || header.weightGrams,
+    birthDateIso: cell.birthDateIso || header.birthDateIso,
+    registrationNumber: cell.registrationNumber || header.registrationNumber,
+    grandChampionNumber: cell.grandChampionNumber || header.grandChampionNumber,
+    legsCount: cell.legsCount || header.legsCount,
+    genotypeRaw: cell.genotypeRaw || header.genotypeRaw,
+    sex: cell.sex === 'Unknown' && header.sex !== 'Unknown' ? header.sex : cell.sex,
+    notes: cell.notes || header.notes,
+  };
+}
+
 export const EvansPedigreeImporter: PlatformImporter = {
   ...EVANS_IMPORTER_META,
   badge: 'Evans · ARBA · .HTM',

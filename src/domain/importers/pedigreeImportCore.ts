@@ -181,9 +181,15 @@ export function parseAncestorTextLines(
         continue;
       }
 
-      const breedMatch = tok.match(/^breed\s*:?\s*(.+)$/i);
+      // Evans writes one `Breed & Variety: New Zealand, Broken Red` line; read both halves instead of
+      // letting the whole line become the breed.
+      const breedMatch =
+        tok.match(/^breed\s*(?:&|and)\s*variety\s*:?\s*(.+)$/i) ??
+        tok.match(/^breed\s*:?\s*(.+)$/i);
       if (breedMatch && !breed) {
-        breed = sanitizeSingleLineText(breedMatch[1], 100);
+        const parts = breedMatch[1].split(/\s+-\s+|\s*,\s*/);
+        breed = sanitizeSingleLineText(parts[0].trim(), 100);
+        if (parts[1] && !variety) variety = sanitizeSingleLineText(parts[1].trim(), 100);
         continue;
       }
 
@@ -199,14 +205,16 @@ export function parseAncestorTextLines(
         continue;
       }
 
-      // Heuristic variety/color if no label and on line >= 1
+      // Heuristic variety/color if no label and on line >= 1. A `Label: value` token is not a
+      // colour word, so it must not be borrowed as the variety (`Name: Copper` was doing that).
       if (
         !variety &&
         i > 0 &&
         tok.length >= 3 &&
         tok.length <= 40 &&
         !/\d/.test(tok) &&
-        !/^(?:unknown|none)$/i.test(tok)
+        !/^(?:unknown|none)$/i.test(tok) &&
+        !/^[A-Za-z][A-Za-z .&'()/-]{0,30}:/.test(tok)
       ) {
         variety = tok;
         continue;
