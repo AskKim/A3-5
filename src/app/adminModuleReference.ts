@@ -257,7 +257,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Both directions leave together — the HerdBoss entry in the Source Platform selector and the HerdBoss Transfer Tables card. The shared importer panel is stubbed only once every importer module is hidden.',
+      'Both directions leave together — the HerdBoss entry in the Source Platform selector and the HerdBoss Transfer Tables card leave the hub, and its reader is stubbed out of the build at the next build, taking the four-table parsing files with it. The transfer-table exporter descriptor stays in the shared exporters registry, where the hub still lists it.',
   },
   'evans-importer': {
     id: 'evans-importer',

@@ -23,7 +23,9 @@ export const PLATFORM_IMPORTERS: PlatformImporter[] = [
   HerdBossImporter,
   EvansPedigreeImporter,
   UniversalPedigreeImporter,
-];
+  // A hidden module's reader is stubbed to `() => null` at build time, so an entry with no id is
+  // dropped here; otherwise `getById` would fall back to it and hand a function back as an importer.
+].filter((importer) => typeof importer.id === 'string');
 
 const DEFAULT_IMPORTER_REGISTRY = createGenericImporterRegistry(PLATFORM_IMPORTERS);
 
