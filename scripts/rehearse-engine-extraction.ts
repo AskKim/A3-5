@@ -7,20 +7,39 @@
  *
  * Engine Extraction Rehearsal (`npm run verify:extraction`).
  *
- * Copies `src/engine`, `src/features`, `src/utils`, `tsconfig.json`, and `tsconfig.engine.json`
- * into an isolated temporary directory (without `src/domain`, `src/app`, `src/storage`,
- * `src/hooks`, or `src/components`) and runs `tsc -p tsconfig.engine.json --noEmit` to prove
- * the framework layers compile standalone before any future `/engine` repo extraction.
+ * Copies `EXTRACTION_TREES` (`src/engine`, `src/features`, `src/utils`), `tsconfig.json`, and
+ * `tsconfig.engine.json` into an isolated temporary directory (without `src/domain`, `src/app`,
+ * `src/storage`, `src/hooks`, or `src/components`) and runs `tsc -p tsconfig.engine.json --noEmit`
+ * to prove the framework layers compile standalone before any future `/engine` repo extraction.
+ *
+ * What leaves is defined once, in `scripts/lib/extraction-packages.ts`, beside the packages the
+ * readiness panel charts; `tsconfig.engine.json` must mirror those trees, which is checked below.
  */
 
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { EXTRACTION_TREES } from './lib/extraction-packages';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const DIRS_TO_COPY = ['src/engine', 'src/features', 'src/utils'];
 const FILES_TO_COPY = ['tsconfig.json', 'tsconfig.engine.json'];
+
+/**
+ * The include list is the third copy of "what leaves": a tree added to `EXTRACTION_TREES` that the
+ * tsconfig never picks up would be copied and then not compiled, so fail here instead.
+ */
+const ENGINE_TSCONFIG = JSON.parse(
+  fs.readFileSync(path.join(ROOT, 'tsconfig.engine.json'), 'utf8')
+) as { include: string[] };
+
+for (const tree of EXTRACTION_TREES) {
+  if (ENGINE_TSCONFIG.include.some((entry) => entry.startsWith(tree))) continue;
+  console.error(
+    `[verify:extraction] FAIL — tsconfig.engine.json does not include ${tree}, so the rehearsal would copy it and never compile it.`
+  );
+  process.exit(1);
+}
 const FORBIDDEN_LAYER_RE = /^src\/(domain|app|storage|hooks|components)\//;
 
 /**
@@ -62,7 +81,7 @@ function foreignImportsInFile(relPath: string): string[] {
   return foreign;
 }
 
-const foreignImports = DIRS_TO_COPY.flatMap((dirRel) => {
+const foreignImports = EXTRACTION_TREES.flatMap((dirRel) => {
   const found: string[] = [];
   collectForeignImports(dirRel, found);
   return found;
@@ -92,7 +111,7 @@ function copyDirRecursive(srcDir: string, destDir: string): void {
 const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'engine-extraction-rehearsal-'));
 
 try {
-  for (const relDir of DIRS_TO_COPY) {
+  for (const relDir of EXTRACTION_TREES) {
     copyDirRecursive(path.join(ROOT, relDir), path.join(tempRoot, relDir));
   }
   for (const relFile of FILES_TO_COPY) {

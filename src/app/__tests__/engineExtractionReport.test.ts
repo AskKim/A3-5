@@ -7,45 +7,18 @@
  * rename or remove a package and the rows must follow, and a renamed npm script fails here too.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Reads the real folders rather than trusting the prose. A package is a folder holding the
- * `index.ts` barrel its alias resolves to, or a top-level `.ts` module such as `binaryEncoding.ts`;
- * what never counts is the layer's own `index.ts`, a `__tests__` folder, a folder without a barrel
- * (`render`, `viewport`) and a type contract (`featureModule.interface.ts`).
+ * "Package" and the layer list come from `scripts/lib/extraction-packages.ts`, the same file the
+ * isolated rehearsal (`npm run verify:extraction`) copies and compiles from, so the chart and the
+ * gate cannot each be counting a different set.
  */
 
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { EXTRACTION_LAYERS, packagesUnder } from '../../../scripts/lib/extraction-packages';
 import { EXTRACTION_PROOF_GATES, EXTRACTION_SURFACES } from '../engineExtractionReport';
 
 const ROOT_DIR = path.resolve(__dirname, '../../..');
-const SRC_DIR = path.join(ROOT_DIR, 'src');
-
-/** The two layers that leave, and the alias each one answers to. */
-const LAYERS = [
-  { layer: 'engine', alias: '@engine' },
-  { layer: 'features', alias: '@features' },
-] as const;
-
-/** Package names the tree carries under one layer, sorted. */
-function packagesUnder(layer: 'engine' | 'features'): string[] {
-  const directory = path.join(SRC_DIR, layer);
-  const names: string[] = [];
-
-  for (const entry of readdirSync(directory, { withFileTypes: true })) {
-    if (entry.name === '__tests__' || entry.name === 'index.ts') continue;
-
-    const barrel =
-      entry.isDirectory() && existsSync(path.join(directory, entry.name, 'index.ts'));
-    const module =
-      entry.isFile() && entry.name.endsWith('.ts') && !/\.(interface|types|d)\.ts$/.test(entry.name);
-    if (!barrel && !module) continue;
-
-    names.push(entry.name.replace(/\.ts$/, ''));
-  }
-
-  return names.sort();
-}
 
 /** Package names the panel charts under one layer, sorted. */
 function chartedUnder(alias: string): string[] {
@@ -63,18 +36,18 @@ function declaredScripts(): string[] {
 }
 
 describe('engine extraction report drift guard', () => {
-  for (const { layer, alias } of LAYERS) {
+  for (const { layer, alias } of EXTRACTION_LAYERS) {
     it(`charts every ${alias} package exactly once`, () => {
       // `toEqual` on sorted names reports a new, renamed, removed or duplicated package alike.
       expect(chartedUnder(alias), `${alias} packages and ${alias} rows must agree`).toEqual(
-        packagesUnder(layer)
+        packagesUnder(ROOT_DIR, layer)
       );
     });
   }
 
   it('keeps every row under a framework layer', () => {
     // A row outside both aliases would be invisible to the checks above, so name it here.
-    const aliases: string[] = LAYERS.map(({ alias }) => alias);
+    const aliases: string[] = EXTRACTION_LAYERS.map(({ alias }) => alias);
 
     for (const surface of EXTRACTION_SURFACES) {
       expect(aliases, `${surface.path} is not under a framework layer`).toContain(
