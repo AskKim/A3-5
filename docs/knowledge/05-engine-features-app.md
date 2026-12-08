@@ -55,7 +55,7 @@ that the normal build would hide.
 | `storage/sqliteWasmStorageAdapter.ts` | Adapter over a sql.js database image. |
 | `storage/nativeBridgeStorageAdapter.ts` | Delegates reads/writes to a native shell so WebKit cannot evict them. |
 | `storage/resilientStorageAdapter.ts` | Wraps an adapter with retry, quota recovery and fallback. |
-| `storage/opfsStream.ts`, `storage/browserProbes.ts` | OPFS streaming helpers; capability probes. |
+| `storage/opfsStream.ts`, `storage/browserProbes.ts`, `storage/trackedTransaction.ts` | OPFS streaming helpers; capability probes; tracked three-arm IndexedDB transaction runner. |
 | `storage/crossTabSync.ts`, `storage/lifecycleCoordinator.ts` | Multi-tab coordination; background-freeze pause/resume. |
 | `storage/lanWebRtcTransport.ts` | WebRTC data-channel transport for LAN sync (`CP-LAN1:` signalling). |
 | `bridge/platformBridge.interface.ts` | `IPlatformBridge`: print, files, back, storage replies, capability detection. |
@@ -75,9 +75,10 @@ Each folder is an engine with one public entry. No sibling imports, no React, no
 | `csv-exporter` | `csvExporter.ts` | RFC 4180 output with formula-injection escaping. |
 | `backup-vault` | `portableVault.ts` | Portable vault framing with SHA-256 payload verification before restore. |
 | `document-export` | `htmlPrintPackage.ts`, `printStagePresenters.ts` | Self-contained HTML print package handed to a platform print bridge; CSS scoping and failure wording. |
-| `ics-calendar` | `icsBuilder.ts` | RFC 5545 event streams including all-day entries. |
+| `ics-calendar` | `icsBuilder.ts`, `icsReader.ts` | RFC 5545 event writing (including all-day entries) and VEVENT reading with line unfolding and text unescaping. |
 | `ocr-parser` | `ocrTextPipeline.ts` | 2D line grouping and rule-based field extraction over OCR text. |
 | `reminders` | `reminderSchedule.ts` | Which reminders are due within a horizon, minus delivered ones, with snoozes pushed to their wake time. Delivery belongs to `@app/ports/reminders`. |
+| `viewport` | `zoomFocalPoint.ts` | Pure focal-point zoom projection math shared by the pedigree tree and the print preview. |
 
 #### `src/app/` — Layer 3 composition
 
@@ -140,3 +141,42 @@ sharing/printing and keeps everything else a browser or native build unchanged.
 `npm run verify:engine` (isolated typecheck), `npm run verify:extraction` (compile with no app layers
 present), `npm run verify:facades` (screens use facades), `npm run verify:readmes` (each layer README
 names its modules) and `npm run verify:dual-audience` (every module header has both halves).
+
+#### Pre-extraction boundary realities (V4 engine split)
+
+- **Boot-locked relative imports into `hooks/` and `utils/`:** `src/main.tsx` imports
+  `./utils/es2018Shims` and `src/App.tsx` imports `./hooks/useKeyboardInset`, `./utils/lazyRoute`,
+  `./utils/useAccessibleDialog` and `./utils/useAsyncSubmitLock`. Because both files are SHA-256
+  pinned in `BOOT_ENTRY_LOCK_CHECKSUMS`, moving `useKeyboardInset` to `src/utils/` or moving shared
+  React hooks into an extracted package subpath requires keeping 1-line re-export shims at those local
+  paths unless the owner explicitly unlocks and re-pins the boot files.
+- **Relative cross-boundary leaks and missing barrels:** Content and test modules still carry 21
+  relative filesystem imports (`../engine/...`, `../../engine/...`, `../features/ics-calendar/icsReader`)
+  across `src/components/`, `src/domain/`, `src/native/` and `src/storage/`, which `verify:layers`
+  allows today because they resolve to lower layers but which break as soon as `src/engine/` and
+  `src/features/` move to a package. Seven barrel/audit gaps also remain pre-split:
+  `src/engine/storage/index.ts` omits `trackedTransaction.ts`; `src/engine/codecs/index.ts` omits
+  `csvCells.ts`; `src/engine/render/` has no `index.ts` barrel and is omitted from
+  `EXTRACTABLE_CORE_FILES` / `PURE_ZERO_DOM_CORE_FILES` in `modularLayerArchitecture.test.ts`;
+  `src/engine/index.ts` omits `./render` and full `./codecs`; `src/features/ics-calendar/index.ts`
+  omits `icsReader.ts`; `src/features/viewport/` has no `index.ts` barrel; and `src/features/index.ts`
+  omits `reminders` and `viewport`.
+- **Protocol versus meaning (`2026-12-07-split-by-protocol-not-by-read-write`):** Stateless format
+  writers and protocol transports belong in the framework even when they write. The dependency-free PDF
+  1.4 writer (`src/domain/pdf/pdfDocument.ts` plus the pure ASCII/width/wrap/byte/JPEG helpers in
+  `src/domain/pdf/pdfPrimitives.ts`, leaving `GENERATION_TITLES` and `formatAncestorLabel` in `@domain`)
+  pairs with `@engine/primitives/pdfDocumentExtractor.ts` inside `@engine/render/`. Likewise,
+  `src/utils/googleCalendarClient.ts` mixes a generic browser OAuth2 PKCE + Google Calendar v3 REST
+  transport with `import.meta.env.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` (the sole `import.meta` Vite
+  coupling in `src/{engine,features,utils}`), a `'cpcal_'` state prefix and module-level session state;
+  splitting the stateless PKCE/Calendar transport into `@features/google-calendar` and keeping Pedigree
+  client-id/settings/payload wiring in `@app/pedigreeCalendarClient.ts` leaves the extracted framework
+  Vite-free.
+- **Host-to-engine contract alignment:** `FeatureLifecycleContext` (`src/features/featureModule.interface.ts`)
+  needs optional `diagnostics?: IDiagnosticSink` and `eventBus?: IEngineEventBus` slots;
+  `AppModuleRegistration` / `AppRouteDescriptor` in `@engine/primitives/appConfig.ts` must model
+  optional parent ownership (`ownerId?: string`, cycle-safe, matching `MODULE_OWNERS`) and shell routes
+  without a `moduleId` so `isRouteEnabled` matches `isRouteVisibleIn`; and byte-level file/share codecs
+  (`@engine/codecs/contentCodec.interface.ts`) stay distinct from UI importer/exporter catalog
+  descriptors (`@engine/primitives/genericRegistries.ts`).
+
