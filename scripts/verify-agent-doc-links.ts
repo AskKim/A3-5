@@ -9,16 +9,22 @@
  * a dead link on the other. On 2026-12-08 four such links were broken and nothing caught them, because
  * every gate reads text and no gate resolves a path. This one resolves every Markdown link in
  * docs/agent and in each generated primer against the folder of the file it appears in, and fails when
- * the target is not there. Run it with `npm run verify:agent-doc-links`.
+ * the target is not there. A `#section` that no heading in the target produces fails too: that link
+ * opens the file and lands nowhere. Run it with `npm run verify:agent-doc-links`.
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Agent-doc link gate (`scripts/verify-agent-doc-links.ts`). Two failure classes, both silent in a
+ * Agent-doc link gate (`scripts/verify-agent-doc-links.ts`). Three failure classes, all silent in a
  * text-only check:
  *   1. a relative link whose target does not exist from that file's own folder — the page 404s for a
  *      reader browsing GitHub, the only way the owner reads these docs on a phone;
  *   2. a site-root path (`/docs/agent/x.md`), which GitHub resolves against github.com rather than
- *      the repository, so it can never open.
+ *      the repository, so it can never open;
+ *   3. a `#fragment` that no heading in the target file produces — the page opens and lands nowhere,
+ *      so a reader looking for the renamed section never finds it. GitHub's own slug rules are
+ *      reproduced (lowercase, punctuation dropped, spaces to hyphens, and `-1`, `-2` on repeats),
+ *      plus explicit `<a id>` / `<a name>` anchors. Only Markdown targets carry headings; a fragment
+ *      on any other file is left alone, and an anchor-only link is resolved against its own file.
  * Fenced blocks and inline code spans are skipped: `@[label](path)` is written as an example, not as a
  * link, and treating it as one would fail the page that documents the syntax. External URLs, bare
  * fragments and `mailto:` are not repository paths and are not resolved.
@@ -80,34 +86,92 @@ function destination(raw: string): string {
 }
 
 /**
+ * GitHub's heading slug: markup and punctuation dropped, lowercased, spaces turned into hyphens. Two
+ * headings with the same text become `slug`, `slug-1`, `slug-2`, so a link to the second one resolves
+ * only when the suffix is there.
+ */
+function slugOf(raw: string): string {
+  const text = raw
+    .replace(/<[^>]*>/g, '')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*_~`]/g, '')
+    .replace(/\s+#+\s*$/, '')
+    .trim()
+    .toLowerCase();
+  return text.replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
+}
+
+const anchorCache = new Map<string, Set<string>>();
+
+/** Every anchor a Markdown file offers, from its headings and from explicit `<a id>`/`<a name>` tags. */
+function anchorsOf(absolute: string): Set<string> {
+  const cached = anchorCache.get(absolute);
+  if (cached !== undefined) return cached;
+  const anchors = new Set<string>();
+  const seen = new Map<string, number>();
+  let fenced = false;
+  for (const line of fs.readFileSync(absolute, 'utf8').split(/\r?\n/)) {
+    if (/^\s*(```|~~~)/.test(line)) {
+      fenced = !fenced;
+      continue;
+    }
+    if (fenced) continue;
+    for (const explicit of line.matchAll(/<a\s+(?:id|name)="([^"]+)"/g)) anchors.add(explicit[1]);
+    const heading = /^#{1,6}\s+(.*)$/.exec(line);
+    if (heading === null) continue;
+    const slug = slugOf(heading[1]);
+    if (slug === '') continue;
+    const count = seen.get(slug) ?? 0;
+    seen.set(slug, count + 1);
+    anchors.add(count === 0 ? slug : `${slug}-${count}`);
+  }
+  anchorCache.set(absolute, anchors);
+  return anchors;
+}
+
+/** A `%20`-style fragment is the same anchor; a malformed escape is kept as written and fails. */
+function decoded(fragment: string): string {
+  try {
+    return decodeURIComponent(fragment);
+  } catch {
+    // A malformed %-escape is not an anchor either: keep it as written so the lookup fails loudly.
+    return fragment;
+  }
+}
+
+/**
  * Why a destination does not open from `file`'s folder, or `null` when it does (or is not a repository
  * path at all). A directory counts as existing: these docs link folders as often as files.
  */
 function brokenReason(file: string, target: string): string | null {
-  if (target === '' || target.startsWith('#')) return null;
+  if (target === '') return null;
   if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('//')) return null;
-  if (target.startsWith('/')) {
+  const hash = target.indexOf('#');
+  const fragment = hash >= 0 ? decoded(target.slice(hash + 1)) : '';
+  let plain = (hash >= 0 ? target.slice(0, hash) : target).split('?')[0];
+  if (plain.startsWith('/')) {
     return 'site-root path — GitHub reads it from github.com, so link relative to this file';
   }
-  let plain = target.split('#')[0].split('?')[0];
-  try {
-    plain = decodeURIComponent(plain);
-  } catch {
-    // A malformed escape is not a resolvable path either; the existence check below reports it.
-  }
-  if (plain === '') return null;
-  const resolved = path.resolve(ROOT, path.dirname(file), plain);
+  plain = decoded(plain);
+  const resolved =
+    plain === '' ? path.resolve(ROOT, file) : path.resolve(ROOT, path.dirname(file), plain);
   const relative = path.relative(ROOT, resolved);
   if (relative.startsWith('..') || path.isAbsolute(relative)) {
     return `leaves the repository (${relative})`;
   }
   if (!fs.existsSync(resolved)) return `no such file (${relative})`;
+  // Only Markdown carries headings; GitHub's line anchors on source files are not headings.
+  if (fragment === '' || !resolved.endsWith('.md') || !fs.statSync(resolved).isFile()) return null;
+  if (!anchorsOf(resolved).has(fragment)) {
+    return `no heading \`#${fragment}\` in ${relative}`;
+  }
   return null;
 }
 
 const files = [...markdownUnder(DOCS_DIR), ...AGENT_PRIMERS.map((spec) => spec.path)];
 const broken: BrokenLink[] = [];
 let linkCount = 0;
+let fragmentCount = 0;
 let fileCount = 0;
 
 for (const file of files) {
@@ -119,6 +183,7 @@ for (const file of files) {
   fileCount += 1;
   for (const link of linksIn(fs.readFileSync(absolute, 'utf8'))) {
     linkCount += 1;
+    if (link.target.includes('#')) fragmentCount += 1;
     const reason = brokenReason(file, link.target);
     if (reason !== null) broken.push({ file, line: link.line, target: link.target, reason });
   }
@@ -133,5 +198,5 @@ if (broken.length > 0) {
 }
 
 console.log(
-  `[verify:agent-doc-links] PASS — ${linkCount} Markdown link(s) across ${fileCount} file(s) (${DOCS_DIR} plus ${AGENT_PRIMERS.length} generated primer(s)) resolve from the folder each is written in.`
+  `[verify:agent-doc-links] PASS — ${linkCount} Markdown link(s) across ${fileCount} file(s) (${DOCS_DIR} plus ${AGENT_PRIMERS.length} generated primer(s)) resolve from the folder each is written in, and ${fragmentCount} \`#fragment\`(s) match a heading in the file they open.`
 );
