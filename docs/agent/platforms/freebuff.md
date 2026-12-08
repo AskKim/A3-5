@@ -11,9 +11,7 @@ Freebuff (Codebuff) runs each chat in a cloud sandbox with a five-minute shell a
 
 ## 1. Verification is one verdict line, never a gate list
 
-The report is `Verified: PASS`, or `Verified: FAIL — <the one check that failed>`, and nothing else: no gate names, command lines, test counts, timings or run order, and a number only when it changes a decision. A failure is quoted by its first failing line, and a check that could not run is named as not run.
-
-The rule is `AGENTS.md` §5.3. Here it also covers a half: `npm run verify` is two commands, so each half names the half it did not run, and a green `verify:gates` is reported as exactly the half it is.
+The report is `Verified: PASS` or `Verified: FAIL — <the one check that failed>`; the rest of the rule is `prompts/master_system_prompt.md` §1 and `AGENTS.md` §5.3. What the runner adds: `npm run verify` is two commands, so each half names the half it did not run, and a green `verify:gates` is reported as exactly the half it is.
 
 ## 2. The shell is one five-minute command, with no background mode
 
