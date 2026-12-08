@@ -69,6 +69,10 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'Normalized report DTO export',
     terms: ['report DTO'],
   },
+  'binder-export': {
+    label: 'Printable binder export',
+    terms: ['printable binder', 'binder export'],
+  },
   reports: {
     label: 'Reports',
     terms: ['reports'],

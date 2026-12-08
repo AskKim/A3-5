@@ -27,7 +27,14 @@ const downloadTextFileMock = vi.fn(
 
 /** Framework modules this file flips to `hidden`; the real predicate handles every other id. */
 const { HIDDEN_MODULES, FORCED_ENABLED, DEFAULT_FORCED } = vi.hoisted(() => {
-  const DEFAULT_FORCED = ['p2p-sync', 'cloud-sync', 'herdboss', 'evans-importer', 'report-dto'] as const;
+  const DEFAULT_FORCED = [
+    'p2p-sync',
+    'cloud-sync',
+    'herdboss',
+    'evans-importer',
+    'report-dto',
+    'binder-export',
+  ] as const;
   return {
     DEFAULT_FORCED,
     HIDDEN_MODULES: new Set<string>(),

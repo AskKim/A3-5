@@ -15,6 +15,7 @@ import {
   PedigreeColorPresetId,
   PedigreeLayoutPresetId,
 } from '../../domain/pedigreePrintStyles';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { PrintPreviewBindings } from './printPreviewTypes';
 
 export type PedigreeStylePanelProps = Pick<
@@ -49,9 +50,13 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
     return null;
   }
 
+  // The shareable card is its own export module: with it hidden the modal keeps the certificate
+  // format alone, so a switch cannot leave a format button that has no module behind it.
+  const pedigreeCardsEnabled = isAppRouteEnabled('pedigree-cards');
+
   return (
           <div className="px-3 sm:px-5 py-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/75 flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs">
-            {onChangePedigreeDocMode && (
+            {onChangePedigreeDocMode && pedigreeCardsEnabled && (
               <div
                 role="group"
                 aria-label="Pedigree export format"
