@@ -43,16 +43,14 @@ Moved verbatim from `AGENTS.md`. Where this page and `AGENTS.md` disagree, `AGEN
 
 ### Landing follow-through (from §8)
 
-- **Check the landing instead of assuming it.** `git fetch origin main` and confirm the run's commit (or
-  a merge containing it) is the tip or in `origin/main`'s history, then report that SHA in the closing
-  line. A rejected push, a merge left uncommitted, or a "pushed" branch that main does not contain is
-  unlanded: merge, re-check and land it, or report the blocker — never call it done.
-- **Clean up behind the landing, in the same run.** A branch pushed only to get landed (a ruleset that
-  refuses a direct push, a pre-landing check) is deleted as soon as its commits are in `origin/main`:
-  `git push origin --delete <branch>`, or `DELETE /repos/…/git/refs/heads/<branch>`, then confirm the
-  remote no longer lists it. The run also stops the dev server it started and removes its `/tmp`
-  scratch. Never delete a branch whose commits are not on `main`, one another chat or the owner is
-  working on, or a live/release branch; when one has to stay, the closing line names it and says why.
+- **Confirming and cleaning up, with the commands:** `git fetch origin main` and report the run's SHA
+  once a commit or a merge containing it is in `origin/main`; a rejected push, a merge left uncommitted
+  or a "pushed" branch `main` does not contain is unlanded — merge, re-check, land, or report the
+  blocker. A branch pushed only to get landed (a ruleset that refuses a direct push, a pre-landing
+  check) is deleted once its commits are in `origin/main`: `git push origin --delete <branch>`, or
+  `DELETE /repos/…/git/refs/heads/<branch>`, then confirm the remote no longer lists it — never a
+  branch whose commits are not on `main`, one another chat is working on, or a live/release branch;
+  when one has to stay, the closing line names it and says why.
 
 ### Preflight launcher flags (from §1)
 
