@@ -35,6 +35,8 @@ export interface HidabilityInventory {
   readonly payloadIds: readonly string[];
   /** Ids that own at least one `MODULE_BUILD_STUBS` row. */
   readonly stubIds: readonly string[];
+  /** Ids that own at least one `MODULE_MOUNTED_PANELS` row. */
+  readonly mountedPanelIds?: readonly string[];
   /** `MODULE_SHARED_CODE`, keyed by id. */
   readonly shared: Readonly<Record<string, SharedCodeDeclaration | undefined>>;
   /** Whether a repo-relative path exists, so a `keptBy` sentence cannot go stale. */
@@ -47,10 +49,10 @@ const MIN_REASON_LENGTH = 12;
 /**
  * Every registered module with no declared way out of the build.
  *
- * A route id is covered by its screen stub; a route-less id needs a payload, a stub or a shared-code
- * entry. The other rules keep those declarations honest: a shared entry cannot be empty, cannot name
- * a file that does not exist, cannot be attached to a route (its screen already leaves), and cannot
- * name an id the registry does not hold.
+ * A route id is covered by its screen stub; a route-less id needs a payload, a stub, a mounted-panel
+ * declaration or a shared-code entry. The other rules keep those declarations honest: a shared entry
+ * cannot be empty, cannot name a file that does not exist, cannot be attached to a route (its screen
+ * already leaves), and cannot name an id the registry does not hold.
  *
  * @param inventory Registry and route data from the gate
  * @returns One human-readable gap per problem, empty when every module is hidable
@@ -60,6 +62,7 @@ export function moduleHidabilityGaps(inventory: HidabilityInventory): readonly s
   const routes = new Set(inventory.routeIds);
   const payloads = new Set(inventory.payloadIds);
   const stubs = new Set(inventory.stubIds);
+  const mountedPanels = new Set(inventory.mountedPanelIds ?? []);
   const gaps: string[] = [];
 
   for (const id of inventory.shared ? Object.keys(inventory.shared) : []) {
@@ -75,7 +78,7 @@ export function moduleHidabilityGaps(inventory: HidabilityInventory): readonly s
 
   for (const id of inventory.ids) {
     const shared = inventory.shared[id];
-    if (routes.has(id) || payloads.has(id) || stubs.has(id)) {
+    if (routes.has(id) || payloads.has(id) || stubs.has(id) || mountedPanels.has(id)) {
       if (shared === undefined) continue;
       if (shared.keptBy.length === 0) {
         gaps.push(`\`${id}\` declares shared code but names no staying importer under \`keptBy\`.`);

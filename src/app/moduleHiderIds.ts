@@ -293,6 +293,18 @@ export const MODULE_BUILD_STUBS: Readonly<
   ],
 });
 
+/**
+ * Panels a staying screen mounts that another module owns.
+ *
+ * Unlike `MODULE_BUILD_STUBS` (panels only a route-less module owns), these panels live inside a
+ * screen that stays in the build (`BreedingScreen`, `AnimalEditorModal`, `PedigreeScreen`).
+ * Hiding the owning module stubs each declared panel to `() => null` at build time and turns
+ * `isModulePanelOn(moduleId)` to `false` at runtime.
+ */
+export const MODULE_MOUNTED_PANELS: Readonly<
+  Partial<Record<AppModuleId, readonly HiddenBuildStubSpec[]>>
+> = Object.freeze({});
+
 // `MODULE_SHARED_CODE` lives in `./moduleSharedCode.ts` so its prose stays out of the boot graph.
 
 /** Shell screens that are not optional modules: home plus the settings and developer surfaces. */
@@ -374,6 +386,21 @@ export function isRouteVisibleWithHidden(
 }
 
 /**
+ * Whether a mounted panel owned by `moduleId` is active.
+ *
+ * Staying screens gate `MODULE_MOUNTED_PANELS` panels on this helper so `npm run dev` and tests
+ * match the production build, where hidden panels are stubbed to `() => null`.
+ *
+ * @param moduleId Module id that owns the mounted panel
+ * @returns `true` when the owning module is `'active'` (and any parent owner is `'active'`)
+ */
+export function isModulePanelOn(moduleId: AppModuleId): boolean {
+  const owner = MODULE_OWNERS[moduleId];
+  if (owner !== undefined && MODULE_STATUS[owner] !== 'active') return false;
+  return MODULE_STATUS[moduleId] === 'active';
+}
+
+/**
  * The `public/` payloads a build must delete, given the ids that are hidden.
  *
  * Uses the same visibility rule as the runtime gate, so a payload follows its owner's switch too: an
@@ -399,20 +426,28 @@ export function hiddenBuildPayloads(
 /**
  * The module stubs a build must apply, given the ids that are hidden.
  *
- * Same visibility rule as the payloads and the screens, so a panel follows its owner's switch too.
+ * Combines `MODULE_BUILD_STUBS` and `MODULE_MOUNTED_PANELS` under the same visibility rule, so
+ * both exclusive panels and panels mounted inside staying screens leave the build when their
+ * owner is hidden.
  *
  * @param hiddenIds Module ids whose status word is `hidden`
  * @returns Stubs to apply, in module-id order
  */
 export function hiddenBuildStubs(hiddenIds: readonly string[]): readonly HiddenBuildStub[] {
-  return Object.freeze(
-    (Object.keys(MODULE_BUILD_STUBS) as AppModuleId[]).flatMap((moduleId) => {
+  const collectFrom = (
+    table: Readonly<Partial<Record<AppModuleId, readonly HiddenBuildStubSpec[]>>>
+  ): HiddenBuildStub[] =>
+    (Object.keys(table) as AppModuleId[]).flatMap((moduleId) => {
       if (isRouteVisibleWithHidden(hiddenIds, moduleId)) return [];
-      return (MODULE_BUILD_STUBS[moduleId] ?? [])
+      return (table[moduleId] ?? [])
         .filter((stub) =>
           (stub.whenAllHidden ?? []).every((id) => !isRouteVisibleWithHidden(hiddenIds, id))
         )
         .map((stub) => ({ moduleId, ...stub }));
-    })
-  );
+    });
+
+  return Object.freeze([
+    ...collectFrom(MODULE_BUILD_STUBS),
+    ...collectFrom(MODULE_MOUNTED_PANELS),
+  ]);
 }

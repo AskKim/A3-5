@@ -26,6 +26,7 @@ import {
   FRAMEWORK_MODULE_IDS,
   MODULE_BUILD_PAYLOADS,
   MODULE_BUILD_STUBS,
+  MODULE_MOUNTED_PANELS,
 } from '../src/app/moduleHiderIds';
 import { MODULE_SHARED_CODE } from '../src/app/moduleSharedCode';
 import { auditManifest, auditProvenanceNotices, readManifest } from './hidden-payload-manifest';
@@ -39,12 +40,23 @@ const failures: string[] = [];
 const routeIds = loadRouteSources(ROOT).map((file) => file.routeId);
 const payloadIds = Object.keys(MODULE_BUILD_PAYLOADS);
 const stubIds = Object.keys(MODULE_BUILD_STUBS);
+const mountedPanelIds = Object.keys(MODULE_MOUNTED_PANELS);
 
 for (const id of stubIds) {
   for (const stub of MODULE_BUILD_STUBS[id as keyof typeof MODULE_BUILD_STUBS] ?? []) {
     if (resolveStubModule(ROOT, stub.modulePath) === null) {
       failures.push(
         `\`${id}\` declares a stub for "${stub.modulePath}", but no module is there — fix the path or delete the row.`
+      );
+    }
+  }
+}
+
+for (const id of mountedPanelIds) {
+  for (const stub of MODULE_MOUNTED_PANELS[id as keyof typeof MODULE_MOUNTED_PANELS] ?? []) {
+    if (resolveStubModule(ROOT, stub.modulePath) === null) {
+      failures.push(
+        `\`${id}\` declares a mounted panel for "${stub.modulePath}" in MODULE_MOUNTED_PANELS, but no module is there — fix the path or delete the row.`
       );
     }
   }
@@ -61,6 +73,7 @@ failures.push(
     routeIds,
     payloadIds,
     stubIds,
+    mountedPanelIds,
     shared: MODULE_SHARED_CODE,
     fileExists: (repoPath) => fs.existsSync(path.resolve(ROOT, repoPath)),
   })
@@ -76,6 +89,6 @@ const sharedCount = Object.keys(MODULE_SHARED_CODE).length;
 const payloadFileCount = Object.keys(readManifest(ROOT)?.files ?? {}).length;
 console.log(
   `[verify:module-hidability] PASS — ${ALL_IDS.length} registered modules: ${routeIds.length} screens, ` +
-    `${payloadIds.length} payload owner(s) (${payloadFileCount} vendored file(s) hashed and traced to an upstream package/version), ${stubIds.length} stub owner(s), ${sharedCount} declared shared-code module(s); ` +
+    `${payloadIds.length} payload owner(s) (${payloadFileCount} vendored file(s) hashed and traced to an upstream package/version), ${stubIds.length} stub owner(s), ${mountedPanelIds.length} MODULE_MOUNTED_PANELS owner(s), ${sharedCount} declared shared-code module(s); ` +
     `every module has a way out of the build.`
 );
