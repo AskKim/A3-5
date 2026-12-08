@@ -21,7 +21,7 @@ here replaces the rules it points at — it says which rule lives where, and wha
 
 1. `AGENTS.md` — canonical rules: layers, token discipline, status lines, landing. Loaded automatically by Codex, Freebuff and Antigravity.
 2. `prompts/master_system_prompt.md` — binding on every platform: output protocol, execution and token rules, coding invariants.
-3. `GEMINI.md` — handoff and plan protocol: the `PLANS:` line, claims, auto-handoff schema, resume/cleanup. A Freebuff session adds `FREEBUFF.md`, which `AGENTS.md` §1 points to.
+3. `GEMINI.md` — the Gemini delta: a pointer to `HANDOFF_PROTOCOL.md` plus the Gemini-only notes. A Freebuff session adds `FREEBUFF.md`, which `AGENTS.md` §1 points to.
 
 Run `npm run rules:load` once per session. It loads all three, prints the reply protocol they require,
 and writes the receipt `npm run verify:agent-config` compares against the files — a session that
@@ -38,7 +38,7 @@ table is generated too, so its byte figures cannot drift.
 | --- | --- | --- |
 | [`AGENTS.md`](../../AGENTS.md) | Canonical rules; auto-loaded (cap 24,000 B) | 21,473 |
 | [`prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md) | Binding on every platform | 13,628 |
-| [`GEMINI.md`](../../GEMINI.md) | Generated delta: handoff and plan protocol | 2,233 |
+| [`GEMINI.md`](../../GEMINI.md) | Generated delta: handoff-protocol pointer and Gemini notes | 2,240 |
 | `FREEBUFF.md` | Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded); generated delta only | 4,756 |
 | `.cursor/rules/project.mdc` | Cursor; generated delta only | 930 |
 | `CLAUDE.md` | Claude Code; generated digest + delta | 2,905 |
@@ -47,9 +47,9 @@ table is generated too, so its byte figures cannot drift.
 | `.clinerules` | Cline; generated digest + delta | 2,699 |
 | `.roorules` | Roo Code (older releases); generated digest + delta | 2,824 |
 | `.roo/rules/project.md` | Roo Code (current releases; byte-identical twin); generated digest + delta | 2,824 |
-| Aider `read:` list | Both rule files together | 23,706 |
+| Aider `read:` list | Both rule files together | 23,713 |
 
-The per-request cost of the three-file route (`AGENTS.md` + `GEMINI.md` + `prompts/master_system_prompt.md`) is **37,334 B**; `AGENTS.md` alone must stay under 24,000 B.
+The per-request cost of the three-file route (`AGENTS.md` + `GEMINI.md` + `prompts/master_system_prompt.md`) is **37,341 B**; `AGENTS.md` alone must stay under 24,000 B.
 <!-- END:AGENT_SIZES -->
 
 Every copy names `AGENTS.md` as its canonical source. When a copy and `AGENTS.md` disagree,
@@ -77,8 +77,8 @@ bundle.
 | Browser / WebView / Apple / desktop shells and bridge contracts | `AGENTS.md` §4.1, [`PLATFORM_SHELLS.md`](./PLATFORM_SHELLS.md) |
 | Token discipline, diff-first edits, ledgers | `AGENTS.md` §6 |
 | Status line and turn-end line | `AGENTS.md` §7, §8 |
-| Plan claims, hold lifetimes, handoff files | `GEMINI.md` § *Startup Check*, [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) |
-| Live branches, Pages plumbing, blocked checks | `AGENTS.md` "Branch topology…", [`LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) |
+| Plan claims, hold lifetimes, handoff files | [`HANDOFF_PROTOCOL.md`](./HANDOFF_PROTOCOL.md) § *Startup Check*, `AGENTS.md` §8, [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) |
+| Live branches, Pages plumbing, blocked checks | `AGENTS.md` §8, [`LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) § *Live hosting is off-limits* |
 | Generated files, ids and merges | [`AGENT_RULES_GENERATED_FILES.md`](../AGENT_RULES_GENERATED_FILES.md) |
 | Full-sweep procedure | [`FULL_SWEEP_RUNBOOK.md`](./FULL_SWEEP_RUNBOOK.md), mirror [`FULL_SWEEP_SKILL.md`](../FULL_SWEEP_SKILL.md) |
 | Receipts report (non-blocking) | [`RECEIPTS_SKILL.md`](../RECEIPTS_SKILL.md) (trigger in `AGENTS.md` "Receipts") |
