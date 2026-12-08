@@ -1,5 +1,4 @@
 # Pre-V4 wall-clock plan. One plan owns the whole verify:coverage budget: the isolation regex, the tiny-file merges, the parallelism knobs, the three measured slow specs, and the coverage floors the V4 extraction moves.
-held_by: c4f8dbb
 target_release: v0.1.0-alpha.3 or v0.1.0-alpha.4
 goal: Speed up `npm run verify:coverage` from ~343s (and the 275.0s wall / 259.0s file-sum measured 2026-12-08) to comfortably under the 300s (5-minute) cloud shell cap without losing assertions or lowering coverage floors, then keep the floors honest once the V4 engine extraction moves files out of the measured set.
 status:
