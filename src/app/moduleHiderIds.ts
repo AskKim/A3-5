@@ -7,7 +7,7 @@
  * of the release build — and, for a module that also owns files under `public/` for itself alone, drops
  * those files from `dist/` too (`MODULE_BUILD_PAYLOADS`). A module with no route of its own names the
  * panels only it owns in `MODULE_BUILD_STUBS`, so those leave the graph as well. Code the rest of the app shares
- * (`judgeNotebook`, `carrierGenetics`, the importers behind the hub) still ships, because boot,
+ * (`judgeNotebook`, `carrierGenetics`, the CSV importer behind the hub) still ships, because boot,
  * storage or a staying screen imports it.
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -195,7 +195,9 @@ export const MODULE_BUILD_PAYLOADS: Readonly<Partial<Record<AppModuleId, readonl
  * build time, which takes the panel's module — and anything only it imports — out of the graph.
  *
  * Paths are from the project root and may omit the extension (`.tsx`, `.ts`, `index.tsx` are tried); a
- * path that resolves to no file fails the build instead of quietly stubbing nothing. A panel shared
+ * path that resolves to no file fails the build instead of quietly stubbing nothing. The redirect
+ * works on any resolved module, so a route-less module whose reader is a whole file of its own — not
+ * a panel — names that file here too. A panel shared
  * by a family of formats carries `whenAllHidden`, so the first id switched off cannot take the
  * siblings' UI with it, and a lazily imported modal is covered too — the redirect keys on the
  * resolved path, which a dynamic `import()` shares with a static one.
@@ -207,6 +209,15 @@ export const MODULE_BUILD_STUBS: Readonly<
     {
       modulePath: 'src/components/PedigreeOcrScannerPanel',
       exportName: 'PedigreeOcrScannerPanel',
+    },
+  ],
+  // The HerdBoss reader is a file of its own, imported only by the shared importer registry, so the
+  // redirect takes the reader and everything that exists for it alone out of the graph. The shared
+  // panel stays: the CSV importer is active and keeps mounting it.
+  herdboss: [
+    {
+      modulePath: 'src/domain/importers/herdBossImporter',
+      exportName: 'HerdBossImporter',
     },
   ],
   // The importer panel is one mount for three formats; it leaves only when no importer is left, or
