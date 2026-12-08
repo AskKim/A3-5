@@ -12,6 +12,16 @@ Before reading code, answering questions, or proposing edits, load all three bin
 
 Import with no feature edits: read `prompts/master_system_prompt.md` first, then follow [`docs/agent/AI_STUDIO_FAST_BOOT.md`](docs/agent/AI_STUDIO_FAST_BOOT.md); reply only `ALIGNED` / `Ready: The Free Pedigree Project (port 3000).` / `NOW: <YYYY-MM-DD HH:MM CST|CDT>`.
 
+### AI Studio Platform Rules (lean dev repo only)
+
+Applies **ONLY when `.ai-studio-slim-meta.json` exists in the repository root** — inactive on the main repo, where that file is absent. On the lean AI Studio dev repo these two rules are mandatory:
+
+- **Protect `.ai-studio-slim-meta.json`:** NEVER delete, rename, move, or modify `.ai-studio-slim-meta.json`. The sync-back workflow depends on its `sourceSha` field to anchor true 3-way merges.
+- **Additive Commit Counter (`.ai-studio-commit-count.json`):**
+  - **Initial Load / Auto-Reset:** When the site is initially loaded in AI Studio — or if `.ai-studio-commit-count.json` does not exist at the repo root, or its recorded `sourceSha` does not match `sourceSha` inside `.ai-studio-slim-meta.json` — create (or overwrite) `.ai-studio-commit-count.json` with `{"sourceSha": "<sourceSha from .ai-studio-slim-meta.json>", "count": 0}`.
+  - **On Every Commit:** Increment `count` by `1` in `.ai-studio-commit-count.json` (creating the file first if missing, initialized from `.ai-studio-slim-meta.json` and incremented to `1`) and include `AI Studio Commit Count: <count> / 50` in your reply. That counter line is the **one explicit exception to §0's reply-only fast-boot rule**: it goes after the three fast-boot lines and adds nothing else. If `count` reaches `40` or higher, add a short warning to sync back before hitting the 50-commit clone-depth limit.
+  - Keep `.ai-studio-commit-count.json` in the repo root (it is excluded from the runtime sync-back whitelist and will not be merged into `main`).
+
 ---
 
 ## 1. System Rules Directive & Canonical References
@@ -22,7 +32,7 @@ Import with no feature edits: read `prompts/master_system_prompt.md` first, then
 - **Freebuff-Specific Rules:** the runner's own rules — one-line verify verdict, five-minute shell, sandbox reset, single Cloud browser — live in [`FREEBUFF.md`](FREEBUFF.md) beside this file; read it with the three binding documents.
 - **Pushback Is Expected (Required):** Disagree when the work warrants it — a wrong premise, a loosened gate, a hidden failure, an obvious hole. One or two sentences, the evidence, the cheaper alternative, then the owner's decision. Refraining from pushback is how the owner misses things. Directive: `prompts/master_system_prompt.md` §1.
 - **Release & Branch Context:** Alpha 2 (`0.1.0-alpha.2`) is released; Alpha 3 (`0.1.0-alpha.3`) modularity is the active line inside `ask-kim/pedigree`. Shared `@engine/*` and reusable `@features/*` code moves into a standalone `engine` only after full modularity, so it needs no second rewrite. Unrelated future apps live in separate repositories.
-- **Canonical Repository Home:** `https://github.com/AskKim/Pedigree` is the permanent home. Another repo, fork, AI Studio import, sandbox, export or foreign branch is a **development copy**: its branch name, workflow failures and missing Pages site are not facts about the home repo. Framework-split caveat: `GEMINI.md` § *Canonical Repository Home*.
+- **Canonical Repository Home:** `https://github.com/AskKim/Pedigree` is the permanent home. Another repo, fork, AI Studio import, sandbox, export or foreign branch is a **development copy**: its branch name, workflow failures and missing Pages site are not facts about the home repo. Splitting the shared framework (`@engine/*`, `@features/*`) into its own repository weakens that only in part: this app's home stays `AskKim/Pedigree`.
 - **Boot-Entry Lock Guardrail:** Boot and entry initialization files (`src/main.tsx`, `src/App.tsx`, `index.html`) are protected by SHA-256 `BOOT_ENTRY_LOCK_CHECKSUMS` in `src/domain/bootEntryLocks.ts`. Do NOT alter active boot/entry initialization unless explicitly requested and safe.
 - **Architecture & Recovery Reference:** Consult `ARCHITECTURE.md`, `android-wrapper/README.md`, `ROADMAP.md`, and `docs/decisions/decisions.json` only when relevant to code-editing tasks (skip on initial AI Studio boot).
 - **Preflight Launch, Reset & Re-arm Runbook:** `prompts/preflight/uni/pf-launcher-uni-readme.md` § *Resetting The Launcher (Agent Runbook)*. Any request to reset, re-arm, reopen a phase or start a repo fresh goes through that section's decision table, never by hand; generator and reset flags: [`docs/agent/RULE_DETAILS.md`](docs/agent/RULE_DETAILS.md).
