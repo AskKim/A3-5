@@ -5,7 +5,8 @@
  *
  * Tier A render coverage for the print preview modal's option rails and file actions: the
  * pedigree style presets, the binder and batch layout switches, workspace-logo upload, and the
- * busy / error / blocked states around download, PDF export, copy and printing.
+ * busy / error / blocked states around download, PDF export, copy and printing. The summary-copy
+ * rejection case is folded in from `printPreviewCopyFailure.render.test.tsx`, unchanged.
  */
 
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -672,5 +673,26 @@ describe('BatchPrintPanel module gates', () => {
       FORCED_MODULES.add('cage-cards');
       cleanup();
     }
+  });
+});
+
+describe('PrintPreviewModal — summary copy rejection', () => {
+  it('reports a clipboard error instead of confirming the copy', async () => {
+    mocks.copyTextWithFallback.mockRejectedValue(new Error('Clipboard permission denied'));
+    render(<ModalHarness modalProps={{ plainTextSummary: 'Willow — 2.5 lb' }} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Copy Text/ }));
+
+    expect(await screen.findByText('Could Not Copy Summary')).toBeTruthy();
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toContain('Clipboard permission denied');
+    expect(alert.textContent).toContain('Use Download .HTM or Print / Save PDF instead.');
+    expect(screen.queryByText('Copied Summary')).toBeNull();
+    expect(logDiagnosticEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        level: 'warn',
+        message: 'Could not copy print preview summary: Clipboard permission denied',
+      })
+    );
   });
 });
