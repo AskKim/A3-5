@@ -382,7 +382,7 @@ export function FacilityPenBoard({
             </select>
           )}
 
-          {allOccupiedAnimals.length > 0 && isAppRouteEnabled('cage-cards') && (
+          {allOccupiedAnimals.length > 0 && isAppRouteEnabled('qr-codes') && (
             <button
               type="button"
               onClick={() =>
@@ -552,7 +552,7 @@ export function FacilityPenBoard({
                     </span>
                   )}
                 </div>
-                {sec.occupantAnimals.length > 0 && isAppRouteEnabled('cage-cards') && (
+                {sec.occupantAnimals.length > 0 && isAppRouteEnabled('qr-codes') && (
                   <button
                     type="button"
                     onClick={() =>

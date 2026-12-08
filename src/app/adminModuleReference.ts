@@ -296,12 +296,12 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     id: 'cage-cards',
     title: 'Cage, hutch & pen cards',
     summary:
-      'The 4×2 thermal cage card, hutch card and pen name tag, the 8-up cage-card sheet with cut guides, and the QR cards printed from the animal page, facility board and species hub.',
+      'The 4×2 thermal cage card, hutch card and pen name tag, and the 8-up cage-card sheet with cut guides.',
     suite: 'src/domain/__tests__/batchPrint.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The animal page loses Cage Card, the facility board and species hub lose their QR card buttons, and batch print loses its Cage Cards layout and QR toggle; the pedigree layouts and the shared card builders stay.',
+      'The animal page loses Cage Card and batch print loses its Cage Cards layout; the pedigree layouts and the shared card builders stay. The QR card buttons belong to `qr-codes`, not to this module.',
   },
   'binder-export': {
     id: 'binder-export',
@@ -519,6 +519,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideEffect: 'launcher',
     hideNote:
       'No route: a print modal gated on the species dashboard hub block. Nothing is stubbed — the print modal and the binder generator are shared with screens that stay, which `MODULE_SHARED_CODE` records.',
+  },
+  'qr-codes': {
+    id: 'qr-codes',
+    title: 'QR codes & scannable cards',
+    summary:
+      'The offline QR payload and its printed home: the QR card buttons on the species hub and facility board, the batch-print QR toggle, and the QR block on a thermal cage card.',
+    suite: 'src/domain/__tests__/qrCode.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'No route: the QR buttons leave the species hub and facility board, batch print loses its QR toggle, and a cage card prints without its QR block; the cards themselves, the QR codec and the deep-link payload stay.',
   },
   'youth-4h-books': {
     id: 'youth-4h-books',

@@ -81,6 +81,10 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'Cage, hutch & pen cards',
     terms: ['cage card', 'hutch card', 'cage tag', 'pen tag'],
   },
+  'qr-codes': {
+    label: 'QR codes & scannable cards',
+    terms: ['QR code', 'QR card', 'scannable QR'],
+  },
   reports: {
     label: 'Reports',
     terms: ['reports'],

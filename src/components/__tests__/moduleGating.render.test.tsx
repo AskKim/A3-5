@@ -417,6 +417,7 @@ const SHELL_ROUTE_IDS = ['home', 'settings', 'development', 'prompts', 'suggesti
 const NON_ROUTE_MODULE_IDS = [
   'healthReference',
   'binder',
+  'qr-codes',
   'youth-4h-books',
   'youth-ffa-books',
 ];

@@ -51,6 +51,7 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   'pedigree-print': ['importExport', 'pedigree', 'herd'],
   'pedigree-cards': ['importExport', 'pedigree'],
   'cage-cards': ['herd', 'dashboard'],
+  'qr-codes': ['herd', 'dashboard'],
   'binder-export': ['importExport', 'binder'],
   'report-dto': ['importExport', 'reports'],
   'backup-vault': ['importExport'],

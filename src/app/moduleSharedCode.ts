@@ -116,6 +116,11 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
         'Every export format is one descriptor in the shared exporters registry rendered by the hub’s exporter section.',
       keptBy: ['src/domain/exporters/registry.ts', 'src/components/importExport/ExportersSection.tsx'],
     },
+    'qr-codes': {
+      reason:
+        'The QR matrix and the animal deep-link payload are rendered inside the cage-card, pedigree and binder documents, so the QR launchers leave while the shared codec and payload stay.',
+      keptBy: ['src/domain/batchPrint.ts', 'src/domain/syncAndExports/thermalCageCard.ts'],
+    },
     'cage-cards': {
       reason:
         'The cage, hutch and pen card builders are the batch-print and print-preview document code the pedigree sheets also use, so the cards leave through their launchers while the builders stay.',
