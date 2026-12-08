@@ -63,6 +63,8 @@ import type { HerdScreenStore } from './herdScreenStoreProps';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { AnimalProfileView } from './herd/AnimalProfileView';
 import { HerdBulkActionBar } from './herd/HerdBulkActionBar';
+import { isModulePanelOn } from '../app/moduleHiderIds';
+import { ModuleOwned } from './ModuleOwned';
 import { HerdCarrierFilter } from './herd/HerdCarrierFilter';
 import { HerdListCard } from './herd/HerdListCard';
 import { HerdOverlays } from './herd/HerdOverlays';
@@ -662,7 +664,9 @@ export function HerdScreen({
     [speciesProfile.name]
   );
 
-  const hasCarrierFilter = carrierFilterMode !== 'all' || carrierTraitQuery.trim().length > 0;
+  const hasCarrierFilter =
+    isModulePanelOn('genetics') &&
+    (carrierFilterMode !== 'all' || carrierTraitQuery.trim().length > 0);
 
   const fullCarrierAnalysisById = useMemo(
     () => buildFullCarrierAnalysisById(animals, herdById, hasCarrierFilter),
@@ -1260,16 +1264,18 @@ export function HerdScreen({
           </div>
 
           {/* Carrier Trait Screening & Finder Strip */}
-          <HerdCarrierFilter
-            {...{
-            carrierFilterMode,
-            setCarrierFilterMode,
-            carrierTraitQuery,
-            setCarrierTraitQuery,
-            carrierSuggestions,
-            filteredAnimals,
-            }}
-          />
+          <ModuleOwned moduleId="genetics" label="Herd Carrier Filter">
+            <HerdCarrierFilter
+              {...{
+              carrierFilterMode,
+              setCarrierFilterMode,
+              carrierTraitQuery,
+              setCarrierTraitQuery,
+              carrierSuggestions,
+              filteredAnimals,
+              }}
+            />
+          </ModuleOwned>
 
           {/* Multi-Select Bulk Action Bar */}
           <HerdBulkActionBar
