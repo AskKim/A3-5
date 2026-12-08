@@ -104,6 +104,29 @@ describe('CalendarImportModal', () => {
     expect(screen.queryByRole('button', { name: /Create .* pairing/ })).toBeNull();
   });
 
+  it('reviews fetched account entries through the same matcher as an .ics file', () => {
+    render(
+      <CalendarImportModal
+        open
+        onClose={vi.fn()}
+        speciesProfiles={profiles}
+        animals={animals}
+        settings={settings}
+        initialEvents={[
+          {
+            id: 'g-1',
+            summary: 'RAB - bred Copper Creek Buck x Daisy',
+            dateIso: '2026-12-05',
+            allDay: true,
+          },
+        ]}
+      />
+    );
+    expect(document.body.textContent).toContain('1 matched');
+    expect(document.body.textContent).toContain('Copper Creek Buck');
+    expect(document.body.textContent).toContain('Google Calendar');
+  });
+
   it('hands only confirmed rows to the host write path, with the event date', async () => {
     const onCreateBreedings = vi.fn(async (_rows: CalendarImportApplyRow[]) => 1);
     render(

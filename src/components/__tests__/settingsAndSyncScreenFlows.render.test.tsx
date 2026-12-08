@@ -26,7 +26,7 @@ import { DEFAULT_CALENDAR_SYNC_SETTINGS, type WorkspaceSnapshot } from '../../do
 import type { StorageProtectionStatus } from '../../app/ports/storageProtection';
 import { resetCloudQuotaCircuitBreaker } from '../../domain/cloudAppFolderSync';
 import type { CloudSyncClientState } from '../../app/ports/cloudAppFolderSync';
-import type { GoogleCalendarEventSummary } from '../../utils/googleCalendarClient';
+import type { GoogleCalendarEventSummary } from '@app/pedigreeCalendarClient';
 
 const googleState = vi.hoisted(() => ({
   token: null as string | null,
@@ -93,13 +93,9 @@ vi.mock('../../app/ports/imageOptimizer', () => ({
   getImageOptimizerPort: () => ({ optimizeImageFile: optimizerState.optimizeImageFile }),
 }));
 
-vi.mock('../../app/pedigreeCalendarClient', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../app/pedigreeCalendarClient')>()),
+vi.mock('@app/pedigreeCalendarClient', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@app/pedigreeCalendarClient')>()),
   hasShippedGoogleCalendarClientId: () => false,
-}));
-
-vi.mock('../../utils/googleCalendarClient', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../utils/googleCalendarClient')>()),
   getGoogleCalendarAccessToken: () => googleState.token,
   setGoogleCalendarAccessToken: googleState.setToken,
   fetchUpcomingGoogleCalendarEvents: googleState.fetchEvents,
@@ -671,6 +667,41 @@ describe('SettingsAndSyncScreen calendar connection', () => {
     await waitFor(() => expect(onRefreshGoogleCalendars).toHaveBeenCalledTimes(1));
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     await waitFor(() => expect(onDisconnectGoogleCalendar).toHaveBeenCalledTimes(1));
+  });
+
+  it('reviews the fetched Google entries in the calendar-import dialog', async () => {
+    googleState.token = 'ya29.live';
+    googleState.fetchEvents.mockResolvedValue([
+      {
+        id: 'evt-1',
+        summary: 'Palpation check',
+        startIso: '2026-12-04T09:30:00Z',
+        allDay: false,
+      } as GoogleCalendarEventSummary,
+    ]);
+    const snapshot = snapshotWith();
+    renderScreen({
+      snapshot: {
+        ...snapshot,
+        settings: {
+          ...snapshot.settings,
+          calendarSync: { ...DEFAULT_CALENDAR_SYNC_SETTINGS, deliveryMode: 'google_calendar' as const },
+        },
+      },
+      googleAuthConnected: true,
+    });
+    openSection('Calendar & Alarms');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fetch next 14 days' }));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Review these entries/ })).toBeTruthy()
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Review these entries/ }));
+    const dialog = screen.getByRole('dialog', { name: 'Import from a calendar file' });
+    // The fetched entry arrives as a review row; unmatched rows stay behind the checkbox.
+    expect(dialog.textContent).toContain('1 entry in Google Calendar · 0 matched');
+    fireEvent.click(screen.getByLabelText(/Show every calendar entry/));
+    expect(dialog.textContent).toContain('Palpation check');
   });
 
   it('writes the picked Google calendar id and name', () => {
