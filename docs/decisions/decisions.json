@@ -944,7 +944,7 @@
     {
       "id": "2026-12-08-reading-map-skip-table-render",
       "decidedOn": "2026-12-08",
-      "decision": "`regen:agent-config` re-measures the reading map's skip-table figures for `MODULES.md`, `EXTRACTION_INVENTORY.md` and `KNOWLEDGE_BASE.md` from the files on disk in the same pass that rewrites its byte table, so a landing merge that rebuilds those renders cannot leave the map stale; `verify:agent-config` still fails a hand-edited figure.",
+      "decision": "`regen:agent-config` re-measures every reading map skip-table figure it can resolve — `MODULES.md`, `EXTRACTION_INVENTORY.md` and `KNOWLEDGE_BASE.md` today, and any ledger added or page re-pointed later — from the render it holds or the file on disk, in the same pass that rewrites its byte table, so a landing merge that rebuilds those renders cannot leave the map stale; `verify:agent-config` still fails a hand-edited figure.",
       "why": "Every landing kept failing `verify:agent-config` on stale skip rows: `post-git-merge.sh` rebuilds the three ledgers, while their byte figures in `docs/agent/AGENT_READING_MAP.md` were hand-maintained, so each merge created work the gates then refused — three land attempts in one run died this way. Rendering the figures from the measured files makes the hook's own rebuild keep the map true.",
       "level": "gated",
       "status": "active",
@@ -956,7 +956,28 @@
           "requiredSubstrings": [
             "export const SKIP_TABLE_LEDGERS",
             "export function rewriteSkipRows",
-            "measuredSize(root, files, ledger)"
+            "measuredSize(root, files, rel)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2026-12-08-findings-page-sizes-rendered",
+      "decidedOn": "2026-12-08",
+      "decision": "`regen:agent-config` re-measures every current file size on `docs/agent/PLATFORM_RULES_FINDINGS.md` — both size tables, the ten-primer and path-scoped totals, the master-prompt and route sentences, and the sentences that quote `AGENTS.md`'s size — while the restructure record and the platform measurements stay the dated evidence they are. A sentence whose wording no longer holds its figure makes the render fail instead of leaving a stale number.",
+      "why": "The page described every one of its fourteen instruction files with a hand-kept byte count and every one had gone stale: it claimed 50,057 B of primers when the tree held 49,078, and quoted a 39,533 B three-file route that measured 37,370, so an audit reading it for context cost would have budgeted the wrong number. The generated primers themselves carry no measurements, and the platform caps are constants; this was the only live size table left outside the reading map.",
+      "level": "gated",
+      "status": "active",
+      "where": "scripts/regen-agent-config.ts",
+      "gate": "verify:agent-config",
+      "invariants": [
+        {
+          "filePath": "scripts/regen-agent-config.ts",
+          "requiredSubstrings": [
+            "export const FINDINGS_PATH",
+            "export const FINDINGS_SCOPED",
+            "export function rewriteFindingsSizes",
+            "rewriteFindingsSizes(findings, root, files)"
           ]
         }
       ]

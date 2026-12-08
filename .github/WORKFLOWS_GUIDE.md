@@ -32,7 +32,7 @@ Where to add keys in GitHub's website (never paste tokens or passwords into code
 
 ---
 
-## Quick Overview of All 16 Workflows
+## Quick Overview of All 17 Workflows
 
 | Workflow Name (in GitHub Actions) | File | When It Runs | What It Does in Plain English |
 | --- | --- | --- | --- |
@@ -49,6 +49,7 @@ Where to add keys in GitHub's website (never paste tokens or passwords into code
 | **AI Studio (1/2) — Build & Push Lean Dev Repo** | `ai-studio-1-launch-dev-repo.yml` | **Manual only** | Strips tests/docs/wrappers (<1,000 files), verifies TypeScript + build, and pushes a slim copy for AI Studio (`dry_run: true` default). |
 | **AI Studio (2/2) — Sync Dev Repo Changes Back (PR)** | `ai-studio-2-sync-back-pr.yml` | **Manual only** | Pulls code edits from your AI Studio dev repo back into a Pull Request while keeping tests, docs, and wrappers safe. |
 | **Repository Operations** | `repo-ops.yml` | Weekly (Sundays 02:00 UTC), or manual | Checks live site uptime (auto-detected Pages URL), doc links, build reproducibility, image sizes, expired artifacts, and security advisories. |
+| **CodeQL** | `codeql.yml` | Automatic on pushes & PRs, weekly (Mondays 05:00 UTC), or manual | Reads the workflow files, the React app and the Android wrapper for security problems and lists them on the **Security** tab (Advanced setup, so GitHub's Default setup stays off). |
 | **Security & Dependency Hygiene Audit** | `security-audit.yml` | Weekly (Mondays 06:00 UTC), dependency edits, or manual | Checks no keys/`.env` files were committed, verifies Android wrapper dependency policy, and runs `npm audit`. |
 | **Export Codebase to Markdown** | `export_repo_to_md.yml` | **Manual only** | Splits code & docs into `<= 100 KB` Markdown parts and saves two flat ZIPs in Artifacts (commits via PR only if you check `commit_to_repo`). |
 | **Extract Android Wrapper** | `unzip.yml` | **Manual only** | Previews (`dry_run: true`) or safely unpacks an uploaded `.zip` file into a folder (default `android-wrapper/`) and opens a PR on `main`. |

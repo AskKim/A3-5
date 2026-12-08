@@ -8,6 +8,7 @@ import {
   getSpeciesVarietyPresets,
   inferHiddenAlleles,
   parseGenotypeString,
+  parseGenotypeStringWithUnmatchedTokens,
   setLocusInGenotypeString,
   simulatePairingGenetics,
 } from '../geneticsEngine';
@@ -43,6 +44,20 @@ describe('geneticsEngine — genotype parsing, allele inference & Punnett simula
       parseGenotypeString('Bb Enen', 'Rabbit')
     );
     expect(parseGenotypeString('B／b', 'Rabbit')).toEqual(parseGenotypeString('Bb', 'Rabbit'));
+  });
+
+  it('reports tokens that name no locus instead of inventing L<n> loci', () => {
+    const outcome = parseGenotypeStringWithUnmatchedTokens('Bb Qq En/en xyz', 'Rabbit');
+    expect(outcome.pairs.map((p) => p.locus)).toEqual(['B', 'En']);
+    expect(outcome.unmatchedTokens).toEqual(['Qq', 'xyz']);
+    expect(parseGenotypeString('Bb Qq', 'Rabbit').map((p) => p.locus)).toEqual(['B']);
+    expect(outcome.pairs.some((p) => p.locus.startsWith('L'))).toBe(false);
+
+    // A fully recognised genotype reports nothing, and custom species stay out of the engine.
+    expect(parseGenotypeStringWithUnmatchedTokens('Bb Enen', 'Rabbit').unmatchedTokens).toEqual([]);
+    expect(parseGenotypeStringWithUnmatchedTokens('Aa Bb', 'Heritage Duck').unmatchedTokens).toEqual(
+      []
+    );
   });
 
   it('normalizes leading blanks (_a -> a_) during parsing and inference', () => {

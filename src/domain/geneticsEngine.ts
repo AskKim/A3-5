@@ -38,6 +38,8 @@ export {
   formatGenotypeArray,
   setLocusInGenotypeString,
   parseGenotypeString,
+  parseGenotypeStringWithUnmatchedTokens,
+  type GenotypeParseOutcome,
 } from './genetics/genotypeParsing';
 
 export {

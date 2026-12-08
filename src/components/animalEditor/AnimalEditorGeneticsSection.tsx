@@ -19,6 +19,7 @@ import {
 import {
   buildPresetGenotypeWithConfirmations,
   getGeneticsSpecForSpecies,
+  parseGenotypeStringWithUnmatchedTokens,
   setLocusInGenotypeString,
   VarietyPresetDefinition,
 } from '../../domain/geneticsEngine';
@@ -227,6 +228,26 @@ export const AnimalEditorGeneticsSection: React.FC<AnimalEditorGeneticsSectionPr
       </button>
     )}
   </div>
+
+  {speciesGeneticsSpec &&
+    (() => {
+      const { unmatchedTokens } = parseGenotypeStringWithUnmatchedTokens(
+        genotypeRaw,
+        speciesProfile.name
+      );
+      if (unmatchedTokens.length === 0) return null;
+      return (
+        <p
+          role="status"
+          className="text-[11px] leading-snug px-2.5 py-1.5 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)]"
+        >
+          Not matched to a {speciesProfile.name} locus:{' '}
+          <code className="font-mono">{unmatchedTokens.join(', ')}</code> — kept in the
+          genotype text, ignored by the genetics engine. Check the spelling, or set it in the
+          Locus Builder.
+        </p>
+      );
+    })()}
 
   {speciesGeneticsSpec && showLocusBuilder && (
     <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
