@@ -11,7 +11,7 @@ How an agent starts a run (the `PLANS:` line), writes and resumes a handoff file
 
 ## Startup Check: Incomplete Plan / Work Notice
 
-Whenever project rules are loaded for a coding task (§7 lists the rounds that drop the whole status block) — emit this status **at most once per response**, in §7's opener order right after `ALIGNED`, never at the end; the `NOW:` clock line is the real current Central USA date and time and closes the reply (§7):
+Whenever project rules are loaded for a coding task ([§7](../../AGENTS.md#7-chat-title-status-line-required) lists the rounds that drop the whole status block) — emit this status **at most once per response**, in §7's opener order right after `ALIGNED`, never at the end; the `NOW:` clock line is the real current Central USA date and time and closes the reply ([§7](../../AGENTS.md#7-chat-title-status-line-required)):
 
 - Check `docs/plans/` (excluding `suggestions-backlog.md`) for `handoff-*.yaml`, `plan-*.yaml`, `handoff.yaml`, or an active `*.md` plan with `[WIP]`/`[TODO]`, then emit one line copied from `npm run verify:plans -- --mine <label>`, stripping its `[verify:plans] ` prefix:
   `PLANS: mine=<topic|none> held=<n> open=<n>` — 45 characters or fewer, no paths, no extensions, no goal text.
@@ -24,8 +24,8 @@ Whenever project rules are loaded for a coding task (§7 lists the rounds that d
   `--parent handoff-<parent>`, `touch` the child on later runs, and release the pair only with
   `--with-children`; `verify:plans` fails a child whose parent is not live under the same label.
   [`docs/agent/PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md).
-- **Sync at each block boundary.** `npm run handoff:sync` before a handoff's first step and after each top-level block; what each check enforces and how a block ends: `AGENTS.md` §8.
-- **Landing Authority, then the next claim.** Policy, guardrails and the `npm run land` recipe are `AGENTS.md` §8; the train and its quarantine: [`LANDING_WINDOW.md`](./LANDING_WINDOW.md). Before claiming a new handoff, fetch `main` and confirm the previous run's work is in it (a merge commit counts); when it is not — an unpushed branch or a pending queue item — finish that landing first.
+- **Sync at each block boundary.** `npm run handoff:sync` before a handoff's first step and after each top-level block; what each check enforces and how a block ends: [`AGENTS.md` §8](../../AGENTS.md#8-turn-end-handoff-line-required).
+- **Landing Authority, then the next claim.** Policy, guardrails and the `npm run land` recipe are [`AGENTS.md` §8](../../AGENTS.md#8-turn-end-handoff-line-required); the train and its quarantine: [`LANDING_WINDOW.md`](./LANDING_WINDOW.md). Before claiming a new handoff, fetch `main` and confirm the previous run's work is in it (a merge commit counts); when it is not — an unpushed branch or a pending queue item — finish that landing first.
 - Example, this chat's own plan still open: `PLANS: mine=<topic> held=<n> open=<n>` / … / `Landed: <sha> on main` / `Need from you: continue — next slice: <row>.`
 
 ## Auto-Handoff for Complex Features & "Write and Build a Handoff"
