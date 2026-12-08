@@ -9,7 +9,7 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
-import { Archive, CheckCircle2, Database, Loader2, Lock, Upload } from 'lucide-react';
+import { Archive, CalendarDays, CheckCircle2, Database, Loader2, Lock, Upload } from 'lucide-react';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import { EncryptedPayloadEnvelope } from '../../domain/encryptedExport';
@@ -55,12 +55,15 @@ export interface HubImportsPanelProps {
   deviceCapability?: DeviceCapabilityController;
   onApplyPlatformImport: ( preview: PlatformImportPreview, optimizedPhotos?: AnimalPhoto[], conflictSelections?: ConflictSelectionMap ) => Promise<void>;
   snapshot: WorkspaceSnapshot;
+  /** Opens the calendar review dialog; it writes nothing until the keeper confirms a row. */
+  onOpenCalendarImport: () => void;
 }
 
 export function HubImportsPanel({
   activeSpeciesName,
   deviceCapability,
   onApplyPlatformImport,
+  onOpenCalendarImport,
   snapshot,
   activeDeviceTier,
   activeTierPolicy,
@@ -595,6 +598,30 @@ export function HubImportsPanel({
       )}
     </div>
     )}
+
+    {/* Part 2C: Calendar File Import */}
+    <div className="space-y-3">
+      <div className="px-1 space-y-0.5">
+        <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-sage)]">
+          2C · Calendar File Import
+        </div>
+        <h3 className="font-display text-lg font-semibold">
+          Match chores from your breeding calendar
+        </h3>
+        <p className="text-xs text-[var(--workspace-muted)] leading-relaxed">
+          Read an <span className="font-mono">.ICS</span> file, see which entries became pairings the
+          app recognised, and fix the ones it could not place. The review writes nothing on its own.
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={onOpenCalendarImport}
+        className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1.5"
+      >
+        <CalendarDays className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+        <span>Review a Calendar (.ICS) File</span>
+      </button>
+    </div>
   </section>
 )}
 

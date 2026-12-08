@@ -947,8 +947,9 @@ if (readingMapText === undefined) {
     problems.push(`${READING_MAP} — ${problem}`);
   }
   // A row the map stops carrying is invisible to the check above, so the renders the map budgets
-  // today must still be named: dropping a row is how a reader ends up opening the file whole.
-  for (const ledger of SKIP_TABLE_LEDGERS) {
+  // today must still be named: dropping a row is how a reader ends up opening the file whole. The
+  // render writes the row when it can measure the file, so this only speaks if it is still missing.
+  for (const { path: ledger } of SKIP_TABLE_LEDGERS) {
     if (!skipRows.some((row) => row.path === ledger)) {
       problems.push(
         `${READING_MAP} — the skip table has no row for \`${ledger}\`; a render it stops naming is a render someone opens whole`

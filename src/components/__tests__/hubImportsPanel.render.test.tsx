@@ -85,6 +85,15 @@ describe('HubImportsPanel', () => {
     expect(screen.getAllByText(/Animals to add|Merge impact|Replace impact/i).length).toBeGreaterThan(0);
   });
 
+  it('opens the calendar review beside the native imports, writing nothing', () => {
+    renderHub({ section: 'imports' });
+    fireEvent.click(button(/Review a Calendar \(\.ICS\) File/));
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(screen.getByText(/Import from a calendar file/)).toBeTruthy();
+    // No writer was injected, so the dialog offers no apply button at all.
+    expect(screen.queryByText(/^Create \d+ pairing/)).toBeNull();
+  });
+
   it('stays out of the way when another section is active', () => {
     const { container } = renderHub({ section: 'backup' });
     expect(container.querySelector('#hub-section-imports')).toBeNull();
