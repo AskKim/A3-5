@@ -84,8 +84,9 @@ HIGH: none — the three run-11 HIGHs are closed and each is now gated (see DELT
 SCOPE: 24 files read | 17 matrix rows (10 root, 4 scoped, 1 config, 1 digest, 1 gate) | 18 cited commands resolved | 3 route docs re-measured | 4 generated ledgers measured not opened | gate exit 0
 
 ## Unresolved
-- `docs/agent/AGENT_READING_MAP.md` lines 32–33 still say "carrier" — owner action: two words, "primer".
-- `docs/agent/CORE_DIGEST.md` 2,228 B, 72 B from its headroom warning — owner action: trim one bullet before the next rule edit.
+None — both rows this run opened were closed the same day, without dropping a rule:
+- `docs/agent/AGENT_READING_MAP.md` lines 32–33 said "carrier" — now "primer", `grep -c carrier` = 0 across the surface.
+- `docs/agent/CORE_DIGEST.md` 2,228 B, 72 B from its 2,300 B headroom line — now 2,173 B, 327 B under the 2,500 B cap (127 B clear of the band), all 23 invariant needles and both word-for-word bullets intact.
 
 ## Files Changed
 `prompts/preflight/uni/reports/agent-optimization-audit.md`
