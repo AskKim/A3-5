@@ -471,6 +471,9 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
           animals: snapshot.animals,
           breedings: snapshot.breedings,
           speciesProfiles: snapshot.speciesProfiles,
+          shows: scopedSpecies
+            ? snapshot.shows.filter((s) => isSameSpecies(s.species, scopedSpecies))
+            : snapshot.shows,
           appBaseUrl,
         }
       );
