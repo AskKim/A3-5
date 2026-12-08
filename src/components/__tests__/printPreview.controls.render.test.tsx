@@ -40,7 +40,7 @@ import { BatchPrintPanel } from '../print-preview/BatchPrintPanel';
 // `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
 // it back on to drive the format button it owns.
 const { FORCED_MODULES, HIDDEN_MODULES } = vi.hoisted(() => ({
-  FORCED_MODULES: new Set<string>(['pedigree-cards']),
+  FORCED_MODULES: new Set<string>(['pedigree-cards', 'cage-cards']),
   HIDDEN_MODULES: new Set<string>(),
 }));
 
@@ -649,6 +649,28 @@ describe('BatchPrintPanel module gates', () => {
       expect(screen.queryByLabelText('QR Profile Codes')).toBeNull();
     } finally {
       HIDDEN_MODULES.delete('qr-codes');
+    }
+  });
+
+  it('opens the QR sheet with cage-cards hidden, with no QR toggle to turn it off', () => {
+    FORCED_MODULES.delete('cage-cards');
+    try {
+      render(
+        <BatchPrintPanel
+          batchAnimalCount={2}
+          batchPageCount={1}
+          batchPhotoHydrating={false}
+          batchPrintOptions={{ ...DEFAULT_BATCH, layout: 'qr_cards', includeQrCodes: true }}
+          onChangeBatchPrintOptions={vi.fn()}
+        />
+      );
+      const qrSheet = screen.getByRole('button', { name: 'QR Cards (8-Up)' });
+      expect(qrSheet.getAttribute('aria-pressed')).toBe('true');
+      expect(screen.queryByRole('button', { name: 'Cage Cards (8-Up)' })).toBeNull();
+      expect(screen.queryByLabelText('QR Profile Codes')).toBeNull();
+    } finally {
+      FORCED_MODULES.add('cage-cards');
+      cleanup();
     }
   });
 });

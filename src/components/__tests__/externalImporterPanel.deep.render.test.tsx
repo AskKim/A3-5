@@ -859,3 +859,34 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
     ).toBe('compact');
   });
 });
+
+describe('ExternalImporterPanel Evans chart routing', () => {
+  const chartFile = () =>
+    new File(['<html><body><p>Name: Copper</p></body></html>'], 'copper.htm', {
+      type: 'text/html',
+    });
+
+  it('hands an Evans .HTM chart dropped here to the Evans reader when that module ships', async () => {
+    const { container } = renderPanel({
+      availablePlatformIds: ['universal-pedigree', 'evans-pedigree'],
+    });
+
+    stageFiles(container, [chartFile()]);
+
+    await waitFor(() => expect(parseExternalImportMock).toHaveBeenCalled());
+    expect(parseExternalImportMock.mock.calls.map((call) => call[0])).toEqual([
+      'evans-pedigree',
+    ]);
+  });
+
+  it('keeps the chart in the spreadsheet reader when the Evans module is hidden', async () => {
+    const { container } = renderPanel({ availablePlatformIds: ['universal-pedigree'] });
+
+    stageFiles(container, [chartFile()]);
+
+    await waitFor(() => expect(parseExternalImportMock).toHaveBeenCalled());
+    expect(parseExternalImportMock.mock.calls.map((call) => call[0])).toEqual([
+      'universal-pedigree',
+    ]);
+  });
+});

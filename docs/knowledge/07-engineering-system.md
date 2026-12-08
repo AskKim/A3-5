@@ -46,7 +46,22 @@ jsdom + `fake-indexeddb`. Coverage is enforced by `verify:coverage` with per-are
 commands (`coverage:domain|components|storage|hooks|engine`) measure one area and enforce no floor, so
 they are a diagnostic, never a substitute. A change to the SQLite split, a restore path, the store
 contract or an engine should add or update a test in the matching folder; the component suites render
-real components with only ports mocked.
+real components with only ports mocked. For the V4 framework split, note four gate couplings: (1)
+`tsconfig.engine.json` currently inherits `"types": ["vite/client", "vite-plugin-pwa/client"]` and
+`"jsx": "react-jsx"` from `tsconfig.json` while `rehearse-engine-extraction.ts` symlinks root
+`node_modules` and skips `__tests__`, so standalone `@engine/*` + `@features/*` compilation must tighten
+to `"types": []`; (2) pure framework tests still sit in content folders
+(`src/domain/__tests__/binaryEncoding.test.ts`, `src/components/__tests__/printPreviewHelpers.test.ts`)
+and `vitest.config.ts`'s `'src/engine/**'` floor (85/75/90/88) relies on indirect coverage from
+`src/domain/__tests__/` and `src/storage/__tests__/`; (3) thirteen scripts plus `decisions.json`
+`invariants[].filePath` hardcode `src/{engine,features,utils}` paths (`audit-layers.ts`,
+`rehearse-engine-extraction.ts`, `list-modules.ts`, `verify-inventory.ts`, `verify-readmes.ts`,
+`verify-contrast.ts`, `verify-memory-budget.ts`, `verify-browser-floor.ts` — which regex-reads warning
+floors directly out of `deviceCapabilityProfile.ts` — `verify-android.ts`, `lib/module-cycles.ts`,
+`verify-a11y-targets.ts`, `verify-reflow.ts` and `knowledge-base.ts`); and (4) `verify:knowledge-base`
+and `verify:licence` run on every slice, so any commit adding a package (such as
+`@sqlite.org/sqlite-wasm` or `es-check`) must update `DEPENDENCY_PURPOSE`, `THIRD_PARTY_NOTICES.md` and
+`npm run knowledge:write` in that same commit.
 
 **The conventions that are gated.**
 

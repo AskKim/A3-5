@@ -301,7 +301,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The animal page loses Cage Card and batch print loses its Cage Cards layout; the pedigree layouts and the shared card builders stay. The QR card buttons belong to `qr-codes`, not to this module.',
+      'The animal page loses Cage Card, the facility pen board loses its plain card buttons, and batch print loses its Cage Cards layout; the pedigree layouts and the shared card builders stay. The QR card buttons belong to `qr-codes`, not to this module, and keep printing with QR codes still inside them.',
   },
   'binder-export': {
     id: 'binder-export',
@@ -529,7 +529,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'No route: the QR buttons leave the species hub and facility board, batch print loses its QR toggle, and a cage card prints without its QR block; the cards themselves, the QR codec and the deep-link payload stay.',
+      'No route: the QR buttons leave the species hub and facility board, batch print loses its QR toggle and its QR Cards (8-Up) layout, and a cage card prints without its QR block; the cards themselves, the QR codec and the deep-link payload stay.',
   },
   'youth-4h-books': {
     id: 'youth-4h-books',

@@ -17,10 +17,11 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-// `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
-// it back on to drive the For-Sale catalog the herd toolbar owns.
+// `pedigree-cards` (share card & breeder showcase) and `cage-cards` (the animal page's Cage Card) are
+// off in the shipped build, so this suite forces both back on to drive their herd launchers; the gate
+// case below hides cage-cards again to prove the button goes with it.
 const { FORCED_MODULES, HIDDEN_MODULES } = vi.hoisted(() => ({
-  FORCED_MODULES: new Set<string>(['pedigree-cards']),
+  FORCED_MODULES: new Set<string>(['pedigree-cards', 'cage-cards']),
   HIDDEN_MODULES: new Set<string>(),
 }));
 

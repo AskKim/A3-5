@@ -122,7 +122,7 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   'csv-exporter': 'active',
   'pedigree-print': 'active',
   'pedigree-cards': 'hidden',
-  'cage-cards': 'active',
+  'cage-cards': 'hidden',
   'binder-export': 'hidden',
   'report-dto': 'hidden',
   'backup-vault': 'active',
@@ -270,6 +270,14 @@ export const MODULE_BUILD_STUBS: Readonly<
     {
       modulePath: 'src/components/CalendarIntegrationModals',
       exportName: 'CalendarSyncConfirmModal',
+    },
+  ],
+  // The binder option bar is mounted by the shared print preview, so its own id takes the bar while
+  // the binder HTML generator stays for the screens and the archive that print it.
+  binder: [
+    {
+      modulePath: 'src/components/print-preview/BinderOptionsPanel',
+      exportName: 'BinderOptionsPanel',
     },
   ],
   // The sync workspace is one panel for both transports, so it leaves only once peer delta and
