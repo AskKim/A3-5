@@ -33,6 +33,39 @@ describe('verify-a11y-keyboard overflow containers', () => {
     expect(overflowContainerProblems([{ file: 'B.tsx', text }])).toEqual([]);
   });
 
+  it('fails a focusable scroll box with no accessible name', () => {
+    const text = [
+      '<div tabIndex={0} className="max-h-64 overflow-y-auto">',
+      '  <p>Only text here.</p>',
+      '</div>',
+    ].join('\n');
+    expect(overflowContainerProblems([{ file: 'A2.tsx', text }])).toEqual([
+      'A2.tsx:1: focusable scroll container has no accessible name — add aria-label or aria-labelledby',
+    ]);
+  });
+
+  it('accepts a focusable box named by aria-labelledby', () => {
+    const text = [
+      '<div',
+      '  tabIndex={0}',
+      '  aria-labelledby="events-heading"',
+      '  className="max-h-64 overflow-y-auto"',
+      '>',
+      '  <p>Only text here.</p>',
+      '</div>',
+    ].join('\n');
+    expect(overflowContainerProblems([{ file: 'B2.tsx', text }])).toEqual([]);
+  });
+
+  it('treats an explicit tabIndex={undefined} as not focusable', () => {
+    const text = [
+      '<DialogShell tabIndex={undefined} className="kb-sheet-90vh overflow-y-auto">',
+      '  <button type="button">Close</button>',
+      '</DialogShell>',
+    ].join('\n');
+    expect(overflowContainerProblems([{ file: 'B3.tsx', text }])).toEqual([]);
+  });
+
   it('accepts a box holding a focusable control', () => {
     const text = [
       '<div className="overflow-x-auto">',

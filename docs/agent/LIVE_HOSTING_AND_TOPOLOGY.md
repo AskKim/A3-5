@@ -80,7 +80,7 @@ Treat every live surface as shared production, in any repo, branch or dev copy:
   one (`git push --tags`), or press **Release PWA & Android Bundle → Run workflow** yourself — not
   even when a plan row or handoff describes the tag as the next step. An agent's last step is the
   gate row on the landed tip plus the `Need from you:` line — its commits reach `main` under
-  `AGENTS.md` §8 Landing Authority before that row runs. The tag and the release workflow are the
+  [`AGENTS.md` §8](../../AGENTS.md#8-turn-end-handoff-line-required) Landing Authority before that row runs. The tag and the release workflow are the
   owner's, run personally through procedures of their own.
 - **Development branches are unrestricted.** Normal development continues here, the improvement
   registry included — no feature or refactor is off limits merely because a live copy predates it.

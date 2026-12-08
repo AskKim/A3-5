@@ -37,6 +37,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Runs modular reusable checks on Pull Requests (or manually) to audit PWA bundle size, licenses, actionlint, protected paths, and backup round-trip tests.',
   },
   {
+    file: '.github/workflows/codeql.yml',
+    name: 'CodeQL',
+    group: 'Checks & guardrails',
+    humans: 'Checks the workflow files, the React PWA and the Android wrapper for security problems on every save and once a week, and reports what it finds on the repository\'s Security tab.',
+  },
+  {
     file: '.github/workflows/preflight.yml',
     name: 'Preflight CI',
     group: 'Checks & guardrails',

@@ -111,11 +111,11 @@ dispatches the real `.github/workflows/build-android-apk.yml` build and reports 
 
 ### Phase 2 — Repo & Git environment
 
-Inventory, CI parity, dependencies, code size, hygiene markers and build output — the row-by-row table lives in [`docs/agent/FULL_SWEEP_PHASES.md`](./FULL_SWEEP_PHASES.md) § Phase 2.
+Inventory, CI parity, dependencies, code size, hygiene markers and build output — the row-by-row table lives in [`FULL_SWEEP_PHASES.md` § Phase 2](./FULL_SWEEP_PHASES.md#phase-2--repo--git-environment).
 
 ### Phase 3 — Agent environment
 
-Serve the app, inspect the real render (not a screenshot), take the accessibility baseline from the live DOM, measure runtime depth, and publish the report artifact — numbered steps in [`docs/agent/FULL_SWEEP_PHASES.md`](./FULL_SWEEP_PHASES.md) § Phase 3.
+Serve the app, inspect the real render (not a screenshot), take the accessibility baseline from the live DOM, measure runtime depth, and publish the report artifact — numbered steps in [`FULL_SWEEP_PHASES.md` § Phase 3](./FULL_SWEEP_PHASES.md#phase-3--agent-environment).
 
 ### Report contract
 
@@ -129,7 +129,7 @@ Then state plainly what could not run and why, and the environment state left be
 **Hard stop, always in force.** A branch that serves real people is shared production in any repo,
 branch or dev copy; the lock itself — live branches, hosting plumbing, Bun/`workflow_dispatch`-only
 Pages, an explicit request before any change, and owner-only tags — is
-[`docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) § *Live hosting is
-off-limits* plus `AGENTS.md` §8. Sweep-specific: nothing there is live until the owner republishes
+[`LIVE_HOSTING_AND_TOPOLOGY.md` § *Live hosting is
+off-limits*](./LIVE_HOSTING_AND_TOPOLOGY.md#live-hosting-is-off-limits-unless-the-request-says-otherwise-owner-decision) plus [`AGENTS.md` §8](../../AGENTS.md#8-turn-end-handoff-line-required). Sweep-specific: nothing there is live until the owner republishes
 the live branch, so a sweep reports it **intentionally behind**, never as drift to repair — its
 topology table, sweep consequences and blocked-check remedy format included.
