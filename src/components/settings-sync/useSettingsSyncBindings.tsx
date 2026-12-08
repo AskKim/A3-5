@@ -99,7 +99,7 @@ import { PEDIGREE_APP_CONFIG } from '@app/ModuleHider';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 import { hasShippedGoogleCalendarClientId } from '../../app/pedigreeCalendarClient';
-import { CalendarImportModal } from '../CalendarImportModal';
+import { CalendarImportModal, type CalendarImportApplyRow } from '../CalendarImportModal';
 import {
   normalizeCalendarImportSettings,
   normalizeSpeciesCalendarCode,
@@ -156,6 +156,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   onDeleteSpecies,
   onDownloadTimestampedSpeciesBackup,
   onExportTasksToCalendar,
+  writeCalendarBreeding,
   googleAuthConnected = false,
   googleUserEmail = null,
   googleCalendars = [],
@@ -186,6 +187,28 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   // Calendar output is one module: hiding `ics-calendar` removes the integration & alarms subunit,
   // its jump link, the hand-off button and the cloud-side surfaces that only feed it.
   const calendarModuleEnabled = isAppRouteEnabled('ics-calendar');
+  // The calendar review hands only the keeper's confirmed rows here, and each one goes through the
+  // store's own cascade: the calendar entry's date is the bred date, the species profile's gestation
+  // sets the due date, and a store refusal is not counted as created.
+  const createCalendarBreedings = writeCalendarBreeding
+    ? async (rows: CalendarImportApplyRow[]): Promise<number> => {
+        let created = 0;
+        for (const row of rows) {
+          const ok = await writeCalendarBreeding({
+            sire: row.sire,
+            dam: row.dam,
+            bredDateIso: row.bredDateIso,
+            status: 'Bred',
+            serviceFeeCents: 0,
+            serviceFeeDirection: 'none',
+            notes: `Imported from the calendar (${row.speciesName})`,
+            autoScheduleChores: true,
+          });
+          if (ok) created += 1;
+        }
+        return created;
+      }
+    : undefined;
   const cloudFoldersEnabled = isAppRouteEnabled('cloud-sync');
   const peerSyncModuleEnabled = isAppRouteEnabled('p2p-sync');
   const selectedAlarmOffsets = normalizeCalendarAlarmList(
@@ -705,6 +728,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     onDeleteSpecies,
     onDownloadTimestampedSpeciesBackup,
     onExportTasksToCalendar,
+    onCreateCalendarBreedings: createCalendarBreedings,
     googleAuthConnected,
     googleUserEmail,
     googleCalendars,

@@ -133,8 +133,8 @@
     {
       "id": "2026-12-04-agents-md-cap-and-generated-carriers",
       "decidedOn": "2026-12-04",
-      "decision": "AGENTS.md is canonical and capped at 24,000 B, every other platform rule file is generated from docs/agent/ by npm run regen:agent-config, and that same render measures the reading map's MODULES.md, EXTRACTION_INVENTORY.md and KNOWLEDGE_BASE.md skip-row byte figures from the files themselves.",
-      "why": "A rule file past the cap is read by nobody, hand-edited copies drift from the canonical text, and a hand-kept byte figure goes stale on every merge that rebuilds a ledger — three landings in a row were quarantined that way on 2026-12-08.",
+      "decision": "AGENTS.md is canonical and capped at 24,000 B, every other platform rule file is generated from docs/agent/ by npm run regen:agent-config, that same render measures the reading map's MODULES.md, EXTRACTION_INVENTORY.md and KNOWLEDGE_BASE.md skip-row byte figures from the files themselves, and verify:agent-config fails if scripts/post-git-merge.sh stops invoking `knowledge:write` or `regen:agent-config`.",
+      "why": "A rule file past the cap is read by nobody, hand-edited copies drift from the canonical text, and a hand-kept byte figure goes stale on every merge that rebuilds a ledger — three landings in a row were quarantined that way on 2026-12-08. The hook is the only thing that runs those renders after a merge, so losing a call there would matter just as much and had no gate at all.",
       "level": "gated",
       "status": "active",
       "where": "docs/agent/AGENT_READING_MAP.md",
