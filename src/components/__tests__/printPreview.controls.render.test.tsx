@@ -346,7 +346,7 @@ describe('PrintPreviewModal option rails', () => {
     ) as HTMLInputElement;
     fireEvent.click(genotypeToggle);
     expect(genotypeToggle.checked).toBe(true);
-    expect(screen.getAllByRole('note').length).toBeGreaterThan(0);
+    expect(screen.queryByRole('note')).toBeNull();
 
     fireEvent.click(within(toolbar).getByLabelText('Breeder Signature Footer'));
     expect(

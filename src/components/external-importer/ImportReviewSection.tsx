@@ -31,6 +31,7 @@ import {
 import {
   ImageCompressionNotice,
 } from '../ImageCompressionNotice';
+import { ModuleOwned } from '../ModuleOwned';
 import type {
   ExternalImporterBindings,
 } from './useExternalImporterBindings';
@@ -464,7 +465,9 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                                 <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[var(--workspace-muted)]">
                                   <span>{item.label}</span>
                                   {(item.field === 'genotypeRaw' || item.field === 'rufusLevel') && (
-                                    <ColorGeneticsNotice compact />
+                                    <ModuleOwned moduleId="genetics" label="Coat Genetics Notice">
+                                      <ColorGeneticsNotice compact />
+                                    </ModuleOwned>
                                   )}
                                 </div>
 
