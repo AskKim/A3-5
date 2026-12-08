@@ -22,8 +22,8 @@
  * `relink` resolves every embedded link against the source folder and re-expresses it against the
  * primer's. Source pages link correctly on GitHub, primers link correctly where they are read.
  * It also rewrites the byte table between `<!-- BEGIN:AGENT_SIZES -->` and `<!-- END:AGENT_SIZES -->`
- * in `docs/agent/AGENT_READING_MAP.md`, re-measures every skip-table figure that page carries and
- * writes the row a listed ledger lacks,
+ * in `docs/agent/AGENT_READING_MAP.md`, re-measures every skip-table figure that page carries, writes
+ * the row a listed ledger lacks and drops the stale row a renamed one leaves,
  * re-measures every file size in `docs/agent/PLATFORM_RULES_FINDINGS.md` (its two tables, the totals
  * and the route sentences, writing the row for a scoped rule file the page lacks), and fails when
  * `AGENTS.md` exceeds 24,000 B, the core digest enters the
@@ -273,10 +273,10 @@ function measuredSize(root: string, files: Map<string, string>, rel: string): nu
  * (`files`) or, for a file this run does not write, from disk — so a ledger added to the table later,
  * or a page renamed and re-pointed, is measured by the same pass instead of going stale until a gate
  * refuses the next landing. A ledger in `SKIP_TABLE_LEDGERS` with no row gets one written, measured,
- * with that spec's advice as its last cell, so adding or renaming a ledger stays a one-edit change;
- * a ledger that is neither rendered nor on disk — like any other row naming such a path — is left
- * alone, so no invented figure hides the broken pointer and `verify:agent-config` still names it.
- * A sizes-table row such as
+ * with that spec's advice as its last cell, so adding a ledger stays a one-edit change; a skip row
+ * whose path is neither rendered nor on disk is dropped, so renaming one there takes its old row
+ * with it instead of leaving a pointer at a file that no longer exists. Every row that still
+ * resolves is kept exactly as it was. A sizes-table row such as
  * `| \`FREEBUFF.md\` | Freebuff delta only | 7,279 |` has prose in the figure's column, so it never
  * matches and its own render keeps ownership of that table.
  */
@@ -294,6 +294,17 @@ export function rewriteSkipRows(
       if (row === null) return line;
       const bytes = measuredSize(root, files, row.path);
       return bytes === undefined ? line : rewriteSkipTableRow(line, bytes);
+    })
+    .join('\n');
+
+  // A skip row whose file is neither on disk nor in this pass's renders is a stale pointer — the old
+  // row of a ledger renamed in `SKIP_TABLE_LEDGERS` is exactly that. Drop it, so the rename is one
+  // edit; a row whose path still resolves is left exactly as it was.
+  text = text
+    .split('\n')
+    .filter((line) => {
+      const row = parseSkipTableRow(line);
+      return row === null || measuredSize(root, files, row.path) !== undefined;
     })
     .join('\n');
 
