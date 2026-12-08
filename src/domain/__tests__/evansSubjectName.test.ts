@@ -2,8 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * The Evans reader's subject-name extraction, against realistic chart pages: the page `<title>`
- * must never be stitched onto the `Name:` line.
+ * The Evans reader's subject extraction, against realistic chart pages: the page `<title>` must
+ * never be stitched onto the `Name:` line, and a subject cell must not shadow the header block.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -72,6 +72,23 @@ describe('Evans reader subject name', () => {
     expect(preview.animals[0]?.name).toBe('Copper');
     expect(preview.animals[0]?.tattoo).toBe('CP-1');
     expect(preview.animals[0]?.sex).toBe('Female');
+  });
+
+  it("fills the subject cell's blank fields from the header block", () => {
+    // Evans writes the DOB, breed and sex on the header lines above the tree and leaves them out of
+    // the cell often enough that the cell alone must not be treated as the whole record.
+    const preview = parse(
+      EVANS_CHART.replace('<td rowspan="4" valign="top">Name: Copper<br>Ear Tag: CP-1<br>Sex: Doe<br>DOB: 03/15/2024</td>', '<td rowspan="4" valign="top">Name: Copper<br>Ear Tag: CP-1</td>'),
+      'copper-header-dob.htm'
+    );
+
+    const subject = preview.animals.find((animal) => animal.tattoo === 'CP-1');
+    expect(subject).toBeDefined();
+    expect(subject?.name).toBe('Copper');
+    expect(subject?.birthDateIso).toBe('2024-03-15');
+    expect(subject?.breed).toBe('New Zealand');
+    expect(subject?.variety).toBe('Broken Red');
+    expect(subject?.sex).toBe('Female');
   });
 
   it('still falls back to the title name when the chart names no subject', () => {
