@@ -50,6 +50,7 @@ const RELEASE_WORKFLOWS = new Set([
 const CHECK_WORKFLOWS = new Set([
   'ci.yml',
   'ci-reusable.yml',
+  'codeql.yml',
   'guardrails.yml',
   'preflight.yml',
   'security-audit.yml',

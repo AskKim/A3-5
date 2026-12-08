@@ -15,9 +15,9 @@
  * - `ModuleMaintenanceSection` supplies the working half: the live `MODULE_STATUS` list with the
  *   active/hidden filters, the Show Module Badges toggle and the copyable block the owner pastes
  *   over `src/app/moduleHiderIds.ts` to flip one word.
- * - `EngineExtractionSection` supplies the framework half: the areas of `@engine/*` and
- *   `@features/*` this repo carries, the module switch that takes each one off, and that switch's
- *   live `MODULE_STATUS` word, read straight through `@app/engineExtractionReport`.
+ * - `EngineExtractionSection` supplies the readiness report: which packages are meant to leave with
+ *   the reusable engine, which modules stay, and the gates that decide it. It answers what hiding
+ *   cannot — hiding changes what ships, not where a package lives.
  *
  * Both are read-only with respect to records. The page never writes; the switch is still one word
  * in `moduleHiderIds.ts`, reviewed as code at release.
@@ -30,10 +30,10 @@
  * This file deliberately does not duplicate either child's markup, copy or headings — that was the
  * redundancy being removed.
  *
- * Each half is a disclosure the keeper can fold away, and they are independent: closing the chart
- * leaves the switch list open, so two can be compared side by side, or one can be parked while
- * another is worked. All of them start **closed**, so the headers are visible at once and the page
- * reads as several things that can be opened — nothing is remembered across visits.
+ * Each half is its own disclosure and the four are independent: closing the chart leaves the switch
+ * list open, so two can be compared side by side, or one parked while another is worked. All start
+ * **closed**, so the four headings are visible at once and the page reads as four things that can be
+ * opened — nothing is remembered across visits.
  */
 
 import { ArrowLeft, ChevronDown, Layers } from 'lucide-react';
@@ -105,8 +105,8 @@ export function HideModuleHelperPage({ onBackToAdmin }: { onBackToAdmin?: () => 
           </div>
           <p className="text-xs text-[var(--workspace-muted)] max-w-2xl leading-relaxed">
             Everything in this build about turning modules off: the chart of what hiding each module
-            actually removes, the live list with the switch you edit, tracked one-off UI item
-            switches, and how each area of the reusable framework would leave this app.
+            actually removes, the live list with the switch you edit, and tracked one-off UI item
+            switches — plus what is ready to leave with the engine.
           </p>
         </div>
         <a
@@ -185,7 +185,7 @@ export function HideModuleHelperPage({ onBackToAdmin }: { onBackToAdmin?: () => 
           label="Engine extraction readiness"
         />
         <p className="text-[11px] font-mono text-[var(--workspace-muted)] px-1">
-          Source: src/app/engineExtractionReport.ts (FRAMEWORK_AREAS + MODULE_STATUS)
+          Source: src/app/engineExtractionReport.ts (@engine &amp; @features surfaces)
         </p>
         <div id="engine-extraction-body" hidden={!extractionOpen}>
           <EngineExtractionSection />

@@ -185,7 +185,12 @@ export function UiItemSwitchesSection({
               : 'Clipboard unavailable here — select and copy the block below by hand.'}
           </p>
         )}
-        <pre className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 font-mono text-[11px] leading-relaxed text-[var(--workspace-ink)] overflow-x-auto">
+        <pre
+          role="region"
+          tabIndex={0}
+          aria-label="UI_ITEM_SWITCHES snippet, scrolls sideways"
+          className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 font-mono text-[11px] leading-relaxed text-[var(--workspace-ink)] overflow-x-auto"
+        >
           <code>{snippet}</code>
         </pre>
       </div>

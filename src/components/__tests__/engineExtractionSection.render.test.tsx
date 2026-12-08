@@ -3,141 +3,127 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * The Engine extraction readiness disclosure is read-only reference, so the suite checks the three
- * things that would make it wrong or worse than read-only: the rows must be the framework inventory
- * joined to the live switch word, the section must offer no control that could write, and the page
- * must ship it folded like its three siblings.
- *
- * It also checks the page admits what is judgement: the folder-to-switch match is editorial, so the
- * column header and the caveat above the table have to say so, and the guard fails if they go.
+ * The Engine extraction readiness panel is the one part of the Hide Module Helper page that reports
+ * instead of switching, so the suite checks exactly that: it folds away as the page's fourth
+ * disclosure, it renders the report module's own rows rather than a copy of them, and it offers no
+ * control and no write — nothing to press, copy or flip.
  */
 
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EngineExtractionSection } from '../EngineExtractionSection';
 import { HideModuleHelperPage } from '../HideModuleHelperPage';
 import {
-  AREA_READINESS_LABELS,
-  AREA_SWITCH_MAPPING_NOTE,
-  buildEngineExtractionRows,
-  FRAMEWORK_AREAS,
+  describeEngineExtraction,
+  EXTRACTION_PROOF_GATES,
+  EXTRACTION_SURFACES,
   summarizeEngineExtraction,
 } from '../../app/engineExtractionReport';
-import { MODULE_STATUS } from '../../app/moduleHiderIds';
 
 afterEach(cleanup);
 
-function renderSection() {
-  render(<EngineExtractionSection />);
-}
-
-function table() {
-  return screen.getByRole('table', {
-    name: /Engine extraction readiness: framework areas and the module switch this chart matches/i,
-  });
-}
+const PANEL_TABLE = /packages meant to leave this app/i;
+const PANEL_LABEL = 'Engine extraction readiness';
 
 describe('EngineExtractionSection', () => {
-  it('charts every framework area with its layer and switch state', () => {
-    renderSection();
+  it('folds away as the helper page\'s fourth disclosure, closed until asked', () => {
+    render(<HideModuleHelperPage />);
 
-    const chart = table();
-    const rowHeaders = within(chart).getAllByRole('rowheader');
-    expect(rowHeaders.length).toBe(FRAMEWORK_AREAS.length);
+    const toggle = screen.getByRole('button', { name: PANEL_LABEL });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('aria-controls')).toBe('engine-extraction-body');
+    expect(screen.queryByRole('table', { name: PANEL_TABLE })).toBeNull();
 
-    for (const area of FRAMEWORK_AREAS) {
-      const header = rowHeaders.find(
-        (cell) => cell.querySelector('.font-mono')?.textContent === `${area.layer}/${area.id}`
-      );
-      expect(header, `no row for ${area.layer}/${area.id}`).toBeTruthy();
-    }
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('table', { name: PANEL_TABLE })).toBeTruthy();
 
-    // The always-on rows say so in words, so the empty switch column cannot read as a bug.
-    expect(within(chart).getAllByText(/No matched module — always ships/).length).toBe(
-      FRAMEWORK_AREAS.filter((area) => area.switchModules.length === 0).length
+    // Opening the report leaves the three switch surfaces alone: it is a fourth thing, not a mode.
+    expect(
+      screen.getByRole('button', { name: 'Module reference' }).getAttribute('aria-expanded')
+    ).toBe('false');
+    expect(
+      screen.getByRole('button', { name: 'The switch' }).getAttribute('aria-expanded')
+    ).toBe('false');
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByRole('table', { name: PANEL_TABLE })).toBeNull();
+  });
+
+  it('renders every surface the report names, in its order, with its proving gate', () => {
+    render(<EngineExtractionSection />);
+
+    const table = screen.getByRole('table', { name: PANEL_TABLE });
+    const rowHeaders = within(table).getAllByRole('rowheader');
+    expect(rowHeaders.map((row) => row.textContent)).toEqual(
+      EXTRACTION_SURFACES.map((surface) => surface.path)
     );
-    // A switchable area prints the module id and its live word, not a hardcoded claim.
-    const syncRow = rowHeaders
-      .find((cell) => cell.querySelector('.font-mono')?.textContent === 'engine/sync')
-      ?.closest('tr') as HTMLElement;
-    expect(within(syncRow).getByText('p2p-sync')).toBeTruthy();
-    expect(within(syncRow).getByText(MODULE_STATUS['p2p-sync'] === 'hidden' ? 'hidden' : 'active'))
-      .toBeTruthy();
+    for (const surface of EXTRACTION_SURFACES) {
+      expect(within(table).getAllByText(surface.provenBy).length).toBeGreaterThan(0);
+    }
   });
 
-  it('derives readiness from the live MODULE_STATUS rather than from prose', () => {
-    renderSection();
+  it('counts from the report instead of hard-coding a figure', () => {
+    render(<EngineExtractionSection />);
+    const summary = summarizeEngineExtraction();
 
-    const expected = summarizeEngineExtraction(buildEngineExtractionRows());
-    const summary = screen.getByText(/areas ·/);
-    expect(summary.textContent).toContain(`${expected.areas} areas`);
-    expect(summary.textContent).toContain(`${expected.engine} engine`);
-    expect(summary.textContent).toContain(`${expected.features} feature packs`);
-    expect(summary.textContent).toContain(`${expected.alwaysOn} always on`);
-
-    const chart = table();
-    const alwaysOnRows = within(chart)
-      .getAllByRole('row')
-      .filter((row) => within(row).queryByText(AREA_READINESS_LABELS['always-on']) !== null);
-    expect(alwaysOnRows.length).toBe(expected.alwaysOn);
+    // The sentences are the report's, so a count that changes in the chart changes here too.
+    for (const sentence of describeEngineExtraction()) {
+      expect(screen.getByText(sentence)).toBeTruthy();
+    }
+    expect(
+      screen.getByText(`${summary.surfaceCount} packages are meant to leave`, { exact: false })
+    ).toBeTruthy();
+    expect(
+      screen.getByText(`${summary.reusableModules.length} of the chart's modules`, { exact: false })
+    ).toBeTruthy();
+    expect(screen.getByText(String(summary.contentModules.length) + ' are livestock screens', { exact: false })).toBeTruthy();
   });
 
-  it('says the switch match is editorial, both in the column and above the table', () => {
-    renderSection();
+  it('names the gates, because readiness is a fact about the tree and not about the panel', () => {
+    render(<EngineExtractionSection />);
 
-    const chart = table();
-    expect(within(chart).getByRole('columnheader', { name: 'Switch (editorial)' })).toBeTruthy();
-    expect(screen.getByText(AREA_SWITCH_MAPPING_NOTE)).toBeTruthy();
-    expect(screen.getByText(/editorial judgement/)).toBeTruthy();
+    for (const gate of EXTRACTION_PROOF_GATES) {
+      // A gate also appears in the table's "Proved by" column, so look for the command block.
+      expect(
+        screen.getAllByText(gate).some((node) => node.tagName === 'CODE')
+      ).toBe(true);
+    }
+    expect(
+      screen.getByText(/run them and read their output/i)
+    ).toBeTruthy();
   });
 
-  it('offers no control that could write or extract', () => {
-    renderSection();
+  it('offers nothing to press, copy or flip — it is a report', () => {
+    const writeText = vi.fn();
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+
+    render(<EngineExtractionSection />);
 
     expect(screen.queryAllByRole('button')).toHaveLength(0);
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
     expect(screen.queryAllByRole('textbox')).toHaveLength(0);
+    expect(screen.queryAllByRole('combobox')).toHaveLength(0);
     expect(screen.queryAllByRole('link')).toHaveLength(0);
-    expect(screen.getByText(/writes nothing/)).toBeTruthy();
-  });
-});
-
-describe('HideModuleHelperPage engine extraction disclosure', () => {
-  it('ships folded, and the toggle opens and closes it like its siblings', () => {
-    render(<HideModuleHelperPage />);
-
-    const toggle = screen.getByRole('button', { name: 'Engine extraction readiness' });
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    expect(screen.queryByRole('table', { name: /Engine extraction readiness/i })).toBeNull();
-
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(table()).toBeTruthy();
-
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    expect(screen.queryByRole('table', { name: /Engine extraction readiness/i })).toBeNull();
+    expect(writeText).not.toHaveBeenCalled();
   });
 
-  it('names its source and keeps the other three disclosures independent', () => {
+  it('stays read-only when opened on the page, never reaching the clipboard', () => {
+    const writeText = vi.fn();
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+
     render(<HideModuleHelperPage />);
+    fireEvent.click(screen.getByRole('button', { name: PANEL_LABEL }));
+    fireEvent.click(screen.getByRole('button', { name: PANEL_LABEL }));
 
-    expect(screen.getByText(/src\/app\/engineExtractionReport\.ts/)).toBeTruthy();
-
-    const extractionToggle = screen.getByRole('button', { name: 'Engine extraction readiness' });
-    fireEvent.click(extractionToggle);
-    for (const name of ['Module reference', 'The switch', 'UI item switches']) {
-      expect(screen.getByRole('button', { name }).getAttribute('aria-expanded')).toBe('false');
-    }
-  });
-
-  it('adds no write control to the page', () => {
-    render(<HideModuleHelperPage />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Engine extraction readiness' }));
-    const extractionBody = table().closest('div') as HTMLElement;
-
-    expect(within(extractionBody).queryAllByRole('checkbox')).toHaveLength(0);
-    expect(within(extractionBody).queryAllByRole('textbox')).toHaveLength(0);
+    expect(writeText).not.toHaveBeenCalled();
+    expect(screen.queryByRole('textbox')).toBeNull();
   });
 });

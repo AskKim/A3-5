@@ -2,154 +2,140 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The Engine extraction readiness list on the Hide Module Helper page. Every
- * area of the reusable framework this build carries, whether a module switch takes it off, and
- * whether that switch is live right now.
+ * PART 1 — FOR HUMANS: The fourth panel on the Hide Module Helper page: which packages are meant to
+ * leave with the reusable engine, which modules stay because they are this app's own shell or its
+ * livestock screens, and the commands that decide it. Every number is counted from the module chart;
+ * nothing is measured here, so a commit cannot make the panel wrong.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Engine extraction section (`@components/EngineExtractionSection`).
+ * `EngineExtractionSection` (`@components/EngineExtractionSection`). Read-only view of
+ * `@app/engineExtractionReport` — `summarizeEngineExtraction`, `describeEngineExtraction` and
+ * `EXTRACTION_SURFACES`.
  *
- * The Hide Module Helper page owns the heading, the disclosure and the source line around this
- * list; this component renders only the body, so the page never repeats a title (the same split as
- * `ModuleMaintenanceSection`).
+ * It renders no controls and holds no state: there is nothing to press, copy or flip here, because
+ * the two things the owner would otherwise do — editing `MODULE_STATUS` and running the gates —
+ * belong to the switch list above this panel and to a terminal respectively. The extraction question
+ * is a report, not a switch.
  *
- * It is read-only by design. The area inventory and its live switch state come from
- * `@app/engineExtractionReport`, which joins `FRAMEWORK_AREAS` to `MODULE_STATUS`; there is no
- * control here, no copy block and no writer, because hiding stays a one-word edit in
- * `src/app/moduleHiderIds.ts` and extracting the framework is a repo operation, not a page action.
- *
- * The folder-to-switch match is editorial, so the column says so and the caveat is printed above the
- * table rather than left to the reader: only the module status is measured, the pairing is not.
+ * The table's caption is its accessible name, so a suite finds it by meaning rather than position,
+ * and the rows keep the report module's order.
  */
 
-import { useMemo } from 'react';
 import {
-  AREA_READINESS_LABELS,
-  AREA_SWITCH_MAPPING_NOTE,
-  buildEngineExtractionRows,
-  FRAMEWORK_LAYER_LABELS,
+  describeEngineExtraction,
+  EXTRACTION_PROOF_GATES,
+  EXTRACTION_SURFACES,
   summarizeEngineExtraction,
-  type AreaReadiness,
+  type ExtractionSurface,
 } from '../app/engineExtractionReport';
 
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
-const BADGE_CLASS =
-  'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap';
 
-function ReadinessBadge({ readiness }: { readiness: AreaReadiness }) {
+/** One counted figure, with the word that says what it counts. */
+function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <span
-      className={`${BADGE_CLASS} ${
-        readiness === 'always-on'
-          ? 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)]'
-          : readiness === 'partly-hidden'
-            ? 'border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-danger)]'
-            : 'border-[var(--workspace-sage)] bg-[var(--workspace-subtle)] text-[var(--workspace-ink)]'
-      }`}
-    >
-      {AREA_READINESS_LABELS[readiness]}
-    </span>
+    <div className="space-y-0.5">
+      <dt className="text-[10px] uppercase tracking-wider text-[var(--workspace-muted)]">
+        {label}
+      </dt>
+      <dd className="font-mono text-lg font-bold tabular-nums text-[var(--workspace-ink)]">
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+function SurfaceRow({ surface }: { surface: ExtractionSurface }) {
+  return (
+    <tr className="align-top">
+      <th
+        scope="row"
+        className="px-3 py-2.5 font-mono text-[11px] font-semibold text-[var(--workspace-ink)] whitespace-nowrap"
+      >
+        {surface.path}
+      </th>
+      <td className="px-3 py-2.5 text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+        {surface.owns}
+      </td>
+      <td className="px-3 py-2.5 font-mono text-[11px] text-[var(--workspace-ink)] whitespace-nowrap">
+        {surface.provenBy}
+      </td>
+    </tr>
   );
 }
 
 export function EngineExtractionSection() {
-  const rows = useMemo(() => buildEngineExtractionRows(), []);
-  const summary = useMemo(() => summarizeEngineExtraction(rows), [rows]);
+  const summary = summarizeEngineExtraction();
+  const sentences = describeEngineExtraction();
 
   return (
-    <div className="space-y-3">
-      <p className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
-        {summary.areas} areas · {summary.engine} engine · {summary.features} feature packs ·{' '}
-        {summary.switchable} leave with a switch · {summary.alwaysOn} always on ·{' '}
-        {summary.hiddenSwitches} hidden switch{summary.hiddenSwitches === 1 ? '' : 'es'}
-      </p>
+    <div className="space-y-4">
+      <div className={`${CARD_CLASS} space-y-3`}>
+        <p className="text-xs text-[var(--workspace-muted)] max-w-3xl leading-relaxed">
+          Which packages are meant to leave with the reusable engine, and which modules stay because
+          they are this app's own shell or its livestock screens. Counted from the module chart when
+          this panel opens — not from the files, so nothing here goes stale silently.
+        </p>
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <Stat label="Packages leaving" value={summary.surfaceCount} />
+          <Stat label="Reusable modules" value={summary.reusableModules.length} />
+          <Stat label="App-shell modules" value={summary.appShellModules.length} />
+          <Stat label="Content modules" value={summary.contentModules.length} />
+          <Stat label="Switched on" value={summary.activeModules} />
+          <Stat label="Hidden" value={summary.hiddenModules} />
+        </dl>
+      </div>
 
-      <p className="max-w-2xl text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-        {AREA_SWITCH_MAPPING_NOTE}
-      </p>
+      <div className={`${CARD_CLASS} space-y-2`}>
+        <h3 className="text-xs font-bold text-[var(--workspace-ink)]">The split, in sentences</h3>
+        <ul className="space-y-1.5 text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+          {sentences.map((sentence) => (
+            <li key={sentence}>{sentence}</li>
+          ))}
+        </ul>
+      </div>
 
-      <div className={`${CARD_CLASS} overflow-x-auto p-0`}>
-        <table
-          className="min-w-full border-collapse text-left text-[11px]"
-          aria-label="Engine extraction readiness: framework areas and the module switch this chart matches to each one"
-        >
+      <div className={`${CARD_CLASS} overflow-x-auto p-0 sm:p-0`}>
+        <table className="w-full text-left border-collapse text-xs">
+          <caption className="sr-only">
+            Packages meant to leave this app, with the gate that proves each boundary
+          </caption>
           <thead>
             <tr className="border-b border-[var(--workspace-border)] text-[10px] uppercase tracking-wider text-[var(--workspace-muted)]">
-              <th scope="col" className="px-3 py-2 font-semibold">
-                Area
+              <th scope="col" className="px-3 py-2.5 font-semibold">
+                Surface
               </th>
-              <th scope="col" className="px-3 py-2 font-semibold">
-                Layer
+              <th scope="col" className="px-3 py-2.5 font-semibold">
+                What moves with it
               </th>
-              <th scope="col" className="px-3 py-2 font-semibold">
-                Switch (editorial)
-              </th>
-              <th scope="col" className="px-3 py-2 font-semibold">
-                Readiness
+              <th scope="col" className="px-3 py-2.5 font-semibold">
+                Proved by
               </th>
             </tr>
           </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr
-                key={`${row.area.layer}-${row.area.id}`}
-                className="border-b border-[var(--workspace-border)] last:border-b-0 align-top"
-              >
-                <th scope="row" className="px-3 py-2 font-normal">
-                  <span className="block font-semibold text-[var(--workspace-ink)]">
-                    {row.area.title}
-                  </span>
-                  <span className="block font-mono text-[10px] text-[var(--workspace-muted)]">
-                    {row.area.layer}/{row.area.id}
-                  </span>
-                  <span className="mt-1 block max-w-md leading-relaxed text-[var(--workspace-muted)]">
-                    {row.area.summary}
-                  </span>
-                </th>
-                <td className="px-3 py-2 text-[var(--workspace-muted)]">
-                  {FRAMEWORK_LAYER_LABELS[row.area.layer]}
-                </td>
-                <td className="px-3 py-2">
-                  {row.switches.length === 0 ? (
-                    <span className="text-[var(--workspace-muted)]">No matched module — always ships</span>
-                  ) : (
-                    <ul className="space-y-1">
-                      {row.switches.map((entry) => (
-                        <li key={entry.id} className="flex items-center gap-1.5">
-                          <span className="font-mono text-[10px] text-[var(--workspace-ink)]">
-                            {entry.id}
-                          </span>
-                          <span className="text-[10px] text-[var(--workspace-muted)]">
-                            {entry.status === 'hidden' ? 'hidden' : 'active'}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </td>
-                <td className="px-3 py-2">
-                  <ReadinessBadge readiness={row.readiness} />
-                  <span className="mt-1 block max-w-xs leading-relaxed text-[var(--workspace-muted)]">
-                    {row.note}
-                  </span>
-                </td>
-              </tr>
+          <tbody className="divide-y divide-[var(--workspace-border)]/70">
+            {EXTRACTION_SURFACES.map((surface) => (
+              <SurfaceRow key={surface.path} surface={surface} />
             ))}
           </tbody>
         </table>
       </div>
 
-      <div className={`${CARD_CLASS} space-y-1.5`}>
-        <h3 className="text-xs font-bold text-[var(--workspace-ink)]">What this is not</h3>
-        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-          Not a switch and not an extraction button: it reads the framework inventory and the live{' '}
-          <span className="font-mono">MODULE_STATUS</span> word and writes nothing. It also does not
-          measure coupling: the area copy and the switch matches are editorial judgement, and the
-          one measured thing is each module’s live status word. A module still leaves by flipping
-          one word in <span className="font-mono">src/app/moduleHiderIds.ts</span>; moving the
-          framework into its own package is a repo change, reviewed as code.
+      <div className={`${CARD_CLASS} space-y-2`}>
+        <h3 className="text-xs font-bold text-[var(--workspace-ink)]">How readiness is decided</h3>
+        <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+          This panel reads code. Whether the extractable layers can stand without this app is a
+          question about the tree, so these commands answer it — run them and read their output
+          rather than trusting a row here.
         </p>
+        <ul className="space-y-1">
+          {EXTRACTION_PROOF_GATES.map((gate) => (
+            <li key={gate}>
+              <code className="font-mono text-[11px] text-[var(--workspace-ink)]">{gate}</code>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

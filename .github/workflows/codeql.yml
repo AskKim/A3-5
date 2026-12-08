@@ -1,0 +1,122 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Checks the workflow files, the React PWA and the Android wrapper for security
+#   problems on every save and once a week, and reports what it finds on the repository's Security tab.
+# PART 2 — FOR AI / DEVELOPERS: Advanced CodeQL setup (this file replaces GitHub's Default setup; do
+#   not re-enable Default alongside it). `actions` and `javascript-typescript` are analyzed without a
+#   build. `java-kotlin` runs a manual build: the PWA is built and staged into the wrapper before
+#   Gradle runs, so `:app:verifyWebAssets` passes instead of failing the analysis. Tune versions,
+#   tasks and the schedule in top-level `env:` and `on:`.
+
+name: CodeQL
+
+on:
+  push:
+    branches-ignore:
+      - "queue-*"
+      - "failed-*"
+      - "backup/*"
+  pull_request:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+# ==============================================================================
+# ADJUSTABLE WORKFLOW CONFIGURATION
+# ==============================================================================
+env:
+  JAVA_VERSION: "17"
+  WRAPPER_DIR: "android-wrapper"
+  WRAPPER_SYNC_TASK: "syncWebAssets"
+  WRAPPER_BUILD_TASK: "assembleDebug"
+  WEB_BUILD_COMMAND: "npm run build -- --base=/"
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx1536m -XX:MaxMetaspaceSize=512m"
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+concurrency:
+  # Pushes to `main` always finish; PRs cancel superseded runs.
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  # Workflow YAML and the TypeScript/JavaScript sources are analyzed from the checkout alone.
+  analyze-interpreted:
+    name: Analyze ${{ matrix.language }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        language:
+          - actions
+          - javascript-typescript
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Initialize CodeQL for ${{ matrix.language }}
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+
+      - name: Analyze ${{ matrix.language }}
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"
+
+  # Kotlin is a compiled language, so the wrapper is really built while CodeQL is tracing it.
+  analyze-java-kotlin:
+    name: Analyze java-kotlin
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: "npm"
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Initialize CodeQL for java-kotlin
+        uses: github/codeql-action/init@v3
+        with:
+          languages: java-kotlin
+          build-mode: manual
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the PWA the wrapper serves
+        run: $WEB_BUILD_COMMAND
+
+      - name: Stage the built PWA into the wrapper
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The Gradle task copies repo-root dist/ into the WebView asset root; `:app:preBuild`
+          # verifies index.html is there, so this must run before Gradle builds anything.
+          "$WRAPPER_DIR/gradlew" -p "$WRAPPER_DIR" "$WRAPPER_SYNC_TASK" --no-daemon --max-workers=2
+
+      - name: Build the Android wrapper for analysis
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$WRAPPER_DIR/gradlew" -p "$WRAPPER_DIR" "$WRAPPER_BUILD_TASK" --no-daemon --max-workers=2
+
+      - name: Analyze java-kotlin
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:java-kotlin"

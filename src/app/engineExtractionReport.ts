@@ -2,306 +2,246 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The engine extraction readiness chart — every area of the reusable framework
- * this app carries, the module switch that takes each one off the build, and whether that switch is
- * live right now. Read-only: nothing here hides, moves or extracts anything.
+ * PART 1 — FOR HUMANS: What an "Engine extraction readiness" panel reads out: which modules are
+ * meant to leave with the reusable engine, which belong to this app, and the command that proves each
+ * answer — so the question "can the engine move on its own yet?" is answered on the page instead of
+ * in a terminal. Nothing here is measured: the panel repeats no file count, so a commit cannot make
+ * it wrong.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Engine extraction report (`@app/engineExtractionReport.ts`).
+ * Read-only data and pure functions. No `fs`, no storage adapter, no screen, and no import from
+ * `src/storage/*` or `@components/*` — the Admin route may mount this, and a screen import here would
+ * put a second door on the module chart.
  *
- * The data behind the "Engine extraction readiness" disclosure on the Hide Module Helper page. It is
- * a pure join, not a second switchboard: `FRAMEWORK_AREAS` is the static inventory of the framework
- * areas this repo carries today (`@engine/*` folders and `@features/*` packs), and each area names
- * the Module Hider ids whose switch owns its surface. `MODULE_STATUS` then supplies the live word,
- * so the chart cannot claim an area is switchable while its module is hidden.
+ * The split it reports, in one line: **content screens and the Admin toolkit stay with this app;
+ * every other chart id is plumbing whose home is a package.** That rule is derived, not retyped —
+ * `moduleExtractionTier` reads `CONTENT_MODULE_IDS` and the seven shell ids below, so a module added
+ * to either list lands in the right column without an edit here, and `MODULE_STATUS` supplies the
+ * on/off count the shell already reads.
  *
- * - **No filesystem.** Readiness is derived from the inventory above and `MODULE_STATUS`; nothing
- *   here reads a directory, a plan file or a generated ledger at run time.
- * - **No domain terms leave this layer.** The area copy is deliberately content-agnostic, because
- *   the same sentences describe the standalone framework once it is extracted; keep livestock
- *   vocabulary in `@domain/*` and `@app/adminModuleReference`.
- * - **Read-only.** There is no writer, no setter and no copyable block: the one-word switch stays in
- *   `./moduleHiderIds`, and extraction itself is a repo operation, not something this page can do.
- * - **The switch match is editorial, and says so.** The tree never records which Module Hider id owns
- *   which framework folder — the ids are read at the route, launcher and composition layer, not
- *   inside `@engine/*` or `@features/*` — so `switchModules` is a hand reading of the code.
- *   `AREA_SWITCH_MAPPING_BASIS` labels it and the page prints that label, because a chart that
- *   looked measured would overclaim coupling the repo cannot show.
- * - **`always-on` is the absence of a match, not proof nothing could switch it.** An area with no
- *   matched module reads as permanent plumbing (storage, bridge, primitives); a missing match looks
- *   identical, which is why the match is labelled editorial rather than fact.
+ * What is deliberately absent: any "ready / not ready" verdict computed at runtime. Whether the
+ * extractable layers can stand without this app is a question about the tree — the rehearsal reads
+ * the files, this module cannot — so it names the gate instead of guessing its result. A number that
+ * says "14 reusable modules" is true today and stays true because it is counted, not written down.
  */
 
-import { MODULE_STATUS, type AppModuleId, type AppModuleStatus } from './moduleHiderIds';
-
-/** The two extracted layers this repo carries: the engine and its reusable feature packs. */
-export type FrameworkLayer = 'engine' | 'features';
+import { CONTENT_MODULE_IDS, MODULE_STATUS, type AppModuleId } from './moduleHiderIds';
 
 /**
- * What the folder-to-switch pairing rests on.
+ * Where a chart id belongs when the engine moves out.
  *
- * Only one basis exists today: `editorial`. No `@engine/*` or `@features/*` file calls
- * `isAppRouteEnabled` / `isModuleEnabled`, so nothing in the tree ties an id to a folder — the
- * pairing is judgement. Deriving it would mean inventing a mapping, so the chart labels it instead.
- * The drift guard pins this value: changing it here without actually deriving the match turns the
- * suite red rather than letting the page upgrade its own claim.
+ * - `reusable` — the code is generic plumbing (`@engine/*`) or a feature package (`@features/*`),
+ *   so it leaves with the engine;
+ * - `app-shell` — the Admin toolkit and the import/export hub: this app's own furniture, built on
+ *   those packages but not wanted by another application;
+ * - `content` — a livestock screen: this app's reason to exist, never extracted.
  */
-export const AREA_SWITCH_MAPPING_BASIS = 'editorial' as const;
+export type ModuleExtractionTier = 'reusable' | 'app-shell' | 'content';
 
-/** The basis every charted switch match carries. */
-export type AreaSwitchBasis = typeof AREA_SWITCH_MAPPING_BASIS;
+/**
+ * The framework ids that are this app's shell rather than a package.
+ *
+ * Kept as a short explicit list on purpose: `FRAMEWORK_MODULE_IDS` mixes import/export formats with
+ * Admin's own screens, and only these seven are UI this app authored for itself. An id listed here
+ * that is not in the chart is dead weight the typecheck will not catch, so `verify:layers` and the
+ * render suite are the guard — the list is short enough to read in one look.
+ */
+const APP_SHELL_MODULE_IDS: readonly AppModuleId[] = Object.freeze([
+  'admin',
+  'prompts',
+  'suggestions',
+  'hider-helper',
+  'hide-module',
+  'workflows',
+  'importExport',
+]);
 
-/** The sentence the chart prints wherever the switch match appears, so the caveat cannot be dropped. */
-export const AREA_SWITCH_MAPPING_NOTE =
-  'Which module an area is matched to is editorial: a hand reading of the code, not something the tree records. The guard checks only that each id is a registered module matched to one area, so treat the match — and the readiness under it — as a claim to re-check, not a measurement.';
+/** Every content id, as a set, so the tier rule costs one lookup per module. */
+const CONTENT_MODULE_ID_SET: ReadonlySet<AppModuleId> = new Set<AppModuleId>(CONTENT_MODULE_IDS);
 
-/** One area of the reusable framework, as this repo carries it. */
-export interface FrameworkArea {
-  /** Folder name under the layer, e.g. `storage` or `ics-calendar`. */
-  readonly id: string;
-  readonly layer: FrameworkLayer;
-  /** Short human name for the chart. */
-  readonly title: string;
-  /** One sentence: what the area owns, in framework terms rather than app terms. */
-  readonly summary: string;
-  /**
-   * Module Hider ids this chart matches to the area — an editorial reading of the code, not a
-   * property the tree records (see `AREA_SWITCH_MAPPING_BASIS`). Empty means no module is matched,
-   * which the chart reads as permanent plumbing with no switch of its own.
-   */
-  readonly switchModules: readonly AppModuleId[];
+/** Every shell id, as a set. */
+const APP_SHELL_MODULE_ID_SET: ReadonlySet<AppModuleId> = new Set<AppModuleId>(
+  APP_SHELL_MODULE_IDS,
+);
+
+/**
+ * Which column a module sits in when the engine moves out.
+ *
+ * The order matters: a shell id wins over content (no id is both today, but the rule should not
+ * depend on that staying true), and everything else is reusable plumbing.
+ */
+export function moduleExtractionTier(id: AppModuleId): ModuleExtractionTier {
+  if (APP_SHELL_MODULE_ID_SET.has(id)) return 'app-shell';
+  if (CONTENT_MODULE_ID_SET.has(id)) return 'content';
+  return 'reusable';
+}
+
+/** One package that is meant to leave, and the command that proves its boundary from disk. */
+export interface ExtractionSurface {
+  /** The import path as the rest of the code writes it, e.g. `@engine/storage`. */
+  readonly path: string;
+  /** One sentence: what moves with it. */
+  readonly owns: string;
+  /** The npm script that reads the tree and fails when the boundary breaks. */
+  readonly provenBy: string;
 }
 
 /**
- * How an area leaves the build today.
+ * The surfaces at the edge of the extraction, mirroring the `@engine` and `@features` barrels.
  *
- * - `switchable` — every module that backs it is active, so the switch removes its surface.
- * - `partly-hidden` — at least one backing module is already hidden in this build.
- * - `always-on` — no switch backs it; extraction is the only way it leaves the app.
+ * This is a copy of two `export *` lists, so it can fall behind them — the rehearsal
+ * (`npm run verify:extraction`) is what notices, by building the layers without the app. Adding a
+ * package there without a row here costs a reader's trust in the panel, not the build.
  */
-export type AreaReadiness = 'switchable' | 'partly-hidden' | 'always-on';
-
-/** One live Module Hider row behind an area. */
-export interface AreaSwitch {
-  readonly id: AppModuleId;
-  readonly status: AppModuleStatus;
-}
-
-/** An area joined to its live switch state, ready for rendering. */
-export interface EngineExtractionRow {
-  readonly area: FrameworkArea;
-  readonly switches: readonly AreaSwitch[];
-  /** Carried on every row so a rendered row cannot imply a measured match. */
-  readonly switchBasis: AreaSwitchBasis;
-  readonly readiness: AreaReadiness;
-  /** One sentence describing what `readiness` means for this area. */
-  readonly note: string;
-}
-
-/** Totals the disclosure prints above the table. */
-export interface EngineExtractionSummary {
-  readonly areas: number;
-  readonly engine: number;
-  readonly features: number;
-  readonly switchable: number;
-  readonly partlyHidden: number;
-  readonly alwaysOn: number;
-  /** Backing modules currently set to `hidden`. */
-  readonly hiddenSwitches: number;
-}
-
-/** How each layer reads in the chart. */
-export const FRAMEWORK_LAYER_LABELS: Readonly<Record<FrameworkLayer, string>> = Object.freeze({
-  engine: 'Engine',
-  features: 'Feature pack',
-});
-
-/** How each readiness class reads in the chart. */
-export const AREA_READINESS_LABELS: Readonly<Record<AreaReadiness, string>> = Object.freeze({
-  switchable: 'Leaves with its switch',
-  'partly-hidden': 'Partly off already',
-  'always-on': 'Always on',
-});
-
-/**
- * What each readiness class means, kept beside the labels so the chart cannot drift from them.
- *
- * Each note is conditional on the editorial match holding, because the chart knows the module's
- * status but not whether the hand-made match is right.
- */
-export const AREA_READINESS_NOTES: Readonly<Record<AreaReadiness, string>> = Object.freeze({
-  switchable:
-    'Its matched module is active, so hiding it takes this area’s surface off the next build — if the hand-made match holds.',
-  'partly-hidden':
-    'At least one matched module is already hidden in this build; the rest of the area leaves only while the match holds.',
-  'always-on':
-    'No module is matched to this area, so nothing here switches it off — extraction is the only road out. A missing match would read the same.',
-});
-
-/**
- * The framework areas this repo carries, in extraction order: engine folders first, then the
- * reusable feature packs. Keep this list to areas that actually exist on disk — the chart is a
- * statement about this tree, and a row for a folder that is gone would be a lie the gates cannot
- * catch. The `switchModules` entries are the editorial half of that statement: see
- * `AREA_SWITCH_MAPPING_BASIS`.
- */
-export const FRAMEWORK_AREAS: readonly FrameworkArea[] = Object.freeze([
+export const EXTRACTION_SURFACES: readonly ExtractionSurface[] = Object.freeze([
   {
-    id: 'primitives',
-    layer: 'engine',
-    title: 'Primitives',
-    summary:
-      'The contracts and pure helpers every layer shares: module registrations, configuration, hashing and small maths.',
-    switchModules: [],
+    path: '@engine/primitives',
+    owns: 'Sanitation limits, app-config contracts and the small value helpers every layer uses.',
+    provenBy: 'npm run verify:engine',
   },
   {
-    id: 'bridge',
-    layer: 'engine',
-    title: 'Platform bridge',
-    summary:
-      'The bridge contract and its web and native implementations, so a shell is a drop-in without a feature sniffing the platform.',
-    switchModules: [],
+    path: '@engine/bridge',
+    owns: 'The one capability contract the browser, Android and Apple shells answer.',
+    provenBy: 'npm run verify:engine',
   },
   {
-    id: 'storage',
-    layer: 'engine',
-    title: 'Storage adapters',
-    summary:
-      'The storage adapter contract with its SQLite/WASM, OPFS and IndexedDB implementations, plus the persistence helpers around them.',
-    switchModules: [],
+    path: '@engine/storage',
+    owns: 'The storage adapters and their routing, with no knowledge of what is stored.',
+    provenBy: 'npm run verify:engine',
   },
   {
-    id: 'sync',
-    layer: 'engine',
-    title: 'Sync transport',
-    summary:
-      'The content-agnostic delta outbox, conflict types and the LAN/WebRTC exchange behind device pairing.',
-    switchModules: ['p2p-sync'],
+    path: '@engine/sync',
+    owns: 'The P2P and LAN transports and the delta protocol they carry.',
+    provenBy: 'npm run verify:engine',
   },
   {
-    id: 'codecs',
-    layer: 'engine',
-    title: 'Codecs',
-    summary:
-      'Generic encoders and archive helpers: CSV cell handling, ZIP reading and the byte-level writers export paths share.',
-    switchModules: [],
+    path: '@engine/codecs',
+    owns: 'Archive, CSV and encoding utilities shared by the import and export families.',
+    provenBy: 'npm run verify:engine',
   },
   {
-    id: 'render',
-    layer: 'engine',
-    title: 'Document rendering',
-    summary:
-      'The shared document scaffolding and the PDF writer the export builders render through.',
-    switchModules: [],
+    path: '@engine/binaryEncoding',
+    owns: 'Base64 and byte helpers with no dependency at all.',
+    provenBy: 'npm run verify:engine',
   },
   {
-    id: 'backup-vault',
-    layer: 'features',
-    title: 'Backup vault',
-    summary:
-      'Portable encrypted backup envelopes, rolling snapshots and the restore path, kept free of any one app’s record shape.',
-    switchModules: ['backup-vault'],
+    path: '@features/csv-importer',
+    owns: 'A self-contained column-mapping importer; the app supplies the schema.',
+    provenBy: 'npm run verify:extraction',
   },
   {
-    id: 'csv-importer',
-    layer: 'features',
-    title: 'CSV importer',
-    summary:
-      'Reads exported record files from other tools and maps their columns onto records before anything is written.',
-    switchModules: ['csv-importer'],
+    path: '@features/csv-exporter',
+    owns: 'The matching exporter, configured the same way.',
+    provenBy: 'npm run verify:extraction',
   },
   {
-    id: 'csv-exporter',
-    layer: 'features',
-    title: 'CSV exporter',
-    summary: 'Writes records out as spreadsheet-safe CSV.',
-    switchModules: ['csv-exporter'],
+    path: '@features/backup-vault',
+    owns: 'The backup archive reader and writer.',
+    provenBy: 'npm run verify:extraction',
   },
   {
-    id: 'document-export',
-    layer: 'features',
-    title: 'Document export',
-    summary:
-      'Print and PDF document building for the app’s export formats, shared by the hub cards and the batch-print preview.',
-    switchModules: [
-      'pedigree-print',
-      'pedigree-cards',
-      'cage-cards',
-      'binder-export',
-      'report-dto',
-    ],
+    path: '@features/document-export',
+    owns: 'PDF and printable-document plumbing, with no pedigree wording.',
+    provenBy: 'npm run verify:extraction',
   },
   {
-    id: 'ics-calendar',
-    layer: 'features',
-    title: 'ICS calendar',
-    summary: 'Builds .ics files and calendar links for dated work, without knowing what the work is.',
-    switchModules: ['ics-calendar'],
+    path: '@features/ics-calendar',
+    owns: 'The iCalendar builder and parser, fed by the app.',
+    provenBy: 'npm run verify:extraction',
   },
   {
-    id: 'ocr-parser',
-    layer: 'features',
-    title: 'OCR parser',
-    summary: 'Reads text off images and documents into reviewable fields.',
-    switchModules: ['ocr-parser'],
+    path: '@features/ocr-parser',
+    owns: 'Text extraction from scans and photos, no domain fields.',
+    provenBy: 'npm run verify:extraction',
   },
   {
-    id: 'reminders',
-    layer: 'features',
-    title: 'Reminders',
-    summary: 'Schedules reminders and acknowledges them, leaving the rule that decides when to the app.',
-    switchModules: [],
-  },
-  {
-    id: 'viewport',
-    layer: 'features',
-    title: 'Viewport',
-    summary: 'Viewport and zoom helpers for narrow, thumb-driven screens.',
-    switchModules: [],
+    path: '@features/reminders',
+    owns: 'The on-device reminder schedule: what is due and when, with delivery left to the host.',
+    provenBy: 'npm run verify:extraction',
   },
 ]);
 
 /**
- * Joins each area to the live status of its backing modules.
+ * The commands that decide extraction readiness.
  *
- * @param areas Areas to chart; defaults to this repo's inventory.
+ * Three questions, three gates: does the engine typecheck without this app, is the import direction
+ * still one-way, and does the app still build when the extractable layers are handed their own
+ * tsconfig. Run together they are the answer the panel cannot compute.
  */
-export function buildEngineExtractionRows(
-  areas: readonly FrameworkArea[] = FRAMEWORK_AREAS
-): readonly EngineExtractionRow[] {
-  return Object.freeze(
-    areas.map((area) => {
-      const switches = Object.freeze(
-        area.switchModules.map((id) => Object.freeze({ id, status: MODULE_STATUS[id] }))
-      );
-      const hiddenSwitches = switches.filter((entry) => entry.status === 'hidden').length;
-      const readiness: AreaReadiness =
-        switches.length === 0 ? 'always-on' : hiddenSwitches > 0 ? 'partly-hidden' : 'switchable';
-      return Object.freeze({
-        area,
-        switches,
-        switchBasis: AREA_SWITCH_MAPPING_BASIS,
-        readiness,
-        note: AREA_READINESS_NOTES[readiness],
-      });
-    })
-  );
+export const EXTRACTION_PROOF_GATES: readonly string[] = Object.freeze([
+  'npm run verify:engine',
+  'npm run verify:layers',
+  'npm run verify:extraction',
+]);
+
+/** The counts the panel prints, every one of them derived at call time. */
+export interface EngineExtractionReadiness {
+  /** Chart ids that leave with a package, in chart order. */
+  readonly reusableModules: readonly AppModuleId[];
+  /** Chart ids that are this app's own shell, in chart order. */
+  readonly appShellModules: readonly AppModuleId[];
+  /** Livestock screens, in chart order. */
+  readonly contentModules: readonly AppModuleId[];
+  /** How many of the chart's modules are switched on right now. */
+  readonly activeModules: number;
+  /** How many are hidden — code the release build leaves out. */
+  readonly hiddenModules: number;
+  /** How many packages are meant to leave. */
+  readonly surfaceCount: number;
+  /** The gates that prove the boundary from disk. */
+  readonly gates: readonly string[];
 }
 
-/** Totals for the disclosure header: layer sizes, how each area leaves, and live hidden switches. */
-export function summarizeEngineExtraction(
-  rows: readonly EngineExtractionRow[]
-): EngineExtractionSummary {
+/**
+ * Read the chart once and split it by tier, with the switch state beside it.
+ *
+ * Order follows `MODULE_STATUS`, which is the chart's own order (framework first, then content), so
+ * the panel and the reference screen list modules the same way.
+ */
+export function summarizeEngineExtraction(): EngineExtractionReadiness {
+  const ids = Object.keys(MODULE_STATUS) as AppModuleId[];
+  const reusableModules: AppModuleId[] = [];
+  const appShellModules: AppModuleId[] = [];
+  const contentModules: AppModuleId[] = [];
+  let activeModules = 0;
+
+  for (const id of ids) {
+    const tier = moduleExtractionTier(id);
+    if (tier === 'reusable') reusableModules.push(id);
+    else if (tier === 'app-shell') appShellModules.push(id);
+    else contentModules.push(id);
+    if (MODULE_STATUS[id] === 'active') activeModules += 1;
+  }
+
   return {
-    areas: rows.length,
-    engine: rows.filter((row) => row.area.layer === 'engine').length,
-    features: rows.filter((row) => row.area.layer === 'features').length,
-    switchable: rows.filter((row) => row.readiness === 'switchable').length,
-    partlyHidden: rows.filter((row) => row.readiness === 'partly-hidden').length,
-    alwaysOn: rows.filter((row) => row.readiness === 'always-on').length,
-    hiddenSwitches: rows.reduce(
-      (count, row) => count + row.switches.filter((entry) => entry.status === 'hidden').length,
-      0
-    ),
+    reusableModules,
+    appShellModules,
+    contentModules,
+    activeModules,
+    hiddenModules: ids.length - activeModules,
+    surfaceCount: EXTRACTION_SURFACES.length,
+    gates: EXTRACTION_PROOF_GATES,
   };
+}
+
+/**
+ * The panel's sentences, in reading order: what leaves, what stays, what hiding means and what
+ * proves it. Pure text, so the render suite can assert it without a filesystem.
+ */
+export function describeEngineExtraction(): readonly string[] {
+  const summary = summarizeEngineExtraction();
+  return [
+    `${summary.surfaceCount} packages are meant to leave: ${EXTRACTION_SURFACES.map(
+      (surface) => surface.path,
+    ).join(', ')}.`,
+    `${summary.reusableModules.length} of the chart's modules are that plumbing `
+      + `(${summary.reusableModules.join(', ')}).`,
+    `${summary.appShellModules.length} are this app's own shell and stay `
+      + `(${summary.appShellModules.join(', ')}).`,
+    `${summary.contentModules.length} are livestock screens, which never extract.`,
+    `${summary.activeModules} modules are on and ${summary.hiddenModules} hidden today; `
+      + 'hiding changes what ships, not where a package lives.',
+    `Readiness is decided by ${summary.gates.join(', ')}, not by this panel: `
+      + 'those commands read the tree, and this page reads code.',
+  ];
 }

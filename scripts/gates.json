@@ -28,6 +28,7 @@
   "verify:human-ack",
   "verify:human-register",
   "verify:agent-config",
+  "verify:rule-duplication",
   "verify:agent-doc-links",
   "verify:silent-catches",
   "verify:merge-integrity",

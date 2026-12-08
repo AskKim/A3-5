@@ -176,7 +176,12 @@ export function CalendarSyncConfirmModal({
             </div>
           )}
 
-          <div className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] divide-y divide-[var(--workspace-border)] max-h-48 overflow-y-auto">
+          <div
+            role="region"
+            tabIndex={0}
+            aria-label="Tasks scheduled for this date"
+            className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] divide-y divide-[var(--workspace-border)] max-h-48 overflow-y-auto"
+          >
             {datedTasks.map((t) => {
               const title = formatExternalCalendarTaskSummary(t, config, context);
               return (

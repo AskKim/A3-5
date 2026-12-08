@@ -260,7 +260,12 @@ export function FeedLedgerBatchModal({
                       {showRawOcrText ? 'Hide raw OCR text' : 'Inspect raw OCR text'}
                     </button>
                     {showRawOcrText && (
-                      <pre className="mt-1.5 max-h-28 overflow-y-auto rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-2 text-[10.5px] font-mono whitespace-pre-wrap text-[var(--workspace-muted)]">
+                      <pre
+                        role="region"
+                        tabIndex={0}
+                        aria-label="Raw OCR text for this batch"
+                        className="mt-1.5 max-h-28 overflow-y-auto rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-2 text-[10.5px] font-mono whitespace-pre-wrap text-[var(--workspace-muted)]"
+                      >
                         {batchDraft.ocrRawText}
                       </pre>
                     )}

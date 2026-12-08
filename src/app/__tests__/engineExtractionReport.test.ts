@@ -2,142 +2,118 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * The readiness chart is only honest while it still covers the framework it claims to chart, so the
- * suite reads the real folders and compares instead of trusting the prose: every `src/engine` folder
- * and every `src/features` pack has exactly one row, no row names a folder that is gone, and every
- * switch id is a module the registry actually ships.
+ * The readiness panel is only honest while its rows still cover the packages the tree carries, and
+ * its own header admits the copy can fall behind the barrels. So the suite reads the real folders
+ * instead of trusting the prose: every `@engine` and `@features` package has exactly one row, no row
+ * names a package that is gone, and no package is charted twice.
  *
- * It also keeps the one editorial claim labelled as such. Nothing in the tree records which module
- * owns which folder, so the pairing is judgement; these tests pin that label, tie each charted folder
- * to the generated `MODULES.md` ledger, and stop a module being counted under two areas.
+ * It also keeps the panel's promises runnable. Each row cites the npm script that proves its
+ * boundary, and the panel lists the commands that decide extraction, so a renamed script fails here
+ * rather than leaving a reader chasing a command that no longer exists.
  */
 
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { APP_MODULES } from '../ModuleHider';
-import {
-  AREA_SWITCH_MAPPING_BASIS,
-  AREA_SWITCH_MAPPING_NOTE,
-  buildEngineExtractionRows,
-  FRAMEWORK_AREAS,
-  type FrameworkLayer,
-} from '../engineExtractionReport';
+import { EXTRACTION_PROOF_GATES, EXTRACTION_SURFACES } from '../engineExtractionReport';
 
-const ROOT_DIR = process.cwd();
-const SRC_DIR = path.resolve(__dirname, '../..');
+const ROOT_DIR = path.resolve(__dirname, '../../..');
+const SRC_DIR = path.join(ROOT_DIR, 'src');
 
-/** Folder names under a framework layer, minus the suite directory. */
-function frameworkFolders(layer: FrameworkLayer): string[] {
-  return readdirSync(path.join(SRC_DIR, layer), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && entry.name !== '__tests__')
-    .map((entry) => entry.name)
-    .sort();
+/** The two layers that leave, and the alias each one answers to. */
+const LAYERS = [
+  { layer: 'engine', alias: '@engine' },
+  { layer: 'features', alias: '@features' },
+] as const;
+
+/** A top-level file that holds runtime code, rather than a type contract or a barrel. */
+function isModuleFile(name: string): boolean {
+  if (!name.endsWith('.ts') || name === 'index.ts') return false;
+  return !/\.(interface|types|d)\.ts$/.test(name);
 }
 
 /**
- * Folder names the generated `MODULES.md` places under a layer.
+ * Package names the tree carries under one layer.
  *
- * The ledger is produced by `npm run list:modules` and gated by `list-modules --check`, so it is the
- * checked statement of which files this repo calls framework; comparing against it ties the chart to
- * something already verified rather than to the chart's own copy.
+ * A folder is a package only when it holds the `index.ts` barrel its alias resolves to — `render`
+ * and `viewport` are folders without one, so they are not on the edge — while a top-level module
+ * such as `binaryEncoding.ts` is its own package. What never counts: the layer's `index.ts` barrel,
+ * a `__tests__` folder, and a type contract (`featureModule.interface.ts`), which carries no code
+ * that could move out on its own.
  */
-function ledgerFolders(layer: FrameworkLayer, ledger: string): string[] {
-  const folders = new Set<string>();
-  for (const match of ledger.matchAll(/^\| `(src\/[^`]+)` \|/gm)) {
-    const segments = match[1].split('/');
-    if (segments.length < 4 || segments[0] !== 'src' || segments[1] !== layer) continue;
-    folders.add(segments[2]);
+function packagesUnder(layer: 'engine' | 'features'): string[] {
+  const directory = path.join(SRC_DIR, layer);
+  const names: string[] = [];
+
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    if (entry.name === '__tests__' || entry.name === 'index.ts') continue;
+
+    const bundled = entry.isDirectory() && existsSync(path.join(directory, entry.name, 'index.ts'));
+    const singleModule = entry.isFile() && isModuleFile(entry.name);
+    if (!bundled && !singleModule) continue;
+
+    names.push(entry.name.replace(/\.ts$/, ''));
   }
-  return [...folders].sort();
+
+  return names.sort();
+}
+
+/** Package names the panel charts under one layer, in list order. */
+function chartedUnder(alias: string): string[] {
+  return EXTRACTION_SURFACES.filter((surface) => surface.path.startsWith(`${alias}/`))
+    .map((surface) => surface.path.slice(alias.length + 1))
+    .sort();
+}
+
+/** The scripts `package.json` actually declares, so a cited gate can be checked. */
+function declaredScripts(): string[] {
+  const manifest = JSON.parse(readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8')) as {
+    scripts: Record<string, string>;
+  };
+  return Object.keys(manifest.scripts);
 }
 
 describe('engine extraction report drift guard', () => {
-  it('charts every engine folder and feature pack exactly once', () => {
-    for (const layer of ['engine', 'features'] as const) {
-      const folders = frameworkFolders(layer);
-      expect(folders.length, `no ${layer} folders found — is SRC_DIR right?`).toBeGreaterThan(0);
+  for (const { layer, alias } of LAYERS) {
+    it(`charts every ${alias} package exactly once`, () => {
+      const packages = packagesUnder(layer);
+      expect(packages.length, `no ${layer} packages found — is SRC_DIR right?`).toBeGreaterThan(0);
 
-      const charted = FRAMEWORK_AREAS.filter((area) => area.layer === layer)
-        .map((area) => area.id)
-        .sort();
+      // `toEqual` on the sorted names reports a new, renamed and removed package alike.
+      expect(chartedUnder(alias), `${alias} packages and ${alias} rows must agree`).toEqual(packages);
+    });
+  }
 
-      // `toEqual` on the sorted lists catches a missing row, an extra row and a duplicate alike.
-      expect(charted, `${layer} folders and ${layer} rows must agree one-for-one`).toEqual(folders);
-    }
-  });
+  it('charts no package the tree no longer carries', () => {
+    for (const surface of EXTRACTION_SURFACES) {
+      const [alias, name] = surface.path.split('/');
+      const layer = alias.replace('@', '');
 
-  it('ties every charted folder to the generated MODULES.md ledger', () => {
-    const ledger = readFileSync(path.join(ROOT_DIR, 'MODULES.md'), 'utf8');
-
-    for (const layer of ['engine', 'features'] as const) {
-      // The ledger and the tree describe the same folders, so a ledger that fell behind is caught
-      // here as well as by `list-modules --check`.
-      expect(ledgerFolders(layer, ledger), `MODULES.md disagrees with src/${layer}`).toEqual(
-        frameworkFolders(layer)
-      );
-
-      for (const area of FRAMEWORK_AREAS.filter((entry) => entry.layer === layer)) {
-        expect(
-          ledger.includes(`| \`src/${layer}/${area.id}/`),
-          `MODULES.md lists no framework module under src/${layer}/${area.id}`
-        ).toBe(true);
-      }
-    }
-  });
-
-  it('labels the switch match as editorial instead of implying a measured one', () => {
-    expect(AREA_SWITCH_MAPPING_BASIS).toBe('editorial');
-    expect(AREA_SWITCH_MAPPING_NOTE).toMatch(/editorial/);
-
-    for (const row of buildEngineExtractionRows()) {
+      expect(['engine', 'features'], `${surface.path} is not under a framework layer`).toContain(layer);
+      expect(name, `${surface.path} names no package`).toBeTruthy();
       expect(
-        row.switchBasis,
-        `${row.area.layer}/${row.area.id} claims a non-editorial match`
-      ).toBe(AREA_SWITCH_MAPPING_BASIS);
+        existsSync(path.join(SRC_DIR, layer, name, 'index.ts')) ||
+          existsSync(path.join(SRC_DIR, layer, `${name}.ts`)),
+        `${surface.path} has neither an index.ts barrel nor a module file`
+      ).toBe(true);
     }
   });
 
-  it('never charts the same area twice', () => {
-    const keys = FRAMEWORK_AREAS.map((area) => `${area.layer}/${area.id}`);
-    expect(new Set(keys).size).toBe(keys.length);
-  });
+  it('cites only npm scripts the manifest still declares', () => {
+    const scripts = declaredScripts();
+    const scriptName = (command: string) => command.replace(/^npm run /, '');
 
-  it('matches each module to one area only, and to a registered module', () => {
-    const registered = new Set<string>(APP_MODULES.map((module) => module.id));
-    const owners = new Map<string, string>();
-
-    for (const area of FRAMEWORK_AREAS) {
-      const seen = new Set<string>();
-      for (const id of area.switchModules) {
-        expect(
-          registered.has(id),
-          `${area.layer}/${area.id} names an unregistered module id: ${id}`
-        ).toBe(true);
-        expect(seen.has(id), `${area.layer}/${area.id} lists ${id} twice`).toBe(false);
-        seen.add(id);
-
-        // A module counted under two areas would inflate one readiness claim with the other's state.
-        expect(
-          owners.has(id),
-          `${id} is matched to both ${owners.get(id)} and ${area.layer}/${area.id}`
-        ).toBe(false);
-        owners.set(id, `${area.layer}/${area.id}`);
-      }
+    for (const surface of EXTRACTION_SURFACES) {
+      expect(surface.owns.trim(), `${surface.path} needs a sentence saying what moves`).not.toBe('');
+      expect(scripts, `${surface.path} cites a script that is gone: ${surface.provenBy}`).toContain(
+        scriptName(surface.provenBy)
+      );
     }
-  });
 
-  it('renders one row per area, with the switch state the registry reports', () => {
-    const rows = buildEngineExtractionRows();
-
-    expect(rows).toHaveLength(FRAMEWORK_AREAS.length);
-    for (const row of rows) {
-      // The row keeps the area's own switch order, and each status is the registry's word for it.
-      expect(row.switches.map((entry) => entry.id)).toEqual(row.area.switchModules);
-      for (const entry of row.switches) {
-        const registered = APP_MODULES.find((module) => module.id === entry.id);
-        expect(entry.status, `${entry.id} is not a registered module`).toBe(registered?.status);
-      }
+    for (const gate of EXTRACTION_PROOF_GATES) {
+      expect(scripts, `the panel lists a script that is gone: ${gate}`).toContain(
+        scriptName(gate)
+      );
     }
   });
 });
