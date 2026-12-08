@@ -935,9 +935,10 @@ if (readingMapText === undefined) {
   // 4b-ii. The skip table's own figures: it tells a reader to budget each render by its size, and
   // a remembered number there hides the render that grew. MODULES.md and EXTRACTION_INVENTORY.md
   // were both stale by 2x when this check was written, so every row in that table is measured now —
-  // and `regen:agent-config` re-measures the same three figures, so a merge hook's rebuild lands true.
-  // The list lives in the renderer so the two cannot disagree about which ledgers are budgeted.
-  for (const ledger of SKIP_TABLE_LEDGERS) {
+  // and `regen:agent-config` re-measures the same figures and writes any row a listed ledger lacks,
+  // so a merge hook's rebuild lands true. The list lives in the renderer, one spec per row, so the
+  // two cannot disagree about which ledgers are budgeted.
+  for (const { path: ledger } of SKIP_TABLE_LEDGERS) {
     const row = mapRows.find((line) => line.includes(`\`${ledger}\``) && /\d/.test(line));
     if (row === undefined) {
       problems.push(

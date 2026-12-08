@@ -70,9 +70,17 @@ export const SIZES_END = '<!-- END:AGENT_SIZES -->';
  * The reading map's skip table budgets these three renders by their byte size. `post-git-merge.sh`
  * rebuilds all three, so their figures are the first thing a merge moves; `verify:agent-config`
  * checks exactly these rows. The render is not limited to them — `rewriteSkipRows` measures every row
- * the page resolves, so a fourth ledger or a renamed page cannot go stale either.
+ * the page resolves and writes the row, with the advice beside it, for one of these the page does not
+ * list, so adding or renaming a ledger here is the one edit its row needs.
  */
-export const SKIP_TABLE_LEDGERS = ['MODULES.md', 'EXTRACTION_INVENTORY.md', 'KNOWLEDGE_BASE.md'] as const;
+export const SKIP_TABLE_LEDGERS: readonly { path: string; advice: string }[] = [
+  { path: 'MODULES.md', advice: '`npm run list:modules`' },
+  { path: 'EXTRACTION_INVENTORY.md', advice: 'grep the file path you care about' },
+  {
+    path: 'KNOWLEDGE_BASE.md',
+    advice: '`rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward',
+  },
+];
 
 /** The survey page whose two size tables, totals and route sentences are measured, not remembered. */
 export const FINDINGS_PATH = 'docs/agent/PLATFORM_RULES_FINDINGS.md';
@@ -268,13 +276,22 @@ const SKIP_TABLE_ROW = /^(\|\s*`([^`]+)`\s*\|\s*)(\d[\d,]*)(\s*\|)/;
  * Each row keeps its prose and gets the measured byte count from the render this pass is holding
  * (`files`) or, for a file this run does not write, from disk — so a ledger added to the table later,
  * or a page renamed and re-pointed, is measured by the same pass instead of going stale until a gate
- * refuses the next landing. A row naming a path that is neither rendered nor on disk is left alone:
- * inventing a figure would hide the broken pointer instead of leaving it to `verify:agent-config`.
- * A sizes-table row such as `| \`FREEBUFF.md\` | Freebuff delta only | 7,279 |` has prose in the
- * figure's column, so it never matches and its own render keeps ownership of that table.
+ * refuses the next landing. A ledger in `SKIP_TABLE_LEDGERS` with no row gets one written, measured,
+ * with that spec's advice as its last cell, so adding or renaming a ledger stays a one-edit change;
+ * a ledger that is neither rendered nor on disk — like any other row naming such a path — is left
+ * alone, so no invented figure hides the broken pointer and `verify:agent-config` still names it.
+ * A sizes-table row such as
+ * `| \`FREEBUFF.md\` | Freebuff delta only | 7,279 |` has prose in the figure's column, so it never
+ * matches and its own render keeps ownership of that table.
  */
-export function rewriteSkipRows(map: string, root: string, files: Map<string, string>): string {
-  return map
+export function rewriteSkipRows(
+  map: string,
+  root: string,
+  files: Map<string, string>,
+  ledgers: readonly { path: string; advice: string }[] = SKIP_TABLE_LEDGERS
+): { text: string; problems: string[] } {
+  const problems: string[] = [];
+  let text = map
     .split('\n')
     .map((line) => {
       const row = SKIP_TABLE_ROW.exec(line);
@@ -285,6 +302,34 @@ export function rewriteSkipRows(map: string, root: string, files: Map<string, st
       return `${prefix}${fmt(bytes)}${suffix}${line.slice(row[0].length)}`;
     })
     .join('\n');
+
+  // A required ledger the page does not name gets its row written from the spec, not refused: the
+  // spec is the one edit, and the row arrives measured beside the others.
+  const hasRow = (rel: string): boolean =>
+    text.split('\n').some((line) => {
+      const row = SKIP_TABLE_ROW.exec(line);
+      return row !== null && row[2] === rel;
+    });
+  const added: string[] = [];
+  for (const ledger of ledgers) {
+    if (hasRow(ledger.path)) continue;
+    const bytes = measuredSize(root, files, ledger.path);
+    if (bytes === undefined) continue;
+    added.push(`| \`${ledger.path}\` | ${fmt(bytes)} | ${ledger.advice} |`);
+  }
+  if (added.length > 0) {
+    const lines = text.split('\n');
+    const headerAt = lines.indexOf('| File | Bytes | Ask it this way instead |');
+    if (headerAt === -1) {
+      problems.push(`${READING_MAP_PATH} — the skip table header is gone, so a missing ledger row cannot be written`);
+    } else {
+      let lastRow = headerAt + 1;
+      while (lines[lastRow + 1]?.startsWith('|')) lastRow += 1;
+      lines.splice(lastRow + 1, 0, ...added);
+      text = lines.join('\n');
+    }
+  }
+  return { text, problems };
 }
 
 /**
@@ -531,14 +576,13 @@ export function renderAll(root: string): Rendered {
     if (begin === -1 || end === -1 || end < begin) {
       problems.push(`${READING_MAP_PATH} lost its ${SIZES_BEGIN} / ${SIZES_END} markers`);
     } else {
-      files.set(
-        READING_MAP_PATH,
-        rewriteSkipRows(
-          `${map.slice(0, begin + SIZES_BEGIN.length)}\n${sizesBlock(root, files)}\n${map.slice(end)}`,
-          root,
-          files
-        )
+      const rewrittenMap = rewriteSkipRows(
+        `${map.slice(0, begin + SIZES_BEGIN.length)}\n${sizesBlock(root, files)}\n${map.slice(end)}`,
+        root,
+        files
       );
+      problems.push(...rewrittenMap.problems);
+      files.set(READING_MAP_PATH, rewrittenMap.text);
     }
   }
 
