@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import React, { ComponentProps, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimalSaveDraft } from '../../domain/animalConflicts';
+import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';
 import {
   analyzeAlleleProvenance,
@@ -373,20 +374,24 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                   }`}
                 >
                   {a ? (() => {
-                    const fullCarrier = formatCompactCarrierDisclosure(a, {
-                      herdById,
-                      includeCleared: true,
-                    });
-                    const cardCarrier = formatCompactCarrierDisclosure(a, {
-                      herdById,
-                      includeCleared: true,
-                      ultraCompact: compact,
-                      maxItemsPerGroup: compact ? 2 : 3,
-                    });
+                    const geneticsOn = isModulePanelOn('genetics');
+                    const fullCarrier = geneticsOn
+                      ? formatCompactCarrierDisclosure(a, {
+                          herdById,
+                          includeCleared: true,
+                        })
+                      : '';
+                    const cardCarrier = geneticsOn
+                      ? formatCompactCarrierDisclosure(a, {
+                          herdById,
+                          includeCleared: true,
+                          ultraCompact: compact,
+                          maxItemsPerGroup: compact ? 2 : 3,
+                        })
+                      : '';
                     const animalProvenance = provenanceByAnimalId.get(a.id);
-                    const hasGenoText = Boolean(
-                      a.genotypeRaw || formatGenotypeArray(a.genotype)
-                    );
+                    const hasGenoText =
+                      geneticsOn && Boolean(a.genotypeRaw || formatGenotypeArray(a.genotype));
                     const regShortList =
                       hasRegBlocker && regStatus
                         ? regStatus.deficiencies.map((d) => d.shortLabel).join(', ')
