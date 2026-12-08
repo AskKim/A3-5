@@ -48,14 +48,16 @@ function wrapEntries(byArchive: Map<string, VirtualArchiveEntry[]>): RawArchiveI
 }
 
 /**
- * Opens the staged inputs once and returns the two halves, or `null` when the drop carries no chart
- * entry — the caller then runs the selected reader on the untouched inputs.
+ * Opens the staged inputs once and returns the two halves. The table half always carries the
+ * unpacked entries, so a drop with no chart entry still pays for one unpack rather than two.
  */
-export function splitStagedChartEntries(
-  inputs: RawArchiveInput[]
-): { tableInputs: RawArchiveInput[]; chartInputs: RawArchiveInput[] } | null {
+export function splitStagedChartEntries(inputs: RawArchiveInput[]): {
+  tableInputs: RawArchiveInput[];
+  chartInputs: RawArchiveInput[];
+  hasChartEntries: boolean;
+} {
   const entries = extractVirtualEntries(inputs);
-  if (!entries.some(isChartEntry)) return null;
+  const hasChartEntries = entries.some(isChartEntry);
 
   const tableByArchive = new Map<string, VirtualArchiveEntry[]>();
   const chartByArchive = new Map<string, VirtualArchiveEntry[]>();
@@ -69,6 +71,7 @@ export function splitStagedChartEntries(
   return {
     tableInputs: wrapEntries(tableByArchive),
     chartInputs: wrapEntries(chartByArchive),
+    hasChartEntries,
   };
 }
 
@@ -88,7 +91,7 @@ export function runExternalImportParse(
   if (!chartPlatformId) return parseWith(platformId, inputs);
 
   const split = splitStagedChartEntries(inputs);
-  if (!split) return parseWith(platformId, inputs);
+  if (!split.hasChartEntries) return parseWith(platformId, split.tableInputs);
 
   const chartPreview = parseWith(chartPlatformId, split.chartInputs);
   if (split.tableInputs.length === 0) return chartPreview;
