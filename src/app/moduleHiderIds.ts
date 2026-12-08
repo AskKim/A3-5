@@ -329,6 +329,10 @@ export const MODULE_MOUNTED_PANELS: Readonly<
       modulePath: 'src/components/ColorGeneticsNotice',
       exportName: 'ColorGeneticsNotice',
     },
+    {
+      modulePath: 'src/components/herd/HerdCarrierFilter',
+      exportName: 'HerdCarrierFilter',
+    },
   ],
 });
 
