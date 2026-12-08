@@ -464,22 +464,31 @@
   // only once something else is there, so the reverse order (React appending beside it) cannot
   // leave both on screen. A guard notice hides #root outright, so a failed boot shows its card
   // rather than this panel. No MutationObserver means the block stays until React clears it.
+  //
+  // React's first commit empties the container even when it renders nothing for that commit (a
+  // suspending tree, a component returning null, an empty fragment), which deletes the panel and
+  // would bring the blank page right back. So the panel is restored while #root is empty, and only
+  // a non-panel child ends the wait: the page is never blank between commits.
   (function keepIntroUntilAppPaints() {
     var root = document.getElementById('root');
     if (!root || typeof MutationObserver !== 'function') return;
     var block = root.querySelector('.pedigree-static-intro');
     if (!block) return;
     var observer = new MutationObserver(function () {
-      if (!block.parentNode) {
+      var appPainted = false;
+      for (var i = 0; i < root.children.length; i += 1) {
+        if (root.children[i] !== block) {
+          appPainted = true;
+          break;
+        }
+      }
+      if (appPainted) {
+        if (block.parentNode) block.parentNode.removeChild(block);
         observer.disconnect();
         return;
       }
-      for (var i = 0; i < root.children.length; i += 1) {
-        if (root.children[i] !== block) {
-          block.parentNode.removeChild(block);
-          observer.disconnect();
-          return;
-        }
+      if (!block.parentNode) {
+        root.appendChild(block);
       }
     });
     observer.observe(root, { childList: true });
