@@ -803,6 +803,24 @@
       "where": "src/app/moduleHiderIds.ts"
     },
     {
+      "id": "2026-12-08-pen-board-prints-plain-cards-too",
+      "decidedOn": "2026-12-08",
+      "decision": "The facility pen board carries two print actions: plain cage cards behind `cage-cards` and QR cards behind `qr-codes`. The pen card, each row and the board header print plain cards with `{ qr: false }` through the same cage-card preview; the QR variant stays its own button, and a hidden `qr-codes` can never leave the board with no printing at all.",
+      "why": "The board's only print action printed QR cards, so switching QR off silently removed pen-level printing and left Herd batch print as the only way to get cards. Splitting the action keeps each module's surface reachable on its own.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/components/FacilityPenBoard.tsx"
+    },
+    {
+      "id": "2026-12-08-cage-cards-hidden",
+      "decidedOn": "2026-12-08",
+      "decision": "`cage-cards` is hidden for this tag: the animal page loses Cage Card, the facility pen board loses its plain card buttons, and batch print loses the Cage Cards layout. The card builders stay because QR cards print through them under `qr-codes`.",
+      "why": "The printed card surface has not been verified against a real thermal printer or sheet cut, so it is advertised at no door. The QR card path is a separate module and is judged separately.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/app/moduleHiderIds.ts"
+    },
+    {
       "id": "2026-12-08-qr-cards-follow-the-qr-module",
       "decidedOn": "2026-12-08",
       "decision": "Printed QR surfaces are their own content module, `qr-codes`: the species-hub and facility-board QR buttons, the batch-print QR toggle and the thermal card's QR block follow that switch, while `cage-cards` owns the plain card, sheet and tag. The QR system is not split into modules — one content-agnostic codec in `@engine/primitives/qrCodec` and the deep-link payload in `src/domain/qrCode.ts` — so the content half is this id.",

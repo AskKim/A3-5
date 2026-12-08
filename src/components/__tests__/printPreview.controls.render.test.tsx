@@ -40,7 +40,7 @@ import { BatchPrintPanel } from '../print-preview/BatchPrintPanel';
 // `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
 // it back on to drive the format button it owns.
 const { FORCED_MODULES, HIDDEN_MODULES } = vi.hoisted(() => ({
-  FORCED_MODULES: new Set<string>(['pedigree-cards']),
+  FORCED_MODULES: new Set<string>(['pedigree-cards', 'cage-cards']),
   HIDDEN_MODULES: new Set<string>(),
 }));
 
