@@ -32,16 +32,16 @@ if (areaName && !COVERAGE_AREAS.some((area) => area === areaName)) {
 
 const SKIP_DIRS = new Set(['import', 'old', 'android-wrapper', 'node_modules']);
 const JSDOM_ENV_RE = /@vitest-environment\s+jsdom/;
+const JSDOM_SETUP = path.resolve(import.meta.dirname, 'vitest.setup.jsdom.ts');
 const NEEDS_ISOLATION_RE =
-  /\bvi\.(mock|doMock|resetModules|stubGlobal|stubEnv|useFakeTimers)\s*\(|fake-indexeddb|Object\.defineProperty\(\s*(?:globalThis|window|navigator|document|URL)\b/;
+  /\bvi\.(mock|doMock|resetModules|stubGlobal|stubEnv)\s*\(|fake-indexeddb|Object\.defineProperty\(\s*(?:globalThis|window|navigator|document|URL)\b/;
 
 /**
  * Partitions test suites into four projects by DOM environment (`node` vs `jsdom`) and module-state
  * isolation (`isolate: false` vs `isolate: true`) so pure/clean files reuse one worker environment
- * while suites that mock modules, replace globals, fake timers or load `fake-indexeddb` stay isolated.
- * Fake timers stay on that list: dropping them from it in V1 of the coverage-speedup plan sent
- * `carrierTraitComboboxFlows.render.test.tsx` red twice in full `verify:coverage` runs (a stray
- * `ExportersSection` select left in the shared document by a neighbour), measured slower as well.
+ * while suites that mock modules, replace globals or load `fake-indexeddb` stay isolated. Fake
+ * timers are not on that list: `vi.useFakeTimers()` is undone by `vi.useRealTimers()` and by the
+ * per-file DOM reset in `vitest.setup.jsdom.ts`, so isolating the whole file bought nothing.
  */
 function partitionTestProjects(scanRoot: string): TestProjectConfiguration[] {
   const rootDir = import.meta.dirname;
@@ -96,6 +96,9 @@ function partitionTestProjects(scanRoot: string): TestProjectConfiguration[] {
         environment: candidate.environment,
         isolate: candidate.isolate,
         include: candidate.include,
+        // Shared jsdom workers reuse one document, so one file's leftover markup is the next
+        // file's stray element; this resets it after every test (see vitest.setup.jsdom.ts).
+        ...(candidate.environment === 'jsdom' ? { setupFiles: [JSDOM_SETUP] } : {}),
       },
     }));
 }
