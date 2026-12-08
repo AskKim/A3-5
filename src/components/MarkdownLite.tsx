@@ -147,6 +147,9 @@ export function MarkdownLite({ source, className }: MarkdownLiteProps): React.Re
       blocks.push(
         <pre
           key={`code-${blocks.length}`}
+          role="region"
+          tabIndex={0}
+          aria-label={language ? `${language} code block, scrolls sideways` : 'Code block, scrolls sideways'}
           className="overflow-x-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 font-mono text-[11px] leading-relaxed"
           data-language={language || undefined}
         >
@@ -202,6 +205,9 @@ export function MarkdownLite({ source, className }: MarkdownLiteProps): React.Re
       blocks.push(
         <div
           key={`tw-${blocks.length}`}
+          role="region"
+          tabIndex={0}
+          aria-label="Markdown table, scrolls sideways"
           className="overflow-x-auto rounded-lg border border-[var(--workspace-border)]"
         >
           <table className="w-full border-collapse text-left text-[11px]">

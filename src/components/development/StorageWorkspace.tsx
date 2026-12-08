@@ -362,7 +362,12 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                       );
                     }
                     return (
-                      <div className="divide-y divide-[var(--workspace-border)] max-h-44 overflow-y-auto">
+                      <div
+                        role="region"
+                        tabIndex={0}
+                        aria-label="Files in the selected OPFS namespace"
+                        className="divide-y divide-[var(--workspace-border)] max-h-44 overflow-y-auto"
+                      >
                         {target.entries.map((entry) => (
                           <div
                             key={entry.name}
@@ -535,7 +540,12 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
               </div>
             </div>
 
-            <div className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl">
+            <div
+              role="region"
+              tabIndex={0}
+              aria-label="Local storage collection usage table"
+              className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl"
+            >
               <table aria-label="Local storage collection usage" className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[11px] font-mono uppercase tracking-wide text-[var(--workspace-muted)]">

@@ -898,7 +898,12 @@ export function BreedingCalendarPanel({
                     on this date.
                   </p>
                 ) : (
-                  <div className="space-y-1.5 max-h-64 overflow-y-auto pr-0.5">
+                  <div
+                    role="region"
+                    tabIndex={0}
+                    aria-label="Breeding events on the selected date"
+                    className="space-y-1.5 max-h-64 overflow-y-auto pr-0.5"
+                  >
                     {selectedCell.events.map((ev) => (
                       <div
                         key={ev.id}

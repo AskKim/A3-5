@@ -113,14 +113,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 599 TypeScript/TSX/CSS files, 217,168 lines.
-- **Tests:** 493 test files, 123,306 lines, run by Vitest.
+- **Source files:** 599 TypeScript/TSX/CSS files, 217,320 lines.
+- **Tests:** 494 test files, 123,381 lines, run by Vitest.
 - **Module split:** 599 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 528 content-specific modules.
 - **npm scripts:** 82 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 249 | 89,455 |
+| `src/components/` | 249 | 89,607 |
 | `src/domain/` | 131 | 62,974 |
 | `src/storage/` | 37 | 19,912 |
 | `src/hooks/` | 65 | 17,758 |
@@ -1398,7 +1398,7 @@ usually a scar.
 | Date | Decision |
 | --- | --- |
 | 2026-12-08 | `FREEBUFF.md` is held to Freebuff's 32 KiB read cap: `verify:agent-config` fails above `FREEBUFF_BUDGET_BYTES - FREEBUFF_HEADROOM_BYTES` (30,720 B), not only at 32,768 B, and its pass line prints the remaining headroom beside the `AGENTS.md` figure. |
-| 2026-12-08 | Every useVirtualWindow scroll container is a labelled region a keyboard can focus (role="region" + tabIndex={0}), and the windowed reports table states aria-rowcount with a per-row aria-rowindex that counts the sticky header row. |
+| 2026-12-08 | Every useVirtualWindow scroll container is a labelled region a keyboard can focus (role="region" + tabIndex={0}), the windowed reports table states aria-rowcount with a per-row aria-rowindex that counts the sticky header row, and every other scroll box in src/ either takes focus itself or holds something focusable. |
 | 2026-12-08 | `AGENTS.md` is held 1,000 B below its 24,000 B per-request budget: `verify:agent-config` fails above `AGENTS_BUDGET_BYTES - AGENTS_HEADROOM_BYTES` (23,000 B), not only above the cap, and its pass line prints the remaining headroom. |
 | 2026-12-08 | `pedigree-cards` is hidden: the shareable card, the zero-server breeder showcase with its for-sale catalog, and the For Sale listing editor and its two launchers leave the app together, while the standard pedigree stays — `pedigree-print` builds it, and the preview's Print PDF, Download .HTM and Share .HTM actions never read `pedigree-cards`. |
 | 2026-12-08 | Printed QR surfaces are their own content module, `qr-codes`: the species-hub and facility-board QR buttons, the batch-print QR toggle and the thermal card's QR block follow that switch, while `cage-cards` owns the plain card, sheet and tag. The QR system is not split into modules — one content-agnostic codec in `@engine/primitives/qrCodec` and the deep-link payload in `src/domain/qrCode.ts` — so the content half is this id. |

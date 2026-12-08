@@ -241,7 +241,12 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                 </span>
               </label>
 
-              <div className="max-h-52 overflow-y-auto divide-y divide-[var(--workspace-border)] rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
+              <div
+                role="region"
+                tabIndex={0}
+                aria-label="Unresolved parent links"
+                className="max-h-52 overflow-y-auto divide-y divide-[var(--workspace-border)] rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
+              >
                 {preview.unresolvedParentLinks.map((link, idx) => (
                   <div
                     key={`${link.entryPath}-${link.rowNumber}-${link.role}-${idx}`}
