@@ -181,7 +181,9 @@ describe('hidden module stubs', () => {
     expect(hiddenBuildStubs(HIDDEN_MODULE_IDS).map((stub) => stub.exportName)).toEqual([
       'PedigreeOcrScannerPanel',
       'HerdBossImporter',
+      'EvansPedigreeImporter',
       'HealthReferenceModal',
+      'BinderOptionsPanel',
       'HubSyncPanel',
     ]);
   });
@@ -250,5 +252,15 @@ describe('conditional and lazy module stubs', () => {
         exportName: 'CalendarSyncConfirmModal',
       })
     );
+  });
+
+  it('stubs the binder option bar with its one hidden id', () => {
+    expect(hiddenBuildStubs(['binder'])).toEqual([
+      {
+        moduleId: 'binder',
+        modulePath: 'src/components/print-preview/BinderOptionsPanel',
+        exportName: 'BinderOptionsPanel',
+      },
+    ]);
   });
 });

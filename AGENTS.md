@@ -28,7 +28,6 @@ Import with no feature edits: read `prompts/master_system_prompt.md` first, then
 - **Preflight Launch, Reset & Re-arm Runbook:** `prompts/preflight/uni/pf-launcher-uni-readme.md` § *Resetting The Launcher (Agent Runbook)*. Any request to reset, re-arm, reopen a phase or start a repo fresh goes through that section's decision table, never by hand; generator and reset flags: [`docs/agent/RULE_DETAILS.md`](docs/agent/RULE_DETAILS.md).
 - **Plan File Deletion:** A finished `handoff-*`/`plan-*` file in `docs/plans/` is deleted in the run that finishes it, and one found already finished at startup is deleted then — never carried forward as a standing notice. Keep a finished file only when the owner explicitly says to.
 - **Handoff Slice Sizing:** a handoff/plan holds the fewest steps that still fit one run on the smallest common agent platform (five-minute shell, one context window) — one checkpoint per slice; record any remainder in its own row.
-- **Token Discipline & Terse Execution:** Prioritize direct tool execution over conversational prose. Do not output verbose preambles, apologies, or speculative commentary.
 - **Decision Triage (Ask, Then Log):** when work settles a choice that shapes ongoing or future work
   — a boundary, a gate, a routing rule, a deploy path — ask the owner once whether to log it in
   `docs/decisions/decisions.json` as `soft`, `rule` or `gated`. Never log routine steps, bug fixes or
@@ -93,7 +92,7 @@ The application must execute reliably across diverse host environments, and reac
 ### 5.3 Strict TypeScript Verification and Drift Invariants
 - **No Type Escapes:** Never silence compiler errors with `as any`, `@ts-ignore` or `@ts-expect-error`; resolve the root types.
 - **Automated Invariant Verification:** Every file modification must preserve existing invariants verified by `npm run verify:decisions`, `npm run verify:naming` and layer checks (`npm run verify:layers`, `npm run verify:engine`, `npm run verify:extraction`).
-- **Verification Reporting (One Verdict Line):** end a finished turn with `Verified: PASS` or `Verified: FAIL — <the check that failed>` — never a gate list, command lines, test counts, timings or run order; a number appears only when it changes a decision (a moved bundle budget). The rule lives in `prompts/master_system_prompt.md` §1.
+- **Verification Reporting (One Verdict Line):** end a finished turn with `Verified: PASS` or `Verified: FAIL — <the check that failed>`; the rest of the rule is `prompts/master_system_prompt.md` §1.
 - **Pre-Completion Build Verification:** Run `npm run verify` (two steps — `verify:gates` runs `tsc --noEmit` and every `verify:*` gate, `verify:coverage` runs the whole suite under the coverage floors; run them as separate commands, since each half names the half it did not run and a green half is never the full pass) plus `npm run build` before declaring tasks complete. Run `npm run verify:build` (`build` + `verify:chunks` + `verify:hidden-omission` + `verify:reflow-browser`) whenever imports changed; the last three need `dist/`, hence outside `verify`, and `verify:reflow-browser` also needs Chromium — skip it only by naming it in the verdict, never silently. A docs/plans/rules-only change — only Markdown, `docs/plans/`, or rule docs, with nothing under `src/`, `scripts/`, `public/`, `package*.json`, `vite.config.ts` or `tsconfig*.json` — needs only `npm run verify:gates` locally, and the verdict reports `verify:coverage` as skipped (docs-only), since post-merge CI runs the full suite on the landed `main`.
 - **Coverage fits a five-minute shell — measure before skipping it:** a shell cap alone is no reason to skip `verify:coverage`; skip only after a real overrun, report it as *not run*, never re-pin a floor to dodge a slow run. Timings and shards: [`docs/agent/RULE_DETAILS.md`](docs/agent/RULE_DETAILS.md).
 
@@ -113,7 +112,7 @@ consequences.
   the tool already acknowledged.
 - **Moved detail:** baseline builds in a worktree (never `git stash -u`), re-recording a chunk budget a merge raised, incremental-doc and generator commands, and skill publishing (never re-publish the account skill in ordinary work) live in [`docs/agent/RULE_DETAILS.md`](docs/agent/RULE_DETAILS.md).
 - **Batch:** one response for independent tool calls, one command for several checks.
-- **Decision ledger (`docs/decisions/decisions.json`):** a settled cross-cutting choice is one `soft`/`rule`/`gated` row there, gated by `npm run verify:decisions`; routine steps and fixes are never logged, and prompt guardrails are the same ledger's `gated` rows. Row shape, ids and the gate rules: [`docs/AGENT_RULES_GENERATED_FILES.md`](docs/AGENT_RULES_GENERATED_FILES.md).
+- **Decision ledger:** the §1 triage row is one `soft`/`rule`/`gated` row in `docs/decisions/decisions.json`, prompt guardrails included; row shape, ids and the gate rules: [`docs/AGENT_RULES_GENERATED_FILES.md`](docs/AGENT_RULES_GENERATED_FILES.md).
 
 ---
 
@@ -200,7 +199,7 @@ answer is never mistaken for a finished job.
   exists only for a mid-block look and says so in its output. `plans:claim` refuses a claim from a
   stale tree; a block with red gates is fixed or reverted, never landed to be fixed later.
 - **Check and clean up the landing:** `git fetch origin main` and confirm the run's SHA is in `origin/main` before reporting it; delete a branch pushed only to land once its commits are on `main`, stop the dev server you started, remove `/tmp` scratch, and never delete a branch whose commits are not on `main` or that is live/release. Detail: [`docs/agent/RULE_DETAILS.md`](docs/agent/RULE_DETAILS.md).
-- **Omit it only where the other status lines are omitted** (§7, §0). On a read-only Q&A round the opener block and this line are both dropped: answer and stop.
+- **Omitted with the rest of the block** (§7, §0): answer and stop.
 
 ---
 

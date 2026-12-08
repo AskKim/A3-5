@@ -11,9 +11,15 @@
  * (`export const Name = () => null`), so the screen and its exclusive imports leave the module
  * graph, the bundle and the Workbox precache manifest.
  *
- * The same stub covers a module with no route: `MODULE_BUILD_STUBS` names the panels only that module
- * owns, and their imports are redirected here too, so plumbing that a staying screen mounts directly
- * does not have to ship beside it.
+ * The same stub covers a module with no route: `MODULE_BUILD_STUBS` names the panels and format
+ * readers only that module owns, and their imports are redirected here too, so plumbing that a
+ * staying screen mounts directly does not have to ship beside it.
+ *
+ * It runs on the primary build and, through `worker.plugins` in `vite.config.ts`, on every Web Worker
+ * build as well: Vite hands a worker only the config's `worker.plugins`, so without a second instance
+ * a hidden module's code would stay in a worker chunk that the app bundle had already dropped. A
+ * worker build resolves the same stubs but must not write the manifest — that is the primary build's
+ * record of what it omitted.
  *
  * It also writes `dist/hidden-omitted.json`, so `scripts/verify-hidden-omission.ts` can check the
  * result without re-parsing the route folder, and a build that quietly kept a hidden screen is
@@ -66,6 +72,7 @@ export function omitHiddenScreensPlugin(): Plugin {
   let omitted: readonly OmittedScreen[] = [];
   let hiddenIds = hiddenModuleIdsForBuild(false);
   let auditBuild = false;
+  let workerBuild = false;
 
   return {
     name: 'omit-hidden-screens',
@@ -73,19 +80,23 @@ export function omitHiddenScreensPlugin(): Plugin {
     enforce: 'pre',
     configResolved(config) {
       root = config.root;
+      workerBuild = config.isWorker;
     },
     buildStart() {
       // `npm run build:audit` ships every hidden module on purpose; the release build asks for none.
       auditBuild = process.env.PEDIGREE_HIDDEN_AUDIT === '1';
       hiddenIds = hiddenModuleIdsForBuild(auditBuild);
-      const parsed = parseRouteScreens(loadRouteSources(root));
-      omitted = planHiddenOmission(parsed, hiddenRouteIdsFor(parsed.routeIds, hiddenIds));
-      screenPaths = new Map(
-        omitted.map((screen) => [
-          resolveScreenPath(root, path.resolve(root, screen.importer), screen.modulePath),
-          screen.exportName,
-        ])
-      );
+      // A worker build has no routes and must not emit the manifest; only the stubs apply to it.
+      if (!workerBuild) {
+        const parsed = parseRouteScreens(loadRouteSources(root));
+        omitted = planHiddenOmission(parsed, hiddenRouteIdsFor(parsed.routeIds, hiddenIds));
+        screenPaths = new Map(
+          omitted.map((screen) => [
+            resolveScreenPath(root, path.resolve(root, screen.importer), screen.modulePath),
+            screen.exportName,
+          ])
+        );
+      }
 
       stubPaths = new Map();
       appliedStubs = new Set();
@@ -121,6 +132,7 @@ export function omitHiddenScreensPlugin(): Plugin {
         : null;
     },
     generateBundle() {
+      if (workerBuild) return;
       // Emitted even when empty: an absent file must not look like a clean build.
       this.emitFile({
         type: 'asset',
