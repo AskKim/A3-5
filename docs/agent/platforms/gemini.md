@@ -11,7 +11,6 @@ Gemini-family runners also read `AGENTS.md`. This page holds what only they need
 
 Read [`docs/agent/HANDOFF_PROTOCOL.md`](../HANDOFF_PROTOCOL.md) before any plan, handoff, resume or clear request, and at the startup of a coding or handoff task — skip it, and `docs/agent/AGENT_READING_MAP.md`, on a pure read-only Q&A round (it holds the `PLANS:` line, claim, sync and landing-window rules, the handoff YAML schema, and the decision-ledger milestone). Home repo, **development copy** and framework-split caveat: `AGENTS.md` §1 *Canonical Repository Home*.
 
-- **Background-wait yield turns:** When a command moves to the background and the runner harness requires ending the turn to wait for completion, batch any independent work first; when yielding, emit only a single terse wait line (for example, `Waiting on <task>.`) and omit the `ALIGNED` / `NOW` / `PLANS` / `STATUS` / `Need from you` blocks until the final reply.
 - **Status lines get their own line:** Put a blank line before each opener line (`ALIGNED`, `PLANS:`, `EXISTING INCOMPLETE:`, `STATUS:`) and before each of `Verified:`, `Landed:`, and `Need from you:`, so each renders on its own line instead of wrapping into one paragraph.
 
 ## Live Hosting: Never Without A Request
