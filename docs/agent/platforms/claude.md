@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Claude Code reads `CLAUDE.md`, not `AGENTS.md`, so its carrier embeds the core digest; this page adds the few Claude-specific notes.
+Claude Code reads `CLAUDE.md`, not `AGENTS.md`, so its primer embeds the core digest; this page adds the few Claude-specific notes.
 
 ## PART 2 — FOR AI / DEVELOPERS
 

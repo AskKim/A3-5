@@ -8,19 +8,19 @@
  * core digest and one short per-platform page — so a rule is edited once and the copies cannot drift.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * `npm run regen:agent-config` — render the generated platform carriers.
+ * `npm run regen:agent-config` — render the generated platform primers.
  *
  * Modes: `--write` (default) rewrites drifted files; `--check` writes nothing and exits 1 naming each
- * drifted file. Two carrier shapes, each opening with the GENERATED marker:
+ * drifted file. Two primer shapes, each opening with the GENERATED marker:
  *   - delta-only (`GEMINI.md`, `FREEBUFF.md`, `.cursor/rules/project.mdc`): the platform already
  *     auto-loads `AGENTS.md`, so the file is a canonical pointer plus the platform delta only;
  *   - digest + delta (`CLAUDE.md`, Copilot, Windsurf, Cline, both Roo files): the platform does not
  *     load `AGENTS.md`, so the file is a pointer, `docs/agent/CORE_DIGEST.md` and the delta, and must
- *     stay within `DIGEST_CARRIER_CAP_BYTES` (Windsurf's tightest cap).
+ *     stay within `DIGEST_PRIMER_CAP_BYTES` (Windsurf's tightest cap).
  * It also rewrites the byte table between `<!-- BEGIN:AGENT_SIZES -->` and `<!-- END:AGENT_SIZES -->`
  * in `docs/agent/AGENT_READING_MAP.md`, and fails when `AGENTS.md` exceeds 24,000 B.
  *
- * `verify:agent-config` imports `renderAll` to prove each carrier is exactly what this renders.
+ * `verify:agent-config` imports `renderAll` to prove each primer is exactly what this renders.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,17 +28,17 @@ import { fileURLToPath } from 'node:url';
 
 /** Antigravity truncates an auto-loaded rule file at this many raw UTF-8 bytes. */
 export const AGENTS_CAP_BYTES = 24_000;
-/** The digest every non-`AGENTS.md` carrier embeds. */
+/** The digest every non-`AGENTS.md` primer embeds. */
 export const DIGEST_CAP_BYTES = 2_500;
-/** Windsurf's tightest per-file cap; every digest + delta carrier must fit. */
-export const DIGEST_CARRIER_CAP_BYTES = 6_000;
+/** Windsurf's tightest per-file cap; every digest + delta primer must fit. */
+export const DIGEST_PRIMER_CAP_BYTES = 6_000;
 
 export const DIGEST_PATH = 'docs/agent/CORE_DIGEST.md';
 export const READING_MAP_PATH = 'docs/agent/AGENT_READING_MAP.md';
 export const SIZES_BEGIN = '<!-- BEGIN:AGENT_SIZES -->';
 export const SIZES_END = '<!-- END:AGENT_SIZES -->';
 
-export interface CarrierSpec {
+export interface PrimerSpec {
   /** Repo-relative path of the generated file. */
   path: string;
   /** Platform name shown in the file. */
@@ -54,7 +54,7 @@ export interface CarrierSpec {
   loadedBy: string;
 }
 
-export const CARRIERS: readonly CarrierSpec[] = [
+export const AGENT_PRIMERS: readonly PrimerSpec[] = [
   { path: 'GEMINI.md', platform: 'Gemini / AI Studio / Antigravity', source: 'gemini', shape: 'delta', title: 'Project & Handoff Rules', loadedBy: 'Gemini / AI Studio / Antigravity' },
   { path: 'FREEBUFF.md', platform: 'Freebuff', source: 'freebuff', shape: 'delta', title: 'Freebuff runner rules', loadedBy: 'Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded)' },
   {
@@ -84,14 +84,14 @@ const marker = (source: string): string =>
 const byteLength = (text: string): number => Buffer.byteLength(text, 'utf8');
 const fmt = (n: number): string => n.toLocaleString('en-US');
 
-/** The text after the `## PART 2 — FOR AI / DEVELOPERS` heading: the only part a carrier embeds. */
+/** The text after the `## PART 2 — FOR AI / DEVELOPERS` heading: the only part a primer embeds. */
 export function partTwo(markdown: string): string {
   const match = /^#{2,3} PART 2 — FOR AI \/ DEVELOPERS[^\n]*\n/m.exec(markdown);
   if (match === null) return markdown.trim();
   return markdown.slice(match.index + match[0].length).trim();
 }
 
-export function renderCarrier(spec: CarrierSpec, digest: string, delta: string): string {
+export function renderPrimer(spec: PrimerSpec, digest: string, delta: string): string {
   const parts: string[] = [];
   if (spec.frontmatter !== undefined) parts.push(spec.frontmatter.trimEnd());
   parts.push(marker(spec.source));
@@ -135,7 +135,7 @@ function sizesBlock(root: string, files: Map<string, string>): string {
     ['[`AGENTS.md`](../../AGENTS.md)', `Canonical rules; auto-loaded (cap ${fmt(AGENTS_CAP_BYTES)} B)`, agents],
     ['[`prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md)', 'Binding on every platform', master],
     ['[`GEMINI.md`](../../GEMINI.md)', 'Generated delta: handoff-protocol pointer and Gemini notes', gemini],
-    ...CARRIERS.filter((c) => c.path !== 'GEMINI.md').map((c): [string, string, number] => [
+    ...AGENT_PRIMERS.filter((c) => c.path !== 'GEMINI.md').map((c): [string, string, number] => [
       `\`${c.path}\``,
       `${c.loadedBy}; generated ${c.shape === 'delta' ? 'delta only' : 'digest + delta'}`,
       size(c.path),
@@ -172,16 +172,16 @@ export function renderAll(root: string): Rendered {
   }
   const digest = partTwo(digestSource ?? '');
 
-  for (const spec of CARRIERS) {
+  for (const spec of AGENT_PRIMERS) {
     const source = readText(root, `docs/agent/platforms/${spec.source}.md`);
     if (source === undefined) {
       problems.push(`docs/agent/platforms/${spec.source}.md is missing (${spec.platform} has no delta)`);
       continue;
     }
-    const out = renderCarrier(spec, digest, partTwo(source));
+    const out = renderPrimer(spec, digest, partTwo(source));
     files.set(spec.path, out);
-    if (spec.shape === 'digest' && byteLength(out) > DIGEST_CARRIER_CAP_BYTES) {
-      problems.push(`${spec.path} renders to ${fmt(byteLength(out))} B, over the ${fmt(DIGEST_CARRIER_CAP_BYTES)} B digest-carrier cap`);
+    if (spec.shape === 'digest' && byteLength(out) > DIGEST_PRIMER_CAP_BYTES) {
+      problems.push(`${spec.path} renders to ${fmt(byteLength(out))} B, over the ${fmt(DIGEST_PRIMER_CAP_BYTES)} B digest-primer cap`);
     }
   }
 
