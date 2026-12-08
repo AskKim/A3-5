@@ -74,10 +74,11 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   ],
 
   // ── Framework: the Admin cluster ────────────────────────────────────────────────────────────
-  admin: ['prompts', 'suggestions', 'modules', 'workflows'],
+  admin: ['prompts', 'suggestions', 'hider-helper', 'workflows'],
   prompts: ['admin'],
   suggestions: ['admin'],
-  modules: ['admin'],
+  'hider-helper': ['admin', 'hide-module'],
+  'hide-module': ['hider-helper'],
   workflows: ['admin'],
 
   // ── Content: screens ────────────────────────────────────────────────────────────────────────

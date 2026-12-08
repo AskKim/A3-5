@@ -32,7 +32,7 @@ import { importExportRoute } from './importExport';
 import { journalRoute } from './journal';
 import { judgeRoute } from './judge';
 import { memoRoute } from './memo';
-import { modulesRoute } from './modules';
+import { hiderHelperRoute } from './hider-helper';
 import { pedigreeRoute } from './pedigree';
 import { promptsRoute } from './prompts';
 import { reportsRoute } from './reports';
@@ -88,7 +88,7 @@ export const ROUTES = {
   prompts: 'prompts',
   suggestions: 'suggestions',
   admin: 'admin',
-  modules: 'modules',
+  'hider-helper': 'hider-helper',
   workflows: 'workflows',
 } as const satisfies Record<WorkspaceRoute, WorkspaceRoute>;
 
@@ -115,7 +115,7 @@ export const ROUTE_VIEWS: Record<WorkspaceRoute, RouteView> = {
   prompts: withModuleBadge(promptsRoute),
   suggestions: withModuleBadge(suggestionsRoute),
   admin: withModuleBadge(adminRoute),
-  modules: withModuleBadge(modulesRoute),
+  'hider-helper': withModuleBadge(hiderHelperRoute),
   workflows: withModuleBadge(workflowsRoute),
 };
 
@@ -142,6 +142,6 @@ export const ROUTE_LABELS: Record<WorkspaceRoute, string> = {
   prompts: promptsRoute.label,
   suggestions: suggestionsRoute.label,
   admin: adminRoute.label,
-  modules: modulesRoute.label,
+  'hider-helper': hiderHelperRoute.label,
   workflows: workflowsRoute.label,
 };

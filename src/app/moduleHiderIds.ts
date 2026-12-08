@@ -66,7 +66,8 @@ export const FRAMEWORK_MODULE_IDS = [
   'admin',
   'prompts',
   'suggestions',
-  'modules',
+  'hider-helper',
+  'hide-module',
   'workflows',
 ] as const;
 
@@ -129,7 +130,8 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   admin: 'active',
   prompts: 'active',
   suggestions: 'active',
-  modules: 'active',
+  'hider-helper': 'active',
+  'hide-module': 'active',
   workflows: 'active',
   dashboard: 'active',
   herd: 'active',
@@ -267,7 +269,7 @@ export const SHELL_ROUTE_IDS: readonly string[] = Object.freeze(['home', 'settin
 export const MODULE_OWNERS: Readonly<Partial<Record<AppModuleId, AppModuleId>>> = Object.freeze({
   prompts: 'admin',
   suggestions: 'admin',
-  modules: 'admin',
+  'hider-helper': 'admin',
   workflows: 'admin',
 });
 
