@@ -1,9 +1,0 @@
-{
-  "plan": "handoff-omit-remaining-shared-modules",
-  "label": "ca54154",
-  "kind": "chat",
-  "claimedAt": "2026-12-08T03:16:27Z",
-  "heartbeatAt": "2026-12-08T03:16:27Z",
-  "branch": "freebuff/a54154d80bf1d1c8e1ef49b7",
-  "baseSha": "9287ec75d227b562a40eeb8c52ad422a6b42a2fc"
-}
