@@ -165,6 +165,8 @@ export function useCollectionFinanceActions(deps: CollectionActionsDeps) {
           build: async (log, base) => {
             const liveGrams = Math.max(0, Math.round(Number(log.liveWeightGrams) || 0));
             const dressedGrams = Math.max(0, Math.round(Number(log.dressedWeightGrams) || 0));
+            // Always computed, even when the economics screen is hidden: the percentage is stored
+            // on the processing log, so skipping it would save records that read back blank.
             const { calculateDressOutPercent } = await import('../../domain/economicsLedger');
             const computedDressPct = calculateDressOutPercent(liveGrams, dressedGrams);
             return {

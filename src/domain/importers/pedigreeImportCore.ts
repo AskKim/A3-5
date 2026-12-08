@@ -714,3 +714,77 @@ export function buildPedigreeImportPreview(
     };
 
 }
+
+/**
+ * Folds a second pedigree preview into the first.
+ *
+ * The importer panel hands the Evans `.HTM` half of a mixed drop to its own reader, so the two
+ * previews it gets back describe one import and have to read as one: rows are unioned by id, counts
+ * are summed and the two diagnostic reports sit one after the other.
+ */
+export function mergePedigreeImportPreviews(
+  base: PlatformImportPreview,
+  extra: PlatformImportPreview
+): PlatformImportPreview {
+  const mergedById = <T extends { id: string }>(left: T[], right: T[]): T[] => {
+    const seen = new Set(left.map((row) => row.id));
+    return [...left, ...right.filter((row) => !seen.has(row.id))];
+  };
+  const profilesByName = (left: SpeciesProfile[], right: SpeciesProfile[]): SpeciesProfile[] => {
+    const seen = new Set(left.map((profile) => profile.name.trim().toLowerCase()));
+    return [...left, ...right.filter((p) => !seen.has(p.name.trim().toLowerCase()))];
+  };
+  const conflictsByAnimal = new Map(base.conflicts.map((conflict) => [conflict.animalId, conflict]));
+  for (const conflict of extra.conflicts) {
+    if (!conflictsByAnimal.has(conflict.animalId)) {
+      conflictsByAnimal.set(conflict.animalId, conflict);
+    }
+  }
+
+  return {
+    platformId: base.platformId,
+    platformName: base.platformName,
+    archiveNames: [...base.archiveNames, ...extra.archiveNames],
+    diagnostics: [...base.diagnostics, ...extra.diagnostics],
+    stagedPhotos: mergedById(base.stagedPhotos, extra.stagedPhotos),
+    stagedPhotosRawBytes: base.stagedPhotosRawBytes + extra.stagedPhotosRawBytes,
+    missingPhotoZipRefsCount: base.missingPhotoZipRefsCount + extra.missingPhotoZipRefsCount,
+    deferredMediaCount: base.deferredMediaCount + extra.deferredMediaCount,
+    deferredMediaBytes: base.deferredMediaBytes + extra.deferredMediaBytes,
+    deferredMediaSampleNames: Array.from(
+      new Set([...base.deferredMediaSampleNames, ...extra.deferredMediaSampleNames])
+    ),
+    deferredManifestRowCount: base.deferredManifestRowCount + extra.deferredManifestRowCount,
+    animalsWithMultipleImagesCount:
+      base.animalsWithMultipleImagesCount + extra.animalsWithMultipleImagesCount,
+    warnings: [...base.warnings, ...extra.warnings],
+    speciesDetected: Array.from(new Set([...base.speciesDetected, ...extra.speciesDetected])),
+    newSpeciesProfiles: profilesByName(base.newSpeciesProfiles, extra.newSpeciesProfiles),
+    animals: mergedById(base.animals, extra.animals),
+    matchedExistingAnimalsCount:
+      base.matchedExistingAnimalsCount + extra.matchedExistingAnimalsCount,
+    conflicts: Array.from(conflictsByAnimal.values()),
+    parentLinksResolved: base.parentLinksResolved + extra.parentLinksResolved,
+    placeholderAncestorsCreated:
+      base.placeholderAncestorsCreated + extra.placeholderAncestorsCreated,
+    cages: mergedById(base.cages, extra.cages),
+    breedings: mergedById(base.breedings, extra.breedings),
+    tasks: mergedById(base.tasks, extra.tasks),
+    careLogs: mergedById(base.careLogs, extra.careLogs),
+    shows: mergedById(base.shows, extra.shows),
+    ...(base.csvTables || extra.csvTables
+      ? { csvTables: [...(base.csvTables ?? []), ...(extra.csvTables ?? [])] }
+      : {}),
+    ...(base.unresolvedParentLinks || extra.unresolvedParentLinks
+      ? {
+          unresolvedParentLinks: [
+            ...(base.unresolvedParentLinks ?? []),
+            ...(extra.unresolvedParentLinks ?? []),
+          ],
+        }
+      : {}),
+    schemaDiagnosticReport: [base.schemaDiagnosticReport, extra.schemaDiagnosticReport]
+      .filter(Boolean)
+      .join('\n\n'),
+  };
+}

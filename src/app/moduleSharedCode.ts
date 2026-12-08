@@ -78,8 +78,13 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
     },
     binder: {
       reason:
-        'The binder HTML generator is shared with the archive worker and the shared print modal six staying screens import; nothing here is owned alone.',
-      keptBy: ['src/components/PrintPreviewModal.tsx', 'src/domain/backupArchive.ts'],
+        'The binder option bar leaves through MODULE_BUILD_STUBS; the HTML generator itself cannot, because the species dashboard, the shared exporter registry, the sync/export facade and the backup export all print through it. A lazy import was measured and rejected: the generator still ships for those callers, so it only duplicated the chunk and added precache weight.',
+      keptBy: [
+        'src/components/SpeciesDashboardScreen.tsx',
+        'src/domain/exporters/registry.ts',
+        'src/domain/syncAndExports.ts',
+        'src/domain/backupArchive.ts',
+      ],
     },
     'youth-4h-books': {
       reason:
