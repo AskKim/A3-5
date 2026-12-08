@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import React, { ComponentProps, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimalSaveDraft } from '../../domain/animalConflicts';
+import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';
 import {
   analyzeAlleleProvenance,
@@ -174,21 +175,22 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                         Incomplete pedigree ({comp.known3Gen}/{comp.max3Gen} 3-gen ancestors recorded) — 0.00% reflects missing ancestry.
                       </div>
                     )}
-                    {(() => {
-                      const subjCarriers = formatCompactCarrierDisclosure(subject, {
-                        herdById,
-                        includeLineage: true,
-                        includeCleared: true,
-                      });
-                      if (!subjCarriers && !subject.rufusLevel) return null;
-                      return (
-                        <div className="text-[11px] font-medium text-[var(--workspace-terracotta)]">
-                          {subject.rufusLevel ? `Rufus: ${subject.rufusLevel}` : ''}
-                          {subject.rufusLevel && subjCarriers ? ' · ' : ''}
-                          {subjCarriers ? `Carrier Disclosures: ${subjCarriers}` : ''}
-                        </div>
-                      );
-                    })()}
+                    {isModulePanelOn('genetics') &&
+                      (() => {
+                        const subjCarriers = formatCompactCarrierDisclosure(subject, {
+                          herdById,
+                          includeLineage: true,
+                          includeCleared: true,
+                        });
+                        if (!subjCarriers && !subject.rufusLevel) return null;
+                        return (
+                          <div className="text-[11px] font-medium text-[var(--workspace-terracotta)]">
+                            {subject.rufusLevel ? `Rufus: ${subject.rufusLevel}` : ''}
+                            {subject.rufusLevel && subjCarriers ? ' · ' : ''}
+                            {subjCarriers ? `Carrier Disclosures: ${subjCarriers}` : ''}
+                          </div>
+                        );
+                      })()}
                     {subjectShowSummary &&
                       (subjectShowSummary.effectiveLegs > 0 ||
                         subjectShowSummary.showsEntered > 0 ||
@@ -450,7 +452,9 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
             <span>
               Pinch with two fingers to zoom (20%–200%), drag to pan, and swipe edges to scroll page
             </span>
-            {hasVisibleGenotypes && <AlleleProvenanceLegend compact />}
+            {hasVisibleGenotypes && isModulePanelOn('genetics') && (
+              <AlleleProvenanceLegend compact />
+            )}
           </div>
           {subjectPrimaryPhoto && (
             <label className="inline-flex items-center gap-2 cursor-pointer text-[var(--workspace-ink)] font-medium">
