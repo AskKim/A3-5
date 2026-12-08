@@ -216,6 +216,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | File | Holds |
 | --- | --- |
 | `SpeciesHubBlocks.tsx` | The Species Hub's extracted block map — the memoised header, cage, pairing, chore-row, checkoff, feed and show blocks the dashboard mounts, so each one is imported once and handed its handlers from the screen. |
+| `speciesDashboard/SpeciesDashboardOverlays.tsx` | The per-species Settings section and the species hub's overlays — facility board, print preview, species editor and migration dialogs, the show editor and the E-Leg certificate; one `deps` object carries every value the screen owns, so state, handlers and guard conditions stay with the screen. |
 | `speciesDashboard/CagesNewCageForm.tsx` | The Cages & Pens "Add Location" card — eleven fields, the collapsible feedlot / maintenance section, Cancel and Save; field state, the section flag and the submit handler stay with the screen. |
 | `speciesDashboard/SpeciesFeedBlock.tsx` | The Feed Inventory & Lot Ledger card body — heading row, recall banner, three stock figures and the first three lots; batches, the summary memo and navigation stay with the screen. |
 | `speciesDashboard/SpeciesShowWithdrawalWarning.tsx` | The amber warning in the show editor when a medication withdrawal period overlaps the show date, with Adjust Selection and Save Show Anyway; presentational, with the pending warning and submit lock kept by the screen. |
