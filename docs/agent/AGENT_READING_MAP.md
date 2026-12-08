@@ -11,7 +11,7 @@ generated logs to query instead of opening. It also says what you can safely ski
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Last-Edited:** 2026-12-02
+**Last-Edited:** 2026-12-08
 
 The cheap route through this repository. Every file an assistant is *required* to read is listed in
 §1 with its measured cost, so "I did not read everything" stops being a reasonable shortcut. Nothing
@@ -62,8 +62,8 @@ than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 101,815 | grep the file path you care about |
-| `MODULES.md` | 70,679 | `npm run list:modules` |
+| `EXTRACTION_INVENTORY.md` | 102,136 | grep the file path you care about |
+| `MODULES.md` | 70,950 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | 125,470 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
