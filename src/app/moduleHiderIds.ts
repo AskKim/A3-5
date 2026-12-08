@@ -6,9 +6,10 @@
  * on. `active` keeps a module; `hidden` takes its screens off the app and keeps its screen module out
  * of the release build — and, for a module that also owns files under `public/` for itself alone, drops
  * those files from `dist/` too (`MODULE_BUILD_PAYLOADS`). A module with no route of its own names the
- * panels only it owns in `MODULE_BUILD_STUBS`, so those leave the graph as well. Code the rest of the app shares
- * (`judgeNotebook`, `carrierGenetics`, the CSV importer behind the hub) still ships, because boot,
- * storage or a staying screen imports it.
+ * panels or format readers only it owns in `MODULE_BUILD_STUBS`, so those leave the graph as well —
+ * including from a Web Worker build. Code the rest of the app shares (`judgeNotebook`,
+ * `carrierGenetics`, the exporter registry) still ships, because boot, storage or a staying screen
+ * imports it.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * The leaf half of the Module Hider: module ids, their status word, the ownership map and the pure
@@ -227,12 +228,25 @@ export const MODULE_BUILD_STUBS: Readonly<
     },
   ],
   // The importer panel is one mount for three formats; it leaves only when no importer is left, or
-  // hiding the spreadsheet reader alone would take HerdBoss and Evans with it.
+  // hiding the spreadsheet reader alone would take HerdBoss and Evans with it. The second row is the
+  // reader itself: the spreadsheet/JSON half of the pedigree parser lives in its own module, so this
+  // id can drop it without the Evans half.
   'csv-importer': [
     {
       modulePath: 'src/components/ExternalImporterPanel',
       exportName: 'ExternalImporterPanel',
       whenAllHidden: ['herdboss', 'evans-importer'],
+    },
+    {
+      modulePath: 'src/domain/importers/csvPedigreeImporter',
+      exportName: 'UniversalPedigreeImporter',
+    },
+  ],
+  // The other half of the same parser: the Evans `.HTM` chart reader, owned by this id alone.
+  'evans-importer': [
+    {
+      modulePath: 'src/domain/importers/evansPedigreeImporter',
+      exportName: 'EvansPedigreeImporter',
     },
   ],
   // Likewise the exporters section renders every format from one shared registry.

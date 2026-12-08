@@ -1,5 +1,9 @@
-goal: Reduce remaining MODULE_SHARED_CODE shipping when modules are hidden by adding build-time stubs (and guarded dynamic imports where a staying caller needs a fallback) for binder and economicsLedger.
+goal: Reduce remaining MODULE_SHARED_CODE shipping when modules are hidden. The importer readers are finished — herdboss, then the spreadsheet/JSON and Evans readers split into their own modules so each stubs alone, in the app bundle and in the archive/import worker — leaving binder and economicsLedger.
+held_by: ca54154
 status:
+  - [DONE] src/domain/importers/pedigreeImportCore.ts | split the 1,658-line universal pedigree importer into this shared core plus csvPedigreeImporter.ts and evansPedigreeImporter.ts, each exporting only its PlatformImporter; universalPedigreeImporter.ts is now a re-export shim for existing test imports and nothing in the app graph reaches the readers through it
+  - [DONE] src/domain/importers/registry.ts | imports each entry from its owning module, filters the empty stub stand-ins, and tolerates a build where every format is hidden; MODULE_BUILD_STUBS now carries the csv reader (second row under csv-importer, panel row untouched) and evans-importer, and the herdboss/csv-importer/evans-importer MODULE_SHARED_CODE rows are gone
+  - [DONE] src/App.tsx | the cloud-sync circuit-breaker banner now reads isAppRouteEnabled('cloud-sync'); boot lock re-recorded with npm run relock:boot -- --write
   - [TODO] src/app/moduleHiderIds.ts | add BinderOptionsPanel to MODULE_BUILD_STUBS under binder
   - [TODO] src/domain/backupArchive.ts | guard generateSpeciesBinderHtml with dynamic import('./binder') only when includeBinders is true
   - [TODO] src/app/moduleSharedCode.ts | update binder keptBy/reason to reflect that BinderOptionsPanel is stubbed and binder.ts is lazy-loaded only when includeBinders is true
@@ -13,5 +17,5 @@ constraints:
   - Do NOT delete or alter existing backup/restore behavior when `binder` is active (`includeBinders: true`).
   - Keep `src/app/moduleHiderIds.ts` dependency-free (zero imports) so Vite's Node build plugins can load it without `@engine/*` aliases.
 decisions: Build-time stubbing (MODULE_BUILD_STUBS) is primary because it removes chunks from dist/ and sw.js precache; guarded dynamic import is used only where a staying caller conditionally invokes a domain helper.
-verified: tsc=pending | test=pending | build=pending
+verified: tsc=pass | test=pass | build=pass — gates, coverage, build, chunks and hidden-omission green; the worker bundle is 45,929 B smaller with csv hidden and 32,567 B smaller with Evans hidden (each flip checked by its own marker), and precache was re-recorded 4,876 → 4,866 KiB
 next_action: Read src/components/PrintPreviewModal.tsx (line 40, 778) and src/domain/backupArchive.ts (line 25, 452-520), then add BinderOptionsPanel to MODULE_BUILD_STUBS in src/app/moduleHiderIds.ts.

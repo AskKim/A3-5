@@ -91,16 +91,6 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
         'FFA books are a slice of the economics ledger, not a file: the tab, the cards, the create/edit modal and the completion report are drawn by the economics screen, which owns the one switch that leaves with its own route.',
       keptBy: ['src/components/EconomicsLedgerScreen.tsx', 'src/domain/economicsLedger.ts'],
     },
-    'csv-importer': {
-      reason:
-        'The spreadsheet/JSON reader is one branch of the shared importer panel and the off-thread import worker, beside herdboss and evans-importer.',
-      keptBy: ['src/components/ExternalImporterPanel.tsx', 'src/storage/offThreadWorkerClient.ts'],
-    },
-    'evans-importer': {
-      reason:
-        'The Evans chart reader is one branch of the shared importer panel and the off-thread import worker, beside herdboss and csv-importer.',
-      keptBy: ['src/components/ExternalImporterPanel.tsx', 'src/storage/offThreadWorkerClient.ts'],
-    },
     'csv-exporter': {
       reason:
         'Every export format is one descriptor in the shared exporters registry rendered by the hub’s exporter section.',

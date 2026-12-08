@@ -1,0 +1,582 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: the spreadsheet and JSON pedigree reader — the multi-generation CSV/TSV/pipe
+ * sheets and generic JSON trees — and its registered importer.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * CSV / TSV / pipe and JSON reader (`src/domain/importers/csvPedigreeImporter.ts`).
+ *
+ * Owns everything only this format needs — the multi-generation column table, the row mapper, the
+ * two-pass parent-link resolver and the JSON tree walk — so `MODULE_BUILD_STUBS` can redirect this
+ * module and take the reader out of the app and worker bundles while `evansPedigreeImporter.ts` keeps
+ * its own.
+ *
+ * CROSS-PLATFORM MIGRATION GUARDRAIL: 100% pure TypeScript, zero DOM dependencies.
+ */
+
+import {
+  sanitizePlainText,
+  sanitizeSingleLineText,
+} from '../inputSanitization';
+import {
+  Animal,
+  BiologicalSex,
+  WorkspaceSnapshot,
+  isAnimalArchived,
+  normalizeAnimalStatus,
+  normalizeOwnershipType,
+  normalizeRufusLevel,
+} from '../models';
+import {
+  extractVirtualEntries,
+  normalizeFlexibleDateIso,
+  parseBooleanCell,
+  parseCurrencyToCents,
+  parseDelimitedTable,
+  parseFlexibleWeightToGrams,
+} from '@engine/codecs/archiveAndCsvUtils';
+import { resolveCsvColumnAssignments } from './csvColumnMapper';
+import type {
+  CsvTargetFieldKey,
+  ImporterRunOptions,
+  PlatformImporter,
+  PlatformImportPreview,
+  RawArchiveInput,
+} from './importerTypes';
+import {
+  buildPedigreeImportPreview,
+  createPedigreeImportState,
+  normalizeSexLoose,
+  parseAncestorTextLines,
+  type PedigreeImportState,
+} from './pedigreeImportCore';
+
+interface MultiGenColumnSpec {
+  targetField: CsvTargetFieldKey;
+  childRole: 'subject' | 'sire' | 'dam' | 'pgs' | 'pgd' | 'mgs' | 'mgd';
+  linkSide: 'sire' | 'dam';
+  sex: BiologicalSex;
+  aliases: string[];
+}
+
+const MULTI_GEN_COLUMN_SPECS: MultiGenColumnSpec[] = [
+  {
+    targetField: 'sire',
+    childRole: 'subject',
+    linkSide: 'sire',
+    sex: 'Male',
+    aliases: ['sireid', 'siretattooid', 'sire', 'sirename', 'siretag', 'father', 'fatherid', 'fathername', 'buck', 'ram', 'bull', 'stallion', 'stud'],
+  },
+  {
+    targetField: 'dam',
+    childRole: 'subject',
+    linkSide: 'dam',
+    sex: 'Female',
+    aliases: ['damid', 'damtattooid', 'dam', 'damname', 'damtag', 'mother', 'motherid', 'mothername', 'doe', 'ewe', 'cow', 'mare'],
+  },
+  // Gen 2
+  {
+    targetField: 'pgs',
+    childRole: 'sire',
+    linkSide: 'sire',
+    sex: 'Male',
+    aliases: ['pgs', 'siresire', 'siressire', 'paternalgrandsire', 'fatherfather', 'fathersfather', 'ss', 'ff', 'g2s1'],
+  },
+  {
+    targetField: 'pgd',
+    childRole: 'sire',
+    linkSide: 'dam',
+    sex: 'Female',
+    aliases: ['pgd', 'siredam', 'siresdam', 'paternalgranddam', 'fathermother', 'fathersmother', 'sd', 'fm', 'g2d1'],
+  },
+  {
+    targetField: 'mgs',
+    childRole: 'dam',
+    linkSide: 'sire',
+    sex: 'Male',
+    aliases: ['mgs', 'damsire', 'damssire', 'maternalgrandsire', 'motherfather', 'mothersfather', 'ds', 'mf', 'g2s2'],
+  },
+  {
+    targetField: 'mgd',
+    childRole: 'dam',
+    linkSide: 'dam',
+    sex: 'Female',
+    aliases: ['mgd', 'damdam', 'damsdam', 'maternalgranddam', 'mothermother', 'mothersmother', 'dd', 'mm', 'g2d2'],
+  },
+  // Gen 3 (great-grandparents)
+  { targetField: 'sss', childRole: 'pgs', linkSide: 'sire', sex: 'Male', aliases: ['sss', 'fff', 'pgssire', 'siresiresire'] },
+  { targetField: 'ssd', childRole: 'pgs', linkSide: 'dam', sex: 'Female', aliases: ['ssd', 'ffm', 'pgsdam', 'siresiredam'] },
+  { targetField: 'sds', childRole: 'pgd', linkSide: 'sire', sex: 'Male', aliases: ['sds', 'fmf', 'pgdsire', 'siredamsire'] },
+  { targetField: 'sdd', childRole: 'pgd', linkSide: 'dam', sex: 'Female', aliases: ['sdd', 'fmm', 'pgddam', 'siredamdam'] },
+  { targetField: 'dss', childRole: 'mgs', linkSide: 'sire', sex: 'Male', aliases: ['dss', 'mff', 'mgssire', 'damsiresire'] },
+  { targetField: 'dsd', childRole: 'mgs', linkSide: 'dam', sex: 'Female', aliases: ['dsd', 'mfm', 'mgsdam', 'damsiredam'] },
+  { targetField: 'dds', childRole: 'mgd', linkSide: 'sire', sex: 'Male', aliases: ['dds', 'mmf', 'mgdsire', 'damdamsire'] },
+  { targetField: 'ddd', childRole: 'mgd', linkSide: 'dam', sex: 'Female', aliases: ['ddd', 'mmm', 'mgddam', 'damdamdam'] },
+];
+
+function importJsonPedigreeEntry(
+  state: PedigreeImportState,
+  entry: ReturnType<typeof extractVirtualEntries>[number],
+  trimmed: string
+): void {
+  const { warnings, ensureSpecies, resolveOrInsertAnimal, linkParentSafe, diagnostics } = state;
+  try {
+    const parsed = JSON.parse(trimmed);
+    const sp = ensureSpecies(undefined, trimmed, entry.baseName);
+
+      const ingestTreeNode = (
+        node: unknown,
+        fallbackSex: BiologicalSex,
+        depth: number,
+        seed: string
+      ): Animal | null => {
+        if (depth > 8 || !node || typeof node !== 'object' || Array.isArray(node)) return null;
+        const obj = node as Record<string, unknown>;
+        const rawName = sanitizeSingleLineText(
+          obj.name ?? obj.animalName ?? obj.registeredName ?? obj.callName ?? '',
+          140
+        );
+        const rawTag = sanitizeSingleLineText(
+          obj.tattoo ?? obj.earTag ?? obj.tag ?? obj.id ?? '',
+          60
+        );
+        if (!rawName && !rawTag) return null;
+        const nodeSpecies = ensureSpecies(
+          typeof obj.species === 'string' ? obj.species : undefined,
+          rawName,
+          entry.baseName
+        ).name;
+        const animal = resolveOrInsertAnimal(
+          nodeSpecies,
+          {
+            name: rawName || rawTag,
+            tattoo: rawTag,
+            variety: sanitizeSingleLineText(obj.variety ?? obj.color ?? '', 100),
+            breed: sanitizeSingleLineText(obj.breed ?? '', 100),
+            weightGrams: parseFlexibleWeightToGrams(
+              obj.weight !== undefined ? String(obj.weight) : undefined,
+              typeof obj.weightUnit === 'string' ? obj.weightUnit : undefined
+            ),
+            birthDateIso: normalizeFlexibleDateIso(
+              String(obj.birthDateIso ?? obj.birthDate ?? obj.dob ?? '')
+            ),
+            registrationNumber: sanitizeSingleLineText(
+              obj.registrationNumber ?? obj.regNumber ?? obj.reg ?? '',
+              60
+            ),
+            grandChampionNumber: sanitizeSingleLineText(obj.grandChampionNumber ?? obj.gc ?? '', 60),
+            legsCount: Math.max(0, Number(obj.legsCount ?? obj.legs) || 0),
+            genotypeRaw: sanitizeSingleLineText(obj.genotypeRaw ?? obj.genotype ?? '', 120),
+            sex: normalizeSexLoose(
+              typeof obj.sex === 'string' ? obj.sex : typeof obj.gender === 'string' ? obj.gender : '',
+              fallbackSex
+            ),
+            notes: sanitizePlainText(obj.notes ?? '', 10_000),
+            isUnknown: false,
+          },
+          seed
+        );
+
+        if (obj.sire && typeof obj.sire === 'object') {
+          const sireNode = ingestTreeNode(obj.sire, 'Male', depth + 1, `${seed}-s`);
+          if (sireNode) linkParentSafe(animal, 'sire', sireNode);
+        }
+        if (obj.dam && typeof obj.dam === 'object') {
+          const damNode = ingestTreeNode(obj.dam, 'Female', depth + 1, `${seed}-d`);
+          if (damNode) linkParentSafe(animal, 'dam', damNode);
+        }
+        return animal;
+      };
+
+      const rootNodes: unknown[] = Array.isArray(parsed)
+        ? parsed
+        : Array.isArray((parsed as Record<string, unknown>).animals)
+        ? ((parsed as Record<string, unknown>).animals as unknown[])
+        : [parsed];
+
+      let jsonCount = 0;
+      rootNodes.forEach((n, idx) => {
+        if (ingestTreeNode(n, 'Unknown', 0, `${entry.entryPath}-${idx}`)) {
+          jsonCount++;
+        }
+      });
+      diagnostics.push({
+        archiveName: entry.archiveName,
+        entryPath: entry.entryPath,
+        classification: 'animals',
+        rowCount: jsonCount,
+        headers: ['JSON Pedigree'],
+        matchedColumns: ['JSON Pedigree'],
+        unmappedColumns: [],
+      });
+      if (jsonCount === 0) {
+        warnings.push(
+          `JSON file "${entry.baseName}" contained no recognizable animal or pedigree objects.`
+        );
+      }
+      void sp;
+      return;
+    } catch {
+      // Reported via warnings array for malformed JSON import entry.
+      warnings.push(
+        `File "${entry.baseName}" could not be parsed as valid JSON (check for truncated download or stray text).`
+      );
+      return;
+    }
+}
+
+function importCsvPedigreeEntryPass1(
+  state: PedigreeImportState,
+  entry: ReturnType<typeof extractVirtualEntries>[number],
+  text: string,
+  options: ImporterRunOptions
+): void {
+  const {
+    warnings, ensureSpecies, resolveOrInsertAnimal, pendingCsvParentRows,
+    csvTables, diagnostics,
+  } = state;
+  try {
+    const { headers, rows } = parseDelimitedTable(text);
+    if (headers.length === 0 || rows.length === 0) {
+      warnings.push(`Spreadsheet "${entry.baseName}" contained no data rows.`);
+      return;
+    }
+
+    const resolution = resolveCsvColumnAssignments(
+      headers,
+      rows,
+      options.csvColumnMapping,
+      entry.entryPath
+    );
+    csvTables.push({
+      archiveName: entry.archiveName,
+      entryPath: entry.entryPath,
+      rowCount: rows.length,
+      columns: resolution.columns,
+    });
+
+    const pickField = (row: Record<string, string>, field: CsvTargetFieldKey): string => {
+      const matchedHeaders = resolution.headersByField.get(field);
+      if (!matchedHeaders || matchedHeaders.length === 0) return '';
+      for (const hdr of matchedHeaders) {
+        const val = (row[hdr] || '').trim();
+        if (val) return val;
+      }
+      return '';
+    };
+
+    rows.forEach((row, rIdx) => {
+      const spRaw = pickField(row, 'species');
+      const sp = ensureSpecies(spRaw, headers.join(' '), entry.baseName);
+
+      const name = pickField(row, 'name');
+      const tattoo = pickField(row, 'tattoo');
+      if (!name && !tattoo) return;
+
+      const breed = pickField(row, 'breed');
+      const variety = pickField(row, 'variety');
+      const sex = normalizeSexLoose(pickField(row, 'sex'));
+      const birthDateIso = normalizeFlexibleDateIso(pickField(row, 'birthDateIso'));
+      const wtUnit = pickField(row, 'weightUnit');
+      // The app's own export writes both the human `Weight` ("10 lb 4 oz") and the exact
+      // `Weight_Grams` the record stores; reading the rounded display text back would move the
+      // weight by a gram or two on every round trip, so the exact column wins when it is there.
+      const gramsCell = pickField(row, 'weightGrams');
+      const weightGrams = gramsCell
+        ? parseFlexibleWeightToGrams(gramsCell, 'g')
+        : parseFlexibleWeightToGrams(pickField(row, 'weight'), wtUnit);
+      const regNum = pickField(row, 'registrationNumber');
+      const gcNum = pickField(row, 'grandChampionNumber');
+      const legs = Math.max(0, Number(pickField(row, 'legsCount')) || 0);
+      const genotypeRaw = pickField(row, 'genotypeRaw');
+      const rawStatus = pickField(row, 'status');
+      const status = rawStatus ? normalizeAnimalStatus(rawStatus) : 'Active';
+      const rufusRaw = pickField(row, 'rufusLevel');
+      const rufusLevel = rufusRaw ? normalizeRufusLevel(rufusRaw) : undefined;
+      const ownershipRaw = pickField(row, 'ownershipType');
+      const ownershipType = ownershipRaw ? normalizeOwnershipType(ownershipRaw, 'Owned') : undefined;
+      const archivedCell = parseBooleanCell(pickField(row, 'archived'));
+      const needsAttention = parseBooleanCell(pickField(row, 'needsAttention'));
+      const culled = parseBooleanCell(pickField(row, 'culled'));
+      const cullDateIso = normalizeFlexibleDateIso(pickField(row, 'cullDateIso'));
+      const cullReason = sanitizeSingleLineText(pickField(row, 'cullReason'), 200);
+      const soldDateIso = normalizeFlexibleDateIso(pickField(row, 'soldDateIso'));
+      const salePriceCents = parseCurrencyToCents(pickField(row, 'salePriceCents'));
+      const buyerName = sanitizeSingleLineText(pickField(row, 'buyerName'), 140);
+      const deceasedDateIso = normalizeFlexibleDateIso(pickField(row, 'deceasedDateIso'));
+      const deathCause = sanitizeSingleLineText(pickField(row, 'deathCause'), 200);
+      const cageLocation = sanitizeSingleLineText(pickField(row, 'cageLocation'), 100);
+      const breederName = sanitizeSingleLineText(pickField(row, 'breederName'), 140);
+      const ownerName = sanitizeSingleLineText(pickField(row, 'ownerName'), 140);
+      const notes = pickField(row, 'notes');
+
+      const subject = resolveOrInsertAnimal(
+        sp.name,
+        {
+          name: name || tattoo,
+          tattoo,
+          variety,
+          breed,
+          weightGrams,
+          birthDateIso,
+          registrationNumber: regNum,
+          grandChampionNumber: gcNum,
+          legsCount: legs,
+          genotypeRaw,
+          sex,
+          status,
+          archived: archivedCell ?? isAnimalArchived({ status }),
+          cageLocation,
+          breederName,
+          ownerName,
+          notes,
+          rufusLevel,
+          needsAttention,
+          ownershipType,
+          culled,
+          cullDateIso,
+          cullReason,
+          soldDateIso,
+          salePriceCents,
+          buyerName,
+          deceasedDateIso,
+          deathCause,
+          isUnknown: false,
+        },
+        `${entry.entryPath}-r${rIdx}`,
+        '',
+        true
+      );
+
+      pendingCsvParentRows.push({
+        entryPath: entry.entryPath,
+        rowNumber: rIdx + 1,
+        row,
+        resolution,
+        subject,
+        species: sp.name,
+        breed,
+      });
+    });
+
+    diagnostics.push({
+      archiveName: entry.archiveName,
+      entryPath: entry.entryPath,
+      classification: 'animals',
+      rowCount: rows.length,
+      headers,
+      matchedColumns: resolution.matchedColumns,
+      unmappedColumns: resolution.unmappedColumns,
+    });
+  } catch (tableErr) {
+    // Reported via warnings array for malformed table import entry.
+    warnings.push(
+      `Could not parse "${entry.baseName}": ${tableErr instanceof Error ? tableErr.message : 'Invalid file format.'}`
+    );
+  }
+}
+
+function resolveCsvParentLinksPass2(
+  state: PedigreeImportState,
+  options: ImporterRunOptions
+): void {
+  const {
+    pendingCsvParentRows, animalsById, animalLookup, resolvedRealAnimalIds,
+    registerToken, findExistingWorkspaceParent, resolveOrInsertAnimal,
+    unresolvedParentLinks, linkParentSafe,
+  } = state;
+    const createPlaceholdersForUnlinked = options.createPlaceholderAncestorsForUnlinked !== false;
+    for (const item of pendingCsvParentRows) {
+      const pickItemField = (field: CsvTargetFieldKey): string => {
+        const matchedHeaders = item.resolution.headersByField.get(field);
+        if (!matchedHeaders || matchedHeaders.length === 0) return '';
+        for (const hdr of matchedHeaders) {
+          const val = (item.row[hdr] || '').trim();
+          if (val) return val;
+        }
+        return '';
+      };
+
+      const roleAnimals: Record<
+        'subject' | 'sire' | 'dam' | 'pgs' | 'pgd' | 'mgs' | 'mgd',
+        Pick<Animal, 'id'> | undefined
+      > = {
+        subject: item.subject,
+        sire: undefined,
+        dam: undefined,
+        pgs: undefined,
+        pgd: undefined,
+        mgs: undefined,
+        mgd: undefined,
+      };
+
+      for (const spec of MULTI_GEN_COLUMN_SPECS) {
+        const rawAncRef = pickItemField(spec.targetField);
+        if (!rawAncRef || /^(?:unknown|none|n\/a|na|-|0)$/i.test(rawAncRef)) continue;
+        const childTarget = roleAnimals[spec.childRole];
+        if (!childTarget) continue;
+
+        const childAnimal = animalsById.get(childTarget.id);
+        if (!childAnimal) continue;
+
+        const ancMeta = parseAncestorTextLines([rawAncRef], spec.sex);
+        if (ancMeta.isUnknown || !ancMeta.name) continue;
+
+        const spLower = item.species.trim().toLowerCase();
+        const candidateTokens = [
+          ancMeta.tattoo,
+          ancMeta.registrationNumber,
+          ancMeta.name,
+          rawAncRef,
+        ]
+          .map((t) => (t || '').trim().toLowerCase())
+          .filter((t) => t.length > 0 && t !== 'imported ancestor');
+
+        let matchedRealAnimal: Animal | undefined;
+        let matchedPlaceholderId: string | undefined;
+
+        for (const tok of candidateTokens) {
+          const hitId = animalLookup.get(`${spLower}::${tok}`);
+          if (hitId) {
+            if (resolvedRealAnimalIds.has(hitId)) {
+              matchedRealAnimal = animalsById.get(hitId);
+              break;
+            }
+            if (!matchedPlaceholderId) {
+              matchedPlaceholderId = hitId;
+            }
+          }
+        }
+
+        if (!matchedRealAnimal) {
+          matchedRealAnimal = findExistingWorkspaceParent(item.species, [
+            ancMeta.tattoo,
+            ancMeta.registrationNumber,
+            ancMeta.name,
+            rawAncRef,
+          ]);
+        }
+
+        let resolvedParentTarget: Pick<Animal, 'id'> | undefined = matchedRealAnimal;
+
+        if (!resolvedParentTarget) {
+          if (createPlaceholdersForUnlinked) {
+            const alreadyCount = animalsById.size;
+            const placeholderAnimal = matchedPlaceholderId
+              ? animalsById.get(matchedPlaceholderId)
+              : resolveOrInsertAnimal(
+                  item.species,
+                  ancMeta,
+                  `${item.entryPath}-r${item.rowNumber}-${spec.childRole}-${spec.linkSide}`,
+                  item.breed,
+                  false
+                );
+            if (animalsById.size > alreadyCount) {
+              state.placeholderAncestorsCreated++;
+            }
+            if (placeholderAnimal) {
+              registerToken(item.species, rawAncRef, placeholderAnimal.id);
+              resolvedParentTarget = placeholderAnimal;
+            }
+          }
+
+          if (spec.childRole === 'subject') {
+            unresolvedParentLinks.push({
+              entryPath: item.entryPath,
+              rowNumber: item.rowNumber,
+              childAnimalId: item.subject.id,
+              childName: item.subject.name,
+              childTattoo: item.subject.tattoo,
+              species: item.species,
+              role: spec.linkSide,
+              rawReference: rawAncRef,
+              placeholderCreated: Boolean(resolvedParentTarget),
+              placeholderAnimalId: resolvedParentTarget?.id,
+            });
+          }
+        }
+
+        if (!resolvedParentTarget) continue;
+
+        linkParentSafe(childAnimal, spec.linkSide, resolvedParentTarget);
+
+        if (spec.childRole === 'subject' && spec.linkSide === 'sire') roleAnimals.sire = resolvedParentTarget;
+        else if (spec.childRole === 'subject' && spec.linkSide === 'dam') roleAnimals.dam = resolvedParentTarget;
+        else if (spec.childRole === 'sire' && spec.linkSide === 'sire') roleAnimals.pgs = resolvedParentTarget;
+        else if (spec.childRole === 'sire' && spec.linkSide === 'dam') roleAnimals.pgd = resolvedParentTarget;
+        else if (spec.childRole === 'dam' && spec.linkSide === 'sire') roleAnimals.mgs = resolvedParentTarget;
+        else if (spec.childRole === 'dam' && spec.linkSide === 'dam') roleAnimals.mgd = resolvedParentTarget;
+      }
+    }
+
+}
+
+const UNIVERSAL_IMPORTER_META = {
+  id: 'universal-pedigree',
+  name: 'Spreadsheet & JSON Pedigree Importer',
+} as const;
+
+function parseTablePedigreeFiles(
+  inputs: RawArchiveInput[],
+  existingSnapshot: WorkspaceSnapshot,
+  options: ImporterRunOptions
+): PlatformImportPreview {
+  const archiveNames = inputs.map((i) => i.fileName);
+  const entries = extractVirtualEntries(inputs);
+  const state = createPedigreeImportState(existingSnapshot, options);
+
+  for (const entry of entries) {
+    if (entry.isMediaOrBinary) {
+      if (!entry.imageBytes) {
+        state.binaryUnsupportedNames.push(entry.baseName);
+      }
+      continue;
+    }
+
+    const text = entry.textContent || '';
+    const trimmed = text.trim();
+    if (!trimmed) {
+      state.warnings.push(`Skipped empty file "${entry.baseName}".`);
+      continue;
+    }
+
+    if (
+      entry.extension === 'htm' ||
+      entry.extension === 'html' ||
+      /<(?:html|table|tr|td)\b/i.test(trimmed.slice(0, 1200))
+    ) {
+      state.warnings.push(
+        `Skipped "${entry.baseName}": this importer reads spreadsheets and JSON, not Evans .HTM pedigrees.`
+      );
+      continue;
+    }
+
+    if (entry.extension === 'json' || trimmed.startsWith('{') || trimmed.startsWith('[')) {
+      importJsonPedigreeEntry(state, entry, trimmed);
+      continue;
+    }
+
+    importCsvPedigreeEntryPass1(state, entry, text, options);
+  }
+
+  resolveCsvParentLinksPass2(state, options);
+  return buildPedigreeImportPreview(UNIVERSAL_IMPORTER_META, state, existingSnapshot, archiveNames);
+}
+
+/**
+ * Spreadsheets (CSV/TSV/pipe), generic JSON trees and ZIP bundles — never Evans `.HTM` charts.
+ */
+export const UniversalPedigreeImporter: PlatformImporter = {
+  ...UNIVERSAL_IMPORTER_META,
+  badge: 'Kintracs · ZooEasy · CSV · JSON',
+  supportsMultiZip: true,
+  acceptedExtensions: ['.csv', '.tsv', '.txt', '.json', '.zip'],
+  summary:
+    'Imports Kintracs / ZooEasy / Hutch / Everbreed / CattleMax multi-generation CSV/TSV/pipe spreadsheets (UTF-8, UTF-16, or Windows-1252) and generic JSON pedigrees.',
+  instructions:
+    'Drop one or more CSV/TSV spreadsheets (even wide sheets with Sire/Dam/Grandparents columns), `.JSON` files, or `.ZIP` bundles. Evans `.HTM` pedigree charts belong in the Evans importer. Binary `.PDF` or `.XLSX` files will display safe export instructions instead of crashing.',
+  parse: (inputs, existingSnapshot, options) =>
+    parseTablePedigreeFiles(inputs, existingSnapshot, options),
+};
