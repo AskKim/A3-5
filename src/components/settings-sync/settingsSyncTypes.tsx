@@ -30,6 +30,7 @@ import {
   WeightUnit,
 } from '../../domain/models';
 import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
+import type { WorkspaceStore } from '../../hooks/workspaceStore/storeFacades';
 import { RollingBackupMeta, StorageProtectionStatus } from '../../app/ports/storageProtection';
 import { type GoogleCalendarOption } from '../../utils/googleCalendarClient';
 import type { ImportExportHubSection } from '../ImportExportHubScreen';
@@ -160,6 +161,12 @@ export interface SettingsAndSyncScreenProps {
   onDeleteSpecies: (profile: SpeciesProfile) => void;
   onDownloadTimestampedSpeciesBackup: (speciesName: string) => Promise<void> | void;
   onExportTasksToCalendar?: (tasks: WorkspaceTask[], filenameHint?: string) => number;
+  /**
+   * The store's own breeding cascade writer, passed straight through. The calendar review maps its
+   * confirmed rows onto it (in `useSettingsSyncBindings`), so the due date stays the species
+   * profile's rule and this props type carries no calendar logic. Absent when `ics-calendar` is off.
+   */
+  writeCalendarBreeding?: WorkspaceStore['logBreedingWithCascade'];
   googleAuthConnected?: boolean;
   googleUserEmail?: string | null;
   googleCalendars?: GoogleCalendarOption[];

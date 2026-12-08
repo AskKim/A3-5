@@ -351,6 +351,31 @@ describe('regen:agent-config reading-map figures', () => {
     expect(map).toContain('| `OTHER.md` | 4 |');
   });
 
+  it('measures a row that is not one of the named ledgers, so a ledger added later cannot go stale', () => {
+    const root = fixture();
+    put(root, 'IMPROVEMENTS_LEDGER.md', 'n'.repeat(4_321));
+    const map = rewriteSkipRows(`${SKIP_MAP}| \`IMPROVEMENTS_LEDGER.md\` | 9 | \`rg\` it |\n`, root, new Map());
+    expect(map).toContain('| `IMPROVEMENTS_LEDGER.md` | 4,321 |');
+  });
+
+  it('measures a row from the render this pass holds, for a page it writes and disk does not', () => {
+    const root = fixture();
+    const rendered = new Map([['RENDERED_LEDGER.md', 'r'.repeat(77)]]);
+    const map = rewriteSkipRows(`${SKIP_MAP}| \`RENDERED_LEDGER.md\` | 1 | see it |\n`, root, rendered);
+    expect(map).toContain('| `RENDERED_LEDGER.md` | 77 |');
+  });
+
+  it('leaves a sizes-table row alone, whose figure sits in a later column than the prose', () => {
+    const root = fixture();
+    const sizes = '| `FREEBUFF.md` | Freebuff delta only | 7,279 |';
+    expect(rewriteSkipRows(`${SKIP_MAP}${sizes}\n`, root, new Map())).toContain(sizes);
+  });
+
+  it('leaves a row alone when its path is neither rendered nor on disk', () => {
+    const root = fixture();
+    expect(rewriteSkipRows(SKIP_MAP, root, new Map())).toContain('| `OTHER.md` | 4 |');
+  });
+
   it('measures the ledgers in renderAll, so a stale figure cannot land', () => {
     const root = fixture();
     put(root, 'MODULES.md', 'm'.repeat(70_679));

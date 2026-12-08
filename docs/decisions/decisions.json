@@ -133,8 +133,8 @@
     {
       "id": "2026-12-04-agents-md-cap-and-generated-carriers",
       "decidedOn": "2026-12-04",
-      "decision": "AGENTS.md is canonical and capped at 24,000 B, every other platform rule file is generated from docs/agent/ by npm run regen:agent-config, and that same render measures the reading map's MODULES.md, EXTRACTION_INVENTORY.md and KNOWLEDGE_BASE.md skip-row byte figures from the files themselves.",
-      "why": "A rule file past the cap is read by nobody, hand-edited copies drift from the canonical text, and a hand-kept byte figure goes stale on every merge that rebuilds a ledger — three landings in a row were quarantined that way on 2026-12-08.",
+      "decision": "AGENTS.md is canonical and capped at 24,000 B, every other platform rule file is generated from docs/agent/ by npm run regen:agent-config, that same render measures the reading map's MODULES.md, EXTRACTION_INVENTORY.md and KNOWLEDGE_BASE.md skip-row byte figures from the files themselves, and verify:agent-config fails if scripts/post-git-merge.sh stops invoking `knowledge:write` or `regen:agent-config`.",
+      "why": "A rule file past the cap is read by nobody, hand-edited copies drift from the canonical text, and a hand-kept byte figure goes stale on every merge that rebuilds a ledger — three landings in a row were quarantined that way on 2026-12-08. The hook is the only thing that runs those renders after a merge, so losing a call there would matter just as much and had no gate at all.",
       "level": "gated",
       "status": "active",
       "where": "docs/agent/AGENT_READING_MAP.md",
@@ -944,7 +944,7 @@
     {
       "id": "2026-12-08-reading-map-skip-table-render",
       "decidedOn": "2026-12-08",
-      "decision": "`regen:agent-config` re-measures the reading map's skip-table figures for `MODULES.md`, `EXTRACTION_INVENTORY.md` and `KNOWLEDGE_BASE.md` from the files on disk in the same pass that rewrites its byte table, so a landing merge that rebuilds those renders cannot leave the map stale; `verify:agent-config` still fails a hand-edited figure.",
+      "decision": "`regen:agent-config` re-measures every reading map skip-table figure it can resolve — `MODULES.md`, `EXTRACTION_INVENTORY.md` and `KNOWLEDGE_BASE.md` today, and any ledger added or page re-pointed later — from the render it holds or the file on disk, in the same pass that rewrites its byte table, so a landing merge that rebuilds those renders cannot leave the map stale; `verify:agent-config` still fails a hand-edited figure.",
       "why": "Every landing kept failing `verify:agent-config` on stale skip rows: `post-git-merge.sh` rebuilds the three ledgers, while their byte figures in `docs/agent/AGENT_READING_MAP.md` were hand-maintained, so each merge created work the gates then refused — three land attempts in one run died this way. Rendering the figures from the measured files makes the hook's own rebuild keep the map true.",
       "level": "gated",
       "status": "active",
@@ -956,7 +956,7 @@
           "requiredSubstrings": [
             "export const SKIP_TABLE_LEDGERS",
             "export function rewriteSkipRows",
-            "measuredSize(root, files, ledger)"
+            "measuredSize(root, files, rel)"
           ]
         }
       ]
