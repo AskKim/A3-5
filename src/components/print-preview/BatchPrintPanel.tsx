@@ -35,10 +35,14 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
     return null;
   }
 
-  const cageCardsEnabled = isAppRouteEnabled('cage-cards');
-  const availableLayouts = cageCardsEnabled
-    ? BATCH_PRINT_LAYOUTS
-    : BATCH_PRINT_LAYOUTS.filter((spec) => spec.id !== 'cage_cards');
+  // Each card layout follows the module that owns it: the plain sheet is `cage-cards`, the QR sheet
+  // `qr-codes`. The QR path always opens with its own layout, so the picker never rests on a layout
+  // whose module is hidden.
+  const availableLayouts = BATCH_PRINT_LAYOUTS.filter((spec) => {
+    if (spec.id === 'cage_cards') return isAppRouteEnabled('cage-cards');
+    if (spec.id === 'qr_cards') return isAppRouteEnabled('qr-codes');
+    return true;
+  });
   const activeSpec = getBatchPrintLayoutSpec(batchPrintOptions.layout);
   const showCutLinesToggle =
     activeSpec.supportsCutLines &&
@@ -196,7 +200,9 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
                   <span>Show Weights</span>
                 </label>
 
-                {activeSpec.supportsQrCode && isAppRouteEnabled('qr-codes') && (
+                {activeSpec.supportsQrCode &&
+                  batchPrintOptions.layout !== 'qr_cards' &&
+                  isAppRouteEnabled('qr-codes') && (
                   <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
                     <input
                       type="checkbox"

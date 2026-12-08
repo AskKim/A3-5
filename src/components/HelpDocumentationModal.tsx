@@ -168,10 +168,10 @@ const APP_FEATURE_DOCS = [
   },
   {
     id: 'printing',
-    title: 'Printing & Sharing (.HTM, Direct .PDF & Cage Cards)',
+    title: 'Printing & Sharing (.HTM, Direct .PDF & QR Cards)',
     icon: Printer,
     points: [
-      'Every pedigree, blank template, cage card and companion keepsake certificate opens in a live Print & Export Preview modal.',
+      'Every pedigree, blank template, QR card and companion keepsake certificate opens in a live Print & Export Preview modal.',
       'Choose Landscape or Portrait orientation, ARBA lbs.oz dot notation, custom color/border presets, optional breeder logo, and per-export photo overrides without changing your saved Settings defaults.',
     ],
   },

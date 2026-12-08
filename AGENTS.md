@@ -12,6 +12,18 @@ Before reading code, answering questions, or proposing edits, load all three bin
 
 Import with no feature edits: read `prompts/master_system_prompt.md` first, then follow [`docs/agent/AI_STUDIO_FAST_BOOT.md`](docs/agent/AI_STUDIO_FAST_BOOT.md); reply only `ALIGNED` / `Ready: The Free Pedigree Project (port 3000).` / `NOW: <YYYY-MM-DD HH:MM CST|CDT>`.
 
+### AI Studio Platform Rules (lean dev repo only)
+
+Applies **ONLY when `.ai-studio-slim-meta.json` exists in the repository root** — inactive on the main repo, where that file is absent. On the lean AI Studio dev repo these two rules are mandatory:
+
+- **Protect `.ai-studio-slim-meta.json`:** NEVER delete, rename, move, or modify `.ai-studio-slim-meta.json`. The sync-back workflow depends on its `sourceSha` field to anchor true 3-way merges.
+- **Additive Commit Counter (`.ai-studio-commit-count.json`):**
+  - **Initial Load / Auto-Reset:** When the site is initially loaded in AI Studio — or if `.ai-studio-commit-count.json` does not exist at the repo root, or its recorded `sourceSha` does not match `sourceSha` inside `.ai-studio-slim-meta.json` — create (or overwrite) `.ai-studio-commit-count.json` with `{"sourceSha": "<sourceSha from .ai-studio-slim-meta.json>", "count": 0}`.
+  - **On Every Commit:** Increment `count` by `1` in `.ai-studio-commit-count.json` (creating the file first if missing, initialized from `.ai-studio-slim-meta.json` and incremented to `1`) and include `AI Studio Commit Count: <count> / 50` in your reply. That counter line is the **one explicit exception to §0's reply-only fast-boot rule**: it goes after the three fast-boot lines and adds nothing else. If `count` reaches `40` or higher, add a short warning to sync back before hitting the 50-commit clone-depth limit.
+  - Keep `.ai-studio-commit-count.json` in the repo root (it is excluded from the runtime sync-back whitelist and will not be merged into `main`).
+
+AI-Studio-only rules that outgrow this section belong in `docs/agent/platforms/gemini.md` (rendered into `GEMINI.md`, which AI Studio also injects) or [`docs/agent/AI_STUDIO_FAST_BOOT.md`](docs/agent/AI_STUDIO_FAST_BOOT.md), not in this capped file.
+
 ---
 
 ## 1. System Rules Directive & Canonical References
@@ -21,14 +33,13 @@ Import with no feature edits: read `prompts/master_system_prompt.md` first, then
 - **Canonical Rules: `AGENTS.md`.** This file is canonical and is the one most tools auto-load; every platform copy names it as its source, and when a copy and this file disagree, `AGENTS.md` wins and the copy is the bug. `prompts/master_system_prompt.md` remains the protected core prompt — do not delete, move, or edit it without explicit confirmation from the user — and is binding where it is read.
 - **Freebuff-Specific Rules:** the runner's own rules — one-line verify verdict, five-minute shell, sandbox reset, single Cloud browser — live in [`FREEBUFF.md`](FREEBUFF.md) beside this file; read it with the three binding documents.
 - **Pushback Is Expected (Required):** Disagree when the work warrants it — a wrong premise, a loosened gate, a hidden failure, an obvious hole. One or two sentences, the evidence, the cheaper alternative, then the owner's decision. Refraining from pushback is how the owner misses things. Directive: `prompts/master_system_prompt.md` §1.
-- **Release & Branch Context:** Alpha 2 (`0.1.0-alpha.2`) is released; Alpha 3 (`0.1.0-alpha.3`) modularity is the active line inside `ask-kim/pedigree`. Shared `@engine/*` and reusable `@features/*` code moves into a standalone `engine` only after full modularity, so it needs no second rewrite. Unrelated future apps live in separate repositories.
-- **Canonical Repository Home:** `https://github.com/AskKim/Pedigree` is the permanent home. Another repo, fork, AI Studio import, sandbox, export or foreign branch is a **development copy**: its branch name, workflow failures and missing Pages site are not facts about the home repo. Framework-split caveat: `GEMINI.md` § *Canonical Repository Home*.
+- **Release & Branch Context:** Alpha 2 is released; Alpha 3 modularity is the active line inside `ask-kim/pedigree`. Shared `@engine/*` and `@features/*` code moves into a standalone `engine` only after full modularity; unrelated apps live in separate repositories.
+- **Canonical Repository Home:** `https://github.com/AskKim/Pedigree` is the permanent home. Another repo, fork, AI Studio import, sandbox, export or foreign branch is a **development copy**: its branch name, workflow failures and missing Pages site are not facts about the home repo. Splitting the shared framework (`@engine/*`, `@features/*`) into its own repository weakens that only in part: this app's home stays `AskKim/Pedigree`.
 - **Boot-Entry Lock Guardrail:** Boot and entry initialization files (`src/main.tsx`, `src/App.tsx`, `index.html`) are protected by SHA-256 `BOOT_ENTRY_LOCK_CHECKSUMS` in `src/domain/bootEntryLocks.ts`. Do NOT alter active boot/entry initialization unless explicitly requested and safe.
 - **Architecture & Recovery Reference:** Consult `ARCHITECTURE.md`, `android-wrapper/README.md`, `ROADMAP.md`, and `docs/decisions/decisions.json` only when relevant to code-editing tasks (skip on initial AI Studio boot).
 - **Preflight Launch, Reset & Re-arm Runbook:** `prompts/preflight/uni/pf-launcher-uni-readme.md` § *Resetting The Launcher (Agent Runbook)*. Any request to reset, re-arm, reopen a phase or start a repo fresh goes through that section's decision table, never by hand; generator and reset flags: [`docs/agent/RULE_DETAILS.md`](docs/agent/RULE_DETAILS.md).
 - **Plan File Deletion:** A finished `handoff-*`/`plan-*` file in `docs/plans/` is deleted in the run that finishes it, and one found already finished at startup is deleted then — never carried forward as a standing notice. Keep a finished file only when the owner explicitly says to.
 - **Handoff Slice Sizing:** a handoff/plan holds the fewest steps that still fit one run on the smallest common agent platform (five-minute shell, one context window) — one checkpoint per slice; record any remainder in its own row.
-- **Token Discipline & Terse Execution:** Prioritize direct tool execution over conversational prose. Do not output verbose preambles, apologies, or speculative commentary.
 - **Decision Triage (Ask, Then Log):** when work settles a choice that shapes ongoing or future work
   — a boundary, a gate, a routing rule, a deploy path — ask the owner once whether to log it in
   `docs/decisions/decisions.json` as `soft`, `rule` or `gated`. Never log routine steps, bug fixes or
@@ -50,22 +61,19 @@ Import with no feature edits: read `prompts/master_system_prompt.md` first, then
 To ensure long-term modularity, clean extraction, and test isolation, the codebase adheres to a strict three-layer boundary:
 
 ### 3.1 Content-Agnostic Engine Layer
-- **Location & Alias:** `src/engine/` (`@engine/*`). The word "core" is intentionally avoided in code and layer names.
-- **Domain Independence:** Must contain **zero livestock or pedigree terms** (no references to animals, breeds, litters, pedigrees, herds, ear tags, or barn chores).
-- **Responsibilities:** Storage adapters, bridge contracts, capability detection, binary codecs, hashing/encryption, P2P/LAN sync protocols, and utility helpers.
-- **Portability:** Designed to be extracted into standalone libraries without downstream dependencies on `/pedigree`.
+- **Location & Alias:** `src/engine/` (`@engine/*`); the word "core" is avoided in code and layer names.
+- **Domain Independence:** **zero livestock or pedigree terms** (animals, breeds, litters, herds, ear tags, barn chores).
+- **Responsibilities:** Storage adapters, bridge contracts, capability detection, codecs, hashing/encryption, P2P/LAN sync, helpers.
+- **Portability:** Extractable into standalone libraries with no dependency on `/pedigree`.
 
 ### 3.2 Reusable Feature Modules Layer
-- **Location & Alias:** `src/features/` (`@features/*`).
-- **Feature Isolation:** Feature modules are self-contained business units.
-- **Strict Prohibition on Cross-Feature Imports:** Feature modules must **never import directly from sibling feature modules** (`@features/feature-a` must never import from `@features/feature-b`).
-- **Communication:** Cross-feature interactions must occur exclusively through `@engine/*` contracts or via composition in the application layer (`@app/*`).
+- **Location & Alias:** `src/features/` (`@features/*`) — self-contained business units.
+- **Strict Prohibition on Cross-Feature Imports:** a feature must **never import directly from a sibling feature** (`@features/feature-a` -> `@features/feature-b` is forbidden).
+- **Communication:** cross-feature work goes only through `@engine/*` contracts or composition in `@app/*`.
 
 ### 3.3 Domain & Application Layers
-- **Domain Location & Alias:** `src/domain/` (`@domain/*`) — formerly `src/core/`; houses livestock/pedigree domain logic (genetics, calendars, models, importers/exporters registrations, improvement registry). May import `@engine/*`; never imported by `@engine/*` or `@features/*`.
-- **Application Location & Alias:** `src/app/` (`@app/*`).
-- **Responsibilities:** Assembles the content-agnostic engine (`@engine/*`) with feature modules (`@features/*`).
-- **Domain Logic:** Houses livestock/pedigree domain entities, multi-species configurations, phenotype/genotype definitions, breeding calendar rules, UI routing, branding, and application-level state orchestration.
+- **Domain Location & Alias:** `src/domain/` (`@domain/*`) — formerly `src/core/`; livestock/pedigree logic (genetics, calendars, models, importer/exporter registrations, improvement registry). May import `@engine/*`; never imported by `@engine/*` or `@features/*`.
+- **Application Location & Alias:** `src/app/` (`@app/*`) — the composition root: assembles `@engine/*` with `@features/*`, and holds domain entities, multi-species config, phenotype/genotype definitions, breeding-calendar rules, UI routing, branding and app-level state orchestration.
 
 ---
 
@@ -93,7 +101,7 @@ The application must execute reliably across diverse host environments, and reac
 ### 5.3 Strict TypeScript Verification and Drift Invariants
 - **No Type Escapes:** Never silence compiler errors with `as any`, `@ts-ignore` or `@ts-expect-error`; resolve the root types.
 - **Automated Invariant Verification:** Every file modification must preserve existing invariants verified by `npm run verify:decisions`, `npm run verify:naming` and layer checks (`npm run verify:layers`, `npm run verify:engine`, `npm run verify:extraction`).
-- **Verification Reporting (One Verdict Line):** end a finished turn with `Verified: PASS` or `Verified: FAIL — <the check that failed>` — never a gate list, command lines, test counts, timings or run order; a number appears only when it changes a decision (a moved bundle budget). The rule lives in `prompts/master_system_prompt.md` §1.
+- **Verification Reporting (One Verdict Line):** end a finished turn with `Verified: PASS` or `Verified: FAIL — <the check that failed>`; the rest of the rule is `prompts/master_system_prompt.md` §1.
 - **Pre-Completion Build Verification:** Run `npm run verify` (two steps — `verify:gates` runs `tsc --noEmit` and every `verify:*` gate, `verify:coverage` runs the whole suite under the coverage floors; run them as separate commands, since each half names the half it did not run and a green half is never the full pass) plus `npm run build` before declaring tasks complete. Run `npm run verify:build` (`build` + `verify:chunks` + `verify:hidden-omission` + `verify:reflow-browser`) whenever imports changed; the last three need `dist/`, hence outside `verify`, and `verify:reflow-browser` also needs Chromium — skip it only by naming it in the verdict, never silently. A docs/plans/rules-only change — only Markdown, `docs/plans/`, or rule docs, with nothing under `src/`, `scripts/`, `public/`, `package*.json`, `vite.config.ts` or `tsconfig*.json` — needs only `npm run verify:gates` locally, and the verdict reports `verify:coverage` as skipped (docs-only), since post-merge CI runs the full suite on the landed `main`.
 - **Coverage fits a five-minute shell — measure before skipping it:** a shell cap alone is no reason to skip `verify:coverage`; skip only after a real overrun, report it as *not run*, never re-pin a floor to dodge a slow run. Timings and shards: [`docs/agent/RULE_DETAILS.md`](docs/agent/RULE_DETAILS.md).
 
@@ -101,19 +109,14 @@ The application must execute reliably across diverse host environments, and reac
 
 ## 6. Token-Sparing Edit Discipline (Required)
 
-Minimum tokens and minimum round trips are requirements here, not preferences. The prose rules live
-once in `prompts/master_system_prompt.md` §1 — minimise spend, diffs first, read only what is needed,
-scope lock — plus the verdict line in §5.3 above; this section adds only the write-and-tool
+Minimum tokens and round trips are requirements, not preferences: the prose rules live in
+`prompts/master_system_prompt.md` §1 and the §5.3 verdict, so this section adds only the write-and-tool
 consequences.
 
-- **Diff-first writes:** Change an existing file with targeted edits (`str_replace` / patch hunks).
-  Never whole-file-replace a file that already exists unless the user explicitly asks for a rewrite.
-- **Read the window, not the file:** Locate with `code_search` / `glob`, then read only the lines
-  needed (`offset` / `limit`, tens of lines). Never re-read a file you just wrote to confirm an edit
-  the tool already acknowledged.
-- **Moved detail:** baseline builds in a worktree (never `git stash -u`), re-recording a chunk budget a merge raised, incremental-doc and generator commands, and skill publishing (never re-publish the account skill in ordinary work) live in [`docs/agent/RULE_DETAILS.md`](docs/agent/RULE_DETAILS.md).
+- **Diff-first writes:** targeted edits (`str_replace` / patch hunks); never whole-file-replace an existing file unless the user asks for a rewrite.
+- **Read the window, not the file:** locate with `code_search` / `glob`, then read only the lines needed (`offset` / `limit`); never re-read a file the tool already acknowledged.
 - **Batch:** one response for independent tool calls, one command for several checks.
-- **Decision ledger (`docs/decisions/decisions.json`):** a settled cross-cutting choice is one `soft`/`rule`/`gated` row there, gated by `npm run verify:decisions`; routine steps and fixes are never logged, and prompt guardrails are the same ledger's `gated` rows. Row shape, ids and the gate rules: [`docs/AGENT_RULES_GENERATED_FILES.md`](docs/AGENT_RULES_GENERATED_FILES.md).
+- **Moved detail:** worktree baseline builds (never `git stash -u`), raised chunk budgets, generator commands, skill publishing: [`docs/agent/RULE_DETAILS.md`](docs/agent/RULE_DETAILS.md); decision-ledger row shape and gates: [`docs/AGENT_RULES_GENERATED_FILES.md`](docs/AGENT_RULES_GENERATED_FILES.md).
 
 ---
 
@@ -123,33 +126,13 @@ Renders, merge hooks and claim pairs — procedure and fold-in rules: [`docs/AGE
 
 ## 7. Chat Title Status Line (Required)
 
-The owner reads progress from the chat title on a phone, so every reply opens with one line that fits
-there — condensed, current, and paste-ready as the chat name.
+The owner reads progress from the chat title on a phone, so every reply opens with a status block that
+is condensed, current and paste-ready as the chat name.
 
-- **The opener is an ordered block** under `ALIGNED`, one line each, never merged:
-  `PLANS: mine=<topic|none> held=<n> open=<n>` (`quiet=<n>` appended when a hold has gone stale), then
-  `EXISTING INCOMPLETE: handoff-<topic>, plan-<topic>` when other unfinished plan files remain in
-  `docs/plans/`, then `STATUS: <state of the work now>`. Its length is not fixed: three lines on an
-  ordinary run, four with `EXISTING INCOMPLETE:` present, and more whenever `STATUS:` wraps — so a
-  rule states the block and its order, never a count. The `PLANS:` line answers whether this chat is on a plan and
-  how many others are claimed; `STATUS:` is the working title — the owner reads it on a phone, so it
-  names the plan or the patch in hand, never a finished step.
-- **The clock line closes the reply, never opens it:** `NOW: <YYYY-MM-DD HH:MM CST|CDT>` — the real
-  current date and time in Central USA time, read from the environment clock when the reply is written,
-  never estimated or copied (`prompts/master_system_prompt.md` §0) — sits after `Verified:`/`Landed:`
-  and immediately before `Need from you:`, so it is read beside the closing checks rather than costing
-  a call before the work starts.
-- **One line, ≤ 45 characters in total — the `STATUS:` line** — phone-width. No second line, no
-  paths, no trailing period, no full sentences.
-- **Say what is true now:** the plan or handoff being worked, or the patch in hand
-  (`STATUS: CI green, adding status protocol`). Rewrite it whenever the work moves — a finished step,
-  a closed plan or an old commit must never stay as the line.
-- **Condense rather than scramble:** a commit SHA appears only when it is the only useful fact
-  (`STATUS: APK fix pushed (b4c6027)`).
-- **Omit it only where the other status lines are omitted** — import-only fast-boot (§0), read-only
-  Q&A, inline completions, and handoff-only requests. On a read-only Q&A round that means all of it:
-  no `ALIGNED`, no clock line, no `PLANS:`, no `EXISTING INCOMPLETE:`, no `STATUS:` — not a shorter
-  version of the block.
+- **The opener is an ordered block** under `ALIGNED`, one line each, never merged: `PLANS: mine=<topic|none> held=<n> open=<n>` (`quiet=<n>` when a hold has gone stale), then `EXISTING INCOMPLETE: handoff-<topic>, plan-<topic>` only when other unfinished plan files remain in `docs/plans/`, then `STATUS: <state of the work now>`. A rule states the block and its order, never a count.
+- **One line, ≤ 45 characters — the `STATUS:` line** — phone-width: no second line, no paths, no trailing period, no full sentences. It names the plan or the patch in hand, never a finished step, and is rewritten whenever the work moves; a SHA appears only when it is the only useful fact.
+- **The clock line closes the reply, never opens it:** `NOW: <YYYY-MM-DD HH:MM CST|CDT>`, the real Central time read from the environment clock, never estimated or copied (`prompts/master_system_prompt.md` §0); it sits after `Verified:`/`Landed:` and immediately before `Need from you:`.
+- **Omit the whole block** — `ALIGNED`, the clock line, `PLANS:`, `EXISTING INCOMPLETE:` and `STATUS:` alike — on import-only fast-boot (§0), read-only Q&A, inline completions and handoff-only requests.
 
 ---
 
@@ -200,7 +183,7 @@ answer is never mistaken for a finished job.
   exists only for a mid-block look and says so in its output. `plans:claim` refuses a claim from a
   stale tree; a block with red gates is fixed or reverted, never landed to be fixed later.
 - **Check and clean up the landing:** `git fetch origin main` and confirm the run's SHA is in `origin/main` before reporting it; delete a branch pushed only to land once its commits are on `main`, stop the dev server you started, remove `/tmp` scratch, and never delete a branch whose commits are not on `main` or that is live/release. Detail: [`docs/agent/RULE_DETAILS.md`](docs/agent/RULE_DETAILS.md).
-- **Omit it only where the other status lines are omitted** (§7, §0). On a read-only Q&A round the opener block and this line are both dropped: answer and stop.
+- **Omitted with the rest of the block** (§7, §0): answer and stop.
 
 ---
 

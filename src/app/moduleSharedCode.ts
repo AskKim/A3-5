@@ -118,7 +118,7 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
     },
     'cage-cards': {
       reason:
-        'The cage, hutch and pen card builders are the batch-print and print-preview document code the pedigree sheets also use, so the cards leave through their launchers while the builders stay.',
+        'The cage, hutch and pen card builders are the batch-print and print-preview document code the pedigree sheets also use — and the QR card buttons keep printing through them on `qr-codes` — so the plain launchers leave while the builders stay.',
       keptBy: [
         'src/domain/batchPrint.ts',
         'src/domain/syncAndExports/thermalCageCard.ts',

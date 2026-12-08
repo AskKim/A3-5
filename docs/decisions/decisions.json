@@ -803,6 +803,33 @@
       "where": "src/app/moduleHiderIds.ts"
     },
     {
+      "id": "2026-12-08-qr-sheet-layout-belongs-to-qr-codes",
+      "decidedOn": "2026-12-08",
+      "decision": "The QR card sheet is its own batch-print layout, `qr_cards` ('QR Cards (8-Up)'), offered only while `qr-codes` is on and forcing its QR codes on. The QR previews (pen board, species hub, batch print) open on that layout; the plain sheet stays `cage_cards` under `cage-cards`. Hiding either module takes only its own layout out of the picker.",
+      "why": "The QR print opened on the `cage_cards` layout, so once `cage-cards` was hidden the picker filtered the selected layout out from under the preview: no button was pressed, and the sheet on screen had no layout it owned.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/domain/batchPrint.ts"
+    },
+    {
+      "id": "2026-12-08-pen-board-prints-plain-cards-too",
+      "decidedOn": "2026-12-08",
+      "decision": "The facility pen board carries two print actions: plain cage cards behind `cage-cards` and QR cards behind `qr-codes`. The pen card, each row and the board header print plain cards with `{ qr: false }` through the same cage-card preview; the QR variant stays its own button, and a hidden `qr-codes` can never leave the board with no printing at all.",
+      "why": "The board's only print action printed QR cards, so switching QR off silently removed pen-level printing and left Herd batch print as the only way to get cards. Splitting the action keeps each module's surface reachable on its own.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/components/FacilityPenBoard.tsx"
+    },
+    {
+      "id": "2026-12-08-cage-cards-hidden",
+      "decidedOn": "2026-12-08",
+      "decision": "`cage-cards` is hidden for this tag: the animal page loses Cage Card, the facility pen board loses its plain card buttons, and batch print loses the Cage Cards layout. The card builders stay because QR cards print through them under `qr-codes`.",
+      "why": "The printed card surface has not been verified against a real thermal printer or sheet cut, so it is advertised at no door. The QR card path is a separate module and is judged separately.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/app/moduleHiderIds.ts"
+    },
+    {
       "id": "2026-12-08-qr-cards-follow-the-qr-module",
       "decidedOn": "2026-12-08",
       "decision": "Printed QR surfaces are their own content module, `qr-codes`: the species-hub and facility-board QR buttons, the batch-print QR toggle and the thermal card's QR block follow that switch, while `cage-cards` owns the plain card, sheet and tag. The QR system is not split into modules — one content-agnostic codec in `@engine/primitives/qrCodec` and the deep-link payload in `src/domain/qrCode.ts` — so the content half is this id.",
@@ -819,6 +846,27 @@
       "level": "rule",
       "status": "active",
       "where": "src/app/moduleHiderIds.ts"
+    },
+    {
+      "id": "2026-12-08-agents-md-headroom-gate",
+      "decidedOn": "2026-12-08",
+      "decision": "`AGENTS.md` is held 1,000 B below its 24,000 B per-request budget: `verify:agent-config` fails above `AGENTS_BUDGET_BYTES - AGENTS_HEADROOM_BYTES` (23,000 B), not only above the cap, and its pass line prints the remaining headroom.",
+      "why": "The cap alone fails too late — the file is auto-loaded and truncated around 24 KB, so a rule landing at 23,900 B passed every gate and the next ordinary paragraph breached the budget in a commit about something else. One edit's worth of reserve trips the gate while the file can still be trimmed, rather than after a platform has started cutting rules out of it.",
+      "level": "gated",
+      "status": "active",
+      "where": "scripts/verify-agent-config.ts",
+      "gate": "verify:agent-config",
+      "invariants": [
+        {
+          "filePath": "scripts/verify-agent-config.ts",
+          "requiredSubstrings": [
+            "const AGENTS_BUDGET_BYTES = 24_000;",
+            "const AGENTS_HEADROOM_BYTES = 1_000;",
+            "bytes > AGENTS_BUDGET_BYTES - AGENTS_HEADROOM_BYTES",
+            "B headroom"
+          ]
+        }
+      ]
     }
   ]
 }

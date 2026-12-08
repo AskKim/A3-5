@@ -14,8 +14,8 @@ and the plan deleted once the work is finished.
 Moved out of `GEMINI.md` on 2026-12-02 to keep the file Gemini / AI Studio auto-loads on every
 request small; the rules are unchanged. What an agent must do every turn — emit the `PLANS:` line,
 claim before starting, touch on later runs, release when finishing, sync at block boundaries, land
-the block — stays in `GEMINI.md` § *Startup Check*. This page holds the mechanics behind those
-commands.
+the block — stays in [`HANDOFF_PROTOCOL.md`](./HANDOFF_PROTOCOL.md) § *Startup Check* and the claim
+bullet in `AGENTS.md` §8. This page holds the mechanics behind those commands.
 
 **The commands themselves:** `npm run plans:claim -- claim|touch|release|reconcile --plan
 handoff-<topic> --mine <label>`.
@@ -82,12 +82,6 @@ so there is no id to reserve before writing and no claim/marker pair for a merge
 
 ## Claiming, touching and releasing
 
-`npm run plans:claim -- claim|touch|release --plan handoff-<topic> --mine <label>`
-
-- `claim` writes `held_by: <label>` **and** `docs/plans/claims/handoff-<topic>.json`, checking the
-  claim on `origin/main` first, and refuses a claim taken from a stale tree.
-- `touch` refreshes the heartbeat on later runs so the hold stays inside the 8-hour window.
-- `release` is run by the chat that finishes, abandons or hands off the plan.
-- Both `touch` and `release` refuse another chat's hold unless `--force` says so out loud.
-- A plan file with no open steps is deleted in the same run that finishes it (`Cleared: <file>`),
-  never carried forward as a standing notice; `verify:plans` fails on one left behind.
+What each verb writes and refuses is the claim bullet in `AGENTS.md` §8. What this page adds:
+`release` is run by the chat that finishes, abandons or hands off the plan, and a finished plan file
+is deleted in that same run (`Cleared: <file>`).
