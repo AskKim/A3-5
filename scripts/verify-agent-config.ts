@@ -53,6 +53,7 @@ import {
   AGENT_PRIMERS,
   DIGEST_CAP_BYTES,
   DIGEST_PATH,
+  SCOPED_RULES,
   SKIP_TABLE_LEDGERS,
   partTwo,
   renderAll,
@@ -239,30 +240,10 @@ const normalizeRuleText = (text: string): string => text.replace(/\s+/g, ' ').tr
 /**
  * Path-scoped rule files carry one directory's subset of the rules. They are not full copies, so they
  * cannot carry the invariants above — but each must name the `AGENTS.md` section that binds it, or an
- * edit to `AGENTS.md` leaves the scoped file teaching the old boundary with every gate green.
+ * edit to `AGENTS.md` leaves the scoped file teaching the old boundary with every gate green. The list
+ * lives in `regen-agent-config.ts`, beside the findings-page table that measures the same files, so a
+ * fifth scoped file cannot be checked here while going unmeasured there.
  */
-const SCOPED_FILES: readonly { path: string; platform: string; needles: readonly string[] }[] = [
-  {
-    path: '.cursor/rules/engine-and-features.mdc',
-    platform: 'Cursor (engine / features / utils)',
-    needles: ['**Canonical source:** `AGENTS.md` §3'],
-  },
-  {
-    path: '.cursor/rules/android-wrapper.mdc',
-    platform: 'Cursor (android wrapper)',
-    needles: ['**Canonical source:** `AGENTS.md` §2'],
-  },
-  {
-    path: '.github/instructions/engine-and-features.instructions.md',
-    platform: 'Copilot (engine / features / utils)',
-    needles: ['**Canonical source:** `AGENTS.md` §3'],
-  },
-  {
-    path: '.github/instructions/android-wrapper.instructions.md',
-    platform: 'Copilot (android wrapper)',
-    needles: ['**Canonical source:** `AGENTS.md` §2'],
-  },
-];
 
 /**
  * Files every platform loads that are not a platform's own summary: `prompts/master_system_prompt.md`
@@ -544,7 +525,7 @@ if (indexText === undefined) {
 
 // 1d-scoped. Path-scoped rule files: one directory's subset, each pointing at the section that binds it.
 const scopedRules = new Map<string, string>();
-for (const file of SCOPED_FILES) {
+for (const file of SCOPED_RULES) {
   const text = readIfPresent(file.path);
   if (text === undefined) {
     problems.push(`${file.path} is missing (${file.platform} has no scoped rule file)`);
@@ -686,7 +667,7 @@ for (const [filePath, text] of [...files, ...closeout]) {
 // itself and must not count as teaching the old line; an imperative is the defect.
 const endingScope = [
   ...files.keys(),
-  ...SCOPED_FILES.map((file) => file.path),
+  ...SCOPED_RULES.map((file) => file.path),
   ...fs
     .readdirSync(path.join(ROOT, 'prompts'))
     .filter((name) => name.endsWith('.md') && !name.includes('_old_'))

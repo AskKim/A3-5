@@ -89,13 +89,38 @@ export const FINDINGS_PRIMERS = [
   '.windsurfrules',
 ] as const;
 
-/** The four path-scoped rule files the findings page counts apart from the primers. */
-export const FINDINGS_SCOPED = [
-  '.cursor/rules/engine-and-features.mdc',
-  '.github/instructions/engine-and-features.instructions.md',
-  '.cursor/rules/android-wrapper.mdc',
-  '.github/instructions/android-wrapper.instructions.md',
-] as const;
+/**
+ * Path-scoped rule files carry one directory's subset of the rules. The findings page measures them
+ * and `verify:agent-config` checks each names the `AGENTS.md` section that binds it, so the list — and
+ * the needle that makes that check mean something — lives here, once, and both read it. A fifth scoped
+ * file added here is measured on the survey page by `FINDINGS_SCOPED` and checked by the gate without
+ * a second edit; a row missing from the page makes the render fail rather than go unmeasured.
+ */
+export const SCOPED_RULES: readonly { path: string; platform: string; needles: readonly string[] }[] = [
+  {
+    path: '.cursor/rules/engine-and-features.mdc',
+    platform: 'Cursor (engine / features / utils)',
+    needles: ['**Canonical source:** `AGENTS.md` §3'],
+  },
+  {
+    path: '.cursor/rules/android-wrapper.mdc',
+    platform: 'Cursor (android wrapper)',
+    needles: ['**Canonical source:** `AGENTS.md` §2'],
+  },
+  {
+    path: '.github/instructions/engine-and-features.instructions.md',
+    platform: 'Copilot (engine / features / utils)',
+    needles: ['**Canonical source:** `AGENTS.md` §3'],
+  },
+  {
+    path: '.github/instructions/android-wrapper.instructions.md',
+    platform: 'Copilot (android wrapper)',
+    needles: ['**Canonical source:** `AGENTS.md` §2'],
+  },
+];
+
+/** The path-scoped rule files the findings page counts apart from the primers, from that same list. */
+export const FINDINGS_SCOPED = SCOPED_RULES.map((rule) => rule.path);
 
 export interface PrimerSpec {
   /** Repo-relative path of the generated file. */
