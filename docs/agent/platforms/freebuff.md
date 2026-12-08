@@ -34,6 +34,31 @@ The rule is `AGENTS.md` §5.3. Here it also covers a half: `npm run verify` is t
 - A dev-server preview is not a deployment and does not prove Workers compatibility; publishing is a separate step that happens only when requested.
 - An interactive login that needs a browser cannot finish here. Never start one — report the blocker in the `Need from you:` line instead.
 
+### 4.1 Browser-testing the built `dist/` preview
+
+The Cloud browser reaches one host: the chat's 3002 preview origin. It cannot open the built-preview
+port, so test `dist/` by serving it there for the length of the test.
+
+- `http://127.0.0.1:4173` is refused by the browser itself ("This page is blocked"), because the
+  browser runs outside this VM, and `https://<sandbox>-4173.agent37.app` answers 401 "Sign-in
+  required — this page requires an authorized link": only the chat's 3002 host is authorized.
+- So serve the build on 3002: stop whatever holds that port, start
+  `PREVIEW_PORT=3002 npx vite preview --bypass-lock` detached with its log under `/tmp`, open the
+  panel hostname, and restore the dev server with `PORT=3002 npm run preview:restart` afterwards.
+  `--bypass-lock` is required because Vite refuses a second preview process for the project:
+  `Found another Vite preview process for this project at http://localhost:4173/ (PID …)`.
+- The build registers a service worker on that origin, and it can serve the built page from cache
+  after dev is restored. The dev server answers `/sw.js` with a self-destructing worker, so the next
+  dev load unregisters it — check `navigator.serviceWorker.getRegistrations()` before believing a
+  page came from the dev server.
+- Two console errors belong to the preview tunnel, not the build. Neither is a fault to fix:
+  - `manifest.webmanifest → 403` on the first cold load after the served build changes. The same URL
+    is 200 from the origin (`curl -H 'Host: …'`), 200 from the page's own `fetch`, and 200 on reload;
+    only that first request is refused.
+  - `static.cloudflareinsights.com/beacon.min.js` blocked by CSP. The tunnel injects Cloudflare
+    analytics into the HTML; production HTML carries the app's own CSP meta and refuses it, while
+    dev carries no CSP meta. Weakening the CSP to silence it is never the fix.
+
 ## 5. Hosting, credentials and git
 
 - The live site is GitHub Pages, published by hand from `release` and off-limits unless the request names it. `npm run sites:stage` only stages the built `dist/` for a Freebuff Sites upload: one optional publish path, never the shipping route, and a deploy happens only when the current request asks for one.
