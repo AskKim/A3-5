@@ -1,5 +1,4 @@
 goal: Reduce remaining MODULE_SHARED_CODE shipping when modules are hidden. The importer readers are finished — herdboss, then the spreadsheet/JSON and Evans readers split into their own modules so each stubs alone, in the app bundle and in the archive/import worker — leaving binder and economicsLedger.
-held_by: ca54154
 status:
   - [DONE] src/domain/importers/pedigreeImportCore.ts | split the 1,658-line universal pedigree importer into this shared core plus csvPedigreeImporter.ts and evansPedigreeImporter.ts, each exporting only its PlatformImporter; universalPedigreeImporter.ts is now a re-export shim for existing test imports and nothing in the app graph reaches the readers through it
   - [DONE] src/domain/importers/registry.ts | imports each entry from its owning module, filters the empty stub stand-ins, and tolerates a build where every format is hidden; MODULE_BUILD_STUBS now carries the csv reader (second row under csv-importer, panel row untouched) and evans-importer, and the herdboss/csv-importer/evans-importer MODULE_SHARED_CODE rows are gone
