@@ -113,19 +113,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 593 TypeScript/TSX/CSS files, 216,179 lines.
-- **Tests:** 489 test files, 122,519 lines, run by Vitest.
+- **Source files:** 593 TypeScript/TSX/CSS files, 216,264 lines.
+- **Tests:** 489 test files, 122,696 lines, run by Vitest.
 - **Module split:** 593 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 522 content-specific modules.
 - **npm scripts:** 81 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 248 | 89,071 |
-| `src/domain/` | 127 | 62,595 |
+| `src/components/` | 248 | 89,111 |
+| `src/domain/` | 127 | 62,588 |
 | `src/storage/` | 37 | 19,908 |
 | `src/hooks/` | 65 | 17,756 |
 | `src/engine/` | 37 | 12,112 |
-| `src/app/` | 40 | 4,784 |
+| `src/app/` | 40 | 4,836 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,560 |
@@ -209,7 +209,7 @@ and `?route=` deep link all disappear together.
 
 **Route table (generated).**
 
-The table below is generated from `src/components/routes/index.tsx` (the ids), each route module's `label`, `src/domain/deepLinkRoutes.ts` and `MODULE_STATUS`. 23 routes exist; 11 accept an outside `?route=` link.
+The table below is generated from `src/components/routes/index.tsx` (the ids), each route module's `label`, `src/domain/deepLinkRoutes.ts` and `MODULE_STATUS`. 22 routes exist; 11 accept an outside `?route=` link.
 
 A route that is not deep-linkable is reachable by in-app navigation only: a `?route=` for it (or for an id that does not exist) resolves to the dashboard. A `hidden` module loses its route, navigation item, shortcut and deep link together, and the build stops emitting its screen module.
 
@@ -236,7 +236,6 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 32 |
 | `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 32 |
 | `admin` | Admin | no | active | `src/components/routes/admin.tsx` | 41 |
-| `modules` | Hide Module Helper | no | active | `src/components/routes/modules.tsx` | 38 |
 | `workflows` | Workflows | no | active | `src/components/routes/workflows.tsx` | 33 |
 
 Adding a screen is one module in `src/components/routes/` (file name = route id) plus one row in each of
@@ -1327,22 +1326,22 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 41 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 42 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-08 | `pedigree-cards` is hidden: the shareable card, the zero-server breeder showcase with its for-sale catalog, and the For Sale listing editor and its two launchers leave the app together, while the standard pedigree stays — `pedigree-print` builds it, and the preview's Print PDF, Download .HTM and Share .HTM actions never read `pedigree-cards`. |
 | 2026-12-07 | An exporter module's launchers follow its `MODULE_STATUS` word, and a finished exporter stays active until hiding it would also remove its code: `pedigree-cards` ships on because the shared exporters registry calls both of its builders inline, so switching it off would drop two working documents and omit no bytes. |
 | 2026-12-07 | The owner's working context — a coding novice on an Android phone, by voice-to-text and swipe typing, on a small screen — is one compact bullet at the top of `AGENTS.md` §1, and a homophone such as `main`/`Maine` or `sync`/`sink` is speech input, never a rename, branch or feature. |
 | 2026-12-07 | The engine/content split divides code by protocol versus meaning, never by read versus write: a stateless transport, format reader or writer stays in the engine even when it writes, while interpretation, task mapping, payload builders, user settings and persistence stay in Pedigree and reach the engine through a contract. |
 | 2026-12-07 | The incremental OPFS SQLite driver is `opfs-sahpool` behind a capability probe, never a COOP/COEP workaround, and the existing whole-image `sql.js` writer stays the supported path whenever that probe fails; browser floor stays ES2018. |
-| 2026-12-07 | Admin keeps exactly one module door, which opens the Hide Module Helper page; that page — the `modules` route — holds both halves of module hiding as two independent disclosures that start closed. |
+| 2026-12-07 | Admin keeps exactly one module door, which opens the Hide Module Helper page; that page — the `hider-helper` route — holds both halves of module hiding as two independent disclosures that start closed. |
 | 2026-12-07 | The Vite dev server keeps `hmr: false` and `ws: false` and always keeps `server.watch` enabled; `watch` is never `null`. |
 | 2026-12-06 | Non-live GitHub Actions workflows carry PART 1 / PART 2 dual-audience headers, top-of-file env/inputs config, job timeout-minutes, secrets-only cross-repo tokens via GIT_ASKPASS with persist-credentials=false, dry_run/backup-branch safety defaults on promotion/dev-launch/unpack flows, and automated actionlint + shellcheck in guardrails.yml. |
 | 2026-12-05 | docs/PRODUCT_CHARTER.md is the canonical product charter: offline-first with zero central server or telemetry before 1.0, lossless preservation of imported user data, best-effort ARBA-inspired pedigrees without gatekeeping, rabbitry-first rollout, plain-English non-techy copy, and forward-compatible schema lock at Beta. |
 | 2026-12-05 | The supported runtime is Node 22 declared major-only in .nvmrc (22) and package.json#engines.node (>=22) with @types/node ^22 and no engine-strict=true in .npmrc, so platforms on slightly different 22.x minors stay compatible while CI resolves the latest 22.x. |
 | 2026-12-05 | The single-writer Merge Train owns merged-tree verify:gates execution (parallelized from scripts/gates.json); queue-* and failed-* branches skip redundant push CI, .githooks/pre-push only blocks direct main pushes and conflict markers, and handoff:sync skips pre-merge:check unless --check-main is passed. |
 | 2026-12-04 | The handoff protocol and the carrier files keep the pins that verify:agent-config does not already check: pushback, owner-only releases and tags, the sync-by-merge wording, the PLAN opener block and the runner-specific Freebuff paragraphs. |
-| 2026-12-04 | Each PreFlight audit prompt keeps its section headings and verdict vocabulary, and its report template keeps Unresolved plus the machine-readable severity and attribution lines. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

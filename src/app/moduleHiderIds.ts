@@ -7,7 +7,7 @@
  * of the release build — and, for a module that also owns files under `public/` for itself alone, drops
  * those files from `dist/` too (`MODULE_BUILD_PAYLOADS`). A module with no route of its own names the
  * panels only it owns in `MODULE_BUILD_STUBS`, so those leave the graph as well. Code the rest of the app shares
- * (`judgeNotebook`, `carrierGenetics`, the importers behind the hub) still ships, because boot,
+ * (`judgeNotebook`, `carrierGenetics`, the CSV importer behind the hub) still ships, because boot,
  * storage or a staying screen imports it.
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -55,6 +55,7 @@ export const FRAMEWORK_MODULE_IDS = [
   'csv-exporter',
   'pedigree-print',
   'pedigree-cards',
+  'cage-cards',
   'binder-export',
   'report-dto',
   'backup-vault',
@@ -66,7 +67,8 @@ export const FRAMEWORK_MODULE_IDS = [
   'admin',
   'prompts',
   'suggestions',
-  'modules',
+  'hider-helper',
+  'hide-module',
   'workflows',
 ] as const;
 
@@ -117,7 +119,8 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   'evans-importer': 'hidden',
   'csv-exporter': 'active',
   'pedigree-print': 'active',
-  'pedigree-cards': 'active',
+  'pedigree-cards': 'hidden',
+  'cage-cards': 'active',
   'binder-export': 'hidden',
   'report-dto': 'hidden',
   'backup-vault': 'active',
@@ -129,7 +132,8 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   admin: 'active',
   prompts: 'active',
   suggestions: 'active',
-  modules: 'active',
+  'hider-helper': 'active',
+  'hide-module': 'active',
   workflows: 'active',
   dashboard: 'active',
   herd: 'active',
@@ -195,7 +199,9 @@ export const MODULE_BUILD_PAYLOADS: Readonly<Partial<Record<AppModuleId, readonl
  * build time, which takes the panel's module — and anything only it imports — out of the graph.
  *
  * Paths are from the project root and may omit the extension (`.tsx`, `.ts`, `index.tsx` are tried); a
- * path that resolves to no file fails the build instead of quietly stubbing nothing. A panel shared
+ * path that resolves to no file fails the build instead of quietly stubbing nothing. The redirect
+ * works on any resolved module, so a route-less module whose reader is a whole file of its own — not
+ * a panel — names that file here too. A panel shared
  * by a family of formats carries `whenAllHidden`, so the first id switched off cannot take the
  * siblings' UI with it, and a lazily imported modal is covered too — the redirect keys on the
  * resolved path, which a dynamic `import()` shares with a static one.
@@ -209,10 +215,9 @@ export const MODULE_BUILD_STUBS: Readonly<
       exportName: 'PedigreeOcrScannerPanel',
     },
   ],
-  // A format reader is owned the same way a panel is: the importer module is this id's branch of
-  // the shared registry, and both the hub panel and the off-thread worker read it from there, so a
-  // redirect is what takes the tables behind it out of the app bundle *and* the worker bundle.
-  // `src/domain/importers/registry.ts` drops the resulting empty stand-in from its list.
+  // The HerdBoss reader is a file of its own, imported only by the shared importer registry, so the
+  // redirect takes the reader and everything that exists for it alone out of the graph. The shared
+  // panel stays: the CSV importer is active and keeps mounting it.
   herdboss: [
     {
       modulePath: 'src/domain/importers/herdBossImporter',
@@ -277,7 +282,7 @@ export const SHELL_ROUTE_IDS: readonly string[] = Object.freeze(['home', 'settin
 export const MODULE_OWNERS: Readonly<Partial<Record<AppModuleId, AppModuleId>>> = Object.freeze({
   prompts: 'admin',
   suggestions: 'admin',
-  modules: 'admin',
+  'hider-helper': 'admin',
   workflows: 'admin',
 });
 

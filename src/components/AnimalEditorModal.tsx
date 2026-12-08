@@ -92,6 +92,7 @@ import {
   MAX_PHOTO_UPLOAD_BYTES,
   validateUploadFileSize,
 } from '../domain/inputSanitization';
+import { isAppRouteEnabled } from '../app/ModuleHider';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
@@ -1289,7 +1290,8 @@ export function AnimalEditorModal({
             </label>
           </div>
 
-          {status !== 'Sold' &&
+          {isAppRouteEnabled('pedigree-cards') &&
+            status !== 'Sold' &&
             status !== 'Deceased' &&
             status !== 'Archived' &&
             !archived &&

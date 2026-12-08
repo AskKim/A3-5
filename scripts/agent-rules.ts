@@ -54,10 +54,10 @@ const RULES: readonly { path: string; role: string }[] = [
 /** The opener and closer every reply owes the owner, copied from `AGENTS.md` §7 and §8. */
 const PROTOCOL: readonly string[] = [
   'ALIGNED',
-  'PLANS: mine=<topic|none> held=<n> open=<n>   (or NO PENDING WORK when docs/plans/ is empty)',
-  'EXISTING INCOMPLETE: <names>   (only when another chat\'s plan files remain open)',
+  'PLANS: mine=<topic|none> held=<n> open=<n>',
+  'EXISTING INCOMPLETE: <names>',
   'STATUS: <what the work is now, ≤ 45 characters>',
-  'NOW: <YYYY-MM-DD HH:MM CST|CDT>   (closer: real Central time from the clock, after Verified:/Landed:)',
+  'NOW: <YYYY-MM-DD HH:MM CST|CDT>',
   'Need from you: <the one thing that unblocks it, or "nothing.">',
 ];
 
@@ -105,7 +105,7 @@ function load(): number {
     loaded.push(file);
     const bytes = Buffer.byteLength(file.text, 'utf8');
     console.log(
-      `[rules:load] ${rule.path} — ${bytes} B, sha256 ${sha256(file.text).slice(0, 12)} (${rule.role})`
+      `[rules:load] ${rule.path} — ${bytes} B, sha256 ${sha256(file.text).slice(0, 12)}`
     );
   }
 

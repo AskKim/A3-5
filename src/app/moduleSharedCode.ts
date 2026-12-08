@@ -116,6 +116,15 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
         'Every export format is one descriptor in the shared exporters registry rendered by the hub’s exporter section.',
       keptBy: ['src/domain/exporters/registry.ts', 'src/components/importExport/ExportersSection.tsx'],
     },
+    'cage-cards': {
+      reason:
+        'The cage, hutch and pen card builders are the batch-print and print-preview document code the pedigree sheets also use, so the cards leave through their launchers while the builders stay.',
+      keptBy: [
+        'src/domain/batchPrint.ts',
+        'src/domain/syncAndExports/thermalCageCard.ts',
+        'src/components/print-preview/BatchPrintPanel.tsx',
+      ],
+    },
     'binder-export': {
       reason:
         'Every export format is one descriptor in the shared exporters registry rendered by the hub’s exporter section.',
@@ -125,5 +134,10 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
       reason:
         'Every export format is one descriptor in the shared exporters registry rendered by the hub’s exporter section.',
       keptBy: ['src/domain/exporters/registry.ts', 'src/components/importExport/ExportersSection.tsx'],
+    },
+    'hide-module': {
+      reason:
+        'The Module Hider itself (MODULE_STATUS, runtime route filter, Vite omission plugins, and changelog sync) is permanent boot and build infrastructure; it stays active so it can keep admin and other hidden modules turned off.',
+      keptBy: ['src/App.tsx', 'src/components/routes/index.tsx', 'vite.config.ts'],
     },
   });

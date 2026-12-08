@@ -99,14 +99,14 @@ describe('hidden screen omission plan', () => {
     // The folder, not a hand-kept list, is the route order: sorted by module file name.
     expect(hiddenRouteIdsFor(parsed.routeIds, ['admin'])).toEqual([
       'admin',
-      'modules',
+      'hider-helper',
       'prompts',
       'suggestions',
       'workflows',
     ]);
     expect(planHiddenOmission(parsed, hiddenRouteIdsFor(parsed.routeIds, ['admin'])).map(
       (screen) => screen.id
-    )).toEqual(['admin', 'modules', 'prompts', 'suggestions', 'workflows']);
+    )).toEqual(['admin', 'hider-helper', 'prompts', 'suggestions', 'workflows']);
     expect(hiddenRouteIdsFor(parsed.routeIds, ['judge'])).toEqual(['judge']);
     expect(hiddenRouteIdsFor(parsed.routeIds, [])).toEqual([]);
   });
@@ -125,13 +125,13 @@ describe('hidden build payloads', () => {
   });
 
   it('follows an owner: a child of a hidden module keeps nothing of its own', () => {
-    // `admin` owns prompts/suggestions/modules; none of them declares a payload today, so the
+    // `admin` owns prompts/suggestions/hider-helper; none of them declares a payload today, so the
     // cascade is observable only through the ids the helper would sweep.
     const owned = hiddenBuildPayloads(['admin']);
 
-    expect(owned.every((payload) => !['prompts', 'suggestions', 'modules'].includes(payload.moduleId))).toBe(
-      true
-    );
+    expect(
+      owned.every((payload) => !['prompts', 'suggestions', 'hider-helper'].includes(payload.moduleId))
+    ).toBe(true);
   });
 
   it('names the payload the shipped build is hiding right now', () => {
@@ -167,7 +167,6 @@ describe('hidden module stubs', () => {
     for (const stub of hiddenBuildStubs(HIDDEN_MODULE_IDS)) {
       const resolved = resolveStubModule(process.cwd(), stub.modulePath);
 
-      // A panel is `.tsx`; a format reader (`herdboss`) is a plain `.ts` module.
       expect(resolved?.file).toMatch(/\.tsx?$/);
       expect(resolved?.key.endsWith(stub.modulePath)).toBe(true);
     }

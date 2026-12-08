@@ -30,7 +30,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `routes/judge.tsx` | The Judge's Notebook route: show schedule, bids and expenses. |
 | `routes/tasks.tsx` | The Tasks route: the species chore list with add, tick-off and delete. |
 | `routes/memo.tsx` | The Species Memo route: free-form per-species notes. |
-| `routes/modules.tsx` | The Module Reference route: the generated module inventory. |
+| `routes/hider-helper.tsx` | The Hide Module Helper route: the module reference chart and live switch list. |
 | `routes/pedigree.tsx` | The Pedigree Explorer route: the 3-6 generation ancestry tree. |
 | `routes/prompts.tsx` | The Prompts Directory route, reached from Admin. |
 | `routes/reports.tsx` | The Reports route: printable rosters and inventory summaries. |
@@ -278,7 +278,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `client-crm/crmSelectors.ts` | Pure selectors: client map, reservable-stock and open-pairing lists, the three tab filters and the next queue rank. |
 | `client-crm/crmTypes.ts` | The CRM props interface, tab/filter unions, the three editor drafts, the cents parsers and the `CrmBindings` surface. |
 | `settings-sync/SettingsOverviewPanel.tsx` | The settings page's top panel: title, version, Offline-First badge, Open All / Collapse All, quick launchers, section jump navigation and the live status ribbon. |
-| `settings-sync/IdentitySection.tsx` | Settings subunit: farm name, contact block, address, logo upload against its sanitised sink and the showcase lines. |
+| `settings-sync/IdentitySection.tsx` | Settings subunit: farm name, contact block, address, logo upload against its sanitised sink and the breeder identity lines used on pedigrees. |
 | `settings-sync/SpeciesStandardsSection.tsx` | Settings subunit: the species roster, preferred weight unit, default generations, report currency and the judge/pedigree toggles. |
 | `settings-sync/StorageMemorySection.tsx` | Settings subunit: storage quota, persistence lock, image-optimisation preset and the retired-animal offload control. |
 | `settings-sync/AppearanceSection.tsx` | Settings subunit: light/dark preview, warm-theme presets, the per-role colour pickers and the reset control. |

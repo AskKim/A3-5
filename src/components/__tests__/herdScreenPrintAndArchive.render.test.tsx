@@ -17,6 +17,22 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+// `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
+// it back on to drive the For-Sale catalog the herd toolbar owns.
+const { FORCED_MODULES, HIDDEN_MODULES } = vi.hoisted(() => ({
+  FORCED_MODULES: new Set<string>(['pedigree-cards']),
+  HIDDEN_MODULES: new Set<string>(),
+}));
+
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      HIDDEN_MODULES.has(id) ? false : FORCED_MODULES.has(id) || actual.isModuleEnabled(config, id),
+  };
+});
+
 vi.mock('../PrintPreviewModal', () => ({
   PrintPreviewModal: (props: {
     title: string;
@@ -246,5 +262,18 @@ describe('HerdScreen archived bundle stub', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Open /archives' }));
     expect(await screen.findByRole('dialog', { name: /Archived Herds/ })).toBeTruthy();
+  });
+});
+
+describe('HerdScreen cage-cards gate', () => {
+  it('takes the animal page Cage Card button away with the module', () => {
+    HIDDEN_MODULES.add('cage-cards');
+    try {
+      renderHerd(willow.id);
+      expect(screen.queryByRole('button', { name: 'Cage Card' })).toBeNull();
+      expect(screen.getByRole('button', { name: '.HTM / PDF' })).toBeTruthy();
+    } finally {
+      HIDDEN_MODULES.delete('cage-cards');
+    }
   });
 });

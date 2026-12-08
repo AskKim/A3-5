@@ -73,6 +73,14 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'Printable binder export',
     terms: ['printable binder', 'binder export'],
   },
+  'pedigree-cards': {
+    label: 'Shareable pedigree card & breeder showcase',
+    terms: ['shareable pedigree card', 'share card', 'breeder showcase', 'for-sale catalog', 'for-sale showcase'],
+  },
+  'cage-cards': {
+    label: 'Cage, hutch & pen cards',
+    terms: ['cage card', 'hutch card', 'cage tag', 'pen tag'],
+  },
   reports: {
     label: 'Reports',
     terms: ['reports'],

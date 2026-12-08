@@ -611,13 +611,13 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/routes/feed.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/genetics.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/herd.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/routes/hider-helper.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/home.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/importExport.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/index.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/journal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/judge.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/memo.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/routes/modules.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/pedigree.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/prompts.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/reports.tsx` | Content-specific React screen, panel, or modal component. |

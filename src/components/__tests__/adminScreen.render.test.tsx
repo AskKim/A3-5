@@ -92,7 +92,7 @@ describe('AdminScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Human attention/i }));
     expect(screen.getByRole('heading', { level: 1, name: /Human attention/i })).toBeTruthy();
-    expect(screen.getByRole('checkbox', { name: /Exercise the 34 module surfaces/i })).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: /Exercise the \d+ module surfaces/i })).toBeTruthy();
     expect(screen.queryByRole('heading', { level: 1, name: 'Admin' })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: /Back to Admin/i }));

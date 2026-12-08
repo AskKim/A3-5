@@ -50,6 +50,7 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   'csv-exporter': ['importExport', 'herd'],
   'pedigree-print': ['importExport', 'pedigree', 'herd'],
   'pedigree-cards': ['importExport', 'pedigree'],
+  'cage-cards': ['herd', 'dashboard'],
   'binder-export': ['importExport', 'binder'],
   'report-dto': ['importExport', 'reports'],
   'backup-vault': ['importExport'],
@@ -74,10 +75,11 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   ],
 
   // ── Framework: the Admin cluster ────────────────────────────────────────────────────────────
-  admin: ['prompts', 'suggestions', 'modules', 'workflows'],
+  admin: ['prompts', 'suggestions', 'hider-helper', 'workflows'],
   prompts: ['admin'],
   suggestions: ['admin'],
-  modules: ['admin'],
+  'hider-helper': ['admin', 'hide-module'],
+  'hide-module': ['hider-helper'],
   workflows: ['admin'],
 
   // ── Content: screens ────────────────────────────────────────────────────────────────────────
@@ -91,9 +93,10 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
     'healthReference',
     'p2p-sync',
     'ics-calendar',
+    'cage-cards',
     'tasks',
   ],
-  herd: ['pedigree', 'pedigree-print', 'genetics', 'healthReference'],
+  herd: ['pedigree', 'pedigree-print', 'cage-cards', 'genetics', 'healthReference'],
   bench: ['herd'],
   breeding: ['herd', 'genetics', 'tasks'],
   tasks: ['breeding', 'ics-calendar', 'dashboard'],

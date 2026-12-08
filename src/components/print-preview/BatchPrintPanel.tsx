@@ -10,6 +10,7 @@ import {
   BATCH_PRINT_LAYOUTS,
   getBatchPrintLayoutSpec,
 } from '../../domain/batchPrint';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { PrintPreviewBindings } from './printPreviewTypes';
 
 export type BatchPrintPanelProps = Pick<
@@ -34,6 +35,10 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
     return null;
   }
 
+  const cageCardsEnabled = isAppRouteEnabled('cage-cards');
+  const availableLayouts = cageCardsEnabled
+    ? BATCH_PRINT_LAYOUTS
+    : BATCH_PRINT_LAYOUTS.filter((spec) => spec.id !== 'cage_cards');
   const activeSpec = getBatchPrintLayoutSpec(batchPrintOptions.layout);
   const showCutLinesToggle =
     activeSpec.supportsCutLines &&
@@ -50,7 +55,7 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
                   aria-label="Batch print layout"
                   className="inline-flex flex-wrap items-center p-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] gap-0.5"
                 >
-                  {BATCH_PRINT_LAYOUTS.map((spec) => (
+                  {availableLayouts.map((spec) => (
                     <button
                       key={spec.id}
                       type="button"
@@ -191,7 +196,7 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
                   <span>Show Weights</span>
                 </label>
 
-                {activeSpec.supportsQrCode && (
+                {activeSpec.supportsQrCode && cageCardsEnabled && (
                   <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
                     <input
                       type="checkbox"

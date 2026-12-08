@@ -759,8 +759,8 @@
     {
       "id": "2026-12-07-hide-module-helper-owns-both-halves",
       "decidedOn": "2026-12-07",
-      "decision": "Admin keeps exactly one module door, which opens the Hide Module Helper page; that page — the `modules` route — holds both halves of module hiding as two independent disclosures that start closed.",
-      "why": "The chart and the switch list answer one question, and splitting them across Admin and a second page duplicated the title and lost a block whenever the two drifted. Admin stays a framework module on purpose — it is the dev team's tool and is meant to be hidden out of a release build — so its own screens (prompts, suggestions, modules, workflows) are charted as 'travels with Admin' rather than as shell plumbing.",
+      "decision": "Admin keeps exactly one module door, which opens the Hide Module Helper page; that page — the `hider-helper` route — holds both halves of module hiding as two independent disclosures that start closed.",
+      "why": "The chart and the switch list answer one question, and splitting them across Admin and a second page duplicated the title and lost a block whenever the two drifted. Admin stays a framework module on purpose — it is the dev team's tool and is meant to be hidden out of a release build — so its own screens (prompts, suggestions, hider-helper, workflows) are charted as 'travels with Admin' rather than as shell plumbing.",
       "level": "rule",
       "status": "active",
       "where": "src/components/HideModuleHelperPage.tsx"
@@ -798,6 +798,16 @@
       "decision": "An exporter module's launchers follow its `MODULE_STATUS` word, and a finished exporter stays active until hiding it would also remove its code: `pedigree-cards` ships on because the shared exporters registry calls both of its builders inline, so switching it off would drop two working documents and omit no bytes.",
       "why": "Hiding is meant to take a module off the app and out of the build; an id whose builders sit in the shared registry only loses its launchers, which is a product regression with no payload win. Flipping the word stays a one-edit change when the owner wants the features gone.",
       "level": "soft",
+      "status": "superseded",
+      "supersededBy": "2026-12-08-pedigree-cards-hidden-standard-pedigree-stays",
+      "where": "src/app/moduleHiderIds.ts"
+    },
+    {
+      "id": "2026-12-08-pedigree-cards-hidden-standard-pedigree-stays",
+      "decidedOn": "2026-12-08",
+      "decision": "`pedigree-cards` is hidden: the shareable card, the zero-server breeder showcase with its for-sale catalog, and the For Sale listing editor and its two launchers leave the app together, while the standard pedigree stays — `pedigree-print` builds it, and the preview's Print PDF, Download .HTM and Share .HTM actions never read `pedigree-cards`.",
+      "why": "The sales/showcase documents were never proven on a device, and the core promise is the ordinary pedigree in the owner's chosen method, not a buyer page. Keeping the print/save/share path in `pedigree-print` means switching the extras off cannot take the core feature with them.",
+      "level": "rule",
       "status": "active",
       "where": "src/app/moduleHiderIds.ts"
     }

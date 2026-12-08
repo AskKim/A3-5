@@ -54,6 +54,7 @@ import {
   filterAndSortHerdAnimals,
   sliceVisibleHerdAnimals,
 } from './herd/herdSelectors';
+import { isAppRouteEnabled } from '../app/ModuleHider';
 import { lazyNamedRoute } from '../utils/lazyRoute';
 import { HerdModalSuspenseBoundary } from './herd/HerdModalSuspenseBoundary';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
@@ -380,7 +381,10 @@ export function HerdScreen({
   } | null>(null);
   const [batchPrintSubjects, setBatchPrintSubjects] = useState<Animal[] | null>(null);
   const [batchPrintOptions, setBatchPrintOptions] = useState<BatchPrintOptions>(() =>
-    buildDefaultBatchPrintOptions(settings)
+    buildDefaultBatchPrintOptions(
+      settings,
+      isAppRouteEnabled('cage-cards') ? undefined : { layout: 'stacked_pedigrees' }
+    )
   );
   const [batchHydratedPhotos, setBatchHydratedPhotos] = useState<Record<string, string>>({});
   const [batchPhotoHydrating, setBatchPhotoHydrating] = useState(false);
@@ -1210,7 +1214,7 @@ export function HerdScreen({
                 <option value="newest_dob">Sort: Newest DOB</option>
               </select>
 
-              {forSaleCount > 0 && (
+              {forSaleCount > 0 && isAppRouteEnabled('pedigree-cards') && (
                 <button
                   type="button"
                   onClick={() =>

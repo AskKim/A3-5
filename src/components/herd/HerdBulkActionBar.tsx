@@ -14,6 +14,7 @@ import type React from 'react';
 import { Archive, ArchiveRestore, ArrowRightLeft, Printer, Trash2, TrendingUp } from 'lucide-react';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 
 export interface HerdBulkActionBarProps {
   checkedIds: string[];
@@ -54,7 +55,7 @@ export function HerdBulkActionBar({
           <button
             type="button"
             onClick={openBatchPrintPreview}
-            title="Print cage cards, 4-up mini pedigree sheets, 4×6 photo cards, or stacked pedigrees in one pass"
+            title={`Print ${isAppRouteEnabled('cage-cards') ? 'cage cards, ' : ''}4-up mini pedigree sheets, 4×6 photo cards, or stacked pedigrees in one pass`}
             className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />

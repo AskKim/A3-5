@@ -34,13 +34,15 @@ const { HIDDEN_MODULES, FORCED_ENABLED, DEFAULT_FORCED } = vi.hoisted(() => {
     'evans-importer',
     'report-dto',
     'binder-export',
+    'pedigree-cards',
   ] as const;
   return {
     DEFAULT_FORCED,
     HIDDEN_MODULES: new Set<string>(),
     // Switched off in the shipped build, so this suite forces them back on to test the surfaces they
-    // add: the shared sync panel, the HerdBoss transfer bundle, the Evans .HTM import option and the
-    // JSON report export. A hidden-id assertion does not belong in this file.
+    // add: the shared sync panel, the HerdBoss transfer bundle, the Evans .HTM import option, the
+    // JSON report export and the share card / breeder showcase cards. A hidden-id assertion does not
+    // belong in this file.
     FORCED_ENABLED: new Set<string>(DEFAULT_FORCED),
   };
 });
