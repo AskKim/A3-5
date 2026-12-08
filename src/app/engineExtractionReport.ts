@@ -22,14 +22,38 @@
  *   vocabulary in `@domain/*` and `@app/adminModuleReference`.
  * - **Read-only.** There is no writer, no setter and no copyable block: the one-word switch stays in
  *   `./moduleHiderIds`, and extraction itself is a repo operation, not something this page can do.
- * - **`always-on` is a fact, not a gap.** An area with no backing module is permanent plumbing
- *   (storage, bridge, primitives), so no switch can take it off; extraction is the only road out.
+ * - **The switch match is editorial, and says so.** The tree never records which Module Hider id owns
+ *   which framework folder — the ids are read at the route, launcher and composition layer, not
+ *   inside `@engine/*` or `@features/*` — so `switchModules` is a hand reading of the code.
+ *   `AREA_SWITCH_MAPPING_BASIS` labels it and the page prints that label, because a chart that
+ *   looked measured would overclaim coupling the repo cannot show.
+ * - **`always-on` is the absence of a match, not proof nothing could switch it.** An area with no
+ *   matched module reads as permanent plumbing (storage, bridge, primitives); a missing match looks
+ *   identical, which is why the match is labelled editorial rather than fact.
  */
 
 import { MODULE_STATUS, type AppModuleId, type AppModuleStatus } from './moduleHiderIds';
 
 /** The two extracted layers this repo carries: the engine and its reusable feature packs. */
 export type FrameworkLayer = 'engine' | 'features';
+
+/**
+ * What the folder-to-switch pairing rests on.
+ *
+ * Only one basis exists today: `editorial`. No `@engine/*` or `@features/*` file calls
+ * `isAppRouteEnabled` / `isModuleEnabled`, so nothing in the tree ties an id to a folder — the
+ * pairing is judgement. Deriving it would mean inventing a mapping, so the chart labels it instead.
+ * The drift guard pins this value: changing it here without actually deriving the match turns the
+ * suite red rather than letting the page upgrade its own claim.
+ */
+export const AREA_SWITCH_MAPPING_BASIS = 'editorial' as const;
+
+/** The basis every charted switch match carries. */
+export type AreaSwitchBasis = typeof AREA_SWITCH_MAPPING_BASIS;
+
+/** The sentence the chart prints wherever the switch match appears, so the caveat cannot be dropped. */
+export const AREA_SWITCH_MAPPING_NOTE =
+  'Which module an area is matched to is editorial: a hand reading of the code, not something the tree records. The guard checks only that each id is a registered module matched to one area, so treat the match — and the readiness under it — as a claim to re-check, not a measurement.';
 
 /** One area of the reusable framework, as this repo carries it. */
 export interface FrameworkArea {
@@ -41,8 +65,9 @@ export interface FrameworkArea {
   /** One sentence: what the area owns, in framework terms rather than app terms. */
   readonly summary: string;
   /**
-   * Module Hider ids whose switch takes this area's surface off. Empty means the area is permanent
-   * plumbing with no switch of its own.
+   * Module Hider ids this chart matches to the area — an editorial reading of the code, not a
+   * property the tree records (see `AREA_SWITCH_MAPPING_BASIS`). Empty means no module is matched,
+   * which the chart reads as permanent plumbing with no switch of its own.
    */
   readonly switchModules: readonly AppModuleId[];
 }
@@ -66,6 +91,8 @@ export interface AreaSwitch {
 export interface EngineExtractionRow {
   readonly area: FrameworkArea;
   readonly switches: readonly AreaSwitch[];
+  /** Carried on every row so a rendered row cannot imply a measured match. */
+  readonly switchBasis: AreaSwitchBasis;
   readonly readiness: AreaReadiness;
   /** One sentence describing what `readiness` means for this area. */
   readonly note: string;
@@ -96,21 +123,27 @@ export const AREA_READINESS_LABELS: Readonly<Record<AreaReadiness, string>> = Ob
   'always-on': 'Always on',
 });
 
-/** What each readiness class means, kept beside the labels so the chart cannot drift from them. */
+/**
+ * What each readiness class means, kept beside the labels so the chart cannot drift from them.
+ *
+ * Each note is conditional on the editorial match holding, because the chart knows the module's
+ * status but not whether the hand-made match is right.
+ */
 export const AREA_READINESS_NOTES: Readonly<Record<AreaReadiness, string>> = Object.freeze({
   switchable:
-    'Its backing module is active, so hiding that module takes this area’s surface off the next release build.',
+    'Its matched module is active, so hiding it takes this area’s surface off the next build — if the hand-made match holds.',
   'partly-hidden':
-    'At least one backing module is already hidden in this build; the switch is what takes the rest off.',
+    'At least one matched module is already hidden in this build; the rest of the area leaves only while the match holds.',
   'always-on':
-    'No module switch backs this area — it is permanent plumbing, so only extraction takes it out of the app.',
+    'No module is matched to this area, so nothing here switches it off — extraction is the only road out. A missing match would read the same.',
 });
 
 /**
  * The framework areas this repo carries, in extraction order: engine folders first, then the
  * reusable feature packs. Keep this list to areas that actually exist on disk — the chart is a
  * statement about this tree, and a row for a folder that is gone would be a lie the gates cannot
- * catch.
+ * catch. The `switchModules` entries are the editorial half of that statement: see
+ * `AREA_SWITCH_MAPPING_BASIS`.
  */
 export const FRAMEWORK_AREAS: readonly FrameworkArea[] = Object.freeze([
   {
@@ -247,6 +280,7 @@ export function buildEngineExtractionRows(
       return Object.freeze({
         area,
         switches,
+        switchBasis: AREA_SWITCH_MAPPING_BASIS,
         readiness,
         note: AREA_READINESS_NOTES[readiness],
       });

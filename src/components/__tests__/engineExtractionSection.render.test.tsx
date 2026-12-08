@@ -7,6 +7,9 @@
  * things that would make it wrong or worse than read-only: the rows must be the framework inventory
  * joined to the live switch word, the section must offer no control that could write, and the page
  * must ship it folded like its three siblings.
+ *
+ * It also checks the page admits what is judgement: the folder-to-switch match is editorial, so the
+ * column header and the caveat above the table have to say so, and the guard fails if they go.
  */
 
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -15,6 +18,7 @@ import { EngineExtractionSection } from '../EngineExtractionSection';
 import { HideModuleHelperPage } from '../HideModuleHelperPage';
 import {
   AREA_READINESS_LABELS,
+  AREA_SWITCH_MAPPING_NOTE,
   buildEngineExtractionRows,
   FRAMEWORK_AREAS,
   summarizeEngineExtraction,
@@ -29,7 +33,7 @@ function renderSection() {
 
 function table() {
   return screen.getByRole('table', {
-    name: /Engine extraction readiness: framework areas and the switch that takes each one off/i,
+    name: /Engine extraction readiness: framework areas and the module switch this chart matches/i,
   });
 }
 
@@ -49,7 +53,7 @@ describe('EngineExtractionSection', () => {
     }
 
     // The always-on rows say so in words, so the empty switch column cannot read as a bug.
-    expect(within(chart).getAllByText(/No switch — always ships/).length).toBe(
+    expect(within(chart).getAllByText(/No matched module — always ships/).length).toBe(
       FRAMEWORK_AREAS.filter((area) => area.switchModules.length === 0).length
     );
     // A switchable area prints the module id and its live word, not a hardcoded claim.
@@ -76,6 +80,15 @@ describe('EngineExtractionSection', () => {
       .getAllByRole('row')
       .filter((row) => within(row).queryByText(AREA_READINESS_LABELS['always-on']) !== null);
     expect(alwaysOnRows.length).toBe(expected.alwaysOn);
+  });
+
+  it('says the switch match is editorial, both in the column and above the table', () => {
+    renderSection();
+
+    const chart = table();
+    expect(within(chart).getByRole('columnheader', { name: 'Switch (editorial)' })).toBeTruthy();
+    expect(screen.getByText(AREA_SWITCH_MAPPING_NOTE)).toBeTruthy();
+    expect(screen.getByText(/editorial judgement/)).toBeTruthy();
   });
 
   it('offers no control that could write or extract', () => {

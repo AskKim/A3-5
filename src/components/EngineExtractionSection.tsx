@@ -17,11 +17,15 @@
  * `@app/engineExtractionReport`, which joins `FRAMEWORK_AREAS` to `MODULE_STATUS`; there is no
  * control here, no copy block and no writer, because hiding stays a one-word edit in
  * `src/app/moduleHiderIds.ts` and extracting the framework is a repo operation, not a page action.
+ *
+ * The folder-to-switch match is editorial, so the column says so and the caveat is printed above the
+ * table rather than left to the reader: only the module status is measured, the pairing is not.
  */
 
 import { useMemo } from 'react';
 import {
   AREA_READINESS_LABELS,
+  AREA_SWITCH_MAPPING_NOTE,
   buildEngineExtractionRows,
   FRAMEWORK_LAYER_LABELS,
   summarizeEngineExtraction,
@@ -61,10 +65,14 @@ export function EngineExtractionSection() {
         {summary.hiddenSwitches} hidden switch{summary.hiddenSwitches === 1 ? '' : 'es'}
       </p>
 
+      <p className="max-w-2xl text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+        {AREA_SWITCH_MAPPING_NOTE}
+      </p>
+
       <div className={`${CARD_CLASS} overflow-x-auto p-0`}>
         <table
           className="min-w-full border-collapse text-left text-[11px]"
-          aria-label="Engine extraction readiness: framework areas and the switch that takes each one off"
+          aria-label="Engine extraction readiness: framework areas and the module switch this chart matches to each one"
         >
           <thead>
             <tr className="border-b border-[var(--workspace-border)] text-[10px] uppercase tracking-wider text-[var(--workspace-muted)]">
@@ -75,7 +83,7 @@ export function EngineExtractionSection() {
                 Layer
               </th>
               <th scope="col" className="px-3 py-2 font-semibold">
-                Switch
+                Switch (editorial)
               </th>
               <th scope="col" className="px-3 py-2 font-semibold">
                 Readiness
@@ -104,7 +112,7 @@ export function EngineExtractionSection() {
                 </td>
                 <td className="px-3 py-2">
                   {row.switches.length === 0 ? (
-                    <span className="text-[var(--workspace-muted)]">No switch — always ships</span>
+                    <span className="text-[var(--workspace-muted)]">No matched module — always ships</span>
                   ) : (
                     <ul className="space-y-1">
                       {row.switches.map((entry) => (
@@ -136,9 +144,11 @@ export function EngineExtractionSection() {
         <h3 className="text-xs font-bold text-[var(--workspace-ink)]">What this is not</h3>
         <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
           Not a switch and not an extraction button: it reads the framework inventory and the live{' '}
-          <span className="font-mono">MODULE_STATUS</span> word and writes nothing. A module still
-          leaves by flipping one word in <span className="font-mono">src/app/moduleHiderIds.ts</span>
-          ; moving the framework into its own package is a repo change, reviewed as code.
+          <span className="font-mono">MODULE_STATUS</span> word and writes nothing. It also does not
+          measure coupling: the area copy and the switch matches are editorial judgement, and the
+          one measured thing is each module’s live status word. A module still leaves by flipping
+          one word in <span className="font-mono">src/app/moduleHiderIds.ts</span>; moving the
+          framework into its own package is a repo change, reviewed as code.
         </p>
       </div>
     </div>
