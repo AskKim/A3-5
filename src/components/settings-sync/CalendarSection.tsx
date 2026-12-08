@@ -59,6 +59,7 @@ export type CalendarSectionProps = Pick<
   | 'applyGoogleTokenDraft'
   | 'baseId'
   | 'calendarImport'
+  | 'calendarImportEvents'
   | 'calendarImportOpen'
   | 'calendarImportSample'
   | 'calendarSync'
@@ -79,7 +80,9 @@ export type CalendarSectionProps = Pick<
   | 'openCalendarImport'
   | 'openDatedTasks'
   | 'readUpcomingGoogleEvents'
+  | 'reviewGoogleCalendarEvents'
   | 'selectedAlarmOffsets'
+  | 'setCalendarImportEvents'
   | 'setCalendarImportOpen'
   | 'setCalendarImportSample'
   | 'setGoogleTokenDraft'
@@ -97,7 +100,7 @@ export type CalendarSectionProps = Pick<
 >;
 
 export function CalendarSection(props: CalendarSectionProps) {
-  const { activeSpeciesName, applyGoogleTokenDraft, baseId, calendarImport, calendarImportOpen, calendarImportSample, calendarSync, connectGoogleCalendarNow, googleAuthConnected, googleCalendars, googleEvents, googleEventsBusy, googleEventsError, googleSyncBusy, googleTokenDraft, googleUserEmail, onDisconnectGoogleCalendar, onCreateCalendarBreedings, onExportTasksToCalendar, onRefreshGoogleCalendars, onUpdateSettings, openCalendarImport, openDatedTasks, readUpcomingGoogleEvents, selectedAlarmOffsets, setCalendarImportOpen, setCalendarImportSample, setGoogleTokenDraft, setSpeciesCodeDrafts, shippedGoogleClientId, snapshot, speciesCodeDrafts, speciesProfiles, startSampleCalendarImport, subunitOpen, toggleAlarmOffset, toggleSubunit, updateCalendarImport, updateCalendarSync } = props;
+  const { activeSpeciesName, applyGoogleTokenDraft, baseId, calendarImport, calendarImportEvents, calendarImportOpen, calendarImportSample, calendarSync, connectGoogleCalendarNow, googleAuthConnected, googleCalendars, googleEvents, googleEventsBusy, googleEventsError, googleSyncBusy, googleTokenDraft, googleUserEmail, onDisconnectGoogleCalendar, onCreateCalendarBreedings, onExportTasksToCalendar, onRefreshGoogleCalendars, onUpdateSettings, openCalendarImport, openDatedTasks, readUpcomingGoogleEvents, reviewGoogleCalendarEvents, selectedAlarmOffsets, setCalendarImportEvents, setCalendarImportOpen, setCalendarImportSample, setGoogleTokenDraft, setSpeciesCodeDrafts, shippedGoogleClientId, snapshot, speciesCodeDrafts, speciesProfiles, startSampleCalendarImport, subunitOpen, toggleAlarmOffset, toggleSubunit, updateCalendarImport, updateCalendarSync } = props;
 
   return (
     <>
@@ -334,11 +337,13 @@ export function CalendarSection(props: CalendarSectionProps) {
                       onClose={() => {
                         setCalendarImportOpen(false);
                         setCalendarImportSample(undefined);
+                        setCalendarImportEvents(undefined);
                       }}
                       speciesProfiles={speciesProfiles}
                       animals={snapshot.animals}
                       settings={calendarImport}
                       initialIcsText={calendarImportSample}
+                      initialEvents={calendarImportEvents}
                       onCreateBreedings={onCreateCalendarBreedings}
                     />
 
@@ -470,7 +475,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                               </div>
                             </div>
 
-                            {googleCalendars.length > 0 && (
+                            {googleCalendars.length > 1 && (
                               <div className="space-y-1">
                                 <label
                                   htmlFor="google-target-calendar"
@@ -514,6 +519,15 @@ export function CalendarSection(props: CalendarSectionProps) {
                                 <p className="text-[11px] text-[var(--workspace-terracotta)]">
                                   {googleEventsError}
                                 </p>
+                              )}
+                              {googleEvents.length > 0 && (
+                                <button
+                                  type="button"
+                                  onClick={reviewGoogleCalendarEvents}
+                                  className="inline-flex items-center min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
+                                >
+                                  Review these entries…
+                                </button>
                               )}
                               {googleEvents.length > 0 && (
                                 <ul

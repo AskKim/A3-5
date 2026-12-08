@@ -31,6 +31,14 @@ import type { CalendarImportSettings } from '../domain/calendarImportSettings';
 import { parseIcsEvents } from '@features/ics-calendar/icsReader';
 import { ModuleBadge } from './ModuleBadgeInspector';
 
+/** A calendar entry from a fetched account, shaped like one VEVENT so both paths match alike. */
+export interface CalendarImportSourceEvent {
+  id: string;
+  summary: string;
+  dateIso: string;
+  allDay?: boolean;
+}
+
 /** One confirmed row, ready to become a breeding record. */
 export interface CalendarImportApplyRow {
   eventId: string;
@@ -49,6 +57,11 @@ interface CalendarImportModalProps {
   settings?: CalendarImportSettings;
   /** Text to review without a file picker; used by tests and by a caller that already has the bytes. */
   initialIcsText?: string;
+  /**
+   * Entries a caller already fetched (the Google account path), reviewed through the same matcher as
+   * an `.ics` file. Reading them never performs a network call of its own.
+   */
+  initialEvents?: CalendarImportSourceEvent[];
   /**
    * Writes the keeper's confirmed rows and resolves with how many were created. Injected by the host
    * panel so this dialog owns no storage path; when it is absent the review is read-only.
@@ -74,25 +87,40 @@ export function CalendarImportModal({
   animals,
   settings,
   initialIcsText,
+  initialEvents,
   onCreateBreedings,
 }: CalendarImportModalProps) {
-  const rowsFor = (text: string): CalendarImportRow[] =>
+  // One matcher for both sources: a VEVENT and a fetched account entry become the same review row,
+  // so a spelling the `.ics` path understands is understood here too.
+  const rowsFromEvents = (events: CalendarImportSourceEvent[]): CalendarImportRow[] =>
     matchCalendarEvents({
-      events: parseIcsEvents(text).map((event, index) => ({
-        eventId: event.uid || `event-${index}`,
+      events: events.map((event, index) => ({
+        eventId: event.id || `event-${index}`,
         summary: event.summary,
-        dateIso: event.startIso,
-        allDay: event.allDay,
+        dateIso: event.dateIso,
+        allDay: event.allDay ?? false,
       })),
       speciesProfiles,
       animals,
       settings,
     });
 
+  const rowsFor = (text: string): CalendarImportRow[] =>
+    rowsFromEvents(
+      parseIcsEvents(text).map((event, index) => ({
+        id: event.uid || `event-${index}`,
+        summary: event.summary,
+        dateIso: event.startIso,
+        allDay: event.allDay,
+      }))
+    );
+
+  const seedLabel = initialIcsText ? 'Sample calendar' : initialEvents ? 'Google Calendar' : '';
+
   const [rows, setRows] = useState<CalendarImportRow[]>(() =>
-    initialIcsText ? rowsFor(initialIcsText) : []
+    initialIcsText ? rowsFor(initialIcsText) : initialEvents ? rowsFromEvents(initialEvents) : []
   );
-  const [fileName, setFileName] = useState(initialIcsText ? 'Sample calendar' : '');
+  const [fileName, setFileName] = useState(seedLabel);
   const [showAll, setShowAll] = useState(false);
   const [picks, setPicks] = useState<Record<string, ManualPick>>({});
   const [applyBusy, setApplyBusy] = useState(false);
@@ -101,14 +129,17 @@ export function CalendarImportModal({
   // A caller can reopen the dialog with a different built-in calendar (the Settings sample): seeding it
   // on open is what makes "load the sample" work more than once, since this component stays mounted.
   useEffect(() => {
-    if (!open || !initialIcsText) return;
-    setRows(rowsFor(initialIcsText));
-    setFileName('Sample calendar');
+    if (!open) return;
+    if (!initialIcsText && !initialEvents) return;
+    setRows(initialIcsText ? rowsFor(initialIcsText) : rowsFromEvents(initialEvents ?? []));
+    setFileName(initialIcsText ? 'Sample calendar' : 'Google Calendar');
     setPicks({});
     setShowAll(false);
-    // rowsFor closes over animals/settings; re-seeding on every render of those would wipe manual picks.
+    setApplyMessage('');
+    // rowsFor/rowsFromEvents close over animals/settings; re-seeding on every render of those would
+    // wipe manual picks.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, initialIcsText]);
+  }, [open, initialIcsText, initialEvents]);
 
   const animalsById = useMemo(() => {
     const map = new Map<string, Animal>();
@@ -185,17 +216,7 @@ export function CalendarImportModal({
     setFileName(file.name);
     setPicks({});
     setRows(
-      matchCalendarEvents({
-        events: parseIcsEvents(text).map((event, index) => ({
-          eventId: event.uid || `event-${index}`,
-          summary: event.summary,
-          dateIso: event.startIso,
-          allDay: event.allDay,
-        })),
-        speciesProfiles,
-        animals,
-        settings,
-      })
+      rowsFor(text)
     );
   };
 
