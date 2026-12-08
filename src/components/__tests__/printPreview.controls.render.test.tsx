@@ -446,7 +446,7 @@ describe('PrintPreviewModal option rails', () => {
     expect(screen.getByText(/2 animals/).textContent).toContain('3 pages');
     expect(screen.getByText('Loading photos...')).toBeTruthy();
     expect(within(toolbar).getByLabelText('Cut Guides')).toBeTruthy();
-    expect(within(toolbar).getByLabelText('QR Profile Codes')).toBeTruthy();
+    expect(within(toolbar).queryByLabelText('QR Profile Codes')).toBeNull();
 
     fireEvent.click(within(toolbar).getByRole('button', { name: 'Stacked Pedigrees' }));
     expect(screen.getByRole('group', { name: 'Batch pedigree depth' })).toBeTruthy();
@@ -651,6 +651,7 @@ describe('BatchPrintPanel module gates', () => {
 
   it('opens the QR sheet with cage-cards hidden, with no QR toggle to turn it off', () => {
     FORCED_MODULES.delete('cage-cards');
+    FORCED_MODULES.add('qr-codes');
     try {
       render(
         <BatchPrintPanel
@@ -666,6 +667,7 @@ describe('BatchPrintPanel module gates', () => {
       expect(screen.queryByRole('button', { name: 'Cage Cards (8-Up)' })).toBeNull();
       expect(screen.queryByLabelText('QR Profile Codes')).toBeNull();
     } finally {
+      FORCED_MODULES.delete('qr-codes');
       FORCED_MODULES.add('cage-cards');
       cleanup();
     }

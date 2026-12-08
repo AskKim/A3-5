@@ -627,14 +627,12 @@ describe('PrintPreviewModal remaining option rails', () => {
     expect(within(toolbar).getByLabelText('Cut Guides')).toBeTruthy();
   });
 
-  it('turns on the scannable QR codes on the cage cards sheet', () => {
+  it('hides the scannable QR codes toggle on the cage cards sheet when qr-codes is hidden', () => {
     render(<ModalHarness />);
     const toolbar = screen.getByRole('group', { name: 'Batch print layout' }).parentElement
       ?.parentElement as HTMLElement;
 
-    const qr = within(toolbar).getByLabelText('QR Profile Codes') as HTMLInputElement;
-    fireEvent.click(qr);
-    expect(qr.checked).toBe(true);
+    expect(within(toolbar).queryByLabelText('QR Profile Codes')).toBeNull();
   });
 
   it('adds the breeder footer note and genotypes to a mini pedigree sheet', () => {

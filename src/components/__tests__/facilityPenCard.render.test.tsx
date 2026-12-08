@@ -185,6 +185,7 @@ describe('FacilityPenCard', () => {
   });
 
   it('prints a pen card and opens the animal from its occupant chip', () => {
+    FORCED_MODULES.add('qr-codes');
     const { props } = renderCard();
     fireEvent.click(screen.getByLabelText('Print QR cage cards for R-1'));
     expect(props.onPrintCageCardsForAnimals).toHaveBeenCalledWith(
@@ -216,6 +217,7 @@ describe('FacilityPenCard', () => {
   });
 
   it('keeps the pen card but takes the plain print button away with cage-cards', () => {
+    FORCED_MODULES.add('qr-codes');
     HIDDEN_MODULES.add('cage-cards');
     renderCard();
     expect(screen.getByText('R-1')).toBeTruthy();

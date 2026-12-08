@@ -117,6 +117,10 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'Show judging & the judge notebook',
     terms: ['judge notebook', 'judging', 'judge'],
   },
+  shows: {
+    label: 'Shows, legs & exhibitor entries',
+    terms: ['show legs', 'show entries', 'show results'],
+  },
   genetics: {
     label: 'Genetics panel',
     terms: ['genetics', 'genotype'],
