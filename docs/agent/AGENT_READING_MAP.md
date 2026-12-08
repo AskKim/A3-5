@@ -11,7 +11,7 @@ generated logs to query instead of opening. It also says what you can safely ski
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Last-Edited:** 2026-12-02
+**Last-Edited:** 2026-12-08
 
 The cheap route through this repository. Every file an assistant is *required* to read is listed in
 §1 with its measured cost, so "I did not read everything" stops being a reasonable shortcut. Nothing
