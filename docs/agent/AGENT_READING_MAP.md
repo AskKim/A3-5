@@ -29,8 +29,8 @@ skipped the load is the one shortcut nothing else can see.
 
 ## 2. Your platform loads one of these; the rest are generated
 
-Every primer except `AGENTS.md` and the master prompt is written by `npm run regen:agent-config` from
-`docs/agent/CORE_DIGEST.md` and `docs/agent/platforms/<name>.md` — edit those, never the primer. The
+Every carrier except `AGENTS.md` and the master prompt is written by `npm run regen:agent-config` from
+`docs/agent/CORE_DIGEST.md` and `docs/agent/platforms/<name>.md` — edit those, never the carrier. The
 table is generated too, so its byte figures cannot drift.
 
 <!-- BEGIN:AGENT_SIZES -->
@@ -63,8 +63,8 @@ than every source file in the project:
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
 | `EXTRACTION_INVENTORY.md` | 101,380 | grep the file path you care about |
-| `KNOWLEDGE_BASE.md` | 124,593 | grep the term you need |
 | `MODULES.md` | 70,449 | `npm run list:modules` |
+| `KNOWLEDGE_BASE.md` | 124,637 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
 `docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the

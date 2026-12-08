@@ -385,6 +385,16 @@ const AGENTS_BUDGET_BYTES = 24_000;
 const AGENTS_HEADROOM_BYTES = 1_000;
 
 /**
+ * `FREEBUFF.md` is the Freebuff delta: `AGENTS.md` points at it, and every Freebuff session reads the
+ * whole file, so it is held to the 32 KiB a read returns before the platform cuts it off in silence.
+ * This is the gate the `AGENTS.md` budget above cannot give it — the built-preview section alone added
+ * 1,723 B to this file in one commit (2026-12-08), so the reserve is one measured rule edit rather
+ * than a fixed 1,000 B: a 1 KB reserve would already have been spent before the gate spoke.
+ */
+const FREEBUFF_BUDGET_BYTES = 32 * 1_024;
+const FREEBUFF_HEADROOM_BYTES = 2_048;
+
+/**
  * Delta-only primers (`GEMINI.md`, `FREEBUFF.md`, `.cursor/rules/project.mdc`) sit beside an
  * auto-loaded `AGENTS.md`, so they point at it instead of repeating every invariant; only the pointer
  * and the load command are required of them. Every other primer embeds `CORE_DIGEST.md` and is held
@@ -807,6 +817,25 @@ if (agentsText !== undefined) {
   }
 }
 
+// 4d. The Freebuff read cap on the delta file. `FREEBUFF.md` is not auto-loaded, so the budget check
+// above never measured it, and a rule that pushed it past 32 KiB would be truncated for every read
+// with nothing failing first. Same shape as 4: fail over the cap, and fail inside the reserve so the
+// file can still be trimmed.
+const freebuffText = files.get('FREEBUFF.md');
+if (freebuffText !== undefined) {
+  const bytes = Buffer.byteLength(freebuffText, 'utf8');
+  if (bytes > FREEBUFF_BUDGET_BYTES) {
+    problems.push(
+      `FREEBUFF.md is ${bytes.toLocaleString('en-US')} B, over Freebuff's ${FREEBUFF_BUDGET_BYTES.toLocaleString('en-US')} B (32 KiB) read cap — move detail into docs/agent/platforms/freebuff.md behind a pointer or drop what a session can re-read from docs/`
+    );
+  } else if (bytes > FREEBUFF_BUDGET_BYTES - FREEBUFF_HEADROOM_BYTES) {
+    const left = FREEBUFF_BUDGET_BYTES - bytes;
+    problems.push(
+      `FREEBUFF.md is ${bytes.toLocaleString('en-US')} B, inside the last ${FREEBUFF_HEADROOM_BYTES.toLocaleString('en-US')} B of Freebuff's ${FREEBUFF_BUDGET_BYTES.toLocaleString('en-US')} B (32 KiB) read cap (${left.toLocaleString('en-US')} B left) — trim redundant prose in docs/agent/platforms/freebuff.md before the next rule edit breaches the cap`
+    );
+  }
+}
+
 // 4e. Generated primers: each must be exactly what `scripts/regen-agent-config.ts` renders from its
 // sources. A hand edit to a primer, or an edit to a source that skipped the regeneration, is the
 // drift that used to hide in ten hand-maintained copies.
@@ -955,6 +984,7 @@ if (problems.length > 0) {
 }
 
 const agentsBytes = agentsText === undefined ? 0 : Buffer.byteLength(agentsText, 'utf8');
+const freebuffBytes = freebuffText === undefined ? 0 : Buffer.byteLength(freebuffText, 'utf8');
 console.log(
-  `[verify:agent-config] PASS — ${fullTargets.size} full-rule file(s) carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${bindingFiles.size} binding primer(s) teach the claim protocol, ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B, ${(AGENTS_BUDGET_BYTES - agentsBytes).toLocaleString('en-US')} B headroom); the reading map matches ${mapRowsChecked} file(s) and its route sum; both Roo primers agree; ${primersFresh} generated file(s) match their sources; site agent surface present; rules receipt ${rulesReceipt}.`
+  `[verify:agent-config] PASS — ${fullTargets.size} full-rule file(s) carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${bindingFiles.size} binding primer(s) teach the claim protocol, ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B, ${(AGENTS_BUDGET_BYTES - agentsBytes).toLocaleString('en-US')} B headroom) and FREEBUFF.md ${freebuffBytes.toLocaleString('en-US')} B (32 KiB cap, ${(FREEBUFF_BUDGET_BYTES - freebuffBytes).toLocaleString('en-US')} B headroom); the reading map matches ${mapRowsChecked} file(s) and its route sum; both Roo primers agree; ${primersFresh} generated file(s) match their sources; site agent surface present; rules receipt ${rulesReceipt}.`
 );

@@ -877,6 +877,27 @@
       "status": "active",
       "where": "scripts/verify-a11y-keyboard.ts",
       "gate": "verify:a11y-keyboard"
+    },
+    {
+      "id": "2026-12-08-freebuff-md-headroom-gate",
+      "decidedOn": "2026-12-08",
+      "decision": "`FREEBUFF.md` is held to Freebuff's 32 KiB read cap: `verify:agent-config` fails above `FREEBUFF_BUDGET_BYTES - FREEBUFF_HEADROOM_BYTES` (30,720 B), not only at 32,768 B, and its pass line prints the remaining headroom beside the `AGENTS.md` figure.",
+      "why": "The file is read whole by every Freebuff session and cut off silently at 32 KiB, but the `AGENTS.md` budget never measured it — the delta grew 1,723 B in one commit (the built-preview section) with no gate in the way. The 2,048 B reserve is that measured rule edit, so the gate speaks while the file can still be trimmed instead of after a read has started losing Freebuff-only rules.",
+      "level": "gated",
+      "status": "active",
+      "where": "scripts/verify-agent-config.ts",
+      "gate": "verify:agent-config",
+      "invariants": [
+        {
+          "filePath": "scripts/verify-agent-config.ts",
+          "requiredSubstrings": [
+            "const FREEBUFF_BUDGET_BYTES = 32 * 1_024;",
+            "const FREEBUFF_HEADROOM_BYTES = 2_048;",
+            "bytes > FREEBUFF_BUDGET_BYTES - FREEBUFF_HEADROOM_BYTES",
+            "32 KiB) read cap"
+          ]
+        }
+      ]
     }
   ]
 }
