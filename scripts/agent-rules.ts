@@ -118,6 +118,9 @@ function load(): number {
 
   console.log('[rules:load] The ten rules that bite in the first few tool calls:');
   for (const line of CORE) console.log(`  - ${line}`);
+  console.log(
+    '[rules:load] Map, not a rule: `docs/agent/AGENT_READING_MAP.md` is the read-once route, and `KNOWLEDGE_BASE.md` is the whole-repository render — read the map, `rg` the render for one answer, never read it whole.'
+  );
 
   console.log('[rules:load] Output protocol these documents require, on every coding reply:');
   for (const line of PROTOCOL) console.log(`  ${line}`);
