@@ -16,7 +16,7 @@ Excludes `*.test.ts*` and `__tests__/` files.
   - Storage Adapters & Workers (`src/storage/`): 39
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 65
-  - UI Screens & Modals (`src/components/`): 250
+  - UI Screens & Modals (`src/components/`): 251
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -431,7 +431,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (250)
+### Content-Specific UI Screens & Modals (`src/components/`) (251)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -543,6 +543,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/GrowthAndSurvivalLab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/HealthReferencePanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/HelpDocumentationModal.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/AnimalEditorSections.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/AnimalProfileView.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/HerdBatchPrintPreview.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/HerdBulkActionBar.tsx` | Content-specific React screen, panel, or modal component. |
