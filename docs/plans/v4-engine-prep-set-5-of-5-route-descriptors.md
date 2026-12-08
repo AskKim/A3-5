@@ -22,6 +22,11 @@ STARTUP & GUARDRAILS (mandatory before any edit):
 6. Zero domain/livestock terms (`pedigree`, `animal`, `rabbit`, `herd`, `breed`, `species`, etc.) and zero DOM/React/app imports anywhere in `src/engine/`.
 7. Preserve `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` headers and zero fixed `/tmp/...` paths.
 
+SMALL-MODEL EXECUTION RULES (Hydrogen & below):
+- Read <= 80-line slices with `rg -n`; NEVER open `MODULES.md`, `EXTRACTION_INVENTORY.md`, `KNOWLEDGE_BASE.md`, or `/import/`.
+- Touch ONLY the files named in `EXACT CHANGES` below (no side-quest refactoring).
+- During edits run `npm run verify:layers && npm run verify:engine && npm run verify:extraction`; run full verification once at the end.
+
 EXACT CHANGES:
 
 1. Extend `src/engine/primitives/appConfig.ts` (V4 route/shell descriptor surface — keep all existing exports untouched):
