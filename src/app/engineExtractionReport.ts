@@ -89,9 +89,9 @@ export interface ExtractionSurface {
 /**
  * The surfaces at the edge of the extraction, mirroring the `@engine` and `@features` barrels.
  *
- * This is a copy of two `export *` lists, so it can fall behind them — the rehearsal
- * (`npm run verify:extraction`) is what notices, by building the layers without the app. Adding a
- * package there without a row here costs a reader's trust in the panel, not the build.
+ * The package list is not typed here twice: `scripts/lib/extraction-packages.ts` derives it from the
+ * same folders the rehearsal (`npm run verify:extraction`) copies and compiles, and
+ * `__tests__/engineExtractionReport.test.ts` fails until a new folder has its row here.
  */
 export const EXTRACTION_SURFACES: readonly ExtractionSurface[] = Object.freeze([
   {
@@ -125,6 +125,11 @@ export const EXTRACTION_SURFACES: readonly ExtractionSurface[] = Object.freeze([
     provenBy: 'npm run verify:engine',
   },
   {
+    path: '@engine/render',
+    owns: 'The HTML page wrapper every printable or exported document writes once.',
+    provenBy: 'npm run verify:engine',
+  },
+  {
     path: '@features/csv-importer',
     owns: 'A self-contained column-mapping importer; the app supplies the schema.',
     provenBy: 'npm run verify:extraction',
@@ -152,6 +157,16 @@ export const EXTRACTION_SURFACES: readonly ExtractionSurface[] = Object.freeze([
   {
     path: '@features/ocr-parser',
     owns: 'Text extraction from scans and photos, no domain fields.',
+    provenBy: 'npm run verify:extraction',
+  },
+  {
+    path: '@features/reminders',
+    owns: 'The reminder schedule: what is due and when; delivery belongs to the host.',
+    provenBy: 'npm run verify:extraction',
+  },
+  {
+    path: '@features/viewport',
+    owns: 'The zoom-around-a-point maths the tree viewport and the print preview share.',
     provenBy: 'npm run verify:extraction',
   },
 ]);
