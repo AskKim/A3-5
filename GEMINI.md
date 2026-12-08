@@ -8,6 +8,16 @@ Read [`docs/agent/HANDOFF_PROTOCOL.md`](docs/agent/HANDOFF_PROTOCOL.md) before a
 
 - **Status lines get their own line:** Put a blank line before each opener line (`ALIGNED`, `PLANS:`, `EXISTING INCOMPLETE:`, `STATUS:`) and before each of `Verified:`, `Landed:`, and `Need from you:`, so each renders on its own line instead of wrapping into one paragraph.
 
+## AI Studio Platform Rules (lean dev repo only)
+
+Moved out of `AGENTS.md` §0, which is capped: these bind **ONLY when `.ai-studio-slim-meta.json` exists in the repository root** — inactive on the main repo, where that file is absent. On the lean AI Studio dev repo both are mandatory:
+
+- **Protect `.ai-studio-slim-meta.json`:** NEVER delete, rename, move, or modify `.ai-studio-slim-meta.json`. The sync-back workflow depends on its `sourceSha` field to anchor true 3-way merges.
+- **Additive Commit Counter (`.ai-studio-commit-count.json`):**
+  - **Initial Load / Auto-Reset:** When the site is initially loaded in AI Studio — or if `.ai-studio-commit-count.json` does not exist at the repo root, or its recorded `sourceSha` does not match `sourceSha` inside `.ai-studio-slim-meta.json` — create (or overwrite) `.ai-studio-commit-count.json` with `{"sourceSha": "<sourceSha from .ai-studio-slim-meta.json>", "count": 0}`.
+  - **On Every Commit:** Increment `count` by `1` in `.ai-studio-commit-count.json` (creating the file first if missing, initialized from `.ai-studio-slim-meta.json` and incremented to `1`) and include `AI Studio Commit Count: <count> / 50` in your reply. That counter line is the **one explicit exception to §0's reply-only fast-boot rule**: it goes after the three fast-boot lines and adds nothing else. If `count` reaches `40` or higher, add a short warning to sync back before hitting the 50-commit clone-depth limit.
+  - Keep `.ai-studio-commit-count.json` in the repo root (it is excluded from the runtime sync-back whitelist and will not be merged into `main`).
+
 ## Live Hosting: Never Without A Request
 - The lock — `release` and every branch a live site or installer serves, the Pages/release workflows and Pages source, the Bun-only manual `deploy-pages.yml`, and the owner-only tags and releases — is `AGENTS.md` §8 and [`docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md`](docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md) § *Live hosting is off-limits*; change it only when the current request names it, and a failing live-side check is reported, not repaired.
 - **What only a Gemini reader adds:** AI Studio codes on `main` only, so a push trigger would publish half-finished work — never add one (`main` or `release`) without a request that names it, and a dev copy whose guard skips the deploy is not evidence the workflow is unused.
