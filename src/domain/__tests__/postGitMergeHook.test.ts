@@ -26,7 +26,8 @@ const RENDERED = [
   'EXTRACTION_INVENTORY.md',
   'KNOWLEDGE_BASE.md',
   'docs/HUMAN_ACK.md',
-  // The generated agent primers and the reading map's byte table are staged beside the ledgers.
+  // The generated agent primers, the reading map's byte table and the survey page's measured sizes
+  // are staged beside the ledgers.
   'GEMINI.md',
   'FREEBUFF.md',
   'CLAUDE.md',
@@ -37,6 +38,7 @@ const RENDERED = [
   '.roorules',
   '.roo/rules/project.md',
   'docs/agent/AGENT_READING_MAP.md',
+  'docs/agent/PLATFORM_RULES_FINDINGS.md',
 ];
 
 /** Write every rendered file, creating the directory a nested one needs. */
