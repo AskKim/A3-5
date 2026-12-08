@@ -12,6 +12,8 @@
  *
  * Evans `.HTM` charts and spreadsheet/JSON tables are separate entries over one shared parser, so the
  * app module registry can hide a broken or half-finished format without taking its sibling with it.
+ * HerdBoss is the one format whose reader is stubbed whole (`MODULE_BUILD_STUBS`), which is why this
+ * list keeps the declared entries apart from the shippable ones.
  */
 
 import { createGenericImporterRegistry } from '@engine/primitives/genericRegistries';
@@ -19,11 +21,18 @@ import { HerdBossImporter } from './herdBossImporter';
 import { PlatformImporter } from './importerTypes';
 import { EvansPedigreeImporter, UniversalPedigreeImporter } from './universalPedigreeImporter';
 
+/**
+ * Every importer that still ships a reader in this build.
+ *
+ * A hidden format's module is replaced at build time (`MODULE_BUILD_STUBS`) by an empty stand-in
+ * shaped `() => null`, which has no `parse`: filtering it out is what stops `getById` from handing
+ * that stand-in back as if it were a reader. An active format passes unchanged.
+ */
 export const PLATFORM_IMPORTERS: PlatformImporter[] = [
   HerdBossImporter,
   EvansPedigreeImporter,
   UniversalPedigreeImporter,
-];
+].filter((entry) => typeof entry.parse === 'function');
 
 const DEFAULT_IMPORTER_REGISTRY = createGenericImporterRegistry(PLATFORM_IMPORTERS);
 

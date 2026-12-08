@@ -938,6 +938,10 @@ export default defineConfig(() => {
     },
     worker: {
       format: 'es' as const,
+      // Vite gives a worker build only the plugins declared here, never the app's own list, so the
+      // hidden-module redirects need a second instance: without it the archive/import worker keeps
+      // a hidden format reader (HerdBoss) that the app bundle has already stubbed away.
+      plugins: () => [omitHiddenScreensPlugin()],
     },
     server: {
       host: '0.0.0.0',

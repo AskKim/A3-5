@@ -209,6 +209,16 @@ export const MODULE_BUILD_STUBS: Readonly<
       exportName: 'PedigreeOcrScannerPanel',
     },
   ],
+  // A format reader is owned the same way a panel is: the importer module is this id's branch of
+  // the shared registry, and both the hub panel and the off-thread worker read it from there, so a
+  // redirect is what takes the tables behind it out of the app bundle *and* the worker bundle.
+  // `src/domain/importers/registry.ts` drops the resulting empty stand-in from its list.
+  herdboss: [
+    {
+      modulePath: 'src/domain/importers/herdBossImporter',
+      exportName: 'HerdBossImporter',
+    },
+  ],
   // The importer panel is one mount for three formats; it leaves only when no importer is left, or
   // hiding the spreadsheet reader alone would take HerdBoss and Evans with it.
   'csv-importer': [

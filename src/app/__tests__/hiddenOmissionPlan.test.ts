@@ -167,7 +167,8 @@ describe('hidden module stubs', () => {
     for (const stub of hiddenBuildStubs(HIDDEN_MODULE_IDS)) {
       const resolved = resolveStubModule(process.cwd(), stub.modulePath);
 
-      expect(resolved?.file.endsWith('.tsx')).toBe(true);
+      // A panel is `.tsx`; a format reader (`herdboss`) is a plain `.ts` module.
+      expect(resolved?.file).toMatch(/\.tsx?$/);
       expect(resolved?.key.endsWith(stub.modulePath)).toBe(true);
     }
   });
@@ -180,6 +181,7 @@ describe('hidden module stubs', () => {
     // A silently disabled switch is a failing test here, exactly as for the payload above.
     expect(hiddenBuildStubs(HIDDEN_MODULE_IDS).map((stub) => stub.exportName)).toEqual([
       'PedigreeOcrScannerPanel',
+      'HerdBossImporter',
       'HealthReferenceModal',
       'HubSyncPanel',
     ]);
