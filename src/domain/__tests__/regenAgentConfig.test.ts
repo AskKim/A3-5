@@ -10,7 +10,7 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Drives `scripts/regen-agent-config.ts` (`run`, `renderAll`) against a throwaway tree holding only
- * the generator's inputs, so no test touches the real carriers.
+ * the generator's inputs, so no test touches the real primers.
  */
 
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,8 +19,8 @@ import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   AGENTS_CAP_BYTES,
-  CARRIERS,
-  DIGEST_CARRIER_CAP_BYTES,
+  AGENT_PRIMERS,
+  DIGEST_PRIMER_CAP_BYTES,
   driftedFiles,
   partTwo,
   renderAll,
@@ -48,7 +48,7 @@ function fixture(agentsBytes = 100): string {
   put(root, 'prompts/master_system_prompt.md', 'master');
   put(root, 'docs/agent/CORE_DIGEST.md', DIGEST);
   put(root, 'docs/agent/AGENT_READING_MAP.md', MAP);
-  for (const source of new Set(CARRIERS.map((carrier) => carrier.source))) {
+  for (const source of new Set(AGENT_PRIMERS.map((primer) => primer.source))) {
     put(root, `docs/agent/platforms/${source}.md`, platformPage(source));
   }
   return root;
@@ -63,15 +63,15 @@ describe('regen:agent-config', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  it('--write creates every carrier and is idempotent', () => {
+  it('--write creates every primer and is idempotent', () => {
     const root = fixture();
     expect(run(root, 'write')).toBe(0);
-    for (const carrier of CARRIERS) expect(read(root, carrier.path)).toContain(MARK);
+    for (const primer of AGENT_PRIMERS) expect(read(root, primer.path)).toContain(MARK);
     expect(driftedFiles(root, renderAll(root))).toEqual([]);
     expect(run(root, 'check')).toBe(0);
   });
 
-  it('--check exits 1 and names a hand-edited carrier, then --write repairs it', () => {
+  it('--check exits 1 and names a hand-edited primer, then --write repairs it', () => {
     const root = fixture();
     run(root, 'write');
     writeFileSync(join(root, 'CLAUDE.md'), `${read(root, 'CLAUDE.md')}hand edit\n`);
@@ -104,7 +104,7 @@ describe('regen:agent-config', () => {
     expect(read(root, 'GEMINI.md').startsWith(MARK)).toBe(true);
   });
 
-  it('gives digest platforms the digest followed by their delta, within the carrier cap', () => {
+  it('gives digest platforms the digest followed by their delta, within the primer cap', () => {
     const root = fixture();
     run(root, 'write');
     for (const rel of ['CLAUDE.md', '.github/copilot-instructions.md', '.windsurfrules', '.clinerules', '.roorules']) {
@@ -113,7 +113,7 @@ describe('regen:agent-config', () => {
       expect(text, rel).toContain('Digest rule');
       expect(text.indexOf('Digest rule')).toBeLessThan(text.indexOf('delta:** only here'));
       expect(text, rel).not.toContain('Human half');
-      expect(Buffer.byteLength(text), rel).toBeLessThanOrEqual(DIGEST_CARRIER_CAP_BYTES);
+      expect(Buffer.byteLength(text), rel).toBeLessThanOrEqual(DIGEST_PRIMER_CAP_BYTES);
     }
   });
 
@@ -127,7 +127,7 @@ describe('regen:agent-config', () => {
     expect(renderAll(at).problems).toEqual([]);
   });
 
-  it('refuses a digest carrier that renders over its cap', () => {
+  it('refuses a digest primer that renders over its cap', () => {
     const root = fixture();
     put(root, 'docs/agent/platforms/claude.md', `${platformPage('claude')}${'- filler line to grow the delta\n'.repeat(250)}`);
     const { problems } = renderAll(root);
@@ -147,7 +147,7 @@ describe('regen:agent-config', () => {
     expect(map).toContain(`**${route.toLocaleString('en-US')} B**`);
   });
 
-  it('reports a missing source instead of writing a partial carrier', () => {
+  it('reports a missing source instead of writing a partial primer', () => {
     const root = fixture();
     writeFileSync(join(root, 'docs/agent/CORE_DIGEST.md'), DIGEST);
     mkdirSync(join(root, 'empty'));

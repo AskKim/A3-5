@@ -514,10 +514,10 @@
             "Transitive first-read cost",
             "Navigation truth",
             "Header-stamp truth",
-            "prompt v6",
+            "prompt v7",
             "route docs re-measured",
             "Measured loading parity",
-            "Generated-carrier parity",
+            "Generated-primer parity",
             "regen:agent-config -- --check"
           ]
         },
