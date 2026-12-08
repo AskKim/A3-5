@@ -69,15 +69,16 @@ const PROTOCOL: readonly string[] = [
  * that are actually enforced, with the files named, is the cheap path that removes the excuse.
  */
 const CORE: readonly string[] = [
-  'React + Vite + TypeScript PWA only — never convert it; `android-wrapper/` is a thin WebView shell.',
-  'Layers: @engine (no domain terms) → @features (no sibling imports) → @domain (no DOM) → @app composes.',
-  'No type escapes: `as any`, `@ts-ignore`, `@ts-expect-error` are forbidden — fix the root type.',
-  'Diff-first: targeted edits, report `git diff`, read the window not the file, scratch in /tmp.',
-  'A settled cross-cutting choice, prompt guardrails included, is logged in `docs/decisions/decisions.json` as `soft`/`rule`/`gated`.',
-  'Gates before landing: `npm run verify` (two halves) + `npm run build`; `verify:chunks` when imports changed.',
-  'Land it yourself on `main`, syncing by merge — never force-push; regenerate rendered files.',
-  'Live surfaces are off-limits: `release`, `deploy-pages.yml`, the Pages source; tags and releases are the owner’s.',
-  'Never delete `prompts/master_system_prompt.md`, and never edit it unless the current request asks.',
+  '`AGENTS.md` wins; `GEMINI.md` and the protected `prompts/master_system_prompt.md` (never edit unasked) bind too.',
+  'React + Vite + TypeScript — never convert; `android-wrapper/` stays a WebView shell.',
+  '`@engine` (no domain terms) → `@features` (no siblings) → `@domain` (no DOM) → `@app` composes.',
+  'No `as any` / `@ts-ignore` / `@ts-expect-error`; fix the root type.',
+  'Diff-first, read the window not the file, scratch in `/tmp`.',
+  'Claim first: `npm run plans:claim` — `docs/agent/PLAN_LIFECYCLE.md`.',
+  'Gates: `npm run verify` (two halves) + `npm run build`; name a half you skipped.',
+  'Land on `main` with `npm run land`; merge, never force-push — `docs/agent/LANDING_WINDOW.md`.',
+  'Off-limits: `release`, `deploy-pages.yml`, the Pages source; tags and releases are the owner’s.',
+  'A settled cross-cutting choice is a `soft`/`rule`/`gated` row in `docs/decisions/decisions.json`.',
 ];
 
 const sha256 = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
@@ -115,18 +116,17 @@ function load(): number {
   };
   fs.writeFileSync(RECEIPT_PATH, `${JSON.stringify(receipt, null, 2)}\n`, 'utf8');
 
-  console.log('[rules:load] The binding core — the rules that bite in the first few tool calls:');
+  console.log('[rules:load] The ten rules that bite in the first few tool calls:');
   for (const line of CORE) console.log(`  - ${line}`);
-  console.log(
-    '[rules:load] Those lines summarise, they do not replace: the three files above are the authority.'
-  );
 
   console.log('[rules:load] Output protocol these documents require, on every coding reply:');
   for (const line of PROTOCOL) console.log(`  ${line}`);
   console.log(
     `[rules:load] Receipt written to ${RECEIPT_PATH}; \`npm run verify:agent-config\` compares it against the files.`
   );
-  console.log('[rules:load] Loaded. Follow every rule in those three documents for this session.');
+  console.log(
+    '[rules:load] Loaded — these lines summarise the three files above and never replace them; follow every rule in all three for this session.'
+  );
   return 0;
 }
 
