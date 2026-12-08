@@ -22,10 +22,11 @@
  * `relink` resolves every embedded link against the source folder and re-expresses it against the
  * primer's. Source pages link correctly on GitHub, primers link correctly where they are read.
  * It also rewrites the byte table between `<!-- BEGIN:AGENT_SIZES -->` and `<!-- END:AGENT_SIZES -->`
- * in `docs/agent/AGENT_READING_MAP.md`, re-measures every skip-table figure that page carries and
- * writes the row a listed ledger lacks,
+ * in `docs/agent/AGENT_READING_MAP.md`, re-measures every skip-table figure that page carries, writes
+ * the row a listed ledger lacks and drops the stale row a renamed one leaves,
  * re-measures every file size in `docs/agent/PLATFORM_RULES_FINDINGS.md` (its two tables, the totals
- * and the route sentences, writing the row for a scoped rule file the page lacks), and fails when
+ * and the route sentences, writing the row for a scoped rule file the page lacks and dropping the
+ * stale row a renamed one leaves), and fails when
  * `AGENTS.md` exceeds 24,000 B, the core digest enters the
  * reserve under its own budget, or a digest primer enters the reserve under its cap.
  *
@@ -106,7 +107,8 @@ export const FINDINGS_PRIMERS = [
  * and `verify:agent-config` checks each names the `AGENTS.md` section that binds it, so the list — and
  * the needle that makes that check mean something — lives here, once, and both read it. A fifth scoped
  * file added here is measured on the survey page by `FINDINGS_SCOPED` and checked by the gate without
- * a second edit; a row missing from the page makes the render fail rather than go unmeasured.
+ * a second edit: the render writes its row, and drops the stale row a renamed file leaves while keeping
+ * a row whose file still exists.
  */
 export const SCOPED_RULES: readonly { path: string; platform: string; needles: readonly string[] }[] = [
   {
@@ -273,10 +275,10 @@ function measuredSize(root: string, files: Map<string, string>, rel: string): nu
  * (`files`) or, for a file this run does not write, from disk — so a ledger added to the table later,
  * or a page renamed and re-pointed, is measured by the same pass instead of going stale until a gate
  * refuses the next landing. A ledger in `SKIP_TABLE_LEDGERS` with no row gets one written, measured,
- * with that spec's advice as its last cell, so adding or renaming a ledger stays a one-edit change;
- * a ledger that is neither rendered nor on disk — like any other row naming such a path — is left
- * alone, so no invented figure hides the broken pointer and `verify:agent-config` still names it.
- * A sizes-table row such as
+ * with that spec's advice as its last cell, so adding a ledger stays a one-edit change; a skip row
+ * whose path is neither rendered nor on disk is dropped, so renaming one there takes its old row
+ * with it instead of leaving a pointer at a file that no longer exists. Every row that still
+ * resolves is kept exactly as it was. A sizes-table row such as
  * `| \`FREEBUFF.md\` | Freebuff delta only | 7,279 |` has prose in the figure's column, so it never
  * matches and its own render keeps ownership of that table.
  */
@@ -294,6 +296,17 @@ export function rewriteSkipRows(
       if (row === null) return line;
       const bytes = measuredSize(root, files, row.path);
       return bytes === undefined ? line : rewriteSkipTableRow(line, bytes);
+    })
+    .join('\n');
+
+  // A skip row whose file is neither on disk nor in this pass's renders is a stale pointer — the old
+  // row of a ledger renamed in `SKIP_TABLE_LEDGERS` is exactly that. Drop it, so the rename is one
+  // edit; a row whose path still resolves is left exactly as it was.
+  text = text
+    .split('\n')
+    .filter((line) => {
+      const row = parseSkipTableRow(line);
+      return row === null || measuredSize(root, files, row.path) !== undefined;
     })
     .join('\n');
 
@@ -330,8 +343,10 @@ export function rewriteSkipRows(
  * Each sentence anchor is required — when an edit moves the wording so a figure can no longer be
  * found, this reports a problem instead of leaving a stale number behind. A scoped rule file the
  * page does not yet list gets its row written from `SCOPED_RULES` — measured, with the platform as
- * its "Read by" cell — so adding one stays a one-edit change. Dated records on the page (the
- * restructure's before/after table, the run tables) are deliberately not matched.
+ * its "Read by" cell — so adding one stays a one-edit change; a path-scoped row whose file is gone is
+ * dropped, so renaming one takes its old row with it, while a row that still resolves is kept even
+ * when the spec no longer lists it. Dated records on the page (the restructure's before/after table,
+ * the run tables) are deliberately not matched.
  */
 export function rewriteFindingsSizes(
   page: string,
@@ -389,6 +404,30 @@ export function rewriteFindingsSizes(
     }
     out = out.replace(row, (_match, head: string, tail: string) => `${head}${fmt(sizes.get(rel) ?? 0)}${tail}`);
   }
+  // A path-scoped row whose file is gone is the old row of a renamed scoped rule file: drop it, so
+  // the rename in `SCOPED_RULES` is one edit. A row whose file still resolves is kept even when the
+  // spec no longer lists it, so a hand-added row is not swept away; the primer table above owns its
+  // own rows and is never filtered here.
+  {
+    const lines = out.split('\n');
+    const headerAt = lines.indexOf('| Path-scoped rule file | Bytes | Read by |');
+    if (headerAt !== -1) {
+      let lastRow = headerAt + 1;
+      while (lines[lastRow + 1]?.startsWith('|')) lastRow += 1;
+      for (let at = lastRow; at > headerAt; at -= 1) {
+        const rel = /^\|\s*`([^`]+)`\s*\|/.exec(lines[at] ?? '')?.[1];
+        if (
+          rel !== undefined &&
+          !scopedPaths.includes(rel) &&
+          measuredSize(root, files, rel) === undefined
+        ) {
+          lines.splice(at, 1);
+        }
+      }
+      out = lines.join('\n');
+    }
+  }
+
   // A scoped rule file the page does not list is written, not refused: `SCOPED_RULES` is the one
   // edit, and the row arrives measured beside the others. Its "Read by" cell states the platform
   // from that spec, so the prose can be refined by hand without moving the figure.

@@ -14,6 +14,7 @@ import {
   Animal,
   WorkspaceTask,
   BreedingRecord,
+  ShowEvent,
   DEFAULT_CALENDAR_SYNC_SETTINGS,
   normalizeCalendarSyncSettings,
   SpeciesProfile,
@@ -110,6 +111,24 @@ const sampleBreeding: BreedingRecord = {
   createdAt: '2026-11-15T00:00:00.000Z',
   updatedAt: '2026-11-15T00:00:00.000Z',
 };
+
+function makeShow(overrides: Partial<ShowEvent> = {}): ShowEvent {
+  return {
+    id: 'show-1',
+    species: 'Rabbit',
+    name: 'Copper Creek Fall Show',
+    location: 'Augusta, ME',
+    sanctioningBody: 'ARBA',
+    eventDateIso: '2026-11-21',
+    entryDeadlineIso: '',
+    enteredAnimalIds: [],
+    results: [],
+    notes: '',
+    createdAt: '2026-11-15T12:00:00.000Z',
+    updatedAt: '2026-11-15T12:00:00.000Z',
+    ...overrides,
+  };
+}
 
 describe('calendarExport (.ics + VALARM)', () => {
   it('formats RFC 5545 VALARM trigger durations cleanly', () => {
@@ -546,5 +565,60 @@ describe('calendarExport (.ics + VALARM)', () => {
     const unfolded = ics!.icsContent.replace(/\r\n[ ]/g, '');
     expect(unfolded).toContain('second palpation window with the attending veterinarian');
     expect(unfolded).toContain('BEGIN:VEVENT');
+  });
+
+  it('emits a show day once, and a second entry only when the show has an entry deadline', () => {
+    const withoutDeadline = buildIcsCalendarForTasks([], undefined, 'Copper Creek', undefined, {
+      shows: [makeShow()],
+      appBaseUrl: 'https://workspace.local/',
+    });
+    expect(withoutDeadline).not.toBeNull();
+    expect(withoutDeadline!.eventCount).toBe(1);
+    expect(withoutDeadline!.icsContent.match(/BEGIN:VEVENT/g)?.length).toBe(1);
+    expect(withoutDeadline!.icsContent).toContain('DTSTART:20261121T080000');
+    expect(withoutDeadline!.icsContent).toContain('UID:pedigree-show-show-1@pedigree.local');
+    expect(withoutDeadline!.icsContent).toContain(
+      'SUMMARY:Copper Creek Fall Show [Rabbit]'
+    );
+    const unfolded = withoutDeadline!.icsContent.replace(/\r\n[ ]/g, '');
+    expect(unfolded).toContain('Location: Augusta');
+    // The app honours `taskId` at boot but has no route that opens a show, so a show event carries
+    // no URL rather than a link that would only land the reader on the dashboard.
+    expect(withoutDeadline!.icsContent).not.toContain('URL;VALUE=URI:');
+    expect(withoutDeadline!.icsContent).not.toContain('showId=');
+    expect(unfolded).not.toContain('Entry Deadline:');
+
+    const withDeadline = buildIcsCalendarForTasks([], undefined, 'Copper Creek', undefined, {
+      shows: [makeShow({ entryDeadlineIso: '2026-11-07' })],
+    });
+    expect(withDeadline).not.toBeNull();
+    expect(withDeadline!.eventCount).toBe(2);
+    expect(withDeadline!.icsContent.match(/BEGIN:VEVENT/g)?.length).toBe(2);
+    expect(withDeadline!.icsContent).toContain('DTSTART:20261107T080000');
+    expect(withDeadline!.icsContent).toContain(
+      'UID:pedigree-show-show-1-entry@pedigree.local'
+    );
+    expect(withDeadline!.icsContent).toContain(
+      'SUMMARY:Copper Creek Fall Show — Entry Deadline [Rabbit]'
+    );
+  });
+
+  it('adds show days to the chore feed and counts both in the filename and event count', () => {
+    const res = buildIcsCalendarForTasks(
+      [makeTask({ id: 't1', dueDateIso: '2026-11-29' })],
+      undefined,
+      'Copper Creek',
+      undefined,
+      { shows: [makeShow({ entryDeadlineIso: '2026-11-07' })] }
+    );
+    expect(res).not.toBeNull();
+    expect(res!.eventCount).toBe(3);
+    expect(res!.icsContent).toContain('SUMMARY:Copper Creek Fall Show [Rabbit]');
+    expect(res!.filename).toMatch(/^rabbit-pedigree-tasks-\d{4}-\d{2}-\d{2}\.ics$/);
+
+    const showsOnly = buildIcsCalendarForTasks([], undefined, 'Copper Creek', undefined, {
+      shows: [makeShow()],
+    });
+    expect(showsOnly!.filename).toBe('copper-creek-fall-show-2026-11-21.ics');
   });
 });

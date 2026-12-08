@@ -29,8 +29,8 @@ skipped the load is the one shortcut nothing else can see.
 
 ## 2. Your platform loads one of these; the rest are generated
 
-Every carrier except `AGENTS.md` and the master prompt is written by `npm run regen:agent-config` from
-`docs/agent/CORE_DIGEST.md` and `docs/agent/platforms/<name>.md` — edit those, never the carrier. The
+Every primer except `AGENTS.md` and the master prompt is written by `npm run regen:agent-config` from
+`docs/agent/CORE_DIGEST.md` and `docs/agent/platforms/<name>.md` — edit those, never the primer. The
 table is generated too, so its byte figures cannot drift.
 
 <!-- BEGIN:AGENT_SIZES -->
@@ -41,12 +41,12 @@ table is generated too, so its byte figures cannot drift.
 | [`GEMINI.md`](../../GEMINI.md) | Generated delta: handoff-protocol pointer and Gemini notes | 3,851 |
 | `FREEBUFF.md` | Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded); generated delta only | 7,347 |
 | `.cursor/rules/project.mdc` | Cursor; generated delta only | 929 |
-| `CLAUDE.md` | Claude Code; generated digest + delta | 2,905 |
-| `.github/copilot-instructions.md` | GitHub Copilot; generated digest + delta | 3,140 |
-| `.windsurfrules` | Windsurf; generated digest + delta | 2,786 |
-| `.clinerules` | Cline; generated digest + delta | 2,699 |
-| `.roorules` | Roo Code (older releases); generated digest + delta | 2,824 |
-| `.roo/rules/project.md` | Roo Code (current releases; byte-identical twin); generated digest + delta | 2,824 |
+| `CLAUDE.md` | Claude Code; generated digest + delta | 2,867 |
+| `.github/copilot-instructions.md` | GitHub Copilot; generated digest + delta | 3,102 |
+| `.windsurfrules` | Windsurf; generated digest + delta | 2,748 |
+| `.clinerules` | Cline; generated digest + delta | 2,661 |
+| `.roorules` | Roo Code (older releases); generated digest + delta | 2,786 |
+| `.roo/rules/project.md` | Roo Code (current releases; byte-identical twin); generated digest + delta | 2,786 |
 | Aider `read:` list | Both rule files together | 23,283 |
 
 The per-request cost of the three-file route (`AGENTS.md` + `GEMINI.md` + `prompts/master_system_prompt.md`) is **36,911 B**; `AGENTS.md` alone must stay under 24,000 B.
@@ -62,8 +62,8 @@ than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 103,598 | grep the file path you care about |
-| `MODULES.md` | 71,349 | `npm run list:modules` |
+| `EXTRACTION_INVENTORY.md` | 103,819 | grep the file path you care about |
+| `MODULES.md` | 71,719 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | 125,470 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,

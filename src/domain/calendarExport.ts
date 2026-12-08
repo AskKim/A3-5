@@ -24,6 +24,7 @@ import {
   BreedingRecord,
   CalendarSyncSettings,
   isSameSpecies,
+  ShowEvent,
   normalizeCalendarAlarmList,
   normalizeCalendarSyncSettings,
   nowIsoUtc,
@@ -45,6 +46,8 @@ export interface CalendarExportContext {
   animals?: Animal[];
   breedings?: BreedingRecord[];
   speciesProfiles?: SpeciesProfile[];
+  /** Show dates and entry deadlines join the feed beside the chores, when supplied. */
+  shows?: ShowEvent[];
   appBaseUrl?: string;
 }
 
@@ -318,8 +321,9 @@ interface GeneratedCalendarIcs {
 
 /**
  * Builds an RFC 5545 `.ics` calendar payload containing one `VEVENT` per dated `WorkspaceTask`
- * plus optional `VALARM` display notification/alarm triggers and deep links back into the app.
- * Returns `null` if none of the provided tasks have a valid `YYYY-MM-DD` `dueDateIso`.
+ * (plus, when `context.shows` is supplied, one per show date and one per entry deadline) with
+ * optional `VALARM` display notification/alarm triggers and deep links back into the app.
+ * Returns `null` when neither the tasks nor the supplied shows carry a valid `YYYY-MM-DD` date.
  */
 export function buildIcsCalendarForTasks(
   tasks: WorkspaceTask[],
@@ -329,7 +333,8 @@ export function buildIcsCalendarForTasks(
   context?: CalendarExportContext
 ): GeneratedCalendarIcs | null {
   const datedTasks = tasks.filter((t) => isRealIsoCalendarDate(t.dueDateIso));
-  if (datedTasks.length === 0) return null;
+  const datedShows = (context?.shows || []).filter((s) => isRealIsoCalendarDate(s.eventDateIso));
+  if (datedTasks.length === 0 && datedShows.length === 0) return null;
 
   const config = normalizeCalendarSyncSettings(rawConfig);
   const isAllDay = config.reminderTimeLocal === 'VALUE=DATE';
@@ -342,6 +347,29 @@ export function buildIcsCalendarForTasks(
   const endDayRollover = Math.floor(totalEndMins / 1440);
   const endHour = Math.floor((totalEndMins % 1440) / 60);
   const endMin = totalEndMins % 60;
+
+  // One date span rule for every entry in the feed, so a show day is formatted exactly like a chore.
+  const formatEventSpan = (dateIso: string): { dtStartLine: string; dtEndLine: string } => {
+    const endDateIso = endDayRollover > 0 ? addDaysIso(dateIso, endDayRollover) : dateIso;
+    return {
+      dtStartLine: isAllDay
+        ? `DTSTART;VALUE=DATE:${dateIso.replace(/-/g, '')}`
+        : `DTSTART:${formatLocalFloatingDateTime(dateIso, startHour, startMin)}`,
+      dtEndLine: isAllDay
+        ? `DTEND;VALUE=DATE:${addDaysIso(dateIso, 1).replace(/-/g, '')}`
+        : `DTEND:${formatLocalFloatingDateTime(endDateIso, endHour, endMin)}`,
+    };
+  };
+
+  // A show title carries the same `[Species]` tag as a chore title, and never doubles it.
+  const formatShowSummary = (show: ShowEvent, suffix = ''): string => {
+    const base = `${(show.name || '').trim() || 'Show'}${suffix}`;
+    const speciesLower = (show.species || '').trim().toLowerCase();
+    if (!speciesLower) return base;
+    const lower = base.toLowerCase();
+    if (lower.endsWith(`[${speciesLower}]`) || lower.endsWith(`(${speciesLower})`)) return base;
+    return `${base} [${show.species}]`;
+  };
 
   const dtStamp = formatUtcStamp(nowIsoUtc());
   const lines: string[] = [
@@ -359,17 +387,7 @@ export function buildIcsCalendarForTasks(
   }
 
   for (const task of datedTasks) {
-    const dtStart = formatLocalFloatingDateTime(task.dueDateIso, startHour, startMin);
-    const endDateIso =
-      endDayRollover > 0 ? addDaysIso(task.dueDateIso, endDayRollover) : task.dueDateIso;
-    const dtEnd = formatLocalFloatingDateTime(endDateIso, endHour, endMin);
-
-    const dtStartLine = isAllDay
-      ? `DTSTART;VALUE=DATE:${task.dueDateIso.replace(/-/g, '')}`
-      : `DTSTART:${dtStart}`;
-    const dtEndLine = isAllDay
-      ? `DTEND;VALUE=DATE:${addDaysIso(task.dueDateIso, 1).replace(/-/g, '')}`
-      : `DTEND:${dtEnd}`;
+    const { dtStartLine, dtEndLine } = formatEventSpan(task.dueDateIso);
 
     const summaryText = formatExternalCalendarTaskSummary(task, config, context);
     const speciesProfile = context?.speciesProfiles?.find((sp) =>
@@ -435,25 +453,105 @@ export function buildIcsCalendarForTasks(
     lines.push('END:VEVENT');
   }
 
+  let showEventCount = 0;
+  for (const show of datedShows) {
+    // No URL on a show entry: the app has no route that opens a show, so a link here would only
+    // land the user on the dashboard. Task links keep theirs because `taskId` is honoured at boot.
+    const entries: Array<{
+      uid: string;
+      dateIso: string;
+      summary: string;
+      description: string;
+    }> = [
+      {
+        uid: `pedigree-show-${show.id}@pedigree.local`,
+        dateIso: show.eventDateIso,
+        summary: formatShowSummary(show),
+        description: [
+          workspaceName ? `Workspace: ${workspaceName}` : '',
+          `Species: ${show.species}`,
+          show.location ? `Location: ${show.location}` : '',
+          show.sanctioningBody ? `Sanctioning Body: ${show.sanctioningBody}` : '',
+          show.entryDeadlineIso ? `Entry Deadline: ${show.entryDeadlineIso}` : '',
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      },
+    ];
+    // A show without an entry deadline is one calendar day; with one it is two, never zero.
+    if (isRealIsoCalendarDate(show.entryDeadlineIso)) {
+      entries.push({
+        uid: `pedigree-show-${show.id}-entry@pedigree.local`,
+        dateIso: show.entryDeadlineIso,
+        summary: formatShowSummary(show, ' — Entry Deadline'),
+        description: [
+          workspaceName ? `Workspace: ${workspaceName}` : '',
+          `Species: ${show.species}`,
+          `Entry deadline for ${(show.name || '').trim() || 'the show'} on ${show.eventDateIso}`,
+          show.location ? `Location: ${show.location}` : '',
+          show.entryDeadlineIso ? `Entry Deadline: ${show.entryDeadlineIso}` : '',
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      });
+    }
+
+    for (const entry of entries) {
+      const { dtStartLine, dtEndLine } = formatEventSpan(entry.dateIso);
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:${entry.uid}`,
+        `DTSTAMP:${dtStamp}`,
+        dtStartLine,
+        dtEndLine,
+        `SUMMARY:${escapeIcsText(entry.summary)}`,
+        `DESCRIPTION:${escapeIcsText(entry.description)}`,
+        `CATEGORIES:${escapeIcsText(show.species)},Show`,
+        'STATUS:CONFIRMED'
+      );
+
+      if (config.alarmEnabled) {
+        for (const offsetMins of getEffectiveCalendarAlarmOffsets(config)) {
+          lines.push(
+            'BEGIN:VALARM',
+            'ACTION:DISPLAY',
+            `DESCRIPTION:${escapeIcsText(`Reminder: ${entry.summary}`)}`,
+            `TRIGGER:${formatIcsAlarmTrigger(offsetMins)}`,
+            'END:VALARM'
+          );
+        }
+      }
+
+      lines.push('END:VEVENT');
+      showEventCount++;
+    }
+  }
+
   lines.push('END:VCALENDAR');
 
   const stamp = nowIsoUtc().slice(0, 10);
+  const singleShow = datedTasks.length === 0 && datedShows.length === 1 ? datedShows[0] : undefined;
+  const feedSpecies = datedTasks.length > 0 ? datedTasks[0].species : datedShows[0]?.species || '';
   const filename =
-    datedTasks.length === 1
+    datedTasks.length === 1 && datedShows.length === 0
       ? `${slugifySegment(
           filenameHint || formatSystemTaskTitle(datedTasks[0], config, context),
           'pedigree-task',
           40
         )}-${datedTasks[0].dueDateIso}.ics`
-      : `${slugifySegment(
-          filenameHint || `${datedTasks[0].species}-pedigree-tasks`,
-          'pedigree-task',
-          40
-        )}-${stamp}.ics`;
+      : singleShow
+        ? `${slugifySegment(filenameHint || singleShow.name, 'pedigree-show', 40)}-${
+            singleShow.eventDateIso
+          }.ics`
+        : `${slugifySegment(
+            filenameHint || `${feedSpecies || 'pedigree'}-pedigree-tasks`,
+            'pedigree-task',
+            40
+          )}-${stamp}.ics`;
 
   return {
     icsContent: `${foldIcsContentLines(lines).join('\r\n')}\r\n`,
-    eventCount: datedTasks.length,
+    eventCount: datedTasks.length + showEventCount,
     filename,
   };
 }
