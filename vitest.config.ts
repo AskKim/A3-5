@@ -41,7 +41,8 @@ const NEEDS_ISOLATION_RE =
  * isolation (`isolate: false` vs `isolate: true`) so pure/clean files reuse one worker environment
  * while suites that mock modules, replace globals or load `fake-indexeddb` stay isolated. Fake
  * timers are not on that list: `vi.useFakeTimers()` is undone by `vi.useRealTimers()` and by the
- * per-file DOM reset in `vitest.setup.jsdom.ts`, so isolating the whole file bought nothing.
+ * `cleanup()` every jsdom file already gets from `vitest.setup.jsdom.ts`, so isolating a whole file
+ * for its fake timers bought nothing.
  */
 function partitionTestProjects(scanRoot: string): TestProjectConfiguration[] {
   const rootDir = import.meta.dirname;
@@ -97,7 +98,7 @@ function partitionTestProjects(scanRoot: string): TestProjectConfiguration[] {
         isolate: candidate.isolate,
         include: candidate.include,
         // Shared jsdom workers reuse one document, so one file's leftover markup is the next
-        // file's stray element; this resets it after every test (see vitest.setup.jsdom.ts).
+        // file's stray element; this unmounts it after every test (see vitest.setup.jsdom.ts).
         ...(candidate.environment === 'jsdom' ? { setupFiles: [JSDOM_SETUP] } : {}),
       },
     }));

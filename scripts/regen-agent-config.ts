@@ -17,6 +17,10 @@
  *   - digest + delta (`CLAUDE.md`, Copilot, Windsurf, Cline, both Roo files): the platform does not
  *     load `AGENTS.md`, so the file is a pointer, `docs/agent/CORE_DIGEST.md` and the delta, and must
  *     stay below `DIGEST_PRIMER_CAP_BYTES` (Windsurf's tightest cap) by its reserve.
+ * A delta or digest page writes its `.md` links the way GitHub resolves them from its own folder; a
+ * primer sits at a different depth (`GEMINI.md` at the root, `.roo/rules/project.md` two down), so
+ * `relink` resolves every embedded link against the source folder and re-expresses it against the
+ * primer's. Source pages link correctly on GitHub, primers link correctly where they are read.
  * It also rewrites the byte table between `<!-- BEGIN:AGENT_SIZES -->` and `<!-- END:AGENT_SIZES -->`
  * in `docs/agent/AGENT_READING_MAP.md`, and fails when `AGENTS.md` exceeds 24,000 B or a digest primer
  * enters the reserve under its cap.
@@ -100,6 +104,23 @@ export function partTwo(markdown: string): string {
   const match = /^#{2,3} PART 2 — FOR AI \/ DEVELOPERS[^\n]*\n/m.exec(markdown);
   if (match === null) return markdown.trim();
   return markdown.slice(match.index + match[0].length).trim();
+}
+
+/**
+ * Re-point the repo-relative `.md` links in `markdown` from `fromDir` to `toDir`, so text written
+ * for one folder stays clickable in a primer at another depth. Absolute URLs and anchors are left
+ * alone; a link that does not end in `.md` is not a repo page and is not touched.
+ */
+export function relink(markdown: string, fromDir: string, toDir: string): string {
+  return markdown.replace(
+    /\]\(([^()\s#]+\.md)(#[^()\s]*)?\)/g,
+    (whole: string, target: string, hash: string | undefined): string => {
+      if (/^[a-z][a-z0-9+.-]*:/i.test(target)) return whole;
+      const repoPath = path.posix.normalize(path.posix.join(fromDir, target));
+      const relative = path.posix.relative(toDir === '' ? '.' : toDir, repoPath);
+      return `](${relative}${hash ?? ''})`;
+    }
+  );
 }
 
 export function renderPrimer(spec: PrimerSpec, digest: string, delta: string): string {
@@ -189,7 +210,12 @@ export function renderAll(root: string): Rendered {
       problems.push(`docs/agent/platforms/${spec.source}.md is missing (${spec.platform} has no delta)`);
       continue;
     }
-    const out = renderPrimer(spec, digest, partTwo(source));
+    const primerDir = path.posix.dirname(spec.path);
+    const out = renderPrimer(
+      spec,
+      relink(digest, 'docs/agent', primerDir),
+      relink(partTwo(source), 'docs/agent/platforms', primerDir)
+    );
     files.set(spec.path, out);
     if (spec.shape === 'digest') {
       const bytes = byteLength(out);
