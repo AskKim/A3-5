@@ -26,7 +26,7 @@ const RENDERED = [
   'EXTRACTION_INVENTORY.md',
   'KNOWLEDGE_BASE.md',
   'docs/HUMAN_ACK.md',
-  // The generated agent carriers and the reading map's byte table are staged beside the ledgers.
+  // The generated agent primers and the reading map's byte table are staged beside the ledgers.
   'GEMINI.md',
   'FREEBUFF.md',
   'CLAUDE.md',
@@ -142,7 +142,7 @@ describe('post-merge renderer', () => {
       'knowledge:write'
     );
     expect(logText, 'the merge renderer never asked for an owner-check render').toContain('human-ack.mjs');
-    expect(logText, 'the merge renderer never rebuilt the agent carriers').toContain('regen:agent-config');
+    expect(logText, 'the merge renderer never rebuilt the agent primers').toContain('regen:agent-config');
     expect(existsSync(join(dir, 'KNOWLEDGE_BASE.md'))).toBe(true);
     const staged = spawnSync('git', ['diff', '--cached', '--name-only'], { cwd: dir, encoding: 'utf8' });
     expect(staged.stdout).toContain('KNOWLEDGE_BASE.md');

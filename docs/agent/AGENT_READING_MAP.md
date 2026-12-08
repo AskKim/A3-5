@@ -40,10 +40,10 @@ table is generated too, so its byte figures cannot drift.
 | [`prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md) | Binding on every platform | 13,628 |
 | [`GEMINI.md`](../../GEMINI.md) | Generated delta: handoff-protocol pointer and Gemini notes | 2,240 |
 | `FREEBUFF.md` | Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded); generated delta only | 7,279 |
-| `.cursor/rules/project.mdc` | Cursor; generated delta only | 930 |
+| `.cursor/rules/project.mdc` | Cursor; generated delta only | 929 |
 | `CLAUDE.md` | Claude Code; generated digest + delta | 2,905 |
 | `.github/copilot-instructions.md` | GitHub Copilot; generated digest + delta | 3,090 |
-| `.windsurfrules` | Windsurf; generated digest + delta | 2,787 |
+| `.windsurfrules` | Windsurf; generated digest + delta | 2,786 |
 | `.clinerules` | Cline; generated digest + delta | 2,699 |
 | `.roorules` | Roo Code (older releases); generated digest + delta | 2,824 |
 | `.roo/rules/project.md` | Roo Code (current releases; byte-identical twin); generated digest + delta | 2,824 |
