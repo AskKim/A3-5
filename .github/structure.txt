@@ -19,6 +19,7 @@ Pedigree/
 │   ├── workflows/
 │   │   ├── build-android-apk.yml
 │   │   ├── ci.yml
+│   │   ├── codeql.yml
 │   │   ├── deploy-pages.yml
 │   │   ├── export_repo_to_md.yml
 │   │   ├── guardrails.yml
