@@ -199,7 +199,6 @@ answer is never mistaken for a finished job.
   commit, gates, merge `origin/main`, land — so at a boundary the count is zero; `--allow-unlanded`
   exists only for a mid-block look and says so in its output. `plans:claim` refuses a claim from a
   stale tree; a block with red gates is fixed or reverted, never landed to be fixed later.
-- **Merge Train serializes landings:** `.githooks/pre-push` blocks direct pushes to `main` and conflict markers locally; `npm run land` enqueues `queue-<ts>-<sha>` for `.github/workflows/land-queue.yml`, which merges onto `main`, rebuilds renders and runs `verify:gates` (quarantining failures to `failed-*`). Rule: [`docs/agent/LANDING_WINDOW.md`](docs/agent/LANDING_WINDOW.md).
 - **Check and clean up the landing:** `git fetch origin main` and confirm the run's SHA is in `origin/main` before reporting it; delete a branch pushed only to land once its commits are on `main`, stop the dev server you started, remove `/tmp` scratch, and never delete a branch whose commits are not on `main` or that is live/release. Detail: [`docs/agent/RULE_DETAILS.md`](docs/agent/RULE_DETAILS.md).
 - **Omit it only where the other status lines are omitted** (§7, §0). On a read-only Q&A round the opener block and this line are both dropped: answer and stop.
 

@@ -76,7 +76,7 @@ export function GettingStartedScreen({
     const rabbit = snapshot.speciesProfiles.find((sp) => speciesKey(sp.name) === 'rabbit');
     return [rabbit?.name ?? snapshot.speciesProfiles[0]?.name ?? 'Rabbit'];
   });
-  const [mode, setMode] = useState<'sample' | 'empty' | 'import'>('empty');
+  const [mode, setMode] = useState<'sample' | 'empty' | 'import'>('sample');
   const [estimates, setEstimates] = useState<Record<string, SampleEstimate> | null>(null);
   const [busy, setBusy] = useState(false);
   const nameInputId = useId();
@@ -140,6 +140,11 @@ export function GettingStartedScreen({
     maxRecommendedRecords
   );
   const sampleOverBudget = !estimatesPending && sampleBudget.overBudget;
+
+  useEffect(() => {
+    // A sample herd this device cannot hold must never stay the default, so fall back to empty.
+    if (sampleOverBudget) setMode((prev) => (prev === 'sample' ? 'empty' : prev));
+  }, [sampleOverBudget]);
 
   const toggleSpecies = (name: string) => {
     setSelected((prev) => {
@@ -294,35 +299,6 @@ export function GettingStartedScreen({
               <legend className="sr-only">How should this workspace start?</legend>
 
               <label
-                className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer min-h-[44px] ${
-                  mode === 'empty'
-                    ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]'
-                    : 'border-[var(--workspace-border)]'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="getting-started-mode"
-                  value="empty"
-                  checked={mode === 'empty'}
-                  onChange={() => setMode('empty')}
-                  className="mt-0.5 h-4 w-4"
-                />
-                <span className="min-w-0">
-                  <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-                    <Sprout className="w-4 h-4" aria-hidden="true" /> Start with an empty workspace
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
-                      Recommended
-                    </span>
-                  </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                    Your chosen species and nothing else. Register your first animal when you are
-                    ready — no sample records to clean up later.
-                  </span>
-                </span>
-              </label>
-
-              <label
                 className={`flex items-start gap-3 p-3 rounded-xl border min-h-[44px] ${
                   sampleOverBudget
                     ? 'border-[var(--workspace-border)] opacity-60 cursor-not-allowed'
@@ -342,12 +318,17 @@ export function GettingStartedScreen({
                 />
                 <span className="min-w-0">
                   <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-                    <Database className="w-4 h-4" aria-hidden="true" /> Explore with a sample herd
+                    <Database className="w-4 h-4" aria-hidden="true" /> Start with a sample herd
+                    {!sampleOverBudget && (
+                      <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
+                        Recommended
+                      </span>
+                    )}
                   </span>
                   <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
                     {estimatesPending
                       ? 'Calculating sample herd size…'
-                      : `${sampleAnimals.toLocaleString()} sample animals · ${sampleRecords.toLocaleString()} sample records across ${selected.length} species. Clearly labelled, and removable in one click.`}
+                      : `${sampleAnimals.toLocaleString()} sample animals · ${sampleRecords.toLocaleString()} sample records across ${selected.length} species. The fastest way to see how the app works, clearly labelled, and removable in one click.`}
                   </span>
                   {sampleOverBudget && (
                     <span className="block text-[11px] text-[var(--workspace-danger)] mt-1">
@@ -365,6 +346,32 @@ export function GettingStartedScreen({
                       </button>
                     </span>
                   )}
+                </span>
+              </label>
+
+              <label
+                className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer min-h-[44px] ${
+                  mode === 'empty'
+                    ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]'
+                    : 'border-[var(--workspace-border)]'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="getting-started-mode"
+                  value="empty"
+                  checked={mode === 'empty'}
+                  onChange={() => setMode('empty')}
+                  className="mt-0.5 h-4 w-4"
+                />
+                <span className="min-w-0">
+                  <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                    <Sprout className="w-4 h-4" aria-hidden="true" /> Start with an empty workspace
+                  </span>
+                  <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                    Your chosen species and nothing else. Register your first animal whenever you
+                    are ready.
+                  </span>
                 </span>
               </label>
 
