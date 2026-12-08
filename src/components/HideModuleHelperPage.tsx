@@ -37,6 +37,7 @@ import { ArrowLeft, ChevronDown, Layers } from 'lucide-react';
 import { useState } from 'react';
 import { ModuleReferenceScreen } from './ModuleReferenceScreen';
 import { ModuleMaintenanceSection } from './ModuleMaintenanceSection';
+import { UiItemSwitchesSection } from './UiItemSwitchesSection';
 
 /**
  * The heading of one collapsible half. The button *is* the heading text, so the section keeps its
@@ -82,6 +83,7 @@ function SectionHeading({
 export function HideModuleHelperPage({ onBackToAdmin }: { onBackToAdmin?: () => void } = {}) {
   const [chartOpen, setChartOpen] = useState(false);
   const [switchOpen, setSwitchOpen] = useState(false);
+  const [itemsOpen, setItemsOpen] = useState(false);
 
   return (
     <section className="space-y-5" aria-labelledby="hide-module-helper-title">
@@ -98,8 +100,8 @@ export function HideModuleHelperPage({ onBackToAdmin }: { onBackToAdmin?: () => 
           </div>
           <p className="text-xs text-[var(--workspace-muted)] max-w-2xl leading-relaxed">
             Everything in this build about turning modules off: the chart of what hiding each module
-            actually removes, and the live list with the switch you edit. One switch word, in{' '}
-            <span className="font-mono">src/app/moduleHiderIds.ts</span>.
+            actually removes, the live list with the switch you edit, and tracked one-off UI item
+            switches.
           </p>
         </div>
         <a
@@ -129,6 +131,9 @@ export function HideModuleHelperPage({ onBackToAdmin }: { onBackToAdmin?: () => 
           onToggle={() => setChartOpen((open) => !open)}
           label="Module reference"
         />
+        <p className="text-[11px] font-mono text-[var(--workspace-muted)] px-1">
+          Source: hide-module · src/app/adminModuleReference.ts &amp; src/app/moduleHiderIds.ts
+        </p>
         <div id="module-chart-body" hidden={!chartOpen}>
           <ModuleReferenceScreen />
         </div>
@@ -142,8 +147,27 @@ export function HideModuleHelperPage({ onBackToAdmin }: { onBackToAdmin?: () => 
           onToggle={() => setSwitchOpen((open) => !open)}
           label="The switch"
         />
+        <p className="text-[11px] font-mono text-[var(--workspace-muted)] px-1">
+          Source: hide-module · src/app/moduleHiderIds.ts (MODULE_STATUS)
+        </p>
         <div id="module-maintenance-body" hidden={!switchOpen}>
           <ModuleMaintenanceSection />
+        </div>
+      </section>
+
+      <section className="space-y-3" aria-labelledby="ui-item-switches-title">
+        <SectionHeading
+          id="ui-item-switches-title"
+          bodyId="ui-item-switches-body"
+          open={itemsOpen}
+          onToggle={() => setItemsOpen((open) => !open)}
+          label="UI item switches"
+        />
+        <p className="text-[11px] font-mono text-[var(--workspace-muted)] px-1">
+          Source: src/app/uiItemSwitches.ts (UI_ITEM_SWITCHES)
+        </p>
+        <div id="ui-item-switches-body" hidden={!itemsOpen}>
+          <UiItemSwitchesSection />
         </div>
       </section>
     </section>
