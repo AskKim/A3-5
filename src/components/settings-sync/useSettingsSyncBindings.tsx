@@ -275,7 +275,6 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   >(undefined);
   // Code drafts are kept as typed so a single character is visible while it is being entered; the
   // settings update normalises (upper-case, 2–3 alphanumerics) when the field is left.
-  const [speciesCodeDrafts, setSpeciesCodeDrafts] = useState<Record<string, string>>({});
   const [googleEvents, setGoogleEvents] = useState<GoogleCalendarEventSummary[]>([]);
   const [googleEventsBusy, setGoogleEventsBusy] = useState(false);
   const [googleEventsError, setGoogleEventsError] = useState<string | null>(null);
@@ -790,8 +789,6 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     openCalendarImport,
     startSampleCalendarImport,
     setCalendarImportOpen,
-    speciesCodeDrafts,
-    setSpeciesCodeDrafts,
     googleEvents,
     setGoogleEvents,
     googleEventsBusy,
