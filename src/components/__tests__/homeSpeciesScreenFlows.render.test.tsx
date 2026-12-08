@@ -339,6 +339,16 @@ describe('HomeSpeciesScreen — agenda', () => {
     );
   });
 
+  it('takes the agenda calendar export off home with the ics-calendar module', () => {
+    HIDDEN_MODULES.add('ics-calendar');
+    renderHome();
+    fireEvent.click(screen.getByRole('button', { name: /Workspace Agenda/ }));
+
+    expect(screen.queryByRole('button', { name: /Export Agenda \.ICS/ })).toBeNull();
+    // The agenda itself is task data, not the export module, so it stays readable.
+    expect(screen.getByRole('button', { name: 'Complete task Feed the herd' })).toBeTruthy();
+  });
+
   it('completes a chore from the agenda and opens the species it belongs to', () => {
     const { handlers } = renderHome();
     fireEvent.click(screen.getByRole('button', { name: /Workspace Agenda/ }));

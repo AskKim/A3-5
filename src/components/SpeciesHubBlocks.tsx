@@ -647,7 +647,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                 task={t}
                                 displayTitle={displayTitle}
                                 onExport={
-                                  t.dueDateIso && onExportTaskToCalendar
+                                  t.dueDateIso && isAppRouteEnabled('ics-calendar')
                                     ? () => onExportTaskToCalendar(t)
                                     : undefined
                                 }

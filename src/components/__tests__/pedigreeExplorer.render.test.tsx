@@ -27,6 +27,18 @@ vi.mock('../FounderAndHeritabilityPanel', () => ({
   ),
 }));
 
+/** Module ids this file switches off; the real predicate decides every other id. */
+const { HIDDEN_MODULES } = vi.hoisted(() => ({ HIDDEN_MODULES: new Set<string>() }));
+
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      HIDDEN_MODULES.has(id) ? false : actual.isModuleEnabled(config, id),
+  };
+});
+
 const snapshot = makeCompactSampleSnapshot();
 const speciesProfile = snapshot.speciesProfiles[0];
 const templates = snapshot.animals.filter((animal) => animal.species === speciesProfile.name);
@@ -112,6 +124,7 @@ function renderPedigree(options?: {
 
 afterEach(() => {
   cleanup();
+  HIDDEN_MODULES.clear();
   vi.clearAllMocks();
 });
 
@@ -283,6 +296,15 @@ describe('PedigreeScreen exports and empty state', () => {
     expect(
       await screen.findByRole('dialog', { name: `Shareable Pedigree Card — ${kit.name}` })
     ).toBeTruthy();
+  });
+
+  it('takes the share card away with the pedigree-cards module', () => {
+    HIDDEN_MODULES.add('pedigree-cards');
+    renderPedigree();
+
+    expect(screen.queryByRole('button', { name: 'Share Card' })).toBeNull();
+    // The formal certificate is a different module and stays.
+    expect(screen.getByRole('button', { name: 'Export .HTM / Print PDF' })).toBeTruthy();
   });
 
   it('opens the blank template preview and re-picks its generation count', async () => {

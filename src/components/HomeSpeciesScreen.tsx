@@ -482,7 +482,7 @@ export function HomeSpeciesScreen({
             </button>
 
             <div className="flex flex-wrap items-center gap-2">
-              {onExportTasksToCalendar && (
+              {onExportTasksToCalendar && isAppRouteEnabled('ics-calendar') && (
                 <button
                   type="button"
                   disabled={agenda.exportableTasks.length === 0}
