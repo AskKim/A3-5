@@ -38,6 +38,11 @@ import { SpeciesStandardsSection } from './settings-sync/SpeciesStandardsSection
 import { StorageMemorySection } from './settings-sync/StorageMemorySection';
 import { AppearanceSection } from './settings-sync/AppearanceSection';
 import { CalendarSection } from './settings-sync/CalendarSection';
+import {
+  normalizeCalendarImportSettings,
+  speciesClaimingCode,
+  withSpeciesCalendarCode,
+} from '../domain/calendarImportSettings';
 import { BackupInstallShortcutsSection } from './settings-sync/BackupInstallShortcutsSection';
 
 
@@ -48,8 +53,6 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
     setGoogleTokenDraft,
     calendarImportOpen,
     setCalendarImportOpen,
-    speciesCodeDrafts,
-    setSpeciesCodeDrafts,
     googleEvents,
     setGoogleEvents,
     googleEventsBusy,
@@ -318,6 +321,25 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
           onSave={onSaveSpecies}
           onDelete={onDeleteSpecies}
           onDownloadTimestampedBackup={onDownloadTimestampedSpeciesBackup}
+          calendarCodeOwner={(code, speciesName) =>
+            speciesClaimingCode(
+              normalizeCalendarImportSettings(snapshot.settings.calendarImport),
+              code,
+              speciesName
+            )
+          }
+          onSaveCalendarCode={(speciesName, code) =>
+            onUpdateSettings(
+              {
+                calendarImport: withSpeciesCalendarCode(
+                  snapshot.settings.calendarImport,
+                  speciesName,
+                  code
+                ),
+              },
+              { silent: true }
+            )
+          }
           onClose={() => setShowCustomSpeciesModal(false)}
         />
       )}

@@ -87,7 +87,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `AnimalPhotoGallery.tsx` | The profile photo gallery with downscaling and full-size viewing. |
 | `SearchableParentPicker.tsx` | Searchable parent selection, including archived animals on request. |
 | `CarrierTraitCombobox.tsx` | Type-ahead multi-select for suspected/confirmed carrier traits. |
-| `SpeciesEditorModal.tsx` | A species' biological schedule (gestation, milestones) and master task list. |
+| `SpeciesEditorModal.tsx` | A species' biological schedule (gestation, milestones), master task list, and — when the host supplies the settings writer — its 2–3 character calendar-import code, saved with the species through the shared `calendarImport` settings. |
 | `SpeciesMigrationModal.tsx` | Move animals and linked records to another species. |
 | `ArchivedHerdsModal.tsx` | Retired herds packed into archive files, with restore. |
 
