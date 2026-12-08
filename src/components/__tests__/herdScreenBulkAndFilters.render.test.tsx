@@ -671,7 +671,7 @@ describe('HerdScreen carrier and genotype surfaces', () => {
     });
     renderHerd({ animals: [typed, cedar], selectedAnimalId: 'a-typed' });
 
-    expect(screen.getByText('Genetics, Carrier Disclosures & Allele Inference')).toBeTruthy();
+    expect(screen.queryByText('Genetics, Carrier Disclosures & Allele Inference')).toBeNull();
     expect(screen.queryByText('No loci entered yet')).toBeNull();
   });
 });

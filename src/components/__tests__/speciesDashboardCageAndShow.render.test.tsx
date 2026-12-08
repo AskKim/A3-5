@@ -716,8 +716,8 @@ describe('SpeciesDashboardScreen non-testing clear and facility board', () => {
     });
     expect(board.textContent).toContain('Cage A');
     expect(
-      within(board).getByRole('button', { name: 'Print All QR Cards' })
-    ).toBeTruthy();
+      within(board).queryByRole('button', { name: 'Print All QR Cards' })
+    ).toBeNull();
 
     fireEvent.click(
       within(board).getByRole('button', { name: 'Close full-screen facility board' })
@@ -729,22 +729,9 @@ describe('SpeciesDashboardScreen non-testing clear and facility board', () => {
     ).toBeNull();
   });
 
-  it('previews QR cage cards for every housed animal and closes the preview', async () => {
+  it('hides QR cage cards button when qr-codes module is hidden', () => {
     renderHub({ activeData: housedData(), settings: cagesFirstSettings });
 
-    fireEvent.click(screen.getByRole('button', { name: 'QR Cards' }));
-    const previewTitle = `QR Cage Cards — ${species.name} Facility (2)`;
-    const preview = await screen.findByRole('dialog', { name: previewTitle }, { timeout: 5000 });
-    expect(preview.textContent).toContain(
-      'Scanning any printed QR code with a phone camera opens that animal'
-    );
-    // The QR preview opens on the QR sheet it owns, not on a cage-cards layout the picker hides.
-    expect(
-      within(preview).getByRole('button', { name: 'QR Cards (8-Up)' }).getAttribute('aria-pressed')
-    ).toBe('true');
-    expect(within(preview).queryByRole('button', { name: 'Cage Cards (8-Up)' })).toBeNull();
-
-    fireEvent.click(within(preview).getAllByRole('button', { name: 'Close preview' })[0]);
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: previewTitle })).toBeNull());
+    expect(screen.queryByRole('button', { name: 'QR Cards' })).toBeNull();
   });
 });

@@ -152,10 +152,10 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   judge: 'hidden',
   genetics: 'hidden',
   tasks: 'active',
-  shows: 'active',
+  shows: 'hidden',
   healthReference: 'hidden',
   binder: 'hidden',
-  'qr-codes': 'active',
+  'qr-codes': 'hidden',
   'youth-4h-books': 'hidden',
   'youth-ffa-books': 'hidden',
 });

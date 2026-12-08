@@ -97,7 +97,7 @@ in one place where the owner can read it.
 | Question | File |
 | --- | --- |
 | How hiding works, all five mechanisms | [`agent/HIDE_MODULE.md`](./agent/HIDE_MODULE.md) |
-| The V3 hide work itself | [`plans/handoff-gemini-v3-essentials-hide.yaml`](./plans/handoff-gemini-v3-essentials-hide.yaml) |
+| The V3 hide work itself | Completed in `handoff-gemini-v3-essentials-hide` (plan deleted after landing) |
 | Module ids and their status word | `src/app/moduleHiderIds.ts` |
 | Why shared code stays, with the files that keep it | `src/app/moduleSharedCode.ts` |
 | The current release scope | [`ALPHA_TO_BETA_SPEC.md`](./ALPHA_TO_BETA_SPEC.md), [`../ROADMAP.md`](../ROADMAP.md) |

@@ -185,6 +185,14 @@ describe('hidden module stubs', () => {
       'HealthReferenceModal',
       'BinderOptionsPanel',
       'HubSyncPanel',
+      'CoatExplorerSandbox',
+      'PairingComparisonMatrix',
+      'GeneticsBreakdownSection',
+      'FounderAndHeritabilityPanel',
+      'AnimalEditorGeneticsSection',
+      'ColorGeneticsNotice',
+      'HerdCarrierFilter',
+      'ColoredGenotypeDisplay',
     ]);
   });
 });

@@ -115,7 +115,7 @@ describe('BreedingScreen', () => {
       />
     );
     expect(screen.getByText(/Pairing & Cage-Side Logger/)).toBeTruthy();
-    expect(screen.getByText(/Projected Kinship/)).toBeTruthy();
+    expect(screen.queryByText(/Projected Kinship/)).toBeNull();
   });
 });
 

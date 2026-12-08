@@ -172,6 +172,7 @@ describe('FacilityPenBoard — filters and grouping', () => {
   });
 
   it('prints every occupied animal from the board header and one section at a time', () => {
+    FORCED_MODULES.add('qr-codes');
     const { props } = renderBoard();
     fireEvent.click(screen.getByRole('button', { name: /Print All QR Cards/ }));
     expect(props.onPrintCageCardsForAnimals).toHaveBeenCalledWith(
@@ -224,6 +225,7 @@ describe('FacilityPenBoard — filters and grouping', () => {
   });
 
   it('drops the plain card buttons with cage-cards and keeps the QR ones', () => {
+    FORCED_MODULES.add('qr-codes');
     renderBoard();
     expect(screen.queryByRole('button', { name: /Print All Cage Cards/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /Print Row Cards/ })).toBeNull();

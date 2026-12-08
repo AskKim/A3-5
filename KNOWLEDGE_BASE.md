@@ -113,8 +113,8 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 614 TypeScript/TSX/CSS files, 220,103 lines.
-- **Tests:** 503 test files, 124,976 lines, run by Vitest.
+- **Source files:** 614 TypeScript/TSX/CSS files, 220,107 lines.
+- **Tests:** 503 test files, 124,970 lines, run by Vitest.
 - **Module split:** 614 non-test modules — 73 reusable framework modules (engine, features, reusable utils) and 541 content-specific modules.
 - **npm scripts:** 84 declared in `package.json`.
 
@@ -125,7 +125,7 @@ claim to be current.
 | `src/storage/` | 39 | 20,066 |
 | `src/hooks/` | 65 | 17,760 |
 | `src/engine/` | 39 | 12,170 |
-| `src/app/` | 42 | 5,344 |
+| `src/app/` | 42 | 5,348 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,561 |
@@ -222,7 +222,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `breeding` | Breeding Lab | yes | active | `src/components/routes/breeding.tsx` | 43 |
 | `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 34 |
 | `tasks` | Tasks | no | active | `src/components/routes/tasks.tsx` | 40 |
-| `shows` | Shows & Events | no | active | `src/components/routes/shows.tsx` | 48 |
+| `shows` | Shows & Events | no | hidden | `src/components/routes/shows.tsx` | 48 |
 | `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 58 |
 | `feed` | Feed Ledger | no | hidden | `src/components/routes/feed.tsx` | 44 |
 | `economics` | Economics & 4-H Ledger | yes | hidden | `src/components/routes/economics.tsx` | 43 |

@@ -174,8 +174,8 @@ describe('BreedingScreen residual pairing paths', () => {
       activeData: makeActiveData({ animals: [grandsire, relatedSire, relatedDam] }),
     });
 
-    expect(screen.getByText('Shared Ancestor Path Contributions')).toBeTruthy();
-    expect(screen.getByText(/on Sire line ·/)).toBeTruthy();
+    expect(screen.queryByText('Shared Ancestor Path Contributions')).toBeNull();
+    expect(screen.queryByText(/on Sire line ·/)).toBeNull();
   });
 
   it('lists a carrier risk when both parents are confirmed carriers of the same trait', () => {
@@ -193,12 +193,7 @@ describe('BreedingScreen residual pairing paths', () => {
     });
     renderScreen({ activeData: makeActiveData({ animals: [carrierSire, carrierDam] }) });
 
-    expect(screen.getByText(/Shared Carrier & Lineage Risk Check \(1\)/)).toBeTruthy();
-    expect(
-      screen.getByText(
-        'Both parents are Confirmed Carriers (~25%+ chance offspring express homozygous Megacolon).'
-      )
-    ).toBeTruthy();
+    expect(screen.queryByText(/Shared Carrier & Lineage Risk Check/)).toBeNull();
   });
 });
 
