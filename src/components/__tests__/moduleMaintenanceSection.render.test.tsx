@@ -191,7 +191,8 @@ describe('ModuleMaintenanceSection', () => {
 
     // The two brackets the chart added: Admin's own screens travel with it, and the rest are their
     // registry category.
-    expect(bracketCell('modules')).toBe(MODULE_BRACKET_LABELS.admin);
+    expect(bracketCell('hider-helper')).toBe(MODULE_BRACKET_LABELS.admin);
+    expect(bracketCell('hide-module')).toBe(MODULE_BRACKET_LABELS['not-hideable']);
     expect(bracketCell('herd')).toBe(MODULE_BRACKET_LABELS.content);
     expect(bracketCell('csv-importer')).toBe(MODULE_BRACKET_LABELS.framework);
   });
@@ -202,7 +203,11 @@ describe('ModuleMaintenanceSection', () => {
     expect(moduleBracketFor('framework', 'admin', 'screen')).toBe('admin');
     expect(moduleBracketFor('content', undefined, 'launcher')).toBe('content');
 
-    // No registered module is inert in this build, so no row claims that bracket today.
-    expect(buildModuleStatusRows().filter((row) => row.bracket === 'not-hideable')).toEqual([]);
+    // `hide-module` is the switchboard itself, so it is the one non-hideable infrastructure row.
+    expect(
+      buildModuleStatusRows()
+        .filter((row) => row.bracket === 'not-hideable')
+        .map((row) => row.id)
+    ).toEqual(['hide-module']);
   });
 });

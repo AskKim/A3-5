@@ -30,7 +30,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `routes/judge.tsx` | The Judge's Notebook route: show schedule, bids and expenses. |
 | `routes/tasks.tsx` | The Tasks route: the species chore list with add, tick-off and delete. |
 | `routes/memo.tsx` | The Species Memo route: free-form per-species notes. |
-| `routes/modules.tsx` | The Module Reference route: the generated module inventory. |
+| `routes/hider-helper.tsx` | The Hide Module Helper route: the module reference chart and live switch list. |
 | `routes/pedigree.tsx` | The Pedigree Explorer route: the 3-6 generation ancestry tree. |
 | `routes/prompts.tsx` | The Prompts Directory route, reached from Admin. |
 | `routes/reports.tsx` | The Reports route: printable rosters and inventory summaries. |

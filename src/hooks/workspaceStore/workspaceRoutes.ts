@@ -35,7 +35,7 @@ export type WorkspaceRoute =
   | 'prompts'
   | 'suggestions'
   | 'admin'
-  | 'modules'
+  | 'hider-helper'
   | 'workflows';
 
 /** Routes outside a species: no species records are selected while one of these is showing. */
@@ -47,7 +47,7 @@ export const NON_SPECIES_ROUTES = new Set<WorkspaceRoute>([
   'prompts',
   'suggestions',
   'admin',
-  'modules',
+  'hider-helper',
   'workflows',
 ]);
 
@@ -77,7 +77,7 @@ export const ROUTE_TITLES: Readonly<Record<WorkspaceRoute, string>> = {
   prompts: 'Prompts Directory',
   suggestions: 'Suggestions Backlog',
   admin: 'Admin',
-  modules: 'Hide Module Helper',
+  'hider-helper': 'Hide Module Helper',
   workflows: 'Workflows',
 };
 

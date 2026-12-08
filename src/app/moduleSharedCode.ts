@@ -91,11 +91,6 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
         'FFA books are a slice of the economics ledger, not a file: the tab, the cards, the create/edit modal and the completion report are drawn by the economics screen, which owns the one switch that leaves with its own route.',
       keptBy: ['src/components/EconomicsLedgerScreen.tsx', 'src/domain/economicsLedger.ts'],
     },
-    herdboss: {
-      reason:
-        'The HerdBoss reader is one branch of the shared importer panel and the off-thread import worker, beside csv-importer and evans-importer.',
-      keptBy: ['src/components/ExternalImporterPanel.tsx', 'src/storage/offThreadWorkerClient.ts'],
-    },
     'csv-importer': {
       reason:
         'The spreadsheet/JSON reader is one branch of the shared importer panel and the off-thread import worker, beside herdboss and evans-importer.',
@@ -130,5 +125,10 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
       reason:
         'Every export format is one descriptor in the shared exporters registry rendered by the hub’s exporter section.',
       keptBy: ['src/domain/exporters/registry.ts', 'src/components/importExport/ExportersSection.tsx'],
+    },
+    'hide-module': {
+      reason:
+        'The Module Hider itself (MODULE_STATUS, runtime route filter, Vite omission plugins, and changelog sync) is permanent boot and build infrastructure; it stays active so it can keep admin and other hidden modules turned off.',
+      keptBy: ['src/App.tsx', 'src/components/routes/index.tsx', 'vite.config.ts'],
     },
   });
