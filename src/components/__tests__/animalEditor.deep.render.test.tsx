@@ -226,17 +226,11 @@ describe('AnimalEditorModal listing and identity', () => {
 });
 
 describe('AnimalEditorModal genetics warnings', () => {
-  it('names a genotype token that matches no locus and clears the warning once it is fixed', () => {
+  it('hides the genetics and carrier entry section when the genetics module is hidden', () => {
     renderEditor({ animal: kit });
-    const genotypeInput = screen.getByLabelText(/Coat Color Genotype Loci/);
-    expect(screen.queryByText(/Not matched to a Rabbit locus/)).toBeNull();
-
-    fireEvent.change(genotypeInput, { target: { value: 'Bb Qq En/en' } });
-    expect(screen.getByText(/Not matched to a Rabbit locus/)).toBeTruthy();
-    expect(screen.getByText('Qq')).toBeTruthy();
-
-    fireEvent.change(genotypeInput, { target: { value: 'Bb Enen' } });
-    expect(screen.queryByText(/Not matched to a Rabbit locus/)).toBeNull();
+    expect(screen.queryByLabelText(/Coat Color Genotype Loci/)).toBeNull();
+    expect(screen.queryByText(/Interactive Locus Builder/i)).toBeNull();
+    expect(screen.queryByText(/Carrier Disclosures/i)).toBeNull();
   });
 });
 
