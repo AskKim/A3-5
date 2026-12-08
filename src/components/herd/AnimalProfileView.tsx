@@ -55,6 +55,7 @@ import type { HerdScreenStore } from '../herdScreenStoreProps';
 import { AnimalPhotoGallery } from '../AnimalPhotoGallery';
 import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
 import { ColoredGenotypeDisplay } from '../ColoredGenotypeDisplay';
+import { ModuleOwned } from '../ModuleOwned';
 import { HerdCareJournal } from './HerdCareJournal';
 import { HerdLegLightbox } from './HerdLegLightbox';
 import { HerdBatchPrintPreview } from './HerdBatchPrintPreview';
@@ -1000,6 +1001,7 @@ export function AnimalProfileView({
       )}
 
     {/* Coat Color Genotype, Carrier Disclosures & Allele Inference Panel */}
+    <ModuleOwned moduleId="genetics" label="Animal Genetics & Carrier Disclosures">
     {(activeAnimal.genotypeRaw ||
       activeAnimal.genotype.length > 0 ||
       speciesGeneticsSpec ||
@@ -1160,6 +1162,7 @@ export function AnimalProfileView({
         )}
       </div>
     )}
+    </ModuleOwned>
 
     {/* Weight Sparkline & Cage-Side Care / Show Leg Journal */}
     <HerdCareJournal
