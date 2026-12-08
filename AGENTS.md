@@ -113,7 +113,7 @@ consequences.
   the tool already acknowledged.
 - **Moved detail:** baseline builds in a worktree (never `git stash -u`), re-recording a chunk budget a merge raised, incremental-doc and generator commands, and skill publishing (never re-publish the account skill in ordinary work) live in [`docs/agent/RULE_DETAILS.md`](docs/agent/RULE_DETAILS.md).
 - **Batch:** one response for independent tool calls, one command for several checks.
-- **Decision ledger (`docs/decisions/decisions.json`):** a settled cross-cutting choice is one `soft`/`rule`/`gated` row there, gated by `npm run verify:decisions`; routine steps and fixes are never logged, and prompt guardrails are the same ledger's `gated` rows. Row shape, ids and the gate rules: [`docs/AGENT_RULES_GENERATED_FILES.md`](docs/AGENT_RULES_GENERATED_FILES.md).
+- **Decision ledger:** the §1 triage row is one `soft`/`rule`/`gated` row in `docs/decisions/decisions.json`, prompt guardrails included; row shape, ids and the gate rules: [`docs/AGENT_RULES_GENERATED_FILES.md`](docs/AGENT_RULES_GENERATED_FILES.md).
 
 ---
 
@@ -200,7 +200,7 @@ answer is never mistaken for a finished job.
   exists only for a mid-block look and says so in its output. `plans:claim` refuses a claim from a
   stale tree; a block with red gates is fixed or reverted, never landed to be fixed later.
 - **Check and clean up the landing:** `git fetch origin main` and confirm the run's SHA is in `origin/main` before reporting it; delete a branch pushed only to land once its commits are on `main`, stop the dev server you started, remove `/tmp` scratch, and never delete a branch whose commits are not on `main` or that is live/release. Detail: [`docs/agent/RULE_DETAILS.md`](docs/agent/RULE_DETAILS.md).
-- **Omit it only where the other status lines are omitted** (§7, §0). On a read-only Q&A round the opener block and this line are both dropped: answer and stop.
+- **Omitted with the rest of the block** (§7, §0): answer and stop.
 
 ---
 
