@@ -325,6 +325,10 @@ export const MODULE_MOUNTED_PANELS: Readonly<
       modulePath: 'src/components/animalEditor/AnimalEditorGeneticsSection',
       exportName: 'AnimalEditorGeneticsSection',
     },
+    {
+      modulePath: 'src/components/ColorGeneticsNotice',
+      exportName: 'ColorGeneticsNotice',
+    },
   ],
 });
 

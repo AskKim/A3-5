@@ -6,7 +6,9 @@
  * PART 2 — FOR AI / DEVELOPERS: A `Pick` of `PrintPreviewBindings` over the modal's untouched notice markup, guards included, so the render order is unchanged.
  */
 import { AlertCircle, Download, Loader2, Share2, ShieldAlert, X } from 'lucide-react';
+import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
+import { ModuleOwned } from '../ModuleOwned';
 import type { PrintPreviewBindings } from './printPreviewTypes';
 
 export type PreviewNoticesProps = Pick<
@@ -52,14 +54,19 @@ export function PreviewNotices(props: PreviewNoticesProps) {
         )}
 
         {(headerNotice ||
-          pedigreePrintOptions?.showGenotypes ||
-          binderPrintOptions ||
-          batchPrintOptions?.showGenotypes) && (
+          (isModulePanelOn('genetics') &&
+            (pedigreePrintOptions?.showGenotypes ||
+              binderPrintOptions ||
+              batchPrintOptions?.showGenotypes))) && (
           <div className="px-3 sm:px-5 py-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/60 flex flex-wrap items-center gap-2">
             {headerNotice}
             {(pedigreePrintOptions?.showGenotypes ||
               binderPrintOptions ||
-              batchPrintOptions?.showGenotypes) && <ColorGeneticsNotice compact />}
+              batchPrintOptions?.showGenotypes) && (
+              <ModuleOwned moduleId="genetics" label="Coat Genetics Notice">
+                <ColorGeneticsNotice compact />
+              </ModuleOwned>
+            )}
           </div>
         )}
 
