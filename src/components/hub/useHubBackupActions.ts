@@ -20,7 +20,8 @@ import {
 } from '../../domain/encryptedExport';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { MAX_JSON_BACKUP_BYTES, MAX_SQLITE_DB_BYTES, MAX_ZIP_ARCHIVE_BYTES, validateUploadFileSize } from '../../domain/inputSanitization';
-import { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
+import { AnimalPhoto, WorkspaceSnapshot, todayDateIso } from '../../domain/models';
+import { buildCleanCsvExportFileName, exportAnimalsCsv } from '../../domain/csvExport';
 import {
   exportWorkspaceBackupJson,
   formatTimestampedBackupSlug,
@@ -54,6 +55,8 @@ export interface useHubBackupActionsParams {
   backupExportPassphrase: string;
   encryptBackupExport: boolean;
   heavyZipGate: HeavyZipExportGate;
+  /** False when the binder module is switched off, so no archive claims a binder it did not write. */
+  includeBinders: boolean;
   pendingRestoreInspection: { inspection: PreRestoreArchiveInspection; mode: "merge" | "replace"; jsonText?: string | undefined; archiveBytes?: Uint8Array<ArrayBufferLike> | undefined; sqliteBytes?: Uint8Array<ArrayBufferLike> | undefined; } | null;
   pendingRestorePassphrasePrompt: { fileName: string; sourceFormat: "json" | "zip"; mode: "merge" | "replace"; envelope: EncryptedPayloadEnvelope; passphrase: string; error: string | null; } | null;
   restoreCommitLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => Promise<T> | T) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
@@ -66,7 +69,7 @@ export interface useHubBackupActionsParams {
   setPendingRestoreInspection: Dispatch<SetStateAction<{ inspection: PreRestoreArchiveInspection; mode: "merge" | "replace"; jsonText?: string | undefined; archiveBytes?: Uint8Array<ArrayBufferLike> | undefined; sqliteBytes?: Uint8Array<ArrayBufferLike> | undefined; } | null>>;
   setPendingRestorePassphrasePrompt: Dispatch<SetStateAction<{ fileName: string; sourceFormat: "json" | "zip"; mode: "merge" | "replace"; envelope: EncryptedPayloadEnvelope; passphrase: string; error: string | null; } | null>>;
   setRestoreInspectBusy: Dispatch<SetStateAction<boolean>>;
-  setZipExportBusy: Dispatch<SetStateAction<"complete" | "json" | "json-light" | "photos" | null>>;
+  setZipExportBusy: Dispatch<SetStateAction<"complete" | "json" | "json-light" | "photos" | "csv" | null>>;
   sqliteExportLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => Promise<T> | T) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
   onHydrateSnapshotForExport?: ( targetSnapshot?: WorkspaceSnapshot, filterSpecies?: string ) => Promise<WorkspaceSnapshot>;
   onInspectSqliteRestoreBytes?: ( bytes: Uint8Array, fileName?: string ) => Promise<PreRestoreArchiveInspection>;
@@ -96,6 +99,7 @@ export function useHubBackupActions({
   backupExportPassphrase,
   encryptBackupExport,
   heavyZipGate,
+  includeBinders,
   pendingRestoreInspection,
   pendingRestorePassphrasePrompt,
   restoreCommitLock,
@@ -267,7 +271,9 @@ export function useHubBackupActions({
         const stampSlug = formatTimestampedBackupSlug();
         const baseFilename = `pedigree-archive-${stampSlug}.zip`;
         if (encryptBackupExport) {
-          const archive = await buildCompleteBackupZipOffThread(exportSnapshot);
+          const archive = await buildCompleteBackupZipOffThread(exportSnapshot, undefined, {
+            includeBinders,
+          });
           const env = await encryptBytesWithPassphrase(archive.bytes, backupExportPassphrase, {
             payloadKind: 'zip_archive',
             originalFileName: baseFilename,
@@ -280,7 +286,11 @@ export function useHubBackupActions({
             `Saved encrypted ${filename} (${archive.animalCount} animals · ${archive.photoCount} photo files · ${archive.binderCount} Binder .HTM file${archive.binderCount === 1 ? '' : 's'} · ${formatByteSizePure(finalBytes.byteLength)}${skippedPhotoNote(archive.skippedPhotoCount)}).`
           );
         } else {
-          const archive = await buildCompleteBackupZipToOpfsTmpOffThread(exportSnapshot);
+          const archive = await buildCompleteBackupZipToOpfsTmpOffThread(
+            exportSnapshot,
+            undefined,
+            { includeBinders }
+          );
           await downloadTempOpfsExport(baseFilename, archive, 'application/zip');
           void recordBackupExport('zip', baseFilename);
           setBackupFeedback(
@@ -617,10 +627,47 @@ export function useHubBackupActions({
     }
   };
 
+  // The herd roster as a spreadsheet. It is an export, not a restore point, so it deliberately does
+  // not record a backup export: a CSV-only week must not make the backup reminder look satisfied.
+  const handleDownloadRecordsCsv = async () => {
+    setBackupError(null);
+    try {
+      setZipExportBusy('csv');
+      // The CSV only writes labels and photo file names, so it reads the light snapshot: hydrating
+      // full-resolution photos for a spreadsheet is exactly the memory spike this export avoids.
+      const exportSnapshot = snapshot;
+      const filename = buildCleanCsvExportFileName(
+        exportSnapshot.settings.workspaceName,
+        undefined,
+        todayDateIso()
+      );
+      await downloadTextFile(
+        filename,
+        exportAnimalsCsv(
+          exportSnapshot.animals,
+          exportSnapshot.speciesProfiles,
+          exportSnapshot.settings,
+          undefined,
+          exportSnapshot.animalPhotos ?? []
+        ),
+        'text/csv;charset=utf-8'
+      );
+      setBackupFeedback(
+        `Downloaded ${filename} — ${exportSnapshot.animals.length} animal row(s) as a spreadsheet. A CSV opens in any spreadsheet app but cannot restore the workspace; keep a .JSON or .ZIP backup for that.`
+      );
+    } catch (err: unknown) {
+      // Surfaced to user via setBackupError.
+      setBackupError(err instanceof Error ? err.message : 'Could not prepare records CSV.');
+    } finally {
+      setZipExportBusy(null);
+    }
+  };
+
   // A file opened with the installed PWA (`file_handlers`) or handed over by the Android shell never
   // touches a file input, so it enters through the same inspection/restore path the buttons use.
 
   return {
+    handleDownloadRecordsCsv,
     handleDownloadTimestampedFullBackup,
     handleDownloadDatabaseOnlyBackup,
     handleDownloadCompleteZip,

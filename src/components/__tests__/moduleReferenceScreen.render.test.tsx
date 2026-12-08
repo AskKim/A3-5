@@ -18,11 +18,30 @@ import {
   MODULE_EVIDENCE_LABELS,
   MODULE_HIDE_EFFECT_LABELS,
 } from '../../app/adminModuleReference';
+import { MODULE_TALKS_TO } from '../../app/moduleCrosstalk';
 
 afterEach(cleanup);
 
 function renderReference() {
   render(<ModuleReferenceScreen />);
+}
+
+/**
+ * The `<tr>` whose row header is exactly `id`. Scoped this way because an id also appears as a
+ * neighbour chip on other rows now that the chart has a Talks-to column.
+ */
+function queryRow(table: HTMLElement, id: string): HTMLElement | undefined {
+  // The row header carries the human title above the mono id, so match the id element, not the text.
+  const header = within(table)
+    .getAllByRole('rowheader')
+    .find((cell) => cell.querySelector('.font-mono')?.textContent === id);
+  return header?.closest('tr') ?? undefined;
+}
+
+function rowFor(table: HTMLElement, id: string): HTMLElement {
+  const row = queryRow(table, id);
+  expect(row, `no row for ${id}`).toBeTruthy();
+  return row as HTMLElement;
 }
 
 describe('ModuleReferenceScreen', () => {
@@ -33,7 +52,7 @@ describe('ModuleReferenceScreen', () => {
     expect(screen.getByText(/How hiding works/)).toBeTruthy();
   });
 
-  it('charts every registered module across the four groups, with its id visible', () => {
+  it('charts every registered module across its groups, with its id visible', () => {
     renderReference();
 
     const frameworkTable = screen.getByRole('table', {
@@ -45,27 +64,27 @@ describe('ModuleReferenceScreen', () => {
     const contentTable = screen.getByRole('table', {
       name: /Content modules: screens and feature packs/i,
     });
-    const notHideableTable = screen.getByRole('table', {
-      name: /Not hideable: modules whose switch changes nothing/i,
-    });
 
     const rowCount = (table: HTMLElement) => within(table).getAllByRole('rowheader').length;
 
+    // No module's switch is inert any more, so there is no not-hideable group to draw.
     expect(
-      rowCount(frameworkTable) +
-        rowCount(adminTable) +
-        rowCount(contentTable) +
-        rowCount(notHideableTable)
-    ).toBe(APP_MODULES.length);
-    expect(within(frameworkTable).getByText('csv-importer')).toBeTruthy();
+      screen.queryByRole('table', {
+        name: /Not hideable: modules whose switch changes nothing/i,
+      })
+    ).toBeNull();
+
+    expect(rowCount(frameworkTable) + rowCount(adminTable) + rowCount(contentTable)).toBe(
+      APP_MODULES.length
+    );
+    expect(rowFor(frameworkTable, 'csv-importer')).toBeTruthy();
     // Admin's own screens are charted under the framework table, not inside it.
-    expect(within(adminTable).getByText('modules')).toBeTruthy();
-    expect(within(adminTable).getByText('prompts')).toBeTruthy();
-    expect(within(frameworkTable).queryByText('modules')).toBeNull();
-    expect(within(contentTable).getByText('herd')).toBeTruthy();
-    // A module whose switch reads nowhere is not offered as if it were switchable.
-    expect(within(notHideableTable).getByText('genetics')).toBeTruthy();
-    expect(within(contentTable).queryByText('genetics')).toBeNull();
+    expect(rowFor(adminTable, 'modules')).toBeTruthy();
+    expect(rowFor(adminTable, 'prompts')).toBeTruthy();
+    expect(queryRow(frameworkTable, 'modules')).toBeUndefined();
+    expect(rowFor(contentTable, 'herd')).toBeTruthy();
+    // Genetics has a screen of its own now, so it is charted with the switchable content modules.
+    expect(rowFor(contentTable, 'genetics')).toBeTruthy();
   });
 
   it('names who checked a module outside its suite, AI and person side by side', () => {
@@ -74,9 +93,7 @@ describe('ModuleReferenceScreen', () => {
     const contentTable = screen.getByRole('table', {
       name: /Content modules: screens and feature packs/i,
     });
-    const pedigreeRow = within(contentTable).getByText('pedigree').closest('tr');
-    expect(pedigreeRow).toBeTruthy();
-    const row = within(pedigreeRow as HTMLElement);
+    const row = within(rowFor(contentTable, 'pedigree'));
 
     expect(row.getByText(MODULE_CHECK_LABELS.ai)).toBeTruthy();
     expect(row.getByText(/Codebuff/)).toBeTruthy();
@@ -89,9 +106,7 @@ describe('ModuleReferenceScreen', () => {
     const adminTable = screen.getByRole('table', {
       name: /Travels with Admin: framework modules that leave when Admin does/i,
     });
-    const adminRow = within(adminTable).getByText('modules').closest('tr');
-    expect(adminRow).toBeTruthy();
-    const row = within(adminRow as HTMLElement);
+    const row = within(rowFor(adminTable, 'modules'));
 
     // Read from the table, not from the copy: the badge labels are the chart's own vocabulary.
     expect(row.getByText(MODULE_HIDE_EFFECT_LABELS.screen)).toBeTruthy();
@@ -151,5 +166,37 @@ describe('ModuleReferenceScreen', () => {
     expect(scrollIntoView.mock.instances[1]).toBe(document.getElementById(contentId as string));
 
     delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  });
+
+  it('maps every registered module and only registered neighbours', () => {
+    const registered = new Set<string>(APP_MODULES.map((module) => module.id));
+
+    for (const id of [...FRAMEWORK_MODULE_IDS, ...CONTENT_MODULE_IDS]) {
+      const neighbours = MODULE_TALKS_TO[id];
+      expect(neighbours, `${id} has no talks-to row`).toBeDefined();
+      expect(neighbours).not.toContain(id);
+      for (const neighbour of neighbours) {
+        expect(registered.has(neighbour), `${id} names an unregistered ${neighbour}`).toBe(true);
+      }
+    }
+
+    expect(Object.keys(MODULE_TALKS_TO).length).toBe(FRAMEWORK_MODULE_IDS.length + CONTENT_MODULE_IDS.length);
+  });
+
+  it('shows a module\'s neighbours on its row, and an em dash when it has none', () => {
+    renderReference();
+
+    const frameworkTable = screen.getByRole('table', {
+      name: /Framework modules: plumbing the shell ships/i,
+    });
+    const importExportRow = within(rowFor(frameworkTable, 'importExport'));
+    // The hub mounts the CSV importer and names it in `IMPORTER_MODULE_FLAGS`.
+    expect(importExportRow.getByText('csv-importer')).toBeTruthy();
+
+    const contentTable = screen.getByRole('table', {
+      name: /Content modules: screens and feature packs/i,
+    });
+    const judgeRow = within(rowFor(contentTable, 'judge'));
+    expect(judgeRow.getByText('—')).toBeTruthy();
   });
 });

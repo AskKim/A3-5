@@ -26,14 +26,33 @@ const downloadTextFileMock = vi.fn(
 );
 
 /** Framework modules this file flips to `hidden`; the real predicate handles every other id. */
-const { HIDDEN_MODULES } = vi.hoisted(() => ({ HIDDEN_MODULES: new Set<string>() }));
+const { HIDDEN_MODULES, FORCED_ENABLED, DEFAULT_FORCED } = vi.hoisted(() => {
+  const DEFAULT_FORCED = [
+    'p2p-sync',
+    'cloud-sync',
+    'herdboss',
+    'evans-importer',
+    'report-dto',
+    'binder-export',
+  ] as const;
+  return {
+    DEFAULT_FORCED,
+    HIDDEN_MODULES: new Set<string>(),
+    // Switched off in the shipped build, so this suite forces them back on to test the surfaces they
+    // add: the shared sync panel, the HerdBoss transfer bundle, the Evans .HTM import option and the
+    // JSON report export. A hidden-id assertion does not belong in this file.
+    FORCED_ENABLED: new Set<string>(DEFAULT_FORCED),
+  };
+});
 
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
   return {
     ...actual,
-    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
-      HIDDEN_MODULES.has(id) ? false : actual.isModuleEnabled(config, id),
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) => {
+      if (HIDDEN_MODULES.has(id)) return false;
+      return FORCED_ENABLED.has(id) || actual.isModuleEnabled(config, id);
+    },
   };
 });
 
@@ -66,6 +85,8 @@ afterEach(() => {
   // Unmount before jsdom teardown so deferred React work cannot run without a window.
   cleanup();
   HIDDEN_MODULES.clear();
+  FORCED_ENABLED.clear();
+  for (const id of DEFAULT_FORCED) FORCED_ENABLED.add(id);
   downloadTextFileMock.mockClear();
   readEmergencyTraceSpy.mockClear();
   vi.restoreAllMocks();
@@ -147,7 +168,9 @@ describe('ImportExportHubScreen backup & export workspaces', () => {
       'true'
     );
     for (const exporter of BUILTIN_NON_NATIVE_EXPORTERS.slice(0, 3)) {
-      expect(screen.getAllByText(new RegExp(exporter.name, 'i')).length).toBeGreaterThan(0);
+      // Names carry punctuation now (“Formal Pedigree (.HTM / PDF)”), so match them literally.
+      const literal = exporter.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      expect(screen.getAllByText(new RegExp(literal, 'i')).length).toBeGreaterThan(0);
     }
   });
 
@@ -232,13 +255,15 @@ describe('ImportExportHubScreen framework-module gating', () => {
     expect(
       screen.queryAllByRole('heading', { name: /Breed Registry & Show Worksheets/i })
     ).toHaveLength(0);
-    expect(screen.getAllByRole('heading', { name: /Evans Pedigree Certificate/i }).length).toBe(1);
+    expect(screen.getAllByRole('heading', { name: /Formal Pedigree \(\.HTM \/ PDF\)/i }).length).toBe(1);
     cleanup();
 
     HIDDEN_MODULES.clear();
-    HIDDEN_MODULES.add('evans-export');
+    HIDDEN_MODULES.add('pedigree-print');
     renderHub();
-    expect(screen.queryAllByRole('heading', { name: /Evans Pedigree Certificate/i })).toHaveLength(0);
+    expect(
+      screen.queryAllByRole('heading', { name: /Formal Pedigree \(\.HTM \/ PDF\)/i })
+    ).toHaveLength(0);
     expect(screen.getAllByRole('heading', { name: /Herd Roster Spreadsheet/i }).length).toBe(1);
     cleanup();
 
@@ -287,7 +312,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
   it('removes the whole exporters workspace once no export format module is active', () => {
     for (const moduleId of [
       'csv-exporter',
-      'evans-export',
+      'pedigree-print',
       'pedigree-cards',
       'binder-export',
       'report-dto',
@@ -310,7 +335,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
       'csv-importer',
       'evans-importer',
       'csv-exporter',
-      'evans-export',
+      'pedigree-print',
       'pedigree-cards',
       'binder-export',
       'report-dto',
@@ -332,7 +357,11 @@ describe('ImportExportHubScreen framework-module gating', () => {
     cleanup();
 
     renderHub({ initialSection: 'backup' });
-    expect(screen.getByRole('button', { name: /Complete Archive \+ Binders \(\.ZIP\)/i })).toBeTruthy();
+    // No format module is on, so the archive may not promise a binder it will not write; the
+    // spreadsheet is a native records door, so it stays.
+    expect(screen.queryByRole('button', { name: /Complete Archive \+ Binders/i })).toBeNull();
+    expect(screen.getByRole('button', { name: /Complete Archive \(\.ZIP\)/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Herd Records Spreadsheet \(\.CSV\)/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i })).toBeTruthy();
     expect(
       screen.getByRole('button', { name: /Database Only \(\.JSON, Skip Photos\)/i })
@@ -345,8 +374,8 @@ describe('ImportExportHubScreen framework-module gating', () => {
   });
 
   it('drops the peer-delta workspace and its sync tab when nothing syncs any more', () => {
-    HIDDEN_MODULES.add('p2p-sync');
-    HIDDEN_MODULES.add('cloud-sync');
+    FORCED_ENABLED.delete('p2p-sync');
+    FORCED_ENABLED.delete('cloud-sync');
     renderHub({ initialSection: 'sync' });
 
     expect(screen.queryByRole('tab', { name: /Sync \/ Multi-Device/i })).toBeNull();
@@ -355,7 +384,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
   });
 
   it('keeps the cloud side when only peer sync is hidden', () => {
-    HIDDEN_MODULES.add('p2p-sync');
+    FORCED_ENABLED.delete('p2p-sync');
     renderHub({ initialSection: 'sync' });
 
     expect(screen.getByRole('tab', { name: /Sync \/ Multi-Device/i })).toBeTruthy();

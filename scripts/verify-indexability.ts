@@ -31,6 +31,9 @@
  *      above 100 KB exists outside JS and CSS.
  *   8. Verification plumbing — the ownership meta tags, `BingSiteAuth.xml` and the IndexNow key
  *      file are present exactly when their build secrets are set, never as placeholders.
+ *   9. Authored copy parity — the landing introduction in `index.html` says exactly what
+ *      `LANDING_PAGE_COPY` writes over it at build time, so the dev shell and the emitted page
+ *      cannot drift apart.
  *
  * Usage: `tsx scripts/verify-indexability.ts [--dist=dist] [--base=/Pedigree/]`
  *
@@ -45,6 +48,7 @@ import { pathToFileURL } from 'node:url';
 import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds';
 import { visibleDeepLinkRoutes } from './hidden-omission-plan';
 import { resolveBuiltBase, resolveSiteIdentity } from './siteIdentity';
+import { LANDING_PAGE_COPY } from './prerender';
 
 const INTRO_START = '<!-- PRERENDER_INTRO_START -->';
 const INTRO_END = '<!-- PRERENDER_INTRO_END -->';
@@ -470,9 +474,73 @@ export function verifyIndexability(distDir: string, explicitBase?: string): Inde
   };
 }
 
+/** Named entities the authored shell uses; anything else is left as written. */
+const NAMED_ENTITIES: Readonly<Record<string, string>> = {
+  '&mdash;': '—',
+  '&ndash;': '–',
+  '&hellip;': '…',
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&apos;': "'",
+  '&#39;': "'",
+};
+
+/** Markup stripped, entities decoded and whitespace collapsed, so two copies of prose compare. */
+function normalizeCopy(value: string): string {
+  return value
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&(?:[a-z]+|#\d+);/gi, (entity) => {
+      const numeric = /^&#(\d+);$/i.exec(entity);
+      if (numeric) return String.fromCodePoint(Number(numeric[1]));
+      return NAMED_ENTITIES[entity.toLowerCase()] ?? entity;
+    })
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Compares the authored landing introduction with the copy the build writes over it.
+ *
+ * `index.html` carries the paragraphs `vite dev` serves; `LANDING_PAGE_COPY` is what
+ * `emitPrerenderedPages` puts in `dist/index.html`, so the authored region never reaches a visitor
+ * in production. Both are real: edit one alone and dev shows one text while the built site shows
+ * another. This is the only check that can see both, because the crawl gates read `dist/` only.
+ */
+export function landingCopyProblems(rootDir: string): string[] {
+  const problems: string[] = [];
+  let html: string;
+  try {
+    html = readText(path.join(rootDir, 'index.html'));
+  } catch {
+    // Absence is the answer: a missing shell has no copy to compare, and that is the finding.
+    problems.push('index.html: the authored shell is missing, so its introduction cannot be compared.');
+    return problems;
+  }
+  const authored = [...introRegion(html, 'index.html', problems).matchAll(/<p>([\s\S]*?)<\/p>/gi)].map(
+    (match) => normalizeCopy(match[1])
+  );
+  const generated = LANDING_PAGE_COPY.paragraphs.map((paragraph) => normalizeCopy(paragraph));
+  if (authored.length !== generated.length) {
+    problems.push(
+      `index.html: the authored introduction has ${authored.length} paragraph(s) but LANDING_PAGE_COPY has ${generated.length} — the build writes that copy over this region, so edit both.`
+    );
+  }
+  for (let index = 0; index < Math.min(authored.length, generated.length); index += 1) {
+    if (authored[index] !== generated[index]) {
+      problems.push(
+        `index.html: intro paragraph ${index + 1} differs from LANDING_PAGE_COPY.paragraphs[${index}] — vite dev serves one and the build writes the other, so they must match.`
+      );
+    }
+  }
+  return problems;
+}
+
 function main(): void {
   const distDir = path.resolve(readArg('dist') ?? 'dist');
   const { problems, pageCount, sitemapCount } = verifyIndexability(distDir, readArg('base'));
+  problems.push(...landingCopyProblems(process.cwd()));
 
   if (problems.length > 0) {
     console.error(`[verify:indexability] FAIL — ${problems.length} problem(s) in the crawl surface:`);
@@ -483,7 +551,7 @@ function main(): void {
   console.log(
     `[verify:indexability] PASS — ${pageCount} pages, ${sitemapCount} sitemap URLs, ` +
       `${MIN_TEXT_CHARS}+ characters and ${MIN_ANCHORS}+ anchors per page, structured data valid, ` +
-      'no reachable artifact above 100 KB outside JS/CSS.'
+      'no reachable artifact above 100 KB outside JS/CSS, the authored intro matching its generated copy.'
   );
 }
 

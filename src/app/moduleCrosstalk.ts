@@ -1,0 +1,115 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Which modules each module actually talks to, so the Admin module chart can
+ * say it on the row instead of leaving the reader to guess from titles.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `MODULE_TALKS_TO` is the reference chart's crosstalk column.
+ *
+ * "Talks to" means one module mounts another module's panel, reads the records that module owns, or
+ * hands it data — a neighbour you could trace to a symbol, an import or a gating constant in the code.
+ * It deliberately excludes the shared engine, domain utilities and the record store itself: nearly
+ * every screen reads `domain/models`, and a list of "talks to models" would say nothing.
+ *
+ * The edges were read from the code, not guessed:
+ *   - `src/components/ImportExportHubScreen.tsx` mounts the importer panel, the OCR scanner, the
+ *     backup panel and the sync panel, and its `EXPORTER_MODULE_IDS` / `IMPORTER_MODULE_FLAGS`
+ *     constants name the format modules whose cards it renders (`isAppRouteEnabled` calls beside them);
+ *   - `src/components/SpeciesHubBlocks.tsx` passes `isAppRouteEnabled('p2p-sync')` into its sync
+ *     control, and the dashboard's launchers read `isAppRouteEnabled` for genetics, journal, judge,
+ *     economics and healthReference;
+ *   - `src/components/HerdScreen.tsx` and `src/components/pedigree/usePedigreeScreenBindings.tsx`
+ *     both call `generateFormalPedigreeHtml`, the pedigree-print module's builder, so herd and pedigree
+ *     talk to `pedigree-print`;
+ *   - `src/components/breeding/useBreedingBindings.tsx` reads the carrier/genotype engine, so breeding
+ *     talks to `genetics`; `GeneticsScreen` reads herd animals and hands a pairing to breeding;
+ *   - `src/domain/calendarExport.ts` reads tasks and breeding records, which `ics-calendar` hands to
+ *     the export;
+ *   - `src/components/herd/AnimalProfileView.tsx` takes `onOpenHealthReference`, so the profile (a
+ *     herd surface) talks to `healthReference`;
+ *   - `MODULE_OWNERS` in `./moduleHiderIds` says the Admin screens travel with `admin`.
+ *
+ * A module with an empty row is self-contained: `judge` keeps its own assignments, bids, contracts,
+ * clubs, expenses and mileage, and reads no show records (checked: no `ShowEvent` import or prop in
+ * `JudgeNotebookScreen`). Nothing here is a claim about architecture worth preserving — it is a map
+ * of the wiring as it stands, so a row changes when the import does.
+ *
+ * Invariants, asserted in `src/components/__tests__/moduleReferenceScreen.render.test.tsx`: every
+ * registered id has a row, no row names itself, and every named neighbour is a registered id.
+ */
+
+import type { AppModuleId } from './moduleHiderIds';
+
+export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[]>> = Object.freeze({
+  // ── Framework: the import / export hub and its format families ──────────────────────────────
+  herdboss: ['importExport'],
+  'csv-importer': ['importExport'],
+  'evans-importer': ['importExport'],
+  'csv-exporter': ['importExport', 'herd'],
+  'pedigree-print': ['importExport', 'pedigree', 'herd'],
+  'pedigree-cards': ['importExport', 'pedigree'],
+  'binder-export': ['importExport', 'binder'],
+  'report-dto': ['importExport', 'reports'],
+  'backup-vault': ['importExport'],
+  'ics-calendar': ['importExport', 'breeding', 'dashboard', 'tasks'],
+  'ocr-parser': ['importExport', 'csv-importer'],
+  'p2p-sync': ['importExport', 'dashboard'],
+  'cloud-sync': ['importExport'],
+  importExport: [
+    'herdboss',
+    'csv-importer',
+    'evans-importer',
+    'csv-exporter',
+    'pedigree-print',
+    'pedigree-cards',
+    'binder-export',
+    'report-dto',
+    'backup-vault',
+    'ics-calendar',
+    'ocr-parser',
+    'p2p-sync',
+    'cloud-sync',
+  ],
+
+  // ── Framework: the Admin cluster ────────────────────────────────────────────────────────────
+  admin: ['prompts', 'suggestions', 'modules', 'workflows'],
+  prompts: ['admin'],
+  suggestions: ['admin'],
+  modules: ['admin'],
+  workflows: ['admin'],
+
+  // ── Content: screens ────────────────────────────────────────────────────────────────────────
+  dashboard: [
+    'herd',
+    'breeding',
+    'genetics',
+    'economics',
+    'journal',
+    'judge',
+    'healthReference',
+    'p2p-sync',
+    'ics-calendar',
+    'tasks',
+  ],
+  herd: ['pedigree', 'pedigree-print', 'genetics', 'healthReference'],
+  bench: ['herd'],
+  breeding: ['herd', 'genetics', 'tasks'],
+  tasks: ['breeding', 'ics-calendar', 'dashboard'],
+  pedigree: ['herd', 'pedigree-print'],
+  feed: ['herd', 'economics'],
+  economics: ['herd', 'youth-4h-books', 'youth-ffa-books'],
+  crm: ['herd'],
+  reports: ['herd', 'breeding'],
+  memo: ['herd'],
+  journal: ['herd'],
+  judge: [],
+  genetics: ['herd', 'breeding', 'dashboard'],
+  healthReference: ['herd'],
+  binder: ['herd', 'pedigree'],
+
+  // ── Content: the youth book feature packs, slices of the economics screen ───────────────────
+  'youth-4h-books': ['economics', 'herd'],
+  'youth-ffa-books': ['economics', 'herd'],
+});

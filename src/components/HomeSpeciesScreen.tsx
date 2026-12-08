@@ -154,6 +154,10 @@ export function HomeSpeciesScreen({
     () => activeTasks.filter((t) => !t.completed).length,
     [activeTasks]
   );
+  // Chores are the `tasks` module's records, and every home control below opens that screen. With
+  // the module hidden the list cannot be reached, so its count and its due/overdue alert leave the
+  // home screen too instead of advertising a screen that is switched off.
+  const tasksEnabled = isAppRouteEnabled('tasks');
 
   const totalWorkspaceRecords =
     snapshot.animals.length +
@@ -193,6 +197,7 @@ export function HomeSpeciesScreen({
         const dueTaskIds = dueTasks.map((t) => t.id);
         const legacyDismissed = Array.isArray(rawCleared) ? new Set(rawCleared) : null;
         const showDueTaskAlert =
+          tasksEnabled &&
           dueAlert.shouldShow &&
           (!legacyDismissed || dueTaskIds.some((id) => !legacyDismissed.has(id)));
 
@@ -252,6 +257,7 @@ export function HomeSpeciesScreen({
       ignoredTaskIdSet,
       withdrawalByAnimalId,
       dismissedWithdrawalKeySet,
+      tasksEnabled,
     ]
   );
 
@@ -401,7 +407,11 @@ export function HomeSpeciesScreen({
         {/* Ultra-Compact Optional 4-Metric Summary Bar */}
         {showSummaryGrid && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div className="flex-1 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1">
+            <div
+              className={`flex-1 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-1.5 grid grid-cols-2 ${
+                tasksEnabled ? 'sm:grid-cols-4' : 'sm:grid-cols-3'
+              } gap-1`}
+            >
               <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
                 <span className="text-[11px] text-[var(--workspace-muted)] truncate">Species</span>
                 <span className="font-mono text-xs font-semibold tabular-nums">
@@ -414,12 +424,16 @@ export function HomeSpeciesScreen({
                   {activeGestations}
                 </span>
               </div>
-              <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
-                <span className="text-[11px] text-[var(--workspace-muted)] truncate">Open Chores</span>
-                <span className="font-mono text-xs font-semibold tabular-nums">
-                  {openTasks}
-                </span>
-              </div>
+              {tasksEnabled && (
+                <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
+                  <span className="text-[11px] text-[var(--workspace-muted)] truncate">
+                    Open Chores
+                  </span>
+                  <span className="font-mono text-xs font-semibold tabular-nums">
+                    {openTasks}
+                  </span>
+                </div>
+              )}
               <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
                 <span className="text-[11px] text-[var(--workspace-muted)] truncate">Startup</span>
                 <span className="text-[11px] font-semibold truncate">
@@ -468,7 +482,7 @@ export function HomeSpeciesScreen({
             </button>
 
             <div className="flex flex-wrap items-center gap-2">
-              {onExportTasksToCalendar && (
+              {onExportTasksToCalendar && isAppRouteEnabled('ics-calendar') && (
                 <button
                   type="button"
                   disabled={agenda.exportableTasks.length === 0}

@@ -56,14 +56,15 @@ const optimizerState = vi.hoisted(() => ({
   })),
 }));
 
-// The health library is switched off in the shipped build; this case exercises its Settings launcher
-// next to the others, so the module switch is forced on here.
+// The health library and both sync modules are switched off in the shipped build; this case
+// exercises their Settings launchers and notices next to the others, so they are forced on here.
+const FORCED_ON = new Set(['healthReference', 'p2p-sync', 'cloud-sync']);
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
   return {
     ...actual,
     isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
-      id === 'healthReference' ? true : actual.isModuleEnabled(config, id),
+      FORCED_ON.has(id) ? true : actual.isModuleEnabled(config, id),
   };
 });
 

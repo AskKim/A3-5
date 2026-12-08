@@ -1,0 +1,113 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The task screen lists the species' chores open-first, ticks and deletes
+ * through the store, links a chore back to its animal, and adds one through the shared form.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `src/components/TasksScreen.tsx` is the surface the `tasks` module's switch removes, so the suite
+ * proves the list, the filter, the three store calls and the add form, not the styling.
+ */
+
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { TasksScreen } from '../TasksScreen';
+import { activeDataFrom } from './activeSpeciesDataFixture';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
+import type { WorkspaceTask } from '../../domain/models';
+
+afterEach(cleanup);
+
+function renderScreen(overrides: { tasks?: WorkspaceTask[] } = {}) {
+  const snapshot = makeCompactSampleSnapshot();
+  const activeData = overrides.tasks
+    ? activeDataFrom(snapshot, undefined, { tasks: overrides.tasks })
+    : activeDataFrom(snapshot);
+  const handlers = {
+    onBackToHub: vi.fn(),
+    onOpenAnimal: vi.fn(),
+    onSaveTask: vi.fn(async () => true),
+    onToggleTaskCompleted: vi.fn(),
+    onDeleteTask: vi.fn(),
+  };
+  render(<TasksScreen activeData={activeData} {...handlers} />);
+  return { activeData, ...handlers };
+}
+
+const task = (overrides: Partial<WorkspaceTask>): WorkspaceTask => ({
+  id: 'task-1',
+  species: 'Rabbit',
+  title: 'Check water line',
+  category: 'Care',
+  priority: 'Normal',
+  dueDateIso: '2026-12-01',
+  linkedAnimalId: '',
+  linkedAnimalName: '',
+  linkedBreedingId: '',
+  completed: false,
+  createdAt: '2026-11-01T00:00:00.000Z',
+  updatedAt: '2026-11-01T00:00:00.000Z',
+  ...overrides,
+});
+
+describe('Tasks screen', () => {
+  it('lists open chores with the species in the heading and hides completed ones by default', () => {
+    renderScreen({
+      tasks: [
+        task({ id: 'open-1', title: 'Fill water bottles' }),
+        task({ id: 'done-1', title: 'Clean nest box', completed: true }),
+      ],
+    });
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Tasks — Rabbit/i })
+    ).toBeTruthy();
+    expect(screen.getByText('Fill water bottles')).toBeTruthy();
+    expect(screen.queryByText('Clean nest box')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByText('Clean nest box')).toBeTruthy();
+    expect(screen.queryByText('Fill water bottles')).toBeNull();
+  });
+
+  it('ticks, deletes and opens the animal a chore belongs to through its props', () => {
+    const first = task({ id: 'open-1', title: 'Fill water bottles' });
+    const linked = task({
+      id: 'open-2',
+      title: 'Trim nails',
+      linkedAnimalId: 'rabbit-1',
+      linkedAnimalName: 'Clover',
+    });
+    const { onToggleTaskCompleted, onDeleteTask, onOpenAnimal } = renderScreen({
+      tasks: [first, linked],
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Complete Fill water bottles/i }));
+    expect(onToggleTaskCompleted).toHaveBeenCalledWith(first);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clover' }));
+    expect(onOpenAnimal).toHaveBeenCalledWith('rabbit-1');
+
+    fireEvent.click(screen.getByRole('button', { name: /Delete Fill water bottles/i }));
+    expect(onDeleteTask).toHaveBeenCalledWith('open-1');
+  });
+
+  it('adds a chore through the shared form and sends the draft to the store', async () => {
+    const { onSaveTask } = renderScreen({ tasks: [] });
+
+    fireEvent.click(screen.getByRole('button', { name: /Add a chore/i }));
+    fireEvent.change(screen.getByLabelText('Chore title'), {
+      target: { value: 'Weigh the litter' },
+    });
+    fireEvent.submit(screen.getByLabelText('Chore title').closest('form') as HTMLFormElement);
+
+    expect(onSaveTask).toHaveBeenCalledTimes(1);
+    const draft = (onSaveTask as unknown as { mock: { calls: [Record<string, unknown>][] } }).mock
+      .calls[0][0];
+    expect(draft).toMatchObject({ title: 'Weigh the litter', species: 'Rabbit', completed: false });
+    // The form closes once the store accepts the draft.
+    await within(document.body).findByRole('button', { name: /Add a chore/i });
+  });
+});

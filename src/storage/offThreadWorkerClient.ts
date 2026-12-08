@@ -317,6 +317,7 @@ export async function buildCompleteBackupZipToOpfsTmpOffThread(
     backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
+    includeBinders?: boolean;
   }
 ): Promise<OpfsTempZipBuildResult> {
   const workerPromise = runInWorker<OpfsTempZipBuildResult>((id) => ({
@@ -371,6 +372,7 @@ export async function buildCompleteBackupZipOffThread(
     backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
+    includeBinders?: boolean;
   }
 ): Promise<BackupArchiveBuildResult> {
   const workerPromise = runInWorker<BackupArchiveBuildResult>((id) => ({

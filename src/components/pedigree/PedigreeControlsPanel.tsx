@@ -11,7 +11,7 @@
  * - 3/4/5/6-gen depth selector
  * - Native two-finger pinch-to-zoom (`touch-action: none`) + pan & +/- zoom controls (25%–200%)
  * - Active-first parent linking with optional "Include Archived" toggle
- * - Optional primary animal photo embedding in exported Evans `.HTM` / PDF pedigrees
+ * - Optional primary animal photo embedding in exported formal `.HTM` / PDF pedigrees
  */
 
 import {
@@ -69,7 +69,7 @@ import {
   buildBlankPedigreeTemplateFileName,
   buildDefaultBreederContactLine,
   generateBlankPedigreeHtml,
-  generateEvansPedigreeHtml,
+  generateFormalPedigreeHtml,
   PedigreePrintOptions,
 } from '../../domain/syncAndExports';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
@@ -80,6 +80,7 @@ import { AlleleProvenanceLegend, ColoredGenotypeDisplay } from './../ColoredGeno
 import { ColorGeneticsNotice } from './../ColorGeneticsNotice';
 import { PrintPreviewModal } from './../PrintPreviewModal';
 import { DialogShell } from './../DialogShell';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { computeZoomAnchor, computeZoomScrollTargets } from '@features/viewport/zoomFocalPoint';
 
 const FounderAndHeritabilityPanel = lazyNamedRoute<
@@ -255,16 +256,18 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
               <FileText className="w-3.5 h-3.5" aria-hidden="true" />
               {printHydrating ? 'Loading Ancestors...' : 'Export .HTM / Print PDF'}
             </button>
-            <button
-              type="button"
-              disabled={printHydrating}
-              onClick={() => void handleOpenPrintModal('shareable_card')}
-              title="Open lightweight mobile-ready standalone .HTML pedigree card for easy sharing"
-              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-65"
-            >
-              <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
-              Share Card
-            </button>
+            {isAppRouteEnabled('pedigree-cards') && (
+              <button
+                type="button"
+                disabled={printHydrating}
+                onClick={() => void handleOpenPrintModal('shareable_card')}
+                title="Open lightweight mobile-ready standalone .HTML pedigree card for easy sharing"
+                className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-65"
+              >
+                <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+                Share Card
+              </button>
+            )}
             <button
               type="button"
               onClick={handleOpenBlankTemplateModal}

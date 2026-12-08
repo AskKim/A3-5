@@ -30,6 +30,18 @@ import { todayDateIso } from '../../domain/models';
 
 const TODAY = todayDateIso();
 
+/** Module ids this file switches off; the real predicate decides every other id. */
+const { HIDDEN_MODULES } = vi.hoisted(() => ({ HIDDEN_MODULES: new Set<string>() }));
+
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
+      HIDDEN_MODULES.has(id) ? false : actual.isModuleEnabled(config, id),
+  };
+});
+
 function addDays(iso: string, days: number): string {
   const d = new Date(`${iso}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
@@ -185,6 +197,7 @@ const dragData = { effectAllowed: '' };
 
 afterEach(() => {
   cleanup();
+  HIDDEN_MODULES.clear();
   vi.restoreAllMocks();
 });
 
@@ -326,6 +339,16 @@ describe('HomeSpeciesScreen — agenda', () => {
     );
   });
 
+  it('takes the agenda calendar export off home with the ics-calendar module', () => {
+    HIDDEN_MODULES.add('ics-calendar');
+    renderHome();
+    fireEvent.click(screen.getByRole('button', { name: /Workspace Agenda/ }));
+
+    expect(screen.queryByRole('button', { name: /Export Agenda \.ICS/ })).toBeNull();
+    // The agenda itself is task data, not the export module, so it stays readable.
+    expect(screen.getByRole('button', { name: 'Complete task Feed the herd' })).toBeTruthy();
+  });
+
   it('completes a chore from the agenda and opens the species it belongs to', () => {
     const { handlers } = renderHome();
     fireEvent.click(screen.getByRole('button', { name: /Workspace Agenda/ }));
@@ -405,6 +428,15 @@ describe('HomeSpeciesScreen — card alerts', () => {
     expect(handlers.onClearTaskAlertGroup).toHaveBeenCalledWith('Rabbit', expect.any(String));
     fireEvent.click(within(card).getByRole('button', { name: 'Ignore Permanently' }));
     expect(handlers.onIgnoreTaskAlerts).toHaveBeenCalledWith(['t-rabbit']);
+  });
+
+  it('takes its chore count and due-task alert off home with the tasks module', () => {
+    HIDDEN_MODULES.add('tasks');
+    renderHome();
+    expect(screen.queryByText('Open Chores')).toBeNull();
+    expect(within(cardFor('Rabbit')).queryByText(/Due \/ Overdue Task/)).toBeNull();
+    // The chores are still records; home just stops advertising a screen that is switched off.
+    expect(screen.getByRole('heading', { name: 'Your Livestock (3)' })).toBeTruthy();
   });
 
   it('honours a legacy array of cleared task ids and a cleared group signature', () => {

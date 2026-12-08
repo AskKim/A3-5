@@ -415,7 +415,6 @@ const SHELL_ROUTE_IDS = ['home', 'settings', 'development', 'prompts', 'suggesti
 
 /** Content modules whose launcher is a modal rather than a route; each is gated at its opener. */
 const NON_ROUTE_MODULE_IDS = [
-  'genetics',
   'healthReference',
   'binder',
   'youth-4h-books',

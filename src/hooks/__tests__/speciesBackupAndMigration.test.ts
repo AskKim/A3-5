@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { downloadTempOpfsExport } from '../../utils/webFileActions';
@@ -24,6 +24,7 @@ vi.mock('../../storage/offThreadWorkerClient', async (importOriginal) => {
       blob: null,
       animalCount: 3,
       photoCount: 2,
+      binderCount: 1,
     })),
   };
 });
@@ -37,6 +38,28 @@ vi.mock('../../domain/syncAndExports', async (importOriginal) => {
         `herd-${speciesName}-${reason}.zip`
     ),
   };
+});
+
+/** Module ids this file switches off or forces on; the real predicate handles every other id. */
+const { HIDDEN_MODULES, FORCED_MODULES } = vi.hoisted(() => ({
+  HIDDEN_MODULES: new Set<string>(),
+  FORCED_MODULES: new Set<string>(),
+}));
+
+vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
+  return {
+    ...actual,
+    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) => {
+      if (HIDDEN_MODULES.has(id)) return false;
+      return FORCED_MODULES.has(id) || actual.isModuleEnabled(config, id);
+    },
+  };
+});
+
+afterEach(() => {
+  HIDDEN_MODULES.clear();
+  FORCED_MODULES.clear();
 });
 
 function createDeps(snapshot: WorkspaceSnapshot | null = makeEmptySnapshot()) {
@@ -107,6 +130,8 @@ describe('exportTimestampedSpeciesBackupAction', () => {
   });
 
   it('builds a species-scoped archive, downloads it and records the export', async () => {
+    // `binder-export` is hidden in the shipped build; this case is the binder-inclusive archive.
+    FORCED_MODULES.add('binder-export');
     const h = createDeps();
 
     await exportTimestampedSpeciesBackupAction(h.deps, 'Rabbit', 'manual');
@@ -120,7 +145,12 @@ describe('exportTimestampedSpeciesBackupAction', () => {
     expect(buildCompleteBackupZipToOpfsTmpOffThread).toHaveBeenCalledWith(
       h.deps.snapshot,
       'Rabbit',
-      { backupScope: 'species', backupReason: 'manual', targetSpecies: 'Rabbit' }
+      {
+        backupScope: 'species',
+        backupReason: 'manual',
+        targetSpecies: 'Rabbit',
+        includeBinders: true,
+      }
     );
     expect(downloadTempOpfsExport).toHaveBeenCalledWith(
       'herd-Rabbit-manual.zip',
@@ -129,7 +159,19 @@ describe('exportTimestampedSpeciesBackupAction', () => {
     );
     expect(h.recordBackupExport).toHaveBeenCalledWith('zip', 'herd-Rabbit-manual.zip');
     expect(h.notify).toHaveBeenCalledWith(
-      'Saved Rabbit backup archive: herd-Rabbit-manual.zip (3 animals, 2 photos, Printable Binder included)'
+      'Saved Rabbit backup archive: herd-Rabbit-manual.zip (3 animals, 2 photos, records CSV, Printable Binder included)'
+    );
+  });
+
+  it('asks for no binders while the binder-export module is hidden', async () => {
+    const h = createDeps();
+
+    await exportTimestampedSpeciesBackupAction(h.deps, 'Rabbit', 'manual');
+
+    expect(buildCompleteBackupZipToOpfsTmpOffThread).toHaveBeenCalledWith(
+      h.deps.snapshot,
+      'Rabbit',
+      expect.objectContaining({ includeBinders: false })
     );
   });
 });

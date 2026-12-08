@@ -27,6 +27,7 @@ import type {
 import { diffSnapshotsToSyncOperations, type SyncOperation } from '../../domain/syncOutbox';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import { downloadTempOpfsExport } from '../../utils/webFileActions';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 
 /** The one persistence call migration needs; the store's full `StorageAdapter` satisfies it. */
 interface SpeciesBackupAndMigrationAdapterPort {
@@ -81,11 +82,14 @@ export async function exportTimestampedSpeciesBackupAction(
     backupScope: 'species',
     backupReason: reason,
     targetSpecies: speciesName,
+    includeBinders: isAppRouteEnabled('binder-export'),
   });
   await downloadTempOpfsExport(filename, archive, 'application/zip');
   void deps.recordBackupExport('zip', filename);
   deps.notify(
-    `Saved ${speciesName} backup archive: ${filename} (${archive.animalCount} animals, ${archive.photoCount} photos, Printable Binder included)`
+    `Saved ${speciesName} backup archive: ${filename} (${archive.animalCount} animals, ${archive.photoCount} photos, records CSV${
+      archive.binderCount > 0 ? ', Printable Binder included' : ''
+    })`
   );
 }
 

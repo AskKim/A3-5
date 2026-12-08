@@ -30,6 +30,8 @@ import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 
 // `feed` and `healthReference` are switched off in the shipped build; these cases exercise the cards
 // they add to the hub, so the module switches are forced on here.
+const { HIDDEN_MODULES } = vi.hoisted(() => ({ HIDDEN_MODULES: new Set<string>() }));
+
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
   const forced = new Set([
@@ -44,7 +46,11 @@ vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   return {
     ...actual,
     isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
-      forced.has(id) ? true : actual.isModuleEnabled(config, id),
+      HIDDEN_MODULES.has(id)
+        ? false
+        : forced.has(id)
+          ? true
+          : actual.isModuleEnabled(config, id),
   };
 });
 
@@ -227,6 +233,7 @@ function blockSection(headingPattern: RegExp): HTMLElement {
 
 afterEach(() => {
   cleanup();
+  HIDDEN_MODULES.clear();
   vi.clearAllMocks();
 });
 
@@ -344,6 +351,19 @@ describe('SpeciesDashboardScreen chore list', () => {
 
     fireEvent.click(within(doneRow).getByRole('button', { name: /^Delete chore / }));
     expect(handlers.deleteTask).toHaveBeenCalledWith(doneTask.id);
+  });
+
+  it('takes the chore calendar buttons away with the ics-calendar module', () => {
+    HIDDEN_MODULES.add('ics-calendar');
+    renderHub();
+
+    const palpationRow = document.getElementById(`pedigree-task-${palpationTask.id}`);
+    if (!palpationRow) throw new Error('palpation row missing');
+    expect(
+      within(palpationRow).queryByRole('button', { name: /to system calendar$/ })
+    ).toBeNull();
+    // The other row actions are not the calendar module and stay.
+    expect(within(palpationRow).getByRole('button', { name: /^Copy app link for / })).toBeTruthy();
   });
 
   it('saves a new chore through the inline form', async () => {

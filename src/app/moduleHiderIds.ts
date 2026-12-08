@@ -53,7 +53,7 @@ export const FRAMEWORK_MODULE_IDS = [
   'csv-importer',
   'evans-importer',
   'csv-exporter',
-  'evans-export',
+  'pedigree-print',
   'pedigree-cards',
   'binder-export',
   'report-dto',
@@ -85,6 +85,7 @@ export const CONTENT_MODULE_IDS = [
   'journal',
   'judge',
   'genetics',
+  'tasks',
   'healthReference',
   'binder',
   'youth-4h-books',
@@ -111,19 +112,19 @@ export type AppModuleStatus = 'active' | 'hidden';
  * error until it has a status, and a typo is a compile error too.
  */
 export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Object.freeze({
-  herdboss: 'active',
+  herdboss: 'hidden',
   'csv-importer': 'active',
-  'evans-importer': 'active',
+  'evans-importer': 'hidden',
   'csv-exporter': 'active',
-  'evans-export': 'active',
+  'pedigree-print': 'active',
   'pedigree-cards': 'active',
-  'binder-export': 'active',
-  'report-dto': 'active',
+  'binder-export': 'hidden',
+  'report-dto': 'hidden',
   'backup-vault': 'active',
   'ics-calendar': 'active',
   'ocr-parser': 'hidden',
-  'p2p-sync': 'active',
-  'cloud-sync': 'active',
+  'p2p-sync': 'hidden',
+  'cloud-sync': 'hidden',
   importExport: 'active',
   admin: 'active',
   prompts: 'active',
@@ -143,6 +144,7 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   journal: 'hidden',
   judge: 'hidden',
   genetics: 'hidden',
+  tasks: 'active',
   healthReference: 'hidden',
   binder: 'hidden',
   'youth-4h-books': 'hidden',
@@ -221,7 +223,7 @@ export const MODULE_BUILD_STUBS: Readonly<
     {
       modulePath: 'src/components/importExport/ExportersSection',
       exportName: 'ExportersSection',
-      whenAllHidden: ['evans-export', 'pedigree-cards', 'binder-export', 'report-dto'],
+      whenAllHidden: ['pedigree-print', 'pedigree-cards', 'binder-export', 'report-dto'],
     },
   ],
   // Lazy panels of a route-less module: `ShellModals` imports each of these dynamically, and a
@@ -237,6 +239,15 @@ export const MODULE_BUILD_STUBS: Readonly<
     {
       modulePath: 'src/components/CalendarIntegrationModals',
       exportName: 'CalendarSyncConfirmModal',
+    },
+  ],
+  // The sync workspace is one panel for both transports, so it leaves only once peer delta and
+  // cloud folder sync are both hidden — hiding one alone must not take the other's UI with it.
+  'p2p-sync': [
+    {
+      modulePath: 'src/components/hub/HubSyncPanel',
+      exportName: 'HubSyncPanel',
+      whenAllHidden: ['cloud-sync'],
     },
   ],
 });

@@ -43,6 +43,7 @@ export interface HubSyncPanelProps {
   folderSyncLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
   handleDeltaFilesUpload: (files: FileList | null) => Promise<void>;
   handleDirectorySync: () => Promise<void>;
+  nativeShareSupported: boolean;
   onConnectCloudSyncToken: ((provider: CloudSyncProvider, accessToken: string) => boolean) | undefined;
   onDisconnectCloudSync: ((provider?: CloudSyncProvider | undefined) => void) | undefined;
   onDismissCloudCircuitBreakerWarning: (() => void) | undefined;
@@ -94,6 +95,7 @@ export function HubSyncPanel({
   folderSyncLock,
   handleDeltaFilesUpload,
   handleDirectorySync,
+  nativeShareSupported,
   onConnectCloudSyncToken,
   onDisconnectCloudSync,
   onDismissCloudCircuitBreakerWarning,
@@ -120,6 +122,9 @@ export function HubSyncPanel({
   unresolvedConflicts,
   webShareSupported,
 }: HubSyncPanelProps) {
+  // The native Android/iOS shell shares through its bridge, not `navigator.share`, so a shell that
+  // reports share support must keep the "Share Sheet unavailable" hint off the screen.
+  const shareSheetAvailable = webShareSupported || nativeShareSupported;
   return (
     <>
 {/* DEDICATED TOP SUB-UNIT — SYNC / MULTI-DEVICE                        */}
@@ -372,7 +377,7 @@ export function HubSyncPanel({
     </div>
     )}
 
-    {peerSyncEnabled && (!dirPickerSupported || !webShareSupported) && (
+    {peerSyncEnabled && (!dirPickerSupported || !shareSheetAvailable) && (
       <div className="space-y-1 text-xs leading-relaxed text-[var(--workspace-muted)]">
         {!dirPickerSupported && (
           <p id={`${baseId}-dirpicker-reason`}>
@@ -386,7 +391,7 @@ export function HubSyncPanel({
             instead.
           </p>
         )}
-        {!webShareSupported && (
+        {!shareSheetAvailable && (
           <p>
             Native Share Sheet is unavailable in this browser—
             <strong className="text-[var(--workspace-ink)]">Share / Export Device Delta</strong>{' '}

@@ -75,10 +75,12 @@ describe('hidden screen omission plan', () => {
   it('names hidden content modules that no route renders', () => {
     const parsed = parseRouteScreens(routeSources());
 
-    expect(hiddenContentModulesWithoutRoute(parsed.routeIds, ['genetics'])).toEqual(['genetics']);
+    expect(hiddenContentModulesWithoutRoute(parsed.routeIds, ['healthReference'])).toEqual([
+      'healthReference',
+    ]);
     expect(
-      hiddenContentModulesWithoutRoute(parsed.routeIds, ['judge', 'genetics', 'ocr-parser'])
-    ).toEqual(['genetics']);
+      hiddenContentModulesWithoutRoute(parsed.routeIds, ['judge', 'healthReference', 'genetics'])
+    ).toEqual(['healthReference']);
     expect(hiddenContentModulesWithoutRoute(parsed.routeIds, ['ocr-parser'])).toEqual([]);
     expect(hiddenContentModulesWithoutRoute(parsed.routeIds, [])).toEqual([]);
   });
@@ -179,6 +181,7 @@ describe('hidden module stubs', () => {
     expect(hiddenBuildStubs(HIDDEN_MODULE_IDS).map((stub) => stub.exportName)).toEqual([
       'PedigreeOcrScannerPanel',
       'HealthReferenceModal',
+      'HubSyncPanel',
     ]);
   });
 });
@@ -224,7 +227,7 @@ describe('conditional and lazy module stubs', () => {
   it('stubs the exporters section only when every export format is hidden', () => {
     expect(stubPaths(['csv-exporter'])).not.toContain('src/components/importExport/ExportersSection');
     expect(
-      stubPaths(['csv-exporter', 'evans-export', 'pedigree-cards', 'binder-export', 'report-dto'])
+      stubPaths(['csv-exporter', 'pedigree-print', 'pedigree-cards', 'binder-export', 'report-dto'])
     ).toContain('src/components/importExport/ExportersSection');
   });
 

@@ -300,7 +300,7 @@
             "is the next request to type (`continue`), not an offer",
             "Self-Solve First — Failures Included",
             "docs/MISSION_GOALS.md",
-            "Clock Line (Required Directly After `ALIGNED`)",
+            "Clock Line (Required At The Close)",
             "America/Chicago",
             "never estimated",
             "src/domain/bootEntryLocks.ts",
@@ -782,6 +782,24 @@
       "level": "rule",
       "status": "active",
       "where": "docs/plans/handoff-v4-engine-extraction.yaml"
+    },
+    {
+      "id": "2026-12-07-owner-context-lives-in-agents-md",
+      "decidedOn": "2026-12-07",
+      "decision": "The owner's working context — a coding novice on an Android phone, by voice-to-text and swipe typing, on a small screen — is one compact bullet at the top of `AGENTS.md` §1, and a homophone such as `main`/`Maine` or `sync`/`sink` is speech input, never a rename, branch or feature.",
+      "why": "That context decides how every other rule is carried out — explain syntax, name the thing described, do file and git steps, ask in a word — and a rule the agent must infer is re-guessed each run; the homophone half stops a voice artifact from becoming unrequested scope.",
+      "level": "rule",
+      "status": "active",
+      "where": "AGENTS.md"
+    },
+    {
+      "id": "2026-12-07-exporter-launchers-follow-the-module-switch",
+      "decidedOn": "2026-12-07",
+      "decision": "An exporter module's launchers follow its `MODULE_STATUS` word, and a finished exporter stays active until hiding it would also remove its code: `pedigree-cards` ships on because the shared exporters registry calls both of its builders inline, so switching it off would drop two working documents and omit no bytes.",
+      "why": "Hiding is meant to take a module off the app and out of the build; an id whose builders sit in the shared registry only loses its launchers, which is a product regression with no payload win. Flipping the word stays a one-edit change when the owner wants the features gone.",
+      "level": "soft",
+      "status": "active",
+      "where": "src/app/moduleHiderIds.ts"
     }
   ]
 }
