@@ -31,6 +31,7 @@ import {
   driftedFiles,
   partTwo,
   renderAll,
+  rewriteFindingsSizes,
   rewriteSkipRows,
   run,
 } from '../../../scripts/regen-agent-config';
@@ -61,6 +62,7 @@ Ten primers, **50,057 bytes** in total.
 | \`.cursor/rules/project.mdc\` | 930 | Cursor |
 | \`.windsurfrules\` | 3,002 | Windsurf |
 
+Four more files are path-scoped: each carries one directory's rules rather than the whole set, so they
 are not copies and are counted apart. **4,826 bytes**, which makes **54,883 bytes across fourteen
 instruction files** in the tree:
 
@@ -70,6 +72,9 @@ instruction files** in the tree:
 | \`.github/instructions/engine-and-features.instructions.md\` | 1,258 | Copilot |
 | \`.cursor/rules/android-wrapper.mdc\` | 1,180 | Cursor |
 | \`.github/instructions/android-wrapper.instructions.md\` | 992 | Copilot |
+
+A count of "ten primers" means the full copies above; a count of instruction files
+means fourteen.
 
 \`AGENTS.md\` fits its
    file cap with 1,844 B to spare, and \`AGENTS.md\` + \`GEMINI.md\` = 26,057 B, less than half the floor.
@@ -293,9 +298,30 @@ describe('regen:agent-config', () => {
     const { problems } = renderAll(root);
     expect(problems.some((problem) => problem.includes('ten-primer total'))).toBe(true);
     expect(problems.some((problem) => problem.includes('no row for `GEMINI.md`'))).toBe(true);
-    expect(problems.some((problem) => problem.includes('no row for `.cursor/rules/android-wrapper.mdc`'))).toBe(
-      true
+    // A scoped row is written rather than reported; with no scoped table at all, the render says so.
+    expect(problems.some((problem) => problem.includes('path-scoped table header is gone'))).toBe(true);
+  });
+
+  it('writes a scoped rule file the survey page does not list', () => {
+    const root = fixture();
+    put(root, FINDINGS_PATH, FINDINGS);
+    for (const rel of FINDINGS_SCOPED) put(root, rel, 's');
+    run(root, 'write');
+    const extra = { path: '.cursor/rules/new-scope.mdc', platform: 'Cursor (new scope)', needles: [] };
+    put(root, extra.path, 'abcd');
+    const page = readFileSync(join(root, FINDINGS_PATH), 'utf8');
+    const result = rewriteFindingsSizes(page, root, new Map(), [...SCOPED_RULES, extra]);
+    expect(result.problems).toEqual([]);
+    expect(result.text).toContain(`| \`${extra.path}\` | 4 | Cursor (new scope) |`);
+    expect(result.text).toContain('Five more files are path-scoped');
+    expect(result.text).toContain('across fifteen');
+    expect(result.text).toContain('means fifteen.');
+    const lines = result.text.split('\n');
+    const lastListed = lines.findIndex((line) =>
+      line.startsWith('| `.github/instructions/android-wrapper.instructions.md`')
     );
+    expect(lines[lastListed + 1]).toBe(`| \`${extra.path}\` | 4 | Cursor (new scope) |`);
+    expect(lines[lastListed + 2]).toBe('');
   });
 
   it('rewrites the byte table between the markers and nothing around them', () => {
