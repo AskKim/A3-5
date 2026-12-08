@@ -183,6 +183,7 @@ describe('hidden module stubs', () => {
       'HerdBossImporter',
       'EvansPedigreeImporter',
       'HealthReferenceModal',
+      'BinderOptionsPanel',
       'HubSyncPanel',
     ]);
   });
@@ -251,5 +252,15 @@ describe('conditional and lazy module stubs', () => {
         exportName: 'CalendarSyncConfirmModal',
       })
     );
+  });
+
+  it('stubs the binder option bar with its one hidden id', () => {
+    expect(hiddenBuildStubs(['binder'])).toEqual([
+      {
+        moduleId: 'binder',
+        modulePath: 'src/components/print-preview/BinderOptionsPanel',
+        exportName: 'BinderOptionsPanel',
+      },
+    ]);
   });
 });

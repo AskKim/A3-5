@@ -3,6 +3,7 @@ import {
   EvansPedigreeImporter,
   UniversalPedigreeImporter,
 } from '../importers/universalPedigreeImporter';
+import { mergePedigreeImportPreviews } from '../importers/pedigreeImportCore';
 import { makeAnimal, makeEmptySnapshot } from './testFixtures';
 
 function encodeUtf8(str: string): Uint8Array {
@@ -308,5 +309,36 @@ describe('UniversalPedigreeImporter — JSON trees and deeper generations', () =
     expect(preview.conflicts).toHaveLength(1);
     expect(preview.conflicts[0].animalId).toBe(existing.id);
     expect(preview.conflicts[0].contradictions.length).toBeGreaterThan(0);
+  });
+});
+
+describe('merging the spreadsheet and Evans halves of one drop', () => {
+  it('keeps both readers’ animals, diagnostics and counts in the one preview the panel reviews', () => {
+    const tablePreview = UniversalPedigreeImporter.parse(
+      [file('herd.csv', 'Name,Ear_Tag,Sex\nClover,CL-1,Female\n')],
+      makeEmptySnapshot(),
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+    const chartPreview = EvansPedigreeImporter.parse(
+      [file('copper.htm', '<html><body><p>Name: Bramble</p><p>Ear: BR-5</p></body></html>')],
+      makeEmptySnapshot(),
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+
+    const merged = mergePedigreeImportPreviews(tablePreview, chartPreview);
+
+    expect(merged.platformId).toBe(tablePreview.platformId);
+    expect(merged.archiveNames).toEqual(['herd.csv', 'copper.htm']);
+    expect(merged.animals).toHaveLength(tablePreview.animals.length + chartPreview.animals.length);
+    expect(merged.animals.map((animal) => animal.name)).toEqual(
+      expect.arrayContaining(['Clover', 'Bramble'])
+    );
+    expect(merged.diagnostics).toHaveLength(
+      tablePreview.diagnostics.length + chartPreview.diagnostics.length
+    );
+    expect(merged.parentLinksResolved).toBe(
+      tablePreview.parentLinksResolved + chartPreview.parentLinksResolved
+    );
+    expect(merged.schemaDiagnosticReport).toContain('Importer:');
   });
 });
