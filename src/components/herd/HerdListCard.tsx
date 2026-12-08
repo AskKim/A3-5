@@ -129,6 +129,9 @@ export function HerdListCard({
 
         <div
           ref={herdVirtual.scrollContainerRef}
+          role="region"
+          tabIndex={0}
+          aria-label={`${speciesProfile.name} herd list`}
           className="max-h-[72vh] overflow-y-auto"
         >
           {herdVirtual.windowRange.paddingTop > 0 && (
