@@ -12,6 +12,16 @@ Before reading code, answering questions, or proposing edits, load all three bin
 
 Import with no feature edits: read `prompts/master_system_prompt.md` first, then follow [`docs/agent/AI_STUDIO_FAST_BOOT.md`](docs/agent/AI_STUDIO_FAST_BOOT.md); reply only `ALIGNED` / `Ready: The Free Pedigree Project (port 3000).` / `NOW: <YYYY-MM-DD HH:MM CST|CDT>`.
 
+### AI Studio Platform Rules (lean dev repo only)
+
+Applies **ONLY when `.ai-studio-slim-meta.json` exists in the repository root** — inactive on the main repo, where that file is absent. On the lean AI Studio dev repo these two rules are mandatory:
+
+- **Protect `.ai-studio-slim-meta.json`:** NEVER delete, rename, move, or modify `.ai-studio-slim-meta.json`. The sync-back workflow depends on its `sourceSha` field to anchor true 3-way merges.
+- **Additive Commit Counter (`.ai-studio-commit-count.json`):**
+  - **Initial Load / Auto-Reset:** When the site is initially loaded in AI Studio — or if `.ai-studio-commit-count.json` does not exist at the repo root, or its recorded `sourceSha` does not match `sourceSha` inside `.ai-studio-slim-meta.json` — create (or overwrite) `.ai-studio-commit-count.json` with `{"sourceSha": "<sourceSha from .ai-studio-slim-meta.json>", "count": 0}`.
+  - **On Every Commit:** Increment `count` by `1` in `.ai-studio-commit-count.json` (creating the file first if missing, initialized from `.ai-studio-slim-meta.json` and incremented to `1`) and include `AI Studio Commit Count: <count> / 50` in your reply. If `count` reaches `40` or higher, add a short warning to sync back before hitting the 50-commit clone-depth limit.
+  - Keep `.ai-studio-commit-count.json` in the repo root (it is excluded from the runtime sync-back whitelist and will not be merged into `main`).
+
 ---
 
 ## 1. System Rules Directive & Canonical References
