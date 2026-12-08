@@ -11,7 +11,7 @@ How an agent starts a run (the `PLANS:` line), writes and resumes a handoff file
 
 ## Startup Check: Incomplete Plan / Work Notice
 
-Whenever project rules are loaded for a coding task (§7 lists the rounds that drop the whole status block) — emit this status **at most once per response**, in §7's opener order right after `ALIGNED`, never at the end; the `NOW:` clock line is the real current Central USA date and time and closes the reply (§7):
+Whenever project rules are loaded for a coding task (§7 lists the rounds that drop the whole status block) — emit this status **at most once per response**, in §7's opener order right after `ALIGNED`, never at the end; the `NOW:` clock line is the real current Central USA date and time and closes the reply (§7). **Scope:** a coding or handoff task reads this file and emits the line; a pure read-only Q&A round reads neither this file nor `docs/agent/AGENT_READING_MAP.md`, and answers and stops:
 
 - Check `docs/plans/` (excluding `suggestions-backlog.md`) for `handoff-*.yaml`, `plan-*.yaml`, `handoff.yaml`, or an active `*.md` plan with `[WIP]`/`[TODO]`, then emit one line copied from `npm run verify:plans -- --mine <label>`, stripping its `[verify:plans] ` prefix:
   `PLANS: mine=<topic|none> held=<n> open=<n>` — 45 characters or fewer, no paths, no extensions, no goal text.
@@ -57,7 +57,7 @@ When asked ONLY to "write a handoff" (or "handoff for X") with no build instruct
   decisions: <optional 1-line settled design choices; omit if none>
   verified: tsc=<pass|pending|fail> | test=<pass|pending|fail> | build=<pass|pending|fail>
   blocker: <optional 1-line failing error/test; omit if unblocked>
-  next_action: <exact starting point to resume>
+  next_action: <exact starting point to resume — name the file plus the symbol or line>
   An `[OWNER]` row is never written as `[TODO]`: it must name the `humanAttentionRegister` row that owns the work (`owner: <id>`), and it is not an open agent step — a plan whose only remaining rows are `[OWNER]` is deleted, because the item already lives in that register.
 
 ## Resume & Cleanup Protocols
