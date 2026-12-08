@@ -84,7 +84,7 @@ describe('SpeciesEditorModal creation', () => {
   it('rejects a blank name and then creates a normalized custom species', async () => {
     const { onSave, onClose } = renderModal();
     submitForm();
-    expect(screen.getByRole('alert').textContent).toMatch(/Please enter a custom livestock name/);
+    expect(screen.getByRole('alert').textContent).toMatch(/Please enter a species name/);
     expect(onSave).not.toHaveBeenCalled();
 
     fireEvent.change(field(/Livestock \/ Species Name/), { target: { value: '  Mini Donkey  ' } });

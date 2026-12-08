@@ -299,7 +299,7 @@ export function SpeciesEditorModal({
     e.preventDefault();
     const cleanName = name.trim();
     if (!cleanName) {
-      setErrorMsg('Please enter a custom livestock name (e.g. Horse, Quail, Mini Donkey).');
+      setErrorMsg('Please enter a species name (e.g. Horse, Quail, Mini Donkey).');
       return;
     }
     const duplicate = existingNames.some(
@@ -1108,7 +1108,7 @@ export function SpeciesEditorModal({
                   ? 'Saving...'
                   : isEditing
                   ? 'Save Livestock Schedule'
-                  : 'Create Custom Livestock'}
+                  : 'Add Livestock'}
               </button>
             </div>
           </div>
