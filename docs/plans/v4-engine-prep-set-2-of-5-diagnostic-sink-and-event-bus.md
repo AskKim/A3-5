@@ -48,6 +48,7 @@ EXACT CHANGES:
    - Include V4 pre-split context in PART 2 header.
 
 3. Export both modules from `src/engine/primitives/index.ts` (which is already re-exported by `src/engine/index.ts`).
+   - Also extend `FeatureLifecycleContext` in `src/features/featureModule.interface.ts` with optional `readonly diagnostics?: IDiagnosticSink;` and `readonly eventBus?: IEngineEventBus;` (importing types from `@engine/primitives`), so `IFeatureModule` fulfills its PART 2 comment contract.
 
 4. Add unit tests in `src/engine/__tests__/diagnosticSinkAndEventBus.test.ts`:
    - Test `NOOP_DIAGNOSTIC_SINK` and `createBufferedDiagnosticSink` (bounding / eviction of oldest entries, `clear()`).

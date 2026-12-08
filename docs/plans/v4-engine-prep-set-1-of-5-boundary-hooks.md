@@ -26,12 +26,12 @@ EXACT CHANGES:
 1. Move `src/hooks/useKeyboardInset.ts` -> `src/utils/useKeyboardInset.ts`:
    - Locate all imports of `useKeyboardInset` across `src/` (including tests) via `rg -n "useKeyboardInset" src/`.
    - Move `src/hooks/useKeyboardInset.ts` to `src/utils/useKeyboardInset.ts` (update its PART 2 path comment to `src/utils/useKeyboardInset.ts` and note it is V4-extractable with zero domain/content dependencies).
-   - Update all import paths in `src/` (including any tests under `src/hooks/__tests__/`, moving any dedicated `useKeyboardInset` test file to `src/utils/__tests__/` if appropriate).
+   - **BOOT-LOCK GUARDRAIL (`src/App.tsx`):** `src/App.tsx` is SHA-256 locked in `BOOT_ENTRY_LOCK_CHECKSUMS` and imports `./hooks/useKeyboardInset`. Do NOT edit `src/App.tsx`; leave a 1-line re-export shim in `src/hooks/useKeyboardInset.ts` (`export * from '../utils/useKeyboardInset';` with dual-audience header) until a sanctioned boot-file update, and update all non-locked imports/tests (moving `src/hooks/__tests__/useKeyboardInset.test.ts` to `src/utils/__tests__/useKeyboardInset.test.ts`).
 
 2. Move `src/utils/useSpeciesReset.ts` -> `src/hooks/useSpeciesReset.ts`:
    - Locate all imports of `useSpeciesReset` across `src/` (including tests) via `rg -n "useSpeciesReset" src/`.
    - Move `src/utils/useSpeciesReset.ts` to `src/hooks/useSpeciesReset.ts` (update its PART 2 path comment to `src/hooks/useSpeciesReset.ts` and note it is Pedigree content-layer glue kept out of the V4 engine split).
-   - Update all import paths in `src/` (including tests).
+   - Update all import paths in `src/` (including moving `src/utils/__tests__/useSpeciesReset.test.ts` to `src/hooks/__tests__/useSpeciesReset.test.ts`).
 
 3. Update READMEs & regenerate derived ledgers:
    - Update `src/utils/README.md` and `src/hooks/README.md` so every module in each folder is named (`verify:readmes` & `audit:docs -- --check` require this).
