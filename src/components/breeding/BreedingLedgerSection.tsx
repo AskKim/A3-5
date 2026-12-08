@@ -151,6 +151,9 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
         <div className="space-y-2">
           <div
             ref={breedingVirtual.scrollContainerRef}
+            role="region"
+            tabIndex={0}
+            aria-label="Breeding ledger records"
             className="max-h-[70vh] overflow-y-auto pr-1"
           >
             {breedingVirtual.windowRange.paddingTop > 0 && (
