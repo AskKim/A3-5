@@ -17,6 +17,10 @@
  *   - digest + delta (`CLAUDE.md`, Copilot, Windsurf, Cline, both Roo files): the platform does not
  *     load `AGENTS.md`, so the file is a pointer, `docs/agent/CORE_DIGEST.md` and the delta, and must
  *     stay within `DIGEST_CARRIER_CAP_BYTES` (Windsurf's tightest cap).
+ * A delta or digest page writes its `.md` links the way GitHub resolves them from its own folder; a
+ * carrier sits at a different depth (`GEMINI.md` at the root, `.roo/rules/project.md` two down), so
+ * `relink` resolves every embedded link against the source folder and re-expresses it against the
+ * carrier's. Source pages link correctly on GitHub, carriers link correctly where they are read.
  * It also rewrites the byte table between `<!-- BEGIN:AGENT_SIZES -->` and `<!-- END:AGENT_SIZES -->`
  * in `docs/agent/AGENT_READING_MAP.md`, and fails when `AGENTS.md` exceeds 24,000 B.
  *
@@ -89,6 +93,23 @@ export function partTwo(markdown: string): string {
   const match = /^#{2,3} PART 2 — FOR AI \/ DEVELOPERS[^\n]*\n/m.exec(markdown);
   if (match === null) return markdown.trim();
   return markdown.slice(match.index + match[0].length).trim();
+}
+
+/**
+ * Re-point the repo-relative `.md` links in `markdown` from `fromDir` to `toDir`, so text written
+ * for one folder stays clickable in a carrier at another depth. Absolute URLs and anchors are left
+ * alone; a link that does not end in `.md` is not a repo page and is not touched.
+ */
+export function relink(markdown: string, fromDir: string, toDir: string): string {
+  return markdown.replace(
+    /\]\(([^()\s#]+\.md)(#[^()\s]*)?\)/g,
+    (whole: string, target: string, hash: string | undefined): string => {
+      if (/^[a-z][a-z0-9+.-]*:/i.test(target)) return whole;
+      const repoPath = path.posix.normalize(path.posix.join(fromDir, target));
+      const relative = path.posix.relative(toDir === '' ? '.' : toDir, repoPath);
+      return `](${relative}${hash ?? ''})`;
+    }
+  );
 }
 
 export function renderCarrier(spec: CarrierSpec, digest: string, delta: string): string {
@@ -178,7 +199,12 @@ export function renderAll(root: string): Rendered {
       problems.push(`docs/agent/platforms/${spec.source}.md is missing (${spec.platform} has no delta)`);
       continue;
     }
-    const out = renderCarrier(spec, digest, partTwo(source));
+    const carrierDir = path.posix.dirname(spec.path);
+    const out = renderCarrier(
+      spec,
+      relink(digest, 'docs/agent', carrierDir),
+      relink(partTwo(source), 'docs/agent/platforms', carrierDir)
+    );
     files.set(spec.path, out);
     if (spec.shape === 'digest' && byteLength(out) > DIGEST_CARRIER_CAP_BYTES) {
       problems.push(`${spec.path} renders to ${fmt(byteLength(out))} B, over the ${fmt(DIGEST_CARRIER_CAP_BYTES)} B digest-carrier cap`);
