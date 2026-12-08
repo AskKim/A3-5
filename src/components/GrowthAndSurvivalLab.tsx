@@ -16,7 +16,6 @@
 
 import {
   Activity,
-  Award,
   Check,
   Edit3,
   Plus,
@@ -34,7 +33,6 @@ import {
   formatCompactWeightAxisTick,
   formatRateOfGain,
   GROWTH_CHART_COLORS,
-  LitterSurvivalMetrics,
   ParentSurvivalPerformanceSummary,
 } from '../domain/growthAnalytics';
 import {
@@ -55,6 +53,11 @@ import {
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
+import {
+  GrowthAdgSummaryTable,
+  SurvivalLitterMilestoneBadges,
+  SurvivalParentPerformancePanel,
+} from './breeding/GrowthSurvivalPanels';
 
 interface GrowthAndSurvivalLabProps {
   activeData: ActiveSpeciesData;
@@ -471,19 +474,6 @@ export function GrowthAndSurvivalLab({
     const yPct = (pct: number) => padT + plotH - (Math.max(0, Math.min(100, pct)) / 100) * plotH;
     return { seasons, width, height, padL, padR, padT, padB, plotW, plotH, xAt, yPct };
   }, [survivalEval.seasonalSummaries]);
-
-  const renderSurvivalLitterMilestoneBadges = (litter: LitterSurvivalMetrics) => {
-    if (litter.milestones.length === 0) {
-      return <span className="text-[var(--workspace-muted)]">No weigh milestones</span>;
-    }
-    return litter.milestones.map((m, idx) => (
-      <span key={m.id} className="font-mono tabular-nums">
-        {idx > 0 ? ' · ' : ''}
-        {m.ageDays}d avg {formatWeight(m.avgWeightGrams, unit)}
-        {m.source === 'offspring_logs' ? ' (logs)' : ''}
-      </span>
-    ));
-  };
 
   return (
     <section
@@ -1205,82 +1195,7 @@ export function GrowthAndSurvivalLab({
 
             {/* Comparative ADG Summary Table */}
             {plottedSeries.length > 0 && (
-              <div
-                role="region"
-                tabIndex={0}
-                aria-label="Comparative average daily gain summary table"
-                className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl"
-              >
-                <table aria-label="Comparative average daily gain summary" className="w-full text-xs">
-                  <thead className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[var(--workspace-muted)]">
-                    <tr>
-                      <th scope="col" className="text-left font-semibold px-3 py-2">Animal</th>
-                      <th scope="col" className="text-right font-semibold px-3 py-2">Start</th>
-                      <th scope="col" className="text-right font-semibold px-3 py-2">Latest</th>
-                      <th scope="col" className="text-right font-semibold px-3 py-2">Overall ADG</th>
-                      <th scope="col" className="text-right font-semibold px-3 py-2">Peak Segment</th>
-                      <th scope="col" className="text-right font-semibold px-3 py-2">vs. Goal</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--workspace-border)]">
-                    {plottedSeries.map((s) => (
-                      <tr key={s.animal.id} className="hover:bg-[var(--workspace-subtle)]/35">
-                        <td className="px-3 py-2">
-                          <div className="flex items-center gap-2">
-                            <span
-                              aria-hidden="true"
-                              className="w-2.5 h-2.5 rounded-full shrink-0"
-                              style={{ backgroundColor: s.color }}
-                            />
-                            <span className="font-medium">{s.animal.name}</span>
-                            {s.animal.tattoo && (
-                              <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
-                                {s.animal.tattoo}
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
-                          {s.startAgeDays !== null && s.startWeightGrams !== null
-                            ? `${s.startAgeDays}d · ${formatWeight(s.startWeightGrams, unit)}`
-                            : '—'}
-                        </td>
-                        <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
-                          {s.latestAgeDays !== null && s.latestWeightGrams !== null
-                            ? `${s.latestAgeDays}d · ${formatWeight(s.latestWeightGrams, unit)}`
-                            : '—'}
-                        </td>
-                        <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap font-semibold text-[var(--workspace-sage)]">
-                          {formatRateOfGain(s.overallAdgGramsPerDay, unit)}
-                        </td>
-                        <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
-                          {formatRateOfGain(s.peakAdgGramsPerDay, unit)}
-                        </td>
-                        <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
-                          {s.targetDeltaGrams !== null ? (
-                            <span
-                              className={
-                                s.targetDeltaGrams >= 0
-                                  ? 'text-[var(--workspace-sage)]'
-                                  : 'text-[var(--workspace-terracotta)]'
-                              }
-                            >
-                              {s.targetDeltaGrams >= 0 ? '+' : '-'}
-                              {formatWeight(Math.abs(s.targetDeltaGrams), unit)} (
-                              {s.targetDeltaPct !== null
-                                ? `${s.targetDeltaPct >= 0 ? '+' : ''}${s.targetDeltaPct}%`
-                                : ''}
-                              )
-                            </span>
-                          ) : (
-                            <span className="text-[var(--workspace-muted)]">—</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <GrowthAdgSummaryTable plottedSeries={plottedSeries} unit={unit} />
             )}
           </div>
         </div>
@@ -1627,158 +1542,14 @@ export function GrowthAndSurvivalLab({
               {roleLabel.toLowerCase()}s.
             </div>
           ) : (
-            <div className="space-y-3">
-              <div
-                role="region"
-                tabIndex={0}
-                aria-label="Litter growth by parent table"
-                className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl"
-              >
-                <table aria-label="Litter growth by parent" className="w-full text-xs">
-                  <thead className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[var(--workspace-muted)]">
-                    <tr>
-                      <th scope="col" className="text-left font-semibold px-3 py-2">{roleLabel}</th>
-                      <th scope="col" className="text-right font-semibold px-3 py-2">Litters</th>
-                      <th scope="col" className="text-right font-semibold px-3 py-2">Live / Weaned</th>
-                      <th scope="col" className="text-right font-semibold px-3 py-2">Live Birth %</th>
-                      <th scope="col" className="text-right font-semibold px-3 py-2">Wean Survival %</th>
-                      <th scope="col" className="text-right font-semibold px-3 py-2">3w Avg</th>
-                      <th scope="col" className="text-right font-semibold px-3 py-2">6w Avg</th>
-                      <th scope="col" className="text-right font-semibold px-3 py-2">8w Avg</th>
-                      <th scope="col" className="text-right font-semibold px-3 py-2">Litter ADG</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--workspace-border)]">
-                    {parentSummaries.map((p) => {
-                      const key = `${p.role}-${p.parentId || p.parentName}`;
-                      const isActive =
-                        activeParentSummary &&
-                        `${activeParentSummary.role}-${
-                          activeParentSummary.parentId || activeParentSummary.parentName
-                        }` === key;
-                      return (
-                        <tr
-                          key={key}
-                          onClick={() => setExpandedParentKey(key)}
-                          className={`cursor-pointer transition-colors ${
-                            isActive
-                              ? 'bg-[var(--workspace-sage-tint)]/60'
-                              : 'hover:bg-[var(--workspace-subtle)]/35'
-                          }`}
-                        >
-                          <td className="px-3 py-2 font-medium">
-                            <button
-                              type="button"
-                              aria-pressed={Boolean(isActive)}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setExpandedParentKey(key);
-                              }}
-                              className="text-left font-medium hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--workspace-sage)] rounded"
-                            >
-                              {p.parentName}
-                            </button>
-                            {p.parentTattoo && (
-                              <span className="font-mono text-[11px] text-[var(--workspace-muted)] ml-1.5">
-                                ({p.parentTattoo})
-                              </span>
-                            )}
-                          </td>
-                          <td className="px-3 py-2 text-right font-mono tabular-nums">
-                            {p.littersBornCount}
-                            {p.missedCount > 0 ? ` (${p.missedCount} miss)` : ''}
-                          </td>
-                          <td className="px-3 py-2 text-right font-mono tabular-nums">
-                            {p.totalLiveBorn} / {p.totalWeaned}
-                          </td>
-                          <td className="px-3 py-2 text-right font-mono tabular-nums">
-                            {p.liveBirthRatePct !== null ? `${p.liveBirthRatePct.toFixed(1)}%` : '—'}
-                          </td>
-                          <td className="px-3 py-2 text-right font-mono tabular-nums font-semibold text-[var(--workspace-sage)]">
-                            {p.weaningSurvivalRatePct !== null
-                              ? `${p.weaningSurvivalRatePct.toFixed(1)}%`
-                              : '—'}
-                          </td>
-                          <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
-                            {p.avg3WeekGrams !== null ? formatWeight(p.avg3WeekGrams, unit) : '—'}
-                          </td>
-                          <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
-                            {p.avg6WeekGrams !== null ? formatWeight(p.avg6WeekGrams, unit) : '—'}
-                          </td>
-                          <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
-                            {p.avg8WeekGrams !== null ? formatWeight(p.avg8WeekGrams, unit) : '—'}
-                          </td>
-                          <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
-                            {formatRateOfGain(p.meanLitterAdgGramsPerDay, unit)}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Individual Litters Drilldown for Selected Dam/Sire */}
-              {activeParentSummary && activeParentSummary.litters.length > 0 && (
-                <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="font-semibold flex items-center gap-1.5">
-                      <Award className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-                      <span>
-                        {activeParentSummary.parentName} — Litter Milestones &amp; Survival Breakdown
-                      </span>
-                    </div>
-                    <span className="font-mono tabular-nums text-[var(--workspace-muted)]">
-                      Conception:{' '}
-                      {activeParentSummary.conceptionRatePct !== null
-                        ? `${activeParentSummary.conceptionRatePct}%`
-                        : '—'}{' '}
-                      · Avg Live/Litter:{' '}
-                      {activeParentSummary.avgLivePerLitter !== null
-                        ? activeParentSummary.avgLivePerLitter.toFixed(1)
-                        : '—'}
-                    </span>
-                  </div>
-
-                  <div className="divide-y divide-[var(--workspace-border)]">
-                    {activeParentSummary.litters.map((litter) => (
-                      <div
-                        key={litter.breeding.id}
-                        className="py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                      >
-                        <div className="space-y-0.5">
-                          <div className="font-medium">
-                            {litter.breeding.damName} × {litter.breeding.sireName}{' '}
-                            <span className="text-[var(--workspace-muted)] font-normal">
-                              · {formatReadableDate(litter.birthDateIso)}
-                              {litter.season ? ` (${litter.season.seasonKey})` : ''}
-                            </span>
-                          </div>
-                          <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
-                            {litter.liveCount} live / {litter.stillbornCount} stillborn /{' '}
-                            {litter.weanedCount} weaned
-                            {litter.weaningSurvivalRatePct !== null
-                              ? ` (${litter.weaningSurvivalRatePct}% wean survival)`
-                              : ''}
-                            {' · '}
-                            {renderSurvivalLitterMilestoneBadges(litter)}
-                          </div>
-                        </div>
-                        {onOpenBreedingOutcome && (
-                          <button
-                            type="button"
-                            onClick={() => onOpenBreedingOutcome(litter.breeding)}
-                            className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap self-start sm:self-center"
-                          >
-                            Log / Edit Litter Weights
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+            <SurvivalParentPerformancePanel
+              parentSummaries={parentSummaries}
+              activeParentSummary={activeParentSummary}
+              setExpandedParentKey={setExpandedParentKey}
+              roleLabel={roleLabel}
+              unit={unit}
+              onOpenBreedingOutcome={onOpenBreedingOutcome}
+            />
           )}
         </div>
       )}
