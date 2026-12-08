@@ -52,8 +52,7 @@ keep true. `handoff:sync` likewise runs the gate chain only when `--check-main` 
 
 ## Checking a landing
 
-`npm run land` prints `LANDED <sha> on main` when `origin/main` contains the enqueued commit. To
-confirm by hand:
+Confirming by hand, instead of trusting the `LANDED <sha> on main` line:
 
 ```bash
 git fetch origin main
