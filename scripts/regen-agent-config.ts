@@ -22,8 +22,8 @@
  * `relink` resolves every embedded link against the source folder and re-expresses it against the
  * primer's. Source pages link correctly on GitHub, primers link correctly where they are read.
  * It also rewrites the byte table between `<!-- BEGIN:AGENT_SIZES -->` and `<!-- END:AGENT_SIZES -->`
- * in `docs/agent/AGENT_READING_MAP.md`, and fails when `AGENTS.md` exceeds 24,000 B or a digest primer
- * enters the reserve under its cap.
+ * in `docs/agent/AGENT_READING_MAP.md`, and fails when `AGENTS.md` exceeds 24,000 B, the core digest
+ * enters the reserve under its own budget, or a digest primer enters the reserve under its cap.
  *
  * `verify:agent-config` imports `renderAll` to prove each primer is exactly what this renders.
  */
@@ -35,6 +35,16 @@ import { fileURLToPath } from 'node:url';
 export const AGENTS_CAP_BYTES = 24_000;
 /** The digest every non-`AGENTS.md` primer embeds. */
 export const DIGEST_CAP_BYTES = 2_500;
+
+/**
+ * Reserve kept below that budget, for the same reason the primers hold one below 6,000 B: the cap
+ * alone fails too late. This file has already lived at the edge — it was created at 2,474 B and pushed
+ * to 2,494 B, 6 B under the cap, then had to be cut 266 B over three commits. It grows one bullet at a
+ * time, and its ten bullets run 90-511 B with a median near 200 B, so one median bullet is held back:
+ * at 2,228 B the file keeps 72 B of usable room, and the gate speaks on the next bullet while a
+ * bullet can still be trimmed.
+ */
+export const DIGEST_HEADROOM_BYTES = 200;
 /** Windsurf's tightest per-file cap; every digest + delta primer must fit under it. */
 export const DIGEST_PRIMER_CAP_BYTES = 6_000;
 
@@ -201,6 +211,11 @@ export function renderAll(root: string): Rendered {
   if (digestSource === undefined) problems.push(`${DIGEST_PATH} is missing`);
   else if (byteLength(digestSource) > DIGEST_CAP_BYTES) {
     problems.push(`${DIGEST_PATH} is ${fmt(byteLength(digestSource))} B, over its ${fmt(DIGEST_CAP_BYTES)} B budget`);
+  } else if (byteLength(digestSource) > DIGEST_CAP_BYTES - DIGEST_HEADROOM_BYTES) {
+    const left = DIGEST_CAP_BYTES - byteLength(digestSource);
+    problems.push(
+      `${DIGEST_PATH} is ${fmt(byteLength(digestSource))} B, inside the last ${fmt(DIGEST_HEADROOM_BYTES)} B of its ${fmt(DIGEST_CAP_BYTES)} B budget (${fmt(left)} B left) — trim a bullet in ${DIGEST_PATH} before the next rule edit breaches the cap`
+    );
   }
   const digest = partTwo(digestSource ?? '');
 
