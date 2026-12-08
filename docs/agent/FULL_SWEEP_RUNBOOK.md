@@ -111,11 +111,11 @@ dispatches the real `.github/workflows/build-android-apk.yml` build and reports 
 
 ### Phase 2 — Repo & Git environment
 
-Inventory, CI parity, dependencies, code size, hygiene markers and build output — the row-by-row table lives in [`docs/agent/FULL_SWEEP_PHASES.md`](./FULL_SWEEP_PHASES.md) § Phase 2.
+Inventory, CI parity, dependencies, code size, hygiene markers and build output — the row-by-row table lives in [`FULL_SWEEP_PHASES.md` § Phase 2](./FULL_SWEEP_PHASES.md#phase-2--repo--git-environment).
 
 ### Phase 3 — Agent environment
 
-Serve the app, inspect the real render (not a screenshot), take the accessibility baseline from the live DOM, measure runtime depth, and publish the report artifact — numbered steps in [`docs/agent/FULL_SWEEP_PHASES.md`](./FULL_SWEEP_PHASES.md) § Phase 3.
+Serve the app, inspect the real render (not a screenshot), take the accessibility baseline from the live DOM, measure runtime depth, and publish the report artifact — numbered steps in [`FULL_SWEEP_PHASES.md` § Phase 3](./FULL_SWEEP_PHASES.md#phase-3--agent-environment).
 
 ### Report contract
 
