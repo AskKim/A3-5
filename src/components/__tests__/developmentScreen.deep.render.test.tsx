@@ -271,6 +271,27 @@ function renderConsole(overrides: Partial<React.ComponentProps<typeof Developmen
   return { ...handlers, deviceCapability };
 }
 
+/**
+ * Opens one workspace and every section inside it. `Open All Sections` mounts all four workspaces at
+ * once, so a test that only drives storage paid for runtime, logs and maintenance too; this keeps the
+ * same assertions on a third of the tree. The section expanders are the buttons that own a
+ * `-panel` region, so the loop stops at the last one instead of guessing how many a workspace has.
+ */
+function openWorkspace(tab: RegExp) {
+  fireEvent.click(screen.getByRole('tab', { name: tab }));
+  for (;;) {
+    const collapsed = screen
+      .getAllByRole('button')
+      .filter(
+        (element) =>
+          element.getAttribute('aria-expanded') === 'false' &&
+          (element.getAttribute('aria-controls') ?? '').endsWith('-panel')
+      );
+    if (collapsed.length === 0) return;
+    fireEvent.click(collapsed[0]);
+  }
+}
+
 function openEverything() {
   fireEvent.click(screen.getByRole('button', { name: /Open All Sections/i }));
 }
@@ -299,7 +320,7 @@ beforeEach(() => {
 describe('DevelopmentScreen storage workspaces', () => {
   it('renders host telemetry, the quota probe verdict and the OPFS namespace inventory', async () => {
     const { onRefreshStorageStatus } = renderConsole();
-    openEverything();
+    openWorkspace(/Storage & OPFS/);
 
     expect(screen.getByText('Detected Hardware Class')).toBeTruthy();
     expect(screen.getByText(/Storage & Quota Headroom/)).toBeTruthy();
@@ -334,7 +355,7 @@ describe('DevelopmentScreen storage workspaces', () => {
 
   it('runs the canary, sweeps orphan temp files and flushes vaults to the sync folder', async () => {
     renderConsole();
-    openEverything();
+    openWorkspace(/Storage & OPFS/);
 
     fireEvent.click(screen.getByRole('button', { name: /Run Export Canary Probe/i }));
     await waitFor(() =>
@@ -358,7 +379,7 @@ describe('DevelopmentScreen storage workspaces', () => {
       .mockResolvedValueOnce({ ok: false, skipped: true, reason: 'tab hidden' })
       .mockResolvedValueOnce({ ok: false, skipped: false, reason: 'checksum mismatch' });
     renderConsole();
-    openEverything();
+    openWorkspace(/Storage & OPFS/);
 
     fireEvent.click(screen.getByRole('button', { name: /Run Export Canary Probe/i }));
     await waitFor(() =>
@@ -379,7 +400,7 @@ describe('DevelopmentScreen storage workspaces', () => {
     }));
     const onSaveManualOpfsVaultBackup = vi.fn(async () => undefined);
     renderConsole({ onCreateVerifiedPreUpgradeBackup, onSaveManualOpfsVaultBackup });
-    openEverything();
+    openWorkspace(/Storage & OPFS/);
 
     expect(screen.getByText(/OPFS Prune Offload Notice \(not_configured\)/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss Warning' }));
@@ -403,7 +424,7 @@ describe('DevelopmentScreen storage workspaces', () => {
     renderConsole({
       onCreateVerifiedPreUpgradeBackup: vi.fn(async () => null),
     });
-    openEverything();
+    openWorkspace(/Storage & OPFS/);
     fireEvent.click(screen.getByRole('button', { name: 'Create & Verify Pre-Upgrade Backup' }));
     await waitFor(() =>
       expect(
@@ -417,7 +438,7 @@ describe('DevelopmentScreen storage workspaces', () => {
 describe('DevelopmentScreen runtime workspaces', () => {
   it('drives the update policy, release-gate check and the apply action', async () => {
     renderConsole();
-    openEverything();
+    openWorkspace(/Runtime & Sync/);
 
     expect(screen.getByText(/v9\.9\.9/)).toBeTruthy();
     expect(screen.getByText(/Gate Decision: Schema gate holds the swap/)).toBeTruthy();
@@ -439,7 +460,7 @@ describe('DevelopmentScreen runtime workspaces', () => {
 
   it('toggles manual offline, probes reachability and reclaims the idle worker', async () => {
     const { deviceCapability } = renderConsole();
-    openEverything();
+    openWorkspace(/Runtime & Sync/);
 
     fireEvent.click(screen.getByRole('button', { name: 'Enable Manual Offline Mode' }));
     expect(portState.setManualOffline).toHaveBeenCalledWith(true);
@@ -458,7 +479,7 @@ describe('DevelopmentScreen runtime workspaces', () => {
 
   it('lists the paused freeze queue, resumes a job and reloads the sync counters', async () => {
     renderConsole();
-    openEverything();
+    openWorkspace(/Runtime & Sync/);
 
     expect(screen.getByText(/Photo re-optimization/)).toBeTruthy();
     expect(screen.getByText(/Interrupted twice by tab freeze/)).toBeTruthy();
@@ -477,7 +498,7 @@ describe('DevelopmentScreen runtime workspaces', () => {
 
   it('rejects a short diagnostic message and then records a validated event', async () => {
     renderConsole();
-    openEverything();
+    openWorkspace(/Logs & Support/);
 
     const message = screen.getByPlaceholderText('Manual heap / storage verification breadcrumb');
     fireEvent.change(message, { target: { value: 'no' } });
@@ -510,7 +531,7 @@ describe('DevelopmentScreen runtime workspaces', () => {
 
   it('seeds sample testing herds without arming the destructive lab', async () => {
     const { onSeedAllSpecies } = renderConsole();
-    openEverything();
+    openWorkspace(/Logs & Support/);
 
     fireEvent.click(screen.getByRole('button', { name: 'Seed Sample Testing Data' }));
     await waitFor(() => expect(onSeedAllSpecies).toHaveBeenCalledTimes(1));
@@ -524,7 +545,7 @@ describe('DevelopmentScreen maintenance resets', () => {
   it('downloads a pre-reset JSON snapshot and records the export', async () => {
     const onHydrateSnapshotForExport = vi.fn(async () => makeCompactSampleSnapshot());
     const { recordBackupExport } = renderConsole({ onHydrateSnapshotForExport });
-    openEverything();
+    openWorkspace(/Maintenance & Resets/);
 
     fireEvent.click(screen.getByRole('button', { name: 'Download Pre-Reset JSON' }));
     await waitFor(() =>
@@ -582,7 +603,7 @@ describe('DevelopmentScreen maintenance resets', () => {
         throw new Error('SQLite handle is locked by another tab.');
       }),
     });
-    openEverything();
+    openWorkspace(/Maintenance & Resets/);
 
     fireEvent.click(screen.getByRole('button', { name: /Arm Destructive Controls/i }));
     fireEvent.change(screen.getByPlaceholderText('WIPE RECORDS'), {

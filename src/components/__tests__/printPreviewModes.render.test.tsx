@@ -846,18 +846,32 @@ describe('PrintPreviewModal guards and cleanup', () => {
   });
 
   it('re-copies the summary and lets the confirmation expire', async () => {
-    render(<ModalHarness modalProps={{ plainTextSummary: 'Willow — 2.5 lb' }} />);
+    // The toolbar's confirmation lives in its own 1,800 ms `window.setTimeout`, so the test advances
+    // that timer instead of sleeping through it: same assertion, no 1.9 s of wall clock. Only the
+    // timeout pair is faked, so the modal's animation frames still run for real.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      render(<ModalHarness modalProps={{ plainTextSummary: 'Willow — 2.5 lb' }} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Copy Text/ }));
-    expect(await screen.findByRole('button', { name: 'Copied Summary' })).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: /Copy Text/ }));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      expect(screen.getByRole('button', { name: 'Copied Summary' })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Copied Summary' }));
-    expect(mocks.copyTextWithFallback).toHaveBeenCalledTimes(2);
+      fireEvent.click(screen.getByRole('button', { name: 'Copied Summary' }));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      expect(mocks.copyTextWithFallback).toHaveBeenCalledTimes(2);
 
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 1900));
-    });
-    expect(screen.getByRole('button', { name: /Copy Text/ })).toBeTruthy();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1800);
+      });
+      expect(screen.getByRole('button', { name: /Copy Text/ })).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('abandons a pinch released before its animation frame runs', () => {
