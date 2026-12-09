@@ -59,7 +59,7 @@ branch + version + HEAD and skips it with the completion timestamp.
   it ends in decisions a person has to make. A step in this track may declare
   `human_signoff`, which `preflight-log.mjs` records as `awaiting_human` without holding the
   run: its items are queued in `docs/HUMAN_ACK.md`, and `.github/workflows/release.yml`
-  refuses to cut while any of them is unticked. The generator rejects a human gate on a
+  prints any unticked row into the run summary and builds anyway. The generator rejects a human gate on a
   `preflight` step, because that would block every ordinary run.
 
 ## Phase Routing And Runner Brackets

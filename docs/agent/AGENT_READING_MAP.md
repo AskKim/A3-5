@@ -62,7 +62,7 @@ than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 105,590 | grep the file path you care about |
+| `EXTRACTION_INVENTORY.md` | 105,595 | grep the file path you care about |
 | `MODULES.md` | 73,143 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | 127,526 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 

@@ -116,7 +116,7 @@ export function validateManifest(data) {
 /** A human-gated step says so on its own line, generated rather than repeated in the manifest. */
 function gateSuffix(step) {
   return step.human_signoff
-    ? ' **HUMAN GATE** — logs `awaiting_human` and queues its items in `docs/HUMAN_ACK.md`; the release workflow refuses to cut until they are signed off with `npm run human-ack -- sign <id>` (or `--human-signoff "<who/how>"` on the step).'
+    ? ' **HUMAN GATE** — logs `awaiting_human` and queues its items in `docs/HUMAN_ACK.md`; the release workflow prints the open rows into the run summary and builds anyway, so sign one with `npm run human-ack -- sign <id>` (or pass `--human-signoff "<who/how>"` on the step) to record that the check happened.'
     : '';
 }
 
@@ -236,7 +236,7 @@ export function renderWiring(data) {
     '  it ends in decisions a person has to make. A step in this track may declare',
     '  `human_signoff`, which `preflight-log.mjs` records as `awaiting_human` without holding the',
     '  run: its items are queued in `docs/HUMAN_ACK.md`, and `.github/workflows/release.yml`',
-    '  refuses to cut while any of them is unticked. The generator rejects a human gate on a',
+    '  prints any unticked row into the run summary and builds anyway. The generator rejects a human gate on a',
     '  `preflight` step, because that would block every ordinary run.',
     '',
     '## Phase Routing And Runner Brackets',
@@ -323,7 +323,8 @@ export function renderReleaseLauncher(data) {
     'into `docs/HUMAN_ACK.md`; tick one with `npm run human-ack -- sign <id> --note "<what you',
     'checked>"`, or pass `--human-signoff "<who/how>"` when the person did the checks in the same run.',
     'The gate then sits where the decision is: `.github/workflows/release.yml` prints the open rows',
-    'into the run summary and fails the dispatch unless `allow_unacked` is ticked.',
+    'into the run summary and carries on — the list is a record, never a gate on the build.',
+    '`allow_unacked` is a deprecated dispatch input kept only so older dispatch links still work.',
     '',
     '## Exit Contract',
     '',
