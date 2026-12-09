@@ -65,6 +65,13 @@ the web app.
 Sending a whole herd phone-to-phone by scanning a QR code is planned, not implemented. Genetics output
 is labelled a prediction because it is not signed off by a breed expert.
 
+**Who it serves & how it grows (`PRODUCT_CHARTER.md`, `SPECIES_AND_SHARING_SPEC.md`).** Built for 4-H/FFA
+youth, homesteaders, and small breeders in plain English (zero tech jargon in user-facing copy) under
+`AGPL-3.0-or-later` with inbound `Apache-2.0` dual-licensing. Development is **rabbitry-first** (other
+species slots exist so imports never drop records, without leading public copy with "11 species"). Under
+the **Real-Breeder Data Rule**, new species (Goats via HerdBoss samples, then Cavies) and specialized
+modules (Wool, Commercial Production) wait for real breeder sample records and an active tester.
+
 ### PART 2 — FOR AI / DEVELOPERS
 
 **Stack and runtime.** React 19 + React DOM, Vite 8 (Rolldown-backed) + `@vitejs/plugin-react`,
@@ -152,6 +159,12 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Root entry & styles (`src/`) | 4 | 0.6% |
 | **Total** | 622 | 100% |
 
+**Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
+- **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
+- **V5–V6 (Open Public Alpha):** Build-time `MODULE_STATUS` hiding keeps unfinished modules/tables out of the release; **Alpha Preview Import** (Everbreed/Hutch, Evans) pulls core fields with an unmissable notice that unmapped fields are left behind until Beta.
+- **Beta (Schema Lock):** Forward-compatible database schema freeze, full lossless import preservation, and post-V4 bolt-on extensibility (`CONTRIBUTING_VISION.md`).
+- **Canonical `/grill-me` specs:** `docs/PRODUCT_CHARTER.md`, `docs/BARN_UX_SPEC.md`, `docs/LOSSLESS_IMPORTS_SPEC.md`, `docs/BACKUP_RECOVERY_SPEC.md`, `docs/ALPHA_TO_BETA_SPEC.md`, `docs/SPECIES_AND_SHARING_SPEC.md`, `docs/CONTRIBUTING_VISION.md`.
+
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
 dependency, 08 the bugs that shaped the rules, and 09 the evaluation this document was written from.
@@ -166,11 +179,7 @@ mirrored into the URL as `?route=` and as a real path for the prerendered pages.
 
 ### PART 1 — FOR HUMANS
 
-**What you see.** The app opens on a landing page that lists every species you keep, with the counts
-and the things that need attention. From there each species has a hub (pregnancies, today's chores,
-feed, cages, shows) and a row of screens: Herd, Breeding Lab, Pedigree Explorer, Bench, Feed,
-Economics, CRM, Reports, Memo, Journal, Judge's Notebook, Import/Export, Settings. Admin tools
-(Prompts, Suggestions, Module Reference) sit behind one module switch.
+**What you see.** The app opens on a 10-second plain-English welcome (`GettingStartedScreen`) with **"Set Up My Barn"** and a one-tap **"Just Exploring? Open with Sample Rabbits"** shortcut, or on a landing page listing every species you keep. Core herd, breeding/kindling, tasks/calendar, pedigrees, import/export, backups and recovery stay always on; advanced tools (Show/Judge, Money/Mileage, CRM, Feed/Processing/Wool, Youth Books) stay opt-in. Planned **Barn Quick-Entry** targets gloved-hand use (Log Breeding, Record Kindling & Kit Count, Log Weight, Foster Kits) using large tap targets and steppers.
 
 **How it behaves on a phone.** Screens are built for a narrow window first: large touch targets, a
 bottom-safe layout that respects the notch and the home indicator, forms that shrink above the
@@ -349,6 +358,13 @@ circuit-broken so the app does not reload forever.
 domain maths inline (a calculation belongs in `@domain/*` with a test); no boot-file edits (SHA-256
 lock); no new eager import into the shell.
 
+**Barn UX & recovery guardrails (`BARN_UX_SPEC.md`, `BACKUP_RECOVERY_SPEC.md`).**
+- `GettingStartedScreen` leads with a brief plain-English value summary, one-tap sample-rabbits explore shortcut, and clear device-transfer import path.
+- Never hide core herd/breeding/tasks/pedigree, import/export, backups, `WipedStorageRecoveryModal`, or stability controls behind optional module toggles.
+- `WipedStorageRecoveryModal` stays free of storage jargon (`IndexedDB`/`OPFS`) in user-facing copy and links directly to Settings self-rescue tools if automatic recovery fails.
+- `PrintPreviewModal` (`Print / HTML`) never blocks printing for incomplete records (missing ARBA #, weight, ancestors); surface gentle links back to the animal editor.
+- Quick-Entry animal lookup reuses the existing animal-display preference (`full name` / `short name` / `ear number`).
+
 ---
 
 ## 03 — Data, storage and recovery
@@ -363,15 +379,22 @@ that runs out of memory, a user who restores an old backup, or two devices that 
 inside the page and keeps the resulting `.sqlite` file in the browser's storage. You can export that
 file and open it with other tools; you can import one back. That is the "no lock-in" promise.
 
-**Three layers of safety.** First, the browser is asked for persistent storage, and the app warns when
+**Three layers of safety ("two is one, one is none").** First, the browser is asked for persistent storage, and the app warns when
 a browser may evict data. Second, a vault keeps rolling copies of the database in the browser's own
 file system (or the Android app's private folder), so a bad restore can be undone. Third, you can make
-a backup file at any time — a readable JSON file, a ZIP with photos, an encrypted archive with a
-passphrase, or the raw SQLite file — and keep it anywhere you like.
+a backup file at any time — Complete Archive (ZIP), readable JSON, encrypted archive, or raw SQLite — and
+the app gently nudges you when online to keep an off-device copy (email or Drive). All three core
+export formats stay available so a fallback always exists.
 
 **What happens if the browser wipes everything.** On the next launch the app sees an empty database
-where it expected one, says so, and offers recovery: restore from a vault copy, import a backup file, or
-start clean with sample data. It does not silently present an empty barn as if nothing was lost.
+where it expected one, says so in plain English (no storage jargon), and offers recovery: restore from a
+vault copy, import a backup file, or start clean with sample data, with a direct link to Settings
+self-rescue tools if automatic recovery fails.
+
+**Lossless imports.** Bringing records in from spreadsheets or other apps preserves extra unmapped
+columns on each animal record and holds unattached rows safely rather than discarding them; collisions
+always ask the user (never silently overwrite), and a dual safety net (manual backup prompt + automatic
+internal snapshot) runs before import.
 
 **Two devices.** Files remain the primary, always-available path. On top of that, the app can sync over
 your local network (two devices on the same Wi-Fi, no server) or through a cloud folder you already own.
@@ -499,6 +522,9 @@ watermark.
 - Ids are UUID v4; `updatedAt` is ISO-8601 UTC; a record's `_rev` only increases.
 - Short, atomic transactions; OPFS handles in `try/finally`; every temporary object URL revoked.
 - A restore never runs in place: inspect, back up, then restore through the one orchestrator.
+- Preserve Complete Archive (ZIP), JSON, and SQLite export/restore paths (`BACKUP_RECOVERY_SPEC.md`); never drop a fallback format for UI simplification.
+- Lossless imports (`LOSSLESS_IMPORTS_SPEC.md`): persist unmapped per-animal columns on the animal record and hold unattached rows; never bundle optional raw import files inside workspace backup snapshots; never silently overwrite on collision (surface conflicts + support two-animal merge); trigger an automatic internal safety snapshot before applying an import batch.
+- Cull & archive lifecycle (`BARN_UX_SPEC.md`): preserve soft-cull (`sell` → sold) vs. terminal-cull (`butcher` → processed) semantics, and ensure OPFS-archived ancestors remain resolvable for descendant pedigree trees.
 - Never assume browser storage is durable. On iOS, route through the native bridge.
 
 ---
@@ -648,6 +674,10 @@ record the long-form reasoning for the decisions that needed it.
 - A domain calculation that a screen needs must live here with a test; the component renders it.
 - A prediction (especially genetics) is labelled as one, including in exports.
 - A user-visible rule change gets a registry entry with the invariant that protects it.
+- Fostering & outcross (`BARN_UX_SPEC.md`): separate `geneticDamId` (pedigree lineage) from foster/nursing assignment so 1-to-1 fosters extend to multi-doe splits without schema breakage; leave mixed-breed/outcross labels open so they do not conflict with 3-generation breeding-up rules.
+- Real-Breeder Data Rule (`SPECIES_AND_SHARING_SPEC.md`): never invent schemas or workflows for unchampioned species (next after rabbits: Goats, Cavies) or specialized modules (Wool, Commercial Production) without real breeder sample records.
+- Sharing, QR & carrier printing (`SPECIES_AND_SHARING_SPEC.md`): support (1) importable 3-generation ARBA-class pedigree QR (prioritizing carrier/genetic-risk flags ahead of 4th-generation expansion), (2) view-only cage-card QR (never triggers import; optional breeder-prefix summary), and (3) full single-animal export with an `includePhotos` toggle. Store carrier/genetic-defect flags on the record, but never force them onto printed/registration pedigrees.
+- Alpha Preview Import (`ALPHA_TO_BETA_SPEC.md`): in Public Alpha mode, Everbreed/Hutch and Evans core-only import paths must show a non-dismissable-by-accident notice that only core fields are imported and unmapped fields are not yet retained until Beta.
 
 ---
 
@@ -715,6 +745,8 @@ that the normal build would hide.
 | `bridge/platformBridge.ts` | Capability detection, back-handler stack and correlated native storage replies. |
 | `bridge/desktopBridgeAdapter.ts` | Electron/Tauri adapter over the same contract. |
 | `sync/index.ts` | Barrel re-exporting `genericSync` and `crypto` for sync callers. |
+
+**Post-V4 engine extensibility (`CONTRIBUTING_VISION.md`).** Generic machinery—QR encoding/decoding/budgeting, OCR/Tesseract plumbing, and Quick-Entry action slot contracts—belongs in `@engine/*` (zero livestock terms) so Full Pedigree, Mini/Express, and future bolt-on modules share one implementation; stage new plugin contracts after V4 extraction lands.
 
 #### `src/features/` — Layer 2
 
