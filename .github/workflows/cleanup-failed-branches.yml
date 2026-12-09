@@ -1,0 +1,77 @@
+name: Cleanup Failed Queue Branches
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview only (do not delete branches)"
+        type: boolean
+        default: true
+      min_age_hours:
+        description: "Skip branches newer than this many hours"
+        type: number
+        default: 24
+  schedule:
+    # Weekly Monday 09:00 UTC report-only audit (never auto-deletes on schedule)
+    - cron: "0 9 * * 1"
+
+permissions:
+  contents: write
+
+jobs:
+  triage-failed-branches:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Full History
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Audit and Clean Failed Branches
+        env:
+          DRY_RUN: ${{ github.event_name == 'schedule' && 'true' || inputs.dry_run }}
+          MIN_AGE_HOURS: ${{ github.event_name == 'schedule' && '24' || inputs.min_age_hours }}
+        run: |
+          set -euo pipefail
+          git fetch --prune origin
+
+          NOW=$(date +%s)
+          MIN_AGE_SECS=$(( MIN_AGE_HOURS * 3600 ))
+
+          {
+            echo "## Failed Branch Cleanup (dry_run=${DRY_RUN})"
+            echo ""
+            echo "| Branch | Age (hrs) | Unlanded Commits | Action |"
+            echo "| --- | ---: | ---: | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          REFS=$(git for-each-ref --format='%(refname:short)|%(committerdate:unix)' 'refs/remotes/origin/failed-*')
+
+          if [ -z "$REFS" ]; then
+            echo "| *(none)* | — | — | Clean |" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          while IFS='|' read -r ref ts; do
+            branch="${ref#origin/}"
+            age_secs=$(( NOW - ts ))
+            age_hrs=$(( age_secs / 3600 ))
+
+            if [ "$age_secs" -lt "$MIN_AGE_SECS" ]; then
+              echo "| \`$branch\` | $age_hrs | — | SKIP (within grace period) |" >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+
+            unlanded=$(git cherry origin/main "$ref" | grep -c '^+' || true)
+
+            if [ "$unlanded" -eq 0 ]; then
+              if [ "$DRY_RUN" = "true" ]; then
+                echo "| \`$branch\` | $age_hrs | 0 | WOULD DELETE (already on main) |" >> "$GITHUB_STEP_SUMMARY"
+              else
+                git push origin --delete "$branch"
+                echo "| \`$branch\` | $age_hrs | 0 | DELETED (already on main) |" >> "$GITHUB_STEP_SUMMARY"
+              fi
+            else
+              echo "| \`$branch\` | $age_hrs | $unlanded | KEEP (needs review) |" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done <<< "$REFS"
