@@ -981,6 +981,15 @@
           ]
         }
       ]
+    },
+    {
+      "id": "2026-12-09-coverage-worker-floor-and-isolation-regex-kept",
+      "decidedOn": "2026-12-09",
+      "decision": "`vitest.config.ts` keeps its `Math.min(8, Math.max(4, availableParallelism()))` worker floor and keeps `vi.stubGlobal|vi.stubEnv` as isolation triggers; neither quick win is adopted, and a worker-count or isolation-trigger change is re-measured on the host before it is tried again.",
+      "why": "Both handoff-v3-coverage-quick-wins rows were tried on the 2-vCPU Freebuff VM (Node 24.22.1, 503 files / 4,766 tests) and each measured slower than the current config: a 2-worker floor gave 331 s against 161 s and 200 s on the 4-worker floor, and the stub-narrowed regex gave 206 s and 236 s against 200 s. The same config varied 161-236 s from run to run, so the environment startup, not the worker count, is what the wall clock follows.",
+      "level": "soft",
+      "status": "active",
+      "where": "vitest.config.ts"
     }
   ]
 }
