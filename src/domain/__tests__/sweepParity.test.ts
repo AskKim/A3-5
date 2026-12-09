@@ -5,9 +5,13 @@
  * Sweep-table parity tests: the third leg of `verify:sweep-parity` reads the Phase 1 table in
  * `AGENTS.md` and refuses a table that skips a gate CI runs or that runs the suite twice.
  *
- * The script is driven for real against a throwaway workspace, because the failure worth catching is
+ * The gate is driven for real against a throwaway workspace, because the failure worth catching is
  * the one the repo's own table committed — a gate CI runs that the sweep never named — and because a
  * check that only ever reads the repository's current table cannot show that it fails at all.
+ *
+ * Each case calls the exported `checkSweepParity(root)` in this process against its own fixture
+ * directory: the gate is a pure function of a root, so a child Node start per case bought nothing and
+ * cost 3.8 s. One CLI case stays, because the exit code and the printed lines are what a sweep reads.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -15,13 +19,11 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { type SweepParityReport, checkSweepParity } from '../../../scripts/verify-sweep-parity';
 
 const ROOT = process.cwd();
 const SCRIPT = join(ROOT, 'scripts/verify-sweep-parity.ts');
-// Register tsx's hooks in this process instead of paying for the `tsx` CLI, which starts a second
-// Node just to hand the script back to a loader: 57 ms against 225 ms of startup, measured twelve
-// times per run below. The loader is loaded by absolute path because each run's cwd is a throwaway
-// fixture directory with no `node_modules` to resolve `tsx` from.
+// The one CLI case keeps the loader path: each fixture cwd has no `node_modules` to resolve `tsx` from.
 const TSX_LOADER = join(ROOT, 'node_modules/tsx/dist/loader.mjs');
 
 /** A chain, its CI twin, and the five build-only gates the script knows by name. */
@@ -174,38 +176,37 @@ function fixture(
   return dir;
 }
 
-const run = (dir: string) =>
-  spawnSync(process.execPath, ['--import', TSX_LOADER, SCRIPT], {
-    cwd: dir,
-    encoding: 'utf8',
-  });
+/** The gate run in this process against `dir`; `problems` joined as one report for the assertions. */
+const check = (dir: string): SweepParityReport & { report: string } => {
+  const result = checkSweepParity(dir);
+  return { ...result, report: result.problems.join('\n') };
+};
 
 describe('sweep-table parity', () => {
   it('accepts a table that names the aggregate and every build-only gate', () => {
-    const res = run(fixture());
-    expect(res.status).toBe(0);
-    expect(res.stdout).toContain('[verify:sweep-parity] PASS');
+    const res = check(fixture());
+    expect(res.problems).toEqual([]);
+    expect(res.summary).toContain('[verify:sweep-parity] PASS');
   });
 
   it('fails when CI runs a build-only gate the table never names', () => {
-    const res = run(fixture(withoutHiddenModules(TABLE)));
-    expect(res.status).toBe(1);
-    expect(res.stderr).toContain('verify:hidden-omission');
-    expect(res.stderr).toContain('build-only gate');
+    const res = check(fixture(withoutHiddenModules(TABLE)));
+    expect(res.problems.length).toBeGreaterThan(0);
+    expect(res.report).toContain('verify:hidden-omission');
+    expect(res.report).toContain('build-only gate');
   });
 
   it('fails when a command cell runs the bare test script', () => {
-    const res = run(fixture(`${TABLE}\n| 4f | Tests | \`npm test\` (\`vitest run\`) |`));
-    expect(res.status).toBe(1);
-    expect(res.stderr).toContain('runs a bare `npm test`');
+    const res = check(fixture(`${TABLE}\n| 4f | Tests | \`npm test\` (\`vitest run\`) |`));
+    expect(res.report).toContain('runs a bare `npm test`');
   });
 
   it('is not satisfied by prose that merely mentions the command', () => {
-    const res = run(
+    const res = check(
       fixture(`${withoutHiddenModules(TABLE)}\n\nThe hidden-module gate is \`npm run verify:hidden-omission\`.`)
     );
-    expect(res.status).toBe(1);
-    expect(res.stderr).toContain('verify:hidden-omission');
+    expect(res.problems.length).toBeGreaterThan(0);
+    expect(res.report).toContain('verify:hidden-omission');
   });
 
   it('is not satisfied by an unbackticked mention inside the command cell', () => {
@@ -214,60 +215,61 @@ describe('sweep-table parity', () => {
       '| 4c | Hidden modules | run npm run verify:hidden-omission after the build |'
     );
     expect(table).not.toContain('`npm run verify:hidden-omission` |');
-    const res = run(fixture(table));
-    expect(res.status).toBe(1);
-    expect(res.stderr).toContain('verify:hidden-omission');
+    const res = check(fixture(table));
+    expect(res.report).toContain('verify:hidden-omission');
   });
 
   it('fails when the release hand-picks gates instead of running the aggregate', () => {
-    const res = run(fixture(TABLE, withoutAggregate(RELEASE)));
-    expect(res.status).toBe(1);
-    expect(res.stderr).toContain('npm run verify:gates');
-    expect(res.stderr).toContain('verify:improvements');
+    const res = check(fixture(TABLE, withoutAggregate(RELEASE)));
+    expect(res.report).toContain('npm run verify:gates');
+    expect(res.report).toContain('verify:improvements');
   });
 
   it('fails when the release runs a chain gate on its own beside the aggregate', () => {
-    const res = run(fixture(TABLE, withExtraGate(RELEASE)));
-    expect(res.status).toBe(1);
-    expect(res.stderr).toContain('verify:improvements');
-    expect(res.stderr).toContain('on its own beside the aggregate');
+    const res = check(fixture(TABLE, withExtraGate(RELEASE)));
+    expect(res.report).toContain('verify:improvements');
+    expect(res.report).toContain('on its own beside the aggregate');
   });
 
   it('fails when the APK workflow hand-picks gates instead of running the aggregate', () => {
-    const res = run(fixture(TABLE, RELEASE, withoutAggregate(ANDROID)));
-    expect(res.status).toBe(1);
-    expect(res.stderr).toContain('build-android-apk.yml');
-    expect(res.stderr).toContain('npm run verify:gates');
-    expect(res.stderr).toContain('verify:improvements');
+    const res = check(fixture(TABLE, RELEASE, withoutAggregate(ANDROID)));
+    expect(res.report).toContain('build-android-apk.yml');
+    expect(res.report).toContain('npm run verify:gates');
+    expect(res.report).toContain('verify:improvements');
   });
 
   it('fails when a shipping workflow is missing', () => {
-    const res = run(fixture(TABLE, RELEASE, null));
-    expect(res.status).toBe(1);
-    expect(res.stderr).toContain('build-android-apk.yml');
+    const res = check(fixture(TABLE, RELEASE, null));
+    expect(res.report).toContain('build-android-apk.yml');
   });
 
   it('fails when the release workflow is missing', () => {
-    const res = run(fixture(TABLE, null));
-    expect(res.status).toBe(1);
-    expect(res.stderr).toContain('release.yml');
+    const res = check(fixture(TABLE, null));
+    expect(res.report).toContain('release.yml');
   });
 
   it('expands verify:gates from scripts/gates.json when the script calls run-gates.ts', () => {
-    const green = run(fixture(TABLE, RELEASE, ANDROID, LISTS_PACKAGE, ['lint', 'verify:improvements']));
-    expect(green.status).toBe(0);
-    expect(green.stdout).toContain('[verify:sweep-parity] PASS');
+    const green = check(fixture(TABLE, RELEASE, ANDROID, LISTS_PACKAGE, ['lint', 'verify:improvements']));
+    expect(green.problems).toEqual([]);
+    expect(green.summary).toContain('[verify:sweep-parity] PASS');
 
     // A gate the list names and CI never runs is drift the expansion has to expose.
-    const ghost = run(fixture(TABLE, RELEASE, ANDROID, LISTS_PACKAGE, ['lint', 'verify:ghost']));
-    expect(ghost.status).toBe(1);
-    expect(ghost.stderr).toContain('verify:ghost');
+    const ghost = check(fixture(TABLE, RELEASE, ANDROID, LISTS_PACKAGE, ['lint', 'verify:ghost']));
+    expect(ghost.report).toContain('verify:ghost');
   });
 
   it('fails when a row promises a gate CI never runs', () => {
-    const res = run(fixture(`${TABLE}\n| 4e | Ghost | \`npm run verify:ghost\` |`));
-    expect(res.status).toBe(1);
-    expect(res.stderr).toContain('verify:ghost');
-    expect(res.stderr).toContain('CI never does');
+    const res = check(fixture(`${TABLE}\n| 4e | Ghost | \`npm run verify:ghost\` |`));
+    expect(res.report).toContain('verify:ghost');
+    expect(res.report).toContain('CI never does');
+  });
+
+  it('CLI smoke: the script still prints the PASS line and exits 0 on a green fixture', () => {
+    const res = spawnSync(process.execPath, ['--import', TSX_LOADER, SCRIPT], {
+      cwd: fixture(),
+      encoding: 'utf8',
+    });
+    expect(res.status).toBe(0);
+    expect(res.stdout).toContain('[verify:sweep-parity] PASS');
   });
 });

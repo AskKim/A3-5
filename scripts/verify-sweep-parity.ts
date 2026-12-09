@@ -13,6 +13,12 @@
  * (`verify:versions`, `verify:facades`) never reached CI at all — green locally, unenforced on every
  * pull request.
  *
+ * `checkSweepParity(root)` is the whole gate as a pure function of a directory: it returns the
+ * problems it found and the pass summary, and never writes, exits or reads `process.cwd()`. The CLI
+ * block at the bottom is the only caller that prints and sets an exit code, so the suite checks the
+ * real gate against a throwaway fixture in this process instead of starting a child Node for each
+ * case.
+ *
  * The gate parses both lists as command lists rather than pinning strings, so a renamed step keeps
  * working and a comment cannot satisfy a check. A chain step that is itself only `npm run` calls is
  * a wrapper (`verify` is `verify:gates` beside `verify:coverage` so each half fits a shell timeout)
@@ -48,8 +54,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-
-const CI_WORKFLOW = path.join(process.cwd(), '.github/workflows/ci.yml');
+import { fileURLToPath } from 'node:url';
 
 /** Gates CI may run without them being in `verify`, each because it needs the built output. */
 const BUILD_ONLY: Readonly<Record<string, string>> = {
@@ -61,7 +66,43 @@ const BUILD_ONLY: Readonly<Record<string, string>> = {
   'verify:indexability': 'reads the emitted pages, sitemap and worker from dist/',
 };
 
-const problems: string[] = [];
+/**
+ * The full-sweep table in `docs/agent/FULL_SWEEP_RUNBOOK.md` is the third list: earlier it named eight of the chain's gates as
+ * if that were all of them and never named `verify:hidden-omission`, so a sweep skipped a gate CI runs.
+ * Comparing it here is what stops the table going stale the next time a gate is added.
+ */
+const SWEEP_DOC = 'docs/agent/FULL_SWEEP_RUNBOOK.md';
+
+/** Gates the sweep runs that CI deliberately does not, each because another workflow owns it. */
+const SWEEP_ONLY: Readonly<Record<string, string>> = {
+  'preflight:lint': 'gated by preflight.yml, not ci.yml',
+};
+
+/**
+ * The shipping workflows are the fourth and fifth lists, and they are the ones that put something in
+ * someone's hands. `release.yml` ran five gates and `build-android-apk.yml` eight — so every gate
+ * added afterwards passed locally and in CI while the thing that ships never ran it. One aggregate
+ * step cannot drift; a subset can. Build-only gates are exempt because they must run on the build
+ * being packaged.
+ *
+ * `deploy-pages.yml` is deliberately not checked: it is the live Pages publisher, Bun-only because
+ * switching it to npm broke Pages builds, and off limits without an owner request (AGENTS.md §11).
+ */
+const SHIPPING_WORKFLOWS: Readonly<Record<string, string>> = {
+  'release.yml': 'the release bundle',
+  'build-android-apk.yml': 'the APK build',
+};
+
+interface PackageJson {
+  scripts: Record<string, string>;
+}
+
+export interface SweepParityReport {
+  /** One line per parity problem; empty means the gate passes. */
+  problems: string[];
+  /** The PASS line the CLI prints, already formatted for the root it checked. */
+  summary: string;
+}
 
 /** Every `npm run <script>` in a shell command, ignoring flags and arguments after it. */
 function npmRuns(command: string): string[] {
@@ -93,19 +134,13 @@ function workflowCommands(text: string): string[] {
   return commands;
 }
 
-const pkg = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8')) as {
-  scripts: Record<string, string>;
-};
-const chainScript = pkg.scripts.verify;
-if (!chainScript) problems.push('package.json has no `verify` script to compare against');
-
 /**
  * The gate list `verify:gates` runs. `package.json` points that script at `scripts/run-gates.ts`, so the
  * chain has no `npm run` calls left to expand; the ordered list is the replacement, and a workspace
  * without the file (every fixture) falls back to the old chain parsing untouched.
  */
-function gateListFromJson(): string[] {
-  const listPath = path.join(process.cwd(), 'scripts', 'gates.json');
+function gateListFromJson(root: string): string[] {
+  const listPath = path.join(root, 'scripts', 'gates.json');
   if (!fs.existsSync(listPath)) return [];
   const parsed = JSON.parse(fs.readFileSync(listPath, 'utf8')) as unknown;
   if (!Array.isArray(parsed)) return [];
@@ -116,64 +151,19 @@ function gateListFromJson(): string[] {
 }
 
 /** A step whose body is nothing but `npm run` calls stands for those calls, so expand it. */
-function expandWrapper(gate: string, depth = 0): string[] {
+function expandWrapper(
+  pkg: PackageJson,
+  listed: string[],
+  gate: string,
+  depth = 0
+): string[] {
   const body = depth < 3 ? pkg.scripts[gate] : undefined;
-  if (body && body.includes('run-gates.ts')) {
-    const listed = gateListFromJson();
-    if (listed.length > 0) return listed;
-  }
+  if (body && body.includes('run-gates.ts') && listed.length > 0) return listed;
   const inner = body ? npmRuns(body) : [];
-  return inner.length > 0 ? inner.flatMap((next) => expandWrapper(next, depth + 1)) : [gate];
+  return inner.length > 0
+    ? inner.flatMap((next) => expandWrapper(pkg, listed, next, depth + 1))
+    : [gate];
 }
-
-const chain: string[] = chainScript
-  ? chainScript
-      .split('&&')
-      .flatMap((step) => npmRuns(step))
-      .flatMap((gate) => expandWrapper(gate))
-  : [];
-const chainSet = new Set(chain);
-const chainDuplicates = chain.filter((gate, index) => chain.indexOf(gate) !== index);
-
-const ciText = fs.readFileSync(CI_WORKFLOW, 'utf8');
-const ci: string[] = workflowCommands(ciText).flatMap((command) => npmRuns(command));
-const ciSet = new Set(ci);
-
-for (const gate of new Set(chainDuplicates)) {
-  problems.push(`\`verify\` runs "${gate}" more than once — each gate runs once per sweep`);
-}
-if (chainSet.has('test') || ciSet.has('test')) {
-  problems.push(
-    'a bare `npm test` runs beside `verify:coverage` — the coverage gate already executes every test file'
-  );
-}
-for (const gate of chainSet) {
-  if (!ciSet.has(gate)) problems.push(`"${gate}" is in the \`verify\` chain but CI never runs it`);
-}
-for (const gate of ciSet) {
-  if (chainSet.has(gate) || BUILD_ONLY[gate]) continue;
-  problems.push(`CI runs "${gate}" but the \`verify\` chain does not, and it is not declared build-only`);
-}
-// A declaration is only stale where the workspace has the gate at all: a fixture (or a repo from
-// before the gate existed) that never declares `verify:reflow-browser` has no declaration to drop,
-// and telling it to drop one failed every such fixture instead of catching the real drift.
-for (const gate of Object.keys(BUILD_ONLY)) {
-  if (pkg.scripts[gate] && !ciSet.has(gate)) {
-    problems.push(`"${gate}" is declared build-only but CI no longer runs it — drop the declaration`);
-  }
-}
-
-/**
- * The full-sweep table in `docs/agent/FULL_SWEEP_RUNBOOK.md` is the third list: earlier it named eight of the chain's gates as
- * if that were all of them and never named `verify:hidden-omission`, so a sweep skipped a gate CI runs.
- * Comparing it here is what stops the table going stale the next time a gate is added.
- */
-const SWEEP_DOC = path.join(process.cwd(), 'docs/agent/FULL_SWEEP_RUNBOOK.md');
-
-/** Gates the sweep runs that CI deliberately does not, each because another workflow owns it. */
-const SWEEP_ONLY: Readonly<Record<string, string>> = {
-  'preflight:lint': 'gated by preflight.yml, not ci.yml',
-};
 
 /**
  * One Phase 1 row, read as a table row rather than as text: `gates` are the `npm run` commands in the
@@ -204,87 +194,6 @@ function sweepRows(section: string): SweepRow[] {
     });
   }
   return rows;
-}
-
-const sweepDoc = fs.existsSync(SWEEP_DOC) ? fs.readFileSync(SWEEP_DOC, 'utf8') : '';
-const phaseOne = /### Phase 1 [^\n]*\n([\s\S]*?)(?=\n### |\n## )/.exec(sweepDoc);
-let sweepGateCount = 0;
-
-if (!phaseOne) {
-  problems.push(
-    '`docs/agent/FULL_SWEEP_RUNBOOK.md` has no "### Phase 1" section — that table is the gate list a sweep reads, so losing it hides every gate'
-  );
-} else {
-  const rows = sweepRows(phaseOne[1]);
-  const sweepGates = new Set(rows.flatMap((row) => row.gates));
-  sweepGateCount = sweepGates.size;
-
-  if (rows.length === 0) {
-    problems.push(
-      '`AGENTS.md` Phase 1 has no table rows — the sweep reads that table, so an empty one hides every gate'
-    );
-  }
-  if (rows.some((row) => row.bareSuite)) {
-    problems.push(
-      'the full-sweep table runs a bare `npm test` — `verify:coverage` already executes every test file, so the suite runs twice'
-    );
-  }
-  for (const gate of ciSet) {
-    if (sweepGates.has(gate)) continue;
-    if (chainSet.has(gate) && sweepGates.has('verify')) continue;
-    problems.push(
-      chainSet.has(gate)
-        ? `CI runs "${gate}" but the full-sweep table names neither it nor the \`verify\` aggregate that runs it`
-        : `CI runs "${gate}" but the full-sweep table never names it — a build-only gate has no aggregate row, so it needs its own Phase 1 step`
-    );
-  }
-  for (const gate of sweepGates) {
-    if (gate === 'verify' || ciSet.has(gate) || SWEEP_ONLY[gate]) continue;
-    problems.push(
-      `the full-sweep table runs "${gate}" but CI never does — chain it into \`verify\` and CI, or drop the row`
-    );
-  }
-}
-
-/**
- * The shipping workflows are the fourth and fifth lists, and they are the ones that put something in
- * someone's hands. `release.yml` ran five gates and `build-android-apk.yml` eight — so every gate
- * added afterwards passed locally and in CI while the thing that ships never ran it. One aggregate
- * step cannot drift; a subset can. Build-only gates are exempt because they must run on the build
- * being packaged.
- *
- * `deploy-pages.yml` is deliberately not checked: it is the live Pages publisher, Bun-only because
- * switching it to npm broke Pages builds, and off limits without an owner request (AGENTS.md §11).
- */
-const SHIPPING_WORKFLOWS: Readonly<Record<string, string>> = {
-  'release.yml': 'the release bundle',
-  'build-android-apk.yml': 'the APK build',
-};
-
-for (const [file, purpose] of Object.entries(SHIPPING_WORKFLOWS)) {
-  const workflowPath = path.join(process.cwd(), '.github/workflows', file);
-  if (!fs.existsSync(workflowPath)) {
-    problems.push(
-      `.github/workflows/${file} is missing — it ${purpose === 'the APK build' ? 'builds a package' : 'ships a release'}, so its gate list has to be checked`
-    );
-    continue;
-  }
-  const gates = workflowCommands(fs.readFileSync(workflowPath, 'utf8')).flatMap((command) =>
-    npmRuns(command)
-  );
-  const gateSet = new Set(gates);
-  if (!gateSet.has('verify:gates') && !gateSet.has('verify')) {
-    problems.push(
-      `\`${file}\` (${purpose}) never runs the aggregate gate — it must run \`npm run verify:gates\`, or it covers only the gates someone remembered to list`
-    );
-  }
-  for (const gate of gateSet) {
-    if (gate === 'verify' || gate === 'verify:gates') continue;
-    if (BUILD_ONLY[gate] || !chainSet.has(gate)) continue;
-    problems.push(
-      `\`${file}\` (${purpose}) runs "${gate}" on its own beside the aggregate — drop it and let \`npm run verify:gates\` cover it, so the next gate added reaches it too`
-    );
-  }
 }
 
 /**
@@ -356,29 +265,153 @@ function pushTriggeredCancel(text: string): number[] {
   return found;
 }
 
-const WORKFLOW_DIR = path.join(process.cwd(), '.github/workflows');
-for (const file of fs
-  .readdirSync(WORKFLOW_DIR)
-  .filter((entry) => entry.endsWith('.yml') || entry.endsWith('.yaml'))) {
-  const text = fs.readFileSync(path.join(WORKFLOW_DIR, file), 'utf8');
-  for (const step of stepsWithoutAction(text)) {
+/**
+ * Runs every parity leg against `root` and returns what it found. Nothing is printed, nothing exits,
+ * and the working directory is never read: the suite calls this once per throwaway fixture.
+ */
+export function checkSweepParity(root: string = process.cwd()): SweepParityReport {
+  const problems: string[] = [];
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')) as PackageJson;
+  const chainScript = pkg.scripts.verify;
+  if (!chainScript) problems.push('package.json has no `verify` script to compare against');
+  const listedGates = gateListFromJson(root);
+
+  const chain: string[] = chainScript
+    ? chainScript
+        .split('&&')
+        .flatMap((step) => npmRuns(step))
+        .flatMap((gate) => expandWrapper(pkg, listedGates, gate))
+    : [];
+  const chainSet = new Set(chain);
+  const chainDuplicates = chain.filter((gate, index) => chain.indexOf(gate) !== index);
+
+  const ciText = fs.readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8');
+  const ci: string[] = workflowCommands(ciText).flatMap((command) => npmRuns(command));
+  const ciSet = new Set(ci);
+
+  for (const gate of new Set(chainDuplicates)) {
+    problems.push(`\`verify\` runs "${gate}" more than once — each gate runs once per sweep`);
+  }
+  if (chainSet.has('test') || ciSet.has('test')) {
     problems.push(
-      `.github/workflows/${file}:${step.line} step "${step.label}" has no \`run:\` or \`uses:\` — GitHub rejects the whole workflow file, so every run shows zero jobs and no gate in it executes`
+      'a bare `npm test` runs beside `verify:coverage` — the coverage gate already executes every test file'
     );
   }
-  for (const line of pushTriggeredCancel(text)) {
+  for (const gate of chainSet) {
+    if (!ciSet.has(gate)) problems.push(`"${gate}" is in the \`verify\` chain but CI never runs it`);
+  }
+  for (const gate of ciSet) {
+    if (chainSet.has(gate) || BUILD_ONLY[gate]) continue;
     problems.push(
-      `.github/workflows/${file}:${line} cancels in-progress runs (\`cancel-in-progress: true\`) although it triggers on \`push\` — on a branch that lands every minute or two each push kills the run before it, so the tip is never verified; guard it with a ref check (github.ref != 'refs/heads/main')`
+      `CI runs "${gate}" but the \`verify\` chain does not, and it is not declared build-only`
     );
   }
+  // A declaration is only stale where the workspace has the gate at all: a fixture (or a repo from
+  // before the gate existed) that never declares `verify:reflow-browser` has no declaration to drop,
+  // and telling it to drop one failed every such fixture instead of catching the real drift.
+  for (const gate of Object.keys(BUILD_ONLY)) {
+    if (pkg.scripts[gate] && !ciSet.has(gate)) {
+      problems.push(`"${gate}" is declared build-only but CI no longer runs it — drop the declaration`);
+    }
+  }
+
+  const sweepDocPath = path.join(root, SWEEP_DOC);
+  const sweepDoc = fs.existsSync(sweepDocPath) ? fs.readFileSync(sweepDocPath, 'utf8') : '';
+  const phaseOne = /### Phase 1 [^\n]*\n([\s\S]*?)(?=\n### |\n## )/.exec(sweepDoc);
+  let sweepGateCount = 0;
+
+  if (!phaseOne) {
+    problems.push(
+      '`docs/agent/FULL_SWEEP_RUNBOOK.md` has no "### Phase 1" section — that table is the gate list a sweep reads, so losing it hides every gate'
+    );
+  } else {
+    const rows = sweepRows(phaseOne[1]);
+    const sweepGates = new Set(rows.flatMap((row) => row.gates));
+    sweepGateCount = sweepGates.size;
+
+    if (rows.length === 0) {
+      problems.push(
+        '`AGENTS.md` Phase 1 has no table rows — the sweep reads that table, so an empty one hides every gate'
+      );
+    }
+    if (rows.some((row) => row.bareSuite)) {
+      problems.push(
+        'the full-sweep table runs a bare `npm test` — `verify:coverage` already executes every test file, so the suite runs twice'
+      );
+    }
+    for (const gate of ciSet) {
+      if (sweepGates.has(gate)) continue;
+      if (chainSet.has(gate) && sweepGates.has('verify')) continue;
+      problems.push(
+        chainSet.has(gate)
+          ? `CI runs "${gate}" but the full-sweep table names neither it nor the \`verify\` aggregate that runs it`
+          : `CI runs "${gate}" but the full-sweep table never names it — a build-only gate has no aggregate row, so it needs its own Phase 1 step`
+      );
+    }
+    for (const gate of sweepGates) {
+      if (gate === 'verify' || ciSet.has(gate) || SWEEP_ONLY[gate]) continue;
+      problems.push(
+        `the full-sweep table runs "${gate}" but CI never does — chain it into \`verify\` and CI, or drop the row`
+      );
+    }
+  }
+
+  for (const [file, purpose] of Object.entries(SHIPPING_WORKFLOWS)) {
+    const workflowPath = path.join(root, '.github/workflows', file);
+    if (!fs.existsSync(workflowPath)) {
+      problems.push(
+        `.github/workflows/${file} is missing — it ${purpose === 'the APK build' ? 'builds a package' : 'ships a release'}, so its gate list has to be checked`
+      );
+      continue;
+    }
+    const gates = workflowCommands(fs.readFileSync(workflowPath, 'utf8')).flatMap((command) =>
+      npmRuns(command)
+    );
+    const gateSet = new Set(gates);
+    if (!gateSet.has('verify:gates') && !gateSet.has('verify')) {
+      problems.push(
+        `\`${file}\` (${purpose}) never runs the aggregate gate — it must run \`npm run verify:gates\`, or it covers only the gates someone remembered to list`
+      );
+    }
+    for (const gate of gateSet) {
+      if (gate === 'verify' || gate === 'verify:gates') continue;
+      if (BUILD_ONLY[gate] || !chainSet.has(gate)) continue;
+      problems.push(
+        `\`${file}\` (${purpose}) runs "${gate}" on its own beside the aggregate — drop it and let \`npm run verify:gates\` cover it, so the next gate added reaches it too`
+      );
+    }
+  }
+
+  const workflowDir = path.join(root, '.github/workflows');
+  for (const file of fs
+    .readdirSync(workflowDir)
+    .filter((entry) => entry.endsWith('.yml') || entry.endsWith('.yaml'))) {
+    const text = fs.readFileSync(path.join(workflowDir, file), 'utf8');
+    for (const step of stepsWithoutAction(text)) {
+      problems.push(
+        `.github/workflows/${file}:${step.line} step "${step.label}" has no \`run:\` or \`uses:\` — GitHub rejects the whole workflow file, so every run shows zero jobs and no gate in it executes`
+      );
+    }
+    for (const line of pushTriggeredCancel(text)) {
+      problems.push(
+        `.github/workflows/${file}:${line} cancels in-progress runs (\`cancel-in-progress: true\`) although it triggers on \`push\` — on a branch that lands every minute or two each push kills the run before it, so the tip is never verified; guard it with a ref check (github.ref != 'refs/heads/main')`
+      );
+    }
+  }
+
+  return {
+    problems,
+    summary: `[verify:sweep-parity] PASS — ${chainSet.size} chain gate(s) all run in CI and reachable from the full-sweep table, ${ciSet.size} CI command(s) accounted for, ${sweepGateCount} named in the sweep, ${Object.keys(BUILD_ONLY).length} build-only.`,
+  };
 }
 
-if (problems.length > 0) {
-  console.error(`[verify:sweep-parity] FAIL — ${problems.length} parity problem(s):`);
-  for (const problem of problems) console.error(`  - ${problem}`);
-  process.exit(1);
+if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const report = checkSweepParity(process.cwd());
+  if (report.problems.length > 0) {
+    console.error(`[verify:sweep-parity] FAIL — ${report.problems.length} parity problem(s):`);
+    for (const problem of report.problems) console.error(`  - ${problem}`);
+    process.exit(1);
+  }
+  console.log(report.summary);
 }
-
-console.log(
-  `[verify:sweep-parity] PASS — ${chainSet.size} chain gate(s) all run in CI and reachable from the full-sweep table, ${ciSet.size} CI command(s) accounted for, ${sweepGateCount} named in the sweep, ${Object.keys(BUILD_ONLY).length} build-only.`
-);
