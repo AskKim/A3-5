@@ -97,9 +97,6 @@ jobs:
       - name: Verify the decision ledger, its gates and its on-disk invariants
         run: npm run verify:decisions
 
-      - name: Verify the owner-check checklist matches its sources
-        run: npm run verify:human-ack
-
       - name: Verify the owner attention register is still current
         run: npm run verify:human-register
 

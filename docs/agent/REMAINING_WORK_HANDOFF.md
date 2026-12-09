@@ -13,7 +13,7 @@ touches, the acceptance criteria that make it done, and any blocker.
 
 It is a standing handoff, not a plan: it is never claimed, it holds no `[TODO]` row of its own, and
 the work it describes lives in the plan files. A plan is the unit of work; this page is the index of
-units, so a reader can choose one without opening eight YAML files.
+units, so a reader can choose one without opening seven YAML files.
 
 **How to take work.** Read the group you are allowed to take (a *held* plan belongs to the chat named
 on it), open the plan file, claim it with the command in its `constraints:` block, then work one row
@@ -32,16 +32,16 @@ wins for the work and this page is the bug — fix the page.
   scored free, and is adopted by the next `claim`. (No plan is quiet on the 2026-12-04 tip after
   `handoff-coverage-close` was retired.)
 
-**What only the owner can do** is in §5 of the developer half — real-account proofs, the licence and
-release gate for V4, and keeping the Antigravity-only plan restricted to Antigravity. Do not decide
-those inside a coding run.
+**What only the owner can do** is not a plan item at all: it lives in
+`src/domain/humanAttentionRegister.ts`, the single owner queue with an explicit `hard`/`soft` tier.
+§5 is now a pointer to that file. Do not decide an owner row inside a coding run.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Provenance.** The ledger was refreshed on 2026-12-04 after deleting finished `handoff-coverage-close`
 and superseded `handoff-landing-ruleset-verify`, and its counts were re-derived on 2026-12-09 against
-the live tree. `npm run verify:plans` and `npm run plans:claim -- list` report: **8 open plan files,
-48 rows (44 `[TODO]`/`[WIP]`, 4 `[DONE]`, 0 `[OWNER]`), 0 held, 1 quiet**. Re-run the three commands
+the live tree. `npm run verify:plans` and `npm run plans:claim -- list` report: **7 open plan files,
+46 rows (40 `[TODO]`/`[WIP]`, 4 `[DONE]`, 2 `[OWNER]`), 0 held, 1 quiet**. Re-run the three commands
 below before trusting a count; a later tip invalidates the counts, not the commands.
 
 **Re-derive this page's own ledger** (one command each, all cheap):
@@ -74,9 +74,10 @@ it; a `touch` would keep that hold alive instead.
 
 ## 2. Open plans — free to claim
 
-All **eight** `handoff-*/plan-*.yaml` files are open and free to claim. None carries a live hold;
+All **seven** `handoff-*/plan-*.yaml` files are open and free to claim. None carries a live hold;
 `plan-show-legs-calendar-split` carries a quiet one and is scored free. Counts re-derived on
-2026-12-09: **8 plans, 48 rows (44 `[TODO]`/`[WIP]`, 4 `[DONE]`, 0 `[OWNER]`), 0 held, 1 quiet**.
+2026-12-09 after `handoff-oauth` was retired into the owner register: **7 plans, 46 rows
+(40 `[TODO]`/`[WIP]`, 4 `[DONE]`, 2 `[OWNER]`), 0 held, 1 quiet**.
 Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
@@ -85,9 +86,8 @@ Row-level detail lives in the plan file, never here: a plan file wins over a row
 | `handoff-v4-barrel-and-import-cleanup` | 7 | V4 M2 import, barrel and protocol cleanup so `@engine/*`, `@features/*` and `@utils/*` have no relative leaks before the package shell | free |
 | `handoff-v4-package-shell-and-gate-split` | 6 | V4 package shell, exports map, standalone Vitest config, split architecture tests and 13 repointed gate scripts | free |
 | `handoff-v4-engine-extraction` | 7 (1 `[DONE]`) | V4 prep sets 1–5, extraction of the framework repo and starter template, post-extraction polish; post-`0.1.0-alpha.3` only | free, release- and owner-gated |
-| `handoff-v4-boot-lock-shims-and-cutover` | 6 | Boot-lock shim parity, standalone `engine` repo, atomic submodule cutover and `starter` scaffold; C2 and C5 wait on repos only the owner can create | free, owner gate on C2/C5 |
+| `handoff-v4-boot-lock-shims-and-cutover` | 4 (2 `[OWNER]`) | Boot-lock shim parity, standalone `engine` repo, atomic submodule cutover and `starter` scaffold; C2 and C5 are `[OWNER]` rows owned by register row `settings-owner-created-repos` | free, owner gate on C2/C5 |
 | `handoff-vitest-slow-suites-cleanup` | 4 | Replace child-process spawns in unit suites, cut PBKDF2 fixture cost, fold two render suites, re-measure coverage under 300s | free |
-| `handoff-oauth` | 2 | Prove Google Drive AppFolder and OneDrive AppRoot folder sync with real accounts on two devices | free, owner-account blocked |
 | `plan-show-legs-calendar-split` | 6 (3 `[DONE]`) | Split the show world into judge tools, exhibitor show and leg records, and a calendar that both land on | quiet claim `cc2631f`, scored free |
 
 Two rules decide where a row belongs. Owner-only work is never a `[TODO]`: it is
@@ -125,8 +125,11 @@ A quiet hold is a claim whose heartbeat is older than the 8-hour window: the pla
    `handoff-sweep-red-tip-and-rescan`, `handoff-coverage-gaps-10` (`4b7574df`),
    `handoff-component-decomposition` (`22d079d6`), and `handoff-antigravity-verify-coverage` (475 files,
    4,600 tests) are closed and deleted.
-6. **`handoff-oauth` and `handoff-v4-engine-extraction` are not ordinary agent queue items** — one
-   needs owner accounts, the other waits on the alpha.3 release and a licence decision.
+6. **`handoff-oauth` was retired into the owner register (2026-12-09):** its two real-account rows
+   are now `account-oauth-two-device-proofs` (tier `hard`) in
+   `src/domain/humanAttentionRegister.ts`, and the plan file is deleted because every row it held
+   was owner-only. `handoff-v4-engine-extraction` still waits on the alpha.3 release and a licence
+   decision, which are register rows `decision-v4-start` and `decision-licence`.
 7. **A merge can re-add a deleted plan file.** `4b7574df` was the second deletion of
    `handoff-coverage-gaps-10.yaml` after a sibling merge kept its older side; after a merge, check
    `git ls-files docs/plans` before reading the ledger.
@@ -138,21 +141,17 @@ and verifies named paths.
 
 ## 5. Owner-only decisions
 
-Nothing below is an agent decision, and none of it should be silently resolved by a coding run:
-
-| Decision | Why only the owner can take it | Where |
-| --- | --- | --- |
-| Google and Microsoft two-device AppFolder/AppRoot proofs | Needs real accounts and two devices; no agent environment has either | `handoff-oauth` |
-| Whether V4 work starts, and under which licence | The plan is post-`0.1.0-alpha.3` and publishing needs a licence call (AGPL-3.0-or-later today) plus new repos | `handoff-v4-engine-extraction` M6/M7 |
-| The alpha.3 release itself | Tags and the release workflow are the owner's procedure; agents stop at a green gate row | `docs/HOW_TO_CREATE_A_RELEASE.md` |
-| Four campaign-level calls recorded by the sweep handoff (conflict-supersede wording, CSV locale for a lone dot triplet, weight round-trip exactness, what a permission-less write 403 means) | Each changes visible behaviour for real records; the measured evidence and both directions are already written down | `docs/agent/SWEEP_ALREADY_RULED_OUT.md` § *Still open* |
+There is no owner table here any more. Every human-only item — decisions, accounts, repository
+settings, device proofs and the release press — lives in `src/domain/humanAttentionRegister.ts`, the
+single owner queue, and each row states `tier: 'hard' | 'soft'`. Read the open rows with
+`npm run owner:queue`, or open the Admin **Human attention** page.
 
 ---
 
 ## 6. Re-verify this page's own claims
 
 ```bash
-npm run verify:plans                       # 8 open / 0 held / 1 quiet
+npm run verify:plans                       # 7 open / 0 held / 1 quiet
 npm run plans:claim -- list                # the holds and their ages
 npm run verify:plan-freshness              # open rows quoting numbers the tree contradicts
 test -e src/domain/models.ts && wc -l src/domain/models.ts src/domain/geneticsEngine.ts

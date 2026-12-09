@@ -4,15 +4,16 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * The register page is a tick list, so the suite checks the three things a tick list must do:
- * every section is on the page, a tick survives a remount, and clearing puts every row back.
- * The freshness of the rows themselves is `verify:human-register`'s job, not this suite's.
+ * every section is on the page, a tick survives a remount, and clearing puts every row back. The
+ * tier and sign-off fields are data, so the suite also proves they render. The freshness of the
+ * rows themselves is `verify:human-register`'s job, not this suite's.
  */
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HumanAttentionRegisterPage } from '../HumanAttentionRegisterPage';
 import {
-  HUMAN_REGISTER_BYPASSED_ROW_IDS,
+  HUMAN_REGISTER_HARD_ITEM_IDS,
   HUMAN_REGISTER_SECTIONS,
 } from '../../domain/humanAttentionRegister';
 
@@ -31,7 +32,7 @@ function renderPage() {
 }
 
 describe('HumanAttentionRegisterPage', () => {
-  it('renders the title and every section the register publishes', () => {
+  it('renders the title, every section and the two tiers', () => {
     renderPage();
 
     expect(screen.getByRole('heading', { level: 1, name: /Human attention/i })).toBeTruthy();
@@ -40,27 +41,20 @@ describe('HumanAttentionRegisterPage', () => {
     for (const section of HUMAN_REGISTER_SECTIONS) {
       expect(screen.getByRole('heading', { level: 2, name: section.title })).toBeTruthy();
     }
-    for (const id of ['HUM-7', 'HUM-8', 'HUM-9', 'HUM-10']) {
-      expect(screen.getByText(id)).toBeTruthy();
-    }
-    // The badge belongs to every section that is not tickable; with the agent queue retired that is
-    // none today, so the assertion counts the badges the data promises rather than one hard-coded one.
-    const readOnly = HUMAN_REGISTER_SECTIONS.filter((section) => !section.tickable);
-    expect(screen.queryAllByText('read only').length).toBe(readOnly.length);
+    expect(
+      screen.getByRole('heading', { level: 2, name: /Hard and soft rows/i })
+    ).toBeTruthy();
+    expect(screen.getAllByText(/^hard$/).length).toBeGreaterThanOrEqual(
+      HUMAN_REGISTER_HARD_ITEM_IDS.length
+    );
   });
 
-  it('marks the waived rows and leaves only the release press in the queue', () => {
+  it('marks the signed-off rows without hiding them', () => {
     renderPage();
 
-    expect(
-      screen.getByRole('heading', { level: 2, name: /Waived for this pin, not done/i })
-    ).toBeTruthy();
-    // Every waived row keeps its card and gains the badge, so a waiver cannot read as a deletion.
-    expect(screen.getAllByText(/waived for 0\.1\.0-alpha\.3, carried to 0\.1\.0-alpha\.4/i).length).toBe(
-      HUMAN_REGISTER_BYPASSED_ROW_IDS.length
-    );
+    // Four rows carry the sign-off history migrated out of the retired sign-off file.
+    expect(screen.getAllByText('signed off').length).toBe(4);
     expect(screen.getByText(/Press the release workflow/i)).toBeTruthy();
-    expect(screen.getByText(/1 open$/)).toBeTruthy();
   });
 
   it('tracks a tick across a remount and keeps it in local storage', () => {

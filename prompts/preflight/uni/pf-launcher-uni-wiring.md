@@ -58,8 +58,8 @@ branch + version + HEAD and skips it with the completion timestamp.
 - **release** — the tail in `pf-release-uni.md`. It only runs when cutting a release, because
   it ends in decisions a person has to make. A step in this track may declare
   `human_signoff`, which `preflight-log.mjs` records as `awaiting_human` without holding the
-  run: its items are queued in `docs/HUMAN_ACK.md`, and `.github/workflows/release.yml`
-  prints any unticked row into the run summary and builds anyway. The generator rejects a human gate on a
+  run: its rows stay open in `src/domain/humanAttentionRegister.ts`, and `.github/workflows/release.yml`
+  prints any open row into the run summary and builds anyway. The generator rejects a human gate on a
   `preflight` step, because that would block every ordinary run.
 
 ## Phase Routing And Runner Brackets

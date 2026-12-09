@@ -25,7 +25,6 @@
   "verify:contrast",
   "verify:browser-floor",
   "verify:reflow",
-  "verify:human-ack",
   "verify:human-register",
   "verify:agent-config",
   "verify:rule-duplication",

@@ -19,7 +19,7 @@ set -u
 
 cd "$(git rev-parse --show-toplevel)" || exit 0
 
-RENDERED="MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md, docs/HUMAN_ACK.md, the generated agent primers"
+RENDERED="MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md, the generated agent primers"
 AGENT_PRIMERS="GEMINI.md FREEBUFF.md CLAUDE.md .github/copilot-instructions.md .cursor/rules/project.mdc .windsurfrules .clinerules .roorules .roo/rules/project.md docs/agent/AGENT_READING_MAP.md docs/agent/PLATFORM_RULES_FINDINGS.md"
 
 stale() {
@@ -33,7 +33,6 @@ stale() {
     echo "[merge] !!!   npx tsx scripts/list-modules.ts --write"
     echo "[merge] !!!   npx tsx scripts/verify-inventory.ts --write"
     echo "[merge] !!!   npm run knowledge:write"
-    echo "[merge] !!!   node prompts/preflight/uni/scripts/human-ack.mjs --render"
     echo "[merge] !!!   npm run regen:agent-config"
     echo "[merge] !!! then commit the result (amend a rebase, or stage it)."
     echo "[merge] !!! .githooks/pre-commit refuses a commit from this tree until it has."
@@ -59,12 +58,11 @@ must 'module list' npx tsx scripts/list-modules.ts --write
 # module makes every one of them stale on the next merge; the count is rebuilt here beside the other
 # renders instead of being patched after the fact.
 must 'inventory counts' npx tsx scripts/verify-inventory.ts --write
-# `KNOWLEDGE_BASE.md` and `docs/HUMAN_ACK.md` are renders like the ledgers are: a gate compares each
-# against the tree, so a merge that does not rebuild them lands the pre-merge copy. Both were missing
-# from this list, and on 2026-12-03 a sibling fix that added them was itself lost in a landing merge
-# — which is the second reason they belong here rather than in one chat's habits.
+# `KNOWLEDGE_BASE.md` is a render like the ledgers are: a gate compares it against the tree, so a
+# merge that does not rebuild it lands the pre-merge copy. It was missing from this list, and on
+# 2026-12-03 a sibling fix that added it was itself lost in a landing merge — which is the second
+# reason it belongs here rather than in one chat's habits.
 must 'knowledge base' npm run -s knowledge:write
-must 'owner-check doc' node prompts/preflight/uni/scripts/human-ack.mjs --render
 # The platform rule primers, the reading map's byte table and its skip-table ledger figures, and the
 # survey page's primer sizes are renders of AGENTS.md, the core digest and docs/agent/platforms/:
 # `.gitattributes` keeps the local copy on conflict, so they are rebuilt here — and every figure is
@@ -79,7 +77,7 @@ echo "[merge] Regenerated MODULES.md from its source."
 echo "[merge] Reconciled every held_by marker with its claim file."
 if [ "${1:-}" = "--stage" ]; then
   # Inside `pre-commit`, so the fresh renders belong to the commit being created.
-  if ! git add -- MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md docs/HUMAN_ACK.md $AGENT_PRIMERS; then
+  if ! git add -- MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md $AGENT_PRIMERS; then
     stale "staging the fresh renders failed."
   fi
   echo "[merge] Staged them with this commit."

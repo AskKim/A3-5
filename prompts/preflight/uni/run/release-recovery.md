@@ -45,7 +45,7 @@ For each route, write the exact sequence and who can run it. A route with no seq
 
 ## 5. Owner Actions (Listed, Never Performed)
 
-Write these into the report and reference the rows already queued in `docs/HUMAN_ACK.md`: `HUM-12` (rollback anchors confirmed: last good site commit, last shipped APK and last tag) and `HUM-13` (recovery route rehearsed or accepted: unpublish/revert path, next patch number, signing certificate). Do not sign them on the owner's behalf and do not edit `docs/HUMAN_ACK.md` by hand — `release-plan` declares them and renders the file.
+Write these into the report and reference the rows already open in `src/domain/humanAttentionRegister.ts`: `release-rollback-anchors` (HUM-12: last good site commit, last shipped APK and last tag) and `release-recovery-accepted` (HUM-13: unpublish/revert path, next patch number, signing certificate). Do not sign them on the owner's behalf — the rows are hand-authored and gated, and `release-plan` only points at them.
 
 ## 6. Report And Exit Contract
 

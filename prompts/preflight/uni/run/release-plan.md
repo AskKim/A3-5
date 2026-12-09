@@ -35,32 +35,22 @@
 - Legal/licensing sign-off on `THIRD_PARTY_NOTICES.md`, and Search Console submission when the sitemap changed.
 - Final go/no-go on publishing the GitHub Release and updating the live site.
 
-These are listed here so the person sees them, and mirrored into `docs/HUMAN_ACK.md` from the block
-below. Do not sign them off on someone's behalf: `preflight-log.mjs` records this step as
-`awaiting_human`, and the release workflow prints every unticked row and builds anyway. Tick one with
-`npm run human-ack -- sign <id> --note "<what you checked>"` to record that the check happened;
-`allow_unacked` is a deprecated dispatch input kept only for older dispatch links.
-
-<!-- HUMAN_ITEMS_START -->
-- [ ] HUM-3 — Real-device install and smoke test: touch targets, offline reload in airplane mode, backup export/import, print/PDF output.
-- [ ] HUM-4 — GitHub About box, branch protection rules, and stale branch cleanup.
-- [ ] HUM-7 — Rulesets, strict only on the live repo: AskKim/Pedigree → "Main" (refs/heads/main) with Restrict deletions, Block force pushes, Require a pull request (1 approval) and Require status checks → "Test, Typecheck & Build", Bypass → Repository admin; Pedigree "Release" and all three AskKim/A3-5 rulesets keep deletion and force-push protection only, because GitHub Actions cannot be a bypass actor and dev chats must land directly. Done when the rulesets match that split.
-- [ ] HUM-8 — v* tag rule: Settings → Rules → Rulesets → New ruleset → New tag ruleset → Target tags "v*" → Enforcement Active → tick "Restrict deletions" and "Block force pushes" → Create. Done when a published tag is never moved or deleted, which is what makes it immutable.
-- [ ] HUM-9 — Dependabot in both repos: AskKim/A3-5 and AskKim/Pedigree → Settings → Security and quality → Advanced security → "Dependabot alerts" on, then "Dependabot security updates" on; .github/dependabot.yml adds weekly npm, gradle and actions PRs. Done when a dependabot[bot] PR exists — the alerts API answers 403 saying "disabled" only while the feature is off, and "not accessible" once it is on.
-- [ ] HUM-10 — Private vulnerability reporting on the live repo (AskKim/Pedigree): Settings → Security and quality → Advanced security → "Private vulnerability reporting" → Enable. Done when a signed-out visitor sees "Report a vulnerability" on `/security/advisories`, which is the route SECURITY.md sends a reporter to — the owner signed in as admin sees "New draft security advisory" instead, because admins open advisories directly rather than filing reports.
-- [ ] HUM-12 — Rollback anchors confirmed: the last good site commit, the last shipped APK `versionCode` and the last tag in `prompts/preflight/uni/run/release-recovery.md` are still the versions you would return to, and none of them was guessed.
-- [ ] HUM-13 — Recovery route accepted: you have read the unpublish/revert path, the next patch number and the signing-certificate check, and you accept cutting this release with that way back (or you have recorded why no way back is needed).
-- [ ] HUM-5 — Legal/licensing sign-off on `THIRD_PARTY_NOTICES.md`, and Search Console submission when the sitemap changed.
-- [ ] HUM-6 — Final go/no-go on publishing the GitHub Release and updating the live site.
-<!-- HUMAN_ITEMS_END -->
+These rows now live in `src/domain/humanAttentionRegister.ts`, the single owner queue, with an
+explicit `hard`/`soft` tier: `device-real-device-smoke`, `settings-about-and-branches`,
+`settings-rulesets`, `settings-tag-rulesets`, `settings-dependabot`,
+`settings-private-vuln-reporting`, `release-rollback-anchors`, `release-recovery-accepted`,
+`settings-licence-notices` and `release-final-go-no-go`. Do not sign them off on someone's behalf:
+`preflight-log.mjs` records this step as `awaiting_human`, the release workflow prints every open
+row and builds anyway, and `allow_unacked` is a deprecated dispatch input kept only for older
+dispatch links.
 
 # 4\. Findings Report (required every run)
 
 - Write `prompts/preflight/uni/reports/release-plan.md` before the exit banner, including when you block; the report is never reverted.
 - Required headings, each present even when empty: `## Verdict` (`PASS` when the cut is `ready=yes`, or `FLAG (flagged=<n> unresolved=<n>)` when a precondition, a `FLAG` report or a `preflight:report -- --gate` exit holds it), `## Inventory` (the precondition table: each earlier step's status, `verify`/`build`/`verify:chunks`, the preflight wart totals, and the exact `v<version>` tag), `## Unresolved` (one row per open precondition or owner check, naming the `HUM-<n>` row that closes it, or `None.`), `## Files Changed` (exactly the log entry's `touched_files`), and a final `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>` repeating the counts passed to `preflight-log.mjs --severity`.
-- The sign-off rows in `docs/HUMAN_ACK.md` are mirrored from this report, never from the chat scrollback. A missing report is unknown to the final report, never zero.
+- The open owner rows named in this report are the same rows as `src/domain/humanAttentionRegister.ts`, never the chat scrollback. A missing report is unknown to the final report, never zero.
 
 # 5\. Exit Contract
 
-- Emit `OK [release-plan] files=<count> report=prompts/preflight/uni/reports/release-plan.md` with the ordered cut plan, the owner checks this run queued (`docs/HUMAN_ACK.md`), and the exact tag name; or `STEP_BLOCKED [release-plan]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
-- After a clean release run, print `COMPLETE` plus a three-line summary (steps skipped, steps executed, next action: owner checks in `docs/HUMAN_ACK.md`, then press the release workflow). The run is complete even while those rows are unticked; the workflow is what stops.
+- Emit `OK [release-plan] files=<count> report=prompts/preflight/uni/reports/release-plan.md` with the ordered cut plan, the owner rows this run left open (`src/domain/humanAttentionRegister.ts`), and the exact tag name; or `STEP_BLOCKED [release-plan]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
+- After a clean release run, print `COMPLETE` plus a three-line summary (steps skipped, steps executed, next action: open owner rows in `src/domain/humanAttentionRegister.ts`, then press the release workflow). The run is complete even while those rows are unticked; the workflow is what stops.

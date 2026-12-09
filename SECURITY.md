@@ -59,4 +59,4 @@ scanners against GitHub-hosted infrastructure.
 
 - `docs/THREAT_MODEL.md` — assets, adversaries, trust boundaries, the egress allowlist and the CSP posture.
 - `prompts/preflight/uni/reports/security-audit-deep.md` — the current audit and its open items.
-- `docs/HUMAN_ACK.md` — the owner-only checks that gate a release.
+- `src/domain/humanAttentionRegister.ts` — the owner-only queue, tiered as hard or soft; it never gates a release.

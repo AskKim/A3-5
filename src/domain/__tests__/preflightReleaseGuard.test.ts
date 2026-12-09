@@ -201,8 +201,8 @@ describe('human gate survives a finished sweep', () => {
     const last = state.history[state.history.length - 1];
     expect(last.status).toBe('awaiting_human');
     expect(last.signed_off_by).toBeUndefined();
-    // The gate no longer holds the run: the step is recorded, its items are queued for the owner
-    // in docs/HUMAN_ACK.md, and the release workflow is what refuses to cut until they are signed.
+    // The gate no longer holds the run: the step is recorded, its rows stay open in
+    // src/domain/humanAttentionRegister.ts, and the release workflow prints them without blocking.
     expect(state.resume_cursor).toBeNull();
   });
 });

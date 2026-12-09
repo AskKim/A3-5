@@ -89,8 +89,7 @@
     "indexnow": "node scripts/indexnow.mjs",
     "regen:agent-config": "tsx scripts/regen-agent-config.ts --write",
     "verify:facades": "tsx scripts/verify-facades.ts",
-    "human-ack": "node prompts/preflight/uni/scripts/human-ack.mjs",
-    "verify:human-ack": "node prompts/preflight/uni/scripts/human-ack.mjs --verify",
+    "owner:queue": "tsx scripts/print-owner-queue.ts",
     "verify:human-register": "tsx scripts/verify-human-register.ts",
     "verify:merge-integrity": "tsx scripts/verify-merge-integrity.ts"
   },

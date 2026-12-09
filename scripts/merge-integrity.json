@@ -15,7 +15,6 @@
     "prompts/preflight/uni/manifest/preflight.manifest.json",
     "prompts/preflight/uni/pf-release-uni.md",
     "prompts/preflight/uni/run/ver-update.md",
-    "prompts/preflight/uni/scripts/human-ack.mjs",
     "src/app/README.md",
     "src/app/__tests__/adminModuleReference.test.ts",
     "src/app/adminModuleReference.ts",
@@ -24,7 +23,6 @@
     "src/components/ModuleReferenceScreen.tsx",
     "src/components/SettingsAndSyncScreen.tsx",
     "src/components/__tests__/moduleReferenceScreen.render.test.tsx",
-    "src/domain/__tests__/humanAck.test.ts",
     "src/domain/milestones.ts"
   ],
   "ignorePathPrefixes": [
@@ -50,7 +48,6 @@
     "^MODULES\\.md$",
     "^KNOWLEDGE_BASE\\.md$",
     "^EXTRACTION_INVENTORY\\.md$",
-    "^docs/HUMAN_ACK\\.md$",
     "^GEMINI\\.md$",
     "^FREEBUFF\\.md$",
     "^CLAUDE\\.md$",
