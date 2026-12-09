@@ -19,8 +19,13 @@
  *   have strict DOM parent contracts and should use `isModulePanelOn(moduleId)` directly.
  */
 
-import type { ReactNode } from 'react';
-import { isModulePanelOn, type AppModuleId } from '../app/moduleHiderIds';
+import { useSyncExternalStore, type ReactNode } from 'react';
+import {
+  getSandboxModuleOverrides,
+  isModulePanelOn,
+  subscribeSandboxModuleOverrides,
+  type AppModuleId,
+} from '../app/moduleHiderIds';
 import { usePreviewHiddenPanels } from './ModuleBadgeInspector';
 
 export interface ModuleOwnedProps {
@@ -36,6 +41,11 @@ export interface ModuleOwnedProps {
  */
 export function ModuleOwned({ moduleId, label, children }: ModuleOwnedProps) {
   const [previewHidden] = usePreviewHiddenPanels();
+  useSyncExternalStore(
+    subscribeSandboxModuleOverrides,
+    getSandboxModuleOverrides,
+    getSandboxModuleOverrides
+  );
   if (!isModulePanelOn(moduleId) && !previewHidden) return null;
   return (
     <div
