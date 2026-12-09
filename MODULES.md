@@ -5,15 +5,15 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 618
-- **Reusable Framework (non-content-specific):** 73 (11.8%)
+- **Total Non-Test Source Modules:** 622
+- **Reusable Framework (non-content-specific):** 73 (11.7%)
   - Engine Foundation (`src/engine/`): 39
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 545 (88.2%)
-  - Domain Engines (`src/domain/`): 133
+- **Content-Specific Modules:** 549 (88.3%)
+  - Domain Engines (`src/domain/`): 136
   - App Composition & Configs (`src/app/`): 42
-  - Storage Adapters & Workers (`src/storage/`): 39
+  - Storage Adapters & Workers (`src/storage/`): 40
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 65
   - UI Screens & Modals (`src/components/`): 261
@@ -124,9 +124,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (545)
+## 2. Content-Specific Modules (549)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (133)
+### Domain Engines & Compatibility Facades (`src/domain/`) (136)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -137,6 +137,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/backupArchive.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupStatus.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupVault.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/backupVaultMerge.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/batchPrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/bench.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/binder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -239,6 +240,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/reportGenerators/reportTypes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/routePaths.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/sampleData.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/sampleDataPurge.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/scheduler.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/shareablePedigreeCard.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/shareTargetInbox.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -253,6 +255,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/syncAndExports.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncAndExports/thermalCageCard.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncConflictExpiry.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/syncExportBuilders.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncOutbox.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncOutbox/conflictTypes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncOutbox/diffing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -311,7 +314,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/ports/webSqliteMaintenance.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/uiItemSwitches.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 
-### Content-Bound Storage Adapters & Workers (`src/storage/`) (39)
+### Content-Bound Storage Adapters & Workers (`src/storage/`) (40)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -320,6 +323,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/storage/capturedIdeasStore.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/cloudAppFolderSync.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/crashLogger.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
+| `src/storage/crashLogStore.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/deviceCapabilityDetector.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/feedTagOcr.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/localSyncChannels.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |

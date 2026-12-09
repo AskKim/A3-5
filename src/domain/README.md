@@ -67,11 +67,13 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | --- | --- |
 | `backupArchive.ts` | Packing the whole barn (photos included) into a zip or JSON file and unpacking it. |
 | `backupVault.ts` | Generational snapshot vault, older-format upgrades and readability checks. |
+| `backupVaultMerge.ts` | Pure SHA-256 helper, export canary round-trip, and archived-herd bundle packager/merger extracted from `backupVault.ts`. |
 | `backupStatus.ts` | Last-backup tracking and the next reminder. |
 | `archiveInspector.ts` | Dry-run inspection of a backup before a restore. |
 | `encryptedExport.ts` | Password-protected export envelopes. |
 | `workspaceBackupParsing.ts` | Readers that normalize a JSON backup one entity family at a time; `syncAndExports.ts` keeps the entry point. |
 | `syncAndExports.ts` | Multi-device merging and the export formats. |
+| `syncExportBuilders.ts` | Pure HTML formal pedigree and blank-template export builders extracted from `syncAndExports.ts`. |
 | `syncOutbox.ts` | The pending-change queue and field-level collision settlement. |
 | `syncOutbox/conflictTypes.ts` | The recorded collision row — the interface `merge.ts` names without importing the barrel that re-exports it. |
 | `syncOutbox/diffing.ts` | The diff-envelope builder — per-field operations with their own logical counters, extracted from the outbox module. |
@@ -125,6 +127,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `themePalette.ts` | The colour palette and custom-colour maths. |
 | `upgradeGate.ts` | Evaluating the published version/status manifests before an update installs. |
 | `sampleData.ts` | Example animals for trying the app safely. |
+| `sampleDataPurge.ts` | Pure species-scoped purge helpers (`seed-*`, non-testing, or all records) extracted from `sampleData.ts`. |
 | `milestones.ts` | Release milestones and what each must deliver. |
 | `humanAttentionRegister.ts` | The owner's attention register: every row that waits on a person, each anchored to the file that keeps it true, checked by `verify:human-register`. |
 
