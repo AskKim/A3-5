@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -54,6 +53,13 @@ vi.mock('../opfsTempStream', () => ({
 import '../archiveAndImport.worker';
 import type { ArchiveWorkerResponse } from '../archiveAndImport.worker';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
+
+// Node has no `self`, and the worker registers `self.onmessage` as it loads: hoisted so a
+// worker-like scope exists before `../archiveAndImport.worker` is evaluated.
+vi.hoisted(() => {
+  const scope = globalThis as unknown as { self?: unknown };
+  if (scope.self === undefined) scope.self = globalThis;
+});
 
 interface WorkerTestScope {
   onmessage: ((event: { data: unknown }) => void) | null;

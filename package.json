@@ -18,6 +18,7 @@
     "lint": "tsc --noEmit",
     "verify:engine": "tsc -p tsconfig.engine.json --noEmit",
     "test": "vitest run",
+    "test:changed": "vitest related --run",
     "relock:boot": "tsx scripts/relock-boot.ts",
     "plans:claim": "tsx scripts/plan-claim.ts",
     "list:modules": "tsx scripts/list-modules.ts",

@@ -29,8 +29,13 @@ learned, so the next reader does not have to research it again.
    surfaces that still do not.
 2. The tightest documented cap that may apply to `AGENTS.md` is **24,000 bytes** (Antigravity), and
    possibly **12,000 characters** (Devin's per-rule-file cap, applicability unverified). Since the
+<<<<<<< HEAD
    2026-12-04 restructure `AGENTS.md` is **19,408 bytes** — under both measured caps for the first time,
    with 4,592 bytes of headroom on the tighter one.
+=======
+   2026-12-04 restructure `AGENTS.md` is **19,863 bytes** — under both measured caps for the first time,
+   with 4,137 bytes of headroom on the tighter one.
+>>>>>>> origin/main
 3. The repo pins **two bullets** word-for-word across all primers (`claim`, `injection`), and the
    restructure also added a check on the startup-check sentence's order in `AGENTS.md` and the digest.
    That sentence is the one a session once lost, which is why the drift was invisible at the time.
@@ -59,12 +64,20 @@ its next-turn observation. Where a row below says *measured*, that page is the e
 
 ### The primers, measured
 
+<<<<<<< HEAD
 Ten primers, **48,485 bytes** in total. Only the first row is hand-written; the rest carry a GENERATED
+=======
+Ten primers, **48,940 bytes** in total. Only the first row is hand-written; the rest carry a GENERATED
+>>>>>>> origin/main
 marker and are rebuilt from the digest and their platform page:
 
 | Primer | Bytes | Read by |
 | --- | --- | --- |
+<<<<<<< HEAD
 | `AGENTS.md` | 19,408 | Codex CLI, Freebuff, Devin/Windsurf, Cursor, Cline, Roo (setting), Copilot (cloud agent, CLI, VS Code Chat), Antigravity, Gemini CLI with `context.fileName` |
+=======
+| `AGENTS.md` | 19,863 | Codex CLI, Freebuff, Devin/Windsurf, Cursor, Cline, Roo (setting), Copilot (cloud agent, CLI, VS Code Chat), Antigravity, Gemini CLI with `context.fileName` |
+>>>>>>> origin/main
 | `GEMINI.md` | 3,851 | Gemini CLI, Antigravity, Copilot (cloud agent, CLI, VS Code Chat) — a delta on `AGENTS.md`, not a copy |
 | `FREEBUFF.md` | 7,347 | Freebuff, when `AGENTS.md` §1's pointer is followed |
 | `CLAUDE.md` | 2,867 | Copilot surfaces that read agent files, Cursor, Devin CLI, Cline (version-dependent) |
@@ -76,7 +89,11 @@ marker and are rebuilt from the digest and their platform page:
 | `.windsurfrules` | 2,748 | Devin Desktop (ex-Windsurf), Cline auto-detect |
 
 Four more files are path-scoped: each carries one directory's rules rather than the whole set, so they
+<<<<<<< HEAD
 are not copies and are counted apart. **6,446 bytes**, which makes **54,931 bytes across fourteen
+=======
+are not copies and are counted apart. **6,446 bytes**, which makes **55,386 bytes across fourteen
+>>>>>>> origin/main
 instruction files** in the tree:
 
 | Path-scoped rule file | Bytes | Read by |
@@ -92,8 +109,13 @@ and checks each one names the `AGENTS.md` section that binds it (`§2` or `§3`)
 means fourteen.
 
 `prompts/master_system_prompt.md` (13,628 bytes) is binding but is not a primer: no platform loads it
+<<<<<<< HEAD
 by itself. The standard three-file route is `AGENTS.md` + `GEMINI.md` + that prompt = **36,887 bytes**
 (≈10k tokens); a Freebuff session that also opens `FREEBUFF.md` spends **44,234 bytes**. There is still
+=======
+by itself. The standard three-file route is `AGENTS.md` + `GEMINI.md` + that prompt = **37,342 bytes**
+(≈10k tokens); a Freebuff session that also opens `FREEBUFF.md` spends **44,689 bytes**. There is still
+>>>>>>> origin/main
 no `.agents/` directory in the repository and there has never been one, so neither platform's `.agents/`
 route finds anything here today — and the two would treat one very differently if it were added, because
 Antigravity reads it and AI Studio does not (measured, below). `.aider.conf.yml` already reads `AGENTS.md`
@@ -116,7 +138,11 @@ best evidence this page has: someone else, reading the same facts, arrived at th
 Three consequences worth stating plainly.
 
 1. **The truncation this page opened with can no longer happen on the measured pair.** `AGENTS.md` fits its
+<<<<<<< HEAD
    file cap with 4,592 B to spare, and `AGENTS.md` + `GEMINI.md` = 23,259 B, less than half the 54,925 B
+=======
+   file cap with 4,137 B to spare, and `AGENTS.md` + `GEMINI.md` = 23,714 B, less than half the 54,925 B
+>>>>>>> origin/main
    inline floor. Every rule reaches Antigravity and AI Studio that reaches them at all.
 2. **The generated primers answer the drift problem by construction.** The failure this page exists for
    was a copy contradicting the canonical text with no gate to notice. A render cannot; the gate now
@@ -148,7 +174,11 @@ almost every row. All of this is measured in-session, not read from vendor docum
 | --- | --- | --- |
 | Files injected at start | `AGENTS.md`, `GEMINI.md`, and `.agents/AGENTS.md` when present | `AGENTS.md` and `GEMINI.md` only |
 | `AGENTS.md` kept | 23,994 B of the 39,648-byte file of that night, head-first, cut at the last newline below 24,000 | 23,999 B of that same file, cut mid-line just before 24,000 |
+<<<<<<< HEAD
 | Cut today? | No — the file is 19,408 B, and with `GEMINI.md` the pair is 23,259 B, far under the 54,925 B inline floor | No — the same two files, both injected whole |
+=======
+| Cut today? | No — the file is 19,863 B, and with `GEMINI.md` the pair is 23,714 B, far under the 54,925 B inline floor | No — the same two files, both injected whole |
+>>>>>>> origin/main
 | Truncation visible? | Yes — `<truncated 15654 bytes>` inside the block | Yes — a 78-byte `[TRUNCATED: This file exceeded the 24KB rule limit…]` marker |
 | Cap shape | **24,000 bytes decimal, per file, on raw bytes**; the wrapper tag and marker are outside the budget. **Whole lines only** — a 26,000-byte single line is dropped entirely rather than cut mid-line | 24 KB per file; cuts mid-line, keeping 23,999 B of a 39,648-byte file |
 | Aggregate budget | **Real** — 54,925 B inline held in full; a 30 KB `.agents/AGENTS.md` behind the two root files was demoted to a bare-path pointer at 69,599 B attempted. Threshold between those two | Not observed; nothing exceeded it |
@@ -191,7 +221,11 @@ Four consequences that matter more than the table:
 3. **Nothing fails on oversize anywhere.** There is no rejection and no "I dropped something" message,
    so a size gate in this repo is the only warning anyone gets.
 4. **Byte counts, not character counts.** These files are dense with em dashes and typographic quotes
+<<<<<<< HEAD
    (3 bytes each): `AGENTS.md` is 19,408 bytes but 19,318 characters, so a character count understates
+=======
+   (3 bytes each): `AGENTS.md` is 19,863 bytes but 19,769 characters, so a character count understates
+>>>>>>> origin/main
    the platform's number by 101.
 
 ### Freebuff, for a reader who has never run it
@@ -232,7 +266,11 @@ Four consequences that matter more than the table:
   precedence rule to settle the disagreement. The lesson: a runner-specific page is a **copy**, so it
   drifts unless a gate holds it to the canonical text.
 - **If a Freebuff session looks stripped,** check in order: (1) was `npm run rules:load` run in this
+<<<<<<< HEAD
   sandbox; (2) is `AGENTS.md` over 32 KiB (19,408 B since the restructure, so this one is clear today);
+=======
+  sandbox; (2) is `AGENTS.md` over 32 KiB (19,863 B since the restructure, so this one is clear today);
+>>>>>>> origin/main
   (3) does every primer agree on the startup-check sentence; (4) is the reply missing a line that
   another primer has. The first three are mechanical; the fourth is the drift detector.
 
@@ -245,7 +283,11 @@ answers, with the unobservable ones named:
 | Question | Answer |
 | --- | --- |
 | Which rule files load? | `AGENTS.md` automatically; `GEMINI.md` and the master prompt only when `npm run rules:load` runs; `FREEBUFF.md` only when its pointer is followed. |
+<<<<<<< HEAD
 | Truncation? | Not observable from inside. A full read returns all 19,408 bytes, so a session can quote any part of it — whether the injection carried it all cannot be seen, though at 19,408 B against a 32 KiB default it now should. |
+=======
+| Truncation? | Not observable from inside. A full read returns all 19,863 bytes, so a session can quote any part of it — whether the injection carried it all cannot be seen, though at 19,863 B against a 32 KiB default it now should. |
+>>>>>>> origin/main
 | Rules demoted to pointers? | No such mechanism observed. |
 | Double load with `.agents/AGENTS.md`? | Not applicable to Freebuff — no such directory, and it auto-loads only `AGENTS.md`. Measured elsewhere: Antigravity double-loads it as a third block, AI Studio never reads it. |
 | Global rules? | None documented and nothing outside the worktree is readable; the invisible layer is the harness prompt. |
@@ -265,7 +307,11 @@ answers, with the unobservable ones named:
   stay forbidden in always-on files anyway, because a harness that did expand them would inflate the
   budget silently.
 - **The constant moved with the trim, as one job — done 2026-12-04.** `AGENTS_BUDGET_BYTES` is `24_000`
+<<<<<<< HEAD
   and `AGENTS.md` is 19,408 B, so the gate stays green. Had the constant dropped with the file still at
+=======
+  and `AGENTS.md` is 19,863 B, so the gate stays green. Had the constant dropped with the file still at
+>>>>>>> origin/main
   40,035 B, the very same gate would have gone red on the spot, which is why the two belong in one
   landing; the failure message now says so before it says the number.
 - **Devin/Windsurf keeps a generated primer.** Its 12,000-character and 6,000-character caps stay

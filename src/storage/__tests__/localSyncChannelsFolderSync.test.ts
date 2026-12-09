@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -109,8 +108,45 @@ function syncFolder(
   };
 }
 
+// The suite runs in `node`, which has no `window`: the folder picker code reads
+// `window.showDirectoryPicker`, and `vi.stubGlobal` writes to `globalThis`, so aliasing the two keeps
+// a stubbed picker visible. Hoisted so the alias exists before any module reads it.
+vi.hoisted(() => {
+  const scope = globalThis as unknown as { window?: unknown };
+  if (scope.window === undefined) scope.window = globalThis;
+});
+
+// This suite runs in `node`, which has no `localStorage`: install the smallest in-memory `Storage`
+// the delta bookkeeping reads and clears.
+function installLocalStorageShim(): Storage {
+  const store = new Map<string, string>();
+  const shim: Storage = {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      store.set(key, String(value));
+    },
+    removeItem: (key: string) => {
+      store.delete(key);
+    },
+    clear: () => {
+      store.clear();
+    },
+    key: (index: number) => Array.from(store.keys())[index] ?? null,
+    get length() {
+      return store.size;
+    },
+  };
+  Object.defineProperty(globalThis, 'localStorage', {
+    value: shim,
+    configurable: true,
+    writable: true,
+  });
+  return shim;
+}
+
 describe('backup sync folder channel', () => {
   beforeEach(async () => {
+    installLocalStorageShim();
     localStorage.clear();
     vi.unstubAllGlobals();
     setBackupSyncHandleForTest(null);

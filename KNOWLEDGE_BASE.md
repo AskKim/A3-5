@@ -113,18 +113,18 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 622 TypeScript/TSX/CSS files, 221,243 lines.
-- **Tests:** 503 test files, 125,122 lines, run by Vitest.
+- **Source files:** 622 TypeScript/TSX/CSS files, 221,278 lines.
+- **Tests:** 503 test files, 125,227 lines, run by Vitest.
 - **Module split:** 622 non-test modules — 73 reusable framework modules (engine, features, reusable utils) and 549 content-specific modules.
-- **npm scripts:** 85 declared in `package.json`.
+- **npm scripts:** 86 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 261 | 92,335 |
 | `src/domain/` | 136 | 63,379 |
-| `src/storage/` | 40 | 20,167 |
+| `src/storage/` | 40 | 20,184 |
 | `src/hooks/` | 65 | 17,762 |
-| `src/engine/` | 39 | 12,170 |
+| `src/engine/` | 39 | 12,188 |
 | `src/app/` | 42 | 5,476 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
@@ -1079,7 +1079,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-85 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+86 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1185,12 +1185,13 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:engine` | `COVERAGE_AREA=engine vitest run src/engine --coverage && node -e "console.log('[coverage:engine] the engine shard is green: its tests pass and its coverage is in coverage/shards/engine/ — reported, not enforced, because ` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
-**Other (8)**
+**Other (9)**
 
 | Script | Command |
 | --- | --- |
 | `npm run build:audit` | `PEDIGREE_HIDDEN_AUDIT=1 vite build` |
 | `npm run preview:restart` | `tsx scripts/preview-restart.ts` |
+| `npm run test:changed` | `vitest related --run` |
 | `npm run workflows:write` | `tsx scripts/workflow-catalog.ts --write` |
 | `npm run payloads:write` | `tsx scripts/hidden-payload-manifest.ts --write` |
 | `npm run changelog:modules` | `tsx scripts/changelog-modules.ts --write` |
@@ -1403,10 +1404,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 53 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 54 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-09 | `vitest.config.ts` keeps its `Math.min(8, Math.max(4, availableParallelism()))` worker floor and keeps `vi.stubGlobal\|vi.stubEnv` as isolation triggers; neither quick win is adopted, and a worker-count or isolation-trigger change is re-measured on the host before it is tried again. |
 | 2026-12-08 | `regen:agent-config` re-measures every current file size on `docs/agent/PLATFORM_RULES_FINDINGS.md` — both size tables, the ten-primer and path-scoped totals, the master-prompt and route sentences, and the sentences that quote `AGENTS.md`'s size — while the restructure record and the platform measurements stay the dated evidence they are. A sentence whose wording no longer holds its figure makes the render fail instead of leaving a stale number. |
 | 2026-12-08 | `regen:agent-config` re-measures every reading map skip-table figure it can resolve — `MODULES.md`, `EXTRACTION_INVENTORY.md` and `KNOWLEDGE_BASE.md` today, and any ledger added or page re-pointed later — from the render it holds or the file on disk, in the same pass that rewrites its byte table, so a landing merge that rebuilds those renders cannot leave the map stale; `verify:agent-config` measures the same rows and fails any figure that disagrees with its file, wherever in the table it sits, not only the three ledgers named today. |
 | 2026-12-08 | `docs/agent/CORE_DIGEST.md` is held 200 B below its 2,500 B budget: `regen:agent-config` (and through it `verify:agent-config`) fails above `DIGEST_CAP_BYTES - DIGEST_HEADROOM_BYTES` (2,300 B), not only at 2,500 B, and the `verify:agent-config` pass line prints the digest's remaining headroom beside the `AGENTS.md` and `FREEBUFF.md` figures. |
@@ -1418,7 +1420,6 @@ usually a scar.
 | 2026-12-08 | Printed QR surfaces are their own content module, `qr-codes`: the species-hub and facility-board QR buttons, the batch-print QR toggle and the thermal card's QR block follow that switch, while `cage-cards` owns the plain card, sheet and tag. The QR system is not split into modules — one content-agnostic codec in `@engine/primitives/qrCodec` and the deep-link payload in `src/domain/qrCode.ts` — so the content half is this id. |
 | 2026-12-08 | `cage-cards` is hidden for this tag: the animal page loses Cage Card, the facility pen board loses its plain card buttons, and batch print loses the Cage Cards layout. The card builders stay because QR cards print through them under `qr-codes`. |
 | 2026-12-08 | The facility pen board carries two print actions: plain cage cards behind `cage-cards` and QR cards behind `qr-codes`. The pen card, each row and the board header print plain cards with `{ qr: false }` through the same cage-card preview; the QR variant stays its own button, and a hidden `qr-codes` can never leave the board with no printing at all. |
-| 2026-12-08 | The QR card sheet is its own batch-print layout, `qr_cards` ('QR Cards (8-Up)'), offered only while `qr-codes` is on and forcing its QR codes on. The QR previews (pen board, species hub, batch print) open on that layout; the plain sheet stays `cage_cards` under `cage-cards`. Hiding either module takes only its own layout out of the picker. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

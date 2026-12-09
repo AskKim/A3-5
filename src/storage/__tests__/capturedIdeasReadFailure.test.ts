@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -25,8 +24,37 @@ vi.mock('../crashLogger', async (importOriginal) => {
 
 const logDiagnosticEventMock = vi.mocked(logDiagnosticEvent);
 
+// This suite runs in `node`, which has no `localStorage`: install the smallest in-memory `Storage`
+// the ideas cache reads and clears.
+function installLocalStorageShim(): Storage {
+  const store = new Map<string, string>();
+  const shim: Storage = {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      store.set(key, String(value));
+    },
+    removeItem: (key: string) => {
+      store.delete(key);
+    },
+    clear: () => {
+      store.clear();
+    },
+    key: (index: number) => Array.from(store.keys())[index] ?? null,
+    get length() {
+      return store.size;
+    },
+  };
+  Object.defineProperty(globalThis, 'localStorage', {
+    value: shim,
+    configurable: true,
+    writable: true,
+  });
+  return shim;
+}
+
 describe('captured ideas primary-store failure', () => {
   beforeEach(() => {
+    installLocalStorageShim();
     logDiagnosticEventMock.mockClear();
   });
 
