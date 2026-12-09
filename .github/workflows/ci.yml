@@ -19,6 +19,7 @@ on:
       - "failed-*"
       - "backup/*"
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   # `main` takes frequent landings, so pushes to `main` always finish; PRs cancel superseded runs.

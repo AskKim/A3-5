@@ -10,7 +10,9 @@ edit source. Several commands write, each behind an explicit flag; the most used
 
 Run the whole set with `npm run verify`, which is two steps: `npm run verify:gates` runs the gates
 below (about twenty seconds, in parallel) and `npm run verify:coverage` runs the whole suite under the
-coverage floors (minutes), so a shell with a five-minute cap can run either half on its own.
+coverage floors (minutes), so a shell with a five-minute cap can run either half on its own. For the
+fast local inner loop, `npm run verify:fast` runs `tsc --noEmit`, `vitest run --changed --passWithNoTests`,
+and `npm run verify:gates` without full-suite coverage.
 
 `npm run verify:gates` is `run-gates.ts`, which reads the ordered gate list in `gates.json` (one
 command per entry, so `audit:docs -- --check` keeps its flag) and runs it in two waves: `lint`,
