@@ -13,6 +13,16 @@ publishing, post-landing cleanup), so they live here behind one pointer each.
 
 Moved verbatim from `AGENTS.md`. Where this page and `AGENTS.md` disagree, `AGENTS.md` wins.
 
+### Verification: per-slice landings versus closeouts (from §5.3)
+
+- **Per-slice landings versus closeouts:** `npm run test:changed` (`vitest related --run`) maps the
+  files a slice touched to the suites that import them, so a routine per-slice chat runs
+  `npm run verify:gates` + `npm run test:changed` (or the touched files by name) + `npm run build`
+  when imports changed, and reports `verify:coverage` as deferred to post-merge CI (`ci.yml`).
+  Full `npm run verify` (both halves) stays mandatory for coverage or Vitest-config edits, milestone
+  and release closeouts, and any change to the suite partition in `vitest.config.ts`. A green
+  `verify:gates` is never reported as the full pass.
+
 ### Verification: coverage fits a five-minute shell (from §5.3)
 
 - **Coverage fits a five-minute shell — measure before skipping it:** measured on the Freebuff cloud runner (Node 24.22.1, default two-to-four forks), `verify:coverage` took 138-265 s wall across runs on 2026-12-02 — 265 s on the 282-file merged tree, still inside a five-minute cap; on 2026-12-08 the 496-file / 4,719-test tree finished in **109 s** wall (108.7 s inside Vitest, coverage 88.75 statements / 77.41 branches / 83.87 functions / 90.64 lines), against the 275.0 s baseline recorded before the 2026-12-08 coverage speed-up work (`275 s → 109 s` on Freebuff). Post-R4 (2026-12-08, after `handoff-render-mount-cost` R5 cut diagnostic keystrokes by 76% and `BreedingScreen` moved Growth Lab to its own route and Calendar to a modal), the 503-file / 4,764-test tree passed all untouched floors (88.55 statements / 77.07 branches / 83.50 functions / 90.45 lines) in **365.56 s** inside Vitest on this VM, with `breedingScreen.deep.render.test.tsx` at **4.96 s** (18 tests) and `developmentScreen.deep.render.test.tsx` at **7.86 s** (13 tests). A five-minute command cap is therefore not a reason to skip it, and "the suite is too slow" is a guess, not a finding. Skipping is justified only after this runner has actually overrun — a run observed at or near the shell cap on this tree, or a shell cap below the measured wall — and the shard fallback (`coverage:domain|components|storage|hooks|engine`) is a report, never the floor. When it is genuinely skipped, run `verify:gates`, `build`, `verify:chunks` and `verify:hidden-omission`, run the test file that covers the change, and report coverage as *not run* — CI owns the floor. A timeout is not a pass and a green gates half is never the full verification. Re-measure after a runner or tree change; never re-pin a floor or a shard to dodge a slow run.

@@ -52,13 +52,30 @@ function loadSqlWasmUrl(): Promise<string> {
   return pending;
 }
 
-export async function createSqlJsStatic(): Promise<SqlJsStatic> {
-  const [initSqlJs, wasmUrl] = await Promise.all([loadSqlJsRuntime(), loadSqlWasmUrl()]);
-  const config: SqlJsInitConfig = {
-    locateFile: () => wasmUrl,
-    useOldExtensionFunctions: false,
-  };
-  return initSqlJs(config);
+// The compiled runtime (~670 KB of WASM, expensive to instantiate) is memoized for the worker, so
+// every storage caller in this thread shares one `SqlJsStatic` instead of compiling per call. The
+// promise is cleared on failure so a transient load error is retryable by the next caller.
+let sqlJsStaticPromise: Promise<SqlJsStatic> | null = null;
+
+export function createSqlJsStatic(): Promise<SqlJsStatic> {
+  if (!sqlJsStaticPromise) {
+    const created = (async () => {
+      const [initSqlJs, wasmUrl] = await Promise.all([loadSqlJsRuntime(), loadSqlWasmUrl()]);
+      const config: SqlJsInitConfig = {
+        locateFile: () => wasmUrl,
+        useOldExtensionFunctions: false,
+      };
+      return initSqlJs(config);
+    })();
+    sqlJsStaticPromise = created;
+    created.catch(() => {
+      if (sqlJsStaticPromise === created) {
+        sqlJsStaticPromise = null;
+      }
+    });
+  }
+  const pending = sqlJsStaticPromise;
+  return pending;
 }
 
 // DDL schema and IndexedDB quota-safe persistence are imported from ./sqliteSchema and ./sqliteIdbPersistence.

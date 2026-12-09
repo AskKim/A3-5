@@ -26,6 +26,25 @@ import { MemoryStorageAdapter } from './browserStorageAdapters';
 const SQLITE_HEADER_MAGIC = 'SQLite format 3\0';
 const DEFAULT_BLOB_KEY = 'core_store.sqlite';
 
+// Default `initSqlJs()` (no custom loader, no WASM URL) is memoized per worker: the ~670 KB WASM
+// binary compiles once and every adapter instance shares that `SqlJsStatic`, while `new
+// sqlStatic.Database(...)` stays per instance. Cleared on failure so a transient error is retryable.
+let defaultSqlJsStaticPromise: Promise<SqlJsStatic> | null = null;
+
+function loadDefaultSqlJsStatic(): Promise<SqlJsStatic> {
+  if (!defaultSqlJsStaticPromise) {
+    const created = initSqlJs();
+    defaultSqlJsStaticPromise = created;
+    created.catch(() => {
+      if (defaultSqlJsStaticPromise === created) {
+        defaultSqlJsStaticPromise = null;
+      }
+    });
+  }
+  const pending = defaultSqlJsStaticPromise;
+  return pending;
+}
+
 export interface SqliteWasmStorageOptions {
   /** Backing adapter storing the serialized SQLite binary image */
   backingAdapter?: IStorageAdapter;
@@ -92,13 +111,12 @@ export class SqliteWasmStorageAdapter implements IStorageAdapter {
   public async initialize(): Promise<void> {
     if (this.db) return;
     await this.backingAdapter.initialize();
+    const wasmUrl = this.wasmUrl;
     this.sqlStatic = this.loadSqlJs
       ? await this.loadSqlJs()
-      : await initSqlJs(
-          this.wasmUrl
-            ? { locateFile: () => this.wasmUrl!, useOldExtensionFunctions: false }
-            : undefined
-        );
+      : wasmUrl
+        ? await initSqlJs({ locateFile: () => wasmUrl, useOldExtensionFunctions: false })
+        : await loadDefaultSqlJsStatic();
 
     const persisted = await this.backingAdapter.getItem(this.backingKey);
     if (persisted instanceof Uint8Array && isValidSqliteBinary(persisted)) {
@@ -341,7 +359,7 @@ export class SqliteWasmStorageAdapter implements IStorageAdapter {
       throw new Error('Invalid SQLite 3 binary file header');
     }
     if (!this.sqlStatic) {
-      this.sqlStatic = this.loadSqlJs ? await this.loadSqlJs() : await initSqlJs();
+      this.sqlStatic = this.loadSqlJs ? await this.loadSqlJs() : await loadDefaultSqlJsStatic();
     }
     const nextDb = new this.sqlStatic.Database(bytes);
     this.ensureSchema(nextDb);
