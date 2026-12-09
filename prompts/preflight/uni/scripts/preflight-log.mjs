@@ -85,8 +85,8 @@ const step = manifestStep(stepId);
 const phase = getArg('--phase') ?? step?.phase ?? null;
 // A step that carries a human gate cannot be closed by the runner that did the machine work, but
 // it no longer stops the run either: logging it `completed` without --human-signoff records
-// `awaiting_human`, moves on, and queues the step's owner checks in docs/HUMAN_ACK.md, where
-// `.github/workflows/release.yml` refuses to cut the release until they are signed. The gate moved
+// `awaiting_human`, moves on, and queues the step's owner checks in docs/HUMAN_ACK.md, which
+// `.github/workflows/release.yml` prints into the run summary and cuts anyway. The reminder moved
 // from the agent run to the button a person actually presses. This exists because release-check-p2
 // was once filed complete with its human-assisted post-merge smoke never performed.
 const humanSignoff = getArg('--human-signoff');
@@ -365,7 +365,7 @@ try {
 
   state.last_error = effectiveStatus === 'failed' ? (cleanError ?? `Step ${stepId} failed`) : null;
   // A human gate no longer holds the run. The step is recorded, its owner checks wait in
-  // docs/HUMAN_ACK.md, and the release workflow is what refuses to cut until they are signed.
+  // docs/HUMAN_ACK.md, and the release workflow prints them without holding the build.
   if (nextStep) {
     state.resume_cursor = { phase, next_step_id: nextStep };
   }
@@ -405,8 +405,8 @@ try {
   if (effectiveStatus === 'awaiting_human') {
     console.log(
       `OWNER_CHECK [${stepId}]: recorded awaiting_human and the run continues. Its items wait in ` +
-        'docs/HUMAN_ACK.md; the release workflow refuses to cut until they are signed ' +
-        '(`npm run human-ack -- sign <id> --note "<what you checked>"`).'
+        'docs/HUMAN_ACK.md; the release workflow prints them and builds anyway. Sign one with ' +
+        '`npm run human-ack -- sign <id> --note "<what you checked>"` to record the check.'
     );
   }
   if (humanSignoff && step?.human_signoff) {

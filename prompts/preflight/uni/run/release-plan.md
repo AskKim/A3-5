@@ -37,8 +37,9 @@
 
 These are listed here so the person sees them, and mirrored into `docs/HUMAN_ACK.md` from the block
 below. Do not sign them off on someone's behalf: `preflight-log.mjs` records this step as
-`awaiting_human`, and the release workflow refuses to cut until every row is ticked with
-`npm run human-ack -- sign <id> --note "<what you checked>"` (or the dispatch ticks `allow_unacked`).
+`awaiting_human`, and the release workflow prints every unticked row and builds anyway. Tick one with
+`npm run human-ack -- sign <id> --note "<what you checked>"` to record that the check happened;
+`allow_unacked` is a deprecated dispatch input kept only for older dispatch links.
 
 <!-- HUMAN_ITEMS_START -->
 - [ ] HUM-3 — Real-device install and smoke test: touch targets, offline reload in airplane mode, backup export/import, print/PDF output.
