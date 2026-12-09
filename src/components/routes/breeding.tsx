@@ -19,7 +19,7 @@ const BreedingScreen = lazyNamedRoute<
 export const breedingRoute = {
   id: 'breeding',
   label: 'Breeding Lab',
-  render: ({ store, snapshot, activeSpeciesData }: RouteRenderContext) => (
+  render: ({ store, snapshot, activeSpeciesData, navigate }: RouteRenderContext) => (
     <BreedingScreen
       activeData={activeSpeciesData}
       settings={snapshot.settings}
@@ -34,6 +34,7 @@ export const breedingRoute = {
       preselectedGrowthAnimalIds={store.preselectedGrowthAnimalIds}
       onConsumePreselectedGrowthAnimalIds={() => store.setPreselectedGrowthAnimalIds(null)}
       onSaveTargetWeightCurve={store.updateSpeciesTargetWeightCurve}
+      onOpenGrowthLab={() => navigate('growth')}
       onUpdateSettings={(patch, options) => {
         void store.updateSettings(patch, options);
       }}

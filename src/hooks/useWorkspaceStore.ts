@@ -1461,7 +1461,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     setPreselectedGrowthAnimalIds,
     openGrowthCompareForAnimals: (animalIds: string[]) => {
       setPreselectedGrowthAnimalIds(animalIds.length > 0 ? animalIds : null);
-      setRoute('breeding');
+      setRoute('growth');
     },
     reorderSpeciesCards,
     moveSpeciesCard,

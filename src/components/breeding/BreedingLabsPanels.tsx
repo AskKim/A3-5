@@ -10,9 +10,7 @@
  */
 
 import React, { ComponentProps, Suspense } from 'react';
-import { BreedingCalendarPanel } from '../BreedingCalendarPanel';
 import { CoatExplorerSandbox } from '../CoatExplorerSandbox';
-import { GrowthAndSurvivalLab } from '../GrowthAndSurvivalLab';
 import { ModuleOwned } from '../ModuleOwned';
 import { PairingComparisonMatrix } from '../PairingComparisonMatrix';
 import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../../utils/lazyRoute';
@@ -36,21 +34,25 @@ export type BreedingLabsPanelsProps = Pick<
   | 'handleLoadPairingFromMatrix'
   | 'herdById'
   | 'males'
-  | 'onConsumePreselectedGrowthAnimalIds'
-  | 'onSaveTargetWeightCurve'
-  | 'onUpdateSettings'
-  | 'openOutcomeModal'
-  | 'preselectedGrowthAnimalIds'
   | 'selectedDam'
   | 'selectedSire'
-  | 'settings'
-  | 'shows'
   | 'speciesProfile'
-  | 'tasks'
 >;
 
 export function BreedingLabsPanels(props: BreedingLabsPanelsProps) {
-  const { activeData, animals, breedings, effectiveWeightUnit, females, handleLoadPairingFromMatrix, herdById, males, onConsumePreselectedGrowthAnimalIds, onSaveTargetWeightCurve, onUpdateSettings, openOutcomeModal, preselectedGrowthAnimalIds, selectedDam, selectedSire, settings, shows, speciesProfile, tasks } = props;
+  const {
+    activeData,
+    animals,
+    breedings,
+    effectiveWeightUnit,
+    females,
+    handleLoadPairingFromMatrix,
+    herdById,
+    males,
+    selectedDam,
+    selectedSire,
+    speciesProfile,
+  } = props;
   return (
     <>
     {/* Genetic Variety / Coat Explorer Sandbox */}
@@ -77,16 +79,6 @@ export function BreedingLabsPanels(props: BreedingLabsPanelsProps) {
       />
     </ModuleOwned>
 
-    {/* Comparative Rate of Gain, Target Curve & Litter Survival Lab */}
-    <GrowthAndSurvivalLab
-      activeData={activeData}
-      settings={settings}
-      preselectedAnimalIds={preselectedGrowthAnimalIds}
-      onConsumePreselectedAnimalIds={onConsumePreselectedGrowthAnimalIds}
-      onSaveTargetWeightCurve={onSaveTargetWeightCurve}
-      onOpenBreedingOutcome={openOutcomeModal}
-    />
-
     {/* Heritability (h²) Trends & Founder-Loss Analytics */}
     <ModuleOwned moduleId="genetics" label="Heritability & Founder Analytics">
       <RouteErrorBoundary
@@ -108,18 +100,6 @@ export function BreedingLabsPanels(props: BreedingLabsPanelsProps) {
         </Suspense>
       </RouteErrorBoundary>
     </ModuleOwned>
-
-    {/* Monthly Breeding Calendar with Moon Phases, Holidays & Opt-In Weather */}
-    <BreedingCalendarPanel
-      speciesProfile={speciesProfile}
-      breedings={breedings}
-      tasks={tasks}
-      shows={shows}
-      animals={animals}
-      settings={settings}
-      onUpdateSettings={onUpdateSettings}
-    />
-
     </>
   );
 }

@@ -382,6 +382,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Route id — also removed from the dashboard quick actions. The change lands at the next build.',
   },
+  growth: {
+    id: 'growth',
+    title: 'Growth & survival lab',
+    summary:
+      'Comparative weight-at-age curves, rate of gain (ADG) charts, target curves and litter survival rankings.',
+    suite: 'src/components/__tests__/growthAndSurvivalLab.deep.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote:
+      'Route id — owned by breeding; hiding it removes the Growth & Survival Lab screen and its Breeding page button. The change lands at the next build.',
+  },
   pedigree: {
     id: 'pedigree',
     title: 'Pedigree explorer',
