@@ -113,15 +113,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 622 TypeScript/TSX/CSS files, 221,278 lines.
-- **Tests:** 503 test files, 125,229 lines, run by Vitest.
+- **Source files:** 622 TypeScript/TSX/CSS files, 221,430 lines.
+- **Tests:** 502 test files, 125,028 lines, run by Vitest.
 - **Module split:** 622 non-test modules — 73 reusable framework modules (engine, features, reusable utils) and 549 content-specific modules.
-- **npm scripts:** 86 declared in `package.json`.
+- **npm scripts:** 85 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 261 | 92,335 |
-| `src/domain/` | 136 | 63,379 |
+| `src/components/` | 261 | 92,296 |
+| `src/domain/` | 136 | 63,570 |
 | `src/storage/` | 40 | 20,184 |
 | `src/hooks/` | 65 | 17,762 |
 | `src/engine/` | 39 | 12,188 |
@@ -1034,7 +1034,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 38 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 37 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1062,7 +1062,6 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:contrast`
 - `npm run verify:browser-floor`
 - `npm run verify:reflow`
-- `npm run verify:human-ack`
 - `npm run verify:human-register`
 - `npm run verify:agent-config`
 - `npm run verify:rule-duplication`
@@ -1079,11 +1078,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-86 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+85 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (48)**
+**Verification gates (47)**
 
 | Script | Command |
 | --- | --- |
@@ -1132,7 +1131,6 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:site-identity` | `tsx scripts/verify-site-identity.ts` |
 | `npm run verify:indexability` | `tsx scripts/verify-indexability.ts` |
 | `npm run verify:facades` | `tsx scripts/verify-facades.ts` |
-| `npm run verify:human-ack` | `node prompts/preflight/uni/scripts/human-ack.mjs --verify` |
 | `npm run verify:human-register` | `tsx scripts/verify-human-register.ts` |
 | `npm run verify:merge-integrity` | `tsx scripts/verify-merge-integrity.ts` |
 
@@ -1172,7 +1170,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run lint` | `tsc --noEmit` |
 | `npm run test` | `vitest run` |
 | `npm run indexnow` | `node scripts/indexnow.mjs` |
-| `npm run human-ack` | `node prompts/preflight/uni/scripts/human-ack.mjs` |
+| `npm run owner:queue` | `tsx scripts/print-owner-queue.ts` |
 
 **Coverage shards (6)**
 
@@ -1306,9 +1304,9 @@ and `verify:licence` run on every slice, so any commit adding a package (such as
 | **The knowledge base agrees with the code** | `verify:knowledge-base` |
 
 **Generated files — never hand-edit.** `MODULES.md` (`npx tsx scripts/list-modules.ts --write`),
-`docs/HUMAN_ACK.md` (tick with
-`npm run human-ack -- sign <id>`), `dist/*` (`npm run build`) and `KNOWLEDGE_BASE.md`
-(`npm run knowledge:write`). Prompt guardrails are `gated` rows in that same ledger. The decision ledger is the one
+`dist/*` (`npm run build`) and `KNOWLEDGE_BASE.md`
+(`npm run knowledge:write`). The owner queue is the opposite: `src/domain/humanAttentionRegister.ts`
+is hand-authored, tiered and gated by `verify:human-register`. Prompt guardrails are `gated` rows in that same ledger. The decision ledger is the one
 hand-written record: `docs/decisions/decisions.json`, checked by `npm run verify:decisions`.
 
 **Plans, claims and landing.** Work that spans runs is a `docs/plans/handoff-<topic>.yaml` with a
@@ -1501,9 +1499,10 @@ npm wrapper; neither affects the build, which succeeded.
    imports its bundle: the worker, WASM core and English data are served from `public/ocr/` through
    `src/storage/ocrEngineAssets.ts` (the IMP-387 fix), and the package is the source of those files.
    The dependency table marks this rather than calling it unused.
-4. **Generated-document freshness is the real drift risk.** `MODULES.md`,
-   `EXTRACTION_INVENTORY.md` and the human-ack register are renders. They are gated, so they cannot
-   silently drift, but they must never be hand-edited. This knowledge base follows the same pattern.
+4. **Generated-document freshness is the real drift risk.** `MODULES.md` and
+   `EXTRACTION_INVENTORY.md` are renders. They are gated, so they cannot silently drift, but they
+   must never be hand-edited. The owner queue is hand-authored and gated instead. This knowledge base
+   follows the same pattern.
 5. **One merged test tripped its own layer gate (real, fixed).** A test that arrived with
    `origin/main` in `src/features/ics-calendar/__tests__/icsLineFolding.test.ts` imported its subject
    through `'../icsBuilder'`. The cross-feature rule in `alpha3ModularWiring.test.ts` forbids every
@@ -1570,4 +1569,4 @@ instead. Detail belongs in `docs/`, which is exactly what the repository's own b
 APK build, no iOS/macOS or desktop launch, no physical device, no signed-in third-party calendar/cloud
 flow (there is no account), no exhaustive click-through of all twenty routes, and no accessibility
 audit beyond the repository's static target/reflow gates. Those remain the owner's device checks in
-`docs/HUMAN_ACK.md` and the pre-release sweep.
+`src/domain/humanAttentionRegister.ts` and the pre-release sweep.
