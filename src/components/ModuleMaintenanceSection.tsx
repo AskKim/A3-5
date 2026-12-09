@@ -40,7 +40,7 @@ import {
   type AppModuleId,
   type AppModuleStatus,
 } from '../app/ModuleHider';
-import { useModuleBadgeEnabled } from './ModuleBadgeInspector';
+import { useModuleBadgeEnabled, usePreviewHiddenPanels } from './ModuleBadgeInspector';
 import { ModuleOwnershipInventory } from './ModuleOwnershipInventory';
 import { ADMIN_MODULE_REFERENCE, type ModuleHideEffect } from '../app/adminModuleReference';
 
@@ -162,6 +162,7 @@ function StatusBadge({ status }: { status: AppModuleStatus }) {
 
 export function ModuleMaintenanceSection() {
   const [badgesEnabled, setBadgesEnabled] = useModuleBadgeEnabled();
+  const [previewHidden, setPreviewHidden] = usePreviewHiddenPanels();
   const [filter, setFilter] = useState<ModuleStatusFilter>('all');
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
@@ -188,16 +189,27 @@ export function ModuleMaintenanceSection() {
   return (
     <div className={`${CARD_CLASS} space-y-3`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--workspace-ink)]">
-          <input
-            type="checkbox"
-            checked={badgesEnabled}
-            onChange={(event) => setBadgesEnabled(event.target.checked)}
-            className="h-4 w-4 accent-[var(--workspace-sage)]"
-          />
-          <ScanEye className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-          <span>Show Module Badges</span>
-        </label>
+        <div className="flex flex-wrap items-center gap-4">
+          <label className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--workspace-ink)]">
+            <input
+              type="checkbox"
+              checked={badgesEnabled}
+              onChange={(event) => setBadgesEnabled(event.target.checked)}
+              className="h-4 w-4 accent-[var(--workspace-sage)]"
+            />
+            <ScanEye className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+            <span>Show Module Badges</span>
+          </label>
+          <label className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--workspace-ink)]">
+            <input
+              type="checkbox"
+              checked={previewHidden}
+              onChange={(event) => setPreviewHidden(event.target.checked)}
+              className="h-4 w-4 accent-[var(--workspace-terracotta)]"
+            />
+            <span>Preview hidden panels (dev/audit)</span>
+          </label>
+        </div>
         <p className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
           {rows.length} modules · {activeCount} active · {hiddenCount} hidden
         </p>

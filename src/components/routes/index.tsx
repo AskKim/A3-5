@@ -41,24 +41,25 @@ import { tasksRoute } from './tasks';
 import { showsRoute } from './shows';
 import { suggestionsRoute } from './suggestions';
 import { workflowsRoute } from './workflows';
-import { ModuleBadge } from '../ModuleBadgeInspector';
+import { isAppModuleId, ModuleBadge } from '../ModuleBadgeInspector';
 import type { RouteView } from './types';
 
 /**
- * One route's screen, with the inspector's pill in its corner.
- *
- * The badge is off unless Admin -> Module Maintenance turns it on, and it renders nothing for a
- * shell route that is not a registered module (`home`, `settings`, `development`). It is fixed to
- * the viewport corner, so a route's own layout is never moved by switching the inspector on.
+ * One route's screen, with the inspector's pill in its corner and automatic `data-module-owner`
+ * coverage for the whole route DOM (no hand-built list required; nested `ModuleOwned` wrappers
+ * override it via `closest('[data-module-owner]')`).
  */
 function withModuleBadge(view: RouteView): RouteView {
   return {
     ...view,
     render: (context) => (
-      <>
+      <div
+        data-module-owner={isAppModuleId(view.id) ? view.id : 'shell'}
+        style={{ display: 'contents' }}
+      >
         {view.render(context)}
         <ModuleBadge moduleId={view.id} placement="screen" />
-      </>
+      </div>
     ),
   };
 }
