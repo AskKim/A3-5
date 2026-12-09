@@ -12,9 +12,17 @@
  * never pre-empted. A leak probe over four full `verify:coverage` runs on 2026-12-08 (492 files)
  * found an empty `document.body` at every jsdom file start, so nothing is leaking today; this
  * stays as the guard that keeps that true.
+ *
+ * jsdom's `window.scrollTo` is a "not implemented" stub that allocates and prints a full error stack
+ * on every call, so hundreds of them flood stderr across UI render suites. A no-op replacement keeps
+ * the call site exercised without the noise; it changes no assertion and no other jsdom default.
  */
 import { afterEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
+
+if (typeof window !== 'undefined') {
+  window.scrollTo = () => {};
+}
 
 afterEach(() => {
   cleanup();

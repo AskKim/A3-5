@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -67,7 +66,36 @@ function conflict(id: string): SyncConflictEntry {
   };
 }
 
+// This suite runs in `node`, which has no `localStorage`: install the smallest in-memory `Storage`
+// the outbox bookkeeping reads and clears.
+function installLocalStorageShim(): Storage {
+  const store = new Map<string, string>();
+  const shim: Storage = {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      store.set(key, String(value));
+    },
+    removeItem: (key: string) => {
+      store.delete(key);
+    },
+    clear: () => {
+      store.clear();
+    },
+    key: (index: number) => Array.from(store.keys())[index] ?? null,
+    get length() {
+      return store.size;
+    },
+  };
+  Object.defineProperty(globalThis, 'localStorage', {
+    value: shim,
+    configurable: true,
+    writable: true,
+  });
+  return shim;
+}
+
 beforeEach(async () => {
+  installLocalStorageShim();
   localStorage.clear();
   resetAsyncErrorToastsForTests();
   setBackupSyncHandleForTest(null);

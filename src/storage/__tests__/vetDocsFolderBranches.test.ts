@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -101,6 +100,14 @@ function createMockDirHandle(
     },
   };
 }
+
+// The suite runs in `node`, which has no `window`: the folder picker code reads
+// `window.showDirectoryPicker`, and `vi.stubGlobal` writes to `globalThis`, so aliasing the two keeps
+// a stubbed picker visible. Hoisted so the alias exists before any module reads it.
+vi.hoisted(() => {
+  const scope = globalThis as unknown as { window?: unknown };
+  if (scope.window === undefined) scope.window = globalThis;
+});
 
 describe('vetDocsFolder — status, permissions and folder lifecycle', () => {
   beforeEach(() => {

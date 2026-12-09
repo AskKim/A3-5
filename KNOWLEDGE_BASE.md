@@ -113,18 +113,18 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 622 TypeScript/TSX/CSS files, 221,243 lines.
-- **Tests:** 503 test files, 125,122 lines, run by Vitest.
+- **Source files:** 622 TypeScript/TSX/CSS files, 221,278 lines.
+- **Tests:** 503 test files, 125,227 lines, run by Vitest.
 - **Module split:** 622 non-test modules — 73 reusable framework modules (engine, features, reusable utils) and 549 content-specific modules.
-- **npm scripts:** 84 declared in `package.json`.
+- **npm scripts:** 85 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 261 | 92,335 |
 | `src/domain/` | 136 | 63,379 |
-| `src/storage/` | 40 | 20,167 |
+| `src/storage/` | 40 | 20,184 |
 | `src/hooks/` | 65 | 17,762 |
-| `src/engine/` | 39 | 12,170 |
+| `src/engine/` | 39 | 12,188 |
 | `src/app/` | 42 | 5,476 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
@@ -1076,7 +1076,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-84 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+85 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1181,12 +1181,13 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:engine` | `COVERAGE_AREA=engine vitest run src/engine --coverage && node -e "console.log('[coverage:engine] the engine shard is green: its tests pass and its coverage is in coverage/shards/engine/ — reported, not enforced, because ` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
-**Other (8)**
+**Other (9)**
 
 | Script | Command |
 | --- | --- |
 | `npm run build:audit` | `PEDIGREE_HIDDEN_AUDIT=1 vite build` |
 | `npm run preview:restart` | `tsx scripts/preview-restart.ts` |
+| `npm run test:changed` | `vitest related --run` |
 | `npm run workflows:write` | `tsx scripts/workflow-catalog.ts --write` |
 | `npm run payloads:write` | `tsx scripts/hidden-payload-manifest.ts --write` |
 | `npm run changelog:modules` | `tsx scripts/changelog-modules.ts --write` |
