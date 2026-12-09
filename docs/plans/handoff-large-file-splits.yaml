@@ -1,5 +1,4 @@
 # Pre-V4 / post-Alpha-3 hygiene (Part 1 of 2): 1-file-per-row splits for oversized engine, storage, hook, and domain files.
-held_by: cf58bd1
 target_release: v0.1.0-alpha.4 or later
 goal: Split the 8 non-boot-locked oversized engine, storage, hook, and domain source files (>1,450 lines) one file per row into barrel-re-exported modules with zero behavior change.
 status:
