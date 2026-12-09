@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -17,6 +16,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { logDiagnosticEvent } from '../crashLogger';
 import { loadCapturedIdeas } from '../capturedIdeasStore';
+import { createMemoryLocalStorage } from './support/memoryLocalStorage';
 
 vi.mock('../crashLogger', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../crashLogger')>();
@@ -27,12 +27,13 @@ const logDiagnosticEventMock = vi.mocked(logDiagnosticEvent);
 
 describe('captured ideas primary-store failure', () => {
   beforeEach(() => {
+    vi.stubGlobal('localStorage', createMemoryLocalStorage());
     logDiagnosticEventMock.mockClear();
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
-    localStorage.clear();
+    vi.unstubAllGlobals();
   });
 
   it('records the failed read and falls back instead of throwing', async () => {

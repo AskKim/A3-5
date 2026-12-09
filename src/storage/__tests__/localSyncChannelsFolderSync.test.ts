@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -39,6 +38,7 @@ import {
   type SyncDirectoryHandleLike,
   type SyncFileHandleLike,
 } from '../localSyncChannels';
+import { createMemoryLocalStorage } from './support/memoryLocalStorage';
 import type { SyncOperation } from '../../domain/syncOutbox';
 
 function operation(deviceId: string, counter: number): SyncOperation {
@@ -111,8 +111,9 @@ function syncFolder(
 
 describe('backup sync folder channel', () => {
   beforeEach(async () => {
-    localStorage.clear();
     vi.unstubAllGlobals();
+    vi.stubGlobal('localStorage', createMemoryLocalStorage());
+    vi.stubGlobal('window', globalThis);
     setBackupSyncHandleForTest(null);
     await disconnectBackupSyncFolder();
     await clearAllSyncStateInIdb();
@@ -346,6 +347,9 @@ describe('backup sync folder channel', () => {
   it('skips a push when unsupported, unconfigured or unauthorized', async () => {
     setBackupSyncHandleForTest(null);
     vi.unstubAllGlobals();
+    // This case clears the picker on purpose; restore the base globals the `node` project omits.
+    vi.stubGlobal('window', globalThis);
+    vi.stubGlobal('localStorage', createMemoryLocalStorage());
     await expect(pushBackupPayloadToSyncFolder('a.json', '{}')).resolves.toEqual({
       ok: false,
       skippedReason: 'unsupported',

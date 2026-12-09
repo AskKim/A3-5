@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -19,6 +18,17 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// The worker registers `self.onmessage` at import time, so the fake scope must exist before the
+// import below runs. `vi.hoisted` executes first, which is why this suite fits the `node` project.
+vi.hoisted(() => {
+  const scope: {
+    onmessage: ((event: { data: unknown }) => void) | null;
+    postMessage: () => void;
+  } = { onmessage: null, postMessage: () => undefined };
+  Object.defineProperty(globalThis, 'self', { configurable: true, writable: true, value: scope });
+});
+
 import '../archiveAndImport.worker';
 import type { ArchiveWorkerRequest, ArchiveWorkerResponse } from '../archiveAndImport.worker';
 import {

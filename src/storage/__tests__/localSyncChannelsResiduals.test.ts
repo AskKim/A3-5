@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -14,7 +13,7 @@
  */
 
 import 'fake-indexeddb/auto';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SyncConflictEntry, SyncOperation } from '../../domain/syncOutbox';
 import { getActiveAsyncErrorToasts, resetAsyncErrorToastsForTests } from '../crashLogger';
 import {
@@ -35,6 +34,7 @@ import {
   setBackupSyncHandleForTest,
   type SyncDirectoryHandleLike,
 } from '../localSyncChannels';
+import { createMemoryLocalStorage } from './support/memoryLocalStorage';
 
 function operation(deviceId: string, counter: number): SyncOperation {
   return {
@@ -68,10 +68,14 @@ function conflict(id: string): SyncConflictEntry {
 }
 
 beforeEach(async () => {
-  localStorage.clear();
+  vi.stubGlobal('localStorage', createMemoryLocalStorage());
   resetAsyncErrorToastsForTests();
   setBackupSyncHandleForTest(null);
   await clearAllSyncStateInIdb();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
 describe('the outbox cap — what it is allowed to drop', () => {

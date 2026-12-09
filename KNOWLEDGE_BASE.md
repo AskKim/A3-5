@@ -113,18 +113,18 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 622 TypeScript/TSX/CSS files, 221,243 lines.
-- **Tests:** 503 test files, 125,122 lines, run by Vitest.
+- **Source files:** 622 TypeScript/TSX/CSS files, 221,267 lines.
+- **Tests:** 503 test files, 125,144 lines, run by Vitest.
 - **Module split:** 622 non-test modules — 73 reusable framework modules (engine, features, reusable utils) and 549 content-specific modules.
-- **npm scripts:** 84 declared in `package.json`.
+- **npm scripts:** 85 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 261 | 92,335 |
 | `src/domain/` | 136 | 63,379 |
-| `src/storage/` | 40 | 20,167 |
+| `src/storage/` | 40 | 20,179 |
 | `src/hooks/` | 65 | 17,762 |
-| `src/engine/` | 39 | 12,170 |
+| `src/engine/` | 39 | 12,182 |
 | `src/app/` | 42 | 5,476 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
@@ -1076,7 +1076,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-84 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+85 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1181,12 +1181,13 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:engine` | `COVERAGE_AREA=engine vitest run src/engine --coverage && node -e "console.log('[coverage:engine] the engine shard is green: its tests pass and its coverage is in coverage/shards/engine/ — reported, not enforced, because ` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
-**Other (8)**
+**Other (9)**
 
 | Script | Command |
 | --- | --- |
 | `npm run build:audit` | `PEDIGREE_HIDDEN_AUDIT=1 vite build` |
 | `npm run preview:restart` | `tsx scripts/preview-restart.ts` |
+| `npm run test:changed` | `vitest related --run` |
 | `npm run workflows:write` | `tsx scripts/workflow-catalog.ts --write` |
 | `npm run payloads:write` | `tsx scripts/hidden-payload-manifest.ts --write` |
 | `npm run changelog:modules` | `tsx scripts/changelog-modules.ts --write` |
@@ -1254,7 +1255,7 @@ they are a diagnostic, never a substitute.
 **Measured baseline (2026-12-08).** A full `verify:coverage` run took **275.0 s wall clock** while its
 per-file durations summed to **259.0 s** across **491 files** and **4,653 tests** — an effective
 parallelism of about **0.94**, so the run is near-serial and the wall time is set by the slowest
-worker, not by the suite size (subsequent 2026-12-08/09 runs with `maxWorkers` floor 4 and fake-timer isolation removed measured 109–236 s on Freebuff and 365.56 s on a loaded 2-core VM across 503 files / 4,766 tests). Git hooks (`.githooks/pre-commit`, `.githooks/pre-push`) and the Merge Train (`.github/workflows/land-queue.yml`) intentionally skip `verify:coverage`, while post-merge `.github/workflows/ci.yml` and release workflows enforce it on 4-core runners. Remaining pre-V3 runtime hotspots uncovered by the 2026-12-08 audit are: uncached `initSqlJs(config)` WASM compilation on every adapter open in `src/storage/webSqliteRuntime.ts` (`createSqlJsStatic`) and `src/engine/storage/sqliteWasmStorageAdapter.ts` (`initialize`); unnecessary `@vitest-environment jsdom` pragmas on 6 zero-DOM worker/props suites and 6 `localStorage`-only storage suites; 16 child Node process spawns (`spawnSync`) in `sweepParity.test.ts` and `mergeTrain.test.ts`; 100k-iteration PBKDF2 fixtures in UI backup/restore and clock-skew suites; and unstubbed `window.scrollTo` stderr stack allocation in `vitest.setup.jsdom.ts`. That baseline is what a pool, worker-count or isolation-heuristic
+worker, not by the suite size (subsequent 2026-12-08/09 runs with `maxWorkers` floor 4 and fake-timer isolation removed measured 109–236 s on Freebuff and 365.56 s on a loaded 2-core VM across 503 files / 4,766 tests). Git hooks (`.githooks/pre-commit`, `.githooks/pre-push`) and the Merge Train (`.github/workflows/land-queue.yml`) intentionally skip `verify:coverage`, while post-merge `.github/workflows/ci.yml` and release workflows enforce it on 4-core runners. The 2026-12-08 audit named pre-V3 runtime hotspots; the 2026-12-09 `handoff-vitest-wasm-and-gate-decouple` run fixed three of them: `initSqlJs(config)` is now memoized once per worker in `src/storage/webSqliteRuntime.ts` (`createSqlJsStatic`) and `src/engine/storage/sqliteWasmStorageAdapter.ts` (`loadDefaultSqlJs`); 12 zero-DOM worker/props and `localStorage`-only suites no longer carry a jsdom pragma (they stub `self`, `window` or a memory `Storage` and run in `node`); and `vitest.setup.jsdom.ts` stubs `window.scrollTo`. Still open for `handoff-vitest-slow-suites-cleanup`: 16 child Node process spawns (`spawnSync`) in `sweepParity.test.ts` and `mergeTrain.test.ts`, and 100k-iteration PBKDF2 fixtures in UI backup/restore and clock-skew suites. That baseline is what a pool, worker-count or isolation-heuristic
 change is measured against, before and after; it is a measurement, not a target. A change to the SQLite split, a restore path, the store
 contract or an engine should add or update a test in the matching folder; the component suites render
 real components with only ports mocked. For the V4 framework split, note five gate couplings: (1)

@@ -26,6 +26,20 @@ import { MemoryStorageAdapter } from './browserStorageAdapters';
 const SQLITE_HEADER_MAGIC = 'SQLite format 3\0';
 const DEFAULT_BLOB_KEY = 'core_store.sqlite';
 
+// The default `sql.js` static is compiled once per worker; a rejected promise is cleared so a
+// transient chunk/WASM failure stays retryable. `Database` instances remain per-adapter isolated.
+let defaultSqlJsPromise: Promise<SqlJsStatic> | null = null;
+
+function loadDefaultSqlJs(): Promise<SqlJsStatic> {
+  if (!defaultSqlJsPromise) {
+    defaultSqlJsPromise = initSqlJs().catch((error: unknown) => {
+      defaultSqlJsPromise = null;
+      throw error;
+    });
+  }
+  return defaultSqlJsPromise;
+}
+
 export interface SqliteWasmStorageOptions {
   /** Backing adapter storing the serialized SQLite binary image */
   backingAdapter?: IStorageAdapter;
@@ -94,11 +108,9 @@ export class SqliteWasmStorageAdapter implements IStorageAdapter {
     await this.backingAdapter.initialize();
     this.sqlStatic = this.loadSqlJs
       ? await this.loadSqlJs()
-      : await initSqlJs(
-          this.wasmUrl
-            ? { locateFile: () => this.wasmUrl!, useOldExtensionFunctions: false }
-            : undefined
-        );
+      : this.wasmUrl
+        ? await initSqlJs({ locateFile: () => this.wasmUrl!, useOldExtensionFunctions: false })
+        : await loadDefaultSqlJs();
 
     const persisted = await this.backingAdapter.getItem(this.backingKey);
     if (persisted instanceof Uint8Array && isValidSqliteBinary(persisted)) {
@@ -341,7 +353,7 @@ export class SqliteWasmStorageAdapter implements IStorageAdapter {
       throw new Error('Invalid SQLite 3 binary file header');
     }
     if (!this.sqlStatic) {
-      this.sqlStatic = this.loadSqlJs ? await this.loadSqlJs() : await initSqlJs();
+      this.sqlStatic = this.loadSqlJs ? await this.loadSqlJs() : await loadDefaultSqlJs();
     }
     const nextDb = new this.sqlStatic.Database(bytes);
     this.ensureSchema(nextDb);

@@ -16,6 +16,12 @@
 import { afterEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
 
+// jsdom does not implement scrolling; without this, every scroll in a render suite allocates and
+// prints a "Not implemented: Window's scrollTo()" stderr stack trace.
+if (typeof window !== 'undefined') {
+  window.scrollTo = () => {};
+}
+
 afterEach(() => {
   cleanup();
 });

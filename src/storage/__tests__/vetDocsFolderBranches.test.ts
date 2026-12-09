@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -104,6 +103,7 @@ function createMockDirHandle(
 
 describe('vetDocsFolder — status, permissions and folder lifecycle', () => {
   beforeEach(() => {
+    vi.stubGlobal('window', globalThis);
     vi.stubGlobal('localStorage', createMemoryLocalStorage());
     setVetDocsHandleForTest(null);
   });

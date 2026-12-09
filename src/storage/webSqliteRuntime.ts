@@ -52,13 +52,25 @@ function loadSqlWasmUrl(): Promise<string> {
   return pending;
 }
 
+// The compiled WASM static is memoized per worker so the 670 KB binary is instantiated once
+// instead of on every adapter open; a rejected promise is cleared so the next call can retry.
+let sqlJsStaticPromise: Promise<SqlJsStatic> | null = null;
+
 export async function createSqlJsStatic(): Promise<SqlJsStatic> {
-  const [initSqlJs, wasmUrl] = await Promise.all([loadSqlJsRuntime(), loadSqlWasmUrl()]);
-  const config: SqlJsInitConfig = {
-    locateFile: () => wasmUrl,
-    useOldExtensionFunctions: false,
-  };
-  return initSqlJs(config);
+  if (!sqlJsStaticPromise) {
+    sqlJsStaticPromise = (async () => {
+      const [initSqlJs, wasmUrl] = await Promise.all([loadSqlJsRuntime(), loadSqlWasmUrl()]);
+      const config: SqlJsInitConfig = {
+        locateFile: () => wasmUrl,
+        useOldExtensionFunctions: false,
+      };
+      return initSqlJs(config);
+    })().catch((error: unknown) => {
+      sqlJsStaticPromise = null;
+      throw error;
+    });
+  }
+  return sqlJsStaticPromise;
 }
 
 // DDL schema and IndexedDB quota-safe persistence are imported from ./sqliteSchema and ./sqliteIdbPersistence.
