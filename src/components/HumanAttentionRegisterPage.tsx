@@ -12,7 +12,8 @@
  * Rendered by `AdminScreen` as a full-page view inside the admin cluster, so it inherits the
  * `admin` module's visibility and never becomes a route of its own.
  *
- * - Copy, tiers and sign-offs come from `@domain/humanAttentionRegister`; this file owns layout only.
+ * - Copy and tiers come from `@domain/humanAttentionRegister`; this file owns layout only. The
+ *   register is open-only, so every row drawn here is unfinished work.
  * - Ticks are a convenience, not a record: they live in a guarded `window.localStorage` call under
  *   one versioned key, are pruned against the current item ids on read, and never touch the
  *   workspace store. A cleared browser simply shows every row unticked again.
@@ -27,7 +28,6 @@ import React, { useCallback, useMemo, useState } from 'react';
 import {
   HUMAN_REGISTER_HARD_ITEM_IDS,
   HUMAN_REGISTER_ITEM_IDS,
-  HUMAN_REGISTER_ITEMS,
   HUMAN_REGISTER_REVIEWED_ON,
   HUMAN_REGISTER_SECTIONS,
   HUMAN_REGISTER_SOFT_ITEM_IDS,
@@ -84,7 +84,6 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
   const total = HUMAN_REGISTER_ITEM_IDS.length;
   const hardCount = HUMAN_REGISTER_HARD_ITEM_IDS.length;
   const softCount = HUMAN_REGISTER_SOFT_ITEM_IDS.length;
-  const signedCount = HUMAN_REGISTER_ITEMS.filter((item) => item.status === 'signed-off').length;
 
   const toggle = useCallback((id: string) => {
     setTicked((previous) => {
@@ -150,8 +149,8 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
           release press or the release branch. Bypassing one can fail a build or lock you out.{' '}
           <span className="font-semibold text-[var(--workspace-ink)]">Soft ({softCount})</span> rows
           are decisions, preferences, device proofs and reviews: they matter, but work continues
-          around them and nothing breaks. {signedCount}{' '}
-          {signedCount === 1 ? 'row is' : 'rows are'} already signed off.
+          around them and nothing breaks. Every row on this page is still open; a finished row is
+          deleted from the register.
         </p>
       </section>
 
@@ -165,8 +164,8 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
                 : `${tickedCount} of ${total} owner rows ticked on this device`}
             </p>
             <p className="text-[11px] text-[var(--workspace-muted)]">
-              Reconciled with the repository on {HUMAN_REGISTER_REVIEWED_ON}. A tick says you did the
-              row here; it does not change a sign-off.
+              Reconciled with the repository on {HUMAN_REGISTER_REVIEWED_ON}. A tick is a reminder on
+              this device only; it does not change the register.
             </p>
           </div>
         </div>
@@ -240,9 +239,6 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
                             ) : null}
                             {item.tier}
                           </span>
-                          {item.status === 'signed-off' ? (
-                            <span className={BADGE_CLASS}>signed off</span>
-                          ) : null}
                         </span>
                         <span className="mt-1 block text-[11px] leading-relaxed text-[var(--workspace-muted)]">
                           {item.summary}
@@ -258,15 +254,6 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
                         <dt className="font-semibold text-[var(--workspace-ink)]">Done when</dt>
                         <dd className="text-[var(--workspace-muted)]">{item.doneWhen}</dd>
                       </div>
-                      {item.status === 'signed-off' && item.note ? (
-                        <div>
-                          <dt className="font-semibold text-[var(--workspace-ink)]">
-                            Sign-off
-                            {item.signedOffAt ? ` (${item.signedOffAt.slice(0, 10)})` : ''}
-                          </dt>
-                          <dd className="text-[var(--workspace-muted)]">{item.note}</dd>
-                        </div>
-                      ) : null}
                     </dl>
                     <p className="mt-2 text-[10px] leading-relaxed text-[var(--workspace-muted)]">
                       Kept honest by{' '}

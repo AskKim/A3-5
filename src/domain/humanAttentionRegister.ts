@@ -23,10 +23,10 @@
  *   - `soft` — a decision, preference, device proof, human test, privacy sweep or deferred review.
  *     It matters, but work can continue around it and nothing breaks.
  *
- * Sign-off lives here, not in a second file: `status` is `open` or `signed-off`, and a signed row
- * carries `signedOffAt`, `signedOffBy` and usually a `note` copied from the retired
- * `docs/human-ack-signoffs.json`. The `HUM-*` ids in those notes are the old checklist's ids, kept
- * so a reader can trace one to its register row.
+ * The queue is open-only: every row here is unfinished work, and a finished row is deleted in the
+ * run that finishes it instead of being kept as history. Sign-off records and their dates are gone;
+ * the `HUM-*` ids that survive in a `note` are the old checklist's ids, kept so a reader can trace
+ * a merged row to where it came from.
  *
  * Every item also carries `evidence`: a repository file plus the substring that makes the claim
  * true. The gate fails when the file is gone, when the anchor text moved, or when a `plan` this item
@@ -54,9 +54,6 @@ export interface HumanRegisterEvidence {
 /** How much a row can block. See the tier definition in the module header. */
 export type HumanRegisterTier = 'hard' | 'soft';
 
-/** `open` until a person records the sign-off on the row itself. */
-export type HumanRegisterStatus = 'open' | 'signed-off';
-
 /** One row the owner works through. */
 export interface HumanRegisterItem {
   /** Stable slug, also the checkbox key stored on the device. */
@@ -71,13 +68,7 @@ export interface HumanRegisterItem {
   readonly doneWhen: string;
   /** `hard` blocks or risks a lockout; `soft` never does. */
   readonly tier: HumanRegisterTier;
-  /** `open`, or `signed-off` once a person recorded it below. */
-  readonly status: HumanRegisterStatus;
-  /** UTC ISO stamp of the sign-off, present only on a signed row. */
-  readonly signedOffAt?: string;
-  /** Who signed it, present only on a signed row. */
-  readonly signedOffBy?: string;
-  /** The sign-off record, or where the row came from. */
+  /** Where a merged or absorbed row came from, when its history is worth one line. */
   readonly note?: string;
   /** Files and anchors that keep the row honest. At least one is required. */
   readonly evidence: readonly HumanRegisterEvidence[];
@@ -118,7 +109,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Use each surface on real data far enough to import, export, save and print where that is its job. The list is in the Admin module chart, split 21 framework and 19 content.',
         doneWhen: 'You are willing to say each surface behaved correctly, with the date recorded.',
         tier: 'soft',
-        status: 'open',
         evidence: [{ path: 'src/domain/milestones.ts', contains: 'automated-tested-modules' }],
       },
       {
@@ -130,7 +120,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Open the live URL in a fresh incognito window and confirm the version string and zero console errors. Absorbs HUM-1.',
         doneWhen: 'The page loads clean in a fresh window on the version you meant to ship.',
         tier: 'soft',
-        status: 'open',
         evidence: [
           {
             path: 'prompts/preflight/uni/run/release-check.md',
@@ -147,7 +136,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Load the deployed app once online, switch the device to airplane mode, and reload.',
         doneWhen: 'The app opens from the cache with the network off.',
         tier: 'soft',
-        status: 'open',
         evidence: [
           {
             path: 'prompts/preflight/uni/run/release-check.md',
@@ -164,7 +152,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Read `prompts/preflight/uni/run/release-recovery.md` and confirm its anchors are still the versions you would return to.',
         doneWhen: 'Every anchor names a real, current version and none is a placeholder.',
         tier: 'hard',
-        status: 'open',
         evidence: [
           { path: 'prompts/preflight/uni/run/release-recovery.md', contains: 'ROLLBACK-READY' },
         ],
@@ -178,7 +165,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Read the unpublish/revert path, the next patch number and the signing-certificate check, then accept it or record why no way back is needed.',
         doneWhen: 'The acceptance, or the reason it does not apply, is written down.',
         tier: 'soft',
-        status: 'open',
         evidence: [
           { path: 'prompts/preflight/uni/run/release-recovery.md', contains: 'ROLLBACK-READY' },
         ],
@@ -191,7 +177,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         action: 'Say go or no-go on publishing the GitHub Release and updating the live site.',
         doneWhen: 'The decision is recorded before the dispatch.',
         tier: 'soft',
-        status: 'open',
         evidence: [
           { path: 'prompts/preflight/uni/run/release-plan.md', contains: 'Final go/no-go' },
         ],
@@ -205,7 +190,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Actions → Release PWA & Android Bundle → Run workflow with the exact `release_version`, `publish_github_release` true and `mark_prerelease` true. The run prints the open owner rows and continues.',
         doneWhen: 'The run finishes and the GitHub Release and tag exist on the commit you meant to ship.',
         tier: 'hard',
-        status: 'open',
         evidence: [{ path: '.github/workflows/release.yml', contains: 'allow_unacked' }],
       },
       {
@@ -217,7 +201,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'When you want the site to serve this version, follow the promote-the-release-branch procedure. Never port individual fixes into the live branch.',
         doneWhen: 'The live URL serves the version you meant, or you have decided it should not yet.',
         tier: 'hard',
-        status: 'open',
         evidence: [{ path: 'docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md', contains: 'release' }],
       },
     ],
@@ -237,7 +220,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Set `enableOnBackInvokedCallback` explicitly and test back navigation on a real device, or migrate the WebView host to the registered-handler model.',
         doneWhen: 'The manifest states a deliberate value and a device test confirms back behaves as intended.',
         tier: 'soft',
-        status: 'open',
         evidence: [{ path: 'android-wrapper/app/src/main/AndroidManifest.xml', contains: 'android:exported' }],
       },
       {
@@ -248,7 +230,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         action: 'Decide the licence the extracted engine will ship under, and record the decision with the extraction work.',
         doneWhen: 'The extraction milestone starts with the licence already chosen.',
         tier: 'soft',
-        status: 'open',
         evidence: [{ path: 'docs/plans/handoff-v4-engine-extraction.yaml', contains: 'licence' }],
         plan: 'docs/plans/handoff-v4-engine-extraction.yaml',
       },
@@ -260,7 +241,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         action: 'Say when V4 starts, or leave the plans parked until you do.',
         doneWhen: 'The V4 plans say whether they are active, or the answer is recorded.',
         tier: 'soft',
-        status: 'open',
         evidence: [{ path: 'docs/plans/handoff-v4-engine-extraction.yaml', contains: 'licence' }],
       },
       {
@@ -271,7 +251,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         action: 'Say yes to reopen them for V5, or leave them shelved.',
         doneWhen: 'The deferral note says which way you decided.',
         tier: 'soft',
-        status: 'open',
         evidence: [{ path: 'ROADMAP.md', contains: 'biometric' }],
       },
       {
@@ -283,7 +262,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'If you want it, cut it and exclude the publishing and Android-build workflows so a test copy cannot release anything.',
         doneWhen: 'The branch exists with the publishing workflows excluded, or you have decided against it.',
         tier: 'soft',
-        status: 'open',
         evidence: [{ path: 'docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md', contains: 'Personal/test branch' }],
       },
       {
@@ -295,7 +273,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Read the measured evidence and both directions in `docs/agent/SWEEP_ALREADY_RULED_OUT.md` and pick a side for each.',
         doneWhen: 'Each of the four calls is recorded in place of its open question.',
         tier: 'soft',
-        status: 'open',
         evidence: [{ path: 'docs/agent/SWEEP_ALREADY_RULED_OUT.md', contains: 'Still open' }],
       },
     ],
@@ -315,7 +292,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Add `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` under repository Settings → Secrets and variables → Actions.',
         doneWhen: 'The Android job’s warning about the debug-key fallback disappears.',
         tier: 'hard',
-        status: 'open',
         evidence: [{ path: '.github/workflows/build-android-apk.yml', contains: 'ANDROID_KEYSTORE_PATH' }],
       },
       {
@@ -327,7 +303,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Verify the live property with DNS or the meta element the build emits from `GOOGLE_SITE_VERIFICATION`, submit the 12-URL sitemap, and read the status back as Success.',
         doneWhen: 'Search Console shows the property verified and the sitemap status Success.',
         tier: 'soft',
-        status: 'open',
         note: 'HUM-11, the crawl-verification row, is now split between this row and `account-bing`.',
         evidence: [
           { path: 'prompts/preflight/uni/reports/crawl-audit.md', contains: 'account-search-console' },
@@ -342,7 +317,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Verify the property with DNS, `msvalidate.01` or `BingSiteAuth.xml`, and submit the same 12-URL sitemap.',
         doneWhen: 'Bing reports the property verified and the sitemap accepted.',
         tier: 'soft',
-        status: 'open',
         evidence: [
           { path: 'prompts/preflight/uni/reports/crawl-audit.md', contains: 'account-search-console' },
         ],
@@ -357,7 +331,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         doneWhen:
           'A build with the secrets present carries both meta tags and the Bing auth file, and `npm run verify:indexability` stays green.',
         tier: 'hard',
-        status: 'open',
         evidence: [{ path: 'scripts/verify-indexability.ts', contains: 'GOOGLE_SITE_VERIFICATION' }],
       },
       {
@@ -370,7 +343,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         doneWhen:
           'Each transport syncs end to end on two real devices, and a failed cloud write leaves local records untouched.',
         tier: 'hard',
-        status: 'open',
         note: 'Absorbs both `handoff-oauth` rows; the plan file is deleted because it held owner-only work.',
         evidence: [{ path: 'src/storage/cloudAppFolderSync.ts', contains: 'AppFolder' }],
       },
@@ -383,66 +355,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
       'Small reads and clicks in GitHub and the repo — each one is a sentence in the owner guide. The security settings are hard: losing them can move or delete a branch or a tag.',
     items: [
       {
-        id: 'settings-rulesets',
-        title: 'Split the rulesets, strict only on the live repo',
-        summary:
-          'AskKim/Pedigree main must require a PR and the “Test, Typecheck & Build” check, while the release and development repos keep deletion and force-push protection only, because GitHub Actions cannot be a bypass actor and dev chats must land directly. Absorbs HUM-7.',
-        action:
-          'Set Pedigree “Main” with Restrict deletions, Block force pushes, Require a pull request (1 approval) and Require status checks → “Test, Typecheck & Build”, Bypass → Repository admin. Keep Pedigree “Release” and all three AskKim/A3-5 rulesets at deletion and force-push protection only.',
-        doneWhen: 'The rulesets match that split, verified through the API.',
-        tier: 'hard',
-        status: 'signed-off',
-        signedOffAt: '2026-12-01T19:15:35Z',
-        signedOffBy: 'owner',
-        note: 'Owner decision 2026-12-01: live repo strict on main (PR + “Test, Typecheck & Build”), release branches immutability-only, dev repo immutability-only so parallel agent chats land directly. All six rulesets verified via API. (HUM-7)',
-        evidence: [{ path: '.github/workflows/ci.yml', contains: 'Test, Typecheck & Build' }],
-      },
-      {
-        id: 'settings-tag-rulesets',
-        title: 'Protect every v* tag against moves and deletion',
-        summary:
-          'A moved or deleted release tag makes the artifact unreproducible, and it is the last thing a rollback depends on. Absorbs HUM-8.',
-        action:
-          'Settings → Rules → Rulesets → New tag ruleset → Target tags “v*” → Active → Restrict deletions and Block force pushes.',
-        doneWhen: 'A published tag is never moved or deleted, verified through the API.',
-        tier: 'hard',
-        status: 'signed-off',
-        signedOffAt: '2026-12-01T18:55:10Z',
-        signedOffBy: 'owner',
-        note: 'Verified via API: tag rulesets active in both repos on refs/tags/v* with restrict-deletions + block-force-pushes and no bypass actors; Pedigree’s covers v0.1.0-alpha.1 and v0.1.0-alpha.2, A3-5 has no tags yet. (HUM-8)',
-        evidence: [{ path: '.github/workflows/release.yml', contains: 'v*.*.*' }],
-      },
-      {
-        id: 'settings-dependabot',
-        title: 'Turn on Dependabot in both repos',
-        summary:
-          'The alerts API answers 403 while the feature is off, so an untested claim here hides real advisories. Absorbs HUM-9.',
-        action:
-          'In AskKim/A3-5 and AskKim/Pedigree: Settings → Security and quality → Advanced security → Dependabot alerts on, then Dependabot security updates on. `.github/dependabot.yml` adds weekly npm, gradle and actions PRs.',
-        doneWhen: 'A dependabot[bot] PR exists in each repo.',
-        tier: 'hard',
-        status: 'signed-off',
-        signedOffAt: '2026-12-01T19:24:03Z',
-        signedOffBy: 'owner',
-        note: 'Both repos enabled: the alerts endpoint no longer reports “Dependabot alerts are disabled” (its 403 is now the token’s missing security_events scope), and dependabot[bot] PRs are open in each — 7 in A3-5 and 1 in Pedigree. (HUM-9)',
-        evidence: [{ path: '.github/dependabot.yml', contains: 'package-ecosystem' }],
-      },
-      {
-        id: 'settings-private-vuln-reporting',
-        title: 'Turn on private vulnerability reporting on the live repo',
-        summary:
-          '`SECURITY.md` sends a reporter to `/security/advisories`; with the feature off that route does not exist. Absorbs HUM-10.',
-        action:
-          'AskKim/Pedigree → Settings → Security and quality → Advanced security → Private vulnerability reporting → Enable.',
-        doneWhen: 'A signed-out visitor sees “Report a vulnerability” on `/security/advisories`.',
-        tier: 'hard',
-        status: 'signed-off',
-        signedOffAt: '2026-12-01T21:05:50Z',
-        signedOffBy: 'owner',
-        note: 'Verified 2026-12-01: the API returns enabled:true for AskKim/Pedigree, a signed-out fetch of /security/advisories returns HTTP 200 with the “Report a vulnerability” button, and the owner confirmed it in an incognito window. The signed-in admin sees “New draft security advisory” instead. A3-5 still returns enabled:false and is covered by its own row. (HUM-10)',
-        evidence: [{ path: 'docs/THREAT_MODEL.md', contains: 'private vulnerability reporting' }],
-      },
-      {
         id: 'settings-a3-5-security-toggles',
         title: 'Turn on private vulnerability reporting for the development repo',
         summary:
@@ -451,19 +363,18 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'AskKim/A3-5 → Settings → Security and quality → Advanced security → enable Private vulnerability reporting. Then decide SHA pinning: `sha_pinning_required` is false and `allowed_actions` is `all` in both repos, so a mutable action tag can run.',
         doneWhen: 'A signed-out visitor can start a private report on A3-5, and the pinning decision is recorded rather than left at its default.',
         tier: 'hard',
-        status: 'open',
         evidence: [{ path: 'docs/THREAT_MODEL.md', contains: 'private vulnerability reporting is off on A3-5' }],
       },
       {
         id: 'settings-about-and-branches',
-        title: 'Tidy the repository’s public face and protections',
+        title: 'Tidy the home repository’s public face',
         summary:
-          'The About box, branch protection and stale branches are visible to anyone who finds the project, and none of them live in a commit. Absorbs HUM-4.',
+          'The About box and stale staging branches of the permanent home repo, AskKim/Pedigree, are visible to anyone who finds the project and live in no commit. Branch protection is settled policy and is not part of this row. Absorbs HUM-4.',
         action:
-          'Set the description, website and topics; protect the development and release branches against force-push and deletion; delete stale staging branches.',
-        doneWhen: 'Protected branches show the lock, the About box points at the live site, and no stale staging branch remains.',
-        tier: 'hard',
-        status: 'open',
+          'On AskKim/Pedigree, set the description, website and topic tags, and delete stale `staging/*` or `experiment/*` branches. Do not harden a rotating dev repo; the decision ledger holds that rule.',
+        doneWhen: 'The About box of the home repo points at the live site and no stale staging branch remains there.',
+        tier: 'soft',
+        note: 'Narrowed to AskKim/Pedigree by 2026-12-09-rotating-dev-repos-no-hardened-protections.',
         evidence: [{ path: 'prompts/preflight/uni/human-review-needed.md', contains: 'Branch Protections' }],
       },
       {
@@ -475,7 +386,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Confirm AGPL-3.0 in the licence file, check every notice entry is compatible and attributed, and confirm the app links to the public source. Submit the sitemap when it changed.',
         doneWhen: 'You are willing to stand behind the licence and the notices as published.',
         tier: 'soft',
-        status: 'open',
         evidence: [{ path: 'prompts/preflight/uni/human-review-needed.md', contains: 'THIRD_PARTY_NOTICES' }],
       },
       {
@@ -486,7 +396,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         action: 'Read the listed tracked files against the hygiene rules and correct anything personal.',
         doneWhen: 'No personal or private machine detail appears in tracked files.',
         tier: 'soft',
-        status: 'open',
         evidence: [{ path: 'prompts/preflight/uni/run/core-hygiene.md', contains: 'Track B' }],
       },
       {
@@ -498,7 +407,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'In Google Cloud, delete or rotate that API key; then open Security → Secret scanning → the alert and resolve it as revoked. Check the old key is refused by a call before calling it revoked.',
         doneWhen: 'The key is dead in Google Cloud and the alert reads resolved, with the resolution comment naming the rotation date.',
         tier: 'hard',
-        status: 'open',
         evidence: [{ path: 'docs/THREAT_MODEL.md', contains: 'Pedigree secret-scanning alert 1' }],
       },
       {
@@ -510,7 +418,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'In AskKim/Pedigree, update `cross-spawn` to 7.1.0 or later and `minimatch` to 11.0.8 or later, re-run `npm audit --audit-level=high`, and confirm the three Dependabot alerts read fixed.',
         doneWhen: 'All three alerts read fixed in AskKim/Pedigree and its `npm audit --audit-level=high` is clean.',
         tier: 'soft',
-        status: 'open',
         evidence: [{ path: 'docs/THREAT_MODEL.md', contains: 'Pedigree **3 open**' }],
       },
       {
@@ -522,7 +429,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Create an empty `engine` repository and an empty `starter` repository under your account, then write both URLs into `docs/plans/handoff-v4-boot-lock-shims-and-cutover.yaml`.',
         doneWhen: 'Both repositories exist with their URLs recorded in the plan.',
         tier: 'hard',
-        status: 'open',
         note: 'Absorbs the C2 and C5 owner gates in `handoff-v4-boot-lock-shims-and-cutover`.',
         evidence: [
           {
@@ -548,7 +454,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Install on a phone, use the main screens in airplane mode after one online load, export and re-import a backup, then print a pedigree to PDF.',
         doneWhen: 'Offline load works, the backup round-trips cleanly, the PDF is readable with nothing cut off, and the buttons are comfortable.',
         tier: 'soft',
-        status: 'open',
         evidence: [{ path: 'prompts/preflight/uni/human-review-needed.md', contains: 'Airplane Mode' }],
       },
       {
@@ -560,7 +465,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Install the new APK over the old one, force-close it, reopen it, and check that local data persists and that external and mail links leave the app cleanly.',
         doneWhen: 'The install succeeds over the old version and every record is still there.',
         tier: 'soft',
-        status: 'open',
         evidence: [{ path: 'prompts/preflight/uni/human-review-needed.md', contains: 'Install And Smoke-Test' }],
       },
       {
@@ -572,7 +476,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'On a deployed build, send a file from another app, confirm it lands in the inbox and imports once, then reload and confirm it does not re-import.',
         doneWhen: 'One send produces exactly one import, and the service-worker update needs no second reload.',
         tier: 'soft',
-        status: 'open',
         evidence: [{ path: 'src/sw.ts', contains: 'shareTargetInbox' }],
       },
     ],
@@ -590,9 +493,9 @@ export const HUMAN_REGISTER_ITEM_IDS: readonly string[] = Object.freeze(
 );
 
 /** Rows whose next step is yours, with the tier the reader needs first. */
-export const HUMAN_REGISTER_OPEN_ITEMS: readonly HumanRegisterItem[] = Object.freeze(
-  HUMAN_REGISTER_ITEMS.filter((item) => item.status === 'open')
-);
+export const HUMAN_REGISTER_OPEN_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
+  ...HUMAN_REGISTER_ITEMS,
+]);
 
 /** The hard rows: work that stops, or can lock the owner out. */
 export const HUMAN_REGISTER_HARD_ITEM_IDS: readonly string[] = Object.freeze(

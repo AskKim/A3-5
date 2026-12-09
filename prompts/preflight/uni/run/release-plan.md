@@ -37,12 +37,11 @@
 
 These rows now live in `src/domain/humanAttentionRegister.ts`, the single owner queue, with an
 explicit `hard`/`soft` tier: `device-real-device-smoke`, `settings-about-and-branches`,
-`settings-rulesets`, `settings-tag-rulesets`, `settings-dependabot`,
-`settings-private-vuln-reporting`, `release-rollback-anchors`, `release-recovery-accepted`,
-`settings-licence-notices` and `release-final-go-no-go`. Do not sign them off on someone's behalf:
-`preflight-log.mjs` records this step as `awaiting_human`, the release workflow prints every open
-row and builds anyway, and `allow_unacked` is a deprecated dispatch input kept only for older
-dispatch links.
+`release-rollback-anchors`, `release-recovery-accepted`, `settings-licence-notices` and
+`release-final-go-no-go`. The queue is open-only: a finished row is deleted, never kept as history.
+Do not mark one done on someone's behalf: `preflight-log.mjs` records this step as `awaiting_human`,
+the release workflow prints every open row and builds anyway, and `allow_unacked` is a deprecated
+dispatch input kept only for older dispatch links.
 
 # 4\. Findings Report (required every run)
 

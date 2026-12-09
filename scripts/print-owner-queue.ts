@@ -8,8 +8,9 @@
  *
  * Owner queue printout (`npm run owner:queue`, also `-- --check`).
  *
- * Reads `@domain/humanAttentionRegister`, which is the only owner queue, and prints every row whose
- * `status` is `open`: first the `hard` rows, then the `soft` ones. It writes the same table to
+ * Reads `@domain/humanAttentionRegister`, which is the only owner queue, and prints every row it
+ * holds — the queue is open-only, so nothing here is finished work — first the `hard` rows, then the
+ * `soft` ones. It writes the same table to
  * `$GITHUB_STEP_SUMMARY` when GitHub sets it, and it always exits 0 — the list is a record for the
  * owner, never a gate on the release (see `.github/workflows/release.yml`).
  */
