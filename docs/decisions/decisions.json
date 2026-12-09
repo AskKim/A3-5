@@ -1009,6 +1009,15 @@
           ]
         }
       ]
+    },
+    {
+      "id": "2026-12-09-rotating-dev-repos-no-hardened-protections",
+      "decidedOn": "2026-12-09",
+      "decision": "A rotating development repository, such as AskKim/A3-5, keeps deletion and force-push protection only; the pull-request rule, required status checks and the strict Main ruleset belong to the permanent home repo AskKim/Pedigree alone.",
+      "why": "A dev repo is replaced whenever a chat starts a fresh copy, so hardening it costs owner clicks on every rotation while parallel agent chats must still land on it directly; only the home repo ships.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/WORKFLOW_DEPLOYMENT.md"
     }
   ]
 }

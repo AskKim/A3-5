@@ -5,8 +5,8 @@
  *
  * The register page is a tick list, so the suite checks the three things a tick list must do:
  * every section is on the page, a tick survives a remount, and clearing puts every row back. The
- * tier and sign-off fields are data, so the suite also proves they render. The freshness of the
- * rows themselves is `verify:human-register`'s job, not this suite's.
+ * tier field is data, so the suite also proves it renders. The freshness of the rows themselves is
+ * `verify:human-register`'s job, not this suite's.
  */
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -49,11 +49,11 @@ describe('HumanAttentionRegisterPage', () => {
     );
   });
 
-  it('marks the signed-off rows without hiding them', () => {
+  it('shows only open rows, with no sign-off badge', () => {
     renderPage();
 
-    // Four rows carry the sign-off history migrated out of the retired sign-off file.
-    expect(screen.getAllByText('signed off').length).toBe(4);
+    // The register is open-only: a finished row is deleted, so no row can read as signed off.
+    expect(screen.queryAllByText(/signed off/i).length).toBe(0);
     expect(screen.getByText(/Press the release workflow/i)).toBeTruthy();
   });
 

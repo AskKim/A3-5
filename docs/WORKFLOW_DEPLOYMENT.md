@@ -199,6 +199,10 @@ Recorded 2026-11-28 from the repository settings. Before this date nothing was p
 - Required status checks stay off until a PR has produced the check names; with an empty picker the rule would block every merge.
 - The `Release` ruleset protects `release` (restrict deletions, block force-pushes) and matches no branch until a `release` branch exists in the repository; the live `release` branch lives on `AskKim/Pedigree`.
 
+### Rotating Dev Repos: No Hardened Protections
+
+A rotating development repository (for example `AskKim/A3-5`) is a copy that a chat replaces, so it keeps deletion and force-push protection only. The pull-request rule, required status checks and the strict `Main` ruleset belong to the permanent home repo `AskKim/Pedigree` alone. Decision record: `2026-12-09-rotating-dev-repos-no-hardened-protections`.
+
 ## Branch Promotion & GitHub Pages Deployment Flow
 
 Deployment to public production environments follows a strict promotion strategy anchored on the `main` and `release` branches.

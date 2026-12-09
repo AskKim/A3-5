@@ -18,8 +18,10 @@
  *   3. an `evidence` path that no longer exists, or no longer contains its anchor string;
  *   4. a `plan` that is gone, or has no open `[TODO]`/`[WIP]` step left — finishing a plan is the
  *      signal to rewrite the row, not to keep showing it;
- *   5. a `tier` that is not `hard` or `soft`, a `status` that is not `open` or `signed-off`, or a
- *      signed row without its `signedOffAt` (UTC ISO) and `signedOffBy`.
+ *   5. a `tier` that is not `hard` or `soft`.
+ *
+ * The queue is open-only: a finished row is deleted in the run that finishes it, so there is no
+ * `status` to validate and no sign-off history to keep in step.
  *
  * Nothing here compares the rows with a second checklist. The retired `human-ack` checklist and its
  * `HUMAN_ITEMS` prompt blocks are gone; this file is the only owner queue, and an open row is a
@@ -40,7 +42,6 @@ import {
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const OPEN_STEP_PATTERN = /\[(TODO|WIP)\]/;
-const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 
 const problems: string[] = [];
 
@@ -98,19 +99,6 @@ for (const section of HUMAN_REGISTER_SECTIONS) {
     if (item.tier !== 'hard' && item.tier !== 'soft') {
       problems.push(`${label}: tier must be "hard" or "soft", found ${String(item.tier)}.`);
     }
-    if (item.status !== 'open' && item.status !== 'signed-off') {
-      problems.push(`${label}: status must be "open" or "signed-off", found ${String(item.status)}.`);
-    }
-    if (item.status === 'signed-off') {
-      if (!item.signedOffAt || !ISO_UTC.test(item.signedOffAt)) {
-        problems.push(`${label}: a signed-off row needs signedOffAt as UTC ISO-8601.`);
-      }
-      if (!item.signedOffBy) {
-        problems.push(`${label}: a signed-off row needs signedOffBy.`);
-      }
-    } else if (item.signedOffAt || item.signedOffBy) {
-      problems.push(`${label}: an open row must not carry a sign-off stamp — set status to "signed-off".`);
-    }
     if (item.evidence.length === 0) {
       problems.push(`${label}: at least one evidence file and anchor is required.`);
     }
@@ -138,10 +126,9 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-const signedCount = HUMAN_REGISTER_ITEMS.filter((item) => item.status === 'signed-off').length;
 console.log(
-  `[verify:human-register] PASS — ${HUMAN_REGISTER_ITEMS.length} rows across ${HUMAN_REGISTER_SECTIONS.length} sections ` +
+  `[verify:human-register] PASS — ${HUMAN_REGISTER_ITEMS.length} open rows across ${HUMAN_REGISTER_SECTIONS.length} sections ` +
     `(${HUMAN_REGISTER_HARD_ITEM_IDS.length} hard, ${HUMAN_REGISTER_SOFT_ITEM_IDS.length} soft), ` +
-    `${signedCount} signed off, ${evidenceCount} evidence anchors, ${planCount} tracked plans, ` +
+    `${evidenceCount} evidence anchors, ${planCount} tracked plans, ` +
     `reviewed ${HUMAN_REGISTER_REVIEWED_ON}.`
 );
