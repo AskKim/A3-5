@@ -302,7 +302,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
 
       const currentLockHash = fileHash(path.join(cwd, 'package-lock.json'));
       if (!options.skipNpmInstall && currentLockHash !== prevLockHash) {
-        const ciRes = runCmd('npm', ['ci'], cwd);
+        const ciRes = runCmd('npm', ['ci', '--no-audit', '--no-fund'], cwd);
         if (ciRes.status !== 0) {
           git(cwd, ['merge', '--abort']);
           gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
@@ -451,6 +451,24 @@ if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLTo
       console.log(
         `[merge-train] Done — ${summary.landed} landed, ${summary.quarantined} quarantined.`
       );
+      const summaryFile = process.env.GITHUB_STEP_SUMMARY;
+      if (summaryFile) {
+        const escapeCell = (value: string): string => value.replace(/[\r\n|]+/g, ' ').trim();
+        const rows = summary.processed.map((item) => {
+          const target = item.outcome === 'landed' ? (item.landedSha ?? '') : (item.failedBranch ?? '');
+          const reason = item.reason ? escapeCell(item.reason) : '';
+          return `| ${escapeCell(item.branch)} | ${item.outcome} | ${escapeCell(target)} | ${reason} |`;
+        });
+        const md = [
+          `### Merge Train (${summary.landed} landed, ${summary.quarantined} quarantined)`,
+          '',
+          '| Branch | Outcome | Target | Reason |',
+          '| --- | --- | --- | --- |',
+          ...(rows.length > 0 ? rows : ['| _(none)_ | — | — | — |']),
+          '',
+        ].join('\n');
+        fs.appendFileSync(summaryFile, md, 'utf8');
+      }
       if (summary.quarantined > 0) {
         // Exit 0 when the train drained all branches cleanly? Wait: quarantined branches are recorded
         // on GitHub via failed-* and commit status; exit 0 so scheduled/subsequent runs continue cleanly.
