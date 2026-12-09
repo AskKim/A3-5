@@ -63,7 +63,8 @@ evictable IndexedDB.
 | `pwaUpdateManager.ts` | Manual service-worker update governor (`auto` / `notify` / `pinned`), uncached upgrade gate, single-reload handshake. |
 | `themeColorSync.ts` | Pins the `theme-color` meta to the app’s own light/dark choice by collapsing the pre-script `prefers-color-scheme` copies into one. |
 | `deviceCapabilityDetector.ts` | Hardware/feature signal collection and per-device dismissal state. |
-| `crashLogger.ts` | Uncaught-error capture, diagnostic ring buffer, memory logging, retention. |
+| `crashLogger.ts` | Uncaught-error capture, global handlers, and diagnostic event logging. |
+| `crashLogStore.ts` | Diagnostic ring buffer, IndexedDB log store, retention pruning, memory sampling, and async error toasts. |
 | `reminderScheduler.ts` | Persisted reminder opt-in (`pedigree.reminders.v1`), OS notification permission mapping, snoozes, the delivered-key watermark and delivery of the due batch. |
 | `vetDocsFolder.ts` | Read-only File System Access folder pointer plus external-backup reminder state. |
 | `weatherForecast.ts` | Opt-in, offline-safe, keyless forecast client with a bounded timeout. |
