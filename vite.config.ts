@@ -869,7 +869,7 @@ export default defineConfig(() => {
               },
               {
                 name: 'domain-backups',
-                test: /[\\/]src[\\/]domain[\\/](syncAndExports|backupVault)\.ts$/,
+                test: /[\\/]src[\\/]domain[\\/](syncAndExports|syncExportBuilders|backupVault|backupVaultMerge)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
@@ -914,7 +914,7 @@ export default defineConfig(() => {
                 // `domain/cloudAppFolderSync` is the pure half of the cloud-sync transport. It is a
                 // domain module, so it belongs here rather than being moved up into `app/`; grouping
                 // it stops `storage/cloudAppFolderSync` (storage-sync) reaching into the entry chunk.
-                test: /(?:^|[\\/])src[\\/]domain[\\/](models|sampleData|geneticsEngine|pedigreeCalculator|dataHealthCheck|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|cloudAppFolderSync)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|appConfig\.interface)\.ts$/,
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|sampleData|sampleDataPurge|geneticsEngine|pedigreeCalculator|dataHealthCheck|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|cloudAppFolderSync)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|appConfig\.interface)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
               },
