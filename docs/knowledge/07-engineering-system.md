@@ -48,22 +48,22 @@ they are a diagnostic, never a substitute.
 **Measured baseline (2026-12-08).** A full `verify:coverage` run took **275.0 s wall clock** while its
 per-file durations summed to **259.0 s** across **491 files** and **4,653 tests** — an effective
 parallelism of about **0.94**, so the run is near-serial and the wall time is set by the slowest
-worker, not by the suite size. That baseline is what a pool, worker-count or isolation-heuristic
+worker, not by the suite size (subsequent 2026-12-08/09 runs with `maxWorkers` floor 4 and fake-timer isolation removed measured 109–236 s on Freebuff and 365.56 s on a loaded 2-core VM across 503 files / 4,766 tests). Git hooks (`.githooks/pre-commit`, `.githooks/pre-push`) and the Merge Train (`.github/workflows/land-queue.yml`) intentionally skip `verify:coverage`, while post-merge `.github/workflows/ci.yml` and release workflows enforce it on 4-core runners. Remaining pre-V3 runtime hotspots uncovered by the 2026-12-08 audit are: uncached `initSqlJs(config)` WASM compilation on every adapter open in `src/storage/webSqliteRuntime.ts` (`createSqlJsStatic`) and `src/engine/storage/sqliteWasmStorageAdapter.ts` (`initialize`); unnecessary `@vitest-environment jsdom` pragmas on 6 zero-DOM worker/props suites and 6 `localStorage`-only storage suites; 16 child Node process spawns (`spawnSync`) in `sweepParity.test.ts` and `mergeTrain.test.ts`; 100k-iteration PBKDF2 fixtures in UI backup/restore and clock-skew suites; and unstubbed `window.scrollTo` stderr stack allocation in `vitest.setup.jsdom.ts`. That baseline is what a pool, worker-count or isolation-heuristic
 change is measured against, before and after; it is a measurement, not a target. A change to the SQLite split, a restore path, the store
 contract or an engine should add or update a test in the matching folder; the component suites render
-real components with only ports mocked. For the V4 framework split, note four gate couplings: (1)
+real components with only ports mocked. For the V4 framework split, note five gate couplings: (1)
 `tsconfig.engine.json` currently inherits `"types": ["vite/client", "vite-plugin-pwa/client"]` and
 `"jsx": "react-jsx"` from `tsconfig.json` while `rehearse-engine-extraction.ts` symlinks root
 `node_modules` and skips `__tests__`, so standalone `@engine/*` + `@features/*` compilation must tighten
 to `"types": []`; (2) pure framework tests still sit in content folders
 (`src/domain/__tests__/binaryEncoding.test.ts`, `src/components/__tests__/printPreviewHelpers.test.ts`)
 and `vitest.config.ts`'s `'src/engine/**'` floor (85/75/90/88) relies on indirect coverage from
-`src/domain/__tests__/` and `src/storage/__tests__/`; (3) thirteen scripts plus `decisions.json`
+`src/domain/__tests__/` and `src/storage/__tests__/`; (3) `vitest.config.ts` pairs per-layer globs with a repo-wide global average floor (`87/75/82/89`) that only passes because `engine`/`domain`/`storage` (`90–93%` functions) pull up `src/components/**` (`41.6%` of repo lines, `84.0%` statements / `77.1%` functions / `85.7%` lines), so `M4` must replace the repo-wide global average with explicit targeted per-layer thresholds (`domain`, `storage`, `hooks`, `app`, `components`, plus standalone `vitest.engine.config.ts` thresholds for `engine` and `features`) before `M5` extracts framework folders; (4) thirteen scripts plus `decisions.json`
 `invariants[].filePath` hardcode `src/{engine,features,utils}` paths (`audit-layers.ts`,
 `rehearse-engine-extraction.ts`, `list-modules.ts`, `verify-inventory.ts`, `verify-readmes.ts`,
 `verify-contrast.ts`, `verify-memory-budget.ts`, `verify-browser-floor.ts` — which regex-reads warning
 floors directly out of `deviceCapabilityProfile.ts` — `verify-android.ts`, `lib/module-cycles.ts`,
-`verify-a11y-targets.ts`, `verify-reflow.ts` and `knowledge-base.ts`); and (4) `verify:knowledge-base`
+`verify-a11y-targets.ts`, `verify-reflow.ts` and `knowledge-base.ts`); and (5) `verify:knowledge-base`
 and `verify:licence` run on every slice, so any commit adding a package (such as
 `@sqlite.org/sqlite-wasm` or `es-check`) must update `DEPENDENCY_PURPOSE`, `THIRD_PARTY_NOTICES.md` and
 `npm run knowledge:write` in that same commit.
