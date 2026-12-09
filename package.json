@@ -43,6 +43,7 @@
     "audit:long-functions": "tsx scripts/count-long-functions.ts",
     "verify": "npm run verify:gates && npm run verify:coverage",
     "verify:gates": "tsx scripts/run-gates.ts",
+    "verify:fast": "tsc --noEmit && vitest run --changed --passWithNoTests && npm run verify:gates",
     "preflight": "node prompts/preflight/uni/scripts/preflight-run-context.mjs",
     "preflight:gen": "node prompts/preflight/uni/scripts/gen-preflight.mjs",
     "preflight:lint": "node prompts/preflight/uni/scripts/preflight-lint.mjs",

@@ -23,9 +23,12 @@ explains every gate in one table. This chapter explains how the pieces fit and w
 ### PART 2 — FOR AI / DEVELOPERS
 
 **Install and run.** `npm ci` (lockfile is the contract), `npm run prepare` (git hooks), `npm run dev`
-(`0.0.0.0:3000`). Node 22 is the supported runtime. `npm run verify` is two commands:
-`verify:gates` (typecheck + invariants, ~20 s) then `verify:coverage` (whole suite + floors, measured
-138–265 s on this tree). Neither half alone is a full pass; each prints the half it did not run.
+(`0.0.0.0:3000`). Node 22 is the supported runtime. Verification is two-tier: the local inner loop
+runs `npm run verify:fast` (`tsc --noEmit`, `vitest run --changed --passWithNoTests`, and
+`verify:gates`, ~20 s), while the outer `verify:coverage` gate (whole suite + coverage floors,
+measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.github/workflows/ci.yml` on
+`push`, `pull_request`, and `workflow_dispatch`) and locally only at explicit milestone sign-off.
+`npm run verify` still chains `verify:gates` + `verify:coverage` for full local runs.
 `npm run build`, `verify:chunks`, `verify:hidden-omission`, `verify:reflow-browser` and
 `verify:indexability` need `dist/` and sit outside `verify` deliberately.
 
