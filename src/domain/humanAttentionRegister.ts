@@ -358,10 +358,11 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         id: 'settings-a3-5-security-toggles',
         title: 'Turn on private vulnerability reporting for the development repo',
         summary:
-          'AskKim/Pedigree accepts private reports; AskKim/A3-5, where every agent commit lands, answers that reporting is disabled. The same page holds two supply-chain toggles.',
+          'AskKim/Pedigree accepts private reports; AskKim/A3-5, where every agent commit lands, answers that reporting is disabled.',
         action:
-          'AskKim/A3-5 → Settings → Security and quality → Advanced security → enable Private vulnerability reporting. Then decide SHA pinning: `sha_pinning_required` is false and `allowed_actions` is `all` in both repos, so a mutable action tag can run.',
-        doneWhen: 'A signed-out visitor can start a private report on A3-5, and the pinning decision is recorded rather than left at its default.',
+          'AskKim/A3-5 → Settings → Security and quality → Advanced security → enable Private vulnerability reporting.',
+        doneWhen: 'A signed-out visitor can start a private report on A3-5.',
+        note: 'Action SHA pinning is settled policy: moving major tags are kept on purpose (`2026-12-09-no-action-sha-pinning`).',
         tier: 'hard',
         evidence: [{ path: 'docs/THREAT_MODEL.md', contains: 'private vulnerability reporting is off on A3-5' }],
       },
