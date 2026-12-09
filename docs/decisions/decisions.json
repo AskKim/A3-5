@@ -990,6 +990,25 @@
       "level": "soft",
       "status": "active",
       "where": "vitest.config.ts"
+    },
+    {
+      "id": "2026-12-09-agents-headroom-bytes",
+      "decidedOn": "2026-12-09",
+      "decision": "`verify:agent-config` enforces `AGENTS_HEADROOM_BYTES = 1_000` below the 24,000 B `AGENTS.md` cap, failing above 23,000 B so `AGENTS.md` always retains at least 1,000 B of headroom (landed in `75e018b8`).",
+      "why": "A cap check alone fails too late: an edit that lands `AGENTS.md` at 23,900 B passes, and the next unrelated commit adding an ordinary rule paragraph breaches 24,000 B and hits platform truncation. Reserving 1,000 B forces trimming while there is still room.",
+      "level": "gated",
+      "status": "active",
+      "where": "scripts/verify-agent-config.ts",
+      "gate": "verify:agent-config",
+      "invariants": [
+        {
+          "filePath": "scripts/verify-agent-config.ts",
+          "requiredSubstrings": [
+            "const AGENTS_HEADROOM_BYTES = 1_000;",
+            "AGENTS_BUDGET_BYTES - AGENTS_HEADROOM_BYTES"
+          ]
+        }
+      ]
     }
   ]
 }
