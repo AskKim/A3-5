@@ -1,5 +1,4 @@
 # Per-render cost plan. The two deep render suites left open by `handoff-vitest-coverage-speedup` (V5, V6) were measured and could not be sped up from the test side; this plan attacks the cost they actually pay, one mount of a heavy screen, and keeps every assertion and floor intact.
-held_by: c4f8dbb
 target_release: v0.1.0-alpha.3 or v0.1.0-alpha.4
 goal: Cut the cost of one mount of `BreedingScreen` and `DevelopmentScreen` so the two deep render suites shrink without deleting a test, loosening an assertion or dropping a coverage floor — first by measuring where the ~270 ms per mount actually goes, then by removing the render-phase work that measurement names.
 status:
