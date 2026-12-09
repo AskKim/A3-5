@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 614
+- **Total Non-Test Source Modules:** 615
 - **Reusable Framework (non-content-specific):** 73 (11.9%)
   - Engine Foundation (`src/engine/`): 39
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 541 (88.1%)
+- **Content-Specific Modules:** 542 (88.1%)
   - Domain Engines (`src/domain/`): 133
   - App Composition & Configs (`src/app/`): 42
   - Storage Adapters & Workers (`src/storage/`): 39
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 65
-  - UI Screens & Modals (`src/components/`): 257
+  - UI Screens & Modals (`src/components/`): 258
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -124,7 +124,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (541)
+## 2. Content-Specific Modules (542)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (133)
 
@@ -431,7 +431,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (257)
+### Content-Specific UI Screens & Modals (`src/components/`) (258)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -650,6 +650,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/settings-sync/AppearanceSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/BackupInstallShortcutsSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/CalendarSection.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/settings-sync/HealthReferenceCards.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/IdentitySection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/SettingsOverviewPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/settingsSyncTypes.tsx` | Content-specific React screen, panel, or modal component. |
