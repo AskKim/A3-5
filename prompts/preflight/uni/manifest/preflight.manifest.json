@@ -351,6 +351,7 @@
       "relock:boot": "Boot-lock pinning tool, run only after a sanctioned boot-entry edit.",
       "sites:stage": "Build staging for the Sites upload, not a check.",
       "verify:build": "Aggregate of build, verify:chunks, verify:hidden-omission and verify:reflow-browser; the steps run those parts directly.",
+      "verify:fast": "Fast local inner-loop aggregate (tsc --noEmit, vitest run --changed, and verify:gates); preflight steps run verify:gates directly.",
       "verify:hidden-builds": "Deliberately outside verify and CI by design (scripts/README.md): a three-build experiment, not a release gate."
     }
   }
