@@ -4,8 +4,8 @@ Repository: `AskKim/A3-5` (development copy of `AskKim/Pedigree`) | branch `free
 Audited artifact: `npm run build -- --base="/Pedigree/"` — exit 0, 128 precache entries / 5,259 KiB.
 Scope note (owner decision): `https://askkim.github.io/Pedigree/` serves the `release` branch, which is two versions behind and will not be patched live. Findings that exist **only** on that deployment are recorded as out of scope, not as defects to fix here.
 
-SCORE: 74 -> 92 (+18) — round 4, 2026-12-01; every campaign row is complete, and the last 8 points are the owner's verification, tracked as HUM-11 in `docs/HUMAN_ACK.md`
-ISSUES: 14 found (crit=1 high=5 med=3 low=5) | FIXED 12 | MOVED TO THE OWNER FILE 1 (HUM-11) | RETRACTED 1
+SCORE: 74 -> 92 (+18) — round 4, 2026-12-01; every campaign row is complete, and the last 8 points are the owner's verification, tracked as `account-search-console` and `account-bing` in `src/domain/humanAttentionRegister.ts`
+ISSUES: 14 found (crit=1 high=5 med=3 low=5) | FIXED 12 | MOVED TO THE OWNER REGISTER 1 (HUM-11) | RETRACTED 1
 CRAWLER VIEW: 12 pages, text >= 300 each, h1=1 each, 11 path anchors each (was text=519 h1=1 anchors=1 on one page)
 LINK GRAPH: anchors=11 routeAnchors=11 per page (was anchors=9 routeAnchors=7)
 
@@ -61,7 +61,7 @@ Measured on the round-4 build (`npm run build`, base `/Pedigree/`):
 
 **Human section — DONE (moved into the owner file, not left open).**
 `[HIGH] verification and sitemap submission are unevidenced` was the one row no agent can perform, so
-its work was moved into the unified owner file as **HUM-11** in `docs/HUMAN_ACK.md`, which the Admin
+its work was moved into the unified owner register as **HUM-11**, now `account-search-console` and `account-bing` in `src/domain/humanAttentionRegister.ts`, which the Admin
 owner register renders. The row names the steps: verify both properties (DNS, or the meta elements the
 build emits from `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION`), submit the 12-URL sitemap to
 each, read the submitted-sitemap status back as Success, and record the discovered URL count and the
@@ -250,10 +250,10 @@ affect the canonical home.
 
 [HIGH] Search Console / Bing verification and sitemap submission are still not done — no
 `msvalidate` / `google-site-verification` meta in `index.html`, no `BingSiteAuth.xml`, and the
-owner item HUM-11 in `docs/HUMAN_ACK.md` is unticked. Explain it like I'm 5: the site asks search
+owner row `account-search-console` in `src/domain/humanAttentionRegister.ts` is open. Explain it like I'm 5: the site asks search
 engines to visit, but nobody has yet told Google and Bing "this site is mine, here is its map".
 Owner action: verify both properties, submit the 12-URL sitemap, read back Success, record the
-discovered URL count here (HUM-11).
+discovered URL count here (`account-search-console`).
 
 [MED] The build fails `verify:indexability` when it is built for this dev copy's base — 60 problems
 with `--base="/A3-5/"`, first ones being `canonical "…/A3-5/" is not self-referential (expected
@@ -277,7 +277,7 @@ deep-link and rendered-link-graph half was not run.
 
 | Item | Owner action that closes it |
 |---|---|
-| Search Console / Bing verification + sitemap submission (HUM-11) | Verify both properties, submit the sitemap, record the URL count and date here |
+| Search Console / Bing verification + sitemap submission (`account-search-console`, `account-bing`) | Verify both properties, submit the sitemap, record the URL count and date here |
 | Dev-copy base mismatch in `verify:indexability` at `/A3-5/` | Decide whether this copy is published at its own base; if yes, make structured data take the build base |
 
 ## Files Changed
@@ -292,7 +292,7 @@ SEVERITY: crit=0 high=1 med=1 low=0 info=0
 - `verify:site-identity` with **no** `--base` PASS — 12 canonicals, sitemap, `robots.txt` and the 404 redirect all agree on `https://askkim.github.io/A3-5/`.
 - `verify:indexability` with **no** `--base` PASS at both `/A3-5/` and `/`.
 - First pass was wrong: the `dist/` it inspected had been built at the default homepage base and was then checked against `/A3-5/`, so it reported the 404 as hardcoded. It never was — `public/404.html` carries `%SITE_BASE%`, filled by `siteIdentityPlugin`. What was genuinely static was the **gate**: `verify:indexability` defaulted to `package.json#homepage`, so a copy deployed at the root failed on a correct build. Fixed in this commit: both post-build gates now read the base out of `dist/index.html`'s canonical, with `--base` still winning and CI still cross-checking the repository base.
-- Search Console / Bing verification still absent (HUM-11), so sitemap submission remains unproven.
+- Search Console / Bing verification still absent (`account-search-console`, `account-bing`), so sitemap submission remains unproven.
 - Live crawl (`200`-serving origin, cold curl, 404-on-miss) BLOCKED — no deployed origin reachable from this container.
 
 SEVERITY: crit=0 high=1 med=1 low=0 info=0
@@ -302,6 +302,6 @@ SEVERITY: crit=0 high=1 med=1 low=0 info=0
 Counts re-measured individually outside the launcher at `1c5e16a8` (this step is retired behind its
 `AGENT_SKIP_LINE`); the narrative above is the earlier pass, kept as written. The HIGH is unchanged and
 owner-only: Search Console / Bing verification and sitemap submission still have no evidence in the
-tree (HUM-11, `docs/HUMAN_ACK.md`).
+tree (`account-search-console` in `src/domain/humanAttentionRegister.ts`).
 
 SEVERITY: crit=0 high=1 med=1 low=1 info=2

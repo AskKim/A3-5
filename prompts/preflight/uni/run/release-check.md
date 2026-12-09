@@ -38,13 +38,7 @@
 - **Pages subpath build:** `npm run build -- --base="/<repo-name>/"`, assert `dist/robots.txt`, `dist/sitemap.xml`, `dist/404.html`, and subpath asset/manifest references; run `npm run -s verify:site-identity -- --base="/<repo-name>/"` on that build, then rebuild at root (`npm run build`) and run `npm run -s verify:indexability`.
 - **Bundle sanity:** compare `dist/` size and precache entry count against the previous release; call out any jump above ~10%.
 - **Tag mechanics:** the tag must be exactly `v<package.json version>` and is created by the release dispatch (`publish_github_release`) — never push it, because `release.yml` also triggers on `v*.*.*` tag pushes; the Android `versionCode` must be greater than the last shipped APK's; a `deploy-pages.yml` failure caused by the target repository having no Pages site configured is a hosting setting, not a code failure.
-- **Post-merge smoke (human-assisted):** fresh incognito load of the live URL, version string visible, zero console errors, offline reload after airplane mode. These are this step's owner checks: they live in the block below, are listed in `docs/HUMAN_ACK.md`, and are signed off there rather than holding this run open.
-
-<!-- HUMAN_ITEMS_START -->
-- [ ] HUM-1 — Post-merge smoke: fresh incognito load of the live URL, version string visible, zero console errors.
-- [ ] HUM-2 — Offline reload: load the app once online, then reload in airplane mode and confirm it opens from cache.
-- [ ] HUM-11 — Crawl verification: in Google Search Console and Bing Webmaster Tools, verify the live property (DNS, or the verification meta elements the build emits from secrets), submit the 12-URL sitemap to each, read the submitted-sitemap status back as Success, then record the URL count each property discovered and the verification date in `prompts/preflight/uni/reports/crawl-audit.md`.
-<!-- HUMAN_ITEMS_END -->
+- **Post-merge smoke (human-assisted):** fresh incognito load of the live URL, version string visible, zero console errors, offline reload after airplane mode. These rows live in `src/domain/humanAttentionRegister.ts` (`release-post-merge-smoke`, `release-offline-reload`, `account-search-console`, `account-bing`); they are shown and signed off there, never in a second checklist, and they never hold this run open.
 
 <!-- RELEASE_CHECK_2_END -->
 

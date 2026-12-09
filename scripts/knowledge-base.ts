@@ -341,7 +341,7 @@ function generatedScripts(): string {
     { title: 'Verification gates', test: (name) => /^(verify|audit):/.test(name) },
     { title: 'Generators and registries', test: (name) => /^(regen|list|knowledge|relock|sites):/.test(name) },
     { title: 'Plans, handoffs and release context', test: (name) => /^(plans|handoff|pre-merge|preflight|rules)/.test(name) },
-    { title: 'App lifecycle', test: (name) => /^(dev|build|preview|clean|lint|test|prepare|indexnow|human-ack)$/.test(name) },
+    { title: 'App lifecycle', test: (name) => /^(dev|build|preview|clean|lint|test|prepare|indexnow|owner:queue)$/.test(name) },
     { title: 'Coverage shards', test: (name) => /^coverage:/.test(name) },
   ];
   const assigned = new Set<string>();

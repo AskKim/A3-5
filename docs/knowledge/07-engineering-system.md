@@ -98,9 +98,9 @@ and `verify:licence` run on every slice, so any commit adding a package (such as
 | **The knowledge base agrees with the code** | `verify:knowledge-base` |
 
 **Generated files — never hand-edit.** `MODULES.md` (`npx tsx scripts/list-modules.ts --write`),
-`docs/HUMAN_ACK.md` (tick with
-`npm run human-ack -- sign <id>`), `dist/*` (`npm run build`) and `KNOWLEDGE_BASE.md`
-(`npm run knowledge:write`). Prompt guardrails are `gated` rows in that same ledger. The decision ledger is the one
+`dist/*` (`npm run build`) and `KNOWLEDGE_BASE.md`
+(`npm run knowledge:write`). The owner queue is the opposite: `src/domain/humanAttentionRegister.ts`
+is hand-authored, tiered and gated by `verify:human-register`. Prompt guardrails are `gated` rows in that same ledger. The decision ledger is the one
 hand-written record: `docs/decisions/decisions.json`, checked by `npm run verify:decisions`.
 
 **Plans, claims and landing.** Work that spans runs is a `docs/plans/handoff-<topic>.yaml` with a

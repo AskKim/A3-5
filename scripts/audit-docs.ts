@@ -88,7 +88,6 @@ const readmeText = new Map(readmes.map((file) => [file, fs.readFileSync(path.joi
  * a plan is claim-managed — a hand edit in any of them is drift, not documentation.
  */
 const DOC_AUDIENCE_EXCLUDE = new Set([
-  'docs/HUMAN_ACK.md',
   'docs/FULL_SWEEP_SKILL.md',
   'docs/RECEIPTS_SKILL.md',
 ]);

@@ -2,83 +2,47 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Stops the owner's to-do page from going stale — if a plan finishes, a
- * prompt changes or a file moves, this check goes red and names the row that needs updating.
+ * PART 1 — FOR HUMANS: Stops the owner's to-do page from going stale — if a plan finishes or a file
+ * moves, this check goes red and names the row that needs updating.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Human Attention Register gate (`npm run verify:human-register`).
  *
  * The Admin page renders `@domain/humanAttentionRegister`, which claims things about the repo that
- * no type can hold: that a plan still has work left, that a workflow still defines a secret, that
- * the owner checks still say what the page says they say. Nothing compared those claims with the
- * tree, so the page would happily keep describing finished work.
+ * no type can hold: that a plan still has work left, that a workflow still defines a secret. Nothing
+ * compared those claims with the tree, so the page would happily keep describing finished work.
  *
  * The gate fails on:
  *   1. a row with a missing id, title, summary, action, done-when or evidence;
  *   2. a duplicate row id (the checkbox key must stay unique);
- *   3. an evidence file that no longer exists, or no longer contains its anchor string;
+ *   3. an `evidence` path that no longer exists, or no longer contains its anchor string;
  *   4. a `plan` that is gone, or has no open `[TODO]`/`[WIP]` step left — finishing a plan is the
  *      signal to rewrite the row, not to keep showing it;
- *   5. owner-check ids or labels that disagree with the `HUMAN_ITEMS` blocks in
- *      `prompts/preflight/uni/run/*.md` (the release workflow's own copy).
+ *   5. a `tier` that is not `hard` or `soft`, a `status` that is not `open` or `signed-off`, or a
+ *      signed row without its `signedOffAt` (UTC ISO) and `signedOffBy`.
  *
- * Nothing here gates on a date: the reviewed-on and decided-on values are past-tense stamps a reader
- * sees, and a row is kept honest by what the repository still says, not by how long ago it was read.
+ * Nothing here compares the rows with a second checklist. The retired `human-ack` checklist and its
+ * `HUMAN_ITEMS` prompt blocks are gone; this file is the only owner queue, and an open row is a
+ * record, never a build gate.
  *
- * It never writes: fixing a failure means editing the register (or the plan it points at), which is
- * a deliberate act. Evidence anchors are plain substrings, so an anchor that survives a reworded
- * file is a weak anchor by construction — choose text that only exists while the claim holds.
+ * Nothing here gates on a date: the reviewed-on value is a past-tense stamp a reader sees. It never
+ * writes: fixing a failure means editing the register (or the plan it points at).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  HUMAN_REGISTER_BYPASS,
-  HUMAN_REGISTER_BYPASSED_ROW_IDS,
+  HUMAN_REGISTER_HARD_ITEM_IDS,
   HUMAN_REGISTER_ITEMS,
-  HUMAN_REGISTER_OWNER_CHECKS,
   HUMAN_REGISTER_REVIEWED_ON,
   HUMAN_REGISTER_SECTIONS,
-  HUMAN_REGISTER_TICKABLE_ITEM_IDS,
+  HUMAN_REGISTER_SOFT_ITEM_IDS,
 } from '../src/domain/humanAttentionRegister';
-import { collectItems, renderOwnerChecksRegion } from '../prompts/preflight/uni/scripts/human-ack.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const RUN_PROMPTS_DIR = path.join(ROOT, 'prompts/preflight/uni/run');
-const HUM_ITEM_PATTERN = /^- \[ \] (HUM-\d+) — (.+?)\s*$/gm;
 const OPEN_STEP_PATTERN = /\[(TODO|WIP)\]/;
+const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 
 const problems: string[] = [];
-
-/** Strips the incidental punctuation the prompt blocks and the page may format differently. */
-function normalizeLabel(text: string): string {
-  return text
-    .replace(/`/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/\.+$/, '');
-}
-
-/** Collects the owner checks from every prompt module that declares them. */
-function readOwnerChecks(): Map<string, string> {
-  const found = new Map<string, string>();
-  if (!fs.existsSync(RUN_PROMPTS_DIR)) {
-    problems.push(`Owner checks: ${path.relative(ROOT, RUN_PROMPTS_DIR)} does not exist.`);
-    return found;
-  }
-  for (const entry of fs.readdirSync(RUN_PROMPTS_DIR, { withFileTypes: true })) {
-    if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
-    const text = fs.readFileSync(path.join(RUN_PROMPTS_DIR, entry.name), 'utf8');
-    for (const match of text.matchAll(HUM_ITEM_PATTERN)) {
-      const [, id, label] = match;
-      if (found.has(id)) {
-        problems.push(`Owner checks: ${id} is declared twice (second copy in ${entry.name}).`);
-        continue;
-      }
-      found.set(id, normalizeLabel(label));
-    }
-  }
-  return found;
-}
 
 function checkEvidence(ownerId: string, relativePath: string, anchor: string): void {
   const full = path.join(ROOT, relativePath);
@@ -131,6 +95,22 @@ for (const section of HUMAN_REGISTER_SECTIONS) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.id)) {
       problems.push(`${label}: id must be a lowercase slug (it is also the checkbox key).`);
     }
+    if (item.tier !== 'hard' && item.tier !== 'soft') {
+      problems.push(`${label}: tier must be "hard" or "soft", found ${String(item.tier)}.`);
+    }
+    if (item.status !== 'open' && item.status !== 'signed-off') {
+      problems.push(`${label}: status must be "open" or "signed-off", found ${String(item.status)}.`);
+    }
+    if (item.status === 'signed-off') {
+      if (!item.signedOffAt || !ISO_UTC.test(item.signedOffAt)) {
+        problems.push(`${label}: a signed-off row needs signedOffAt as UTC ISO-8601.`);
+      }
+      if (!item.signedOffBy) {
+        problems.push(`${label}: a signed-off row needs signedOffBy.`);
+      }
+    } else if (item.signedOffAt || item.signedOffBy) {
+      problems.push(`${label}: an open row must not carry a sign-off stamp — set status to "signed-off".`);
+    }
     if (item.evidence.length === 0) {
       problems.push(`${label}: at least one evidence file and anchor is required.`);
     }
@@ -145,57 +125,11 @@ for (const section of HUMAN_REGISTER_SECTIONS) {
   }
 }
 
-const tickableIds = new Set<string>(HUMAN_REGISTER_TICKABLE_ITEM_IDS);
-for (const section of HUMAN_REGISTER_SECTIONS) {
-  for (const item of section.items) {
-    if (section.tickable && !tickableIds.has(item.id)) {
-      problems.push(`${item.id}: tickable row is missing from HUMAN_REGISTER_TICKABLE_ITEM_IDS.`);
-    }
-    if (!section.tickable && tickableIds.has(item.id)) {
-      problems.push(`${item.id}: read-only row must not appear in HUMAN_REGISTER_TICKABLE_ITEM_IDS.`);
-    }
-  }
+if (HUMAN_REGISTER_HARD_ITEM_IDS.length === 0) {
+  problems.push('Tiers: no hard row is declared; a queue with no hard row hides the structural work.');
 }
-
-if (!HUMAN_REGISTER_BYPASS.release || !HUMAN_REGISTER_BYPASS.carriedTo) {
-  problems.push('Bypass: release and carriedTo are both required — a waiver must name where it goes.');
-}
-if (HUMAN_REGISTER_BYPASS.release === HUMAN_REGISTER_BYPASS.carriedTo) {
-  problems.push(
-    `Bypass: release and carriedTo are both ${HUMAN_REGISTER_BYPASS.release}; carrying a waived row forward needs the next version.`
-  );
-}
-if (!HUMAN_REGISTER_BYPASS.reason.trim()) {
-  problems.push('Bypass: reason is empty; a reader must see why the rows were waived.');
-}
-for (const id of HUMAN_REGISTER_BYPASS.except) {
-  if (!tickableIds.has(id)) {
-    problems.push(`Bypass: except names ${id}, which is not a tickable row — it would waive nothing.`);
-  }
-}
-if (HUMAN_REGISTER_BYPASSED_ROW_IDS.length === 0) {
-  problems.push('Bypass: no row is waived, so the entry is dead — name the rows or remove it.');
-}
-
-const declaredChecks = readOwnerChecks();
-for (const check of HUMAN_REGISTER_OWNER_CHECKS) {
-  if (!declaredChecks.has(check.id)) {
-    problems.push(`Owner checks: ${check.id} is listed here but not declared in any prompt module.`);
-  }
-}
-for (const id of declaredChecks.keys()) {
-  if (!HUMAN_REGISTER_OWNER_CHECKS.some((check) => check.id === id)) {
-    problems.push(
-      `Owner checks: ${id} is declared in a prompt module but missing from the register; run npm run human-ack -- --render.`
-    );
-  }
-}
-const registerPath = path.join(ROOT, 'src/domain/humanAttentionRegister.ts');
-const registerText = fs.existsSync(registerPath) ? fs.readFileSync(registerPath, 'utf8') : '';
-if (!registerText.includes(renderOwnerChecksRegion(collectItems()))) {
-  problems.push(
-    'Owner checks: the generated region in src/domain/humanAttentionRegister.ts is stale; run npm run human-ack -- --render and commit the result. Never edit that region by hand.'
-  );
+if (HUMAN_REGISTER_SOFT_ITEM_IDS.length === 0) {
+  problems.push('Tiers: no soft row is declared; every decision cannot be a hard blocker.');
 }
 
 if (problems.length > 0) {
@@ -204,8 +138,10 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
+const signedCount = HUMAN_REGISTER_ITEMS.filter((item) => item.status === 'signed-off').length;
 console.log(
-  `[verify:human-register] PASS — ${HUMAN_REGISTER_ITEMS.length} rows across ${HUMAN_REGISTER_SECTIONS.length} sections, ` +
-    `${evidenceCount} evidence anchors, ${planCount} tracked plans, ${declaredChecks.size} owner checks, ` +
-    `${HUMAN_REGISTER_BYPASSED_ROW_IDS.length} waived for ${HUMAN_REGISTER_BYPASS.release}, reviewed ${HUMAN_REGISTER_REVIEWED_ON}.`
+  `[verify:human-register] PASS — ${HUMAN_REGISTER_ITEMS.length} rows across ${HUMAN_REGISTER_SECTIONS.length} sections ` +
+    `(${HUMAN_REGISTER_HARD_ITEM_IDS.length} hard, ${HUMAN_REGISTER_SOFT_ITEM_IDS.length} soft), ` +
+    `${signedCount} signed off, ${evidenceCount} evidence anchors, ${planCount} tracked plans, ` +
+    `reviewed ${HUMAN_REGISTER_REVIEWED_ON}.`
 );

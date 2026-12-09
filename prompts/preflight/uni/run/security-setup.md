@@ -105,7 +105,7 @@ For each wrapper that exists (Android WebView, iOS, desktop); skip the ones the 
 - **Threat model:** a short, committed statement of the assets (the breeder's records, photos, and backups), the trust boundaries (browser storage, the native shell bridge, the build pipeline, the published origin), and the accepted risks from §4 (no custom headers on Pages) and §5. Keep it in `docs/` and keep it short.
 - **Policy decisions recorded:** the dependency-update cadence, the secret-rotation route, who may publish a release, and the rule that a security gate is never loosened to make a build pass. These are answers, not code.
 - **Wiring check:** `security-check.md` is scheduled as a `[REUSABLE]` step in `prompts/preflight/uni/manifest/preflight.manifest.json`, so intermittently and before every tag the recurring half actually runs. If it is not listed there, that is a finding against this step.
-- **Owner acknowledgement:** hand the human-only list to `docs/HUMAN_ACK.md` (or the release gate's queue) rather than closing it silently.
+- **Owner acknowledgement:** hand the human-only list to `src/domain/humanAttentionRegister.ts` (the single owner queue) rather than closing it silently.
 
 ### 8. Report And Exit Contract
 

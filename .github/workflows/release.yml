@@ -65,9 +65,10 @@ jobs:
           fi
 
       - name: Print the owner sign-off queue (advisory, never blocks)
-        # Read-only: the rows are a record for the owner, not a gate on the build. The step prints
-        # the open checks into the run summary and always succeeds.
-        run: node prompts/preflight/uni/scripts/human-ack.mjs --check
+        # Read-only: the rows come from src/domain/humanAttentionRegister.ts, the single owner queue,
+        # and are a record for the owner, not a gate on the build. The step prints the open hard and
+        # soft rows into the run summary and always succeeds.
+        run: npm run owner:queue
 
       - name: Refuse the release while a PreFlight wart is open
         # Reads the severity each step logged in docs/handoff-state.json, plus whether the report
@@ -119,8 +120,8 @@ jobs:
       - name: Run unit tests & every repo gate
         # One command, not a hand-picked subset: verify:gates runs tsc plus every
         # chain gate (ledgers, modules, inventory, layers, extraction, android,
-        # versions, contract, plans, plan freshness, a11y, human-ack, the owner
-        # register and sweep parity), so this step cannot drift from CI's list.
+        # versions, contract, plans, plan freshness, a11y, the owner register and
+        # sweep parity), so this step cannot drift from CI's list.
         run: |
           npm test
           npm run verify:gates

@@ -3,33 +3,34 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The owner's own to-do page, opened from Admin. Everything that waits on a
- * person is grouped into five lists plus a read-only note of what the agents are doing, and each
- * row has a tick box so you can see what you have already done on this device.
+ * person is grouped into five lists, each row marked hard or soft, and each row has a tick box so
+ * you can see what you have already done on this device.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Human Attention Register Page (`HumanAttentionRegisterPage`).
  *
  * Rendered by `AdminScreen` as a full-page view inside the admin cluster, so it inherits the
- * `admin` module's visibility and never becomes a route of its own (which would cost a module id,
- * a lazy chunk and a chunk-budget re-pin for a hidden owner surface).
+ * `admin` module's visibility and never becomes a route of its own.
  *
- * - Copy and structure come from `@domain/humanAttentionRegister`; this file owns layout only.
+ * - Copy, tiers and sign-offs come from `@domain/humanAttentionRegister`; this file owns layout only.
  * - Ticks are a convenience, not a record: they live in a guarded `window.localStorage` call under
  *   one versioned key, are pruned against the current item ids on read, and never touch the
  *   workspace store. A cleared browser simply shows every row unticked again.
+ * - `hard` rows can break a build or lock the owner out; `soft` rows never do. The page states which
+ *   is which, so a reader can tell a real blocker from a decision.
  * - The page cannot silently describe finished work: `npm run verify:human-register` fails when a
  *   row's evidence file or anchor moved, or when a plan it tracks has no open steps left.
  */
 
-import { ArrowLeft, CheckCircle2, ClipboardCheck, ListChecks, RotateCcw } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ClipboardCheck, ListChecks, RotateCcw, ShieldAlert } from 'lucide-react';
 import React, { useCallback, useMemo, useState } from 'react';
 import {
-  HUMAN_REGISTER_BYPASS,
-  HUMAN_REGISTER_BYPASSED_ROW_IDS,
+  HUMAN_REGISTER_HARD_ITEM_IDS,
+  HUMAN_REGISTER_ITEM_IDS,
+  HUMAN_REGISTER_ITEMS,
   HUMAN_REGISTER_REVIEWED_ON,
-  HUMAN_REGISTER_OWNER_CHECKS,
   HUMAN_REGISTER_SECTIONS,
-  HUMAN_REGISTER_TICKABLE_ITEM_IDS,
+  HUMAN_REGISTER_SOFT_ITEM_IDS,
 } from '../domain/humanAttentionRegister';
 
 interface HumanAttentionRegisterPageProps {
@@ -38,11 +39,6 @@ interface HumanAttentionRegisterPageProps {
 
 /** One versioned key: a stale id list is pruned on read, so an app update cannot strand ticks. */
 const TICKS_STORAGE_KEY = 'pedigree.humanAttentionRegister.ticks.v1';
-
-/** Numeric id order, so HUM-10 sits after HUM-9 even though the steps are queued per module. */
-const OWNER_CHECKS_BY_ID = [...HUMAN_REGISTER_OWNER_CHECKS].sort(
-  (a, b) => Number(a.id.replace(/[^0-9]/g, '')) - Number(b.id.replace(/[^0-9]/g, ''))
-);
 
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
@@ -63,7 +59,7 @@ function readStoredTicks(): readonly string[] {
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    const known = new Set<string>(HUMAN_REGISTER_TICKABLE_ITEM_IDS);
+    const known = new Set<string>(HUMAN_REGISTER_ITEM_IDS);
     return parsed.filter((id): id is string => typeof id === 'string' && known.has(id));
   } catch {
     // Absence is the answer: blocked or corrupt localStorage returns empty ticks.
@@ -85,9 +81,10 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
 
   const tickedSet = useMemo(() => new Set(ticked), [ticked]);
   const tickedCount = ticked.length;
-  const total = HUMAN_REGISTER_TICKABLE_ITEM_IDS.length;
-  const waivedCount = HUMAN_REGISTER_BYPASSED_ROW_IDS.length;
-  const openCount = Math.max(total - tickedCount - waivedCount, 0);
+  const total = HUMAN_REGISTER_ITEM_IDS.length;
+  const hardCount = HUMAN_REGISTER_HARD_ITEM_IDS.length;
+  const softCount = HUMAN_REGISTER_SOFT_ITEM_IDS.length;
+  const signedCount = HUMAN_REGISTER_ITEMS.filter((item) => item.status === 'signed-off').length;
 
   const toggle = useCallback((id: string) => {
     setTicked((previous) => {
@@ -123,8 +120,7 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
           <p className="text-xs text-[var(--workspace-muted)] max-w-2xl leading-relaxed">
             Everything in this project that waits on a person: the release checks, the decisions
             only the owner can make, the accounts and secrets, the repository settings, and the
-            proofs that need a real device. The last section lists what the agents are still doing,
-            so it cannot be mistaken for your queue.
+            proofs that need a real device. Each row is marked hard or soft.
           </p>
           <p className="text-[11px] text-[var(--workspace-muted)] max-w-2xl leading-relaxed">
             The ticks are a convenience for you alone. They are saved in this browser, never in your
@@ -141,24 +137,21 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
         </button>
       </header>
 
-      <section className={`${CARD_CLASS} space-y-1.5`} aria-labelledby="human-attention-bypass">
+      <section className={`${CARD_CLASS} space-y-1.5`} aria-labelledby="human-attention-tiers">
         <h2
-          id="human-attention-bypass"
+          id="human-attention-tiers"
           className="font-display text-sm font-bold text-[var(--workspace-ink)]"
         >
-          Waived for this pin, not done
+          Hard and soft rows
         </h2>
         <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
-          {waivedCount} of {total} owner rows are waived for{' '}
-          <span className="font-mono">{HUMAN_REGISTER_BYPASS.release}</span> and carried to{' '}
-          <span className="font-mono">{HUMAN_REGISTER_BYPASS.carriedTo}</span> (decided{' '}
-          {HUMAN_REGISTER_BYPASS.decidedOn}). {HUMAN_REGISTER_BYPASS.reason}
-        </p>
-        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
-          The press stays in the queue: <span className="font-mono">release-dispatch</span> is the
-          one row this version still needs from you, and the release workflow stops unless{' '}
-          <span className="font-mono">allow_unacked</span> is set at dispatch — that setting is the
-          waiver, so it is never the default.
+          <span className="font-semibold text-[var(--workspace-ink)]">Hard ({hardCount})</span> rows
+          break something or need a setting only you control — a secret, a ruleset, a tag rule, the
+          release press or the release branch. Bypassing one can fail a build or lock you out.{' '}
+          <span className="font-semibold text-[var(--workspace-ink)]">Soft ({softCount})</span> rows
+          are decisions, preferences, device proofs and reviews: they matter, but work continues
+          around them and nothing breaks. {signedCount}{' '}
+          {signedCount === 1 ? 'row is' : 'rows are'} already signed off.
         </p>
       </section>
 
@@ -173,14 +166,12 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
             </p>
             <p className="text-[11px] text-[var(--workspace-muted)]">
               Reconciled with the repository on {HUMAN_REGISTER_REVIEWED_ON}. A tick says you did the
-              row here; it does not sign anything the release workflow checks.
+              row here; it does not change a sign-off.
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <span className={BADGE_CLASS}>
-            {openCount === 0 ? 'nothing left' : `${openCount} open`}
-          </span>
+          <span className={BADGE_CLASS}>{total - tickedCount} open</span>
           <button
             type="button"
             onClick={clearTicks}
@@ -200,17 +191,10 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
           <section key={section.id} className="space-y-3" aria-labelledby={sectionTitleId}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                {section.tickable ? (
-                  <CheckCircle2
-                    className="h-4 w-4 shrink-0 text-[var(--workspace-sage)]"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <ListChecks
-                    className="h-4 w-4 shrink-0 text-[var(--workspace-muted)]"
-                    aria-hidden="true"
-                  />
-                )}
+                <CheckCircle2
+                  className="h-4 w-4 shrink-0 text-[var(--workspace-sage)]"
+                  aria-hidden="true"
+                />
                 <h2
                   id={sectionTitleId}
                   className="font-display text-sm font-bold text-[var(--workspace-ink)]"
@@ -218,13 +202,9 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
                   {section.title}
                 </h2>
               </div>
-              {section.tickable ? (
-                <span className={BADGE_CLASS}>
-                  {sectionTicked} of {section.items.length}
-                </span>
-              ) : (
-                <span className={BADGE_CLASS}>read only</span>
-              )}
+              <span className={BADGE_CLASS}>
+                {sectionTicked} of {section.items.length}
+              </span>
             </div>
             <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
               {section.intro}
@@ -232,48 +212,43 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
             <ul className="grid gap-3 sm:grid-cols-2">
               {section.items.map((item) => {
                 const isTicked = tickedSet.has(item.id);
+                const isHard = item.tier === 'hard';
                 return (
                   <li
                     key={item.id}
                     className={`${CARD_CLASS} text-left ${isTicked ? 'opacity-70' : ''}`}
                   >
-                    {section.tickable ? (
-                      <label className="flex items-start gap-3 min-h-[44px] cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={isTicked}
-                          onChange={() => toggle(item.id)}
-                          className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--workspace-sage)]"
-                        />
-                        <span className="min-w-0">
-                          <span
-                            className={`block text-sm font-semibold text-[var(--workspace-ink)] ${
-                              isTicked ? 'line-through decoration-1' : ''
-                            }`}
-                          >
-                            {item.title}
-                          </span>
-                          {HUMAN_REGISTER_BYPASSED_ROW_IDS.includes(item.id) ? (
-                            <span className={`${BADGE_CLASS} mt-1`}>
-                              waived for {HUMAN_REGISTER_BYPASS.release}, carried to{' '}
-                              {HUMAN_REGISTER_BYPASS.carriedTo}
-                            </span>
-                          ) : null}
-                          <span className="mt-1 block text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-                            {item.summary}
-                          </span>
-                        </span>
-                      </label>
-                    ) : (
-                      <div className="min-h-[44px]">
-                        <span className="block text-sm font-semibold text-[var(--workspace-ink)]">
+                    <label className="flex items-start gap-3 min-h-[44px] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={isTicked}
+                        onChange={() => toggle(item.id)}
+                        className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--workspace-sage)]"
+                      />
+                      <span className="min-w-0">
+                        <span
+                          className={`block text-sm font-semibold text-[var(--workspace-ink)] ${
+                            isTicked ? 'line-through decoration-1' : ''
+                          }`}
+                        >
                           {item.title}
+                        </span>
+                        <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                          <span className={`${BADGE_CLASS} gap-1`}>
+                            {isHard ? (
+                              <ShieldAlert className="h-3 w-3 shrink-0" aria-hidden="true" />
+                            ) : null}
+                            {item.tier}
+                          </span>
+                          {item.status === 'signed-off' ? (
+                            <span className={BADGE_CLASS}>signed off</span>
+                          ) : null}
                         </span>
                         <span className="mt-1 block text-[11px] leading-relaxed text-[var(--workspace-muted)]">
                           {item.summary}
                         </span>
-                      </div>
-                    )}
+                      </span>
+                    </label>
                     <dl className="mt-2.5 space-y-1.5 border-t border-[var(--workspace-border)]/60 pt-2.5 text-[11px] leading-relaxed">
                       <div>
                         <dt className="font-semibold text-[var(--workspace-ink)]">Do this</dt>
@@ -283,6 +258,15 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
                         <dt className="font-semibold text-[var(--workspace-ink)]">Done when</dt>
                         <dd className="text-[var(--workspace-muted)]">{item.doneWhen}</dd>
                       </div>
+                      {item.status === 'signed-off' && item.note ? (
+                        <div>
+                          <dt className="font-semibold text-[var(--workspace-ink)]">
+                            Sign-off
+                            {item.signedOffAt ? ` (${item.signedOffAt.slice(0, 10)})` : ''}
+                          </dt>
+                          <dd className="text-[var(--workspace-muted)]">{item.note}</dd>
+                        </div>
+                      ) : null}
                     </dl>
                     <p className="mt-2 text-[10px] leading-relaxed text-[var(--workspace-muted)]">
                       Kept honest by{' '}
@@ -298,39 +282,16 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
         );
       })}
 
-      <section className={`${CARD_CLASS} space-y-2`} aria-labelledby="human-attention-owner-checks">
-        <h2
-          id="human-attention-owner-checks"
-          className="font-display text-sm font-bold text-[var(--workspace-ink)]"
-        >
-          Owner checks you sign by command
-        </h2>
-        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
-          Generated from the release prompts, so a row cannot go missing without the gate going red.
-          Tick one with{' '}
-          <span className="font-mono">npm run human-ack -- sign HUM-7 --note &quot;done&quot;</span>,
-          and the release workflow prints whatever is still open when you press it.
-        </p>
-        <ul className="space-y-1.5 text-[11px] leading-relaxed">
-          {OWNER_CHECKS_BY_ID.map((check) => (
-            <li key={check.id} className="flex gap-2">
-              <span className="font-mono shrink-0 text-[var(--workspace-ink)]">{check.id}</span>
-              <span className="text-[var(--workspace-muted)]">{check.label}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
       <section className={`${CARD_CLASS} space-y-1.5`}>
         <h2 className="font-display text-sm font-bold text-[var(--workspace-ink)]">
           How this page stays current
         </h2>
         <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
           Every row cites the file that makes it true. The verification gate checks those files and
-          anchors, regenerates the owner-check labels from the release prompts and refuses a stale
-          copy, and rejects a row whose plan has no open steps left — so finishing a plan turns this
-          page red until the row is updated. Running the gate is an agent job; seeing the row is
-          yours.
+          anchors and rejects a row whose plan has no open steps left — so finishing a plan turns this
+          page red until the row is updated. The release workflow prints the open rows and builds
+          anyway: this list is a record, never a gate. Running the gate is an agent job; seeing the
+          row is yours.
         </p>
       </section>
     </section>

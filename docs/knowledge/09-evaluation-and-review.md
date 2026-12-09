@@ -74,9 +74,10 @@ npm wrapper; neither affects the build, which succeeded.
    imports its bundle: the worker, WASM core and English data are served from `public/ocr/` through
    `src/storage/ocrEngineAssets.ts` (the IMP-387 fix), and the package is the source of those files.
    The dependency table marks this rather than calling it unused.
-4. **Generated-document freshness is the real drift risk.** `MODULES.md`,
-   `EXTRACTION_INVENTORY.md` and the human-ack register are renders. They are gated, so they cannot
-   silently drift, but they must never be hand-edited. This knowledge base follows the same pattern.
+4. **Generated-document freshness is the real drift risk.** `MODULES.md` and
+   `EXTRACTION_INVENTORY.md` are renders. They are gated, so they cannot silently drift, but they
+   must never be hand-edited. The owner queue is hand-authored and gated instead. This knowledge base
+   follows the same pattern.
 5. **One merged test tripped its own layer gate (real, fixed).** A test that arrived with
    `origin/main` in `src/features/ics-calendar/__tests__/icsLineFolding.test.ts` imported its subject
    through `'../icsBuilder'`. The cross-feature rule in `alpha3ModularWiring.test.ts` forbids every
@@ -143,4 +144,4 @@ instead. Detail belongs in `docs/`, which is exactly what the repository's own b
 APK build, no iOS/macOS or desktop launch, no physical device, no signed-in third-party calendar/cloud
 flow (there is no account), no exhaustive click-through of all twenty routes, and no accessibility
 audit beyond the repository's static target/reflow gates. Those remain the owner's device checks in
-`docs/HUMAN_ACK.md` and the pre-release sweep.
+`src/domain/humanAttentionRegister.ts` and the pre-release sweep.

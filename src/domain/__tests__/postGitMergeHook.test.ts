@@ -25,7 +25,6 @@ const RENDERED = [
   'MODULES.md',
   'EXTRACTION_INVENTORY.md',
   'KNOWLEDGE_BASE.md',
-  'docs/HUMAN_ACK.md',
   // The generated agent primers, the reading map's byte table and the survey page's measured sizes
   // are staged beside the ledgers.
   'GEMINI.md',
@@ -130,11 +129,7 @@ describe('post-merge renderer', () => {
         'exit 0',
       ].join('\n')
     );
-    const node = stubBin(
-      dir,
-      'node',
-      [`echo "$@" >> ${log}`, 'mkdir -p docs', "echo '# fresh owner checks' > docs/HUMAN_ACK.md", 'exit 0'].join('\n')
-    );
+    const node = stubBin(dir, 'node', 'exit 0');
     const result = run(dir, ['--stage'], `${npm}:${node}:${stubNpx(dir, 'exit 0')}`);
     expect(result.status, result.stderr).toBe(0);
     // The hook must ask for the knowledge render: `verify:knowledge-base` is the gate a merge kept
@@ -143,7 +138,6 @@ describe('post-merge renderer', () => {
     expect(logText, 'the merge renderer never asked for a knowledge-base render').toContain(
       'knowledge:write'
     );
-    expect(logText, 'the merge renderer never asked for an owner-check render').toContain('human-ack.mjs');
     expect(logText, 'the merge renderer never rebuilt the agent primers').toContain('regen:agent-config');
     expect(existsSync(join(dir, 'KNOWLEDGE_BASE.md'))).toBe(true);
     const staged = spawnSync('git', ['diff', '--cached', '--name-only'], { cwd: dir, encoding: 'utf8' });

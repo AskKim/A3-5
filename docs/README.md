@@ -96,8 +96,8 @@ render is stale.
 
 - [`THREAT_MODEL.md`](./THREAT_MODEL.md) — the durable asset, adversary, trust-boundary and
   hardening baseline; the sweep's `hardening-check` re-verifies it.
-- [`HUMAN_ACK.md`](./HUMAN_ACK.md) — the generated list of owner-only checks and their sign-offs;
-  never edit it by hand, tick a row with `npm run human-ack -- sign <id>`.
+- The owner queue lives in code: [`src/domain/humanAttentionRegister.ts`](../src/domain/humanAttentionRegister.ts),
+  with an explicit `hard`/`soft` tier and its sign-offs on each row.
 
 ### Decisions (ADRs)
 

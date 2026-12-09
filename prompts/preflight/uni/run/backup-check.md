@@ -15,7 +15,7 @@
 
 # 0\. Machine Rows Versus Owner Rows
 
-- This step is **not** a human gate, and it must not pretend a device check ran. The rows that need a real browser profile, a real device or the owner's own vault are marked `UNVERIFIED` here and named `HUM-3` in `docs/HUMAN_ACK.md`; they are signed there, never claimed in this report.
+- This step is **not** a human gate, and it must not pretend a device check ran. The rows that need a real browser profile, a real device or the owner's own vault are marked `UNVERIFIED` here and named `device-real-device-smoke` (HUM-3) in `src/domain/humanAttentionRegister.ts`; they are signed there, never claimed in this report.
 - With a browser, start the built app (`npm run build && npm run preview -- --host 0.0.0.0 --port <n>`) before §2. With a shell but no browser, prove §1 and the test form of §2/§3 (`npx vitest run src/storage/__tests__/opfsVaultCorruption.test.ts src/storage/__tests__/opfsStorageSalvage.test.ts src/storage/__tests__/passphraseAndClockSkew.test.ts`) and mark the export/import round trip and the vault restore `UNVERIFIED`.
 - Never run a destructive restore against the owner's real vault. Work in a scratch profile seeded from an export, and say which one.
 
