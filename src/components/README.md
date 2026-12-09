@@ -23,6 +23,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `routes/development.tsx` | The developer console route: diagnostics, connectivity probes and dev tools. |
 | `routes/economics.tsx` | The Economics & 4-H Ledger route. |
 | `routes/feed.tsx` | The Feed Ledger route: purchases, lot tags and biosecurity purge. |
+| `routes/growth.tsx` | The Growth & Survival Lab route: comparative weight curves and litter survival charts. |
 | `routes/herd.tsx` | The Herd Registry route: animal list and animal pages. |
 | `routes/home.tsx` | The Home route: the multi-species workspace landing screen. |
 | `routes/importExport.tsx` | The Import / Export Hub route: backups, restores, sync and exporters. |
@@ -108,6 +109,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `PairingComparisonMatrix.tsx` | One animal side by side with several partners. |
 | `FounderAndHeritabilityPanel.tsx` | Founder contribution and trait heritability readouts. |
 | `GrowthAndSurvivalLab.tsx` | Weight-gain and litter-survival charts. |
+| `GrowthAndSurvivalScreen.tsx` | Dedicated page wrapper for `GrowthAndSurvivalLab` with back-to-breeding navigation and page heading. |
 
 ## Pedigree, printing and import/export
 
@@ -316,7 +318,8 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `breeding/GrowthSurvivalPanels.tsx` | The growth lab's two results tables — the side-by-side rate-of-gain summary, and the per-parent survival ranking with its litter drilldown and milestone badges; presentational, with the lab's state, guards and handlers passed in. |
 | `breeding/PairingLoggerSection.tsx` | The cage-side pairing logger: sire and dam pickers, quick-add, date, status, service fee, notes and the auto-scheduled task preview. |
 | `breeding/GeneticsBreakdownSection.tsx` | The live Wright COI and coat-colour Punnett column for the selected pair. |
-| `breeding/BreedingLabsPanels.tsx` | The coat explorer, comparison matrix, growth lab, heritability trends and breeding calendar wrappers beneath the logger. |
+| `breeding/BreedingLabsPanels.tsx` | The genetics-owned coat explorer, comparison matrix and heritability trends wrappers beneath the logger. |
+| `breeding/BreedingCalendarModal.tsx` | Accessible dialog wrapper around `BreedingCalendarPanel` opened from the Breeding screen. |
 | `breeding/BreedingLedgerSection.tsx` | The species breeding and litter history ledger with its search, status filter, virtual window and two-press delete. |
 | `breeding/LitterOutcomeModal.tsx` | The litter and birth outcome dialog: counts, ultrasound, milestones, offspring drafts, the tattoo-conflict override and chore shifting. |
 | `breeding/useBreedingBindings.tsx` | Every hook, handler, lock and gate behind the breeding screen, returned as typed bindings the panels take a slice of. |

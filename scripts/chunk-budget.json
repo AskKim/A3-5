@@ -1,17 +1,17 @@
 {
-  "chunkCount": 118,
-  "staticEdges": 643,
-  "largestChunkKiB": 373,
-  "precacheEntries": 153,
-  "precacheKiB": 4791,
+  "chunkCount": 120,
+  "staticEdges": 638,
+  "largestChunkKiB": 374,
+  "precacheEntries": 155,
+  "precacheKiB": 4740,
   "dataChunks": [
     "prompts-prose"
   ],
   "dataChunkKiB": 694,
   "dataPrecacheKiB": 694,
   "boot": {
-    "maxChunks": 32,
-    "maxKiB": 1253,
+    "maxChunks": 33,
+    "maxKiB": 1254,
     "chunks": [
       "calendarExport",
       "calendarImportSettings",
@@ -24,6 +24,7 @@
       "encryptedExport",
       "es2018Shims",
       "helpers",
+      "herdRecords",
       "index",
       "inputSanitization",
       "ledgerAndModules",

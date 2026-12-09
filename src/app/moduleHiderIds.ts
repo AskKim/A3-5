@@ -79,6 +79,7 @@ export const CONTENT_MODULE_IDS = [
   'herd',
   'bench',
   'breeding',
+  'growth',
   'pedigree',
   'feed',
   'economics',
@@ -142,6 +143,7 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   herd: 'active',
   bench: 'active',
   breeding: 'active',
+  growth: 'active',
   pedigree: 'active',
   feed: 'hidden',
   economics: 'hidden',
@@ -358,6 +360,7 @@ export const MODULE_OWNERS: Readonly<Partial<Record<AppModuleId, AppModuleId>>> 
   suggestions: 'admin',
   'hider-helper': 'admin',
   workflows: 'admin',
+  growth: 'breeding',
 });
 
 /**

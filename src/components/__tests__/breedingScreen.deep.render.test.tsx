@@ -13,6 +13,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BreedingScreen } from '../BreedingScreen';
+import { GrowthAndSurvivalScreen } from '../GrowthAndSurvivalScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import {
   getSpeciesIdentifierLabels,
@@ -521,5 +522,36 @@ describe('BreedingScreen litter outcome modal', () => {
     const dialog = openOutcomeFor(0);
     fireEvent.click(dialog);
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+describe('BreedingScreen growth route and calendar modal', () => {
+  it('navigates to the Growth & Survival Lab page via the action button', () => {
+    const onOpenGrowthLab = vi.fn();
+    renderScreen({ onOpenGrowthLab });
+    fireEvent.click(screen.getByRole('button', { name: /Growth & Survival Lab/i }));
+    expect(onOpenGrowthLab).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens the Breeding Calendar in a modal dialog and closes it cleanly', () => {
+    renderScreen();
+    expect(screen.queryByRole('dialog', { name: /Breeding Calendar/i })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Breeding Calendar/i }));
+    expect(screen.getByRole('dialog', { name: /Breeding Calendar/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Close breeding calendar' }));
+    expect(screen.queryByRole('dialog', { name: /Breeding Calendar/i })).toBeNull();
+  });
+
+  it('renders GrowthAndSurvivalScreen with a page heading and Back to Breeding button', () => {
+    const onBackToBreeding = vi.fn();
+    render(
+      <GrowthAndSurvivalScreen
+        activeData={makeActiveData()}
+        onBackToBreeding={onBackToBreeding}
+      />
+    );
+    expect(screen.getByRole('heading', { level: 1, name: /Growth & Survival Lab/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Back to Breeding/i }));
+    expect(onBackToBreeding).toHaveBeenCalledTimes(1);
   });
 });

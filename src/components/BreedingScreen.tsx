@@ -11,8 +11,11 @@
  * Logging a breeding automatically cascades downstream chores via the `Master Task List`.
  */
 
+import { CalendarDays, TrendingUp } from 'lucide-react';
+import { useState } from 'react';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { buildBreedingCertificateFileName, generateBreedingCertificateHtml } from '../domain/alternativeCertificates';
+import { BreedingCalendarModal } from './breeding/BreedingCalendarModal';
 import { BreedingLabsPanels } from './breeding/BreedingLabsPanels';
 import { BreedingLedgerSection } from './breeding/BreedingLedgerSection';
 import { GeneticsBreakdownSection } from './breeding/GeneticsBreakdownSection';
@@ -23,6 +26,7 @@ import { useBreedingBindings } from './breeding/useBreedingBindings';
 import type { BreedingScreenProps } from './breeding/useBreedingBindings';
 
 export function BreedingScreen(props: BreedingScreenProps) {
+  const [calendarModalOpen, setCalendarModalOpen] = useState(false);
   const {
     activeData,
     animals,
@@ -56,11 +60,9 @@ export function BreedingScreen(props: BreedingScreenProps) {
     loggerSectionRef,
     males,
     notes,
-    onConsumePreselectedGrowthAnimalIds,
     onDeleteBreeding,
     onLogBreeding,
     onRecalculatePostBirthTasks,
-    onSaveTargetWeightCurve,
     onUpdateOutcome,
     onUpdateSettings,
     openOutcomeModal,
@@ -89,7 +91,6 @@ export function BreedingScreen(props: BreedingScreenProps) {
     outcomeSubmitLock,
     pairingCarrierRisks,
     pendingDeleteBreedingId,
-    preselectedGrowthAnimalIds,
     previewTasks,
     quickDamName,
     quickSireName,
@@ -214,6 +215,28 @@ export function BreedingScreen(props: BreedingScreenProps) {
         />
       </ModuleOwned>
       </div>
+      <div className="flex flex-wrap items-center gap-2.5">
+        {props.onOpenGrowthLab && (
+          <ModuleOwned moduleId="growth" label="Growth & Survival Lab">
+            <button
+              type="button"
+              onClick={props.onOpenGrowthLab}
+              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] transition-colors"
+            >
+              <TrendingUp className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <span>Growth &amp; Survival Lab</span>
+            </button>
+          </ModuleOwned>
+        )}
+        <button
+          type="button"
+          onClick={() => setCalendarModalOpen(true)}
+          className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] transition-colors"
+        >
+          <CalendarDays className="w-4 h-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
+          <span>Breeding Calendar</span>
+        </button>
+      </div>
       <BreedingLabsPanels
         activeData={activeData}
         animals={animals}
@@ -223,17 +246,20 @@ export function BreedingScreen(props: BreedingScreenProps) {
         handleLoadPairingFromMatrix={handleLoadPairingFromMatrix}
         herdById={herdById}
         males={males}
-        onConsumePreselectedGrowthAnimalIds={onConsumePreselectedGrowthAnimalIds}
-        onSaveTargetWeightCurve={onSaveTargetWeightCurve}
-        onUpdateSettings={onUpdateSettings}
-        openOutcomeModal={openOutcomeModal}
-        preselectedGrowthAnimalIds={preselectedGrowthAnimalIds}
         selectedDam={selectedDam}
         selectedSire={selectedSire}
-        settings={settings}
-        shows={shows}
         speciesProfile={speciesProfile}
+      />
+      <BreedingCalendarModal
+        isOpen={calendarModalOpen}
+        onClose={() => setCalendarModalOpen(false)}
+        speciesProfile={speciesProfile}
+        breedings={breedings}
         tasks={tasks}
+        shows={shows}
+        animals={animals}
+        settings={settings}
+        onUpdateSettings={onUpdateSettings}
       />
       <BreedingLedgerSection
         bredDateIso={bredDateIso}

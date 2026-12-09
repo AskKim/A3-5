@@ -122,6 +122,7 @@ export interface BreedingScreenProps {
     speciesId: string,
     curve: TargetWeightPoint[]
   ) => Promise<boolean> | boolean;
+  onOpenGrowthLab?: () => void;
   onUpdateSettings?: (
     patch: Partial<WorkspaceSettings>,
     options?: { silent?: boolean }

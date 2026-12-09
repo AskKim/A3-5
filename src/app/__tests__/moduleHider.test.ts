@@ -26,6 +26,7 @@ describe('Module Hider ownership', () => {
       suggestions: 'admin',
       'hider-helper': 'admin',
       workflows: 'admin',
+      growth: 'breeding',
     });
     expect(isRouteVisibleIn(PEDIGREE_APP_CONFIG, 'admin')).toBe(true);
     expect(isRouteVisibleIn(PEDIGREE_APP_CONFIG, 'prompts')).toBe(true);

@@ -26,6 +26,7 @@ import { developmentRoute } from './development';
 import { economicsRoute } from './economics';
 import { feedRoute } from './feed';
 import { geneticsRoute } from './genetics';
+import { growthRoute } from './growth';
 import { herdRoute } from './herd';
 import { homeRoute } from './home';
 import { importExportRoute } from './importExport';
@@ -74,6 +75,7 @@ export const ROUTES = {
   herd: 'herd',
   bench: 'bench',
   breeding: 'breeding',
+  growth: 'growth',
   genetics: 'genetics',
   tasks: 'tasks',
   shows: 'shows',
@@ -102,6 +104,7 @@ export const ROUTE_VIEWS: Record<WorkspaceRoute, RouteView> = {
   herd: withModuleBadge(herdRoute),
   bench: withModuleBadge(benchRoute),
   breeding: withModuleBadge(breedingRoute),
+  growth: withModuleBadge(growthRoute),
   genetics: withModuleBadge(geneticsRoute),
   tasks: withModuleBadge(tasksRoute),
   shows: withModuleBadge(showsRoute),
@@ -130,6 +133,7 @@ export const ROUTE_LABELS: Record<WorkspaceRoute, string> = {
   herd: herdRoute.label,
   bench: benchRoute.label,
   breeding: breedingRoute.label,
+  growth: growthRoute.label,
   genetics: geneticsRoute.label,
   tasks: tasksRoute.label,
   shows: showsRoute.label,
