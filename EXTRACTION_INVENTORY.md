@@ -76,7 +76,7 @@ Entry and prose modules are one group bullet per family in §1.3, so adding an i
 - `src/engine/sync/index.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 ### 1.2 Alpha 2 Compatibility Facades in `src/domain/` (`pedigree-domain` — 21 files)
 
-- `src/domain/humanAttentionRegister.ts` — `pedigree-domain` — The owner's attention register: 24 rows in six sections, each anchored to the file and substring that make it true. Consumed by `HumanAttentionRegisterPage` and gated by `scripts/verify-human-register.ts`.
+- `src/domain/humanAttentionRegister.ts` — `pedigree-domain` — The owner's attention register: 21 rows across five sections, each anchored to the file and substring that make it true. Consumed by `HumanAttentionRegisterPage` and gated by `scripts/verify-human-register.ts`.
 
 These files preserve 100% of Alpha 2 public exports and domain defaults while delegating engine algorithms to `@engine/primitives/*`:
 - `src/domain/archiveInspector.ts` — `pedigree-domain` — Delegates set impact math to `@engine/primitives/genericSync`.

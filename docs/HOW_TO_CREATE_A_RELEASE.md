@@ -78,7 +78,9 @@ This guide used to offer `git tag v0.2.0 && git push origin v0.2.0`. That is ret
   `workflow_dispatch`-only but still listens for `v*.*.*` tag pushes, so a pushed tag is the one path
   that starts a release without the form — never push one.
 - The dispatch gate runs `npm run verify:versions` and prints any open owner check from
-  `docs/HUMAN_ACK.md`, stopping unless `allow_unacked` is ticked.
+  `docs/HUMAN_ACK.md` into the run summary. It never stops for an unticked row: the checklist is a
+  record, not a gate, so the run builds anyway. `allow_unacked` is a deprecated input kept only so
+  older dispatch links still work.
 - Artifacts are the PWA `.zip`, the debug/release `.apk` and their `.sha256` files; a release run
   attaches them to the Release it creates.
 - Publishing the site is separate: `deploy-pages.yml` serves the `release` branch and is

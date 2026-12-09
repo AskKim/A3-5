@@ -39,9 +39,9 @@ over one is exactly the false completion this split exists to prevent.
 
 - [ ] `[REUSABLE]` `[ai-studio | freebuff]` `step_id: release-check-p1` — `prompts/preflight/uni/run/release-check.md` (read ONLY `<!-- RELEASE_CHECK_1_START -->` through `<!-- RELEASE_CHECK_1_END -->`).
 - [ ] `[REUSABLE]` `[ai-studio | freebuff]` `step_id: ver-update` — `prompts/preflight/uni/run/ver-update.md` (SemVer & changelog sync (incl. `verify:changelog-modules`: no hidden module advertised); the duplicate guard stops a repeat).
-- [ ] `[REUSABLE]` `[antigravity | freebuff]` `step_id: release-check-p2` — `prompts/preflight/uni/run/release-check.md` (read ONLY `<!-- RELEASE_CHECK_2_START -->` through `<!-- RELEASE_CHECK_2_END -->`; its post-merge smoke is human-assisted). **HUMAN GATE** — logs `awaiting_human` and queues its items in `docs/HUMAN_ACK.md`; the release workflow refuses to cut until they are signed off with `npm run human-ack -- sign <id>` (or `--human-signoff "<who/how>"` on the step).
+- [ ] `[REUSABLE]` `[antigravity | freebuff]` `step_id: release-check-p2` — `prompts/preflight/uni/run/release-check.md` (read ONLY `<!-- RELEASE_CHECK_2_START -->` through `<!-- RELEASE_CHECK_2_END -->`; its post-merge smoke is human-assisted). **HUMAN GATE** — logs `awaiting_human` and queues its items in `docs/HUMAN_ACK.md`; the release workflow prints the open rows into the run summary and builds anyway, so sign one with `npm run human-ack -- sign <id>` (or pass `--human-signoff "<who/how>"` on the step) to record that the check happened.
 - [ ] `[REUSABLE]` `[antigravity | freebuff]` `step_id: release-recovery` — `prompts/preflight/uni/run/release-recovery.md` (rollback anchors, forward-only site/tag/APK routes, hotfix and backport plan; owner rows HUM-12/13).
-- [ ] `[REUSABLE]` `[antigravity | freebuff]` `step_id: release-plan` — `prompts/preflight/uni/run/release-plan.md` (release cut, post-deploy smoke test, human-only sign-off that is listed rather than performed). **HUMAN GATE** — logs `awaiting_human` and queues its items in `docs/HUMAN_ACK.md`; the release workflow refuses to cut until they are signed off with `npm run human-ack -- sign <id>` (or `--human-signoff "<who/how>"` on the step).
+- [ ] `[REUSABLE]` `[antigravity | freebuff]` `step_id: release-plan` — `prompts/preflight/uni/run/release-plan.md` (release cut, post-deploy smoke test, human-only sign-off that is listed rather than performed). **HUMAN GATE** — logs `awaiting_human` and queues its items in `docs/HUMAN_ACK.md`; the release workflow prints the open rows into the run summary and builds anyway, so sign one with `npm run human-ack -- sign <id>` (or pass `--human-signoff "<who/how>"` on the step) to record that the check happened.
 
 ## Human Gates
 
@@ -51,7 +51,8 @@ release tail can still reach `COMPLETE`. Its items are declared in the prompt mo
 into `docs/HUMAN_ACK.md`; tick one with `npm run human-ack -- sign <id> --note "<what you
 checked>"`, or pass `--human-signoff "<who/how>"` when the person did the checks in the same run.
 The gate then sits where the decision is: `.github/workflows/release.yml` prints the open rows
-into the run summary and fails the dispatch unless `allow_unacked` is ticked.
+into the run summary and carries on — the list is a record, never a gate on the build.
+`allow_unacked` is a deprecated dispatch input kept only so older dispatch links still work.
 
 ## Exit Contract
 

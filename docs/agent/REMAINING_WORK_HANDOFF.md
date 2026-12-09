@@ -39,11 +39,10 @@ those inside a coding run.
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Provenance.** The ledger was refreshed on 2026-12-04 after deleting finished `handoff-coverage-close`
-and superseded `handoff-landing-ruleset-verify`, and updating all five remaining plans to reflect the
-decision ledger (`docs/decisions/decisions.json`), `npm run rules:load`, and the GitHub App Merge
-Train (`npm run land`). `npm run verify:plans` and `npm run plans:claim -- list` report: **4 open plan
-files, 21 rows (17 `[TODO]`, 4 `[DONE]`), 0 held, 0 quiet**. Re-run the three commands below before
-trusting a count; a later tip invalidates the counts, not the commands.
+and superseded `handoff-landing-ruleset-verify`, and its counts were re-derived on 2026-12-09 against
+the live tree. `npm run verify:plans` and `npm run plans:claim -- list` report: **8 open plan files,
+48 rows (44 `[TODO]`/`[WIP]`, 4 `[DONE]`, 0 `[OWNER]`), 0 held, 1 quiet**. Re-run the three commands
+below before trusting a count; a later tip invalidates the counts, not the commands.
 
 **Re-derive this page's own ledger** (one command each, all cheap):
 
@@ -67,184 +66,42 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ---
 
-## 1. Holds — none live, none quiet
+## 1. Holds — none live, one quiet
 
-No plan file carries a live `held_by:` or a quiet claim on this tip (`handoff-coverage-close` and its
-legacy `20b18cc` claim were deleted after confirming all four rows landed in `IMP-573`).
+No plan file carries a live `held_by:` on this tip. `plan-show-legs-calendar-split` carries a quiet
+claim (`cc2631f`, last heartbeat 9 hours ago), so `verify:plans` scores it free and `claim` will adopt
+it; a `touch` would keep that hold alive instead.
 
 ## 2. Open plans — free to claim
 
-All **four open plan files** are free, one per subsection below (`handoff-antigravity-structural-debt`
-completed all 8 rows and was deleted on 2026-12-05). §2.1 is ordinary agent work; §2.3 and §2.4 are
-owner/release-gated; §2.5 waits on owner approval and a Freebuff runner for `sites_*` deployment calls.
+All **eight** `handoff-*/plan-*.yaml` files are open and free to claim. None carries a live hold;
+`plan-show-legs-calendar-split` carries a quiet one and is scored free. Counts re-derived on
+2026-12-09: **8 plans, 48 rows (44 `[TODO]`/`[WIP]`, 4 `[DONE]`, 0 `[OWNER]`), 0 held, 1 quiet**.
+Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
-### 2.1 `handoff-calendar-import` — bring a keeper's calendar into the record book
+| Plan | Rows open | What it covers | State |
+| --- | --- | --- | --- |
+| `handoff-opfs-sahpool-hardening` | 6 | Incremental OPFS SQLite driver: writer lease, whole-image snapshot, init that cannot wipe the pool or block boot, syntax floor gate | free |
+| `handoff-v4-barrel-and-import-cleanup` | 7 | V4 M2 import, barrel and protocol cleanup so `@engine/*`, `@features/*` and `@utils/*` have no relative leaks before the package shell | free |
+| `handoff-v4-package-shell-and-gate-split` | 6 | V4 package shell, exports map, standalone Vitest config, split architecture tests and 13 repointed gate scripts | free |
+| `handoff-v4-engine-extraction` | 7 (1 `[DONE]`) | V4 prep sets 1–5, extraction of the framework repo and starter template, post-extraction polish; post-`0.1.0-alpha.3` only | free, release- and owner-gated |
+| `handoff-v4-boot-lock-shims-and-cutover` | 6 | Boot-lock shim parity, standalone `engine` repo, atomic submodule cutover and `starter` scaffold; C2 and C5 wait on repos only the owner can create | free, owner gate on C2/C5 |
+| `handoff-vitest-slow-suites-cleanup` | 4 | Replace child-process spawns in unit suites, cut PBKDF2 fixture cost, fold two render suites, re-measure coverage under 300s | free |
+| `handoff-oauth` | 2 | Prove Google Drive AppFolder and OneDrive AppRoot folder sync with real accounts on two devices | free, owner-account blocked |
+| `plan-show-legs-calendar-split` | 6 (3 `[DONE]`) | Split the show world into judge tools, exhibitor show and leg records, and a calendar that both land on | quiet claim `cc2631f`, scored free |
 
-Goal: species codes, an `.ics` read-in, and a review that shows what matched before anything is
-written. Four rows are left; the settings, reader, matching grammar and review dialog are `[DONE]`.
-**Free:** claim it with `npm run plans:claim -- claim --plan handoff-calendar-import --mine c<hex6>`
-and run `npm run handoff:sync` before editing a row. All four rows still fail their own "why open"
-test at this tip: `logBreedingWithCascade` 0 in `CalendarImportModal.tsx`, `CalendarImport` 0 in
-`hub/HubImportsPanel.tsx`, and `speciesCode` / `calendarImport` 0 in `SpeciesEditorModal.tsx`.
+Two rules decide where a row belongs. Owner-only work is never a `[TODO]`: it is
+`[OWNER] <file_path> | owner: <register-row-id> | <what only the owner can do>` in the plan, and the
+work itself lives in `src/domain/humanAttentionRegister.ts` (`verify:plans` checks the id exists).
+`docs/plans/*.md` files are outside that gate: `verify:plans` reads `handoff-*/plan-*.yaml` only, so
+the five `v4-engine-prep-set-*-of-5-*.md` files and `ai-studio-secrets-setup-guide.md` are not
+counted above.
 
-**Row `apply` — create breeding records from confirmed rows.**
-- *What:* the review dialog shows matches but confirming a row still writes nothing.
-- *Why open:* `logBreedingWithCascade` appears 0 times in `src/components/CalendarImportModal.tsx` at
-  the tip, so the write path the row names does not exist yet.
-- *Next action:* call `logBreedingWithCascade` for each confirmed row, with the calendar event's date
-  as the bred date and the species profile's due-date rule applied as it already is for a manual
-  breeding.
-- *Files:* `src/components/CalendarImportModal.tsx`, `src/domain/calendarImportMatching.ts`,
-  `src/hooks/workspaceStore/useBreeding.ts` (the cascade entry point).
-- *Commands:* `npx vitest run src/components/__tests__/calendarImportModal.render.test.tsx`,
-  then the full verification and `npm run land` set.
-- *Done when:* a confirmed row produces one breeding record whose bred date is the event date and
-  whose due date matches the species profile rule; an unconfirmed suggestion writes nothing; the
-  existing modal suite still passes; `npm run verify:decisions` stays green.
-
-**Row `google` — feed the account fetch into the same review.**
-- *What:* the Settings Google fetch is not wired into the review, and one account's multiple
-  calendars cannot be chosen between.
-- *Why open:* the review is opened from the settings sections, but the fetch path itself is a separate
-  control that never yields review rows.
-- *Next action:* route fetched events through the same matching/review surface, and add a calendar
-  chooser when the account returns more than one.
-- *Files:* `src/components/settings-sync/CalendarSection.tsx`,
-  `src/components/CalendarImportModal.tsx`, the Google client already used by the settings section.
-- *Commands:* `npx vitest run src/components/__tests__/CalendarIntegrationModals.render.test.tsx`
-  `src/components/__tests__/calendarImportModal.render.test.tsx`.
-- *Done when:* fetched events appear as review rows with the same matching as `.ics`; a multi-calendar
-  account can pick which calendar to read; nothing hits the network on launch; the `.ics` path still
-  works with no account connected.
-
-**Row `species page` — move the code editor onto the species page.**
-- *What:* species codes are edited in Settings; the row wants them on `SpeciesEditorModal`.
-- *Why open:* measured on the tip, `speciesCode` / `calendarImport` appear 0 times in
-  `src/components/SpeciesEditorModal.tsx`, so the editor is still Settings-only.
-- *Next action:* render the code editor in `SpeciesEditorModal`, writing the same
-  `calendarImportSettings` storage the Settings section writes, and remove the duplicate editor from
-  Settings.
-- *Files:* `src/components/SpeciesEditorModal.tsx`, `src/domain/calendarImportSettings.ts`,
-  `src/components/settings-sync/CalendarSection.tsx`.
-- *Commands:* `npx vitest run src/components/__tests__/speciesEditorModal.deep.render.test.tsx`
-  `src/components/__tests__/settingsAndSyncScreenFlows.render.test.tsx`.
-- *Done when:* a species code is editable from the species page and survives reload/backup through the
-  existing settings extra JSON; two species still cannot share a code (case-insensitive); Settings no
-  longer offers a second editor.
-
-**Row `hub entry` — expose the review from the Import/Export hub.**
-- *What:* the hub's calendar card offers only the `.ics` export; the review has no entry point there.
-- *Why open:* no hub module references `CalendarImport` at the tip.
-- *Next action:* add the review action to the hub calendar card, beside the export.
-- *Files:* `src/components/hub/HubImportsPanel.tsx` (or the card module it composes),
-  `src/components/CalendarImportModal.tsx`.
-- *Commands:* `npx vitest run src/components/__tests__/hubImportsPanel.render.test.tsx`.
-- *Done when:* the hub card opens the same review, with the same no-write-until-confirmed rule, and
-  the export beside it is unchanged.
-
-### 2.3 `handoff-oauth` — 2 rows (**owner-account blocked**)
-
-Both rows are real-account proofs an agent sandbox cannot run: no account, no credential, no second
-device. `verified:` records the transports' suites as green and the proofs as owner-side.
-
-- *Row `(blocked: owner-account) src/storage/cloudAppFolderSync.ts` (Google Drive AppFolder):* connect a Google account on two
-  devices, push a delta from A, read it on B, restore from it. **Done when** a delta written on one
-  device appears on the second and restores cleanly against a real account.
-- *Row `(blocked: owner-account) src/components/CloudAppFolderSyncPanel.tsx` (OneDrive AppRoot):* the same two-device cycle with
-  a Microsoft account, then take the connection offline mid-sync (or exhaust quota) and confirm local
-  records are intact. **Done when** the cycle works end to end and an injected offline/quota failure
-  leaves local records untouched.
-- *Constraints:* no secret, token or client id in the tree or in chat; do not soften the panel's
-  "local saves commit first" promise to make a failure disappear — a failure that damages local
-  records is a defect to fix; once verified, delete this plan and land via `npm run land`.
-- *Blocker:* owner — needs real Google and Microsoft accounts and two devices.
-
-### 2.4 `handoff-v4-engine-extraction` — 8 rows (**release-gated, owner decisions**)
-
-The plan is explicitly post-`0.1.0-alpha.3`: *"Do not start while 0.1.0-alpha.3 is unreleased."* The
-tree is still on `0.1.0-alpha.3` (`package.json`), so this is not startable yet. Recorded so the
-reasoning is not lost; the milestones are M1–M8 in the plan.
-
-Each milestone is done only when `npm run verify:gates`, `npm run verify:coverage`, `npm run build`,
-`npm run verify:chunks`, and `npm run verify:hidden-omission` are green and landed via `npm run land`,
-plus its own condition:
-
-- *M1 `scripts/audit-layers.ts + scripts/rehearse-engine-extraction.ts + scripts/list-modules.ts`
-  (re-baseline):* run `verify:layers`, `verify:engine`, `verify:extraction`, `verify:modules`;
-  recount framework vs content modules and LOC; confirm
-  `src/engine/storage/sqliteWasmStorageAdapter.ts` still routes every write through `persistDatabase()`;
-  correct the plan if a number moved. **Done when** the four gates are green and the recounted numbers
-  are written into the plan.
-- *M2 `src/utils/` disposition (12 files):* per-file verdict — adopt an existing library
-  (`useAccessibleDialog`, `useVirtualWindow`), keep in Pedigree (`useSpeciesReset`, the web bridge
-  hooks, `googleCalendarClient`, web/DOM helpers), or fold into the engine. **Done when** all twelve
-  carry a recorded verdict and nothing has moved or been deleted before its verdict exists.
-- *M3 `src/engine/storage/sqliteOpfsVfsAdapter.ts`:* create the OPFS VFS driver behind the unchanged
-  `IStorageAdapter`, worker boundary for sync access handles, one-time migration from the whole-image
-  blob, sql.js kept as the no-OPFS fallback. Reconcile the VFS choice with
-  `src/engine/storage/crossTabSync.ts` (a PWA opens in two tabs). **Done when** the storage suite passes
-  through the OPFS VFS in a Worker, the migration runs once against an existing blob, the sql.js
-  fallback still passes with OPFS absent, and `verify:layers`/`verify:engine` stay green.
-- *M4 `package.json (framework)`:* exports map for the 38 external `@engine/*` / `@features/*`
-  specifiers, `fflate` plus an optional `sql.js` peer, `@utils` alias, and the relative `../utils`
-  sweep. **Done when** every external specifier resolves through the exports map, the package builds
-  with the declared peers, and `tsc --noEmit` plus `verify:layers` pass.
-- *M5 gate split:* `src/domain/__tests__/modularLayerArchitecture.test.ts` plus repointing
-  `verify:layers`, `verify:engine`, `verify:extraction`, `verify:readmes`, the `MODULES.md`
-  generator and `EXTRACTION_INVENTORY.md`. **Done when** each half gate runs its own side,
-  `verify:sweep-parity` still lists every gate, and both renders come from their writers.
-- *M6 `(new repo) engine`:* shared checkout/submodule first, versioned npm releases only with a second
-  adopter. **Owner:** settle the licence before publishing (AGPL-3.0-or-later today). **Done when** the
-  separate repo compiles the extracted package, Pedigree consumes it from that shared checkout, and the
-  licence is recorded.
-- *M7 `(new repo) starter template`:* offline PWA shell, manifest, router, storage wiring.
-  **Done when** a fresh clone reaches a running offline PWA with one documented command and its
-  manifest, router and storage are wired.
-- *M8 `docs/decisions/decisions.json` (log):* record the V4 extraction architecture and licence decision
-  in `docs/decisions/decisions.json`, then run `npm run verify:decisions`, `npm run verify:gates`,
-  `npm run verify:coverage`, `npm run build`, `npm run verify:chunks`, and
-  `npm run verify:hidden-omission`, and land via `npm run land`.
-- *Blocker:* the alpha.3 release (owner procedure) and, for M6, the licence and repository decisions.
-
-### 2.5 `handoff-hosted-servers` — the site's preview and production servers (**owner approval**, Freebuff runner)
-
-The two Freebuff Sites environments of project `ab3a665d-3756-4893-9df0-110e9418154b` are not serving
-this tree. The preview is **published but frozen** on the 2026-12-01 deployment — `/build.json` names
-`assets/index-5FOmHT3y.js`, built `2026-12-01T21:15:38Z`, `/version.json` says `0.1.0-alpha.3` — and a
-redeploy from a different chat is refused with `site_deployed_from_another_chat`. Production has
-**never been deployed**: `deployed_at` is null, `published` is false, and
-`https://a3-5-26wjz8.freebuff.site/` answers 404. So the owner's phone still runs a build without the
-restore-checksum fix that landed as `1c5e16a8`.
-
-- *Rows:* **preview** — rebuild and stage `main` (`npm ci`, `npm run build`, `npm run sites:stage`),
-  then deploy `sites/deploy.json` with `replaceChat` naming the chat that owns the current deployment
-  (`00e46e3e-76e8-4f63-8b51-fc8527ef32f6`) and read `/build.json` back. **production** — deploy the
-  same staged manifest, then `sites_set_published` once the preview checks out. **phone** — load the
-  redeployed preview and restore the same rolling backup without the checksum error.
-- *Why open:* the code is landed and green; what is missing is a deployment, and the preview's belongs
-  to another chat, so `sites_deploy` refuses this one by name.
-- *Next action:* claim from a Freebuff session (`npm run plans:claim -- claim --plan handoff-hosted-servers --mine c<hex6>`),
-  confirm replacement with the owner, rebuild and stage, deploy preview with `replaceChat`, read back
-  `/build.json`, ask for production go-ahead, and after the phone restore delete this plan and land via
-  `npm run land`.
-- *Files:* `sites/deploy.json`, `sites/worker.js`, `sites/public/` (generated), the `sites_*` tools.
-- *Constraints:* `sites_deploy`, `sites_inspect`, and `sites_set_published` are only available on the
-  Freebuff runner (non-Freebuff agents can rebuild and stage only); `replaceChat` and the production
-  publish are the owner's calls, never an agent's; build from a clean, green `main`; `sites/public/`
-  is generated and never committed; GitHub Pages (`release`, `deploy-pages.yml`, the Pages source) stays
-  untouched; no credential in the tree or chat; do not unpublish, delete or recreate the site to escape
-  the refusal.
-- *Blocker:* owner — replacement confirmation, production publish authorization, and Freebuff runner
-  access for `sites_*` calls.
-
----
-
-## 3. Quiet holds — none on this tip
+## 3. Quiet holds — one on this tip
 
 A quiet hold is a claim whose heartbeat is older than the 8-hour window: the plan is scored free by
-`verify:plans` and `claim` will adopt it. There are no quiet holds on this tip (`handoff-coverage-close`
-and its legacy `20b18cc` claim were retired on 2026-12-04 after confirming all four rows landed in
-`IMP-573`).
+`verify:plans` and `claim` will adopt it. On this tip that is `plan-show-legs-calendar-split`
+(`cc2631f`, 9 hours).
 
 ## 4. Ledger corrections and 2026-12-04 cleanup
 
@@ -295,7 +152,7 @@ Nothing below is an agent decision, and none of it should be silently resolved b
 ## 6. Re-verify this page's own claims
 
 ```bash
-npm run verify:plans                       # 4 open / 0 held / 0 quiet
+npm run verify:plans                       # 8 open / 0 held / 1 quiet
 npm run plans:claim -- list                # the holds and their ages
 npm run verify:plan-freshness              # open rows quoting numbers the tree contradicts
 test -e src/domain/models.ts && wc -l src/domain/models.ts src/domain/geneticsEngine.ts
