@@ -14,7 +14,7 @@ on:
     branches:
       - "queue-*"
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 # ==============================================================================
@@ -31,8 +31,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
-  statuses: write
+  contents: read
 
 jobs:
   drain-queue:
@@ -91,19 +90,11 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-
-      - name: Cache npm downloads
-        if: ${{ steps.gate.outputs.should_run == 'true' }}
-        uses: actions/cache@v6
-        with:
-          path: ~/.npm
-          key: ${{ runner.os }}-npm-${{ hashFiles('package.json', 'package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-npm-
+          cache: 'npm'
 
       - name: Install dependencies
         if: ${{ steps.gate.outputs.should_run == 'true' }}
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
       - name: Configure git author for merge commits
         if: ${{ steps.gate.outputs.should_run == 'true' }}

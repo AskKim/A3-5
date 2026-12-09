@@ -28,7 +28,7 @@
  */
 import fs from 'node:fs';
 
-const [, , basePath, oursPath, theirsPath] = process.argv;
+const [, , , oursPath, theirsPath] = process.argv;
 
 /** The larger ceiling for two numbers, the union of two lists, and a deep merge for two objects. */
 function merge(ours, theirs) {
@@ -61,7 +61,6 @@ function read(file) {
 
 const ours = read(oursPath);
 const theirs = read(theirsPath);
-const base = basePath ? read(basePath) : null;
 
 // A side that cannot be parsed is not a measurement to reconcile: keep the parseable one rather than
 // inventing a number, and let the next gate run report the file. Both unreadable leaves the tracked
@@ -76,7 +75,7 @@ if (!ours || !theirs) {
   process.exit(0);
 }
 
-const merged = merge(base ?? ours, merge(ours, theirs));
+const merged = merge(ours, theirs);
 fs.writeFileSync(oursPath, `${JSON.stringify(merged, null, 2)}\n`);
 console.error(
   '[merge-chunk-budget] resolved the budget conflict with the larger measurement per key; re-record with `npx tsx scripts/verify-chunk-graph.ts --write-budget` if a merge raised it.'
