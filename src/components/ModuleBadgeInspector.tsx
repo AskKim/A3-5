@@ -118,6 +118,61 @@ export function useModuleBadgeEnabled(): readonly [boolean, (next: boolean) => v
   return [enabled, setEnabled] as const;
 }
 
+/** Dev/audit-only switch: renders hidden `ModuleOwned` panels in place so the inspector can tag them red. */
+export const PREVIEW_HIDDEN_PANELS_STORAGE_KEY = 'pedigree.previewHiddenPanels.v1';
+
+const previewHiddenListeners = new Set<BadgeListener>();
+let cachedPreviewHidden: boolean | null = null;
+
+export function readPreviewHiddenPanelsEnabled(): boolean {
+  if (cachedPreviewHidden !== null) return cachedPreviewHidden;
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return false;
+    cachedPreviewHidden = window.localStorage.getItem(PREVIEW_HIDDEN_PANELS_STORAGE_KEY) === '1';
+    return cachedPreviewHidden;
+  } catch {
+    // Absence is the answer: blocked or corrupt storage reads as "preview off".
+    return false;
+  }
+}
+
+export function setPreviewHiddenPanelsEnabled(enabled: boolean): void {
+  cachedPreviewHidden = enabled;
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(PREVIEW_HIDDEN_PANELS_STORAGE_KEY, enabled ? '1' : '0');
+    }
+  } catch {
+    // Local-only dev preference; ignore blocked storage.
+  }
+  for (const listener of previewHiddenListeners) listener();
+}
+
+export function subscribePreviewHiddenPanelsEnabled(listener: BadgeListener): () => void {
+  previewHiddenListeners.add(listener);
+  return () => {
+    previewHiddenListeners.delete(listener);
+  };
+}
+
+export function getPreviewHiddenPanelsEnabled(): boolean {
+  return readPreviewHiddenPanelsEnabled();
+}
+
+export function resetPreviewHiddenPanelsCache(): void {
+  cachedPreviewHidden = null;
+}
+
+export function usePreviewHiddenPanels(): readonly [boolean, (next: boolean) => void] {
+  const enabled = useSyncExternalStore(
+    subscribePreviewHiddenPanelsEnabled,
+    getPreviewHiddenPanelsEnabled,
+    () => false
+  );
+  const setEnabled = useCallback((next: boolean) => setPreviewHiddenPanelsEnabled(next), []);
+  return [enabled, setEnabled] as const;
+}
+
 export interface ElementOwnershipInfo {
   /** Nearest heading text or lowercase tag name of the inspected element. */
   readonly elementLabel: string;

@@ -5,10 +5,19 @@
  */
 
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  resetPreviewHiddenPanelsCache,
+  setPreviewHiddenPanelsEnabled,
+} from '../ModuleBadgeInspector';
 import { ModuleOwned } from '../ModuleOwned';
 
 describe('ModuleOwned', () => {
+  afterEach(() => {
+    setPreviewHiddenPanelsEnabled(false);
+    resetPreviewHiddenPanelsCache();
+  });
+
   it('renders children inside a display:contents owner wrapper when the module is active', () => {
     const { container } = render(
       <ModuleOwned moduleId="breeding" label="Breeding logger">
@@ -23,8 +32,8 @@ describe('ModuleOwned', () => {
     expect(wrapper?.style.display).toBe('contents');
   });
 
-  it('returns null when the owning module is hidden', () => {
-    const { container } = render(
+  it('returns null when the owning module is hidden, unless previewHiddenPanels is enabled', () => {
+    const { container, rerender } = render(
       <ModuleOwned moduleId="genetics" label="Coat sandbox">
         <span>Hidden genetics panel</span>
       </ModuleOwned>
@@ -32,5 +41,14 @@ describe('ModuleOwned', () => {
 
     expect(screen.queryByText('Hidden genetics panel')).toBeNull();
     expect(container.firstChild).toBeNull();
+
+    setPreviewHiddenPanelsEnabled(true);
+    rerender(
+      <ModuleOwned moduleId="genetics" label="Coat sandbox">
+        <span>Hidden genetics panel</span>
+      </ModuleOwned>
+    );
+
+    expect(screen.getByText('Hidden genetics panel')).toBeTruthy();
   });
 });

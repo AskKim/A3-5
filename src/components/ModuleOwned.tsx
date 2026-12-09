@@ -21,6 +21,7 @@
 
 import type { ReactNode } from 'react';
 import { isModulePanelOn, type AppModuleId } from '../app/moduleHiderIds';
+import { usePreviewHiddenPanels } from './ModuleBadgeInspector';
 
 export interface ModuleOwnedProps {
   /** Module id that owns the wrapped panel. */
@@ -34,7 +35,8 @@ export interface ModuleOwnedProps {
  * Gates a mounted panel on its owning module's status and tags active DOM with `data-module-owner`.
  */
 export function ModuleOwned({ moduleId, label, children }: ModuleOwnedProps) {
-  if (!isModulePanelOn(moduleId)) return null;
+  const [previewHidden] = usePreviewHiddenPanels();
+  if (!isModulePanelOn(moduleId) && !previewHidden) return null;
   return (
     <div
       data-module-owner={moduleId}
