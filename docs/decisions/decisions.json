@@ -1018,6 +1018,15 @@
       "level": "rule",
       "status": "active",
       "where": "docs/WORKFLOW_DEPLOYMENT.md"
+    },
+    {
+      "id": "2026-12-09-action-pinning-third-party-only",
+      "decidedOn": "2026-12-09",
+      "decision": "Repo-owned steps (`./...`) and trusted first-party actions (`actions/*`, `github/*`, `oven-sh/*`, `AskKim/*`) keep moving major version tags on purpose; the weekly health digest checks a full 40-character commit SHA only for third-party `uses:` entries.",
+      "why": "A shared workflow has to run unchanged on several coding-agent platforms whose action versions differ, so pinning the trusted families to one commit SHA would break the others; an outside action is still the one place an unseen tag can change what runs.",
+      "level": "rule",
+      "status": "active",
+      "where": ".github/workflows/reusable-repo-health.yml"
     }
   ]
 }

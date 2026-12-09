@@ -250,7 +250,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/reusable-repo-health.yml',
     name: 'Reusable Weekly Repo-Ops & Health Digest',
     group: 'Reusable building blocks',
-    humans: 'Checks live site uptime, doc links, Pages branch settings, action pinning, and outdated packages, then writes one weekly digest issue (only when findings exist).',
+    humans: 'Checks live site uptime, doc links, Pages branch settings, third-party action pinning, and outdated packages, then writes one weekly digest issue (only when findings exist).',
   },
   {
     file: '.github/workflows/reusable-actionlint.yml',
