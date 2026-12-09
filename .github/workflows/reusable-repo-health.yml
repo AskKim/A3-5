@@ -1,8 +1,9 @@
 # SPDX-FileCopyrightText: 2024-2026 AskKim
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# PART 1 — FOR HUMANS: Checks live site uptime, doc links, Pages branch settings, action pinning,
-#   and outdated packages, then writes one weekly digest issue (only when findings exist).
+# PART 1 — FOR HUMANS: Checks live site uptime, doc links, Pages branch settings, third-party
+#   action pinning, and outdated packages, then writes one weekly digest issue (only when findings
+#   exist). Local dev URLs are not treated as dead references.
 # PART 2 — FOR AI / DEVELOPERS: Reusable repo health digest (`execFileSync`, `RUNNER_TEMP`).
 #   Configure URLs, docs globs, and `expected-pages-branch` via caller inputs.
 
@@ -40,7 +41,7 @@ on:
         type: string
         default: "repo-health"
       report-action-pinning:
-        description: Report `uses:` entries pinned to a moving tag instead of a commit SHA
+        description: Report third-party `uses:` entries pinned to a moving tag instead of a commit SHA (repo-owned and trusted first-party actions are exempt)
         type: boolean
         default: true
 
@@ -158,9 +159,8 @@ jobs:
                     if (!found) note("internal link", `${file} → ${ref}`);
                   }
                 }
-              } else {
-                findings.push("- (note) internal links skipped: no `dist/` in the workspace");
               }
+              // No `dist/` is normal for this digest: it never builds, so there is nothing to report.
 
               // 3. External references in docs.
               const files = [];
@@ -171,9 +171,20 @@ jobs:
                 else if (/\.(md|markdown)$/i.test(p)) files.push(p);
               };
               process.env.DOCS_GLOBS.split(",").map((s) => s.trim()).filter(Boolean).forEach(collect);
+              // URLs that are never dead references: local dev servers, the Android
+              // WebViewAssetLoader virtual origin, and the Ubuntu mirrors that answer 403 to bots.
+              const IGNORED_URL = /^(?:https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|host\.docker\.internal)(?::\d+)?(?:[/?#]|$)|https:\/\/appassets\.androidplatform\.net(?::\d+)?(?:[/?#]|$)|http:\/\/archive\.ubuntu\.com\/ubuntu(?:[/?#]|$))/i;
+              // A URL shown inside inline code or a fenced block is a sample, not a live link, so
+              // those spans are stripped before extraction; that also stops a template string or a
+              // code snippet from producing a partial URL.
+              const stripCode = (text) =>
+                text.replace(/```[\s\S]*?```/g, " ").replace(/`[^`\n]*`/g, " ");
               const external = new Set();
               for (const file of files) {
-                for (const m of fs.readFileSync(file, "utf8").matchAll(/https?:\/\/[A-Za-z0-9\-._~:/?#@!$&*+,;=%]+/g)) external.add(m[0].replace(/[.,;]+$/, ""));
+                for (const m of stripCode(fs.readFileSync(file, "utf8")).matchAll(/https?:\/\/[A-Za-z0-9\-._~:/?#@!$&*+,;=%]+/g)) {
+                  const url = m[0].replace(/[.,;]+$/, "");
+                  if (!IGNORED_URL.test(url)) external.add(url);
+                }
               }
               const budget = Number(process.env.MAX_LINK_CHECKS) || 0;
               const checked = [...external].slice(0, budget);
@@ -184,39 +195,48 @@ jobs:
               }
               console.log(`Checked ${checked.length} of ${external.size} external URL(s); ${dead} dead.`);
 
-              // 4. Pages source drift.
-              if (!pagesData) {
-                findings.push("- (note) Pages source: no GitHub Pages site configured on this repository (or token cannot read settings)");
-              } else if (pagesData.build_type === "workflow") {
+              // 4. Pages source drift. A repository with no Pages site earns no line at all: a dev
+              // copy that never publishes has nothing to drift from.
+              if (pagesData && pagesData.build_type === "workflow") {
                 findings.push(`- (note) Pages source: GitHub Actions workflow (${pagesData.html_url || "configured"})`);
-              } else if (process.env.EXPECTED_PAGES_BRANCH === "workflow") {
+              } else if (pagesData && process.env.EXPECTED_PAGES_BRANCH === "workflow") {
                 note("Pages source", `build_type is \`${pagesData.build_type || "legacy"}\`, expected \`workflow\``);
-              } else {
+              } else if (pagesData) {
                 const branch = pagesData.source && pagesData.source.branch;
                 if (branch && branch !== process.env.EXPECTED_PAGES_BRANCH) {
                   note("Pages source", `serving \`${branch}\`, expected \`${process.env.EXPECTED_PAGES_BRANCH}\``);
                 }
               }
 
-              // 5. Action pinning.
+              // 5. Action pinning: third-party actions only.
+              // Repo-owned steps (`./...`) and the trusted first-party families below use moving
+              // major tags on purpose, so one multi-platform coding agent can share the workflows;
+              // only an outside action is checked for a full commit SHA.
               const wfDir = ".github/workflows";
+              const TRUSTED_ACTION_PREFIXES = ["actions/", "github/", "oven-sh/", "AskKim/"];
+              const isThirdPartyAction = (ref) =>
+                !ref.startsWith("./") &&
+                !ref.startsWith("docker://") &&
+                !TRUSTED_ACTION_PREFIXES.some((prefix) => ref.startsWith(prefix));
               if (process.env.REPORT_PINS === "true" && fs.existsSync(wfDir)) {
                 const pins = [];
                 let total = 0;
                 for (const name of fs.readdirSync(wfDir).filter((n) => /\.ya?ml$/.test(n))) {
                   const text = fs.readFileSync(path.join(wfDir, name), "utf8");
-                  for (const m of text.matchAll(/uses:\s*([^\s#]+)/g)) {
+                  // Line-anchored: a `uses:` inside prose, a comment or this very regex is not a step.
+                  for (const m of text.matchAll(/^\s*(?:-\s*)?uses:\s*([^\s#]+)/gm)) {
                     const ref = m[1];
-                    if (ref.startsWith("./") || ref.startsWith("docker://")) continue;
+                    if (!isThirdPartyAction(ref)) continue;
                     total += 1;
                     const pin = ref.split("@")[1] || "";
-                    if (!/^[0-9a-f]{40}$/.test(pin)) pins.push(ref.replace(/^actions\//, ""));
+                    if (!/^[0-9a-f]{40}$/.test(pin)) pins.push(ref);
                   }
                 }
+                console.log(`Checked ${total} third-party \`uses:\` entries; ${pins.length} unpinned.`);
                 if (pins.length) {
                   const sample = pins.slice(0, 6).join(", ");
                   const more = pins.length > 6 ? `, +${pins.length - 6} more` : "";
-                  findings.push(`- **action pinning:** ${pins.length} of ${total} \`uses:\` entries pin a moving tag rather than a SHA — ${sample}${more}`);
+                  findings.push(`- **action pinning:** ${pins.length} of ${total} third-party \`uses:\` entries pin a moving tag rather than a SHA — ${sample}${more}`);
                 }
               }
 

@@ -1402,10 +1402,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 56 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 57 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-09 | Repo-owned steps (`./...`) and trusted first-party actions (`actions/*`, `github/*`, `oven-sh/*`, `AskKim/*`) keep moving major version tags on purpose; the weekly health digest checks a full 40-character commit SHA only for third-party `uses:` entries. |
 | 2026-12-09 | A rotating development repository, such as AskKim/A3-5, keeps deletion and force-push protection only; the pull-request rule, required status checks and the strict Main ruleset belong to the permanent home repo AskKim/Pedigree alone. |
 | 2026-12-09 | `verify:agent-config` enforces `AGENTS_HEADROOM_BYTES = 1_000` below the 24,000 B `AGENTS.md` cap, failing above 23,000 B so `AGENTS.md` always retains at least 1,000 B of headroom (landed in `75e018b8`). |
 | 2026-12-09 | `vitest.config.ts` keeps its `Math.min(8, Math.max(4, availableParallelism()))` worker floor and keeps `vi.stubGlobal\|vi.stubEnv` as isolation triggers; neither quick win is adopted, and a worker-count or isolation-trigger change is re-measured on the host before it is tried again. |
@@ -1417,7 +1418,6 @@ usually a scar.
 | 2026-12-08 | Every useVirtualWindow scroll container is a labelled region a keyboard can focus (role="region" + tabIndex={0}), the windowed reports table states aria-rowcount with a per-row aria-rowindex that counts the sticky header row, and every other scroll box in src/ either takes focus itself or holds something focusable, with a box that opts into the Tab order through tabIndex carrying an aria-label or aria-labelledby. |
 | 2026-12-08 | `AGENTS.md` is held 1,000 B below its 24,000 B per-request budget: `verify:agent-config` fails above `AGENTS_BUDGET_BYTES - AGENTS_HEADROOM_BYTES` (23,000 B), not only above the cap, and its pass line prints the remaining headroom. |
 | 2026-12-08 | `pedigree-cards` is hidden: the shareable card, the zero-server breeder showcase with its for-sale catalog, and the For Sale listing editor and its two launchers leave the app together, while the standard pedigree stays — `pedigree-print` builds it, and the preview's Print PDF, Download .HTM and Share .HTM actions never read `pedigree-cards`. |
-| 2026-12-08 | Printed QR surfaces are their own content module, `qr-codes`: the species-hub and facility-board QR buttons, the batch-print QR toggle and the thermal card's QR block follow that switch, while `cage-cards` owns the plain card, sheet and tag. The QR system is not split into modules — one content-agnostic codec in `@engine/primitives/qrCodec` and the deep-link payload in `src/domain/qrCode.ts` — so the content half is this id. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 
