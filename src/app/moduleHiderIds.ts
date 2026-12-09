@@ -426,6 +426,103 @@ export function isRouteVisibleWithHidden(
   return SHELL_ROUTE_IDS.includes(routeId) || !hiddenIds.includes(routeId);
 }
 
+export const SANDBOX_MODULE_OVERRIDES_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';
+
+type SandboxOverrideListener = () => void;
+const sandboxOverrideListeners = new Set<SandboxOverrideListener>();
+let cachedSandboxOverrides: Partial<Record<AppModuleId, AppModuleStatus>> | null = null;
+const EMPTY_SANDBOX_OVERRIDES: Readonly<Partial<Record<AppModuleId, AppModuleStatus>>> = Object.freeze({});
+
+function isValidAppModuleId(id: string): id is AppModuleId {
+  return Object.prototype.hasOwnProperty.call(MODULE_STATUS, id);
+}
+
+function readSandboxOverridesFromStorage(): Partial<Record<AppModuleId, AppModuleStatus>> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(SANDBOX_MODULE_OVERRIDES_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return {};
+    const next: Partial<Record<AppModuleId, AppModuleStatus>> = {};
+    for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+      if (isValidAppModuleId(key) && (value === 'active' || value === 'hidden')) {
+        next[key] = value;
+      }
+    }
+    return next;
+  } catch {
+    // Ignore malformed or unavailable localStorage in sandbox preview.
+    return {};
+  }
+}
+
+/** Current browser-local module status overrides (empty in Node/SSR or when unset). */
+export function getSandboxModuleOverrides(): Readonly<Partial<Record<AppModuleId, AppModuleStatus>>> {
+  if (typeof window === 'undefined') return EMPTY_SANDBOX_OVERRIDES;
+  if (cachedSandboxOverrides === null) {
+    cachedSandboxOverrides = Object.freeze(readSandboxOverridesFromStorage());
+  }
+  return cachedSandboxOverrides;
+}
+
+/** Resets the in-memory sandbox override cache (used by tests). */
+export function resetSandboxModuleOverridesCache(): void {
+  cachedSandboxOverrides = null;
+}
+
+/** Subscribes to live sandbox module override changes in the current browser. */
+export function subscribeSandboxModuleOverrides(listener: SandboxOverrideListener): () => void {
+  sandboxOverrideListeners.add(listener);
+  return () => {
+    sandboxOverrideListeners.delete(listener);
+  };
+}
+
+function writeSandboxOverrides(next: Partial<Record<AppModuleId, AppModuleStatus>>): void {
+  const frozen = Object.freeze({ ...next });
+  cachedSandboxOverrides = frozen;
+  if (typeof window !== 'undefined') {
+    try {
+      if (Object.keys(frozen).length === 0) {
+        window.localStorage.removeItem(SANDBOX_MODULE_OVERRIDES_STORAGE_KEY);
+      } else {
+        window.localStorage.setItem(SANDBOX_MODULE_OVERRIDES_STORAGE_KEY, JSON.stringify(frozen));
+      }
+    } catch {
+      // Ignore storage write failures (private browsing / quota).
+    }
+  }
+  for (const listener of sandboxOverrideListeners) {
+    listener();
+  }
+}
+
+/** Sets or clears a browser-local sandbox status override for one module. */
+export function setSandboxModuleOverride(
+  moduleId: AppModuleId,
+  status: AppModuleStatus | null
+): void {
+  const current = { ...getSandboxModuleOverrides() };
+  if (status === null || status === MODULE_STATUS[moduleId]) {
+    delete current[moduleId];
+  } else {
+    current[moduleId] = status;
+  }
+  writeSandboxOverrides(current);
+}
+
+/** Clears all browser-local sandbox module status overrides. */
+export function clearSandboxModuleOverrides(): void {
+  writeSandboxOverrides({});
+}
+
+/** Effective module status in this browser (sandbox override if set, else `MODULE_STATUS`). */
+export function getEffectiveModuleStatus(moduleId: AppModuleId): AppModuleStatus {
+  const overrides = getSandboxModuleOverrides();
+  return overrides[moduleId] ?? MODULE_STATUS[moduleId];
+}
+
 /**
  * Whether a mounted panel owned by `moduleId` is active.
  *
@@ -437,8 +534,8 @@ export function isRouteVisibleWithHidden(
  */
 export function isModulePanelOn(moduleId: AppModuleId): boolean {
   const owner = MODULE_OWNERS[moduleId];
-  if (owner !== undefined && MODULE_STATUS[owner] !== 'active') return false;
-  return MODULE_STATUS[moduleId] === 'active';
+  if (owner !== undefined && getEffectiveModuleStatus(owner) !== 'active') return false;
+  return getEffectiveModuleStatus(moduleId) === 'active';
 }
 
 /**

@@ -26,7 +26,9 @@ import type { AppModuleId, AppModuleStatus } from '../app/moduleHiderIds';
 import {
   CONTENT_MODULE_IDS,
   FRAMEWORK_MODULE_IDS,
-  MODULE_STATUS,
+  getEffectiveModuleStatus,
+  getSandboxModuleOverrides,
+  subscribeSandboxModuleOverrides,
 } from '../app/moduleHiderIds';
 
 /** One versioned key: a stale value is ignored on read rather than migrated. */
@@ -173,6 +175,70 @@ export function usePreviewHiddenPanels(): readonly [boolean, (next: boolean) => 
   return [enabled, setEnabled] as const;
 }
 
+/** Reactive view of browser-local sandbox module status overrides. */
+export function useSandboxModuleOverrides(): Readonly<Partial<Record<AppModuleId, AppModuleStatus>>> {
+  return useSyncExternalStore(
+    subscribeSandboxModuleOverrides,
+    getSandboxModuleOverrides,
+    getSandboxModuleOverrides
+  );
+}
+
+/** One versioned key for highlighting heavy/tall sections on active screens. */
+export const HIGHLIGHT_HEAVY_PANELS_STORAGE_KEY = 'pedigree.heavyPanels.v1';
+
+const highlightHeavyListeners = new Set<BadgeListener>();
+let cachedHighlightHeavy: boolean | null = null;
+
+export function readHighlightHeavyPanelsEnabled(): boolean {
+  if (cachedHighlightHeavy !== null) return cachedHighlightHeavy;
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return false;
+    cachedHighlightHeavy = window.localStorage.getItem(HIGHLIGHT_HEAVY_PANELS_STORAGE_KEY) === '1';
+    return cachedHighlightHeavy;
+  } catch {
+    // Absence is the answer: blocked or corrupt storage reads as off.
+    return false;
+  }
+}
+
+export function setHighlightHeavyPanelsEnabled(enabled: boolean): void {
+  cachedHighlightHeavy = enabled;
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      window.localStorage.setItem(HIGHLIGHT_HEAVY_PANELS_STORAGE_KEY, enabled ? '1' : '0');
+    }
+  } catch {
+    // Local-only dev preference; ignore blocked storage.
+  }
+  for (const listener of highlightHeavyListeners) listener();
+}
+
+export function subscribeHighlightHeavyPanelsEnabled(listener: BadgeListener): () => void {
+  highlightHeavyListeners.add(listener);
+  return () => {
+    highlightHeavyListeners.delete(listener);
+  };
+}
+
+export function getHighlightHeavyPanelsEnabled(): boolean {
+  return readHighlightHeavyPanelsEnabled();
+}
+
+export function resetHighlightHeavyPanelsCache(): void {
+  cachedHighlightHeavy = null;
+}
+
+export function useHighlightHeavyPanels(): readonly [boolean, (next: boolean) => void] {
+  const enabled = useSyncExternalStore(
+    subscribeHighlightHeavyPanelsEnabled,
+    getHighlightHeavyPanelsEnabled,
+    () => false
+  );
+  const setEnabled = useCallback((next: boolean) => setHighlightHeavyPanelsEnabled(next), []);
+  return [enabled, setEnabled] as const;
+}
+
 export interface ElementOwnershipInfo {
   /** Nearest heading text or lowercase tag name of the inspected element. */
   readonly elementLabel: string;
@@ -210,7 +276,7 @@ export function resolveElementOwnership(
   const panelLabel = ownerEl?.getAttribute('data-module-label')?.trim() || null;
 
   if (taggedOwner) {
-    const status = isAppModuleId(taggedOwner) ? MODULE_STATUS[taggedOwner] : null;
+    const status = isAppModuleId(taggedOwner) ? getEffectiveModuleStatus(taggedOwner) : null;
     return { elementLabel, panelLabel, ownerId: taggedOwner, status };
   }
 
@@ -219,7 +285,7 @@ export function resolveElementOwnership(
       elementLabel,
       panelLabel: null,
       ownerId: fallbackRouteId,
-      status: MODULE_STATUS[fallbackRouteId],
+      status: getEffectiveModuleStatus(fallbackRouteId),
     };
   }
 
@@ -373,18 +439,81 @@ interface ModuleBadgeProps {
   readonly placement?: 'screen' | 'panel' | 'inline';
 }
 
+function HeavySectionHighlighter({ routeId }: { readonly routeId: string }) {
+  const [highlightHeavy] = useHighlightHeavyPanels();
+
+  useEffect(() => {
+    const clearMarks = () => {
+      const marked = document.querySelectorAll('[data-heavy-section="true"]');
+      for (let i = 0; i < marked.length; i += 1) {
+        marked[i].removeAttribute('data-heavy-section');
+      }
+    };
+
+    if (!highlightHeavy) {
+      clearMarks();
+      return;
+    }
+
+    const markHeavy = () => {
+      clearMarks();
+      const candidates = document.querySelectorAll('section, [data-module-owner]');
+      for (let i = 0; i < candidates.length; i += 1) {
+        const el = candidates[i] as HTMLElement;
+        if (el.closest('[data-module-badge]') || el.closest('[data-module-pointer-pill]')) continue;
+        // Skip the top-level route wrapper itself so only inner panels/sections are highlighted.
+        if (el.hasAttribute('data-module-owner') && !el.hasAttribute('data-module-label')) continue;
+        const nodeCount = el.querySelectorAll('*').length;
+        const rect = el.getBoundingClientRect();
+        const height =
+          rect.height > 0
+            ? rect.height
+            : el.firstElementChild
+              ? el.firstElementChild.getBoundingClientRect().height
+              : 0;
+        if (nodeCount >= 150 || height >= 600) {
+          el.setAttribute('data-heavy-section', 'true');
+        }
+      }
+    };
+
+    markHeavy();
+    const timer = window.setTimeout(markHeavy, 250);
+    return () => {
+      window.clearTimeout(timer);
+      clearMarks();
+    };
+  }, [highlightHeavy, routeId]);
+
+  if (!highlightHeavy) return null;
+  return (
+    <style>{`[data-heavy-section="true"] { outline: 2px dashed #d97706 !important; outline-offset: -2px; }`}</style>
+  );
+}
+
 /**
  * The pill. Renders nothing while the inspector is off, and nothing for a shell route that is not a
  * registered module — a badge that invented an id would teach the owner the wrong word to hide.
  */
 export function ModuleBadge({ moduleId, placement = 'panel' }: ModuleBadgeProps) {
   const [enabled] = useModuleBadgeEnabled();
-  if (!enabled) return null;
+  const [highlightHeavy] = useHighlightHeavyPanels();
+  const heavyHighlighter =
+    placement === 'screen' && highlightHeavy ? <HeavySectionHighlighter routeId={moduleId} /> : null;
+
+  if (!enabled) return heavyHighlighter;
 
   const pointerPill =
     placement === 'screen' ? <ModuleOwnershipPointerPill fallbackRouteId={moduleId} /> : null;
 
-  if (!isAppModuleId(moduleId)) return pointerPill;
+  if (!isAppModuleId(moduleId)) {
+    return (
+      <>
+        {pointerPill}
+        {heavyHighlighter}
+      </>
+    );
+  }
 
   const position =
     placement === 'screen'
@@ -403,6 +532,7 @@ export function ModuleBadge({ moduleId, placement = 'panel' }: ModuleBadgeProps)
         {moduleId}
       </span>
       {pointerPill}
+      {heavyHighlighter}
     </>
   );
 }

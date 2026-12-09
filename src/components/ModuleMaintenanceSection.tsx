@@ -33,14 +33,21 @@
 import { useCallback, useMemo, useState } from 'react';
 import { ClipboardCopy, ScanEye } from 'lucide-react';
 import {
+  clearSandboxModuleOverrides,
   CONTENT_MODULE_IDS,
   FRAMEWORK_MODULE_IDS,
   MODULE_OWNERS,
   MODULE_STATUS,
+  setSandboxModuleOverride,
   type AppModuleId,
   type AppModuleStatus,
-} from '../app/ModuleHider';
-import { useModuleBadgeEnabled, usePreviewHiddenPanels } from './ModuleBadgeInspector';
+} from '../app/moduleHiderIds';
+import {
+  useHighlightHeavyPanels,
+  useModuleBadgeEnabled,
+  usePreviewHiddenPanels,
+  useSandboxModuleOverrides,
+} from './ModuleBadgeInspector';
 import { ModuleOwnershipInventory } from './ModuleOwnershipInventory';
 import { ADMIN_MODULE_REFERENCE, type ModuleHideEffect } from '../app/adminModuleReference';
 
@@ -163,10 +170,22 @@ function StatusBadge({ status }: { status: AppModuleStatus }) {
 export function ModuleMaintenanceSection() {
   const [badgesEnabled, setBadgesEnabled] = useModuleBadgeEnabled();
   const [previewHidden, setPreviewHidden] = usePreviewHiddenPanels();
+  const [highlightHeavy, setHighlightHeavy] = useHighlightHeavyPanels();
+  const sandboxOverrides = useSandboxModuleOverrides();
   const [filter, setFilter] = useState<ModuleStatusFilter>('all');
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
-  const rows = useMemo(() => buildModuleStatusRows(), []);
+  const baseRows = useMemo(() => buildModuleStatusRows(), []);
+  const rows = useMemo(
+    () =>
+      baseRows.map((row) => ({
+        ...row,
+        status: sandboxOverrides[row.id] ?? row.status,
+        isOverridden: sandboxOverrides[row.id] !== undefined,
+      })),
+    [baseRows, sandboxOverrides]
+  );
+  const overrideCount = Object.keys(sandboxOverrides).length;
   const activeCount = rows.filter((row) => row.status === 'active').length;
   const hiddenCount = rows.length - activeCount;
   const visibleRows = useMemo(
@@ -209,6 +228,15 @@ export function ModuleMaintenanceSection() {
             />
             <span>Preview hidden panels (dev/audit)</span>
           </label>
+          <label className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--workspace-ink)]">
+            <input
+              type="checkbox"
+              checked={highlightHeavy}
+              onChange={(event) => setHighlightHeavy(event.target.checked)}
+              className="h-4 w-4 accent-amber-600"
+            />
+            <span>Highlight heavy sections</span>
+          </label>
         </div>
         <p className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
           {rows.length} modules · {activeCount} active · {hiddenCount} hidden
@@ -219,6 +247,22 @@ export function ModuleMaintenanceSection() {
           ? 'On: each screen and hideable panel prints its exact module id in the corner. Saved on this device only.'
           : 'Off by default. Turning it on prints the exact module id in the corner of each screen and hideable panel.'}
       </p>
+
+      {overrideCount > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs">
+          <span className="font-medium text-amber-900 dark:text-amber-200">
+            Sandbox preview active ({overrideCount} override{overrideCount === 1 ? '' : 's'}) — local
+            to this browser only; source code is unchanged.
+          </span>
+          <button
+            type="button"
+            onClick={() => clearSandboxModuleOverrides()}
+            className="min-h-[32px] rounded-lg border border-amber-600/40 bg-[var(--workspace-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]"
+          >
+            Reset Sandbox Overrides
+          </button>
+        </div>
+      ) : null}
 
       <ModuleOwnershipInventory />
 
@@ -245,7 +289,7 @@ export function ModuleMaintenanceSection() {
       </div>
 
       <div className="overflow-x-auto rounded-2xl border border-[var(--workspace-border)]">
-        <table className="w-full min-w-[560px] border-collapse text-left align-top">
+        <table className="w-full min-w-[620px] border-collapse text-left align-top">
           <caption className="sr-only">
             Every module in this build, framework first, with its reference bracket and live active
             or hidden status
@@ -264,25 +308,53 @@ export function ModuleMaintenanceSection() {
               <th scope="col" className="px-3 py-2 font-semibold">
                 Follows
               </th>
+              <th scope="col" className="px-3 py-2 font-semibold text-right">
+                Sandbox
+              </th>
             </tr>
           </thead>
           <tbody>
-            {visibleRows.map((row) => (
-              <tr key={row.id} className="border-t border-[var(--workspace-border)]">
-                <th scope="row" className="px-3 py-2 font-mono text-[11px] font-semibold">
-                  {row.id}
-                </th>
-                <td className="px-3 py-2 text-[11px] text-[var(--workspace-muted)]">
-                  {MODULE_BRACKET_LABELS[row.bracket]}
-                </td>
-                <td className="px-3 py-2">
-                  <StatusBadge status={row.status} />
-                </td>
-                <td className="px-3 py-2 font-mono text-[11px] text-[var(--workspace-muted)]">
-                  {row.owner ?? '—'}
-                </td>
-              </tr>
-            ))}
+            {visibleRows.map((row) => {
+              const isLocked = row.id === 'hider-helper' || row.id === 'hide-module';
+              const nextStatus: AppModuleStatus = row.status === 'active' ? 'hidden' : 'active';
+              return (
+                <tr key={row.id} className="border-t border-[var(--workspace-border)]">
+                  <th scope="row" className="px-3 py-2 font-mono text-[11px] font-semibold">
+                    {row.id}
+                  </th>
+                  <td className="px-3 py-2 text-[11px] text-[var(--workspace-muted)]">
+                    {MODULE_BRACKET_LABELS[row.bracket]}
+                  </td>
+                  <td className="px-3 py-2">
+                    <span className="inline-flex items-center gap-1.5">
+                      <StatusBadge status={row.status} />
+                      {row.isOverridden ? (
+                        <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-semibold text-amber-800 dark:text-amber-300">
+                          sandbox
+                        </span>
+                      ) : null}
+                    </span>
+                  </td>
+                  <td className="px-3 py-2 font-mono text-[11px] text-[var(--workspace-muted)]">
+                    {row.owner ?? '—'}
+                  </td>
+                  <td className="px-3 py-2 text-right">
+                    {isLocked ? (
+                      <span className="text-[10px] text-[var(--workspace-muted)]">locked</span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setSandboxModuleOverride(row.id, nextStatus)}
+                        aria-label={`Sandbox toggle ${row.id} to ${nextStatus}`}
+                        className="min-h-[36px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-2.5 py-1 text-[10px] font-semibold text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]"
+                      >
+                        {row.status === 'active' ? 'Test Hide' : 'Test Show'}
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

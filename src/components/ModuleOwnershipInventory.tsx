@@ -18,7 +18,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import type { AppModuleId, AppModuleStatus } from '../app/moduleHiderIds';
-import { MODULE_STATUS } from '../app/moduleHiderIds';
+import { getEffectiveModuleStatus } from '../app/moduleHiderIds';
 import { isAppModuleId } from './ModuleBadgeInspector';
 
 export interface OwnershipInventoryRow {
@@ -68,7 +68,7 @@ export function summarizeDomOwnership(root: ParentNode | null): OwnershipInvento
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([ownerId, count]) => ({
       ownerId,
-      status: isAppModuleId(ownerId) ? MODULE_STATUS[ownerId as AppModuleId] : 'active',
+      status: isAppModuleId(ownerId) ? getEffectiveModuleStatus(ownerId as AppModuleId) : 'active',
       count,
       percent: toPercent(count),
     }));
@@ -85,15 +85,79 @@ export function summarizeDomOwnership(root: ParentNode | null): OwnershipInvento
   return { totalElements, rows: taggedRows };
 }
 
+export const HEAVY_SECTION_NODE_THRESHOLD = 150;
+export const HEAVY_SECTION_HEIGHT_THRESHOLD = 600;
+
+export interface HeavySectionRow {
+  readonly label: string;
+  readonly ownerId: string;
+  readonly nodeCount: number;
+  readonly heightPx: number;
+  readonly reasons: readonly ('high-nodes' | 'tall')[];
+}
+
+function readSectionLabel(el: Element, ownerId: string): string {
+  const explicit = el.getAttribute('data-module-label')?.trim();
+  if (explicit) return explicit;
+  const heading = el.querySelector('h1, h2, h3, h4')?.textContent?.trim();
+  if (heading) return heading.length > 44 ? `${heading.slice(0, 43)}…` : heading;
+  return ownerId;
+}
+
+function readElementHeightPx(el: Element): number {
+  if (typeof (el as HTMLElement).getBoundingClientRect !== 'function') return 0;
+  const rect = (el as HTMLElement).getBoundingClientRect();
+  if (rect.height > 0) return Math.round(rect.height);
+  const firstChild = el.firstElementChild as HTMLElement | null;
+  if (firstChild && typeof firstChild.getBoundingClientRect === 'function') {
+    return Math.round(firstChild.getBoundingClientRect().height);
+  }
+  return 0;
+}
+
+/**
+ * Finds sections or labeled owned panels on the current screen that exceed the node or height
+ * threshold so heavy units can be spotted without reading code.
+ */
+export function summarizeHeavySections(root: ParentNode | null): readonly HeavySectionRow[] {
+  if (!root) return [];
+  const candidates = root.querySelectorAll('section, [data-module-label]');
+  const rows: HeavySectionRow[] = [];
+  const seen = new Set<string>();
+
+  for (let i = 0; i < candidates.length; i += 1) {
+    const el = candidates[i];
+    if (el.closest('[data-module-badge]') || el.closest('[data-module-pointer-pill]')) continue;
+    const nodeCount = el.querySelectorAll('*').length;
+    const heightPx = readElementHeightPx(el);
+    const reasons: ('high-nodes' | 'tall')[] = [];
+    if (nodeCount >= HEAVY_SECTION_NODE_THRESHOLD) reasons.push('high-nodes');
+    if (heightPx >= HEAVY_SECTION_HEIGHT_THRESHOLD) reasons.push('tall');
+    if (reasons.length === 0) continue;
+
+    const ownerEl = el.closest('[data-module-owner]');
+    const ownerId = ownerEl?.getAttribute('data-module-owner')?.trim() || 'untagged';
+    const label = readSectionLabel(el, ownerId);
+    const dedupeKey = `${ownerId}:${label}:${nodeCount}`;
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
+    rows.push({ label, ownerId, nodeCount, heightPx, reasons });
+  }
+
+  return rows.sort((a, b) => b.nodeCount - a.nodeCount || b.heightPx - a.heightPx);
+}
+
 export function ModuleOwnershipInventory() {
   const [summary, setSummary] = useState<OwnershipInventorySummary>(() => ({
     totalElements: 0,
     rows: [],
   }));
+  const [heavySections, setHeavySections] = useState<readonly HeavySectionRow[]>([]);
 
   const refresh = useCallback(() => {
     const root = typeof document !== 'undefined' ? document.body : null;
     setSummary(summarizeDomOwnership(root));
+    setHeavySections(summarizeHeavySections(root));
   }, []);
 
   useEffect(() => {
@@ -160,6 +224,41 @@ export function ModuleOwnershipInventory() {
             })}
           </tbody>
         </table>
+      </div>
+
+      <div className="rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2.5 space-y-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h5 className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+            Heavy / Tall Sections ({heavySections.length})
+          </h5>
+          <span className="font-mono text-[10px] text-[var(--workspace-muted)]">
+            flags ≥ {HEAVY_SECTION_NODE_THRESHOLD} nodes or ≥ {HEAVY_SECTION_HEIGHT_THRESHOLD} px
+          </span>
+        </div>
+        {heavySections.length === 0 ? (
+          <p className="text-[11px] text-[var(--workspace-muted)]">
+            No heavy or tall sections detected on this screen.
+          </p>
+        ) : (
+          <ul className="divide-y divide-[var(--workspace-border)] text-[11px]">
+            {heavySections.map((section) => (
+              <li
+                key={`${section.ownerId}:${section.label}:${section.nodeCount}`}
+                className="flex flex-wrap items-center justify-between gap-2 py-1"
+              >
+                <span className="font-medium text-[var(--workspace-ink)]">
+                  {section.label}{' '}
+                  <span className="font-mono text-[10px] text-[var(--workspace-muted)]">
+                    ({section.ownerId})
+                  </span>
+                </span>
+                <span className="font-mono text-[10px] tabular-nums text-amber-700 dark:text-amber-300">
+                  {section.nodeCount} nodes · {section.heightPx} px
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

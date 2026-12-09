@@ -37,6 +37,8 @@ import { isModuleEnabled } from '@engine/primitives/appConfig';
 import {
   CONTENT_MODULE_IDS,
   FRAMEWORK_MODULE_IDS,
+  getEffectiveModuleStatus,
+  getSandboxModuleOverrides,
   HIDDEN_MODULE_IDS,
   isModulePanelOn,
   MODULE_MOUNTED_PANELS,
@@ -179,5 +181,19 @@ export function isRouteVisibleIn(config: IPedigreeAppConfiguration, routeId: str
  * @returns `true` when the screen may be opened
  */
 export function isAppRouteEnabled(routeId: string): boolean {
+  if (SHELL_ROUTE_IDS.includes(routeId)) return true;
+  if (Object.prototype.hasOwnProperty.call(MODULE_STATUS, routeId)) {
+    const overrides = getSandboxModuleOverrides();
+    const id = routeId as AppModuleId;
+    const owner = MODULE_OWNERS[id];
+    const effective = overrides[id];
+    const ownerEffective = owner !== undefined ? overrides[owner] : undefined;
+    if (effective !== undefined || ownerEffective !== undefined) {
+      if (owner !== undefined && (ownerEffective ?? getEffectiveModuleStatus(owner)) !== 'active') {
+        return false;
+      }
+      return (effective ?? getEffectiveModuleStatus(id)) === 'active';
+    }
+  }
   return isRouteVisibleIn(PEDIGREE_APP_CONFIG, routeId);
 }
