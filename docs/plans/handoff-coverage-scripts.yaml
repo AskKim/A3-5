@@ -1,0 +1,37 @@
+# Scripts coverage child of handoff-coverage-post-split (parent row C7).
+claimed_by: c38f980
+held_by: c38f980
+parent: handoff-coverage-post-split
+target_release: v0.1.0-alpha.4 or later
+goal: "Raise the measured coverage of the callable modules under scripts/lib, which stay in this repo after the V4 split and are read by the owner as gate verdicts. The scripts shard is 18.75/17.62/18.09/18.94 on 7,950 statements (75 files) against a 10/10/10/11 floor. This child covers only the three callable modules; the CLI entry points are recorded with a reason each and never imported. Framing run 2026-12-10 measured the three modules over src/domain/__tests__ with COVERAGE_AREA=scripts: extraction-packages 0.00/0.00/0.00 (15 dark), merge-integrity 74.09/53.42/61.36 (50 dark) and module-cycles 86.30/79.07/87.50 (10 dark). Every row measures with that same command before and after. Tests only: no production edit, no refactor, no floor or include-list change, and never add scripts/ to the global src include."
+
+status:
+  - [TODO] src/domain/__tests__/scriptsExtractionPackages.test.ts | scripts/lib/extraction-packages.ts, 0.00/0.00/0.00 (15 dark). Write the suite. Cover: packagesUnder on a temporary tree with a folder that holds source, a folder that holds only tests, a top-level module, the layer index and a type contract; a folder with source only in a nested `__tests__`. Assert the sorted package names. DONE WHEN: suite green, pair printed before and after with at least one risen, verify:fast green, pair pasted in, report dir deleted, landed.
+  - [TODO] src/domain/__tests__/mergeIntegrityAudit.test.ts | scripts/lib/merge-integrity.ts, 74.09/53.42/61.36 (50 dark). Extend. Cover: a marker file with a malformed record, a duplicate id across markers, a claimed commit that does not exist, and a clean workspace. Assert the verdict the owner reads. DONE WHEN: suite green, pair printed before and after with at least one risen, verify:fast green, pair pasted in, report dir deleted, landed.
+  - [TODO] src/domain/__tests__/modularLayerArchitecture.test.ts | scripts/lib/module-cycles.ts, 86.30/79.07/87.50 (10 dark). Extend. Cover: a two-file relative cycle, an alias cycle (`@engine` to `@app` and back), a type-only import that still counts, and a cycle-free tree that answers an empty list. Assert the reported cycle paths. DONE WHEN: suite green, pair printed before and after with at least one risen, verify:fast green, pair pasted in, report dir deleted, landed.
+
+cli_entry_points:
+  - "The other scripts/*.ts files are CLI entry points run by npm or CI. Do not refactor them, do not import them for side effects, and do not add a test that spawns them."
+  - "Gate runners (run-gates, audit-layers, pre-merge-check, merge-train, land, merge-hook-guard, plans-sync, plan-claim, plan-activity, plans-list, print-owner-queue): each reads git state and the network or writes the work order; a test would have to build a repository."
+  - "Verifiers (verify-agent-config, verify-agent-doc-links, verify-android, verify-a11y-keyboard, verify-a11y-targets, verify-browser-floor, verify-chunk-graph, verify-contract-changelog, verify-contrast, verify-decisions, verify-dual-audience, verify-facades, verify-hidden-builds, verify-hidden-omission, verify-human-register, verify-indexability, verify-inventory, verify-licence, verify-memory-budget and peers): each reads the working tree or spawns a browser, and its verdict is already a gate row in verify:gates."
+  - "Generators (knowledge-base, list-modules, changelog-modules, count-long-functions, regen-agent-config, relock-boot, buildIdentity, siteIdentity, agent-rules, audit-docs, chunk-cycle-rules, module-hidability, hidden-omission-plan, hidden-payload-manifest, browser-harness, click-through-browser, prerender, preview-restart, reflow-browser-sample, rehearse-engine-extraction): each writes a tracked file or drives a browser, so importing one from a suite would edit the repo during the test run."
+  - "scripts/lib/framework-paths.ts does not exist yet; its row waits for handoff-v4-package-shell-and-gate-split P5."
+
+backlog:
+  - scripts/lib/path-scoped-table.ts | 100.0/87.5/100 | 0
+  - scripts/lib/skip-table.ts | 95.8/92.9/100 | 1
+  - scripts/lib/workflow-names.ts | not measured in this framing run
+  - "When the last open row closes with this backlog left, write the successor child handoff-coverage-scripts-2 and name it here."
+
+constraints:
+  - "Tests only. No production behaviour change, refactor, rename or file move."
+  - "Never move the scripts floor and never add scripts/ to the global src include. No as any, @ts-ignore or @ts-expect-error."
+  - "Every new suite carries the AGPL SPDX header and lives under src/domain/__tests__ so the scripts shard run finds it."
+  - "Coverage is measured, not estimated: a row quotes only numbers it printed from its own run with COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ --coverage."
+  - "npm run knowledge:write after every test edit; npm run verify:fast per row; land only with npm run land."
+
+decisions: "The framing run measured the three callable modules over the whole src/domain/__tests__ tree with COVERAGE_AREA=scripts, which is the command the shard uses, so every pair in this child comes from that same selection. The CLI entry points are recorded by reason instead of being imported, because importing one would run its side effects inside a test."
+
+verified: "framing run only: src/domain/__tests__ is 155 files / 1,452 tests passing with COVERAGE_AREA=scripts; numbers per row above. No coverage floor claimed by this framing landing."
+
+next_action: "Row 1: touch the claim, write src/domain/__tests__/scriptsExtractionPackages.test.ts, record the pair, run npm run verify:fast and land."
