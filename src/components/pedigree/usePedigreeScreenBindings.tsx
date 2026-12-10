@@ -938,10 +938,26 @@ export function usePedigreeScreenBindings({
   }, [hasSubject, applyVisualZoomFrame, applyZoomCentered, commitZoomToReact]);
 
   const prevSubjectIdRef = useRef<string | null>(subject?.id ?? null);
+  const hasAutoFittedRef = useRef(false);
   useEffect(() => {
     const nextId = subject?.id ?? null;
-    if (prevSubjectIdRef.current !== nextId) {
-      prevSubjectIdRef.current = nextId;
+    const subjectChanged = prevSubjectIdRef.current !== nextId;
+    if (!nextId) {
+      prevSubjectIdRef.current = null;
+      hasAutoFittedRef.current = false;
+      return;
+    }
+    if (!subjectChanged && hasAutoFittedRef.current) return;
+    prevSubjectIdRef.current = nextId;
+
+    const viewport = viewportRef.current;
+    if (viewport && viewport.clientWidth > 0 && canvasDimsRef.current.width > 0) {
+      hasAutoFittedRef.current = true;
+      const availableWidth = Math.max(240, viewport.clientWidth - 24);
+      const fit = clampTreeZoom(Math.min(1, availableWidth / canvasDimsRef.current.width));
+      applyVisualZoomFrame(fit, 0, 0);
+      setZoom(Math.round(fit * 1000) / 1000);
+    } else if (subjectChanged) {
       applyVisualZoomFrame(1, 0, 0);
       setZoom(1);
     }

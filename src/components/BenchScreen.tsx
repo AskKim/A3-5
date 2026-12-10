@@ -301,7 +301,6 @@ export function BenchScreen({
     if (queue.length === 0) return;
     const clamped = Math.max(0, Math.min(queue.length - 1, nextIdx));
     setActiveAnimalId(queue[clamped].animal.id);
-    activeCardRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   };
 
   const handleSkipNext = () => {

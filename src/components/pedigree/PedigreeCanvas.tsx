@@ -259,6 +259,10 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
           </div>
         </div>
 
+        <div className="px-3 sm:px-4 py-1.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/35 text-[11px] text-[var(--workspace-muted)]">
+          Pinch to zoom or use +/- buttons · Drag inside chart to pan
+        </div>
+
         <div
           ref={viewportRef}
           tabIndex={0}
