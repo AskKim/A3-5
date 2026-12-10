@@ -21,7 +21,6 @@ Pedigree/
 │   ├── workflows/                         <-- Callers plus the local reusable-*.yml library (caller inputs: docs/WORKFLOW_DEPLOYMENT.md)
 │   │   ├── ai-studio-1-launch-dev-repo.yml
 │   │   ├── ai-studio-2-sync-back-pr.yml
-│   │   ├── ai-studio-2-sync-back-v2.yml
 │   │   ├── build-android-apk.yml
 │   │   ├── ci-reusable.yml
 │   │   ├── ci.yml                         <-- Full suite, all gates, builds (runs on push and pull_request)

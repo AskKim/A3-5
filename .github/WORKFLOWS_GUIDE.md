@@ -33,7 +33,7 @@ Where to add keys in GitHub's website (never paste tokens or passwords into code
 
 ---
 
-## Quick Overview of All 18 Workflows
+## Quick Overview of All 17 Workflows
 
 | Workflow Name (in GitHub Actions) | File | When It Runs | What It Does in Plain English |
 | --- | --- | --- | --- |
@@ -48,8 +48,7 @@ Where to add keys in GitHub's website (never paste tokens or passwords into code
 | **Promote Main to Pedigree** | `promote-to-pedigree.yml` | **Manual only** | Copies `source_repo` `main` → `target_repo` `main` (or `PROMOTE_TARGET_REPO`; blank pulls `source_repo` into this repo), previewing diffs (`dry_run: true`) and creating backup branches (`create_backups: true`) by default. |
 | **Push Main to Dev Repo** | `push-to-dev-repo.yml` | **Manual** or reusable (`workflow_call`) | Copies this repo's `main` to a Dev repo (auto-creating `<this-repo>-dev` if unassigned/missing; `dry_run: true` & `create_backup: true` defaults). |
 | **AI Studio (1/2) — Build & Push Lean Dev Repo** | `ai-studio-1-launch-dev-repo.yml` | **Manual only** | Strips tests/docs/wrappers (<1,000 files), verifies TypeScript + build, and pushes a slim copy for AI Studio (`dry_run: true` default). |
-| **AI Studio (2/2) — Sync Dev Repo Changes Back (PR)** | `ai-studio-2-sync-back-pr.yml` | **Manual only** | Pulls code edits from your AI Studio dev repo back into a Pull Request while keeping tests, docs, and wrappers safe. |
-| **AI Studio (2/2 v2) — Sync Dev Repo Changes Back (PR)** | `ai-studio-2-sync-back-v2.yml` | **Manual only** | The same sync-back PR, but the Pull Request branch starts from the original `main` snapshot commit for a true 3-way merge, so parallel `main` work is not overwritten. |
+| **AI Studio (2/2) — Sync Dev Repo Changes Back (PR)** | `ai-studio-2-sync-back-pr.yml` | **Manual only** | Pulls code edits from your AI Studio dev repo back into a Pull Request while keeping tests, docs, and wrappers safe. The `anchor` input picks the merge base: `snapshot` (default) starts the branch at the original `main` snapshot commit for a true 3-way merge, so parallel `main` work is not overwritten; `latest` starts it at the current `main` tip. |
 | **Repository Operations** | `repo-ops.yml` | Weekly (Sundays 02:00 UTC), or manual | Checks live site uptime (auto-detected Pages URL), doc links, build reproducibility, image sizes, expired artifacts, and security advisories. |
 | **CodeQL** | `codeql.yml` | Automatic on pushes & PRs, weekly (Mondays 05:00 UTC), or manual | Reads the workflow files, the React app and the Android wrapper for security problems and lists them on the **Security** tab. **Advanced setup needs Default setup to stay off** — the two cannot run together, and while Default is on every upload fails with `CodeQL analyses from advanced configurations cannot be processed when the default setup is enabled`. Keep **Settings → Code security → CodeQL analysis** on Advanced. |
 | **Security & Dependency Hygiene Audit** | `security-audit.yml` | Weekly (Mondays 06:00 UTC), dependency edits, or manual | Checks no keys/`.env` files were committed, verifies Android wrapper dependency policy, and runs `npm audit`. |
