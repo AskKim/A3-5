@@ -290,6 +290,35 @@ describe('PedigreeScreen zoom gestures', () => {
     await new Promise((resolve) => setTimeout(resolve, 200));
     expect(screen.getByRole('button', { name: '162%' })).toBeTruthy();
   });
+
+  it('uses touch-action: none, pans on 1-finger drag, and transitions to 2-finger pinch when a second finger lands', async () => {
+    renderPedigree();
+    const viewport = screen.getByRole('region', { name: new RegExp(`${kid.name} 3-generation`) });
+    expect(viewport.style.touchAction).toBe('none');
+
+    // 1-finger drag pans the viewport scroll offsets.
+    viewport.dispatchEvent(touchEvent('touchstart', [{ clientX: 200, clientY: 200 }]));
+    viewport.dispatchEvent(touchEvent('touchmove', [{ clientX: 140, clientY: 160 }]));
+    expect(viewport.scrollLeft).toBe(60);
+    expect(viewport.scrollTop).toBe(40);
+
+    // Second finger lands after the first finger already moved -> transitions into 2-finger pinch.
+    viewport.dispatchEvent(
+      touchEvent('touchstart', [
+        { clientX: 140, clientY: 160 },
+        { clientX: 240, clientY: 160 },
+      ])
+    );
+    viewport.dispatchEvent(
+      touchEvent('touchmove', [
+        { clientX: 140, clientY: 160 },
+        { clientX: 290, clientY: 160 },
+      ])
+    );
+    viewport.dispatchEvent(touchEvent('touchend', [{ clientX: 290, clientY: 160 }]));
+
+    await waitFor(() => expect(screen.getByRole('button', { name: '150%' })).toBeTruthy());
+  });
 });
 
 describe('PedigreeScreen drill trail', () => {
