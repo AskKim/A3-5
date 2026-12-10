@@ -7,7 +7,7 @@ goal: "Raise the measured coverage of the callable modules under scripts/lib, wh
 
 status:
   - [DONE] src/domain/__tests__/scriptsExtractionPackages.test.ts | scripts/lib/extraction-packages.ts, 0.00/0.00/0.00 (15 dark). AFTER, same command and selection: 100.00/100.00/100.00/100.00. Three cases were written: the two aliased layers and the three trees; a real temp tree where a folder with source, a nested folder and a top-level module become packages while the barrel, a contract, a test file, an empty folder and a test-only folder do not, sorted; and one layer charted without reading the other, with a missing layer tree refused as ENOENT.
-  - [TODO] src/domain/__tests__/mergeIntegrityAudit.test.ts | scripts/lib/merge-integrity.ts, 74.09/53.42/61.36 (50 dark). Extend. Cover: a marker file with a malformed record, a duplicate id across markers, a claimed commit that does not exist, and a clean workspace. Assert the verdict the owner reads. DONE WHEN: suite green, pair printed before and after with at least one risen, verify:fast green, pair pasted in, report dir deleted, landed.
+  - [DONE] src/domain/__tests__/mergeIntegrityAudit.test.ts | scripts/lib/merge-integrity.ts, 74.09/53.41/61.36 (50 dark). AFTER, same suite: 89.63/65.21/84.09. Five cases were added: a restored path that went missing again is named alone, a configured cutoff that is not a commit in the clone is refused, a stale allowedDrops entry is asked for removal, a generated path with no merge driver line is refused and then accepted once the line is restored, and every path under an ignored prefix is ignored.
   - [TODO] src/domain/__tests__/modularLayerArchitecture.test.ts | scripts/lib/module-cycles.ts, 86.30/79.07/87.50 (10 dark). Extend. Cover: a two-file relative cycle, an alias cycle (`@engine` to `@app` and back), a type-only import that still counts, and a cycle-free tree that answers an empty list. Assert the reported cycle paths. DONE WHEN: suite green, pair printed before and after with at least one risen, verify:fast green, pair pasted in, report dir deleted, landed.
 
 cli_entry_points:
@@ -34,4 +34,4 @@ decisions: "The framing run measured the three callable modules over the whole s
 
 verified: "framing run only: src/domain/__tests__ is 155 files / 1,452 tests passing with COVERAGE_AREA=scripts; numbers per row above. No coverage floor claimed by this framing landing."
 
-next_action: "Row 2: touch the claim, print merge-integrity.ts's dark lines, extend src/domain/__tests__/mergeIntegrityAudit.test.ts, record the pair, run npm run verify:fast and land."
+next_action: "Row 3: touch the claim, print module-cycles.ts's dark lines, extend src/domain/__tests__/modularLayerArchitecture.test.ts, record the pair, run npm run verify:fast and land."
