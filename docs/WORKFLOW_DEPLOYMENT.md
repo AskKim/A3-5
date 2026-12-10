@@ -1,6 +1,6 @@
 # Workflow Deployment
 
-Created: November 22, 2026 (10:15 PM CST) | Last Edited: November 30, 2026 (owner decisions through that date)
+Created: November 22, 2026 (10:15 PM CST) | Last Edited: December 10, 2026 (owner decisions through November 30, 2026, plus the dependency deferral list)
 
 Saved to `docs/WORKFLOW_DEPLOYMENT.md` on 2026-11-28 and updated the same day to the owner's rollout decisions. The authoritative source for these workflows is `.github/workflows/reusable-*.yml` in this repository. Both plan files that specified them (`plan-primary-workflows.md`, `plan-secondary-workflows.md`) were folded into this guide and deleted on 2026-11-28, once every workflow they listed had shipped; the per-workflow record below replaces them.
 
@@ -88,6 +88,8 @@ Twenty-three reusable workflows and two callers exist. Nine of the reusable file
 | `reusable-build-hygiene.yml` | Cache warm, bundle delta, expired artifacts (`RUNNER_TEMP`), branch pruning (`dry-run: true` default) |
 | `reusable-web-extras.yml` | Determinism (`RUNNER_TEMP`) and media sizes; Lighthouse and sitemap off |
 | `reusable-security-data.yml` | Secret scan, advisory audit, pinned `license-checker@25.0.1` check, JSON validation |
+
+**Dependency deferrals live in `.github/repo-health.json`.** The weekly digest in `reusable-repo-health.yml` reads that file: a package in `deferredMajor` prints as a held-back major bump, not a finding. An entry applies only while the package's newest major is above the `.nvmrc` major. When `.nvmrc` reaches that major, the digest says the entry is stale and asks for its removal, so no deferral is permanent. Add or remove a deferral in that one file, never in the workflow.
 
 ### Templates (shipped, deliberately unwired)
 
