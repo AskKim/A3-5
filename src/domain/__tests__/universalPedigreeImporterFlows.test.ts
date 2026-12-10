@@ -341,4 +341,25 @@ describe('merging the spreadsheet and Evans halves of one drop', () => {
     );
     expect(merged.schemaDiagnosticReport).toContain('Importer:');
   });
+
+  it('fills a blank field of an animal the same file already defined', () => {
+    const csv = [
+      'Name,Ear_Tag,Sex,Breed,Variety,DOB,Weight,Genotype',
+      'Ruby,RB-9,Doe,,,,,',
+      'Ruby Again,RB-9,Doe,New Zealand,Red,2023-02-02,4.5 lbs,aa Bb',
+    ].join('\n');
+
+    const preview = UniversalPedigreeImporter.parse([file('herd.csv', csv)], makeEmptySnapshot(), {
+      fallbackSpeciesName: 'Rabbit',
+    });
+
+    expect(preview.animals).toHaveLength(1);
+    const animal = preview.animals[0];
+    expect(animal.name).toBe('Ruby');
+    expect(animal.breed).toBe('New Zealand');
+    expect(animal.variety).toBe('Red');
+    expect(animal.birthDateIso).toContain('2023-02-02');
+    expect(animal.weightGrams).toBeGreaterThan(0);
+    expect(animal.genotypeRaw).not.toBe('');
+  });
 });
