@@ -26,7 +26,7 @@ branch is **not** the deploy path:
 
 | Location | Role |
 | --- | --- |
-| `AskKim/Pedigree` → `release` | **Live presentation**: `https://askkim.github.io/Pedigree/` (HTTP 200). Pages is served by branch, not by Actions. |
+| `AskKim/Pedigree` → `release` | **Live presentation**: `https://askkim.github.io/Pedigree/`. Pages source is **GitHub Actions** (`build_type: workflow`), and the publish run is made from this branch; the live build on 2026-12-09 came from `99766914` on 2026-11-29. |
 | `AskKim/Pedigree` → `main` | Original development trunk; AI Studio can only write here. |
 | Temporary working copy → any branch | Staging area for overhaul work that is merged into `AskKim/Pedigree` before a release. A working copy may have no Pages site configured, so `deploy-pages.yml` can fail there: that is a hosting setting, not a code defect. |
 | Personal/test branch (planned) | A second branch holding a copy for the owner's own setup and hands-on testing. |
@@ -38,10 +38,12 @@ Consequences for a sweep:
   repository **and branch** actually serve it.
 - A repository with no Pages site, or one whose Pages source is a branch, cannot be deployed by
   `actions/configure-pages` + `deploy-pages`. That is a configuration mismatch, not a code
-  bug: report which hosting source is in use and what would change it.
+  bug: report which hosting source is in use and what would change it. The home repo is not that
+  case: its Pages source is GitHub Actions, so the publish press in
+  [`HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`](../HOW_TO_UPDATE_RELEASE_FROM_MAIN.md) is required.
 - Compare the live branch with the working branch before claiming a fix is live: `release`
-  in `AskKim/Pedigree` was last updated 2026-11-24, so commits on `main` here are **not**
-  published.
+  in `AskKim/Pedigree` was last updated 2026-11-29 (live build `99766914`, app version
+  `0.1.0-alpha.2`), so commits on `main` — at `0.1.0-alpha.3` — are **not** published.
 - A planned personal/test branch inherits the workflow triggers of the branch it is cut
   from; say which workflows it will actually run, and that `deploy-pages.yml` and
   `build-android-apk.yml` are the ones worth excluding for a personal copy.

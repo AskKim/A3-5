@@ -301,7 +301,7 @@
       "phase": "B",
       "runners": ["antigravity", "freebuff"],
       "track": "release",
-      "instruction": "rollback anchors, forward-only site/tag/APK routes, hotfix and backport plan; owner rows HUM-12/13",
+      "instruction": "rollback anchors, forward-only site/tag/APK routes, hotfix and backport plan; owner row HUM-13",
       "description": "Rollback anchors and hotfix plan before publishing.",
       "report": "reports/release-recovery.md"
     },
