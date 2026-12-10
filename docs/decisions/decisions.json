@@ -1037,6 +1037,16 @@
       "level": "rule",
       "status": "active",
       "where": ".github/workflows/reusable-repo-health.yml"
+    },
+    {
+      "id": "2026-12-10-merge-hook-reloads-binding-rules",
+      "decidedOn": "2026-12-10",
+      "decision": "`scripts/post-git-merge.sh` reloads the binding rules with `npm run -s rules:load` as its last step, after `knowledge:write` and `regen:agent-config`, and `verify:agent-config` fails if that call is deleted from the hook.",
+      "why": "A merge that changed `AGENTS.md`, `GEMINI.md` or `prompts/master_system_prompt.md` left every session's rules receipt stale, so `verify:agent-config` went red on unrelated work until someone ran `rules:load` by hand. The hook runs on every merge, landing or manual, so it covers both paths; the last position matters because `regen:agent-config` rewrites `GEMINI.md` first.",
+      "level": "rule",
+      "status": "active",
+      "where": "scripts/post-git-merge.sh",
+      "gate": "verify:agent-config"
     }
   ]
 }
