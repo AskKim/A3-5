@@ -253,6 +253,126 @@ describe('SearchableParentPicker virtualization & constrained memory bounds', ()
     expect(matchText).toContain('Starlight Target');
   });
 
+  it('shows the selected parent with its archived and attention tags, and clears it', () => {
+    const candidates = makeCandidates(3);
+    candidates[0] = { ...candidates[0], archived: true, needsAttention: true };
+    const onChange = vi.fn();
+
+    reactHarness.beginRender();
+    const tree = SearchableParentPicker({
+      label: 'Sire',
+      value: 'cand-0',
+      candidates,
+      unknownLabel: 'Unknown Sire',
+      onChange,
+    });
+
+    const chip = JSON.stringify(
+      collectNodes(tree, (n) => typeof n.props.className === 'string' && n.props.className.includes('truncate'))
+    );
+    expect(chip).toContain('Buck 0');
+    expect(chip).toContain('Archived');
+    expect(chip).toContain('Needs Attention');
+
+    const clear = collectNodes(tree, (n) => n.props.children === 'Clear')[0];
+    (clear.props.onClick as () => void)();
+    expect(onChange).toHaveBeenCalledWith('');
+  });
+
+  it('drives the keyboard: escape closes, arrows move, enter selects', () => {
+    const candidates = makeCandidates(3);
+    const onChange = vi.fn();
+    const renderPicker = () => {
+      reactHarness.beginRender();
+      return SearchableParentPicker({
+        label: 'Dam',
+        value: '',
+        candidates,
+        onChange,
+      });
+    };
+    const key = (value: string) => ({
+      key: value,
+      preventDefault: vi.fn(),
+      stopPropagation: vi.fn(),
+    });
+
+    let tree = renderPicker();
+    let input = collectNodes(tree, (n) => n.props.role === 'combobox')[0];
+    (input.props.onFocus as () => void)();
+
+    tree = renderPicker();
+    input = collectNodes(tree, (n) => n.props.role === 'combobox')[0];
+    (input.props.onKeyDown as (e: unknown) => void)(key('ArrowDown'));
+
+    tree = renderPicker();
+    input = collectNodes(tree, (n) => n.props.role === 'combobox')[0];
+    expect(input.props['aria-activedescendant']).toBeDefined();
+
+    (input.props.onKeyDown as (e: unknown) => void)(key('Enter'));
+    expect(onChange).toHaveBeenCalledWith('cand-0');
+
+    tree = renderPicker();
+    input = collectNodes(tree, (n) => n.props.role === 'combobox')[0];
+    (input.props.onKeyDown as (e: unknown) => void)(key('ArrowDown'));
+    tree = renderPicker();
+    input = collectNodes(tree, (n) => n.props.role === 'combobox')[0];
+    (input.props.onKeyDown as (e: unknown) => void)(key('End'));
+    tree = renderPicker();
+    input = collectNodes(tree, (n) => n.props.role === 'combobox')[0];
+    (input.props.onKeyDown as (e: unknown) => void)(key('Enter'));
+    expect(onChange).toHaveBeenLastCalledWith('cand-2');
+
+    tree = renderPicker();
+    input = collectNodes(tree, (n) => n.props.role === 'combobox')[0];
+    (input.props.onFocus as () => void)();
+    tree = renderPicker();
+    input = collectNodes(tree, (n) => n.props.role === 'combobox')[0];
+    (input.props.onKeyDown as (e: unknown) => void)(key('Escape'));
+    tree = renderPicker();
+    input = collectNodes(tree, (n) => n.props.role === 'combobox')[0];
+    expect(input.props['aria-expanded']).toBe(false);
+  });
+
+  it('names an unlisted id, offers the unknown parent, and reports no matches', () => {
+    const candidates = makeCandidates(2);
+    const onChange = vi.fn();
+    const renderPicker = () => {
+      reactHarness.beginRender();
+      return SearchableParentPicker({
+        label: 'Sire',
+        value: 'gone-id',
+        candidates,
+        unknownLabel: 'Unknown Sire',
+        onChange,
+      });
+    };
+
+    let tree = renderPicker();
+    const chip = JSON.stringify(tree);
+    expect(chip).toContain('Unlisted ID: ');
+    expect(chip).toContain('gone-id');
+
+    let input = collectNodes(tree, (n) => n.props.role === 'combobox')[0];
+    (input.props.onChange as (e: unknown) => void)({ target: { value: 'zzz' } });
+
+    tree = renderPicker();
+    const noMatch = JSON.stringify(tree);
+    expect(noMatch).toContain('No matching ');
+    expect(noMatch).toContain(' found for');
+
+    input = collectNodes(tree, (n) => n.props.role === 'combobox')[0];
+    (input.props.onChange as (e: unknown) => void)({ target: { value: '' } });
+    tree = renderPicker();
+
+    const unknownOption = collectNodes(
+      tree,
+      (n) => n.props.role === 'option' && n.props.children !== undefined && JSON.stringify(n).includes('Unknown Sire')
+    )[0];
+    (unknownOption.props.onClick as () => void)();
+    expect(onChange).toHaveBeenCalledWith('');
+  });
+
   it('bounds HerdScreen virtual windows tightly on constrained vs standard devices', () => {
     const constrained = computeVirtualWindow({
       itemCount: 2200,
