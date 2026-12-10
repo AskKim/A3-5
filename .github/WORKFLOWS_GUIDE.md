@@ -33,13 +33,13 @@ Where to add keys in GitHub's website (never paste tokens or passwords into code
 
 ---
 
-## Quick Overview of All 18 Workflows
+## Quick Overview of All 19 Workflows
 
 | Workflow Name (in GitHub Actions) | File | When It Runs | What It Does in Plain English |
 | --- | --- | --- | --- |
 | **CI** | `ci.yml` | Automatic on pushes (`main`/feature branches) & PRs | Runs every unit test, coverage floor, all repo gates, root + subpath builds, and mobile reflow checks. |
 | **CI (Reusable Trial)** | `ci-reusable.yml` | PRs to `main`, or manual | Modular trial pipeline checking changed areas, bundle gzip budget, AGPL license, workflow lint, and round-trip tests. |
-| **Merge Train (`queue-* -> main`)** | `land-queue.yml` | Automatic on `queue-*` push, 5-min poll, or manual | Safely merges `npm run land` branches onto `main` one by one and checks every gate (parks broken ones on `failed-*`). Skips polls cleanly if secrets aren't set. |
+| **Merge Train (`queue-* -> main`)** | `land-queue.yml` | Automatic on `queue-*` push, 30-min poll, or manual | Safely merges `npm run land` branches onto `main` one by one and checks every gate (parks broken ones on `failed-*`). Skips polls cleanly if secrets aren't set. |
 | **Repo Guardrails & Workflow Validation** | `guardrails.yml` | Automatic on pushes & PRs, or manual | Checks workflow syntax (`actionlint`), protected folders (`import/`, `export/`, `upload/`, `old/`), and React entrypoints. |
 | **Preflight CI** | `preflight.yml` | Automatic on pushes & PRs, or manual | Validates the PreFlight checklists and release-readiness manifest. |
 | **Build Android APK** | `build-android-apk.yml` | Push/PR to `main`, or manual | Runs all gates + builds the Android `.apk` files (debug and release) wrapping the web app. |
@@ -51,6 +51,7 @@ Where to add keys in GitHub's website (never paste tokens or passwords into code
 | **AI Studio (2/2) — Sync Dev Repo Changes Back (PR)** | `ai-studio-2-sync-back-pr.yml` | **Manual only** | Pulls code edits from your AI Studio dev repo back into a Pull Request while keeping tests, docs, and wrappers safe. |
 | **AI Studio (2/2 v2) — Sync Dev Repo Changes Back (PR)** | `ai-studio-2-sync-back-v2.yml` | **Manual only** | The same sync-back PR, but the Pull Request branch starts from the original `main` snapshot commit for a true 3-way merge, so parallel `main` work is not overwritten. |
 | **Repository Operations** | `repo-ops.yml` | Weekly (Sundays 02:00 UTC), or manual | Checks live site uptime (auto-detected Pages URL), doc links, build reproducibility, image sizes, expired artifacts, and security advisories. |
+| **Cleanup Failed Queue Branches** | `cleanup-failed-branches.yml` | Weekly (Mondays 09:00 UTC) report-only, or manual | Lists `failed-*` Merge Train branches and keeps any that are new or hold unlanded commits. The weekly run never deletes; a manual run with `dry_run` unchecked deletes only branches whose commits already sit on `main`. |
 | **CodeQL** | `codeql.yml` | Automatic on pushes & PRs, weekly (Mondays 05:00 UTC), or manual | Reads the workflow files, the React app and the Android wrapper for security problems and lists them on the **Security** tab. **Advanced setup needs Default setup to stay off** — the two cannot run together, and while Default is on every upload fails with `CodeQL analyses from advanced configurations cannot be processed when the default setup is enabled`. Keep **Settings → Code security → CodeQL analysis** on Advanced. |
 | **Security & Dependency Hygiene Audit** | `security-audit.yml` | Weekly (Mondays 06:00 UTC), dependency edits, or manual | Checks no keys/`.env` files were committed, verifies Android wrapper dependency policy, and runs `npm audit`. |
 | **Export Codebase to Markdown** | `export_repo_to_md.yml` | **Manual only** | Splits code & docs into `<= 100 KB` Markdown parts and saves two flat ZIPs in Artifacts (commits via PR only if you check `commit_to_repo`). |
