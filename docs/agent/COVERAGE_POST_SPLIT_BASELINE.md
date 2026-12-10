@@ -287,6 +287,41 @@ worker client's 60-second idle terminate needs a fake clock around a live worker
 `src/storage` (ten files, 29 to 27 dark) is the backlog of the successor child
 `handoff-coverage-storage-2`.
 
+## The domain child, closed 2026-12-10
+
+`handoff-coverage-domain` (parent row C5) closed all eight of its ordered rows and was then deleted,
+as the plan lifecycle requires. Each pair was printed by the row's own suite run with
+`--coverage.include=<file>`. Rows 1 and 2 were measured over the whole `src/domain/__tests__` tree,
+where the file's suite already lived. The other rows pin a smaller, named selection because no suite
+imported the file directly before the row: conflictResolver over `reportsPhase1`, backupArchive over
+its three suites, models/helpers over `modelsDateParsing` plus `modelsNormalizers`, pedigreeAnalytics,
+economicsLedger and herdBossRunState over their own suites. The two figures in a pair always come
+from the same selection, so a pair compares with itself.
+
+| File | Before (st/branch/fn/lines) | After (st/branch/fn/lines) |
+| --- | --- | --- |
+| `src/domain/importers/pedigreeImportCore.ts` | 75.44 / 51.47 / 81.08 / 82.97 | 86.22 / 68.70 / 81.08 / 93.97 |
+| `src/domain/speciesMigration.ts` | 70.27 / 50.16 / 61.22 / 71.23 | 83.28 / 67.75 / 85.71 / 85.28 |
+| `src/domain/importers/conflictResolver.ts` | 28.48 / 36.30 / 29.41 / 30.13 | 64.53 / 58.21 / 70.58 / 68.49 |
+| `src/domain/backupArchive.ts` | 89.10 / 76.98 / 70.37 / 89.49 | 94.23 / 76.98 / 100.00 / 94.97 |
+| `src/domain/models/helpers.ts` | 16.82 / 11.18 / 9.70 / 15.40 | 50.23 / 46.79 / 34.95 / 50.81 |
+| `src/domain/pedigreeAnalytics.ts` | 86.35 / 73.10 / 94.28 / 88.70 | 92.38 / 78.99 / 100.00 / 94.63 |
+| `src/domain/economicsLedger.ts` | 82.21 / 53.97 / 86.04 / 89.52 | 88.92 / 63.22 / 90.69 / 94.93 |
+| `src/domain/importers/herdBossRunState.ts` | 45.59 / 20.37 / 38.46 / 49.70 | 60.10 / 38.88 / 53.84 / 64.67 |
+
+Rows 1, 2, 4, 6 and 7 extend a suite that already owned the file. Rows 3 and 5 add a focused suite
+because nothing imported the module directly before, and row 8 drives the run-state closures through
+`prepareHerdBossImport` directly. No existing assertion was weakened, skipped or deleted, and no
+threshold, exclude or include list moved.
+
+Dark paths that stay, with the reason: the depth-cap branch of the lineage walk in
+`pedigreeAnalytics` is unreachable with an honest caller, because the contribution analyser ignores a
+`maxDepth` below its own start depth; the image-resolution fallbacks in `herdBossRunState` need a ZIP
+whose photo paths collide across animals, which the CSV import path never builds; and the remaining
+dark lines in `economicsLedger` are the youth-project branch tails and per-record profit-margin
+fallbacks. The rest of `src/domain` (eighteen files, up to 79 dark) is the backlog of the successor
+child `handoff-coverage-domain-2`.
+
 ### How to re-measure
 
 ```bash
