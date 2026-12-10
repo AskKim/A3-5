@@ -19,8 +19,9 @@
 import { useEffect } from 'react';
 import { resolveDeepLinkableRouteName } from '../domain/deepLinkRoutes';
 import type { WorkspaceRoute } from './workspaceStore/workspaceRoutes';
+import { scopeStorageKey } from '../storage/storageNamespace';
 
-export const LAST_ROUTE_STORAGE_KEY = 'pedigree:lastRoute';
+export const LAST_ROUTE_STORAGE_KEY = scopeStorageKey('pedigree:lastRoute');
 
 type RouteStorage = Pick<Storage, 'getItem' | 'setItem'>;
 

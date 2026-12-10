@@ -1,0 +1,422 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: A compact barn-side modal to quickly add an animal from Bench without leaving the screen.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Quick Add Animal modal for `BenchScreen` (`src/components/bench/BenchQuickAddModal.tsx`).
+ * Selecting a Dam queries up to her 6 most recent litters/breedings, highlights any litter
+ * matching the entered birth date, and lets a single tap auto-fill Sire and Birth Date.
+ */
+
+import React, { useEffect, useId, useMemo, useState } from 'react';
+import { Check, Plus, Sparkles, X } from 'lucide-react';
+import type { AnimalSaveDraft } from '../../domain/animalConflicts';
+import {
+  formatReadableDate,
+  formatSexForSpecies,
+  getSpeciesIdentifierLabels,
+  getWeightInputMeta,
+  isSameSpecies,
+  parseWeightInputToGrams,
+  type Animal,
+  type BiologicalSex,
+  type BreedingRecord,
+  type CageLocation,
+  type SpeciesProfile,
+  type WeightUnit,
+} from '../../domain/models';
+import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+
+interface BenchQuickAddModalProps {
+  open: boolean;
+  onClose: () => void;
+  speciesProfile: SpeciesProfile;
+  animals: readonly Animal[];
+  breedings: readonly BreedingRecord[];
+  cages: readonly CageLocation[];
+  weightUnit: WeightUnit;
+  onSaveAnimal: (draft: AnimalSaveDraft) => Promise<string | null>;
+  onCreated: (animalId: string) => void;
+}
+
+export function BenchQuickAddModal({
+  open,
+  onClose,
+  speciesProfile,
+  animals,
+  breedings,
+  cages,
+  weightUnit,
+  onSaveAnimal,
+  onCreated,
+}: BenchQuickAddModalProps) {
+  const baseId = useId();
+  const submitLock = useAsyncSubmitLock();
+
+  const [name, setName] = useState('');
+  const [tattoo, setTattoo] = useState('');
+  const [sex, setSex] = useState<BiologicalSex>('Female');
+  const [birthDateIso, setBirthDateIso] = useState('');
+  const [damId, setDamId] = useState('');
+  const [sireId, setSireId] = useState('');
+  const [selectedLitterId, setSelectedLitterId] = useState('');
+  const [weightInput, setWeightInput] = useState('');
+  const [cageLocation, setCageLocation] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+
+  useEffect(() => {
+    if (!open) return;
+    setName('');
+    setTattoo('');
+    setSex('Female');
+    setBirthDateIso('');
+    setDamId('');
+    setSireId('');
+    setSelectedLitterId('');
+    setWeightInput('');
+    setCageLocation('');
+    setErrorMessage('');
+  }, [open]);
+
+  const idLabels = useMemo(
+    () => getSpeciesIdentifierLabels(speciesProfile.name),
+    [speciesProfile.name]
+  );
+  const weightMeta = useMemo(() => getWeightInputMeta(weightUnit), [weightUnit]);
+
+  const speciesAnimals = useMemo(
+    () =>
+      animals
+        .filter((a) => !a.archived && !a.offloadedArchiveKey && isSameSpecies(a.species, speciesProfile.name))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [animals, speciesProfile.name]
+  );
+
+  const damCandidates = useMemo(
+    () => speciesAnimals.filter((a) => a.sex === 'Female'),
+    [speciesAnimals]
+  );
+  const sireCandidates = useMemo(
+    () => speciesAnimals.filter((a) => a.sex === 'Male'),
+    [speciesAnimals]
+  );
+
+  const recentDamLitters = useMemo(() => {
+    if (!damId) return [];
+    return breedings
+      .filter((b) => b.damId === damId && isSameSpecies(b.species, speciesProfile.name))
+      .sort((a, b) => {
+        const dateA = a.actualBirthDateIso || a.expectedDueDateIso || a.bredDateIso || '';
+        const dateB = b.actualBirthDateIso || b.expectedDueDateIso || b.bredDateIso || '';
+        return dateB.localeCompare(dateA);
+      })
+      .slice(0, 6);
+  }, [breedings, damId, speciesProfile.name]);
+
+  const animalNameById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const a of speciesAnimals) map.set(a.id, a.name);
+    return map;
+  }, [speciesAnimals]);
+
+  if (!open) return null;
+
+  const parsedWeightGrams = parseWeightInputToGrams(weightInput, weightUnit);
+
+  const handleSelectLitter = (litter: BreedingRecord) => {
+    setSelectedLitterId(litter.id);
+    if (litter.sireId) setSireId(litter.sireId);
+    const litterDate = litter.actualBirthDateIso || litter.expectedDueDateIso;
+    if (litterDate) setBirthDateIso(litterDate);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanName = name.trim();
+    const cleanTattoo = tattoo.trim();
+    if (!cleanName && !cleanTattoo) {
+      setErrorMessage('Enter a name or ID/tattoo.');
+      return;
+    }
+    setErrorMessage('');
+
+    const draft: AnimalSaveDraft = {
+      species: speciesProfile.name,
+      name: cleanName || cleanTattoo,
+      tattoo: cleanTattoo,
+      breed: '',
+      variety: '',
+      sex,
+      status: 'Active',
+      birthDateIso: birthDateIso.trim(),
+      weightGrams: parsedWeightGrams > 0 ? parsedWeightGrams : 0,
+      genotype: [],
+      genotypeRaw: '',
+      registrationNumber: '',
+      grandChampionNumber: '',
+      legsCount: 0,
+      cageLocation: cageLocation.trim(),
+      breederName: '',
+      ownerName: '',
+      sireId,
+      damId,
+      notes: '',
+    };
+
+    const result = await submitLock.runLocked(() => onSaveAnimal(draft));
+    if (result.skipped) return;
+    if (!result.value) {
+      setErrorMessage('Could not save animal. Please try again.');
+      return;
+    }
+    onCreated(result.value);
+    onClose();
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center keyboard-overlay-pad"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={`${baseId}-title`}
+    >
+      <div className="w-full max-w-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl shadow-xl overflow-hidden flex flex-col keyboard-sheet-cap-88">
+        <div className="px-4 py-3 border-b border-[var(--workspace-border)] flex items-center justify-between gap-2">
+          <h2 id={`${baseId}-title`} className="font-display text-lg font-semibold flex items-center gap-2">
+            <Plus className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+            <span>Quick Add {speciesProfile.name}</span>
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close quick add animal"
+            className="min-h-[44px] min-w-[44px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+          >
+            <X className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <form onSubmit={(e) => void handleSubmit(e)} className="p-4 space-y-3.5 overflow-y-auto">
+          {errorMessage && (
+            <div
+              role="alert"
+              className="px-3 py-2 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-terracotta)]"
+            >
+              {errorMessage}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor={`${baseId}-name`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
+                Name
+              </label>
+              <input
+                id={`${baseId}-name`}
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Clover"
+                className="w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+              />
+            </div>
+
+            <div>
+              <label htmlFor={`${baseId}-tattoo`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
+                {idLabels.shortLabel}
+              </label>
+              <input
+                id={`${baseId}-tattoo`}
+                type="text"
+                value={tattoo}
+                onChange={(e) => setTattoo(e.target.value)}
+                placeholder={idLabels.placeholder}
+                className="w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor={`${baseId}-sex`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
+                Sex
+              </label>
+              <select
+                id={`${baseId}-sex`}
+                value={sex}
+                onChange={(e) => setSex(e.target.value as BiologicalSex)}
+                className="w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+              >
+                <option value="Female">{formatSexForSpecies('Female', speciesProfile)}</option>
+                <option value="Male">{formatSexForSpecies('Male', speciesProfile)}</option>
+                <option value="Unknown">{formatSexForSpecies('Unknown', speciesProfile)}</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor={`${baseId}-dob`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
+                Birth Date
+              </label>
+              <input
+                id={`${baseId}-dob`}
+                type="date"
+                value={birthDateIso}
+                onChange={(e) => setBirthDateIso(e.target.value)}
+                className="w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor={`${baseId}-dam`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
+                Dam (Mother)
+              </label>
+              <select
+                id={`${baseId}-dam`}
+                value={damId}
+                onChange={(e) => {
+                  setDamId(e.target.value);
+                  setSelectedLitterId('');
+                }}
+                className="w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+              >
+                <option value="">Unknown / Unset</option>
+                {damCandidates.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name} {d.tattoo ? `(${d.tattoo})` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor={`${baseId}-sire`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
+                Sire (Father)
+              </label>
+              <select
+                id={`${baseId}-sire`}
+                value={sireId}
+                onChange={(e) => setSireId(e.target.value)}
+                className="w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+              >
+                <option value="">Unknown / Unset</option>
+                {sireCandidates.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} {s.tattoo ? `(${s.tattoo})` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {damId && recentDamLitters.length > 0 && (
+            <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-3 space-y-2">
+              <div className="text-xs font-semibold flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+                <span>Recent Litters for Dam (tap to link Sire &amp; Birth Date)</span>
+              </div>
+              <div className="space-y-1.5">
+                {recentDamLitters.map((litter) => {
+                  const litterDate = litter.actualBirthDateIso || litter.expectedDueDateIso;
+                  const matchesBirthDate = Boolean(birthDateIso && litterDate && litterDate === birthDateIso);
+                  const isPicked = selectedLitterId === litter.id;
+                  const sireLabel =
+                    animalNameById.get(litter.sireId) || litter.sireName || 'Unknown Sire';
+                  const bornCount = (litter.liveCount || 0) + (litter.stillbornCount || 0);
+                  return (
+                    <button
+                      key={litter.id}
+                      type="button"
+                      onClick={() => handleSelectLitter(litter)}
+                      className={`w-full min-h-[44px] px-3 py-2 rounded-lg border text-left text-xs flex flex-wrap items-center justify-between gap-2 transition-colors ${
+                        isPicked
+                          ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] font-semibold'
+                          : matchesBirthDate
+                            ? 'bg-[var(--workspace-sage-tint)]/55 border-[var(--workspace-sage)]/60'
+                            : 'bg-[var(--workspace-surface)] border-[var(--workspace-border)] hover:border-[var(--workspace-sage)]'
+                      }`}
+                    >
+                      <span className="truncate">
+                        {litterDate ? formatReadableDate(litterDate) : `Bred ${formatReadableDate(litter.bredDateIso)}`}
+                        {' · '}Sire: {sireLabel}
+                        {bornCount > 0 ? ` · ${bornCount} born` : ''}
+                      </span>
+                      <span className="flex items-center gap-1 text-[11px] font-semibold text-[var(--workspace-sage)] shrink-0">
+                        {matchesBirthDate && <span>Matches date</span>}
+                        {isPicked && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor={`${baseId}-weight`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
+                Weight ({weightMeta.shortUnit})
+              </label>
+              <input
+                id={`${baseId}-weight`}
+                type="text"
+                inputMode={
+                  weightUnit === 'lbs' || weightUnit === 'lbs_oz' || weightUnit === 'lbs_oz_hash'
+                    ? 'text'
+                    : 'decimal'
+                }
+                value={weightInput}
+                onChange={(e) => setWeightInput(e.target.value)}
+                placeholder={weightUnit === 'lbs' ? `${weightMeta.placeholder} or 7#6` : weightMeta.placeholder}
+                className="w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
+              />
+            </div>
+
+            {cages.length > 0 && (
+              <div>
+                <label htmlFor={`${baseId}-cage`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
+                  Cage / Pen (optional)
+                </label>
+                <select
+                  id={`${baseId}-cage`}
+                  value={cageLocation}
+                  onChange={(e) => setCageLocation(e.target.value)}
+                  className="w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                >
+                  <option value="">Unassigned</option>
+                  {cages.map((c) => (
+                    <option key={c.id} value={c.label}>
+                      {c.section ? `${c.section} · ` : ''}
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[var(--workspace-border)]">
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-[48px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitLock.isSubmitting}
+              className="min-h-[48px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-45"
+            >
+              <Check className="w-4 h-4" aria-hidden="true" />
+              <span>{submitLock.isSubmitting ? 'Adding...' : 'Add & Open in Bench'}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

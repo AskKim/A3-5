@@ -15,6 +15,7 @@
 
 import {
   AlertTriangle,
+  Archive,
   ArrowLeft,
   Check,
   CheckCircle2,
@@ -22,8 +23,10 @@ import {
   ChevronRight,
   ClipboardCheck,
   ExternalLink,
+  GitFork,
   Loader2,
   MapPin,
+  Plus,
   RotateCcw,
   Scale,
   Scissors,
@@ -38,6 +41,7 @@ import {
   evaluateCageAssignmentCapacityWarning,
   evaluateSpeciesCagesOccupancy,
 } from '../domain/alerts';
+import type { AnimalSaveDraft } from '../domain/animalConflicts';
 import {
   BENCH_BCS_PRESETS,
   BENCH_SECTION_ALL,
@@ -57,6 +61,7 @@ import {
   formatWeightInputValue,
   getSpeciesIdentifierLabels,
   getWeightInputMeta,
+  isSameSpecies,
   parseWeightInputToGrams,
   resolveSpeciesWeightUnit,
   todayDateIso,
@@ -64,6 +69,7 @@ import {
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
+import { BenchQuickAddModal } from './bench/BenchQuickAddModal';
 
 interface BenchScreenProps {
   activeData: ActiveSpeciesData;
@@ -72,6 +78,9 @@ interface BenchScreenProps {
     draft: BenchBatchEntryDraft
   ) => Promise<{ ok: boolean; animalId: string; summary: string[] }>;
   onOpenAnimal: (animalId: string) => void;
+  onOpenPedigree?: (animalId: string) => void;
+  onQuickAddAnimal?: (draft: AnimalSaveDraft) => Promise<string | null>;
+  onArchiveAnimal?: (animalId: string) => Promise<void>;
   onBackToHub: () => void;
 }
 
@@ -88,9 +97,12 @@ export function BenchScreen({
   settings,
   onCommitEntry,
   onOpenAnimal,
+  onOpenPedigree,
+  onQuickAddAnimal,
+  onArchiveAnimal,
   onBackToHub,
 }: BenchScreenProps) {
-  const { speciesProfile, animals, cages, careLogs, primaryPhotoByAnimalId } = activeData;
+  const { speciesProfile, animals, breedings, cages, careLogs, primaryPhotoByAnimalId } = activeData;
   const baseId = useId();
   const weightInputRef = useRef<HTMLInputElement | null>(null);
   const submitLock = useAsyncSubmitLock({ postSettleCooldownMs: 200 });
@@ -130,6 +142,8 @@ export function BenchScreen({
   const [customCageMode, setCustomCageMode] = useState<boolean>(false);
   const [notesInput, setNotesInput] = useState<string>('');
   const [confirmOverCapacity, setConfirmOverCapacity] = useState<boolean>(false);
+  const [quickAddOpen, setQuickAddOpen] = useState<boolean>(false);
+  const activeCardRef = useRef<HTMLElement | null>(null);
 
   // Reset species-specific session filters when switching active species
   useSpeciesReset(speciesProfile.name, () => {
@@ -148,18 +162,20 @@ export function BenchScreen({
 
   const sortedCages = useMemo(
     () =>
-      [...cages].sort(
-        (a, b) =>
-          (a.section || '').localeCompare(b.section || '', undefined, {
-            numeric: true,
-            sensitivity: 'base',
-          }) ||
-          a.label.localeCompare(b.label, undefined, {
-            numeric: true,
-            sensitivity: 'base',
-          })
-      ),
-    [cages]
+      cages
+        .filter((c) => isSameSpecies(c.species, speciesProfile.name))
+        .sort(
+          (a, b) =>
+            (a.section || '').localeCompare(b.section || '', undefined, {
+              numeric: true,
+              sensitivity: 'base',
+            }) ||
+            a.label.localeCompare(b.label, undefined, {
+              numeric: true,
+              sensitivity: 'base',
+            })
+        ),
+    [cages, speciesProfile.name]
   );
 
   const cagesOccupancy = useMemo(
@@ -183,6 +199,27 @@ export function BenchScreen({
         },
       }),
     [animals, cages, careLogs, speciesProfile.name, sectionFilter, statusFilter, searchQuery]
+  );
+
+  const unassignedCount = useMemo(
+    () =>
+      buildBenchQueue({
+        animals,
+        cages,
+        careLogs,
+        options: {
+          speciesName: speciesProfile.name,
+          sectionFilter: BENCH_SECTION_UNASSIGNED,
+          statusFilter,
+          searchQuery: '',
+        },
+      }).length,
+    [animals, cages, careLogs, speciesProfile.name, statusFilter]
+  );
+
+  const hasCagesInUse = useMemo(
+    () => sortedCages.length > 0 || queue.some((row) => row.hasAssignedCage) || unassignedCount < queue.length,
+    [sortedCages.length, queue, unassignedCount]
   );
 
   const currentIndex = useMemo(() => {
@@ -402,6 +439,16 @@ export function BenchScreen({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {onQuickAddAnimal && (
+              <button
+                type="button"
+                onClick={() => setQuickAddOpen(true)}
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                <span>Quick Add Animal</span>
+              </button>
+            )}
             <label
               htmlFor={`${baseId}-entry-date`}
               className="text-[11px] text-[var(--workspace-muted)] font-medium"
@@ -434,30 +481,32 @@ export function BenchScreen({
 
         {/* Row / Section Filter Bar + Status + Search */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-          <div className="md:col-span-4">
-            <label
-              htmlFor={`${baseId}-section-filter`}
-              className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
-            >
-              Row / Section
-            </label>
-            <select
-              id={`${baseId}-section-filter`}
-              value={sectionFilter}
-              onChange={(e) => setSectionFilter(e.target.value)}
-              className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
-            >
-              <option value={BENCH_SECTION_ALL}>All Rows &amp; Cages</option>
-              {sections.map((sec) => (
-                <option key={sec} value={sec}>
-                  Row / Section: {sec}
-                </option>
-              ))}
-              <option value={BENCH_SECTION_UNASSIGNED}>Unassigned Animals Only</option>
-            </select>
-          </div>
+          {hasCagesInUse && (
+            <div className="md:col-span-4">
+              <label
+                htmlFor={`${baseId}-section-filter`}
+                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+              >
+                Row / Section
+              </label>
+              <select
+                id={`${baseId}-section-filter`}
+                value={sectionFilter}
+                onChange={(e) => setSectionFilter(e.target.value)}
+                className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
+              >
+                <option value={BENCH_SECTION_ALL}>All Rows &amp; Cages</option>
+                {sections.map((sec) => (
+                  <option key={sec} value={sec}>
+                    Row / Section: {sec}
+                  </option>
+                ))}
+                <option value={BENCH_SECTION_UNASSIGNED}>Unassigned Animals Only</option>
+              </select>
+            </div>
+          )}
 
-          <div className="md:col-span-3">
+          <div className={hasCagesInUse ? 'md:col-span-3' : 'md:col-span-5'}>
             <label
               htmlFor={`${baseId}-status-filter`}
               className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
@@ -476,7 +525,7 @@ export function BenchScreen({
             </select>
           </div>
 
-          <div className="md:col-span-5">
+          <div className={hasCagesInUse ? 'md:col-span-5' : 'md:col-span-7'}>
             <label
               htmlFor={`${baseId}-search`}
               className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
@@ -493,7 +542,11 @@ export function BenchScreen({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={`Filter by cage, name, or ${idLabels.shortLabel.toLowerCase()}...`}
+                placeholder={
+                  hasCagesInUse
+                    ? `Filter by cage, name, or ${idLabels.shortLabel.toLowerCase()}...`
+                    : `Filter by name or ${idLabels.shortLabel.toLowerCase()}...`
+                }
                 className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               />
             </div>
@@ -521,6 +574,24 @@ export function BenchScreen({
                 </button>
               );
             })}
+            {hasCagesInUse && unassignedCount > 0 && (
+              <button
+                type="button"
+                aria-pressed={sectionFilter === BENCH_SECTION_UNASSIGNED}
+                onClick={() =>
+                  setSectionFilter((prev) =>
+                    prev === BENCH_SECTION_UNASSIGNED ? BENCH_SECTION_ALL : BENCH_SECTION_UNASSIGNED
+                  )
+                }
+                className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                  sectionFilter === BENCH_SECTION_UNASSIGNED
+                    ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                    : 'bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                }`}
+              >
+                Unassigned ({unassignedCount})
+              </button>
+            )}
           </div>
 
           <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
@@ -530,7 +601,11 @@ export function BenchScreen({
               onChange={(e) => setAutoAdvance(e.target.checked)}
               className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
             />
-            <span>Auto-advance to next unlogged cage</span>
+            <span>
+              {hasCagesInUse
+                ? 'Auto-advance to next unlogged cage'
+                : 'Auto-advance to next unlogged animal'}
+            </span>
           </label>
         </div>
 
@@ -622,7 +697,10 @@ export function BenchScreen({
         </section>
       ) : (
         /* Active Cage-Side Bench Card */
-        <section className="bg-[var(--workspace-surface)] border-2 border-[var(--workspace-sage)]/70 rounded-2xl p-4 sm:p-6 space-y-5 shadow-sm">
+        <section
+          ref={activeCardRef}
+          className="bg-[var(--workspace-surface)] border-2 border-[var(--workspace-sage)]/70 rounded-2xl p-4 sm:p-6 space-y-5 shadow-sm"
+        >
           {/* Active Animal Identity Banner */}
           <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[var(--workspace-border)]">
             <div className="flex items-start gap-3 min-w-0">
@@ -640,12 +718,16 @@ export function BenchScreen({
 
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-xs font-mono font-bold text-[var(--workspace-sage)]">
-                    {activeRow.hasAssignedCage ? activeRow.cageLabel : 'Unassigned Cage'}
-                  </span>
-                  <span className="text-[11px] text-[var(--workspace-muted)] font-medium">
-                    {activeRow.sectionLabel}
-                  </span>
+                  {(activeRow.hasAssignedCage || hasCagesInUse) && (
+                    <>
+                      <span className="px-2.5 py-0.5 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-xs font-mono font-bold text-[var(--workspace-sage)]">
+                        {activeRow.hasAssignedCage ? activeRow.cageLabel : 'Unassigned Cage'}
+                      </span>
+                      <span className="text-[11px] text-[var(--workspace-muted)] font-medium">
+                        {activeRow.sectionLabel}
+                      </span>
+                    </>
+                  )}
                   <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums">
                     #{currentIndex + 1} of {queue.length}
                   </span>
@@ -689,11 +771,43 @@ export function BenchScreen({
               <button
                 type="button"
                 onClick={() => onOpenAnimal(activeAnimal.id)}
-                className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <span>Open Profile</span>
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
+              {onOpenPedigree && (
+                <button
+                  type="button"
+                  onClick={() => onOpenPedigree(activeAnimal.id)}
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+                >
+                  <GitFork className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Pedigree / Print</span>
+                </button>
+              )}
+              {onArchiveAnimal && (
+                <button
+                  type="button"
+                  disabled={submitLock.isSubmitting}
+                  onClick={() => {
+                    void submitLock.runLocked(async () => {
+                      await onArchiveAnimal(activeAnimal.id);
+                      if (queue.length > 1) {
+                        const nextIdx = (currentIndex + 1) % queue.length;
+                        const nextRow = queue[nextIdx];
+                        if (nextRow && nextRow.animal.id !== activeAnimal.id) {
+                          setActiveAnimalId(nextRow.animal.id);
+                        }
+                      }
+                    });
+                  }}
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-40"
+                >
+                  <Archive className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Archive</span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -731,10 +845,16 @@ export function BenchScreen({
                       ref={weightInputRef}
                       id={`${baseId}-weight`}
                       type="text"
-                      inputMode="decimal"
+                      inputMode={
+                        weightUnit === 'lbs' || weightUnit === 'lbs_oz' || weightUnit === 'lbs_oz_hash'
+                          ? 'text'
+                          : 'decimal'
+                      }
                       value={weightInput}
                       onChange={(e) => setWeightInput(e.target.value)}
-                      placeholder={weightMeta.placeholder}
+                      placeholder={
+                        weightUnit === 'lbs' ? `${weightMeta.placeholder} or 7#6` : weightMeta.placeholder
+                      }
                       className="flex-1 min-w-0 min-h-[46px] px-3.5 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-base font-mono font-semibold"
                     />
                     {activeAnimal.weightGrams > 0 && (
@@ -785,7 +905,7 @@ export function BenchScreen({
                             setCustomBcsInput('');
                             setSelectedBcs((prev) => (prev === score ? null : score));
                           }}
-                          className={`min-h-[42px] rounded-xl text-xs font-mono font-bold transition-colors ${
+                          className={`min-h-[48px] rounded-xl text-sm font-mono font-bold transition-colors ${
                             active
                               ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                               : 'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)]'
@@ -963,9 +1083,9 @@ export function BenchScreen({
             <div>
               <label
                 htmlFor={`${baseId}-notes`}
-                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1.5"
               >
-                Quick Bench Note (optional — attaches to logged entries or saves as a Journal Note)
+                Quick Bench Note (optional — saves to this animal&apos;s Care Log)
               </label>
               <input
                 id={`${baseId}-notes`}
@@ -973,18 +1093,18 @@ export function BenchScreen({
                 value={notesInput}
                 onChange={(e) => setNotesInput(e.target.value)}
                 placeholder="e.g. Slight molt on rump, trimmed dewclaws, clean hocks..."
-                className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               />
             </div>
 
             {/* Tap-Friendly Sequential Action Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-[var(--workspace-border)]">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--workspace-border)]">
+              <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   disabled={queue.length <= 1 || submitLock.isSubmitting}
                   onClick={handleStepPrev}
-                  className="min-h-[46px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
+                  className="min-h-[48px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
                 >
                   <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                   <span>Prev</span>
@@ -993,20 +1113,20 @@ export function BenchScreen({
                   type="button"
                   disabled={queue.length <= 1 || submitLock.isSubmitting}
                   onClick={handleSkipNext}
-                  className="min-h-[46px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
+                  className="min-h-[48px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
                 >
                   <span>Skip</span>
                   <SkipForward className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
                 {autoAdvance && queue.length > 1 && (
                   <button
                     type="button"
                     disabled={!hasDraftChanges || needsCapacityConfirm || submitLock.isSubmitting}
                     onClick={() => void handleCommit(false)}
-                    className="min-h-[46px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-40"
+                    className="min-h-[48px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-40"
                   >
                     Save &amp; Stay
                   </button>
@@ -1016,7 +1136,7 @@ export function BenchScreen({
                   type="submit"
                   disabled={!hasDraftChanges || needsCapacityConfirm || submitLock.isSubmitting}
                   aria-busy={submitLock.isSubmitting}
-                  className="min-h-[48px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-45"
+                  className="w-full sm:w-auto min-h-[52px] px-6 py-3 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-45"
                 >
                   {submitLock.isSubmitting ? (
                     <>
@@ -1027,7 +1147,11 @@ export function BenchScreen({
                     <>
                       <Check className="w-4 h-4" aria-hidden="true" />
                       <span>
-                        {autoAdvance && queue.length > 1 ? 'Save & Next Cage' : 'Save Entry'}
+                        {autoAdvance && queue.length > 1
+                          ? hasCagesInUse
+                            ? 'Save & Next Cage'
+                            : 'Save & Next Animal'
+                          : 'Save Entry'}
                       </span>
                       {autoAdvance && queue.length > 1 && (
                         <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -1046,10 +1170,10 @@ export function BenchScreen({
         <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-base font-semibold">
-              Cage Walkthrough Queue ({queue.length})
+              {hasCagesInUse ? 'Cage Walkthrough Queue' : 'Animal Walkthrough Queue'} ({queue.length})
             </h2>
             <span className="text-[11px] text-[var(--workspace-muted)]">
-              Tap any row to jump directly to that cage
+              Tap a row to load above · Tap Open Profile to view saved logs
             </span>
           </div>
 
@@ -1064,7 +1188,7 @@ export function BenchScreen({
                   type="button"
                   onClick={() => handleSelectIndex(idx)}
                   aria-current={isSelected ? 'true' : undefined}
-                  className={`w-full text-left px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 transition-colors ${
+                  className={`w-full min-h-[56px] text-left px-3.5 py-3 flex flex-wrap items-center justify-between gap-2 transition-colors ${
                     isSelected
                       ? 'bg-[var(--workspace-sage-tint)] border-l-4 border-l-[var(--workspace-sage)]'
                       : 'hover:bg-[var(--workspace-subtle)]'
@@ -1083,9 +1207,11 @@ export function BenchScreen({
 
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-mono text-xs font-bold text-[var(--workspace-sage)]">
-                          {row.hasAssignedCage ? row.cageLabel : 'Unassigned'}
-                        </span>
+                        {(row.hasAssignedCage || hasCagesInUse) && (
+                          <span className="font-mono text-xs font-bold text-[var(--workspace-sage)]">
+                            {row.hasAssignedCage ? row.cageLabel : 'Unassigned'}
+                          </span>
+                        )}
                         <span className="text-xs font-semibold truncate">{row.animal.name}</span>
                         {row.animal.tattoo && (
                           <span className="text-[11px] font-mono text-[var(--workspace-muted)]">
@@ -1094,7 +1220,8 @@ export function BenchScreen({
                         )}
                       </div>
                       <div className="text-[11px] text-[var(--workspace-muted)]">
-                        {row.sectionLabel} · {formatSexForSpecies(row.animal.sex, speciesProfile)} ·{' '}
+                        {hasCagesInUse ? `${row.sectionLabel} · ` : ''}
+                        {formatSexForSpecies(row.animal.sex, speciesProfile)} ·{' '}
                         {formatWeight(row.animal.weightGrams, weightUnit)}
                         {row.latestBcs > 0 ? ` · BCS ${row.latestBcs}` : ''}
                       </div>
@@ -1102,6 +1229,11 @@ export function BenchScreen({
                   </div>
 
                   <div className="flex items-center gap-2 text-[11px]">
+                    {isSelected && (
+                      <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-sage)]/50 text-[var(--workspace-sage)] font-semibold">
+                        Current
+                      </span>
+                    )}
                     {isLogged ? (
                       <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[var(--workspace-sage)] font-semibold">
                         {sessionSummaries.join(' · ')}
@@ -1115,6 +1247,24 @@ export function BenchScreen({
             })}
           </div>
         </section>
+      )}
+      {onQuickAddAnimal && (
+        <BenchQuickAddModal
+          open={quickAddOpen}
+          onClose={() => setQuickAddOpen(false)}
+          speciesProfile={speciesProfile}
+          animals={animals}
+          breedings={breedings}
+          cages={sortedCages}
+          weightUnit={weightUnit}
+          onSaveAnimal={onQuickAddAnimal}
+          onCreated={(newId) => {
+            setSectionFilter(BENCH_SECTION_ALL);
+            setStatusFilter('housing');
+            setSearchQuery('');
+            setActiveAnimalId(newId);
+          }}
+        />
       )}
     </div>
   );

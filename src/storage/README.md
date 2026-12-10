@@ -60,6 +60,7 @@ evictable IndexedDB.
 | --- | --- |
 | `storageProtection.ts` | Persistent-storage requests, quota guardrails, rolling local backups, PWA install state. |
 | `storageProbes.ts` | Restricted-browser probes and the lifecycle resource registry (engine-delegated). |
+| `storageNamespace.ts` | BASE_URL storage key and OPFS namespace wrapper over `@engine/storage/storageNamespace` (keeps `/` and `/Pedigree/` unprefixed). |
 | `pwaUpdateManager.ts` | Manual service-worker update governor (`auto` / `notify` / `pinned`), uncached upgrade gate, single-reload handshake. |
 | `themeColorSync.ts` | Pins the `theme-color` meta to the app’s own light/dark choice by collapsing the pre-script `prefers-color-scheme` copies into one. |
 | `deviceCapabilityDetector.ts` | Hardware/feature signal collection and per-device dismissal state. |

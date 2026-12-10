@@ -120,24 +120,24 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 622 TypeScript/TSX/CSS files, 221,351 lines.
-- **Tests:** 509 test files, 128,880 lines, run by Vitest.
-- **Module split:** 622 non-test modules — 73 reusable framework modules (engine, features, reusable utils) and 549 content-specific modules.
+- **Source files:** 625 TypeScript/TSX/CSS files, 222,141 lines.
+- **Tests:** 511 test files, 129,004 lines, run by Vitest.
+- **Module split:** 625 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 551 content-specific modules.
 - **npm scripts:** 86 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 261 | 92,305 |
-| `src/domain/` | 136 | 63,476 |
-| `src/storage/` | 40 | 20,184 |
-| `src/hooks/` | 65 | 17,762 |
-| `src/engine/` | 39 | 12,188 |
-| `src/app/` | 42 | 5,482 |
+| `src/components/` | 262 | 92,956 |
+| `src/domain/` | 136 | 63,503 |
+| `src/storage/` | 41 | 20,227 |
+| `src/hooks/` | 65 | 17,764 |
+| `src/engine/` | 40 | 12,245 |
+| `src/app/` | 42 | 5,483 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,561 |
 | `src/native/` | 1 | 1,300 |
-| `src/index.css/` | 1 | 582 |
+| `src/index.css/` | 1 | 591 |
 | `src/sw.ts/` | 1 | 312 |
 | `src/main.tsx/` | 1 | 88 |
 
@@ -147,17 +147,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 39 | 6.3% |
+| Engine foundation (`src/engine/`) | 40 | 6.4% |
 | Non-content features (`src/features/`) | 22 | 3.5% |
 | Reusable utilities (`src/utils/`) | 12 | 1.9% |
-| Domain engines (`src/domain/`) | 136 | 21.9% |
-| App composition (`src/app/`) | 42 | 6.8% |
-| Storage adapters (`src/storage/`) | 40 | 6.4% |
+| Domain engines (`src/domain/`) | 136 | 21.8% |
+| App composition (`src/app/`) | 42 | 6.7% |
+| Storage adapters (`src/storage/`) | 41 | 6.6% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
-| State hooks (`src/hooks/`) | 65 | 10.5% |
-| UI screens (`src/components/`) | 261 | 42.0% |
+| State hooks (`src/hooks/`) | 65 | 10.4% |
+| UI screens (`src/components/`) | 262 | 41.9% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 622 | 100% |
+| **Total** | 625 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -227,7 +227,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `home` | All Species | no | shell | `src/components/routes/home.tsx` | 110 |
 | `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
 | `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 51 |
-| `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 35 |
+| `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 41 |
 | `breeding` | Breeding Lab | yes | active | `src/components/routes/breeding.tsx` | 44 |
 | `growth` | Growth & Survival Lab | no | active | `src/components/routes/growth.tsx` | 34 |
 | `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 34 |
@@ -1240,8 +1240,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 10 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.89.0` | 183 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 258 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.89.0` | 184 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 259 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 11 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
