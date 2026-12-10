@@ -44,7 +44,10 @@ export interface ReportContext {
   animalById: Map<string, Animal>;
   speciesBreedings: BreedingRecord[];
   speciesCareLogs: CareLog[];
+  /** This species' shows — empty when the `shows` module is hidden at generation time. */
   speciesShows: ShowEvent[];
+  /** `false` when `shows` is hidden: the body leaves out every show column and metric. */
+  showColumnsVisible: boolean;
   herdMap: Map<string, Animal>;
 }
 
@@ -58,6 +61,7 @@ export interface ReportBody {
 
 export interface ReportBodyHelpers {
   spShows: ReportContext['snapshot']['shows'];
+  showColumnsVisible: boolean;
   matchesFilter: (animal: Animal | undefined) => boolean;
   matchesBreedingFilter: (breeding: BreedingRecord) => boolean;
 }

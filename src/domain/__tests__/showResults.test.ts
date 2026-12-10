@@ -233,6 +233,7 @@ describe('showResults — structured placements, awards, GC progress & E-Leg vau
   });
 
   it('feeds show results into Evans .HTM, Shareable Card, Offline PDF, Binder, and Male/Female reports', () => {
+    // The report's show columns follow the `shows` module; this case asks for them.
     const sire = makeAnimal('sire-1', {
       name: 'Apollo',
       tattoo: 'AP1',
@@ -363,14 +364,14 @@ describe('showResults — structured placements, awards, GC progress & E-Leg vau
     expect(binderHtml).toContain(SAMPLE_PNG_DATA_URL);
 
     // 5. Male & Female Reports
-    const maleReport = generateSpeciesReport(snap, 'Rabbit', 'male-report');
+    const maleReport = generateSpeciesReport(snap, 'Rabbit', 'male-report', { showsModuleVisible: true });
     const apolloRow = maleReport.rows.find((r) => r.cells.name === 'Apollo');
     expect(apolloRow?.cells.showWins).toContain('BOB');
     expect(apolloRow?.cells.showPoints).toBe(22);
     expect(apolloRow?.cells.gcProgress).toBe('GC #G-901');
     expect(apolloRow?.highlightTone).toBe('success');
 
-    const femaleReport = generateSpeciesReport(snap, 'Rabbit', 'female-report');
+    const femaleReport = generateSpeciesReport(snap, 'Rabbit', 'female-report', { showsModuleVisible: true });
     const cloverRow = femaleReport.rows.find((r) => r.cells.name === 'Clover');
     expect(cloverRow?.cells.showWins).toContain('BOS');
     expect(cloverRow?.cells.showPoints).toBe(18);

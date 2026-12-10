@@ -76,7 +76,7 @@ const LEGACY_PLAN_FILES = readLegacyPlanFiles();
  * lowers both in the same change, and adding a name fails until the ceiling is deliberately raised
  * here. Without it, one change could add its own `handoff-` name to the list and pass.
  */
-const LEGACY_PLAN_FILE_LIMIT = 7;
+const LEGACY_PLAN_FILE_LIMIT = 6;
 const OPEN_STEP = /^\s*-\s*\[(?:WIP|TODO)\]/m;
 const CLAIMED_BY = /^claimed_by:[ \t]*([^\r\n]*?)[ \t]*$/m;
 const CLAIM_FILE = /^[^/]+\.json$/;

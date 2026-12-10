@@ -120,19 +120,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 630 TypeScript/TSX/CSS files, 223,340 lines.
-- **Tests:** 527 test files, 135,456 lines, run by Vitest.
+- **Source files:** 630 TypeScript/TSX/CSS files, 223,565 lines.
+- **Tests:** 527 test files, 135,574 lines, run by Vitest.
 - **Module split:** 630 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 556 content-specific modules.
 - **npm scripts:** 87 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 267 | 94,115 |
-| `src/domain/` | 136 | 63,503 |
+| `src/components/` | 267 | 94,122 |
+| `src/domain/` | 136 | 63,715 |
 | `src/storage/` | 41 | 20,227 |
 | `src/hooks/` | 65 | 17,768 |
 | `src/engine/` | 40 | 12,245 |
-| `src/app/` | 42 | 5,519 |
+| `src/app/` | 42 | 5,525 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,561 |
@@ -232,8 +232,8 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `growth` | Growth & Survival Lab | no | active | `src/components/routes/growth.tsx` | 34 |
 | `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 34 |
 | `tasks` | Tasks | no | active | `src/components/routes/tasks.tsx` | 40 |
-| `shows` | Shows & Events | no | hidden | `src/components/routes/shows.tsx` | 48 |
-| `calendar` | Calendar | no | hidden | `src/components/routes/calendar.tsx` | 46 |
+| `shows` | Shows & Events | no | active | `src/components/routes/shows.tsx` | 48 |
+| `calendar` | Calendar | no | active | `src/components/routes/calendar.tsx` | 46 |
 | `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 58 |
 | `feed` | Feed Ledger | no | hidden | `src/components/routes/feed.tsx` | 44 |
 | `economics` | Economics & 4-H Ledger | yes | hidden | `src/components/routes/economics.tsx` | 43 |

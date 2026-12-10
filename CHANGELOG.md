@@ -54,7 +54,4 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Printable binder export is not in this build (`binder-export` is switched off for now).
 - Shareable pedigree card & breeder showcase is not in this build (`pedigree-cards` is switched off for now).
 - Cage, hutch & pen cards is not in this build (`cage-cards` is switched off for now).
-- Shows, legs & exhibitor entries is not in this build (`shows` is switched off for now).
 - QR codes & scannable cards is not in this build (`qr-codes` is switched off for now).
-- E-Legs & the leg ledger is not in this build (`e-legs` is switched off for now).
-- The calendar is not in this build (`calendar` is switched off for now).

@@ -142,6 +142,8 @@ describe('CalendarScreen month view', () => {
     const show = showFixture('show-cal-open', 'State Show', 20);
     const { onOpenShow } = renderCalendar({ shows: [show] });
 
+    // `shows` ships active, so hide it to prove the calendar reads the switch either way.
+    setSandboxModuleOverride('shows', 'hidden');
     fireEvent.click(dayCell(20));
     const dayPanel = screen.getByRole('complementary', { name: 'Selected day' });
     expect(within(dayPanel).queryByRole('button', { name: 'Show: State Show' })).toBeNull();
