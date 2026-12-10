@@ -6,8 +6,26 @@ import {
   memoizeByCollectionRev,
   resetSpeciesSelectorCache,
   selectSpeciesAnimals,
+  selectSpeciesAnimalReservations,
+  selectSpeciesBreedings,
+  selectSpeciesCages,
+  selectSpeciesCareLogs,
+  selectSpeciesClientContacts,
+  selectSpeciesFeedAllocations,
+  selectSpeciesFeedBatches,
+  selectSpeciesJournalEntries,
+  selectSpeciesJudgeAssignments,
+  selectSpeciesJudgeClubs,
+  selectSpeciesJudgeExpenses,
+  selectSpeciesLedgerEntries,
+  selectSpeciesMileageLogs,
   selectSpeciesPhotoIndex,
+  selectSpeciesProcessingLogs,
+  selectSpeciesShows,
   selectSpeciesTasks,
+  selectSpeciesWaitlistEntries,
+  selectSpeciesWoolHarvests,
+  selectSpeciesYouthProjectBooks,
 } from '../workspaceStore/speciesSelectors';
 
 const animal = (id: string, name: string, rev: number, species = 'Sheep', updatedAt = ''): Animal =>
@@ -148,6 +166,217 @@ describe('selectSpeciesTasks', () => {
       'low',
       'done',
     ]);
+  });
+});
+
+describe('the rest of the species collections', () => {
+  beforeEach(() => resetSpeciesSelectorCache());
+
+  const sheep = 'Sheep';
+  const goat = 'Goat';
+  const rows = (extra: { id: string } & Record<string, unknown>) => [{ species: sheep, ...extra }];
+  const both = (a: Record<string, unknown>, b: Record<string, unknown>) => [
+    { species: sheep, ...a },
+    { species: goat, ...b },
+  ];
+
+  it('filters cages, breedings, care logs and shows to the active species', () => {
+    expect(
+      selectSpeciesCages(
+        both({ id: 'c1', label: 'Pen' }, { id: 'c2', label: 'Yard' }) as never,
+        sheep
+      ).map((r) => r.id)
+    ).toEqual(['c1']);
+    expect(
+      selectSpeciesBreedings(
+        both(
+          { id: 'b1', bredDateIso: '2026-01-01' },
+          { id: 'b2', bredDateIso: '2026-02-01' }
+        ) as never,
+        sheep
+      ).map((r) => r.id)
+    ).toEqual(['b1']);
+    expect(
+      selectSpeciesCareLogs(
+        [...rows({ id: 'l-old', dateIso: '2026-01-01' }), ...rows({ id: 'l-new', dateIso: '2026-03-01' })] as never,
+        sheep
+      ).map((r) => r.id)
+    ).toEqual(['l-new', 'l-old']);
+    expect(
+      selectSpeciesShows(
+        [...rows({ id: 's-late', eventDateIso: '2026-09-01' }), ...rows({ id: 's-early', eventDateIso: '2026-03-01' })] as never,
+        sheep
+      ).map((r) => r.id)
+    ).toEqual(['s-early', 's-late']);
+  });
+
+  it('filters the money, feed and work records to the active species', () => {
+    expect(
+      selectSpeciesFeedBatches(
+        both(
+          { id: 'f1', purchaseDateIso: '2026-01-01', createdAt: '2026-01-01' },
+          { id: 'f2', purchaseDateIso: '2026-02-01', createdAt: '2026-02-01' }
+        ) as never,
+        sheep
+      ).map((r) => r.id)
+    ).toEqual(['f1']);
+    expect(
+      selectSpeciesFeedAllocations(
+        both(
+          { id: 'a1', dateIso: '2026-01-01', createdAt: '2026-01-01' },
+          { id: 'a2', dateIso: '2026-01-02', createdAt: '2026-01-02' }
+        ) as never,
+        sheep
+      ).map((r) => r.id)
+    ).toEqual(['a1']);
+    expect(
+      selectSpeciesLedgerEntries(
+        both(
+          { id: 'e1', dateIso: '2026-01-01', createdAt: '2026-01-01' },
+          { id: 'e2', dateIso: '2026-01-02', createdAt: '2026-01-02' }
+        ) as never,
+        sheep
+      ).map((r) => r.id)
+    ).toEqual(['e1']);
+    expect(
+      selectSpeciesProcessingLogs(
+        both(
+          { id: 'p1', harvestDateIso: '2026-01-01', createdAt: '2026-01-01' },
+          { id: 'p2', scheduledDateIso: '2026-01-02', createdAt: '2026-01-02' }
+        ) as never,
+        sheep
+      ).map((r) => r.id)
+    ).toEqual(['p1']);
+    expect(
+      selectSpeciesYouthProjectBooks(
+        both(
+          { id: 'y1', projectYear: '2025', startDateIso: '2025-01-01', createdAt: '2025-01-01' },
+          { id: 'y2', projectYear: '2026', startDateIso: '2026-01-01', createdAt: '2026-01-01' }
+        ) as never,
+        sheep
+      ).map((r) => r.id)
+    ).toEqual(['y1']);
+  });
+
+  it('filters the people, money and judge records to the active species', () => {
+    expect(
+      selectSpeciesClientContacts(
+        [
+          { species: sheep, id: 'k1', fullName: 'Zed' },
+          { species: sheep, id: 'k2', fullName: 'Ada' },
+          { species: goat, id: 'k3', fullName: 'Bea' },
+        ] as never,
+        sheep
+      ).map((r) => r.id)
+    ).toEqual(['k2', 'k1']);
+    expect(
+      selectSpeciesWaitlistEntries(
+        [
+          { species: sheep, id: 'w1', priorityRank: 2, createdAt: '2026-01-01' },
+          { species: sheep, id: 'w2', priorityRank: 1, createdAt: '2026-01-02' },
+        ] as never,
+        sheep
+      ).map((r) => r.id)
+    ).toEqual(['w2', 'w1']);
+    expect(
+      selectSpeciesAnimalReservations(
+        both(
+          { id: 'r1', reservedDateIso: '2026-01-01', createdAt: '2026-01-01' },
+          { id: 'r2', reservedDateIso: '2026-02-01', createdAt: '2026-02-01' }
+        ) as never,
+        sheep
+      ).map((r) => r.id)
+    ).toEqual(['r1']);
+    expect(
+      selectSpeciesWoolHarvests(
+        both(
+          { id: 'h1', harvestDateIso: '2026-01-01', createdAt: '2026-01-01' },
+          { id: 'h2', harvestDateIso: '2026-02-01', createdAt: '2026-02-01' }
+        ) as never,
+        sheep
+      ).map((r) => r.id)
+    ).toEqual(['h1']);
+    expect(
+      selectSpeciesMileageLogs(
+        both(
+          { id: 'm1', dateIso: '2026-01-01', createdAt: '2026-01-01' },
+          { id: 'm2', dateIso: '2026-02-01', createdAt: '2026-02-01' }
+        ) as never,
+        sheep
+      ).map((r) => r.id)
+    ).toEqual(['m1']);
+  });
+
+  it('breaks a date tie with the creation stamp', () => {
+    expect(
+      selectSpeciesLedgerEntries(
+        [
+          { species: sheep, id: 'e-old', dateIso: '2026-01-01', createdAt: '2026-01-01' },
+          { species: sheep, id: 'e-new', dateIso: '2026-01-01', createdAt: '2026-02-01' },
+        ] as never,
+        sheep
+      ).map((r) => r.id)
+    ).toEqual(['e-new', 'e-old']);
+    expect(
+      selectSpeciesFeedBatches(
+        [
+          { species: sheep, id: 'f-old', purchaseDateIso: '', createdAt: '2026-01-01' },
+          { species: sheep, id: 'f-new', purchaseDateIso: '', createdAt: '2026-02-01' },
+        ] as never,
+        sheep
+      ).map((r) => r.id)
+    ).toEqual(['f-new', 'f-old']);
+    expect(
+      selectSpeciesProcessingLogs(
+        [
+          { species: sheep, id: 'p-old', createdAt: '2026-01-01' },
+          { species: sheep, id: 'p-new', createdAt: '2026-02-01' },
+        ] as never,
+        sheep
+      ).map((r) => r.id)
+    ).toEqual(['p-new', 'p-old']);
+  });
+
+  it('puts a pinned entry first on the same day and a newer entry first on a later one', () => {
+    const entries = [
+      { species: sheep, id: 'j-new', entryDateIso: '2026-03-01', pinned: false, createdAt: '2026-03-01' },
+      { species: sheep, id: 'j-pinned', entryDateIso: '2026-03-01', pinned: true, createdAt: '2026-03-01' },
+      { species: sheep, id: 'j-older', entryDateIso: '2026-01-01', pinned: true, createdAt: '2026-01-01' },
+      { species: goat, id: 'j-goat', entryDateIso: '2026-03-01', pinned: true, createdAt: '2026-03-01' },
+    ] as never;
+
+    expect(selectSpeciesJournalEntries(entries, sheep).map((r) => r.id)).toEqual([
+      'j-pinned',
+      'j-new',
+      'j-older',
+    ]);
+    expect(
+      selectSpeciesJudgeClubs(
+        [
+          { species: sheep, id: 'c-z', clubName: 'Zeta', createdAt: '2026-01-01' },
+          { species: sheep, id: 'c-a', clubName: 'Alpha', createdAt: '2026-01-01' },
+        ] as never,
+        sheep
+      ).map((r) => r.id)
+    ).toEqual(['c-a', 'c-z']);
+    expect(
+      selectSpeciesJudgeAssignments(
+        both(
+          { id: 'ja1', showDateIso: '2026-05-01', createdAt: '2026-05-01' },
+          { id: 'ja2', showDateIso: '2026-06-01', createdAt: '2026-06-01' }
+        ) as never,
+        sheep
+      ).map((r) => r.id)
+    ).toEqual(['ja1']);
+    expect(
+      selectSpeciesJudgeExpenses(
+        both(
+          { id: 'je1', dateIso: '2026-05-01', createdAt: '2026-05-01' },
+          { id: 'je2', dateIso: '2026-06-01', createdAt: '2026-06-01' }
+        ) as never,
+        sheep
+      ).map((r) => r.id)
+    ).toEqual(['je1']);
   });
 });
 
