@@ -40,9 +40,10 @@ wins for the work and this page is the bug — fix the page.
 
 **Provenance.** The ledger was refreshed on 2026-12-04 after deleting finished `handoff-coverage-close`
 and superseded `handoff-landing-ruleset-verify`, and its counts were re-derived on 2026-12-09 against
-the live tree and again on 2026-12-10, when `handoff-coverage-post-split` was added. `npm run
-verify:plans` and `npm run plans:claim -- list` report: **7 open plan files, 50 rows
-(44 `[TODO]`/`[WIP]`, 4 `[DONE]`, 2 `[OWNER]`), 0 claimed, 1 quiet**. Re-run the three commands
+the live tree, on 2026-12-10 when `handoff-coverage-post-split` was added, and again on 2026-12-10
+when that campaign finished and its plan was deleted together with its ratchet child. `npm run
+verify:plans` and `npm run plans:claim -- list` report: **6 open plan files, 40 rows
+(34 `[TODO]`/`[WIP]`, 4 `[DONE]`, 2 `[OWNER]`), 0 claimed, 1 quiet**. Re-run the three commands
 below before trusting a count; a later tip invalidates the counts, not the commands.
 
 **Re-derive this page's own ledger** (one command each, all cheap):
@@ -75,10 +76,10 @@ it; a `touch` would keep that claim alive instead.
 
 ## 2. Open plans — free to claim
 
-All **seven** `handoff-*/plan-*.yaml` files are open and free to claim. None carries a live claim;
+All **six** `handoff-*/plan-*.yaml` files are open and free to claim. None carries a live claim;
 `plan-show-legs-calendar-split` carries a quiet one and is scored free. Counts re-derived on
-2026-12-10 after `handoff-coverage-post-split` was added: **7 plans, 50 rows
-(44 `[TODO]`/`[WIP]`, 4 `[DONE]`, 2 `[OWNER]`), 0 claimed, 1 quiet**.
+2026-12-10 after the coverage campaign closed: **6 plans, 40 rows
+(34 `[TODO]`/`[WIP]`, 4 `[DONE]`, 2 `[OWNER]`), 0 claimed, 1 quiet**.
 Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
@@ -88,7 +89,6 @@ Row-level detail lives in the plan file, never here: a plan file wins over a row
 | `handoff-v4-package-shell-and-gate-split` | 6 | V4 package shell, exports map, standalone Vitest config, split architecture tests and 13 repointed gate scripts | free |
 | `handoff-v4-engine-extraction` | 7 (1 `[DONE]`) | V4 prep sets 1–5, extraction of the framework repo and starter template, post-extraction polish; post-`0.1.0-alpha.3` only | free, release- and owner-gated |
 | `handoff-v4-boot-lock-shims-and-cutover` | 4 (2 `[OWNER]`) | Boot-lock shim parity, standalone `engine` repo, atomic submodule cutover and `starter` scaffold; C2 and C5 are `[OWNER]` rows owned by register row `settings-owner-created-repos` | free, owner gate on C2/C5 |
-| `handoff-coverage-post-split` | 8 | Raise the post-split remainder's coverage (components 83.5/75.4/77.1 and hooks 87.6/72.7/80.2 are the thin layers) through seven framed child handoffs, green baseline first; re-audited and re-measured 2026-12-10 against the tree, per-file target tables in the plan, baseline page `docs/agent/COVERAGE_POST_SPLIT_BASELINE.md` | free |
 | `plan-show-legs-calendar-split` | 6 (3 `[DONE]`) | Split the show world into judge tools, exhibitor show and leg records, and a calendar that both land on | quiet claim `cc2631f`, scored free |
 
 Two rules decide where a row belongs. Owner-only work is never a `[TODO]`: it is
@@ -113,6 +113,16 @@ A quiet claim is a claim whose heartbeat is older than the 8-hour window: the pl
 2. **`handoff-landing-ruleset-verify` deleted (2026-12-04):** all five rows were superseded by the
    live GitHub App Merge Train (`.github/workflows/land-queue.yml`, `scripts/merge-train.ts`, ruleset
    `28299945` with `askkim-merge-train[bot]` as bypass actor, and `npm run land`).
+4. **`handoff-coverage-post-split` completed and deleted (2026-12-10):** all eight rows landed. C1
+   repaired the two stale storage assertions, then seven framed children (components, store-hooks,
+   storage, domain, app-shell, scripts, ratchet) each recorded before/after numbers and were deleted
+   in the run that closed them. The final measurement is statements 89.62 / branches 78.18 /
+   functions 85.15 / lines 91.53 over 508 files, up from 88.49 / 77.01 / 83.55 / 90.40, and the
+   ratchet raised the domain, components, storage and hooks per-area floors plus the scripts shard
+   floor. Every child's table lives in `docs/agent/COVERAGE_POST_SPLIT_BASELINE.md`, and each area's
+   remaining targets moved to its successor child (`handoff-coverage-components-2` and the five
+   others named in the baseline page). The plan file and the ratchet child were deleted, both claims
+   released.
 3. **`handoff-antigravity-structural-debt` completed and deleted (2026-12-05):** all 8 rows landed (`verify-zero-coverage.ts`, silent-catch burn-down from 280 to 3 in boot-locked `src/App.tsx`, `coverage:scripts` shard, widened `verify-a11y-targets.ts` + Android sweep row, TS-7-safe `oxlint` linter, TZ-free `modelsDateParsing.test.ts` + pool benchmark, re-profiled `chunk-budget.json`, and `geneticsEngine.ts`/`models.ts` splits + `count-long-functions.ts` + `pdfExporter.ts`/`universalPedigreeImporter.ts` helper extractions). Previously refreshed on 2026-12-04: dropped the four
    closed/dead rows (Node-26 `verify-sweep-hygiene`, `strictNullChecks` which already has 0 errors under
    TS 7.0.2 defaults, `[DONE] ShellModals.tsx`, and dead `regen:rationales` / `rationales.ts`), updated
