@@ -201,6 +201,33 @@ Suite health after C1, measured on `ae54202f`: 502 test files, 501 passed and 1 
 lines 90.41% (report `.cov-c1/coverage-final.json`). The per-layer figures above are from the
 pre-C1 tip and did not move outside rounding.
 
+## The components child, closed 2026-12-10
+
+`handoff-coverage-components` closed all eight of its ordered rows and was then deleted, as the plan
+lifecycle requires. Its numbers are kept here. Each pair was printed by the row's own suite, run as
+`npx vitest run <suite> --coverage --coverage.include=<file>`, so a figure is comparable only with
+its own row, not with the whole-repo table above.
+
+| File | Before (st/branch/fn/lines) | After (st/branch/fn/lines) |
+| --- | --- | --- |
+| `src/components/AnimalEditorModal.tsx` | 54.68 / 58.52 / 60.52 / 56.18 | 69.37 / 74.70 / 64.47 / 71.90 |
+| `src/components/ModuleBadgeInspector.tsx` | 43.37 / 37.03 / 37.50 / 47.17 | 79.45 / 75.55 / 75.00 / 84.61 |
+| `src/components/ReportsScreen.tsx` | 64.53 / 58.02 / 59.61 / 67.96 | 83.68 / 69.75 / 84.61 / 89.06 |
+| `src/components/EconomicsLedgerScreen.tsx` | 76.35 / 60.73 / 69.44 / 76.28 | 87.68 / 63.80 / 77.77 / 88.14 |
+| `src/components/WipedStorageRecoveryModal.tsx` | 48.88 / 55.33 / 57.89 / 50.00 | 76.66 / 76.69 / 84.21 / 79.06 |
+| `src/components/SearchableParentPicker.tsx` | 46.08 / 43.51 / 37.03 / 46.66 | 69.56 / 74.80 / 55.55 / 69.52 |
+| `src/components/SchedulerGantt.tsx` | 64.62 / 70.45 / 61.90 / 66.18 | 66.66 / 70.45 / 69.04 / 67.63 |
+| `src/components/GrowthAndSurvivalLab.tsx` | 87.30 / 82.33 / 81.66 / 87.58 | 88.54 / 82.96 / 83.33 / 88.96 |
+
+Every addition extends a suite that already existed under `src/components/__tests__/`; no existing
+assertion was weakened, skipped or deleted, and no threshold, exclude or include list moved.
+
+Three paths stay dark, each with its reason. The wiped-storage dialog's oversize refusal needs a File
+past 250 MiB, which a unit test cannot hold, and `validateUploadFileSize` has its own suite. The
+Gantt's WebRTC pairing branches need a real `RTCPeerConnection`, which jsdom cannot open. The rest of
+`src/components`, including the routes table and the panels block, is the backlog of the successor
+child `handoff-coverage-components-2`.
+
 ### How to re-measure
 
 ```bash
