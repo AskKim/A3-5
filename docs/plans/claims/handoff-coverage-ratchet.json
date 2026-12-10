@@ -1,0 +1,9 @@
+{
+  "plan": "handoff-coverage-ratchet",
+  "label": "c38f980",
+  "kind": "chat",
+  "claimedAt": "2026-12-10T14:48:01Z",
+  "heartbeatAt": "2026-12-10T14:48:01Z",
+  "branch": "freebuff/38f980f1508d9d63759aa0ec",
+  "baseSha": "5ac887723e5ce9badb32d3b7698d8843540f9aaf"
+}
