@@ -6,7 +6,7 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 - Every workflow (outside locked live hosting) opens with a compact `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` header and places repo/branch/path constants right at the top (`env:` or `inputs:`).
 - Derived apps built on `@engine/*` only need to adjust those top-of-file constants (`env:` / `with:`).
 
-## Top-Level Workflows (17)
+## Top-Level Workflows (18)
 
 | Workflow | Purpose |
 | --- | --- |
@@ -23,6 +23,7 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 | `workflows/push-to-dev-repo.yml` | Reusable (`workflow_call` + `workflow_dispatch`) dev-repo launcher: resolves or auto-creates a dev repo and pushes `main` to it (`dry_run: true` default). |
 | `workflows/ai-studio-1-launch-dev-repo.yml` | Manual lean (<1,000 files) snapshot push to a reusable AI Studio dev repo (`dry_run: true` default). |
 | `workflows/ai-studio-2-sync-back-pr.yml` | Manual runtime-only sync PR back from an AI Studio dev repo. |
+| `workflows/ai-studio-2-sync-back-v2.yml` | Second take on the same sync PR, anchored to the original `main` snapshot commit for a true 3-way merge (optional `source_sha` override). |
 | `workflows/repo-ops.yml` | Weekly Sunday health (auto-detected Pages URL & workflow mode), build hygiene, build determinism (`prompts-manifest.json,build.json` ignored), and security-data sweep. |
 | `workflows/security-audit.yml` | Weekly Monday & dependency-edit secret-file check, wrapper SDK policy, and `npm audit`. |
 | `workflows/export_repo_to_md.yml` | Thin manual caller for `scripts/export-repo-to-md.py` (`commit_to_repo: false` artifact-only default). |
