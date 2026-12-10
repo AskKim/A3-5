@@ -11,8 +11,10 @@
  * and reports it, which returns the plan to the free list without anyone having to remember.
  *
  * A large project that splits off a secondary plan claims both: the child claim carries `parent`,
- * and `childClaimProblem` is the rule that a child may only exist while the same chat still claims a
- * live parent — otherwise the parent reads free while its work is still running in the child.
+ * and `childClaimProblem` is the rule that a child may only exist while the same chat still claims
+ * its parent — otherwise the parent reads free while its work is still running in the child. A quiet
+ * parent is reported, never failed, and `refreshedQuietParent` lets `reconcile` copy a live child's
+ * heartbeat onto it.
  *
  * Quiet has to mean adoptable, or the gate would report a free plan that the CLI still refuses to
  * hand over. `resolveClaim` is that half of the rule — new, renew, adopt a quiet claim, or refuse a
@@ -176,7 +178,6 @@ export interface ChildClaimCheck {
   child: PlanClaim;
   parentClaim: PlanClaim | null;
   parentHasOpenSteps: boolean;
-  parentQuiet: boolean;
 }
 
 /**
@@ -185,6 +186,11 @@ export interface ChildClaimCheck {
  * The rule exists because splitting a large project is not a hand-off of the parent: the chat is
  * still doing the parent's work, just in a second file. If the parent were released, another chat
  * could pick up the same project and collide with the child.
+ *
+ * A parent whose heartbeat passed the quiet window is deliberately not a failure: the gate already
+ * scores a quiet claim free, so failing every landing on it made one abandoned claim pair block
+ * unrelated work. The pair is reported instead, and `reconcile` refreshes a quiet parent from a
+ * live child of the same label before the gate ever sees it.
  */
 export function childClaimProblem(check: ChildClaimCheck): string | null {
   const parent = check.child.parent;
@@ -198,10 +204,27 @@ export function childClaimProblem(check: ChildClaimCheck): string | null {
   if (!check.parentHasOpenSteps) {
     return `names ${parent} as its parent, but ${parent} has no open steps left — release it or clear the finished file`;
   }
-  if (check.parentQuiet) {
-    return `names ${parent} as its parent, but that claim has gone quiet — touch the child, which refreshes the parent`;
-  }
   return null;
+}
+
+/**
+ * The parent claim to rewrite when a child carries newer evidence of life, or null when there is
+ * nothing to repair.
+ *
+ * A child and its parent are touched together, so a merge or a missed run can leave the parent quiet
+ * while its child is still live — the parent's own heartbeat is the only thing stale. The repair
+ * copies the child's heartbeat onto the parent and never invents a fresh one: a parent stays quiet
+ * while its child is quiet too, so the gate keeps reporting an abandoned pair as free.
+ */
+export function refreshedQuietParent(
+  parent: PlanClaim,
+  child: PlanClaim,
+  now: number
+): PlanClaim | null {
+  if (parent.label !== child.label) return null;
+  if (planClaimAgeHours(parent, now) <= PLAN_CLAIM_QUIET_HOURS) return null;
+  if (Date.parse(child.heartbeatAt) <= Date.parse(parent.heartbeatAt)) return null;
+  return { ...parent, heartbeatAt: child.heartbeatAt };
 }
 
 /** A live claim this close to the quiet window is warned about, so a long run can `touch` in time. */

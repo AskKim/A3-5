@@ -24,6 +24,7 @@ import {
   planLabelKind,
   planWorkedByAnother,
   planWorkedUnclaimed,
+  refreshedQuietParent,
   resolveClaim,
 } from '../planClaims';
 import type { PlanClaim } from '../planClaims';
@@ -186,19 +187,17 @@ describe('childClaimProblem', () => {
         child: child('handoff-parent'),
         parentClaim: parentClaim('c9361e0'),
         parentHasOpenSteps: true,
-        parentQuiet: false,
       })
     ).toBeNull();
   });
 
-  it('refuses a parent that is unclaimed, claimed elsewhere, finished or quiet', () => {
+  it('refuses a parent that is unclaimed, claimed elsewhere or finished', () => {
     const childPlan = child('handoff-parent');
     expect(
       childClaimProblem({
         child: childPlan,
         parentClaim: null,
         parentHasOpenSteps: true,
-        parentQuiet: false,
       })
     ).toContain('not claimed');
     expect(
@@ -206,7 +205,6 @@ describe('childClaimProblem', () => {
         child: childPlan,
         parentClaim: parentClaim('c112233'),
         parentHasOpenSteps: true,
-        parentQuiet: false,
       })
     ).toContain('claimed by c112233');
     expect(
@@ -214,17 +212,46 @@ describe('childClaimProblem', () => {
         child: childPlan,
         parentClaim: parentClaim('c9361e0'),
         parentHasOpenSteps: false,
-        parentQuiet: false,
       })
     ).toContain('no open steps');
+  });
+
+  it('never fails on a quiet parent: the gate reports it and reconcile repairs it', () => {
+    // A quiet claim is already scored free, so failing every landing on one abandoned pair blocked
+    // work that had nothing to do with it — 2026-12-10, an unrelated rules landing.
     expect(
       childClaimProblem({
-        child: childPlan,
+        child: child('handoff-parent'),
         parentClaim: parentClaim('c9361e0'),
         parentHasOpenSteps: true,
-        parentQuiet: true,
       })
-    ).toContain('gone quiet');
+    ).toBeNull();
+  });
+});
+
+describe('refreshedQuietParent', () => {
+  const claimWith = (plan: string, heartbeatAt: string): PlanClaim => {
+    const claim = parsePlanClaim(claimOf({ plan, heartbeatAt }), plan);
+    if (typeof claim === 'string') throw new Error(claim);
+    return claim;
+  };
+
+  it('copies a live child heartbeat onto its quiet parent', () => {
+    const parent = claimWith('handoff-parent', '2026-11-30T08:00:00Z');
+    const child = claimWith('handoff-x', '2026-11-30T17:30:00Z');
+    const repair = refreshedQuietParent(parent, child, NOW);
+    expect(repair?.heartbeatAt).toBe('2026-11-30T17:30:00Z');
+  });
+
+  it('leaves a live parent, a quiet child and another label alone', () => {
+    const live = claimWith('handoff-parent', '2026-11-30T17:00:00Z');
+    const stale = claimWith('handoff-x', '2026-11-30T07:00:00Z');
+    expect(refreshedQuietParent(live, stale, NOW)).toBeNull();
+    const parent = claimWith('handoff-parent', '2026-11-30T08:00:00Z');
+    expect(refreshedQuietParent(parent, stale, NOW)).toBeNull();
+    const other = claimWith('handoff-x', '2026-11-30T17:30:00Z');
+    const renamed = { ...other, label: 'c112233' };
+    expect(refreshedQuietParent(parent, renamed, NOW)).toBeNull();
   });
 });
 
