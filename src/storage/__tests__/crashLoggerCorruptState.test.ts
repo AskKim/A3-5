@@ -32,6 +32,7 @@ import {
   resetAsyncErrorToastsForTests,
   updateDiagnosticConfig,
 } from '../crashLogger';
+import { writeRingBufferSync } from '../crashLogStore';
 
 const HEARTBEAT_KEY = 'pedigree_session_heartbeat_v1';
 const EMERGENCY_KEY = 'pedigree_emergency_trace_v1';
@@ -302,5 +303,37 @@ describe('the handlers the app installs at boot', () => {
     logDiagnosticEvent({ level: 'info', category: 'lifecycle', message: 'App diagnostic session started' });
 
     expect(getActiveAsyncErrorToasts()).toEqual([]);
+  });
+});
+
+describe('the ring buffer when localStorage refuses the write', () => {
+  const originalSetItem = Storage.prototype.setItem;
+
+  afterEach(() => {
+    Storage.prototype.setItem = originalSetItem;
+    sessionStorage.clear();
+  });
+
+  it('keeps the entry in the session trace when the ring store is full', () => {
+    Storage.prototype.setItem = function setItem(key: string, value: string) {
+      if (key === RING_KEY) throw new DOMException('ring is full', 'QuotaExceededError');
+      return originalSetItem.call(this, key, value);
+    };
+
+    writeRingBufferSync(entry({ id: 'overflow-1', message: 'saved to the session trace' }));
+
+    expect(readEmergencySessionTrace()).toMatchObject([
+      { id: 'overflow-1', message: 'saved to the session trace' },
+    ]);
+    expect(localStorage.getItem(RING_KEY)).toBeNull();
+  });
+
+  it('stays silent when neither the ring nor the session trace can be written', () => {
+    Storage.prototype.setItem = function setItem() {
+      throw new DOMException('no storage at all', 'QuotaExceededError');
+    };
+
+    expect(() => writeRingBufferSync(entry({ id: 'overflow-2' }))).not.toThrow();
+    expect(sessionStorage.getItem(EMERGENCY_KEY)).toBeNull();
   });
 });
