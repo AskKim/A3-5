@@ -463,6 +463,55 @@ describe('GrowthAndSurvivalLab survival tab', () => {
     expect(screen.getAllByText('—').length).toBeGreaterThan(0);
   });
 
+  it('inspects a chart point by keyboard and pointer', () => {
+    renderLab();
+
+    const point = screen.getAllByRole('button', { name: /^Bella at 31 days/ })[0];
+    fireEvent.keyDown(point, { key: 'Enter' });
+    expect(screen.getByText(/Day 31 ·/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear chart point inspection' }));
+    expect(screen.queryByText(/Day 31 ·/)).toBeNull();
+
+    const thumperPoint = screen.getAllByRole('button', { name: /^Thumper at / })[0];
+    const thumperDays = /^Thumper at (\d+) days/.exec(
+      thumperPoint.getAttribute('aria-label') || ''
+    )?.[1];
+    fireEvent.mouseEnter(thumperPoint);
+    expect(screen.getByText(new RegExp(`Day ${thumperDays} ·`))).toBeTruthy();
+  });
+
+  it('switches the ranking drilldown to a second dam', () => {
+    const secondDam = makeAnimal('a-sage-dam', {
+      name: 'Sage Dam',
+      sex: 'Female',
+      birthDateIso: '2025-12-01',
+    });
+    const sageLitter = makeBreeding({
+      id: 'br-sage',
+      damId: secondDam.id,
+      damName: secondDam.name,
+      status: 'Weaned',
+      actualBirthDateIso: '2026-05-02',
+      liveCount: 4,
+      stillbornCount: 0,
+      weanedCount: 4,
+    });
+    renderLab({
+      activeData: makeActiveData({
+        animals: [bella, thumper, secondDam],
+        breedings: [springLitter, sageLitter],
+      }),
+    });
+    fireEvent.click(screen.getByRole('tab', { name: /Litter Survival & Parent Curves/ }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bella' }));
+    expect(screen.getByText('Bella — Litter Milestones & Survival Breakdown')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sage Dam' }));
+    expect(screen.getByText('Sage Dam — Litter Milestones & Survival Breakdown')).toBeTruthy();
+  });
+
   it('refuses a ninth comparison at the cap, keeps the existing series and says why', () => {
     const nine = Array.from({ length: 9 }, (_, index) =>
       makeAnimal(`cap-animal-${index}`, {

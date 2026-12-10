@@ -191,6 +191,47 @@ describe('workspace store mutations', () => {
     ).toBe(true);
   });
 
+  it('navigates through the route stack and steps back', async () => {
+    const { view } = await bootStore();
+    const api = () => view.result.current;
+    expect(api().route).toBe('home');
+
+    await act(async () => {
+      api().selectSpeciesWorkspace('Rabbit', 'herd');
+    });
+    await waitFor(() => expect(api().route).toBe('herd'));
+
+    // A browser Back step lands on the route the history stack recorded before it.
+    await act(async () => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: null }));
+    });
+    await waitFor(() => expect(api().route).toBe('home'));
+
+    // Home is the bottom of the stack, so Back has nowhere to go and says so.
+    await act(async () => {
+      expect(api().goBack()).toBe(false);
+    });
+    expect(api().route).toBe('home');
+  });
+
+  it('switches species, clears the selection and states the new workspace', async () => {
+    const { view, snapshot } = await bootStore();
+    const api = () => view.result.current;
+    await act(async () => {
+      api().setSelectedAnimalId(snapshot.animals[0].id);
+    });
+    expect(api().selectedAnimalId).toBe(snapshot.animals[0].id);
+
+    await act(async () => {
+      api().selectSpeciesWorkspace('Chicken', 'dashboard');
+    });
+
+    await waitFor(() => expect(api().activeSpeciesName).toBe('Chicken'));
+    expect(api().route).toBe('dashboard');
+    expect(api().selectedAnimalId).toBeNull();
+    expect(api().pedigreeAnimalId).toBeNull();
+  });
+
   it('updates settings, pins a landing species and reorders hub blocks', async () => {
     const { view, snapshot } = await bootStore();
     const api = () => view.result.current;
