@@ -1,0 +1,300 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The E-Legs screen shows each animal's legs as the highest of the imported
+ * count, show legs and logged legs; it lists judges and certificate numbers; logging a leg writes one
+ * `Show / Leg` care entry; a certificate photo is stored on its show's result; and the module switch
+ * hides the certificate viewing and adding controls.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `src/components/__tests__/eLegsScreen.render.test.tsx` — the `e-legs` screen's own suite. Fixtures
+ * come from the shared sample snapshot, as `showsScreen.render.test.tsx` does, so the leg maths under
+ * test is `computeAnimalShowSummary`'s own.
+ */
+
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ELegsScreen, type ELegsScreenProps } from '../ELegsScreen';
+import { setSandboxModuleOverride } from '../../app/moduleHiderIds';
+import type { CareLog, ShowAnimalResult, ShowEvent } from '../../domain/models';
+import { todayDateIso } from '../../domain/models';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
+import { activeDataFrom } from './activeSpeciesDataFixture';
+import {
+  resetImageOptimizerPort,
+  setImageOptimizerPort,
+  type ImageOptimizerPort,
+} from '../../app/ports/imageOptimizer';
+
+const snapshot = makeCompactSampleSnapshot();
+const species = snapshot.speciesProfiles[0];
+const baseData = activeDataFrom(snapshot, species.name);
+const timestamps = { createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' };
+
+type HerdAnimal = ReturnType<typeof activeDataFrom>['animals'][number];
+
+function animalFixture(id: string, name: string, legsCount = 0): HerdAnimal {
+  return {
+    ...baseData.animals[0],
+    id,
+    name,
+    legsCount,
+    cageLocation: '',
+    tattoo: id.toUpperCase(),
+    status: 'Active',
+    archived: false,
+    offloadedArchiveKey: undefined,
+  };
+}
+
+function showFixture(overrides: Partial<ShowEvent> & Pick<ShowEvent, 'id' | 'name'>): ShowEvent {
+  return {
+    species: species.name,
+    location: 'Fairgrounds',
+    sanctioningBody: 'ARBA',
+    eventDateIso: '2026-12-05',
+    entryDeadlineIso: '',
+    enteredAnimalIds: [],
+    notes: '',
+    ...timestamps,
+    ...overrides,
+  };
+}
+
+function resultFixture(animalId: string, overrides?: Partial<ShowAnimalResult>): ShowAnimalResult {
+  return {
+    animalId,
+    classPlacement: '',
+    awards: [],
+    judgeName: '',
+    judgeNotes: '',
+    legsEarned: 0,
+    legCertificateNumber: '',
+    eLegAttachments: [],
+    ...overrides,
+  };
+}
+
+function legLogFixture(animalId: string): CareLog {
+  return {
+    id: `care-leg-${animalId}`,
+    species: species.name,
+    animalId,
+    dateIso: '2026-11-01',
+    type: 'Show / Leg',
+    title: 'Show leg',
+    weightGrams: 0,
+    showLegEarned: true,
+    notes: '',
+    ...timestamps,
+  };
+}
+
+const PNG_1X1 =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+function fakeOptimizer(): ImageOptimizerPort {
+  return {
+    optimizeImageFile: vi.fn(async (file: File) => ({
+      originalFileName: file.name,
+      mimeType: 'image/webp',
+      width: 40,
+      height: 40,
+      storedBytes: 1200,
+      thumbnailDataUrl: PNG_1X1,
+      dataUrl: PNG_1X1,
+    })),
+    optimizeStagedImporterPhotos: vi.fn(async () => []),
+  } as unknown as ImageOptimizerPort;
+}
+
+function renderELegs(options?: {
+  animals?: HerdAnimal[];
+  shows?: ShowEvent[];
+  careLogs?: CareLog[];
+}) {
+  const animals = options?.animals ?? baseData.animals;
+  const onSaveShow = vi.fn<ELegsScreenProps['onSaveShow']>(async () => true);
+  const onLogCareEntry = vi.fn<ELegsScreenProps['onLogCareEntry']>(async () => true);
+  const onOpenAnimal = vi.fn();
+  render(
+    <ELegsScreen
+      animals={animals}
+      shows={options?.shows ?? []}
+      careLogs={options?.careLogs ?? []}
+      speciesProfile={species}
+      settings={snapshot.settings}
+      today={todayDateIso()}
+      onBackToHub={vi.fn()}
+      onOpenAnimal={onOpenAnimal}
+      onSaveShow={onSaveShow}
+      onLogCareEntry={onLogCareEntry}
+    />
+  );
+  return { onSaveShow, onLogCareEntry, onOpenAnimal };
+}
+
+afterEach(() => {
+  cleanup();
+  setSandboxModuleOverride('e-legs', null);
+  resetImageOptimizerPort();
+  vi.clearAllMocks();
+});
+
+describe('ELegsScreen leg ledger', () => {
+  it('shows the effective legs as the highest of imported, show and care-log legs', () => {
+    const animal = animalFixture('animal-legs-imported', 'Hazel', 2);
+    renderELegs({
+      animals: [animal],
+      shows: [
+        showFixture({
+          id: 'show-legs-one',
+          name: 'Spring Show',
+          enteredAnimalIds: [animal.id],
+          results: [resultFixture(animal.id, { legsEarned: 1 })],
+        }),
+      ],
+      careLogs: [legLogFixture(animal.id), legLogFixture(animal.id)],
+    });
+
+    expect(screen.getByRole('heading', { name: `E-Legs — ${species.name}` })).toBeTruthy();
+    expect(screen.getByText('2/3 legs')).toBeTruthy();
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('2');
+  });
+
+  it('lists the judges who gave legs and the certificate numbers', () => {
+    const animal = animalFixture('animal-legs-names', 'Juniper');
+    renderELegs({
+      animals: [animal],
+      shows: [
+        showFixture({
+          id: 'show-legs-named',
+          name: 'County Fair',
+          enteredAnimalIds: [animal.id],
+          results: [
+            resultFixture(animal.id, {
+              legsEarned: 1,
+              judgeName: 'Pat Rivera',
+              legCertificateNumber: 'LC-4412',
+            }),
+          ],
+        }),
+      ],
+    });
+
+    expect(screen.getByText(/Judges: Pat Rivera/)).toBeTruthy();
+    expect(screen.getByText(/Certificates: #LC-4412/)).toBeTruthy();
+  });
+
+  it('logs one Show / Leg care entry with the leg flag, and never rewrites Animal.legsCount', async () => {
+    const animal = animalFixture('animal-legs-log', 'Clover', 1);
+    const { onLogCareEntry } = renderELegs({ animals: [animal] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Log a leg' }));
+    fireEvent.change(screen.getByLabelText(/Judge, club or certificate number/), {
+      target: { value: 'Judge Ann Lee' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save leg' }));
+
+    await waitFor(() => expect(onLogCareEntry).toHaveBeenCalledTimes(1));
+    const draft = onLogCareEntry.mock.calls[0][0];
+    expect(draft).toMatchObject({
+      species: species.name,
+      animalId: animal.id,
+      type: 'Show / Leg',
+      showLegEarned: true,
+      weightGrams: 0,
+      notes: 'Judge Ann Lee',
+    });
+    expect(draft).not.toHaveProperty('legsCount');
+  });
+
+  it('stores a certificate photo on its show result and nothing on the animal', async () => {
+    setImageOptimizerPort(fakeOptimizer());
+    // `e-legs` ships `hidden` until the module-wiring row switches it on, so the browser-local
+    // sandbox override is the sanctioned way to turn it on for this test (same switch the Hide
+    // Module Helper page uses).
+    setSandboxModuleOverride('e-legs', 'active');
+    const animal = animalFixture('animal-legs-cert', 'Pip');
+    const show = showFixture({
+      id: 'show-legs-cert',
+      name: 'State Show',
+      enteredAnimalIds: [animal.id],
+    });
+    const { onSaveShow } = renderELegs({ animals: [animal], shows: [show] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add certificate' }));
+    await waitFor(() =>
+      expect(screen.getByRole('region', { name: 'Add an E-Leg certificate' })).toBeTruthy()
+    );
+    const file = new File(['cert'], 'cert.png', { type: 'image/png' });
+    fireEvent.change(screen.getByLabelText('Certificate photos'), { target: { files: [file] } });
+    await screen.findByRole('button', { name: 'Remove' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save certificate' }));
+    await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
+
+    const draft = onSaveShow.mock.calls[0][0];
+    expect(draft.id).toBe(show.id);
+    expect(draft.enteredAnimalIds).toEqual([animal.id]);
+    const result = draft.results?.[0];
+    expect(result?.animalId).toBe(animal.id);
+    expect(result?.legsEarned).toBe(0);
+    expect(result?.eLegAttachments).toHaveLength(1);
+    expect(result?.eLegAttachments[0].fileName).toBe('cert.png');
+  });
+
+  it('opens a stored certificate in the viewer', () => {
+    const animal = animalFixture('animal-legs-view', 'Wren');
+    renderELegs({
+      animals: [animal],
+      shows: [
+        showFixture({
+          id: 'show-legs-view',
+          name: 'Autumn Show',
+          enteredAnimalIds: [animal.id],
+          results: [
+            resultFixture(animal.id, {
+              legsEarned: 1,
+              eLegAttachments: [
+                {
+                  id: 'att-1',
+                  fileName: 'cert.webp',
+                  mimeType: 'image/webp',
+                  width: 10,
+                  height: 10,
+                  storedBytes: 900,
+                  thumbnailDataUrl: PNG_1X1,
+                  dataUrl: PNG_1X1,
+                  addedAtIso: '2026-12-01T00:00:00.000Z',
+                },
+              ],
+            }),
+          ],
+        }),
+      ],
+    });
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'View E-Leg certificate for Wren at Autumn Show',
+      })
+    );
+    expect(screen.getByRole('dialog', { name: 'Wren — Autumn Show' })).toBeTruthy();
+  });
+
+  it('opens the animal it belongs to', () => {
+    const animal = animalFixture('animal-legs-open', 'Bramble');
+    const { onOpenAnimal } = renderELegs({ animals: [animal] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bramble' }));
+    expect(onOpenAnimal).toHaveBeenCalledWith(animal.id);
+  });
+
+  it('says so when the species has no animals yet', () => {
+    renderELegs({ animals: [] });
+    expect(screen.getByText(new RegExp(`No animals yet for ${species.name}`))).toBeTruthy();
+  });
+});

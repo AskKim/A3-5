@@ -31,6 +31,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `routes/judge.tsx` | The Judge's Notebook route: show schedule, bids and expenses. |
 | `routes/tasks.tsx` | The Tasks route: the species chore list with add, tick-off and delete. |
 | `routes/shows.tsx` | The Shows & Events route: a species' show entries, placements, awards and E-Legs. |
+| `routes/e-legs.tsx` | The E-Legs route: the leg ledger, judges, certificate numbers and certificate vault, with log-a-leg and add-certificate writes. |
 | `routes/memo.tsx` | The Species Memo route: free-form per-species notes. |
 | `routes/hider-helper.tsx` | The Hide Module Helper route: the module reference chart and live switch list. |
 | `routes/pedigree.tsx` | The Pedigree Explorer route: the 3-6 generation ancestry tree. |
@@ -51,6 +52,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `GeneticsScreen.tsx` | The Genetics Lab: carrier status across the herd, the coat sandbox and predicted pairing outcomes. |
 | `TasksScreen.tsx` | The task list: open chores first, add, tick off, delete, and open the animal a chore belongs to. |
 | `ShowsScreen.tsx` | The show ledger for one species: show strings and entry deadlines, entered animals, placements, awards, judge notes, E-Leg certificates, and the entry-form and remark-card previews. |
+| `ELegsScreen.tsx` | The E-Legs screen: each animal's effective legs toward the 3-leg Grand Championship target (the highest of imported, show and logged legs), the judges and certificate numbers, the certificate vault with viewing and adding, and one log-a-leg write. |
 | `SpeciesHubBlocks.tsx` | The hub's block map, moved out of the screen unchanged: one section per block id in the order the screen hands over; ordering and handlers stay with the screen. |
 | `SpeciesHubBlocks.tsx` | The hub's block map: each panel (attention alerts, breedings, feed, cages, shows, chores) mounted from one typed deps object, so the screen keeps state and the block markup moves out of it. |
 | `speciesDashboardStoreProps.ts` | The dashboard's store seam: narrows the facades to the screen's own key door and holds the adapter calls its panels take. |

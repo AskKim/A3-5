@@ -520,6 +520,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Hides the Shows & Events screen and its screen chunk; the species hub keeps its show count card, show records stay, and the judge notebook in judge is unaffected.',
   },
+  'e-legs': {
+    id: 'e-legs',
+    title: 'E-Legs',
+    summary:
+      "The leg ledger for a species: each animal's effective legs toward a Grand Championship, the judges who gave them, certificate numbers, the certificate vault, and logging a leg from one place.",
+    suite: 'src/components/__tests__/eLegsScreen.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote:
+      'Hides the E-Legs screen and its screen chunk; show records and certificate photos stay in shows, the animal profile keeps its read-only leg summary, and no leg count changes.',
+  },
   healthReference: {
     id: 'healthReference',
     title: 'Health library',

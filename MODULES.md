@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 625
+- **Total Non-Test Source Modules:** 627
 - **Reusable Framework (non-content-specific):** 74 (11.8%)
   - Engine Foundation (`src/engine/`): 40
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 551 (88.2%)
+- **Content-Specific Modules:** 553 (88.2%)
   - Domain Engines (`src/domain/`): 136
   - App Composition & Configs (`src/app/`): 42
   - Storage Adapters & Workers (`src/storage/`): 41
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 65
-  - UI Screens & Modals (`src/components/`): 262
+  - UI Screens & Modals (`src/components/`): 264
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -125,7 +125,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (551)
+## 2. Content-Specific Modules (553)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (136)
 
@@ -437,7 +437,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (262)
+### Content-Specific UI Screens & Modals (`src/components/`) (264)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -522,6 +522,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/economics/ProcessingTab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/economics/ProjectsTab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/EconomicsLedgerScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/ELegsScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/EngineExtractionSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/ArchiveStagingSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/ExternalImporterHeader.tsx` | Content-specific React screen, panel, or modal component. |
@@ -633,6 +634,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/routes/crm.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/dashboard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/development.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/routes/e-legs.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/economics.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/feed.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/genetics.tsx` | Content-specific React screen, panel, or modal component. |

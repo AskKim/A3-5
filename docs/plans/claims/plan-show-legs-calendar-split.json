@@ -1,9 +1,9 @@
 {
   "plan": "plan-show-legs-calendar-split",
-  "label": "cc2631f",
+  "label": "c473627",
   "kind": "chat",
-  "claimedAt": "2026-12-08T20:46:54Z",
-  "heartbeatAt": "2026-12-08T20:46:54Z",
-  "branch": "freebuff/c2631f10b080a6e053e5f6ba",
-  "baseSha": "6921e0e62b8e680a31f8c868fc4a4a3789c9df76"
+  "claimedAt": "2026-12-10T21:23:06Z",
+  "heartbeatAt": "2026-12-10T21:23:06Z",
+  "branch": "freebuff/4736271ff847ebbb9a84858b",
+  "baseSha": "adbf1ad845016266c44c2640fbcbb9aa509ace3f"
 }
