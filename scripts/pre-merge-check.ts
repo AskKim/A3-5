@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: `npm run handoff:sync -- --check-main` runs this for you when `origin/main` is
+ * PART 1 — FOR HUMANS: `npm run plans:sync -- --check-main` runs this for you when `origin/main` is
  * ahead, so the normal route is to read its report and merge. Run `npm run pre-merge:check` on its
  * own to check main without syncing, or `npm run pre-merge:check -- --merged` to check the tree a
  * merge would actually land (your commit and main together) — that is the tree an inherited red
@@ -57,7 +57,7 @@
  *
  * Exit codes: 0 `origin/main` is green, 1 `origin/main` is already red (the merge will carry it) or
  * `--merged` produced a conflict, 2 the check could not be evaluated (fetch failed, no `node_modules`,
- * worktree refused) — a skip is not a pass, and the caller must not read 2 as green. `handoff:sync
+ * worktree refused) — a skip is not a pass, and the caller must not read 2 as green. `plans:sync
  * --check-main` runs this with `--no-fetch` when a merge is pending and exits 2 itself when this
  * exits 2.
  */

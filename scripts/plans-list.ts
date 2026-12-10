@@ -2,12 +2,12 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: `npm run handoff` prints one block per open plan: what it is for, the next
+ * PART 1 — FOR HUMANS: `npm run plans:list` prints one block per open plan: what it is for, the next
  * action, the commit that last touched it and what is blocking it. Use it to pick up a plan without
  * reading every YAML in full.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Handoff index. `docs/plans/` holds plans that are long by design — a `next_action` can be a
+ * Work-order index. `docs/plans/` holds plans that are long by design — a `next_action` can be a
  * paragraph, and reading eight of them costs a context window before any work starts. This prints
  * the four facts a run actually needs. It is read-only and never edits a plan; `verify:plans` still
  * owns "a finished file is deleted", and a file with no open step is marked so here too.
@@ -58,7 +58,7 @@ function lastCommit(relPath: string): string {
 }
 
 if (!fs.existsSync(PLANS_DIR)) {
-  console.log('[handoff] No docs/plans directory — nothing to list.');
+  console.log('[plans:list] No docs/plans directory — nothing to list.');
   process.exit(0);
 }
 
@@ -76,7 +76,7 @@ const entries = files.map((file) => {
     relPath,
     slug,
     openSteps: text.match(OPEN_STEP)?.length ?? 0,
-    heldBy: scalar(text, 'held_by'),
+    claimedBy: scalar(text, 'claimed_by'),
     title: titleFor(scalar(text, 'goal'), slug),
     nextAction: scalar(text, 'next_action') ?? 'none recorded',
     blocker: scalar(text, 'blocker') ?? (blocked.size > 0 ? [...blocked].join(', ') : 'none'),
@@ -86,15 +86,15 @@ const entries = files.map((file) => {
 
 const open = entries.filter((entry) => entry.openSteps > 0);
 const finished = entries.filter((entry) => entry.openSteps === 0);
-const held = open.filter((entry) => entry.heldBy);
+const claimed = open.filter((entry) => entry.claimedBy);
 
 console.log(
-  `[handoff] ${open.length} open plan(s), ${held.length} held, ${finished.length} finished-but-not-deleted.`
+  `[plans:list] ${open.length} open plan(s), ${claimed.length} claimed, ${finished.length} finished-but-not-deleted.`
 );
 
 for (const entry of open) {
   console.log('');
-  console.log(`${entry.slug}${entry.heldBy ? `  · held by ${entry.heldBy}` : ''}  · ${entry.openSteps} open step(s)`);
+  console.log(`${entry.slug}${entry.claimedBy ? `  · claimed by ${entry.claimedBy}` : ''}  · ${entry.openSteps} open step(s)`);
   console.log(`  title:   ${entry.title}`);
   console.log(`  next:    ${entry.nextAction}`);
   console.log(`  last:    ${entry.last}  ${entry.relPath}`);

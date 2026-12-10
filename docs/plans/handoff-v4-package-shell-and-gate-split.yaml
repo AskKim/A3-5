@@ -15,4 +15,4 @@ constraints:
   - "No `as any`, `@ts-ignore`, or `@ts-expect-error`; update `scripts/README.md` for any added script and regenerate `MODULES.md`, `EXTRACTION_INVENTORY.md`, and `KNOWLEDGE_BASE.md`."
 decisions: "Follows ONE PACKAGE, NOT TWO and `2026-12-07-split-by-protocol-not-by-read-write` (optional React hooks isolate under `./react` subpath while `@engine/*` and `@features/*` remain React-free and lucide-free)."
 verified: tsc=pending | test=pending | build=pending
-next_action: "After M3 (`handoff-opfs-sahpool-hardening.yaml`) is `[DONE]`, claim with `npm run plans:claim -- claim --plan handoff-v4-package-shell-and-gate-split --mine c<hex6>`, run `npm run handoff:sync`, and start P1 (`src/engine/package.framework.json` + `scripts/verify-framework-exports.ts`)."
+next_action: "After M3 (`handoff-opfs-sahpool-hardening.yaml`) is `[DONE]`, claim with `npm run plans:claim -- claim --plan handoff-v4-package-shell-and-gate-split --mine c<hex6>`, run `npm run plans:sync`, and start P1 (`src/engine/package.framework.json` + `scripts/verify-framework-exports.ts`)."

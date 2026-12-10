@@ -24,7 +24,7 @@
 # 2\. The Cut Plan (agent-executable)
 
 - Merge order comes from `prompts/preflight/uni/preflight.config.json`: the working branch merges into `dev_branch`, and only the owner promotes `dev_branch` into `release_branch` (the branch that serves the live site). Never push to `release_branch` unless the owner asked for "update release".
-- Run `npm run -s pre-merge:check` before each merge of `origin/main` (`-- --no-fetch` when the fetch already ran). Exit 1 means the merge will conflict and exit 2 means the fetch is stale; a merge done first and checked after is the failure this command exists to catch. `npm run -s handoff:sync` at each top-level block boundary is the agent rule, not a substitute for this check.
+- Run `npm run -s pre-merge:check` before each merge of `origin/main` (`-- --no-fetch` when the fetch already ran). Exit 1 means the merge will conflict and exit 2 means the fetch is stale; a merge done first and checked after is the failure this command exists to catch. `npm run -s plans:sync` at each top-level block boundary is the agent rule, not a substitute for this check.
 - Tag name is exactly `v<package.json version>`; a tag that does not match the four version files fails `release.yml` by design. The tag comes from the owner's **Run workflow** press (`publish_github_release`), never from `git push`: `release.yml` also triggers on `v*.*.*` tag pushes, and a pushed tag would start a release nobody dispatched.
 - Confirm the release notes body and pre-release flag before publishing; `release.yml` marks `-alpha`/`-beta`/`-rc` as pre-release automatically.
 

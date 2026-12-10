@@ -13,12 +13,12 @@
  * fails on any `handoff-*.yaml` / `plan-*.yaml` that has no `[WIP]`/`[TODO]` step left and prints the
  * one-line fix.
  *
- * It also owns the hold marker: a top-level `held_by: <label>` says a chat is working that plan. The
- * marker alone only proves someone wrote a line, so the hold is a pair: the marker plus
+ * It also owns the claim marker: a top-level `claimed_by: <label>` says a chat is working that plan. The
+ * marker alone only proves someone wrote a line, so the claim is a pair: the marker plus
  * `docs/plans/claims/<plan>.json`, written together by `npm run plans:claim -- claim`. A claim carries
- * a heartbeat, and one whose heartbeat is older than `PLAN_HOLD_QUIET_HOURS` is reported as quiet and
- * scored free instead of counted as held — so `held=` means someone is on it now, not that a line was
- * left behind. The gate keeps the label machine-readable and refuses a hold on a finished file.
+ * a heartbeat, and one whose heartbeat is older than `PLAN_CLAIM_QUIET_HOURS` is reported as quiet and
+ * scored free instead of counted as claimed — so `claimed=` means someone is on it now, not that a line was
+ * left behind. The gate keeps the label machine-readable and refuses a claim on a finished file.
  *
  * It also owns the `[OWNER]` row: work only the owner can do must not be written as a `[TODO]`, because
  * the next agent reads a `[TODO]` as its own work and either starts it or re-describes it. An
@@ -35,12 +35,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   PLAN_CHAT_LABEL,
-  PLAN_HOLD_LABEL,
-  PLAN_HOLD_QUIET_HOURS,
+  PLAN_CLAIM_LABEL,
+  PLAN_CLAIM_QUIET_HOURS,
   childClaimProblem,
   parsePlanClaim,
-  planHoldExpiryHours,
-  planHoldState,
+  planClaimExpiryHours,
+  planClaimState,
   planWorkedByAnother,
   type PlanClaim,
 } from '../src/domain/planClaims';
@@ -51,7 +51,7 @@ const PLANS_DIR = path.join(process.cwd(), 'docs/plans');
 const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
 const PLAN_FILE = /^(?:handoff|plan)(?:-[^/]*)?\.yaml$/;
 const OPEN_STEP = /^\s*-\s*\[(?:WIP|TODO)\]/m;
-const HELD_BY = /^held_by:[ \t]*([^\r\n]*?)[ \t]*$/m;
+const CLAIMED_BY = /^claimed_by:[ \t]*([^\r\n]*?)[ \t]*$/m;
 const CLAIM_FILE = /^[^/]+\.json$/;
 const STEP_ROW = /^\s*-\s*\[(?:DONE|WIP|TODO|OWNER)\]\s*(.+)$/;
 const STEP_LABEL = (row: string) => row.split(' | ')[0].trim();
@@ -74,7 +74,7 @@ const slug = (file: string) =>
 const NOW = Date.now();
 const problems: string[] = [];
 const open: string[] = [];
-const held: { file: string; label: string }[] = [];
+const claimed: { file: string; label: string }[] = [];
 const expiring: { file: string; label: string; hoursLeft: number }[] = [];
 const quiet: { file: string; label: string; ageHours: number }[] = [];
 const workedUnclaimed: { file: string; touchedHoursAgo: number }[] = [];
@@ -121,7 +121,7 @@ if (!fs.existsSync(PLANS_DIR)) {
   for (const file of files) {
     const text = fs.readFileSync(path.join(PLANS_DIR, file), 'utf8');
     const isOpen = OPEN_STEP.test(text);
-    const hold = text.match(HELD_BY);
+    const claimedBy = text.match(CLAIMED_BY);
     const planName = file.replace(/\.yaml$/, '');
     const claim = claims.get(planName) ?? null;
     if (!isOpen) {
@@ -130,7 +130,7 @@ if (!fs.existsSync(PLANS_DIR)) {
           ? `${file} has no open agent step — its remaining work is [OWNER], which lives in src/domain/humanAttentionRegister.ts: git rm docs/plans/${file}, and release any claim with it`
           : `${file} has no open steps — finished files are deleted: git rm docs/plans/${file}`
       );
-      if (hold) problems.push(`${file} is still held_by: ${hold[1]} but has nothing left to do — delete it`);
+      if (claimedBy) problems.push(`${file} is still claimed_by: ${claimedBy[1]} but has nothing left to do — delete it`);
       if (claim) {
         problems.push(`${file} still has claims/${planName}.json — release it in the run that deletes the plan`);
       }
@@ -174,14 +174,14 @@ if (!fs.existsSync(PLANS_DIR)) {
         `${file} has a [WIP] step but no claim — a [WIP] row marks work in progress: run npm run plans:claim -- claim --plan ${planName} --mine <label>, or return the row to [TODO]`
       );
     }
-    if (!hold) {
+    if (!claimedBy) {
       if (claim) {
         problems.push(
-          `claims/${planName}.json claims the plan but ${file} has no held_by: — run npm run plans:claim -- reconcile, or release the claim`
+          `claims/${planName}.json claims the plan but ${file} has no claimed_by: — run npm run plans:claim -- reconcile, or release the claim`
         );
         continue;
       }
-      // Free of a claim, but edited inside the hold window: report it instead of calling it free.
+      // Free of a claim, but edited inside the claim window: report it instead of calling it free.
       // This worktree's own dirty edit or own commit is skipped: it is not a collision.
       const touch = touches.get(path.join(PLANS_DIR, file));
       if (planWorkedByAnother(touch?.hours ?? null, touch?.local ?? false)) {
@@ -189,39 +189,39 @@ if (!fs.existsSync(PLANS_DIR)) {
       }
       continue;
     }
-    if (!PLAN_HOLD_LABEL.test(hold[1])) {
+    if (!PLAN_CLAIM_LABEL.test(claimedBy[1])) {
       problems.push(
-        hold[1]
-          ? `${file} held_by: "${hold[1]}" is not a short kebab slug (a-z, 0-9, dash, 2-24 chars)`
-          : `${file} has held_by: with no label — name the holding chat, or drop the key`
+        claimedBy[1]
+          ? `${file} claimed_by: "${claimedBy[1]}" is not a short kebab slug (a-z, 0-9, dash, 2-24 chars)`
+          : `${file} has claimed_by: with no label — name the claiming chat, or drop the key`
       );
       continue;
     }
-    // A hold written before the c<hex6> rule keeps working: failing it would strand the chat that
+    // A claim written before the c<hex6> rule keeps working: failing it would strand the chat that
     // still has to `touch` or `release` it. It is reported instead, so the source is not hidden.
-    if (!PLAN_CHAT_LABEL.test(hold[1]) && claim?.kind !== 'project') {
-      legacyLabels.push({ file, label: hold[1] });
+    if (!PLAN_CHAT_LABEL.test(claimedBy[1]) && claim?.kind !== 'project') {
+      legacyLabels.push({ file, label: claimedBy[1] });
     }
-    const verdict = planHoldState(hold[1], claim, NOW);
+    const verdict = planClaimState(claimedBy[1], claim, NOW);
     if (verdict.state === 'unclaimed') {
       problems.push(
-        `${file} is held_by: ${hold[1]} with no claim file — run npm run plans:claim -- claim --plan ${planName} --mine ${hold[1]}`
+        `${file} is claimed_by: ${claimedBy[1]} with no claim file — run npm run plans:claim -- claim --plan ${planName} --mine ${claimedBy[1]}`
       );
       continue;
     }
     if (verdict.state === 'mismatch') {
       problems.push(
-        `${file} held_by: ${hold[1]} but claims/${planName}.json names ${claim?.label ?? 'nobody'} — one of the two is stale; run npm run plans:claim -- reconcile (the claim's heartbeat wins)`
+        `${file} claimed_by: ${claimedBy[1]} but claims/${planName}.json names ${claim?.label ?? 'nobody'} — one of the two is stale; run npm run plans:claim -- reconcile (the claim's heartbeat wins)`
       );
       continue;
     }
     if (verdict.state === 'quiet') {
-      quiet.push({ file, label: hold[1], ageHours: verdict.ageHours });
+      quiet.push({ file, label: claimedBy[1], ageHours: verdict.ageHours });
       continue;
     }
-    held.push({ file, label: hold[1] });
-    const hoursLeft = claim ? planHoldExpiryHours(claim, NOW) : null;
-    if (hoursLeft !== null) expiring.push({ file, label: hold[1], hoursLeft });
+    claimed.push({ file, label: claimedBy[1] });
+    const hoursLeft = claim ? planClaimExpiryHours(claim, NOW) : null;
+    if (hoursLeft !== null) expiring.push({ file, label: claimedBy[1], hoursLeft });
   }
 }
 
@@ -231,7 +231,7 @@ for (const [plan, claim] of claims) {
   if (!claim.parent) continue;
   const parentClaim = claims.get(claim.parent) ?? null;
   const parentQuiet = parentClaim
-    ? planHoldState(parentClaim.label, parentClaim, NOW).state === 'quiet'
+    ? planClaimState(parentClaim.label, parentClaim, NOW).state === 'quiet'
     : false;
   const problem = childClaimProblem({
     child: claim,
@@ -265,23 +265,23 @@ if (open.length === 0) {
   console.log('[verify:plans] PASS — no open plan files.');
 } else {
   const mineFile = MINE_LABEL
-    ? [...held, ...quiet].find((entry) => entry.label === MINE_LABEL)
+    ? [...claimed, ...quiet].find((entry) => entry.label === MINE_LABEL)
     : undefined;
   const quietPart = quiet.length > 0 ? ` quiet=${quiet.length}` : '';
-  const line = `[verify:plans] PLANS mine=${mineFile ? slug(mineFile.file) : 'none'} held=${held.length}${quietPart} open=${open.length}`;
+  const line = `[verify:plans] PLANS mine=${mineFile ? slug(mineFile.file) : 'none'} claimed=${claimed.length}${quietPart} open=${open.length}`;
   console.log(VERBOSE ? `${line} :: ${open.map(slug).join(', ')}` : line);
   if (quiet.length > 0) {
     console.log(
       `[verify:plans] QUIET ${quiet
         .map((entry) => `${slug(entry.file)} (${entry.label}, ${Math.round(entry.ageHours)}h)`)
-        .join(', ')} — scored free; \`npm run plans:claim -- touch\` keeps a live hold alive`
+        .join(', ')} — scored free; \`npm run plans:claim -- touch\` keeps a live claim alive`
     );
   }
   if (expiring.length > 0) {
     console.log(
       `[verify:plans] EXPIRING ${expiring
         .map((entry) => `${slug(entry.file)} (${entry.label}, ${entry.hoursLeft.toFixed(1)}h left)`)
-        .join(', ')} — touch before the ${PLAN_HOLD_QUIET_HOURS}h window or the plan frees itself`
+        .join(', ')} — touch before the ${PLAN_CLAIM_QUIET_HOURS}h window or the plan frees itself`
     );
   }
   if (workedUnclaimed.length > 0) {
@@ -300,6 +300,6 @@ if (legacyLabels.length > 0) {
   console.log(
     `[verify:plans] LEGACY-LABEL ${legacyLabels
       .map((entry) => `${slug(entry.file)} (${entry.label})`)
-      .join(', ')} — a hold from before the c<hex6> rule: it keeps working until released, and new holds must be c<first six hex of the chat id> or pass --project-holder`
+      .join(', ')} — a claim from before the c<hex6> rule: it keeps working until released, and new claims must be c<first six hex of the chat id> or pass --project-holder`
   );
 }

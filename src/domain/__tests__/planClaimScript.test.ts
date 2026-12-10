@@ -63,9 +63,9 @@ describe('plan-claim', () => {
       '--project-holder',
     ]);
     expect(claimed.code).toBe(0);
-    expect(claimed.output).toContain('held by owner-laptop');
+    expect(claimed.output).toContain('claimed by owner-laptop');
     expect(fs.readFileSync(path.join(dir, 'docs/plans/handoff-sample.yaml'), 'utf8')).toContain(
-      'held_by: owner-laptop'
+      'claimed_by: owner-laptop'
     );
 
     const conflict = runClaim(dir, [

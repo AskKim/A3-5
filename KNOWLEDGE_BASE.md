@@ -121,7 +121,7 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 622 TypeScript/TSX/CSS files, 221,328 lines.
-- **Tests:** 503 test files, 125,110 lines, run by Vitest.
+- **Tests:** 504 test files, 125,229 lines, run by Vitest.
 - **Module split:** 622 non-test modules — 73 reusable framework modules (engine, features, reusable utils) and 549 content-specific modules.
 - **npm scripts:** 86 declared in `package.json`.
 
@@ -1188,8 +1188,8 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run preflight:lint` | `node prompts/preflight/uni/scripts/preflight-lint.mjs` |
 | `npm run preflight:report` | `node prompts/preflight/uni/scripts/preflight-final-report.mjs` |
 | `npm run rules:load` | `tsx scripts/agent-rules.ts --load` |
-| `npm run handoff:list` | `tsx scripts/handoff-list.ts` |
-| `npm run handoff:sync` | `tsx scripts/handoff-sync.ts` |
+| `npm run plans:list` | `tsx scripts/plans-list.ts` |
+| `npm run plans:sync` | `tsx scripts/plans-sync.ts` |
 | `npm run pre-merge:check` | `tsx scripts/pre-merge-check.ts` |
 
 **App lifecycle (9)**
@@ -1345,8 +1345,8 @@ hand-written record: `docs/decisions/decisions.json`, checked by `npm run verify
 
 **Plans, claims and landing.** Work that spans runs is a `docs/plans/handoff-<topic>.yaml` with a
 `status:` checklist, claimed with `npm run plans:claim -- claim --plan handoff-<topic> --mine <label>`
-(this writes the hold and refuses a stale tree). `touch` keeps the 8-hour heartbeat; `release` frees it;
-`npm run handoff:sync` fails when `origin/main` moved or when commits are unlanded at a block boundary.
+(this writes the claim and refuses a stale tree). `touch` keeps the 8-hour heartbeat; `release` frees it;
+`npm run plans:sync` fails when `origin/main` moved or when commits are unlanded at a block boundary.
 A finished plan file is deleted in the run that finishes it. The owner's standing policy (2026-12-01)
 lets any agent commit, push and merge to `main` itself **after** the gates pass; `release`, the Pages
 workflow, tags and the live hosting path are out of scope without an explicit request.

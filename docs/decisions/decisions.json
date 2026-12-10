@@ -628,11 +628,11 @@
       "why": "verify:agent-config holds the shared invariants, so the remaining per-file wording had no gate and could be reworded or dropped with every check still green.",
       "level": "gated",
       "status": "active",
-      "where": "docs/agent/HANDOFF_PROTOCOL.md",
+      "where": "docs/agent/WORK_ORDER_PROTOCOL.md",
       "gate": "verify:decisions",
       "invariants": [
         {
-          "filePath": "docs/agent/HANDOFF_PROTOCOL.md",
+          "filePath": "docs/agent/WORK_ORDER_PROTOCOL.md",
           "requiredSubstrings": [
             "each half names the half it did not run",
             "real current Central USA date and time"

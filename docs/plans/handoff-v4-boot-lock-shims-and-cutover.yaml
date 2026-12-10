@@ -15,4 +15,4 @@ constraints:
   - "No `as any`, `@ts-ignore`, or `@ts-expect-error`; never touch `release`, `.github/workflows/deploy-pages.yml`, or `.github/workflows/release.yml`."
 decisions: "Replaces the monolithic M5 row with 6 single-responsibility slices and enforces `scripts/verify-boot-shims.ts` so boot-locked `main.tsx`/`App.tsx` never silently break when hooks extract."
 verified: tsc=pending | test=pending | build=pending
-next_action: "After M4 (`handoff-v4-package-shell-and-gate-split.yaml`) is `[DONE]`, claim with `npm run plans:claim -- claim --plan handoff-v4-boot-lock-shims-and-cutover --mine c<hex6>`, run `npm run handoff:sync`, and start C1 on `src/main.tsx` (`L1`), `src/App.tsx` (`L59–L78`), and `scripts/verify-boot-shims.ts`."
+next_action: "After M4 (`handoff-v4-package-shell-and-gate-split.yaml`) is `[DONE]`, claim with `npm run plans:claim -- claim --plan handoff-v4-boot-lock-shims-and-cutover --mine c<hex6>`, run `npm run plans:sync`, and start C1 on `src/main.tsx` (`L1`), `src/App.tsx` (`L59–L78`), and `scripts/verify-boot-shims.ts`."

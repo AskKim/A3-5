@@ -346,7 +346,7 @@
     },
     "staleDays": 30,
     "excludedGates": {
-      "handoff:list": "Helper that prints plans and their blockers; no step runs it, and no gate depends on it.",
+      "plans:list": "Helper that prints plans and their blockers; no step runs it, and no gate depends on it.",
       "indexnow": "Manual sitemap submission after a deploy; explicitly not a gate in scripts/README.md.",
       "relock:boot": "Boot-lock pinning tool, run only after a sanctioned boot-entry edit.",
       "sites:stage": "Build staging for the Sites upload, not a check.",
