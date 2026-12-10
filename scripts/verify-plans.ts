@@ -50,6 +50,27 @@ import { HUMAN_REGISTER_ITEMS } from '../src/domain/humanAttentionRegister';
 const PLANS_DIR = path.join(process.cwd(), 'docs/plans');
 const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
 const PLAN_FILE = /^(?:workorder|handoff|plan)(?:-[^/]*)?\.yaml$/;
+/**
+ * The `handoff-`/`plan-` files that predate the `workorder-` rename. Only these may keep the old
+ * prefix: a new file with it fails this gate, so the retired name cannot come back one file at a
+ * time. A finished file is deleted and its entry is removed with it.
+ */
+const LEGACY_LIST = path.join(process.cwd(), 'scripts', 'legacy-plan-files.json');
+
+function readLegacyPlanFiles(): { names: Set<string>; problem: string | null } {
+  try {
+    const parsed: unknown = JSON.parse(fs.readFileSync(LEGACY_LIST, 'utf8'));
+    if (!Array.isArray(parsed) || parsed.some((name) => typeof name !== 'string')) {
+      return { names: new Set(), problem: 'scripts/legacy-plan-files.json must be a JSON array of file names' };
+    }
+    return { names: new Set(parsed as string[]), problem: null };
+  } catch (error) {
+    // Reported, not swallowed: the problem string fails the gate, so an unreadable list cannot pass a legacy file.
+    return { names: new Set(), problem: `scripts/legacy-plan-files.json cannot be read: ${String(error)}` };
+  }
+}
+
+const LEGACY_PLAN_FILES = readLegacyPlanFiles();
 const OPEN_STEP = /^\s*-\s*\[(?:WIP|TODO)\]/m;
 const CLAIMED_BY = /^claimed_by:[ \t]*([^\r\n]*?)[ \t]*$/m;
 const CLAIM_FILE = /^[^/]+\.json$/;
@@ -119,7 +140,14 @@ if (!fs.existsSync(PLANS_DIR)) {
     NOW
   );
 
+  if (LEGACY_PLAN_FILES.problem) problems.push(LEGACY_PLAN_FILES.problem);
+
   for (const file of files) {
+    if (/^(?:handoff|plan)(?:-|$)/.test(file.replace(/\.yaml$/, '')) && !LEGACY_PLAN_FILES.names.has(file)) {
+      problems.push(
+        `docs/plans/${file} uses the retired \`handoff-\`/\`plan-\` prefix — save new plans as docs/plans/workorder-<topic>.yaml; only the names in scripts/legacy-plan-files.json may keep the old prefix`
+      );
+    }
     const text = fs.readFileSync(path.join(PLANS_DIR, file), 'utf8');
     const isOpen = OPEN_STEP.test(text);
     const claimedBy = text.match(CLAIMED_BY);
