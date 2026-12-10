@@ -15,9 +15,24 @@
       "decidedOn": "2026-12-10",
       "decision": "New plan files are docs/plans/workorder-<topic>.yaml; existing handoff-*.yaml and plan-*.yaml files stay valid, are read, claimed and deleted the same way, and no new handoff-* file is created.",
       "why": "The term was renamed to work order, but the write instructions and the plan tools still named handoff files, so a request for a work order produced a handoff-prefixed file.",
-      "level": "rule",
+      "level": "gated",
       "status": "active",
-      "where": "docs/agent/WORK_ORDER_PROTOCOL.md"
+      "where": "docs/agent/WORK_ORDER_PROTOCOL.md",
+      "gate": "verify:decisions",
+      "invariants": [
+        {
+          "filePath": "scripts/verify-plans.ts",
+          "requiredSubstrings": [
+            "legacy-plan-files.json",
+            "readLegacyPlanFiles",
+            "prefix — save new plans as docs/plans/workorder-<topic>.yaml"
+          ]
+        },
+        {
+          "filePath": "docs/agent/WORK_ORDER_PROTOCOL.md",
+          "requiredSubstrings": ["`verify:plans` fails any new `handoff-*` or `plan-*` file"]
+        }
+      ]
     },
     {
       "id": "2026-11-28-every-platform-guarantee-has-a-gate",
