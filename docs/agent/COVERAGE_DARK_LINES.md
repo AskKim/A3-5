@@ -102,6 +102,27 @@ those files are backlog, not listed here.
 | `src/components/pedigree/usePedigreeScreenBindings.tsx` | the two-finger pinch and single-finger pan touch handlers | jsdom does not construct a real `TouchList`, so the handlers cannot be driven honestly. |
 | `src/components/pedigree/usePedigreeScreenBindings.tsx` | the print-modal `cancelled` cleanup arms | They need an unmount while a photo promise is still pending. |
 
+### Residual arms in the second store-hooks child
+
+Found by the eight rows of `workorder-coverage-store-hooks-2` (2026-12-10). The remaining dark
+statements in those files are backlog, not listed here.
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/hooks/useWorkspaceStore.ts` | 208, the `performance.memory` heap-monitor interval | Only Chromium exposes that non-standard API; `pauseReportingAndHeapCeiling` pins the missing-host path. |
+| `src/hooks/useWorkspaceStore.ts` | 366, the outbox failure toast in `recordOutboxOps` | It needs a store port that throws on the outbox write while persistence still succeeds; the suites give every port a working fake. |
+| `src/hooks/useWorkspaceStore.ts` | 481, `window.location.search` in the history effect | Startup hydration clears the query string before that effect's first run, so it always reads empty. |
+| `src/hooks/useWorkspaceStore.ts` | 580-584, `stepBack` on a one-entry non-home stack | The history fixtures always keep a previous entry to go back to. |
+| `src/hooks/useWorkspaceStore.ts` | 1032-1051, the feed-tag auto-purge timer | It waits 2.5 s for a visible document before it runs; the purge it calls has its own suite. |
+| `src/hooks/workspaceStore/useSpeciesDataActions.ts` | 194-195, 486-487, 492, the "no predefined sample dataset" notices | `buildSampleDataForSpecies` builds a bundle for any species name, custom ones included, so the bundle list never comes back empty. |
+| `src/hooks/workspaceStore/useSpeciesDataActions.ts` | 566, the `continue` in `removeAllSampleData` | `collectSampleSpeciesNames` lists only a species that holds testing records, so the purge never comes back empty. |
+| `src/hooks/workspaceStore/useBreeding.ts` | branches only: the Google Calendar queue arms and the personal-message plurals | The queue arm needs the hidden `ics-calendar` module route forced on, which this harness cannot do honestly; the plurals need a message count the UI cannot set. |
+| `src/hooks/workspaceStore/useBackupExports.ts` | 136-141, the >15.5 MB refusal and the second (14 MB) dehydrate pass | It needs a snapshot holding more than 14 MB of non-photo JSON; the guard is cheap, and that fixture would cost the whole run its memory. |
+| `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 191, the writable-calendar list success arm | No suite reaches the connect flow with a resolved calendar list; every one stops at the token or the failure answer. |
+| `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 288, `if (!link) return` in the app-link copy | `appBaseUrl()` is empty only on a host with no `window`, and the suite renders in jsdom. |
+| `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 369, `if (!currentSnapshot) return 0` | The closure only runs inside `enqueueStoreMutation`, which the store calls after hydration. |
+| `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 388-390, the escalation success notify | The escalation rows assert the returned count instead of the toast. |
+
 ### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call
