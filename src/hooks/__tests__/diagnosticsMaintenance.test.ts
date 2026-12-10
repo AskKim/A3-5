@@ -1,4 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+// @vitest-environment jsdom
+import { act, cleanup, renderHook } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { BoundedPhotoDataCache } from '../../storage/photoHydration';
@@ -11,6 +13,7 @@ import {
   resetDatabaseConnectionAction,
   runHealthCheckAndRepairAction,
   scanDatabaseHealthAction,
+  useDiagnosticsMaintenance,
   type DiagnosticsMaintenanceDeps,
   type DiagnosticsMaintenanceStoragePort,
 } from '../workspaceStore/useDiagnosticsMaintenance';
@@ -26,6 +29,8 @@ vi.mock('../../storage/crashLogger', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../storage/crashLogger')>();
   return { ...actual, logDiagnosticEvent: vi.fn() };
 });
+
+afterEach(() => cleanup());
 
 const TS = '2026-02-01T00:00:00.000Z';
 
@@ -127,6 +132,78 @@ describe('analyzePhotoStorageFootprintAction', () => {
   });
 });
 
+describe('a footprint scan over photos that lost their payload', () => {
+  it('hydrates the missing bytes through the adapter before it measures', async () => {
+    const animal = makeAnimal('a1', { name: 'a1' });
+    const { deps, adapter } = createDeps({
+      ...makeEmptySnapshot(),
+      animals: [animal],
+      animalPhotos: [makePhoto('p1', 'a1', { dataUrl: '', storedBytes: 0 })],
+    });
+    const loadBatch = vi.fn(async () => ({ p1: 'data:image/jpeg;base64,BBBB' }));
+    adapter.loadAnimalPhotoDataUrlsBatch = loadBatch;
+
+    const report = await analyzePhotoStorageFootprintAction(deps, 'compact');
+
+    expect(loadBatch).toHaveBeenCalledWith(['p1']);
+    expect(report).not.toBeNull();
+  });
+
+  it('skips the hydrating call when the adapter cannot batch-load photos', async () => {
+    const animal = makeAnimal('a1', { name: 'a1' });
+    const { deps } = createDeps({
+      ...makeEmptySnapshot(),
+      animals: [animal],
+      animalPhotos: [makePhoto('p1', 'a1', { dataUrl: '', storedBytes: 0 })],
+    });
+
+    await expect(analyzePhotoStorageFootprintAction(deps)).resolves.not.toBeNull();
+  });
+});
+
+describe('pruneFullResPhotoPayloadsKeepingThumbnailsAction', () => {
+  it('compacts a full-resolution payload to its thumbnail and names the bytes', async () => {
+    const animal = makeAnimal('a1', { name: 'a1' });
+    const { deps, notices, photoBatches } = createDeps({
+      ...makeEmptySnapshot(),
+      animals: [animal],
+      animalPhotos: [
+        makePhoto('p1', 'a1', {
+          dataUrl: `data:image/jpeg;base64,${'A'.repeat(40000)}`,
+          storedBytes: 40000,
+        }),
+      ],
+    });
+
+    const { result: hook } = renderHook(() => useDiagnosticsMaintenance(deps));
+    let result = { prunedCount: 0, reclaimedBytes: 0 };
+    await act(async () => {
+      result = await hook.current.pruneFullResPhotoPayloadsKeepingThumbnails();
+    });
+
+    expect(result.prunedCount).toBe(1);
+    expect(photoBatches).toHaveLength(1);
+    // The heavy payload is replaced by the thumbnail preview the row already carried.
+    expect(photoBatches[0][0].dataUrl).toBe(photoBatches[0][0].thumbnailDataUrl);
+    expect(photoBatches[0][0].dataUrl!.length).toBeLessThan(40000);
+    expect(notices.join(' ')).toContain('Compacted 1 photo(s) to lightweight thumbnails');
+  });
+
+  it('says nothing needed compacting when every payload is already thin', async () => {
+    const { deps, notices, photoBatches } = createDeps(makeEmptySnapshot());
+
+    const { result: hook } = renderHook(() => useDiagnosticsMaintenance(deps));
+    let result = { prunedCount: -1, reclaimedBytes: -1 };
+    await act(async () => {
+      result = await hook.current.pruneFullResPhotoPayloadsKeepingThumbnails();
+    });
+
+    expect(result).toEqual({ prunedCount: 0, reclaimedBytes: 0 });
+    expect(photoBatches).toHaveLength(0);
+    expect(notices.join(' ')).toContain('No full-resolution photo payloads needed compacting.');
+  });
+});
+
 describe('pruneOrphanAnimalPhotosAction', () => {
   it('leaves a clean workspace untouched and says so', async () => {
     const animal = makeAnimal('a1', { name: 'a1' });
@@ -210,7 +287,56 @@ describe('resetDatabaseConnectionAction', () => {
   });
 });
 
+describe('resetDatabaseConnectionAction on a bare adapter', () => {
+  it('falls back to initialize when the adapter cannot reset, and reports the kept rows', async () => {
+    const animal = makeAnimal('a1', { name: 'a1' });
+    const { deps, notices, setSnapshot, adapter } = createDeps(makeEmptySnapshot());
+    adapter.resetConnection = undefined;
+    adapter.initialize = async () => ({ ...makeEmptySnapshot(), animals: [animal] });
+
+    await resetDatabaseConnectionAction(deps);
+
+    expect(setSnapshot).toHaveBeenCalledTimes(1);
+    expect(notices.join(' ')).toContain('Local database connection reset (1 animals & 0 photos intact)');
+  });
+});
+
 describe('purgeCorruptedCachesAndRecoverAction', () => {
+  it('purges caches without a rebuild and keeps the connection data', async () => {
+    const animal = makeAnimal('a1', { name: 'a1' });
+    const { deps, notices, resetSelections, setSnapshot } = createDeps(makeEmptySnapshot());
+    deps.adapterRef.current!.resetConnection = async () => ({
+      ...makeEmptySnapshot(),
+      animals: [animal],
+    });
+
+    const result = await purgeCorruptedCachesAndRecoverAction(deps, {
+      downloadBackupFirst: false,
+      rebuildLocalDb: false,
+    });
+
+    expect(result.backupFilename).toBeNull();
+    expect(resetSelections).not.toHaveBeenCalled();
+    expect(setSnapshot).toHaveBeenCalledTimes(1);
+    expect(notices.join(' ')).toContain('Purged 3 browser cache(s) & 1 service worker(s)');
+  });
+
+  it('survives a refused pre-recovery backup and still purges', async () => {
+    const { deps, notices } = createDeps(makeEmptySnapshot());
+    deps.hydrateSnapshotForExport = async () => {
+      throw new Error('worker unavailable');
+    };
+
+    const result = await purgeCorruptedCachesAndRecoverAction(deps, {
+      downloadBackupFirst: true,
+      rebuildLocalDb: false,
+    });
+
+    expect(result.backupFilename).toBeNull();
+    expect(result.cachesCleared).toBe(3);
+    expect(notices.join(' ')).toContain('Purged 3 browser cache(s)');
+  });
+
   it('rebuilds a clean database, clears selections and keeps a retained backup', async () => {
     const { deps, notices, resetSelections, setSnapshot, adapter } = createDeps(
       makeEmptySnapshot()
