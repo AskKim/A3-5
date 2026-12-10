@@ -1,9 +1,9 @@
 {
   "plan": "handoff-coverage-post-split",
   "label": "c38f980",
-  "kind": "chat",
   "claimedAt": "2026-12-10T03:57:24Z",
-  "heartbeatAt": "2026-12-10T08:23:06Z",
+  "heartbeatAt": "2026-12-10T08:28:31Z",
   "branch": "freebuff/38f980f1508d9d63759aa0ec",
-  "baseSha": "6011597700e2fd23a98cccfdb4e587e6444c9e4d"
+  "baseSha": "6011597700e2fd23a98cccfdb4e587e6444c9e4d",
+  "kind": "chat"
 }
