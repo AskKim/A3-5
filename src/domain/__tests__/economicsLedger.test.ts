@@ -516,4 +516,226 @@ describe('economicsLedger — P&L margins, processing yields & 4-H/FFA project b
     expect(migrated.snapshot.ledgerEntries?.[0]?.species).toBe('Meat Rabbit');
     expect(migrated.snapshot.processingLogs?.[0]?.species).toBe('Meat Rabbit');
   });
+
+  it('windows a species summary by date and credits each cost exactly once', () => {
+    const soldInWindow = makeAnimal('a-sold', {
+      status: 'Sold',
+      soldDateIso: '2026-08-15',
+      salePriceCents: 7500,
+    });
+    const soldEarlier = makeAnimal('a-earlier', {
+      status: 'Sold',
+      soldDateIso: '2026-01-01',
+      salePriceCents: 9000,
+    });
+    const bought = makeAnimal('a-bought', {
+      birthDateIso: '2026-06-05',
+      purchaseCostCents: 6500,
+    });
+
+    const breedings: BreedingRecord[] = [
+      makeBreeding('b-earned', '2026-06-01', 2500, 'earned'),
+      makeBreeding('b-paid', '2026-07-01', 3000, 'paid'),
+      makeBreeding('b-late', '2026-12-01', 1000, 'earned'),
+    ];
+
+    const ledgerEntries: LedgerEntry[] = [
+      {
+        id: 'le-income',
+        species: 'Rabbit',
+        dateIso: '2026-06-20',
+        entryType: 'income',
+        category: 'animal_sale',
+        amountCents: 2000,
+        title: 'Deposit',
+        vendorOrParty: 'Buyer',
+        receiptPhotoDataUrl: 'data:image/webp;base64,AAA',
+        notes: '',
+        createdAt: TS,
+        updatedAt: TS,
+      },
+      {
+        id: 'le-bedding',
+        species: 'Rabbit',
+        dateIso: '2026-06-15',
+        entryType: 'expense',
+        category: 'bedding',
+        amountCents: 1200,
+        title: 'Shavings',
+        vendorOrParty: 'Co-op',
+        linkedFeedBatchId: 'fb-linked',
+        receiptPhotoThumbnailDataUrl: 'data:image/webp;base64,BBB',
+        notes: '',
+        createdAt: TS,
+        updatedAt: TS,
+      },
+      {
+        id: 'le-old',
+        species: 'Rabbit',
+        dateIso: '2025-01-01',
+        entryType: 'expense',
+        category: 'vet',
+        amountCents: 500,
+        title: 'Old visit',
+        vendorOrParty: 'Vet',
+        notes: '',
+        createdAt: TS,
+        updatedAt: TS,
+      },
+    ];
+
+    const feedBatches: FeedBatch[] = [
+      makeFeedBatch('fb-linked', '2026-06-02', 5000),
+      makeFeedBatch('fb-loose', '2026-06-03', 3000),
+    ];
+
+    const processingLogs: ProcessingLog[] = [
+      makeProcessing('p-done', 'Processed', '2026-06-10'),
+      makeProcessing('p-gone', 'Cancelled', '2026-06-11', true),
+    ];
+
+    const summary = evaluateSpeciesEconomicsSummary({
+      animals: [soldInWindow, soldEarlier, bought],
+      breedings,
+      ledgerEntries,
+      feedBatches,
+      processingLogs,
+      dateFromIso: '2026-06-01',
+      dateToIso: '2026-08-31',
+    });
+
+    expect(summary.animalSalesRevenueCents).toBe(7500);
+    expect(summary.studFeesEarnedCents).toBe(2500);
+    expect(summary.studFeesPaidCents).toBe(3000);
+    expect(summary.ledgerIncomeCents).toBe(2000);
+    expect(summary.animalPurchaseCostsCents).toBe(6500);
+    expect(summary.ledgerExpensesCents).toBe(1200);
+    expect(summary.unlinkedFeedBatchCostCents).toBe(3000);
+    expect(summary.processingRevenueCents).toBe(8400);
+    expect(summary.processingCostCents).toBe(1000);
+    expect(summary.receiptAttachedCount).toBe(2);
+    expect(summary.totalRevenueCents).toBe(20400);
+    expect(summary.totalExpenseCents).toBe(14700);
+    expect(summary.netProfitCents).toBe(5700);
+    expect(summary.marginPercent).toBe(27.9);
+    expect(summary.expenseBreakdown[0].categoryKey).toBe('animal_purchase');
+    expect(summary.expenseBreakdown[0].amountCents).toBe(6500);
+    const feedCat = summary.expenseBreakdown.find((item) => item.categoryKey === 'feed');
+    expect(feedCat?.amountCents).toBe(3000);
+
+    const margins = computeAnimalProfitMargins({
+      animals: [soldInWindow, soldEarlier],
+      breedings: [],
+      ledgerEntries: [],
+      feedBatches: [],
+      feedAllocations: [],
+      processingLogs: [],
+      dateFromIso: '2026-06-01',
+    });
+    const byId = new Map(margins.map((row) => [row.animal.id, row]));
+    expect(byId.get('a-sold')?.totalRevenueCents).toBe(7500);
+    // The sale outside the window is not counted, on its own row or anywhere else.
+    expect(margins.reduce((sum, row) => sum + row.totalRevenueCents, 0)).toBe(7500);
+  });
+
+  it('writes a processing CSV row with the stored dress-out and a blank one without weights', () => {
+    const stored = makeProcessing('p-stored', 'Processed', '2026-06-10');
+    stored.dressOutPercent = 60;
+    const bare = makeProcessing('p-bare', 'Scheduled', '2026-06-11');
+    bare.liveWeightGrams = 0;
+    bare.dressedWeightGrams = 0;
+
+    const csv = formatProcessingLogsCsv([bare, stored]);
+    const rows = csv.replace(/^\uFEFF/, '').split('\r\n').filter(Boolean);
+
+    expect(rows[0]).toContain('Dress-Out %');
+    // Sorted newest first: the scheduled row has no weights, the processed one keeps its stored %.
+    expect(rows[1]).toContain('Scheduled');
+    expect(rows[1]).not.toContain('%');
+    expect(rows[2]).toContain('60.0%');
+    expect(rows[2]).toContain('$10.00');
+  });
 });
+
+function makeBreeding(
+  id: string,
+  birthDateIso: string,
+  serviceFeeCents: number,
+  serviceFeeDirection: 'earned' | 'paid'
+): BreedingRecord {
+  return {
+    id,
+    species: 'Rabbit',
+    sireId: '',
+    damId: '',
+    sireName: '',
+    damName: '',
+    bredDateIso: '',
+    expectedDueDateIso: '',
+    actualBirthDateIso: birthDateIso,
+    projectedCoiPercent: 0,
+    liveCount: 0,
+    stillbornCount: 0,
+    fosteredCount: 0,
+    weanedCount: 0,
+    offspringCreated: false,
+    status: 'Born',
+    serviceFeeCents,
+    serviceFeeDirection,
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+  };
+}
+
+function makeFeedBatch(id: string, purchaseDateIso: string, totalCostCents: number): FeedBatch {
+  return {
+    id,
+    species: 'Rabbit',
+    brand: 'Purina',
+    productName: 'Show Pellet',
+    lotNumber: '',
+    millCode: '',
+    manufactureDateIso: '',
+    purchaseDateIso,
+    bagCount: 1,
+    bagWeightValue: 50,
+    bagWeightUnit: 'lbs',
+    totalQuantity: 50,
+    remainingQuantity: 50,
+    lowStockThreshold: 10,
+    totalCostCents,
+    supplierName: 'Co-op',
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+  };
+}
+
+function makeProcessing(
+  id: string,
+  status: ProcessingLog['status'],
+  dateIso: string,
+  blank = false
+): ProcessingLog {
+  return {
+    id,
+    species: 'Rabbit',
+    title: `Batch ${id}`,
+    scheduledDateIso: dateIso,
+    harvestDateIso: blank ? '' : dateIso,
+    status,
+    animalCount: blank ? 0 : 2,
+    liveWeightGrams: blank ? 0 : 5000,
+    dressedWeightGrams: blank ? 0 : 2900,
+    peltCount: blank ? 0 : 2,
+    peltGrade: blank ? '' : 'Prime',
+    peltColorNotes: '',
+    processingCostCents: blank ? 0 : 1000,
+    meatValueCents: blank ? 0 : 6400,
+    peltValueCents: blank ? 0 : 2000,
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+  };
+}

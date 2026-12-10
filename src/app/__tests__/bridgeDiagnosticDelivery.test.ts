@@ -16,7 +16,15 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { createPlatformBridge } from '@engine/bridge/platformBridge';
-import { initializePedigreeRuntimeDefaults } from '../pedigreeAppWiring';
+import {
+  buildPedigreeRecordDeepLink,
+  decodePedigreeP2pSignal,
+  encodePedigreeP2pSignal,
+  extractPedigreeOcrSummary,
+  getDefaultPedigreeBridge,
+  initializePedigreeRuntimeDefaults,
+  renderPedigreeQrSvg,
+} from '../pedigreeAppWiring';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
 
 vi.mock('../../storage/crashLogger', async (importOriginal) => {
@@ -80,5 +88,84 @@ describe('PlatformBridge diagnostic channel', () => {
     expect(bridge.getDiagnosticEvents?.()).toContainEqual(
       expect.objectContaining({ level: 'error', code: 'OPFS_WRITE_FAILED' })
     );
+  });
+
+  it('forwards each diagnostic once after a second init, not twice', () => {
+    const bridge = initializePedigreeRuntimeDefaults();
+    // A second init must drop the first subscription, or one failure would land in the crash log
+    // twice and read as two separate faults.
+    initializePedigreeRuntimeDefaults(bridge);
+    logDiagnosticEventSpy.mockClear();
+
+    bridge.logDiagnostic('warn', 'SHARE_REFUSED', 'the host refused the share sheet');
+
+    expect(logDiagnosticEventSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('hands back the same default bridge once the runtime defaults exist', () => {
+    const first = initializePedigreeRuntimeDefaults();
+
+    expect(getDefaultPedigreeBridge()).toBe(first);
+    expect(getDefaultPedigreeBridge()).toBe(first);
+  });
+});
+
+describe('pedigree app wiring helpers', () => {
+  it('builds a deep link that carries the view, species and animal', () => {
+    const link = buildPedigreeRecordDeepLink({
+      animalId: 'ani-9',
+      species: 'Rabbit',
+      baseUrl: 'https://example.test/app',
+    });
+
+    expect(link).toContain('view=pedigree');
+    expect(link).toContain('species=Rabbit');
+    expect(link).toContain('animal=ani-9');
+    expect(
+      buildPedigreeRecordDeepLink({ animalId: 'ani-9', tab: 'breeding', baseUrl: 'https://example.test/app' })
+    ).toBe('https://example.test/app?view=breeding&animal=ani-9');
+    // A link with no base has nowhere to point, so it answers empty instead of a relative guess.
+    expect(buildPedigreeRecordDeepLink({ animalId: 'ani-9' })).toBe('');
+  });
+
+  it('round-trips a P2P signal and refuses a token from another wire format', () => {
+    const envelope = {
+      v: 1 as const,
+      type: 'offer' as const,
+      deviceId: 'phone-a',
+      sdp: 'v=0\r\no=- 1 1 IN IP4 127.0.0.1\r\n',
+      createdAtIso: '2026-12-10T00:00:00.000Z',
+    };
+    const token = encodePedigreeP2pSignal(envelope);
+
+    expect(token.startsWith('PEDIGREE-P2P-V1:')).toBe(true);
+    expect(decodePedigreeP2pSignal(token)).toEqual(envelope);
+    expect(() => decodePedigreeP2pSignal('PEDIGREE-P2P-V1:not-a-payload')).toThrow(
+      /Invalid LAN P2P pairing code/
+    );
+  });
+
+  it('renders the record QR as an accessible SVG', () => {
+    const svg = renderPedigreeQrSvg('https://example.test/app?animal=ani-9');
+
+    expect(svg).toContain('<svg');
+    expect(svg).toContain('The Free Pedigree Project QR code');
+  });
+
+  it('reads the six summary fields out of a scanned pedigree card', () => {
+    const summary = extractPedigreeOcrSummary(
+      ['Name: Clover Belle', 'Tattoo: CB-7', 'DOB: 2025-03-01', 'Reg No: ARBA-44', 'Breed: Rex', 'Wt: 4.5 lbs'].join(
+        '\n'
+      )
+    );
+
+    expect(summary.extractedFields).toMatchObject({
+      name: 'Clover Belle',
+      tattoo: 'CB-7',
+      birthDateIso: '2025-03-01',
+      registrationNumber: 'ARBA-44',
+      breed: 'Rex',
+      weight: '4.5 lbs',
+    });
   });
 });

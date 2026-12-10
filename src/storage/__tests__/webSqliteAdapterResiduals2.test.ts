@@ -33,6 +33,22 @@ import {
   IDB_WRITE_EPOCH_KEY,
 } from '../sqliteIdbPersistence';
 import { createSqlJsStatic } from '../webSqliteRuntime';
+import {
+  makeAllocation,
+  makeClient,
+  makeFeedBatch,
+  makeJournal,
+  makeJudgeAssignment,
+  makeJudgeClub,
+  makeJudgeExpense,
+  makeLedgerEntry,
+  makeMileage,
+  makeProcessingLog,
+  makeReservation,
+  makeWaitlist,
+  makeWool,
+  makeYouthBook,
+} from './support/collectionFixtures';
 
 /** Minimal vault: a key/value map plus the capability bag the adapter reads. */
 class FakeVault implements IStorageAdapter {
@@ -196,5 +212,70 @@ describe('WebSqliteAdapter future-schema import', () => {
     );
     const snapshot = await adapter.loadSnapshot();
     expect(snapshot.animals.map((a) => a.name)).toEqual(['Current Keeper']);
+  });
+});
+
+describe('WebSqliteAdapter full-workspace replace and corruption recovery', () => {
+  it('keeps every restored collection, not only the herd and its species', async () => {
+    const vault = new FakeVault('Restore Vault');
+    const adapter = new WebSqliteAdapter('restore-tab', vault);
+    await adapter.initialize();
+
+    const restored: WorkspaceSnapshot = {
+      ...makeEmptySnapshot(),
+      animals: [makeAnimal('restore-1', { name: 'Restored Doe' })],
+      feedBatches: [makeFeedBatch('batch-1')],
+      feedAllocations: [makeAllocation('alloc-1')],
+      ledgerEntries: [makeLedgerEntry('ledger-1')],
+      processingLogs: [makeProcessingLog('process-1')],
+      youthProjectBooks: [makeYouthBook('youth-1')],
+      clientContacts: [makeClient('client-1')],
+      waitlistEntries: [makeWaitlist('wait-1')],
+      animalReservations: [makeReservation('reserve-1')],
+      woolHarvests: [makeWool('wool-1')],
+      mileageLogs: [makeMileage('mileage-1')],
+      journalEntries: [makeJournal('journal-1')],
+      judgeClubs: [makeJudgeClub('club-1')],
+      judgeAssignments: [makeJudgeAssignment('assign-1')],
+      judgeExpenses: [makeJudgeExpense('expense-1')],
+    };
+
+    await adapter.replaceSnapshot(restored);
+    const reloaded = await adapter.loadSnapshot();
+
+    expect(reloaded.animals.map((a) => a.name)).toEqual(['Restored Doe']);
+    expect((reloaded.feedBatches ?? []).map((r) => r.id)).toEqual(['batch-1']);
+    expect((reloaded.feedAllocations ?? []).map((r) => r.id)).toEqual(['alloc-1']);
+    expect((reloaded.ledgerEntries ?? []).map((r) => r.id)).toEqual(['ledger-1']);
+    expect((reloaded.processingLogs ?? []).map((r) => r.id)).toEqual(['process-1']);
+    expect((reloaded.youthProjectBooks ?? []).map((r) => r.id)).toEqual(['youth-1']);
+    expect((reloaded.clientContacts ?? []).map((r) => r.id)).toEqual(['client-1']);
+    expect((reloaded.waitlistEntries ?? []).map((r) => r.id)).toEqual(['wait-1']);
+    expect((reloaded.animalReservations ?? []).map((r) => r.id)).toEqual(['reserve-1']);
+    expect((reloaded.woolHarvests ?? []).map((r) => r.id)).toEqual(['wool-1']);
+    expect((reloaded.mileageLogs ?? []).map((r) => r.id)).toEqual(['mileage-1']);
+    expect((reloaded.journalEntries ?? []).map((r) => r.id)).toEqual(['journal-1']);
+    expect((reloaded.judgeClubs ?? []).map((r) => r.id)).toEqual(['club-1']);
+    expect((reloaded.judgeAssignments ?? []).map((r) => r.id)).toEqual(['assign-1']);
+    expect((reloaded.judgeExpenses ?? []).map((r) => r.id)).toEqual(['expense-1']);
+  });
+
+  it('recovers the herd from the JSON mirror when the SQLite file cannot be read', async () => {
+    const vault = new FakeVault('Corrupt Vault');
+    const corrupt = new Uint8Array(4096);
+    corrupt.set(new TextEncoder().encode('SQLite format 3\0'), 0);
+    primeVault(vault, corrupt);
+    const mirror: WorkspaceSnapshot = {
+      ...makeEmptySnapshot(),
+      animals: [makeAnimal('survivor-1', { name: 'Mirror Survivor' })],
+    };
+    vault.map.set(IDB_FALLBACK_SNAPSHOT_KEY, JSON.stringify(mirror));
+
+    const adapter = new WebSqliteAdapter('corrupt-tab', vault);
+    const snapshot = await adapter.initialize();
+
+    expect(snapshot.animals.map((a) => a.name)).toEqual(['Mirror Survivor']);
+    expect(adapter.getCorruptionRecoveryNotice()).toContain('could not be read');
+    expect(adapter.getCorruptionRecoveryNotice()).toContain('JSON fallback mirror');
   });
 });

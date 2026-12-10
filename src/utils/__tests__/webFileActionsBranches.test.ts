@@ -494,4 +494,47 @@ describe('host detection', () => {
     });
     expect(canShareHtmlDocument('herd.htm', false)).toBe(false);
   });
+
+  it('treats only an AbortError as a cancelled share', () => {
+    expect(isFileShareAbortError(new DOMException('cancelled', 'AbortError'))).toBe(true);
+    expect(isFileShareAbortError(new Error('AbortError'))).toBe(false);
+    expect(isFileShareAbortError('AbortError')).toBe(false);
+    expect(isFileShareAbortError(null)).toBe(false);
+  });
+
+  it('bypasses OPFS only for a small export on an installed iOS app', () => {
+    configureWebFileRuntime({ isIosBrowser: () => true, isStandalonePwa: () => true });
+    expect(isInstalledIosPwa()).toBe(true);
+    expect(shouldBypassOpfsForIosGesture('small')).toBe(true);
+
+    const large = 'x'.repeat(Math.ceil(OPFS_SCRATCHPAD_THRESHOLD_BYTES / 2) + 1);
+    expect(shouldBypassOpfsForIosGesture(large)).toBe(false);
+    expect(
+      shouldBypassOpfsForIosGesture(new Uint8Array(OPFS_SCRATCHPAD_THRESHOLD_BYTES))
+    ).toBe(false);
+
+    // A browser that is not iOS never takes the gesture bypass, however small the payload.
+    configureWebFileRuntime({ isIosBrowser: () => false, isStandalonePwa: () => true });
+    expect(isInstalledIosPwa()).toBe(false);
+    expect(shouldBypassOpfsForIosGesture('small')).toBe(false);
+
+    // An iOS browser tab, not the installed app, keeps the normal staged path.
+    configureWebFileRuntime({ isIosBrowser: () => true, isStandalonePwa: () => false });
+    expect(isInstalledIosPwa()).toBe(false);
+  });
+
+  it('refuses a staged temp export that has no file and no bytes', async () => {
+    await expect(
+      downloadTempOpfsExport('herd.json', { opfsTempFileName: null })
+    ).rejects.toThrow('Could not read staged export file "herd.json" for download.');
+
+    // A staged name the OPFS reader cannot answer also falls through to the byte path.
+    await expect(
+      downloadTempOpfsExport(
+        'herd.json',
+        { opfsTempFileName: 'tmp-1' },
+        'application/json'
+      )
+    ).rejects.toThrow('Could not read staged export file');
+  });
 });

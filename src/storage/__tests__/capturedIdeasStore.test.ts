@@ -403,4 +403,37 @@ describe('capturedIdeasStore — IndexedDB primary, OPFS mirror and the native b
       'Captured ideas limit (500) reached.'
     );
   });
+
+  it('falls back to the local copy when the OPFS mirror cannot be parsed', async () => {
+    vi.stubGlobal('indexedDB', undefined);
+    memoryLocalStorage.setItem(
+      IDEAS_KEY,
+      JSON.stringify([JSON.parse(idea('local-1', '2026-02-01T00:00:00.000Z'))])
+    );
+    const mock = createInMemoryOpfsMock();
+    opfsMock = mock;
+    setOpfsRootResolverForTest(async () => mock.rootHandle);
+    const ideasDir = await mock.rootHandle.getDirectoryHandle('ideas', { create: true });
+    await writeMockFile(ideasDir, 'captured-ideas.json', '{ this is not json');
+
+    const ideas = await loadCapturedIdeas();
+
+    expect(ideas.map((entry) => entry.id)).toEqual(['local-1']);
+  });
+
+  it('deletes one idea and clears the rest from IndexedDB, not only the cache', async () => {
+    const idb = new IDBFactory();
+    vi.stubGlobal('indexedDB', idb);
+    const first = await saveCapturedIdea('Trim hooves weekly');
+    const second = await saveCapturedIdea('Check the water trough');
+
+    const afterDelete = await deleteCapturedIdea(first.entry.id);
+    expect(afterDelete.map((entry) => entry.id)).toEqual([second.entry.id]);
+    expect((await readIdbRows(idb)).map((row) => (row as { id: string }).id)).toEqual([
+      second.entry.id,
+    ]);
+
+    expect(await clearCapturedIdeas()).toEqual([]);
+    expect(await readIdbRows(idb)).toEqual([]);
+  });
 });

@@ -14,6 +14,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   buildCompleteBackupZipOffThread,
+  isArchiveWorkerDisabled,
   resetArchiveWorkerForTests,
 } from '../offThreadWorkerClient';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
@@ -55,5 +56,48 @@ describe('background worker timeout settles the job it timed out', () => {
     await vi.advanceTimersByTimeAsync(90_001);
     const results = await both;
     expect(results.map((r) => r.status)).toEqual(['rejected', 'rejected']);
+  });
+
+  it('rejects the jobs it holds when the worker is reset between sessions', async () => {
+    const pending = buildCompleteBackupZipOffThread(makeCompactSampleSnapshot());
+    const settled = expect(pending).rejects.toThrow(/Archive worker reset/);
+
+    resetArchiveWorkerForTests();
+
+    await settled;
+  });
+
+  it('disables the pool after three runtime errors and still exports on the main thread', async () => {
+    vi.useRealTimers();
+    const workers: CrashingWorker[] = [];
+    class CrashingWorker {
+      onmessage: ((event: MessageEvent) => void) | null = null;
+      onerror: ((event: ErrorEvent) => void) | null = null;
+      constructor() {
+        workers.push(this);
+      }
+      postMessage(): void {}
+      terminate(): void {}
+      crash(): void {
+        this.onerror?.({ message: 'worker blew up' } as ErrorEvent);
+      }
+    }
+    vi.stubGlobal('Worker', CrashingWorker);
+    resetArchiveWorkerForTests();
+
+    const pending = buildCompleteBackupZipOffThread(makeCompactSampleSnapshot());
+    pending.catch(() => undefined);
+    const worker = workers[workers.length - 1];
+    if (!worker) throw new Error('archive worker was not constructed');
+
+    worker.crash();
+    worker.crash();
+    expect(isArchiveWorkerDisabled()).toBe(false);
+    worker.crash();
+    expect(isArchiveWorkerDisabled()).toBe(true);
+
+    await expect(pending).rejects.toThrow(/worker blew up/);
+    const summary = await buildCompleteBackupZipOffThread(makeCompactSampleSnapshot());
+    expect(summary.bytes.byteLength).toBeGreaterThan(0);
   });
 });

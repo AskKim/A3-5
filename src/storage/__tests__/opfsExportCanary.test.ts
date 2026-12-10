@@ -6,7 +6,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { createInMemoryOpfsMock } from './support/inMemoryOpfs';
 import {
+  clearOpfsPruneSyncWarning,
+  dumpRawRecordsToOpfsRecoveryBackup,
+  inspectOpfsNamespaces,
   isOpfsSupported,
+  readOpfsPruneSyncWarning,
   OpfsDirectoryHandle,
   resetOpfsProbesForTests,
   runOpfsExportCanary,
@@ -172,5 +176,106 @@ describe('runOpfsExportCanary failures', () => {
     expect(shouldRunExportCanary(Date.now() + 13 * 60 * 60 * 1000)).toBe(true);
     expect(healthy.rootNode.dirs.get('tmp')?.files.has(CANARY_FILE)).toBe(false);
     expect(failing.rootNode.dirs.get('tmp')?.files.has(CANARY_FILE)).toBe(false);
+  });
+});
+
+describe('OPFS namespace inspection and prune warning', () => {
+  it('reports the namespaces that exist with their byte footprint and the missing ones as empty', async () => {
+    const mock = createInMemoryOpfsMock();
+    setOpfsRootResolverForTest(async () => mock.rootHandle);
+    const tmp = await mock.rootHandle.getDirectoryHandle('tmp', { create: true });
+    const handle = await tmp.getFileHandle('export.bin', { create: true });
+    const writable = await handle.createWritable?.();
+    if (!writable) throw new Error('in-memory OPFS file handle cannot be written');
+    await writable.write(new Uint8Array([1, 2, 3, 4]));
+    await writable.close();
+
+    const report = await inspectOpfsNamespaces();
+
+    expect(report.supported).toBe(true);
+    const byNamespace = Object.fromEntries(report.namespaces.map((ns) => [ns.namespace, ns]));
+    expect(byNamespace.tmp.exists).toBe(true);
+    expect(byNamespace.tmp.fileCount).toBe(1);
+    expect(byNamespace.tmp.totalBytes).toBeGreaterThan(0);
+    expect(byNamespace.tmp.entries.map((e) => e.name)).toEqual(['export.bin']);
+    expect(byNamespace.tmp.entries[0].byteSize).toBe(4);
+    expect(byNamespace.backups).toMatchObject({ exists: false, fileCount: 0, totalBytes: 0, entries: [] });
+    expect(report.totalFiles).toBe(byNamespace.tmp.fileCount);
+    // Inspection is read-only: it must not create the namespaces it found missing.
+    expect(mock.rootNode.dirs.get('backups')).toBeUndefined();
+  });
+
+  it('reads back a recorded prune warning, defaults an unknown reason, and clears it', () => {
+    installLocalStorageShim();
+
+    expect(readOpfsPruneSyncWarning()).toBeNull();
+    localStorage.setItem(
+      'pedigree.opfsPruneWarning.v1',
+      JSON.stringify({
+        count: 3,
+        lastFileName: 'auto-2026-12-10.zip',
+        kind: 'auto',
+        reason: 'write_failed',
+        timestampIso: '2026-12-10T06:00:00.000Z',
+        message: 'Backup could not be written to the sync folder',
+      })
+    );
+
+    expect(readOpfsPruneSyncWarning()).toMatchObject({
+      count: 3,
+      lastFileName: 'auto-2026-12-10.zip',
+      reason: 'write_failed',
+      retained: true,
+    });
+
+    localStorage.setItem(
+      'pedigree.opfsPruneWarning.v1',
+      JSON.stringify({ lastFileName: 'manual-1.zip', reason: 'something-new' })
+    );
+    expect(readOpfsPruneSyncWarning()).toMatchObject({
+      count: 1,
+      reason: 'not_configured',
+      retained: false,
+    });
+
+    clearOpfsPruneSyncWarning();
+    expect(readOpfsPruneSyncWarning()).toBeNull();
+  });
+
+  it('writes a raw recovery dump the backup index can find again', async () => {
+    const mock = createInMemoryOpfsMock();
+    setOpfsRootResolverForTest(async () => mock.rootHandle);
+
+    const meta = await dumpRawRecordsToOpfsRecoveryBackup({
+      sourceDbName: 'pedigree_workspace',
+      reason: 'schema migration failed',
+      stores: {
+        animals: [{ id: 'a1', name: 'Row One' }],
+        photos: [
+          { id: 'p1', bytes: new Uint8Array([1, 2, 3]).buffer },
+          { id: 'p2', bytes: new Uint8Array([4, 5]) },
+        ],
+      },
+    });
+
+    expect(meta).toMatchObject({ kind: 'recovery_dump', compressed: false, animalCount: 0 });
+    expect(meta?.byteSize).toBeGreaterThan(0);
+    expect(meta?.checksumSha256).toMatch(/^[0-9a-f]{64}$/);
+
+    const backups = await mock.rootHandle.getDirectoryHandle('backups', { create: false });
+    const dumpFile = await backups.getFileHandle(meta!.fileName, { create: false });
+    const text = await (await dumpFile.getFile()).text();
+    expect(JSON.parse(text)).toMatchObject({
+      format: 'pedigree-raw-recovery-dump',
+      sourceDbName: 'pedigree_workspace',
+      reason: 'schema migration failed',
+      stores: {
+        animals: [{ id: 'a1', name: 'Row One' }],
+        photos: [
+          { id: 'p1', bytes: { __binaryType: 'ArrayBuffer', byteLength: 3, base64: 'AQID' } },
+          { id: 'p2', bytes: { __binaryType: 'Uint8Array', byteLength: 2, base64: 'BAU=' } },
+        ],
+      },
+    });
   });
 });

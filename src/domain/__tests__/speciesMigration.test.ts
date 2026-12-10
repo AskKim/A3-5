@@ -5,6 +5,20 @@ import {
   migrateAnimalsToSpecies,
 } from '../speciesMigration';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from './testFixtures';
+import {
+  makeClient,
+  makeJournal,
+  makeJudgeAssignment,
+  makeJudgeClub,
+  makeJudgeExpense,
+  makeLedgerEntry,
+  makeMileage,
+  makeProcessingLog,
+  makeReservation,
+  makeWaitlist,
+  makeWool,
+  makeYouthBook,
+} from '../../storage/__tests__/support/collectionFixtures';
 
 describe('speciesMigration — family expansion & cross-species migrations', () => {
   it('expands pedigree family upward, downward, and across co-parents within the source species only', () => {
@@ -231,5 +245,44 @@ describe('speciesMigration — family expansion & cross-species migrations', () 
     expect(bulk.snapshot.feedBatches?.[0].species).toBe('Goat');
     expect(bulk.snapshot.feedBatches?.[0]._rev).toBe(2);
     expect(bulk.remainingSourceRecordsCount).toBe(0);
+  });
+
+  it('stamps the target species on every linked record a whole-species move touches', () => {
+    const snap = makeEmptySnapshot({
+      speciesProfiles: [makeSpeciesProfile('Rabbit'), makeSpeciesProfile('Goat')],
+      animals: [makeAnimal('r1', { species: 'Rabbit' })],
+      ledgerEntries: [makeLedgerEntry('le1')],
+      processingLogs: [makeProcessingLog('pl1')],
+      youthProjectBooks: [makeYouthBook('yp1')],
+      clientContacts: [makeClient('cc1')],
+      waitlistEntries: [makeWaitlist('wl1')],
+      animalReservations: [makeReservation('ar1')],
+      woolHarvests: [makeWool('wh1')],
+      mileageLogs: [makeMileage('ml1')],
+      journalEntries: [makeJournal('je1')],
+      judgeClubs: [makeJudgeClub('jc1')],
+      judgeAssignments: [makeJudgeAssignment('ja1')],
+      judgeExpenses: [makeJudgeExpense('jx1')],
+    });
+
+    const result = migrateAnimalsToSpecies(snap, [], 'Goat', {
+      migrateEntireSpecies: true,
+      sourceSpeciesName: 'Rabbit',
+    });
+    const moved = result.snapshot;
+
+    expect(moved.ledgerEntries?.[0].species).toBe('Goat');
+    expect(moved.processingLogs?.[0].species).toBe('Goat');
+    expect(moved.youthProjectBooks?.[0].species).toBe('Goat');
+    expect(moved.clientContacts?.[0].species).toBe('Goat');
+    expect(moved.waitlistEntries?.[0].species).toBe('Goat');
+    expect(moved.animalReservations?.[0].species).toBe('Goat');
+    expect(moved.woolHarvests?.[0].species).toBe('Goat');
+    expect(moved.mileageLogs?.[0].species).toBe('Goat');
+    expect(moved.journalEntries?.[0].species).toBe('Goat');
+    expect(moved.judgeClubs?.[0].species).toBe('Goat');
+    expect(moved.judgeAssignments?.[0].species).toBe('Goat');
+    expect(moved.judgeExpenses?.[0].species).toBe('Goat');
+    expect(moved.animals[0].species).toBe('Goat');
   });
 });

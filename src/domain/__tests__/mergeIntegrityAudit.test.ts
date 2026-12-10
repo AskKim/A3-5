@@ -71,13 +71,23 @@ function revertMerge(dir: string, options: { keepFix: boolean }): string {
   return git(dir, ['rev-parse', 'HEAD']);
 }
 
-function config(dir: string, allowedDrops: { merge: string; paths: string[]; reason: string }[] = []) {
+function config(
+  dir: string,
+  allowedDrops: { merge: string; paths: string[]; reason: string }[] = [],
+  over: Partial<{
+    cutoff: string;
+    mustExist: string[];
+    regeneratedPaths: string[];
+    ignorePathPrefixes: string[];
+  }> = {}
+) {
   return {
     cutoff: git(dir, ['rev-list', '--max-parents=0', 'HEAD']),
     mustExist: [] as string[],
     regeneratedPaths: [] as string[],
     ignorePathPrefixes: [] as string[],
     allowedDrops,
+    ...over,
   };
 }
 
@@ -86,6 +96,93 @@ afterEach(() => {
 });
 
 describe('merge-integrity content drops', () => {
+  it('names a restored path that went missing again', () => {
+    const dir = repo();
+    write(dir, 'src/kept.ts', 'export const kept = 1;\n');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'base']);
+
+    const { problems } = analyzeMergeIntegrity({
+      root: dir,
+      ref: 'HEAD',
+      config: config(dir, [], { mustExist: ['src/kept.ts', 'src/lost.ts'] }),
+    });
+
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('restored path is missing from the tree: src/lost.ts');
+    expect(problems.join('\n')).not.toContain('src/kept.ts');
+  });
+
+  it('refuses a configured cutoff that is not a commit in this clone', () => {
+    const dir = repo();
+    revertMerge(dir, { keepFix: true });
+
+    const { problems } = analyzeMergeIntegrity({
+      root: dir,
+      ref: 'HEAD',
+      config: config(dir, [], { cutoff: 'a'.repeat(40) }),
+    });
+
+    expect(problems.join('\n')).toContain('is not a commit in this clone');
+    expect(problems.join('\n')).toContain('scripts/merge-integrity.json');
+  });
+
+  it('asks for a stale allowedDrops entry to be removed', () => {
+    const dir = repo();
+    revertMerge(dir, { keepFix: true });
+
+    const { problems } = analyzeMergeIntegrity({
+      root: dir,
+      ref: 'HEAD',
+      config: config(dir, [
+        { merge: 'b'.repeat(40), paths: ['src/guard.ts'], reason: 'probe: never a merge here' },
+      ]),
+    });
+
+    expect(problems.join('\n')).toContain('stale allowedDrops entry');
+  });
+
+  it('refuses a generated path whose merge driver line is gone, then accepts it once restored', () => {
+    const dir = repo();
+    const merge = revertMerge(dir, { keepFix: false });
+    write(dir, '.gitattributes', 'src/another.ts merge=ours\n');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'attributes']);
+
+    const without = analyzeMergeIntegrity({
+      root: dir,
+      ref: 'HEAD',
+      config: config(dir, [], { regeneratedPaths: ['^src/guard\\.ts$'] }),
+    });
+    expect(without.problems.join('\n')).toContain('have no `merge=<driver>` line in .gitattributes');
+    expect(without.problems.join('\n')).toContain('src/guard.ts');
+
+    write(dir, '.gitattributes', 'src/guard.ts merge=ours\n');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'guard is a render']);
+
+    const withLine = analyzeMergeIntegrity({
+      root: dir,
+      ref: 'HEAD',
+      config: config(dir, [], { regeneratedPaths: ['^src/guard\\.ts$'] }),
+    });
+    expect(withLine.problems).toEqual([]);
+    expect(merge).toBeTruthy();
+  });
+
+  it('ignores every path under an ignored prefix', () => {
+    const dir = repo();
+    revertMerge(dir, { keepFix: false });
+
+    const { problems } = analyzeMergeIntegrity({
+      root: dir,
+      ref: 'HEAD',
+      config: config(dir, [], { ignorePathPrefixes: ['src/'] }),
+    });
+
+    expect(problems).toEqual([]);
+  });
+
   it('names a merge that kept the other side of a file one side had fixed', () => {
     const dir = repo();
     const merge = revertMerge(dir, { keepFix: false });

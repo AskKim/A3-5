@@ -694,4 +694,51 @@ describe('PedigreeBridge native channels and browser fallbacks', () => {
     await expect(pending).resolves.toBeNull();
     expect(revoke).toHaveBeenCalledWith('blob:destroy');
   });
+
+  it('refuses a native message from a foreign origin and one that is not an envelope', () => {
+    const bridge = createPedigreeBridge();
+
+    bridge.handleIncomingNativeMessage('{"type":"NOOP"}', 'https://evil.test');
+    expect(bridge.getDiagnosticEvents()).toContainEqual(
+      expect.objectContaining({ level: 'warn', code: 'REJECTED_UNTRUSTED_ORIGIN' })
+    );
+
+    // An opaque origin cannot be compared, so the payload itself is judged and refused.
+    bridge.handleIncomingNativeMessage('not-json', 'null');
+    expect(bridge.getDiagnosticEvents()).toContainEqual(
+      expect.objectContaining({ level: 'warn', code: 'MALFORMED_NATIVE_ENVELOPE' })
+    );
+
+    bridge.destroy();
+  });
+
+  it('refuses the legacy entry point when it carries no source window', () => {
+    const bridge = createPedigreeBridge();
+
+    bridge.handleLegacyNativeMessage('{"type":"NOOP"}', null);
+
+    expect(bridge.getDiagnosticEvents()).toContainEqual(
+      expect.objectContaining({ level: 'warn', code: 'REJECTED_UNTRUSTED_SOURCE' })
+    );
+    bridge.destroy();
+  });
+
+  it('reports the host it runs in from the window it can see', () => {
+    const bridge = createPedigreeBridge();
+    expect(bridge.getPlatform()).toBe('web');
+
+    try {
+      vi.stubGlobal('window', { pedigreeNative: { postMessage: vi.fn() } });
+      expect(bridge.getPlatform()).toBe('android');
+
+      vi.stubGlobal('window', { webkit: { messageHandlers: { pedigreeNative: { postMessage: vi.fn() } } } });
+      expect(bridge.getPlatform()).toBe('ios');
+
+      vi.stubGlobal('window', {});
+      expect(bridge.getPlatform()).toBe('web');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    bridge.destroy();
+  });
 });

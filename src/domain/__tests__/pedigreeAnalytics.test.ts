@@ -174,4 +174,97 @@ describe('pedigreeAnalytics — Founder Loss, Effective Founders & Heritability 
     expect(report.cohorts[1].weightPairCount).toBe(3);
     expect(report.cohorts[1].cumulativeWeightH2).toBeCloseTo(0.8, 5);
   });
+
+  it('falls back to the single-parent slope for weight, ADG and litter size when no sire is known', () => {
+    const d1 = makeAnimal('d1', { sex: 'Female', birthDateIso: '2023-01-10', weightGrams: 3000 });
+    const d2 = makeAnimal('d2', { sex: 'Female', birthDateIso: '2023-02-10', weightGrams: 4000 });
+    const d3 = makeAnimal('d3', { sex: 'Female', birthDateIso: '2023-03-10', weightGrams: 5000 });
+
+    const o1 = makeAnimal('o1', {
+      birthDateIso: '2025-01-01',
+      damId: 'd1',
+      weightGrams: 3100,
+    });
+    const o2 = makeAnimal('o2', {
+      birthDateIso: '2025-02-01',
+      damId: 'd2',
+      weightGrams: 3950,
+    });
+    const o3 = makeAnimal('o3', {
+      birthDateIso: '2025-03-01',
+      damId: 'd3',
+      weightGrams: 5100,
+    });
+
+    // One lone weight check plus a birth date is the only growth record o1 has; the dams and the
+    // other two offspring carry a real two-point gain so the dam side of each pair has a value.
+    const careLogs: CareLog[] = [
+      makeCareLog('cl1', 'o1', '2025-06-01', 2000),
+      makeCareLog('dl1', 'd1', '2023-02-01', 1000),
+      makeCareLog('dl2', 'd1', '2023-04-01', 3000),
+      makeCareLog('dl3', 'd2', '2023-03-01', 1200),
+      makeCareLog('dl4', 'd2', '2023-05-01', 4000),
+      makeCareLog('dl5', 'd3', '2023-04-01', 1500),
+      makeCareLog('dl6', 'd3', '2023-06-01', 5000),
+      makeCareLog('ol1', 'o2', '2025-03-01', 2000),
+      makeCareLog('ol2', 'o2', '2025-05-01', 3950),
+      makeCareLog('ol3', 'o3', '2025-04-01', 2600),
+      makeCareLog('ol4', 'o3', '2025-06-01', 5100),
+    ];
+    const breedings: BreedingRecord[] = [
+      makeLitter('b1', 'd1', 4),
+      makeLitter('b2', 'd2', 6),
+      makeLitter('b3', 'd3', 8),
+    ];
+
+    const report = analyzeSpeciesHeritabilityTrends({
+      animals: [d1, d2, d3, o1, o2, o3],
+      breedings,
+      careLogs,
+      speciesName: 'Rabbit',
+    });
+
+    const weightEst = report.traits.find((t) => t.traitKey === 'weight_grams')!;
+    const adgEst = report.traits.find((t) => t.traitKey === 'adg_grams_per_day')!;
+    const litterEst = report.traits.find((t) => t.traitKey === 'litter_live_born')!;
+
+    expect(weightEst.method).toBe('single_parent');
+    expect(weightEst.pairCount).toBe(3);
+    expect(weightEst.heritabilityH2).not.toBeNull();
+    expect(weightEst.confidenceNote).toContain('Single-parent regression');
+
+    // o1's gain is measured from its birth date, and every dam contributes a litter average.
+    expect(adgEst.method).toBe('single_parent');
+    expect(adgEst.pairCount).toBe(3);
+    expect(adgEst.heritabilityH2).not.toBeNull();
+
+    // Litter size is recorded against a dam, not an offspring, so no pair is complete here.
+    expect(litterEst.method).toBe('insufficient');
+    expect(litterEst.heritabilityH2).toBeNull();
+    expect(report.traits).toHaveLength(3);
+  });
 });
+
+function makeLitter(id: string, damId: string, liveCount: number): BreedingRecord {
+  return {
+    id,
+    species: 'Rabbit',
+    sireId: '',
+    damId,
+    sireName: '',
+    damName: '',
+    bredDateIso: '2024-06-01',
+    expectedDueDateIso: '2024-07-01',
+    actualBirthDateIso: '2024-07-01',
+    projectedCoiPercent: 0,
+    liveCount,
+    stillbornCount: 0,
+    fosteredCount: 0,
+    weanedCount: liveCount,
+    offspringCreated: true,
+    status: 'Born',
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+  };
+}

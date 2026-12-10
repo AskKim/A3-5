@@ -257,6 +257,129 @@ a canvas decoder; the calendar export in `useBreeding` needs a delivery mode and
 the concurrent-edit merge in `useAnimalsCrud` needs two revisions of one row; and the hook wrappers
 of the profile, selector and pedigree slices are not entered by a direct action call.
 
+## The storage child, closed 2026-12-10
+
+`handoff-coverage-storage` (parent row C4) closed all eight of its ordered rows and was then deleted,
+as the plan lifecycle requires. Each pair was printed by the row's own suite run with
+`--coverage.include=<file>`. The two figures in a pair always come from the same suite selection, so a
+pair compares with itself; one file's figure is not comparable with another's.
+
+| File | Before (st/branch/fn/lines) | After (st/branch/fn/lines) |
+| --- | --- | --- |
+| `src/storage/webSqliteAdapter.ts` | 90.24 / 79.82 / 81.08 / 92.90 | 93.14 / 81.37 / 82.43 / 94.08 |
+| `src/storage/localSyncFolderHandles.ts` | 85.22 / 74.92 / 86.58 / 88.79 | 86.03 / 75.49 / 86.58 / 89.67 |
+| `src/storage/opfsNamespaceAndCanary.ts` | 89.42 / 83.28 / 87.50 / 92.85 | 89.82 / 83.88 / 87.50 / 93.29 |
+| `src/storage/crashLogStore.ts` | 88.72 / 79.93 / 90.27 / 89.70 | 89.57 / 79.93 / 90.27 / 90.61 |
+| `src/storage/offThreadWorkerClient.ts` | 62.30 / 35.80 / 64.28 / 64.97 | 65.44 / 43.20 / 66.66 / 68.36 |
+| `src/storage/deviceCapabilityDetector.ts` | 21.93 / 20.43 / 22.72 / 23.12 | 49.67 / 54.74 / 27.27 / 51.70 |
+| `src/storage/storageProtection.ts` | 92.56 / 80.06 / 87.69 / 93.51 | 94.09 / 82.05 / 90.76 / 95.13 |
+| `src/storage/capturedIdeasStore.ts` | 86.03 / 76.76 / 85.29 / 90.15 | 92.79 / 80.80 / 91.17 / 97.92 |
+
+Every addition extends a suite that already owns the file, except the device-capability row, which
+adds a focused jsdom suite because no suite imported that reader directly. No existing assertion was
+weakened, skipped or deleted, and no threshold, exclude or include list moved.
+
+Dark paths that stay, with the reason: the webSqliteAdapter's salvage stream and its IndexedDB
+VersionError dump need a corrupt real database and a failing IDB open; the canary's rescue dump and
+its blocked-open notification need an IndexedDB whose handler never fires; crashLogStore's open
+blocked/timeout arms and the handles' re-grant refusal need event shapes the fakes do not build; the
+worker client's 60-second idle terminate needs a fake clock around a live worker; and the rest of
+`src/storage` (ten files, 29 to 27 dark) is the backlog of the successor child
+`handoff-coverage-storage-2`.
+
+## The domain child, closed 2026-12-10
+
+`handoff-coverage-domain` (parent row C5) closed all eight of its ordered rows and was then deleted,
+as the plan lifecycle requires. Each pair was printed by the row's own suite run with
+`--coverage.include=<file>`. Rows 1 and 2 were measured over the whole `src/domain/__tests__` tree,
+where the file's suite already lived. The other rows pin a smaller, named selection because no suite
+imported the file directly before the row: conflictResolver over `reportsPhase1`, backupArchive over
+its three suites, models/helpers over `modelsDateParsing` plus `modelsNormalizers`, pedigreeAnalytics,
+economicsLedger and herdBossRunState over their own suites. The two figures in a pair always come
+from the same selection, so a pair compares with itself.
+
+| File | Before (st/branch/fn/lines) | After (st/branch/fn/lines) |
+| --- | --- | --- |
+| `src/domain/importers/pedigreeImportCore.ts` | 75.44 / 51.47 / 81.08 / 82.97 | 86.22 / 68.70 / 81.08 / 93.97 |
+| `src/domain/speciesMigration.ts` | 70.27 / 50.16 / 61.22 / 71.23 | 83.28 / 67.75 / 85.71 / 85.28 |
+| `src/domain/importers/conflictResolver.ts` | 28.48 / 36.30 / 29.41 / 30.13 | 64.53 / 58.21 / 70.58 / 68.49 |
+| `src/domain/backupArchive.ts` | 89.10 / 76.98 / 70.37 / 89.49 | 94.23 / 76.98 / 100.00 / 94.97 |
+| `src/domain/models/helpers.ts` | 16.82 / 11.18 / 9.70 / 15.40 | 50.23 / 46.79 / 34.95 / 50.81 |
+| `src/domain/pedigreeAnalytics.ts` | 86.35 / 73.10 / 94.28 / 88.70 | 92.38 / 78.99 / 100.00 / 94.63 |
+| `src/domain/economicsLedger.ts` | 82.21 / 53.97 / 86.04 / 89.52 | 88.92 / 63.22 / 90.69 / 94.93 |
+| `src/domain/importers/herdBossRunState.ts` | 45.59 / 20.37 / 38.46 / 49.70 | 60.10 / 38.88 / 53.84 / 64.67 |
+
+Rows 1, 2, 4, 6 and 7 extend a suite that already owned the file. Rows 3 and 5 add a focused suite
+because nothing imported the module directly before, and row 8 drives the run-state closures through
+`prepareHerdBossImport` directly. No existing assertion was weakened, skipped or deleted, and no
+threshold, exclude or include list moved.
+
+Dark paths that stay, with the reason: the depth-cap branch of the lineage walk in
+`pedigreeAnalytics` is unreachable with an honest caller, because the contribution analyser ignores a
+`maxDepth` below its own start depth; the image-resolution fallbacks in `herdBossRunState` need a ZIP
+whose photo paths collide across animals, which the CSV import path never builds; and the remaining
+dark lines in `economicsLedger` are the youth-project branch tails and per-record profit-margin
+fallbacks. The rest of `src/domain` (eighteen files, up to 79 dark) is the backlog of the successor
+child `handoff-coverage-domain-2`.
+
+## The app-shell child, closed 2026-12-10
+
+`handoff-coverage-app-shell` (parent row C6) closed all eight of its ordered rows and was then deleted,
+as the plan lifecycle requires. Each pair was printed by the row's own suite run with
+`--coverage.include=<file>`. Rows 1, 2, 3, 4, 5 and 8 extend the suite that already owns the file;
+row 6 adds a jsdom render suite beside the existing loader suite, and row 7 extends the existing
+render suite. The two figures in a pair always come from the same selection, so a pair compares with
+itself.
+
+| File | Before (st/branch/fn/lines) | After (st/branch/fn/lines) |
+| --- | --- | --- |
+| `src/app/pedigreeAppWiring.ts` | 18.25 / 17.57 / 7.27 / - | 23.35 / 24.32 / 18.18 / 23.88 |
+| `src/app/ports/incomingFile.tsx` | 78.23 / 68.91 / 65.00 / 81.53 | 82.31 / 75.67 / 65.00 / 84.61 |
+| `src/native/pedigreeBridge.ts` | 81.00 / 68.85 / 87.17 / 82.06 | 83.00 / 70.80 / 89.74 / 84.12 |
+| `src/utils/es2018Shims.ts` | 78.99 / 68.75 / 81.25 / 81.15 | 80.36 / 70.83 / 81.25 / 82.12 |
+| `src/utils/webFileActions.ts` | 84.05 / 68.69 / 97.14 / 84.90 | 84.42 / 69.13 / 97.14 / 85.28 |
+| `src/utils/lazyRoute.tsx` | 66.66 / 61.25 / 37.50 / 69.76 | 85.55 / 82.50 / 70.83 / 87.20 |
+| `src/components/AsyncErrorToastHost.tsx` | 50.00 / 34.21 / 41.18 / 53.57 | 81.25 / 89.47 / 76.47 / 85.71 |
+| `src/components/CloudAppFolderSyncPanel.tsx` | 70.42 / 57.75 / 47.61 / 73.52 | 84.50 / 65.51 / 71.42 / 86.76 |
+
+No existing assertion was weakened, skipped or deleted, and no threshold, exclude or include list
+moved. The framing run measured these eight files over the eight suites that own them today, so a
+row's before figure is that selection, not the whole-tree figure.
+
+Dark paths that stay, with the reason: the image-resolution fallbacks in `incomingFile.tsx` need a
+share-sheet ZIP whose photo paths collide across animals; the Android listener detach and the iOS
+message-handler arms in `pedigreeBridge.ts` need a host object that appears after the bridge is
+constructed; the chunk reload's `beforeunload` arms in `lazyRoute.tsx` need a page teardown; and the
+rest of `src/app`, `src/native` and `src/utils` (moduleHiderIds, moduleSharedCode, the reminders port,
+webPdfActions, useLastRouteMemory and useRouteChrome) is the backlog of the successor child
+`handoff-coverage-app-shell-2`. `src/App.tsx` and `src/main.tsx` are boot-locked and recorded in
+`docs/agent/COVERAGE_DARK_LINES.md` as unreachable by design.
+
+## The scripts child, closed 2026-12-10
+
+`handoff-coverage-scripts` (parent row C7) closed all three of its ordered rows and was then deleted,
+as the plan lifecycle requires. Every pair was printed by the row's own run with
+`COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ --coverage --coverage.include=<file>`, so
+the selection is the scripts shard run and a pair compares with itself.
+
+| File | Before (st/branch/fn/lines) | After (st/branch/fn/lines) |
+| --- | --- | --- |
+| `scripts/lib/extraction-packages.ts` | 0.00 / 0.00 / 0.00 / 0.00 | 100.00 / 100.00 / 100.00 / 100.00 |
+| `scripts/lib/merge-integrity.ts` | 74.09 / 53.41 / 61.36 / 80.00 | 89.63 / 65.21 / 84.09 / 93.12 |
+| `scripts/lib/module-cycles.ts` | 86.30 / 79.06 / 87.50 / 93.10 | 98.63 / 95.34 / 100.00 / 100.00 |
+
+No existing assertion was weakened, skipped or deleted. The scripts floor and the global `src`
+include list did not move: the rows measure only what the shard command already reports, and
+`scripts/` is still outside the global coverage include.
+
+Dark paths that stay, with the reason: two statements and a few branches in `merge-integrity.ts`
+need a shallow clone and a diverged cutoff that a throwaway repository cannot build cheaply; the
+remaining dark lines in `module-cycles.ts` are the Windows path-separator replacement, which a Linux
+runner cannot take. The CLI entry points under `scripts/*.ts` are not measured on purpose: each is a
+gate runner, a verifier or a generator that writes a tracked file, so importing one from a suite
+would run its side effects during the test. Each one is written down in
+`docs/agent/COVERAGE_DARK_LINES.md`.
+
 ### How to re-measure
 
 ```bash
