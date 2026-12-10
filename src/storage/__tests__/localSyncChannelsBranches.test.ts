@@ -28,6 +28,7 @@ import {
   clearSyncCheckpointFromIdb,
   deleteSyncConflictsFromIdb,
   getExportedSyncCounter,
+  getOrCreateLocalDeviceId,
   loadAllSyncConflictsFromIdb,
   loadAllSyncOperationsFromIdb,
   loadSyncCheckpointFromIdb,
@@ -35,6 +36,7 @@ import {
   parseDeltaFileTextAsync,
   pushBackupPayloadToSyncFolder,
   queryDirectoryHandleReadPermission,
+  queueSyncOperations,
   recordExportedSyncOperations,
   resumePersistedDirectorySyncIfGranted,
   saveSyncCheckpointToIdb,
@@ -353,5 +355,33 @@ describe('sync folder writes and pauses', () => {
       peerFilesRead: 0,
       incomingOpsQueued: 0,
     });
+  });
+});
+
+describe('device identity and outbox refusal', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('creates one device id and keeps it for every later call', () => {
+    const first = getOrCreateLocalDeviceId();
+
+    expect(first).toMatch(/^dev-[0-9a-f]{8}$/);
+    expect(localStorage.getItem('pedigree_device_id_v1')).toBe(first);
+    expect(getOrCreateLocalDeviceId()).toBe(first);
+  });
+
+  it('tells the caller the outbox write failed instead of reporting it saved', async () => {
+    vi.spyOn(indexedDB, 'open').mockImplementation(() => {
+      throw new Error('outbox store is blocked');
+    });
+
+    const result = await queueSyncOperations([operation('dev-local', 1)], { maxOperations: 10 });
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.writtenOps).toEqual([]);
+      expect(result.error.message).toContain('outbox store is blocked');
+    }
   });
 });
