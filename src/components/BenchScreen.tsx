@@ -186,6 +186,11 @@ export function BenchScreen({
     [animals, cages, careLogs, speciesProfile.name, sectionFilter, statusFilter, searchQuery]
   );
 
+  const hasCagesInUse = useMemo(
+    () => sortedCages.length > 0 || queue.some((row) => row.hasAssignedCage),
+    [sortedCages.length, queue]
+  );
+
   const currentIndex = useMemo(() => {
     if (queue.length === 0) return 0;
     if (activeAnimalId) {
@@ -436,30 +441,32 @@ export function BenchScreen({
 
         {/* Row / Section Filter Bar + Status + Search */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-          <div className="md:col-span-4">
-            <label
-              htmlFor={`${baseId}-section-filter`}
-              className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
-            >
-              Row / Section
-            </label>
-            <select
-              id={`${baseId}-section-filter`}
-              value={sectionFilter}
-              onChange={(e) => setSectionFilter(e.target.value)}
-              className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
-            >
-              <option value={BENCH_SECTION_ALL}>All Rows &amp; Cages</option>
-              {sections.map((sec) => (
-                <option key={sec} value={sec}>
-                  Row / Section: {sec}
-                </option>
-              ))}
-              <option value={BENCH_SECTION_UNASSIGNED}>Unassigned Animals Only</option>
-            </select>
-          </div>
+          {hasCagesInUse && (
+            <div className="md:col-span-4">
+              <label
+                htmlFor={`${baseId}-section-filter`}
+                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+              >
+                Row / Section
+              </label>
+              <select
+                id={`${baseId}-section-filter`}
+                value={sectionFilter}
+                onChange={(e) => setSectionFilter(e.target.value)}
+                className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
+              >
+                <option value={BENCH_SECTION_ALL}>All Rows &amp; Cages</option>
+                {sections.map((sec) => (
+                  <option key={sec} value={sec}>
+                    Row / Section: {sec}
+                  </option>
+                ))}
+                <option value={BENCH_SECTION_UNASSIGNED}>Unassigned Animals Only</option>
+              </select>
+            </div>
+          )}
 
-          <div className="md:col-span-3">
+          <div className={hasCagesInUse ? 'md:col-span-3' : 'md:col-span-5'}>
             <label
               htmlFor={`${baseId}-status-filter`}
               className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
@@ -478,7 +485,7 @@ export function BenchScreen({
             </select>
           </div>
 
-          <div className="md:col-span-5">
+          <div className={hasCagesInUse ? 'md:col-span-5' : 'md:col-span-7'}>
             <label
               htmlFor={`${baseId}-search`}
               className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
@@ -495,7 +502,11 @@ export function BenchScreen({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={`Filter by cage, name, or ${idLabels.shortLabel.toLowerCase()}...`}
+                placeholder={
+                  hasCagesInUse
+                    ? `Filter by cage, name, or ${idLabels.shortLabel.toLowerCase()}...`
+                    : `Filter by name or ${idLabels.shortLabel.toLowerCase()}...`
+                }
                 className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               />
             </div>
@@ -532,7 +543,11 @@ export function BenchScreen({
               onChange={(e) => setAutoAdvance(e.target.checked)}
               className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
             />
-            <span>Auto-advance to next unlogged cage</span>
+            <span>
+              {hasCagesInUse
+                ? 'Auto-advance to next unlogged cage'
+                : 'Auto-advance to next unlogged animal'}
+            </span>
           </label>
         </div>
 
@@ -645,12 +660,16 @@ export function BenchScreen({
 
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-xs font-mono font-bold text-[var(--workspace-sage)]">
-                    {activeRow.hasAssignedCage ? activeRow.cageLabel : 'Unassigned Cage'}
-                  </span>
-                  <span className="text-[11px] text-[var(--workspace-muted)] font-medium">
-                    {activeRow.sectionLabel}
-                  </span>
+                  {(activeRow.hasAssignedCage || hasCagesInUse) && (
+                    <>
+                      <span className="px-2.5 py-0.5 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-xs font-mono font-bold text-[var(--workspace-sage)]">
+                        {activeRow.hasAssignedCage ? activeRow.cageLabel : 'Unassigned Cage'}
+                      </span>
+                      <span className="text-[11px] text-[var(--workspace-muted)] font-medium">
+                        {activeRow.sectionLabel}
+                      </span>
+                    </>
+                  )}
                   <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums">
                     #{currentIndex + 1} of {queue.length}
                   </span>
@@ -736,10 +755,12 @@ export function BenchScreen({
                       ref={weightInputRef}
                       id={`${baseId}-weight`}
                       type="text"
-                      inputMode="decimal"
+                      inputMode={weightUnit === 'lbs' ? 'text' : 'decimal'}
                       value={weightInput}
                       onChange={(e) => setWeightInput(e.target.value)}
-                      placeholder={weightMeta.placeholder}
+                      placeholder={
+                        weightUnit === 'lbs' ? `${weightMeta.placeholder} or 7#6` : weightMeta.placeholder
+                      }
                       className="flex-1 min-w-0 min-h-[46px] px-3.5 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-base font-mono font-semibold"
                     />
                     {activeAnimal.weightGrams > 0 && (
@@ -1032,7 +1053,11 @@ export function BenchScreen({
                     <>
                       <Check className="w-4 h-4" aria-hidden="true" />
                       <span>
-                        {autoAdvance && queue.length > 1 ? 'Save & Next Cage' : 'Save Entry'}
+                        {autoAdvance && queue.length > 1
+                          ? hasCagesInUse
+                            ? 'Save & Next Cage'
+                            : 'Save & Next Animal'
+                          : 'Save Entry'}
                       </span>
                       {autoAdvance && queue.length > 1 && (
                         <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -1051,7 +1076,7 @@ export function BenchScreen({
         <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-base font-semibold">
-              Cage Walkthrough Queue ({queue.length})
+              {hasCagesInUse ? 'Cage Walkthrough Queue' : 'Animal Walkthrough Queue'} ({queue.length})
             </h2>
             <span className="text-[11px] text-[var(--workspace-muted)]">
               Tap a row to load above · Tap Open Profile to view saved logs
@@ -1088,9 +1113,11 @@ export function BenchScreen({
 
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-mono text-xs font-bold text-[var(--workspace-sage)]">
-                          {row.hasAssignedCage ? row.cageLabel : 'Unassigned'}
-                        </span>
+                        {(row.hasAssignedCage || hasCagesInUse) && (
+                          <span className="font-mono text-xs font-bold text-[var(--workspace-sage)]">
+                            {row.hasAssignedCage ? row.cageLabel : 'Unassigned'}
+                          </span>
+                        )}
                         <span className="text-xs font-semibold truncate">{row.animal.name}</span>
                         {row.animal.tattoo && (
                           <span className="text-[11px] font-mono text-[var(--workspace-muted)]">
@@ -1099,7 +1126,8 @@ export function BenchScreen({
                         )}
                       </div>
                       <div className="text-[11px] text-[var(--workspace-muted)]">
-                        {row.sectionLabel} · {formatSexForSpecies(row.animal.sex, speciesProfile)} ·{' '}
+                        {hasCagesInUse ? `${row.sectionLabel} · ` : ''}
+                        {formatSexForSpecies(row.animal.sex, speciesProfile)} ·{' '}
                         {formatWeight(row.animal.weightGrams, weightUnit)}
                         {row.latestBcs > 0 ? ` · BCS ${row.latestBcs}` : ''}
                       </div>
