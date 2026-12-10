@@ -1,0 +1,92 @@
+# Post-engine-split coverage child, area C4: src/storage. Parent: handoff-coverage-post-split.
+claimed_by: c38f980
+# Framed 2026-12-10. The numbers below were printed by this framing run, never copied from a memory.
+target_release: v0.1.0-alpha.4 or later
+goal: "Raise the measured coverage of src/storage, the thickest layer that stays in Pedigree after the V4 split, by exercising real adapter, sync-handle, OPFS-canary, crash-log, worker, capability, protection and captured-idea behaviour through the suites that already own those areas. src/storage is 6,567 statements at 91.0/77.1/90.9 in the parent audit, and its eight thinnest files hide about 360 dark statements. Every row raises one named file, measured by its own suite before and after, with the pair written beside the row. Nine of the files in the backlog also appear in the parent's uncertain_split list: they are covered with the same rule, because a suite that moves with the code still raises the merged total."
+
+measurement:
+  date: "2026-12-10"
+  framing_command: "npx vitest run src/storage/__tests__ --coverage --coverage.reportOnFailure --coverage.include=<the eight target files> --coverage.reporter=text --coverage.reportsDirectory=.cov-c4a"
+  framing_result: "80 files, 733 passing, 0 failing; the eight targets measured 86.01 statements / 77.00 branches / 82.63 functions / 88.22 lines together. The threshold errors in that report are expected: the include list holds only eight files, so the global and src/storage floors cannot be met by this run."
+  row_command: "npx vitest run <row suite> --coverage --coverage.include='<row source file>' --coverage.reporter=text --coverage.reportsDirectory=.cov-rowN"
+  caveat: "A row's number is comparable only with its own before/after pair, never with the whole-repo table. Delete .cov-rowN before landing; npm run land refuses an untracked report directory."
+  dark_lines: "Use the node -e script in docs/agent/COVERAGE_POST_SPLIT_BASELINE.md with the row's report dir to print the file's dark statement line numbers before editing."
+
+opening_targets: # measured 2026-12-10 by this framing run; these are the eight ordered rows
+  - src/storage/webSqliteAdapter.ts | 91.46/81.59/83.78/94.25 | 56 dark
+  - src/storage/localSyncFolderHandles.ts | 88.86/80.05/86.58/91.42 | 54 dark
+  - src/storage/opfsNamespaceAndCanary.ts | 89.82/83.58/89.06/93.07 | 51 dark
+  - src/storage/crashLogStore.ts | 90.00/81.66/91.66/90.84 | 47 dark
+  - src/storage/offThreadWorkerClient.ts | 62.30/37.03/64.28/64.97 | 46 dark
+  - src/storage/deviceCapabilityDetector.ts | 38.70/43.06/31.81/40.81 | 38 dark
+  - src/storage/storageProtection.ts | 92.77/81.06/87.69/93.51 | 33 dark
+  - src/storage/capturedIdeasStore.ts | 86.03/76.76/85.29/90.15 | 31 dark
+
+backlog: # parent whole-repo audit numbers on 2026-12-10; re-measure each on the day its row opens
+  - src/storage/cloudAppFolderSync.ts | 92.4/74.0/93.9 | 29
+  - src/storage/vetDocsFolder.ts | 90.9/73.2/100 | 28
+  - src/storage/sqliteIdbPersistence.ts | 78.9/66.7/76.5 | 27
+  - src/storage/opfsStorage.ts | 91.9/78.7/83.0 | 21
+  - src/storage/localSyncChannels.ts | 86.0/72.2/90.2 | 20
+  - src/storage/photoHydration.ts | 92.2/77.7/94.3 | 16
+  - src/storage/reminderScheduler.ts | 87.7/85.0/100 | 13
+  - src/storage/webImageOptimizer.ts | 95.2/77.2/86.4 | 9
+  - src/storage/crashLogger.ts | 96.3/81.8/100 | 7
+  - src/storage/webSqliteRuntime.ts | 86.7/87.5/81.8 | 4
+  - "Already at or near 100 and not targets: pwaUpdateManager.ts, themeColorSync.ts, sqliteMutationHelpers.ts, storageProbes.ts, ocrEngineAssets.ts, backgroundFreezeCoordinator.ts (type-only, 0 statements)."
+  - "When the last open row closes with entries left here, write the successor child handoff-coverage-storage-2 with these targets and name it in this plan's next_action."
+
+uncertain_split_rule: "sqliteIdbPersistence, deviceCapabilityDetector, localSyncChannels, webImageOptimizer, reminderScheduler, cloudAppFolderSync, storageProtection, crashLogger and webSqliteRuntime may still leave with the engine. Cover them anyway: the suite travels with the code and raises the merged total either way."
+
+status:
+  - [TODO] src/storage/__tests__/webSqliteAdapterResiduals2.test.ts | src/storage/webSqliteAdapter.ts, 91.46/81.59/83.78/94.25 (56 dark). Extend this suite; do not replace its cases. Print the dark line numbers first, then cover the boot-ladder and recovery branches the app reaches: a probe that reports a restricted pool, an open that retries after a transient failure, a read of a collection that answers empty when the table is missing, a write refused without a session, and a migration that keeps the old rows. Assert what the caller sees: the returned adapter's label, the row count after a reload, the error message text, the persisted snapshot. DONE WHEN: suite green, the file's percentages printed before and after with at least one risen, npm run verify:fast green, numbers pasted into this row, report dir deleted, landed with npm run land.
+  - [TODO] src/storage/__tests__/localSyncChannelsFolderSync.test.ts | src/storage/localSyncFolderHandles.ts, 88.86/80.05/86.58/91.42 (54 dark). The module is the sync IndexedDB core behind localSyncChannels; drive it through the public channel API this suite already uses. Cover: a persisted folder handle that cannot be re-granted, a delta payload that fails its version check, an outbox row whose checkpoint is behind, and a device-counter bump that survives a reopen. Assert the observable result: the returned delta list, the thrown message, the handle list, the counter value after the second open. DONE WHEN: suite green, percentages printed before and after with at least one risen, verify:fast green, numbers pasted in, report dir deleted, landed.
+  - [TODO] src/storage/__tests__/opfsExportCanary.test.ts | src/storage/opfsNamespaceAndCanary.ts, 89.82/83.58/89.06/93.07 (51 dark). Cover the canary and namespace arms this suite can reach through the exported helpers: a canary write that verifies, a canary read that returns the wrong bytes and is rejected, a namespace clear that is refused while another tab holds it, and the diagnostics dump when the OPFS root is missing. Assert the observable: the canary verdict, the thrown refusal, the dump's entry count, and that no unrelated namespace is removed. DONE WHEN: suite green, percentages printed before and after with at least one risen, verify:fast green, numbers pasted in, report dir deleted, landed.
+  - [TODO] src/storage/__tests__/crashLoggerCorruptState.test.ts | src/storage/crashLogStore.ts, 90.00/81.66/91.66/90.84 (47 dark). This suite already builds broken IndexedDB states; extend it. Cover: an upgrade that throws and is caught, a `put` that fails after the store opened, a read that times out and falls back, and a prune that keeps the newest entries when the timestamps tie. Assert the observable: the returned entry list, the logged diagnostic text, the surviving count, and the fallback flag. DONE WHEN: suite green, percentages printed before and after with at least one risen, verify:fast green, numbers pasted in, report dir deleted, landed.
+  - [TODO] src/storage/__tests__/photoHydrationAndWorker.test.ts | src/storage/offThreadWorkerClient.ts, 62.30/37.03/64.28/64.97 (46 dark, 37.03 branches). The thinnest branch figure in the layer. Cover the client the app calls: a job that rejects with a structured error, a worker that errors before ready, a terminate while a job waits, a second job queued behind a running one, and a timeout that rejects only its own job. Assert the observable: the awaited rejection message, the settled promise count, the queue order, and that a later job still runs. DONE WHEN: suite green, percentages printed before and after with at least one risen, verify:fast green, numbers pasted in, report dir deleted, landed.
+  - [TODO] src/storage/__tests__/deviceCapabilityDetector.test.ts | src/storage/deviceCapabilityDetector.ts, 38.70/43.06/31.81/40.81 (38 dark). Lowest statements and functions in the layer; a focused node suite is the right home because the detector is pure probing. Cover: a browser with no storage APIs, a browser with all of them, a secure-context check that fails, a quota estimate that throws, and a capability probe whose getter throws. Assert the observable: the returned capability object's booleans, the reported reason string, and that a throwing probe answers false instead of propagating. DONE WHEN: suite green, percentages printed before and after with at least one risen, verify:fast green, numbers pasted in, report dir deleted, landed.
+  - [TODO] src/storage/__tests__/storageProtection.test.ts | src/storage/storageProtection.ts, 92.77/81.06/87.69/93.51 (33 dark). Extend, do not replace. Cover: a rolling snapshot that cannot be listed, a prune that keeps the newest N when older backups are corrupt, an offline-mode toggle that restores the previous state, and a snapshot with a bad checksum that is refused. Assert the observable: the returned backup list, the surviving names, the connectivity flag, and the refusal message. DONE WHEN: suite green, percentages printed before and after with at least one risen, verify:fast green, numbers pasted in, report dir deleted, landed.
+  - [TODO] src/storage/__tests__/capturedIdeasStore.test.ts | src/storage/capturedIdeasStore.ts, 86.03/76.76/85.29/90.15 (31 dark). Extend. Cover: a save when storage is full, a load that returns an empty list for a corrupt record, a removal of an id that is not there, and a cap that drops the oldest idea. Assert the observable: the loaded list, the error message, the count after the cap, and that unrelated ideas survive. DONE WHEN: suite green, percentages printed before and after with at least one risen, verify:fast green, numbers pasted in, report dir deleted, landed.
+
+small_model_protocol:
+  - "ONE ROW PER RUN. A row is one landing. Do the row's own framing first when it says FRAME FIRST, then one suite, then the row's checks, then stop and report; do not start the next row."
+  - "READ LITTLE: locate with code_search and read at most 80 lines per file per look, widening only inside the file the active row names. Never read MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md, ARCHITECTURE.md, ROADMAP.md or anything under /import/, /export/, /upload/ or /old/."
+  - "VERIFY THE NUMBER, NOT THE FEELING: before editing, print the target file's dark line numbers with the one-file script in docs/agent/COVERAGE_POST_SPLIT_BASELINE.md, and after editing print the same file's statement/branch/function percentages. Report both. A row is done only when the suite is green and the target file's numbers went up."
+  - "STOP AND ASK THE OWNER (never improvise) when: a test would pin behaviour that looks wrong rather than merely untested; a row needs src/main.tsx, src/App.tsx, index.html, src/domain/bootEntryLocks.ts, release, deploy-pages.yml or release.yml; a row needs a floor, threshold, include list, exclusion or allowlist changed; a row needs a dependency added; the target file has been deleted or moved by another landing."
+  - "ROUTE THROUGH THE PUBLIC SURFACE: call the exported entry point the app calls, then assert what a caller observes (a returned value, a store write, a thrown message). If a behaviour is only reachable through a private helper, write the reason instead of a test."
+  - "UNREACHABLE IS AN ANSWER: when a dark line or branch has no honest public caller, do not force it with a mock of the module under test. Record the line and the call-site reason in docs/agent/COVERAGE_DARK_LINES.md and move the row on."
+  - "KEEP THE RUN FAST: prefer a node-environment suite over a jsdom one for pure logic, and keep a new suite near 10 seconds. Use fake-indexeddb and the OPFS fakes the existing storage suites build; never touch or wipe a real OPFS pool."
+  - "EXTEND, DO NOT REPLACE: add cases to the existing suite when one already covers the file; do not rewrite, reorder or delete existing assertions to make room, and do not lower an existing expectation."
+
+row_sizing:
+  - "One suite per row, one source file per row. One to six cases that each name a different observable behaviour. Two cases that assert the same outcome in different words are one case."
+  - "Aim for under 10 seconds of added wall time and under 300 lines of test code. A target that needs more gets a second row, not one large row."
+  - "This child holds eight open rows; a ninth target goes to backlog and the successor child handoff-coverage-storage-2."
+
+row_definition_of_done:
+  - "npx vitest run <suite> exits 0."
+  - "The target file's statement, branch and function percentages are printed before and after, and at least one rose; the pair is pasted into the row."
+  - "npm run verify:fast is green (tsc --noEmit, changed tests, verify:gates). Add npm run build and npm run verify:chunks only when the row changed an import or a module graph edge, which a test-only row does not."
+  - "The row is marked [DONE] with its after-numbers, then the landing goes through npm run plans:sync at block boundaries and npm run land."
+
+anti_patterns:
+  - "No snapshot of a screen, a rendered tree or a serialized object."
+  - "No assertion on internals: no private state, no spying on a module-internal function, no render-call counting, no data-testid existence alone."
+  - "No mocking the module under test, and no test that would still pass if the behaviour it names were deleted."
+  - "No test-only exports, no widened visibility, no made-up seams and no production refactor."
+  - "No gate movement of any kind: no threshold lowered, no file added to a coverage exclude, no allowlist entry, no test.skip, no expect(true)."
+  - "No blanket try/catch around an assertion, no fake timers left running, no fixed sleeps, no network and no real OPFS pool."
+
+constraints:
+  - "Tests and tests only: no production behaviour change, no refactor, no rename, no file move. A row that finds a real bug stops and asks."
+  - "Never weaken a gate, floor, threshold, include list, exclusion or allowlist to make a row pass. No as any, @ts-ignore or @ts-expect-error. No snapshot-only tests."
+  - "Boot-locked and off limits: src/main.tsx, src/App.tsx, index.html, src/domain/bootEntryLocks.ts, release, .github/workflows/deploy-pages.yml, .github/workflows/release.yml, the Pages source and tags."
+  - "Read-only staging: never execute, test, serve, bundle or import anything under /import/, /export/, /upload/ or /old/."
+  - "Do not touch what a live plan owns: handoff-v4-engine-extraction, handoff-v4-barrel-and-import-cleanup, handoff-v4-package-shell-and-gate-split, handoff-v4-boot-lock-shims-and-cutover, handoff-opfs-sahpool-hardening, plan-show-legs-calendar-split. A coverage suite may read any source file; it may not edit one."
+  - "Every new suite gets the existing conventions: the AGPL SPDX header every other suite carries, '// @vitest-environment jsdom' only when it renders, and the vitest.setup cleanup as-is."
+  - "Coverage is measured, not estimated: a row quotes only numbers it printed from its own run."
+  - "Landing: npm run plans:sync at each block boundary; npm run verify:fast per code row; never push a local commit without landing it."
+
+decisions: "Measured, not assumed. The framing run re-measured the eight ordered files on 2026-12-10 with one storage-suite run and found them at 86.01/77.00/82.63 together, which is lower than the parent's whole-repo per-file figures because only src/storage/__tests__ fed that run: deviceCapabilityDetector in particular reads 38.70 here against the parent's 75.5, since the component suites also drive it. Each row therefore measures with its own suite and records a pair that compares only with itself. offThreadWorkerClient at 37.03 branches is the thinnest branch figure in the layer and gets a row of its own. localSyncFolderHandles, opfsNamespaceAndCanary and crashLogStore have no direct test import today: their rows extend the suites that reach them through their public callers (localSyncChannels, the OPFS canary suite, the crash-logger suites) rather than adding a test that imports a private core."
+verified: "framing run is docs-only: gates=pass | tsc=n/a | test=n/a | build=n/a"
+next_action: "Row 1: touch the claim (npm run plans:claim -- touch --plan handoff-coverage-storage --mine c38f980), print webSqliteAdapter.ts's dark lines, extend src/storage/__tests__/webSqliteAdapterResiduals2.test.ts, record the before/after pair, run npm run verify:fast and land."
