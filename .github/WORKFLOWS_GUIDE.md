@@ -24,7 +24,7 @@ Where to add keys in GitHub's website (never paste tokens or passwords into code
 | `PEDIGREE_PROMOTE_TOKEN` or `DEV_REPO_PUSH_TOKEN` *(secret)* | **Promote Main to Pedigree**, **Push Main to Dev Repo**, **AI Studio (1/2) & (2/2)** | One PAT works across all four workflows: Fine-grained PAT (`All repositories` or dev + live repos) with **Contents: Read & write**, **Workflows: Read & write**, **Metadata: Read** (auto-creating a brand-new personal repo in **Push Main to Dev Repo** needs a Classic PAT with `repo` + `workflow`). |
 | `PROMOTE_TARGET_REPO` *(optional var or secret)* | **Promote Main to Pedigree** | Default target repo when `target_repo` is left blank (blank defaults to this repo, useful when pulling `source_repo` into the current repo). |
 | `DEV_REPO` *(optional var or secret)* | **Push Main to Dev Repo** | Optional default dev repo name (blank defaults to `<this-repo>-dev`). |
-| `AI_STUDIO_DEV_REPO` *(optional var or secret)* | **AI Studio (1/2) & (2/2)** | Optional default dev repo name, e.g. `Pedigree-AIStudio`. |
+| `AI_STUDIO_DEV_REPO` *(optional var or secret)* | **AI Studio (1/2) & (2/2)** | Default dev repo name, e.g. `Pedigree-AIStudio`. Set it once, or type the name in the `dev_repo` box on each run. **AI Studio (2/2) cannot run without a dev repo.** |
 | `MERGE_TRAIN_APP_ID` & `MERGE_TRAIN_APP_PRIVATE_KEY` | **Merge Train** | Your `askkim-merge-train` GitHub App ID and `.pem` private key (only needed in repos using `npm run land`). |
 | `ANDROID_KEYSTORE_*` *(optional)* | **Build Android APK** & **Release** | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` for Play Store signing (debug-signed automatically if omitted). |
 | `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION`, `INDEXNOW_KEY` *(optional)* | **Release** & **Deploy to GitHub Pages** | The ownership strings for the search engines. The build emits the meta tags, `BingSiteAuth.xml` and the IndexNow key file from them; empty values leave those files out. |
@@ -90,8 +90,12 @@ When you click **Run workflow**, GitHub shows checkboxes, dropdowns, and text bo
 - **Auto-creating a new repo:** GitHub Fine-grained PATs can push to any existing repo, **but cannot create new personal-account repositories**. Either create an empty repo in GitHub first, or use a Classic PAT (`repo` + `workflow`) in `DEV_REPO_PUSH_TOKEN` if you want it created automatically.
 
 ### AI Studio (1/2) & (2/2) — *Work in AI Studio Without Hitting the 1,000-File Limit*
-- **Step 1 (`ai-studio-1-launch-dev-repo.yml`):** Leave `dry_run` checked first to verify the file count (< 1,000) and build. Uncheck `dry_run` to push the slim snapshot to your AI Studio dev repo (`dev_repo` or `AI_STUDIO_DEV_REPO`).
+- **Step 1 (`ai-studio-1-launch-dev-repo.yml`):** Leave `dry_run` checked first to verify the file count (< 1,000) and build. Uncheck `dry_run` to push the slim snapshot to your AI Studio dev repo (`dev_repo` or `AI_STUDIO_DEV_REPO`). It also writes `.ai-studio-slim-meta.json` into the dev repo; **Step 2 with `anchor: snapshot`** reads that file.
 - **Step 2 (`ai-studio-2-sync-back-pr.yml`):** After editing in AI Studio, run this workflow to copy only your changed runtime files (`src/`, `public/`, `index.html`, etc.) back into a Pull Request on `main` — leaving tests, docs, scripts, and native wrappers untouched.
+- **Step 2 needs one dev repo set up first.** It now stops in its first check and prints the fix if either item is missing:
+  1. **The dev repo name** — repository variable `AI_STUDIO_DEV_REPO`, or type the name in the `dev_repo` box.
+  2. **Secret `DEV_REPO_PUSH_TOKEN`** — a fine-grained token with **Contents: Read and write** on that dev repo. No other token can read it.
+- **Which `anchor` to pick:** `latest` needs only the dev repo and an existing `dev_branch` (`main` is usual). `snapshot` also needs `.ai-studio-slim-meta.json` in the dev repo (Step 1 writes it); without it the run warns and starts at the `main` tip instead of failing.
 
 ### Deploy to GitHub Pages (`deploy-pages.yml`) — *Publish the Live Website*
 - **Manual only:** Never runs automatically on push. Only press **Actions → Deploy to GitHub Pages → Run workflow** (usually from the `release` branch after promoting `main` to `release`).
