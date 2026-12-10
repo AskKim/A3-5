@@ -32,6 +32,7 @@ row_definition_of_done:
 
 secondary_handoff_contract:
   when: "Any row that starts with FRAME FIRST is too large for one run. That row's first deliverable is the child plan file, not a test."
+  framing_run: "The framing run ends when the child plan is written, claimed with --parent and landed; do not also write a test in that run. Then mark the parent row DONE and name the child plan in it. The tests live in the child from the next run on, so each C2 to C7 row completes when its child exists, never when the area is finished — an area is finished when its child has no open row and is deleted."
   file: "docs/plans/handoff-coverage-<area>.yaml, kebab-case, one per area: components, store-hooks, storage, domain, app-shell, scripts."
   claim: "npm run plans:claim -- claim --plan handoff-coverage-<area> --mine <label> --parent handoff-coverage-post-split, then npm run handoff:sync before its first row; touch on later runs; release with --with-children only when the parent closes."
   shape: "target_release, goal, status (at most 8 rows), constraints, decisions, verified, next_action — the same schema as this file. One row per suite. A row's label is the suite path it writes or edits, and its body names the source file, that file's measured percentages, the dark behaviours to cover and the observable assertion for each."
