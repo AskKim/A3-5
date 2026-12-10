@@ -18,7 +18,10 @@
  *   3. an `evidence` path that no longer exists, or no longer contains its anchor string;
  *   4. a `plan` that is gone, or has no open `[TODO]`/`[WIP]` step left — finishing a plan is the
  *      signal to rewrite the row, not to keep showing it;
- *   5. a `tier` that is not `hard` or `soft`.
+ *   5. a `tier` that is not `hard` or `soft`;
+ *   6. a backticked, uppercase name in a row that no workflow reads (`secrets.NAME`, or a step key
+ *      such as `ANDROID_KEYSTORE_PATH`). Such a name sends the owner to a secret or variable that
+ *      nothing consumes — the `ANDROID_KEYSTORE_PATH` row was exactly that dead end.
  *
  * The queue is open-only: a finished row is deleted in the run that finishes it, so there is no
  * `status` to validate and no sign-off history to keep in step.
@@ -42,8 +45,49 @@ import {
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const OPEN_STEP_PATTERN = /\[(TODO|WIP)\]/;
+const WORKFLOW_DIR = path.join(ROOT, '.github', 'workflows');
+
+/** A backticked, uppercase name in a row: the shape every secret and env variable shares. */
+const ROW_NAME_PATTERN = /`([A-Z][A-Z0-9_]{3,})`/g;
 
 const problems: string[] = [];
+
+/**
+ * Every name the workflows can actually consume: `secrets.NAME` references, plus the keys a step
+ * sets itself (`ANDROID_KEYSTORE_PATH:`) and `env.`/`inputs.` uses. A name outside this set is a
+ * dead end: GitHub stores the value, and no job ever reads it.
+ */
+function readWorkflowNames(): Set<string> {
+  const names = new Set<string>();
+  if (!fs.existsSync(WORKFLOW_DIR)) return names;
+  for (const file of fs.readdirSync(WORKFLOW_DIR)) {
+    if (!file.endsWith('.yml') && !file.endsWith('.yaml')) continue;
+    const text = fs.readFileSync(path.join(WORKFLOW_DIR, file), 'utf8');
+    for (const match of text.matchAll(/secrets\.([A-Za-z_][A-Za-z0-9_]*)/g)) names.add(match[1]);
+    for (const match of text.matchAll(/^\s+(?:env\.|inputs\.)?([A-Z][A-Z0-9_]{3,})\s*[:=]/gm)) {
+      names.add(match[1]);
+    }
+  }
+  return names;
+}
+
+const workflowNames = readWorkflowNames();
+let nameCount = 0;
+
+function checkWorkflowNames(ownerId: string, text: string): void {
+  const checked = new Set<string>();
+  for (const match of text.matchAll(ROW_NAME_PATTERN)) {
+    const name = match[1];
+    if (checked.has(name)) continue;
+    checked.add(name);
+    nameCount += 1;
+    if (!workflowNames.has(name)) {
+      problems.push(
+        `${ownerId}: \`${name}\` is not read by any workflow in .github/workflows. Drop the name, or read it in the workflow that needs it.`
+      );
+    }
+  }
+}
 
 function checkEvidence(ownerId: string, relativePath: string, anchor: string): void {
   const full = path.join(ROOT, relativePath);
@@ -110,6 +154,10 @@ for (const section of HUMAN_REGISTER_SECTIONS) {
       planCount += 1;
       checkPlan(label, item.plan);
     }
+    checkWorkflowNames(
+      label,
+      [item.title, item.summary, item.action, item.doneWhen, item.note ?? ''].join('\n')
+    );
   }
 }
 
@@ -129,6 +177,6 @@ if (problems.length > 0) {
 console.log(
   `[verify:human-register] PASS — ${HUMAN_REGISTER_ITEMS.length} open rows across ${HUMAN_REGISTER_SECTIONS.length} sections ` +
     `(${HUMAN_REGISTER_HARD_ITEM_IDS.length} hard, ${HUMAN_REGISTER_SOFT_ITEM_IDS.length} soft), ` +
-    `${evidenceCount} evidence anchors, ${planCount} tracked plans, ` +
+    `${evidenceCount} evidence anchors, ${planCount} tracked plans, ${nameCount} workflow-read names, ` +
     `reviewed ${HUMAN_REGISTER_REVIEWED_ON}.`
 );
