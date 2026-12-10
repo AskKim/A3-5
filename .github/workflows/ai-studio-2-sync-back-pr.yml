@@ -55,18 +55,30 @@ jobs:
           VAR_DEV_REPO: ${{ vars.AI_STUDIO_DEV_REPO }}
           DEFAULT_REPO: ${{ secrets.AI_STUDIO_DEV_REPO }}
           PR_BRANCH: ${{ inputs.pr_branch }}
+          DEV_BRANCH: ${{ inputs.dev_branch }}
           OWNER: ${{ github.repository_owner }}
           THIS_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          PR_BRANCH="$(printf '%s' "$PR_BRANCH" | xargs)"
+          trim() {
+            local s="$1"
+            s="${s#"${s%%[![:space:]]*}"}"
+            s="${s%"${s##*[![:space:]]}"}"
+            printf '%s' "$s"
+          }
+          PR_BRANCH="$(trim "$PR_BRANCH")"
+          DEV_BRANCH="$(trim "$DEV_BRANCH")"
           if [ -z "$PR_BRANCH" ] || [[ ",${PROTECTED_PR_BRANCHES}," == *",${PR_BRANCH},"* ]]; then
             echo "::error::Invalid or protected pr_branch '${PR_BRANCH}'."
             exit 1
           fi
+          if [ -z "$DEV_BRANCH" ]; then
+            echo "::error::No dev_branch specified. Enter 'dev_branch' in Run workflow (for example 'main')."
+            exit 1
+          fi
 
           RAW_REPO="${INPUT_REPO:-${VAR_DEV_REPO:-$DEFAULT_REPO}}"
-          RAW_REPO="$(printf '%s' "$RAW_REPO" | xargs)"
+          RAW_REPO="$(trim "$RAW_REPO")"
           if [ -z "$RAW_REPO" ]; then
             echo "::error::No dev repo specified. Enter 'dev_repo' in Run workflow or set AI_STUDIO_DEV_REPO."
             exit 1
@@ -86,6 +98,7 @@ jobs:
           fi
           echo "repo=${FULL_REPO}" >> "$GITHUB_OUTPUT"
           echo "pr_branch=${PR_BRANCH}" >> "$GITHUB_OUTPUT"
+          echo "dev_branch=${DEV_BRANCH}" >> "$GITHUB_OUTPUT"
 
       - name: Checkout base branch in this repo
         uses: actions/checkout@v7
@@ -98,7 +111,7 @@ jobs:
         shell: bash
         env:
           DEV_REPO: ${{ steps.source.outputs.repo }}
-          DEV_BRANCH: ${{ inputs.dev_branch }}
+          DEV_BRANCH: ${{ steps.source.outputs.dev_branch }}
           PR_BRANCH: ${{ steps.source.outputs.pr_branch }}
           DEV_TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN || secrets.PEDIGREE_PROMOTE_TOKEN }}
         run: |
@@ -187,7 +200,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DEV_REPO: ${{ steps.source.outputs.repo }}
-          DEV_BRANCH: ${{ inputs.dev_branch }}
+          DEV_BRANCH: ${{ steps.source.outputs.dev_branch }}
           PR_BRANCH: ${{ steps.source.outputs.pr_branch }}
           APPLIED: ${{ steps.extract.outputs.applied }}
         run: |
