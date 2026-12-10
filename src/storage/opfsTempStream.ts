@@ -14,6 +14,7 @@
 
 import {
   configureOpfsIdGenerator,
+  configureOpfsNamespacePrefix,
   purgeOpfsTmp as purgeOpfsTmpCore,
   readTempOpfsFileAsBlob as readTempOpfsFileAsBlobCore,
   resetOpfsProbesForTests as resetOpfsProbesForTestsCore,
@@ -22,8 +23,10 @@ import {
   type StreamedOpfsTempFileResult,
 } from '@engine/storage/opfsStream';
 import { generateUuid } from '../domain/models';
+import { getStorageNamespacePrefix } from './storageNamespace';
 
 configureOpfsIdGenerator(generateUuid);
+configureOpfsNamespacePrefix(getStorageNamespacePrefix());
 
 export {
   flushActiveOpfsHandles,
@@ -67,6 +70,7 @@ export {
 export function resetOpfsProbesForTests(): void {
   resetOpfsProbesForTestsCore();
   configureOpfsIdGenerator(generateUuid);
+  configureOpfsNamespacePrefix(getStorageNamespacePrefix());
 }
 
 export function purgeOpfsTmp(options: { includeActive?: boolean } = {}): Promise<{

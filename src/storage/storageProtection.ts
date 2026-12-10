@@ -35,6 +35,7 @@ import {
   trackActiveIdbConnection,
   triggerIndexedDbOpfsDump,
 } from './storageProbes';
+import { scopeStorageKey } from './storageNamespace';
 
 export { isQuotaExceededError };
 /** Native container metadata re-exported for callers of this module. */
@@ -58,7 +59,7 @@ function queryNativeContainerInfo(timeoutMs = 400): Promise<PlatformContainerInf
   return activeStorageProtectionBridge.getContainerInfo(timeoutMs);
 }
 
-const ROLLING_IDB_NAME = 'pedigree_rolling_backups';
+const ROLLING_IDB_NAME = scopeStorageKey('pedigree_rolling_backups');
 const ROLLING_STORE_NAME = 'snapshots';
 const MAX_ROLLING_BACKUPS = 3;
 const ROLLING_IDB_TIMEOUT_MS = 7000;
@@ -569,8 +570,8 @@ export async function deleteRollingSnapshotBackup(key: string): Promise<boolean>
 }
 
 // Manual Offline Mode Toggle & Timed Connectivity Probe
-const MANUAL_OFFLINE_STORAGE_KEY = 'pedigree_manual_offline_v1';
-const CLOCK_SKEW_STORAGE_KEY = 'pedigree_clock_skew_ms_v1';
+const MANUAL_OFFLINE_STORAGE_KEY = scopeStorageKey('pedigree_manual_offline_v1');
+const CLOCK_SKEW_STORAGE_KEY = scopeStorageKey('pedigree_clock_skew_ms_v1');
 /** Skew above this is surfaced to the user as a clock warning. */
 export const CLOCK_DRIFT_WARNING_THRESHOLD_MS = 5 * 60_000; // 5 minutes
 

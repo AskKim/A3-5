@@ -77,6 +77,7 @@ import {
 } from './opfsTempStream';
 import { getSafeLocalStorage } from './storageProbes';
 import { listRollingSnapshotBackups } from './storageProtection';
+import { scopeStorageKey } from './storageNamespace';
 
 import {
   clearOpfsPruneSyncWarning,
@@ -176,7 +177,7 @@ export const MAX_MANUAL_OPFS_BACKUPS = 12;
 export const MAX_RECOVERY_DUMP_OPFS_BACKUPS = 4;
 export const MONTHLY_BACKUP_INTERVAL_MS = 30 * 24 * 60 * 60 * 1000;
 
-const PRIOR_USE_SENTINEL_KEY = 'pedigree.priorUseSentinel.v1';
+const PRIOR_USE_SENTINEL_KEY = scopeStorageKey('pedigree.priorUseSentinel.v1');
 const ARCHIVES_INDEX_FILE = 'archives-index.json';
 
 // ---------------------------------------------------------------------------
