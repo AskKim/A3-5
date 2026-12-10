@@ -1,4 +1,5 @@
 # Coverage campaign, third components child. Successor of `handoff-coverage-components-2`
+claimed_by: c38f980
 # (deleted 2026-12-10) and of parent row C2 of `handoff-coverage-post-split`. The remaining targets
 # are the rest of `src/components` named in `docs/agent/COVERAGE_POST_SPLIT_BASELINE.md`.
 target_release: v0.1.0-alpha.3
@@ -18,4 +19,4 @@ constraints:
   - "No `as any`, `@ts-ignore`, or `@ts-expect-error`; never weaken, skip or delete an existing assertion, floor or include list."
 decisions: "Continues the coverage campaign's rule that a child measures before and after on the same full run and records dark paths with a reason, per `docs/agent/COVERAGE_DARK_LINES.md`."
 verified: tsc=pending | test=pending | build=pending
-next_action: "Claim with `npm run plans:claim -- claim --plan handoff-coverage-components-3 --mine c38f980`, run `npm run plans:sync`, then take row C3R1 (`src/components/herd/HerdOverlays.tsx`)."
+next_action: "Claim with `npm run plans:claim -- claim --plan workorder-coverage-components-3 --mine c38f980`, run `npm run plans:sync`, then take row C3R1 (`src/components/herd/HerdOverlays.tsx`)."
