@@ -289,6 +289,85 @@ describe('the hook-only destructive actions', () => {
   });
 });
 
+describe('an action with nothing to do', () => {
+  it('says a purge found nothing instead of writing an empty replacement', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(mixedRabbitSnapshot(), recorded);
+    const { result } = renderHook(() => useSpeciesDataActions(deps));
+
+    await act(async () => {
+      await result.current.deleteSpeciesNonTestingData('Goat');
+      await result.current.deleteAllSpeciesRecords('Goat');
+      await result.current.deleteSpeciesTestingData('Goat');
+    });
+
+    expect(recorded.replaced).toHaveLength(0);
+    expect(recorded.notifications).toEqual([
+      'No non-testing records found in Goat.',
+      'Goat already has zero records.',
+      'No testing records found in Goat.',
+    ]);
+  });
+
+  it('seeds every predefined species when the store has no snapshot yet', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(mixedRabbitSnapshot(), recorded);
+    deps.snapshotRef = { current: null };
+    const { result } = renderHook(() => useSpeciesDataActions(deps));
+
+    await act(async () => {
+      await result.current.seedAllPredefinedSpecies();
+    });
+
+    expect(recorded.replaced).toHaveLength(1);
+    expect(recorded.replaced[0].speciesProfiles.length).toBe(PREDEFINED_SPECIES_PRESETS.length);
+    expect(recorded.notifications[0]).toContain('all');
+  });
+
+  it('does nothing at all when the store has not loaded a snapshot yet', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(mixedRabbitSnapshot(), recorded);
+    deps.snapshotRef = { current: null };
+    const { result } = renderHook(() => useSpeciesDataActions(deps));
+
+    await act(async () => {
+      await result.current.seedSpeciesSampleData('Rabbit');
+      await result.current.deleteSpeciesTestingData('Rabbit');
+      await result.current.deleteSpeciesNonTestingData('Rabbit');
+      await result.current.deleteAllSpeciesRecords('Rabbit');
+      await result.current.clearAllRecordsKeepSpecies();
+      await result.current.removeAllSampleData();
+      await result.current.addSampleData(['Rabbit']);
+    });
+
+    expect(recorded.replaced).toHaveLength(0);
+    expect(recorded.backups).toHaveLength(0);
+    expect(recorded.notifications).toEqual([]);
+    expect(recorded.failures).toEqual([]);
+  });
+});
+
+describe('moving a selected animal to another species', () => {
+  it('clears the selection it moved and says how many animals left', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(
+      mixedRabbitSnapshot(),
+      recorded
+    );
+    deps.selectedAnimalId = 'rabbit-real-1';
+    const { result } = renderHook(() => useSpeciesDataActions(deps));
+
+    await act(async () => {
+      await result.current.migrateAnimalsSpecies(['rabbit-real-1'], 'Sheep');
+    });
+
+    expect(recorded.replaced.length).toBe(1);
+    expect(recorded.selectedAnimalId).toBeNull();
+    expect(recorded.reloads).toBe(1);
+    expect(recorded.notifications.join(' ')).toContain('Moved 1 animal to Sheep.');
+  });
+});
+
 describe('seeding every predefined species', () => {
   it('installs the full sample workspace and keeps an existing species memo', async () => {
     const recorded = recordedState();
