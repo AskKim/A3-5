@@ -12,7 +12,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnimalEditorModal } from '../AnimalEditorModal';
 import type { Animal, CageLocation } from '../../domain/models';
-import type { AnimalSaveDraft } from '../../domain/animalConflicts';
+import { ConcurrentEditConflictError, type AnimalSaveDraft } from '../../domain/animalConflicts';
 import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 
 // `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
@@ -61,18 +61,22 @@ function renderEditor(
   options: {
     animal?: Animal | null;
     saveResult?: string | null;
+    saveError?: Error;
     opfsSupported?: boolean;
     autoOffload?: boolean;
   } = {}
 ) {
-  const onSave = vi.fn(async (_draft: AnimalSaveDraft) => options.saveResult ?? 'a-kit');
+  const onSave = vi.fn(async (_draft: AnimalSaveDraft) => {
+    if (options.saveError) throw options.saveError;
+    return options.saveResult ?? 'a-kit';
+  });
   const onClose = vi.fn();
   const onDelete = vi.fn(async () => undefined);
   const onOffloadRetiredAnimal = vi.fn(async () => undefined);
   const onSetAutoOffloadRetired = vi.fn();
-  render(
+  const editor = (animal: Animal | null) => (
     <AnimalEditorModal
-      initialAnimal={options.animal ?? null}
+      initialAnimal={animal}
       speciesProfile={speciesProfile}
       speciesAnimals={[buck, doe, kit]}
       speciesCages={pens}
@@ -90,7 +94,9 @@ function renderEditor(
       onSetAutoOffloadRetired={onSetAutoOffloadRetired}
     />
   );
-  return { onSave, onClose, onDelete, onOffloadRetiredAnimal, onSetAutoOffloadRetired };
+  const view = render(editor(options.animal ?? null));
+  const rerenderWith = (animal: Animal) => view.rerender(editor(animal));
+  return { onSave, onClose, onDelete, onOffloadRetiredAnimal, onSetAutoOffloadRetired, rerenderWith };
 }
 
 afterEach(() => {
@@ -301,6 +307,62 @@ describe('AnimalEditorModal guards', () => {
       expect.objectContaining({ id: 'a-kit' })
     ));
     expect(spies.onClose).toHaveBeenCalled();
+  });
+});
+
+describe('AnimalEditorModal cross-tab edits', () => {
+  it('offers the newer saved record and loads it into the open form', async () => {
+    const spies = renderEditor({ animal: kit });
+    const newer = makeAnimal('a-kit', {
+      name: 'Clover Renamed',
+      sex: 'Unknown',
+      tattoo: 'CLOVER-2',
+      cageLocation: '',
+      sireId: 'a-buck',
+      damId: 'a-doe',
+      status: 'Junior',
+      updatedAt: '2026-02-01T09:00:00.000Z',
+    });
+
+    spies.rerenderWith(newer);
+
+    expect(screen.getByText(/Another tab saved newer changes to/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Load Latest From Other Tab' }));
+
+    expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe(
+      'Clover Renamed'
+    );
+    // The newer tattoo comes across with the rest of the record.
+    expect((screen.getByDisplayValue('CLOVER-2') as HTMLInputElement).value).toBe('CLOVER-2');
+  });
+
+  it('keeps typed entries when another tab changed the same field, then loads theirs on request', async () => {
+    const conflict = new ConcurrentEditConflictError(
+      [{ field: 'tattoo', label: 'Tattoo / Ear Tag' }],
+      makeAnimal('a-kit', { name: 'Clover Two', tattoo: 'CLOVER-2' })
+    );
+    const spies = renderEditor({ animal: kit, saveError: conflict });
+
+    fireEvent.change(screen.getByLabelText('Animal Name *'), {
+      target: { value: 'My Typed Name' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    await waitFor(() => expect(screen.getByText('Concurrent Edit Conflict Detected')).toBeTruthy());
+    expect(screen.getByRole('alert').textContent).toContain('Tattoo / Ear Tag');
+    expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe(
+      'My Typed Name'
+    );
+
+    const loadLatest = screen.getByRole('button', { name: 'Load Latest From Other Tab' });
+    await waitFor(() => expect((loadLatest as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(loadLatest);
+
+    await waitFor(() =>
+      expect(screen.queryByText('Concurrent Edit Conflict Detected')).toBeNull()
+    );
+    expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe('Clover Two');
+    expect(spies.onClose).not.toHaveBeenCalled();
   });
 });
 
