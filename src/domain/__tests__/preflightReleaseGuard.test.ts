@@ -18,7 +18,7 @@ const ROOT = process.cwd();
 const LOG = join(ROOT, 'prompts/preflight/uni/scripts/preflight-log.mjs');
 const STATE = join(ROOT, 'prompts/preflight/uni/scripts/preflight-state.mjs');
 const MANIFEST_REL = 'prompts/preflight/uni/manifest/preflight.manifest.json';
-const STATE_REL = 'docs/handoff-state.json';
+const STATE_REL = 'docs/preflight-state.json';
 const BRANCH = 'test-branch';
 const VERSION = '0.0.0-test';
 const NOW = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
@@ -100,7 +100,7 @@ describe('release track precondition', () => {
     expect(res.stderr).toContain('modularity-check');
     expect(historyLength(dir)).toBe(before);
     // The refusal happens before the lock is taken, so it cannot block the next honest run.
-    expect(existsSync(join(dir, 'docs/.handoff.lock'))).toBe(false);
+    expect(existsSync(join(dir, 'docs/.preflight-state.lock'))).toBe(false);
   });
 
   it('accepts a release step once the sweep is complete', () => {

@@ -31,7 +31,7 @@ You are a security reviewer doing a **regression check**: the change, not the wh
 
 ### 1. Track — Change Surface
 
-- Establish the diff: `git diff --stat <merge-base>..HEAD` (or the `touched_files[]` recorded in `docs/handoff-state.json` when Git is unavailable), and list the security-relevant categories present: dependency manifests/lockfile, workflows, service worker or manifest, `index.html`, `src/**/*.ts(x)`, importers/exporters, storage adapters, native wrappers, public assets.
+- Establish the diff: `git diff --stat <merge-base>..HEAD` (or the `touched_files[]` recorded in `docs/preflight-state.json` when Git is unavailable), and list the security-relevant categories present: dependency manifests/lockfile, workflows, service worker or manifest, `index.html`, `src/**/*.ts(x)`, importers/exporters, storage adapters, native wrappers, public assets.
 - For each category with no change, record `N/A (unchanged)` in one line and move on. For each changed category, run its track below at diff depth: read the changed hunks, not the whole file.
 - `--depth release`: ignore the diff and run every track over the whole tree.
 

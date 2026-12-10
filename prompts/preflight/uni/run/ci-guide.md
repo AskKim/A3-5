@@ -42,7 +42,7 @@
 
 # 4\. Deferred Gates From Phase A
 
-- Read `docs/handoff-state.json` and collect every `deferred_gates` entry recorded by a Phase A step for this branch and version. A Phase A sandbox often has no shell, so those gates were named and postponed rather than passed.
+- Read `docs/preflight-state.json` and collect every `deferred_gates` entry recorded by a Phase A step for this branch and version. A Phase A sandbox often has no shell, so those gates were named and postponed rather than passed.
 - Run each one now, with the shell available here, and report its exact command and exit code. A gate that still cannot run is reported as deferred again - never as a pass.
 
 # 5\. Hardening And Security Conclusions

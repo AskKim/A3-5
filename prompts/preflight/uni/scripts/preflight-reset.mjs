@@ -24,7 +24,7 @@ import { dirname } from 'node:path';
 const LAUNCHER = 'prompts/preflight/uni/pf-launcher-uni.md';
 const TEMPLATE = 'prompts/preflight/uni/templates/pf-launcher-uni-clean.md';
 const CONFIG = 'prompts/preflight/uni/preflight.config.json';
-const STATE_PATH = 'docs/handoff-state.json';
+const STATE_PATH = 'docs/preflight-state.json';
 function rollbackRecordPaths() {
   const paths = [];
   try {
@@ -121,7 +121,7 @@ if (args.includes('--full')) {
   const backup = `/tmp/pf-launcher-uni.${stamp}.md`;
   // The state log is the only record of what has already run here, so it is copied aside before
   // the delete: a full reset for a fresh environment should not also destroy this one's history.
-  const stateBackup = `/tmp/pf-handoff-state.${stamp}.json`;
+  const stateBackup = `/tmp/pf-preflight-state.${stamp}.json`;
   const statePresent = existsSync(STATE_PATH);
   if (!dryRun) {
     if (existsSync(LAUNCHER)) copyFileSync(LAUNCHER, backup);

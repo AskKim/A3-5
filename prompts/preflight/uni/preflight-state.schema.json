@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "prompts/preflight/uni/handoff-state.schema.json",
-  "title": "Preflight Handoff State Schema v2",
-  "description": "Validates docs/handoff-state.json for two-phase orchestration across sandboxed and local CLI coding platforms. Last Updated: 2026-12-02T00:00:00Z",
+  "$id": "prompts/preflight/uni/preflight-state.schema.json",
+  "title": "Preflight State Schema v2",
+  "description": "Validates docs/preflight-state.json for two-phase orchestration across sandboxed and local CLI coding platforms. Last Updated: 2026-12-02T00:00:00Z",
   "type": "object",
   "additionalProperties": false,
   "required": [

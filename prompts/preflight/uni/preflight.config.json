@@ -17,7 +17,7 @@
     "manifest*"
   ],
   "phase_b_ignored_paths": [
-    "docs/handoff-state.json",
+    "docs/preflight-state.json",
     "THIRD_PARTY_NOTICES.md",
     ".github/workflows/",
     "CHANGELOG.md"

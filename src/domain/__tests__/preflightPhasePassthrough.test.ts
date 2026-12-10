@@ -5,7 +5,7 @@
  * Phase pass-through tests: a runner named in both brackets (freebuff) completes Phase A and must
  * leave a state that reads Phase A as finished, so the same run can continue into Phase B instead of
  * restarting at a retired first step. The phase exit used to exist only as prose telling a runner to
- * hand-edit docs/handoff-state.json, which no script wrote and no gate could see.
+ * hand-edit docs/preflight-state.json, which no script wrote and no gate could see.
  *
  * The scripts are driven for real against a throwaway git repo, because the exit fields include the
  * commit sha and the tracked-tree hash.
@@ -22,7 +22,7 @@ const LOG = join(ROOT, 'prompts/preflight/uni/scripts/preflight-log.mjs');
 const STATE = join(ROOT, 'prompts/preflight/uni/scripts/preflight-state.mjs');
 const MANIFEST_REL = 'prompts/preflight/uni/manifest/preflight.manifest.json';
 const LAUNCHER_REL = 'prompts/preflight/uni/pf-launcher-uni.md';
-const STATE_REL = 'docs/handoff-state.json';
+const STATE_REL = 'docs/preflight-state.json';
 const BRANCH = 'test-branch';
 const VERSION = '0.0.0-test';
 

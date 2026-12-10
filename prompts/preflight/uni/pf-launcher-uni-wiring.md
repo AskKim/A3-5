@@ -48,7 +48,7 @@
 - **REUSABLE** never retires: it runs again every time the launcher reaches it.
 
 There is no third class for work that happens once per release. That is a `REUSABLE` step
-whose duplicate guard finds a `completed` entry in `docs/handoff-state.json` for the same
+whose duplicate guard finds a `completed` entry in `docs/preflight-state.json` for the same
 branch + version + HEAD and skips it with the completion timestamp.
 
 ## The Two Tracks

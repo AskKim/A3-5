@@ -78,7 +78,7 @@ never weaken a gate.
 
 0c. THE PROJECT'S OWN LAUNCHER OR RUN LEDGER
 - If the repo ships a launcher that walks prompt files and records each step in a state file (for
-example prompts/preflight/** with a handoff-state.json), the sweep runs it end to end: read its
+example prompts/preflight/** with a preflight-state.json), the sweep runs it end to end: read its
 read-only plan, follow each step prompt, record each step with its own logger, then print its
 rolled-up issue table. Previewing it (a dry run, a lint, a context probe) is a pre-check, not the
 run, and must not be reported as the launcher having passed.

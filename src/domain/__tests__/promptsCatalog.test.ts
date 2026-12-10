@@ -97,7 +97,7 @@ describe('promptsCatalog — /prompts/ inventory, protection flags & active/arch
     expect(paths.some((entryPath) => entryPath.includes('/reports/'))).toBe(false);
     expect(paths).not.toContain('prompts/preflight/uni/pf-launcher-uni-readme.md');
     expect(paths).not.toContain('prompts/preflight/uni/pf-launcher-uni-wiring.md');
-    expect(paths).not.toContain('prompts/preflight/uni/handoff-state.schema.json.md');
+    expect(paths.some((entryPath) => entryPath.endsWith('.schema.json.md'))).toBe(false);
 
     const rootPrompts = manifest.entries.filter(
       (entry) => !entry.relativePath.slice('prompts/'.length).includes('/')

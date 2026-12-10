@@ -43,7 +43,7 @@ function fixture(): string {
     )
   );
   writeFileSync(
-    join(dir, 'docs/handoff-state.json'),
+    join(dir, 'docs/preflight-state.json'),
     JSON.stringify(
       {
         active_branch: BRANCH,
