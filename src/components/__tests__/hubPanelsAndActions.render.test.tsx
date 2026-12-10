@@ -13,10 +13,25 @@
  * `useHubImportActions.test.tsx` so one jsdom environment covers all three; every assertion is the
  * original one, unchanged.
  */
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, renderHook, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { button, deltaInput, jsonFile, renderHub } from './support/hubFixture';
-import { parseDeltaFileTextAsync } from '../../app/ports/localSyncChannels';
+import {
+  EncryptedSyncPassphraseError,
+  parseDeltaFileTextAsync,
+  reauthorizeBackupSyncFolder,
+  resumePersistedDirectorySyncIfGranted,
+  syncWithPickedDirectory,
+} from '../../app/ports/localSyncChannels';
+import {
+  BackgroundPausedError,
+  getPausedBackgroundJobs,
+  resetBackgroundFreezeCoordinatorForTests,
+} from '../../app/ports/backgroundFreezeCoordinator';
+import { useHubImportActions, type useHubImportActionsParams } from '../hub/useHubImportActions';
+import { EXTERNAL_EXPORTERS } from '../../domain/exporters/registry';
+import { MAX_DELTA_JSON_BYTES } from '../../domain/inputSanitization';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import type { SyncOperation } from '../../domain/syncOutbox';
 
 // `p2p-sync` and `cloud-sync` ship hidden, which leaves the shared panel and the delta workspace out
@@ -95,6 +110,8 @@ vi.mock('../../app/ports/localSyncChannels', async (importOriginal) => {
       encryptedPeersSkipped: 0,
       wroteEncrypted: false,
     })),
+    resumePersistedDirectorySyncIfGranted: vi.fn(async () => ({ resumed: false, reason: 'no_handle' as const })),
+    reauthorizeBackupSyncFolder: vi.fn(async () => undefined),
     shareOrDownloadFile: vi.fn(async () => 'downloaded' as const),
   };
 });
@@ -105,6 +122,7 @@ beforeEach(() => {
   downloaded.textChunks.length = 0;
   downloaded.binary.length = 0;
   downloaded.temp.length = 0;
+  resetBackgroundFreezeCoordinatorForTests();
 });
 
 describe('HubSyncPanel', () => {
@@ -196,5 +214,286 @@ describe('useHubImportActions', () => {
 
     await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
     expect(screen.getByRole('status').textContent).toMatch(/Export|CSV|roster/i);
+  });
+});
+
+// The hook's own branches (delta guards, folder sync outcomes, resume, exporter errors) are driven
+// directly so each one names the message or payload the owner sees, without a full screen render.
+describe('useHubImportActions handler group', () => {
+  const op: SyncOperation = {
+    op_id: 'op-hook-1',
+    entity_type: 'animal',
+    entity_uuid: 'animal-hook-1',
+    device_id: 'hook-device',
+    timestamp: '2026-12-10T10:00:00.000Z',
+    logical_counter: 1,
+    field_name: '__create__',
+    new_value: { name: 'Hook Buck' },
+  };
+
+  const fileList = (files: File[]) => files as unknown as FileList;
+
+  const folderSyncResult = (overrides: Record<string, unknown> = {}) => ({
+    folderName: 'Family Share',
+    peerFilesRead: 2,
+    incomingOps: [op],
+    encryptedPeersSkipped: 0,
+    wroteEncrypted: false,
+    ...overrides,
+  });
+
+  const hookProps = (
+    overrides: Partial<useHubImportActionsParams> = {}
+  ): useHubImportActionsParams => {
+    const snapshot = makeCompactSampleSnapshot();
+    const lock = {
+      isSubmitting: false,
+      isLockedNow: () => false,
+      runLocked: async <T,>(fn: () => Promise<T> | T) => ({ skipped: false, value: await fn() }),
+    };
+    return {
+      activeDeviceTier: 2,
+      binderIncludeArchived: false,
+      deltaUploadLock: lock,
+      encryptOutgoingSync: false,
+      exporterActionLock: {
+        lockedKeys: [],
+        hasAnyLocked: false,
+        isKeyLocked: () => false,
+        runKeyLocked: async <T,>(_key: string, fn: () => Promise<T> | T) => ({
+          skipped: false,
+          value: await fn(),
+        }),
+      },
+      exporterAnimalId: '',
+      exporterGenerations: 4,
+      exporterSpeciesScope: '',
+      folderSyncLock: lock,
+      resolvedBinderSpecies: 'Rabbit',
+      setExporterError: vi.fn(),
+      setExporterFeedback: vi.fn(),
+      setFolderSyncBusy: vi.fn(),
+      setSyncError: vi.fn(),
+      setSyncFeedback: vi.fn(),
+      setSyncNeutral: vi.fn(),
+      settings: snapshot.settings,
+      syncOperations: [],
+      syncPassphrase: '',
+      onHydrateSnapshotForExport: vi.fn(async (target) => target ?? snapshot),
+      onImportDeltaOperations: vi.fn(async () => undefined),
+      deviceId: 'hook-device',
+      snapshot,
+      ...overrides,
+    };
+  };
+
+  const oversizedDelta = () => {
+    const file = new File(['{}'], 'huge-delta.json', { type: 'application/json' });
+    Object.defineProperty(file, 'size', { value: MAX_DELTA_JSON_BYTES + 1 });
+    return file;
+  };
+
+  it('refuses an oversized delta file before reading it', async () => {
+    const setSyncError = vi.fn();
+    const { result } = renderHook(() => useHubImportActions(hookProps({ setSyncError })));
+
+    await act(async () => {
+      await result.current.handleDeltaFilesUpload(fileList([oversizedDelta()]));
+    });
+
+    expect(setSyncError).toHaveBeenCalledWith(expect.stringMatching(/exceeds the rational/));
+    expect(parseDeltaFileTextAsync).not.toHaveBeenCalled();
+  });
+
+  it('surfaces an encrypted passphrase error', async () => {
+    vi.mocked(parseDeltaFileTextAsync).mockRejectedValueOnce(
+      new EncryptedSyncPassphraseError('PASSPHRASE_INCORRECT', 'Wrong passphrase for this delta file.')
+    );
+    const setSyncError = vi.fn();
+    const { result } = renderHook(() => useHubImportActions(hookProps({ setSyncError })));
+
+    await act(async () => {
+      await result.current.handleDeltaFilesUpload(fileList([jsonFile('locked.json')]));
+    });
+
+    expect(setSyncError).toHaveBeenCalledWith('Wrong passphrase for this delta file.');
+  });
+
+  it('reports an unknown parse failure in plain words', async () => {
+    vi.mocked(parseDeltaFileTextAsync).mockRejectedValueOnce('not an error');
+    const setSyncError = vi.fn();
+    const { result } = renderHook(() => useHubImportActions(hookProps({ setSyncError })));
+
+    await act(async () => {
+      await result.current.handleDeltaFilesUpload(fileList([jsonFile('broken.json')]));
+    });
+
+    expect(setSyncError).toHaveBeenCalledWith('Could not parse delta sync JSON file.');
+  });
+
+  it('counts the encrypted deltas in the merge summary', async () => {
+    vi.mocked(parseDeltaFileTextAsync).mockResolvedValueOnce({ operations: [op], wasEncrypted: true });
+    const setSyncFeedback = vi.fn();
+    const { result } = renderHook(() => useHubImportActions(hookProps({ setSyncFeedback })));
+
+    await act(async () => {
+      await result.current.handleDeltaFilesUpload(fileList([jsonFile('encrypted.json')]));
+    });
+
+    expect(setSyncFeedback).toHaveBeenCalledWith(
+      expect.stringMatching(/Processed 1 operation\(s\).*\(1 encrypted\)/)
+    );
+  });
+
+  it('refuses folder sync with a short passphrase when encryption is on', async () => {
+    const setSyncError = vi.fn();
+    const { result } = renderHook(() =>
+      useHubImportActions(
+        hookProps({ encryptOutgoingSync: true, syncPassphrase: 'short', setSyncError })
+      )
+    );
+
+    await act(async () => {
+      await result.current.handleDirectorySync();
+    });
+
+    expect(setSyncError).toHaveBeenCalledWith(
+      'Enter a sync passphrase of at least 8 characters or turn off encrypted folder sync.'
+    );
+    expect(syncWithPickedDirectory).not.toHaveBeenCalled();
+  });
+
+  it('imports the peer operations and reports the encrypted, skipped notes', async () => {
+    vi.mocked(syncWithPickedDirectory).mockResolvedValueOnce(
+      folderSyncResult({ encryptedPeersSkipped: 1, wroteEncrypted: true }) as never
+    );
+    const onImportDeltaOperations = vi.fn(async () => undefined);
+    const setSyncFeedback = vi.fn();
+    const setFolderSyncBusy = vi.fn();
+    const { result } = renderHook(() =>
+      useHubImportActions(hookProps({ onImportDeltaOperations, setSyncFeedback, setFolderSyncBusy }))
+    );
+
+    await act(async () => {
+      await result.current.handleDirectorySync();
+    });
+
+    expect(onImportDeltaOperations).toHaveBeenCalledWith([op]);
+    expect(setSyncFeedback).toHaveBeenCalledWith(
+      expect.stringMatching(/Synced folder "Family Share" \(AES-GCM encrypted\).*1 encrypted peer delta\(s\) skipped/)
+    );
+    expect(setFolderSyncBusy).toHaveBeenLastCalledWith(false);
+  });
+
+  it('treats a closed folder picker as neutral, not an error', async () => {
+    vi.mocked(syncWithPickedDirectory).mockRejectedValueOnce(
+      Object.assign(new Error('cancelled'), { name: 'AbortError' })
+    );
+    const setSyncNeutral = vi.fn();
+    const setSyncError = vi.fn();
+    const { result } = renderHook(() =>
+      useHubImportActions(hookProps({ setSyncNeutral, setSyncError }))
+    );
+
+    await act(async () => {
+      await result.current.handleDirectorySync();
+    });
+
+    expect(setSyncNeutral).toHaveBeenCalledWith(
+      'Folder not connected — the picker was closed without a choice, so nothing was read or written.'
+    );
+    expect(setSyncError).not.toHaveBeenCalledWith(expect.any(String));
+  });
+
+  it('pauses with a severity when the folder sync is interrupted', async () => {
+    vi.mocked(syncWithPickedDirectory).mockRejectedValueOnce(
+      new BackgroundPausedError('Folder Sync', { severityIssue: 'Battery is low' })
+    );
+    const setSyncFeedback = vi.fn();
+    const { result } = renderHook(() => useHubImportActions(hookProps({ setSyncFeedback })));
+
+    await act(async () => {
+      await result.current.handleDirectorySync();
+    });
+
+    expect(setSyncFeedback).toHaveBeenCalledWith('Folder Sync paused: Battery is low');
+    expect(getPausedBackgroundJobs()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ taskId: 'directory_sync', severity: 'severity' }),
+      ])
+    );
+  });
+
+  it('resumes a granted folder and imports its operations', async () => {
+    vi.mocked(resumePersistedDirectorySyncIfGranted).mockResolvedValueOnce(
+      { resumed: true, ...folderSyncResult() } as never
+    );
+    const onImportDeltaOperations = vi.fn(async () => undefined);
+    const setSyncFeedback = vi.fn();
+    const { result } = renderHook(() =>
+      useHubImportActions(hookProps({ onImportDeltaOperations, setSyncFeedback }))
+    );
+
+    await act(async () => {
+      await result.current.executeResumeDirectorySync(true);
+    });
+
+    expect(reauthorizeBackupSyncFolder).toHaveBeenCalledTimes(1);
+    expect(onImportDeltaOperations).toHaveBeenCalledWith([op]);
+    expect(setSyncFeedback).toHaveBeenCalledWith(
+      expect.stringMatching(/Resumed & synced folder "Family Share"/)
+    );
+  });
+
+  it('registers a paused job when the resume needs write permission', async () => {
+    vi.mocked(resumePersistedDirectorySyncIfGranted).mockResolvedValueOnce({
+      resumed: false,
+      reason: 'permission_required',
+      folderName: 'Family Share',
+    });
+    const setSyncFeedback = vi.fn();
+    const { result } = renderHook(() => useHubImportActions(hookProps({ setSyncFeedback })));
+
+    await act(async () => {
+      await result.current.executeResumeDirectorySync(false);
+    });
+
+    expect(getPausedBackgroundJobs()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          taskId: 'directory_sync',
+          severityReason: expect.stringMatching(/must be re-confirmed/),
+        }),
+      ])
+    );
+    expect(setSyncFeedback).not.toHaveBeenCalled();
+  });
+
+  it('downloads a binary exporter artifact and reports its summary', async () => {
+    const descriptor = EXTERNAL_EXPORTERS.find((entry) => entry.id === 'herdboss-transfer-bundle');
+    expect(descriptor).toBeTruthy();
+    const setExporterFeedback = vi.fn();
+    const { result } = renderHook(() => useHubImportActions(hookProps({ setExporterFeedback })));
+
+    await act(async () => {
+      await result.current.handleRunExporter(descriptor!);
+    });
+
+    expect(downloaded.binary).toHaveLength(1);
+    expect(setExporterFeedback).toHaveBeenCalledWith(
+      expect.objectContaining({ message: expect.stringMatching(/HerdBoss 4-table \.ZIP bundle/) })
+    );
+  });
+
+  it('reports an exporter failure in plain words', async () => {
+    const descriptor = EXTERNAL_EXPORTERS.find((entry) => entry.id === 'herdboss-transfer-bundle');
+    const setExporterError = vi.fn();
+    const { result } = renderHook(() => useHubImportActions(hookProps({ setExporterError })));
+
+    await act(async () => {
+      await result.current.handleRunExporter({ ...descriptor!, id: 'missing-exporter', name: 'Missing Export' });
+    });
+
+    expect(setExporterError).toHaveBeenCalledWith(expect.stringMatching(/missing-exporter|unknown/i));
   });
 });
