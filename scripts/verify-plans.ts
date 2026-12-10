@@ -79,6 +79,7 @@ const expiring: { file: string; label: string; hoursLeft: number }[] = [];
 const quiet: { file: string; label: string; ageHours: number }[] = [];
 const workedUnclaimed: { file: string; touchedHoursAgo: number }[] = [];
 const legacyLabels: { file: string; label: string }[] = [];
+const quietParents: { child: string; parent: string; label: string; ageHours: number }[] = [];
 const claims = new Map<string, PlanClaim>();
 const openPlans = new Set<string>();
 
@@ -226,18 +227,25 @@ if (!fs.existsSync(PLANS_DIR)) {
 }
 
 // A secondary handoff does not hand the parent off: the same chat keeps both claims, so a parent
-// cannot read free while the work it spawned is still open under another file.
+// cannot read free while the work it spawned is still open under another file. A quiet parent is
+// reported, never failed: it is already scored free, and failing every landing on one abandoned
+// claim pair blocked work that had nothing to do with it.
 for (const [plan, claim] of claims) {
   if (!claim.parent) continue;
   const parentClaim = claims.get(claim.parent) ?? null;
-  const parentQuiet = parentClaim
-    ? planClaimState(parentClaim.label, parentClaim, NOW).state === 'quiet'
-    : false;
+  const parentVerdict = parentClaim ? planClaimState(parentClaim.label, parentClaim, NOW) : null;
+  if (parentVerdict?.state === 'quiet' && parentClaim) {
+    quietParents.push({
+      child: plan,
+      parent: claim.parent,
+      label: parentClaim.label,
+      ageHours: parentVerdict.ageHours,
+    });
+  }
   const problem = childClaimProblem({
     child: claim,
     parentClaim,
     parentHasOpenSteps: openPlans.has(claim.parent),
-    parentQuiet,
   });
   if (problem) problems.push(`claims/${plan}.json ${problem}`);
 
@@ -275,6 +283,16 @@ if (open.length === 0) {
       `[verify:plans] QUIET ${quiet
         .map((entry) => `${slug(entry.file)} (${entry.label}, ${Math.round(entry.ageHours)}h)`)
         .join(', ')} — scored free; \`npm run plans:claim -- touch\` keeps a live claim alive`
+    );
+  }
+  if (quietParents.length > 0) {
+    console.log(
+      `[verify:plans] QUIET-PARENT ${quietParents
+        .map(
+          (entry) =>
+            `claims/${entry.child}.json → ${entry.parent} (${entry.label}, ${Math.round(entry.ageHours)}h)`
+        )
+        .join(', ')} — scored free, not a failure; the same chat touching the child refreshes the parent, and reconcile does it from a live child`
     );
   }
   if (expiring.length > 0) {

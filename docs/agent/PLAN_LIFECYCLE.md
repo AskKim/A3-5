@@ -41,8 +41,12 @@ the parent off, the chat is still doing that work, just in a second file.
   same label.
 - `touch` the child on later runs — that refreshes the parent too.
 - `release` the parent only through `--with-children`, which releases the pair.
-- `verify:plans` fails a child whose parent is unclaimed, claimed by another label, finished, quiet or
-  in a parent cycle, so the parent cannot drop back to free while its child is open.
+- `verify:plans` fails a child whose parent is unclaimed, claimed by another label, finished or in
+  a parent cycle, so the parent cannot drop back to free while its child is open.
+- A parent whose heartbeat went quiet is reported on a `QUIET-PARENT …` line, never failed: a quiet
+  claim is already scored free, and failing on an abandoned pair once blocked a landing that had
+  nothing to do with it. `reconcile` copies a live child's heartbeat onto its quiet parent, and both
+  quiet means nobody is on the pair, so it stays reported as free.
 
 ## Labels
 
@@ -67,11 +71,13 @@ released the same way, which removes the claim and says the file was gone.
 
 It fails on a malformed label, on a chat label that disagrees with its claim's branch, on a
 `claimed_by:` with no claim file, on a claim and marker naming different chats, on a claim whose plan is finished or gone, on a claim left on a file with no open
-steps, and on a secondary claim whose parent is not live under the same label.
+steps, and on a secondary claim whose parent is unclaimed, held by another label or finished. It
+reports a quiet parent instead of failing it.
 
 The marker and its claim are two files, so a merge can leave them naming different chats.
 `npm run plans:claim -- reconcile` rewrites the marker from the claim's heartbeat (the claim wins),
-and `scripts/post-git-merge.sh` runs it after every merge. A claim is a heartbeat, not a transcript:
+copies a live child's heartbeat onto a quiet parent, and `scripts/post-git-merge.sh` runs it after
+every merge. A claim is a heartbeat, not a transcript:
 it shows the claim is current, never what another chat is doing.
 
 ## The decision ledger has no claim pair

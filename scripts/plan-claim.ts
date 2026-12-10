@@ -45,6 +45,7 @@ import {
   planClaimAgeHours,
   planClaimState,
   planWorkedByAnother,
+  refreshedQuietParent,
   resolveClaim,
 } from '../src/domain/planClaims';
 import type { PlanClaim } from '../src/domain/planClaims';
@@ -519,6 +520,25 @@ function main(): void {
           ? '[plans:claim] reconcile: every claim marker already matches its claim.'
           : `[plans:claim] reconcile: ${repaired} stale claim marker(s) rebuilt from their claim. Commit the result.`
       );
+      // A quiet parent of a live child is repaired here, not left for a gate to fail an unrelated
+      // landing on: the two are touched together, so the child's heartbeat is the missing evidence.
+      const now = Date.now();
+      let refreshed = 0;
+      for (const child of allClaims()) {
+        if (!child.parent) continue;
+        const parent = readClaim(child.parent);
+        if (!parent) continue;
+        const repair = refreshedQuietParent(parent, child, now);
+        if (!repair) continue;
+        writeClaim(child.parent, repair);
+        refreshed += 1;
+        console.log(
+          `[plans:claim] ${child.parent} was quiet under ${parent.label} — heartbeat ${repair.heartbeatAt} copied from its live child ${child.plan}.`
+        );
+      }
+      if (refreshed > 0) {
+        console.log(`[plans:claim] reconcile: ${refreshed} quiet parent claim(s) refreshed from a live child. Commit the result.`);
+      }
       return;
     }
 
