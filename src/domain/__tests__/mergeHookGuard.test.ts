@@ -14,10 +14,11 @@ const HOOK = [
   "must 'inventory counts' npx tsx scripts/verify-inventory.ts --write",
   "must 'knowledge base' npm run -s knowledge:write",
   "must 'agent config' npm run -s regen:agent-config",
+  "must 'rules load' npm run -s rules:load",
 ].join('\n');
 
 describe('merge-hook guard', () => {
-  it('accepts the hook that runs both renders', () => {
+  it('accepts the hook that runs every render and the rules reload', () => {
     expect(missingMergeHookCommands(HOOK)).toEqual([]);
   });
 
@@ -31,13 +32,23 @@ describe('merge-hook guard', () => {
     expect(missingMergeHookCommands(text)).toEqual(['regen:agent-config']);
   });
 
+  it('fails when the rules reload is gone, so a merge cannot leave the receipt stale', () => {
+    const text = HOOK.replace("must 'rules load' npm run -s rules:load", '');
+    expect(missingMergeHookCommands(text)).toEqual(['rules:load']);
+  });
+
   it('does not count a comment or an echoed command as running it', () => {
     const text = [
       '#!/bin/sh',
       '# npm run -s knowledge:write',
       '# npm run -s regen:agent-config',
+      '# npm run -s rules:load',
       'echo "run npm run knowledge:write and npm run regen:agent-config by hand"',
     ].join('\n');
-    expect(missingMergeHookCommands(text)).toEqual(['knowledge:write', 'regen:agent-config']);
+    expect(missingMergeHookCommands(text)).toEqual([
+      'knowledge:write',
+      'regen:agent-config',
+      'rules:load',
+    ]);
   });
 });

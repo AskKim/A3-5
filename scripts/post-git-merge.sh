@@ -19,7 +19,11 @@ set -u
 
 cd "$(git rev-parse --show-toplevel)" || exit 0
 
-RENDERED="MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md, the generated agent primers"
+# The last step reloads the binding rules: a merge that changes AGENTS.md, GEMINI.md or
+# prompts/master_system_prompt.md leaves every session's rules receipt stale, and `verify:agent-config`
+# then fails on work that did nothing wrong (2026-12-10, a landing merge). Reloading here makes the
+# receipt match the merged tree, so the gate only fails a session that really skipped the load.
+RENDERED="MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md, the generated agent primers, the rules receipt"
 AGENT_PRIMERS="GEMINI.md FREEBUFF.md CLAUDE.md .github/copilot-instructions.md .cursor/rules/project.mdc .windsurfrules .clinerules .roorules .roo/rules/project.md docs/agent/AGENT_READING_MAP.md docs/agent/PLATFORM_RULES_FINDINGS.md"
 
 stale() {
@@ -34,6 +38,7 @@ stale() {
     echo "[merge] !!!   npx tsx scripts/verify-inventory.ts --write"
     echo "[merge] !!!   npm run knowledge:write"
     echo "[merge] !!!   npm run regen:agent-config"
+    echo "[merge] !!!   npm run rules:load"
     echo "[merge] !!! then commit the result (amend a rebase, or stage it)."
     echo "[merge] !!! .githooks/pre-commit refuses a commit from this tree until it has."
     echo ""
@@ -69,12 +74,17 @@ must 'knowledge base' npm run -s knowledge:write
 # measured from the files this script just rebuilt above, which is why a merge can no longer leave a
 # page quoting a size the render moved.
 must 'agent config' npm run -s regen:agent-config
+# The merged rule files are now the ones on disk, so the session receipt is reloaded against them:
+# without this, `verify:agent-config` reports every merge that touched a binding document as a
+# skipped load until someone runs the command by hand.
+must 'rules load' npm run -s rules:load
 # A plan claim is a pair (claimed_by marker + claims/<plan>.json). Git can merge one side from each
 # chat without a conflict, so the marker is rebuilt from the claim's heartbeat, never by hand.
 must 'plan claims' npx tsx scripts/plan-claim.ts reconcile
 
 echo "[merge] Regenerated MODULES.md from its source."
 echo "[merge] Reconciled every claimed_by marker with its claim file."
+echo "[merge] Re-loaded the binding rules and refreshed the session receipt."
 if [ "${1:-}" = "--stage" ]; then
   # Inside `pre-commit`, so the fresh renders belong to the commit being created.
   if ! git add -- MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md $AGENT_PRIMERS; then
