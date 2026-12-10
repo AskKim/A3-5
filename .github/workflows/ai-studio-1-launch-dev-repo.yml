@@ -6,9 +6,17 @@
 # PART 2 — FOR AI / DEVELOPERS: Strips tests/docs/wrappers, runs tsc + vite build, and force-pushes
 #   an orphan commit via GIT_ASKPASS. Adjust protected targets & stripped folders in top-level `env:`.
 #
-# ONE-TIME SETUP (Actions secrets/variables in GitHub -> Settings -> Secrets and variables -> Actions):
-#   - DEV_REPO_PUSH_TOKEN (or PEDIGREE_PROMOTE_TOKEN) : Fine-grained PAT with Contents: Read and write
-#   - AI_STUDIO_DEV_REPO (optional var or secret)   : Default dev repo (e.g. `Pedigree-AIStudio`)
+#   SET THIS UP ONCE, BEFORE THE FIRST LIVE RUN (Settings -> Secrets and variables -> Actions):
+#     1. Create an empty dev repo in GitHub. This workflow never creates one; it only pushes to it.
+#     2. Add repository VARIABLE `AI_STUDIO_DEV_REPO` with that repo name, for example
+#        `AskKim/A3-5-dev`. You can also type the name in the `dev_repo` box on every run.
+#     3. Add repository SECRET `DEV_REPO_PUSH_TOKEN`: a fine-grained token with
+#        "Contents: Read and write" on that dev repo. Read alone is not enough; the run pushes.
+#   A dry run needs neither: it builds and checks the lean tree without pushing.
+#   A live run stops in its first check and prints those same steps if a setting is missing.
+#
+#   WHAT THE RUN CHECKS BEFORE IT BUILDS: the dev repo exists, the token can read it, and the
+#   token has push permission on it. A 404 there means missing repo or no token access.
 
 name: AI Studio (1/2) — Build & Push Lean Dev Repo
 
@@ -16,11 +24,11 @@ on:
   workflow_dispatch:
     inputs:
       dev_repo:
-        description: "Reusable dev repo ('owner/repo' or 'RepoName'; blank = AI_STUDIO_DEV_REPO var/secret)"
+        description: "Dev repo to write to, 'owner/repo' or 'RepoName'. Blank uses the AI_STUDIO_DEV_REPO variable. It must exist and the token must write to it."
         required: false
         default: ""
       target_branch:
-        description: "Branch to update in the reusable dev repo"
+        description: "Branch to replace in the dev repo. It is force-pushed, so use a branch you can lose."
         required: false
         default: "main"
       include_rules:
@@ -34,7 +42,7 @@ on:
         required: false
         default: true
       dry_run:
-        description: "Strip & verify lean tree without pushing to the dev repo"
+        description: "Preview only: build and check the lean tree, no push. No token and no dev repo are needed while this is on."
         type: boolean
         required: false
         default: true
@@ -81,18 +89,13 @@ jobs:
         run: |
           set -euo pipefail
 
-          if [ "$DRY_RUN" != "true" ] && [ -z "$DEV_TOKEN" ]; then
-            echo "::error::Missing secret DEV_REPO_PUSH_TOKEN (or PEDIGREE_PROMOTE_TOKEN). Set it in GitHub: Settings -> Secrets and variables -> Actions."
-            exit 1
-          fi
-
           RAW_REPO="${INPUT_REPO:-${VAR_DEV_REPO:-$DEFAULT_REPO}}"
           RAW_REPO="$(printf '%s' "$RAW_REPO" | xargs)"
           if [ -z "$RAW_REPO" ]; then
             if [ "$DRY_RUN" = "true" ]; then
               RAW_REPO="dry-run-preview"
             else
-              echo "::error::No dev repo specified. Enter 'dev_repo' in Run workflow or set AI_STUDIO_DEV_REPO."
+              echo "::error::No dev repo set, so there is nowhere to push. Type the dev repo in the 'dev_repo' box, or add repository variable AI_STUDIO_DEV_REPO (Settings -> Secrets and variables -> Actions -> Variables). The repo must exist, and secret DEV_REPO_PUSH_TOKEN must have 'Contents: Read and write' on it."
               exit 1
             fi
           fi
@@ -120,6 +123,46 @@ jobs:
           if [[ ",${PROTECTED_BRANCHES}," == *",${TARGET_BRANCH},"* ]]; then
             echo "::error::Refusing to push to protected '${TARGET_BRANCH}' branch."
             exit 1
+          fi
+
+          # Plain-language preflight: say whether the dev repo is missing, unreadable by the token,
+          # or readable but not writable, and name the exact setting that fixes each case.
+          SET_REPO="Add repository variable AI_STUDIO_DEV_REPO (Settings -> Secrets and variables -> Actions -> Variables) with the dev repo name, or type the name in the 'dev_repo' box."
+          SET_TOKEN="Add repository secret DEV_REPO_PUSH_TOKEN: a fine-grained token with 'Contents: Read and write' on ${FULL_REPO} (Settings -> Secrets and variables -> Actions -> Secrets)."
+
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run: this build makes no push, so no token and no dev repo are needed yet. Uncheck dry_run to push."
+          else
+            if [ -z "$DEV_TOKEN" ]; then
+              echo "::error::This repo has no dev repo token, so nothing can be pushed. ${SET_TOKEN}"
+              exit 1
+            fi
+
+            REPO_CODE="$(curl -sS -o /tmp/launch-dev-repo.json -w '%{http_code}' \
+              -H "Authorization: Bearer ${DEV_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${FULL_REPO}" || printf '000')"
+            case "$REPO_CODE" in
+              200)
+                if [ "$(jq -r '.permissions.push // false' /tmp/launch-dev-repo.json)" != "true" ]; then
+                  echo "::error::The token can read dev repo '${FULL_REPO}' but cannot write to it. ${SET_TOKEN}"
+                  exit 1
+                fi
+                echo "Dev repo ${FULL_REPO} exists and the token can write to it."
+                ;;
+              404)
+                echo "::error::GitHub cannot see dev repo '${FULL_REPO}' (HTTP 404). Either the repo does not exist, or the token has no access to it. This workflow never creates a repo, so make an empty repo in GitHub first. ${SET_REPO} ${SET_TOKEN}"
+                exit 1
+                ;;
+              401|403)
+                echo "::error::The token cannot read dev repo '${FULL_REPO}' (HTTP ${REPO_CODE}). ${SET_TOKEN}"
+                exit 1
+                ;;
+              *)
+                echo "::error::The check on dev repo '${FULL_REPO}' failed (HTTP ${REPO_CODE}). Check githubstatus.com, then run again."
+                exit 1
+                ;;
+            esac
           fi
 
           echo "repo=${FULL_REPO}" >> "$GITHUB_OUTPUT"
@@ -241,5 +284,8 @@ jobs:
           export GIT_TERMINAL_PROMPT=0
 
           git commit -m "chore(ai-studio): lean snapshot from ${SOURCE_SHA:0:7} (${FILE_COUNT} files)"
-          git -c http.https://github.com/.extraheader= push "https://github.com/${TARGET_REPO}.git" "HEAD:refs/heads/${TARGET_BRANCH}" --force
+          if ! git -c http.https://github.com/.extraheader= push "https://github.com/${TARGET_REPO}.git" "HEAD:refs/heads/${TARGET_BRANCH}" --force; then
+            echo "::error::Could not push to https://github.com/${TARGET_REPO}.git (branch ${TARGET_BRANCH}). The dev repo must exist, and secret DEV_REPO_PUSH_TOKEN must have 'Contents: Read and write' on it. Add repository variable AI_STUDIO_DEV_REPO (or type the repo in the 'dev_repo' box), then run again."
+            exit 1
+          fi
           echo "Pushed ${FILE_COUNT} files to ${TARGET_REPO}@${TARGET_BRANCH}."

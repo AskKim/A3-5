@@ -91,6 +91,7 @@ When you click **Run workflow**, GitHub shows checkboxes, dropdowns, and text bo
 
 ### AI Studio (1/2) & (2/2) — *Work in AI Studio Without Hitting the 1,000-File Limit*
 - **Step 1 (`ai-studio-1-launch-dev-repo.yml`):** Leave `dry_run` checked first to verify the file count (< 1,000) and build. Uncheck `dry_run` to push the slim snapshot to your AI Studio dev repo (`dev_repo` or `AI_STUDIO_DEV_REPO`). It also writes `.ai-studio-slim-meta.json` into the dev repo; **Step 2 with `anchor: snapshot`** reads that file.
+- **A live Step 1 run needs a writable dev repo.** It never creates a repo, and it stops in its first check with the fix text if the repo is missing, the token cannot read it, or the token can read but not write. Set repository variable `AI_STUDIO_DEV_REPO` and secret `DEV_REPO_PUSH_TOKEN` with **Contents: Read and write**. A dry run needs neither.
 - **Step 2 (`ai-studio-2-sync-back-pr.yml`):** After editing in AI Studio, run this workflow to copy only your changed runtime files (`src/`, `public/`, `index.html`, etc.) back into a Pull Request on `main` — leaving tests, docs, scripts, and native wrappers untouched.
 - **Step 2 needs one dev repo set up first.** It now stops in its first check and prints the fix if either item is missing:
   1. **The dev repo name** — repository variable `AI_STUDIO_DEV_REPO`, or type the name in the `dev_repo` box.
