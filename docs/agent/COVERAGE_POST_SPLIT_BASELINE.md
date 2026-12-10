@@ -181,11 +181,25 @@ By uncovered statements, `src/App.tsx` first (162 dark, boot-locked — out of s
 
 ### Suite health at this measurement
 
-`src/storage/__tests__/webSqliteAdapterResiduals.test.ts` fails 2 of its tests on this tip
-(the `engineName` label and a `ghost` key in the ancestor map). Both failures come from the
+`src/storage/__tests__/webSqliteAdapterResiduals.test.ts` failed 2 of its tests on this tip
+(the `engineName` label and a `ghost` key in the ancestor map). Both failures came from the
 same drift: the "JSON-only" boot now gets an ephemeral `sql.js` session, so the adapter takes
-its SQL branch. `handoff-coverage-post-split` C1 fixes these two assertions before any
-coverage row starts, because a red suite blocks `verify:coverage` and CI.
+its SQL branch. `handoff-coverage-post-split` C1 fixed those assertions before any coverage
+row started, because a red suite blocks `verify:coverage` and CI.
+
+C1 landed that fix. A third assertion in the same suite had the same drift
+(`exportRawSqliteBytes()` now returns SQLite bytes for the ephemeral session instead of
+`null`). The C1 run also found one unrelated red test that had reached `main` since this
+measurement: `src/features/backup-vault/__tests__/portableVaultCaps.test.ts` expected the
+per-file limit message for an archive declaring 2 GiB, but fflate refuses a declared size over
+1032 times the compressed data as corrupt before the filter runs. Its hostile archive now
+carries 2 MiB of stored bytes, so the per-file guard fires again and the assertion keeps its
+meaning.
+
+Suite health after C1, measured on `ae54202f`: 502 test files, 501 passed and 1 skipped,
+4,762 passing / 3 skipped / 0 failing; statements 88.50%, branches 77.02%, functions 83.55%,
+lines 90.41% (report `.cov-c1/coverage-final.json`). The per-layer figures above are from the
+pre-C1 tip and did not move outside rounding.
 
 ### How to re-measure
 

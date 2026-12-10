@@ -64,8 +64,13 @@ describe('portable vault archive bounds', () => {
   });
 
   it('refuses an entry whose declared size is past the per-file limit before inflating it', async () => {
-    const vault = await buildVault();
-    const hostile = declareUncompressedSize(vault.bytes, 2 * 1024 * 1024 * 1024);
+    // fflate rejects a declared size over 1032x the compressed data as corrupt before the filter
+    // runs, so the hostile entry carries stored bytes large enough for the per-file check to fire.
+    const storedFiller = new Uint8Array(2 * 1024 * 1024);
+    const hostile = declareUncompressedSize(
+      zipSync({ 'filler.bin': [storedFiller, { level: 0 }] }),
+      2 * 1024 * 1024 * 1024
+    );
 
     expect(() => parseAndVerifyPortableVault(hostile)).toThrow(/per-file limit/i);
   });

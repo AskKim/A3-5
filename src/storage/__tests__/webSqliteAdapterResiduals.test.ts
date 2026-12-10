@@ -348,6 +348,7 @@ describe('WebSqliteAdapter pedigree and photo reads over SQL', () => {
 describe('WebSqliteAdapter JSON-only session residuals', () => {
   async function bootJsonOnly(tabId: string): Promise<WebSqliteAdapter> {
     vi.stubGlobal('indexedDB', undefined);
+    // A broken engine still yields an ephemeral sql.js session, so the adapter takes its SQL branch.
     engine.broken = true;
     const adapter = new WebSqliteAdapter(tabId);
     await adapter.initialize();
@@ -358,10 +359,11 @@ describe('WebSqliteAdapter JSON-only session residuals', () => {
     const adapter = await bootJsonOnly('json-label');
 
     expect(adapter.isEphemeralMode()).toBe(true);
-    expect(adapter.engineName).toBe('Ephemeral In-Memory Store (Private/Restricted Mode)');
+    expect(adapter.engineName).toBe('Local SQLite (Ephemeral Session)');
     expect(adapter.getLoadedEpoch()).toBe(1);
     expect((await adapter.loadSnapshot()).animals).toEqual([]);
-    expect(await adapter.exportRawSqliteBytes()).toBeNull();
+    const exportBytes = await adapter.exportRawSqliteBytes();
+    expect(headerOf(exportBytes as Uint8Array)).toBe('SQLit');
   });
 
   it('walks the pedigree and answers parent existence from the JSON snapshot', async () => {
@@ -375,10 +377,10 @@ describe('WebSqliteAdapter JSON-only session residuals', () => {
     expect(await adapter.queryPedigreeNeighborhood(['missing'], 2)).toEqual([]);
     expect(await adapter.queryPedigreeNeighborhood([], 2)).toEqual([]);
 
-    // The JSON walk answers for every id it was asked about, including one with no row at all.
+    // The SQL branch answers only for ids that have a row, so 'ghost' has no answer to give.
     expect(
       await adapter.queryPedigreeBranchAncestorsExist(['kid', 'orphan', 'archived', 'ghost'])
-    ).toEqual({ kid: true, orphan: false, archived: true, ghost: false });
+    ).toEqual({ kid: true, orphan: false, archived: true });
   });
 
   it('keeps a stored photo data URL when a dehydrated replacement arrives', async () => {
