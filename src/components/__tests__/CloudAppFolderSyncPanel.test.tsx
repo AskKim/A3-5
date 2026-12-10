@@ -63,6 +63,8 @@ function renderPanel(
   overrides: {
     onSyncNow?: () => Promise<RunCloudAppFolderSyncResult>;
     onResetAndRetry?: () => Promise<RunCloudAppFolderSyncResult>;
+    onConnectToken?: (provider: string, token: string) => boolean;
+    onStartPkce?: (provider: string, clientId: string) => Promise<void>;
   } = {},
 ) {
   const handlers = {
@@ -220,5 +222,55 @@ describe('CloudAppFolderSyncPanel', () => {
       ),
     );
     expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('names the tight-storage strategy in the sync report', async () => {
+    const connected = enabledState({
+      hasMemoryTokenByProvider: { google_drive: true, onedrive: false },
+    });
+    renderPanel(connected, {
+      onSyncNow: vi.fn(async () =>
+        syncResult({ chunkStrategy: 'tight_storage_incremental' })
+      ),
+    });
+
+    fireEvent.click(screen.getByText('Sync Cloud App-Folder Now'));
+
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toContain(
+        'Synced 5 delta op(s) across 2 tight-storage incremental chunk(s) and pulled 3 remote op(s).'
+      )
+    );
+  });
+
+  it('stays on the token form when the host refuses the token', async () => {
+    renderPanel(enabledState(), { onConnectToken: vi.fn(() => false) });
+
+    fireEvent.change(screen.getByLabelText('Memory-Only OAuth Access Token'), {
+      target: { value: 'a-long-enough-token-value' },
+    });
+    fireEvent.click(screen.getByText('Connect Token'));
+
+    // A refused token is not a connection: the field stays open and nothing claims success.
+    expect(screen.getByText('Connect Token')).toBeTruthy();
+    expect(screen.queryByText(/token connected in memory/i)).toBeNull();
+  });
+
+  it('reports a PKCE login that the browser refused', async () => {
+    renderPanel(enabledState(), {
+      onStartPkce: vi.fn(async () => {
+        throw new Error('The sign-in window was blocked.');
+      }),
+    });
+
+    fireEvent.click(screen.getByText(/sign in directly using your own OAuth2 Client ID/i));
+    fireEvent.change(screen.getByPlaceholderText(/OAuth2 Client ID$/), {
+      target: { value: 'client-123' },
+    });
+    fireEvent.click(screen.getByText('Authorize via PKCE'));
+
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toContain('The sign-in window was blocked.')
+    );
   });
 });
