@@ -64,6 +64,14 @@ state that would take it. None of them is a missing test.
 | `src/App.tsx` | Boot and entry initialization files are protected by the SHA-256 `BOOT_ENTRY_LOCK_CHECKSUMS` in `src/domain/bootEntryLocks.ts`. The plan rules forbid editing or testing them, so their coverage stays whatever the full run sees. |
 | `src/main.tsx` | Same boot lock. It only mounts the app, and the mount itself is the boot path the lock protects. |
 
+### `scripts/*.ts` CLI entry points
+
+| Entry points | Why no honest test reaches them |
+| --- | --- |
+| `run-gates`, `audit-layers`, `pre-merge-check`, `merge-train`, `land`, `merge-hook-guard`, `plans-sync`, `plan-claim`, `plan-activity`, `plans-list`, `print-owner-queue` | Each reads git state and the work order, or writes the work order; a test would have to build a repository and a claim. |
+| `verify-agent-config`, `verify-agent-doc-links`, `verify-android`, `verify-a11y-keyboard`, `verify-a11y-targets`, `verify-browser-floor`, `verify-chunk-graph`, `verify-contract-changelog`, `verify-contrast`, `verify-decisions`, `verify-dual-audience`, `verify-facades`, `verify-hidden-builds`, `verify-hidden-omission`, `verify-human-register`, `verify-indexability`, `verify-inventory`, `verify-licence`, `verify-memory-budget` | Each reads the working tree or spawns a browser, and its verdict is already a gate row in `verify:gates`. |
+| `knowledge-base`, `list-modules`, `changelog-modules`, `count-long-functions`, `regen-agent-config`, `relock-boot`, `buildIdentity`, `siteIdentity`, `agent-rules`, `audit-docs`, `chunk-cycle-rules`, `module-hidability`, `hidden-omission-plan`, `hidden-payload-manifest`, `browser-harness`, `click-through-browser`, `prerender`, `preview-restart`, `reflow-browser-sample`, `rehearse-engine-extraction` | Each writes a tracked file or drives a browser, so importing one from a suite would edit the repo during the test run. |
+
 ### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call

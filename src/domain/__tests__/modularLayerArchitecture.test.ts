@@ -14,6 +14,7 @@
 
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { findModuleCycles } from '../../../scripts/lib/module-cycles';
@@ -766,3 +767,74 @@ describe('Modularity baseline: Boot-Entry Lock, Inventory Coverage & Shared Prim
   });
 });
 
+
+describe('module cycle finder', () => {
+  const roots: string[] = [];
+
+  function tempRoot(): string {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'module-cycles-'));
+    roots.push(root);
+    return root;
+  }
+
+  function write(root: string, rel: string, body: string): void {
+    const target = path.join(root, rel);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, body);
+  }
+
+  it('reports a two-file relative cycle as one readable chain', () => {
+    const root = tempRoot();
+    write(root, 'src/domain/a.ts', "import { b } from './b';\nexport const a = b;\n");
+    write(root, 'src/domain/b.ts', "import { a } from './a';\nexport const b = a;\n");
+
+    expect(findModuleCycles(root, ['src/domain'])).toEqual([
+      'src/domain/a.ts -> src/domain/b.ts -> src/domain/a.ts',
+    ]);
+
+    fs.rmSync(root, { recursive: true, force: true });
+    roots.pop();
+  });
+
+  it('follows an alias across layers and counts a type-only import', () => {
+    const root = tempRoot();
+    write(root, 'src/app/page.ts', "import type { engineThing } from '@engine/thing';\nexport type Page = typeof engineThing;\n");
+    write(root, 'src/engine/thing.ts', "import { page } from '@app/page';\nexport const engineThing = page;\n");
+
+    const cycles = findModuleCycles(root, ['src/app', 'src/engine']);
+
+    expect(cycles).toHaveLength(1);
+    expect(cycles[0]).toContain('src/app/page.ts -> src/engine/thing.ts -> src/app/page.ts');
+
+    fs.rmSync(root, { recursive: true, force: true });
+    roots.pop();
+  });
+
+  it('resolves a folder index and ignores an import that points at nothing', () => {
+    const root = tempRoot();
+    write(root, 'src/domain/entry.ts', "import { helper } from './support';\nimport { gone } from './missing';\nexport const entry = helper;\n");
+    write(root, 'src/domain/support/index.ts', "import { entry } from '../entry';\nexport const helper = entry;\n");
+    write(root, 'src/domain/notes.test.ts', "import './entry';\n");
+
+    expect(findModuleCycles(root, ['src/domain'])).toEqual([
+      'src/domain/entry.ts -> src/domain/support/index.ts -> src/domain/entry.ts',
+    ]);
+
+    fs.rmSync(root, { recursive: true, force: true });
+    roots.pop();
+  });
+  it('answers empty for a directory the tree lacks and follows a bare alias to its index', () => {
+    const root = tempRoot();
+    expect(findModuleCycles(root, ['src/not-here'])).toEqual([]);
+
+    write(root, 'src/engine/index.ts', "import { a } from '@features';\nexport const e = a;\n");
+    write(root, 'src/features/index.ts', "import { e } from '@engine';\nexport const a = e;\n");
+
+    expect(findModuleCycles(root, ['src/engine', 'src/features'])).toEqual([
+      'src/engine/index.ts -> src/features/index.ts -> src/engine/index.ts',
+    ]);
+
+    fs.rmSync(root, { recursive: true, force: true });
+    roots.pop();
+  });
+});
