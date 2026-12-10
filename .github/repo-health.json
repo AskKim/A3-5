@@ -1,0 +1,6 @@
+{
+  "$comment": "Major-version bumps the weekly repo-health digest treats as a known deferral instead of a finding. An entry applies only while the package's newest major is above the runtime major in .nvmrc. When .nvmrc reaches that major, the digest prints a note that the entry is stale, so nothing here is silently permanent.",
+  "deferredMajor": {
+    "@types/node": "Node runtime is pinned to 22 — decision 2026-12-05-node-22-major-only-pin"
+  }
+}

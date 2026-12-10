@@ -1,0 +1,275 @@
+# Post-engine-split coverage expansion. Runs on main now; the V4 split itself stays release- and owner-gated.
+# Fresh-eyes audit 2026-12-10: every number below was re-derived from .cov-audit on 5e853b24, not carried over.
+target_release: v0.1.0-alpha.4 or later
+goal: "Raise the measured coverage of the code that stays in Pedigree after the V4 engine split — src/app, src/components, src/domain, src/hooks, src/storage, src/native, src/sw.ts and the app-local src/utils files — so the remaining tree clears its own floors with margin instead of passing on the engine's numbers. Measured twice on 2026-12-10 (tip 1b8e1fee, then 5e853b24) with identical results: whole repo 88.49% statements / 77.01% branches / 83.55% functions / 90.40% lines; post-split remainder 88.6% / 77.0% / 82.8% on 44,221 statements; the extractable set (39 engine + 22 feature + 12 util modules, 6,978 statements) measures 87.6% statements, so the split moves the global figure by less than 1 point. The thin layers it leaves are src/components (83.5/75.4/77.1, 1,234 dark statements in its 84 root files alone), src/hooks (87.6/72.7/80.2), the 25 lazy route descriptors (208 statements, 151 dark) and the importers (317 dark). Full target tables with paths and numbers live under targets: below. Baseline, method and re-measurement commands: docs/agent/COVERAGE_POST_SPLIT_BASELINE.md. Every increase is real: a suite written for a file that later moves to the engine travels with it, so an uncertain mover is never wasted."
+
+measurement:
+  date: "2026-12-10"
+  tips: "1b8e1fee (first run) and 5e853b24 (audit re-run; same numbers to two decimals)"
+  command: "npx vitest run --coverage --coverage.reportOnFailure --coverage.reporter=json --coverage.reporter=text-summary --coverage.reportsDirectory=.cov-audit"
+  caveat: "--coverage.reportOnFailure is required; without it one red test writes no report at all, which is how earlier runs produced no numbers."
+  whole_repo: "statements 88.49 / branches 77.01 / functions 83.55 / lines 90.40 (51,199 statements)"
+  post_split_remainder: "statements 88.6 / branches 77.0 / functions 82.8 (44,221 statements; src minus engine, features and utils, still including boot-locked App.tsx at 50.2% and main.tsx at 0%)"
+  extractable: "statements 87.6 (6,978 statements)"
+  scripts_shard: "statements 18.75 / branches 17.62 / functions 18.09 / lines 18.94 (7,950 statements, 75 files) via COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ --coverage; floor is 10/10/10/11"
+  suite_health: "502 files, 4,758 passing, 3 skipped, 2 failing in src/storage/__tests__/webSqliteAdapterResiduals.test.ts — C1's job before any coverage row."
+
+audit_findings:
+  - "Corrected: the scripts shard is 18.75% statements on 7,950 statements, not the 11.97% the first draft (and the vitest.config.ts comment) carried. The gate floor is still 10/10/10/11, so there is real headroom but no urgent floor risk."
+  - "Corrected: src/app/ports is not 20 type-only files. It is 23 files; 21 are 0–9 statement re-export shims, but src/app/ports/incomingFile.tsx carries 147 statements at 83.0/71.6/75.0 (25 dark) and src/app/ports/reminders.tsx 15 statements at 80.0/50.0/66.7 (3 dark), so the ports do have a real target."
+  - "Added: src/components/ShellModals.tsx (35 dark, 16.7/30.8/7.4), src/components/ColoredGenotypeDisplay.tsx (17 dark, 10.5/0.0/0.0), src/components/SampleDataNotice.tsx (17 dark), src/components/UnifiedBackupVaultPanel.tsx (22 dark, 46.9% branches), src/components/SpeciesMigrationModal.tsx (25 dark), src/components/animalEditor/AnimalEditorGeneticsSection.tsx (47 dark, 2.1%) and src/components/breeding/GeneticsBreakdownSection.tsx (17 dark, 0%) — all absent from the first draft's lists."
+  - "Added: src/domain/reportGenerators/reports/economicsReports.ts (79.1/45.5/68.4, 14 dark), src/domain/reportGenerators/reportHelpers.ts, src/domain/promptsCatalog.ts (24 dark), src/domain/workspaceBackupParsing.ts (20 dark) and src/domain/archiveInspector.ts (19 dark, 50.0% branches)."
+  - "Sharpened: src/components/routes is 27 files (index, types, 25 route modules) with 208 statements and 151 dark, not a flat 27% file group. Two statements per descriptor are covered (id and label); the dark part is the lazy loader wrapper and each render callback, so the honest suite renders representative descriptors instead of pretending the import() loaders are testable."
+  - "Confirmed: src/domain/geneticsEngine.ts is a 60-line re-export facade with 0 statements, so its logic is measured under src/domain/genetics/ (98.7% statements) and is not a target."
+
+sequencing:
+  - "C1 first and alone: a red suite blocks verify:coverage and CI, so no coverage row starts before it is green."
+  - "Then C2 and C3 (components, then the store hooks): they are the thinnest layers left and the nearest to their floors."
+  - "Then C4 (storage) and C5 (domain). C5 holds the largest absolute dark count (800 in domain root plus 317 in importers), so take it before C6 if a worker wants volume over floor risk."
+  - "Then C6 (app shell) and C7 (scripts, which moves no src floor and is lowest priority)."
+  - "C8 last, after every child that landed has recorded its after-numbers. C7's framework-paths.ts target waits for handoff-v4-package-shell-and-gate-split P5; skip that one file if P5 has not landed. C8 never edits a floor that P4 owns until P4 has landed."
+  - "One area at a time: do not frame or claim a second child while one child is still open, or two chats collide on the same new suites."
+
+small_model_protocol:
+  - "ONE ROW PER RUN. A row is one landing. Do the row's own framing first when it says FRAME FIRST, then one suite, then the row's checks, then stop and report; do not start the next row."
+  - "READ LITTLE: locate with code_search and read at most 80 lines per file per look, widening only inside the file the active row names. Never read MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md, ARCHITECTURE.md, ROADMAP.md or anything under /import/, /export/, /upload/ or /old/."
+  - "VERIFY THE NUMBER, NOT THE FEELING: before editing, print the target file's dark line numbers with the one-file script in docs/agent/COVERAGE_POST_SPLIT_BASELINE.md, and after editing print the same file's statement/branch/function percentages. Report both. A row is done only when the suite is green and the target file's numbers went up."
+  - "STOP AND ASK THE OWNER (never improvise) when: a test would pin behaviour that looks wrong rather than merely untested; a row needs src/main.tsx, src/App.tsx, index.html, src/domain/bootEntryLocks.ts, release, deploy-pages.yml or release.yml; a row needs a floor, threshold, include list, exclusion or allowlist changed; a row needs a dependency added; the target file has been deleted or moved by another landing."
+  - "ROUTE THROUGH THE PUBLIC SURFACE: render the screen or call the exported entry point the app calls, then assert what a breeder or caller observes (visible text, a store write, a returned value, an error message). If a behaviour is only reachable through a private helper, write the reason instead of a test."
+  - "UNREACHABLE IS AN ANSWER: when a dark line or branch has no honest public caller, do not force it with a mock of the module under test. Record the line and the call-site reason in docs/agent/COVERAGE_DARK_LINES.md and move the row on."
+  - "KEEP THE RUN FAST: prefer a node-environment suite over a render suite for pure logic, and keep a new render suite near 10 seconds. The full suite measured 249s on 2026-12-10 (502 files) against a five-minute shell."
+  - "EXTEND, DO NOT REPLACE: add cases to the existing suite when one already covers the file; do not rewrite, reorder or delete existing assertions to make room, and do not lower an existing expectation."
+
+row_sizing:
+  - "One suite per row. A row covers one source file, except the routes row (one table-driven suite over 27 descriptor files) and a screen row that pairs its view file with its own hook file."
+  - "A suite should add one to six cases that each name a different observable behaviour. Two cases that assert the same outcome with different words are one case."
+  - "Aim for under 10 seconds of added wall time and under 300 lines of test code. If a target needs more, add a second row in the child instead of one large row."
+  - "A child plan holds at most 8 open rows at a time; it records the rest in its backlog: block (the target paths and numbers) and, when the last open row closes with a backlog left, writes the successor child handoff-coverage-<area>-2 and names it in this plan's next free row."
+
+row_definition_of_done:
+  - "The suite named in the row passes: npx vitest run <suite> exits 0."
+  - "The target file's statement, branch and function percentages are printed before and after, and at least one of the three rose. The before/after pair is pasted into the row or the child plan."
+  - "npm run verify:fast is green (tsc --noEmit, changed tests, verify:gates). Add npm run build and npm run verify:chunks only when the row changed an import or a module graph edge, which a test-only row does not."
+  - "The row is marked [DONE] with its after-numbers, or the child records them, then the landing goes through npm run handoff:sync at block boundaries and npm run land."
+  - "A docs-only landing (this plan, a child plan, the baseline page) needs only npm run verify:gates locally; report verify:coverage as CI-owned."
+
+anti_patterns:
+  - "No snapshot of a screen, a rendered tree or a serialized object. Snapshots lock the current output and hide a broken behaviour behind a diff nobody reads."
+  - "No assertion on internals: no reading a hook's private state, no spying on a module-internal function, no counting render calls, no asserting on a data-testid's existence alone."
+  - "No mocking the module under test, and no test that would still pass if the behaviour it names were deleted. Mutating the source line must turn the test red — check one case that way when unsure."
+  - "No test-only exports, no widened visibility, no made-up seams and no production refactor. A file that cannot be tested without a seam gets a follow-up handoff, not a change here."
+  - "No gate movement of any kind: no threshold lowered, no file added to a coverage exclude, no allowlist entry, no test.skip, no expect(true), no console-only assertion."
+  - "No blanket try/catch around an assertion to swallow a failure, no fake timers left running, no fixed sleeps, and no network, browser download or real OPFS pool in a unit row."
+
+secondary_handoff_contract:
+  when: "Any row that starts with FRAME FIRST is too large for one run. That row's first deliverable is the child plan file, not a test."
+  framing_run: "The framing run ends when the child plan is written, claimed with --parent and landed; do not also write a test in that run. Then mark the parent row DONE and name the child plan in it. The tests live in the child from the next run on, so each C2 to C8 row completes when its child exists, never when the area is finished — an area is finished when its child has no open row and is deleted."
+  file: "docs/plans/handoff-coverage-<area>.yaml, one per area: components, store-hooks, storage, domain, app-shell, scripts, ratchet."
+  claim: "npm run plans:claim -- claim --plan handoff-coverage-<area> --mine <label> --parent handoff-coverage-post-split, then npm run handoff:sync before its first row; touch on later runs; release with --with-children only when the parent closes."
+  shape: "target_release, goal, status (at most 8 open rows), backlog (remaining targets with numbers), constraints, decisions, verified, next_action — the same schema as this file. One row per suite. A row's label is the suite path it writes or edits, and its body names the source file, that file's measured percentages, the dark behaviours to cover and the observable assertion for each."
+  content_rules: "No row may say only 'raise coverage of X'. Copy this file's small_model_protocol, row_sizing, row_definition_of_done, anti_patterns and the guardrails verbatim into the child's constraints. Carry the measured numbers in the child, never a remembered number, and re-measure each target on the day the child is written."
+  close: "Delete the child in the run that finishes its last row, after appending its before/after numbers to docs/agent/COVERAGE_POST_SPLIT_BASELINE.md, and update its line in docs/agent/REMAINING_WORK_HANDOFF.md in the same landing."
+
+targets:
+  components_screens: # src/components root, 84 files, 85.1/75.3/82.3, 1,234 dark — "path | statement/branch/function | dark statements"
+    - src/components/AnimalEditorModal.tsx | 55.0/59.7/60.5 | 144
+    - src/components/ModuleBadgeInspector.tsx | 64.4/59.3/68.8 | 78
+    - src/components/ReportsScreen.tsx | 64.5/58.0/59.6 | 50
+    - src/components/EconomicsLedgerScreen.tsx | 76.8/63.8/69.4 | 47
+    - src/components/WipedStorageRecoveryModal.tsx | 48.9/55.3/57.9 | 46
+    - src/components/SearchableParentPicker.tsx | 61.7/56.5/63.0 | 44
+    - src/components/SchedulerGantt.tsx | 85.7/80.5/77.4 | 42
+    - src/components/GrowthAndSurvivalLab.tsx | 87.3/82.3/81.7 | 41
+    - src/components/SpeciesDashboardScreen.tsx | 85.8/67.8/83.1 | 40
+    - src/components/WoolHarvestPanel.tsx | 54.0/40.6/40.0 | 40
+    - src/components/HerdScreen.tsx | 90.9/81.0/90.6 | 36
+    - src/components/ShellModals.tsx | 16.7/30.8/7.4 | 35
+    - src/components/CrashErrorBoundary.tsx | 59.3/41.1/45.0 | 33
+    - src/components/AnimalPhotoGallery.tsx | 87.0/80.9/80.4 | 31
+    - src/components/HealthReferencePanel.tsx | 91.9/76.4/87.7 | 25
+    - src/components/SpeciesMigrationModal.tsx | 75.0/70.9/60.6 | 25
+    - src/components/SuggestionsBacklogScreen.tsx | 87.8/77.3/98.2 | 23
+    - src/components/PrintPreviewModal.tsx | 92.8/74.5/97.3 | 22
+    - src/components/SpeciesHubBlocks.tsx | 77.6/85.6/67.9 | 22
+    - src/components/UnifiedBackupVaultPanel.tsx | 72.2/46.9/68.0 | 22
+    - src/components/CloudAppFolderSyncPanel.tsx | 70.4/57.8/47.6 | 21
+    - src/components/JournalScreen.tsx | 89.6/86.2/87.6 | 21
+    - src/components/GettingStartedScreen.tsx | 79.8/72.0/75.0 | 20
+    - src/components/PairingComparisonMatrix.tsx | 88.1/76.5/90.3 | 19
+    - src/components/DevelopmentScreen.tsx | 92.3/65.2/93.8 | 18
+    - src/components/ColoredGenotypeDisplay.tsx | 10.5/0.0/0.0 | 17
+    - src/components/FounderAndHeritabilityPanel.tsx | 80.2/62.7/76.5 | 17
+    - src/components/SampleDataNotice.tsx | 57.5/63.0/50.0 | 17
+    - src/components/ClientCrmScreen.tsx | 91.4/72.6/88.4 | 16
+    - src/components/CalendarImportModal.tsx | 84.8/77.9/82.4 | 15
+  components_panels:
+    - src/components/economics/EconomicsModals.tsx | 38.1/51.7/38.3 | 73
+    - src/components/animalEditor/AnimalEditorGeneticsSection.tsx | 2.1/0.0/0.0 | 47
+    - src/components/hub/useHubImportActions.ts | 67.0/46.8/58.3 | 38
+    - src/components/pedigree/usePedigreeScreenBindings.tsx | 94.2/81.3/96.6 | 37
+    - src/components/herd/HerdOverlays.tsx | 51.4/80.8/42.9 | 34
+    - src/components/hub/useHubBackupActions.ts | 88.1/72.7/94.7 | 30
+    - src/components/external-importer/useExternalImporterBindings.tsx | 91.1/75.8/91.5 | 29
+    - src/components/settings-sync/useSettingsSyncBindings.tsx | 87.9/78.7/76.7 | 28
+    - src/components/herd/AnimalProfileView.tsx | 59.4/66.8/53.1 | 26
+    - src/components/feed-ledger/useFeedLedgerBindings.tsx | 90.4/73.5/84.8 | 25
+    - src/components/judge/JudgeAssignmentModal.tsx | 59.7/41.7/61.7 | 25
+    - src/components/animalEditor/useAnimalEditorForm.ts | 75.3/84.5/75.5 | 24
+    - src/components/routes/index.tsx + 25 route modules | 27.4/25.0/2.1 | 151 (27 files, 208 statements)
+    - src/components/external-importer/PlatformSpeciesSelector.tsx | 73.5/76.4/65.0 | 18
+    - src/components/speciesDashboard/SpeciesPulseStrip.tsx | 5.3/58.6/5.3 | 18
+    - src/components/speciesDashboard/SpeciesShowResultsEditor.tsx | 50.0/61.0/39.3 | 18
+    - src/components/breeding/GeneticsBreakdownSection.tsx | 0.0/0.0/0.0 | 17
+    - src/components/breeding/useBreedingBindings.tsx | 94.4/84.0/98.1 | 16
+    - src/components/settings-sync/CalendarSection.tsx | 61.9/75.7/54.8 | 16
+    - src/components/herd/AnimalEditorSections.tsx | 78.9/72.9/77.1 | 15
+    - src/components/speciesDashboard/SpeciesDashboardOverlays.tsx | 68.4/76.1/63.0 | 12
+    - src/components/client-crm/crmTypes.ts | 0.0/0.0/0.0 | 11
+    - src/components/economics/ProcessingTab.tsx | 52.2/78.3/61.5 | 11
+    - src/components/facility/FacilityPenEditDraft.tsx | 45.0/61.9/44.4 | 11
+    - src/components/development/RuntimeSyncWorkspace.tsx | 68.8/71.3/78.3 | 10
+    - src/components/diagnostics/DiagnosticsSupportExportCard.tsx | 64.3/88.5/68.4 | 10
+    - src/components/economics/ProjectsTab.tsx | 67.7/77.8/68.4 | 10
+    - src/components/external-importer/ImportReviewSection.tsx | 75.0/84.0/71.9 | 10
+    - src/components/feed-ledger/FeedLedgerBatchModal.tsx | 71.4/84.6/72.7 | 10
+    - src/components/judge/JudgeExpenseModal.tsx | 61.5/86.7/61.5 | 10
+    - src/components/settings-sync/IdentitySection.tsx | 28.6/87.5/23.1 | 10
+  store_hooks: # src/hooks 4,571 statements at 87.6/72.7/80.2; 61 files in workspaceStore alone
+    - src/hooks/useWorkspaceStore.ts | 82.6/68.8/61.9 | 59
+    - src/hooks/workspaceStore/useSpeciesDataActions.ts | 83.1/64.9/79.2 | 52
+    - src/hooks/workspaceStore/useDiagnosticsMaintenance.ts | 76.3/59.1/88.9 | 40
+    - src/hooks/workspaceStore/useBreeding.ts | 85.9/72.7/82.5 | 39
+    - src/hooks/workspaceStore/speciesSelectors.ts | 74.4/25.6/68.5 | 34
+    - src/hooks/workspaceStore/useAnimalsCrud.ts | 79.2/60.6/68.2 | 32
+    - src/hooks/workspaceStore/useSpeciesProfileActions.ts | 65.7/48.4/22.2 | 23
+    - src/hooks/workspaceStore/usePedigreeLookup.ts | 82.3/73.8/90.9 | 20
+    - src/hooks/workspaceStore/useBackupExports.ts | 64.2/53.3/57.1 | 19
+    - src/hooks/workspaceStore/useTaskCalendarActions.ts | 89.5/75.9/91.4 | 19
+    - src/hooks/workspaceStore/useSnapshotReload.ts | 76.6/65.4/76.0 | 18
+    - src/hooks/workspaceStore/useCareLogActions.ts | 79.3/67.6/92.9 | 17
+    - src/hooks/workspaceStore/useEntityAdapters.ts | 86.6/88.1/67.5 | 16
+    - src/hooks/workspaceStore/useSpeciesOrdering.ts | 85.4/75.0/72.2 | 12
+    - src/hooks/workspaceStore/useSyncActions.ts | 95.0/75.8/89.2 | 12
+    - src/hooks/workspaceStore/useBreedingAndTasks.ts | 82.3/85.1/54.5 | 11
+    - src/hooks/workspaceStore/usePhotoCache.ts | 88.7/87.0/77.8 | 11
+    - src/hooks/workspaceStore/useBackupFileTransfers.ts | 90.7/75.9/85.0 | 10
+  storage: # src/storage 6,567 statements at 91.0/77.1/90.9
+    - src/storage/webSqliteAdapter.ts | 91.5/81.6/83.8 | 56
+    - src/storage/localSyncFolderHandles.ts | 89.1/80.6/86.6 | 54
+    - src/storage/opfsNamespaceAndCanary.ts | 89.8/83.6/89.1 | 51
+    - src/storage/crashLogStore.ts | 90.0/81.7/91.7 | 47
+    - src/storage/offThreadWorkerClient.ts | 75.9/54.3/78.6 | 46
+    - src/storage/deviceCapabilityDetector.ts | 75.5/67.2/72.7 | 38
+    - src/storage/storageProtection.ts | 92.8/81.4/87.7 | 33
+    - src/storage/capturedIdeasStore.ts | 86.0/76.8/85.3 | 31
+    - src/storage/cloudAppFolderSync.ts | 92.4/74.0/93.9 | 29
+    - src/storage/vetDocsFolder.ts | 90.9/73.2/100 | 28
+    - src/storage/sqliteIdbPersistence.ts | 78.9/66.7/76.5 | 27
+    - src/storage/opfsStorage.ts | 91.9/78.7/83.0 | 21
+    - src/storage/localSyncChannels.ts | 86.0/72.2/90.2 | 20
+    - src/storage/photoHydration.ts | 92.2/77.7/94.3 | 16
+    - src/storage/reminderScheduler.ts | 87.7/85.0/100 | 13
+    - src/storage/webImageOptimizer.ts | 95.2/77.2/86.4 | 9
+    - src/storage/crashLogger.ts | 96.3/81.8/100 | 7
+    - src/storage/webSqliteRuntime.ts | 86.7/87.5/81.8 | 4
+  domain: # src/domain 17,581 statements at 92.8/79.1/92.5; strongest layer, so take the branch-heavy files
+    - src/domain/importers/pedigreeImportCore.ts | 77.5/62.4/83.8 | 75
+    - src/domain/speciesMigration.ts | 82.7/68.7/81.6 | 56
+    - src/domain/importers/conflictResolver.ts | 69.8/59.6/76.5 | 52
+    - src/domain/backupArchive.ts | 89.1/77.5/70.4 | 51
+    - src/domain/models/helpers.ts | 89.9/78.5/89.3 | 44
+    - src/domain/pedigreeAnalytics.ts | 88.5/78.2/94.3 | 44
+    - src/domain/economicsLedger.ts | 88.6/65.4/88.4 | 39
+    - src/domain/importers/herdBossRunState.ts | 82.4/67.6/65.4 | 34
+    - src/domain/importers/pedigreeOcrLayoutAndPreview.ts | 91.9/71.5/100 | 34
+    - src/domain/importers/pedigreeOcrParser.ts | 84.0/72.4/100 | 31
+    - src/domain/carrierGenetics.ts | 89.0/79.8/85.5 | 27
+    - src/domain/pdfExporter.ts | 94.2/86.4/100 | 27
+    - src/domain/syncAndExports.ts | 88.2/68.2/60.5 | 27
+    - src/domain/healthReference.ts | 90.5/84.0/100 | 26
+    - src/domain/dataHealthCheck.ts | 94.5/75.8/87.9 | 25
+    - src/domain/importers/herdBossSecondaryAndPhotos.ts | 89.4/63.1/77.8 | 25
+    - src/domain/cloudAppFolderSync.ts | 87.5/77.9/100 | 24
+    - src/domain/promptsCatalog.ts | 84.2/81.8/92.0 | 24
+    - src/domain/importers/herdBossTables.ts | 86.7/67.1/100 | 23
+    - src/domain/backupVaultMerge.ts | 92.9/67.9/97.2 | 22
+    - src/domain/importers/evansPedigreeImporter.ts | 90.9/75.0/81.8 | 21
+    - src/domain/workspaceBackupParsing.ts | 89.0/78.3/82.3 | 20
+    - src/domain/archiveInspector.ts | 75.3/50.0/57.1 | 19
+    - src/domain/growthAnalytics.ts | 95.5/83.2/100 | 19
+    - src/domain/clientCrm.ts | 91.5/67.7/100 | 18
+    - src/domain/pairingMatrix.ts | 87.5/78.9/100 | 18
+    - src/domain/scheduler.ts | 90.3/80.6/100 | 18
+    - src/domain/breedingCalendar.ts | 94.0/85.0/100 | 17
+    - src/domain/alerts.ts | 94.1/75.5/95.0 | 16
+    - src/domain/animalConflicts.ts | 91.3/80.6/90.9 | 16
+    - src/domain/backupStatus.ts | 88.2/77.7/72.4 | 16
+    - src/domain/calendarImportMatching.ts | 89.1/82.1/100 | 16
+    - src/domain/facilityBoard.ts | 93.7/81.1/95.7 | 16
+    - src/domain/pedigreeCalculator.ts | 95.6/92.3/100 | 16
+    - src/domain/reportGenerators/reports/economicsReports.ts | 79.1/45.5/68.4 | 14
+    - src/domain/exporters/registry.ts | 92.0/64.1/77.3 | 14
+    - src/domain/reportGenerators/reportHelpers.ts | 83.1/78.3/100 | 10
+    - src/domain/reportGenerators/reports/birthCalendarReports.ts | 80.0/52.6/81.8 | 10
+    - src/domain/reportGenerators/reports/healthReports.ts | 90.1/62.4/78.9 | 10
+    - src/domain/importers/herdBossNormalization.ts | 94.9/88.9/100 | 9
+    - src/domain/genetics/alleleInference.ts | 97.2/88.3/100 | 9
+  app_shell:
+    - src/app/pedigreeAppWiring.ts | 78.1/68.9/76.4 | 30
+    - src/app/ports/incomingFile.tsx | 83.0/71.6/75.0 | 25
+    - src/app/moduleHiderIds.ts | 84.1/68.6/95.8 | 13
+    - src/app/moduleSharedCode.ts | 0.0/-/- | 1
+    - src/app/ports/reminders.tsx | 80.0/50.0/66.7 | 3
+    - src/native/pedigreeBridge.ts | 93.0/84.2/97.4 | 35
+    - src/utils/es2018Shims.ts | 79.9/70.1/81.3 | 44
+    - src/utils/webFileActions.ts | 88.0/76.5/97.1 | 33
+    - src/utils/lazyRoute.tsx | 78.9/65.0/62.5 | 19
+    - src/utils/webPdfActions.ts | 91.4/88.2/100 | 5
+    - src/components/AsyncErrorToastHost.tsx | 59.4/39.5/52.9 | 13
+    - src/components/CloudAppFolderSyncPanel.tsx | 70.4/57.8/47.6 | 21
+    - src/hooks/useLastRouteMemory.ts | 80.6/81.8/100 | 7
+    - src/hooks/useRouteChrome.ts | 96.4/80.0/100 | 1
+  scripts: # scripts shard 18.75/17.62/18.09/18.94 on 7,950 statements; only the callable pure modules are fair game
+    - scripts/lib/extraction-packages.ts | 0.0/0.0/0.0 | 15
+    - scripts/lib/merge-integrity.ts | 74.1/53.4/61.4 | 50
+    - scripts/lib/module-cycles.ts | 86.3/79.1/87.5 | 10
+    - scripts/lib/path-scoped-table.ts | 100.0/87.5/100 | 0
+    - scripts/lib/skip-table.ts | 95.8/92.9/100 | 1
+    - scripts/lib/framework-paths.ts | not created yet | P5 target
+
+uncertain_split:
+  rule: "The V4 handoff names these as post_extraction_candidates: they may still leave. Cover them anyway, because a suite that moves with the code still raises the merged total and a module that stays is a gain now. Do not let their uncertainty reorder the higher-value work in front of them."
+  domain: "pdf/pdfPrimitives.ts 94.7/88.6/100 (3 dark), imageOptimizationSpec.ts 89.1/75.0/100 (6), cloudAppFolderSync.ts 87.5/77.9/100 (24), shareTargetIntake.ts 92.8/94.8/78.6 (8), syncRetention.ts 100/88.0/100, syncConflictExpiry.ts 100/94.4/100, upgradeGate.ts 100/91.5/100, pdf/pdfDocument.ts 100 of 17 statements"
+  storage: "sqliteIdbPersistence.ts 78.9/66.7/76.5 (27 dark), deviceCapabilityDetector.ts 75.5/67.2/72.7 (38), localSyncChannels.ts 86.0/72.2/90.2 (20), storageProtection.ts 92.8/81.4/87.7 (33), cloudAppFolderSync.ts 92.4/74.0/93.9 (29), webImageOptimizer.ts 95.2/77.2/86.4 (9), reminderScheduler.ts 87.7/85.0/100 (13), crashLogger.ts 96.3/81.8/100 (7), webSqliteRuntime.ts 86.7/87.5/81.8 (4), pwaUpdateManager.ts 100/93.2/100, themeColorSync.ts 100, sqliteMutationHelpers.ts 100, storageProbes.ts 90.0/-/85.7, ocrEngineAssets.ts 100 of 5 statements, backgroundFreezeCoordinator.ts 0 statements (type-only)"
+  starter_shell: "AsyncErrorToastHost.tsx 59.4/39.5/52.9 (13 dark), CloudAppFolderSyncPanel.tsx 70.4/57.8/47.6 (21), useLastRouteMemory.ts 80.6/81.8/100 (7), useRouteChrome.ts 96.4/80.0/100 (1), DialogShell.tsx and PlatformBridgeContext.tsx 100%, sw.ts 98.8/97.4/100"
+
+status:
+  - [TODO] C1 fix src/storage/__tests__/webSqliteAdapterResiduals.test.ts | GREEN BASELINE FIRST, not framed: two stale assertions only. A red suite blocks verify:coverage and CI, so nothing else starts first. Both failures are one drift — the "JSON-only" boot now gets an ephemeral sql.js session, so the adapter takes its SQL branch. L361 expects 'Ephemeral In-Memory Store (Private/Restricted Mode)' but src/storage/webSqliteAdapter.ts L188-191 correctly returns 'Local SQLite (Ephemeral Session)' when the ephemeral db exists; L381 expects ghost:false but the SQL branch of queryPedigreeBranchAncestorsExist (L1036-1124) answers only for ids that have a row, and src/storage/__tests__/webSqliteAdapterCollections.test.ts L565 pins that contract. Update those two assertions to the observable truth, add one comment line saying why the ephemeral session is expected, keep every other assertion, and confirm the numbers in docs/agent/COVERAGE_POST_SPLIT_BASELINE.md against a fresh run. DONE WHEN: npx vitest run src/storage/__tests__/webSqliteAdapterResiduals.test.ts is green and npx vitest run --coverage --coverage.reportOnFailure shows 0 failing tests, with the report path pasted into the row. Full suite on 2026-12-10: 4,758 passing / 2 failing / 3 skipped.
+  - [TODO] C2 create docs/plans/handoff-coverage-components.yaml | FRAME FIRST: src/components is 261 non-test modules, 13,737 statements, 83.5/75.4/77.1, and 1,234 dark statements sit in its 84 root files alone, so the framing run writes this child, claims it with --parent, lands it and marks this row DONE; no test in the framing run. The child's first eight rows, in this order, from targets.components_screens: AnimalEditorModal (144 dark), ModuleBadgeInspector (78), ReportsScreen (50), EconomicsLedgerScreen (47), WipedStorageRecoveryModal (46), SearchableParentPicker (44), SchedulerGantt (42), GrowthAndSurvivalLab (41). Its backlog carries the rest of targets.components_screens and every entry in targets.components_panels, with `src/components/routes/index.tsx` plus its 25 route modules and 27 files as its own row: a table-driven suite over the descriptor map, a render of three representative descriptors (home, herd, and one simple one) through a store double, and a written unreachable-by-design reason for each loader that only calls import(). Reuse the doubles in src/components/__tests__/*.render.test.tsx before creating one. DONE WHEN (framing run): the child exists, is claimed with --parent handoff-coverage-post-split, names the eight ordered rows and the full backlog, and the row records its path. The area is finished only when the child has no open row.
+  - [TODO] C3 create docs/plans/handoff-coverage-store-hooks.yaml | FRAME FIRST: src/hooks is 4,571 statements at 87.6/72.7/80.2 (functions 2.2 points above the 78 floor) and workspaceStore alone holds 497 dark statements across 61 files, so framing is this row's deliverable. Child order from targets.store_hooks: useWorkspaceStore.ts (59 dark, 61.9% functions), useSpeciesDataActions (52), useDiagnosticsMaintenance (40), useBreeding (39), speciesSelectors (34, 25.6% branches), useAnimalsCrud (32), useSpeciesProfileActions (23, 22.2% functions), usePedigreeLookup (20); backlog the rest. Two targets are out of scope by construction: workspaceStore/collectionActionDeps.ts is type-only (0 statements) and a selector must be exercised through the store action that calls it, never through a private helper. Drive the actions the screens call and assert the resulting store state and the persisted snapshot, using src/hooks/__tests__/ doubles before adding one. DONE WHEN (framing run): the child exists, is claimed with --parent, and carries the eight ordered rows plus the backlog.
+  - [TODO] C4 create docs/plans/handoff-coverage-storage.yaml | FRAME FIRST: src/storage is 6,567 statements at 91.0/77.1/90.9 and its thick adapters hide 590 dark statements, so framing is this row's deliverable. Child order from targets.storage: webSqliteAdapter.ts (56), localSyncFolderHandles.ts (54), opfsNamespaceAndCanary.ts (51), crashLogStore.ts (47), offThreadWorkerClient.ts (46, 54.3% branches), deviceCapabilityDetector.ts (38), storageProtection.ts (33), capturedIdeasStore.ts (31); backlog the rest. Nine of these (sqliteIdbPersistence, deviceCapabilityDetector, localSyncChannels, webImageOptimizer, reminderScheduler, cloudAppFolderSync, storageProtection, crashLogger, webSqliteRuntime) also appear in targets.uncertain_split: cover them with the same rule, because the suite moves with the code. Use fake-indexeddb and the OPFS fakes the existing storage suites build; never touch a real pool, never wipe one. DONE WHEN (framing run): the child exists, is claimed with --parent, and carries the eight ordered rows plus the backlog.
+  - [TODO] C5 create docs/plans/handoff-coverage-domain.yaml | FRAME FIRST: src/domain is the strongest layer (92.8/79.1/92.5) but still holds 800 dark statements in its root files and 317 in importers, so framing is this row's deliverable. Child order from targets.domain: importers/pedigreeImportCore.ts (75 dark, 62.4% branches), speciesMigration.ts (56), importers/conflictResolver.ts (52, 59.6% branches), backupArchive.ts (51, 70.4% functions), models/helpers.ts (44), pedigreeAnalytics.ts (44), economicsLedger.ts (39, 65.4% branches), importers/herdBossRunState.ts (34, 65.4% functions); backlog the rest, including reportGenerators/reports/economicsReports.ts (79.1/45.5/68.4), reportHelpers.ts, promptsCatalog.ts, workspaceBackupParsing.ts and archiveInspector.ts (50.0% branches). Do not re-test the 100%-covered catalogs, and do not target geneticsEngine.ts (a re-export facade with 0 statements; the logic in genetics/ is 98.7% covered). Search src/domain/__tests__/ for an existing suite before adding one. DONE WHEN (framing run): the child exists, is claimed with --parent, and carries the eight ordered rows plus the backlog.
+  - [TODO] C6 create docs/plans/handoff-coverage-app-shell.yaml | FRAME FIRST: the composition root and the shell components stay even after the split, so framing is this row's deliverable. Child order from targets.app_shell: app/pedigreeAppWiring.ts (30 dark), app/ports/incomingFile.tsx (25), native/pedigreeBridge.ts (35), utils/es2018Shims.ts (44), utils/webFileActions.ts (33), utils/lazyRoute.tsx (19), components/AsyncErrorToastHost.tsx (13), components/CloudAppFolderSyncPanel.tsx (21). Then app/moduleHiderIds.ts, app/moduleSharedCode.ts, app/ports/reminders.tsx, utils/webPdfActions.ts, useLastRouteMemory.ts and useRouteChrome.ts. Not targets, and the child must say why: 21 of the 23 src/app/ports files are 0–9 statement re-export shims (only incomingFile.tsx and reminders.tsx carry code); src/sw.ts is 98.8/97.4/100; src/App.tsx (50.2/43.8/32.0) and src/main.tsx (0) are boot-locked and must be recorded in docs/agent/COVERAGE_DARK_LINES.md as unreachable by the boot lock; utils/useAccessibleDialog.ts and the other extractable utils leave with the engine. Use the PlatformBridgeContext and bridge fakes already under src/native/__tests__/ and src/app/__tests__/. DONE WHEN (framing run): the child exists, is claimed with --parent, and carries the ordered rows plus the backlog.
+  - [TODO] C7 create docs/plans/handoff-coverage-scripts.yaml | FRAME FIRST: 88 entries under scripts/ stay in this repo after the split and the scripts shard is 18.75/17.62/18.09/18.94 on 7,950 statements (75 files measured) against a 10/10/10/11 floor, so framing is this row's deliverable. Child targets from targets.scripts only: scripts/lib/extraction-packages.ts (0.0% of 15 statements), scripts/lib/merge-integrity.ts (74.1/53.4/61.4, 50 dark), scripts/lib/module-cycles.ts (86.3, 10 dark), and scripts/lib/framework-paths.ts once handoff-v4-package-shell-and-gate-split P5 creates it. The shard's other 0% files are CLI entry points (verify-agent-config.ts, verify-chunk-graph.ts, knowledge-base.ts, plan-claim.ts, pre-merge-check.ts, verify-android.ts and peers): do not refactor them, do not import them for side effects, and give each one line in the child with the reason (import-time side effects, git history, network, browser). Every row names what the owner reads — a gate verdict, an allowlist error, a cycle report, a refused row — and measures with COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ --coverage. Never move the scripts floor and never add scripts/ to the global src include. DONE WHEN (framing run): the child exists, is claimed with --parent, and carries the callable-module rows plus the CLI reason list.
+  - [TODO] C8 create docs/plans/handoff-coverage-ratchet.yaml | FRAME FIRST: this is a cross-cutting gate change, so the framing run writes its own child and lands it before anything is edited. The child re-runs the full measurement with --coverage.reportOnFailure, recomputes the post-split remainder with the one-liner in docs/agent/COVERAGE_POST_SPLIT_BASELINE.md, appends before/after rows per layer plus the new remainder to that page, then raises a per-area floor only where the fresh measurement leaves at least 2 points of headroom (components, hooks and app have under 1 point today; domain, storage and native have more) and never more than the measured value minus 1 point. It never weakens a floor, never touches the global thresholds, never touches 'src/engine/**' or 'src/features/**' (handoff-v4-package-shell-and-gate-split P4 owns the post-split floor set), and never raises the scripts floor by more than the scripts measurement minus 2 points. It also updates docs/agent/REMAINING_WORK_HANDOFF.md with each child's state, deletes any child whose rows are all done, deletes this plan when C1 to C7 are done, and lands with npm run handoff:sync, npm run verify:gates and npm run land. DONE WHEN (framing run): the ratchet child exists, is claimed with --parent, and states the measured floors it may raise; the ratchet itself runs only after at least three children have landed after-numbers.
+
+non_goals:
+  - "No production code change to make something testable. If a target needs a refactor, extraction or seam, write that as its own follow-up handoff and leave the coverage row open with the reason — a coverage landing never carries a refactor."
+  - "No end-to-end, click-through, screenshot, visual-regression or accessibility audit work; those live in verify:click-through, verify:reflow-browser and the a11y gates."
+  - "No dependency added for testing and no new test helper library: @testing-library/react, fake-indexeddb and the existing doubles are enough."
+  - "No coverage of boot-locked files (src/main.tsx, src/App.tsx, index.html), read-only staging (/import/, /export/, /upload/, /old/), android-wrapper/ (its gate is verify:android) or the generated ledgers."
+  - "No floor, threshold, include-list or allowlist change before C8's child, and even that child may only raise a per-area floor with 2 points of measured headroom."
+
+constraints:
+  - "Tests and tests only: no production behaviour change, no refactor, no rename, no file move in any row except C1's two stale assertions. A row that finds a real bug stops and asks; it does not silently fix behaviour inside a coverage landing."
+  - "Never weaken a gate, floor, threshold, include list, exclusion or allowlist to make a row pass. No as any, @ts-ignore or @ts-expect-error. No snapshot-only tests and no assertion on a private helper."
+  - "Boot-locked and off limits: src/main.tsx, src/App.tsx, index.html, src/domain/bootEntryLocks.ts, release, .github/workflows/deploy-pages.yml, .github/workflows/release.yml, the Pages source and tags."
+  - "Read-only staging: never execute, test, serve, bundle or import anything under /import/, /export/, /upload/ or /old/."
+  - "Do not touch what a live plan owns: handoff-v4-engine-extraction, handoff-v4-barrel-and-import-cleanup, handoff-v4-package-shell-and-gate-split, handoff-v4-boot-lock-shims-and-cutover, handoff-opfs-sahpool-hardening, plan-show-legs-calendar-split. A coverage suite may read any source file; it may not edit one, and it may not compete for the same new test file."
+  - "Every new suite gets the existing conventions: '// @vitest-environment jsdom' for render suites, @testing-library/react, fake-indexeddb for storage, the vitest.setup.jsdom.ts cleanup as-is, and the AGPL SPDX header every other suite carries."
+  - "Coverage is measured, not estimated: a row quotes only numbers it printed from its own run, and the after-numbers go in the row or its child before the row is marked DONE."
+  - "Landing: npm run handoff:sync at each block boundary; npm run verify:fast per code row; a docs-only landing needs npm run verify:gates only, and reports verify:coverage as CI-owned. Never push a local commit without landing it, and never start another handoff while this run's work is unlanded."
+
+decisions: "Measured, not assumed: the extractable set covers 87.6% of its statements, so the split itself does not drop the global floor far (88.49 to 88.6 statements, 83.55 to 82.8 functions). The plan therefore targets the layers that actually stay thin (components 83.5/75.4/77.1 with 1,234 dark root statements, hooks 87.6/72.7/80.2, the 27 route files with 151 dark, the importers with 317 dark) rather than treating the split as a cliff. Uncertain movers from handoff-v4-engine-extraction post_extraction_candidates are covered anyway because a suite that moves with the code still raises the merged total, and a module that stays is a gain today. Large areas get their own child handoff, each capped at 8 open rows with a backlog and a successor rule, so every row stays inside one run on a five-minute shell. The fresh-eyes audit corrected the scripts shard (18.75%, not 11.97%), the app/ports claim (23 files, two with real code), and added seven low-coverage components and five domain files the first draft missed."
+verified: "tsc=pending | test=pending | build=pending (docs-only handoff; no source or test file changed by this landing)"
+next_action: "Row C1: fix the two stale assertions in src/storage/__tests__/webSqliteAdapterResiduals.test.ts (L361 engineName, L381 ghost key) as described, run npx vitest run src/storage/__tests__/webSqliteAdapterResiduals.test.ts, then confirm docs/agent/COVERAGE_POST_SPLIT_BASELINE.md against a fresh --coverage.reportOnFailure run. Claim first: npm run plans:claim -- claim --plan handoff-coverage-post-split --mine <label>."
