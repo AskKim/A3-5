@@ -65,4 +65,97 @@ describe('diagnostics port', () => {
     fireEvent.click(screen.getByRole('button', { name: /dismiss storage write failed/i }));
     await waitFor(() => expect(port.dismissAsyncErrorToast).toHaveBeenCalledWith(NOTICE.id));
   });
+
+  it('opens diagnostics from a sticky notice and hides that action on the settings route', async () => {
+    const port = buildPort({
+      getActiveAsyncErrorToasts: vi.fn(() => [{ ...NOTICE, canOpenDiagnostics: true }]),
+    });
+    setDiagnosticsPort(port);
+    const onOpenDiagnostics = vi.fn();
+
+    const { unmount } = render(
+      <AsyncErrorToastHost
+        onOpenDiagnostics={onOpenDiagnostics}
+        isOnSettingsRoute={false}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Diagnostics' }));
+    expect(port.dismissAsyncErrorToast).toHaveBeenCalledWith(NOTICE.id);
+    expect(onOpenDiagnostics).toHaveBeenCalledTimes(1);
+    unmount();
+
+    // Already on Settings: the shortcut is noise, so only Dismiss stays.
+    render(
+      <AsyncErrorToastHost onOpenDiagnostics={onOpenDiagnostics} isOnSettingsRoute />
+    );
+    expect(await screen.findByRole('button', { name: 'Dismiss' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Open Diagnostics' })).toBeNull();
+  });
+
+  it('offers the backup recovery route and calls it after dismissing', async () => {
+    const port = buildPort({
+      getActiveAsyncErrorToasts: vi.fn(() => [
+        { ...NOTICE, id: 'toast-2', canOpenBackups: true, sticky: false, severity: 'warn' },
+      ]),
+    });
+    setDiagnosticsPort(port);
+    const onOpenBackups = vi.fn();
+
+    render(
+      <AsyncErrorToastHost
+        onOpenDiagnostics={() => {}}
+        isOnSettingsRoute={false}
+        onOpenBackups={onOpenBackups}
+        isOnBackupsRoute={false}
+      />
+    );
+
+    fireEvent.click(await screen.findByRole('button', { name: /open recovery & backups/i }));
+    expect(port.dismissAsyncErrorToast).toHaveBeenCalledWith('toast-2');
+    expect(onOpenBackups).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a paused severe job and resumes it once, ignoring a minor pause', async () => {
+    let finishResume: ((value: boolean) => void) | undefined;
+    const port = buildPort({
+      getActiveAsyncErrorToasts: vi.fn(() => []),
+      getPausedBackgroundJobs: vi.fn(() => [
+        {
+          taskId: 'task-1',
+          label: 'Photo import',
+          severity: 'severity',
+          severityReason: 'The device ran out of memory.',
+          resumeHandler: () => {},
+        },
+        {
+          taskId: 'task-2',
+          label: 'Cache warm',
+          severity: 'warning',
+          resumeHandler: () => {},
+        },
+      ]),
+      resumePausedBackgroundJob: vi.fn(
+        () => new Promise<boolean>((resolve) => {
+          finishResume = resolve;
+        })
+      ),
+    });
+    setDiagnosticsPort(port);
+
+    render(<AsyncErrorToastHost onOpenDiagnostics={() => {}} isOnSettingsRoute={false} />);
+
+    expect(await screen.findByText(/Photo import Paused/)).toBeTruthy();
+    expect(screen.getByText('The device ran out of memory.')).toBeTruthy();
+    expect(screen.queryByText(/Cache warm/)).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /tap to resume/i }));
+    expect(port.resumePausedBackgroundJob).toHaveBeenCalledWith('task-1');
+    expect(screen.getByRole('button', { name: /resuming/i })).toBeTruthy();
+
+    finishResume?.(true);
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /tap to resume/i })).toBeTruthy()
+    );
+  });
 });
