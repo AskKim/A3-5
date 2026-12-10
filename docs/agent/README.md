@@ -30,6 +30,7 @@ only together with the pointer to it in the always-loaded file.
 | [`FULL_SWEEP_PHASES.md`](./FULL_SWEEP_PHASES.md) | The repo-inventory (Phase 2) and live-agent-environment (Phase 3) tables behind the full sweep. |
 | [`SILENT_CATCH_REASONS.md`](./SILENT_CATCH_REASONS.md) | The durable classification of silent `catch` clauses, so a later sweep starts from written reasons. |
 | [`COVERAGE_DARK_LINES.md`](./COVERAGE_DARK_LINES.md) | The ratchet's closing record: dark lines closed by tests, and the ones unreachable by design with the call-site reason. |
+| [`COVERAGE_POST_SPLIT_BASELINE.md`](./COVERAGE_POST_SPLIT_BASELINE.md) | Measured 2026-12-10 coverage on both sides of the V4 engine split, the per-layer and per-folder tables, the zero-statement non-targets, the suite-health note and the re-measurement scripts. |
 | [`MERGE_INTEGRITY.md`](./MERGE_INTEGRITY.md) | The landing-merge shape that deleted already-landed files, why history simplification hid it, the repair, and the guard's two legs. |
 | [`SWEEP_ALREADY_RULED_OUT.md`](./SWEEP_ALREADY_RULED_OUT.md) | The sweep campaign's handoff: what the project is, the state it was verified in, every landed fix and ruled-out surface with the check behind it, what is retired, the open leads and the next entry points. |
 | [`PLATFORM_RULES_FINDINGS.md`](./PLATFORM_RULES_FINDINGS.md) | What each assistant platform actually loads and the cap it enforces, the repo's ten rule primers with their measured sizes, the Freebuff-specific mechanics, and what is still to fix in the rule set. |

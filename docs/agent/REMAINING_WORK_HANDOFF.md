@@ -40,8 +40,9 @@ wins for the work and this page is the bug — fix the page.
 
 **Provenance.** The ledger was refreshed on 2026-12-04 after deleting finished `handoff-coverage-close`
 and superseded `handoff-landing-ruleset-verify`, and its counts were re-derived on 2026-12-09 against
-the live tree. `npm run verify:plans` and `npm run plans:claim -- list` report: **7 open plan files,
-46 rows (40 `[TODO]`/`[WIP]`, 4 `[DONE]`, 2 `[OWNER]`), 0 held, 1 quiet**. Re-run the three commands
+the live tree and again on 2026-12-10, when `handoff-coverage-post-split` was added. `npm run
+verify:plans` and `npm run plans:claim -- list` report: **7 open plan files, 50 rows
+(44 `[TODO]`/`[WIP]`, 4 `[DONE]`, 2 `[OWNER]`), 0 held, 1 quiet**. Re-run the three commands
 below before trusting a count; a later tip invalidates the counts, not the commands.
 
 **Re-derive this page's own ledger** (one command each, all cheap):
@@ -76,8 +77,8 @@ it; a `touch` would keep that hold alive instead.
 
 All **seven** `handoff-*/plan-*.yaml` files are open and free to claim. None carries a live hold;
 `plan-show-legs-calendar-split` carries a quiet one and is scored free. Counts re-derived on
-2026-12-09 after `handoff-oauth` was retired into the owner register: **7 plans, 46 rows
-(40 `[TODO]`/`[WIP]`, 4 `[DONE]`, 2 `[OWNER]`), 0 held, 1 quiet**.
+2026-12-10 after `handoff-coverage-post-split` was added: **7 plans, 50 rows
+(44 `[TODO]`/`[WIP]`, 4 `[DONE]`, 2 `[OWNER]`), 0 held, 1 quiet**.
 Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
@@ -87,7 +88,7 @@ Row-level detail lives in the plan file, never here: a plan file wins over a row
 | `handoff-v4-package-shell-and-gate-split` | 6 | V4 package shell, exports map, standalone Vitest config, split architecture tests and 13 repointed gate scripts | free |
 | `handoff-v4-engine-extraction` | 7 (1 `[DONE]`) | V4 prep sets 1–5, extraction of the framework repo and starter template, post-extraction polish; post-`0.1.0-alpha.3` only | free, release- and owner-gated |
 | `handoff-v4-boot-lock-shims-and-cutover` | 4 (2 `[OWNER]`) | Boot-lock shim parity, standalone `engine` repo, atomic submodule cutover and `starter` scaffold; C2 and C5 are `[OWNER]` rows owned by register row `settings-owner-created-repos` | free, owner gate on C2/C5 |
-| `handoff-vitest-slow-suites-cleanup` | 4 | Replace child-process spawns in unit suites, cut PBKDF2 fixture cost, fold two render suites, re-measure coverage under 300s | free |
+| `handoff-coverage-post-split` | 8 | Raise the post-split remainder's coverage (components 83.5/75.4/77.1 and hooks 87.6/72.7/80.2 are the thin layers) through six framed child handoffs, green baseline first; measured 2026-12-10, baseline page `docs/agent/COVERAGE_POST_SPLIT_BASELINE.md` | free |
 | `plan-show-legs-calendar-split` | 6 (3 `[DONE]`) | Split the show world into judge tools, exhibitor show and leg records, and a calendar that both land on | quiet claim `cc2631f`, scored free |
 
 Two rules decide where a row belongs. Owner-only work is never a `[TODO]`: it is
