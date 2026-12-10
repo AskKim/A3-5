@@ -57,6 +57,13 @@ state that would take it. None of them is a missing test.
 | 2162 | `if (!genotype.includes('_')) return genotype;` | Both call sites (2255, 2313) pass only genotypes that include `_`; a fully known pair never calls the formatter. |
 | 2165 | `if (!locusDef) return …` | `locusDef` is the loop variable of the species spec at both call sites (2249/2308 are inside `for (const locusDef of spec.loci)`), so it is always defined. |
 
+### Boot-locked entry files (`src/App.tsx`, `src/main.tsx`)
+
+| File | Why no honest test reaches it |
+| --- | --- |
+| `src/App.tsx` | Boot and entry initialization files are protected by the SHA-256 `BOOT_ENTRY_LOCK_CHECKSUMS` in `src/domain/bootEntryLocks.ts`. The plan rules forbid editing or testing them, so their coverage stays whatever the full run sees. |
+| `src/main.tsx` | Same boot lock. It only mounts the app, and the mount itself is the boot path the lock protects. |
+
 ### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call

@@ -322,6 +322,39 @@ dark lines in `economicsLedger` are the youth-project branch tails and per-recor
 fallbacks. The rest of `src/domain` (eighteen files, up to 79 dark) is the backlog of the successor
 child `handoff-coverage-domain-2`.
 
+## The app-shell child, closed 2026-12-10
+
+`handoff-coverage-app-shell` (parent row C6) closed all eight of its ordered rows and was then deleted,
+as the plan lifecycle requires. Each pair was printed by the row's own suite run with
+`--coverage.include=<file>`. Rows 1, 2, 3, 4, 5 and 8 extend the suite that already owns the file;
+row 6 adds a jsdom render suite beside the existing loader suite, and row 7 extends the existing
+render suite. The two figures in a pair always come from the same selection, so a pair compares with
+itself.
+
+| File | Before (st/branch/fn/lines) | After (st/branch/fn/lines) |
+| --- | --- | --- |
+| `src/app/pedigreeAppWiring.ts` | 18.25 / 17.57 / 7.27 / - | 23.35 / 24.32 / 18.18 / 23.88 |
+| `src/app/ports/incomingFile.tsx` | 78.23 / 68.91 / 65.00 / 81.53 | 82.31 / 75.67 / 65.00 / 84.61 |
+| `src/native/pedigreeBridge.ts` | 81.00 / 68.85 / 87.17 / 82.06 | 83.00 / 70.80 / 89.74 / 84.12 |
+| `src/utils/es2018Shims.ts` | 78.99 / 68.75 / 81.25 / 81.15 | 80.36 / 70.83 / 81.25 / 82.12 |
+| `src/utils/webFileActions.ts` | 84.05 / 68.69 / 97.14 / 84.90 | 84.42 / 69.13 / 97.14 / 85.28 |
+| `src/utils/lazyRoute.tsx` | 66.66 / 61.25 / 37.50 / 69.76 | 85.55 / 82.50 / 70.83 / 87.20 |
+| `src/components/AsyncErrorToastHost.tsx` | 50.00 / 34.21 / 41.18 / 53.57 | 81.25 / 89.47 / 76.47 / 85.71 |
+| `src/components/CloudAppFolderSyncPanel.tsx` | 70.42 / 57.75 / 47.61 / 73.52 | 84.50 / 65.51 / 71.42 / 86.76 |
+
+No existing assertion was weakened, skipped or deleted, and no threshold, exclude or include list
+moved. The framing run measured these eight files over the eight suites that own them today, so a
+row's before figure is that selection, not the whole-tree figure.
+
+Dark paths that stay, with the reason: the image-resolution fallbacks in `incomingFile.tsx` need a
+share-sheet ZIP whose photo paths collide across animals; the Android listener detach and the iOS
+message-handler arms in `pedigreeBridge.ts` need a host object that appears after the bridge is
+constructed; the chunk reload's `beforeunload` arms in `lazyRoute.tsx` need a page teardown; and the
+rest of `src/app`, `src/native` and `src/utils` (moduleHiderIds, moduleSharedCode, the reminders port,
+webPdfActions, useLastRouteMemory and useRouteChrome) is the backlog of the successor child
+`handoff-coverage-app-shell-2`. `src/App.tsx` and `src/main.tsx` are boot-locked and recorded in
+`docs/agent/COVERAGE_DARK_LINES.md` as unreachable by design.
+
 ### How to re-measure
 
 ```bash
