@@ -45,7 +45,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 <!-- KB:GENERATED:DEPENDENCIES -->
 
 **Tests.** Test files live beside their subject in `__tests__/` folders (the live count is generated in chapter 01) and run under Vitest. Suites default to the `node` environment, and a file that needs a DOM opts in per file with an `@vitest-environment jsdom` pragma; `fake-indexeddb` supplies storage to those. Coverage is enforced by `verify:coverage` with per-area floors and collected by the `v8` provider, never `istanbul`; the shard
-commands (`coverage:domain|components|storage|hooks|engine`) measure one area and enforce no floor, so
+commands (`coverage:domain|components|storage|hooks|engine|native`) measure one area and enforce no floor, so
 they are a diagnostic, never a substitute.
 
 **Measured baseline (2026-12-08).** A full `verify:coverage` run took **275.0 s wall clock** while its

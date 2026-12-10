@@ -12,8 +12,8 @@ import path from 'node:path';
 import { configDefaults, defineConfig, type TestProjectConfiguration } from 'vitest/config';
 
 /**
- * The per-area coverage shards: `npm run coverage:domain` (and components, storage, hooks, engine) run
- * one area's test files with coverage scoped to that area, so a five-minute shell gets an answer
+ * The per-area coverage shards: `npm run coverage:domain` (and components, storage, hooks, engine,
+ * native) run one area's test files with coverage scoped to that area, so a five-minute shell gets an answer
  * instead of a timeout. The floors stay in `thresholds` below, and only the whole suite can judge
  * them: every other area's tests cover this area too, so a slice measures genuinely less (2026-12-01 —
  * engine reads 38.23% statements alone against 76.46% in the aggregate, storage 69.94% against
@@ -21,7 +21,15 @@ import { configDefaults, defineConfig, type TestProjectConfiguration } from 'vit
  * the gate, and a shard writes its report under `coverage/shards/<area>/` rather than over the
  * whole-suite `coverage/coverage-summary.json`.
  */
-const COVERAGE_AREAS = ['domain', 'components', 'storage', 'hooks', 'engine', 'scripts'] as const;
+const COVERAGE_AREAS = [
+  'domain',
+  'components',
+  'storage',
+  'hooks',
+  'engine',
+  'native',
+  'scripts',
+] as const;
 
 // A typo in the area name must fail loudly: an include that matches nothing has nothing to measure and
 // would otherwise report a green shard that ran no file at all.

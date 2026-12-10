@@ -63,7 +63,7 @@ lockfile is stale or a dependency change is intentional.
 | 9b | Site identity | `npm run verify:site-identity -- --base="/<repo-name>/"` — run on step 9's subpath build, before the root rebuild; fails when the canonical link, the `robots.txt` sitemap URL, the `sitemap.xml` `<loc>` or the `404.html` redirect (meta refresh, script redirect or fallback link) disagrees with `--base`. `deploy-pages.yml` runs the same gate under Bun: `bun scripts/verify-site-identity.ts --base="…"` |
 
 Per-area coverage shards, for a runner that cannot finish the aggregate inside one shell:
-`npm run coverage:domain|components|storage|hooks|engine` each run one area's tests, cover only that
+`npm run coverage:domain|components|storage|hooks|engine|native` each run one area's tests, cover only that
 area's `*.{ts,tsx}` into `coverage/shards/<area>/`, and enforce no floor — a slice measures less than
 the whole suite (engine 38.23% st alone vs 76.46% aggregate), so `verify:coverage` stays the only
 coverage gate. Measured on Node 24.22.1: domain 31s, components 118s, hooks 39s, storage 54s, engine 3s;
