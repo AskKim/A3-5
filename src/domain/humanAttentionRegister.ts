@@ -20,6 +20,8 @@
  *     agent can perform (tokens, keys, GitHub settings and rulesets, tag immutability, Dependabot,
  *     private vulnerability reporting, release dispatch, release-branch promote, Android signing and
  *     search-engine secrets, owner-created repos). Bypassing it can fail a build or cause a lockout.
+ *     A missing token, key or secret is also `hard` when an agent is waiting on it to finish work
+ *     the owner already confirmed: the wait itself stops that confirmed task, so it is not `soft`.
  *   - `soft` — a decision, preference, device proof, human test, privacy sweep or deferred review.
  *     It matters, but work can continue around it and nothing breaks.
  *
@@ -91,7 +93,7 @@ export interface HumanRegisterSection {
  * Day the register was last reconciled with the repo, shown to the reader as a stamp. Nothing gates
  * on it — the evidence anchors, not a calendar, are what keep the page honest.
  */
-export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-09';
+export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-10';
 
 export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.freeze([
   {
@@ -144,19 +146,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
-        id: 'release-rollback-anchors',
-        title: 'Confirm the rollback anchors',
-        summary:
-          'The last good site commit, the last shipped APK versionCode and the last tag are the way back. If one was guessed, the way back is not real. Absorbs HUM-12.',
-        action:
-          'Read `prompts/preflight/uni/run/release-recovery.md` and confirm its anchors are still the versions you would return to.',
-        doneWhen: 'Every anchor names a real, current version and none is a placeholder.',
-        tier: 'hard',
-        evidence: [
-          { path: 'prompts/preflight/uni/run/release-recovery.md', contains: 'ROLLBACK-READY' },
-        ],
-      },
-      {
         id: 'release-recovery-accepted',
         title: 'Accept the recovery route',
         summary:
@@ -196,7 +185,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         id: 'release-branch',
         title: 'Decide whether the live site moves',
         summary:
-          'The live site is served from the release branch, which is deliberately behind. Nothing on the development branch is live until you promote it.',
+          'The live PWA is the GitHub Pages build of the `release` branch in `AskKim/Pedigree`, and that branch is deliberately kept behind. Nothing you land on the development branch is live until you promote it there and publish.',
         action:
           'When you want the site to serve this version, follow the promote-the-release-branch procedure. Never port individual fixes into the live branch.',
         doneWhen: 'The live URL serves the version you meant, or you have decided it should not yet.',
@@ -355,17 +344,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
       'Small reads and clicks in GitHub and the repo — each one is a sentence in the owner guide. The security settings are hard: losing them can move or delete a branch or a tag.',
     items: [
       {
-        id: 'settings-a3-5-security-toggles',
-        title: 'Turn on private vulnerability reporting for the development repo',
-        summary:
-          'AskKim/Pedigree accepts private reports; AskKim/A3-5, where every agent commit lands, answers that reporting is disabled. The same page holds two supply-chain toggles.',
-        action:
-          'AskKim/A3-5 → Settings → Security and quality → Advanced security → enable Private vulnerability reporting. Then decide SHA pinning: `sha_pinning_required` is false and `allowed_actions` is `all` in both repos, so a mutable action tag can run.',
-        doneWhen: 'A signed-out visitor can start a private report on A3-5, and the pinning decision is recorded rather than left at its default.',
-        tier: 'hard',
-        evidence: [{ path: 'docs/THREAT_MODEL.md', contains: 'private vulnerability reporting is off on A3-5' }],
-      },
-      {
         id: 'settings-about-and-branches',
         title: 'Tidy the home repository’s public face',
         summary:
@@ -402,12 +380,14 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         id: 'settings-rotate-leaked-key',
         title: 'Rotate the leaked Google API key in the home repository',
         summary:
-          'Secret scanning has an open alert in AskKim/Pedigree for a Google API key committed in `firebase-applet-config.json` and copied into an export bundle. It is marked publicly leaked, and GitHub cannot tell whether the key was ever revoked.',
+          'Secret scanning has an open alert in AskKim/Pedigree for a Google API key committed in `firebase-applet-config.json` and copied into an export bundle. It is marked publicly leaked, and GitHub cannot tell whether the key was ever revoked. On 2026-12-10 the owner marked the Google Cloud project for deletion, so the credentials page is no longer reachable; the row now waits on that deletion and a 30-day recheck on 2027-01-09.',
         action:
-          'In Google Cloud, delete or rotate that API key; then open Security → Secret scanning → the alert and resolve it as revoked. Check the old key is refused by a call before calling it revoked.',
-        doneWhen: 'The key is dead in Google Cloud and the alert reads resolved, with the resolution comment naming the rotation date.',
+          'On 2027-01-09, call the old key against Firebase Auth and Gemini. If both answer `400 API_KEY_INVALID`, open Security → Secret scanning → the alert and resolve it as revoked, naming the date. If either still answers, delete the key in Google Cloud first.',
+        doneWhen: 'Both endpoints refuse the old key and the alert reads resolved, with the resolution comment naming the date.',
         tier: 'hard',
-        evidence: [{ path: 'docs/THREAT_MODEL.md', contains: 'Pedigree secret-scanning alert 1' }],
+        note:
+          'Deferred on 2026-12-10: the Google Cloud project is marked for deletion and the owner cannot open its credentials page. Recheck 2027-01-09; the alert stays open until then.',
+        evidence: [{ path: 'docs/THREAT_MODEL.md', contains: 'deferred to a 30-day recheck' }],
       },
       {
         id: 'settings-pedigree-advisories',

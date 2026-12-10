@@ -1,8 +1,9 @@
 # SPDX-FileCopyrightText: 2024-2026 AskKim
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# PART 1 — FOR HUMANS: Checks live site uptime, doc links, Pages branch settings, action pinning,
-#   and outdated packages, then writes one weekly digest issue (only when findings exist).
+# PART 1 — FOR HUMANS: Checks live site uptime, doc links, Pages branch settings, and outdated
+#   packages, then writes one weekly digest issue (only when findings exist). Local dev URLs are not
+#   treated as dead references, and actions are not pinned to commit SHAs (see the decision ledger).
 # PART 2 — FOR AI / DEVELOPERS: Reusable repo health digest (`execFileSync`, `RUNNER_TEMP`).
 #   Configure URLs, docs globs, and `expected-pages-branch` via caller inputs.
 
@@ -39,10 +40,6 @@ on:
         description: Label applied to the digest issue
         type: string
         default: "repo-health"
-      report-action-pinning:
-        description: Report `uses:` entries pinned to a moving tag instead of a commit SHA
-        type: boolean
-        default: true
 
 permissions:
   contents: read
@@ -62,6 +59,12 @@ jobs:
           node-version-file: ${{ inputs.node-version-file }}
           cache: "npm"
 
+      - name: Install dependencies
+        shell: bash
+        # `npm outdated` needs the installed tree: without it every dependency is
+        # reported as MISSING and counted as outdated. The lockfile is the contract.
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
       - name: Collect Findings
         shell: bash
         env:
@@ -72,7 +75,6 @@ jobs:
           LINK_TIMEOUT: ${{ inputs.link-timeout-seconds }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          REPORT_PINS: ${{ inputs.report-action-pinning }}
         run: |
           set -euo pipefail
           node -e '
@@ -158,9 +160,8 @@ jobs:
                     if (!found) note("internal link", `${file} → ${ref}`);
                   }
                 }
-              } else {
-                findings.push("- (note) internal links skipped: no `dist/` in the workspace");
               }
+              // No `dist/` is normal for this digest: it never builds, so there is nothing to report.
 
               // 3. External references in docs.
               const files = [];
@@ -171,9 +172,20 @@ jobs:
                 else if (/\.(md|markdown)$/i.test(p)) files.push(p);
               };
               process.env.DOCS_GLOBS.split(",").map((s) => s.trim()).filter(Boolean).forEach(collect);
+              // URLs that are never dead references: local dev servers, the Android
+              // WebViewAssetLoader virtual origin, and the Ubuntu mirrors that answer 403 to bots.
+              const IGNORED_URL = /^(?:https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|host\.docker\.internal)(?::\d+)?(?:[/?#]|$)|https:\/\/appassets\.androidplatform\.net(?::\d+)?(?:[/?#]|$)|http:\/\/archive\.ubuntu\.com\/ubuntu(?:[/?#]|$))/i;
+              // A URL shown inside inline code or a fenced block is a sample, not a live link, so
+              // those spans are stripped before extraction; that also stops a template string or a
+              // code snippet from producing a partial URL.
+              const stripCode = (text) =>
+                text.replace(/```[\s\S]*?```/g, " ").replace(/`[^`\n]*`/g, " ");
               const external = new Set();
               for (const file of files) {
-                for (const m of fs.readFileSync(file, "utf8").matchAll(/https?:\/\/[A-Za-z0-9\-._~:/?#@!$&*+,;=%]+/g)) external.add(m[0].replace(/[.,;]+$/, ""));
+                for (const m of stripCode(fs.readFileSync(file, "utf8")).matchAll(/https?:\/\/[A-Za-z0-9\-._~:/?#@!$&*+,;=%]+/g)) {
+                  const url = m[0].replace(/[.,;]+$/, "");
+                  if (!IGNORED_URL.test(url)) external.add(url);
+                }
               }
               const budget = Number(process.env.MAX_LINK_CHECKS) || 0;
               const checked = [...external].slice(0, budget);
@@ -184,50 +196,70 @@ jobs:
               }
               console.log(`Checked ${checked.length} of ${external.size} external URL(s); ${dead} dead.`);
 
-              // 4. Pages source drift.
-              if (!pagesData) {
-                findings.push("- (note) Pages source: no GitHub Pages site configured on this repository (or token cannot read settings)");
-              } else if (pagesData.build_type === "workflow") {
+              // 4. Pages source drift. A repository with no Pages site earns no line at all: a dev
+              // copy that never publishes has nothing to drift from.
+              if (pagesData && pagesData.build_type === "workflow") {
                 findings.push(`- (note) Pages source: GitHub Actions workflow (${pagesData.html_url || "configured"})`);
-              } else if (process.env.EXPECTED_PAGES_BRANCH === "workflow") {
+              } else if (pagesData && process.env.EXPECTED_PAGES_BRANCH === "workflow") {
                 note("Pages source", `build_type is \`${pagesData.build_type || "legacy"}\`, expected \`workflow\``);
-              } else {
+              } else if (pagesData) {
                 const branch = pagesData.source && pagesData.source.branch;
                 if (branch && branch !== process.env.EXPECTED_PAGES_BRANCH) {
                   note("Pages source", `serving \`${branch}\`, expected \`${process.env.EXPECTED_PAGES_BRANCH}\``);
                 }
               }
 
-              // 5. Action pinning.
-              const wfDir = ".github/workflows";
-              if (process.env.REPORT_PINS === "true" && fs.existsSync(wfDir)) {
-                const pins = [];
-                let total = 0;
-                for (const name of fs.readdirSync(wfDir).filter((n) => /\.ya?ml$/.test(n))) {
-                  const text = fs.readFileSync(path.join(wfDir, name), "utf8");
-                  for (const m of text.matchAll(/uses:\s*([^\s#]+)/g)) {
-                    const ref = m[1];
-                    if (ref.startsWith("./") || ref.startsWith("docker://")) continue;
-                    total += 1;
-                    const pin = ref.split("@")[1] || "";
-                    if (!/^[0-9a-f]{40}$/.test(pin)) pins.push(ref.replace(/^actions\//, ""));
-                  }
-                }
-                if (pins.length) {
-                  const sample = pins.slice(0, 6).join(", ");
-                  const more = pins.length > 6 ? `, +${pins.length - 6} more` : "";
-                  findings.push(`- **action pinning:** ${pins.length} of ${total} \`uses:\` entries pin a moving tag rather than a SHA — ${sample}${more}`);
-                }
-              }
+              // 5. Dependency digest. There is no action-pinning check: the decision ledger records
+              // that every `uses:` entry keeps a moving major tag, so an unpinned action is expected
+              // and not a finding.
 
-              // 6. Dependency digest.
+              // Compare installed versions only: a row without `current` is MISSING,
+              // which means the install did not run, not that the package is old.
+              // `.github/repo-health.json` lists a major bump that is a known deferral
+              // (for example @types/node while `.nvmrc` holds Node 22). The entry applies
+              // only while the newest major is above the runtime major, so it expires on
+              // its own instead of hiding the package forever.
+              let runtimeMajor = "";
+              try { runtimeMajor = fs.readFileSync(".nvmrc", "utf8").trim().replace(/^v/, "").split(".")[0]; } catch { runtimeMajor = ""; }
+              let deferrals = {};
+              let deferralConfigNote = "";
+              try {
+                if (fs.existsSync(".github/repo-health.json")) {
+                  deferrals = JSON.parse(fs.readFileSync(".github/repo-health.json", "utf8")).deferredMajor || {};
+                }
+              } catch { deferralConfigNote = "- (note) `.github/repo-health.json` is not valid JSON — major bumps are reported as findings"; }
               const outdated = safeFile("npm", ["outdated", "--json", "--long"]);
               try {
                 const parsed = JSON.parse(outdated || "{}");
-                const names = Object.keys(parsed);
-                if (names.length) {
-                  findings.push(`- **dependencies:** ${names.length} outdated — ${names.slice(0, 10).join(", ")}${names.length > 10 ? ", …" : ""}`);
+                const rows = Object.entries(parsed).filter(([, r]) => r && r.current);
+                const skipped = Object.keys(parsed).length - rows.length;
+                const inRange = [];
+                const major = [];
+                const deferred = [];
+                const usedDeferral = new Set();
+                for (const [name, r] of rows) {
+                  const line = `${name} ${r.current}→${r.latest}`;
+                  const latestMajor = String(r.latest).split(".")[0];
+                  if (latestMajor === String(r.current).split(".")[0]) { inRange.push(line); continue; }
+                  if (deferrals[name] && runtimeMajor && Number(latestMajor) > Number(runtimeMajor)) {
+                    usedDeferral.add(name);
+                    deferred.push(`${line} (${deferrals[name]})`);
+                    continue;
+                  }
+                  major.push(line);
                 }
+                const sample = (list) => `${list.slice(0, 10).join(", ")}${list.length > 10 ? ", …" : ""}`;
+                if (inRange.length) findings.push(`- **dependencies (patch/minor):** ${inRange.length} — ${sample(inRange)}`);
+                if (major.length) findings.push(`- **dependencies (major):** ${major.length} — ${sample(major)} (isolated testing before any bump)`);
+                if (deferred.length) findings.push(`- (deferred) major bump held back: ${deferred.join("; ")}`);
+                if (deferralConfigNote) findings.push(deferralConfigNote);
+                if (Object.keys(deferrals).length && !runtimeMajor) findings.push("- (note) deferrals not applied: `.nvmrc` does not name a major");
+                const present = new Set(rows.map(([name]) => name));
+                for (const name of Object.keys(deferrals)) {
+                  if (present.has(name) && !usedDeferral.has(name)) findings.push(`- (note) deferral for ${name} no longer applies — remove it from .github/repo-health.json`);
+                }
+                if (!rows.length) findings.push("- (note) dependency check skipped: no installed versions found (the install step did not run)");
+                else if (skipped) findings.push(`- (note) dependency check ignored ${skipped} package(s) with no installed version`);
               } catch { findings.push("- **dependencies:** `npm outdated` did not return JSON"); }
 
               const body = [

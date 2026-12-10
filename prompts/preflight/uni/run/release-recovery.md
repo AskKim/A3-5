@@ -45,7 +45,7 @@ For each route, write the exact sequence and who can run it. A route with no seq
 
 ## 5. Owner Actions (Listed, Never Performed)
 
-Write these into the report and reference the rows already open in `src/domain/humanAttentionRegister.ts`: `release-rollback-anchors` (HUM-12: last good site commit, last shipped APK and last tag) and `release-recovery-accepted` (HUM-13: unpublish/revert path, next patch number, signing certificate). Do not sign them on the owner's behalf — the rows are hand-authored and gated, and `release-plan` only points at them.
+Write these into the report and reference the row already open in `src/domain/humanAttentionRegister.ts`: `release-recovery-accepted` (HUM-13: unpublish/revert path, next patch number, signing certificate). HUM-12 (are the anchors real) was closed on 2026-12-10 because the anchors it asked about were measured and found real. Do not sign them on the owner's behalf — the rows are hand-authored and gated, and `release-plan` only points at them.
 
 ## 6. Report And Exit Contract
 
@@ -57,7 +57,7 @@ ANCHORS: site=<sha|UNVERIFIED> version=<appVersion> schema=<n> apk=<versionCode>
 ROUTES: site=<sequence|none> tag=<forward-only: next=vX.Y.Z+n> apk=<versionCode+1>
 HOTFIX: <branch> @ <base sha> | <files> | verify first
 ROLLBACK-READY: <yes|no>
-OWNER: HUM-12, HUM-13
+OWNER: HUM-13
 ```
 
 - The report carries the required headings, each present even when empty: `## Verdict` (`PASS`, or `FLAG (flagged=<n> unresolved=<n>)` when a route is `no` or an anchor is `UNVERIFIED`; this step scores nothing), `## Inventory` (the block above), `## Unresolved` (one row per anchor or route that is `UNVERIFIED` or `no`, with the owner action; `None.` when everything is measured and ready), `## Files Changed` (the report itself, matching `touched_files`), and a closing `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>` line repeating the `--severity` counts. A `ROLLBACK-READY: no` is at least HIGH, never zero.

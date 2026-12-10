@@ -94,8 +94,8 @@
     "verify:merge-integrity": "tsx scripts/verify-merge-integrity.ts"
   },
   "dependencies": {
-    "fflate": "^0.8.3",
-    "lucide-react": "^1.83.0",
+    "fflate": "^0.8.4",
+    "lucide-react": "^1.89.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sql.js": "^1.17.0",
@@ -115,12 +115,12 @@
     "@vitest/coverage-v8": "^5.1.2",
     "fake-indexeddb": "^6.2.8",
     "jsdom": "^31.0.1",
-    "oxlint": "^1.96.0",
+    "oxlint": "^1.97.0",
     "playwright": "^1.65.1",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2",
-    "vite": "^8.4.0",
+    "vite": "^8.4.2",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.0"
   },

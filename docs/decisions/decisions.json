@@ -1018,6 +1018,25 @@
       "level": "rule",
       "status": "active",
       "where": "docs/WORKFLOW_DEPLOYMENT.md"
+    },
+    {
+      "id": "2026-12-09-action-pinning-third-party-only",
+      "decidedOn": "2026-12-09",
+      "decision": "Repo-owned steps (`./...`) and trusted first-party actions (`actions/*`, `github/*`, `oven-sh/*`, `AskKim/*`) keep moving major version tags on purpose; the weekly health digest checks a full 40-character commit SHA only for third-party `uses:` entries.",
+      "why": "A shared workflow has to run unchanged on several coding-agent platforms whose action versions differ, so pinning the trusted families to one commit SHA would break the others; an outside action is still the one place an unseen tag can change what runs.",
+      "level": "rule",
+      "status": "superseded",
+      "supersededBy": "2026-12-09-no-action-sha-pinning",
+      "where": ".github/workflows/reusable-repo-health.yml"
+    },
+    {
+      "id": "2026-12-09-no-action-sha-pinning",
+      "decidedOn": "2026-12-09",
+      "decision": "No action is pinned to a 40-character commit SHA: every `uses:` entry keeps a moving major version tag, and the weekly health digest no longer reports unpinned actions.",
+      "why": "One shared workflow runs on several coding-agent platforms at once, and a SHA pin freezes one action version the other platforms cannot follow; checking only third-party actions still produced a weekly warning about a setup the owner accepts, so the check itself is retired.",
+      "level": "rule",
+      "status": "active",
+      "where": ".github/workflows/reusable-repo-health.yml"
     }
   ]
 }

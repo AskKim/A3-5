@@ -6,11 +6,7 @@ mirrored into the URL as `?route=` and as a real path for the prerendered pages.
 
 ### PART 1 — FOR HUMANS
 
-**What you see.** The app opens on a landing page that lists every species you keep, with the counts
-and the things that need attention. From there each species has a hub (pregnancies, today's chores,
-feed, cages, shows) and a row of screens: Herd, Breeding Lab, Pedigree Explorer, Bench, Feed,
-Economics, CRM, Reports, Memo, Journal, Judge's Notebook, Import/Export, Settings. Admin tools
-(Prompts, Suggestions, Module Reference) sit behind one module switch.
+**What you see.** The app opens on a 10-second plain-English welcome (`GettingStartedScreen`) with **"Set Up My Barn"** and a one-tap **"Just Exploring? Open with Sample Rabbits"** shortcut, or on a landing page listing every species you keep. Core herd, breeding/kindling, tasks/calendar, pedigrees, import/export, backups and recovery stay always on; advanced tools (Show/Judge, Money/Mileage, CRM, Feed/Processing/Wool, Youth Books) stay opt-in. Planned **Barn Quick-Entry** targets gloved-hand use (Log Breeding, Record Kindling & Kit Count, Log Weight, Foster Kits) using large tap targets and steppers.
 
 **How it behaves on a phone.** Screens are built for a narrow window first: large touch targets, a
 bottom-safe layout that respects the notch and the home indicator, forms that shrink above the
@@ -159,3 +155,10 @@ circuit-broken so the app does not reload forever.
 `@app/ports` port — `verify:layers` and the empty `ui-storage-coupling-budget.json` enforce it); no
 domain maths inline (a calculation belongs in `@domain/*` with a test); no boot-file edits (SHA-256
 lock); no new eager import into the shell.
+
+**Barn UX & recovery guardrails (`BARN_UX_SPEC.md`, `BACKUP_RECOVERY_SPEC.md`).**
+- `GettingStartedScreen` leads with a brief plain-English value summary, one-tap sample-rabbits explore shortcut, and clear device-transfer import path.
+- Never hide core herd/breeding/tasks/pedigree, import/export, backups, `WipedStorageRecoveryModal`, or stability controls behind optional module toggles.
+- `WipedStorageRecoveryModal` stays free of storage jargon (`IndexedDB`/`OPFS`) in user-facing copy and links directly to Settings self-rescue tools if automatic recovery fails.
+- `PrintPreviewModal` (`Print / HTML`) never blocks printing for incomplete records (missing ARBA #, weight, ancestors); surface gentle links back to the animal editor.
+- Quick-Entry animal lookup reuses the existing animal-display preference (`full name` / `short name` / `ear number`).
