@@ -48,6 +48,9 @@ env:
   MAX_FILES: "1000"
   KEEP_RULE_PROMPT: prompts/master_system_prompt.md
   STRIP_DIRS: ".cursor .githooks .github .roo android-wrapper apple-wrapper artifacts desktop-wrapper docs export fastlane import ios-wrapper old scripts sites upload"
+  # vite.config.ts imports these from scripts/, so the build cannot run without them. They are
+  # copied out before scripts/ is stripped and put back after, which keeps the tree lean.
+  KEEP_SCRIPTS_FILES: "buildIdentity.ts,prerender.ts,siteIdentity.ts,vite-plugin-csp.ts,vite-plugin-omit-hidden-screens.ts,vite-plugin-omit-hidden-payloads.ts,hidden-omission-plan.ts"
 
 permissions:
   contents: read
@@ -141,8 +144,23 @@ jobs:
         run: |
           set -euo pipefail
 
+          # The build config imports these files from scripts/, so they survive the strip below.
+          KEEP_DIR="${RUNNER_TEMP}/keep-scripts"
+          rm -rf "$KEEP_DIR"
+          mkdir -p "$KEEP_DIR"
+          for name in ${KEEP_SCRIPTS_FILES//,/ }; do
+            if [ ! -f "scripts/$name" ]; then
+              echo "::error::scripts/$name is missing; vite.config.ts imports it."
+              exit 1
+            fi
+            cp "scripts/$name" "$KEEP_DIR/$name"
+          done
+
           read -r -a strip_list <<< "$STRIP_DIRS"
           rm -rf "${strip_list[@]}"
+
+          mkdir -p scripts
+          cp -R "$KEEP_DIR"/. scripts/
 
           if [ "$INCLUDE_RULES" = "true" ]; then
             find prompts -mindepth 1 ! -path "$KEEP_RULE_PROMPT" -delete 2>/dev/null || true

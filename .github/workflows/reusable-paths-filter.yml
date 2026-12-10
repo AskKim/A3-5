@@ -13,7 +13,10 @@ on:
     inputs:
       web-paths:
         type: string
-        default: "src/**,public/**,index.html,package*.json,vite.config.*"
+        # `scripts/**` and `prompts/**` are build inputs: vite.config.ts imports scripts/, and every
+        # prompts/*.md is compiled into the bundle and the emitted manifest. `tsconfig*.json`,
+        # `vitest.config.ts` and `.nvmrc` decide how it compiles and which Node runs it.
+        default: "src/**,public/**,index.html,package*.json,vite.config.*,tsconfig*.json,vitest.config.*,.nvmrc,scripts/**,prompts/**"
       android-paths:
         type: string
         default: "android-wrapper/**"
