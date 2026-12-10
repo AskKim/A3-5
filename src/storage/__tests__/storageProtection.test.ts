@@ -547,6 +547,46 @@ describe('rolling snapshot backups', () => {
       Object.defineProperty(globalThis, 'indexedDB', { configurable: true, value: originalIdb });
     }
   });
+
+  it('gives up on a rolling store that never answers and reports no backups', async () => {
+    vi.useFakeTimers();
+    const originalIdb = globalThis.indexedDB;
+    Object.defineProperty(globalThis, 'indexedDB', {
+      configurable: true,
+      value: { open: () => ({}) },
+    });
+    try {
+      const pending = listRollingSnapshotBackups();
+      const guard = expect(pending).resolves.toEqual([]);
+      await vi.advanceTimersByTimeAsync(7001);
+      await guard;
+    } finally {
+      vi.useRealTimers();
+      Object.defineProperty(globalThis, 'indexedDB', { configurable: true, value: originalIdb });
+    }
+  });
+
+  it('answers no backups when the rolling store reports an open error', async () => {
+    const originalIdb = globalThis.indexedDB;
+    let request: { onerror?: () => void } = {};
+    Object.defineProperty(globalThis, 'indexedDB', {
+      configurable: true,
+      value: {
+        open: () => {
+          request = {};
+          return request;
+        },
+      },
+    });
+    try {
+      const pending = listRollingSnapshotBackups();
+      // The reader attaches its handlers synchronously inside the open request's executor.
+      request.onerror?.();
+      await expect(pending).resolves.toEqual([]);
+    } finally {
+      Object.defineProperty(globalThis, 'indexedDB', { configurable: true, value: originalIdb });
+    }
+  });
 });
 
 describe('verifyStorageQuotaForDiagnosticAction', () => {
