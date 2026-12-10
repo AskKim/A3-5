@@ -1,5 +1,5 @@
 target_release: v0.1.0-alpha.4
-claimed_by: cc2631f
+claimed_by: c473627
 goal: Split the show world into the three things it actually is — the judge's own working tools, the exhibitor's show records and legs, and a calendar that shows and tasks both land on — so each can be switched off on its own, an animal profile still shows the shows and legs that belong to it, and imported ancestors' static leg counts keep working.
 status:
   - [DONE] tasks-module | The owner chose on 2026-12-07 to make tasks their own module rather than a view-only record: `tasks` is a content id with the Tasks route (`src/components/TasksScreen.tsx`) as its screen, the hub task block and launcher are its surfaces, and task records stay in the store. Done when `npm run verify:hidden-omission` shows the screen leave the build with the id flipped and `npx vitest run src/components/__tests__/tasksScreen.render.test.tsx` passes.
