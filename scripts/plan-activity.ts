@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: When did a handoff file last change? That date is the only evidence that a
+ * PART 1 — FOR HUMANS: When did a work-order file last change? That date is the only evidence that a
  * plan is being worked on without anybody claiming it — the gap that let a chat tick rows for an
  * hour while `plans:claim list` called the plan free.
  * PART 2 — FOR AI / DEVELOPERS:

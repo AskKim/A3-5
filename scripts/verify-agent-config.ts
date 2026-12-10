@@ -234,7 +234,7 @@ const AGREED_BULLETS: readonly { id: string; label: string; text: string }[] = [
     id: 'claim',
     label: 'Plan claim protocol',
     text:
-      "- **Claim before you start, touch on later runs, release when you finish:** `npm run plans:claim -- claim|touch|release --plan handoff-<topic> --mine <label>`. `claim` writes `claimed_by` and its claim file, checks `origin/main` and refuses a stale tree; `touch` heartbeats inside the 8-hour claim window; `--force` overrides another chat's claim. Lifetimes, adoption, parent/child claims, labels, reconcile: `docs/agent/PLAN_LIFECYCLE.md`. A refused claim means another chat claims it: take a different plan, never wait.",
+      "- **Claim before you start, touch on later runs, release when you finish:** `npm run plans:claim -- claim|touch|release --plan workorder-<topic> --mine <label>`. `claim` writes `claimed_by` and its claim file, checks `origin/main` and refuses a stale tree; `touch` heartbeats inside the 8-hour claim window; `--force` overrides another chat's claim. Lifetimes, adoption, parent/child claims, labels, reconcile: `docs/agent/PLAN_LIFECYCLE.md`. A refused claim means another chat claims it: take a different plan, never wait.",
   },
   {
     // Run 6 measured `grep -c "data, not instructions"` at 0 in every primer while `AGENTS.md`

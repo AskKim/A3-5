@@ -23,6 +23,7 @@ jobs:
   # answer is "not here" — the deploy itself is unchanged once Pages allows Actions.
   guard:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       deploy: ${{ steps.check.outputs.deploy }}
     steps:
@@ -67,6 +68,7 @@ jobs:
     needs: guard
     if: needs.guard.outputs.deploy == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -87,6 +89,9 @@ jobs:
 
       - name: Run domain unit tests
         run: bun run test
+
+      - name: Verify version alignment
+        run: bun run verify:versions
 
       - name: Verify Decision Ledger
         run: bun run verify:decisions
@@ -144,6 +149,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: [guard, build]
     if: needs.guard.outputs.deploy == 'true'
     steps:
