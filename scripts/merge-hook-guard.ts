@@ -13,7 +13,16 @@
  * banner text are ignored, because the hook's `stale()` block echoes exactly the commands it is
  * supposed to run and a naive substring search would stay green after the real call was removed.
  */
-export const REQUIRED_MERGE_HOOK_COMMANDS = ['knowledge:write', 'regen:agent-config'] as const;
+/**
+ * `rules:load` is required for the same reason: a merge that changes a binding rule file leaves every
+ * session's receipt stale, so `verify:agent-config` failed on unrelated work until someone reloaded by
+ * hand. The hook reloads it, and losing that call would restore the failure in silence.
+ */
+export const REQUIRED_MERGE_HOOK_COMMANDS = [
+  'knowledge:write',
+  'regen:agent-config',
+  'rules:load',
+] as const;
 
 const INVOCATION_LINE = /^(?:must|npm|npx|node|sh)\b/;
 

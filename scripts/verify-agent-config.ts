@@ -38,9 +38,11 @@
  *      `docs/agent/CORE_DIGEST.md` over its 2,500 B budget or within `DIGEST_HEADROOM_BYTES` of it;
  *   4e. a generated primer (`npm run regen:agent-config`) that is stale or hand-edited, or a core
  *      digest that no longer carries every invariant, agreed bullet and the startup-check sentence;
- *   4f. `scripts/post-git-merge.sh` no longer invoking `npm run knowledge:write` or
- *      `npm run regen:agent-config` — the hook is what rebuilds the ledgers and the reading map's
- *      byte figures after `main` moves, so losing a call lands them stale in silence;
+ *   4f. `scripts/post-git-merge.sh` no longer invoking `npm run knowledge:write`,
+ *      `npm run regen:agent-config` or `npm run rules:load` — the hook is what rebuilds the ledgers
+ *      and the reading map's byte figures after `main` moves, and what refreshes the session rules
+ *      receipt when a merge changes a binding rule file; losing a call restores those failures in
+ *      silence;
  *   5. `metadata.json` claiming a server-side capability while `package.json` has no server;
  *   6. the three binding documents losing the pointer that makes each of them load the others, or a
  *      rules receipt whose digests no longer match the files (`npm run rules:load`);
@@ -1039,7 +1041,7 @@ if (mergeHookText === undefined) {
 } else {
   for (const command of missingMergeHookCommands(mergeHookText)) {
     problems.push(
-      `${MERGE_HOOK} no longer runs \`${command}\` — the merge hook is what rebuilds KNOWLEDGE_BASE.md and the reading map's figures after \`main\` moves, so they would land stale`
+      `${MERGE_HOOK} no longer runs \`${command}\` — the merge hook is what rebuilds KNOWLEDGE_BASE.md, the reading map's figures and the rules receipt after \`main\` moves, so they would land stale`
     );
   }
 }
