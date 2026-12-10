@@ -88,7 +88,7 @@ Row-level detail lives in the plan file, never here: a plan file wins over a row
 | `handoff-v4-package-shell-and-gate-split` | 6 | V4 package shell, exports map, standalone Vitest config, split architecture tests and 13 repointed gate scripts | free |
 | `handoff-v4-engine-extraction` | 7 (1 `[DONE]`) | V4 prep sets 1–5, extraction of the framework repo and starter template, post-extraction polish; post-`0.1.0-alpha.3` only | free, release- and owner-gated |
 | `handoff-v4-boot-lock-shims-and-cutover` | 4 (2 `[OWNER]`) | Boot-lock shim parity, standalone `engine` repo, atomic submodule cutover and `starter` scaffold; C2 and C5 are `[OWNER]` rows owned by register row `settings-owner-created-repos` | free, owner gate on C2/C5 |
-| `handoff-coverage-post-split` | 8 | Raise the post-split remainder's coverage (components 83.5/75.4/77.1 and hooks 87.6/72.7/80.2 are the thin layers) through six framed child handoffs, green baseline first; measured 2026-12-10, baseline page `docs/agent/COVERAGE_POST_SPLIT_BASELINE.md` | free |
+| `handoff-coverage-post-split` | 8 | Raise the post-split remainder's coverage (components 83.5/75.4/77.1 and hooks 87.6/72.7/80.2 are the thin layers) through seven framed child handoffs, green baseline first; re-audited and re-measured 2026-12-10 against the tree, per-file target tables in the plan, baseline page `docs/agent/COVERAGE_POST_SPLIT_BASELINE.md` | free |
 | `plan-show-legs-calendar-split` | 6 (3 `[DONE]`) | Split the show world into judge tools, exhibitor show and leg records, and a calendar that both land on | quiet claim `cc2631f`, scored free |
 
 Two rules decide where a row belongs. Owner-only work is never a `[TODO]`: it is
