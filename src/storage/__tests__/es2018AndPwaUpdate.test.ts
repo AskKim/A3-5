@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   ensureEs2018Globals,
+  isFileReaderSupported,
   readBlobAsArrayBuffer,
   readBlobAsText,
 } from '../../utils/es2018Shims';
@@ -482,6 +483,47 @@ describe('deviceCapabilityDetector — browser feature signal probing', () => {
       Object.defineProperty(globalThis, 'WebAssembly', { value: originalWasm, configurable: true });
       Object.defineProperty(globalThis, 'Worker', { value: originalWorker, configurable: true });
     }
+  });
+
+  it('installs the object helpers and a microtask shim on a host that lacks them', async () => {
+    const fakeObject: Record<string, unknown> = {};
+    const host: Record<string, unknown> = { Object: fakeObject };
+
+    ensureEs2018Globals(host);
+
+    const fromEntries = fakeObject.fromEntries as (
+      entries: Iterable<readonly [PropertyKey, unknown]>
+    ) => Record<string, unknown>;
+    const hasOwn = fakeObject.hasOwn as (obj: unknown, prop: unknown) => boolean;
+    const queueMicrotaskShim = host.queueMicrotask as (cb: unknown) => void;
+
+    expect(fromEntries([['a', 1], ['b', 2]])).toEqual({ a: 1, b: 2 });
+    expect(hasOwn({ x: 1 }, 'x')).toBe(true);
+    expect(hasOwn({ x: 1 }, 'y')).toBe(false);
+    expect(() => hasOwn(null, 'x')).toThrow(TypeError);
+
+    const ran = vi.fn();
+    queueMicrotaskShim(ran);
+    await Promise.resolve();
+    expect(ran).toHaveBeenCalledTimes(1);
+    expect(() => queueMicrotaskShim('not a function')).toThrow(TypeError);
+  });
+
+  it('falls back when a blob claims a native reader that refuses', async () => {
+    const blob = new Blob(['hello']);
+    Object.defineProperty(blob, 'text', {
+      value: () => Promise.reject(new Error('blocked')),
+      configurable: true,
+    });
+    Object.defineProperty(blob, 'arrayBuffer', {
+      value: () => Promise.reject(new Error('blocked')),
+      configurable: true,
+    });
+
+    // No FileReader in this runtime, so both readers land on the Response fallback.
+    expect(isFileReaderSupported()).toBe(false);
+    await expect(readBlobAsText(blob)).resolves.toBe('hello');
+    await expect(readBlobAsArrayBuffer(blob)).resolves.toBeInstanceOf(ArrayBuffer);
   });
 });
 
