@@ -64,7 +64,7 @@ jobs:
     uses: ./.github/workflows/reusable-pwa-audit.yml
     with:
       artifact-name: web-dist-trial
-      # 2,900 KB = measured 2,630 KB gzip total + 10% headroom; advisory until threshold stabilizes.
+      # 2,900 KB = measured 2,334 KB gzip total + about 24% headroom; advisory until threshold stabilizes.
       max-gzip-kb: 2900
       fail-on-exceed: false
       require-local-only: false

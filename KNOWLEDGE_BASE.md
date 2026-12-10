@@ -121,7 +121,7 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 625 TypeScript/TSX/CSS files, 222,141 lines.
-- **Tests:** 511 test files, 129,004 lines, run by Vitest.
+- **Tests:** 517 test files, 131,150 lines, run by Vitest.
 - **Module split:** 625 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 551 content-specific modules.
 - **npm scripts:** 86 declared in `package.json`.
 
@@ -1436,10 +1436,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 59 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 60 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-10 | A parent claim that has gone quiet while a child claim is live is a report, not a gate failure: `verify:plans` prints a `QUIET-PARENT` line for it, and `plans:claim reconcile` repairs it by copying the live child's heartbeat onto the quiet parent. `childClaimProblem` still fails an unclaimed parent, another label's parent, and a parent with no open steps. |
 | 2026-12-10 | `scripts/post-git-merge.sh` reloads the binding rules with `npm run -s rules:load` as its last step, after `knowledge:write` and `regen:agent-config`, and `verify:agent-config` fails if that call is deleted from the hook. |
 | 2026-12-09 | No action is pinned to a 40-character commit SHA: every `uses:` entry keeps a moving major version tag, and the weekly health digest no longer reports unpinned actions. |
 | 2026-12-09 | Repo-owned steps (`./...`) and trusted first-party actions (`actions/*`, `github/*`, `oven-sh/*`, `AskKim/*`) keep moving major version tags on purpose; the weekly health digest checks a full 40-character commit SHA only for third-party `uses:` entries. |
@@ -1451,7 +1452,6 @@ usually a scar.
 | 2026-12-08 | `docs/agent/CORE_DIGEST.md` is held 200 B below its 2,500 B budget: `regen:agent-config` (and through it `verify:agent-config`) fails above `DIGEST_CAP_BYTES - DIGEST_HEADROOM_BYTES` (2,300 B), not only at 2,500 B, and the `verify:agent-config` pass line prints the digest's remaining headroom beside the `AGENTS.md` and `FREEBUFF.md` figures. |
 | 2026-12-08 | Every digest + delta primer is held 1,024 B below Windsurf's 6,000 B cap: `regen:agent-config` (and through it `verify:agent-config`) fails above `DIGEST_PRIMER_CAP_BYTES - DIGEST_PRIMER_HEADROOM_BYTES` (4,976 B), not only at 6,000 B. |
 | 2026-12-08 | `FREEBUFF.md` is held to Freebuff's 32 KiB read cap: `verify:agent-config` fails above `FREEBUFF_BUDGET_BYTES - FREEBUFF_HEADROOM_BYTES` (30,720 B), not only at 32,768 B, and its pass line prints the remaining headroom beside the `AGENTS.md` figure. |
-| 2026-12-08 | Every useVirtualWindow scroll container is a labelled region a keyboard can focus (role="region" + tabIndex={0}), the windowed reports table states aria-rowcount with a per-row aria-rowindex that counts the sticky header row, and every other scroll box in src/ either takes focus itself or holds something focusable, with a box that opts into the Tab order through tabIndex carrying an aria-label or aria-labelledby. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

@@ -1047,6 +1047,22 @@
       "status": "active",
       "where": "scripts/post-git-merge.sh",
       "gate": "verify:agent-config"
+    },
+    {
+      "id": "2026-12-10-quiet-parent-reported-not-failed",
+      "decidedOn": "2026-12-10",
+      "decision": "A parent claim that has gone quiet while a child claim is live is a report, not a gate failure: `verify:plans` prints a `QUIET-PARENT` line for it, and `plans:claim reconcile` repairs it by copying the live child's heartbeat onto the quiet parent. `childClaimProblem` still fails an unclaimed parent, another label's parent, and a parent with no open steps.",
+      "why": "A quiet claim is already scored free, so failing every landing on an abandoned pair turned `verify:plans` red on unrelated work and the only cure was releasing another chat's claim. The repair copies a heartbeat that exists, so a pair with no live side stays quiet and free.",
+      "level": "gated",
+      "status": "active",
+      "where": "scripts/verify-plans.ts",
+      "gate": "verify:plans",
+      "invariants": [
+        {
+          "filePath": "scripts/verify-plans.ts",
+          "requiredSubstrings": ["QUIET-PARENT"]
+        }
+      ]
     }
   ]
 }

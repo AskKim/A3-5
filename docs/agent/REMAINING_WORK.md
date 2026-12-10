@@ -122,7 +122,9 @@ A quiet claim is a claim whose heartbeat is older than the 8-hour window: the pl
    floor. Every child's table lives in `docs/agent/COVERAGE_POST_SPLIT_BASELINE.md`, and each area's
    remaining targets moved to its successor child (`handoff-coverage-components-2` and the five
    others named in the baseline page). The plan file and the ratchet child were deleted, both claims
-   released.
+   released. Its first successor, `handoff-coverage-components-2`, was then framed, closed and
+   deleted on 2026-12-10 (eight more rows; `src/components` 85.31/76.84/78.48 →
+   86.05/77.58/80.05), so the five remaining successors stay named but unwritten.
 3. **`handoff-antigravity-structural-debt` completed and deleted (2026-12-05):** all 8 rows landed (`verify-zero-coverage.ts`, silent-catch burn-down from 280 to 3 in boot-locked `src/App.tsx`, `coverage:scripts` shard, widened `verify-a11y-targets.ts` + Android sweep row, TS-7-safe `oxlint` linter, TZ-free `modelsDateParsing.test.ts` + pool benchmark, re-profiled `chunk-budget.json`, and `geneticsEngine.ts`/`models.ts` splits + `count-long-functions.ts` + `pdfExporter.ts`/`universalPedigreeImporter.ts` helper extractions). Previously refreshed on 2026-12-04: dropped the four
    closed/dead rows (Node-26 `verify-sweep-hygiene`, `strictNullChecks` which already has 0 errors under
    TS 7.0.2 defaults, `[DONE] ShellModals.tsx`, and dead `regen:rationales` / `rationales.ts`), updated

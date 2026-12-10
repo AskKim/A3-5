@@ -1,6 +1,6 @@
 # Workflow Deployment
 
-Created: November 22, 2026 (10:15 PM CST) | Last Edited: December 10, 2026 (owner decisions through November 30, 2026, plus the dependency deferral list)
+Created: November 22, 2026 (10:15 PM CST) | Last Edited: December 10, 2026 (owner decisions through November 30, 2026, the dependency deferral list, and the workflow counts and measured figures refreshed against the tree)
 
 Saved to `docs/WORKFLOW_DEPLOYMENT.md` on 2026-11-28 and updated the same day to the owner's rollout decisions. The authoritative source for these workflows is `.github/workflows/reusable-*.yml` in this repository. Both plan files that specified them (`plan-primary-workflows.md`, `plan-secondary-workflows.md`) were folded into this guide and deleted on 2026-11-28, once every workflow they listed had shipped; the per-workflow record below replaces them.
 
@@ -9,7 +9,7 @@ Saved to `docs/WORKFLOW_DEPLOYMENT.md` on 2026-11-28 and updated the same day to
 > - **Resource caps:** Node `--max-old-space-size=1536` and Gradle `-Xmx1536m`. The earlier `4096` / `-Xmx3072m` values were stale and are replaced below.
 > - **Consolidated maintenance runs Sunday 02:00 UTC** (`0 2 * * 0`). `security-audit.yml` keeps its Monday `0 6 * * 1`, and `codeql.yml` (added 2026-12-08) takes Monday `0 5 * * 1`, so an hour separates those two and no job shares a slot.
 > - **Nothing that touches `release` is wired.** Pages already serves `release`; `deploy-pages.yml`, `release.yml` and `build-android-apk.yml` stay exactly as they are.
-> - **Node comes from `.nvmrc` (2026-11-29).** The runtime major is declared once, in `.nvmrc` (`22`, matching `@types/node` ^22), with `engines.node: ">=22"` in `package.json`. Every `actions/setup-node` step reads `node-version-file: .nvmrc`, and the reusable workflows take a `node-version-file` input defaulting to `.nvmrc` instead of a `node-version` string, so a future bump edits one file. The 25 hardcoded `"22"` literals are gone; `verify:improvements` (IMP-233) fails if one returns. The file deliberately holds the **major**, never a patch: `setup-node` resolves the newest 22.x LTS on every run, so a runner patch release needs no commit, and the same job's `npm test` and `npm run lint` catch any drift it brings — `22` is two majors ahead of the Node 20 AI Studio still writes, and keeping `.nvmrc`/`engines.node` major-only with no `engine-strict=true` keeps platforms on slightly different 22.x minors installing, which is why a pinned patch was rejected (owner decision, 2026-11-29; the major moved from 26 to 24 on 2026-12-04 and from 24 to 22 on 2026-12-05). AI Studio's own runtime does not read `.nvmrc`, so an AI Studio boot can still be on 20; CI is the authority on what ships.
+> - **Node comes from `.nvmrc` (2026-11-29).** The runtime major is declared once, in `.nvmrc` (`22`, matching `@types/node` ^22), with `engines.node: ">=22"` in `package.json`. Every `actions/setup-node` step reads `node-version-file: .nvmrc`, and the reusable workflows take a `node-version-file` input defaulting to `.nvmrc` instead of a `node-version` string, so a future bump edits one file. The 25 hardcoded `"22"` literals are gone; `npm run verify:sweep-hygiene` now fails when `.nvmrc` and `engines.node` name different majors, or when `.nvmrc` stops being a bare major. The file deliberately holds the **major**, never a patch: `setup-node` resolves the newest 22.x LTS on every run, so a runner patch release needs no commit, and the same job's `npm test` and `npm run lint` catch any drift it brings — `22` is two majors ahead of the Node 20 AI Studio still writes, and keeping `.nvmrc`/`engines.node` major-only with no `engine-strict=true` keeps platforms on slightly different 22.x minors installing, which is why a pinned patch was rejected (owner decision, 2026-11-29; the major moved from 26 to 24 on 2026-12-04 and from 24 to 22 on 2026-12-05). AI Studio's own runtime does not read `.nvmrc`, so an AI Studio boot can still be on 20; CI is the authority on what ships.
 > - **`deploy-pages.yml` is manual only (owner decision, 2026-11-30).** There is no `push` trigger at all: AI Studio can only write to `main`, this copy becomes the `release` branch, and `release` is deliberately kept a version and a half behind while testing. Every publish is a `workflow_dispatch` press, and the `guard` job still skips cleanly in a repository with no Pages site or with a branch Pages source. `verify:pages-publication` fails if any `push` trigger returns.
 > - Paste corruption from the original export was repaired on save: Google Docs header removed, private-use block markers stripped, flow diagrams re-aligned, and the broken `... ]; principle` guard line restored to `... ]; then`.
 
@@ -53,7 +53,7 @@ Reusable workflows must maintain backward compatibility across all invocation ta
 
 ## Shipped Library (2026-11-28)
 
-Twenty-three reusable workflows and two callers exist. Nine of the reusable files are deliberate templates: they work, nothing calls them, and each one either writes to a repository or needs a credential this repository does not have.
+Twenty-four reusable workflows and nineteen top-level workflows exist. Fifteen of the reusable files are called today; the other nine are deliberate templates: they work, nothing calls them, and each one either writes to a repository or needs a credential this repository does not have.
 
 ### Callers & Top-Level Helpers
 
@@ -61,13 +61,14 @@ Twenty-three reusable workflows and two callers exist. Nine of the reusable file
 | --- | --- | --- |
 | `ci.yml` | `push` (ignores `queue-*`, `failed-*`, `backup/*`), `pull_request` | Full suite (`verify:coverage`), all `scripts/gates.json` gates, builds, mobile reflow, `schema-guard` |
 | `ci-reusable.yml` | `pull_request` → `main`, `workflow_dispatch` | Reusable trial: changes, lint-workflows, guard, build, pwa-audit, android-apk, roundtrip, license-check, smoke |
-| `land-queue.yml` | `push` (`queue-*`), `*/5` cron, `workflow_dispatch` | Single-writer Merge Train (`scripts/merge-train.ts`); skips polls cleanly when secrets or queue are empty |
+| `land-queue.yml` | `push` (`queue-*`), `*/30` cron, `workflow_dispatch` | Single-writer Merge Train (`scripts/merge-train.ts`); skips polls cleanly when secrets or queue are empty |
 | `guardrails.yml` | `push` (ignores transient/backup), `pull_request`, `workflow_dispatch` | Parallel `reusable-actionlint.yml` + YAML/protected-folder/React-entrypoint checks |
 | `preflight.yml` | `push` (ignores transient/backup), `pull_request`, `workflow_dispatch` | Zero-install PreFlight manifest & context validation |
 | `repo-ops.yml` | `workflow_dispatch`, weekly `0 2 * * 0` (Sunday 02:00) | health (`auto` Pages probe / `workflow` mode), hygiene, web-extras, security-data |
 | `promote-to-pedigree.yml` | `workflow_dispatch` | Cross-repo `main` promotion (`dry_run: true`, timestamped source/target backup branches; `PEDIGREE_PROMOTE_TOKEN` or `DEV_REPO_PUSH_TOKEN`) |
 | `push-to-dev-repo.yml` | `workflow_dispatch`, `workflow_call` | Reusable dev-repo launcher: resolves or auto-creates a dev repo and pushes `main` to it (`dry_run: true` default) |
 | `ai-studio-1-launch-dev-repo.yml` / `ai-studio-2-sync-back-pr.yml` | `workflow_dispatch` | Lean (<1,000 file) AI Studio snapshot push (`dry_run: true` default) and PR sync-back (`anchor: snapshot` default roots the PR branch at the original `main` snapshot commit; `anchor: latest` uses the current `main` tip) |
+| `cleanup-failed-branches.yml` | `workflow_dispatch` (`dry_run: true`, `min_age_hours: 24`), weekly `0 9 * * 1` (Monday 09:00, report-only) | Audits `failed-*` Merge Train branches; the schedule never deletes, and a manual run deletes only branches whose commits are already on the default branch |
 | `export_repo_to_md.yml` / `unzip.yml` | `workflow_dispatch` | Thin caller for `scripts/export-repo-to-md.py` (`commit_to_repo: false` default) and zip-slip-guarded unpacker (`dry_run: true` default) |
 
 ### Wired library
@@ -79,6 +80,7 @@ Twenty-three reusable workflows and two callers exist. Nine of the reusable file
 | `reusable-pwa-audit.yml` | `require-local-only: false` (legitimate external links); gzip budget 2,900 KB, advisory; reads `.nvmrc` |
 | `reusable-repo-guard.yml` | PR-only (`execFileSync`). Protected paths (`allow-infra-edit` override) and `*-wrapper` confinement |
 | `reusable-android-apk.yml` | Stages `dist/` into `app/src/main/assets/www/` before Gradle; env-routed `gradle-task` |
+| `reusable-dco.yml` | `Signed-off-by:` check on every non-merge PR commit (DCO 1.1); bot commits skipped and push events deliberately unchecked. Called by `ci-reusable.yml` |
 | `reusable-actionlint.yml` | Pinned to actionlint 1.7.12 with `shellcheck --severity=warning`; wired in `guardrails.yml` & `ci-reusable.yml` |
 | `reusable-roundtrip-test.yml` | Scoped to the five backup/import/export suites |
 | `reusable-schema-guard.yml` | Blocking, called from `ci.yml` on push and pull_request via `execFileSync` |
@@ -111,7 +113,7 @@ Twenty-three reusable workflows and two callers exist. Nine of the reusable file
 | --- | --- | --- | --- |
 | `typecheck-command` (§2.1) | `npx tsc --noEmit` | `npm run lint` | `lint` *is* `tsc --noEmit` |
 | `test-command` (§2.6) | `npm test -- --run` | `npm test -- <five suites>` | `test` is already `vitest run`; the filter keeps the job on round-trip suites |
-| `max-gzip-kb` (§1.3) | `500` | `2900`, advisory | Measured 2,630 KB gzip + 10% |
+| `max-gzip-kb` (§1.3) | `500` | `2900`, advisory | Measured 2,334 KB gzip total on 2026-12-10, so 2,900 leaves about 24% headroom |
 | `site-urls` (§1.1) | `[]` | `vars.LIVE_SITE_URLS \|\| 'auto'` | Auto-probes the active repository's GitHub Pages URL when configured (or skips cleanly without filing a false issue) |
 | `docs-globs` (§1.1) | `README.md,CONTRIBUTING.md,docs` | add `ARCHITECTURE.md`, `ROADMAP.md` | Both carry external links |
 | `source-dirs` (§1.2) | `src,android-wrapper` | `scripts,android-wrapper` | `MODULES.md` is generated from `src` and gated by `verify:modules` |
