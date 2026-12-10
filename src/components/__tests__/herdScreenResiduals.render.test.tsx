@@ -22,6 +22,7 @@ import { buildHerdStoreStub } from './support/herdStoreStub';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import { analyzeWorkspaceAnimalConflicts } from '../../domain/animalConflicts';
 import { addDaysIso } from '../../domain/models';
+import { clearSandboxModuleOverrides, setSandboxModuleOverride } from '../../app/moduleHiderIds';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { Animal, ShowEvent, WorkspaceSnapshot } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
@@ -161,6 +162,7 @@ function rowNames(): string[] {
 
 afterEach(() => {
   cleanup();
+  clearSandboxModuleOverrides();
   vi.restoreAllMocks();
 });
 
@@ -255,6 +257,9 @@ describe('HerdScreen — cage-side care log', () => {
 
 describe('HerdScreen — E-Leg certificate viewer', () => {
   it('opens the earned leg certificate on its thumbnail and closes it', async () => {
+    // The full-screen viewer belongs to the `e-legs` module, which ships hidden until the
+    // `module-wiring` row switches it on.
+    setSandboxModuleOverride('e-legs', 'active');
     renderHerd({ selectedAnimalId: willow.id, shows: [show] });
 
     fireEvent.click(screen.getByRole('img', { name: 'Leg 2 of 3' }).closest('button') as HTMLElement);

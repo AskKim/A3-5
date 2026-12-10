@@ -617,6 +617,9 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
   });
 
   it('shows the show honours, awards and the E-Leg vault lightbox', () => {
+    // Opening a certificate full-screen is the `e-legs` module's affordance, and that id ships
+    // hidden until the `module-wiring` row switches it on.
+    setSandboxModuleOverride('e-legs', 'active');
     const summary = computeAnimalShowSummary(
       { ...willow, grandChampionNumber: '' } as Animal,
       [show]
@@ -633,6 +636,23 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
     expect(props.setELegLightbox).toHaveBeenCalledWith(
       expect.objectContaining({ title: 'Willow — Spring Show' })
     );
+  });
+
+  it('keeps the legs and awards readable while shows and e-legs are hidden, and gates only the viewer', () => {
+    setSandboxModuleOverride('shows', 'hidden');
+    setSandboxModuleOverride('e-legs', 'hidden');
+    renderView({
+      activeAnimal: { ...willow, grandChampionNumber: '' } as Animal,
+      activeAnimalShowSummary: computeAnimalShowSummary(willow, [show]),
+    });
+
+    // The read stays: the summary, the awards and the vault count are on the page.
+    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Vault/)).toBeTruthy();
+    expect(screen.getByText(/Spring Show/)).toBeTruthy();
+    expect(screen.getByText(/\+2 Legs/)).toBeTruthy();
+    expect(screen.getByText(/E-Leg Certificate Vault \(1\)/)).toBeTruthy();
+    // The write/open affordance is gone with its module.
+    expect(screen.queryByRole('button', { name: /Leg certificate/ })).toBeNull();
   });
 
   it('hides the honours section when the animal has no show record', () => {
