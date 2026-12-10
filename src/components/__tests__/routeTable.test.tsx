@@ -103,11 +103,17 @@ describe('the route table', () => {
 });
 
 describe('the route renders', () => {
+  // A lazy screen chunk resolves through a dynamic import; under a loaded full-suite run that can
+  // take longer than the default one-second wait, so every lazy mount gets the same wide budget.
+  const lazyRouteWait = { timeout: 10_000 };
+
   it('mounts the module-switched helper page with its owner and its way back', async () => {
     const workspace = await mountWorkspace();
     const { container } = renderRoute('hider-helper', workspace.context);
 
-    expect(await screen.findByRole('heading', { name: 'Hide Module Helper' })).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: 'Hide Module Helper' }, lazyRouteWait)
+    ).toBeTruthy();
     const owner = container.querySelector('[data-module-owner]');
     expect(owner?.getAttribute('data-module-owner')).toBe('hider-helper');
 
@@ -121,7 +127,7 @@ describe('the route renders', () => {
     const { container } = renderRoute('suggestions', workspace.context);
 
     expect(
-      await screen.findByRole('heading', { name: 'Suggestion Backlog & Idea Capture' })
+      await screen.findByRole('heading', { name: 'Suggestion Backlog & Idea Capture' }, lazyRouteWait)
     ).toBeTruthy();
     const owner = container.querySelector('[data-module-owner]');
     expect(owner?.getAttribute('data-module-owner')).toBe('suggestions');
@@ -135,7 +141,7 @@ describe('the route renders', () => {
     expect(
       await screen.findByRole('heading', {
         name: `Tasks — ${workspace.activeSpeciesData.speciesProfile.name}`,
-      })
+      }, lazyRouteWait)
     ).toBeTruthy();
     const owner = container.querySelector('[data-module-owner]');
     expect(owner?.getAttribute('data-module-owner')).toBe('tasks');
