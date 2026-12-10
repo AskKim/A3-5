@@ -71,7 +71,7 @@ jobs:
         run: npm run owner:queue
 
       - name: Refuse the release while a PreFlight wart is open
-        # Reads the severity each step logged in docs/handoff-state.json, plus whether the report
+        # Reads the severity each step logged in docs/preflight-state.json, plus whether the report
         # that step declared is actually on disk. A step with no counts, a missing report, or no
         # entry for this branch and version is unknown, and unknown is not zero — so this fails
         # instead of letting the tag pass quietly. allow_warts is the deliberate, logged override.

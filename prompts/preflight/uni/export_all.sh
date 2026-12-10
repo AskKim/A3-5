@@ -10,7 +10,7 @@ set -euo pipefail
 BASE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 declare -A files=(
-  [1CHn5xT3LkLSYes9S4huT-hM1bxJQgcWYs95HJwP9jSw]=handoff-state.schema.json.md
+  [1CHn5xT3LkLSYes9S4huT-hM1bxJQgcWYs95HJwP9jSw]=preflight-state.schema.json.md
   [1AFurg0EpZjfLkOFHgj3LFMYsFf1VtAEKLY--EH7eojo]=human-review-needed.md
   [10mHVCnacrcIpDtAy1DcoM2JwpXWqzZeGcTsFRL37FCY]=pf-launcher-uni-readme.md
   [1tkDAPbSkU__nhNeupCfXOPTf3bbsay-VcWTN0kOBrm0]=pf-launcher-uni-wiring.md

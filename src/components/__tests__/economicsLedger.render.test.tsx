@@ -26,6 +26,20 @@ import {
 } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
+import { downloadTextFile } from '../../utils/webFileActions';
+
+vi.mock('../../utils/webFileActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../utils/webFileActions')>()),
+  downloadTextFile: vi.fn(async () => undefined),
+}));
+
+vi.mock('../../app/ports/imageOptimizer', () => ({
+  getImageOptimizerPort: () => ({
+    optimizeImageFile: vi.fn(async () => {
+      throw new Error('Could not decode image');
+    }),
+  }),
+}));
 
 // 4-H and FFA books are separate switches, both off in the shipped build; this suite exercises the
 // screen itself, so both are forced on here.
@@ -168,13 +182,14 @@ function renderEconomics(
     ledgerEntries?: LedgerEntry[];
     processingLogs?: ProcessingLog[];
     youthProjectBooks?: YouthProjectBook[];
+    saveLedgerResult?: boolean;
   } = {}
 ) {
   const { activeData, snapshot, settings, speciesProfile } = buildWorkspace(options);
   const spies = {
     onBackToHub: vi.fn(),
     onOpenAnimal: vi.fn(),
-    onSaveLedgerEntry: vi.fn(async () => true),
+    onSaveLedgerEntry: vi.fn(async () => options.saveLedgerResult ?? true),
     onDeleteLedgerEntry: vi.fn(),
     onSaveProcessingLog: vi.fn(async () => true),
     onDeleteProcessingLog: vi.fn(),
@@ -315,6 +330,54 @@ describe('EconomicsLedgerScreen ledger tab', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete Pine shavings' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     await waitFor(() => expect(harness.onDeleteLedgerEntry).toHaveBeenCalledWith('led-1'));
+  });
+
+  it('exports the ledger and the yields as CSV files', async () => {
+    renderEconomics();
+
+    fireEvent.click(screen.getByRole('button', { name: /Export Ledger CSV/ }));
+    await waitFor(() => expect(downloadTextFile).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(downloadTextFile).mock.calls[0][0]).toMatch(/-economic-ledger-.*\.csv$/);
+
+    fireEvent.click(screen.getByRole('tab', { name: /Meat & Pelt Yields/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Export Yields CSV/ }));
+    await waitFor(() => expect(downloadTextFile).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(downloadTextFile).mock.calls[1][0]).toMatch(/-processing-yields-.*\.csv$/);
+    expect(screen.getByText('Exported 2 processing logs to CSV.')).toBeTruthy();
+  });
+
+  it('refuses an amount of zero and keeps the editor open when the save fails', async () => {
+    const harness = renderEconomics({ saveLedgerResult: false });
+    fireEvent.click(screen.getByRole('button', { name: /Add Expense \/ Income/ }));
+
+    fireEvent.change(screen.getByLabelText('Title / Description *'), {
+      target: { value: 'Feed run' },
+    });
+    // Submit the form itself: a native min="0.01" would block the click before the screen's guard.
+    const form = screen.getByRole('dialog').querySelector('form') as HTMLFormElement;
+    fireEvent.change(screen.getByLabelText('Amount (USD) *'), { target: { value: '0' } });
+    fireEvent.submit(form);
+    expect(screen.getByRole('alert').textContent).toContain('Please enter an amount greater than 0.');
+
+    fireEvent.change(screen.getByLabelText('Amount (USD) *'), { target: { value: '12' } });
+    fireEvent.submit(form);
+
+    await waitFor(() => expect(harness.onSaveLedgerEntry).toHaveBeenCalledTimes(1));
+    // A refused save leaves every typed entry on screen instead of closing over them.
+    expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+
+  it('reports a receipt photo it cannot compress', async () => {
+    renderEconomics();
+    fireEvent.click(screen.getByRole('button', { name: /Add Expense \/ Income/ }));
+
+    const fileInput = screen.getByRole('dialog').querySelector('input[type="file"]') as HTMLInputElement;
+    const file = new File([new Uint8Array([0xff, 0xd8])], 'receipt.jpg', { type: 'image/jpeg' });
+    fireEvent.change(fileInput, { target: { files: [file] } });
+
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toContain('Could not decode image')
+    );
   });
 });
 
@@ -465,6 +528,23 @@ describe('EconomicsLedgerScreen youth project tab', () => {
     await waitFor(() => expect(harness.onSaveYouthProjectBook).toHaveBeenCalledTimes(2));
     expect(harness.onSaveYouthProjectBook).toHaveBeenLastCalledWith(
       expect.objectContaining({ id: 'proj-1', feedLogs: [] })
+    );
+  });
+
+  it('asks for a feed description before logging a project ration', async () => {
+    renderEconomics();
+    fireEvent.click(screen.getByRole('tab', { name: /4-H \/ FFA Project Books/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Feed Log (1)' }));
+
+    fireEvent.change(screen.getByLabelText('Feed / Ration *'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: '+ Log Feed' }));
+
+    await waitFor(() =>
+      expect(
+        screen.getByText(
+          'Please enter a feed or ration description for the project feed log.'
+        )
+      ).toBeTruthy()
     );
   });
 

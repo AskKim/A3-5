@@ -39,7 +39,7 @@ export const PHASES = ['A', 'B'];
 // acceptable Phase A runner too). Order is a cost/preference decision the owners made, not a probe.
 export const RUNNERS = new Set(['ai-studio', 'antigravity', 'freebuff']);
 // Exactly two step types. "Once per release" is not a third type: the duplicate guard in
-// docs/handoff-state.json already skips a REUSABLE step completed for the same branch + version +
+// docs/preflight-state.json already skips a REUSABLE step completed for the same branch + version +
 // HEAD, so a separate PER_RELEASE class only forced every consumer to branch on a third case.
 export const TYPES = new Set(['FIRST_TIME', 'REUSABLE']);
 // Two tracks. `preflight` is the sweep that runs for any piece of work and must always be able to
@@ -225,7 +225,7 @@ export function renderWiring(data) {
     '- **REUSABLE** never retires: it runs again every time the launcher reaches it.',
     '',
     'There is no third class for work that happens once per release. That is a `REUSABLE` step',
-    'whose duplicate guard finds a `completed` entry in `docs/handoff-state.json` for the same',
+    'whose duplicate guard finds a `completed` entry in `docs/preflight-state.json` for the same',
     'branch + version + HEAD and skips it with the completion timestamp.',
     '',
     '## The Two Tracks',

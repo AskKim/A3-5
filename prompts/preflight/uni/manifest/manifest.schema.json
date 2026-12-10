@@ -53,7 +53,7 @@
           "file": { "type": "string", "pattern": "^run/[a-z0-9-]+\\.md$" },
           "type": {
             "enum": ["FIRST_TIME", "REUSABLE"],
-            "description": "Exactly two types. FIRST_TIME retires after its first clean run; REUSABLE never retires, and once-per-release work is handled by the duplicate guard in docs/handoff-state.json."
+            "description": "Exactly two types. FIRST_TIME retires after its first clean run; REUSABLE never retires, and once-per-release work is handled by the duplicate guard in docs/preflight-state.json."
           },
           "phase": {
             "enum": ["A", "B"],

@@ -46,7 +46,7 @@ never had a terminal.
 
 ### The ledger: one file that remembers the run
 
-`docs/handoff-state.json` is the launcher's memory. It holds:
+`docs/preflight-state.json` is the launcher's memory. It holds:
 
 - which branch and version the run belongs to,
 - one line per step that finished (who ran it, when, what it touched, what problems it left),

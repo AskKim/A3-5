@@ -13,7 +13,7 @@
 //   node prompts/preflight/uni/scripts/preflight-rollback.mjs --clean
 //
 // Never runs `git checkout -- .`, `git reset --hard`, or `git clean`. It reverts only the paths
-// that became dirty after the capture, and it never touches docs/handoff-state.json.
+// that became dirty after the capture, and it never touches docs/preflight-state.json.
 
 import { existsSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -33,7 +33,7 @@ function resolveRecordPath() {
 }
 
 const RECORD_PATH = resolveRecordPath();
-const PROTECTED = ['docs/handoff-state.json'];
+const PROTECTED = ['docs/preflight-state.json'];
 const args = process.argv.slice(2);
 const getArg = (flag) => {
   const i = args.indexOf(flag);
@@ -226,7 +226,7 @@ console.log(
       failed,
       next_action:
         failed.length === 0
-          ? 'Fix the reported issue and re-run the launcher; the handoff log was left untouched.'
+          ? 'Fix the reported issue and re-run the launcher; the preflight state log was left untouched.'
           : 'Revert the failed paths by hand; they could not be restored automatically.',
     },
     null,

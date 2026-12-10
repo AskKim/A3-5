@@ -24,7 +24,7 @@ import { execFileSync } from 'node:child_process';
 import { sweepStatus, trackOf } from './sweep-status.mjs';
 import { anchorSummary, phaseAScopeHash, retiredStepIds } from './state-facts.mjs';
 
-const STATE_PATH = 'docs/handoff-state.json';
+const STATE_PATH = 'docs/preflight-state.json';
 const CONFIG_PATH = 'prompts/preflight/uni/preflight.config.json';
 const MANIFEST_PATH = 'prompts/preflight/uni/manifest/preflight.manifest.json';
 const LAUNCHER_PATH = 'prompts/preflight/uni/pf-launcher-uni.md';

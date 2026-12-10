@@ -229,6 +229,148 @@ describe('WipedStorageRecoveryModal', () => {
     fireEvent.click(screen.getByRole('button', { name: /Restore Rolling Backup/i }));
     await waitFor(() => expect(onRestoreRollingBackup).toHaveBeenCalledWith('rolling-1'));
   });
+
+  it('names a corrupted local database and repeats its integrity error', () => {
+    render(
+      <WipedStorageRecoveryModal
+        context={{
+          detected: true,
+          reason: 'corrupted_sqlite',
+          corruptionError: 'integrity check failed',
+          sentinel: null,
+          latestOpfsBackup: null,
+          opfsBackupsCount: 0,
+          opfsArchivesCount: 0,
+          rollingBackupsCount: 0,
+        }}
+        {...baseProps}
+      />
+    );
+
+    expect(
+      screen.getByText('Local Database Corrupted — Choose a Recovery Option')
+    ).toBeTruthy();
+    expect(screen.getByText(/integrity check failed/)).toBeTruthy();
+  });
+
+  it('restores an archived herd bundle, and reports a failed restore', async () => {
+    const onRestoreArchivedBundle = vi.fn(async () => {
+      throw new Error('Archive checksum failed');
+    });
+    render(
+      <WipedStorageRecoveryModal
+        context={{
+          detected: true,
+          reason: 'sentinel',
+          sentinel: null,
+          latestOpfsBackup: null,
+          opfsBackupsCount: 0,
+          opfsArchivesCount: 1,
+          rollingBackupsCount: 0,
+        }}
+        archivedHerdBundles={[makeArchiveEntry()]}
+        onRestoreArchivedBundle={onRestoreArchivedBundle}
+        {...baseProps}
+      />
+    );
+
+    expect(screen.getByText(/Found 1 archived bundle\(s\) in OPFS \/archives/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Restore Archive \(Rabbit/ }));
+
+    await waitFor(() => expect(onRestoreArchivedBundle).toHaveBeenCalledWith('archive-1'));
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toContain('Archive checksum failed')
+    );
+  });
+
+  it('imports a chosen JSON backup file', async () => {
+    const onImportJsonReplace = vi.fn(async () => undefined);
+    render(
+      <WipedStorageRecoveryModal
+        context={{
+          detected: true,
+          reason: 'sentinel',
+          sentinel: null,
+          latestOpfsBackup: null,
+          opfsBackupsCount: 0,
+          opfsArchivesCount: 0,
+          rollingBackupsCount: 0,
+        }}
+        {...baseProps}
+        onImportJsonReplace={onImportJsonReplace}
+      />
+    );
+
+    const file = new File(['{"speciesProfiles":[]}'], 'backup.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(screen.getByLabelText('Choose a backup file to recover from'), {
+      target: { files: [file] },
+    });
+
+    await waitFor(() =>
+      expect(onImportJsonReplace).toHaveBeenCalledWith('{"speciesProfiles":[]}')
+    );
+  });
+
+  it('refuses a file it cannot import and names the kinds it takes', async () => {
+    render(
+      <WipedStorageRecoveryModal
+        context={{
+          detected: true,
+          reason: 'sentinel',
+          sentinel: null,
+          latestOpfsBackup: null,
+          opfsBackupsCount: 0,
+          opfsArchivesCount: 0,
+          rollingBackupsCount: 0,
+        }}
+        {...baseProps}
+      />
+    );
+
+    const file = new File(['notes'], 'notes.txt', { type: 'text/plain' });
+    fireEvent.change(screen.getByLabelText('Choose a backup file to recover from'), {
+      target: { files: [file] },
+    });
+
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toContain(
+        'Please choose a .JSON, .ZIP, or .SQLITE backup file.'
+      )
+    );
+  });
+
+  it('keeps the reset offer on screen when an empty restart fails', async () => {
+    const onStartOverEmpty = vi.fn(async () => {
+      throw new Error('Could not clear the prior-use flag');
+    });
+    render(
+      <WipedStorageRecoveryModal
+        context={{
+          detected: true,
+          reason: 'sentinel',
+          sentinel: null,
+          latestOpfsBackup: null,
+          opfsBackupsCount: 0,
+          opfsArchivesCount: 0,
+          rollingBackupsCount: 0,
+        }}
+        {...baseProps}
+        onStartOverEmpty={onStartOverEmpty}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Start Over with an Empty Workspace/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Confirm Start Over Empty/i }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toContain(
+        'Could not clear the prior-use flag'
+      )
+    );
+    expect(screen.getByRole('button', { name: /Confirm Start Over Empty/i })).toBeTruthy();
+  });
 });
 
 describe('ArchivedHerdsModal', () => {
