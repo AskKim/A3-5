@@ -777,6 +777,14 @@ export function usePedigreeScreenBindings({
     let pendingPinchFrame: number | null = null;
     let latestTouchMetrics: { dist: number; midClientX: number; midClientY: number } | null = null;
 
+    let isPanning = false;
+    let panMoved = false;
+    let panStartX = 0;
+    let panStartY = 0;
+    let panStartScrollLeft = 0;
+    let panStartScrollTop = 0;
+    let suppressClickUntil = 0;
+
     const getTouchMetrics = (touches: TouchList) => {
       const t0 = touches[0];
       const t1 = touches[1];
@@ -809,6 +817,8 @@ export function usePedigreeScreenBindings({
 
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length === 2) {
+        isPanning = false;
+        panMoved = false;
         if (e.cancelable) e.preventDefault();
         const metrics = getTouchMetrics(e.touches);
         if (metrics.dist <= 4) return;
@@ -831,17 +841,41 @@ export function usePedigreeScreenBindings({
         if (stageRef.current) {
           stageRef.current.style.willChange = 'transform';
         }
+      } else if (e.touches.length === 1) {
+        isPinching = false;
+        isPanning = true;
+        panMoved = false;
+        panStartX = e.touches[0].clientX;
+        panStartY = e.touches[0].clientY;
+        panStartScrollLeft = viewport.scrollLeft;
+        panStartScrollTop = viewport.scrollTop;
       } else {
         isPinching = false;
+        isPanning = false;
+        panMoved = false;
       }
     };
 
     const onTouchMove = (e: TouchEvent) => {
-      if (!isPinching || e.touches.length !== 2) return;
-      if (e.cancelable) e.preventDefault();
-      latestTouchMetrics = getTouchMetrics(e.touches);
-      if (pendingPinchFrame === null) {
-        pendingPinchFrame = window.requestAnimationFrame(flushPinchFrame);
+      if (isPinching && e.touches.length === 2) {
+        if (e.cancelable) e.preventDefault();
+        latestTouchMetrics = getTouchMetrics(e.touches);
+        if (pendingPinchFrame === null) {
+          pendingPinchFrame = window.requestAnimationFrame(flushPinchFrame);
+        }
+        return;
+      }
+      if (isPanning && e.touches.length === 1) {
+        const dx = e.touches[0].clientX - panStartX;
+        const dy = e.touches[0].clientY - panStartY;
+        if (!panMoved && Math.hypot(dx, dy) > 6) {
+          panMoved = true;
+        }
+        if (panMoved) {
+          if (e.cancelable) e.preventDefault();
+          viewport.scrollLeft = Math.max(0, panStartScrollLeft - dx);
+          viewport.scrollTop = Math.max(0, panStartScrollTop - dy);
+        }
       }
     };
 
@@ -858,6 +892,21 @@ export function usePedigreeScreenBindings({
         }
         commitZoomToReact();
       }
+      if (e.touches.length === 0 && isPanning) {
+        if (panMoved) {
+          suppressClickUntil = Date.now() + 350;
+        }
+        isPanning = false;
+        panMoved = false;
+      }
+    };
+
+    const onClickCapture = (e: MouseEvent) => {
+      if (Date.now() < suppressClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+        suppressClickUntil = 0;
+      }
     };
 
     const onWheel = (e: WheelEvent) => {
@@ -872,6 +921,7 @@ export function usePedigreeScreenBindings({
     viewport.addEventListener('touchmove', onTouchMove, { passive: false });
     viewport.addEventListener('touchend', finishPinch, { passive: true });
     viewport.addEventListener('touchcancel', finishPinch, { passive: true });
+    viewport.addEventListener('click', onClickCapture, true);
     viewport.addEventListener('wheel', onWheel, { passive: false });
 
     return () => {
@@ -882,6 +932,7 @@ export function usePedigreeScreenBindings({
       viewport.removeEventListener('touchmove', onTouchMove);
       viewport.removeEventListener('touchend', finishPinch);
       viewport.removeEventListener('touchcancel', finishPinch);
+      viewport.removeEventListener('click', onClickCapture, true);
       viewport.removeEventListener('wheel', onWheel);
     };
   }, [hasSubject, applyVisualZoomFrame, applyZoomCentered, commitZoomToReact]);

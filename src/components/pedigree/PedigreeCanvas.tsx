@@ -266,11 +266,11 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
           aria-label={`${subject.name} ${generations}-generation pedigree chart (use arrow keys to pan, +/- to zoom, 0 to reset)`}
           onKeyDown={handleViewportKeyDown}
           style={{
-            touchAction: 'pan-x pan-y',
+            touchAction: 'none',
             overscrollBehavior: 'auto',
             overflowAnchor: 'none',
           }}
-          className="h-[56dvh] min-h-[300px] sm:h-[66vh] sm:min-h-[420px] overflow-auto p-3 sm:p-4"
+          className="pedigree-pinch-viewport h-[56dvh] min-h-[300px] sm:h-[66vh] sm:min-h-[420px] overflow-auto p-3 sm:p-4"
         >
           <div
             ref={sizerRef}
