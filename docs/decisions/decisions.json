@@ -27,7 +27,8 @@
             "readLegacyPlanFiles",
             "prefix — save new plans as docs/plans/workorder-<topic>.yaml",
             "is gone — remove the line",
-            "ends in .yml"
+            "ends in .yml",
+            "LEGACY_PLAN_FILE_LIMIT"
           ]
         },
         {
