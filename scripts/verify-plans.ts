@@ -2,15 +2,15 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Fails when a finished handoff or plan file was left behind in docs/plans.
+ * PART 1 — FOR HUMANS: Fails when a finished work-order or plan file was left behind in docs/plans.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Finished-plan gate.
  *
- * `GEMINI.md` says a handoff/plan file is deleted in the run that finishes it, and one found already
- * finished at startup is deleted then. Nothing enforced that, so a completed handoff could sit in
+ * `GEMINI.md` says a work-order/plan file is deleted in the run that finishes it, and one found already
+ * finished at startup is deleted then. Nothing enforced that, so a completed work order could sit in
  * `docs/plans/` and reappear on every startup as a standing `EXISTING INCOMPLETE:` notice. This gate
- * fails on any `handoff-*.yaml` / `plan-*.yaml` that has no `[WIP]`/`[TODO]` step left and prints the
+ * fails on any `workorder-*.yaml` / `handoff-*.yaml` / `plan-*.yaml` that has no `[WIP]`/`[TODO]` step left and prints the
  * one-line fix.
  *
  * It also owns the claim marker: a top-level `claimed_by: <label>` says a chat is working that plan. The
@@ -49,7 +49,7 @@ import { HUMAN_REGISTER_ITEMS } from '../src/domain/humanAttentionRegister';
 
 const PLANS_DIR = path.join(process.cwd(), 'docs/plans');
 const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
-const PLAN_FILE = /^(?:handoff|plan)(?:-[^/]*)?\.yaml$/;
+const PLAN_FILE = /^(?:workorder|handoff|plan)(?:-[^/]*)?\.yaml$/;
 const OPEN_STEP = /^\s*-\s*\[(?:WIP|TODO)\]/m;
 const CLAIMED_BY = /^claimed_by:[ \t]*([^\r\n]*?)[ \t]*$/m;
 const CLAIM_FILE = /^[^/]+\.json$/;
@@ -69,7 +69,7 @@ const flagValue = (flag: string): string | undefined => {
 const MINE_LABEL = flagValue('--mine');
 const VERBOSE = args.includes('--verbose');
 const slug = (file: string) =>
-  file.replace(/^handoff-/, '').replace(/^plan-/, '').replace(/\.yaml$/, '');
+  file.replace(/^(?:workorder|handoff)-/, '').replace(/^plan-/, '').replace(/\.yaml$/, '');
 
 const NOW = Date.now();
 const problems: string[] = [];
@@ -226,7 +226,7 @@ if (!fs.existsSync(PLANS_DIR)) {
   }
 }
 
-// A secondary handoff does not hand the parent off: the same chat keeps both claims, so a parent
+// A secondary work order does not hand the parent off: the same chat keeps both claims, so a parent
 // cannot read free while the work it spawned is still open under another file. A quiet parent is
 // reported, never failed: it is already scored free, and failing every landing on one abandoned
 // claim pair blocked work that had nothing to do with it.

@@ -59,7 +59,7 @@ Audit shared, utility, feature, storage, and domain/UI modules for reusability b
 ### 3. Phase 3 — Prioritize & Fix Reusability Gaps
 - **If no meaningful reusability defects, duplications, or portability leaks are found:** Report the clean audit findings and stop without unnecessary churn.
 - **If actionable reusability issues are found:**
-  - If the repo uses a checkpointed plan/handoff convention for multi-file (`>= 3` files) changes, create and update it as required, then proceed immediately.
+  - If the repo uses a checkpointed plan/work-order convention for multi-file (`>= 3` files) changes, create and update it as required, then proceed immediately.
   - Apply fixes in safe, incremental steps:
     1. **Consolidate Duplication:** Move or point duplicated pure logic and micro-utilities (slugifiers, escapers, deterministic hashes, binary/data-URL codecs, etc.) to the canonical shared primitive/codec/feature/utility module without introducing heavy transitive dependencies. Confirm the canonical owner already exists before inventing a module: a second home for the same helper is a regression, not a fix. Report the duplicated line count you removed so the gain is measurable.
     2. **Parameterize & Decouple:** Replace hardcoded prefixes, brand strings, domain schemas, or concrete host globals with typed options, generics `<T>`, schema configs, or adapter/bridge interfaces, keeping thin domain-bound wrappers in `app/` or `domain/` for existing callers.
