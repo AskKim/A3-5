@@ -329,6 +329,8 @@ export function ImportExportHubScreen({
   // The complete archive writes one Printable Binder per species, so it may only promise one while
   // the binder exporter is switched on. Read here because the backup handlers are built below.
   const binderExportEnabled = isAppRouteEnabled('binder-export');
+  // The dev-preview download note belongs to the admin toolkit: turning admin off turns it off.
+  const showDevPreviewDownloadNote = import.meta.env.DEV && isAppRouteEnabled('admin');
   const allPhotos = snapshot.animalPhotos ?? [];
   const totalStoredPhotoBytes = useMemo(
     () => allPhotos.reduce((acc, p) => acc + p.storedBytes, 0),
@@ -657,6 +659,7 @@ export function ImportExportHubScreen({
           setShowBackupExportPassphrase,
           showBackupExportPassphrase,
           showBackupSection,
+          showDevPreviewDownloadNote,
           sqliteExportLock,
           zipExportBusy,
           onDeleteRollingBackup,
