@@ -1,0 +1,284 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Last-Edited: 2026-12-08 09:24 CST
+#
+# PART 1 — FOR HUMANS: Copies code changes you made in your AI Studio dev repo back into this
+#   repository as a Pull Request (keeping tests, docs, scripts, and native wrappers intact).
+# PART 2 — FOR AI / DEVELOPERS: Piece 2 of 2 (`ai-studio-1-launch-dev-repo.yml` is Piece 1).
+#   Clones dev repo via GIT_ASKPASS, diffs since lean snapshot base, anchors PR branch to the
+#   original main snapshot commit (read from BASE_COMMIT's `.ai-studio-slim-meta.json`) for
+#   true 3-way merges, and opens PR against `BASE_BRANCH`.
+
+name: AI Studio (2/2 v2) — Sync Dev Repo Changes Back (PR)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dev_repo:
+        description: "Reusable dev repo ('owner/repo' or 'RepoName'; blank = AI_STUDIO_DEV_REPO var/secret)"
+        required: false
+        default: ""
+      dev_branch:
+        description: "Branch in the dev repo to pull changes from"
+        required: false
+        default: "main"
+      pr_branch:
+        description: "Branch name to create in this repo for the Pull Request"
+        required: false
+        default: "sync/from-ai-studio"
+      source_sha:
+        description: "Optional override: original main commit SHA where the lean snapshot was cut (blank = auto-detect)"
+        required: false
+        default: ""
+
+# ==============================================================================
+# ADJUSTABLE WORKFLOW CONFIGURATION
+# ==============================================================================
+env:
+  BASE_BRANCH: main
+  PROTECTED_PR_BRANCHES: main,release,gh-pages
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-studio-sync-back-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sync-back-pr:
+    name: Open PR from Dev Repo Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Resolve source dev repository
+        id: source
+        shell: bash
+        env:
+          INPUT_REPO: ${{ inputs.dev_repo }}
+          VAR_DEV_REPO: ${{ vars.AI_STUDIO_DEV_REPO }}
+          DEFAULT_REPO: ${{ secrets.AI_STUDIO_DEV_REPO }}
+          PR_BRANCH: ${{ inputs.pr_branch }}
+          OWNER: ${{ github.repository_owner }}
+          THIS_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          trim() {
+            local s="$1"
+            s="${s#"${s%%[![:space:]]*}"}"
+            s="${s%"${s##*[![:space:]]}"}"
+            printf '%s' "$s"
+          }
+          PR_BRANCH="$(trim "$PR_BRANCH")"
+          if [ -z "$PR_BRANCH" ] || [[ ",${PROTECTED_PR_BRANCHES}," == *",${PR_BRANCH},"* ]]; then
+            echo "::error::Invalid or protected pr_branch '${PR_BRANCH}'."
+            exit 1
+          fi
+
+          RAW_REPO="${INPUT_REPO:-${VAR_DEV_REPO:-$DEFAULT_REPO}}"
+          RAW_REPO="$(trim "$RAW_REPO")"
+          if [ -z "$RAW_REPO" ]; then
+            echo "::error::No dev repo specified. Enter 'dev_repo' in Run workflow or set AI_STUDIO_DEV_REPO."
+            exit 1
+          fi
+          if [[ "$RAW_REPO" != */* ]]; then
+            FULL_REPO="${OWNER}/${RAW_REPO}"
+          else
+            FULL_REPO="$RAW_REPO"
+          fi
+          if ! [[ "$FULL_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]]; then
+            echo "::error::Invalid dev_repo '${RAW_REPO}'. Use 'RepoName' or 'owner/repo' (not a URL)."
+            exit 1
+          fi
+          if [ "${FULL_REPO,,}" = "${THIS_REPO,,}" ]; then
+            echo "::error::Source dev repo cannot be the same repository."
+            exit 1
+          fi
+          echo "repo=${FULL_REPO}" >> "$GITHUB_OUTPUT"
+          echo "pr_branch=${PR_BRANCH}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout base branch in this repo
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.BASE_BRANCH }}
+          fetch-depth: 0
+
+      - name: Fetch dev repo and extract runtime changes
+        id: extract
+        shell: bash
+        env:
+          DEV_REPO: ${{ steps.source.outputs.repo }}
+          DEV_BRANCH: ${{ inputs.dev_branch }}
+          PR_BRANCH: ${{ steps.source.outputs.pr_branch }}
+          INPUT_SOURCE_SHA: ${{ inputs.source_sha }}
+          DEV_TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN || secrets.PEDIGREE_PROMOTE_TOKEN }}
+        run: |
+          set -euo pipefail
+          trim() {
+            local s="$1"
+            s="${s#"${s%%[![:space:]]*}"}"
+            s="${s%"${s##*[![:space:]]}"}"
+            printf '%s' "$s"
+          }
+
+          DEV_DIR=$(mktemp -d)
+          ASKPASS_SCRIPT=$(mktemp)
+          trap 'rm -rf "$DEV_DIR" "$ASKPASS_SCRIPT"' EXIT
+
+          if [ -n "$DEV_TOKEN" ]; then
+            cat <<'EOF' > "$ASKPASS_SCRIPT"
+          #!/usr/bin/env bash
+          case "$1" in
+            *Username*) printf '%s\n' "x-access-token" ;;
+            *Password*) printf '%s\n' "$DEV_TOKEN" ;;
+            *) printf '%s\n' "" ;;
+          esac
+          EOF
+            chmod 700 "$ASKPASS_SCRIPT"
+            export GIT_ASKPASS="$ASKPASS_SCRIPT"
+            export GIT_TERMINAL_PROMPT=0
+          fi
+
+          git -c http.https://github.com/.extraheader= clone --depth=100 --branch "$DEV_BRANCH" "https://github.com/${DEV_REPO}.git" "$DEV_DIR"
+
+          BASE_COMMIT=$(git -C "$DEV_DIR" log --grep="chore(ai-studio): lean snapshot" --format="%H" -n 1 || true)
+          if [ -z "$BASE_COMMIT" ]; then
+            BASE_COMMIT=$(git -C "$DEV_DIR" rev-list --max-parents=0 HEAD | tail -n 1)
+          fi
+
+          echo "Comparing ${DEV_REPO}@${DEV_BRANCH} (${BASE_COMMIT:0:7}..HEAD)"
+          CHANGED_FILES=$(git -C "$DEV_DIR" diff --name-status "${BASE_COMMIT}" HEAD)
+          if [ -z "$CHANGED_FILES" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No changes found in ${DEV_REPO}@${DEV_BRANCH} since ${BASE_COMMIT:0:7}."
+            exit 0
+          fi
+
+          # Resolve original main commit SHA for true 3-way merge anchoring.
+          # Reads from BASE_COMMIT first so this stays intact even if AI Studio deletes/edits the working-tree meta file.
+          SOURCE_SHA="$(trim "$INPUT_SOURCE_SHA")"
+          if [ -z "$SOURCE_SHA" ]; then
+            SOURCE_SHA="$(git -C "$DEV_DIR" show "${BASE_COMMIT}:.ai-studio-slim-meta.json" 2>/dev/null | jq -r '.sourceSha // empty' 2>/dev/null || true)"
+          fi
+          if [ -z "$SOURCE_SHA" ] && [ -f "$DEV_DIR/.ai-studio-slim-meta.json" ]; then
+            SOURCE_SHA="$(jq -r '.sourceSha // empty' "$DEV_DIR/.ai-studio-slim-meta.json" 2>/dev/null || true)"
+          fi
+
+          ANCHOR_MODE="fallback-latest-main"
+          ANCHOR_REF="HEAD"
+          if [ -n "$SOURCE_SHA" ] && git cat-file -e "${SOURCE_SHA}^{commit}" 2>/dev/null; then
+            ANCHOR_REF="$SOURCE_SHA"
+            ANCHOR_MODE="3-way-merge"
+            echo "Anchoring ${PR_BRANCH} to original snapshot commit ${SOURCE_SHA:0:7} for true 3-way merge."
+          else
+            echo "::warning::Could not detect a valid source main commit SHA in .ai-studio-slim-meta.json. Falling back to latest ${BASE_BRANCH}; review the PR diff carefully for unintended overwrites."
+          fi
+
+          ANCHOR_SHORT="$(git rev-parse --short "$ANCHOR_REF")"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$PR_BRANCH" "$ANCHOR_REF"
+
+          is_excluded() {
+            case "$1" in
+              .ai-studio-slim-meta.json|.ai-studio-commit-count.json|AGENTS.md|GEMINI.md|prompts/*) return 0 ;;
+              *) return 1 ;;
+            esac
+          }
+
+          is_runtime_path() {
+            case "$1" in
+              src/*|public/*|index.html|package.json|package-lock.json|vite.config.ts|tsconfig.json|tsconfig.*.json) return 0 ;;
+              *) return 1 ;;
+            esac
+          }
+
+          APPLIED=0
+          while IFS=$'\t' read -r status path new_path; do
+            if [[ "$status" == R* ]]; then
+              if ! is_excluded "$path" && is_runtime_path "$path"; then
+                git rm -f --ignore-unmatch "$path" || true
+                APPLIED=$((APPLIED + 1))
+              fi
+              if [ -n "${new_path:-}" ] && ! is_excluded "$new_path" && is_runtime_path "$new_path"; then
+                mkdir -p "$(dirname "$new_path")"
+                cp "$DEV_DIR/$new_path" "$new_path"
+                git add "$new_path"
+                APPLIED=$((APPLIED + 1))
+              fi
+              continue
+            fi
+
+            target_path="${new_path:-$path}"
+            if is_excluded "$target_path" || ! is_runtime_path "$target_path"; then
+              continue
+            fi
+
+            if [ "$status" = "D" ]; then
+              git rm -f --ignore-unmatch "$target_path" || true
+              APPLIED=$((APPLIED + 1))
+            else
+              mkdir -p "$(dirname "$target_path")"
+              cp "$DEV_DIR/$target_path" "$target_path"
+              git add "$target_path"
+              APPLIED=$((APPLIED + 1))
+            fi
+          done <<< "$CHANGED_FILES"
+
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No runtime file changes to sync back."
+            exit 0
+          fi
+
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "applied=${APPLIED}" >> "$GITHUB_OUTPUT"
+          echo "anchor_mode=${ANCHOR_MODE}" >> "$GITHUB_OUTPUT"
+          echo "anchor_sha=${ANCHOR_SHORT}" >> "$GITHUB_OUTPUT"
+          git commit -m "chore(sync): import AI Studio changes from ${DEV_REPO}@${DEV_BRANCH}"
+          git push origin "HEAD:refs/heads/${PR_BRANCH}" --force
+
+      - name: Open Pull Request on base branch
+        if: ${{ steps.extract.outputs.changed == 'true' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEV_REPO: ${{ steps.source.outputs.repo }}
+          DEV_BRANCH: ${{ inputs.dev_branch }}
+          PR_BRANCH: ${{ steps.source.outputs.pr_branch }}
+          APPLIED: ${{ steps.extract.outputs.applied }}
+          ANCHOR_MODE: ${{ steps.extract.outputs.anchor_mode }}
+          ANCHOR_SHA: ${{ steps.extract.outputs.anchor_sha }}
+        run: |
+          set -euo pipefail
+
+          if [ "$ANCHOR_MODE" = "3-way-merge" ]; then
+            ANCHOR_NOTE="Merge base: anchored to original snapshot commit \`${ANCHOR_SHA}\` (true 3-way merge enabled)."
+          else
+            ANCHOR_NOTE="> **Warning:** Could not detect the original snapshot commit SHA; branched from latest \`${BASE_BRANCH}\` (\`${ANCHOR_SHA}\`). Check the diff carefully before merging if parallel edits landed on \`${BASE_BRANCH}\`."
+          fi
+
+          PR_BODY=$(cat <<EOF
+          Automated runtime-only sync of **${APPLIED}** changed path operation(s) from \`${DEV_REPO}@${DEV_BRANCH}\`.
+
+          ${ANCHOR_NOTE}
+
+          Tests, docs, and scripts were preserved untouched. Run \`npm run verify\` (and update \`docs/decisions/decisions.json\` / \`npm run verify:decisions\` if a cross-cutting decision changed) before merging.
+          EOF
+          )
+
+          EXISTING=$(gh pr list --head "$PR_BRANCH" --base "$BASE_BRANCH" --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh pr edit "$EXISTING" --body "$PR_BODY"
+            echo "Updated existing PR #${EXISTING}."
+          else
+            gh pr create \
+              --base "$BASE_BRANCH" \
+              --head "$PR_BRANCH" \
+              --title "Sync AI Studio changes from ${DEV_REPO}@${DEV_BRANCH}" \
+              --body "$PR_BODY"
+          fi

@@ -271,6 +271,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Creates a slim (<1,000 files) snapshot of the app in a separate dev repo so AI Studio can import it without hitting its file-count cap. Never touches `main` or `release` here.',
   },
   {
+    file: '.github/workflows/ai-studio-2-sync-back-v2.yml',
+    name: 'AI Studio (2/2 v2) — Sync Dev Repo Changes Back (PR)',
+    group: 'AI Studio import',
+    humans: 'Copies code changes you made in your AI Studio dev repo back into this repository as a Pull Request (keeping tests, docs, scripts, and native wrappers intact).',
+  },
+  {
     file: '.github/workflows/ai-studio-2-sync-back-pr.yml',
     name: 'AI Studio (2/2) — Sync Dev Repo Changes Back (PR)',
     group: 'AI Studio import',
