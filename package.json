@@ -30,6 +30,7 @@
     "verify:module-hidability": "tsx scripts/verify-module-hidability.ts",
     "verify:inventory": "tsx scripts/verify-inventory.ts",
     "verify:readmes": "tsx scripts/verify-readmes.ts",
+    "verify:structure": "tsx scripts/verify-structure.ts",
     "audit:docs": "tsx scripts/audit-docs.ts",
     "verify:dual-audience": "tsx scripts/verify-dual-audience.ts",
     "verify:layers": "tsx scripts/audit-layers.ts",
