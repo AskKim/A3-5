@@ -23,6 +23,8 @@ import { sanitizePlainText, sanitizeSingleLineText, slugifySegment } from '../in
 import {
   Animal,
   BiologicalSex,
+  SHOW_AWARD_OPTIONS,
+  ShowEvent,
   WorkspaceSnapshot,
   isAnimalArchived,
   isSameSpecies,
@@ -73,7 +75,41 @@ export interface ParsedCellMeta {
   genotypeRaw: string;
   sex: BiologicalSex;
   notes: string;
+  /**
+   * A show sheet the chart names in full ("MAC Convention 2024"), kept verbatim so the card that
+   * creates the show can use the breeder's own words. Never a stand-in for a leg count.
+   */
+  showName: string;
+  /** The award exactly as the chart wrote it; the card maps it to a code when one matches. */
+  showAward: string;
   isUnknown: boolean;
+}
+
+/** Labels that introduce a named show on an Evans chart, e.g. `Show: MAC 2024` or `Show Wins: …`. */
+const SHOW_LABEL_RE = /^(?:show\s*(?:wins?|results?)?|legs?\s*(?:at|from)|wins?\s*:?\s*show)\s*:\s*(.+)$/i;
+
+/**
+ * Reads a show line into its show name and award text.
+ *
+ * ARBA writes a show as `Show: MAC Convention 2024 — BOB` or `Show: MAC 2024, 3 legs`. The text left
+ * of the award is the show name, the rest is the award as written. A line that only counts legs
+ * (`Legs: 3`, `Show: 3 legs`) is not a named show — it stays a plain `level` count — so a number can
+ * never invent a show the breeder did not record.
+ */
+export function parseShowLine(raw: string): { showName: string; showAward: string } | null {
+  const text = sanitizeSingleLineText(raw, 240).trim();
+  if (!text || /^(?:\d+\s*legs?|no\s*show|none|n\/a|-)$/i.test(text)) return null;
+  if (/^\d+$/.test(text)) return null;
+  // A separator ends the show name: a dash, a bar, a comma before a capitalised award, or a comma
+  // before an award code in capitals (`MAC 2024, BOB`). `MAC 2024, Best Opp` keeps its whole text.
+  const parts = text
+    .split(/\s+[—-]\s+|\s*\|\s*|\s*;\s*|,\s*(?=[A-Z])/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const awardPart = parts.length > 1 ? parts[parts.length - 1] : '';
+  const name = (awardPart ? parts.slice(0, -1).join(' — ') : text).replace(/[,.]?\s*\d+\s*legs?$/i, '').trim();
+  if (!name) return null;
+  return { showName: name, showAward: awardPart };
 }
 
 export function parseAncestorTextLines(
@@ -104,6 +140,8 @@ export function parseAncestorTextLines(
       genotypeRaw: '',
       sex: defaultSex,
       notes: '',
+      showName: '',
+      showAward: '',
       isUnknown: true,
     };
   }
@@ -120,6 +158,8 @@ export function parseAncestorTextLines(
   let legsCount = 0;
   let genotypeRaw = '';
   let sex: BiologicalSex = defaultSex;
+  let showName = '';
+  let showAward = '';
   const extraParts: string[] = [];
 
   for (let i = 0; i < lines.length; i++) {
@@ -179,6 +219,16 @@ export function parseAncestorTextLines(
       if (varMatch && !variety) {
         variety = sanitizeSingleLineText(varMatch[1], 100);
         continue;
+      }
+
+      const showMatch = tok.match(SHOW_LABEL_RE);
+      if (showMatch && !showName) {
+        const show = parseShowLine(showMatch[1]);
+        if (show) {
+          showName = show.showName;
+          showAward = show.showAward;
+          continue;
+        }
       }
 
       // Evans writes one `Breed & Variety: New Zealand, Broken Red` line; read both halves instead of
@@ -246,6 +296,8 @@ export function parseAncestorTextLines(
     genotypeRaw,
     sex,
     notes: extraParts.length > 0 && joined.length <= 300 ? '' : sanitizePlainText(extraParts.join(' · '), 500),
+    showName,
+    showAward,
     isUnknown: false,
   };
 }
@@ -454,6 +506,8 @@ export function createPedigreeImportState(
       meta: ParsedCellMeta & {
         status?: Animal['status'];
         archived?: boolean;
+        importShowName?: string;
+        importShowAward?: string;
         cageLocation?: string;
         breederName?: string;
         ownerName?: string;
@@ -571,6 +625,8 @@ export function createPedigreeImportState(
         ...(meta.buyerName ? { buyerName: meta.buyerName } : {}),
         ...(meta.deceasedDateIso ? { deceasedDateIso: meta.deceasedDateIso } : {}),
         ...(meta.deathCause ? { deathCause: meta.deathCause } : {}),
+        ...(meta.importShowName ? { importShowName: meta.importShowName } : {}),
+        ...(meta.importShowAward ? { importShowAward: meta.importShowAward } : {}),
         sireId: '',
         damId: '',
         notes: meta.notes,
@@ -603,6 +659,12 @@ export function createPedigreeImportState(
     };
 
     const binaryUnsupportedNames: string[] = [];
+    /** Animals whose chart named a show. The importer turns each into one `ShowEvent` at preview time. */
+    const showHintsByAnimalId = new Map<string, { showName: string; showAward: string }>();
+    const markShowHint = (meta: ParsedCellMeta, animalId: string) => {
+      if (!meta.showName || showHintsByAnimalId.has(animalId)) return;
+      showHintsByAnimalId.set(animalId, { showName: meta.showName, showAward: meta.showAward });
+    };
 
 
   return {
@@ -625,10 +687,58 @@ export function createPedigreeImportState(
     get placeholderAncestorsCreated() { return placeholderAncestorsCreated; },
     set placeholderAncestorsCreated(v: number) { placeholderAncestorsCreated = v; },
     pendingCsvParentRows,
+    showHintsByAnimalId,
+    markShowHint,
     findExistingWorkspaceParent,
     resolveOrInsertAnimal,
     linkParentSafe,
     binaryUnsupportedNames,
+  };
+}
+
+/**
+ * Builds the one show a chart line named for its animal.
+ *
+ * The award is mapped to a `ShowAwardCode` only when the chart wrote that code exactly (`BOB`,
+ * `Best of Breed`). Anything else is kept word for word in `awardNotes`, so a chart's own shorthand
+ * never turns into an award the breeder did not win.
+ */
+function buildImportedShowEvent(
+  animalId: string,
+  hint: { showName: string; showAward: string },
+  animal: Animal | undefined,
+  ts: string
+): ShowEvent {
+  const award = hint.showAward.trim();
+  const code = SHOW_AWARD_OPTIONS.find(
+    (opt) =>
+      award.toLowerCase() === opt.code.toLowerCase() ||
+      award.toLowerCase() === opt.label.toLowerCase()
+  )?.code;
+  return {
+    id: deterministicEntityId('show', animal?.species || 'item', `${animalId}::${hint.showName}`),
+    // The importer resolves (and so creates) the species before it reads a row, hence the fallback.
+    species: animal?.species || 'Rabbit',
+    name: hint.showName,
+    location: '',
+    sanctioningBody: '',
+    eventDateIso: '',
+    entryDeadlineIso: '',
+    enteredAnimalIds: [animalId],
+    results: [
+      {
+        animalId,
+        classPlacement: '',
+        awards: code ? [code] : [],
+        judgeNotes: '',
+        legsEarned: 0,
+        eLegAttachments: [],
+        ...(award && !code ? { awardNotes: award } : {}),
+      },
+    ],
+    notes: '',
+    createdAt: ts,
+    updatedAt: ts,
   };
 }
 
@@ -642,7 +752,7 @@ export function buildPedigreeImportPreview(
     binaryUnsupportedNames, warnings, animalsById, matchedExistingByAnimalId,
     workingSpeciesProfiles, diagnostics, parentLinksResolved,
     speciesDetectedSet, newSpeciesProfiles, placeholderAncestorsCreated,
-    csvTables, unresolvedParentLinks,
+    csvTables, unresolvedParentLinks, showHintsByAnimalId,
   } = state;
     if (binaryUnsupportedNames.length > 0) {
       const sample = binaryUnsupportedNames.slice(0, 4).join(', ');
@@ -715,7 +825,9 @@ export function buildPedigreeImportPreview(
       breedings: [],
       tasks: [],
       careLogs: [],
-      shows: [],
+      shows: Array.from(showHintsByAnimalId.entries()).map(([animalId, hint]) =>
+        buildImportedShowEvent(animalId, hint, allKnownAnimalsById.get(animalId), state.ts)
+      ),
       csvTables,
       unresolvedParentLinks,
       schemaDiagnosticReport: reportLines.join('\n'),
@@ -756,6 +868,13 @@ export function mergePedigreeImportPreviews(
     weightGrams: base.weightGrams || extra.weightGrams,
     registrationNumber: base.registrationNumber || extra.registrationNumber,
     grandChampionNumber: base.grandChampionNumber || extra.grandChampionNumber,
+    // A chart line carries no show, so its imported ShowEvent is rebuilt from the two fields.
+    ...(base.importShowName || extra.importShowName
+      ? { importShowName: base.importShowName || extra.importShowName }
+      : {}),
+    ...(base.importShowAward || extra.importShowAward
+      ? { importShowAward: base.importShowAward || extra.importShowAward }
+      : {}),
     legsCount: base.legsCount || extra.legsCount,
     genotypeRaw: base.genotypeRaw || extra.genotypeRaw,
     genotype: base.genotypeRaw ? base.genotype : extra.genotype,

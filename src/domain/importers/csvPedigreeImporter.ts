@@ -174,6 +174,8 @@ function importJsonPedigreeEntry(
               fallbackSex
             ),
             notes: sanitizePlainText(obj.notes ?? '', 10_000),
+            showName: '',
+            showAward: '',
             isUnknown: false,
           },
           seed
@@ -332,6 +334,8 @@ function importCsvPedigreeEntryPass1(
           breederName,
           ownerName,
           notes,
+          showName: '',
+          showAward: '',
           rufusLevel,
           needsAttention,
           ownershipType,

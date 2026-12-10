@@ -115,6 +115,7 @@ function hasMeaningfulShowResult(result: ShowAnimalResult): boolean {
       result.legsEarned > 0 ||
       (result.pointsEarned ?? 0) > 0 ||
       (result.legCertificateNumber || '').trim() ||
+      (result.awardNotes || '').trim() ||
       result.eLegAttachments.length > 0
   );
 }
@@ -150,6 +151,7 @@ export function normalizeShowResults(
     const points = finiteNonNegPoints(obj.pointsEarned);
     const judgeName = sanitizeSingleLineText(obj.judgeName || '', 120);
     const certNo = sanitizeSingleLineText(obj.legCertificateNumber || '', 80);
+    const awardNotes = sanitizeSingleLineText(obj.awardNotes || '', 240);
 
     const normalized: ShowAnimalResult = {
       animalId,
@@ -160,6 +162,7 @@ export function normalizeShowResults(
       legsEarned: finiteNonNegInt(obj.legsEarned, 20),
       pointsEarned: points > 0 ? points : undefined,
       legCertificateNumber: certNo || undefined,
+      ...(awardNotes ? { awardNotes } : {}),
       eLegAttachments,
     };
 

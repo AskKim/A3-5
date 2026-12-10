@@ -58,6 +58,7 @@ import {
   getLedgerCategoryLabel,
 } from './economicsLedger';
 import { buildReportCatalogForSpecies, ReportCatalogEntrySpec } from './reportCatalog';
+
 import { computeAnimalShowSummary } from './showResults';
 import { evaluateReservationFinancials, formatPreferredContactLabel } from './clientCrm';
 
@@ -88,6 +89,19 @@ import {
 } from './reportGenerators/reportHelpers';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from './reportGenerators/reportContext';
 
+/**
+ * Whether the report keeps its show columns, from the caller's view of the `shows` module.
+ *
+ * The show columns belong to `shows`, so they leave with it. The domain cannot read the module
+ * status itself — the store lives in `@app`, and domain never imports app — so the screen passes
+ * `ReportGenerationOptions.showsModuleVisible`, read from `isAppRouteEnabled('shows')` at the time
+ * it builds the report. A caller that says nothing keeps every column.
+ *
+ * @param showsModuleVisible The caller's answer; `undefined` means "keep the columns"
+ */
+export function isShowsModuleVisible(showsModuleVisible: boolean | undefined): boolean {
+  return showsModuleVisible !== false;
+}
 
 /**
  * Generates a complete structured report for a single species present in `snapshot.speciesProfiles`.
@@ -156,9 +170,12 @@ export function generateSpeciesReport(
     return animalById.has(l.animalId);
   });
 
-  const speciesShows = (snapshot.shows ?? []).filter((s) =>
-    isSameSpecies(s.species, speciesProfile.name)
-  );
+  // The show columns belong to the `shows` module: with it hidden at generation time the report keeps
+  // its other columns and drops every show number, so a hidden module leaves no column behind.
+  const showColumnsVisible = isShowsModuleVisible(options.showsModuleVisible);
+  const speciesShows = showColumnsVisible
+    ? (snapshot.shows ?? []).filter((s) => isSameSpecies(s.species, speciesProfile.name))
+    : [];
 
   const herdMap = buildSpeciesHerdMap(speciesAnimals, speciesProfile.name);
 
@@ -181,6 +198,7 @@ export function generateSpeciesReport(
     speciesBreedings,
     speciesCareLogs,
     speciesShows,
+    showColumnsVisible,
     herdMap,
   };
 
@@ -228,7 +246,12 @@ function buildReportBody(ctx: ReportContext): ReportBody {
     return matchesAudienceFilter(dam, filter, speciesProfile, referenceDateIso);
   };
 
-  const helpers: ReportBodyHelpers = { spShows, matchesFilter, matchesBreedingFilter };
+  const helpers: ReportBodyHelpers = {
+    spShows,
+    showColumnsVisible: ctx.showColumnsVisible,
+    matchesFilter,
+    matchesBreedingFilter,
+  };
 
   switch (ctx.spec.id) {
     // 1. Birth Calendar (By ID)

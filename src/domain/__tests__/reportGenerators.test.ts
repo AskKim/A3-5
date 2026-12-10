@@ -415,6 +415,53 @@ describe('reportGenerators (Phase 3)', () => {
     }
   });
 
+  it('drops every show column and metric when the shows module is hidden at generation time', () => {
+    const base = buildMultiSpeciesTestSnapshot();
+    const snapshot: WorkspaceSnapshot = {
+      ...base,
+      shows: [
+        {
+          id: 'show-ribbon-1',
+          species: 'Rabbit',
+          name: 'MAC Convention 2024',
+          location: 'Lansing',
+          sanctioningBody: 'ARBA',
+          eventDateIso: '2024-10-05',
+          entryDeadlineIso: '',
+          enteredAnimalIds: ['r-buck-1'],
+          results: [
+            {
+              animalId: 'r-buck-1',
+              classPlacement: '1st',
+              awards: ['BOB'],
+              judgeName: 'J. Keeper',
+              judgeNotes: '',
+              legsEarned: 1,
+              eLegAttachments: [],
+            },
+          ],
+          notes: '',
+          createdAt: TS,
+          updatedAt: TS,
+        },
+      ],
+    };
+    const showKeys = ['legs', 'showWins', 'showPoints', 'gcProgress'];
+
+    for (const reportId of ['male-report', 'female-report']) {
+        const hidden = generateSpeciesReport(snapshot, 'Rabbit', reportId, {
+          referenceDateIso: '2026-10-31',
+          showsModuleVisible: false,
+        });
+      const keys = hidden.columns.map((c) => c.key);
+      for (const key of showKeys) expect(keys).not.toContain(key);
+      expect(hidden.summaryMetrics.map((m) => m.label)).not.toContain('Combined Show Legs');
+      // The rest of the report still reads.
+      expect(keys).toContain('name');
+      expect(hidden.rows.length).toBeGreaterThan(0);
+    }
+  });
+
   it('refuses to leak data or generate presets for unadded species', () => {
     const snapshot = buildMultiSpeciesTestSnapshot();
     const rep = generateSpeciesReport(snapshot, 'Cattle', 'roster-report');

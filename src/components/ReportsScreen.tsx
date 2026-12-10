@@ -38,6 +38,7 @@ import {
   Users,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
   WorkspaceSnapshot,
   isAnimalActive,
@@ -186,6 +187,8 @@ export function ReportsScreen({
       dateFromIso: dateFromIso || undefined,
       dateToIso: dateToIso || undefined,
       subjectAnimalId: selectedReportId === 'breed-with-report' ? subjectAnimalId || undefined : undefined,
+      // The show columns belong to the `shows` module, so they leave with it.
+      showsModuleVisible: isAppRouteEnabled('shows'),
     });
   }, [
     snapshot,

@@ -39,10 +39,15 @@ function fixture(rows: string): string {
   // The prefix rule reads its allowlist from the repo, so the throwaway workspace gets a copy; a
   // missing file is a gate problem of its own and would mask the owner-row verdict under test.
   mkdirSync(join(dir, 'scripts'), { recursive: true });
-  writeFileSync(
-    join(dir, 'scripts/legacy-plan-files.json'),
+  // A legacy name must have a live plan file, so the throwaway workspace gets both the list and one
+  // open-step plan per listed name; otherwise the gate's own plan-file checks mask the owner verdict.
+  const legacyNames: string[] = JSON.parse(
     readFileSync(join(ROOT, 'scripts/legacy-plan-files.json'), 'utf8')
   );
+  writeFileSync(join(dir, 'scripts/legacy-plan-files.json'), JSON.stringify(legacyNames));
+  for (const name of legacyNames) {
+    writeFileSync(join(dir, 'docs/plans', name), plan('  - [TODO] src/legacy.ts | legacy work'));
+  }
   // The plan gate refuses the retired `plan-` prefix on a newly written file, so the fixture uses
   // the current `workorder-` name and the suite keeps testing the owner-row rules alone.
   writeFileSync(join(dir, 'docs/plans/workorder-fixture.yaml'), plan(rows));

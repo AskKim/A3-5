@@ -85,10 +85,13 @@ function contextFor(reportId: string): { ctx: ReportContext; helpers: ReportBody
     speciesBreedings,
     speciesCareLogs,
     speciesShows,
+    // This suite runs with `shows` turned on in the sandbox, so the generator sees one status too.
+    showColumnsVisible: true,
     herdMap: buildSpeciesHerdMap(speciesAnimals, profile.name),
   };
   const helperContext = {
     spShows: snap.shows.filter((s) => isSameSpecies(s.species, profile.name)),
+    showColumnsVisible: true,
     matchesFilter: () => true,
     matchesBreedingFilter: () => true,
   };
@@ -107,12 +110,17 @@ const wired: Array<[string, (ctx: ReportContext, helpers: ReportBodyHelpers) => 
   ['crm-waitlist-report', crmWaitlistReport],
 ];
 
+const wiredById = new Map(wired);
+
 describe('extracted report modules', () => {
-  it.each(wired)('builds the same body the generator dispatches for %s', (reportId, build) => {
+  it.each(['birth-calendar-marks', 'roster-report', 'male-income-report', 'weight-gain-report', 'breeding-history-report', 'medicine-report', 'economics-report', 'crm-waitlist-report'  ] as const)('builds the same body the generator dispatches for %s', (reportId) => {
+    const build = wiredById.get(reportId);
+    if (!build) throw new Error(`missing body builder for ${reportId}`);
     const { ctx, helpers } = contextFor(reportId);
     const direct = build(ctx, helpers);
     const generated = generateSpeciesReport(snapshot(), profile.name, reportId, {
       referenceDateIso: REFERENCE,
+      showsModuleVisible: true,
     });
     expect(generated.columns).toEqual(direct.columns);
     expect(generated.rows).toEqual(direct.rows);

@@ -35,6 +35,11 @@ export interface ReportGenerationOptions {
   dateToIso?: string;
   referenceDateIso?: string;
   subjectAnimalId?: string;
+  /**
+   * The caller's answer for `isAppRouteEnabled('shows')` when it builds the report, so the show
+   * columns leave with that module. Omitted, the columns stay.
+   */
+  showsModuleVisible?: boolean;
 }
 
 export interface ReportColumn {
