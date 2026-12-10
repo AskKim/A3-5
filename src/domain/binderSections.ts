@@ -148,6 +148,8 @@ export function formatUnitLabel(unit: WeightUnit): string {
   switch (unit) {
     case 'lbs_oz':
       return 'Pounds & Oz';
+    case 'lbs_oz_hash':
+      return 'Pounds # Oz (7#6)';
     case 'lbs':
       return 'Decimal Pounds (lbs)';
     case 'kg':

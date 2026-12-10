@@ -478,6 +478,14 @@ export function formatWeightInputValue(weightGrams: number, unit: WeightUnit): s
   if (!weightGrams || weightGrams <= 0) return '';
   if (unit === 'grams') return String(Math.round(weightGrams));
   if (unit === 'kg') return (weightGrams / 1000).toFixed(2);
+  if (unit === 'lbs_oz_hash') {
+    const totalOunces = weightGrams / 28.349523125;
+    const rawLbs = Math.floor(totalOunces / 16);
+    const rawOz = Math.round(totalOunces - rawLbs * 16);
+    const lbs = rawOz === 16 ? rawLbs + 1 : rawLbs;
+    const oz = rawOz === 16 ? 0 : rawOz;
+    return `${lbs}#${oz}`;
+  }
   return (weightGrams / 453.59237).toFixed(2);
 }
 
@@ -494,6 +502,8 @@ export function getWeightInputMeta(unit: WeightUnit): {
       return { unitLabel: 'grams', shortUnit: 'g', placeholder: 'e.g. 4650' };
     case 'kg':
       return { unitLabel: 'kg', shortUnit: 'kg', placeholder: 'e.g. 18.50' };
+    case 'lbs_oz_hash':
+      return { unitLabel: 'lb#oz or decimal lbs', shortUnit: 'lb#oz', placeholder: 'e.g. 7#6 or 7.38' };
     default:
       return { unitLabel: 'decimal lbs', shortUnit: 'lbs', placeholder: 'e.g. 10.25' };
   }
@@ -560,10 +570,12 @@ export function formatWeight(weightGrams: number, unit: WeightUnit): string {
   }
   const lbs = Math.floor(totalOunces / 16);
   const oz = Math.round(totalOunces - lbs * 16);
-  if (oz === 16) {
-    return `${lbs + 1} lb 0 oz`;
+  const normLbs = oz === 16 ? lbs + 1 : lbs;
+  const normOz = oz === 16 ? 0 : oz;
+  if (unit === 'lbs_oz_hash') {
+    return `${normLbs}#${normOz}`;
   }
-  return `${lbs} lb ${oz} oz`;
+  return `${normLbs} lb ${normOz} oz`;
 }
 
 /**

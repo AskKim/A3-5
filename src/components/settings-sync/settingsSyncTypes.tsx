@@ -76,6 +76,7 @@ export function createDefaultSubunitOpenMap(): Record<SettingsSubunitId, boolean
 
 export const WEIGHT_UNIT_LABELS: Record<WeightUnit, string> = {
   lbs_oz: 'lbs & oz',
+  lbs_oz_hash: 'lb#oz (7#6)',
   lbs: 'decimal lbs',
   kg: 'kg',
   grams: 'grams',
