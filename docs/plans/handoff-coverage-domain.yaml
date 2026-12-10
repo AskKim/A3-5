@@ -1,4 +1,5 @@
 # Post-engine-split coverage child, area C5: src/domain. Parent: handoff-coverage-post-split.
+claimed_by: c38f980
 # Framed 2026-12-10. Every number below was printed by this framing run over src/domain/__tests__, never copied.
 target_release: v0.1.0-alpha.4 or later
 goal: "Raise the measured coverage of src/domain, the strongest layer but the one with the largest absolute dark count (800 statements in its root files plus 317 in importers), by exercising real importer, migration, conflict, archive, model-helper, analytics, ledger and HerdBoss-run behaviour through the suites that already own those areas. Every row raises one named file, measured by its own suite selection before and after, with the pair written beside the row. geneticsEngine.ts is a re-export facade with 0 statements and is not a target; the logic under src/domain/genetics/ is already 98.7% covered."
