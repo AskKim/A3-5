@@ -23,6 +23,7 @@ export type WorkspaceRoute =
   | 'genetics'
   | 'tasks'
   | 'shows'
+  | 'e-legs'
   | 'pedigree'
   | 'feed'
   | 'economics'
@@ -67,6 +68,7 @@ export const ROUTE_TITLES: Readonly<Record<WorkspaceRoute, string>> = {
   genetics: 'Genetics Lab',
   tasks: 'Tasks',
   shows: 'Shows & Events',
+  'e-legs': 'E-Legs',
   pedigree: 'Pedigree',
   feed: 'Feed Ledger',
   economics: 'Economics',

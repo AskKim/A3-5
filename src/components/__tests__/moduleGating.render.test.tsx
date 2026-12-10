@@ -432,7 +432,9 @@ function readWorkspaceRoutes(): string[] {
   if (!block) {
     throw new Error('Workspace route map not found in src/components/routes/index.tsx');
   }
-  return [...block[1].matchAll(/^\s{2}([A-Za-z]+):/gm)].map((match) => match[1]);
+  // A quoted key (`'e-legs'`) is the same route id as a bare one (`herd`); the quotes are stripped so
+  // a hyphenated route is read here exactly as the shell reads it.
+  return [...block[1].matchAll(/^\s{2}'?([A-Za-z][A-Za-z-]*)'?:/gm)].map((match) => match[1]);
 }
 
 const WORKSPACE_ROUTE_IDS = readWorkspaceRoutes();

@@ -58,3 +58,4 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Cage, hutch & pen cards is not in this build (`cage-cards` is switched off for now).
 - Shows, legs & exhibitor entries is not in this build (`shows` is switched off for now).
 - QR codes & scannable cards is not in this build (`qr-codes` is switched off for now).
+- E-Legs & the leg ledger is not in this build (`e-legs` is switched off for now).

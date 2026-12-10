@@ -40,6 +40,7 @@ import { reportsRoute } from './reports';
 import { settingsRoute } from './settings';
 import { tasksRoute } from './tasks';
 import { showsRoute } from './shows';
+import { eLegsRoute } from './e-legs';
 import { suggestionsRoute } from './suggestions';
 import { workflowsRoute } from './workflows';
 import { isAppModuleId, ModuleBadge } from '../ModuleBadgeInspector';
@@ -79,6 +80,7 @@ export const ROUTES = {
   genetics: 'genetics',
   tasks: 'tasks',
   shows: 'shows',
+  'e-legs': 'e-legs',
   pedigree: 'pedigree',
   feed: 'feed',
   economics: 'economics',
@@ -108,6 +110,7 @@ export const ROUTE_VIEWS: Record<WorkspaceRoute, RouteView> = {
   genetics: withModuleBadge(geneticsRoute),
   tasks: withModuleBadge(tasksRoute),
   shows: withModuleBadge(showsRoute),
+  'e-legs': withModuleBadge(eLegsRoute),
   pedigree: withModuleBadge(pedigreeRoute),
   feed: withModuleBadge(feedRoute),
   economics: withModuleBadge(economicsRoute),
@@ -137,6 +140,7 @@ export const ROUTE_LABELS: Record<WorkspaceRoute, string> = {
   genetics: geneticsRoute.label,
   tasks: tasksRoute.label,
   shows: showsRoute.label,
+  'e-legs': eLegsRoute.label,
   pedigree: pedigreeRoute.label,
   feed: feedRoute.label,
   economics: economicsRoute.label,
