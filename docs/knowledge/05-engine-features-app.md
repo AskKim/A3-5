@@ -63,6 +63,8 @@ that the normal build would hide.
 | `bridge/desktopBridgeAdapter.ts` | Electron/Tauri adapter over the same contract. |
 | `sync/index.ts` | Barrel re-exporting `genericSync` and `crypto` for sync callers. |
 
+**Post-V4 engine extensibility (`CONTRIBUTING_VISION.md`).** Generic machinery—QR encoding/decoding/budgeting, OCR/Tesseract plumbing, and Quick-Entry action slot contracts—belongs in `@engine/*` (zero livestock terms) so Full Pedigree, Mini/Express, and future bolt-on modules share one implementation; stage new plugin contracts after V4 extraction lands.
+
 #### `src/features/` — Layer 2
 
 Each folder is an engine with one public entry. No sibling imports, no React, no domain vocabulary.
