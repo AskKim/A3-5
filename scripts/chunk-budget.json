@@ -3,15 +3,15 @@
   "staticEdges": 639,
   "largestChunkKiB": 376,
   "precacheEntries": 155,
-  "precacheKiB": 4749,
+  "precacheKiB": 4754,
   "dataChunks": [
     "prompts-prose"
   ],
-  "dataChunkKiB": 694,
-  "dataPrecacheKiB": 694,
+  "dataChunkKiB": 690,
+  "dataPrecacheKiB": 690,
   "boot": {
     "maxChunks": 33,
-    "maxKiB": 1257,
+    "maxKiB": 1258,
     "chunks": [
       "calendarExport",
       "calendarImportSettings",
