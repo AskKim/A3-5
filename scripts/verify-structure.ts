@@ -24,7 +24,7 @@
  *
  * What it checks:
  *   - every file directly in `.github/` (the map's own `structure.txt` included);
- *   - every file in `.github/workflows/`;
+ *   - every file in `.github/workflows/` and `.github/instructions/`;
  *   - every map entry that resolves under `.github/` or `.github/workflows/` — file or folder —
  *     still exists on disk.
  *
@@ -38,6 +38,7 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const GITHUB_DIR = path.join(ROOT, '.github');
 const WORKFLOWS_DIR = path.join(GITHUB_DIR, 'workflows');
+const INSTRUCTIONS_DIR = path.join(GITHUB_DIR, 'instructions');
 const STRUCTURE_PATH = path.join(GITHUB_DIR, 'structure.txt');
 
 interface Entry {
@@ -57,7 +58,10 @@ function listedEntries(text: string): Entry[] {
     const marker = /^([│ ]*)[├└]── (.*)$/.exec(line);
     if (!marker) continue;
     const depth = marker[1].length / 4;
-    const raw = marker[2].split(/\s{2,}/)[0].trim();
+    const raw = marker[2]
+      .replace(/\s*<--.*$/, '')
+      .split(/\s+/)[0]
+      .trim();
     if (raw === '') continue;
     const isFolder = raw.endsWith('/');
     const name = isFolder ? raw.slice(0, -1) : raw;
@@ -95,6 +99,7 @@ const listedNames = new Set(entries.map((entry) => entry.name));
 const expected: { label: string; name: string }[] = [
   ...filesIn(GITHUB_DIR).map((name) => ({ label: `.github/${name}`, name })),
   ...filesIn(WORKFLOWS_DIR).map((name) => ({ label: `.github/workflows/${name}`, name })),
+  ...filesIn(INSTRUCTIONS_DIR).map((name) => ({ label: `.github/instructions/${name}`, name })),
 ];
 
 const missing = expected.filter((entry) => !listedNames.has(entry.name));
@@ -104,7 +109,7 @@ const stale = entries.filter(
 
 if (missing.length === 0 && stale.length === 0) {
   console.log(
-    `[verify:structure] PASS — .github/structure.txt names all ${expected.length} file(s) in .github/ and .github/workflows/, and every .github/ entry in it exists.`
+    `[verify:structure] PASS — .github/structure.txt names all ${expected.length} file(s) in .github/, .github/workflows/ and .github/instructions/, and every .github/ entry in it exists.`
   );
   process.exit(0);
 }
@@ -114,7 +119,9 @@ if (missing.length > 0) {
     `[verify:structure] FAIL — .github/structure.txt does not name ${missing.length} file(s) that exist:`
   );
   for (const entry of missing) console.error(`  - ${entry.label}`);
-  console.error('\nAdd a tree line for each one under `.github/` or `.github/workflows/`.\n');
+  console.error(
+    '\nAdd a tree line for each one under `.github/`, `.github/workflows/` or `.github/instructions/`.\n'
+  );
 }
 if (stale.length > 0) {
   console.error(

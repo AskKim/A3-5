@@ -9,7 +9,7 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
-import { Archive, Database, Download, Eye, EyeOff, FileSpreadsheet, Images, Loader2, Lock, Settings, ShieldCheck } from 'lucide-react';
+import { Archive, Database, Download, Eye, EyeOff, FileSpreadsheet, Images, Info, Loader2, Lock, Settings, ShieldCheck } from 'lucide-react';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import {
@@ -73,6 +73,8 @@ export interface HubBackupPanelProps {
   setShowBackupExportPassphrase: Dispatch<SetStateAction<boolean>>;
   showBackupExportPassphrase: boolean;
   showBackupSection: boolean;
+  /** True only while the admin module is on, so this dev-preview note leaves the app with admin. */
+  showDevPreviewDownloadNote: boolean;
   sqliteExportLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
   zipExportBusy: "complete" | "json" | "json-light" | "photos" | "csv" | null;
   onDeleteRollingBackup?: (key: string) => Promise<void>;
@@ -129,6 +131,7 @@ export function HubBackupPanel({
   setShowBackupExportPassphrase,
   showBackupExportPassphrase,
   showBackupSection,
+  showDevPreviewDownloadNote,
   sqliteExportLock,
   zipExportBusy,
 }: HubBackupPanelProps) {
@@ -158,6 +161,19 @@ export function HubBackupPanel({
       </div>
       <ShieldCheck className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
     </div>
+
+    {showDevPreviewDownloadNote && (
+      <div
+        role="note"
+        className="flex items-start gap-2 p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[11px] text-[var(--workspace-muted)]"
+      >
+        <Info className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
+        <span>
+          Downloads can fail inside the dev preview frame. If no file arrives, open the app in a
+          real browser tab and try again.
+        </span>
+      </div>
+    )}
 
     {backupStatus && (
       <div
@@ -219,6 +235,9 @@ export function HubBackupPanel({
             />
             <Lock className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             <span>Passphrase-encrypt exported .ZIP &amp; .JSON system backups</span>
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border border-[var(--workspace-terracotta)]/50">
+              Not recommended
+            </span>
           </label>
           <span className="text-[10px] font-mono text-[var(--workspace-muted)]">
             PBKDF2 · AES-256-GCM
