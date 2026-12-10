@@ -1,5 +1,4 @@
 # Post-engine-split coverage child, area C4: src/storage. Parent: handoff-coverage-post-split.
-claimed_by: c38f980
 # Framed 2026-12-10. The numbers below were printed by this framing run, never copied from a memory.
 target_release: v0.1.0-alpha.4 or later
 goal: "Raise the measured coverage of src/storage, the thickest layer that stays in Pedigree after the V4 split, by exercising real adapter, sync-handle, OPFS-canary, crash-log, worker, capability, protection and captured-idea behaviour through the suites that already own those areas. src/storage is 6,567 statements at 91.0/77.1/90.9 in the parent audit, and its eight thinnest files hide about 360 dark statements. Every row raises one named file, measured by its own suite before and after, with the pair written beside the row. Nine of the files in the backlog also appear in the parent's uncertain_split list: they are covered with the same rule, because a suite that moves with the code still raises the merged total."
