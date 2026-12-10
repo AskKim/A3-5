@@ -228,6 +228,35 @@ Gantt's WebRTC pairing branches need a real `RTCPeerConnection`, which jsdom can
 `src/components`, including the routes table and the panels block, is the backlog of the successor
 child `handoff-coverage-components-2`.
 
+## The store-hooks child, closed 2026-12-10
+
+`handoff-coverage-store-hooks` (parent row C3) closed all eight of its ordered rows and was then
+deleted, as the plan lifecycle requires. Each pair was printed by the row's own suite under
+`src/hooks/__tests__/`, with `--coverage.include=<file>`, so a figure compares only with its row.
+
+| File | Before (st/branch/fn/lines) | After (st/branch/fn/lines) |
+| --- | --- | --- |
+| `src/hooks/useWorkspaceStore.ts` | 52.80 / 29.16 / 36.50 / 53.86 | 62.83 / 43.05 / 41.26 / 64.08 |
+| `workspaceStore/useSpeciesDataActions.ts` | 77.20 / 62.89 / 77.92 / 80.63 | 86.31 / 77.31 / 90.90 / 87.67 |
+| `workspaceStore/useDiagnosticsMaintenance.ts` | 42.01 / 42.05 / 48.15 / 42.76 | 67.45 / 64.77 / 74.07 / 69.81 |
+| `workspaceStore/useBreeding.ts` | 73.29 / 56.19 / 72.50 / 73.80 | 79.42 / 62.88 / 77.50 / 79.76 |
+| `workspaceStore/speciesSelectors.ts` | 41.35 / 23.20 / 20.22 / 38.01 | 88.72 / 44.00 / 91.01 / 89.25 |
+| `workspaceStore/useAnimalsCrud.ts` | 74.03 / 58.82 / 59.09 / 77.69 | 84.41 / 70.58 / 63.63 / 88.48 |
+| `workspaceStore/useSpeciesProfileActions.ts` | 62.69 / 48.41 / 18.52 / 62.12 | 95.52 / 80.95 / 92.59 / 95.45 |
+| `workspaceStore/usePedigreeLookup.ts` | 57.52 / 51.19 / 63.64 / 60.00 | 81.41 / 77.38 / 63.63 / 85.26 |
+
+Every addition extends a suite that already existed; no existing assertion was weakened, skipped or
+deleted, and no threshold, exclude or include list moved. `workspaceStore/collectionActionDeps.ts`
+is type-only with zero statements and stays a recorded non-target.
+
+Dark paths that stay, with the reason: the persistence-failure notices and the outbox in
+`useWorkspaceStore` need a failing adapter the suite does not build; the species ZIP export in
+`useSpeciesDataActions` needs an OPFS temp archive from a worker; the repair-applied branch in
+`useDiagnosticsMaintenance` needs a snapshot with a structural defect and its re-optimize loop needs
+a canvas decoder; the calendar export in `useBreeding` needs a delivery mode and an offline server;
+the concurrent-edit merge in `useAnimalsCrud` needs two revisions of one row; and the hook wrappers
+of the profile, selector and pedigree slices are not entered by a direct action call.
+
 ### How to re-measure
 
 ```bash
