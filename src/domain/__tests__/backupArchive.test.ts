@@ -12,6 +12,20 @@ import {
 import { AnimalPhoto, WorkspaceSnapshot } from '../models';
 import { exportWorkspaceBackupJson } from '../syncAndExports';
 import {
+  makeClient,
+  makeJournal,
+  makeJudgeAssignment,
+  makeJudgeClub,
+  makeJudgeExpense,
+  makeLedgerEntry,
+  makeMileage,
+  makeProcessingLog,
+  makeReservation,
+  makeWaitlist,
+  makeWool,
+  makeYouthBook,
+} from '../../storage/__tests__/support/collectionFixtures';
+import {
   makeAnimal,
   makeCompactSampleSnapshot,
   makeEmptySnapshot,
@@ -157,6 +171,60 @@ describe('backupArchive — species-scoped and streamed archives', () => {
       snapshot.feedAllocations.filter((record) => record.species === 'Rabbit').length
     );
     expect(new Set(parsed.snapshot.cages.map((cage) => cage.species))).toEqual(new Set(['Rabbit']));
+  });
+
+  it('scopes every optional collection to the chosen species and drops the other one', async () => {
+    const rabbit = makeAnimal('ra-1', { species: 'Rabbit' });
+    const goat = makeAnimal('go-1', { species: 'Goat' });
+    const both = <T extends { id: string; species: string }>(row: T, id: string, species: string): T => ({
+      ...row,
+      id,
+      species,
+    });
+    const snapshot = makeEmptySnapshot({
+      speciesProfiles: [makeSpeciesProfile('Rabbit'), makeSpeciesProfile('Goat')],
+      animals: [rabbit, goat],
+      ledgerEntries: [makeLedgerEntry('le-r'), both(makeLedgerEntry('le-g'), 'le-g', 'Goat')],
+      processingLogs: [makeProcessingLog('pl-r'), both(makeProcessingLog('pl-g'), 'pl-g', 'Goat')],
+      youthProjectBooks: [makeYouthBook('yp-r'), both(makeYouthBook('yp-g'), 'yp-g', 'Goat')],
+      clientContacts: [makeClient('cc-r'), both(makeClient('cc-g'), 'cc-g', 'Goat')],
+      waitlistEntries: [makeWaitlist('wl-r'), both(makeWaitlist('wl-g'), 'wl-g', 'Goat')],
+      animalReservations: [makeReservation('ar-r'), both(makeReservation('ar-g'), 'ar-g', 'Goat')],
+      woolHarvests: [makeWool('wh-r'), both(makeWool('wh-g'), 'wh-g', 'Goat')],
+      mileageLogs: [makeMileage('ml-r'), both(makeMileage('ml-g'), 'ml-g', 'Goat')],
+      journalEntries: [makeJournal('je-r'), both(makeJournal('je-g'), 'je-g', 'Goat')],
+      judgeClubs: [makeJudgeClub('jc-r'), both(makeJudgeClub('jc-g'), 'jc-g', 'Goat')],
+      judgeAssignments: [
+        makeJudgeAssignment('ja-r'),
+        both(makeJudgeAssignment('ja-g'), 'ja-g', 'Goat'),
+      ],
+      judgeExpenses: [makeJudgeExpense('jx-r'), both(makeJudgeExpense('jx-g'), 'jx-g', 'Goat')],
+    });
+
+    const archive = buildCompleteBackupZipArchive(snapshot, 'Rabbit');
+    const parsed = parseBackupArchiveInput(archive.bytes, 'rabbit.zip', snapshot.settings);
+    const streamed = await collectStream((onChunk) =>
+      streamCompleteBackupZipArchive(snapshot, onChunk, 'Rabbit')
+    );
+    const streamedParsed = parseBackupArchiveInput(streamed.bytes, 'rabbit.zip', snapshot.settings);
+
+    for (const result of [parsed, streamedParsed]) {
+      expect(result.kind).toBe('full_snapshot');
+      if (result.kind !== 'full_snapshot') return;
+      const saved = result.snapshot;
+      expect(saved.ledgerEntries?.map((row) => row.id)).toEqual(['le-r']);
+      expect(saved.processingLogs?.map((row) => row.id)).toEqual(['pl-r']);
+      expect(saved.youthProjectBooks?.map((row) => row.id)).toEqual(['yp-r']);
+      expect(saved.clientContacts?.map((row) => row.id)).toEqual(['cc-r']);
+      expect(saved.waitlistEntries?.map((row) => row.id)).toEqual(['wl-r']);
+      expect(saved.animalReservations?.map((row) => row.id)).toEqual(['ar-r']);
+      expect(saved.woolHarvests?.map((row) => row.id)).toEqual(['wh-r']);
+      expect(saved.mileageLogs?.map((row) => row.id)).toEqual(['ml-r']);
+      expect(saved.journalEntries?.map((row) => row.id)).toEqual(['je-r']);
+      expect(saved.judgeClubs?.map((row) => row.id)).toEqual(['jc-r']);
+      expect(saved.judgeAssignments?.map((row) => row.id)).toEqual(['ja-r']);
+      expect(saved.judgeExpenses?.map((row) => row.id)).toEqual(['jx-r']);
+    }
   });
 
   it('stamps an explicit backup reason into the scoped archive instead of the default one', () => {
