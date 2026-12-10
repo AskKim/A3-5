@@ -133,6 +133,46 @@ describe('saveAnimalAction', () => {
     expect(saved._rev).toBe(2);
   });
 
+  it('links the new animal as the sire of an existing child', async () => {
+    const child = animal({ id: 'kid-1', name: 'Kid', sireId: '', damId: '' });
+    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf([child]) } });
+
+    const id = await saveAnimalAction(deps, { ...draft, sex: 'Male' } as AnimalSaveDraft, {
+      childId: 'kid-1',
+      asSire: true,
+    });
+
+    expect(id).toBeTruthy();
+    const saved = (deps.adapter.saveAnimal as unknown as ReturnType<typeof vi.fn>).mock.calls.map(
+      (call) => call[0] as Animal
+    );
+    expect(saved[1].id).toBe('kid-1');
+    expect(saved[1].sireId).toBe(id);
+    expect(saved[1]._rev).toBe(2);
+  });
+
+  it('parses a raw genotype string into the stored allele array', async () => {
+    const { deps } = makeDeps();
+
+    await saveAnimalAction(deps, { ...draft, genotypeRaw: 'Aa Bb' } as AnimalSaveDraft);
+
+    const saved = (deps.adapter.saveAnimal as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as Animal;
+    expect(saved.genotypeRaw).toBe('Aa Bb');
+    expect(saved.genotype.length).toBeGreaterThan(0);
+  });
+
+  it('reloads quietly when the adapter reports a newer stored copy', async () => {
+    const { deps } = makeDeps();
+    (deps.adapter as unknown as { syncFromPersistedStorageIfStale: () => Promise<boolean> })[
+      'syncFromPersistedStorageIfStale'
+    ] = vi.fn(async () => true);
+
+    await saveAnimalAction(deps, draft);
+
+    expect(deps.reloadFromAdapterSilently).toHaveBeenCalledTimes(1);
+  });
+
   it('reports and returns null when the adapter write fails', async () => {
     const { deps } = makeDeps();
     (deps.adapter.saveAnimal as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
