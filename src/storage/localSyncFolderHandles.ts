@@ -44,8 +44,9 @@ import {
 } from './storageProbes';
 import { getAdjustedNowIsoUtc } from './storageProtection';
 import { runTrackedTx } from '@engine/storage/trackedTransaction';
+import { scopeStorageKey } from './storageNamespace';
 
-const SYNC_IDB_NAME = 'pedigree_sync_v1';
+const SYNC_IDB_NAME = scopeStorageKey('pedigree_sync_v1');
 const SYNC_IDB_VERSION = 3;
 export const STORE_OUTBOX = 'sync_outbox';
 export const STORE_CONFLICTS = 'sync_conflicts';
@@ -58,13 +59,13 @@ export const STORE_CHECKPOINTS = 'sync_checkpoints';
 const MAX_SYNC_OUTBOX_OPERATIONS = 5000;
 const BACKUP_SYNC_HANDLE_KEY = 'backup_sync_folder';
 const BACKUP_SYNC_ARCHIVE_SUBDIR = 'pedigree-vault-archive';
-const BACKUP_SYNC_META_LS_KEY = 'pedigree.backupSyncMeta.v1';
+const BACKUP_SYNC_META_LS_KEY = scopeStorageKey('pedigree.backupSyncMeta.v1');
 /** Highest logical counter per device that a written delta file already carried. */
-const SYNC_EXPORTED_COUNTERS_LS_KEY = 'pedigree.syncExportedCounters.v1';
-const DEVICE_ID_LS_KEY = 'pedigree_device_id_v1';
-export const LOGICAL_COUNTER_LS_KEY = 'pedigree_logical_counter_v1';
+const SYNC_EXPORTED_COUNTERS_LS_KEY = scopeStorageKey('pedigree.syncExportedCounters.v1');
+const DEVICE_ID_LS_KEY = scopeStorageKey('pedigree_device_id_v1');
+export const LOGICAL_COUNTER_LS_KEY = scopeStorageKey('pedigree_logical_counter_v1');
 const SYNC_IDB_TIMEOUT_MS = 7000;
-export const SYNC_OUTBOX_LOCK_NAME = 'pedigree_sync_outbox_v1';
+export const SYNC_OUTBOX_LOCK_NAME = scopeStorageKey('pedigree_sync_outbox_v1');
 export function withCrossTabLock<T>(
   lockName: string,
   task: () => Promise<T>,

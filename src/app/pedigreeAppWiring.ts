@@ -91,6 +91,7 @@ import {
   recordServerDateHeaderSkew,
 } from '../storage/storageProtection';
 import { WebSqliteAdapter } from '../storage/webSqliteAdapter';
+import { scopeStorageKey } from '../storage/storageNamespace';
 import { configureGoogleCalendarClient } from '../utils/googleCalendarClient';
 import { configureLazyRouteDefaults } from '../utils/lazyRoute';
 import { checkForPwaUpdateNow, purgePrecacheCaches } from '../storage/pwaUpdateManager';
@@ -172,7 +173,7 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
   const caps = activeBridge.getCapabilities();
   if (caps.requiresIosStorageBridge && caps.hasNativeBridge && activeBridge.invokeStorageBridge) {
     configureCapturedIdeasBackingStore(
-      new NativeBridgeStorageAdapter(activeBridge, 'pedigree_ideas')
+      new NativeBridgeStorageAdapter(activeBridge, scopeStorageKey('pedigree_ideas'))
     );
   } else {
     configureCapturedIdeasBackingStore(null);
@@ -221,7 +222,7 @@ export function createPedigreeDomainStorageAdapter(options: {
   if (caps.requiresIosStorageBridge && caps.hasNativeBridge && activeBridge.invokeStorageBridge) {
     const nativeBacking = new NativeBridgeStorageAdapter(
       activeBridge,
-      options.namespace || 'pedigree_db'
+      options.namespace || scopeStorageKey('pedigree_db')
     );
     return new WebSqliteAdapter(undefined, nativeBacking);
   }
@@ -236,7 +237,7 @@ export async function createPedigreeStorageRuntime(options: {
   const { createResilientStorageAdapter } = await import('@engine/storage/resilientStorageAdapter');
   const bridge = options.bridge ?? createPedigreePlatformBridge();
   const storage = await createResilientStorageAdapter({
-    namespace: options.namespace || 'pedigree_alpha3',
+    namespace: options.namespace || scopeStorageKey('pedigree_alpha3'),
     bridge,
     preferSqliteWasm: options.preferSqliteWasm ?? true,
     // A memory-only fallback looks like success and loses the herd on reload. Fail loudly instead:

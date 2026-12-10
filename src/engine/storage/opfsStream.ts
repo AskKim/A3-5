@@ -81,6 +81,7 @@ let blockedStorageManagers = new WeakSet<object>();
 let testRootResolver: (() => Promise<OpfsDirectoryHandle | null>) | null = null;
 let diagnosticLogger: OpfsDiagnosticLogger | null = null;
 let customIdGenerator: (() => string) | null = null;
+let opfsNamespacePrefix = '';
 
 export function registerOpfsDiagnosticLogger(logger: OpfsDiagnosticLogger | null): void {
   diagnosticLogger = logger;
@@ -88,6 +89,10 @@ export function registerOpfsDiagnosticLogger(logger: OpfsDiagnosticLogger | null
 
 export function configureOpfsIdGenerator(generator: (() => string) | null): void {
   customIdGenerator = generator;
+}
+
+export function configureOpfsNamespacePrefix(prefix: string): void {
+  opfsNamespacePrefix = prefix;
 }
 
 function emitOpfsLog(event: {
@@ -283,6 +288,7 @@ export function resetOpfsProbesForTests(): void {
   activeTempFiles.clear();
   diagnosticLogger = null;
   customIdGenerator = null;
+  opfsNamespacePrefix = '';
   resetForegroundTransferLeasesForTests();
 }
 
@@ -391,7 +397,8 @@ export async function getOpfsSubdir(
   const root = await getOpfsRoot();
   if (!root) return null;
   try {
-    return await root.getDirectoryHandle(namespace, { create });
+    const resolvedNamespace = opfsNamespacePrefix ? `${opfsNamespacePrefix}${namespace}` : namespace;
+    return await root.getDirectoryHandle(resolvedNamespace, { create });
   } catch {
     // Absence is the answer: missing OPFS namespace returns null.
     return null;

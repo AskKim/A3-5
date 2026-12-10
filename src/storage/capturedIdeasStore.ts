@@ -41,12 +41,13 @@ import { runTrackedTx } from '@engine/storage/trackedTransaction';
 import { isQuotaExceededError } from './storageProtection';
 import type { IStorageAdapter } from '@engine/storage';
 import { readBlobAsText } from '../utils/es2018Shims';
+import { scopeStorageKey } from './storageNamespace';
 
-const IDEAS_IDB_NAME = 'pedigree_ideas_v1';
+const IDEAS_IDB_NAME = scopeStorageKey('pedigree_ideas_v1');
 const IDEAS_IDB_VERSION = 1;
 const IDEAS_STORE_NAME = 'captured_ideas';
-const IDEAS_LOCAL_STORAGE_KEY = 'pedigree.capturedIdeas.v1';
-const IDEAS_OPFS_DIR = 'ideas';
+const IDEAS_LOCAL_STORAGE_KEY = scopeStorageKey('pedigree.capturedIdeas.v1');
+const IDEAS_OPFS_DIR = scopeStorageKey('ideas');
 const IDEAS_OPFS_FILE = 'captured-ideas.json';
 
 let activeCapturedIdeasBackingStore: IStorageAdapter | null = null;

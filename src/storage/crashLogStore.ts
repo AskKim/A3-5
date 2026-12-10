@@ -46,6 +46,7 @@ import {
   triggerIndexedDbOpfsDump,
 } from './storageProbes';
 import { runTrackedTx } from '@engine/storage/trackedTransaction';
+import { scopeStorageKey } from './storageNamespace';
 
 /** Diagnostic types re-exported for screens that only need the types. */
 export type {
@@ -65,12 +66,12 @@ export type {
  */
 export const DEFAULT_SUPPORT_EMAIL = '';
 
-const LOG_IDB_NAME = 'pedigree_diagnostics_v1';
+const LOG_IDB_NAME = scopeStorageKey('pedigree_diagnostics_v1');
 const LOG_STORE_NAME = 'diagnostic_logs';
-const CONFIG_STORAGE_KEY = 'pedigree_diagnostic_config_v1';
-const RING_STORAGE_KEY = 'pedigree_crash_ring_v1';
-const EMERGENCY_SESSION_TRACE_KEY = 'pedigree_emergency_trace_v1';
-export const SESSION_HEARTBEAT_KEY = 'pedigree_session_heartbeat_v1';
+const CONFIG_STORAGE_KEY = scopeStorageKey('pedigree_diagnostic_config_v1');
+const RING_STORAGE_KEY = scopeStorageKey('pedigree_crash_ring_v1');
+const EMERGENCY_SESSION_TRACE_KEY = scopeStorageKey('pedigree_emergency_trace_v1');
+export const SESSION_HEARTBEAT_KEY = scopeStorageKey('pedigree_session_heartbeat_v1');
 
 const MAX_RING_ENTRIES = 60;
 const MAX_EMERGENCY_SESSION_ENTRIES = 5;

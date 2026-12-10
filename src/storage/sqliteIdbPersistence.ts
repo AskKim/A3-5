@@ -18,13 +18,14 @@ import {
   trackActiveIdbConnection,
 } from './storageProbes';
 import { runTrackedTx } from '@engine/storage/trackedTransaction';
+import { scopeStorageKey } from './storageNamespace';
 
-export const IDB_DB_NAME = 'pedigree_local_db';
+export const IDB_DB_NAME = scopeStorageKey('pedigree_local_db');
 export const IDB_STORE_NAME = 'sqlite_files';
 export const IDB_PRIMARY_KEY = 'pedigree_master.sqlite';
 export const IDB_FALLBACK_SNAPSHOT_KEY = 'pedigree_fallback_json';
 export const IDB_WRITE_EPOCH_KEY = 'pedigree_write_epoch';
-export const DB_WRITE_LOCK_NAME = 'pedigree_db_write_v1';
+export const DB_WRITE_LOCK_NAME = scopeStorageKey('pedigree_db_write_v1');
 
 export interface PersistedWriteEpochMeta {
   epoch: number;
