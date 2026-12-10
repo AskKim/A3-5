@@ -180,6 +180,8 @@ describe('models helpers — status and weight', () => {
     expect(formatWeightInputValue(453.59237, 'lbs')).toBe('1.00');
     expect(formatWeightInputValue(0, 'grams')).toBe('');
     expect(parseWeightInputToGrams('1', 'lbs')).toBe(454);
+    expect(parseWeightInputToGrams('7#6', 'lbs')).toBe(3345);
+    expect(parseWeightInputToGrams('10#15', 'lbs')).toBe(4961);
     expect(parseWeightInputToGrams('18.5', 'kg')).toBe(18500);
     expect(parseWeightInputToGrams('Infinity', 'grams')).toBe(0);
     expect(getWeightInputMeta('kg').placeholder).toBe('e.g. 18.50');

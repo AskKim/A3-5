@@ -601,6 +601,18 @@ export function formatPedigreeWeight(
 export function parseWeightInputToGrams(input: string, unit: WeightUnit): number {
   const clean = input.trim();
   if (!clean) return 0;
+
+  // Rabbitry shorthand: "7#6" -> 7 lb 6 oz, "10#15" -> 10 lb 15 oz
+  const lbOzMatch = /^(\d+(?:\.\d+)?)\s*#\s*(\d+(?:\.\d+)?)$/.exec(clean);
+  if (lbOzMatch) {
+    const lbs = Number(lbOzMatch[1]);
+    const oz = Number(lbOzMatch[2]);
+    if (Number.isFinite(lbs) && Number.isFinite(oz) && (lbs > 0 || oz > 0)) {
+      return Math.round((lbs + oz / 16) * 453.59237);
+    }
+    return 0;
+  }
+
   const numeric = Number(clean);
   // `Number('1e400')` and `Number('Infinity')` pass an `isNaN` check but answer Infinity, and a
   // gram count has no honest infinite value: it must fall back to "unweighed" like every other
