@@ -58,7 +58,9 @@ env:
   STRIP_DIRS: ".cursor .githooks .github .roo android-wrapper apple-wrapper artifacts desktop-wrapper docs export fastlane import ios-wrapper old scripts sites upload"
   # vite.config.ts imports these from scripts/, so the build cannot run without them. They are
   # copied out before scripts/ is stripped and put back after, which keeps the tree lean.
-  KEEP_SCRIPTS_FILES: "buildIdentity.ts,prerender.ts,siteIdentity.ts,vite-plugin-csp.ts,vite-plugin-omit-hidden-screens.ts,vite-plugin-omit-hidden-payloads.ts,hidden-omission-plan.ts"
+  # install-git-hooks.mjs is here because package.json runs it from `prepare` on every npm ci;
+  # without the file npm ci fails. The script exits at once when CI is set, so it does nothing here.
+  KEEP_SCRIPTS_FILES: "buildIdentity.ts,prerender.ts,siteIdentity.ts,vite-plugin-csp.ts,vite-plugin-omit-hidden-screens.ts,vite-plugin-omit-hidden-payloads.ts,hidden-omission-plan.ts,install-git-hooks.mjs"
 
 permissions:
   contents: read
