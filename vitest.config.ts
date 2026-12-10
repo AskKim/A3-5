@@ -151,17 +151,19 @@ const config = defineConfig({
         functions: 82,
         lines: 89,
         // Per-area floors stop one area's gains paying for another's gaps: components are the
-        // thinnest shell (70.83% st) and domain the most mature (90.63% st), so a global average
-        // alone would let new untested screens ride on tested domain code. Each area's floor is its
-        // measured value on the 372-file / 3,447-test run minus one point: domain 89/75/87/91,
-        // components 69/62/59/71, storage 86/73/87/89, hooks 85/70/78/87, engine 81/70/89/83. Earlier
-        // rises were earned by the OPFS suites (IMP-373, IMP-378), the species hub cage/show suite
-        // (IMP-386), the captured-idea store suite (IMP-449) and the import/export hub suites
-        // (IMP-476); IMP-573 closed the last ratchet pot and moved every floor to this measurement.
-        'src/domain/**': { statements: 92, branches: 77, functions: 91, lines: 94 },
-        'src/components/**': { statements: 83, branches: 75, functions: 76, lines: 84 },
-        'src/storage/**': { statements: 89, branches: 75, functions: 89, lines: 91 },
-        'src/hooks/**': { statements: 85, branches: 70, functions: 78, lines: 87 },
+        // thinnest shell and domain the most mature, so a global average alone would let new untested
+        // screens ride on tested domain code. The coverage ratchet (handoff-coverage-post-split C8)
+        // re-measured the whole tree on 2026-12-10 at tip 5ac88772 and raised only the floors with two
+        // points of headroom, to floor(measured - 1): domain branches 79.96 to 78 and functions 94.25
+        // to 93, components statements 85.31 to 84 and functions 78.48 to 77, storage 91.84/77.82/91.41
+        // to 90/76/90, hooks 90.05/77.15/85.00/90.05 to 89/76/84/89. Domain statements (1.57 of
+        // headroom) and lines, components branches (1.84) and lines (0.31), and storage lines (0.84)
+        // kept their floors. The global floors and src/engine/** did not move: P4 of
+        // handoff-v4-package-shell-and-gate-split owns the post-split floor set.
+        'src/domain/**': { statements: 92, branches: 78, functions: 93, lines: 94 },
+        'src/components/**': { statements: 84, branches: 75, functions: 77, lines: 84 },
+        'src/storage/**': { statements: 90, branches: 76, functions: 90, lines: 91 },
+        'src/hooks/**': { statements: 89, branches: 76, functions: 84, lines: 89 },
         'src/engine/**': { statements: 85, branches: 75, functions: 90, lines: 88 },
       },
     },
@@ -175,12 +177,14 @@ const config = defineConfig({
 if (areaName === 'scripts') {
   config.test!.coverage!.include = ['scripts/**/*.ts'];
   config.test!.coverage!.exclude = ['scripts/**/__tests__/**', 'scripts/**/*.d.ts'];
-  // Measured 2026-12-05 on the 140-file scripts shard (11.97/11.68/11.52/12.35 − 1 point, never mixed into src/ floors).
+  // Measured 2026-12-10 on the scripts shard after the C7 rows: 19.90/18.67/20.20/19.95. The ratchet
+  // may raise this floor by at most the measured value minus 2 points, so it sits at 17/16/18/17 and
+  // never mixes into a src/ floor.
   config.test!.coverage!.thresholds = {
-    statements: 10,
-    branches: 10,
-    functions: 10,
-    lines: 11,
+    statements: 17,
+    branches: 16,
+    functions: 18,
+    lines: 17,
   };
   config.test!.coverage!.reportsDirectory = 'coverage/shards/scripts';
 } else if (areaName) {

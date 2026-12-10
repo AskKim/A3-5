@@ -136,6 +136,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | File | Owns |
 | --- | --- |
 | `BenchScreen.tsx` | The fast sequential chore-entry screen down a row of cages. |
+| `bench/BenchQuickAddModal.tsx` | Compact barn-side Quick Add Animal modal with Dam recent-litter lookup. |
 | `SchedulerGantt.tsx` | The drag-and-drop barn timeline, priority warnings and device reconciliation. |
 | `JournalScreen.tsx` | The private, date-organised journal per species. |
 | `SpeciesHubBlocks.tsx` | The species-hub block map: task, breeding, cage and show panels wired to the dashboard's handlers. |

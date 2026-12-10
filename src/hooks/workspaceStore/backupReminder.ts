@@ -13,9 +13,10 @@
  * throwing — private browsing and sandboxed iframes reject `localStorage` at runtime.
  */
 import type { LastBackupMeta } from '../../domain/backupStatus';
+import { scopeStorageKey } from '../../storage/storageNamespace';
 
-export const LAST_BACKUP_META_STORAGE_KEY = 'pedigree.lastBackupMeta.v1';
-export const BACKUP_REMINDER_SNOOZE_STORAGE_KEY = 'pedigree.backupReminderSnoozedUntil.v1';
+export const LAST_BACKUP_META_STORAGE_KEY = scopeStorageKey('pedigree.lastBackupMeta.v1');
+export const BACKUP_REMINDER_SNOOZE_STORAGE_KEY = scopeStorageKey('pedigree.backupReminderSnoozedUntil.v1');
 
 /** The subset of `Storage` this policy needs, so tests can pass a fake without a DOM. */
 export type ReminderStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;

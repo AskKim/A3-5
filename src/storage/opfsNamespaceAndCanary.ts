@@ -54,6 +54,7 @@ import {
   trackActiveIdbTransaction,
 } from './storageProbes';
 import { isQuotaExceededError } from './storageProtection';
+import { scopeStorageKey } from './storageNamespace';
 
 // ---------------------------------------------------------------------------
 // 1. Constants & Namespace File Names
@@ -61,9 +62,9 @@ import { isQuotaExceededError } from './storageProtection';
 
 export const EXPORT_CANARY_INTERVAL_MS = 12 * 60 * 60 * 1000;
 export const CANARY_FAILURE_COOLDOWN_MS = 60 * 60 * 1000;
-const CANARY_LAST_RUN_KEY = 'pedigree.opfsCanaryLastRunMs.v1';
-const CANARY_LAST_FAIL_KEY = 'pedigree.opfsCanaryLastFailMs.v1';
-const OPFS_PRUNE_WARNING_KEY = 'pedigree.opfsPruneWarning.v1';
+const CANARY_LAST_RUN_KEY = scopeStorageKey('pedigree.opfsCanaryLastRunMs.v1');
+const CANARY_LAST_FAIL_KEY = scopeStorageKey('pedigree.opfsCanaryLastFailMs.v1');
+const OPFS_PRUNE_WARNING_KEY = scopeStorageKey('pedigree.opfsPruneWarning.v1');
 const VAULT_INDEX_FILE = 'vault-index.json';
 const CANARY_PROBE_FILE = 'canary-probe.json';
 

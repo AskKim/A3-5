@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 622
-- **Reusable Framework (non-content-specific):** 73 (11.7%)
-  - Engine Foundation (`src/engine/`): 39
+- **Total Non-Test Source Modules:** 625
+- **Reusable Framework (non-content-specific):** 74 (11.8%)
+  - Engine Foundation (`src/engine/`): 40
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 549 (88.3%)
+- **Content-Specific Modules:** 551 (88.2%)
   - Domain Engines (`src/domain/`): 136
   - App Composition & Configs (`src/app/`): 42
-  - Storage Adapters & Workers (`src/storage/`): 40
+  - Storage Adapters & Workers (`src/storage/`): 41
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 65
-  - UI Screens & Modals (`src/components/`): 261
+  - UI Screens & Modals (`src/components/`): 262
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -32,9 +32,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (73)
+## 1. Reusable Framework / Non-Content-Specific Modules (74)
 
-### Engine Foundation (`src/engine/`, `@engine/*`) (39)
+### Engine Foundation (`src/engine/`, `@engine/*`) (40)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -75,6 +75,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/storage/resilientStorageAdapter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/sqliteWasmStorageAdapter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/storageAdapter.interface.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/storage/storageNamespace.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/trackedTransaction.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/sync/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 
@@ -124,7 +125,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (549)
+## 2. Content-Specific Modules (551)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (136)
 
@@ -314,7 +315,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/ports/webSqliteMaintenance.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/uiItemSwitches.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 
-### Content-Bound Storage Adapters & Workers (`src/storage/`) (40)
+### Content-Bound Storage Adapters & Workers (`src/storage/`) (41)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -347,6 +348,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/storage/sqliteSchema.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/sqliteSnapshotReaders.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/storageAdapter.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
+| `src/storage/storageNamespace.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/storageProbes.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/storageProtection.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/themeColorSync.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
@@ -435,7 +437,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (261)
+### Content-Specific UI Screens & Modals (`src/components/`) (262)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -453,6 +455,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/AnimalPhotoGallery.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ArchivedHerdsModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/AsyncErrorToastHost.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/bench/BenchQuickAddModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/BenchScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/breeding/BreedingCalendarModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/breeding/BreedingLabsPanels.tsx` | Content-specific React screen, panel, or modal component. |

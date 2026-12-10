@@ -307,6 +307,15 @@ label:has(> input[type='checkbox']) {
     }
 
     /*
+     * The pedigree pinch canvas handles both one-finger pan and two-finger pinch in JS, so every
+     * card/button inside it must also keep `touch-action: none` rather than inheriting `manipulation`.
+     */
+    .pedigree-pinch-viewport,
+    .pedigree-pinch-viewport * {
+      touch-action: none;
+    }
+
+    /*
      * 44px touch floor. WCAG 2.5.8 asks for 24px, Apple and Android's guidance for 44px, and the
      * two controls a 320px sweep measured short were ordinary chips and a wordmark link that state
      * a 34–40px minimum. Restating 44px in ~550 tags would be the same fix 550 times and would

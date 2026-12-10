@@ -462,3 +462,43 @@ COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ --coverage \
   --coverage.reportOnFailure --coverage.reporter=json \
   --coverage.reportsDirectory=.cov-scripts
 ```
+
+## The second components child, closed 2026-12-10
+
+`handoff-coverage-components-2`, the successor named at the end of the first components section, closed
+all eight of its rows and was then deleted, as the plan lifecycle requires. The framing run measured
+the tree at `1386ae73`; the closing run measured it after 18 commits had landed on `main`, so the
+whole-repo statement count rose from 51,205 to 51,434. Every pair below comes from the same full run
+before and after the rows (`--coverage.reportOnFailure`, JSON reporter), so a pair compares with
+itself even though `main` moved.
+
+| File | Before (st / branch / fn) | After (st / branch / fn) | Dark statements |
+| --- | --- | --- | --- |
+| `src/components/routes/` | 27.40 / 25.00 / 2.14 | 30.19 / 50.00 / 6.99 | 151 → 148 |
+| `src/components/economics/EconomicsModals.tsx` | 38.98 / 52.81 / 39.13 | 66.95 / 55.06 / 66.09 | 72 → 39 |
+| `src/components/animalEditor/AnimalEditorGeneticsSection.tsx` | 2.08 / 0.00 / 0.00 | 70.83 / 87.10 / 70.59 | 47 → 14 |
+| `src/components/ShellModals.tsx` | 16.67 / 30.77 / 7.41 | 80.95 / 92.31 / 74.07 | 35 → 8 |
+| `src/components/WoolHarvestPanel.tsx` | 54.02 / 40.59 / 40.00 | 87.36 / 76.24 / 86.67 | 40 → 11 |
+| `src/components/CrashErrorBoundary.tsx` | 59.26 / 41.07 / 45.00 | 98.77 / 76.79 / 95.00 | 33 → 1 |
+| `src/components/ColoredGenotypeDisplay.tsx` | 10.53 / 0.00 / 0.00 | 100.00 / 92.59 / 100.00 | 17 → 0 |
+| `src/components/hub/useHubImportActions.ts` | 66.96 / 46.79 / 58.33 | 87.83 / 67.89 / 66.67 | 38 → 14 |
+
+| Set | Before (st / br / fn) | After (st / br / fn) |
+| --- | --- | --- |
+| `src/components/` | 85.31 / 76.84 / 78.48 over 13,738 statements | 86.05 / 77.58 / 80.05 over 13,923 |
+| Whole repo | 89.62 / 78.18 / 85.16 | 89.81 / 78.40 / 85.83 |
+
+Nine suites ran 106 tests, all green: the new `routeTable`, `animalEditorGeneticsSection`,
+`shellModals`, `woolHarvestPanel` and `coloredGenotypeDisplay` suites, the extended
+`economicsModals`, `crashErrorBoundaryBundleFailure`, `crashErrorBoundarySupportSnapshot` and
+`hubPanelsAndActions` suites. No existing assertion was weakened, skipped or deleted, and no
+threshold, exclude or include list moved. The components floor (84/75/77/84) already holds the gain,
+so no ratchet was part of this child.
+
+Dark paths that stay, each with its reason in `docs/agent/COVERAGE_DARK_LINES.md`: the 22 route
+descriptors the table suite does not mount, because mounting one loads its screen chunk, and every
+loader whose body is only `import()`; the four `Suspense` fallbacks in `ShellModals`, because a
+stubbed import resolves before the fallback paints; and the negative-weight arm in
+`WoolHarvestPanel`, because the input carries `min="0"`. The rest of `src/components` remains the
+backlog of the successor child `handoff-coverage-components-3`; the store-hooks, storage, domain and
+app-shell successors are unchanged.

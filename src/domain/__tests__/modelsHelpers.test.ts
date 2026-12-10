@@ -173,16 +173,23 @@ describe('models helpers — status and weight', () => {
 
   it('formats and parses the same weight in every supported unit', () => {
     expect(formatWeight(453.59237, 'lbs_oz')).toBe('1 lb 0 oz');
+    expect(formatWeight(3345, 'lbs_oz_hash')).toBe('7#6');
+    expect(formatWeight(4763, 'lbs_oz_hash')).toBe('10#8');
     expect(formatWeight(1000, 'grams')).toBe('1,000 g');
     expect(formatWeight(0, 'kg')).toBe('Unweighed');
     expect(formatWeightArbaLbsOzDot(453.59237)).toBe('1.00');
     expect(formatPedigreeWeight(0, 'lbs', true)).toBe('Unweighed');
     expect(formatWeightInputValue(453.59237, 'lbs')).toBe('1.00');
+    expect(formatWeightInputValue(3345, 'lbs_oz_hash')).toBe('7#6');
     expect(formatWeightInputValue(0, 'grams')).toBe('');
     expect(parseWeightInputToGrams('1', 'lbs')).toBe(454);
+    expect(parseWeightInputToGrams('7#6', 'lbs')).toBe(3345);
+    expect(parseWeightInputToGrams('10#15', 'lbs_oz_hash')).toBe(4961);
+    expect(parseWeightInputToGrams('10.5', 'lbs_oz_hash')).toBe(4763);
     expect(parseWeightInputToGrams('18.5', 'kg')).toBe(18500);
     expect(parseWeightInputToGrams('Infinity', 'grams')).toBe(0);
     expect(getWeightInputMeta('kg').placeholder).toBe('e.g. 18.50');
+    expect(getWeightInputMeta('lbs_oz_hash').shortUnit).toBe('lb#oz');
   });
 
   it('resolves the unit a species asks for over the workspace default', () => {
