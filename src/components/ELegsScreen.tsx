@@ -272,6 +272,7 @@ export function ELegsScreen({
         setPendingCertificates((prev) => [...prev, ...added]);
       }
     } catch (err) {
+      // Surfaced to the owner in the upload form's error line below, not swallowed.
       setUploadError(
         err instanceof Error ? err.message : 'Unable to process the certificate image.'
       );
