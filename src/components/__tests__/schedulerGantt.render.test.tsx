@@ -24,6 +24,12 @@ import type { SyncConflictEntry, SyncOperation } from '../../domain/syncOutbox';
 import type { P2pReconciliationSummary } from '../../domain/p2pSyncProtocol';
 import { createP2pDeltaWireMessage } from '../../domain/p2pSyncProtocol';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { copyTextWithFallback } from '../../utils/webFileActions';
+
+vi.mock('../../utils/webFileActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../utils/webFileActions')>()),
+  copyTextWithFallback: vi.fn(async () => true),
+}));
 
 const snapshot: WorkspaceSnapshot = buildFullPredefinedSampleSnapshot();
 const speciesProfile: SpeciesProfile = snapshot.speciesProfiles[0];
@@ -275,6 +281,43 @@ describe('SchedulerGantt', () => {
       expect(screen.getByText(/Manual delta merged: 2 of 3 op\(s\) applied\./)).toBeTruthy()
     );
     expect((input as HTMLInputElement).value).toBe('');
+  });
+
+  it('shifts the timeline by a week and returns to today', () => {
+    renderGantt();
+    const firstDay = () => screen.getAllByTitle(/^\d{4}-\d{2}-\d{2}$/)[0].getAttribute('title');
+    const start = firstDay() as string;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Shift Gantt timeline forward 7 days' }));
+    expect(firstDay()).toBe(addDaysIso(start, 7));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Shift Gantt timeline back 7 days' }));
+    expect(firstDay()).toBe(start);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Shift Gantt timeline forward 7 days' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Today' }));
+    expect(firstDay()).toBe(addDaysIso(todayDateIso(), -3));
+  });
+
+  it('copies the local delta JSON from the reconciliation drawer', async () => {
+    renderGantt();
+    fireEvent.click(screen.getByRole('button', { name: /LAN P2P Outbox/ }));
+
+    fireEvent.click(screen.getByRole('button', { name: /Copy My Delta JSON/ }));
+
+    await vi.waitFor(() => expect(copyTextWithFallback).toHaveBeenCalledWith('{"ops":[]}'));
+  });
+
+  it('tells the owner how many chores sit outside the current window', () => {
+    const farTask: WorkspaceTask = {
+      ...sampleTasks[0],
+      id: 'gantt-far-task',
+      startDateIso: undefined,
+      dueDateIso: addDaysIso(todayDateIso(), 60),
+    };
+    renderGantt({ tasks: [farTask] });
+
+    expect(screen.getByText(/1 chore outside current 21d window/)).toBeTruthy();
   });
 
   it('falls back to folder/manual sync when the browser has no WebRTC', () => {
