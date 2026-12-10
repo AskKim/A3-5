@@ -120,10 +120,10 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 625 TypeScript/TSX/CSS files, 222,147 lines.
-- **Tests:** 517 test files, 131,144 lines, run by Vitest.
+- **Source files:** 625 TypeScript/TSX/CSS files, 222,141 lines.
+- **Tests:** 517 test files, 131,217 lines, run by Vitest.
 - **Module split:** 625 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 551 content-specific modules.
-- **npm scripts:** 86 declared in `package.json`.
+- **npm scripts:** 87 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -132,7 +132,7 @@ claim to be current.
 | `src/storage/` | 41 | 20,227 |
 | `src/hooks/` | 65 | 17,764 |
 | `src/engine/` | 40 | 12,245 |
-| `src/app/` | 42 | 5,489 |
+| `src/app/` | 42 | 5,483 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,561 |
@@ -1111,7 +1111,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-86 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+87 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1206,7 +1206,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run indexnow` | `node scripts/indexnow.mjs` |
 | `npm run owner:queue` | `tsx scripts/print-owner-queue.ts` |
 
-**Coverage shards (6)**
+**Coverage shards (7)**
 
 | Script | Command |
 | --- | --- |
@@ -1215,6 +1215,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:storage` | `COVERAGE_AREA=storage vitest run src/storage --coverage && node -e "console.log('[coverage:storage] the storage shard is green: its tests pass and its coverage is in coverage/shards/storage/ — reported, not enforced, bec` |
 | `npm run coverage:hooks` | `COVERAGE_AREA=hooks vitest run src/hooks --coverage && node -e "console.log('[coverage:hooks] the hooks shard is green: its tests pass and its coverage is in coverage/shards/hooks/ — reported, not enforced, because verif` |
 | `npm run coverage:engine` | `COVERAGE_AREA=engine vitest run src/engine --coverage && node -e "console.log('[coverage:engine] the engine shard is green: its tests pass and its coverage is in coverage/shards/engine/ — reported, not enforced, because ` |
+| `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
 **Other (9)**
@@ -1270,7 +1271,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite` | `^8.4.2` | 6 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
-| `vitest` | `^5.1.0` | 3 | The test runner for the 336 suites under `src/**/__tests__`. |
+| `vitest` | `^5.1.0` | 4 | The test runner for the 336 suites under `src/**/__tests__`. |
 
 `tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.
 
@@ -1285,7 +1286,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `public/ocr/worker.min.js` | tesseract.js 7.0.0 | `ocr-parser` | 111307 | `576b7df7e3393e13…` |
 
 **Tests.** Test files live beside their subject in `__tests__/` folders (the live count is generated in chapter 01) and run under Vitest. Suites default to the `node` environment, and a file that needs a DOM opts in per file with an `@vitest-environment jsdom` pragma; `fake-indexeddb` supplies storage to those. Coverage is enforced by `verify:coverage` with per-area floors and collected by the `v8` provider, never `istanbul`; the shard
-commands (`coverage:domain|components|storage|hooks|engine`) measure one area and enforce no floor, so
+commands (`coverage:domain|components|storage|hooks|engine|native`) measure one area and enforce no floor, so
 they are a diagnostic, never a substitute.
 
 **Measured baseline (2026-12-08).** A full `verify:coverage` run took **275.0 s wall clock** while its
