@@ -1,0 +1,127 @@
+# Child of handoff-coverage-post-split (row C2). src/components is the thinnest layer left after the V4 split.
+claimed_by: c38f980
+# Numbers re-derived on 2026-12-10 from the parent's measurement (tips 1b8e1fee and 5e853b24; totals reproduced
+# on af1a237c at 88.50 / 77.02 / 83.55 / 90.41). Per-file movement is expected as rows land: re-print each target.
+target_release: v0.1.0-alpha.4 or later
+parent: handoff-coverage-post-split
+goal: "Raise the measured coverage of src/components, the thinnest surviving layer (83.5% statements / 75.4% branches / 77.1% functions, 13,737 statements, 1,234 dark statements in its 84 root files alone, 151 more in the 27 route files). Every row extends an existing render suite where one already covers the file; no row replaces, reorders or weakens an existing assertion."
+
+measurement:
+  date: "2026-12-10"
+  command: "npx vitest run --coverage --coverage.reportOnFailure --coverage.reporter=json --coverage.reporter=text-summary --coverage.reportsDirectory=.cov-components"
+  reference: "docs/agent/COVERAGE_POST_SPLIT_BASELINE.md (per-folder table, re-measure script, one-file dark-line script)"
+  layer: "src/components 83.5 / 75.4 / 77.1 on 13,737 statements; root folder 85.1 / 75.3 / 82.3 with 1,234 dark"
+  existing_suites: "Most targets already have a render suite under src/components/__tests__/ (see each row). Check with the dark-line script and by reading that suite before writing: a row is usually new cases in an existing file, not a new file."
+
+status:
+  - [TODO] src/components/__tests__/animalEditor.render.test.tsx + animalEditor.deep.render.test.tsx | extend: src/components/AnimalEditorModal.tsx (55.0/59.7/60.5, 144 dark — the largest dark pot in the layer). Print its dark line numbers first, then add one to six cases that drive the modal the way a breeder does: open it from the herd screen with a stored animal, edit and save, close without saving, and reach the validation refusal. Assert visible text or the store write that follows, never internal state.
+  - [TODO] src/components/__tests__/moduleBadgeInspector.render.test.tsx | extend: src/components/ModuleBadgeInspector.tsx (64.4/59.3/68.8, 78 dark). Cover the inspector with a module that is owned, one that is locked, and one whose badge id is unknown, asserting the badge name and lock reason the owner reads.
+  - [TODO] src/components/__tests__/reportsJournalBench.render.test.tsx | extend: src/components/ReportsScreen.tsx (64.5/58.0/59.6, 50 dark). Cover report generation and export controls through the rendered screen: pick a report, see its rows, and exercise the empty-workspace notice. Assert the rendered counts and the notice text.
+  - [TODO] src/components/__tests__/economicsLedger.render.test.tsx | extend: src/components/EconomicsLedgerScreen.tsx (76.8/63.8/69.4, 47 dark). Cover the ledger's add-entry, delete-entry and empty-state paths against the fixture in support/economicsFixture.tsx, asserting the totals the screen shows.
+  - [TODO] src/components/__tests__/tierARecoveryAndEditor.render.test.tsx | extend: src/components/WipedStorageRecoveryModal.tsx (48.9/55.3/57.9, 46 dark). Cover each recovery choice the modal offers and the cancel path, asserting the visible outcome message and the action the store receives.
+  - [TODO] src/components/__tests__/parentPickerAndMemory.test.ts | extend: src/components/SearchableParentPicker.tsx (61.7/56.5/63.0, 44 dark). Cover the search box, the ancestor exclusion (an animal may not be its own parent) and the clear action, asserting the listed names and the selected id the caller receives.
+  - [TODO] src/components/__tests__/schedulerGantt.render.test.tsx | extend: src/components/SchedulerGantt.tsx (85.7/80.5/77.4, 42 dark). Cover the empty schedule, a task the owner drags to a new day, and the tooltip/detail panel. Assert the new date the component reports, not the drag internals.
+  - [TODO] src/components/__tests__/growthAndSurvivalLab.deep.render.test.tsx | extend: src/components/GrowthAndSurvivalLab.tsx (87.3/82.3/81.7, 41 dark). Cover the empty litter, a weigh-in series with one outlier, and the species that has no growth curve. Assert the computed summary text the breeder reads.
+
+backlog: # measured 2026-12-10; carry into successor children as handoff-coverage-components-2, -3 ...
+  components_screens:
+    - src/components/SpeciesDashboardScreen.tsx | 85.8/67.8/83.1 | 40
+    - src/components/WoolHarvestPanel.tsx | 54.0/40.6/40.0 | 40
+    - src/components/HerdScreen.tsx | 90.9/81.0/90.6 | 36
+    - src/components/ShellModals.tsx | 16.7/30.8/7.4 | 35
+    - src/components/CrashErrorBoundary.tsx | 59.3/41.1/45.0 | 33
+    - src/components/AnimalPhotoGallery.tsx | 87.0/80.9/80.4 | 31
+    - src/components/HealthReferencePanel.tsx | 91.9/76.4/87.7 | 25
+    - src/components/SpeciesMigrationModal.tsx | 75.0/70.9/60.6 | 25
+    - src/components/SuggestionsBacklogScreen.tsx | 87.8/77.3/98.2 | 23
+    - src/components/PrintPreviewModal.tsx | 92.8/74.5/97.3 | 22
+    - src/components/SpeciesHubBlocks.tsx | 77.6/85.6/67.9 | 22
+    - src/components/UnifiedBackupVaultPanel.tsx | 72.2/46.9/68.0 | 22
+    - src/components/CloudAppFolderSyncPanel.tsx | 70.4/57.8/47.6 | 21
+    - src/components/JournalScreen.tsx | 89.6/86.2/87.6 | 21
+    - src/components/GettingStartedScreen.tsx | 79.8/72.0/75.0 | 20
+    - src/components/PairingComparisonMatrix.tsx | 88.1/76.5/90.3 | 19
+    - src/components/DevelopmentScreen.tsx | 92.3/65.2/93.8 | 18
+    - src/components/ColoredGenotypeDisplay.tsx | 10.5/0.0/0.0 | 17
+    - src/components/FounderAndHeritabilityPanel.tsx | 80.2/62.7/76.5 | 17
+    - src/components/SampleDataNotice.tsx | 57.5/63.0/50.0 | 17
+    - src/components/ClientCrmScreen.tsx | 91.4/72.6/88.4 | 16
+    - src/components/CalendarImportModal.tsx | 84.8/77.9/82.4 | 15
+  components_panels:
+    - src/components/economics/EconomicsModals.tsx | 38.1/51.7/38.3 | 73
+    - src/components/animalEditor/AnimalEditorGeneticsSection.tsx | 2.1/0.0/0.0 | 47
+    - src/components/hub/useHubImportActions.ts | 67.0/46.8/58.3 | 38
+    - src/components/pedigree/usePedigreeScreenBindings.tsx | 94.2/81.3/96.6 | 37
+    - src/components/herd/HerdOverlays.tsx | 51.4/80.8/42.9 | 34
+    - src/components/hub/useHubBackupActions.ts | 88.1/72.7/94.7 | 30
+    - src/components/external-importer/useExternalImporterBindings.tsx | 91.1/75.8/91.5 | 29
+    - src/components/settings-sync/useSettingsSyncBindings.tsx | 87.9/78.7/76.7 | 28
+    - src/components/herd/AnimalProfileView.tsx | 59.4/66.8/53.1 | 26
+    - src/components/feed-ledger/useFeedLedgerBindings.tsx | 90.4/73.5/84.8 | 25
+    - src/components/judge/JudgeAssignmentModal.tsx | 59.7/41.7/61.7 | 25
+    - src/components/animalEditor/useAnimalEditorForm.ts | 75.3/84.5/75.5 | 24
+    - src/components/routes/index.tsx + 25 route modules | 27.4/25.0/2.1 | 151 (27 files, 208 statements): one table-driven suite over the descriptor map, a render of three representative descriptors (home, herd, one simple one) through a store double, and a written unreachable-by-design reason for each loader whose body is only import()
+    - src/components/external-importer/PlatformSpeciesSelector.tsx | 73.5/76.4/65.0 | 18
+    - src/components/speciesDashboard/SpeciesPulseStrip.tsx | 5.3/58.6/5.3 | 18
+    - src/components/speciesDashboard/SpeciesShowResultsEditor.tsx | 50.0/61.0/39.3 | 18
+    - src/components/breeding/GeneticsBreakdownSection.tsx | 0.0/0.0/0.0 | 17
+    - src/components/breeding/useBreedingBindings.tsx | 94.4/84.0/98.1 | 16
+    - src/components/settings-sync/CalendarSection.tsx | 61.9/75.7/54.8 | 16
+    - src/components/herd/AnimalEditorSections.tsx | 78.9/72.9/77.1 | 15
+    - src/components/speciesDashboard/SpeciesDashboardOverlays.tsx | 68.4/76.1/63.0 | 12
+    - src/components/client-crm/crmTypes.ts | 0.0/0.0/0.0 | 11 (type-only shim: record the reason, write no test)
+    - src/components/economics/ProcessingTab.tsx | 52.2/78.3/61.5 | 11
+    - src/components/facility/FacilityPenEditDraft.tsx | 45.0/61.9/44.4 | 11
+    - src/components/development/RuntimeSyncWorkspace.tsx | 68.8/71.3/78.3 | 10
+    - src/components/diagnostics/DiagnosticsSupportExportCard.tsx | 64.3/88.5/68.4 | 10
+    - src/components/economics/ProjectsTab.tsx | 67.7/77.8/68.4 | 10
+    - src/components/external-importer/ImportReviewSection.tsx | 75.0/84.0/71.9 | 10
+    - src/components/feed-ledger/FeedLedgerBatchModal.tsx | 71.4/84.6/72.7 | 10
+    - src/components/judge/JudgeExpenseModal.tsx | 61.5/86.7/61.5 | 10
+    - src/components/settings-sync/IdentitySection.tsx | 28.6/87.5/23.1 | 10
+
+small_model_protocol: # copied verbatim from the parent
+  - "ONE ROW PER RUN. A row is one landing. Do the row's own framing first when it says FRAME FIRST, then one suite, then the row's checks, then stop and report; do not start the next row."
+  - "READ LITTLE: locate with code_search and read at most 80 lines per file per look, widening only inside the file the active row names. Never read MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md, ARCHITECTURE.md, ROADMAP.md or anything under /import/, /export/, /upload/ or /old/."
+  - "VERIFY THE NUMBER, NOT THE FEELING: before editing, print the target file's dark line numbers with the one-file script in docs/agent/COVERAGE_POST_SPLIT_BASELINE.md, and after editing print the same file's statement/branch/function percentages. Report both. A row is done only when the suite is green and the target file's numbers went up."
+  - "STOP AND ASK THE OWNER (never improvise) when: a test would pin behaviour that looks wrong rather than merely untested; a row needs src/main.tsx, src/App.tsx, index.html, src/domain/bootEntryLocks.ts, release, deploy-pages.yml or release.yml; a row needs a floor, threshold, include list, exclusion or allowlist changed; a row needs a dependency added; the target file has been deleted or moved by another landing."
+  - "ROUTE THROUGH THE PUBLIC SURFACE: render the screen or call the exported entry point the app calls, then assert what a breeder or caller observes (visible text, a store write, a returned value, an error message). If a behaviour is only reachable through a private helper, write the reason instead of a test."
+  - "UNREACHABLE IS AN ANSWER: when a dark line or branch has no honest public caller, do not force it with a mock of the module under test. Record the line and the call-site reason in docs/agent/COVERAGE_DARK_LINES.md and move the row on."
+  - "KEEP THE RUN FAST: prefer a node-environment suite over a render suite for pure logic, and keep a new render suite near 10 seconds. The full suite measured 249s on 2026-12-10 (502 files) against a five-minute shell."
+  - "EXTEND, DO NOT REPLACE: add cases to the existing suite when one already covers the file; do not rewrite, reorder or delete existing assertions to make room, and do not lower an existing expectation."
+
+row_sizing: # copied verbatim from the parent
+  - "One suite per row. A row covers one source file, except the routes row (one table-driven suite over 27 descriptor files) and a screen row that pairs its view file with its own hook file."
+  - "A suite should add one to six cases that each name a different observable behaviour. Two cases that assert the same outcome with different words are one case."
+  - "Aim for under 10 seconds of added wall time and under 300 lines of test code. If a target needs more, add a second row in the child instead of one large row."
+  - "A child plan holds at most 8 open rows at a time; it records the rest in its backlog: block (the target paths and numbers) and, when the last open row closes with a backlog left, writes the successor child handoff-coverage-components-2 and names it in this plan's next free row."
+
+row_definition_of_done: # copied verbatim from the parent
+  - "The suite named in the row passes: npx vitest run <suite> exits 0."
+  - "The target file's statement, branch and function percentages are printed before and after, and at least one of the three rose. The before/after pair is pasted into the row or the child plan."
+  - "npm run verify:fast is green (tsc --noEmit, changed tests, verify:gates). Add npm run build and npm run verify:chunks only when the row changed an import or a module graph edge, which a test-only row does not."
+  - "The row is marked [DONE] with its after-numbers, or the child records them, then the landing goes through npm run handoff:sync at block boundaries and npm run land."
+  - "A docs-only landing (this plan, a child plan, the baseline page) needs only npm run verify:gates locally; report verify:coverage as CI-owned."
+
+anti_patterns: # copied verbatim from the parent
+  - "No snapshot of a screen, a rendered tree or a serialized object. Snapshots lock the current output and hide a broken behaviour behind a diff nobody reads."
+  - "No assertion on internals: no reading a hook's private state, no spying on a module-internal function, no counting render calls, no asserting on a data-testid's existence alone."
+  - "No mocking the module under test, and no test that would still pass if the behaviour it names were deleted. Mutating the source line must turn the test red — check one case that way when unsure."
+  - "No test-only exports, no widened visibility, no made-up seams and no production refactor. A file that cannot be tested without a seam gets a follow-up handoff, not a change here."
+  - "No gate movement of any kind: no threshold lowered, no file added to a coverage exclude, no allowlist entry, no test.skip, no expect(true), no console-only assertion."
+  - "No blanket try/catch around an assertion to swallow a failure, no fake timers left running, no fixed sleeps, and no network, browser download or real OPFS pool in a unit row."
+
+constraints:
+  - "Tests and tests only: no production behaviour change, no refactor, no rename, no file move. A row that finds a real bug stops and asks; it does not silently fix behaviour inside a coverage landing."
+  - "Never weaken a gate, floor, threshold, include list, exclusion or allowlist to make a row pass. No as any, @ts-ignore or @ts-expect-error. No snapshot-only tests and no assertion on a private helper."
+  - "Boot-locked and off limits: src/main.tsx, src/App.tsx, index.html, src/domain/bootEntryLocks.ts, release, .github/workflows/deploy-pages.yml, .github/workflows/release.yml, the Pages source and tags."
+  - "Read-only staging: never execute, test, serve, bundle or import anything under /import/, /export/, /upload/ or /old/."
+  - "Do not touch what a live plan owns: handoff-v4-engine-extraction, handoff-v4-barrel-and-import-cleanup, handoff-v4-package-shell-and-gate-split, handoff-v4-boot-lock-shims-and-cutover, handoff-opfs-sahpool-hardening, plan-show-legs-calendar-split, handoff-coverage-post-split's other children. A coverage suite may read any source file; it may not edit one."
+  - "Every new suite gets the existing conventions: '// @vitest-environment jsdom' for render suites, @testing-library/react, the vitest.setup.jsdom.ts cleanup as-is, and the AGPL SPDX header every other suite carries."
+  - "Coverage is measured, not estimated: a row quotes only numbers it printed from its own run, and the after-numbers go in the row before it is marked DONE."
+  - "Landing: npm run handoff:sync at each block boundary; npm run verify:fast per code row; a docs-only landing needs npm run verify:gates only and reports verify:coverage as CI-owned. Never push a local commit without landing it."
+
+decisions: "Every one of the eight opening rows extends a render suite that already exists under src/components/__tests__/ rather than creating a parallel file, because a second suite for the same screen doubles the doubles and makes the dark-line count harder to read; the parent's C2 row allowed a new suite, and the suites found on 2026-12-10 removed that need. The routes row stays in the backlog because its 151 dark statements are mostly import() loaders that are unreachable by design, so it earns less per hour than the screen rows above it. crmTypes.ts stays in the backlog as a recorded non-target: it is a type-only shim with 0 measurable statements."
+
+verified: "tsc=pending | test=pending | build=pending (framing run: this file only, no test or source changed)"
+next_action: "Row 1: print the dark line numbers for src/components/AnimalEditorModal.tsx with the one-file script in docs/agent/COVERAGE_POST_SPLIT_BASELINE.md, read the existing animalEditor suites, then add one to six cases that drive the modal's edit, save, cancel and validation paths. Claim first: npm run plans:claim -- touch --plan handoff-coverage-components --mine <label> (a first run claims it with --parent handoff-coverage-post-split)."
