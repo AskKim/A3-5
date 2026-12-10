@@ -143,6 +143,19 @@ describe('crash screen support snapshot', () => {
     expect(logDiagnosticEvent).toHaveBeenCalledTimes(1);
   });
 
+  it('calls the newest rolling backup unreadable when it resolves no snapshot', async () => {
+    const logDiagnosticEvent = installLogSpy();
+    mocks.adapterInitialize.mockRejectedValueOnce(new Error('adapter init timed out'));
+    mocks.listRolling.mockResolvedValueOnce([{ key: 'rolling-1' }]);
+    mocks.loadRolling.mockResolvedValueOnce(null);
+
+    const result = await loadBestAvailableSnapshotForSupport(false);
+
+    expect(result.snapshot).toBeNull();
+    expect(result.omissionReason).toBe('the newest rolling backup could not be read');
+    expect(logDiagnosticEvent).toHaveBeenCalledTimes(1);
+  });
+
   it('returns the rolling backup with no diagnostic and no omission line when it reads', async () => {
     const logDiagnosticEvent = installLogSpy();
     const snapshot = buildFullPredefinedSampleSnapshot();

@@ -72,6 +72,14 @@ state that would take it. None of them is a missing test.
 | `verify-agent-config`, `verify-agent-doc-links`, `verify-android`, `verify-a11y-keyboard`, `verify-a11y-targets`, `verify-browser-floor`, `verify-chunk-graph`, `verify-contract-changelog`, `verify-contrast`, `verify-decisions`, `verify-dual-audience`, `verify-facades`, `verify-hidden-builds`, `verify-hidden-omission`, `verify-human-register`, `verify-indexability`, `verify-inventory`, `verify-licence`, `verify-memory-budget` | Each reads the working tree or spawns a browser, and its verdict is already a gate row in `verify:gates`. |
 | `knowledge-base`, `list-modules`, `changelog-modules`, `count-long-functions`, `regen-agent-config`, `relock-boot`, `buildIdentity`, `siteIdentity`, `agent-rules`, `audit-docs`, `chunk-cycle-rules`, `module-hidability`, `hidden-omission-plan`, `hidden-payload-manifest`, `browser-harness`, `click-through-browser`, `prerender`, `preview-restart`, `reflow-browser-sample`, `rehearse-engine-extraction` | Each writes a tracked file or drives a browser, so importing one from a suite would edit the repo during the test run. |
 
+### Route descriptors and shell dialogs
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/components/routes/*.tsx` | the `render` body of the 22 descriptors the route-table suite does not mount, and every loader whose body is only `import()` | Mounting a descriptor loads its screen chunk; the loader's only statement is the dynamic import, and a suite that forces it would import a screen the shell never asks for in that test. `src/components/__tests__/routeTable.test.tsx` covers the table, the labels, the module badge and three representative renders. |
+| `src/components/ShellModals.tsx` | the four `Suspense` fallback blocks (lines 109-188) and line 213 | A stubbed dynamic import resolves before React paints the fallback, and a real pending chunk needs a slow network; the loaded dialogs themselves are covered. |
+| `src/components/WoolHarvestPanel.tsx` | the negative-weight arm | The weight input carries `min="0"`, so the form cannot submit a negative value; a blank weight saves 0 g and shows the eligibility gap. |
+
 ### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call
