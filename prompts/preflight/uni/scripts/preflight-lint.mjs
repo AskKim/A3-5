@@ -472,7 +472,7 @@ if (existsSync(triagePath) && statSync(triagePath).size <= MAX_FILE_SIZE) {
   }
 }
 const GATE_LIKE =
-  /^(?:verify:|audit:docs$|preflight:(?:lint|gen)$|rules:load$|handoff:(?:sync|list)$|pre-merge:check$|plans:claim$|relock:boot$|sites:stage$|indexnow$)/;
+  /^(?:verify:|audit:docs$|preflight:(?:lint|gen)$|rules:load$|plans:(?:sync|list)$|pre-merge:check$|plans:claim$|relock:boot$|sites:stage$|indexnow$)/;
 // `verify:gates` is the parallel runner, so its ordered list is in `scripts/gates.json` instead of a
 // `npm run` chain; without this expansion every gate it runs looks unreachable from a step prompt.
 const gatesListPath = join(process.cwd(), 'scripts', 'gates.json');
