@@ -53,7 +53,7 @@ Reusable workflows must maintain backward compatibility across all invocation ta
 
 ## Shipped Library (2026-11-28)
 
-Twenty-four reusable workflows and eighteen top-level workflows exist. Fifteen of the reusable files are called today; the other nine are deliberate templates: they work, nothing calls them, and each one either writes to a repository or needs a credential this repository does not have.
+Twenty-four reusable workflows and nineteen top-level workflows exist. Fifteen of the reusable files are called today; the other nine are deliberate templates: they work, nothing calls them, and each one either writes to a repository or needs a credential this repository does not have.
 
 ### Callers & Top-Level Helpers
 
@@ -67,7 +67,7 @@ Twenty-four reusable workflows and eighteen top-level workflows exist. Fifteen o
 | `repo-ops.yml` | `workflow_dispatch`, weekly `0 2 * * 0` (Sunday 02:00) | health (`auto` Pages probe / `workflow` mode), hygiene, web-extras, security-data |
 | `promote-to-pedigree.yml` | `workflow_dispatch` | Cross-repo `main` promotion (`dry_run: true`, timestamped source/target backup branches; `PEDIGREE_PROMOTE_TOKEN` or `DEV_REPO_PUSH_TOKEN`) |
 | `push-to-dev-repo.yml` | `workflow_dispatch`, `workflow_call` | Reusable dev-repo launcher: resolves or auto-creates a dev repo and pushes `main` to it (`dry_run: true` default) |
-| `ai-studio-1-launch-dev-repo.yml` / `ai-studio-2-sync-back-pr.yml` | `workflow_dispatch` | Lean (<1,000 file) AI Studio snapshot push (`dry_run: true` default) and PR sync-back |
+| `ai-studio-1-launch-dev-repo.yml` / `ai-studio-2-sync-back-pr.yml` / `ai-studio-2-sync-back-v2.yml` | `workflow_dispatch` | Lean (<1,000 file) AI Studio snapshot push (`dry_run: true` default) and PR sync-back (v2 anchors the PR branch to the original `main` snapshot commit) |
 | `cleanup-failed-branches.yml` | `workflow_dispatch` (`dry_run: true`, `min_age_hours: 24`), weekly `0 9 * * 1` (Monday 09:00, report-only) | Audits `failed-*` Merge Train branches; the schedule never deletes, and a manual run deletes only branches whose commits are already on the default branch |
 | `export_repo_to_md.yml` / `unzip.yml` | `workflow_dispatch` | Thin caller for `scripts/export-repo-to-md.py` (`commit_to_repo: false` default) and zip-slip-guarded unpacker (`dry_run: true` default) |
 
