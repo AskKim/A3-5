@@ -274,7 +274,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/ai-studio-2-sync-back-pr.yml',
     name: 'AI Studio (2/2) — Sync Dev Repo Changes Back (PR)',
     group: 'AI Studio import',
-    humans: 'Copies code changes you made in your AI Studio dev repo back into this repository as a Pull Request (keeping tests, docs, scripts, and native wrappers intact).',
+    humans: 'Copies code changes you made in your AI Studio dev repo back into this repository as a Pull Request (keeping tests, docs, scripts, and native wrappers intact). SET THIS UP ONCE, BEFORE THE FIRST RUN (Settings -> Secrets and variables -> Actions): 1. Have the dev repo that holds your AI Studio copy. Run "AI Studio (1/2)" once to fill it. This workflow only reads the dev repo; it never writes to it. 2. Add repository VARIABLE `AI_STUDIO_DEV_REPO` with that repo name, for example `AskKim/A3-5-dev`. You can also type the name in the `dev_repo` box on every run. 3. Add repository SECRET `DEV_REPO_PUSH_TOKEN`: a fine-grained token with "Contents: Read and write" on that dev repo. Nothing else can read the dev repo. The run stops in its first check and prints those same steps if a setting is missing. WHAT EACH ANCHOR NEEDS (both anchors read the same dev repo and branch): - `anchor: latest` needs only the dev repo and an existing `dev_branch` (usually `main`). - `anchor: snapshot` also needs `.ai-studio-slim-meta.json` in the dev repo, because that file holds the original `main` commit SHA. "AI Studio (1/2)" writes that file. If the SHA is missing the run does not fail: it warns and starts at the `main` tip instead.',
   },
 ];
 

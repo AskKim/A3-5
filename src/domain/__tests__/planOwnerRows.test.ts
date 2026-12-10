@@ -12,7 +12,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -36,7 +36,16 @@ next_action: src/a.ts
 function fixture(rows: string): string {
   const dir = mkdtempSync(join(tmpdir(), 'plan-owner-'));
   mkdirSync(join(dir, 'docs/plans'), { recursive: true });
-  writeFileSync(join(dir, 'docs/plans/plan-fixture.yaml'), plan(rows));
+  // The prefix rule reads its allowlist from the repo, so the throwaway workspace gets a copy; a
+  // missing file is a gate problem of its own and would mask the owner-row verdict under test.
+  mkdirSync(join(dir, 'scripts'), { recursive: true });
+  writeFileSync(
+    join(dir, 'scripts/legacy-plan-files.json'),
+    readFileSync(join(ROOT, 'scripts/legacy-plan-files.json'), 'utf8')
+  );
+  // The plan gate refuses the retired `plan-` prefix on a newly written file, so the fixture uses
+  // the current `workorder-` name and the suite keeps testing the owner-row rules alone.
+  writeFileSync(join(dir, 'docs/plans/workorder-fixture.yaml'), plan(rows));
   return dir;
 }
 
@@ -72,6 +81,6 @@ describe('[OWNER] plan rows', () => {
     const res = run(fixture(`  - [OWNER] src/b.ts | owner: ${OWNED_ID} | the owner flips the switch`));
     expect(res.status).toBe(1);
     expect(res.stderr).toContain('has no open agent step');
-    expect(res.stderr).toContain('git rm docs/plans/plan-fixture.yaml');
+    expect(res.stderr).toContain('git rm docs/plans/workorder-fixture.yaml');
   });
 });

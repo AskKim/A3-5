@@ -1,0 +1,513 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * The pedigree screen's one bindings hook, driven directly through `renderHook`. The screen suites
+ * mount `PedigreeScreen`, which means every handler they do not click and every guard they cannot
+ * reach stays dark; this suite calls the hook's own handlers, so the subject fallback, the drill-down
+ * history, the keyboard pan/zoom, the print-modal hydration, the family-portrait photo map, the link
+ * candidate filter and the blank-template clamp are asserted where they are written.
+ *
+ * The herd is an explicit chain (Kit <- Atlas / Clover, Cedar behind Atlas) plus a calf, an archived
+ * male for the filtered link list, an ineligible sibling and an unrelated male.
+ */
+
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { useEffect } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  usePedigreeScreenBindings,
+  type PedigreeScreenBindings,
+} from '../pedigree/usePedigreeScreenBindings';
+import type { PedigreeScreenProps } from '../pedigree/pedigreeTypes';
+import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
+import type { Animal, AnimalPhoto, PedigreeGenerationDepth } from '../../domain/models';
+import { makeAnimal, makeEmptySnapshot, makeSettings } from '../../domain/__tests__/testFixtures';
+import { activeDataFrom } from './activeSpeciesDataFixture';
+
+const kit = makeAnimal('hook-kit', {
+  name: 'Kit',
+  sex: 'Female',
+  sireId: 'hook-sire',
+  damId: 'hook-dam',
+});
+const sire = makeAnimal('hook-sire', {
+  name: 'Atlas',
+  sex: 'Male',
+  sireId: 'hook-grandsire',
+});
+const dam = makeAnimal('hook-dam', { name: 'Clover', sex: 'Female' });
+const grandSire = makeAnimal('hook-grandsire', { name: 'Cedar', sex: 'Male' });
+const calf = makeAnimal('hook-calf', { name: 'Pip', sex: 'Female', damId: kit.id });
+const archivedSire = makeAnimal('hook-birch', {
+  name: 'Old Birch',
+  sex: 'Male',
+  status: 'Archived',
+});
+const unrelated = makeAnimal('hook-other', { name: 'Willow', sex: 'Male' });
+
+const herd: Animal[] = [kit, sire, dam, grandSire, calf, archivedSire, unrelated];
+const snapshot = makeEmptySnapshot({ animals: herd });
+const speciesName = 'Rabbit';
+
+function photoFor(animalId: string, dataUrl: string, thumbnailDataUrl = ''): AnimalPhoto {
+  return {
+    id: `photo-${animalId}`,
+    species: speciesName,
+    animalId,
+    isPrimary: true,
+    sortOrder: 0,
+    caption: '',
+    originalFileName: 'photo.png',
+    mimeType: 'image/png',
+    width: 64,
+    height: 64,
+    originalBytes: 128,
+    storedBytes: 128,
+    thumbnailDataUrl,
+    dataUrl,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  };
+}
+
+function activeData(overrides: Partial<ActiveSpeciesData> = {}): ActiveSpeciesData {
+  return activeDataFrom(snapshot, speciesName, overrides);
+}
+
+function buildProps(overrides: Partial<PedigreeScreenProps> = {}): PedigreeScreenProps {
+  return {
+    activeData: activeData(),
+    allAnimals: herd,
+    speciesProfiles: snapshot.speciesProfiles,
+    settings: snapshot.settings,
+    selectedSubjectId: kit.id,
+    generations: 3,
+    onSelectSubject: vi.fn(),
+    onChangeGenerations: vi.fn(),
+    onOpenAnimalInHerd: vi.fn(),
+    onToggleIncludePhotoOnPedigree: vi.fn(),
+    onSaveAnimal: vi.fn(),
+    onIgnoreConflicts: vi.fn(),
+    onRestoreConflictAlert: vi.fn(),
+    onLoadFullPhoto: vi.fn(async () => null),
+    onLoadFullPhotosBatch: vi.fn(async () => ({})),
+    onLoadPedigreeNeighborhood: vi.fn(async () => [] as Animal[]),
+    onCheckPedigreeBranchesHaveAncestors: vi.fn(async () => ({})),
+    onUpdateBreederLogo: vi.fn(),
+    ...overrides,
+  };
+}
+
+function mount(overrides: Partial<PedigreeScreenProps> = {}) {
+  const props = buildProps(overrides);
+  return { props, ...renderHook(() => usePedigreeScreenBindings(props)) };
+}
+
+function attachViewport(current: PedigreeScreenBindings, width = 480): HTMLDivElement {
+  const viewport = document.createElement('div');
+  Object.defineProperty(viewport, 'clientWidth', { configurable: true, value: width });
+  Object.defineProperty(viewport, 'clientHeight', { configurable: true, value: 320 });
+  current.viewportRef.current = viewport;
+  return viewport;
+}
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.clearAllMocks();
+});
+
+describe('usePedigreeScreenBindings — subject and navigation', () => {
+  it('resolves the selected subject, falls back to the first animal, and reports none', () => {
+    const selected = mount();
+    expect(selected.result.current.subject?.id).toBe(kit.id);
+    expect(selected.result.current.hasSubject).toBe(true);
+    selected.result.current.handleSelectRootFromDropdown(dam.id);
+    expect(selected.props.onSelectSubject).toHaveBeenCalledWith(dam.id);
+    selected.unmount();
+
+    const fallback = mount({ selectedSubjectId: 'hook-missing' });
+    expect(fallback.result.current.subject?.id).toBe(herd[0].id);
+    fallback.unmount();
+
+    const empty = mount({ activeData: activeData({ animals: [], herdById: new Map() }), allAnimals: [] });
+    expect(empty.result.current.subject).toBeNull();
+    expect(empty.result.current.hasSubject).toBe(false);
+    expect(empty.result.current.slots).toEqual([]);
+    expect(empty.result.current.treeAnalysis).toBeNull();
+    expect(empty.result.current.offspring).toEqual([]);
+    expect(empty.result.current.coi).toBeNull();
+  });
+
+  it('resets the viewport scroll when a root is picked and records the trail', () => {
+    const { result, props } = mount();
+    const viewport = attachViewport(result.current);
+    viewport.scrollLeft = 120;
+
+    act(() => result.current.handleSelectRootFromDropdown(sire.id));
+
+    expect(props.onSelectSubject).toHaveBeenCalledWith(sire.id);
+    expect(result.current.historyIds).toEqual([sire.id]);
+    expect(viewport.scrollLeft).toBe(0);
+  });
+
+  it('refuses to drill into the current subject and pushes a different one', () => {
+    const { result, props } = mount();
+    attachViewport(result.current);
+
+    act(() => result.current.handleDrillToAnimal(kit.id));
+    expect(props.onSelectSubject).not.toHaveBeenCalled();
+
+    act(() => result.current.handleDrillToAnimal(dam.id));
+    expect(props.onSelectSubject).toHaveBeenCalledWith(dam.id);
+    expect(result.current.historyIds).toEqual([kit.id, dam.id]);
+  });
+
+  it('jumps to a valid history index and ignores one out of range', () => {
+    const { result, props } = mount();
+    attachViewport(result.current);
+    act(() => result.current.handleSelectRootFromDropdown(sire.id));
+
+    act(() => result.current.handleJumpToHistoryIndex(5));
+    expect(props.onSelectSubject).toHaveBeenCalledTimes(1);
+
+    act(() => result.current.handleJumpToHistoryIndex(0));
+    expect(props.onSelectSubject).toHaveBeenLastCalledWith(sire.id);
+  });
+
+  it('lists the offspring of the subject and the resolved COI', () => {
+    const coi = {
+      coiFraction: 0.125,
+      coiPercent: 12.5,
+      risk: { code: 'MODERATE' as const, label: 'Moderate', guidance: '' },
+      sharedAncestors: [],
+      knownAncestorsIn3Gen: 6,
+      knownAncestorsIn4Gen: 6,
+      hasPedigreeCycle: false,
+    };
+    const { result } = mount({ activeData: activeData({ coiByAnimalId: new Map([[kit.id, coi]]) }) });
+
+    expect(result.current.offspring.map((animal) => animal.id)).toEqual([calf.id]);
+    expect(result.current.coi?.coiPercent).toBe(12.5);
+    expect(result.current.subjectShowSummary).toBeTruthy();
+  });
+});
+
+describe('usePedigreeScreenBindings — zoom and keyboard panning', () => {
+  it('clamps the visual zoom frame and writes the sizer, stage and label', () => {
+    const { result } = mount();
+    const sizer = document.createElement('div');
+    const stage = document.createElement('div');
+    const label = document.createElement('button');
+    result.current.sizerRef.current = sizer;
+    result.current.stageRef.current = stage;
+    result.current.zoomLabelRef.current = label;
+    const viewport = attachViewport(result.current);
+
+    let applied = 0;
+    act(() => {
+      applied = result.current.applyVisualZoomFrame(9, -40, -40);
+    });
+
+    expect(applied).toBe(2);
+    expect(sizer.style.width).toBe(`${result.current.canvasWidth * 2}px`);
+    expect(stage.style.transform).toBe('scale(2)');
+    expect(label.textContent).toBe('200%');
+    expect(viewport.scrollLeft).toBe(0);
+    expect(viewport.scrollTop).toBe(0);
+  });
+
+  it('fits the tree width from the viewport and no-ops without one', () => {
+    const { result } = mount();
+    expect(result.current.handleFitTreeWidth()).toBeUndefined();
+
+    attachViewport(result.current, 0);
+    act(() => result.current.handleFitTreeWidth());
+    expect(result.current.zoom).toBeCloseTo(240 / result.current.canvasWidth, 3);
+
+    act(() => result.current.applyZoomCentered(1));
+    expect(result.current.zoom).toBe(1);
+  });
+
+  it('pans and zooms with the keyboard while ignoring modifiers and editable targets', () => {
+    let bindings: PedigreeScreenBindings | null = null;
+    function Harness(props: PedigreeScreenProps) {
+      const current = usePedigreeScreenBindings(props);
+      bindings = current;
+      useEffect(() => {
+        const node = document.createElement('div');
+        Object.defineProperty(node, 'clientWidth', { configurable: true, value: 480 });
+        Object.defineProperty(node, 'clientHeight', { configurable: true, value: 320 });
+        current.viewportRef.current = node;
+      }, [current]);
+      return (
+        <div
+          data-testid="viewport-keyboard"
+          tabIndex={0}
+          onKeyDown={current.handleViewportKeyDown}
+        >
+          <input data-testid="editable-field" />
+        </div>
+      );
+    }
+    render(<Harness {...buildProps()} />);
+    const viewport = bindings!.viewportRef.current!;
+    const target = screen.getByTestId('viewport-keyboard');
+
+    fireEvent.keyDown(target, { key: 'ArrowRight' });
+    expect(viewport.scrollLeft).toBe(64);
+    fireEvent.keyDown(target, { key: 'ArrowLeft' });
+    expect(viewport.scrollLeft).toBe(0);
+    fireEvent.keyDown(target, { key: 'ArrowDown' });
+    expect(viewport.scrollTop).toBe(64);
+    fireEvent.keyDown(target, { key: 'ArrowUp' });
+    expect(viewport.scrollTop).toBe(0);
+
+    fireEvent.keyDown(target, { key: '+' });
+    expect(bindings!.zoom).toBeGreaterThan(1);
+    fireEvent.keyDown(target, { key: '0' });
+    expect(bindings!.zoom).toBe(1);
+
+    const guardedScroll = viewport.scrollLeft;
+    fireEvent.keyDown(screen.getByTestId('editable-field'), { key: 'ArrowRight' });
+    expect(viewport.scrollLeft).toBe(guardedScroll);
+
+    fireEvent.keyDown(target, { key: 'ArrowRight', ctrlKey: true });
+    expect(viewport.scrollLeft).toBe(guardedScroll);
+  });
+
+  it('zooms on a ctrl-wheel and commits the deferred zoom after the settle window', () => {
+    vi.useFakeTimers();
+    let bindings: PedigreeScreenBindings | null = null;
+    function Harness(props: PedigreeScreenProps) {
+      const current = usePedigreeScreenBindings(props);
+      bindings = current;
+      return (
+        <div
+          data-testid="viewport-wheel"
+          ref={(node) => {
+            current.viewportRef.current = node;
+            if (node) {
+              Object.defineProperty(node, 'clientWidth', { configurable: true, value: 480 });
+              Object.defineProperty(node, 'clientHeight', { configurable: true, value: 320 });
+            }
+          }}
+        />
+      );
+    }
+    const { unmount } = render(<Harness {...buildProps()} />);
+    const clearSpy = vi.spyOn(window, 'clearTimeout');
+
+    const beforeWheel = bindings!.zoom;
+    fireEvent.wheel(screen.getByTestId('viewport-wheel'), { deltaY: -40, ctrlKey: true });
+    expect(bindings!.zoom).toBe(beforeWheel);
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(bindings!.zoom).toBeGreaterThan(beforeWheel);
+
+    act(() => {
+      bindings!.applyZoomCentered(bindings!.zoom * 1.1, 10, 10, true);
+    });
+    unmount();
+    expect(clearSpy).toHaveBeenCalled();
+  });
+});
+
+describe('usePedigreeScreenBindings — generations, branches and print', () => {
+  it('seeds the blank-template depth from the generation clamp', () => {
+    const seven = mount({ generations: 7 });
+    act(() => seven.result.current.handleOpenBlankTemplateModal());
+    expect(seven.result.current.blankTemplateOptions.generations).toBe(6);
+    expect(seven.result.current.showBlankTemplateModal).toBe(true);
+    seven.unmount();
+
+    const three = mount({ generations: 3 });
+    act(() => three.result.current.handleOpenBlankTemplateModal());
+    expect(three.result.current.blankTemplateOptions.generations).toBe(3);
+  });
+
+  it('opens the print modal in the requested document mode and hydrates five generations', async () => {
+    const onLoadPedigreeNeighborhood = vi.fn(async () => [grandSire]);
+    const { result } = mount({
+      generations: 5,
+      onLoadPedigreeNeighborhood,
+      settings: makeSettings({ includePhotoOnPedigree: true }),
+    });
+
+    await act(async () => {
+      await result.current.handleOpenPrintModal('shareable_card');
+    });
+
+    expect(result.current.showPrintModal).toBe(true);
+    expect(result.current.pedigreeDocMode).toBe('shareable_card');
+    expect(result.current.printIncludePhoto).toBe(true);
+    expect(result.current.printHydrating).toBe(false);
+    expect(onLoadPedigreeNeighborhood).toHaveBeenCalledWith([kit.id], 5);
+    expect(result.current.lazyAncestorsById.has(grandSire.id)).toBe(true);
+  });
+
+  it('does not open the print modal without a subject', async () => {
+    const { result } = mount({
+      activeData: activeData({ animals: [], herdById: new Map() }),
+      allAnimals: [],
+    });
+
+    await act(async () => {
+      await result.current.handleOpenPrintModal();
+    });
+
+    expect(result.current.showPrintModal).toBe(false);
+  });
+
+  it('expands a generation-3 branch, merges its ancestors and clears the spinner', async () => {
+    const extra = makeAnimal('hook-extra', { name: 'Juniper', sex: 'Male' });
+    const onLoadPedigreeNeighborhood = vi.fn(async () => [extra]);
+    const { result } = mount({ generations: 5, onLoadPedigreeNeighborhood });
+
+    await act(async () => {
+      result.current.toggleGen3Branch(0);
+    });
+
+    expect(result.current.expandedGen3Branches.has(0)).toBe(true);
+    expect(onLoadPedigreeNeighborhood).toHaveBeenCalled();
+    expect(result.current.loadingGen3Branches.size).toBe(0);
+
+    await act(async () => {
+      result.current.toggleGen3Branch(0);
+    });
+    expect(result.current.expandedGen3Branches.has(0)).toBe(false);
+  });
+
+  it('never fetches a branch below four generations', async () => {
+    const onLoadPedigreeNeighborhood = vi.fn(async () => [] as Animal[]);
+    const { result } = mount({ generations: 3, onLoadPedigreeNeighborhood });
+
+    await act(async () => {
+      result.current.handleExpandBranchesBatch([1, 2]);
+    });
+
+    expect(Array.from(result.current.expandedGen3Branches).sort()).toEqual([1, 2]);
+    // Only the mount-time 0..3 hydration runs; no branch fetch goes deeper.
+    expect(onLoadPedigreeNeighborhood).toHaveBeenCalledTimes(1);
+    expect(onLoadPedigreeNeighborhood).toHaveBeenCalledWith([kit.id], 3);
+  });
+
+  it('hydrates the print photo only while the print modal is open', async () => {
+    const photo = photoFor(kit.id, '', 'data:thumb');
+    const onLoadFullPhoto = vi.fn(async () => 'data:full');
+    const { result } = mount({
+      settings: makeSettings({ includePhotoOnPedigree: true }),
+      activeData: activeData({ primaryPhotoByAnimalId: new Map([[kit.id, photo]]) }),
+      onLoadFullPhoto,
+    });
+
+    await act(async () => {
+      await result.current.handleOpenPrintModal();
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(onLoadFullPhoto).toHaveBeenCalledWith(photo.id);
+    expect(result.current.hydratedSubjectPhoto?.dataUrl).toBe('data:full');
+
+    act(() => result.current.setShowPrintModal(false));
+    expect(result.current.hydratedSubjectPhoto).toBeNull();
+  });
+
+  it('builds the family-portrait photo map from thumbnails and the batch loader', async () => {
+    const kitPhoto = photoFor(kit.id, '', 'data:kit-thumb');
+    const sirePhoto = photoFor(sire.id, 'data:sire-full');
+    const onLoadFullPhotosBatch = vi.fn(async () => ({ [kitPhoto.id]: 'data:kit-full' }));
+    const { result } = mount({
+      activeData: activeData({
+        primaryPhotoByAnimalId: new Map([
+          [kit.id, kitPhoto],
+          [sire.id, sirePhoto],
+        ]),
+      }),
+      onLoadFullPhotosBatch,
+    });
+
+    await act(async () => {
+      result.current.setShowPrintModal(true);
+      result.current.setPedigreePrintOptions((prev) => ({
+        ...prev,
+        layoutPreset: 'family_portrait',
+      }));
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    expect(onLoadFullPhotosBatch).toHaveBeenCalledWith([kitPhoto.id]);
+    expect(result.current.familyPortraitPhotosByAnimalId[sire.id]).toBe('data:sire-full');
+    expect(result.current.familyPortraitPhotosByAnimalId[kit.id]).toBe('data:kit-full');
+
+    act(() => {
+      result.current.setPedigreePrintOptions((prev) => ({ ...prev, layoutPreset: 'classic_standard' }));
+    });
+    expect(result.current.familyPortraitPhotosByAnimalId).toEqual({});
+  });
+
+  it('filters the link candidates by sex, archive state and search text', () => {
+    const { result } = mount();
+
+    act(() => {
+      result.current.setLinkingSlot({
+        generation: 1,
+        slotIndex: 0,
+        animal: null,
+        roleLabel: 'Sire',
+        occurrenceCount: 1,
+        childAnimalId: kit.id,
+        expectedSex: 'Male',
+      });
+    });
+
+    expect(result.current.allSafeLinkCandidates.map((animal) => animal.id)).not.toContain(kit.id);
+    expect(result.current.visibleLinkCandidates.map((animal) => animal.id)).not.toContain(
+      archivedSire.id
+    );
+    expect(result.current.archivedLinkCount).toBeGreaterThan(0);
+
+    act(() => result.current.setIncludeArchivedInLink(true));
+    expect(result.current.visibleLinkCandidates.map((animal) => animal.id)).toContain(
+      archivedSire.id
+    );
+
+    act(() => result.current.setLinkSearchQuery('birch'));
+    expect(result.current.visibleLinkCandidates.map((animal) => animal.id)).toEqual([
+      archivedSire.id,
+    ]);
+
+    act(() => result.current.closeLinkingDialog());
+    expect(result.current.linkingSlot).toBeNull();
+    expect(result.current.visibleLinkCandidates).toEqual([]);
+  });
+
+  it('clamps the layout to each generation depth', () => {
+    const shallow = mount({ generations: 3 });
+    expect(shallow.result.current.compact).toBe(false);
+    expect(shallow.result.current.colWidth).toBe(265);
+    expect(shallow.result.current.branchToggleGutter).toBe(0);
+    shallow.unmount();
+
+    const deep = mount({ generations: 6 });
+    expect(deep.result.current.compact).toBe(true);
+    expect(deep.result.current.colWidth).toBe(174);
+    expect(deep.result.current.branchToggleGutter).toBe(78);
+    expect(deep.result.current.canvasWidth).toBeGreaterThan(0);
+  });
+
+  it('returns the generations prop untouched', () => {
+    const generations: PedigreeGenerationDepth = 4;
+    const { result } = mount({ generations });
+    expect(result.current.generations).toBe(4);
+    expect(result.current.speciesProfile.name).toBe(speciesName);
+    expect(result.current.herdById.size).toBe(herd.length);
+  });
+});
