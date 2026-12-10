@@ -1,0 +1,227 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Bench Quick Add modal: the closed state, the draft it saves, the name-or-tattoo guard, the
+ * litter picker that fills sire and birth date, the candidate lists, the optional cage select and
+ * the failure message.
+ */
+
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { BenchQuickAddModal } from '../bench/BenchQuickAddModal';
+import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import type { AnimalSaveDraft } from '../../domain/animalConflicts';
+import type { BreedingRecord, CageLocation } from '../../domain/models';
+
+const TS = '2026-01-10T09:00:00.000Z';
+
+function litter(overrides: Partial<BreedingRecord> = {}): BreedingRecord {
+  return {
+    id: 'br-1',
+    species: 'Rabbit',
+    sireId: 's1',
+    sireName: 'Bramble',
+    damId: 'd1',
+    damName: 'Clover',
+    bredDateIso: '2026-01-01',
+    expectedDueDateIso: '2026-02-01',
+    actualBirthDateIso: '2026-02-02',
+    status: 'Born',
+    projectedCoiPercent: 0,
+    liveCount: 6,
+    stillbornCount: 1,
+    fosteredCount: 0,
+    weanedCount: 0,
+    offspringCreated: false,
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+    ...overrides,
+  };
+}
+
+function cage(id: string, label: string, section = 'Row A'): CageLocation {
+  return {
+    id,
+    species: 'Rabbit',
+    label,
+    section,
+    capacity: 2,
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+  };
+}
+
+const animals = [
+  makeAnimal('d1', { name: 'Clover', sex: 'Female' }),
+  makeAnimal('s1', { name: 'Bramble', sex: 'Male' }),
+  makeAnimal('d2', { name: 'Fern', sex: 'Female' }),
+  makeAnimal('gone', { name: 'Archived Doe', sex: 'Female', archived: true }),
+  makeAnimal('dog1', { name: 'Other Species', sex: 'Female', species: 'Dog' }),
+];
+
+function renderModal(
+  overrides: Partial<Parameters<typeof BenchQuickAddModal>[0]> = {}
+) {
+  const onClose = vi.fn();
+  const onCreated = vi.fn();
+  const onSaveAnimal = vi.fn(
+    async (_draft: AnimalSaveDraft): Promise<string | null> => 'new-id'
+  );
+  const view = render(
+    <BenchQuickAddModal
+      open
+      onClose={onClose}
+      speciesProfile={makeSpeciesProfile('Rabbit')}
+      animals={animals}
+      breedings={[litter(), litter({ id: 'br-2', actualBirthDateIso: '', expectedDueDateIso: '' })]}
+      cages={[cage('c1', 'R-1'), cage('c2', 'R-2', 'Row B')]}
+      weightUnit="kg"
+      onSaveAnimal={onSaveAnimal}
+      onCreated={onCreated}
+      {...overrides}
+    />
+  );
+  return { ...view, onClose, onCreated, onSaveAnimal };
+}
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe('BenchQuickAddModal', () => {
+  it('renders nothing while it is closed', () => {
+    const { container } = renderModal({ open: false });
+    expect(container.innerHTML).toBe('');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('saves the draft and hands the new id back to the Bench', async () => {
+    const { onSaveAnimal, onCreated, onClose } = renderModal();
+
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: '  Maple  ' } });
+    fireEvent.change(screen.getByLabelText('Ear Tattoo / ID'), { target: { value: ' M-1 ' } });
+    fireEvent.change(screen.getByLabelText('Sex'), { target: { value: 'Male' } });
+    fireEvent.change(screen.getByLabelText('Birth Date'), { target: { value: '2026-02-02' } });
+    fireEvent.change(screen.getByLabelText('Dam (Mother)'), { target: { value: 'd1' } });
+    fireEvent.change(screen.getByLabelText('Sire (Father)'), { target: { value: 's1' } });
+    fireEvent.change(screen.getByLabelText('Weight (kg)'), { target: { value: '2.2' } });
+    fireEvent.change(screen.getByLabelText('Cage / Pen (optional)'), {
+      target: { value: 'R-2' },
+    });
+    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!);
+
+    await waitFor(() => expect(onCreated).toHaveBeenCalledWith('new-id'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    const draft = onSaveAnimal.mock.calls[0][0];
+    expect(draft).toMatchObject({
+      species: 'Rabbit',
+      name: 'Maple',
+      tattoo: 'M-1',
+      sex: 'Male',
+      status: 'Active',
+      birthDateIso: '2026-02-02',
+      weightGrams: 2200,
+      cageLocation: 'R-2',
+      damId: 'd1',
+      sireId: 's1',
+      genotype: [],
+      legsCount: 0,
+    });
+  });
+
+  it('falls back to the tattoo when the name is blank', async () => {
+    const { onSaveAnimal, onCreated } = renderModal();
+    fireEvent.change(screen.getByLabelText('Ear Tattoo / ID'), { target: { value: 'NZR-301' } });
+    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!);
+
+    await waitFor(() => expect(onCreated).toHaveBeenCalled());
+    expect(onSaveAnimal.mock.calls[0][0]).toMatchObject({ name: 'NZR-301', tattoo: 'NZR-301' });
+  });
+
+  it('refuses a blank name and tattoo', async () => {
+    const { onSaveAnimal } = renderModal();
+    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!);
+
+    expect(await screen.findByRole('alert')).toHaveProperty(
+      'textContent',
+      'Enter a name or ID/tattoo.'
+    );
+    expect(onSaveAnimal).not.toHaveBeenCalled();
+  });
+
+  it('reports a refused save without closing', async () => {
+    const onSaveAnimal = vi.fn(async (): Promise<string | null> => null);
+    const { onClose } = renderModal({ onSaveAnimal, onCreated: vi.fn() });
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Maple' } });
+    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!);
+
+    expect(await screen.findByRole('alert')).toHaveProperty(
+      'textContent',
+      'Could not save animal. Please try again.'
+    );
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('lists only the dam litters and fills sire and birth date from one tap', () => {
+    renderModal();
+    fireEvent.change(screen.getByLabelText('Dam (Mother)'), { target: { value: 'd1' } });
+
+    expect(screen.getByText(/Recent Litters for Dam/)).toBeTruthy();
+    const litters = screen.getAllByText(/Sire: Bramble · 7 born/);
+    expect(litters).toHaveLength(2);
+    expect(screen.getByText(/^Bred/)).toBeTruthy();
+
+    fireEvent.click(litters[0]);
+    expect((screen.getByLabelText('Sire (Father)') as HTMLSelectElement).value).toBe('s1');
+    expect((screen.getByLabelText('Birth Date') as HTMLInputElement).value).toBe('2026-02-02');
+    expect(screen.getByText('Matches date')).toBeTruthy();
+  });
+
+  it('keeps archived and other-species animals out of the parent lists', () => {
+    renderModal();
+    const dam = screen.getByLabelText('Dam (Mother)');
+    const sire = screen.getByLabelText('Sire (Father)');
+    const damOptions = Array.from((dam as HTMLSelectElement).options).map((o) => o.textContent);
+    const sireOptions = Array.from((sire as HTMLSelectElement).options).map((o) => o.textContent);
+
+    expect(damOptions).toEqual(['Unknown / Unset', 'Clover (D1)', 'Fern (D2)']);
+    expect(sireOptions).toEqual(['Unknown / Unset', 'Bramble (S1)']);
+  });
+
+  it('hides the cage select when the herd has no cages', () => {
+    renderModal({ cages: [] });
+    expect(screen.queryByLabelText('Cage / Pen (optional)')).toBeNull();
+  });
+
+  it('closes from the header button and from Cancel', () => {
+    const { onClose } = renderModal();
+    fireEvent.click(screen.getByRole('button', { name: 'Close quick add animal' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it('clears the form when it is reopened', () => {
+    const props = {
+      onClose: vi.fn(),
+      speciesProfile: makeSpeciesProfile('Rabbit'),
+      animals,
+      breedings: [],
+      cages: [],
+      weightUnit: 'kg' as const,
+      onSaveAnimal: vi.fn(async (): Promise<string | null> => 'new-id'),
+      onCreated: vi.fn(),
+    };
+    const { rerender } = render(<BenchQuickAddModal open {...props} />);
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Maple' } });
+    expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('Maple');
+
+    rerender(<BenchQuickAddModal open={false} {...props} />);
+    rerender(<BenchQuickAddModal open {...props} />);
+    expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('');
+  });
+});
