@@ -9,13 +9,14 @@ The engine is leaving, and it takes its tests with it. This page records what co
 actually looks like on both sides of that split, so nobody has to guess and nobody spends a
 run re-measuring the same tree. There is one surprise in it: removing the engine does **not**
 drop the number far, because the engine is covered about as well as the rest of the app. The
-thin parts are the screens, the store hooks and the lazy route table, and those all stay.
+thin parts are the screens, the store hooks, the importers and the lazy route table, and those
+all stay.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Measured 2026-12-10** on `main` (`1b8e1fee`), with `vitest run --coverage` (v8, 502 test
-files, 4,758 passing, 3 skipped, 2 failing — see *Suite health* below). Statement,
-branch, function and line percentages in that order.
+**Measured twice on 2026-12-10**, once at `1b8e1fee` and again at `5e853b24` after the handoff
+landed. Both runs produced the same figures to two decimals: 502 test files, 4,758 passing,
+3 skipped, 2 failing. Statement, branch, function and line percentages in that order.
 
 ### Whole repo and both sides of the split
 
@@ -50,29 +51,79 @@ collapsing average.
 | `src/features/` | 83.8% | 70.5% | 94.9% | 881 |
 | `src/utils/` | 86.2% | 75.9% | 89.9% | 1,383 |
 
-### `src/components/` by subfolder
+### Where the dark statements actually sit (remainder folders)
 
-| Group | Statements | Branch | Function | Statements counted |
-| --- | --- | --- | --- | --- |
-| root files (84) | 85.1% | 75.3% | 82.3% | 8,283 |
-| `pedigree/` | 93.2% | 82.4% | 90.7% | 797 |
-| `external-importer/` | 87.6% | 80.1% | 84.7% | 516 |
-| `hub/` | 82.3% | 73.7% | 84.0% | 470 |
-| `herd/` | 80.2% | 77.1% | 71.2% | 469 |
-| `breeding/` | 91.5% | 70.8% | 89.3% | 445 |
-| `feed-ledger/` | 87.3% | 76.4% | 83.9% | 393 |
-| `settings-sync/` | 81.0% | 80.0% | 68.0% | 385 |
-| `diagnostics/` | 93.9% | 82.7% | 89.3% | 330 |
-| `client-crm/` | 88.0% | 73.6% | 89.4% | 275 |
-| `economics/` | 55.6% | 66.0% | 50.5% | 248 |
-| `speciesDashboard/` | 66.1% | 61.2% | 58.9% | 242 |
-| `routes/` (25 lazy descriptors) | 27.4% | 25.0% | 2.1% | 208 |
-| `judge/` | 71.3% | 78.0% | 71.3% | 181 |
-| `animalEditor/` | 52.5% | 58.6% | 45.5% | 177 |
-| `development/` | 87.5% | 80.9% | 88.2% | 128 |
-| `print-preview/` | 97.0% | 90.1% | 95.1% | 101 |
-| `facility/` | 73.8% | 73.8% | 73.7% | 61 |
-| `importExport/` | 82.1% | 82.1% | 66.7% | 28 |
+| Folder | Files | Statement | Branch | Function | Dark statements |
+| --- | --- | --- | --- | --- | --- |
+| `src/components` root | 84 | 85.1% | 75.3% | 82.3% | 1,234 |
+| `src/domain` root | 86 | 93.2% | 79.8% | 92.7% | 800 |
+| `src/storage` root | 40 | 91.0% | 77.1% | 90.9% | 590 |
+| `src/hooks/workspaceStore/` | 61 | 87.9% | 72.7% | 80.9% | 497 |
+| `src/domain/importers/` | 18 | 87.0% | 70.5% | 89.7% | 317 |
+| roots (`App.tsx`, `main.tsx`, `sw.ts`) | 3 | 55.2% | 45.3% | 39.7% | 199 |
+| `src/components/routes/` | 27 | 27.4% | 25.0% | 2.1% | 151 |
+| `src/components/economics/` | 6 | 55.6% | 66.0% | 50.5% | 110 |
+| `src/components/herd/` | 13 | 80.2% | 77.1% | 71.2% | 93 |
+| `src/components/animalEditor/` | 5 | 52.5% | 58.6% | 45.5% | 84 |
+| `src/components/hub/` | 6 | 82.3% | 73.7% | 84.0% | 83 |
+| `src/components/speciesDashboard/` | 20 | 66.1% | 61.2% | 58.9% | 82 |
+| `src/components/settings-sync/` | 10 | 81.0% | 80.0% | 68.0% | 73 |
+| `src/hooks` root | 4 | 84.3% | 71.9% | 71.1% | 71 |
+| `src/app` root | 19 | 89.1% | 76.3% | 90.5% | 69 |
+| `src/domain/reportGenerators/` | 13 | 91.7% | 70.1% | 91.2% | 65 |
+| `src/components/external-importer/` | 9 | 87.6% | 80.1% | 84.7% | 64 |
+| `src/domain/models/` | 7 | 94.1% | 88.8% | 92.7% | 59 |
+| `src/components/pedigree/` | 10 | 93.2% | 82.4% | 90.7% | 54 |
+| `src/components/judge/` | 11 | 71.3% | 78.0% | 71.3% | 52 |
+| `src/components/feed-ledger/` | 8 | 87.3% | 76.4% | 83.9% | 50 |
+| `src/components/breeding/` | 8 | 91.5% | 70.8% | 89.3% | 38 |
+| `src/native/` | 1 | 93.0% | 84.2% | 97.4% | 35 |
+| `src/components/client-crm/` | 12 | 88.0% | 73.6% | 89.4% | 33 |
+| `src/app/ports/` | 23 | 85.2% | 70.0% | 79.3% | 28 |
+| `src/components/diagnostics/` | 10 | 93.9% | 82.7% | 89.3% | 20 |
+| `src/components/development/` | 11 | 87.5% | 80.9% | 88.2% | 16 |
+| `src/components/facility/` | 3 | 73.8% | 73.8% | 73.7% | 16 |
+| `src/domain/exporters/` | 2 | 92.0% | 64.1% | 77.3% | 14 |
+| `src/domain/genetics/` | 4 | 98.7% | 89.2% | 100% | 13 |
+| `src/components/importExport/` | 1 | 82.1% | 82.1% | 66.7% | 5 |
+| `src/components/print-preview/` | 7 | 97.0% | 90.1% | 95.1% | 3 |
+| `src/domain/pdf/` | 2 | 95.9% | 88.6% | 100% | 3 |
+| `src/domain/syncOutbox/` | 3 | 99.0% | 74.6% | 100% | 3 |
+| `src/domain/syncAndExports/` | 1 | 100% | 79.4% | 100% | 0 |
+
+The per-file target lists, ordered by dark statements, live in
+`docs/plans/handoff-coverage-post-split.yaml` under `targets:` — one block per child area, each
+with the full path and the statement/branch/function numbers.
+
+### What the fresh-eyes audit corrected
+
+1. **Scripts shard was stale.** The first draft quoted 11.97/11.68/11.52/12.35 from 2026-12-05.
+   Re-measured 2026-12-10: **18.75/17.62/18.09/18.94 on 7,950 statements across 75 measured
+   files**, against a 10/10/10/11 floor. `scripts/lib/extraction-packages.ts` is 0.0% of 15
+   statements; `scripts/lib/merge-integrity.ts` is 74.1/53.4/61.4 with 50 dark; the rest of the
+   0% scripts are CLI entry points that run on import.
+2. **`src/app/ports/` was misdescribed.** It is not 20 type-only files. It is 23 files, of which
+   21 are 0–9 statement re-export shims; `incomingFile.tsx` carries 147 statements at
+   83.0/71.6/75.0 (25 dark) and `reminders.tsx` 15 statements at 80.0/50.0/66.7 (3 dark).
+3. **Seven low-coverage components were missing** from the first draft's lists:
+   `ShellModals.tsx` (35 dark, 16.7/30.8/7.4), `ColoredGenotypeDisplay.tsx` (17 dark,
+   10.5/0.0/0.0), `SampleDataNotice.tsx` (17 dark), `UnifiedBackupVaultPanel.tsx` (22 dark,
+   46.9% branches), `SpeciesMigrationModal.tsx` (25 dark),
+   `animalEditor/AnimalEditorGeneticsSection.tsx` (47 dark, 2.1%) and
+   `breeding/GeneticsBreakdownSection.tsx` (17 dark, 0%).
+4. **Five domain files were missing**: `reportGenerators/reports/economicsReports.ts`
+   (79.1/45.5/68.4), `reportGenerators/reportHelpers.ts`, `promptsCatalog.ts` (24 dark),
+   `workspaceBackupParsing.ts` (20 dark) and `archiveInspector.ts` (19 dark, 50.0% branches).
+5. **The route group was flattened.** `src/components/routes/` is 27 files (index, types, 25
+   route modules) with 208 statements and 151 dark. Two statements per descriptor are covered
+   (`id`, `label`); the dark remainder is the `lazyNamedRoute` wrapper and the `render`
+   callbacks. A table-driven metadata suite plus a render of three representative descriptors is
+   the honest gain; a loader whose body is only `import()` is unreachable by design.
+6. **`geneticsEngine.ts` is a facade.** It is a 60-line re-export module with 0 statements, so
+   its logic is measured under `src/domain/genetics/` (98.7% statements) and is not a target.
+
+Unaffected by the audit: the whole-repo, per-layer, per-folder and hotspot figures all
+reproduced exactly on the second run.
 
 ### The biggest genuinely uncovered pots that stay
 
@@ -83,26 +134,50 @@ By uncovered statements, `src/App.tsx` first (162 dark, boot-locked — out of s
 | `src/components/AnimalEditorModal.tsx` | 55.0% | 59.7% | 60.5% | 144 |
 | `src/components/ModuleBadgeInspector.tsx` | 64.4% | 59.3% | 68.8% | 78 |
 | `src/domain/importers/pedigreeImportCore.ts` | 77.5% | 62.4% | 83.8% | 75 |
+| `src/components/economics/EconomicsModals.tsx` | 38.1% | 51.7% | 38.3% | 73 |
 | `src/hooks/useWorkspaceStore.ts` | 82.6% | 68.8% | 61.9% | 59 |
 | `src/domain/speciesMigration.ts` | 82.7% | 68.7% | 81.6% | 56 |
 | `src/storage/webSqliteAdapter.ts` | 91.5% | 81.6% | 83.8% | 56 |
 | `src/storage/localSyncFolderHandles.ts` | 89.1% | 80.6% | 86.6% | 54 |
 | `src/hooks/workspaceStore/useSpeciesDataActions.ts` | 83.1% | 64.9% | 79.2% | 52 |
+| `src/domain/importers/conflictResolver.ts` | 69.8% | 59.6% | 76.5% | 52 |
 | `src/domain/backupArchive.ts` | 89.1% | 77.5% | 70.4% | 51 |
 | `src/storage/opfsNamespaceAndCanary.ts` | 89.8% | 83.6% | 89.1% | 51 |
+| `src/components/ReportsScreen.tsx` | 64.5% | 58.0% | 59.6% | 50 |
 | `src/components/EconomicsLedgerScreen.tsx` | 76.8% | 63.8% | 69.4% | 47 |
 | `src/storage/crashLogStore.ts` | 90.0% | 81.7% | 91.7% | 47 |
+| `src/components/animalEditor/AnimalEditorGeneticsSection.tsx` | 2.1% | 0.0% | 0.0% | 47 |
+| `src/storage/offThreadWorkerClient.ts` | 75.9% | 54.3% | 78.6% | 46 |
+| `src/components/WipedStorageRecoveryModal.tsx` | 48.9% | 55.3% | 57.9% | 46 |
+| `src/domain/models/helpers.ts` | 89.9% | 78.5% | 89.3% | 44 |
+| `src/domain/pedigreeAnalytics.ts` | 88.5% | 78.2% | 94.3% | 44 |
+| `src/components/SearchableParentPicker.tsx` | 61.7% | 56.5% | 63.0% | 44 |
 | `src/components/SchedulerGantt.tsx` | 85.7% | 80.5% | 77.4% | 42 |
 | `src/components/GrowthAndSurvivalLab.tsx` | 87.3% | 82.3% | 81.7% | 41 |
 | `src/components/SpeciesDashboardScreen.tsx` | 85.8% | 67.8% | 83.1% | 40 |
+| `src/components/WoolHarvestPanel.tsx` | 54.0% | 40.6% | 40.0% | 40 |
+| `src/hooks/workspaceStore/useDiagnosticsMaintenance.ts` | 76.3% | 59.1% | 88.9% | 40 |
+| `src/hooks/workspaceStore/useBreeding.ts` | 85.9% | 72.7% | 82.5% | 39 |
+| `src/components/hub/useHubImportActions.ts` | 67.0% | 46.8% | 58.3% | 38 |
+| `src/storage/deviceCapabilityDetector.ts` | 75.5% | 67.2% | 72.7% | 38 |
+| `src/components/pedigree/usePedigreeScreenBindings.tsx` | 94.2% | 81.3% | 96.6% | 37 |
+| `src/components/HerdScreen.tsx` | 90.9% | 81.0% | 90.6% | 36 |
+| `src/components/ShellModals.tsx` | 16.7% | 30.8% | 7.4% | 35 |
+| `src/native/pedigreeBridge.ts` | 93.0% | 84.2% | 97.4% | 35 |
 
-### Known non-targets: zero-statement files are not gaps
+### Known non-targets, and why measuring them would waste a run
 
-Twenty-odd files under `src/app/ports/`, `src/components/*/types.ts` and
-`src/domain/syncOutbox/conflictTypes.ts` measure 0 statements because they are type-only
-re-export shims. They cannot gain coverage. Do not write tests for them; record the reason
-instead. The same goes for `src/main.tsx` (boot-locked) and everything under `/import/`,
-`/export/`, `/upload/` and `/old/` (read-only staging).
+- **0-statement files.** `src/app/ports/*.ts` (21 of 23), `src/components/*/Types`-style shims,
+  `src/domain/syncOutbox/conflictTypes.ts`, `src/domain/geneticsEngine.ts` and
+  `src/storage/backgroundFreezeCoordinator.ts` measure 0 statements because they are type-only
+  re-exports. They cannot gain coverage. Record the reason; do not write a test.
+- **Boot-locked files.** `src/main.tsx`, `src/App.tsx` and `index.html` are SHA-256 locked in
+  `src/domain/bootEntryLocks.ts`. They stay dark by design.
+- **Read-only staging.** `/import/`, `/export/`, `/upload/` and `/old/` are never executed,
+  tested, served or bundled.
+- **`android-wrapper/`.** Kotlin, checked by `verify:android`, not by Vitest coverage.
+- **CLI scripts.** A `scripts/*.ts` entry point runs its work on import, so testing it would mean
+  a refactor. Only `scripts/lib/**` pure modules are fair game.
 
 ### Suite health at this measurement
 
@@ -151,5 +226,10 @@ console.log(Object.entries(x.s).filter(([,n])=>n===0).map(([i])=>x.statementMap[
 '
 ```
 
-The scripts shard is separate (`npm run coverage:scripts`, include `scripts/**/*.ts`, floor
-10/10/10/11, measured 11.97/11.68/11.52/12.35 on 2026-12-05) and does not move the `src/` gate.
+The scripts shard is separate and never moves the `src/` gate:
+
+```bash
+COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ --coverage \
+  --coverage.reportOnFailure --coverage.reporter=json \
+  --coverage.reportsDirectory=.cov-scripts
+```
