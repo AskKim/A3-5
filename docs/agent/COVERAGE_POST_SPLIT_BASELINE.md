@@ -257,6 +257,36 @@ a canvas decoder; the calendar export in `useBreeding` needs a delivery mode and
 the concurrent-edit merge in `useAnimalsCrud` needs two revisions of one row; and the hook wrappers
 of the profile, selector and pedigree slices are not entered by a direct action call.
 
+## The storage child, closed 2026-12-10
+
+`handoff-coverage-storage` (parent row C4) closed all eight of its ordered rows and was then deleted,
+as the plan lifecycle requires. Each pair was printed by the row's own suite run with
+`--coverage.include=<file>`. The two figures in a pair always come from the same suite selection, so a
+pair compares with itself; one file's figure is not comparable with another's.
+
+| File | Before (st/branch/fn/lines) | After (st/branch/fn/lines) |
+| --- | --- | --- |
+| `src/storage/webSqliteAdapter.ts` | 90.24 / 79.82 / 81.08 / 92.90 | 93.14 / 81.37 / 82.43 / 94.08 |
+| `src/storage/localSyncFolderHandles.ts` | 85.22 / 74.92 / 86.58 / 88.79 | 86.03 / 75.49 / 86.58 / 89.67 |
+| `src/storage/opfsNamespaceAndCanary.ts` | 89.42 / 83.28 / 87.50 / 92.85 | 89.82 / 83.88 / 87.50 / 93.29 |
+| `src/storage/crashLogStore.ts` | 88.72 / 79.93 / 90.27 / 89.70 | 89.57 / 79.93 / 90.27 / 90.61 |
+| `src/storage/offThreadWorkerClient.ts` | 62.30 / 35.80 / 64.28 / 64.97 | 65.44 / 43.20 / 66.66 / 68.36 |
+| `src/storage/deviceCapabilityDetector.ts` | 21.93 / 20.43 / 22.72 / 23.12 | 49.67 / 54.74 / 27.27 / 51.70 |
+| `src/storage/storageProtection.ts` | 92.56 / 80.06 / 87.69 / 93.51 | 94.09 / 82.05 / 90.76 / 95.13 |
+| `src/storage/capturedIdeasStore.ts` | 86.03 / 76.76 / 85.29 / 90.15 | 92.79 / 80.80 / 91.17 / 97.92 |
+
+Every addition extends a suite that already owns the file, except the device-capability row, which
+adds a focused jsdom suite because no suite imported that reader directly. No existing assertion was
+weakened, skipped or deleted, and no threshold, exclude or include list moved.
+
+Dark paths that stay, with the reason: the webSqliteAdapter's salvage stream and its IndexedDB
+VersionError dump need a corrupt real database and a failing IDB open; the canary's rescue dump and
+its blocked-open notification need an IndexedDB whose handler never fires; crashLogStore's open
+blocked/timeout arms and the handles' re-grant refusal need event shapes the fakes do not build; the
+worker client's 60-second idle terminate needs a fake clock around a live worker; and the rest of
+`src/storage` (ten files, 29 to 27 dark) is the backlog of the successor child
+`handoff-coverage-storage-2`.
+
 ### How to re-measure
 
 ```bash
