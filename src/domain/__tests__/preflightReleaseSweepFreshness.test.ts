@@ -20,6 +20,15 @@ const RELEASE_CHECK_REL = 'prompts/preflight/uni/run/release-check.md';
 const SWEEP_SCRIPT_REL = 'prompts/preflight/uni/scripts/preflight-state.mjs';
 const PHASE_SCRIPT_REL = 'prompts/preflight/uni/scripts/preflight-run-context.mjs';
 
+/**
+ * Budget for the spawned check. The script only reads the state file and prints JSON, so a silent run
+ * takes well under a second; a full coverage run on a loaded machine once pushed the whole test past
+ * the 15 s default and turned machine load into a red build. 60 s is headroom for a slow fork without
+ * letting a genuinely hung child block the suite: the spawn is killed at this limit, and the test gets
+ * five more seconds so the kill is reported as a spawn failure, not a test timeout.
+ */
+const SPAWN_TIMEOUT_MS = 60_000;
+
 /** Reasons the bullet promises will be absent; each must exist verbatim in the script it names. */
 const PROMISED_REASONS = [
   'sweep_incomplete',
@@ -78,11 +87,20 @@ describe('release runner — sweep freshness bullet', () => {
     }
   });
 
-  it('names a command that really reports sweep completeness and blocked reasons', () => {
-    const result = spawnSync(process.execPath, [join(ROOT, SWEEP_SCRIPT_REL), '--require-sweep'], {
-      cwd: ROOT,
-      encoding: 'utf8',
-    });
+  it(
+    'names a command that really reports sweep completeness and blocked reasons',
+    () => {
+      const result = spawnSync(process.execPath, [join(ROOT, SWEEP_SCRIPT_REL), '--require-sweep'], {
+        cwd: ROOT,
+        encoding: 'utf8',
+        timeout: SPAWN_TIMEOUT_MS,
+      });
+
+      if (result.error) {
+        throw new Error(
+          `spawnSync of ${SWEEP_SCRIPT_REL} failed (timeout ${SPAWN_TIMEOUT_MS} ms): ${result.error.message}`
+        );
+      }
 
     // Exit code is deliberately not asserted: a stale state file is a legitimate 1 here, and the
     // bullet tells the runner to read the payload rather than the status.
@@ -91,8 +109,10 @@ describe('release runner — sweep freshness bullet', () => {
       blocked_reasons?: string[];
     };
 
-    expect(payload.sweep, 'the named command reports no sweep block').toBeDefined();
-    expect(Array.isArray(payload.sweep?.missing)).toBe(true);
-    expect(Array.isArray(payload.blocked_reasons)).toBe(true);
-  });
+      expect(payload.sweep, 'the named command reports no sweep block').toBeDefined();
+      expect(Array.isArray(payload.sweep?.missing)).toBe(true);
+      expect(Array.isArray(payload.blocked_reasons)).toBe(true);
+    },
+    SPAWN_TIMEOUT_MS + 5_000
+  );
 });
