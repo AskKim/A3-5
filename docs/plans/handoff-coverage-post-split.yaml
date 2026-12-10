@@ -1,4 +1,5 @@
 # Post-engine-split coverage expansion. Runs on main now; the V4 split itself stays release- and owner-gated.
+claimed_by: c38f980
 held_by: c38f980
 # Fresh-eyes audit 2026-12-10: every number below was re-derived from .cov-audit on 5e853b24, not carried over.
 target_release: v0.1.0-alpha.4 or later
