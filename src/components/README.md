@@ -32,6 +32,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `routes/tasks.tsx` | The Tasks route: the species chore list with add, tick-off and delete. |
 | `routes/shows.tsx` | The Shows & Events route: a species' show entries, placements, awards and E-Legs. |
 | `routes/e-legs.tsx` | The E-Legs route: the leg ledger, judges, certificate numbers and certificate vault, with log-a-leg and add-certificate writes. |
+| `routes/calendar.tsx` | The Calendar route: shows, chores and breedings on one month, read-only, with Month and Agenda views. |
 | `routes/memo.tsx` | The Species Memo route: free-form per-species notes. |
 | `routes/hider-helper.tsx` | The Hide Module Helper route: the module reference chart and live switch list. |
 | `routes/pedigree.tsx` | The Pedigree Explorer route: the 3-6 generation ancestry tree. |
@@ -52,6 +53,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `GeneticsScreen.tsx` | The Genetics Lab: carrier status across the herd, the coat sandbox and predicted pairing outcomes. |
 | `TasksScreen.tsx` | The task list: open chores first, add, tick off, delete, and open the animal a chore belongs to. |
 | `ShowsScreen.tsx` | The show ledger for one species: show strings and entry deadlines, entered animals, placements, awards, judge notes, E-Leg certificates, and the entry-form and remark-card previews. |
+| `CalendarScreen.tsx` | The Calendar screen: a read-only month of shows and entry deadlines, open chores and breedings, in Month and Agenda views, with a day panel and a show name that opens the Shows screen while that module is on. |
 | `ELegsScreen.tsx` | The E-Legs screen: each animal's effective legs toward the 3-leg Grand Championship target (the highest of imported, show and logged legs), the judges and certificate numbers, the certificate vault with viewing and adding, and one log-a-leg write. |
 | `SpeciesHubBlocks.tsx` | The hub's block map, moved out of the screen unchanged: one section per block id in the order the screen hands over; ordering and handlers stay with the screen. |
 | `SpeciesHubBlocks.tsx` | The hub's block map: each panel (attention alerts, breedings, feed, cages, shows, chores) mounted from one typed deps object, so the screen keeps state and the block markup moves out of it. |
@@ -245,6 +247,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `speciesDashboard/SpeciesPulseStrip.tsx` | The species dashboard's summary metrics, hide control and route cards. |
 | `speciesDashboard/SpeciesAttentionAlerts.tsx` | The needs-attention and over-capacity notices. |
 | `speciesDashboard/CertificateLightbox.tsx` | The E-Leg certificate dialog, driven by the screen's accessible-dialog ref. |
+| `calendar/MonthGrid.tsx` | The shared month grid — seven weekdays, moon and holiday markers, event chips and the selected day — used by both the breeding calendar and the Calendar screen; one grid, one set of markers. |
 | `herd/HerdCareJournal.tsx` | The herd screen's care/show-leg log form, entry history and weight sparkline. |
 | `herd/HerdBatchPrintPreview.tsx` | The batch print preview and its HTML, page-count and file-name memos. |
 | `herd/WeightTrendSvg.tsx` | The weight sparkline SVG and its ARIA labelling. |

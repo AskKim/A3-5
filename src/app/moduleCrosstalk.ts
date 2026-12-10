@@ -104,6 +104,7 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   tasks: ['breeding', 'ics-calendar', 'dashboard'],
   shows: ['dashboard', 'herd', 'ics-calendar'],
   'e-legs': ['shows', 'herd'],
+  calendar: ['shows', 'tasks', 'breeding'],
   pedigree: ['herd', 'pedigree-print'],
   feed: ['herd', 'economics'],
   economics: ['herd', 'youth-4h-books', 'youth-ffa-books'],

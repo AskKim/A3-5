@@ -85,7 +85,7 @@ describe('the route table', () => {
   it('spells every route the same way in all three maps', () => {
     expect(Object.keys(ROUTE_VIEWS)).toEqual(routeIds);
     expect(Object.keys(ROUTE_LABELS)).toEqual(routeIds);
-    expect(routeIds).toHaveLength(26);
+    expect(routeIds).toHaveLength(27);
   });
 
   it.each(routeIds)('%s names itself and renders', (route) => {
@@ -131,6 +131,20 @@ describe('the route renders', () => {
     ).toBeTruthy();
     const owner = container.querySelector('[data-module-owner]');
     expect(owner?.getAttribute('data-module-owner')).toBe('suggestions');
+    workspace.unmount();
+  });
+
+  it('mounts the Calendar screen with the active species and its module owner', async () => {
+    const workspace = await mountWorkspace();
+    const { container } = renderRoute('calendar', workspace.context);
+
+    expect(
+      await screen.findByRole('heading', {
+        name: `Calendar — ${workspace.activeSpeciesData.speciesProfile.name}`,
+      }, lazyRouteWait)
+    ).toBeTruthy();
+    const owner = container.querySelector('[data-module-owner]');
+    expect(owner?.getAttribute('data-module-owner')).toBe('calendar');
     workspace.unmount();
   });
 

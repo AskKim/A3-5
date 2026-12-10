@@ -531,6 +531,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Hides the E-Legs screen and its screen chunk; show records and certificate photos stay in shows, the animal profile keeps its read-only leg summary, and no leg count changes.',
   },
+  calendar: {
+    id: 'calendar',
+    title: 'Calendar',
+    summary:
+      'One month view of everything dated for a species: shows and entry deadlines, open chores, and breedings (bred and due), with moon phases and holiday markers.',
+    suite: 'src/components/__tests__/calendarScreen.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote:
+      'Hides the Calendar screen and its screen chunk; show, task and breeding records stay, and the breeding calendar in Breeding keeps its own month grid.',
+  },
   healthReference: {
     id: 'healthReference',
     title: 'Health library',

@@ -12,8 +12,6 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 ### Added
 
 - Per-species printable exports: pedigree certificates and herd sheets render with each species' own
-  terminology instead of the default livestock wording.
-- All-day calendar entries, so a breeding, kindling or weaning date no longer shifts by timezone.
 
 ### Changed
 
@@ -59,3 +57,4 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Shows, legs & exhibitor entries is not in this build (`shows` is switched off for now).
 - QR codes & scannable cards is not in this build (`qr-codes` is switched off for now).
 - E-Legs & the leg ledger is not in this build (`e-legs` is switched off for now).
+- The calendar is not in this build (`calendar` is switched off for now).
