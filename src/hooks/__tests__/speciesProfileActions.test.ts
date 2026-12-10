@@ -119,6 +119,63 @@ describe('saveSpeciesProfileAction', () => {
     expect(setActiveSpeciesName).toHaveBeenCalledWith('Rabbits');
   });
 
+  it('moves every record collection and both dismissed-key maps across the rename', async () => {
+    const rabbit = (id: string) => ({ id, species: 'Rabbit', updatedAt: '2026-01-01T00:00:00.000Z' });
+    const goat = (id: string) => ({ id, species: 'Goat', updatedAt: '2026-01-01T00:00:00.000Z' });
+    const collections = [
+      'animalPhotos',
+      'cages',
+      'breedings',
+      'tasks',
+      'careLogs',
+      'shows',
+      'feedBatches',
+      'feedAllocations',
+      'ledgerEntries',
+      'processingLogs',
+      'youthProjectBooks',
+      'clientContacts',
+      'waitlistEntries',
+      'animalReservations',
+      'woolHarvests',
+      'mileageLogs',
+      'journalEntries',
+      'judgeClubs',
+      'judgeAssignments',
+      'judgeExpenses',
+    ] as const;
+    const snapshot = snapshotOf([profile()]) as unknown as Record<string, unknown> & {
+      settings: Record<string, unknown>;
+    };
+    for (const key of collections) {
+      snapshot[key] = [rabbit(`${key}-keep`), goat(`${key}-other`)];
+    }
+    snapshot.settings = {
+      ...snapshot.settings,
+      dismissedMemoAlertSignatures: { rabbit: 'memo-signature', goat: 'goat-signature' },
+    };
+    const replaceSnapshot = vi.fn(async () => {});
+    const { deps } = makeDeps({
+      snapshotRef: { current: snapshot as unknown as WorkspaceSnapshot },
+      getAdapter: () => ({ saveSpeciesProfile: vi.fn(), replaceSnapshot }),
+    });
+
+    await saveSpeciesProfileAction(deps, profile({ name: 'Rabbits' }));
+
+    const renamed = (replaceSnapshot.mock.calls[0] as unknown as [WorkspaceSnapshot])[0] as unknown as Record<
+      string,
+      Array<{ id: string; species: string }>
+    > & { settings: Record<string, unknown> };
+    for (const key of collections) {
+      expect(renamed[key].find((row) => row.id === `${key}-keep`)?.species).toBe('Rabbits');
+      expect(renamed[key].find((row) => row.id === `${key}-other`)?.species).toBe('Goat');
+    }
+    expect(renamed.settings.dismissedMemoAlertSignatures).toEqual({
+      rabbits: 'memo-signature',
+      goat: 'goat-signature',
+    });
+  });
+
   it('adds a new profile at the end of the list with a generated id', async () => {
     const { deps } = makeDeps();
     const saveSpeciesProfile = vi.fn(async () => {});
