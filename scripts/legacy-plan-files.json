@@ -4,6 +4,5 @@
   "handoff-v4-boot-lock-shims-and-cutover.yaml",
   "handoff-v4-engine-extraction.yaml",
   "handoff-v4-package-shell-and-gate-split.yaml",
-  "handoff-v4-post-extraction-launch-readiness.yaml",
-  "plan-show-legs-calendar-split.yaml"
+  "handoff-v4-post-extraction-launch-readiness.yaml"
 ]

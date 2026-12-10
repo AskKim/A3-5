@@ -156,9 +156,9 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   judge: 'hidden',
   genetics: 'hidden',
   tasks: 'active',
-  shows: 'hidden',
-  'e-legs': 'hidden',
-  calendar: 'hidden',
+  shows: 'active',
+  'e-legs': 'active',
+  calendar: 'active',
   healthReference: 'hidden',
   binder: 'hidden',
   'qr-codes': 'hidden',
@@ -415,19 +415,25 @@ export interface HiddenBuildPayload {
  * Whether a screen is open, given the ids that are hidden.
  *
  * The one rule the runtime gate and the build plugin share: a route is open when it is a shell
- * screen, or when it is not hidden and no module that owns it is hidden.
+ * screen, or when it is not hidden and no module that owns it is hidden. Pass `activeIds` (the ids
+ * the caller's overrides turned on) to read an overridden status without touching the frozen list.
  *
  * @param hiddenIds Module ids whose status word is `hidden`
- * @param routeId Workspace route id (`bench`, `settings`, ...)
+ * @param activeIds Module ids an override turned on, or the route id in the two-argument form
+ * @param routeId Workspace route id (`bench`, `settings`, ...) in the three-argument form
  * @returns `true` when the screen may be opened
  */
 export function isRouteVisibleWithHidden(
   hiddenIds: readonly string[],
-  routeId: string
+  routeIdOrActiveIds: string | readonly string[],
+  maybeRouteId?: string
 ): boolean {
+  const activeIds = maybeRouteId === undefined ? [] : (routeIdOrActiveIds as readonly string[]);
+  const routeId = maybeRouteId === undefined ? (routeIdOrActiveIds as string) : maybeRouteId;
+  const isHidden = (id: string) => hiddenIds.includes(id) && !activeIds.includes(id);
   const owner = MODULE_OWNERS[routeId as AppModuleId];
-  if (owner !== undefined && hiddenIds.includes(owner)) return false;
-  return SHELL_ROUTE_IDS.includes(routeId) || !hiddenIds.includes(routeId);
+  if (owner !== undefined && isHidden(owner)) return false;
+  return SHELL_ROUTE_IDS.includes(routeId) || !isHidden(routeId);
 }
 
 export const SANDBOX_MODULE_OVERRIDES_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';

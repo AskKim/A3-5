@@ -518,7 +518,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hides the Shows & Events screen and its screen chunk; the species hub keeps its show count card, show records stay, and the judge notebook in judge is unaffected.',
+      'Hides the Shows & Events screen and its screen chunk, the "Open Shows & Events" button on the species hub card (the card keeps its upcoming and recorded counts), and the show columns and metrics in the Male and Female reports; show records stay and the judge notebook in judge is unaffected.',
   },
   'e-legs': {
     id: 'e-legs',

@@ -19,8 +19,9 @@ import { describe, expect, it } from 'vitest';
 import { HUMAN_REGISTER_ITEMS } from '../humanAttentionRegister';
 
 const ROOT = process.cwd();
-const SCRIPT = join(ROOT, 'scripts/verify-plans.ts');
+
 const TSX = join(ROOT, 'node_modules/tsx/dist/cli.mjs');
+const SCRIPT = join(ROOT, 'scripts/verify-plans.ts');
 const OWNED_ID = HUMAN_REGISTER_ITEMS[0].id;
 
 const plan = (rows: string) => `goal: fixture plan
@@ -39,7 +40,8 @@ function fixture(rows: string): string {
   // The prefix rule needs its allowlist in full: an absent file is a gate problem, a short one breaks
   // the shrink-only limit, and an entry whose plan is gone is refused. So the workspace lists every
   // retired name the repo lists and creates each one, which keeps the owner-row verdict the only
-  // variable under test.
+  // variable under test. This landing removes our finished plan from the repo list and lowers the
+  // gate's ceiling to match, so the copy here agrees with the repo while it lands.
   mkdirSync(join(dir, 'scripts'), { recursive: true });
   const legacyNames = JSON.parse(
     readFileSync(join(ROOT, 'scripts/legacy-plan-files.json'), 'utf8')
