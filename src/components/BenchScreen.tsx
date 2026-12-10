@@ -130,6 +130,7 @@ export function BenchScreen({
   const [customCageMode, setCustomCageMode] = useState<boolean>(false);
   const [notesInput, setNotesInput] = useState<string>('');
   const [confirmOverCapacity, setConfirmOverCapacity] = useState<boolean>(false);
+  const activeCardRef = useRef<HTMLElement | null>(null);
 
   // Reset species-specific session filters when switching active species
   useSpeciesReset(speciesProfile.name, () => {
@@ -295,6 +296,7 @@ export function BenchScreen({
     if (queue.length === 0) return;
     const clamped = Math.max(0, Math.min(queue.length - 1, nextIdx));
     setActiveAnimalId(queue[clamped].animal.id);
+    activeCardRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   };
 
   const handleSkipNext = () => {
@@ -622,7 +624,10 @@ export function BenchScreen({
         </section>
       ) : (
         /* Active Cage-Side Bench Card */
-        <section className="bg-[var(--workspace-surface)] border-2 border-[var(--workspace-sage)]/70 rounded-2xl p-4 sm:p-6 space-y-5 shadow-sm">
+        <section
+          ref={activeCardRef}
+          className="bg-[var(--workspace-surface)] border-2 border-[var(--workspace-sage)]/70 rounded-2xl p-4 sm:p-6 space-y-5 shadow-sm"
+        >
           {/* Active Animal Identity Banner */}
           <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[var(--workspace-border)]">
             <div className="flex items-start gap-3 min-w-0">
@@ -689,7 +694,7 @@ export function BenchScreen({
               <button
                 type="button"
                 onClick={() => onOpenAnimal(activeAnimal.id)}
-                className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <span>Open Profile</span>
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -785,7 +790,7 @@ export function BenchScreen({
                             setCustomBcsInput('');
                             setSelectedBcs((prev) => (prev === score ? null : score));
                           }}
-                          className={`min-h-[42px] rounded-xl text-xs font-mono font-bold transition-colors ${
+                          className={`min-h-[48px] rounded-xl text-sm font-mono font-bold transition-colors ${
                             active
                               ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                               : 'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)]'
@@ -963,9 +968,9 @@ export function BenchScreen({
             <div>
               <label
                 htmlFor={`${baseId}-notes`}
-                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1.5"
               >
-                Quick Bench Note (optional — attaches to logged entries or saves as a Journal Note)
+                Quick Bench Note (optional — saves to this animal&apos;s Care Log)
               </label>
               <input
                 id={`${baseId}-notes`}
@@ -973,18 +978,18 @@ export function BenchScreen({
                 value={notesInput}
                 onChange={(e) => setNotesInput(e.target.value)}
                 placeholder="e.g. Slight molt on rump, trimmed dewclaws, clean hocks..."
-                className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               />
             </div>
 
             {/* Tap-Friendly Sequential Action Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-[var(--workspace-border)]">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--workspace-border)]">
+              <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   disabled={queue.length <= 1 || submitLock.isSubmitting}
                   onClick={handleStepPrev}
-                  className="min-h-[46px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
+                  className="min-h-[48px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
                 >
                   <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                   <span>Prev</span>
@@ -993,20 +998,20 @@ export function BenchScreen({
                   type="button"
                   disabled={queue.length <= 1 || submitLock.isSubmitting}
                   onClick={handleSkipNext}
-                  className="min-h-[46px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
+                  className="min-h-[48px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
                 >
                   <span>Skip</span>
                   <SkipForward className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
                 {autoAdvance && queue.length > 1 && (
                   <button
                     type="button"
                     disabled={!hasDraftChanges || needsCapacityConfirm || submitLock.isSubmitting}
                     onClick={() => void handleCommit(false)}
-                    className="min-h-[46px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-40"
+                    className="min-h-[48px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-40"
                   >
                     Save &amp; Stay
                   </button>
@@ -1016,7 +1021,7 @@ export function BenchScreen({
                   type="submit"
                   disabled={!hasDraftChanges || needsCapacityConfirm || submitLock.isSubmitting}
                   aria-busy={submitLock.isSubmitting}
-                  className="min-h-[48px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-45"
+                  className="w-full sm:w-auto min-h-[52px] px-6 py-3 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-45"
                 >
                   {submitLock.isSubmitting ? (
                     <>
@@ -1049,7 +1054,7 @@ export function BenchScreen({
               Cage Walkthrough Queue ({queue.length})
             </h2>
             <span className="text-[11px] text-[var(--workspace-muted)]">
-              Tap any row to jump directly to that cage
+              Tap a row to load above · Tap Open Profile to view saved logs
             </span>
           </div>
 
@@ -1064,7 +1069,7 @@ export function BenchScreen({
                   type="button"
                   onClick={() => handleSelectIndex(idx)}
                   aria-current={isSelected ? 'true' : undefined}
-                  className={`w-full text-left px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 transition-colors ${
+                  className={`w-full min-h-[56px] text-left px-3.5 py-3 flex flex-wrap items-center justify-between gap-2 transition-colors ${
                     isSelected
                       ? 'bg-[var(--workspace-sage-tint)] border-l-4 border-l-[var(--workspace-sage)]'
                       : 'hover:bg-[var(--workspace-subtle)]'
@@ -1102,6 +1107,11 @@ export function BenchScreen({
                   </div>
 
                   <div className="flex items-center gap-2 text-[11px]">
+                    {isSelected && (
+                      <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-sage)]/50 text-[var(--workspace-sage)] font-semibold">
+                        Current
+                      </span>
+                    )}
                     {isLogged ? (
                       <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[var(--workspace-sage)] font-semibold">
                         {sessionSummaries.join(' · ')}
