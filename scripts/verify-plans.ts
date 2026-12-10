@@ -71,6 +71,12 @@ function readLegacyPlanFiles(): { names: Set<string>; problem: string | null } {
 }
 
 const LEGACY_PLAN_FILES = readLegacyPlanFiles();
+/**
+ * A ceiling, not a target. It equals the list length, so the list may only shrink: a finished plan
+ * lowers both in the same change, and adding a name fails until the ceiling is deliberately raised
+ * here. Without it, one change could add its own `handoff-` name to the list and pass.
+ */
+const LEGACY_PLAN_FILE_LIMIT = 6;
 const OPEN_STEP = /^\s*-\s*\[(?:WIP|TODO)\]/m;
 const CLAIMED_BY = /^claimed_by:[ \t]*([^\r\n]*?)[ \t]*$/m;
 const CLAIM_FILE = /^[^/]+\.json$/;
@@ -141,6 +147,16 @@ if (!fs.existsSync(PLANS_DIR)) {
   );
 
   if (LEGACY_PLAN_FILES.problem) problems.push(LEGACY_PLAN_FILES.problem);
+  const legacyCount = LEGACY_PLAN_FILES.names.size;
+  if (legacyCount > LEGACY_PLAN_FILE_LIMIT) {
+    problems.push(
+      `scripts/legacy-plan-files.json lists ${legacyCount} names; the limit is ${LEGACY_PLAN_FILE_LIMIT} and the list may only shrink — finish a listed plan instead of adding a name`
+    );
+  } else if (legacyCount < LEGACY_PLAN_FILE_LIMIT) {
+    problems.push(
+      `scripts/legacy-plan-files.json lists ${legacyCount} names but the limit is ${LEGACY_PLAN_FILE_LIMIT} — lower LEGACY_PLAN_FILE_LIMIT in scripts/verify-plans.ts to ${legacyCount} in the same change, because the list may only shrink`
+    );
+  }
   for (const file of fs.readdirSync(PLANS_DIR).filter((name) => /\.yml$/i.test(name)).sort()) {
     problems.push(
       `docs/plans/${file} ends in .yml — the plan tools read .yaml only, so no gate, claim or list sees it; save plans as docs/plans/workorder-<topic>.yaml`

@@ -558,3 +558,22 @@ stubbed import resolves before the fallback paints; and the negative-weight arm 
 `WoolHarvestPanel`, because the input carries `min="0"`. The rest of `src/components` remains the
 backlog of the successor child `handoff-coverage-components-3`; the store-hooks, storage, domain and
 app-shell successors are unchanged.
+
+## The coverage handoff sequence (audit, 2026-12-10)
+
+`docs/plans/` keeps only open work, so the sequence is read from `git log --diff-filter=A` on
+`docs/plans/*coverage*.yaml`. In first-added order the coverage handoffs are:
+
+| # | Work order | Added | Closed |
+| --- | --- | --- | --- |
+| 1 | `handoff-coverage-ratchet` | 2026-11-28 `6917b6a1` | 2026-12-02 `96380afe`; the name was reused for the C8 child on 2026-12-10 |
+| 2 | `handoff-coverage-gaps` | 2026-12-02 `6e0c7422` | 2026-12-02 `8fbebb85`, plan and claim deleted |
+| 3 | `handoff-coverage-gaps-2` | 2026-12-02 `d46aaaa5` | 2026-12-02 `ffa939a3`, plan and claim deleted |
+| 4 | `handoff-coverage-gaps-3` to `-10`, the genetics, PWA, startup, storage and close slices | 2026-12-02 to 2026-12-03 | each closed or retired in the run that finished it |
+| 5 | `handoff-coverage-post-split` and its children C2-C8 | 2026-12-10 `2bec8394` | parent deleted `e9745a18`; each child deleted when its rows closed |
+
+So the second coverage handoff is `handoff-coverage-gaps`, and it is complete: `8fbebb85` deleted both
+`docs/plans/handoff-coverage-gaps.yaml` and `docs/plans/claims/handoff-coverage-gaps.json`, and no claim
+file for it exists on `main`. Everything after it is successor work, not a second handoff:
+`handoff-coverage-gaps-2` continues the same campaign, and `handoff-coverage-components-2` and
+`handoff-coverage-components-3` were successors framed inside the post-split campaign.
