@@ -26,6 +26,7 @@
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { HIDDEN_MODULE_IDS, isRouteVisibleWithHidden } from '../src/app/moduleHiderIds';
 import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
 import { resolveBuiltBase, resolveSiteIdentity } from './siteIdentity';
 
@@ -139,9 +140,12 @@ function main(): void {
    * Every page the build emits, keyed by the file it lives in. The landing page owns the base
    * path; each renderable screen owns `<base><name>/`.
    */
+  const visibleRouteNames = DEEP_LINKABLE_ROUTE_NAMES.filter((name) =>
+    isRouteVisibleWithHidden(HIDDEN_MODULE_IDS, name)
+  );
   const pages: Array<{ file: string; url: string }> = [
     { file: 'index.html', url: siteUrl },
-    ...DEEP_LINKABLE_ROUTE_NAMES.map((name) => ({
+    ...visibleRouteNames.map((name) => ({
       file: `${name}/index.html`,
       url: `${siteUrl}${name}/`,
     })),
