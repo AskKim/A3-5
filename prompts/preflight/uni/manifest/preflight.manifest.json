@@ -7,7 +7,7 @@
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
       "instruction": "Seed `docs/preflight-state.json` when missing, confirm `ALIGNED` + `GUARDED`, and verify `.nojekyll`, `LICENSE` (`AGPL-3.0`), and `THIRD_PARTY_NOTICES.md`",
-      "description": "Initialize handoff state and basic repo files.",
+      "description": "Initialize work-order state and basic repo files.",
       "report": "reports/seed-handshake.md"
     },
     {

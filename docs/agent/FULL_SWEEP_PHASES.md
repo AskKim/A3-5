@@ -63,7 +63,7 @@ is empty — each round uncovers the next layer of X/GL transitive dependencies.
 | Area | What to collect |
 | --- | --- |
 | Git state | `git status -sb`, unpushed commits, branch vs remote, recent commits, total commit count |
-| Pending work | `docs/plans/handoff-*.yaml` and active plans (exclude `suggestions-backlog.md`) |
+| Pending work | `docs/plans/workorder-*.yaml`, legacy `handoff-*.yaml` and active plans (exclude `suggestions-backlog.md`) |
 | CI parity | Compare `.github/workflows/ci.yml`, `guardrails.yml`, `preflight.yml`, `security-audit.yml`, `release.yml` steps against what the sweep actually ran; list any CI step with no local equivalent |
 | Docs drift | `MODULES.md` vs `src/` (`verify:modules`), `EXTRACTION_INVENTORY.md` coverage, version files |
 | Dependencies | `npm audit --audit-level=high` (advisory only, never `npm audit fix`), `npm outdated`, `npm ls --depth=0` |
