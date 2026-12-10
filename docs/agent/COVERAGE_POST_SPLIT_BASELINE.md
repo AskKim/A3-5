@@ -355,6 +355,31 @@ webPdfActions, useLastRouteMemory and useRouteChrome) is the backlog of the succ
 `handoff-coverage-app-shell-2`. `src/App.tsx` and `src/main.tsx` are boot-locked and recorded in
 `docs/agent/COVERAGE_DARK_LINES.md` as unreachable by design.
 
+## The scripts child, closed 2026-12-10
+
+`handoff-coverage-scripts` (parent row C7) closed all three of its ordered rows and was then deleted,
+as the plan lifecycle requires. Every pair was printed by the row's own run with
+`COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ --coverage --coverage.include=<file>`, so
+the selection is the scripts shard run and a pair compares with itself.
+
+| File | Before (st/branch/fn/lines) | After (st/branch/fn/lines) |
+| --- | --- | --- |
+| `scripts/lib/extraction-packages.ts` | 0.00 / 0.00 / 0.00 / 0.00 | 100.00 / 100.00 / 100.00 / 100.00 |
+| `scripts/lib/merge-integrity.ts` | 74.09 / 53.41 / 61.36 / 80.00 | 89.63 / 65.21 / 84.09 / 93.12 |
+| `scripts/lib/module-cycles.ts` | 86.30 / 79.06 / 87.50 / 93.10 | 98.63 / 95.34 / 100.00 / 100.00 |
+
+No existing assertion was weakened, skipped or deleted. The scripts floor and the global `src`
+include list did not move: the rows measure only what the shard command already reports, and
+`scripts/` is still outside the global coverage include.
+
+Dark paths that stay, with the reason: two statements and a few branches in `merge-integrity.ts`
+need a shallow clone and a diverged cutoff that a throwaway repository cannot build cheaply; the
+remaining dark lines in `module-cycles.ts` are the Windows path-separator replacement, which a Linux
+runner cannot take. The CLI entry points under `scripts/*.ts` are not measured on purpose: each is a
+gate runner, a verifier or a generator that writes a tracked file, so importing one from a suite
+would run its side effects during the test. Each one is written down in
+`docs/agent/COVERAGE_DARK_LINES.md`.
+
 ### How to re-measure
 
 ```bash
