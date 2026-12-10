@@ -25,7 +25,8 @@
           "requiredSubstrings": [
             "legacy-plan-files.json",
             "readLegacyPlanFiles",
-            "prefix — save new plans as docs/plans/workorder-<topic>.yaml"
+            "prefix — save new plans as docs/plans/workorder-<topic>.yaml",
+            "is gone — remove the line"
           ]
         },
         {

@@ -141,6 +141,13 @@ if (!fs.existsSync(PLANS_DIR)) {
   );
 
   if (LEGACY_PLAN_FILES.problem) problems.push(LEGACY_PLAN_FILES.problem);
+  for (const name of LEGACY_PLAN_FILES.names) {
+    if (!fs.existsSync(path.join(PLANS_DIR, name))) {
+      problems.push(
+        `scripts/legacy-plan-files.json lists ${name}, but docs/plans/${name} is gone — remove the line, because a listed name may keep the retired prefix`
+      );
+    }
+  }
 
   for (const file of files) {
     if (/^(?:handoff|plan)(?:-|$)/.test(file.replace(/\.yaml$/, '')) && !LEGACY_PLAN_FILES.names.has(file)) {
