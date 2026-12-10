@@ -86,11 +86,18 @@ Shelf work goes on when someone picks it up. Nothing here is a commitment.
 
 - **V4 candidates (`v0.1.0-alpha.4`):** device-to-device QR exchange (Alpha 3 only prints QR deep
   links on certificates and cage cards; nothing scans one or receives a herd), structural chunk debt
-  (the allowlisted circular chunk edges and the dead store-facade layer), and the standalone `engine`
-  extraction, which is V4 or later because it needs the whole tree modular first.
-- **V5 possibilities (`v0.1.0-alpha.5`):** Android splash-screen polish and an optional native app
-  lock (biometric with a device-credential fallback). Neither is promised: this user base is
-  privacy-sensitive enough that a biometric prompt may be rejected outright when it is offered.
+  (the allowlisted circular chunk edges and the dead store-facade layer), the standalone `engine`
+  extraction, and the four **V4 personal-barn must-haves** in [`docs/ALPHA_TO_BETA_SPEC.md`](./docs/ALPHA_TO_BETA_SPEC.md)
+  (Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons,
+  and reliable CSV/backup export).
+- **V5–V6 / Open Public Alpha (`docs/ALPHA_TO_BETA_SPEC.md`):** build-time `MODULE_STATUS` hiding keeps
+  unfinished modules/tables out of the public build, paired with **Alpha Preview Import** (Everbreed/Hutch,
+  Evans core fields with an unmissable notice that unmapped fields wait for Beta); optional Android
+  splash-screen polish and opt-in native app lock (biometric with a device-credential fallback) remain
+  unpromised possibilities.
+- **Beta (`docs/PRODUCT_CHARTER.md`, `docs/ALPHA_TO_BETA_SPEC.md`):** forward-compatible schema lock,
+  full lossless import preservation (`docs/LOSSLESS_IMPORTS_SPEC.md`), and post-V4 bolt-on extensibility
+  (`docs/CONTRIBUTING_VISION.md`).
 
 ## 3. Branching Strategy & Repository Boundaries
 

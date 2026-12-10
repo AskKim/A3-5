@@ -10,15 +10,22 @@ that runs out of memory, a user who restores an old backup, or two devices that 
 inside the page and keeps the resulting `.sqlite` file in the browser's storage. You can export that
 file and open it with other tools; you can import one back. That is the "no lock-in" promise.
 
-**Three layers of safety.** First, the browser is asked for persistent storage, and the app warns when
+**Three layers of safety ("two is one, one is none").** First, the browser is asked for persistent storage, and the app warns when
 a browser may evict data. Second, a vault keeps rolling copies of the database in the browser's own
 file system (or the Android app's private folder), so a bad restore can be undone. Third, you can make
-a backup file at any time — a readable JSON file, a ZIP with photos, an encrypted archive with a
-passphrase, or the raw SQLite file — and keep it anywhere you like.
+a backup file at any time — Complete Archive (ZIP), readable JSON, encrypted archive, or raw SQLite — and
+the app gently nudges you when online to keep an off-device copy (email or Drive). All three core
+export formats stay available so a fallback always exists.
 
 **What happens if the browser wipes everything.** On the next launch the app sees an empty database
-where it expected one, says so, and offers recovery: restore from a vault copy, import a backup file, or
-start clean with sample data. It does not silently present an empty barn as if nothing was lost.
+where it expected one, says so in plain English (no storage jargon), and offers recovery: restore from a
+vault copy, import a backup file, or start clean with sample data, with a direct link to Settings
+self-rescue tools if automatic recovery fails.
+
+**Lossless imports.** Bringing records in from spreadsheets or other apps preserves extra unmapped
+columns on each animal record and holds unattached rows safely rather than discarding them; collisions
+always ask the user (never silently overwrite), and a dual safety net (manual backup prompt + automatic
+internal snapshot) runs before import.
 
 **Two devices.** Files remain the primary, always-available path. On top of that, the app can sync over
 your local network (two devices on the same Wi-Fi, no server) or through a cloud folder you already own.
@@ -120,4 +127,7 @@ watermark.
 - Ids are UUID v4; `updatedAt` is ISO-8601 UTC; a record's `_rev` only increases.
 - Short, atomic transactions; OPFS handles in `try/finally`; every temporary object URL revoked.
 - A restore never runs in place: inspect, back up, then restore through the one orchestrator.
+- Preserve Complete Archive (ZIP), JSON, and SQLite export/restore paths (`BACKUP_RECOVERY_SPEC.md`); never drop a fallback format for UI simplification.
+- Lossless imports (`LOSSLESS_IMPORTS_SPEC.md`): persist unmapped per-animal columns on the animal record and hold unattached rows; never bundle optional raw import files inside workspace backup snapshots; never silently overwrite on collision (surface conflicts + support two-animal merge); trigger an automatic internal safety snapshot before applying an import batch.
+- Cull & archive lifecycle (`BARN_UX_SPEC.md`): preserve soft-cull (`sell` → sold) vs. terminal-cull (`butcher` → processed) semantics, and ensure OPFS-archived ancestors remain resolvable for descendant pedigree trees.
 - Never assume browser storage is durable. On iOS, route through the native bridge.

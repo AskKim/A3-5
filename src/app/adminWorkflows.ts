@@ -85,6 +85,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: '',
   },
   {
+    file: '.github/workflows/cleanup-failed-branches.yml',
+    name: 'Cleanup Failed Queue Branches',
+    group: 'Repository ops & promotion',
+    humans: 'Weekly dry-run audit and manual cleanup of failed Merge Train (`failed-*`) branches, keeping anything newer than the grace period or with unlanded commits.',
+  },
+  {
     file: '.github/workflows/export_repo_to_md.yml',
     name: 'Export Codebase to Markdown',
     group: 'Repository ops & promotion',
@@ -250,7 +256,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/reusable-repo-health.yml',
     name: 'Reusable Weekly Repo-Ops & Health Digest',
     group: 'Reusable building blocks',
-    humans: 'Checks live site uptime, doc links, Pages branch settings, action pinning, and outdated packages, then writes one weekly digest issue (only when findings exist).',
+    humans: 'Checks live site uptime, doc links, Pages branch settings, and outdated packages, then writes one weekly digest issue (only when findings exist). Local dev URLs are not treated as dead references, and actions are not pinned to commit SHAs (see the decision ledger).',
   },
   {
     file: '.github/workflows/reusable-actionlint.yml',
