@@ -278,10 +278,10 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         summary:
           'Without them the release build signs with the debug key: fine to install, not something a store would accept.',
         action:
-          'Add `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` under repository Settings → Secrets and variables → Actions.',
+          'In AskKim/Pedigree, open Settings → Secrets and variables → Actions and add four repository secrets: `ANDROID_KEYSTORE_BASE64` (the whole keystore file, base64-encoded), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. `ANDROID_KEYSTORE_PATH` is not a secret: the workflow decodes the file and sets that itself.',
         doneWhen: 'The Android job’s warning about the debug-key fallback disappears.',
         tier: 'hard',
-        evidence: [{ path: '.github/workflows/build-android-apk.yml', contains: 'ANDROID_KEYSTORE_PATH' }],
+        evidence: [{ path: '.github/workflows/build-android-apk.yml', contains: 'ANDROID_KEYSTORE_BASE64' }],
       },
       {
         id: 'account-search-console',

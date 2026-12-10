@@ -73,6 +73,9 @@ jobs:
       - name: Verify folder READMEs name their modules
         run: npm run verify:readmes
 
+      - name: Verify .github/structure.txt names every file in .github/
+        run: npm run verify:structure
+
       - name: Audit documentation drift
         run: npm run audit:docs -- --check
 

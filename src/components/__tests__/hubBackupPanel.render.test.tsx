@@ -8,10 +8,15 @@
  * optional passphrase and the vault card.
  */
 import { fireEvent, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { setSandboxModuleOverride } from '../../app/moduleHiderIds';
 import { button, renderHub } from './support/hubFixture';
 
 describe('HubBackupPanel', () => {
+  afterEach(() => {
+    setSandboxModuleOverride('admin', null);
+  });
+
   it('offers every archive shape', () => {
     renderHub({ section: 'backup' });
     // `binder-export` is hidden in the shipped build, so the archive cannot promise binders; the
@@ -37,6 +42,19 @@ describe('HubBackupPanel', () => {
 
     fireEvent.click(container.querySelector('[id$="-backup-encrypt-toggle"]') as HTMLElement);
     expect(container.querySelector('[id$="-backup-passphrase"]')).toBeTruthy();
+  });
+
+  it('shows the dev-preview download note while admin is on', () => {
+    renderHub({ section: 'backup' });
+    expect(screen.getByRole('note').textContent).toContain(
+      'Downloads can fail inside the dev preview frame'
+    );
+  });
+
+  it('drops the dev-preview download note when admin is hidden', () => {
+    setSandboxModuleOverride('admin', 'hidden');
+    renderHub({ section: 'backup' });
+    expect(screen.queryByRole('note')).toBeNull();
   });
 
   it('stays out of the way when another section is active', () => {
