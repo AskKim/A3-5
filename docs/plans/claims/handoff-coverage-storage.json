@@ -1,10 +1,10 @@
 {
   "plan": "handoff-coverage-storage",
   "label": "c38f980",
-  "kind": "chat",
   "claimedAt": "2026-12-10T06:15:46Z",
-  "heartbeatAt": "2026-12-10T06:15:46Z",
+  "heartbeatAt": "2026-12-10T06:24:37Z",
   "branch": "freebuff/38f980f1508d9d63759aa0ec",
   "baseSha": "9ef6bafd375cd9136c0a99e7b66bca6b2e09cd78",
+  "kind": "chat",
   "parent": "handoff-coverage-post-split"
 }
