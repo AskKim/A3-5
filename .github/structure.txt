@@ -16,6 +16,8 @@ Pedigree/
 │   └── rules/                             <-- Cursor IDE project & path-scoped rules
 ├── .github/
 │   ├── instructions/                      <-- Copilot path-scoped instruction files
+│   │   ├── android-wrapper.instructions.md <-- Wrapper-boundary rules for Copilot
+│   │   └── engine-and-features.instructions.md <-- Engine/feature layer rules for Copilot
 │   ├── workflows/                         <-- Callers plus the local reusable-*.yml library (caller inputs: docs/WORKFLOW_DEPLOYMENT.md)
 │   │   ├── ai-studio-1-launch-dev-repo.yml
 │   │   ├── ai-studio-2-sync-back-pr.yml
