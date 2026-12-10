@@ -27,6 +27,7 @@ Where to add keys in GitHub's website (never paste tokens or passwords into code
 | `AI_STUDIO_DEV_REPO` *(optional var or secret)* | **AI Studio (1/2) & (2/2)** | Optional default dev repo name, e.g. `Pedigree-AIStudio`. |
 | `MERGE_TRAIN_APP_ID` & `MERGE_TRAIN_APP_PRIVATE_KEY` | **Merge Train** | Your `askkim-merge-train` GitHub App ID and `.pem` private key (only needed in repos using `npm run land`). |
 | `ANDROID_KEYSTORE_*` *(optional)* | **Build Android APK** & **Release** | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` for Play Store signing (debug-signed automatically if omitted). |
+| `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION`, `INDEXNOW_KEY` *(optional)* | **Release** & **Deploy to GitHub Pages** | The ownership strings for the search engines. The build emits the meta tags, `BingSiteAuth.xml` and the IndexNow key file from them; empty values leave those files out. |
 
 > **Tip when rotating dev repos:** Save either `PEDIGREE_PROMOTE_TOKEN` or `DEV_REPO_PUSH_TOKEN` (Variables/Secrets work too) once in `AskKim/Pedigree`. After your initial move, you can trigger **Promote Main to Pedigree**, **Push Main to Dev Repo**, and **AI Studio (1/2)/(2/2)** from `AskKim/Pedigree` and type any dev repo name into the box — no need to re-enter secrets in every new dev repo.
 

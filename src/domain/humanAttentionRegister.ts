@@ -316,7 +316,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         summary:
           'The indexability gate injects the Google and Bing verification tags, writes the Bing auth file and the IndexNow key file, all from repository secrets at build time, so no value ever lives in the tree.',
         action:
-          'Add `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` and `INDEXNOW_KEY` under repository Settings → Secrets and variables → Actions, then rebuild. Never commit the values or paste them into a chat.',
+          'Add `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` and `INDEXNOW_KEY` under repository Settings → Secrets and variables → Actions, then run the Release workflow or Deploy to GitHub Pages, which pass them into the build. Never commit the values or paste them into a chat.',
         doneWhen:
           'A build with the secrets present carries both meta tags and the Bing auth file, and `npm run verify:indexability` stays green.',
         tier: 'hard',

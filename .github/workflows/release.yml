@@ -127,8 +127,12 @@ jobs:
           npm run verify:gates
 
       - name: Build production PWA bundle (root path)
+        # The three ownership values are optional: empty secrets leave the tags out of the build.
         env:
           NODE_ENV: production
+          GOOGLE_SITE_VERIFICATION: ${{ secrets.GOOGLE_SITE_VERIFICATION }}
+          BING_SITE_VERIFICATION: ${{ secrets.BING_SITE_VERIFICATION }}
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
         run: npm run build -- --base=/
 
       # The artifact that ships is the build, so the two gates that read dist/ run
@@ -191,6 +195,9 @@ jobs:
         env:
           NODE_ENV: production
           REPO_NAME: ${{ github.event.repository.name }}
+          GOOGLE_SITE_VERIFICATION: ${{ secrets.GOOGLE_SITE_VERIFICATION }}
+          BING_SITE_VERIFICATION: ${{ secrets.BING_SITE_VERIFICATION }}
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
         run: |
           SUBPATH="/${REPO_NAME:-Pedigree}/"
           npm run build -- --base="$SUBPATH"
