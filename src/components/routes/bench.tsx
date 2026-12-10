@@ -28,6 +28,12 @@ export const benchRoute = {
         store.setSelectedAnimalId(animalId);
         navigate('herd');
       }}
+      onOpenPedigree={(animalId) => {
+        store.setPedigreeAnimalId(animalId);
+        navigate('pedigree');
+      }}
+      onQuickAddAnimal={(draft) => store.saveAnimal(draft)}
+      onArchiveAnimal={(animalId) => store.archiveAnimals([animalId], true)}
       onBackToHub={() => navigate('dashboard')}
     />
   ),

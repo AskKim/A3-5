@@ -670,13 +670,13 @@ export function parseFlexibleWeightToGrams(
   const s = (rawWeight || '').trim().toLowerCase();
   if (!s) return 0;
 
-  // Check compound "8 lb 4 oz" or "8 lbs. 4 oz."
+  // Check compound "8 lb 4 oz", "8 lbs. 4 oz.", or shorthand "7#6" / "10#15"
   const lbOz = s.match(
-    /(\d+(?:\.\d+)?)\s*(?:lb\.?|lbs\.?|pound|pounds|#)\s*(\d+(?:\.\d+)?)\s*(?:oz\.?|ounce|ounces)/
+    /(\d+(?:\.\d+)?)\s*(?:(?:#\s*(\d+(?:\.\d+)?)(?:\s*(?:oz\.?|ounce|ounces))?)|(?:lb\.?|lbs\.?|pound|pounds)\s*(\d+(?:\.\d+)?)\s*(?:oz\.?|ounce|ounces))/
   );
   if (lbOz) {
     const lbs = Number(lbOz[1]);
-    const oz = Number(lbOz[2]);
+    const oz = Number(lbOz[2] ?? lbOz[3]);
     if (Number.isFinite(lbs) && Number.isFinite(oz) && lbs >= 0 && oz >= 0) {
       return Math.round((lbs + oz / 16) * 453.59237);
     }
