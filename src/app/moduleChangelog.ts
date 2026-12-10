@@ -125,6 +125,10 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'E-Legs & the leg ledger',
     terms: ['E-Leg', 'E-Legs', 'leg ledger', 'show leg'],
   },
+  calendar: {
+    label: 'The calendar',
+    terms: ['calendar', 'agenda'],
+  },
   genetics: {
     label: 'Genetics panel',
     terms: ['genetics', 'genotype'],

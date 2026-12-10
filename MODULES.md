@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 627
-- **Reusable Framework (non-content-specific):** 74 (11.8%)
+- **Total Non-Test Source Modules:** 630
+- **Reusable Framework (non-content-specific):** 74 (11.7%)
   - Engine Foundation (`src/engine/`): 40
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 553 (88.2%)
+- **Content-Specific Modules:** 556 (88.3%)
   - Domain Engines (`src/domain/`): 136
   - App Composition & Configs (`src/app/`): 42
   - Storage Adapters & Workers (`src/storage/`): 41
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 65
-  - UI Screens & Modals (`src/components/`): 264
+  - UI Screens & Modals (`src/components/`): 267
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -125,7 +125,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (553)
+## 2. Content-Specific Modules (556)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (136)
 
@@ -437,7 +437,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (264)
+### Content-Specific UI Screens & Modals (`src/components/`) (267)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -467,8 +467,10 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/breeding/useBreedingBindings.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/BreedingCalendarPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/BreedingScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/calendar/MonthGrid.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CalendarImportModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CalendarIntegrationModals.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/CalendarScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CarrierTraitCombobox.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/client-crm/ClientCrmHeader.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/client-crm/ClientFormDialog.tsx` | Content-specific React screen, panel, or modal component. |
@@ -631,6 +633,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/routes/admin.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/bench.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/breeding.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/routes/calendar.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/crm.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/dashboard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/development.tsx` | Content-specific React screen, panel, or modal component. |
