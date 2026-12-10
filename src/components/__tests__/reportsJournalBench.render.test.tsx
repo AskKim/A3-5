@@ -15,7 +15,13 @@ import { ReportsScreen } from '../ReportsScreen';
 import { JournalScreen } from '../JournalScreen';
 import { BenchScreen } from '../BenchScreen';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { downloadTextFile } from '../../utils/webFileActions';
 import { activeDataFrom } from './activeSpeciesDataFixture';
+
+vi.mock('../../utils/webFileActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../utils/webFileActions')>()),
+  downloadTextFile: vi.fn(async () => undefined),
+}));
 
 const snapshot = buildFullPredefinedSampleSnapshot();
 const speciesName = snapshot.speciesProfiles[0].name;
@@ -80,6 +86,105 @@ describe('ReportsScreen', () => {
 
     fireEvent.click(screen.getAllByText('Rabbit Roster Report')[0]);
     expect(screen.getAllByText(/Roster/).length).toBeGreaterThan(1);
+  });
+
+  it('warns about an inverted date window, then swaps or clears it', () => {
+    render(
+      <ReportsScreen
+        snapshot={snapshot}
+        activeSpeciesName={speciesName}
+        speciesProfiles={snapshot.speciesProfiles}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText('From Date'), { target: { value: '2026-06-01' } });
+    fireEvent.change(screen.getByLabelText('To Date'), { target: { value: '2026-01-01' } });
+
+    expect(screen.getByRole('status').textContent).toContain('is after');
+    fireEvent.click(screen.getByRole('button', { name: 'Swap Dates' }));
+    expect(screen.queryByText(/is after/)).toBeNull();
+    expect((screen.getByLabelText('From Date') as HTMLInputElement).value).toBe('2026-01-01');
+    expect((screen.getByLabelText('To Date') as HTMLInputElement).value).toBe('2026-06-01');
+
+    fireEvent.change(screen.getByLabelText('From Date'), { target: { value: '2026-09-01' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(screen.queryByText(/is after/)).toBeNull();
+    expect((screen.getByLabelText('From Date') as HTMLInputElement).value).toBe('');
+  });
+
+  it('says so when no catalog entry matches, and restores the whole list', () => {
+    render(
+      <ReportsScreen
+        snapshot={snapshot}
+        activeSpeciesName={speciesName}
+        speciesProfiles={snapshot.speciesProfiles}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText('Filter report templates'), {
+      target: { value: 'zzzz-no-such-report' },
+    });
+
+    expect(screen.getByText(/No report templates matched/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Show all \d+ reports/ }));
+    expect(screen.getAllByText('Rabbit Roster Report').length).toBeGreaterThan(0);
+  });
+
+  it('clears every filter with the reset button', () => {
+    render(
+      <ReportsScreen
+        snapshot={snapshot}
+        activeSpeciesName={speciesName}
+        speciesProfiles={snapshot.speciesProfiles}
+      />
+    );
+
+    expect(screen.queryByRole('button', { name: /Reset$/ })).toBeNull();
+    fireEvent.change(screen.getByLabelText('Sex & Age Filter'), { target: { value: 'Male' } });
+
+    fireEvent.click(screen.getByRole('button', { name: /Reset$/ }));
+    expect((screen.getByLabelText('Sex & Age Filter') as HTMLSelectElement).value).toBe('All');
+    expect(screen.queryByRole('button', { name: /Reset$/ })).toBeNull();
+  });
+
+  it('downloads the active report as a CSV file', async () => {
+    render(
+      <ReportsScreen
+        snapshot={snapshot}
+        activeSpeciesName={speciesName}
+        speciesProfiles={snapshot.speciesProfiles}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Download CSV/ }));
+
+    expect(downloadTextFile).toHaveBeenCalledTimes(1);
+    const [filename, contents, mime] = vi.mocked(downloadTextFile).mock.calls[0];
+    expect(filename).toMatch(/\.csv$/);
+    expect(mime).toBe('text/csv');
+    expect(contents).toContain('Ear Tattoo / ID');
+  });
+
+  it('opens an animal from a report row and reports a row search with no hits', () => {
+    const onOpenAnimal = vi.fn();
+    render(
+      <ReportsScreen
+        snapshot={snapshot}
+        activeSpeciesName={speciesName}
+        speciesProfiles={snapshot.speciesProfiles}
+        onOpenAnimal={onOpenAnimal}
+      />
+    );
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Open/ })[0]);
+    expect(onOpenAnimal).toHaveBeenCalledTimes(1);
+
+    fireEvent.change(screen.getByLabelText('Search report rows'), {
+      target: { value: 'zzzz-no-such-row' },
+    });
+    expect(screen.getByText(/No rows in .* matched/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Reset Filters/ }));
+    expect(screen.queryByLabelText('Search report rows')).not.toBeNull();
   });
 });
 
