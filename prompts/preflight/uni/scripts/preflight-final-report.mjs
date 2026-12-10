@@ -10,7 +10,7 @@
 //
 // prompts/preflight/uni/scripts/preflight-final-report.mjs — final report and wart aggregation.
 //
-// The counts come from `docs/handoff-state.json`: the `severity` object `preflight-log.mjs
+// The counts come from `docs/preflight-state.json`: the `severity` object `preflight-log.mjs
 // --severity` writes on every completed step. This script parses no report prose on purpose —
 // summaries are free-form (`## Summary` bullets, `**Verdict:** FLAG (0 CRIT, 7 HIGH)`, `[CRIT]
 // None`, `SCORE 90/100`), so a regex over them would be wrong exactly when a step words its
@@ -34,7 +34,7 @@
 import fs from 'node:fs';
 
 const MANIFEST = 'prompts/preflight/uni/manifest/preflight.manifest.json';
-const STATE = 'docs/handoff-state.json';
+const STATE = 'docs/preflight-state.json';
 const OUT = 'prompts/preflight/uni/reports/final-report.md';
 const SEVERITIES = ['crit', 'high', 'med', 'low', 'info'];
 const COUNTED_STATUSES = ['completed', 'awaiting_human', 'failed'];

@@ -56,7 +56,7 @@ function fixture(history: Record<string, unknown>[] = [done('a1')]): string {
     })
   );
   writeFileSync(
-    join(dir, 'docs/handoff-state.json'),
+    join(dir, 'docs/preflight-state.json'),
     JSON.stringify(
       {
         schema_version: 2,
@@ -187,7 +187,7 @@ describe('preflight-log --plan', () => {
     plan(dir, 'freebuff');
 
     expect(snapshot(dir)).toEqual(before);
-    expect(existsSync(join(dir, 'docs/.handoff.lock'))).toBe(false);
+    expect(existsSync(join(dir, 'docs/.preflight-state.lock'))).toBe(false);
   });
 
   it('shows ai-studio only its own phase, and antigravity only the local block', () => {
@@ -215,7 +215,7 @@ describe('preflight-log --plan', () => {
 
   it('refuses to rearm another branch\'s ledger unless --adopt is passed', () => {
     const dir = fixture();
-    const statePath = join(dir, 'docs/handoff-state.json');
+    const statePath = join(dir, 'docs/preflight-state.json');
     const before = readFileSync(statePath, 'utf8');
 
     const refused = spawnSync(
@@ -266,7 +266,7 @@ describe('preflight-log --plan', () => {
 
     expect(adopted.status, adopted.stderr).toBe(0);
     expect(adopted.stdout).toContain('adopted from the branch it was stamped for');
-    const state = JSON.parse(readFileSync(join(dir, 'docs/handoff-state.json'), 'utf8')) as {
+    const state = JSON.parse(readFileSync(join(dir, 'docs/preflight-state.json'), 'utf8')) as {
       active_branch: string;
       history: { step_id: string }[];
     };
@@ -276,7 +276,7 @@ describe('preflight-log --plan', () => {
 
   it('refuses to log a Phase B step from ai-studio', () => {
     const dir = fixture();
-    const statePath = join(dir, 'docs/handoff-state.json');
+    const statePath = join(dir, 'docs/preflight-state.json');
     const before = readFileSync(statePath, 'utf8');
 
     const run = spawnSync(

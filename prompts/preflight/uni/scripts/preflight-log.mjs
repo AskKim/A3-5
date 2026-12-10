@@ -109,7 +109,7 @@ if (args.includes('--plan')) {
   const planPlatform = getArg('--platform') ?? 'freebuff';
   const state = (() => {
     try {
-      return JSON.parse(readFileSync('docs/handoff-state.json', 'utf8'));
+      return JSON.parse(readFileSync('docs/preflight-state.json', 'utf8'));
     } catch {
       return null;
     }
@@ -140,7 +140,7 @@ if (args.includes('--plan')) {
             ? `${retired.size} single-use step(s) are retired by AGENT_SKIP_LINE markers. Copy prompts/preflight/uni/templates/pf-launcher-uni-clean.md over prompts/preflight/uni/pf-launcher-uni.md to rearm them.`
             : null,
         adopt_hint: branchMismatch
-          ? `docs/handoff-state.json belongs to ${stateBranch}; this run is ${thisBranch}. Logging a step here refuses until you pass --adopt, and the other run's history stays in the file.`
+          ? `docs/preflight-state.json belongs to ${stateBranch}; this run is ${thisBranch}. Logging a step here refuses until you pass --adopt, and the other run's history stays in the file.`
           : null,
         version: state?.target_version ?? null,
         next: remaining[0]
@@ -201,8 +201,8 @@ if (status === 'completed' && !severity) {
   process.exit(1);
 }
 
-const statePath = 'docs/handoff-state.json';
-const lockPath = 'docs/.handoff.lock';
+const statePath = 'docs/preflight-state.json';
+const lockPath = 'docs/.preflight-state.lock';
 const anchorFile = 'CHANGELOG.md';
 
 function currentBranch() {
@@ -227,7 +227,7 @@ mkdirSync(dirname(statePath), { recursive: true });
 // gets cut on evidence nobody gathered, so this refuses before touching the lock or the state.
 function sweepGap() {
   try {
-    if (!existsSync(statePath)) return ['<docs/handoff-state.json missing>'];
+    if (!existsSync(statePath)) return ['<docs/preflight-state.json missing>'];
     const current = JSON.parse(readFileSync(statePath, 'utf8'));
     const manifest = JSON.parse(
       readFileSync('prompts/preflight/uni/manifest/preflight.manifest.json', 'utf8')
@@ -253,7 +253,7 @@ if (step?.track === 'release') {
 if (existsSync(lockPath)) {
   const ageMs = Date.now() - statSync(lockPath).mtimeMs;
   if (ageMs < 60_000) {
-    console.error('STEP_BLOCKED: Concurrent session lock active at docs/.handoff.lock.');
+    console.error('STEP_BLOCKED: Concurrent session lock active at docs/.preflight-state.lock.');
     process.exit(1);
   }
   unlinkSync(lockPath);
@@ -271,7 +271,7 @@ if (existsSync(lockPath)) {
   }
   if (stamped && plannedBranch && stamped !== plannedBranch && !args.includes('--adopt')) {
     console.error(
-      `STATE_BRANCH_MISMATCH: docs/handoff-state.json is stamped for ${stamped}, and this run is ${plannedBranch}. ` +
+      `STATE_BRANCH_MISMATCH: docs/preflight-state.json is stamped for ${stamped}, and this run is ${plannedBranch}. ` +
         "That file is another run's record: re-pointing it would file this branch's steps under it and reset the other run's phase statuses. " +
         'Finish on its branch, or pass --adopt to start a fresh record here — the other history stays in the file and in its branch.'
     );

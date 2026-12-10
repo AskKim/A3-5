@@ -76,7 +76,7 @@ A test that changed to match new code is a feature; a test that changed while th
 - A `schemaVersion` or `CURRENT_BACKUP_SCHEMA_VERSION` bump is acceptable only when the same diff carries a migration step **and** a test that exercises it. Name the migration function and its owning test; a bump with either missing is **CRIT** — existing users then open a database the build cannot read.
 - Refusal must still work in both directions: an older build meeting a newer schema is refused by `upgradeGate`, and a backup written by a newer schema is refused by `parseWorkspaceBackupJson`'s version band instead of being half-imported. A refusal turned into a silent rewrite is **CRIT**.
 - **Rehearsal (shell only):** with the previous released build available, load a realistically shaped store (not the empty default), upgrade it, then check animal count, photos, breeding records, calendar tasks and one backup round trip *after* the upgrade. No shell, or no previous build: `UPGRADE: UNVERIFIED (<what is missing>)` plus one `deferred_gates` entry. `backup-check` owns the on-device half; never assume it ran.
-- `docs/plans/`, `docs/handoff-state.json` and a changelog line are not evidence. Only the build and its tests are.
+- `docs/plans/`, `docs/preflight-state.json` and a changelog line are not evidence. Only the build and its tests are.
 
 ## 7. Report, Triage And Exit Contract
 

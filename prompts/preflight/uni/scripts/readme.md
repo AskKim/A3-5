@@ -2,9 +2,11 @@
 
 Zero-dependency Node scripts behind the preflight launcher. The launcher steps themselves are generated
 from `../manifest/preflight.manifest.json`; these scripts read that manifest, run or record a step, and
-keep the state file (`docs/handoff-state.json`) honest.
+keep the state file (`docs/preflight-state.json`) honest.
 
 They write only through the state writer, and every write is atomic (temp file, then rename).
+
+`Preflight CI` (`.github/workflows/preflight.yml`) runs the lint, manifest and context checks below. It is not a full-sweep release preflight: only an agent running `pf-launcher-uni.md` end to end records the steps.
 
 ## Scripts
 

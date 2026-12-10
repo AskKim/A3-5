@@ -174,24 +174,24 @@ if (checkPrefix && existsSync(launcher) && existsSync(cleanTemplate)) {
   }
 }
 
-// Privacy/path-leak check for docs/handoff-state.json
-const handoffPath = join('docs', 'handoff-state.json');
-if (existsSync(handoffPath) && statSync(handoffPath).size <= MAX_FILE_SIZE) {
+// Privacy/path-leak check for docs/preflight-state.json
+const statePath = join('docs', 'preflight-state.json');
+if (existsSync(statePath) && statSync(statePath).size <= MAX_FILE_SIZE) {
   try {
-    const state = JSON.parse(readFileSync(handoffPath, 'utf8'));
+    const state = JSON.parse(readFileSync(statePath, 'utf8'));
     const leakPattern = /\/Users\/|\/home\/|C:\\Users\\/;
     if (state.last_error && leakPattern.test(state.last_error)) {
-      errors.push('Local path leak detected in docs/handoff-state.json last_error');
+      errors.push('Local path leak detected in docs/preflight-state.json last_error');
     }
     if (Array.isArray(state.history)) {
       for (let i = 0; i < state.history.length; i++) {
         if (state.history[i]?.error && leakPattern.test(state.history[i].error)) {
-          errors.push(`Local path leak detected in docs/handoff-state.json history[${i}].error`);
+          errors.push(`Local path leak detected in docs/preflight-state.json history[${i}].error`);
         }
       }
     }
   } catch (err) {
-    errors.push(`Invalid JSON in ${handoffPath}: ${err instanceof Error ? err.message : String(err)}`);
+    errors.push(`Invalid JSON in ${statePath}: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
 
@@ -231,9 +231,9 @@ if (!existsSync(manifestPath)) {
     // instruction (`writes `reports/<name>.md``), with an explicit `report` field for a step whose
     // wording names none, so this can never become a second hand-kept list.
     let completed = new Set();
-    if (existsSync(handoffPath) && statSync(handoffPath).size <= MAX_FILE_SIZE) {
+    if (existsSync(statePath) && statSync(statePath).size <= MAX_FILE_SIZE) {
       try {
-        const state = JSON.parse(readFileSync(handoffPath, 'utf8'));
+        const state = JSON.parse(readFileSync(statePath, 'utf8'));
         completed = new Set(
           (Array.isArray(state.history) ? state.history : [])
             .filter((h) => h && (h.status === 'completed' || h.status === 'awaiting_human'))
@@ -253,7 +253,7 @@ if (!existsSync(manifestPath)) {
       const reportPath = join(root, report);
       if (!existsSync(reportPath) || completed.has(step.id)) continue;
       errors.push(
-        `Manifest step "${step.id}" has its report on disk (${reportPath}) but no completed entry in ${handoffPath}; log the run: node prompts/preflight/uni/scripts/preflight-log.mjs --step ${step.id} --status completed --platform <runner> --files ${reportPath}`
+        `Manifest step "${step.id}" has its report on disk (${reportPath}) but no completed entry in ${statePath}; log the run: node prompts/preflight/uni/scripts/preflight-log.mjs --step ${step.id} --status completed --platform <runner> --files ${reportPath}`
       );
     }
   } catch (err) {
@@ -361,9 +361,9 @@ if (manifestSteps.length > 0 && Object.keys(coverage).length === 0) {
   );
 }
 const completedStepIds = new Set();
-if (existsSync(handoffPath) && statSync(handoffPath).size <= MAX_FILE_SIZE) {
+if (existsSync(statePath) && statSync(statePath).size <= MAX_FILE_SIZE) {
   try {
-    const state = JSON.parse(readFileSync(handoffPath, 'utf8'));
+    const state = JSON.parse(readFileSync(statePath, 'utf8'));
     for (const entry of Array.isArray(state.history) ? state.history : []) {
       if (entry && (entry.status === 'completed' || entry.status === 'awaiting_human')) {
         if (typeof entry.step_id === 'string') completedStepIds.add(entry.step_id);
@@ -404,7 +404,7 @@ for (const [stepId, reportPaths] of Object.entries(declaredReports)) {
     }
     if (present && !completedStepIds.has(stepId)) {
       errors.push(
-        `Manifest step "${stepId}" has its artifact ${rel} on disk but no completed entry in ${handoffPath}; log the run with preflight-log.mjs`
+        `Manifest step "${stepId}" has its artifact ${rel} on disk but no completed entry in ${statePath}; log the run with preflight-log.mjs`
       );
     }
   }

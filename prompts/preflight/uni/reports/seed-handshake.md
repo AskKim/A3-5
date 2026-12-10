@@ -6,7 +6,7 @@
 
 | Check | Result |
 | --- | --- |
-| `docs/handoff-state.json` parses, Schema v2 | PASS — branch `freebuff/02e040…`, Phase A and B `completed`, 83 entries, `last_error: null` |
+| `docs/preflight-state.json` parses, Schema v2 | PASS — branch `freebuff/02e040…`, Phase A and B `completed`, 83 entries, `last_error: null` |
 | `.nojekyll` | PASS — present at root, `public/.nojekyll` and `dist/.nojekyll`, all 0 B as GitHub Pages expects |
 | `LICENSE` | PASS — 34,523 B, AGPL-3.0 text |
 | `THIRD_PARTY_NOTICES.md` | PASS — 6,937 B |

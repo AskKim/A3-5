@@ -28,7 +28,7 @@ generate about the repo, using three independent evidence sources — the repo's
 gates, the Git/repo environment, and the agent environment (browser, static analysis,
 report artifact). Report only: never change source, auto-fix, commit, push, upgrade
 dependencies, or weaken a gate to make it pass. The launcher's own run record is the
-sweep's output, not a source edit: `docs/handoff-state.json`, the step reports under
+sweep's output, not a source edit: `docs/preflight-state.json`, the step reports under
 `prompts/preflight/uni/reports/`, and the launcher's single-use line rewrites are written
 by the run and never by hand, while nothing under `src/` is touched. Run every step even
 when an earlier one fails, so one run reports the whole picture.
@@ -91,7 +91,7 @@ sweep never passes it.
 
 ### Step 6 drives the launcher — it does not preview it
 
-The launcher is part of the sweep, not a probe beside it. `docs/handoff-state.json` is the
+The launcher is part of the sweep, not a probe beside it. `docs/preflight-state.json` is the
 run's ledger: one `history[]` entry per step naming the runner, branch, version, HEAD, the
 files it touched and the severity it left unresolved, and `preflight:report` turns those
 severities into the wart table. So after the lint and the manifest validation, a sweep

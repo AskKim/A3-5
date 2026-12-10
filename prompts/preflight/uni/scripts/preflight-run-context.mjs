@@ -57,8 +57,8 @@ try {
 const pkg = readJsonSafe('package.json');
 const config = readJsonSafe('prompts/preflight/uni/preflight.config.json');
 const manifest = readJsonSafe('prompts/preflight/uni/manifest/preflight.manifest.json');
-const schema = readJsonSafe('prompts/preflight/uni/handoff-state.schema.json');
-const state = readJsonSafe('docs/handoff-state.json');
+const schema = readJsonSafe('prompts/preflight/uni/preflight-state.schema.json');
+const state = readJsonSafe('docs/preflight-state.json');
 
 // The runtime is part of the answer, not an afterthought. `.nvmrc` and `engines.node` name the one
 // supported major, and a runner on any other one gets a green suite that is not the runtime CI ships —
@@ -85,7 +85,7 @@ const validationErrors = [];
 for (const [label, res] of [
   ['prompts/preflight/uni/preflight.config.json', config],
   ['prompts/preflight/uni/manifest/preflight.manifest.json', manifest],
-  ['prompts/preflight/uni/handoff-state.schema.json', schema],
+  ['prompts/preflight/uni/preflight-state.schema.json', schema],
 ]) {
   if (!res.ok) {
     validationErrors.push(`${label}: ${res.error}`);
@@ -105,7 +105,7 @@ const summary = {
   head_sha: gitHead,
   branch: branchArg ?? state.data?.active_branch ?? 'unknown',
   target_version: versionArg ?? state.data?.target_version ?? pkg.data?.version ?? 'unknown',
-  handoff_state_present: state.exists,
+  preflight_state_present: state.exists,
   ai_studio_status: state.data?.ai_studio_status ?? 'pending',
   antigravity_status: state.data?.antigravity_status ?? 'pending',
   resume_cursor: state.data?.resume_cursor ?? null,
