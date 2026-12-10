@@ -380,6 +380,42 @@ gate runner, a verifier or a generator that writes a tracked file, so importing 
 would run its side effects during the test. Each one is written down in
 `docs/agent/COVERAGE_DARK_LINES.md`.
 
+## The ratchet, closed 2026-12-10
+
+`handoff-coverage-ratchet` (parent row C8) re-measured the whole tree on the tip that carried C1 to
+C7 (`5ac88772`) and turned the gains into floors. The command is the one under "How to re-measure",
+with `--coverage.reportsDirectory=/tmp/cov-c8`, over 508 files: 4,919 tests passing, 3 skipped, 0
+failing.
+
+| Set | Before (st / br / fn / lines) | After (st / br / fn / lines) |
+| --- | --- | --- |
+| Whole repo | 88.49 / 77.01 / 83.55 / 90.40 | 89.62 / 78.18 / 85.15 / 91.53 |
+| Post-split remainder | 88.60 / 77.00 / 82.80 / — | 89.91 / 78.24 / 84.46 / — |
+| `src/domain/` | 92.8 / 79.1 / 92.5 | 93.57 / 79.96 / 94.25 |
+| `src/storage/` | 91.0 / 77.1 / 90.9 | 91.84 / 77.82 / 91.41 |
+| `src/hooks/` | 87.6 / 72.7 / 80.2 | 90.05 / 77.15 / 85.00 |
+| `src/components/` | 83.5 / 75.4 / 77.1 | 85.31 / 76.84 / 78.48 |
+| `src/app/` | 88.2 / 75.4 / 87.9 | 89.28 / 77.12 / 87.90 |
+| `src/native/` | 93.0 / 84.2 / 97.4 | 93.20 / 84.43 / 97.44 |
+| `src/sw.ts` | 98.8 / 97.4 / 100.0 | 98.80 / 97.37 / 100.00 |
+| `src/engine/` (untouched) | 88.7 / 79.0 / 92.4 | 88.76 / 79.08 / 92.45 |
+| `src/features/` (untouched) | 83.8 / 70.5 / 94.9 | 83.77 / 70.46 / 94.87 |
+| `src/utils/` | 86.2 / 75.9 / 89.9 | 86.98 / 77.64 / 92.20 |
+| scripts shard | 18.75 / 17.62 / 18.09 / 18.94 | 19.90 / 18.67 / 20.20 / 19.95 |
+
+Every floor raise is `floor(measured - 1)` and only where the fresh measurement left at least two
+points of headroom. Four areas gain; four numbers hold.
+
+| Floor | Before | After | Why |
+| --- | --- | --- | --- |
+| `src/domain/**` | 92/77/91/94 | 92/78/93/94 | branches 79.96 and functions 94.25 measured; statements (1.57) and lines (1.57) have under two points |
+| `src/components/**` | 83/75/76/84 | 84/75/77/84 | statements 85.31 and functions 78.48 measured; branches (1.84) and lines (0.31) hold |
+| `src/storage/**` | 89/75/89/91 | 90/76/90/91 | statements 91.84, branches 77.82 and functions 91.41 measured; lines (0.84) hold |
+| `src/hooks/**` | 85/70/78/87 | 89/76/84/89 | all four clear two points: 90.05 / 77.15 / 85.00 / 90.05 |
+| scripts shard | 10/10/10/11 | 17/16/18/17 | 19.90/18.67/20.20/19.95 measured; the plan caps a scripts raise at measured minus 2 |
+| Whole repo | 87/75/82/89 | unchanged | C8 may not move a global threshold |
+| `src/engine/**` | 85/75/90/88 | unchanged | `handoff-v4-package-shell-and-gate-split` P4 owns the post-split floor set |
+
 ### How to re-measure
 
 ```bash
