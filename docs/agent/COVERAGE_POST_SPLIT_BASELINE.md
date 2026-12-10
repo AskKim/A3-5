@@ -380,6 +380,24 @@ gate runner, a verifier or a generator that writes a tracked file, so importing 
 would run its side effects during the test. Each one is written down in
 `docs/agent/COVERAGE_DARK_LINES.md`.
 
+## The native app shard, added 2026-12-10
+
+`src/native/` had no shard of its own: the bridge tests ran only inside the whole-suite run, and the
+release-freshness contract that gates the Android build sat in `src/domain/__tests__`, the pool
+`coverage:scripts` runs for the scorecard's own tooling. The two have different owners, so
+`preflightReleaseSweepFreshness` moved to `src/native/releaseSweepFreshness.test.ts` and `native`
+became a coverage area like the others:
+
+```bash
+npm run coverage:native     # COVERAGE_AREA=native; include src/native/**/*.{ts,tsx}, no floor
+```
+
+The test keeps its 60 s child cap and its "spawn failed" report, and it now also pins the wrapper
+version the release half runs the freshness check for (`pedigree.wrapper.versionName`, the positive
+`versionCode` and the Gradle `versionName`, all against `package.json`). The sweep itself is still
+implemented by `prompts/preflight/uni/scripts/preflight-state.mjs`; the app ships no sweep code, so
+this shard owns the native app's side of the check rather than a copy of the launcher's logic.
+
 ## The ratchet, closed 2026-12-10
 
 `handoff-coverage-ratchet` (parent row C8) re-measured the whole tree on the tip that carried C1 to
