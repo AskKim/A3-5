@@ -257,6 +257,35 @@ a canvas decoder; the calendar export in `useBreeding` needs a delivery mode and
 the concurrent-edit merge in `useAnimalsCrud` needs two revisions of one row; and the hook wrappers
 of the profile, selector and pedigree slices are not entered by a direct action call.
 
+## The second store-hooks child, closed 2026-12-10
+
+`workorder-coverage-store-hooks-2` closed all eight of its ordered rows and was then deleted, as the
+plan lifecycle requires. Each row added one new suite under `src/hooks/__tests__/` and edited no hook
+source. Unlike the per-row pairs above, both figures here are whole-suite runs, so a pair compares
+with itself and also with the area total. The before run is `57be6374` (527 files, 5,159 tests); the
+after run is the same command on the row-complete tree (535 files, 5,298 tests, all green).
+
+| File | Before (st/branch/fn) | After (st/branch/fn) | New suite |
+| --- | --- | --- | --- |
+| `src/hooks/useWorkspaceStore.ts` | 84.07 / 70.83 / 61.90 | 87.32 / 75.69 / 69.84 | `workspaceStoreFacadeResiduals.test.tsx` |
+| `workspaceStore/useDiagnosticsMaintenance.ts` | 78.70 / 68.18 / 96.30 | 99.41 / 89.77 / 100.00 | `diagnosticsMaintenanceResiduals.test.ts` |
+| `workspaceStore/useSpeciesDataActions.ts` | 91.21 / 78.35 / 90.91 | 98.05 / 90.72 / 98.70 | `speciesDataActionsResiduals.test.ts` |
+| `workspaceStore/useBreeding.ts` | 91.70 / 77.32 / 87.50 | 100.00 / 86.08 / 100.00 | `breedingResiduals.test.ts` |
+| `workspaceStore/useBackupExports.ts` | 64.15 / 53.33 / 57.14 | 92.45 / 84.44 / 100.00 | `backupExportsResiduals.test.ts` |
+| `workspaceStore/useTaskCalendarActions.ts` | 89.50 / 75.95 / 91.43 | 96.13 / 88.61 / 97.14 | `taskCalendarActionsResiduals.test.ts` |
+| `workspaceStore/useSnapshotReload.ts` | 76.62 / 65.38 / 76.00 | 98.70 / 96.15 / 96.00 | `snapshotReloadResiduals.test.ts` |
+| `workspaceStore/useAnimalsCrud.ts` | 88.31 / 71.18 / 72.73 | 96.10 / 85.29 / 81.82 | `animalsCrudResiduals.test.ts` |
+
+`src/hooks` as a whole moved from 90.05 / 77.15 / 85.00 to 93.26 / 81.08 / 87.95, and its dark
+statements fell from 455 to 308. The repo moved from 90.42 / 78.97 / 86.80 / 92.27 to
+90.70 / 79.20 / 87.09 / 92.52. The hooks floor (89/76/84/89) already holds the gain with 4.26 points
+of statement headroom, so no ratchet was part of this child.
+
+No existing assertion was weakened, skipped or deleted, and no threshold, exclude or include list
+moved. The eight new suites ran 139 tests in total. Dark arms that stay are recorded in
+`docs/agent/COVERAGE_DARK_LINES.md` under the second store-hooks child. The rest of `src/hooks`
+(eleven files, 12 to 16 dark each) is backlog for a later `store-hooks-3` child, not scope here.
+
 ## The storage child, closed 2026-12-10
 
 `handoff-coverage-storage` (parent row C4) closed all eight of its ordered rows and was then deleted,
@@ -557,7 +586,7 @@ loader whose body is only `import()`; the four `Suspense` fallbacks in `ShellMod
 stubbed import resolves before the fallback paints; and the negative-weight arm in
 `WoolHarvestPanel`, because the input carries `min="0"`. The rest of `src/components` remains the
 backlog of the successor child `handoff-coverage-components-3`; the store-hooks, storage, domain and
-app-shell successors are unchanged.
+app-shell successors closed later the same day, and each has its own section above.
 
 ## The coverage handoff sequence (audit, 2026-12-10)
 
