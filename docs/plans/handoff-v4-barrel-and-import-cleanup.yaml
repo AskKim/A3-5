@@ -16,4 +16,4 @@ constraints:
   - "No `as any`, `@ts-ignore`, or `@ts-expect-error`; regenerate `MODULES.md`, `EXTRACTION_INVENTORY.md`, and `KNOWLEDGE_BASE.md` (`npm run knowledge:write`) whenever files move or are added."
 decisions: "Follows `2026-12-07-split-by-protocol-not-by-read-write` (stateless PDF writer and Calendar REST/PKCE transport live in framework layers; app-specific env/keys/mapping stay in Pedigree)."
 verified: tsc=pending | test=pending | build=pending
-next_action: "After M1 is `[DONE]`, claim with `npm run plans:claim -- claim --plan handoff-v4-barrel-and-import-cleanup --mine c<hex6>`, run `npm run handoff:sync`, and start B1 (`tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `scripts/audit-layers.ts`, `scripts/lib/module-cycles.ts`)."
+next_action: "After M1 is `[DONE]`, claim with `npm run plans:claim -- claim --plan handoff-v4-barrel-and-import-cleanup --mine c<hex6>`, run `npm run plans:sync`, and start B1 (`tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `scripts/audit-layers.ts`, `scripts/lib/module-cycles.ts`)."

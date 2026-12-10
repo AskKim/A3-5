@@ -37,7 +37,7 @@ Do not claim while either count is non-zero.
 
 THEN, each run:
 1. npm run plans:claim -- claim --plan <handoff-topic> --mine <label>
-2. npm run handoff:sync — before the first top-level block, and after each block
+2. npm run plans:sync — before the first top-level block, and after each block
 3. One top-level block per run. A block closes only when its rows are [DONE],
    npm run verify passes, npm run build succeeds (npm run verify:chunks too if
    imports changed), the commit is pushed, and `git fetch origin main` +
@@ -73,13 +73,13 @@ finished); origin/main contains it.
 past — a plan claimed from a stale branch describes code main already changed. It only **warns** about
 unlanded commits on the current branch.
 
-`npm run handoff:sync` is the stricter of the two: unlanded commits and a stale base are both
+`npm run plans:sync` is the stricter of the two: unlanded commits and a stale base are both
 failures, unless `--allow-unlanded` is passed for a mid-block look.
 
 `AGENTS.md` §8 is stricter still: never claim or start a handoff while this run's work is unlanded.
 A goal that claims first and syncs second therefore stops on its own second step whenever the tree
 carries someone else's unlanded commits. Step 0 exists to clear that before the claim, and landing is
-not a handoff step, so doing it before the first `handoff:sync` is allowed.
+not a handoff step, so doing it before the first `plans:sync` is allowed.
 
 ## What the goal cannot fix
 

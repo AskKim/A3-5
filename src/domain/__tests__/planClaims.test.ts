@@ -10,17 +10,17 @@
 import { describe, expect, it } from 'vitest';
 import {
   PLAN_ACTIVITY_WINDOW_HOURS,
-  PLAN_HOLD_EXPIRY_WARNING_HOURS,
+  PLAN_CLAIM_EXPIRY_WARNING_HOURS,
   PLAN_CHAT_LABEL,
-  PLAN_HOLD_QUIET_HOURS,
+  PLAN_CLAIM_QUIET_HOURS,
   chatLabelFromBranch,
   childClaimProblem,
-  holdMarkerRepair,
-  holdOwnershipProblem,
+  claimMarkerRepair,
+  claimHolderProblem,
   parsePlanClaim,
-  planHoldAgeHours,
-  planHoldExpiryHours,
-  planHoldState,
+  planClaimAgeHours,
+  planClaimExpiryHours,
+  planClaimState,
   planLabelKind,
   planWorkedByAnother,
   planWorkedUnclaimed,
@@ -48,13 +48,13 @@ const parsed = () => {
 describe('parsePlanClaim', () => {
   it('keeps a well-formed claim and reports its age from the heartbeat', () => {
     expect(claimOf()).toBeDefined();
-    expect(planHoldAgeHours(parsed(), NOW)).toBe(2);
+    expect(planClaimAgeHours(parsed(), NOW)).toBe(2);
   });
 
   it('falls back to claimedAt for a claim written before heartbeats existed', () => {
     const claim = parsePlanClaim(claimOf({ heartbeatAt: undefined }), 'handoff-x');
     if (typeof claim === 'string') throw new Error(claim);
-    expect(planHoldAgeHours(claim, NOW)).toBe(9);
+    expect(planClaimAgeHours(claim, NOW)).toBe(9);
   });
 
   it('keeps a parent link and refuses a plan that names itself as its parent', () => {
@@ -191,7 +191,7 @@ describe('childClaimProblem', () => {
     ).toBeNull();
   });
 
-  it('refuses a parent that is unclaimed, held elsewhere, finished or quiet', () => {
+  it('refuses a parent that is unclaimed, claimed elsewhere, finished or quiet', () => {
     const childPlan = child('handoff-parent');
     expect(
       childClaimProblem({
@@ -208,7 +208,7 @@ describe('childClaimProblem', () => {
         parentHasOpenSteps: true,
         parentQuiet: false,
       })
-    ).toContain('held by c112233');
+    ).toContain('claimed by c112233');
     expect(
       childClaimProblem({
         child: childPlan,
@@ -247,10 +247,10 @@ describe('resolveClaim', () => {
     expect(verdict.action).toBe('adopt');
     if (verdict.action !== 'adopt') throw new Error('expected adopt');
     expect(verdict.replaced).toBe('c112233');
-    expect(verdict.ageHours).toBeGreaterThan(PLAN_HOLD_QUIET_HOURS);
+    expect(verdict.ageHours).toBeGreaterThan(PLAN_CLAIM_QUIET_HOURS);
   });
 
-  it('refuses a live hold held by another chat', () => {
+  it('refuses a live hold claimed by another chat', () => {
     const verdict = resolveClaim(claim('c112233', '2026-11-30T16:30:00Z'), 'c9361e0', NOW);
     expect(verdict.action).toBe('refuse');
     if (verdict.action !== 'refuse') throw new Error('expected refuse');
@@ -259,7 +259,7 @@ describe('resolveClaim', () => {
   });
 });
 
-describe('planHoldExpiryHours', () => {
+describe('planClaimExpiryHours', () => {
   const stale = (heartbeatAt: string): PlanClaim => {
     const claim = parsePlanClaim(claimOf({ heartbeatAt }), 'handoff-x');
     if (typeof claim === 'string') throw new Error(claim);
@@ -267,19 +267,19 @@ describe('planHoldExpiryHours', () => {
   };
 
   it('warns only inside the last hours of the window', () => {
-    expect(planHoldExpiryHours(stale('2026-11-30T15:00:00Z'), NOW)).toBeNull();
-    const remaining = planHoldExpiryHours(stale('2026-11-30T11:30:00Z'), NOW);
+    expect(planClaimExpiryHours(stale('2026-11-30T15:00:00Z'), NOW)).toBeNull();
+    const remaining = planClaimExpiryHours(stale('2026-11-30T11:30:00Z'), NOW);
     expect(remaining).not.toBeNull();
-    expect(remaining as number).toBeLessThanOrEqual(PLAN_HOLD_EXPIRY_WARNING_HOURS);
+    expect(remaining as number).toBeLessThanOrEqual(PLAN_CLAIM_EXPIRY_WARNING_HOURS);
     expect(remaining as number).toBeGreaterThan(0);
   });
 
   it('says nothing about a hold that is already quiet', () => {
-    expect(planHoldExpiryHours(stale('2026-11-30T08:00:00Z'), NOW)).toBeNull();
+    expect(planClaimExpiryHours(stale('2026-11-30T08:00:00Z'), NOW)).toBeNull();
   });
 });
 
-describe('holdOwnershipProblem', () => {
+describe('claimHolderProblem', () => {
   const claim: PlanClaim = (() => {
     const parsedClaim = parsePlanClaim(claimOf(), 'handoff-x');
     if (typeof parsedClaim === 'string') throw new Error(parsedClaim);
@@ -287,25 +287,25 @@ describe('holdOwnershipProblem', () => {
   })();
 
   it('allows the holder, force, and the release path with no claim', () => {
-    expect(holdOwnershipProblem(claim, 'c9361e0', false, 'touch')).toBeNull();
-    expect(holdOwnershipProblem(claim, 'c112233', true, 'release')).toBeNull();
-    expect(holdOwnershipProblem(null, undefined, false, 'release')).toBeNull();
+    expect(claimHolderProblem(claim, 'c9361e0', false, 'touch')).toBeNull();
+    expect(claimHolderProblem(claim, 'c112233', true, 'release')).toBeNull();
+    expect(claimHolderProblem(null, undefined, false, 'release')).toBeNull();
   });
 
   it('refuses another chat and names the flag that would allow it', () => {
-    expect(holdOwnershipProblem(claim, 'c112233', false, 'touch')).toContain('held by c9361e0');
-    expect(holdOwnershipProblem(claim, 'c112233', false, 'release')).toContain('--force');
-    expect(holdOwnershipProblem(claim, undefined, false, 'release')).toContain('--mine c9361e0');
+    expect(claimHolderProblem(claim, 'c112233', false, 'touch')).toContain('claimed by c9361e0');
+    expect(claimHolderProblem(claim, 'c112233', false, 'release')).toContain('--force');
+    expect(claimHolderProblem(claim, undefined, false, 'release')).toContain('--mine c9361e0');
   });
 });
 
-describe('holdMarkerRepair', () => {
+describe('claimMarkerRepair', () => {
   it('leaves a marker that already names the claim alone', () => {
-    expect(holdMarkerRepair('c9361e0', parsed())).toBeNull();
+    expect(claimMarkerRepair('c9361e0', parsed())).toBeNull();
   });
 
   it('rewrites a marker a merge left naming another chat, keeping the claim label', () => {
-    expect(holdMarkerRepair('c112233', parsed())).toEqual({
+    expect(claimMarkerRepair('c112233', parsed())).toEqual({
       label: 'c9361e0',
       reason: 'stale',
       replaced: 'c112233',
@@ -313,7 +313,7 @@ describe('holdMarkerRepair', () => {
   });
 
   it('restores a marker that a merge dropped entirely', () => {
-    expect(holdMarkerRepair(undefined, parsed())).toEqual({
+    expect(claimMarkerRepair(undefined, parsed())).toEqual({
       label: 'c9361e0',
       reason: 'missing',
       replaced: null,
@@ -321,40 +321,40 @@ describe('holdMarkerRepair', () => {
   });
 
   it('does not invent an owner for a marker with no claim', () => {
-    expect(holdMarkerRepair('c112233', null)).toBeNull();
-    expect(holdMarkerRepair(undefined, null)).toBeNull();
+    expect(claimMarkerRepair('c112233', null)).toBeNull();
+    expect(claimMarkerRepair(undefined, null)).toBeNull();
   });
 });
 
-describe('planHoldState', () => {
+describe('planClaimState', () => {
   it('calls a plan with no marker and no claim free', () => {
-    expect(planHoldState(undefined, null, NOW).state).toBe('free');
+    expect(planClaimState(undefined, null, NOW).state).toBe('free');
   });
 
   it('holds a plan whose claim heartbeat is inside the quiet window', () => {
-    const verdict = planHoldState('c9361e0', parsed(), NOW);
-    expect(verdict.state).toBe('held');
+    const verdict = planClaimState('c9361e0', parsed(), NOW);
+    expect(verdict.state).toBe('claimed');
     expect(verdict.ageHours).toBe(2);
   });
 
   it('scores a hold quiet once the heartbeat passes the window', () => {
     const stale = parsePlanClaim(claimOf({ heartbeatAt: '2026-11-30T08:00:00Z' }), 'handoff-x');
     if (typeof stale === 'string') throw new Error(stale);
-    const verdict = planHoldState('c9361e0', stale, NOW);
+    const verdict = planClaimState('c9361e0', stale, NOW);
     expect(verdict.state).toBe('quiet');
-    expect(verdict.ageHours).toBeGreaterThan(PLAN_HOLD_QUIET_HOURS);
+    expect(verdict.ageHours).toBeGreaterThan(PLAN_CLAIM_QUIET_HOURS);
   });
 
   it('asks for a claim when only the marker was written', () => {
-    expect(planHoldState('c9361e0', null, NOW).state).toBe('unclaimed');
+    expect(planClaimState('c9361e0', null, NOW).state).toBe('unclaimed');
   });
 
   it('flags a claim whose plan lost its marker as an orphan', () => {
-    expect(planHoldState(undefined, parsed(), NOW).state).toBe('orphan-claim');
+    expect(planClaimState(undefined, parsed(), NOW).state).toBe('orphan-claim');
   });
 
   it('flags a claim and marker that name different chats as a mismatch', () => {
-    expect(planHoldState('c112233', parsed(), NOW).state).toBe('mismatch');
+    expect(planClaimState('c112233', parsed(), NOW).state).toBe('mismatch');
   });
 });
 

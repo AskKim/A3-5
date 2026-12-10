@@ -6,23 +6,23 @@
  *
  * PART 1 — FOR HUMANS: run `npm run plans:claim -- claim --plan handoff-<topic> --mine <label>` when
  * you start on a handoff, `touch --mine <label>` on later runs, and `release --mine <label>` when you
- * finish, abandon or hand it off. The `held_by:` key and the claim file are written together so they
+ * finish, abandon or hand it off. The `claimed_by:` key and the claim file are written together so they
  * cannot disagree. A claim reads the freshly fetched main first — resolved through `FETCH_HEAD`, so
- * a clone with no tracking refspec cannot measure against a frozen `origin/main` — and a live hold
+ * a clone with no tracking refspec cannot measure against a frozen `origin/main` — and a live claim
  * there is refused, while one that has gone quiet is adopted instead of staying free-but-unclaimable. `touch` and `release` only act on a
- * hold whose label matches `--mine`, so a mistyped plan name cannot free someone else's work.
+ * claim whose label matches `--mine`, so a mistyped plan name cannot free someone else's work.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * `held_by:` is a marker a chat can forget to drop; the claim beside it carries a heartbeat, so
- * `verify:plans` can tell a live hold from one whose chat went quiet. Dependency-free fs work: the
+ * `claimed_by:` is a marker a chat can forget to drop; the claim beside it carries a heartbeat, so
+ * `verify:plans` can tell a live claim from one whose chat went quiet. Dependency-free fs work: the
  * classification lives in `src/domain/planClaims.ts`, and this file only edits YAML markers and
  * claim JSON. Commands: `claim`, `touch`, `release`, `reconcile`, `list`. The base ref is the commit
  * `git fetch origin main` wrote to `FETCH_HEAD` (falling back to `origin/main` when it does not
- * resolve), the same choice `scripts/handoff-sync.ts` makes for the same reason: this clone has no
+ * resolve), the same choice `scripts/plans-sync.ts` makes for the same reason: this clone has no
  * `remote.origin.fetch` refspec, so its `origin/main` ref never advances.
  *
  * `reconcile` exists because the marker and the claim are two files: a merge between two chats can
- * take one side's `held_by:` line and the other side's claim JSON without git reporting a conflict,
+ * take one side's `claimed_by:` line and the other side's claim JSON without git reporting a conflict,
  * which leaves the pair disagreeing until `verify:plans` fails. The claim wins — it is machine-written
  * and carries the heartbeat — so the marker is rewritten from it, the same repair-after-merge rule
  * `merge=ours` uses for the rendered ledgers. `scripts/post-git-merge.sh` runs it after every merge.
@@ -34,16 +34,16 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   PLAN_CHAT_LABEL,
-  PLAN_HOLD_LABEL,
-  PLAN_HOLD_QUIET_HOURS,
+  PLAN_CLAIM_LABEL,
+  PLAN_CLAIM_QUIET_HOURS,
   chatLabelFromBranch,
   planLabelKind,
   PLAN_NAME,
-  holdMarkerRepair,
-  holdOwnershipProblem,
+  claimMarkerRepair,
+  claimHolderProblem,
   parsePlanClaim,
-  planHoldAgeHours,
-  planHoldState,
+  planClaimAgeHours,
+  planClaimState,
   planWorkedByAnother,
   resolveClaim,
 } from '../src/domain/planClaims';
@@ -53,7 +53,7 @@ import { formatTouchedAge, planTouches } from './plan-activity';
 const PLANS_DIR = path.join(process.cwd(), 'docs/plans');
 const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
 const PLAN_FILE = /^(?:handoff|plan)(?:-[^/]*)?\.yaml$/;
-const HELD_BY_LINE = /^held_by:[ \t]*[^\r\n]*$/m;
+const CLAIMED_BY_LINE = /^claimed_by:[ \t]*[^\r\n]*$/m;
 const BASE_REF = 'origin/main';
 const RELEASE_REASONS = ['finished', 'abandoned', 'handed-off'] as const;
 /** Resolved commit a claim is measured and read against; null means the fetch gave us nothing. */
@@ -124,7 +124,7 @@ function stamp(): string {
 
 /**
  * Refresh the base first, so a claim already visible on main is not overwritten from a stale tree.
- * The fetch is resolved through `FETCH_HEAD`, exactly as `handoff-sync.ts` does: a clone with no
+ * The fetch is resolved through `FETCH_HEAD`, exactly as `plans-sync.ts` does: a clone with no
  * tracking refspec leaves `origin/main` frozen at the commit it was cloned at, so measuring against
  * it reported "0 behind" on a branch main had already moved past, and "188 unlanded" for commits
  * main already had. `origin/main` stays the fallback for a clone whose fetch did not resolve.
@@ -182,26 +182,26 @@ function newestClaim(plan: string): PlanClaim | null {
   return Date.parse(remote.heartbeatAt) > Date.parse(local.heartbeatAt) ? remote : local;
 }
 
-function setHeldBy(plan: string, label: string | null): void {
+function setClaimedBy(plan: string, label: string | null): void {
   const file = planFile(plan);
   const text = fs.readFileSync(file, 'utf8');
   let next: string;
   if (label === null) {
-    next = text.replace(/^held_by:[ \t]*[^\r\n]*\r?\n/m, '');
-  } else if (HELD_BY_LINE.test(text)) {
-    next = text.replace(HELD_BY_LINE, `held_by: ${label}`);
+    next = text.replace(/^claimed_by:[ \t]*[^\r\n]*\r?\n/m, '');
+  } else if (CLAIMED_BY_LINE.test(text)) {
+    next = text.replace(CLAIMED_BY_LINE, `claimed_by: ${label}`);
   } else {
     const lines = text.split(/\r?\n/);
-    lines.splice(1, 0, `held_by: ${label}`);
+    lines.splice(1, 0, `claimed_by: ${label}`);
     next = lines.join('\n');
   }
   if (next !== text) fs.writeFileSync(file, next);
 }
 
-/** Marker text of one plan file, or undefined when the plan carries no hold. */
-function heldByMarker(plan: string): string | undefined {
-  return HELD_BY_LINE.test(fs.readFileSync(planFile(plan), 'utf8'))
-    ? HELD_BY_LINE.exec(fs.readFileSync(planFile(plan), 'utf8'))![0].replace(/^held_by:[ \t]*/, '')
+/** Marker text of one plan file, or undefined when the plan carries no claim. */
+function claimedByMarker(plan: string): string | undefined {
+  return CLAIMED_BY_LINE.test(fs.readFileSync(planFile(plan), 'utf8'))
+    ? CLAIMED_BY_LINE.exec(fs.readFileSync(planFile(plan), 'utf8'))![0].replace(/^claimed_by:[ \t]*/, '')
     : undefined;
 }
 
@@ -228,7 +228,7 @@ function writeClaim(plan: string, claim: PlanClaim): void {
   fs.writeFileSync(claimPath(plan), `${JSON.stringify(claim, null, 2)}\n`);
 }
 
-/** `HEAD` at claim time, so `handoff:sync` can tell later how far main has moved past this claim. */
+/** `HEAD` at claim time, so `plans:sync` can tell later how far main has moved past this claim. */
 function headSha(): string | undefined {
   try {
     return execFileSync('git', ['rev-parse', 'HEAD'], {
@@ -246,7 +246,7 @@ function headSha(): string | undefined {
  * Refuse a claim taken on a tree `origin/main` has moved past. A plan claimed from a stale branch is
  * the duplicate-work case this project keeps hitting: the steps describe code main already changed.
  * Unlanded commits are only a warning — they may be this very handoff's own first work — but the
- * claim records the base they were built on so `handoff:sync` can report the drift later.
+ * claim records the base they were built on so `plans:sync` can report the drift later.
  */
 function syncBeforeClaim(): void {
   if (baseRef === null) {
@@ -318,7 +318,7 @@ function main(): void {
   switch (command) {
     case 'claim': {
       if (!plan) fail('claim needs --plan <handoff-topic>');
-      if (!mine || !PLAN_HOLD_LABEL.test(mine)) {
+      if (!mine || !PLAN_CLAIM_LABEL.test(mine)) {
         fail('claim needs --mine <label>: c + six hex of the chat id, or a kebab slug (a-z, 0-9, dash, 2-24 chars)');
       }
       planFile(plan);
@@ -326,15 +326,15 @@ function main(): void {
       syncBeforeClaim();
       const parent = flagValue('--parent');
       const existing = newestClaim(plan);
-      // A label that names a chat must be this chat's, so the hold traces to one branch. A slug is
-      // only for a project-level holder, or for renewing a hold that predates the rule: refusing
+      // A label that names a chat must be this chat's, so the claim traces to one branch. A slug is
+      // only for a project-level holder, or for renewing a claim that predates the rule: refusing
       // those would strand another chat mid-run on a label its own `touch` still needs.
       const legacyHolder = existing?.label === mine && !PLAN_CHAT_LABEL.test(mine);
       if (PLAN_CHAT_LABEL.test(mine)) {
         const expected = chatLabelFromBranch(branch());
         if (expected && expected !== mine) {
           fail(
-            `--mine ${mine} is not this chat: ${branch()} is ${expected}. A chat holds as c<first six hex of its chat id>, so the hold maps to one branch`
+            `--mine ${mine} is not this chat: ${branch()} is ${expected}. A chat claims as c<first six hex of its chat id>, so the claim maps to one branch`
           );
         }
       } else if (!args.includes('--project-holder') && !legacyHolder) {
@@ -346,11 +346,11 @@ function main(): void {
       const verdict = resolveClaim(existing, mine, Date.now());
       if (verdict.action === 'refuse') {
         fail(
-          `${plan} is held by ${verdict.holder}, heartbeat ${verdict.ageHours.toFixed(1)}h ago — a live hold is not adoptable; wait for it to pass ${PLAN_HOLD_QUIET_HOURS}h or ask ${verdict.holder} to release it`
+          `${plan} is claimed by ${verdict.holder}, heartbeat ${verdict.ageHours.toFixed(1)}h ago — a live claim is not adoptable; wait for it to pass ${PLAN_CLAIM_QUIET_HOURS}h or ask ${verdict.holder} to release it`
         );
       }
       if (verdict.action === 'renew') {
-        console.log(`[plans:claim] ${plan} already held by ${mine}; heartbeat refreshed.`);
+        console.log(`[plans:claim] ${plan} already claimed by ${mine}; heartbeat refreshed.`);
       }
       if (verdict.action === 'adopt') {
         console.log(
@@ -359,7 +359,7 @@ function main(): void {
       }
       if (!parent && existing?.parent) {
         console.log(
-          `[plans:claim] Note: the previous hold was secondary to ${existing.parent}; pass --parent if that is still true.`
+          `[plans:claim] Note: the previous claim was secondary to ${existing.parent}; pass --parent if that is still true.`
         );
       }
       if (verdict.action === 'new') {
@@ -379,7 +379,7 @@ function main(): void {
         const parentVerdict = resolveClaim(parentExisting, mine, Date.now());
         if (parentVerdict.action === 'refuse') {
           fail(
-            `${parent} is held by ${parentVerdict.holder}, heartbeat ${parentVerdict.ageHours.toFixed(1)}h ago — one chat holds a parent and its secondary plans; wait for quiet or ask that chat`
+            `${parent} is claimed by ${parentVerdict.holder}, heartbeat ${parentVerdict.ageHours.toFixed(1)}h ago — one chat claims a parent and its secondary plans; wait for quiet or ask that chat`
           );
         }
         const now = stamp();
@@ -392,7 +392,7 @@ function main(): void {
           ...(branch() ? { branch: branch() as string } : {}),
           ...(headSha() ? { baseSha: headSha() as string } : {}),
         });
-        setHeldBy(parent, mine);
+        setClaimedBy(parent, mine);
         console.log(
           parentVerdict.action === 'renew'
             ? `[plans:claim] ${parent} re-affirmed by ${mine}; heartbeat ${now}.`
@@ -413,11 +413,11 @@ function main(): void {
         ...(parent ? { parent } : {}),
       };
       writeClaim(plan, claim);
-      setHeldBy(plan, mine);
+      setClaimedBy(plan, mine);
       console.log(
         parent
-          ? `[plans:claim] ${plan} held by ${mine} alongside its parent ${parent}; heartbeat ${now}.`
-          : `[plans:claim] ${plan} held by ${mine}; heartbeat ${now} (checked ${baseNote}).`
+          ? `[plans:claim] ${plan} claimed by ${mine} alongside its parent ${parent}; heartbeat ${now}.`
+          : `[plans:claim] ${plan} claimed by ${mine}; heartbeat ${now} (checked ${baseNote}).`
       );
       console.log('[plans:claim] Run `touch` on later runs and `release` when the plan finishes.');
       return;
@@ -427,24 +427,24 @@ function main(): void {
       if (!plan) fail('touch needs --plan <handoff-topic>');
       const existing = readClaim(plan);
       if (!existing) fail(`${plan} has no claim — run claim --mine <label> first`);
-      const problem = holdOwnershipProblem(existing, mine, args.includes('--force'), 'touch');
+      const problem = claimHolderProblem(existing, mine, args.includes('--force'), 'touch');
       if (problem) fail(problem);
       if (args.includes('--force') && existing.label !== mine) {
-        console.log(`[plans:claim] --force: refreshing ${plan} without changing its owner ${existing.label}.`);
+        console.log(`[plans:claim] --force: refreshing ${plan} without changing its claimer ${existing.label}.`);
       }
       const now = stamp();
       writeClaim(plan, { ...existing, heartbeatAt: now });
-      setHeldBy(plan, existing.label);
+      setClaimedBy(plan, existing.label);
       if (existing.parent) {
         const parentClaim = readClaim(existing.parent);
         if (!parentClaim) {
           fail(`${existing.parent} is this plan's parent but is not claimed — run claim --plan ${existing.parent} --mine ${existing.label}`);
         }
         if (parentClaim.label !== existing.label) {
-          fail(`${existing.parent} is held by ${parentClaim.label}, not ${existing.label} — one chat holds a parent and its child`);
+          fail(`${existing.parent} is claimed by ${parentClaim.label}, not ${existing.label} — one chat claims a parent and its child`);
         }
         writeClaim(existing.parent, { ...parentClaim, heartbeatAt: now });
-        setHeldBy(existing.parent, parentClaim.label);
+        setClaimedBy(existing.parent, parentClaim.label);
         console.log(`[plans:claim] ${existing.parent} refreshed with its child ${plan} (${existing.label}).`);
       }
       console.log(`[plans:claim] ${plan} heartbeat ${now} (${existing.label}).`);
@@ -460,37 +460,37 @@ function main(): void {
       fetchBase();
       const existing = newestClaim(plan);
       const force = args.includes('--force');
-      const problem = holdOwnershipProblem(existing, mine, force, 'release');
+      const problem = claimHolderProblem(existing, mine, force, 'release');
       if (problem) fail(problem);
       const children = allClaims().filter((claim) => claim.parent === plan);
       if (children.length > 0 && !args.includes('--with-children')) {
         fail(
-          `${plan} still parents ${children.map((child) => child.plan).join(', ')} — one chat holds a parent and its secondary plans; release the child first, or pass --with-children`
+          `${plan} still parents ${children.map((child) => child.plan).join(', ')} — one chat claims a parent and its secondary plans; release the child first, or pass --with-children`
         );
       }
-      const owner = existing?.label ?? mine;
+      const claimer = existing?.label ?? mine;
       for (const child of children) {
-        if (child.label !== owner) {
-          fail(`${child.plan} is held by ${child.label}, not ${owner} — release it in its own run, not with this parent`);
+        if (child.label !== claimer) {
+          fail(`${child.plan} is claimed by ${child.label}, not ${claimer} — release it in its own run, not with this parent`);
         }
         fs.rmSync(claimPath(child.plan), { force: true });
-        setHeldBy(child.plan, null);
+        setClaimedBy(child.plan, null);
         console.log(`[plans:claim] ${child.plan} released with its parent (${child.label}).`);
       }
       if (fs.existsSync(claimPath(plan))) fs.rmSync(claimPath(plan));
       // An orphan claim — the plan file was finished and deleted, the claim was left behind — is
-      // exactly what its owner has to be able to clear. Writing the marker needs the file, so a
+      // exactly what its claimer has to be able to clear. Writing the marker needs the file, so a
       // missing one is reported instead of thrown: the claim is gone either way, and a failed exit
-      // here told the owner a working release had not happened.
+      // here told the claimer a working release had not happened.
       if (fs.existsSync(path.join(PLANS_DIR, `${plan}.yaml`))) {
-        setHeldBy(plan, null);
+        setClaimedBy(plan, null);
       } else {
         console.log(`[plans:claim] ${plan}.yaml is already gone — the claim was all that was left.`);
       }
       console.log(
         existing
           ? `[plans:claim] ${plan} released from ${existing.label}${reason ? ` (${reason})` : ''}.`
-          : `[plans:claim] ${plan} had no claim; its held_by marker is gone.`
+          : `[plans:claim] ${plan} had no claim; its claimed_by marker is gone.`
       );
       console.log(
         '[plans:claim] A local release is not a landing — push the plan\'s deletion and this claim to main before calling it done.'
@@ -504,20 +504,20 @@ function main(): void {
       let repaired = 0;
       for (const name of allPlans()) {
         const claim = readClaim(name);
-        const repair = holdMarkerRepair(heldByMarker(name), claim);
+        const repair = claimMarkerRepair(claimedByMarker(name), claim);
         if (!repair || !claim) continue;
-        setHeldBy(name, repair.label);
+        setClaimedBy(name, repair.label);
         repaired += 1;
         console.log(
           repair.reason === 'stale'
-            ? `[plans:claim] ${name} held_by: ${repair.replaced} is stale — claims/${name}.json is ${repair.label} (newer heartbeat); marker rewritten.`
-            : `[plans:claim] ${name} lost its held_by marker — rewritten as ${repair.label} from claims/${name}.json.`
+            ? `[plans:claim] ${name} claimed_by: ${repair.replaced} is stale — claims/${name}.json is ${repair.label} (newer heartbeat); marker rewritten.`
+            : `[plans:claim] ${name} lost its claimed_by marker — rewritten as ${repair.label} from claims/${name}.json.`
         );
       }
       console.log(
         repaired === 0
-          ? '[plans:claim] reconcile: every hold marker already matches its claim.'
-          : `[plans:claim] reconcile: ${repaired} stale hold marker(s) rebuilt from their claim. Commit the result.`
+          ? '[plans:claim] reconcile: every claim marker already matches its claim.'
+          : `[plans:claim] reconcile: ${repaired} stale claim marker(s) rebuilt from their claim. Commit the result.`
       );
       return;
     }
@@ -539,10 +539,10 @@ function main(): void {
       console.log(`[plans:claim] ${plans.length} open plan(s), ${claims.size} claim(s):`);
       for (const name of plans) {
         const claim = claims.get(name) ?? null;
-        const verdict = planHoldState(heldByMarker(name), claim, now);
+        const verdict = planClaimState(claimedByMarker(name), claim, now);
         const parts = [name, claim?.label ?? '-', verdict.state];
         if (claim) {
-          parts.push(`${planHoldAgeHours(claim, now).toFixed(1)}h`);
+          parts.push(`${planClaimAgeHours(claim, now).toFixed(1)}h`);
         } else {
           const touch = touches.get(path.join(PLANS_DIR, `${name}.yaml`));
           if (planWorkedByAnother(touch?.hours ?? null, touch?.local ?? false)) {

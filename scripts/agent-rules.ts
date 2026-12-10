@@ -54,7 +54,7 @@ const RULES: readonly { path: string; role: string }[] = [
 /** The opener and closer every reply owes the owner, copied from `AGENTS.md` §7 and §8. */
 const PROTOCOL: readonly string[] = [
   'ALIGNED',
-  'PLANS: mine=<topic|none> held=<n> open=<n>',
+  'PLANS: mine=<topic|none> claimed=<n> open=<n>',
   'EXISTING INCOMPLETE: <names>',
   'STATUS: <what the work is now, ≤ 45 characters>',
   'NOW: <YYYY-MM-DD HH:MM CST|CDT>',

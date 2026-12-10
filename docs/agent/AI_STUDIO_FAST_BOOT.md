@@ -26,4 +26,4 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
     `ALIGNED`
     `Ready: The Free Pedigree Project (port 3000).`
     `NOW: <YYYY-MM-DD HH:MM CST|CDT>` (real current Central USA date and time)
-  - On active coding tasks (non-import turns), follow `GEMINI.md` by emitting its status line right after `ALIGNED`, then the [§7](../../AGENTS.md#7-chat-title-status-line-required) `STATUS:` line (the `NOW:` clock line closes the reply, `AGENTS.md` §7): `PLANS: mine=<topic|none> held=<n> open=<n>` from `npm run verify:plans -- --mine <label>` (plus `quiet=<n>` when a claim's heartbeat has gone stale), or `NO PENDING WORK` when `docs/plans/` holds no plan file at all.
+  - On active coding tasks (non-import turns), follow `GEMINI.md` by emitting its status line right after `ALIGNED`, then the [§7](../../AGENTS.md#7-chat-title-status-line-required) `STATUS:` line (the `NOW:` clock line closes the reply, `AGENTS.md` §7): `PLANS: mine=<topic|none> claimed=<n> open=<n>` from `npm run verify:plans -- --mine <label>` (plus `quiet=<n>` when a claim's heartbeat has gone stale), or `NO PENDING WORK` when `docs/plans/` holds no plan file at all.

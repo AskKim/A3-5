@@ -69,12 +69,12 @@ must 'knowledge base' npm run -s knowledge:write
 # measured from the files this script just rebuilt above, which is why a merge can no longer leave a
 # page quoting a size the render moved.
 must 'agent config' npm run -s regen:agent-config
-# A plan hold is a pair (held_by marker + claims/<plan>.json). Git can merge one side from each
+# A plan claim is a pair (claimed_by marker + claims/<plan>.json). Git can merge one side from each
 # chat without a conflict, so the marker is rebuilt from the claim's heartbeat, never by hand.
 must 'plan claims' npx tsx scripts/plan-claim.ts reconcile
 
 echo "[merge] Regenerated MODULES.md from its source."
-echo "[merge] Reconciled every held_by marker with its claim file."
+echo "[merge] Reconciled every claimed_by marker with its claim file."
 if [ "${1:-}" = "--stage" ]; then
   # Inside `pre-commit`, so the fresh renders belong to the commit being created.
   if ! git add -- MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md $AGENT_PRIMERS; then

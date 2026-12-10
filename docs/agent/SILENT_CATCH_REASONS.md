@@ -101,7 +101,7 @@ count.
 `npm run verify:silent-catches` runs in the `verify` chain and in CI. It is a static scan of tracked
 non-test `.ts`/`.tsx` under `src/` and `scripts/` and it fails a `catch` that is **silent** (no reporter
 call, no rethrow) and carries **no comment**. `scripts/` is in scope because the tooling that decides
-whether a gate fails, a render is stale or a claim is held can swallow an error exactly like app code.
+whether a gate fails, a render is stale or a claim is live can swallow an error exactly like app code.
 
 - A **reporting** body calls one of: `report*`, `logDiagnostic*`, `recordDiagnostic*`, a hook name
   (`onError`, `onReadError`, `onParseError`, `onDiagnosticEvent`), `console.*`, `notify(`, `postMessage`,
