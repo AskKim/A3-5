@@ -398,4 +398,55 @@ describe('native incoming file size ceiling', () => {
     expect(nativeIncomingFilePort.readBytes(envelope())).toEqual(new Uint8Array([97, 98, 99]));
     expect(atobSpy).toHaveBeenCalledTimes(1);
   });
+
+  it('keeps only the last two cold-launch handoffs and drops the older file', async () => {
+    // A fresh module instance is the only honest way to observe the cold-launch backlog: every
+    // file in this suite that subscribes before delivering would otherwise drain it first.
+    vi.resetModules();
+    const fresh = await import('../incomingFile');
+    const first = fresh.deliverLaunchedWebFile(
+      new File(['one'], 'drop-first.json', { type: 'application/json' })
+    );
+    const second = fresh.deliverLaunchedWebFile(new File(['two'], 'keep-second.json', { type: '' }));
+    const third = fresh.deliverLaunchedWebFile(new File(['three'], 'keep-third.unknown', { type: '' }));
+
+    const seen: string[] = [];
+    const stop = fresh.webIncomingFilePort.subscribe((handoff) => seen.push(handoff.filename));
+
+    // The limit is two, so the oldest handoff is dropped rather than replayed on a cold start.
+    expect(seen).toEqual(['keep-second.json', 'keep-third.unknown']);
+    expect(await fresh.webIncomingFilePort.toFile(first)).toBeNull();
+    expect((await fresh.webIncomingFilePort.toFile(second))?.name).toBe('keep-second.json');
+    expect((await fresh.webIncomingFilePort.toFile(third))?.name).toBe('keep-third.unknown');
+    stop();
+  });
+
+  it('guesses the type of a launched database and falls back to a plain byte stream', () => {
+    expect(
+      deliverLaunchedWebFile(new File(['db'], 'herd.db', { type: '' })).mimeType
+    ).toBe('application/vnd.sqlite3');
+    expect(
+      deliverLaunchedWebFile(new File(['zip'], 'vault.zip', { type: '' })).mimeType
+    ).toBe('application/zip');
+    expect(
+      deliverLaunchedWebFile(new File(['raw'], 'notes.unknown', { type: '' })).mimeType
+    ).toBe('application/octet-stream');
+  });
+
+  it('returns the injected port and restores the default one on reset', () => {
+    const fake: IncomingFilePort = {
+      isSupported: () => false,
+      subscribe: () => () => undefined,
+      readBytes: () => null,
+      toFile: async () => null,
+    };
+
+    const previous = setIncomingFilePort(fake);
+
+    expect(previous).toBe(defaultIncomingFilePort);
+    expect(getIncomingFilePort()).toBe(fake);
+
+    resetIncomingFilePort();
+    expect(getIncomingFilePort()).toBe(defaultIncomingFilePort);
+  });
 });
