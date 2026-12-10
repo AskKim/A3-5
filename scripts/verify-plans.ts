@@ -141,6 +141,11 @@ if (!fs.existsSync(PLANS_DIR)) {
   );
 
   if (LEGACY_PLAN_FILES.problem) problems.push(LEGACY_PLAN_FILES.problem);
+  for (const file of fs.readdirSync(PLANS_DIR).filter((name) => /\.yml$/i.test(name)).sort()) {
+    problems.push(
+      `docs/plans/${file} ends in .yml — the plan tools read .yaml only, so no gate, claim or list sees it; save plans as docs/plans/workorder-<topic>.yaml`
+    );
+  }
   for (const name of LEGACY_PLAN_FILES.names) {
     if (!fs.existsSync(path.join(PLANS_DIR, name))) {
       problems.push(

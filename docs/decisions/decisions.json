@@ -26,7 +26,8 @@
             "legacy-plan-files.json",
             "readLegacyPlanFiles",
             "prefix — save new plans as docs/plans/workorder-<topic>.yaml",
-            "is gone — remove the line"
+            "is gone — remove the line",
+            "ends in .yml"
           ]
         },
         {
