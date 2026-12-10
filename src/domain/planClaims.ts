@@ -57,11 +57,11 @@ export function planLabelKind(label: string): 'chat' | 'project' {
 }
 
 const UTC_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/;
-/** Plan file name without `.yaml`, e.g. `handoff-store-slices`. */
-export const PLAN_NAME = /^(?:handoff|plan)(?:-[a-z0-9-]+)?$/;
+/** Plan file name without `.yaml`, e.g. `workorder-store-slices`; `handoff-` and `plan-` still parse. */
+export const PLAN_NAME = /^(?:workorder|handoff|plan)(?:-[a-z0-9-]+)?$/;
 
 export interface PlanClaim {
-  /** Plan file name without `.yaml`, e.g. `handoff-workspace-store-slices`. */
+  /** Plan file name without `.yaml`, e.g. `workorder-workspace-store-slices`. */
   plan: string;
   /** The claiming chat's `claimed_by` label. */
   label: string;
@@ -141,7 +141,7 @@ export function parsePlanClaim(raw: unknown, expectedPlan: string): PlanClaim | 
   }
   if (claim.parent !== undefined) {
     if (typeof claim.parent !== 'string' || !PLAN_NAME.test(claim.parent)) {
-      return 'claim parent is not a plan name (handoff-<topic> or plan-<topic>)';
+      return 'claim parent is not a plan name (workorder-<topic>, handoff-<topic> or plan-<topic>)';
     }
     if (claim.parent === expectedPlan) return 'claim names itself as its parent';
   }

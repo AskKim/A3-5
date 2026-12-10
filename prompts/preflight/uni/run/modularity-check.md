@@ -67,7 +67,7 @@ Additionally audit source files statically for structural modularity gaps (using
 ### 3. Phase 3 — Remediate & Fix Modularity Issues
 - **If the evaluation finds zero violations, zero cycles, zero boundary leaks, zero allowlist debt, and synced inventories:** Report the clean modularity scorecard and stop without making speculative edits.
 - **If modularity issues are found:**
-  - If the repo uses a checkpointed plan/handoff convention for multi-file (`>= 3` files) fixes, create and update it as required, then proceed immediately.
+  - If the repo uses a checkpointed plan/work-order convention for multi-file (`>= 3` files) fixes, create and update it as required, then proceed immediately.
   - Fix root causes in strict dependency order:
     1. Resolve failing or allowlisted layer-direction violations, misplaced shared types in `components/`, isolated-compile failures, and circular dependencies (expanding layer-audit and cycle-detection coverage if gaps exist in `engine/`, `hooks/`, `components/`, or alias resolution).
     2. Extract misplaced domain-agnostic logic into the core/feature/util layer and move domain-specific wiring or shared types to the composition root (`app/`) or domain layer, preserving compatibility facades where invariants require them.

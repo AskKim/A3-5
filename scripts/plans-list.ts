@@ -22,7 +22,7 @@ import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const PLANS_DIR = path.join(ROOT, 'docs/plans');
-const PLAN_FILE = /^(?:handoff|plan)(?:-[^/]*)?\.yaml$/;
+const PLAN_FILE = /^(?:workorder|handoff|plan)(?:-[^/]*)?\.yaml$/;
 const OPEN_STEP = /^\s*-\s*\[(?:WIP|TODO)\]/gm;
 const BLOCKED_STEP = /\(blocked: ([^)]+)\)/g;
 
@@ -70,7 +70,7 @@ const files = fs
 const entries = files.map((file) => {
   const relPath = `docs/plans/${file}`;
   const text = fs.readFileSync(path.join(PLANS_DIR, file), 'utf8');
-  const slug = file.replace(/^handoff-/, '').replace(/^plan-/, '').replace(/\.yaml$/, '');
+  const slug = file.replace(/^(?:workorder|handoff)-/, '').replace(/^plan-/, '').replace(/\.yaml$/, '');
   const blocked = new Set([...text.matchAll(BLOCKED_STEP)].map((match) => match[1].trim()));
   return {
     relPath,

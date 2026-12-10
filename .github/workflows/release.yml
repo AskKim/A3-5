@@ -43,6 +43,7 @@ jobs:
   release-pwa:
     name: Verify, Build & Package PWA Bundle
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     outputs:
       bundle_name: ${{ steps.package.outputs.bundle_name }}
       tag_version: ${{ steps.package.outputs.tag_version }}
@@ -210,6 +211,7 @@ jobs:
   release-android-apk:
     name: Package Thin Android WebView APKs
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     needs: release-pwa
     steps:
       - name: Checkout repository
@@ -314,6 +316,7 @@ jobs:
   publish-github-release:
     name: Publish Official GitHub Release
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: [release-pwa, release-android-apk]
     if: startsWith(github.ref, 'refs/tags/v') || inputs.publish_github_release
     steps:

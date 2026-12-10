@@ -53,7 +53,7 @@ import path from 'node:path';
 const PLANS_DIR = 'docs/plans';
 const BUDGET_FILE = 'scripts/chunk-budget.json';
 const ALLOWLIST_FILE = 'scripts/chunk-cycle-allowlist.json';
-const PLAN_FILE = /^(?:handoff|plan)(?:-[^/]*)?\.yaml$/;
+const PLAN_FILE = /^(?:workorder|handoff|plan)(?:-[^/]*)?\.yaml$/;
 const STATUS_ROW = /^\s*-\s*\[(DONE|WIP|TODO)\]\s*(.+)$/;
 const PATH_TOKEN = /\b(?:src|scripts|public|prompts|docs|android-wrapper|\.github)\/[\w./@+-]+/g;
 /** A row that says it will create the file it names is not naming a missing file. */

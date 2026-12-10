@@ -100,7 +100,7 @@ its verdict.
    tool is present.
 
 2. ENVIRONMENT PHASE
-   git status and unpushed/uncommitted work; pending plan or handoff files; CI parity
+   git status and unpushed/uncommitted work; pending work-order or plan files; CI parity
    (compare .github/workflows, .gitlab-ci.yml, etc. against what ran locally); CI results
    when readable; per-branch CI health, including the branch that serves the live site and
    any long-lived backup or personal branches; dependency audit at high/critical severity

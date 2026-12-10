@@ -4,8 +4,8 @@
  *
  * Plan claim CLI (`scripts/plan-claim.ts`).
  *
- * PART 1 — FOR HUMANS: run `npm run plans:claim -- claim --plan handoff-<topic> --mine <label>` when
- * you start on a handoff, `touch --mine <label>` on later runs, and `release --mine <label>` when you
+ * PART 1 — FOR HUMANS: run `npm run plans:claim -- claim --plan workorder-<topic> --mine <label>` when
+ * you start on a work order, `touch --mine <label>` on later runs, and `release --mine <label>` when you
  * finish, abandon or hand it off. The `claimed_by:` key and the claim file are written together so they
  * cannot disagree. A claim reads the freshly fetched main first — resolved through `FETCH_HEAD`, so
  * a clone with no tracking refspec cannot measure against a frozen `origin/main` — and a live claim
@@ -53,7 +53,7 @@ import { formatTouchedAge, planTouches } from './plan-activity';
 
 const PLANS_DIR = path.join(process.cwd(), 'docs/plans');
 const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
-const PLAN_FILE = /^(?:handoff|plan)(?:-[^/]*)?\.yaml$/;
+const PLAN_FILE = /^(?:workorder|handoff|plan)(?:-[^/]*)?\.yaml$/;
 const CLAIMED_BY_LINE = /^claimed_by:[ \t]*[^\r\n]*$/m;
 const BASE_REF = 'origin/main';
 const RELEASE_REASONS = ['finished', 'abandoned', 'handed-off'] as const;
@@ -278,7 +278,7 @@ function syncBeforeClaim(): void {
   const ahead = count(`${claimRef()}..HEAD`);
   if (ahead > 0) {
     console.log(
-      `[plans:claim] WARN — ${ahead} unlanded commit(s) on ${branch() ?? 'this branch'}; land them (AGENTS.md §8) or confirm they are this handoff's own first work before claiming another.`
+      `[plans:claim] WARN — ${ahead} unlanded commit(s) on ${branch() ?? 'this branch'}; land them (AGENTS.md §8) or confirm they are this work order's own first work before claiming another.`
     );
   }
 }
@@ -318,7 +318,7 @@ function main(): void {
 
   switch (command) {
     case 'claim': {
-      if (!plan) fail('claim needs --plan <handoff-topic>');
+      if (!plan) fail('claim needs --plan <plan-name>, e.g. workorder-<topic>');
       if (!mine || !PLAN_CLAIM_LABEL.test(mine)) {
         fail('claim needs --mine <label>: c + six hex of the chat id, or a kebab slug (a-z, 0-9, dash, 2-24 chars)');
       }
@@ -373,7 +373,7 @@ function main(): void {
         }
       }
       if (parent) {
-        if (!PLAN_NAME.test(parent)) fail(`--parent expects a plan name (handoff-<topic>), got "${parent}"`);
+        if (!PLAN_NAME.test(parent)) fail(`--parent expects a plan name (workorder-<topic>, handoff-<topic> or plan-<topic>), got "${parent}"`);
         if (parent === plan) fail('a plan cannot be its own parent');
         planFile(parent);
         const parentExisting = newestClaim(parent);
@@ -425,7 +425,7 @@ function main(): void {
     }
 
     case 'touch': {
-      if (!plan) fail('touch needs --plan <handoff-topic>');
+      if (!plan) fail('touch needs --plan <plan-name>, e.g. workorder-<topic>');
       const existing = readClaim(plan);
       if (!existing) fail(`${plan} has no claim — run claim --mine <label> first`);
       const problem = claimHolderProblem(existing, mine, args.includes('--force'), 'touch');
@@ -453,7 +453,7 @@ function main(): void {
     }
 
     case 'release': {
-      if (!plan) fail('release needs --plan <handoff-topic>');
+      if (!plan) fail('release needs --plan <plan-name>, e.g. workorder-<topic>');
       const reason = flagValue('--reason');
       if (reason !== undefined && !(RELEASE_REASONS as readonly string[]).includes(reason)) {
         fail(`--reason expects ${RELEASE_REASONS.join(', ')}; got "${reason}"`);

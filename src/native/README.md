@@ -20,6 +20,10 @@ check that keeps the shells in step are § 3 of
 `pedigreeBridge.test.ts` exercises the bridge with a fake native object; it is a test, so the README
 gate does not require it to be listed as a module.
 
+`releaseSweepFreshness.test.ts` covers the native app side of the preflight release sweep: the release
+half that cuts the APK refuses to run on a stale sweep, so the test pins that bullet to the checker it
+names and pins the wrapper version the check is run for. The sweep itself stays in the launcher.
+
 ## Contract
 
 - **Correlated replies.** Every request carries an id and every reply answers that id; a late or

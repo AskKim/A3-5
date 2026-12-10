@@ -28,7 +28,7 @@
 
 # 3\. Scope & Git Hard Stops
 
-- Touch only the files the active step names. `docs/plans/` handoffs belong to the owner; read them, never edit or delete them during preflight.
+- Touch only the files the active step names. `docs/plans/` work orders belong to the owner; read them, never edit or delete them during preflight.
 - `/import/` and `/old/` are read-only: never execute, bundle, import, or serve them.
 - No force-push, no branch deletion, no rewrite of published history, and no push to `release` in the repository that serves the live site unless the human said "update release".
 - Stop and ask if `git status -s` shows unrelated uncommitted work at the start of a step; never blanket-revert (`git checkout -- .`).
