@@ -16,20 +16,55 @@ Pedigree/
 │   └── rules/                             <-- Cursor IDE project & path-scoped rules
 ├── .github/
 │   ├── instructions/                      <-- Copilot path-scoped instruction files
-│   ├── workflows/
+│   ├── workflows/                         <-- Callers plus the local reusable-*.yml library (caller inputs: docs/WORKFLOW_DEPLOYMENT.md)
+│   │   ├── ai-studio-1-launch-dev-repo.yml
+│   │   ├── ai-studio-2-sync-back-pr.yml
 │   │   ├── build-android-apk.yml
-│   │   ├── ci.yml
+│   │   ├── ci-reusable.yml
+│   │   ├── ci.yml                         <-- Full suite, all gates, builds (runs on push and pull_request)
+│   │   ├── cleanup-failed-branches.yml
 │   │   ├── codeql.yml
-│   │   ├── deploy-pages.yml
+│   │   ├── deploy-pages.yml               <-- Manual dispatch only; never add a push trigger
 │   │   ├── export_repo_to_md.yml
 │   │   ├── guardrails.yml
+│   │   ├── land-queue.yml                 <-- Single-writer Merge Train behind `npm run land`
 │   │   ├── preflight.yml
+│   │   ├── promote-to-pedigree.yml
+│   │   ├── push-to-dev-repo.yml
 │   │   ├── release.yml
+│   │   ├── repo-ops.yml                   <-- Weekly caller: health, hygiene, web-extras, security-data
+│   │   ├── reusable-actionlint.yml
+│   │   ├── reusable-android-apk.yml
+│   │   ├── reusable-archive-snapshot.yml
+│   │   ├── reusable-branch-promote.yml
+│   │   ├── reusable-build-hygiene.yml
+│   │   ├── reusable-build.yml
+│   │   ├── reusable-community-ops.yml
+│   │   ├── reusable-dco.yml
+│   │   ├── reusable-doc-generators.yml
+│   │   ├── reusable-docs-sync.yml
+│   │   ├── reusable-license-check.yml
+│   │   ├── reusable-paths-filter.yml
+│   │   ├── reusable-pii-scrub.yml
+│   │   ├── reusable-pwa-audit.yml
+│   │   ├── reusable-release.yml
+│   │   ├── reusable-repo-guard.yml
+│   │   ├── reusable-repo-health.yml       <-- Weekly digest; reads .github/repo-health.json
+│   │   ├── reusable-repo-transfer.yml
+│   │   ├── reusable-roundtrip-test.yml
+│   │   ├── reusable-schema-guard.yml
+│   │   ├── reusable-security-data.yml
+│   │   ├── reusable-smoke-test.yml
+│   │   ├── reusable-triage-core.yml
+│   │   ├── reusable-web-extras.yml
 │   │   ├── security-audit.yml
 │   │   └── unzip.yml
+│   ├── README.md
 │   ├── WORKFLOWS_GUIDE.md                 <-- Beginner-friendly guide to all GitHub Actions workflows
 │   ├── copilot-instructions.md            <-- GitHub Copilot repository instructions
+│   ├── dependabot.yml                     <-- Update schedule; ignores @types/node majors (Node 22 pin)
 │   ├── pull_request_template.md           <-- PR checklist & contributor license confirmation
+│   ├── repo-health.json                   <-- `deferredMajor` list the weekly digest reads; an entry expires once .nvmrc reaches that major
 │   └── structure.txt
 ├── android-wrapper/                       <-- THIN native Android WebView shell ONLY (Kotlin + Gradle bridges; NEVER recode the React PWA in Kotlin)
 │   └── README.md                          <-- Hybrid wrapper boundary & build instructions
