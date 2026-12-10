@@ -105,8 +105,12 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Build subpath-safe production bundle (Bun CLI --base)
+        # The three ownership values are optional: empty secrets leave the tags out of the build.
         env:
           NODE_ENV: production
+          GOOGLE_SITE_VERIFICATION: ${{ secrets.GOOGLE_SITE_VERIFICATION }}
+          BING_SITE_VERIFICATION: ${{ secrets.BING_SITE_VERIFICATION }}
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
         run: |
           BASE_PATH="${{ steps.pages.outputs.base_path }}"
           if [ -z "$BASE_PATH" ]; then
