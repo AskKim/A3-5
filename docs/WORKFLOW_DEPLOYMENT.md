@@ -67,7 +67,7 @@ Twenty-four reusable workflows and nineteen top-level workflows exist. Fifteen o
 | `repo-ops.yml` | `workflow_dispatch`, weekly `0 2 * * 0` (Sunday 02:00) | health (`auto` Pages probe / `workflow` mode), hygiene, web-extras, security-data |
 | `promote-to-pedigree.yml` | `workflow_dispatch` | Cross-repo `main` promotion (`dry_run: true`, timestamped source/target backup branches; `PEDIGREE_PROMOTE_TOKEN` or `DEV_REPO_PUSH_TOKEN`) |
 | `push-to-dev-repo.yml` | `workflow_dispatch`, `workflow_call` | Reusable dev-repo launcher: resolves or auto-creates a dev repo and pushes `main` to it (`dry_run: true` default) |
-| `ai-studio-1-launch-dev-repo.yml` / `ai-studio-2-sync-back-pr.yml` / `ai-studio-2-sync-back-v2.yml` | `workflow_dispatch` | Lean (<1,000 file) AI Studio snapshot push (`dry_run: true` default) and PR sync-back (v2 anchors the PR branch to the original `main` snapshot commit) |
+| `ai-studio-1-launch-dev-repo.yml` / `ai-studio-2-sync-back-pr.yml` | `workflow_dispatch` | Lean (<1,000 file) AI Studio snapshot push (`dry_run: true` default) and PR sync-back (`anchor: snapshot` default roots the PR branch at the original `main` snapshot commit; `anchor: latest` uses the current `main` tip) |
 | `cleanup-failed-branches.yml` | `workflow_dispatch` (`dry_run: true`, `min_age_hours: 24`), weekly `0 9 * * 1` (Monday 09:00, report-only) | Audits `failed-*` Merge Train branches; the schedule never deletes, and a manual run deletes only branches whose commits are already on the default branch |
 | `export_repo_to_md.yml` / `unzip.yml` | `workflow_dispatch` | Thin caller for `scripts/export-repo-to-md.py` (`commit_to_repo: false` default) and zip-slip-guarded unpacker (`dry_run: true` default) |
 
