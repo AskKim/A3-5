@@ -66,7 +66,7 @@ that tree in the same cycle. A later tip invalidates the numbers, not the comman
 | Improvement registry | — | RETIRED 2026-12-04 — the registry, `IMPROVEMENTS.md` and `verify:improvements` were deleted; `npm run verify:decisions` is the ledger gate now, and rows below that name the old gate record the tip they were taken |
 | Entry claims | — | RETIRED 2026-12-04 — the entry/claim pair went with the improvement registry; `npm run verify:inventory` is the surviving file-catalog gate (262 files) |
 | Prompt text | `npm run preflight:lint` | RETIRED 2026-12-04 — `promptRegistry`, `PROMPT_CHANGES.md` and `verify:prompts` were deleted; prompt text is hand-authored under `prompts/**` and the launcher's step lists render from the manifest |
-| Plans | `npm run verify:plans` | PASS — 7 open plan files, 0 live holds, 1 quiet hold, each hold reconciled with its claim |
+| Plans | `npm run verify:plans` | PASS — 7 open plan files, 0 live claims, 1 quiet claim, each hold reconciled with its claim |
 
 ```bash
 npm run verify    # gates, then the full suite under the floors
@@ -231,7 +231,7 @@ and one settings bug were reproduced; the fixes are IMP-602 and IMP-603.
    trace where the parser contracts for a one-line reason, on a file any chat can write. It now
    returns `claim branch is not a string`; the temporary pair was reported by `verify:plans` as
    `claims/handoff-probe-tmp.json: claim branch is not a string` with no throw.
-3. **Two ways a hold could dodge the rule (low).** `{kind:'chat'}` with no branch was accepted with
+3. **Two ways a claim could dodge the rule (low).** `{kind:'chat'}` with no branch was accepted with
    nothing to trace its label to, and `{kind:'project', label:'c9361e0'}` was accepted although
    `planLabelKind('c9361e0')` says `chat` — which also drops it from `verify:plans`'s legacy-label
    report. Both refuse now. A claim with **no** `kind` still passes: it predates the rule, and the
@@ -285,10 +285,10 @@ below was re-proved at the tip rather than assumed from the previous cycle.
 Re-proved clean at the same commit, by running it:
 
 - **Claim ownership and refusals.** `touch --mine c123456` and `release --mine c123456` on a plan held
-  by `ca8c2a4` both refuse with `is held by ca8c2a4 — pass --mine ca8c2a4 … or --force`; `release
+  by `ca8c2a4` both refuse with `is claimed by ca8c2a4 — pass --mine ca8c2a4 … or --force`; `release
   --reason nonsense` refuses with the three allowed reasons; `reconcile` rebuilt a deliberately
-  clobbered `held_by: c999999` back to `ca8c2a4` from the claim file in one pass.
-- **All three live claims parse.** `calendar-import` and `20b18cc` are slug holds reported as
+  clobbered `claimed_by: c999999` back to `ca8c2a4` from the claim file in one pass.
+- **All three live claims parse.** `calendar-import` and `20b18cc` are slug claims reported as
   LEGACY-LABEL (by design), and `coverage-gaps-10` (`c41d21c`, branch
   `freebuff/41d21ccbfb9ee80d0ea913e7`) resolves to its own label through the 24-hex branch.
 - **Calendar title grammar.** `RAB - bred Buck x Dam`, `Rabbit ×`, `RAB: …` and a tab-indented
@@ -365,9 +365,9 @@ Re-proved at the same tip, by running it:
   `component-decomposition` (`c7808f7`, branch `freebuff/7808f76fee15f52522ea606e`) and
   `coverage-gaps-10` (`c41d21c`, branch `freebuff/41d21ccbfb9ee80d0ea913e7`) resolve to their own
   labels.
-- **Claim ownership.** On a throwaway plan held by `ca8c2a4`, `touch --mine c123456` and `release
-  --mine c123456` both refuse (`is held by ca8c2a4 — pass --mine ca8c2a4 … or --force`), and
-  `reconcile` rebuilt a clobbered `held_by: c999999` back to `ca8c2a4` in one pass. `verify:plans`
+- **Claim ownership.** On a throwaway plan claimed by `ca8c2a4`, `touch --mine c123456` and `release
+  --mine c123456` both refuse (`is claimed by ca8c2a4 — pass --mine ca8c2a4 … or --force`), and
+  `reconcile` rebuilt a clobbered `claimed_by: c999999` back to `ca8c2a4` in one pass. `verify:plans`
   green with the probe gone.
 - **Calendar code reader/writer.** A v1-shaped block `{ rabbit: 'rab', 'Goat ': 'GOA' }` normalizes to
   `{ Goat: 'GOA', rabbit: 'RAB' }`; the reader answers for `Rabbit`, `Rabbit ` and `GOAT`; clearing
@@ -431,7 +431,7 @@ still clears; `parsePlanClaim` still accepts a slug label and a `c<six hex>` lab
 names (kind omitted or `chat`), refuses the absent/`main`/mismatched branch, refuses `kind: 'project'`
 on a chat-shaped label and `kind: 'chat'` on a slug, and refuses a non-string branch; a live
 `ca8c2a4` branch resolves while a mismatched one is refused; `touch`/`release --mine c123456` still
-refuse a plan held by `ca8c2a4` and `reconcile` rebuilds a clobbered `held_by` in one pass.
+refuse a plan claimed by `ca8c2a4` and `reconcile` rebuilds a clobbered `claimed_by` in one pass.
 
 ### Rescan at `af3a2caf`: an unresolvable ref read as a clean pass
 
@@ -668,9 +668,9 @@ the exported function rather than reading it.
   real change caused, with `npx tsx scripts/verify-chunk-graph.ts --write-budget`, and name the merge
   and the delta in the commit message. Never re-record to turn a red check green.
 - **Other chats' plans** — `docs/plans/*.yaml` holds the open work other chats own or have released:
-  `npm run verify:plans` reads 7 plan files, 0 live holds and 1 quiet hold at this tip. The live queue,
-  with each plan's holder and acceptance, is `docs/agent/REMAINING_WORK_HANDOFF.md`; read that rather
-  than guessing from this page, and never take a live hold.
+  `npm run verify:plans` reads 7 plan files, 0 live claims and 1 quiet claim at this tip. The live queue,
+  with each plan's holder and acceptance, is `docs/agent/REMAINING_WORK.md`; read that rather
+  than guessing from this page, and never take a live claim.
 
 ### How to re-verify this page's own claims
 

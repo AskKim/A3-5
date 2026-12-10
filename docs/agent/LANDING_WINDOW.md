@@ -48,7 +48,7 @@ Two older mechanisms described a landing path the ruleset has closed:
   checks and promoted `main` over the API. The queue flow replaced it.
 
 Both are gone rather than deprecated, because a second landing path is a second set of guarantees to
-keep true. `handoff:sync` likewise runs the gate chain only when `--check-main` asks for it.
+keep true. `plans:sync` likewise runs the gate chain only when `--check-main` asks for it.
 
 ## Checking a landing
 

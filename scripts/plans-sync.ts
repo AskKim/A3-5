@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: run `npm run handoff:sync` when you start a handoff and again after each
+ * PART 1 — FOR HUMANS: run `npm run plans:sync` when you start a plan and again after each
  * top-level block of it. It tells you the two things that cost this project the most wasted work:
  * whether `origin/main` has moved past your branch (someone else already changed the code you are
  * about to touch), and whether you are carrying commits that never landed (another chat will solve
@@ -12,18 +12,18 @@
  * about to merge.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Read-only sync report (`scripts/handoff-sync.ts`). No file is written, nothing is pushed.
+ * Read-only sync report (`scripts/plans-sync.ts`). No file is written, nothing is pushed.
  *
  *   - `behind` (`HEAD..origin/main`) is a FAILURE: merge `origin/main` before the next block, or the
  *     block is written against a tree main no longer has. The comparison uses the commit this run's
  *     own `fetch` just wrote to `FETCH_HEAD`, because a clone with no tracking ref (or a stale one)
  *     otherwise reports "0 new" while the push is rejected.
- *   - `ahead` (`origin/main..HEAD`) is a FAILURE at handoff start and at every block boundary, the
+ *   - `ahead` (`origin/main..HEAD`) is a FAILURE at the start of a plan and at every block boundary, the
  *     same check in both places: unlanded commits are invisible to every other chat, so `AGENTS.md`
  *     §8 makes landing them the first step rather than the last. `--allow-unlanded` is the one
  *     exception, for a mid-block look, and it says so in the output.
  *   - a live plan claim whose `baseSha` is no longer an ancestor of `origin/main` is reported as a
- *     stale hold — that plan was measured against a tree main has moved past.
+ *     stale claim — that plan was measured against a tree main has moved past.
  *   - with `--check-main` and a merge pending, `pre-merge:check` runs on the fetched commit, with
  *     `--no-fetch` because this run already fetched. Its exit 2 is this script's exit 2: a gate run
  *     that could not be evaluated never prints as green. Without the flag the Merge Train's own
@@ -83,7 +83,7 @@ const branch = tryGit(['rev-parse', '--abbrev-ref', 'HEAD']) ?? 'detached';
 const fetched = tryGit(['fetch', '--quiet', 'origin', 'main']) !== undefined;
 if (!fetched) {
   console.error(
-    `[handoff:sync] FAIL — cannot reach ${BASE_REF}; a skipped sync check is not a green one. Re-run with network access before the next block.`
+    `[plans:sync] FAIL — cannot reach ${BASE_REF}; a skipped sync check is not a green one. Re-run with network access before the next block.`
   );
   process.exit(2);
 }
@@ -94,7 +94,7 @@ if (!fetched) {
 const mainSha = tryGit(['rev-parse', '--verify', '--quiet', 'FETCH_HEAD^{commit}']);
 if (mainSha === undefined || mainSha.length === 0) {
   console.error(
-    `[handoff:sync] FAIL — cannot resolve the fetched ${BASE_REF} commit; a skipped sync check is not a green one.`
+    `[plans:sync] FAIL — cannot resolve the fetched ${BASE_REF} commit; a skipped sync check is not a green one.`
   );
   process.exit(2);
 }
@@ -132,12 +132,12 @@ if (ahead > 0) {
   }
 }
 
-interface HoldLine {
+interface ClaimLine {
   plan: string;
   label: string;
   baseBehind: number;
 }
-const holds: HoldLine[] = [];
+const claims: ClaimLine[] = [];
 if (fs.existsSync(CLAIMS_DIR)) {
   for (const file of fs.readdirSync(CLAIMS_DIR).filter((name) => name.endsWith('.json')).sort()) {
     const plan = file.replace(/\.json$/, '');
@@ -158,11 +158,11 @@ if (fs.existsSync(CLAIMS_DIR)) {
     if (!baseSha) continue;
     const known = tryGit(['cat-file', '-e', `${baseSha}^{commit}`]) !== undefined;
     if (!known) {
-      holds.push({ plan, label: claim.label, baseBehind: 0 });
+      claims.push({ plan, label: claim.label, baseBehind: 0 });
       continue;
     }
     const baseBehind = count(`${baseSha}..${mainSha}`);
-    holds.push({ plan, label: claim.label, baseBehind });
+    claims.push({ plan, label: claim.label, baseBehind });
     if (baseBehind > 0) {
       warnings.push(
         `claim ${plan} (${claim.label}) was taken on ${baseSha.slice(0, 7)}, ${baseBehind} commit(s) behind ${BASE_REF} — its measurements no longer describe main`
@@ -181,7 +181,7 @@ if (behind > 0 && CHECK_MAIN) {
   const lines = rawLines.map((line) => line.trim());
   if (preMerge.status !== 0 && preMerge.status !== 1) {
     console.error(
-      `[handoff:sync] FAIL — pre-merge:check could not evaluate ${BASE_REF} (exit ${preMerge.status}), and an unevaluated gate run is not a green one:`
+      `[plans:sync] FAIL — pre-merge:check could not evaluate ${BASE_REF} (exit ${preMerge.status}), and an unevaluated gate run is not a green one:`
     );
     for (const line of lines.filter((line) => line.startsWith('[pre-merge]'))) {
       console.error(`  ${line.slice('[pre-merge]'.length).trim()}`);
@@ -208,14 +208,14 @@ if (behind > 0 && CHECK_MAIN) {
     const total = green ? green[1] : 'every';
     preMergeNote = `; pre-merge: ${BASE_REF} green on all ${total} gate(s)`;
     console.log(
-      `[handoff:sync] pre-merge: ${BASE_REF} green on all ${total} gate(s) — anything red after the merge is this branch's.`
+      `[plans:sync] pre-merge: ${BASE_REF} green on all ${total} gate(s) — anything red after the merge is this branch's.`
     );
   }
 }
 
-for (const warning of warnings) console.log(`[handoff:sync] WARN — ${warning}`);
+for (const warning of warnings) console.log(`[plans:sync] WARN — ${warning}`);
 if (problems.length > 0) {
-  console.error(`[handoff:sync] FAIL — ${problems.length} sync problem(s):`);
+  console.error(`[plans:sync] FAIL — ${problems.length} sync problem(s):`);
   for (const problem of problems) console.error(`  - ${problem}`);
   console.error(
     '  - Fix: `git fetch origin main && git merge origin/main`, run the gates, land the green tree, then re-run this check.'
@@ -223,8 +223,8 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-const held = holds.length;
-const stale = holds.filter((hold) => hold.baseBehind > 0).length;
+const claimed = claims.length;
+const stale = claims.filter((claim) => claim.baseBehind > 0).length;
 console.log(
-  `[handoff:sync] PASS — ${branch} at ${head} (${base} has ${ahead} unlanded, ${behind} new, ${dirty} uncommitted file(s)); ${held} live claim(s), ${stale} stale${preMergeNote}.`
+  `[plans:sync] PASS — ${branch} at ${head} (${base} has ${ahead} unlanded, ${behind} new, ${dirty} uncommitted file(s)); ${claimed} live claim(s), ${stale} stale${preMergeNote}.`
 );

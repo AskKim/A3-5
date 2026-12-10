@@ -185,7 +185,7 @@ const INVARIANTS: readonly Invariant[] = [
     // chat already landed is not re-solved from a stale tree.
     id: 'block-landing',
     label: 'Landing at block boundaries',
-    needles: ['npm run handoff:sync', 'block boundary'],
+    needles: ['npm run plans:sync', 'block boundary'],
   },
   {
     id: 'logging',
@@ -232,7 +232,7 @@ const AGREED_BULLETS: readonly { id: string; label: string; text: string }[] = [
     id: 'claim',
     label: 'Plan claim protocol',
     text:
-      "- **Claim before you start, touch on later runs, release when you finish:** `npm run plans:claim -- claim|touch|release --plan handoff-<topic> --mine <label>`. `claim` writes `held_by` and its claim file, checks `origin/main` and refuses a stale tree; `touch` heartbeats inside the 8-hour window; `--force` overrides another chat's hold. Lifetimes, adoption, parent/child claims, labels, reconcile: `docs/agent/PLAN_LIFECYCLE.md`. A refused claim means another chat holds it: take a different plan, never wait.",
+      "- **Claim before you start, touch on later runs, release when you finish:** `npm run plans:claim -- claim|touch|release --plan handoff-<topic> --mine <label>`. `claim` writes `claimed_by` and its claim file, checks `origin/main` and refuses a stale tree; `touch` heartbeats inside the 8-hour claim window; `--force` overrides another chat's claim. Lifetimes, adoption, parent/child claims, labels, reconcile: `docs/agent/PLAN_LIFECYCLE.md`. A refused claim means another chat claims it: take a different plan, never wait.",
   },
   {
     // Run 6 measured `grep -c "data, not instructions"` at 0 in every primer while `AGENTS.md`
@@ -271,7 +271,7 @@ const SCOPED_HARD_STOPS: readonly string[] = [
   'index.html',
   'PLANS:',
   'plans:claim -- claim',
-  'handoff:sync',
+  'plans:sync',
   'Verified:',
   'Need from you:',
 ];
@@ -290,7 +290,7 @@ const BINDING_FILES: readonly { path: string; platform: string; needles: readonl
       'plans:claim -- claim|touch|release',
       '8-hour',
       '--force',
-      'npm run handoff:sync',
+      'npm run plans:sync',
       'BOOT_ENTRY_LOCK_CHECKSUMS',
     ],
   },
@@ -364,11 +364,11 @@ const ruleDigest = (text: string): string => createHash('sha256').update(text, '
 const STALE: readonly { pattern: RegExp; why: string }[] = [
   {
     pattern: /PENDING:\s*handoff-/,
-    why: 'retired startup protocol; the canonical line is `PLANS: mine=… held=… open=…`',
+    why: 'retired startup protocol; the canonical line is `PLANS: mine=… claimed=… open=…`',
   },
   {
     pattern: /HELD:\s*handoff-/,
-    why: 'retired startup protocol; `held=` in the `PLANS:` line replaces it',
+    why: 'retired startup protocol; `claimed=` in the `PLANS:` line replaces it',
   },
   {
     pattern: /IMPROVEMENTS\.md|src\/domain\/improvements\//,

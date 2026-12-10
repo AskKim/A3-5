@@ -26,7 +26,7 @@ import {
 
 const RULE =
   '- **Claim before you start:** run `npm run plans:claim -- claim --plan handoff-<topic> --mine <label>` ' +
-  'so two chats never work one plan, and a refused claim means another chat holds it.';
+  'so two chats never work one plan, and a refused claim means another chat claims it.';
 
 const SHORT = '- **Pin:** see `AGENTS.md`.';
 
@@ -38,7 +38,7 @@ describe('normalizeRuleBlock', () => {
 
 describe('extractBlocks', () => {
   it('rejoins a wrapped bullet into the one block a reader sees', () => {
-    const raw = `- **Claim before you start:** run \`npm run plans:claim\` so two chats never work one\n  plan, and a refused claim means another chat holds it, so take a different plan instead.\n`;
+    const raw = `- **Claim before you start:** run \`npm run plans:claim\` so two chats never work one\n  plan, and a refused claim means another chat claims it, so take a different plan instead.\n`;
     const blocks = extractBlocks(raw, 'page.md');
     expect(blocks).toHaveLength(1);
     expect(blocks[0]?.text).toContain('take a different plan instead');
@@ -90,13 +90,13 @@ describe('findDuplicatedBlocks', () => {
     const findings = findDuplicatedBlocks([
       ...extractBlocks(RULE, AGENTS_PATH),
       ...extractBlocks(RULE, PINNED_CARRIERS[1] as string),
-      ...extractBlocks(RULE, 'docs/agent/HANDOFF_PROTOCOL.md'),
+      ...extractBlocks(RULE, 'docs/agent/WORK_ORDER_PROTOCOL.md'),
     ]);
     expect(findings).toHaveLength(1);
     expect(findings[0]?.files).toEqual([
       'AGENTS.md',
       'docs/agent/CORE_DIGEST.md',
-      'docs/agent/HANDOFF_PROTOCOL.md',
+      'docs/agent/WORK_ORDER_PROTOCOL.md',
     ]);
   });
 
@@ -110,7 +110,7 @@ describe('the repository rules', () => {
   it('hold no rule block repeated word for word across AGENTS.md and the docs/agent pages', () => {
     const { sources, blocks } = collectBlocks(process.cwd());
     expect(sources).toContain('AGENTS.md');
-    expect(sources).toContain('docs/agent/HANDOFF_PROTOCOL.md');
+    expect(sources).toContain('docs/agent/WORK_ORDER_PROTOCOL.md');
     expect(sources).toContain('docs/agent/platforms/gemini.md');
     expect(findDuplicatedBlocks(blocks)).toEqual([]);
   });

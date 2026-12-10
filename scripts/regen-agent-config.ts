@@ -178,14 +178,14 @@ export interface PrimerSpec {
 }
 
 export const AGENT_PRIMERS: readonly PrimerSpec[] = [
-  { path: 'GEMINI.md', platform: 'Gemini / AI Studio / Antigravity', source: 'gemini', shape: 'delta', title: 'Project & Handoff Rules', loadedBy: 'Gemini / AI Studio / Antigravity' },
+  { path: 'GEMINI.md', platform: 'Gemini / AI Studio / Antigravity', source: 'gemini', shape: 'delta', title: 'Project & Work Order Rules', loadedBy: 'Gemini / AI Studio / Antigravity' },
   { path: 'FREEBUFF.md', platform: 'Freebuff', source: 'freebuff', shape: 'delta', title: 'Freebuff runner rules', loadedBy: 'Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded)' },
   {
     path: '.cursor/rules/project.mdc',
     platform: 'Cursor',
     source: 'cursor',
     shape: 'delta',
-    frontmatter: '---\ndescription: Canonical project rules, architecture boundaries, and handoff workflow\nalwaysApply: true\n---\n',
+    frontmatter: '---\ndescription: Canonical project rules, architecture boundaries, and work-order workflow\nalwaysApply: true\n---\n',
     loadedBy: 'Cursor',
   },
   { path: 'CLAUDE.md', platform: 'Claude Code', source: 'claude', shape: 'digest', title: 'Claude Code rules', loadedBy: 'Claude Code' },
@@ -528,7 +528,7 @@ function sizesBlock(root: string, files: Map<string, string>): string {
   const rows: [string, string, number][] = [
     ['[`AGENTS.md`](../../AGENTS.md)', `Canonical rules; auto-loaded (cap ${fmt(AGENTS_CAP_BYTES)} B)`, agents],
     ['[`prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md)', 'Binding on every platform', master],
-    ['[`GEMINI.md`](../../GEMINI.md)', 'Generated delta: handoff-protocol pointer and Gemini notes', gemini],
+    ['[`GEMINI.md`](../../GEMINI.md)', 'Generated delta: work-order-protocol pointer and Gemini notes', gemini],
     ...AGENT_PRIMERS.filter((c) => c.path !== 'GEMINI.md').map((c): [string, string, number] => [
       `\`${c.path}\``,
       `${c.loadedBy}; generated ${c.shape === 'delta' ? 'delta only' : 'digest + delta'}`,

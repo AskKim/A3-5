@@ -105,8 +105,8 @@ hand-written record: `docs/decisions/decisions.json`, checked by `npm run verify
 
 **Plans, claims and landing.** Work that spans runs is a `docs/plans/handoff-<topic>.yaml` with a
 `status:` checklist, claimed with `npm run plans:claim -- claim --plan handoff-<topic> --mine <label>`
-(this writes the hold and refuses a stale tree). `touch` keeps the 8-hour heartbeat; `release` frees it;
-`npm run handoff:sync` fails when `origin/main` moved or when commits are unlanded at a block boundary.
+(this writes the claim and refuses a stale tree). `touch` keeps the 8-hour heartbeat; `release` frees it;
+`npm run plans:sync` fails when `origin/main` moved or when commits are unlanded at a block boundary.
 A finished plan file is deleted in the run that finishes it. The owner's standing policy (2026-12-01)
 lets any agent commit, push and merge to `main` itself **after** the gates pass; `release`, the Pages
 workflow, tags and the live hosting path are out of scope without an explicit request.

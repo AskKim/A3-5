@@ -1,21 +1,21 @@
 SPDX-FileCopyrightText: 2024-2026 AskKim
 SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Remaining-work handoff — every open plan item, its next action and its acceptance
+# Remaining work — every open plan item, its next action and its acceptance
 
 ## PART 1 — FOR HUMANS
 
-This page is the queue. `docs/plans/*.yaml` is the ledger — one file per handoff, claimed by whichever
-chat is working it — and until now no single page answered "what is actually left, who owns it, and
-what does done mean". This is that page: every open plan item on `main`, grouped by hold state, each
+This page is the queue. `docs/plans/*.yaml` is the ledger — one file per plan, claimed by whichever
+chat is working it — and until now no single page answered "what is actually left, who claims it, and
+what does done mean". This is that page: every open plan item on `main`, grouped by claim state, each
 with the work it names, why it is still open, the next concrete action, the files and commands it
 touches, the acceptance criteria that make it done, and any blocker.
 
-It is a standing handoff, not a plan: it is never claimed, it holds no `[TODO]` row of its own, and
+It is a standing index, not a plan: it is never claimed, it holds no `[TODO]` row of its own, and
 the work it describes lives in the plan files. A plan is the unit of work; this page is the index of
 units, so a reader can choose one without opening seven YAML files.
 
-**How to take work.** Read the group you are allowed to take (a *held* plan belongs to the chat named
+**How to take work.** Read the group you are allowed to take (a *claimed* plan belongs to the chat named
 on it), open the plan file, claim it with the command in its `constraints:` block, then work one row
 per landing. A finished plan is deleted in the run that finishes it, with its claim, and its line is
 removed from this page in the same landing. If a row here disagrees with its plan file, the plan file
@@ -23,12 +23,12 @@ wins for the work and this page is the bug — fix the page.
 
 **The three states** (they are the repo's own vocabulary, from [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md)):
 
-- **held** — a claim file exists and its heartbeat is inside the 8-hour window. Another chat is on it;
+- **claimed** — a claim file exists and its heartbeat is inside the 8-hour window. Another chat is on it;
   do not take it, do not edit its rows, do not "just fix" a stale number in it.
 - **open** (free) — no claim, or a claim whose heartbeat has lapsed. `verify:plans` scores it free and
   `plans:claim -- claim` will adopt it; `WORKED-UNCLAIMED` means it was edited inside the window with
   no claim, so read that plan's recent commits before you re-solve its rows.
-- **quiet** — a hold whose heartbeat is older than 8 hours. It appears on its own `QUIET` line, is
+- **quiet** — a claim whose heartbeat is older than 8 hours. It appears on its own `QUIET` line, is
   scored free, and is adopted by the next `claim`. (No plan is quiet on the 2026-12-04 tip after
   `handoff-coverage-close` was retired.)
 
@@ -42,13 +42,13 @@ wins for the work and this page is the bug — fix the page.
 and superseded `handoff-landing-ruleset-verify`, and its counts were re-derived on 2026-12-09 against
 the live tree and again on 2026-12-10, when `handoff-coverage-post-split` was added. `npm run
 verify:plans` and `npm run plans:claim -- list` report: **7 open plan files, 50 rows
-(44 `[TODO]`/`[WIP]`, 4 `[DONE]`, 2 `[OWNER]`), 0 held, 1 quiet**. Re-run the three commands
+(44 `[TODO]`/`[WIP]`, 4 `[DONE]`, 2 `[OWNER]`), 0 claimed, 1 quiet**. Re-run the three commands
 below before trusting a count; a later tip invalidates the counts, not the commands.
 
 **Re-derive this page's own ledger** (one command each, all cheap):
 
 ```bash
-npm run verify:plans                      # held/open/quiet counts, WORKED-UNCLAIMED, legacy labels
+npm run verify:plans                      # claimed/open/quiet counts, WORKED-UNCLAIMED, legacy labels
 npm run plans:claim -- list               # per-plan state plus heartbeat age
 npm run verify:plan-freshness -- --verbose # which open rows quote numbers the tree no longer has
 ```
@@ -57,7 +57,7 @@ npm run verify:plan-freshness -- --verbose # which open rows quote numbers the t
 no-gate-weakening rules, the boot-lock files (`src/main.tsx`, `src/App.tsx`, `index.html` in
 `src/domain/bootEntryLocks.ts`), and the live-hosting surfaces (`release`, `release.yml`,
 `deploy-pages.yml`, the Pages source) are unchanged by anything here. Every landing row in every plan
-runs `npm run handoff:sync` at block boundaries, passes `npm run verify:gates`, `npm run verify:coverage`,
+runs `npm run plans:sync` at block boundaries, passes `npm run verify:gates`, `npm run verify:coverage`,
 `npm run build`, `npm run verify:chunks`, and `npm run verify:hidden-omission`, and lands via
 `npm run land` (GitHub App Merge Train `queue-* -> main`; direct pushes to `main` are blocked). Log a
 `soft`/`rule`/`gated` row in `docs/decisions/decisions.json` (checked by `npm run verify:decisions`)
@@ -69,16 +69,16 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 1. Holds — none live, one quiet
 
-No plan file carries a live `held_by:` on this tip. `plan-show-legs-calendar-split` carries a quiet
+No plan file carries a live `claimed_by:` on this tip. `plan-show-legs-calendar-split` carries a quiet
 claim (`cc2631f`, last heartbeat 9 hours ago), so `verify:plans` scores it free and `claim` will adopt
-it; a `touch` would keep that hold alive instead.
+it; a `touch` would keep that claim alive instead.
 
 ## 2. Open plans — free to claim
 
-All **seven** `handoff-*/plan-*.yaml` files are open and free to claim. None carries a live hold;
+All **seven** `handoff-*/plan-*.yaml` files are open and free to claim. None carries a live claim;
 `plan-show-legs-calendar-split` carries a quiet one and is scored free. Counts re-derived on
 2026-12-10 after `handoff-coverage-post-split` was added: **7 plans, 50 rows
-(44 `[TODO]`/`[WIP]`, 4 `[DONE]`, 2 `[OWNER]`), 0 held, 1 quiet**.
+(44 `[TODO]`/`[WIP]`, 4 `[DONE]`, 2 `[OWNER]`), 0 claimed, 1 quiet**.
 Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
@@ -98,9 +98,9 @@ work itself lives in `src/domain/humanAttentionRegister.ts` (`verify:plans` chec
 the five `v4-engine-prep-set-*-of-5-*.md` files and `ai-studio-secrets-setup-guide.md` are not
 counted above.
 
-## 3. Quiet holds — one on this tip
+## 3. Quiet claims — one on this tip
 
-A quiet hold is a claim whose heartbeat is older than the 8-hour window: the plan is scored free by
+A quiet claim is a claim whose heartbeat is older than the 8-hour window: the plan is scored free by
 `verify:plans` and `claim` will adopt it. On this tip that is `plan-show-legs-calendar-split`
 (`cc2631f`, 9 hours).
 
@@ -109,7 +109,7 @@ A quiet hold is a claim whose heartbeat is older than the 8-hour window: the pla
 1. **`handoff-coverage-close` and its `20b18cc` claim deleted (2026-12-04):** all four rows
    (`pwaUpdateFinalSeams.test.ts`, `pwaInstallDialog.render.test.tsx`, `COVERAGE_DARK_LINES.md`, and
    refreshed `vitest.config.ts` floors) had already landed in `IMP-573` (`pwaUpdateManager.ts` and
-   `PWAInstallButton.tsx` both at 100% statements). Deleting both files cleared the stale quiet hold.
+   `PWAInstallButton.tsx` both at 100% statements). Deleting both files cleared the stale quiet claim.
 2. **`handoff-landing-ruleset-verify` deleted (2026-12-04):** all five rows were superseded by the
    live GitHub App Merge Train (`.github/workflows/land-queue.yml`, `scripts/merge-train.ts`, ruleset
    `28299945` with `askkim-merge-train[bot]` as bypass actor, and `npm run land`).
@@ -120,7 +120,7 @@ A quiet hold is a claim whose heartbeat is older than the 8-hour window: the pla
 4. **`handoff-calendar-import`, `handoff-v4-engine-extraction`, `handoff-hosted-servers`, and
    `handoff-oauth` updated (2026-12-04):** replaced retired `IMP-*` / `improvementRegistry.ts` /
    `IMPROVEMENTS.md` references with `docs/decisions/decisions.json` (`verify:decisions`),
-   `src/domain/bootEntryLocks.ts`, `npm run plans:claim`, `npm run handoff:sync`, and `npm run land`;
+   `src/domain/bootEntryLocks.ts`, `npm run plans:claim`, `npm run plans:sync`, and `npm run land`;
    `handoff-v4-engine-extraction` M3 now includes `create` so `verify:plan-freshness` emits zero `ADVICE`.
 5. **Earlier closed plans (`2026-12-03`):** `handoff-coverage-gaps-9` (`9dbb5a16`),
    `handoff-sweep-red-tip-and-rescan`, `handoff-coverage-gaps-10` (`4b7574df`),
@@ -128,7 +128,7 @@ A quiet hold is a claim whose heartbeat is older than the 8-hour window: the pla
    4,600 tests) are closed and deleted.
 6. **`handoff-oauth` was retired into the owner register (2026-12-09):** its two real-account rows
    are now `account-oauth-two-device-proofs` (tier `hard`) in
-   `src/domain/humanAttentionRegister.ts`, and the plan file is deleted because every row it held
+   `src/domain/humanAttentionRegister.ts`, and the plan file is deleted because every row it carried
    was owner-only. `handoff-v4-engine-extraction` still waits on the alpha.3 release and a licence
    decision, which are register rows `decision-v4-start` and `decision-licence`.
 7. **A merge can re-add a deleted plan file.** `4b7574df` was the second deletion of
@@ -152,8 +152,8 @@ single owner queue, and each row states `tier: 'hard' | 'soft'`. Read the open r
 ## 6. Re-verify this page's own claims
 
 ```bash
-npm run verify:plans                       # 7 open / 0 held / 1 quiet
-npm run plans:claim -- list                # the holds and their ages
+npm run verify:plans                       # 7 open / 0 claimed / 1 quiet
+npm run plans:claim -- list                # the claims and their ages
 npm run verify:plan-freshness              # open rows quoting numbers the tree contradicts
 test -e src/domain/models.ts && wc -l src/domain/models.ts src/domain/geneticsEngine.ts
 find src -name '*.tsx' | xargs wc -l | awk '$1>2000 && $2!="total"'

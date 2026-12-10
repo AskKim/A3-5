@@ -21,4 +21,4 @@ constraints:
   - Keep `@engine/*` React-free and livestock-free, add no type escape, and land every slice through `npm run land` with the gates green on the sliced tree.
 decisions: Ledger rows that bound this work are `2026-12-07-opfs-sahpool-upgrade-path-not-floor` (upgrade path, not the floor), `2026-12-04-sqlite-first-with-one-shared-schema` (one portable schema) and `2026-12-07-split-by-protocol-not-by-read-write` (protocol versus meaning).
 verified: tsc=pending | test=pending | build=pending
-next_action: After `0.1.0-alpha.3` is released and M0–M2 finish, claim with `npm run plans:claim -- claim --plan handoff-opfs-sahpool-hardening --mine c<hex6>`, run `npm run handoff:sync`, and start S1 (one slice per run). V4 M3 is not executed separately.
+next_action: After `0.1.0-alpha.3` is released and M0–M2 finish, claim with `npm run plans:claim -- claim --plan handoff-opfs-sahpool-hardening --mine c<hex6>`, run `npm run plans:sync`, and start S1 (one slice per run). V4 M3 is not executed separately.

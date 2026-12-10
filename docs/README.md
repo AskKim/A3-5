@@ -31,7 +31,7 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`AGENT_READING_MAP.md`](./agent/AGENT_READING_MAP.md) | What an assistant should read on a coding task, in what order, what to skip, and where each rule lives. |
 | [`LANDING_WINDOW.md`](./agent/LANDING_WINDOW.md) | How a landing works now: `npm run land` enqueues a `queue-*` branch, the single-writer Merge Train merges it, runs the gates and fast-forwards `main`, and what a quarantine means. |
 | [`PLAN_LIFECYCLE.md`](./agent/PLAN_LIFECYCLE.md) | Plan-claim lifetimes, parent/child claims, labels and reconcile. |
-| [`HANDOFF_PROTOCOL.md`](./agent/HANDOFF_PROTOCOL.md) | The startup `PLANS:` check, handoff YAML schema, decision-ledger milestone, resume and clear rules. |
+| [`WORK_ORDER_PROTOCOL.md`](./agent/WORK_ORDER_PROTOCOL.md) | The startup `PLANS:` check, handoff YAML schema, decision-ledger milestone, resume and clear rules. |
 | [`HIDE_MODULE.md`](./agent/HIDE_MODULE.md) | The 4-part `hide-module` system (runtime filter, Vite screen/panel stubber, payload pruner, changelog sync) vs `hider-helper`. |
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./agent/LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting lock and how to report a blocked check. |
 | [`BROWSER_GATES_ROOTLESS.md`](./agent/BROWSER_GATES_ROOTLESS.md) | The per-session workaround that lets `verify:reflow-browser` run on a host without root: apt fetches the browser's libraries into a scratch folder instead of installing them system-wide. |
@@ -72,7 +72,7 @@ render is stale.
 - [`agent/COVERAGE_POST_SPLIT_BASELINE.md`](./agent/COVERAGE_POST_SPLIT_BASELINE.md) — the measured 2026-12-10 coverage on both sides of the engine split, the per-layer tables, the zero-statement non-targets and the re-measurement scripts.
 - [`agent/SWEEP_ALREADY_RULED_OUT.md`](./agent/SWEEP_ALREADY_RULED_OUT.md) — the sweep campaign's handoff: the project and the state it was verified in, every fix and rule-out with its evidence, what is retired, and the next entry points.
 - [`agent/PLATFORM_RULES_FINDINGS.md`](./agent/PLATFORM_RULES_FINDINGS.md) — what each assistant platform loads and the cap it enforces, the ten rule primers and their sizes, the Freebuff mechanics, and what is left to fix.
-- [`agent/REMAINING_WORK_HANDOFF.md`](./agent/REMAINING_WORK_HANDOFF.md) — the queue index: every open plan item grouped by hold state, with the next action, files, commands, acceptance and blocker for each, the ledger corrections, and the owner-only decisions.
+- [`agent/REMAINING_WORK.md`](./agent/REMAINING_WORK.md) — the queue index: every open plan item grouped by claim state, with the next action, files, commands, acceptance and blocker for each, the ledger corrections, and the owner-only decisions.
 - [`agent/FULL_SWEEP_RUNBOOK.md`](./agent/FULL_SWEEP_RUNBOOK.md) — the full-sweep routine moved out of `AGENTS.md`: Phase 1 gate table, guardrails, launcher steps, report contract and the live-hosting hard stop.
 - [`agent/AI_STUDIO_FAST_BOOT.md`](./agent/AI_STUDIO_FAST_BOOT.md) — the AI Studio import fast-boot facts and the three-line boot reply, moved out of `AGENTS.md` §0.
 - [`agent/RULE_DETAILS.md`](./agent/RULE_DETAILS.md) — late-biting rule detail moved out of `AGENTS.md`: coverage timing, baseline builds, budget re-records, skill publishing, landing follow-through.

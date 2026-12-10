@@ -38,7 +38,7 @@ refuses the commit, so a merge cannot end looking clean with the pre-merge ledge
   direct push to `main` and a push carrying conflict markers — and
   `npm run pre-merge:check -- --merged` stays available as an opt-in diagnostic of the merged tree.
 
-- **A plan claim is a pair, and it self-repairs.** A plan's `held_by:` with
+- **A plan claim is a pair, and it self-repairs.** A plan's `claimed_by:` with
 `docs/plans/claims/<plan>.json` merge as separate files, so one side can come from another chat.
 `scripts/post-git-merge.sh` runs `plans:claim reconcile`, which rewrites the marker from the claim
 (the claim wins); `verify:plans` names the command on a disagreeing pair. The improvement id claims
