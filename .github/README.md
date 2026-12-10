@@ -6,13 +6,14 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 - Every workflow (outside locked live hosting) opens with a compact `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` header and places repo/branch/path constants right at the top (`env:` or `inputs:`).
 - Derived apps built on `@engine/*` only need to adjust those top-of-file constants (`env:` / `with:`).
 
-## Top-Level Workflows (17)
+## Top-Level Workflows (18)
 
 | Workflow | Purpose |
 | --- | --- |
 | `workflows/ci.yml` | Full test suite + coverage floor, all `scripts/gates.json` gates, builds, mobile reflow, `schema-guard`. |
 | `workflows/ci-reusable.yml` | Modular PR/dispatch trial calling `reusable-*` (paths filter, actionlint, repo guard, build, PWA audit, APK, round-trip, license, smoke). |
 | `workflows/land-queue.yml` | Single-writer Merge Train (`queue-* -> main` via `scripts/merge-train.ts`); skips polls cleanly when unconfigured or idle. |
+| `workflows/cleanup-failed-branches.yml` | Weekly Monday 09:00 UTC report-only audit plus manual cleanup of `failed-*` Merge Train branches; the schedule always forces `dry_run: true`. |
 | `workflows/codeql.yml` | Advanced CodeQL for `actions`, `javascript-typescript` and `java-kotlin`; the wrapper is really built with the PWA staged first, so `:app:verifyWebAssets` passes. |
 | `workflows/guardrails.yml` | Fast YAML + `actionlint` + protected folder (`import/`, `export/`, `upload/`, `old/`) + React entrypoint checks. |
 | `workflows/preflight.yml` | Zero-install PreFlight manifest & context validation. |
@@ -28,8 +29,8 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 | `workflows/export_repo_to_md.yml` | Thin manual caller for `scripts/export-repo-to-md.py` (`commit_to_repo: false` artifact-only default). |
 | `workflows/unzip.yml` | Manual zip-slip-guarded archive unpacker (`dry_run: true` default; opens PR on `main`). |
 
-## Shared Reusable Library (`workflows/reusable-*.yml`, 23 modules)
-- **Active callers use:** `reusable-actionlint.yml`, `reusable-android-apk.yml`, `reusable-build.yml`, `reusable-build-hygiene.yml`, `reusable-license-check.yml`, `reusable-paths-filter.yml`, `reusable-pwa-audit.yml`, `reusable-repo-guard.yml`, `reusable-repo-health.yml`, `reusable-roundtrip-test.yml`, `reusable-schema-guard.yml`, `reusable-security-data.yml`, `reusable-smoke-test.yml`, `reusable-web-extras.yml`.
+## Shared Reusable Library (`workflows/reusable-*.yml`, 24 modules: 15 wired, 9 templates)
+- **Active callers use:** `reusable-actionlint.yml`, `reusable-android-apk.yml`, `reusable-build.yml`, `reusable-build-hygiene.yml`, `reusable-dco.yml`, `reusable-license-check.yml`, `reusable-paths-filter.yml`, `reusable-pwa-audit.yml`, `reusable-repo-guard.yml`, `reusable-repo-health.yml`, `reusable-roundtrip-test.yml`, `reusable-schema-guard.yml`, `reusable-security-data.yml`, `reusable-smoke-test.yml`, `reusable-web-extras.yml`.
 - **Unwired templates for reuse/derived apps:** `reusable-archive-snapshot.yml`, `reusable-branch-promote.yml`, `reusable-community-ops.yml`, `reusable-doc-generators.yml`, `reusable-docs-sync.yml`, `reusable-pii-scrub.yml`, `reusable-release.yml`, `reusable-repo-transfer.yml`, `reusable-triage-core.yml`.
 
 ## Rules
