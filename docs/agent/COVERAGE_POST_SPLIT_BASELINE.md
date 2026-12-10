@@ -380,6 +380,44 @@ gate runner, a verifier or a generator that writes a tracked file, so importing 
 would run its side effects during the test. Each one is written down in
 `docs/agent/COVERAGE_DARK_LINES.md`.
 
+## The third components child, closed 2026-12-10
+
+`workorder-coverage-components-3`, the successor named at the end of the second components section,
+closed all eight of its ordered rows and was then deleted, as the plan lifecycle requires. Both
+figures come from a whole-suite run with the JSON reporter (`--coverage.reportOnFailure`): the before
+on the framing run at `7adc2622` and the after on the tip that carries the eight suites, so a pair
+compares with itself.
+
+| File | Before (st / branch / fn) | After (st / branch / fn) | Dark statements |
+| --- | --- | --- | --- |
+| `src/components/herd/HerdOverlays.tsx` | 51.43 / 80.77 / 42.86 | 85.71 / 94.62 / 80.95 | 34 → 10 |
+| `src/components/herd/AnimalProfileView.tsx` | 59.38 / 66.79 / 53.06 | 78.13 / 78.73 / 75.51 | 26 → 14 |
+| `src/components/AnimalEditorModal.tsx` | 69.69 / 75.88 / 64.47 | 85.00 / 84.41 / 77.63 | 97 → 48 |
+| `src/components/SchedulerGantt.tsx` | 87.76 / 80.45 / 84.52 | 98.30 / 90.91 / 100.00 | 36 → 5 |
+| `src/components/SpeciesDashboardScreen.tsx` | 85.82 / 67.84 / 83.05 | 89.72 / 78.95 / 84.75 | 40 → 29 |
+| `src/components/HerdScreen.tsx` | 90.93 / 80.97 / 90.63 | 96.98 / 87.89 / 94.79 | 36 → 12 |
+| `src/components/GrowthAndSurvivalLab.tsx` | 88.54 / 82.97 / 83.33 | 97.52 / 88.64 / 95.83 | 37 → 8 |
+| `src/components/pedigree/usePedigreeScreenBindings.tsx` | 92.78 / 80.15 / 96.67 | 95.38 / 85.78 / 97.78 | 50 → 32 |
+
+| Set | Before (st / br / fn) | After (st / br / fn) |
+| --- | --- | --- |
+| `src/components/` | 86.77 / 78.04 / 80.70 over 13,923 statements | 88.35 / 79.50 / 82.43 over 13,923 |
+
+Eight new suites ran 106 tests, all green: `herdOverlays`, `animalProfileView`, `animalEditorModal`,
+`schedulerGanttResiduals`, `speciesDashboardResiduals`, `herdScreenResidualBranches`,
+`growthAndSurvivalLabResiduals` and `usePedigreeScreenBindings`. No existing suite was edited, no
+assertion was weakened or deleted, and no threshold, exclude or include list moved. The components
+floors (84/75/77/84) already hold the gain, so no ratchet is part of this child.
+
+Dark paths that stay, with their reasons in `docs/agent/COVERAGE_DARK_LINES.md`, are the arms no
+honest caller can take. The remaining dark arms in these eight files are ordinary backlog for the
+next components child, not recorded as unreachable.
+
+The framing run also repaired two tests `main` had left red, which the full coverage gate could not
+pass: the Admin Workflows catalog was regenerated from the workflow files, and the `[OWNER]` plan-row
+fixture moved to the `workorder-` prefix and copied the prefix allowlist into its throwaway
+workspace.
+
 ## The native app shard, added 2026-12-10
 
 `src/native/` had no shard of its own: the bridge tests ran only inside the whole-suite run, and the

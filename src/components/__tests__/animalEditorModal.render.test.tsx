@@ -1,0 +1,291 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * The animal editor's photo strip and its save-failure arms. `animalEditor.deep.render.test.tsx`
+ * covers the status transitions, the guards and the cross-tab conflict; this suite covers what that
+ * one leaves dark: the optimizer batch (staged photos, the over-size and over-count reports, and a
+ * decode failure), the variety preset the modal applies to the genotype, the medication-withdrawal
+ * confirmation, and both ways a save can fail without losing the typed entries — a thrown error and
+ * the `null` the store returns when browser storage is full.
+ */
+
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AnimalEditorModal } from '../AnimalEditorModal';
+import type { Animal, CareLog } from '../../domain/models';
+import { addDaysIso, todayDateIso } from '../../domain/models';
+import type { AnimalSaveDraft } from '../../domain/animalConflicts';
+import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
+import { getSpeciesVarietyPresets } from '../../domain/geneticsEngine';
+import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+
+// The optimizer is a module-level port, so the suite swaps it for a fake and never touches a canvas.
+const optimizer = vi.hoisted(() => ({ optimizeImageFile: vi.fn() }));
+
+vi.mock('../../app/ports/imageOptimizer', () => ({
+  getImageOptimizerPort: () => ({ optimizeImageFile: optimizer.optimizeImageFile }),
+}));
+
+// The genetics block is gated by the module-hider store, which ships it off; this suite drives the
+// preset it owns.
+vi.mock('../../app/moduleHiderIds', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../app/moduleHiderIds')>();
+  return { ...actual, isModulePanelOn: () => true };
+});
+
+const TS = '2026-01-15T12:00:00.000Z';
+const speciesProfile = makeSpeciesProfile('Rabbit');
+
+const doe = makeAnimal('a-doe', {
+  name: 'Willow',
+  sex: 'Female',
+  tattoo: 'WILLOW',
+  breed: 'New Zealand',
+  variety: 'Red',
+  cageLocation: 'R-2',
+  status: 'Active',
+});
+
+const deworming: CareLog = {
+  id: 'log-deworming',
+  species: 'Rabbit',
+  animalId: 'a-doe',
+  dateIso: todayDateIso(),
+  type: 'Health / Vet',
+  title: 'Deworming',
+  medicationName: 'Ivermectin',
+  weightGrams: 1600,
+  withdrawalDays: 10,
+  withdrawalClearDateIso: addDaysIso(todayDateIso(), 10),
+  showLegEarned: false,
+  notes: '',
+  createdAt: TS,
+  updatedAt: TS,
+};
+
+function optimizedPhoto(name: string): OptimizedImagePayload {
+  return {
+    originalFileName: name,
+    mimeType: 'image/webp',
+    width: 640,
+    height: 480,
+    originalBytes: 400_000,
+    storedBytes: 120_000,
+    savingsPercent: 70,
+    thumbnailDataUrl: 'data:image/webp;base64,thumb',
+    dataUrl: 'data:image/webp;base64,full',
+  };
+}
+
+type SaveBehaviour =
+  | { kind: 'ok' }
+  | { kind: 'throws'; error: Error }
+  | { kind: 'null' };
+
+function renderEditor(options: {
+  animal?: Animal | null;
+  careLogs?: CareLog[];
+  save?: SaveBehaviour;
+} = {}) {
+  const onSave = vi.fn(async (_draft: AnimalSaveDraft, _pendingPhotos?: OptimizedImagePayload[]) => {
+    const behaviour = options.save ?? { kind: 'ok' };
+    if (behaviour.kind === 'throws') throw behaviour.error;
+    if (behaviour.kind === 'null') return null;
+    return options.animal?.id ?? 'a-new';
+  });
+  const onClose = vi.fn();
+  const view = render(
+    <AnimalEditorModal
+      initialAnimal={options.animal ?? null}
+      speciesProfile={speciesProfile}
+      speciesAnimals={[doe]}
+      speciesCages={[]}
+      animalCareLogs={options.careLogs ?? []}
+      preferredUnit="lbs_oz"
+      currencyCode="USD"
+      defaultBreederName="Breeder"
+      defaultOwnerName="Owner"
+      onSave={onSave}
+      onDelete={vi.fn(async () => undefined)}
+      onClose={onClose}
+    />
+  );
+  return { onSave, onClose, view };
+}
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  optimizer.optimizeImageFile.mockReset();
+});
+
+function photoInput(view: ReturnType<typeof render>): HTMLInputElement {
+  const input = view.container.querySelector<HTMLInputElement>('input[type="file"]');
+  if (!input) throw new Error('the photo input did not render');
+  return input;
+}
+
+function fileOf(name: string, bytes: number): File {
+  const file = new File(['photo'], name, { type: 'image/jpeg' });
+  Object.defineProperty(file, 'size', { value: bytes });
+  return file;
+}
+
+describe('AnimalEditorModal photos', () => {
+  it('stages the optimized photos, reports the savings and removes one again', async () => {
+    optimizer.optimizeImageFile.mockImplementation(async (file: File) => optimizedPhoto(file.name));
+    const { onSave, view } = renderEditor({ animal: doe });
+
+    fireEvent.change(photoInput(view), {
+      target: { files: [fileOf('willow-a.jpg', 400_000), fileOf('willow-b.jpg', 400_000)] },
+    });
+
+    await screen.findByText(/Staged 2 photos/, {}, { timeout: 5_000 });
+    expect(optimizer.optimizeImageFile).toHaveBeenCalledTimes(2);
+    expect(screen.getByText(/saved 70%/)).toBeTruthy();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Remove staged photo' })[0]);
+    expect(screen.getByText(/Staged 1 photo/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    const pending = onSave.mock.calls[0][1] as OptimizedImagePayload[];
+    expect(pending).toHaveLength(1);
+    expect(pending[0].originalFileName).toBe('willow-b.jpg');
+  });
+
+  it('reports an over-size photo and keeps the one that passed', async () => {
+    optimizer.optimizeImageFile.mockImplementation(async (file: File) => optimizedPhoto(file.name));
+    const { view } = renderEditor();
+
+    fireEvent.change(photoInput(view), {
+      target: { files: [fileOf('huge.jpg', 51 * 1024 * 1024), fileOf('small.jpg', 200_000)] },
+    });
+
+    const alert = await screen.findByRole('alert', {}, { timeout: 5_000 });
+    expect(alert.textContent).toContain('huge.jpg');
+    expect(screen.getByText(/Staged 1 photo/)).toBeTruthy();
+    expect(optimizer.optimizeImageFile).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps only the first fifty photos of a larger batch and says so', async () => {
+    optimizer.optimizeImageFile.mockImplementation(async (file: File) => optimizedPhoto(file.name));
+    const { view } = renderEditor();
+    const batch = Array.from({ length: 51 }, (_, index) => fileOf(`batch-${index}.jpg`, 1000));
+
+    fireEvent.change(photoInput(view), { target: { files: batch } });
+
+    const alert = await screen.findByRole('alert', {}, { timeout: 10_000 });
+    expect(alert.textContent).toBe('Selected 51 photos; processing the first 50 per batch.');
+    expect(await screen.findByText(/Staged 50 photos/, {}, { timeout: 5_000 })).toBeTruthy();
+    expect(optimizer.optimizeImageFile).toHaveBeenCalledTimes(50);
+  });
+
+  it('reports a decode failure from the optimizer without staging the photo', async () => {
+    optimizer.optimizeImageFile.mockRejectedValue(new Error('Could not decode "broken.jpg"'));
+    const { view } = renderEditor();
+
+    fireEvent.change(photoInput(view), { target: { files: [fileOf('broken.jpg', 200_000)] } });
+
+    const alert = await screen.findByRole('alert', {}, { timeout: 5_000 });
+    expect(alert.textContent).toBe('Could not decode "broken.jpg"');
+    expect(screen.queryByText(/Staged/)).toBeNull();
+  });
+});
+
+describe('AnimalEditorModal save failures', () => {
+  it('shows the thrown error and keeps the typed entries', async () => {
+    const { onSave, onClose } = renderEditor({
+      save: { kind: 'throws', error: new Error('Storage quota exceeded') },
+    });
+
+    fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Willow II' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Storage quota exceeded');
+    expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe('Willow II');
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('explains a failed browser-storage write when the store returns null', async () => {
+    const { onSave, onClose } = renderEditor({ save: { kind: 'null' } });
+
+    fireEvent.change(screen.getByLabelText('Animal Name *'), {
+      target: { value: 'Willow III' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Could not save record to browser storage');
+    expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
+describe('AnimalEditorModal genetics preset', () => {
+  it('stages a variety preset with its optional modifier and applies it to the genotype', async () => {
+    const preset = getSpeciesVarietyPresets('Rabbit').find(
+      (candidate) => (candidate.optionalConfirmations ?? []).length > 0
+    );
+    expect(preset, 'no Rabbit variety preset declares an optional modifier').toBeDefined();
+
+    const { onSave } = renderEditor({ animal: doe });
+
+    fireEvent.change(screen.getByLabelText('Apply Rabbit variety genotype preset'), {
+      target: { value: preset!.variety },
+    });
+    expect(
+      await screen.findByText(/Verify Optional Modifiers for/, {}, { timeout: 5_000 })
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getAllByRole('checkbox')[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Apply Preset' }));
+
+    await waitFor(() =>
+      expect(screen.queryByText(/Verify Optional Modifiers for/)).toBeNull()
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0].genotypeRaw).not.toBe('');
+  });
+});
+
+describe('AnimalEditorModal withdrawal hold', () => {
+  it('asks before saving a sale during an active withdrawal, and saves on confirmation', async () => {
+    const { onSave } = renderEditor({ animal: doe, careLogs: [deworming] });
+
+    fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: 'Sold' } });
+    expect(screen.getByText(/Active Medication Withdrawal/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Ivermectin');
+    expect(onSave).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Withdrawal Hold & Save' }));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0]).toEqual(
+      expect.objectContaining({ id: 'a-doe', status: 'Sold' })
+    );
+  });
+
+  it('returns to the open form when the editor chooses to keep editing', async () => {
+    const { onSave } = renderEditor({ animal: doe, careLogs: [deworming] });
+
+    fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: 'Sold' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    await screen.findByRole('alert');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Keep Editing' }));
+
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    expect(onSave).not.toHaveBeenCalled();
+    expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe('Willow');
+  });
+});

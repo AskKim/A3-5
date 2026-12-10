@@ -80,6 +80,28 @@ state that would take it. None of them is a missing test.
 | `src/components/ShellModals.tsx` | the four `Suspense` fallback blocks (lines 109-188) and line 213 | A stubbed dynamic import resolves before React paints the fallback, and a real pending chunk needs a slow network; the loaded dialogs themselves are covered. |
 | `src/components/WoolHarvestPanel.tsx` | the negative-weight arm | The weight input carries `min="0"`, so the form cannot submit a negative value; a blank weight saves 0 g and shows the eligibility gap. |
 
+### Residual arms in the third components child
+
+Found by the eight rows of `workorder-coverage-components-3` (2026-12-10). The remaining dark arms in
+those files are backlog, not listed here.
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/components/herd/HerdOverlays.tsx` | 382-384, the `Suspense` boundary's `onClose` | It runs only when a lazy dialog throws, and the suite stubs the dialog so it loads without a chunk. |
+| `src/components/SchedulerGantt.tsx` | 311, the `if (!updated) return` guard in the nudge handler | `Start -1d` and `Move -1d` always produce a new date for a rendered bar, and a chore whose dates cannot resolve is never selectable. |
+| `src/components/SchedulerGantt.tsx` | 334, `return sessionRef.current` in `ensureLanSession` | Both callers close and null the session before asking, so the early return cannot see a session. |
+| `src/components/SchedulerGantt.tsx` | 461-462, the "Complete the LAN P2P pairing first." guard | `connected` is only set by a live session, so `sessionRef.current` is never null at that point. |
+| `src/components/SchedulerGantt.tsx` | 509, the blank-input guard in the manual merge | The Merge button is disabled while the input is blank. |
+| `src/components/SpeciesDashboardScreen.tsx` | 431, `typeof window === 'undefined'` | The suite runs in jsdom, where `window` and `window.location` always exist; the guard is for a worker or SSR host. |
+| `src/components/SpeciesDashboardScreen.tsx` | 518, the empty-list guard before cage-card printing | The print buttons are hidden for a pen with no occupants. |
+| `src/components/SpeciesDashboardScreen.tsx` | 705, 707, the `!animalId` / `!animal` guards in quick-assign | The picker offers only assignable animals, so both are already real. |
+| `src/components/HerdScreen.tsx` | 162, 166, 170, 174, the `lazyNamedRoute(() => import(...))` loader thunks | Each body is only the dynamic import, and V8 reports the thunk dark even after the chunk resolves. |
+| `src/components/HerdScreen.tsx` | 468, 527, 589, the effect `cancelled` guards | They need an unmount or a preview swap while a photo request is still in flight; the suite asserts the resolved path instead. |
+| `src/components/HerdScreen.tsx` | 503, 570, the "stop after 40 photos" caps | A 41-photo fixture costs more than the two statements are worth; the under-cap path is covered. |
+| `src/components/GrowthAndSurvivalLab.tsx` | 365, `if (!onSaveTargetWeightCurve) return` | The button that opens the editor is rendered only when that callback exists, so the guard cannot fire from the UI. |
+| `src/components/pedigree/usePedigreeScreenBindings.tsx` | the two-finger pinch and single-finger pan touch handlers | jsdom does not construct a real `TouchList`, so the handlers cannot be driven honestly. |
+| `src/components/pedigree/usePedigreeScreenBindings.tsx` | the print-modal `cancelled` cleanup arms | They need an unmount while a photo promise is still pending. |
+
 ### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call
