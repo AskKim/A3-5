@@ -1040,7 +1040,7 @@ describe('SpeciesDashboardScreen residuals', () => {
 
   it('opens each quick launcher on the hub', () => {
     renderHub();
-    for (const name of [/Note \/ Memo Pad/i, /Genetics Lab/i, /^Tasks$/i, /Personal Journal/i]) {
+    for (const name of [/Memo Pad/i, /Genetics Lab/i, /^Tasks$/i, /Personal Journal/i]) {
       const button = screen.queryByRole('button', { name });
       if (button) fireEvent.click(button);
     }
@@ -1072,7 +1072,7 @@ describe('SpeciesDashboardScreen residuals', () => {
     );
 
     const targets: Array<[RegExp, string]> = [
-      [/Note \/ Memo Pad/i, 'memo'],
+      [/Memo Pad/i, 'memo'],
       [/Genetics Lab/i, 'genetics'],
       [/^Tasks$/i, 'tasks'],
       [/Personal Journal/i, 'journal'],
