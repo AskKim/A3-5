@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **29 open plan files, 98 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 29 plan files in the folder, with an 8h claim window.
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **28 open plan files, 97 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 28 plan files in the folder, with an 8h claim window.
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -77,14 +77,13 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 2. Open plans
 
-**29 plan files are open: 23 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 28 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**28 plan files are open: 22 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 27 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-admin-cluster-release-hiding` | 2 | Make the release-hiding cascade from `admin` to `hider-helper`, `workflows`, `prompts` and `suggestions` complete in the changelog gate,… | free |
 | `workorder-breeding-calendar` | 4 | Make the Breeding Calendar's Month Events count reconcile with its category pills including show entry deadlines, hide show events and… | free |
 | `workorder-breeding-certificate-and-pdf` | 4 | Give the breeding certificate a correct Record ID, a real workspace name, single Reg/GC labels and a direct offline .PDF download, and make… | free |
-| `workorder-breeding-desktop-columns` | 1 | Stop the Breeding screen from leaving the right half of a desktop window empty when the genetics module is off. | free |
 | `workorder-breeding-parents-and-kindling` | 4 | Stop the breeding form from silently pairing the first alphabetical animals, default the actual kindling date to blank and fill it with… | free |
 | `workorder-coverage-importer-and-tail-1` | 5 | Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as… | claimed by `c38f980` |
 | `workorder-dev-robots-override` | 2 | Let a dev preview build emit `noindex, nofollow` and a disallowing robots.txt from an explicit build opt-in, while the production GitHub… | free |
