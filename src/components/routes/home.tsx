@@ -91,6 +91,9 @@ export const homeRoute = {
       onRemoveAllSampleData={() => {
         void store.removeAllSampleData();
       }}
+      onRemoveSpeciesSampleData={(speciesName) => {
+        void store.deleteSpeciesTestingData(speciesName);
+      }}
       onLoadSampleData={(speciesNames) => {
         void store.addSampleData(speciesNames);
       }}

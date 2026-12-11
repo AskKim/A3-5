@@ -128,7 +128,9 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `themePalette.ts` | The colour palette and custom-colour maths. |
 | `upgradeGate.ts` | Evaluating the published version/status manifests before an update installs. |
 | `sampleData.ts` | Example animals for trying the app safely. |
-| `sampleDataPurge.ts` | Pure species-scoped purge helpers (`seed-*`, non-testing, or all records) extracted from `sampleData.ts`. |
+| `sampleDataPurge.ts` | Pure species-scoped purge helpers (`seed-*`, non-testing, or all records) extracted from `sampleData.ts`; a sample purge also clears a kept animal's sample sire/dam links and reports the count. |
+| `sampleDataNudges.ts` | Pure sample-data nudge evaluation: which species hold real records beside sample animals, the workspace sample-animal count, and a dismissal key that changes when the counts do. |
+| `arbaBreeds.ts` | ARBA breed and variety seed data (53 rabbit, 13 cavy) with the four mutt types, `Broken <base>` offers, and a warn-only Broken-from-solid-parents predicate. |
 | `milestones.ts` | Release milestones and what each must deliver. |
 | `humanAttentionRegister.ts` | The owner's attention register: every row that waits on a person, each anchored to the file that keeps it true, checked by `verify:human-register`. |
 

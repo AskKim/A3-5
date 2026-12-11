@@ -27,11 +27,15 @@ export function purgeSpeciesTestingDataPure(
   removedAnimals: number;
   removedTotalRecords: number;
   removedAnimalIds: Set<string>;
+  /** Sample-parent links cleared on real animals, reported by the sample-data notice. */
+  clearedParentLinks: number;
 } {
   const ts = nowIsoUtc();
   const removedAnimalIds = new Set<string>();
   const removedBreedingIds = new Set<string>();
   let removedTotalRecords = 0;
+  /** Real animals whose sample sire or dam link was cleared, so the wipe leaves no broken record. */
+  let clearedParentLinks = 0;
 
   for (const a of snapshot.animals) {
     if (isSameSpecies(a.species, speciesName) && isSampleTestingId(a.id)) {
@@ -53,10 +57,13 @@ export function purgeSpeciesTestingDataPure(
       return true;
     })
     .map((a) => {
-      if (!isSameSpecies(a.species, speciesName)) return a;
+      // No entanglement: any kept animal that points at a removed sample parent loses that link,
+      // whatever its species, so the purge never leaves a dangling sire or dam behind.
       const clearSire = a.sireId && removedAnimalIds.has(a.sireId);
       const clearDam = a.damId && removedAnimalIds.has(a.damId);
       if (!clearSire && !clearDam) return a;
+      if (clearSire) clearedParentLinks++;
+      if (clearDam) clearedParentLinks++;
       return {
         ...a,
         sireId: clearSire ? '' : a.sireId,
@@ -238,6 +245,7 @@ export function purgeSpeciesTestingDataPure(
     removedAnimals: removedAnimalIds.size,
     removedTotalRecords,
     removedAnimalIds,
+    clearedParentLinks,
   };
 }
 

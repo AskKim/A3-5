@@ -47,6 +47,7 @@ export type ImportExportHubStore = Pick<
   | 'importSqliteBytes'
   | 'inspectSqliteRestoreBytes'
   | 'recordBackupExport'
+  | 'removeAllSampleData'
   | 'restoreArchivedHerdBundle'
   | 'updateSettings'
 >;
@@ -108,5 +109,6 @@ export function buildImportExportHubStoreProps(
     onRestoreArchivedHerdBundle: store.restoreArchivedHerdBundle,
     onDownloadArchivedHerdBundle: store.downloadArchivedHerdBundle,
     onDeleteArchivedHerdBundle: store.deleteArchivedHerdBundle,
+    onRemoveAllSampleData: () => store.removeAllSampleData(),
   };
 }

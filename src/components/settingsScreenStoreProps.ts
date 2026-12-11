@@ -120,6 +120,9 @@ export function buildSettingsScreenProps(
     onRemoveAllSampleData: () => {
       void store.removeAllSampleData();
     },
+    onRemoveSpeciesSampleData: (speciesName: string) => {
+      void store.deleteSpeciesTestingData(speciesName);
+    },
     onLoadSampleData: (speciesNames) => {
       void store.addSampleData(speciesNames);
     },

@@ -1044,6 +1044,8 @@ export function AnimalEditorModal({
             setBreed={setBreed}
             variety={variety}
             setVariety={setVariety}
+            sireVariety={currentSireObj?.variety}
+            damVariety={currentDamObj?.variety}
             cageLocation={cageLocation}
             setCageLocation={setCageLocation}
             crossbreedNote={crossbreedNote}

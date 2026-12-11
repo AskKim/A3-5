@@ -111,19 +111,31 @@ export function SpeciesPulseStrip({
               </button>
               )}
 
-              <div className="px-3 py-1.5 rounded-lg flex items-center justify-between gap-2">
+              {isAppRouteEnabled('tasks') && (
+              <button
+                type="button"
+                onClick={() => onNavigate('tasks')}
+                className="text-left px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
+              >
                 <span className="text-xs text-[var(--workspace-muted)] truncate">Open Chores</span>
                 <span className="font-mono text-xs font-semibold tabular-nums">
                   {openTasksCount}
                 </span>
-              </div>
+              </button>
+              )}
 
-              <div className="px-3 py-1.5 rounded-lg flex items-center justify-between gap-2">
+              {isAppRouteEnabled('shows') && (
+              <button
+                type="button"
+                onClick={() => onNavigate('shows')}
+                className="text-left px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
+              >
                 <span className="text-xs text-[var(--workspace-muted)] truncate">Cages / Shows</span>
                 <span className="font-mono text-xs font-semibold tabular-nums">
                   {cages.length} / {upcomingShows.length}
                 </span>
-              </div>
+              </button>
+              )}
             </section>
 
             {onHideSummaryGrid && (

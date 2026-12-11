@@ -446,8 +446,15 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
       e.preventDefault();
       if (entry.route === ROUTES.herd && store.route === ROUTES.home) {
-        setShowHerdSpeciesPicker(true);
-        triggerShortcutToast(key.toUpperCase(), 'Select Herd');
+        // Keep the picker for 2+ species; a single species opens its herd at once.
+        const speciesProfiles = store.snapshot?.speciesProfiles ?? [];
+        if (speciesProfiles.length === 1) {
+          store.selectSpeciesWorkspace(speciesProfiles[0]!.name, ROUTES.herd);
+          triggerShortcutToast(key.toUpperCase(), entry.label);
+        } else {
+          setShowHerdSpeciesPicker(true);
+          triggerShortcutToast(key.toUpperCase(), 'Select Herd');
+        }
       } else {
         store.setRoute(entry.route);
         triggerShortcutToast(key.toUpperCase(), entry.label);
@@ -581,6 +588,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
   const handlePrimaryNavClick = (target: WorkspaceRoute) => {
     if (target === ROUTES.herd && route === ROUTES.home) {
+      // One species needs no picker: the herd link opens that herd directly.
+      if (snapshot.speciesProfiles.length === 1) {
+        store.selectSpeciesWorkspace(snapshot.speciesProfiles[0]!.name, ROUTES.herd);
+        return;
+      }
       setShowHerdSpeciesPicker(true);
       return;
     }
