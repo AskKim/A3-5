@@ -36,6 +36,47 @@ import {
 import { PedigreeColorPresetId, resolvePedigreePrintTheme } from './pedigreePrintStyles';
 import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
+/** The literal onboarding stores when the owner leaves the workspace name blank. */
+const ONBOARDING_PLACEHOLDER_WORKSPACE_NAME = 'my workspace';
+
+/** A trimmed display name, with the onboarding placeholder treated as unset. */
+function cleanCertificateName(value?: string | null): string {
+  const trimmed = (value ?? '').trim();
+  return trimmed.toLowerCase() === ONBOARDING_PLACEHOLDER_WORKSPACE_NAME ? '' : trimmed;
+}
+
+/**
+ * One display name for a certificate: the workspace name, else the breeder name, else the project
+ * name. `'My Workspace'` is the onboarding placeholder, so it never prints as a real name.
+ */
+export function resolveCertificateWorkspaceName(
+  settings: Pick<WorkspaceSettings, 'workspaceName' | 'breederName'>
+): string {
+  return (
+    cleanCertificateName(settings.workspaceName) ||
+    cleanCertificateName(settings.breederName) ||
+    'The Free Pedigree Project'
+  );
+}
+
+export type CertificateNumberKind = 'registration' | 'grandChampion';
+
+/**
+ * Prints a stored registration or Grand Champion number under the card's existing `Reg # / GC #`
+ * label without repeating the label word: a value that already starts with `Reg`, `Reg.`, `Reg #`,
+ * `Registration`, `ARBA`, `REG-`, `GC` or `GC-` is kept as-is, and a bare number gains one word.
+ * A name such as `REGAN-12` does not start with a label and is left untouched.
+ */
+export function formatCertificateNumber(value: string, kind: CertificateNumberKind): string {
+  const trimmed = (value ?? '').trim();
+  if (!trimmed) return '';
+  const prefixed =
+    kind === 'registration'
+      ? /^(?:reg(?:istration)?|arba)(?![a-z])/i.test(trimmed)
+      : /^gc(?![a-z])/i.test(trimmed);
+  return prefixed ? trimmed : `${kind === 'registration' ? 'Reg' : 'GC'} ${trimmed}`;
+}
+
 interface PetBirthCertificateOptions {
   /** Optional companion family / adopter name printed on the certificate. */
   companionFamilyName?: string;
@@ -240,8 +281,15 @@ export function generateBreedingCertificateHtml(
       : settings.breederLogoDataUrl;
   const safeLogo = showLogo ? sanitizeSafeRasterImageDataUrl(rawLogo) : '';
   const contactLine = (options?.breederContactLine || '').trim();
-  const studOwner = (options?.studOwnerName || sire?.ownerName || settings.breederName || settings.workspaceName || '').trim();
-  const damOwner = (options?.damOwnerName || dam?.ownerName || settings.breederName || settings.workspaceName || '').trim();
+  const workspaceDisplayName = resolveCertificateWorkspaceName(settings);
+  const studOwner =
+    cleanCertificateName(options?.studOwnerName) ||
+    cleanCertificateName(sire?.ownerName) ||
+    workspaceDisplayName;
+  const damOwner =
+    cleanCertificateName(options?.damOwnerName) ||
+    cleanCertificateName(dam?.ownerName) ||
+    workspaceDisplayName;
   const statusDisplay = formatBreedingStatusForSpecies(breeding.status, speciesProfile);
   const currency = normalizeCurrencyCode(settings.currencyCode, 'USD');
   const serviceFeeDisplay =
@@ -267,7 +315,7 @@ export function generateBreedingCertificateHtml(
     <div class="card-name">${escapeSafeHtml(animal?.name || fallbackName || 'Unknown')}</div>
     <div class="card-meta"><strong>Tattoo / ID:</strong> ${escapeSafeHtml(animal?.tattoo || 'Unmarked')}</div>
     <div class="card-meta"><strong>Breed &amp; Variety:</strong> ${escapeSafeHtml([animal?.breed, animal?.variety].filter(Boolean).join(' · ') || '—')}</div>
-    <div class="card-meta"><strong>Reg # / GC #:</strong> ${escapeSafeHtml([animal?.registrationNumber ? `Reg ${animal.registrationNumber}` : '', animal?.grandChampionNumber ? `GC ${animal.grandChampionNumber}` : ''].filter(Boolean).join(' · ') || 'Unregistered')}</div>
+    <div class="card-meta"><strong>Reg # / GC #:</strong> ${escapeSafeHtml([formatCertificateNumber(animal?.registrationNumber || '', 'registration'), formatCertificateNumber(animal?.grandChampionNumber || '', 'grandChampion')].filter(Boolean).join(' · ') || 'Unregistered')}</div>
     <div class="card-meta"><strong>Breeder:</strong> ${escapeSafeHtml(animal?.breederName || '—')}</div>
     <div class="card-meta"><strong>Owner:</strong> ${escapeSafeHtml(ownerLabel || animal?.ownerName || '—')}</div>
   </div>`;
@@ -298,6 +346,7 @@ export function generateBreedingCertificateHtml(
   .cert-clause { font-size: 12px; line-height: 1.5; color: ${theme.inkHex}; margin-bottom: 20px; }
   .sigs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 22px; }
   .sig-block { border-top: 1px solid ${theme.inkHex}; padding-top: 6px; font-size: 11px; color: ${theme.mutedInkHex}; }
+  .cert-record-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9.5px; max-width: 3.4in; text-align: right; word-break: break-all; }
   .footer-meta { margin-top: 16px; border-top: 1px solid ${theme.cellBorderHex}; padding-top: 8px; display: flex; justify-content: space-between; font-size: 10.5px; color: ${theme.mutedInkHex}; flex-wrap: wrap; gap: 8px; }
   @media print {
     body { padding: 0; max-width: none; }
@@ -308,13 +357,13 @@ export function generateBreedingCertificateHtml(
   <div class="frame">
     <div class="header">
       <div class="brand">
-        ${safeLogo ? `<img class="logo" src="${safeLogo}" alt="${escapeSafeHtml(settings.workspaceName || 'Workspace Logo')}" />` : ''}
+        ${safeLogo ? `<img class="logo" src="${safeLogo}" alt="${escapeSafeHtml(workspaceDisplayName)} logo" />` : ''}
         <div>
           <h1 class="title">Official Breeding Certificate</h1>
-          <div class="subtitle">${escapeSafeHtml(settings.workspaceName || 'The Free Pedigree Project')} &middot; ${escapeSafeHtml(speciesProfile.name)} Service Record</div>
+          <div class="subtitle">${escapeSafeHtml(workspaceDisplayName)} &middot; ${escapeSafeHtml(speciesProfile.name)} Service Record</div>
         </div>
       </div>
-      <div class="subtitle">Record ID: ${escapeSafeHtml(breeding.id.slice(0, 12))}</div>
+      <div class="subtitle cert-record-id">Record ID: ${escapeSafeHtml((breeding.id ?? '').trim() || 'Unknown')}</div>
     </div>
 
     <div class="animals-grid">
@@ -399,7 +448,7 @@ export function generateBreedingCertificateHtml(
     </div>
 
     <div class="footer-meta">
-      <div>${contactLine ? escapeSafeHtml(contactLine) : escapeSafeHtml(settings.workspaceName || 'The Free Pedigree Project')}</div>
+      <div>${contactLine ? escapeSafeHtml(contactLine) : escapeSafeHtml(workspaceDisplayName)}</div>
       <div>Issued ${escapeSafeHtml(formatReadableDate(nowIsoUtc().slice(0, 10)))}</div>
     </div>
   </div>

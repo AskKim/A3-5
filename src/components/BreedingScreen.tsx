@@ -168,6 +168,32 @@ export function BreedingScreen(props: BreedingScreenProps) {
     archivedDamSelection,
   } = useBreedingBindings(props);
 
+  // One certificate document for the preview and the `.PDF` download, so the button cannot print a
+  // document the screen is not showing. The workspace name stays empty here: the domain resolver
+  // falls back to the breeder name, then to the project name.
+  const buildCertificateHtml = (preview: {
+    breeding: Parameters<typeof generateBreedingCertificateHtml>[0];
+    customNotes: string;
+  }): string =>
+    generateBreedingCertificateHtml(
+      preview.breeding,
+      herdById.get(preview.breeding.sireId),
+      herdById.get(preview.breeding.damId),
+      speciesProfile,
+      settings ?? {
+        id: 'default',
+        workspaceName: '',
+        breederName: '',
+        preferredUnit: 'lbs_oz',
+        defaultSpecies: speciesProfile.name,
+        pinnedLandingSpecies: '',
+        defaultGenerations: 3,
+        themeMode: 'light',
+        updatedAt: '',
+      },
+      { serviceNotes: preview.customNotes }
+    );
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -362,24 +388,21 @@ export function BreedingScreen(props: BreedingScreenProps) {
         <PrintPreviewModal
           title={`Breeding Certificate — ${breedingCertPreview.breeding.sireName} × ${breedingCertPreview.breeding.damName}`}
           filename={buildBreedingCertificateFileName(breedingCertPreview.breeding)}
-          htmlContent={generateBreedingCertificateHtml(
-            breedingCertPreview.breeding,
-            herdById.get(breedingCertPreview.breeding.sireId),
-            herdById.get(breedingCertPreview.breeding.damId),
-            speciesProfile,
-            settings ?? {
-              id: 'default',
-              workspaceName: 'Registry',
-              breederName: '',
-              preferredUnit: 'lbs_oz',
-              defaultSpecies: speciesProfile.name,
-              pinnedLandingSpecies: '',
-              defaultGenerations: 3,
-              themeMode: 'light',
-              updatedAt: '',
-            },
-            { serviceNotes: breedingCertPreview.customNotes }
-          )}
+          htmlContent={buildCertificateHtml(breedingCertPreview)}
+          onDownloadPdf={async () => {
+            const current = breedingCertPreview;
+            if (!current) return;
+            const { buildAndDownloadCertificatePdf } = await import('../app/pedigreePdfActions');
+            await buildAndDownloadCertificatePdf({
+              htmlContent: buildCertificateHtml(current),
+              pdfFilename: buildBreedingCertificateFileName(current.breeding).replace(
+                /\.html?$/i,
+                '.pdf'
+              ),
+              title: `Breeding Certificate — ${current.breeding.sireName} × ${current.breeding.damName}`,
+              pageOrientation: 'portrait',
+            });
+          }}
           extraToolbarContent={
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-medium text-[var(--workspace-muted)]">
