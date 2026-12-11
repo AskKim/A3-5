@@ -117,11 +117,24 @@ statements in those files are backlog, not listed here.
 | `src/hooks/workspaceStore/useSpeciesDataActions.ts` | 194-195, 486-487, 492, the "no predefined sample dataset" notices | `buildSampleDataForSpecies` builds a bundle for any species name, custom ones included, so the bundle list never comes back empty. |
 | `src/hooks/workspaceStore/useSpeciesDataActions.ts` | 566, the `continue` in `removeAllSampleData` | `collectSampleSpeciesNames` lists only a species that holds testing records, so the purge never comes back empty. |
 | `src/hooks/workspaceStore/useBreeding.ts` | branches only: the Google Calendar queue arms and the personal-message plurals | The queue arm needs the hidden `ics-calendar` module route forced on, which this harness cannot do honestly; the plurals need a message count the UI cannot set. |
-| `src/hooks/workspaceStore/useBackupExports.ts` | 136-141, the >15.5 MB refusal and the second (14 MB) dehydrate pass | It needs a snapshot holding more than 14 MB of non-photo JSON; the guard is cheap, and that fixture would cost the whole run its memory. |
+| `src/hooks/workspaceStore/useBackupExports.ts` | 136-141, the >15.5 MB refusal and the second (14 MB) dehydrate pass | Reached since 2026-12-11 by `backupTransfersResiduals.test.ts`: a 14.6 MB notes fixture takes the re-encode arm and a 16 MB one takes the refusal, so this row is no longer dark. Kept as the record that the arm is honest. |
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 191, the writable-calendar list success arm | No suite reaches the connect flow with a resolved calendar list; every one stops at the token or the failure answer. |
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 288, `if (!link) return` in the app-link copy | `appBaseUrl()` is empty only on a host with no `window`, and the suite renders in jsdom. |
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 369, `if (!currentSnapshot) return 0` | The closure only runs inside `enqueueStoreMutation`, which the store calls after hydration. |
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 388-390, the escalation success notify | The escalation rows assert the returned count instead of the toast. |
+
+### Residual arms in the third store-hooks child
+
+Found by the eight rows of `workorder-coverage-store-hooks-3` (2026-12-11). The 85 statements that
+still sit dark after that child are ordinary backlog, not listed here; these five arms are the ones no
+honest caller can take.
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/hooks/workspaceStore/useAlertDismissals.ts` | 103, the `if (!nextMap) return` after the builder | The caller already returns on an empty group signature (line 94), and the builder returns `null` only for exactly that case, so the guard cannot fire. |
+| `src/hooks/workspaceStore/useAlertDismissals.ts` | 123, the same guard in the memo dismissal | The blank-signature return on line 114 covers the only `null` the builder can return. |
+| `src/hooks/workspaceStore/useShowAndFeedActions.ts` | 263, `if (!batch) return` in the allocation cascade | The record builder reads the same snapshot, and a missing batch makes it return `null` with `onAborted`, so the save and its cascade never run. |
+| `src/hooks/workspaceStore/usePedigreeLookup.ts` | 140, 158, the `else break` in the ancestor-cache trim loop | The loop condition is `cache.size > 256` (the limit), so a Map that enters the body always has a first key and the `break` never runs. |
 
 ### Why these are kept rather than deleted
 
