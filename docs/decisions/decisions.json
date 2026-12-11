@@ -1096,6 +1096,15 @@
           "requiredSubstrings": ["QUIET-PARENT"]
         }
       ]
+    },
+    {
+      "id": "2026-12-11-ear-number-uniqueness-by-sex",
+      "decidedOn": "2026-12-11",
+      "decision": "Each species stores an ear-number uniqueness level (Species, Breed, Variety, Sex, Always Allowed) that defaults to Sex. A collision is never a refused save: the animal editor opens a dialog with Edit, a link to the species settings and Add anyway, and Add anyway saves the animal with `needsFixLater` set until the number is edited.",
+      "why": "Two animals of one species, breed and variety may legitimately share an ear number when they are different sexes, so a species-wide block was too strict. A dialog with Add anyway keeps a tester working when the record is right and the rule is wrong, and the fix-later marker keeps the exception visible instead of silent.",
+      "level": "soft",
+      "status": "active",
+      "where": "src/domain/animalConflicts.ts"
     }
   ]
 }
