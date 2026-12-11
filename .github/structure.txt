@@ -27,7 +27,6 @@ Pedigree/
 │   │   ├── cleanup-failed-branches.yml
 │   │   ├── codeql.yml
 │   │   ├── deploy-pages.yml               <-- Manual dispatch only; never add a push trigger
-│   │   ├── reusable-pages-deploy.yml      <-- Dev Pages deploy (`workflow_call`) called by the Merge Train after a landing
 │   │   ├── export_repo_to_md.yml
 │   │   ├── guardrails.yml
 │   │   ├── land-queue.yml                 <-- Single-writer Merge Train behind `npm run land`; publishes dev Pages after a landing

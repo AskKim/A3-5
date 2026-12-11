@@ -3,16 +3,16 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: Protects the live GitHub Pages publish path from being simplified or switched off.
- *   It also checks that the dev publish step is only ever the Merge Train calling the deploy job
- *   after a landing, never a push trigger.
+ *   It also checks that the dev publish is exactly one path: the Merge Train dispatching the Pages
+ *   workflow after a landing, never a push trigger and never a second publish job.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Pages publication guardrail.
  *
- * The dev repo publishes itself: `deploy-pages.yml` also carries `workflow_call`, and
- * `.github/workflows/land-queue.yml` calls `.github/workflows/reusable-pages-deploy.yml` after a landing
- * (`publish` job, `needs: drain-queue`, `if: landed != '0'`). That is one caller with one
- * condition. A `push` trigger, a second caller, or an npm toolchain in either Pages file fails here.
+ * The dev repo publishes itself: `merge-train.ts` dispatches `deploy-pages.yml` on the new `main` tip
+ * after a landing, and that dispatch acts because `deploy-pages.yml` carries `workflow_call`. That is
+ * one caller with one condition. A `push` trigger, a called copy of the deploy steps, a second caller,
+ * or an npm toolchain in the Pages file fails here.
  *
  * In the home repository (`AskKim/Pedigree`) this code is what serves the live site: a push to
  * `release` publishes GitHub Pages from that branch, and `deploy-pages.yml` builds the artifact it
@@ -48,15 +48,15 @@ const REQUIRED_WORKFLOW_TEXT: ReadonlyArray<readonly [string, string]> = [
  */
 const REQUIRED_WORKFLOW_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
   [/^ {2}workflow_dispatch:/m, 'the manual dispatch trigger (publishing is a deliberate press)'],
-  [/^ {2}workflow_call:/m, 'the workflow_call trigger the dev publish step calls'],
+  [/^ {2}workflow_call:/m, 'the workflow_call trigger the dev publish dispatches'],
 ];
 
-/** The files that make up the only allowed automatic publish: the train, and one caller after a landing. */
+/** The files that make up the only allowed automatic publish: the train, and the one dispatch. */
 const TRAIN_PATH = '.github/workflows/land-queue.yml';
-const DEV_PUBLISH_PATH = '.github/workflows/reusable-pages-deploy.yml';
-/** GitHub reads `uses: ./…` under `.github/workflows/`, so the path is part of the rule. */
-const DEV_PUBLISH_CALL = 'uses: ./.github/workflows/reusable-pages-deploy.yml';
-const DEV_PUBLISH_CONDITION = "needs.drain-queue.outputs.landed != '0'";
+const TRAIN_SCRIPT_PATH = 'scripts/merge-train.ts';
+const DEV_PUBLISH_DISPATCH = 'deploy-pages.yml';
+/** A called copy of the deploy steps is the second publish path this repo dropped on 2026-12-11. */
+const DROPPED_DEV_COPY_PATH = '.github/workflows/reusable-pages-deploy.yml';
 
 /** Replacing Bun with another toolchain is the documented way this breaks Pages. */
 const FORBIDDEN_WORKFLOW_TEXT: ReadonlyArray<readonly [RegExp, string]> = [
@@ -112,51 +112,39 @@ if (!fs.existsSync(workflowFile)) {
   if (invoked.size === 0) problems.push(`${WORKFLOW_PATH} runs no package script through Bun`);
 }
 
-const devPublishFile = path.join(process.cwd(), DEV_PUBLISH_PATH);
+if (fs.existsSync(path.join(process.cwd(), DROPPED_DEV_COPY_PATH))) {
+  problems.push(
+    `${DROPPED_DEV_COPY_PATH} is back: it is a second dev publish path, and one dispatch from ${TRAIN_SCRIPT_PATH} is the only one`
+  );
+}
+
 const trainFile = path.join(process.cwd(), TRAIN_PATH);
-if (!fs.existsSync(devPublishFile)) {
-  problems.push(`missing ${DEV_PUBLISH_PATH} - it is the dev Pages deploy the Merge Train calls`);
+if (!fs.existsSync(trainFile)) {
+  problems.push(`missing ${TRAIN_PATH} - it runs the Merge Train that publishes the dev site`);
 } else {
-  const liveCode = fs.readFileSync(workflowFile, 'utf8');
-  const devPublish = fs.readFileSync(devPublishFile, 'utf8');
-  // The dev copy is the live job list: a step, an action or a gate added to one must reach the other.
-  for (const [needle, description] of REQUIRED_WORKFLOW_TEXT) {
-    if (!devPublish.includes(needle)) problems.push(`${DEV_PUBLISH_PATH} lost ${description} (\`${needle}\`)`);
-  }
-  for (const [pattern, description] of FORBIDDEN_WORKFLOW_TEXT) {
-    if (pattern.test(codeLines(devPublish))) problems.push(`${DEV_PUBLISH_PATH} gained ${description}`);
-  }
-  // The dev copy drops the optional ownership secrets (the caller's secrets are not inherited), and
-  // nothing else may differ: a build step added to one file and not the other is a drifted publish.
-  const steps = (text: string): string[] =>
-    text
-      .split(/\r?\n/)
-      .filter((line) => !line.trim().startsWith('#'))
-      .map((line) => line.trim())
-      .filter((line) => line.startsWith('- name:') || line.startsWith('run:') || line.startsWith('uses:'))
-      .filter((line) => !/^_SITE_VERIFICATION|^INDEXNOW_KEY/.test(line));
-  const liveSteps = steps(liveCode);
-  const devSteps = steps(devPublish).filter((line) => line !== 'workflow_call:');
-  if (liveSteps.join('\n') !== devSteps.join('\n')) {
-    const missing = liveSteps.filter((line) => !devSteps.includes(line));
-    const extra = devSteps.filter((line) => !liveSteps.includes(line));
+  const train = codeLines(fs.readFileSync(trainFile, 'utf8'));
+  // A `publish` job that calls the deploy steps is the second path: the dispatch would run too.
+  if (/(?:deploy-pages|pages-deploy)/.test(train)) {
     problems.push(
-      `${DEV_PUBLISH_PATH} no longer matches ${WORKFLOW_PATH}: missing ${JSON.stringify(missing)}, unexpected ${JSON.stringify(extra)}`
+      `${TRAIN_PATH} calls a Pages workflow itself; the dev publish is the one dispatch from ${TRAIN_SCRIPT_PATH}`
     );
   }
 }
-if (!fs.existsSync(trainFile)) {
-  problems.push(`missing ${TRAIN_PATH} - it holds the one place a landing publishes Pages`);
+
+const trainScriptFile = path.join(process.cwd(), TRAIN_SCRIPT_PATH);
+if (!fs.existsSync(trainScriptFile)) {
+  problems.push(`missing ${TRAIN_SCRIPT_PATH} - it holds the one place a landing publishes Pages`);
 } else {
-  const train = fs.readFileSync(trainFile, 'utf8');
-  const calls = train.split(/\r?\n/).filter((line) => line.trim() === DEV_PUBLISH_CALL).length;
-  if (calls !== 1) {
-    problems.push(`${TRAIN_PATH} has ${calls} call(s) to ${DEV_PUBLISH_PATH}; the dev publish is exactly one job`);
-  }
-  if (!train.includes(DEV_PUBLISH_CONDITION)) {
+  const script = codeLines(fs.readFileSync(trainScriptFile, 'utf8'));
+  const dispatches = script.split(/\r?\n/).filter((line) => line.includes(`workflows/${DEV_PUBLISH_DISPATCH}/dispatches`)).length;
+  if (dispatches !== 1) {
     problems.push(
-      `${TRAIN_PATH} no longer gates the dev publish on \`${DEV_PUBLISH_CONDITION}\`, so it could publish without a landing`
+      `${TRAIN_SCRIPT_PATH} has ${dispatches} dispatch(es) of ${DEV_PUBLISH_DISPATCH}; the dev publish is exactly one path`
     );
+  }
+  // Without this call the dispatch would be dead code: the landing would never publish.
+  if (!/await publishPages\(/.test(script)) {
+    problems.push(`${TRAIN_SCRIPT_PATH} no longer calls publishPages after a landing, so nothing publishes the dev site`);
   }
 }
 
@@ -169,5 +157,5 @@ if (problems.length > 0) {
 }
 
 console.log(
-  '[verify:pages-publication] Pages workflow keeps Bun, its Pages actions and the manual publish press; the only automatic publish is the Merge Train calling the dev deploy after a landing.'
+  '[verify:pages-publication] Pages workflow keeps Bun, its Pages actions and the manual publish press; the only automatic publish is the one dispatch from the Merge Train after a landing.'
 );
