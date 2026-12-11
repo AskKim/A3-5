@@ -68,8 +68,6 @@ async function mountWorkspace(): Promise<MountedWorkspace> {
     onRequestWithdrawalFocus: vi.fn(),
     importExportInitialSection: 'all',
     onConsumeImportExportSection: vi.fn(),
-    returnRouteFromPrompts: 'admin',
-    setReturnRouteFromPrompts: vi.fn(),
     openHelpDocs: vi.fn(),
   };
   return { store: view.result.current, snapshot, activeSpeciesData, context, unmount: view.unmount };

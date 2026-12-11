@@ -57,6 +57,7 @@ import {
   PedigreeSlot,
 } from './pedigreeCalculator';
 import { hexToPdfRgb, resolvePedigreePrintTheme } from './pedigreePrintStyles';
+import { buildShowHonorParts, formatGrandChampionNumber } from './grandChampionLabel';
 import { computeAnimalShowSummary } from './showResults';
 import type {
   BlankPedigreeTemplateOptions,
@@ -172,14 +173,21 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
     );
   }
   if (subject.registrationNumber) subjectFields.push(`Reg #: ${subject.registrationNumber}`);
-  if (subject.grandChampionNumber) subjectFields.push(`GC #: ${subject.grandChampionNumber}`);
   const subjShow = computeAnimalShowSummary(
     subject,
     printOptions?.shows ?? [],
     printOptions?.careLogs ?? []
   );
-  if (subjShow.effectiveLegs > 0 || subjShow.showsEntered > 0) {
-    subjectFields.push(`Legs / GC: ${subjShow.gcProgress.shortLabel}`);
+  const subjectHonors = buildShowHonorParts({
+    grandChampionNumber: subject.grandChampionNumber,
+    shortLabel: subjShow.gcProgress.shortLabel,
+  });
+  if (subjectHonors.gcField) subjectFields.push(subjectHonors.gcField);
+  if (
+    (subjShow.effectiveLegs > 0 || subjShow.showsEntered > 0 || subjectHonors.grandChampionNumber) &&
+    subjectHonors.legsField
+  ) {
+    subjectFields.push(subjectHonors.legsField);
   }
   if (subjShow.awardsSummaryText) {
     subjectFields.push(`Show Wins: ${subjShow.awardsSummaryText}`);
@@ -639,6 +647,77 @@ function renderPedigreePageHeader(
   return { cursorY, innerLeft, innerWidth, frameInset };
 }
 
+export interface PedigreeCellLine {
+  text: string;
+  font: 'F1' | 'F2' | 'F3';
+  size: number;
+  rgb: [number, number, number];
+}
+
+export interface PedigreeCellBlock {
+  lines: PedigreeCellLine[];
+  lineStep: number;
+  totalBlockH: number;
+  startY: number;
+  /** The baseline of the last line: the lowest ink in the cell, so it must stay above the border. */
+  lastBaselineY: number;
+}
+
+/** A name gets a second line only in a cell tall enough for three lines. */
+export function pedigreeCellNameLineLimit(cellH: number, lineStep: number): 1 | 2 {
+  return cellH >= 38 && cellH >= 3 * lineStep ? 2 : 1;
+}
+
+/**
+ * Fills one ancestor cell from priority-ordered line groups, highest priority first. The cell keeps
+ * as many whole groups as its height allows and drops the rest from the bottom of the list, so the
+ * lowest-priority fact is the first casualty. The name group may be clipped to one line in a cell too
+ * short to hold it whole.
+ */
+export function fitPedigreeCellLines(
+  groups: ReadonlyArray<ReadonlyArray<PedigreeCellLine>>,
+  cellH: number,
+  lineStep: number
+): PedigreeCellLine[] {
+  const maxFitLines = Math.max(1, Math.floor((cellH - 2) / lineStep));
+  const visible: PedigreeCellLine[] = [];
+  for (const group of groups) {
+    const remaining = maxFitLines - visible.length;
+    if (remaining <= 0) break;
+    if (group.length <= remaining) {
+      visible.push(...group);
+      continue;
+    }
+    if (visible.length === 0) visible.push(...group.slice(0, remaining));
+    break;
+  }
+  return visible;
+}
+
+/**
+ * Places a filled cell block so its last line stays inside the cell: the first line is centred when
+ * the block fits, and clamped upward so `startY + totalBlockH` never passes `cy + cellH - 1`.
+ */
+export function layoutPedigreeCellBlock(
+  groups: ReadonlyArray<ReadonlyArray<PedigreeCellLine>>,
+  cellH: number,
+  nameSize: number,
+  lineStep: number,
+  cy = 0
+): PedigreeCellBlock {
+  const lines = fitPedigreeCellLines(groups, cellH, lineStep);
+  const totalBlockH = lines.length * lineStep;
+  const desiredStart =
+    cellH < 9
+      ? cy + Math.min(cellH - 1.2, cellH / 2 + nameSize * 0.35)
+      : cy + Math.max(nameSize + 0.8, (cellH - totalBlockH) / 2 + nameSize * 0.8);
+  // Glyphs sit above their baseline, so the last line's baseline is the lowest ink. Clamp that line
+  // to `cy + cellH - 1`: a wrapped name plus meta lines used to run past the bottom border here.
+  const lastBaselineY = Math.min(desiredStart + (lines.length - 1) * lineStep, cy + cellH - 1);
+  const startY = Math.max(cy, lastBaselineY - (lines.length - 1) * lineStep);
+  return { lines, lineStep, totalBlockH, startY, lastBaselineY };
+}
+
 function renderPedigreeAncestorTable(
   draw: PedigreePageOps,
   ctx: PedigreeRenderContext,
@@ -749,12 +828,9 @@ function renderPedigreeAncestorTable(
         cellH < 9 ? 1.4 : 2.0
       );
 
-      const linesToRender: Array<{ text: string; font: 'F1' | 'F2' | 'F3'; size: number; rgb: [number, number, number] }> = [];
+      const nameLineLimit = pedigreeCellNameLineLimit(cellH, lineStep);
       const inlineTattoo = cellH < 13 && animal.tattoo ? `${animal.name} (${animal.tattoo})` : animal.name;
-      const nameWrapped = wrapPdfLines(inlineTattoo, innerCellW, nameSize, cellH >= 38 ? 2 : 1, true);
-      for (const nl of nameWrapped) {
-        linesToRender.push({ text: nl, font: 'F2', size: nameSize, rgb: inkRgb });
-      }
+      const nameWrapped = wrapPdfLines(inlineTattoo, innerCellW, nameSize, nameLineLimit, true);
 
       const metaParts = [
         animal.tattoo ? `ID: ${animal.tattoo}` : '',
@@ -763,21 +839,6 @@ function renderPedigreeAncestorTable(
           ? formatPedigreeWeight(animal.weightGrams, effectiveWeightUnit, arbaLbsOzDotNotation)
           : '',
       ].filter(Boolean);
-      if (metaParts.length > 0 && cellH >= 14.5) {
-        const metaWrapped = wrapPdfLines(metaParts.join(' | '), innerCellW, metaSize, 1);
-        for (const ml of metaWrapped) {
-          linesToRender.push({ text: ml, font: 'F3', size: metaSize, rgb: [0.2, 0.2, 0.2] });
-        }
-      }
-
-      if (!compactMode && animal.birthDateIso && cellH >= 28) {
-        linesToRender.push({
-          text: `DOB: ${formatReadableDate(animal.birthDateIso)}`,
-          font: 'F3',
-          size: metaSize,
-          rgb: [0.24, 0.24, 0.24],
-        });
-      }
 
       const ancShowSummary =
         (printOptions?.shows?.length || 0) > 0 || (printOptions?.careLogs?.length || 0) > 0
@@ -786,7 +847,9 @@ function renderPedigreeAncestorTable(
       const ancLegs = ancShowSummary ? ancShowSummary.effectiveLegs : animal.legsCount;
       const regParts = [
         animal.registrationNumber ? `Reg: ${animal.registrationNumber}` : '',
-        animal.grandChampionNumber ? `GC: ${animal.grandChampionNumber}` : '',
+        animal.grandChampionNumber
+          ? `GC: ${formatGrandChampionNumber(animal.grandChampionNumber)}`
+          : '',
         ancLegs > 0 ? `Legs: ${ancLegs}` : '',
         ancShowSummary?.awardsSummaryText ? ancShowSummary.awardsSummaryText : '',
       ].filter(Boolean);
@@ -795,47 +858,76 @@ function renderPedigreeAncestorTable(
         ancWool && (ancWool.harvestCount > 0 || ancWool.highestIagarbScore)
           ? formatWoolWeightSummary(ancWool, { compact: true })
           : '';
-      if (!compactMode && ancWoolText && cellH >= 40) {
-        const woolWrapped = wrapPdfLines(ancWoolText, innerCellW, metaSize, 1);
-        for (const wl of woolWrapped) {
-          linesToRender.push({ text: wl, font: 'F3', size: metaSize, rgb: primaryRgb });
-        }
-      }
-      if (!compactMode && regParts.length > 0 && cellH >= 36) {
-        const regWrapped = wrapPdfLines(regParts.join(' | '), innerCellW, metaSize, 1);
-        for (const rl of regWrapped) {
-          linesToRender.push({ text: rl, font: 'F3', size: metaSize, rgb: [0.24, 0.24, 0.24] });
-        }
-      }
-
       const geno = showGenotypes ? animal.genotypeRaw || formatGenotypeArray(animal.genotype) : '';
-      if (showGenotypes && !compactMode && geno && cellH >= 44) {
-        const genoWrapped = wrapPdfLines(geno, innerCellW, metaSize, 1);
-        for (const gl of genoWrapped) {
-          linesToRender.push({ text: gl, font: 'F3', size: metaSize, rgb: primaryRgb });
-        }
-      }
-
       const carrierText = formatCompactCarrierDisclosure(animal, {
         herdById,
         includeCleared: true,
         ultraCompact: compactMode,
         maxItemsPerGroup: compactMode ? 1 : 3,
       });
-      if (carrierText && cellH >= 22) {
-        const carrierWrapped = wrapPdfLines(carrierText, innerCellW, metaSize, 1);
-        for (const cl of carrierWrapped) {
-          linesToRender.push({ text: cl, font: 'F1', size: metaSize, rgb: accentRgb });
-        }
-      }
-
-      const maxFitLines = Math.max(1, Math.floor((cellH - 2) / lineStep));
-      const visibleLines = linesToRender.slice(0, maxFitLines);
-      const totalBlockH = visibleLines.length * lineStep;
-      const startY =
-        cellH < 9
-          ? cy + Math.min(cellH - 1.2, cellH / 2 + nameSize * 0.35)
-          : cy + Math.max(nameSize + 0.8, (cellH - totalBlockH) / 2 + nameSize * 0.8);
+      // Priority order matches the `.HTM` sheet: name, ID/variety/weight, DOB, Reg/GC/Legs, wool,
+      // genotype, carrier. A cell that cannot hold every fact now drops the lowest-priority tail
+      // instead of dropping Reg # and Legs first, which is what the old cell-height gates did.
+      const lineGroups: PedigreeCellLine[][] = [
+        nameWrapped.map((text) => ({ text, font: 'F2', size: nameSize, rgb: inkRgb })),
+        metaParts.length > 0
+          ? wrapPdfLines(metaParts.join(' | '), innerCellW, metaSize, 1).map((text) => ({
+              text,
+              font: 'F3',
+              size: metaSize,
+              rgb: [0.2, 0.2, 0.2],
+            }))
+          : [],
+        !compactMode && animal.birthDateIso
+          ? [
+              {
+                text: `DOB: ${formatReadableDate(animal.birthDateIso)}`,
+                font: 'F3',
+                size: metaSize,
+                rgb: [0.24, 0.24, 0.24],
+              },
+            ]
+          : [],
+        !compactMode && regParts.length > 0
+          ? wrapPdfLines(regParts.join(' | '), innerCellW, metaSize, 1).map((text) => ({
+              text,
+              font: 'F3',
+              size: metaSize,
+              rgb: [0.24, 0.24, 0.24],
+            }))
+          : [],
+        !compactMode && ancWoolText
+          ? wrapPdfLines(ancWoolText, innerCellW, metaSize, 1).map((text) => ({
+              text,
+              font: 'F3',
+              size: metaSize,
+              rgb: primaryRgb,
+            }))
+          : [],
+        showGenotypes && !compactMode && geno
+          ? wrapPdfLines(geno, innerCellW, metaSize, 1).map((text) => ({
+              text,
+              font: 'F3',
+              size: metaSize,
+              rgb: primaryRgb,
+            }))
+          : [],
+        carrierText
+          ? wrapPdfLines(carrierText, innerCellW, metaSize, 1).map((text) => ({
+              text,
+              font: 'F1',
+              size: metaSize,
+              rgb: accentRgb,
+            }))
+          : [],
+      ];
+      const { lines: visibleLines, startY } = layoutPedigreeCellBlock(
+        lineGroups,
+        cellH,
+        nameSize,
+        lineStep,
+        cy
+      );
 
       visibleLines.forEach((item, lIdx) => {
         drawText(innerLeft + c * colW + padX + 1.5, startY + lIdx * lineStep, item.text, item.font, item.size, item.rgb);
