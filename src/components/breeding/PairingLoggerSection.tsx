@@ -97,7 +97,13 @@ export type PairingLoggerSectionProps = Pick<
   | 'tasks'
   | 'usingQuickDam'
   | 'usingQuickSire'
->;
+> & {
+  /**
+   * Whether the genetics card renders beside the logger. `false` lets the logger take the whole
+   * twelve-column row instead of leaving the right half of a desktop window empty.
+   */
+  readonly geneticsPanelOn: boolean;
+};
 
 /**
  * Input class for a quick-typed parent: neutral until the user types, terracotta (the validation
@@ -145,7 +151,7 @@ function buildChorePreviewHint(args: {
 }
 
 export function PairingLoggerSection(props: PairingLoggerSectionProps) {
-  const { archivedCount, archivedDamSelection, archivedSireSelection, autoCascade, baseId, bredDateIso, breedingSubmitLock, canSubmitBreeding, damId, females, handleLogSubmit, includeArchivedParents, loggerSectionRef, males, notes, previewTasks, quickDamName, quickSireName, resolvedCurrency, resolvedSchedule, serviceFeeDirection, serviceFeeInput, setAutoCascade, setBredDateIso, setDamId, setIncludeArchivedParents, setNotes, setQuickAddDam, setQuickAddSire, setQuickDamName, setQuickSireName, setServiceFeeDirection, setServiceFeeInput, setSireId, setStatus, sireId, speciesProfile, status, tasks, usingQuickDam, usingQuickSire } = props;
+  const { archivedCount, archivedDamSelection, archivedSireSelection, autoCascade, baseId, bredDateIso, breedingSubmitLock, canSubmitBreeding, damId, females, geneticsPanelOn, handleLogSubmit, includeArchivedParents, loggerSectionRef, males, notes, previewTasks, quickDamName, quickSireName, resolvedCurrency, resolvedSchedule, serviceFeeDirection, serviceFeeInput, setAutoCascade, setBredDateIso, setDamId, setIncludeArchivedParents, setNotes, setQuickAddDam, setQuickAddSire, setQuickDamName, setQuickSireName, setServiceFeeDirection, setServiceFeeInput, setSireId, setStatus, sireId, speciesProfile, status, tasks, usingQuickDam, usingQuickSire } = props;
   // A browser sandbox override must re-word the subtitle and re-gate the fee block live; one
   // subscription here covers both checks below, the same way `ModuleOwned` does it.
   useSyncExternalStore(
@@ -171,7 +177,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
       {/* Left 6 Columns: Cage-Side Pairing Logger & Master Task List Preview */}
       <section
         ref={loggerSectionRef}
-        className="lg:col-span-6 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-5"
+        className={`${geneticsPanelOn ? 'lg:col-span-6' : 'lg:col-span-12'} bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-5`}
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>

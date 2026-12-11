@@ -84,6 +84,10 @@ Treat every live surface as shared production, in any repo, branch or dev copy:
   was removed on 2026-12-11 because it published the site a second time per landing. The live repo
   keeps the manual press: nothing there starts the publish without an owner. `verify:pages-publication`
   fails on a second publish path, on a missing dispatch, and on a `push` trigger.
+- **The live repo still carries an older automatic publish path.** Its `release` copy of
+  `deploy-pages.yml` runs on `push` to `main` and `release`, so a push there can still publish without
+  a press. That is Kim's decision to fix (found 2026-12-11), it is outside this tree, and no agent may
+  touch it — reading it is the only allowed action.
 - **An explicit request is required.** Change any of the above only when the current request names it
   ("update release", "change the Pages source", "edit deploy-pages.yml"). Working in a dev copy is
   never permission to clean up the live path, and a failing live-side check is reported, not fixed
