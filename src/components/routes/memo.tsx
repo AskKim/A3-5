@@ -15,11 +15,11 @@ import type { RouteRenderContext, RouteView } from './types';
 
 const SpeciesMemoScreen = lazyNamedRoute<
   ComponentProps<typeof import('../SpeciesMemoScreen')['SpeciesMemoScreen']>
->(() => import('../SpeciesMemoScreen'), 'SpeciesMemoScreen', 'Species Memo');
+>(() => import('../SpeciesMemoScreen'), 'SpeciesMemoScreen', 'Memo Pad');
 
 export const memoRoute = {
   id: 'memo',
-  label: 'Species Memo',
+  label: 'Memo Pad',
   render: ({ store, activeSpeciesData, navigate }: RouteRenderContext) => (
     <SpeciesMemoScreen
       speciesProfile={activeSpeciesData.speciesProfile}
