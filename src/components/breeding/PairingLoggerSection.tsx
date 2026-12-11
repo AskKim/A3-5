@@ -125,7 +125,9 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
         </div>
 
         <form onSubmit={handleLogSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+          {/* One column: the logger lives in a six-of-twelve card, and two pickers side by side
+              there cut long registered names off at the card edge. */}
+          <div className="grid grid-cols-1 gap-4 items-start">
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2">
                 <label
@@ -261,7 +263,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4">
             <div>
               <label
                 htmlFor={`${baseId}-bred-date`}
@@ -299,7 +301,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4">
             <div>
               <label
                 htmlFor={`${baseId}-fee-direction`}

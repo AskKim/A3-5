@@ -96,6 +96,26 @@ describe('SampleDataNotice per-species removal', () => {
     expect(removeAll).not.toHaveBeenCalled();
   });
 
+  it('brings the confirmation into view when a species row opens it', () => {
+    const scrollIntoView = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      render(
+        <SampleDataNotice
+          snapshot={snapshot}
+          variant="settings"
+          onRemoveAllSampleData={vi.fn()}
+          onRemoveSpeciesSampleData={vi.fn()}
+        />
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Remove Rabbit sample data' }));
+      expect(scrollIntoView).toHaveBeenCalled();
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
   it('offers the per-species buttons in the home variant too', () => {
     render(
       <SampleDataNotice

@@ -18,7 +18,7 @@
  */
 
 import { Database, Sparkles, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { countSpeciesTestingRecords, type WorkspaceSnapshot } from '../domain/models';
 import { evaluateSetupState } from '../domain/onboarding';
 
@@ -41,6 +41,11 @@ export function SampleDataNotice({
 }: SampleDataNoticeProps) {
   /** `'all'`, one species name, or `null` when no confirmation is open. */
   const [confirming, setConfirming] = useState<'all' | string | null>(null);
+  /** The confirmation panel can sit below a long per-species list; bring it into view when it opens. */
+  const confirmRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (confirming !== null) confirmRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [confirming]);
   const [busy, setBusy] = useState(false);
   const setup = useMemo(() => evaluateSetupState(snapshot), [snapshot]);
 
@@ -147,7 +152,12 @@ export function SampleDataNotice({
         )}
 
         {confirming !== null && (
-          <div className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-surface)] p-3 space-y-2">
+          <div
+            ref={confirmRef}
+            role="group"
+            aria-label="Confirm sample-data removal"
+            className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-surface)] p-3 space-y-2 scroll-mt-4"
+          >
             <p className="text-xs text-[var(--workspace-ink)]">
               {confirming === 'all'
                 ? `Remove ${setup.sampleRecordCount.toLocaleString()} sample records (${setup.sampleAnimalCount.toLocaleString()} sample animals) across ${speciesCount} species? Only sample data is removed — your own and imported records are not touched.`
