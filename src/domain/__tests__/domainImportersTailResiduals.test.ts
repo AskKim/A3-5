@@ -10,6 +10,11 @@
  * back, not fail. The confidence figure a scan reports is clamped, and a non-finite one falls back to
  * the 75 the review queue trusts. `buildPlatformImportPreviewFromOcrDrafts` then has to turn those
  * drafts into a real preview, including a species the workspace has never seen.
+ *
+ * The 2D leg runs on a three-column chart fixture built here in the test: one banner line above the
+ * tree, then three columns of ancestor boxes whose x positions are the pedigree generations. It is
+ * the shape a scanned printed chart produces, and it is what the word-box reader exists for — a plain
+ * line reading of the same page only finds the banner.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -72,6 +77,79 @@ describe('parsePedigreeOcrResult fallback ladder', () => {
     expect(subjectConfidence(250)).toBe(100);
     expect(subjectConfidence(Number.NaN)).toBe(75);
     expect(subjectConfidence(63.7)).toBe(64);
+  });
+});
+
+describe('parsePedigreeOcrResult 2D word-box chart', () => {
+  /** One OCR word box: `width` wide, 30 high, at (x, y). */
+  const box = (text: string, x: number, y: number) => ({
+    text,
+    x0: x,
+    y0: y,
+    x1: x + 260,
+    y1: y + 30,
+  });
+
+  /** A banner line, then three columns of ancestor boxes — generations one, two and three. */
+  const chartBoxes = () => [
+    box('Name: Bella', 60, 60),
+    box('Sire: Cedar', 100, 200),
+    box('Dam: Willow', 100, 600),
+    box('Oak', 400, 200),
+    box('Fern', 400, 340),
+    box('Ash', 400, 480),
+    box('Pine', 400, 620),
+    box('Birch', 700, 200),
+    box('Hazel', 700, 300),
+    box('Rowan', 700, 400),
+    box('Maple', 700, 500),
+    box('Ivy', 700, 600),
+    box('Juniper', 700, 700),
+  ];
+
+  const chartOptions = { words: chartBoxes(), imageWidth: 1000, imageHeight: 800 };
+
+  it('reads a three-column chart from the boxes, not from the one line of text', () => {
+    const fromLineOnly = scan('Name: Bella');
+    const fromChart = scan('Name: Bella', chartOptions);
+
+    expect(fromLineOnly.layoutMode).toBe('line_heuristic');
+    expect(fromLineOnly.populatedSlotCount).toBe(1);
+
+    expect(fromChart.layoutMode).toBe('bounding_box_tree');
+    expect(fromChart.populatedSlotCount).toBeGreaterThan(fromLineOnly.populatedSlotCount);
+    expect(fromChart.populatedSlotCount).toBe(9);
+  });
+
+  it('puts the banner animal in the subject slot and never in an ancestor slot', () => {
+    const result = scan('Name: Bella', chartOptions);
+    const included = result.slots.filter((slot) => slot.included);
+
+    expect(included[0].slotKey).toBe('subject');
+    expect(included[0].name).toBe('Bella');
+    expect(included.filter((slot) => slot.slotKey !== 'subject' && slot.name === 'Bella')).toEqual(
+      []
+    );
+    // Column one is the parents' generation, so its lower box is the dam.
+    expect(included.find((slot) => slot.slotKey === 'dam')?.name).toBe('Willow');
+  });
+
+  it('leaves a single-column list of boxes to the line heuristic', () => {
+    const oneColumn = scan('Name: Bella', {
+      words: [
+        box('Name: Bella', 60, 60),
+        box('Sire: Cedar', 60, 200),
+        box('Dam: Willow', 60, 330),
+        box('Pgs: Oak', 60, 460),
+        box('Pgd: Fern', 60, 590),
+      ],
+      imageWidth: 1000,
+      imageHeight: 800,
+    });
+
+    // The boxes carry no column spread, so the tree reader declines and the line text decides.
+    expect(oneColumn.layoutMode).toBe('line_heuristic');
+    expect(oneColumn.slots.find((slot) => slot.slotKey === 'subject')?.name).toBe('Bella');
   });
 });
 

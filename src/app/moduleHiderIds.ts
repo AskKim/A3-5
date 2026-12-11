@@ -368,6 +368,38 @@ export const MODULE_OWNERS: Readonly<Partial<Record<AppModuleId, AppModuleId>>> 
 });
 
 /**
+ * The hidden ids plus every module that follows one of them.
+ *
+ * Runtime gating, route stubbing, prerender, the sitemap and payload pruning all read
+ * `MODULE_OWNERS` through `isRouteVisibleWithHidden`, so a hidden owner already takes its children
+ * out of the app and the build. The changelog gate read `HIDDEN_MODULE_IDS` alone, which let a
+ * release note keep advertising the Prompts Directory after `admin` was switched off. This is that
+ * one rule as a list, in `MODULE_STATUS` order (framework modules first, then content), with no
+ * duplicates and no id that has no owner of its own — `hide-module` is permanent infrastructure and
+ * never joins an expansion.
+ *
+ * Pure and dependency-free, like the rest of this leaf: `vite.config.ts` and the Node gates import
+ * it directly.
+ *
+ * @param hiddenIds Module ids whose status word is `hidden`
+ * @returns Those ids plus every id whose `MODULE_OWNERS` entry is in the result
+ */
+export function hiddenModuleIdsWithOwners(hiddenIds: readonly string[]): readonly AppModuleId[] {
+  const hidden = new Set<string>(hiddenIds);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const [child, owner] of Object.entries(MODULE_OWNERS) as [AppModuleId, AppModuleId][]) {
+      if (!hidden.has(child) && hidden.has(owner)) {
+        hidden.add(child);
+        grew = true;
+      }
+    }
+  }
+  return Object.freeze((Object.keys(MODULE_STATUS) as AppModuleId[]).filter((id) => hidden.has(id)));
+}
+
+/**
  * True for the Admin room and every screen that follows it.
  *
  * Admin ownership is declared once, in `MODULE_OWNERS`, so a screen added under Admin is

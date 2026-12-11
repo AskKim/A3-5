@@ -221,6 +221,13 @@ describe('BreedingScreen pairing logger', () => {
   it('keeps the notes when the importer refuses to save the pairing', async () => {
     const onLogBreeding = vi.fn(async (_params: LogParams) => false);
     renderScreen({ onLogBreeding });
+    // A blank pair is the first-run state (d45c1f48): nothing is logged until both parents are chosen.
+    fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
+      target: { value: sire.id },
+    });
+    fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
+      target: { value: dam.id },
+    });
     fireEvent.change(screen.getByLabelText('Cage-side breeding notes'), {
       target: { value: 'Retry me' },
     });
@@ -269,8 +276,16 @@ describe('BreedingScreen pairing logger', () => {
     const onLogBreeding = vi.fn(async (_params: LogParams): Promise<boolean> => true);
     renderScreen({ onLogBreeding });
     const submit = screen.getByRole('button', { name: `Log ${profile.name} Breeding` });
-    expect((submit as HTMLButtonElement).disabled).toBe(false);
+    // Neither parent is pre-picked: the select sits on its blank placeholder and the submit is shut.
+    const initialSireSelect = screen.getByLabelText(`Sire (${profile.maleLabel})`) as HTMLSelectElement;
+    expect(initialSireSelect.value).toBe('');
+    expect(initialSireSelect.options[0].textContent?.trim()).toBe(`Select a ${profile.maleLabel}…`);
+    expect((submit as HTMLButtonElement).disabled).toBe(true);
 
+    // The dam comes from the herd picker; the sire is the quick-typed one this case is about.
+    fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
+      target: { value: dam.id },
+    });
     fireEvent.click(screen.getAllByRole('button', { name: /Or type new/ })[0]);
     expect((submit as HTMLButtonElement).disabled).toBe(true);
     expect(
@@ -291,11 +306,12 @@ describe('BreedingScreen pairing logger', () => {
     expect(payload.sire).toBeUndefined();
     expect(payload.quickSireName).toBe('Stranger');
     expect(payload.dam?.id).toBe(dam.id);
-    // A successful quick-add hands the logger back to the herd picker.
+    // A successful quick-add hands the logger back to the herd picker as a blank choice, never a
+    // silent pick: only a choice the user made may fill a select.
     await waitFor(() =>
       expect(
         (screen.getByLabelText(`Sire (${profile.maleLabel})`) as HTMLSelectElement).value
-      ).toBe(sire.id)
+      ).toBe('')
     );
   });
 
@@ -350,6 +366,11 @@ describe('BreedingScreen pairing logger', () => {
       activeData: makeActiveData({ animals: [dam, rivalDoe], breedings: [bredRecord] }),
     });
     expect(screen.queryByText(/0 Master Task List chores/)).toBeNull();
+    // Both selects start blank, so the first sentence names both parents, not just the missing one.
+    expect(screen.getByText('To preview the chores, pick a Buck and a Doe.')).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
+      target: { value: dam.id },
+    });
     expect(screen.getByText('To preview the chores, pick a Buck.')).toBeTruthy();
     const cascade = screen.getByRole('checkbox', { name: /Auto-cascade/ }) as HTMLInputElement;
     expect(cascade.disabled).toBe(false);
@@ -389,6 +410,13 @@ describe('BreedingScreen pairing logger', () => {
     const onLogBreeding = vi.fn(async (_params: LogParams): Promise<boolean> => true);
     setSandboxModuleOverride('economics', 'active');
     renderScreen({ onLogBreeding });
+    // A typed fee still posts only from a complete pair: choose both parents first.
+    fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
+      target: { value: sire.id },
+    });
+    fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
+      target: { value: dam.id },
+    });
     fireEvent.change(screen.getByLabelText('Stud or service fee direction'), {
       target: { value: 'earned' },
     });
@@ -554,6 +582,11 @@ describe('BreedingScreen litter outcome modal', () => {
     );
     renderScreen({ activeData: makeActiveData({ breedings: [bredRecord] }), onUpdateOutcome });
     openOutcomeFor(0);
+    // The dialog opens on a blank date now, and a Born outcome without a real date is refused
+    // before any draft is checked, so give it the kindling date this case is not about.
+    fireEvent.change(screen.getByLabelText('Actual Kindling Date'), {
+      target: { value: '2026-04-02' },
+    });
     fireEvent.change(screen.getByLabelText(/Auto-Create Junior/), {
       target: { value: '2' },
     });
@@ -583,6 +616,11 @@ describe('BreedingScreen litter outcome modal', () => {
     );
     renderScreen({ onUpdateOutcome });
     openOutcomeFor(0);
+    // A blank kindling date is refused before the save reaches the importer, so set it first: this
+    // case is about the importer's refusal, not about the date rule.
+    fireEvent.change(screen.getByLabelText('Actual Kindling Date'), {
+      target: { value: '2026-04-02' },
+    });
     submitOutcome();
     await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
     expect(screen.getByRole('dialog', { name: 'Update Litter Outcome' })).toBeTruthy();

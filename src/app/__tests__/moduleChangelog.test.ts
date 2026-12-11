@@ -8,10 +8,13 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  MODULE_CHANGELOG_COPY,
   analyzeChangelog,
   applyChangelogFixes,
+  changelogLineMentionsTerms,
   type HiddenModuleChangelogEntry,
 } from '../moduleChangelog';
+import { hiddenModuleIdsWithOwners } from '../moduleHiderIds';
 
 const OCR: HiddenModuleChangelogEntry = {
   id: 'ocr-parser',
@@ -70,6 +73,47 @@ describe('analyzeChangelog', () => {
     const analysis = analyzeChangelog('# Changelog\n\n## v0.1.0\n\n### Added\n\n- Faster startup.\n', [OCR]);
     expect(analysis.hasHiddenNoteSection).toBe(false);
     expect(analysis.undeclared).toEqual(['ocr-parser']);
+  });
+});
+
+describe('the Admin cluster copy', () => {
+  const cluster = hiddenModuleIdsWithOwners(['admin']);
+
+  it('has words for every id the admin switch takes with it', () => {
+    for (const id of cluster) {
+      expect(MODULE_CHANGELOG_COPY[id]).toBeDefined();
+    }
+    expect(MODULE_CHANGELOG_COPY.admin?.terms).toContain('Admin tools');
+    expect(MODULE_CHANGELOG_COPY.prompts?.terms).toContain('Prompts Directory');
+    expect(MODULE_CHANGELOG_COPY.suggestions?.terms).toContain('Suggestion Backlog');
+    expect(MODULE_CHANGELOG_COPY['hider-helper']?.terms).toContain('Hide Module Helper');
+    expect(MODULE_CHANGELOG_COPY.workflows?.terms).toContain('Admin workflows');
+  });
+
+  it('flags a release note that advertises a child of a hidden admin', () => {
+    const entries: HiddenModuleChangelogEntry[] = cluster.map((id) => {
+      const copy = MODULE_CHANGELOG_COPY[id];
+      return { id, label: copy?.label ?? id, terms: copy?.terms ?? [] };
+    });
+    const note = [
+      '# Changelog',
+      '',
+      '## v0.1.0-alpha.4 - 2026-12-12',
+      '',
+      '### Added',
+      '',
+      '- A Prompts Directory for the owner.',
+      '- CI workflow cleanup.',
+      '',
+    ].join('\n');
+    const analysis = analyzeChangelog(note, entries);
+    expect(analysis.advertised.map((advert) => advert.moduleId)).toEqual(['prompts']);
+  });
+
+  it('does not fire on a generic workflow or admin word', () => {
+    const terms = MODULE_CHANGELOG_COPY.workflows?.terms ?? [];
+    expect(changelogLineMentionsTerms('- CI workflow cleanup.', terms)).toBe(false);
+    expect(changelogLineMentionsTerms('- The Admin workflows page lists every workflow.', terms)).toBe(true);
   });
 });
 
