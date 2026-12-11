@@ -26,7 +26,6 @@ import type { ImportExportHubSection } from '../ImportExportHubScreen';
 export type WorkspaceSnapshot = NonNullable<WorkspaceStore['snapshot']>;
 export type WorkspaceSpeciesData = NonNullable<WorkspaceStore['activeSpeciesData']>;
 export type DeviceCapabilityState = ReturnType<typeof useDeviceCapability>;
-export type PromptsReturnRoute = 'settings' | 'development' | 'admin';
 
 /**
  * Everything a route module may render with, assembled once per shell render.
@@ -52,8 +51,6 @@ export interface RouteRenderContext {
   readonly onRequestWithdrawalFocus: () => void;
   readonly importExportInitialSection: ImportExportHubSection;
   readonly onConsumeImportExportSection: () => void;
-  readonly returnRouteFromPrompts: PromptsReturnRoute;
-  readonly setReturnRouteFromPrompts: (route: PromptsReturnRoute) => void;
   readonly openHelpDocs: () => void;
 }
 

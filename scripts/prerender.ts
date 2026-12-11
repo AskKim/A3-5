@@ -124,11 +124,11 @@ export const PRERENDERED_PAGE_COPY: Readonly<Record<DeepLinkableRouteName, Prere
       ],
     },
     memo: {
-      title: 'Memos',
+      title: 'Memo Pad',
       description:
         'Notes attached to the herd: reminders, decisions and observations that do not belong in an animal record.',
       paragraphs: [
-        'Memos hold the text that has no field of its own: a note about a breeder, a reminder for the next show, a decision about a line of animals.',
+        'The Memo Pad holds the text that has no field of its own: a note about a breeder, a reminder for the next show, a decision about a line of animals.',
         'They are stored with the rest of the workspace, searched alongside it, and can be pinned to a species or left general.',
       ],
     },
@@ -182,7 +182,7 @@ const ROUTE_LABELS: Readonly<Record<DeepLinkableRouteName, string>> = Object.fre
   pedigree: 'Pedigree',
   economics: 'Economics',
   reports: 'Reports',
-  memo: 'Memos',
+  memo: 'Memo Pad',
   journal: 'Journal',
   importExport: 'Files',
   settings: 'Settings',

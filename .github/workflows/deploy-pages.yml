@@ -62,9 +62,20 @@ jobs:
     steps:
       # This file also sits in the live repo so it survives the copy back to dev, so a copy can be
       # started there. The live site publishes by hand from `release`, so the run must die here —
-      # before checkout, build or deploy — unless the repo proves it is the dev repo. The proof is
-      # the repo variable DEV_PAGES_REPO, not a name: the dev repo has been renamed before, and a
-      # file travels with the copy. Refusing is an error, never a silent skip.
+      # before anything is installed, built or deployed — unless the repo proves it is the dev repo.
+      # The proof is the repo variable DEV_PAGES_REPO, not a name: the dev repo has been renamed
+      # before, and a file travels with the copy. Refusing is an error, never a silent skip.
+      #
+      # Checkout and Bun come first because this job runs on a bare runner with neither: without them
+      # the step fails with "bun: not found" and a red guard says nothing about the repository.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
       - name: Refuse to run outside the dev repo
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}

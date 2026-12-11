@@ -21,6 +21,7 @@ import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-scree
 import { omitHiddenPayloadsPlugin } from './scripts/vite-plugin-omit-hidden-payloads.ts';
 import { VITE_HMR_CLIENT_STUB_SOURCE } from './src/app/devHmrClientStub.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
+import { DEEP_LINKABLE_ROUTE_NAMES } from './src/domain/deepLinkRoutes.ts';
 
 /**
  * The hosts the built-app preview server (`npm run preview`) may answer for.
@@ -661,6 +662,13 @@ export default defineConfig(() => {
             // and kept by the `ocr-engine` CacheFirst route in `src/sw.ts`; precaching it would make
             // every visitor download a feature most never open.
             'ocr/**',
+            // The twelve prerendered screen pages (`<screen>/index.html`, written by
+            // `scripts/prerender.ts`) exist so a crawler sees a real page at each address, and a
+            // crawler is always online. They stay in the build and on the server; an installed copy
+            // opens a screen through the precached landing shell instead (`respondToNavigation` in
+            // `src/sw.ts` resolves the route from the path). Precaching them cost ~229 KiB of the
+            // install budget on every device for text no offline open can read.
+            ...DEEP_LINKABLE_ROUTE_NAMES.map((name) => `${name}/index.html`),
           ],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },

@@ -500,7 +500,7 @@ export function buildBinderSpeciesOverviewHtml(ctx: BinderSectionContext): strin
         ${
           cleanMemo
             ? `<div class="sub-card">
-                <div class="sub-card-title">${escapeHtml(sp.name)} Note / Memo Pad${sp.memoUpdatedAt ? ` <span class="muted mono">(Updated ${escapeHtml(formatReadableDate(sp.memoUpdatedAt.slice(0, 10)))})</span>` : ''}</div>
+                <div class="sub-card-title">${escapeHtml(sp.name)} Memo Pad${sp.memoUpdatedAt ? ` <span class="muted mono">(Updated ${escapeHtml(formatReadableDate(sp.memoUpdatedAt.slice(0, 10)))})</span>` : ''}</div>
                 <div class="prose-note">${escapeMultilineHtml(cleanMemo)}</div>
               </div>`
             : ''
