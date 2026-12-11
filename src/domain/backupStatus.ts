@@ -183,6 +183,40 @@ export function hasNonTestingWorkspaceData(snapshot: WorkspaceSnapshot): boolean
 }
 
 /**
+ * The window after an export in which a newer record instant belongs to the export itself.
+ *
+ * `recordBackupExport` stamps `exportedAtIso` and then writes the settings row that carries it, so
+ * the settings `updatedAt` lands a few seconds after the export instant. Both labels are formatted
+ * to the minute, so without this window the banner reports changes since a backup stamped in the
+ * same minute. A real edit made later than the window still counts.
+ */
+export const BACKUP_EXPORT_GRACE_MS = 60_000;
+
+/**
+ * Returns `true` when a record instant is a genuine edit made after the export, not the export's
+ * own bookkeeping write.
+ *
+ * Timestamps are compared as instants, not strings: an imported record keeps its `+02:00` offset
+ * verbatim, and `T10:00:00+02:00` sorts after a later `T09:00:00Z` in plain string order. An
+ * unparsable instant falls back to string order. A future-stamped export (a skewed device clock) is
+ * clamped to `nowMs`, so it cannot pin the workspace as up to date for ever.
+ */
+export function recordIsNewerThanExport(
+  latestRecordUpdatedAt: string,
+  exportedAtIso: string,
+  nowMs: number = nowEpochMs()
+): boolean {
+  if (!latestRecordUpdatedAt) return false;
+  const recordMs = Date.parse(latestRecordUpdatedAt);
+  const exportMs = Date.parse(exportedAtIso);
+  if (!Number.isFinite(recordMs) || !Number.isFinite(exportMs)) {
+    return latestRecordUpdatedAt > exportedAtIso;
+  }
+  const effectiveExportMs = Math.min(exportMs, nowMs);
+  return recordMs > effectiveExportMs + BACKUP_EXPORT_GRACE_MS;
+}
+
+/**
  * Evaluates backup freshness, pending changes, readable timestamps, and whether a proactive
  * reminder banner should be surfaced outside Settings.
  */
@@ -204,15 +238,12 @@ export function evaluateBackupStatus(
     ? Math.max(0, (nowMs - exportMs) / (1000 * 60 * 60 * 24))
     : null;
 
-  // Timestamps are compared as instants, not strings: an imported record keeps its `+02:00`
-  // offset verbatim, and `T10:00:00+02:00` sorts after a later `T09:00:00Z` in plain string order.
-  const latestRecordMs = latestRecordUpdatedAt ? Date.parse(latestRecordUpdatedAt) : NaN;
-  const recordIsNewerThanExport = latestRecordUpdatedAt
-    ? Number.isFinite(latestRecordMs)
-      ? latestRecordMs > exportMs
-      : latestRecordUpdatedAt > lastBackup!.exportedAtIso
-    : false;
-  const hasChangesSinceBackup = Boolean(hasValidLastBackup && recordIsNewerThanExport);
+  // The export's own settings write lands seconds after `exportedAtIso`, so only a record newer
+  // than the export plus `BACKUP_EXPORT_GRACE_MS` counts as a pending change.
+  const hasChangesSinceBackup = Boolean(
+    hasValidLastBackup &&
+      recordIsNewerThanExport(latestRecordUpdatedAt, lastBackup!.exportedAtIso, nowMs)
+  );
 
   const lastExportLabel = hasValidLastBackup
     ? `${formatLocalDateTimeReadable(lastBackup!.exportedAtIso)} (.${lastBackup!.format.toUpperCase()})`

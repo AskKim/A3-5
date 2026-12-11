@@ -36,20 +36,20 @@ table is generated too, so its byte figures cannot drift.
 <!-- BEGIN:AGENT_SIZES -->
 | File | Read by | Bytes |
 | --- | --- | --- |
-| [`AGENTS.md`](../../AGENTS.md) | Canonical rules; auto-loaded (cap 24,000 B) | 19,871 |
+| [`AGENTS.md`](../../AGENTS.md) | Canonical rules; auto-loaded (cap 24,000 B) | 20,422 |
 | [`prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md) | Binding on every platform | 13,659 |
 | [`GEMINI.md`](../../GEMINI.md) | Generated delta: work-order-protocol pointer and Gemini notes | 3,869 |
 | `FREEBUFF.md` | Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded); generated delta only | 7,347 |
 | `.cursor/rules/project.mdc` | Cursor; generated delta only | 932 |
-| `CLAUDE.md` | Claude Code; generated digest + delta | 2,985 |
-| `.github/copilot-instructions.md` | GitHub Copilot; generated digest + delta | 3,220 |
-| `.windsurfrules` | Windsurf; generated digest + delta | 2,866 |
-| `.clinerules` | Cline; generated digest + delta | 2,779 |
-| `.roorules` | Roo Code (older releases); generated digest + delta | 2,904 |
-| `.roo/rules/project.md` | Roo Code (current releases; byte-identical twin); generated digest + delta | 2,904 |
-| Aider `read:` list | Both rule files together | 23,740 |
+| `CLAUDE.md` | Claude Code; generated digest + delta | 2,993 |
+| `.github/copilot-instructions.md` | GitHub Copilot; generated digest + delta | 3,228 |
+| `.windsurfrules` | Windsurf; generated digest + delta | 2,874 |
+| `.clinerules` | Cline; generated digest + delta | 2,787 |
+| `.roorules` | Roo Code (older releases); generated digest + delta | 2,912 |
+| `.roo/rules/project.md` | Roo Code (current releases; byte-identical twin); generated digest + delta | 2,912 |
+| Aider `read:` list | Both rule files together | 24,291 |
 
-The per-request cost of the three-file route (`AGENTS.md` + `GEMINI.md` + `prompts/master_system_prompt.md`) is **37,399 B**; `AGENTS.md` alone must stay under 24,000 B.
+The per-request cost of the three-file route (`AGENTS.md` + `GEMINI.md` + `prompts/master_system_prompt.md`) is **37,950 B**; `AGENTS.md` alone must stay under 24,000 B.
 <!-- END:AGENT_SIZES -->
 
 Every copy names `AGENTS.md` as its canonical source. When a copy and `AGENTS.md` disagree,
@@ -64,7 +64,7 @@ than every source file in the project:
 | --- | --- | --- |
 | `EXTRACTION_INVENTORY.md` | 107,506 | grep the file path you care about |
 | `MODULES.md` | 74,568 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 133,397 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `KNOWLEDGE_BASE.md` | 136,271 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
 `docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the

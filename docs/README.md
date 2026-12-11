@@ -58,6 +58,7 @@ render is stale.
 - [`knowledge/07-engineering-system.md`](./knowledge/07-engineering-system.md) — dependencies, scripts, every gate, conventions, and how to add each kind of thing.
 - [`knowledge/08-history-and-hard-lessons.md`](./knowledge/08-history-and-hard-lessons.md) — the past bugs that produced today's invariants.
 - [`knowledge/09-evaluation-and-review.md`](./knowledge/09-evaluation-and-review.md) — the dated evidence pass: what was run, what passed, what was found and what was not checked.
+- [`knowledge/10-live-and-dev-repositories.md`](./knowledge/10-live-and-dev-repositories.md) — the live repo versus this dev copy, which Pages site is the product, and who starts each deploy.
 
 ## Working documents
 

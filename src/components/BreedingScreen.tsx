@@ -12,7 +12,7 @@
  */
 
 import { CalendarDays, TrendingUp } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { buildBreedingCertificateFileName, generateBreedingCertificateHtml } from '../domain/alternativeCertificates';
 import { BreedingCalendarModal } from './breeding/BreedingCalendarModal';
@@ -22,11 +22,25 @@ import { GeneticsBreakdownSection } from './breeding/GeneticsBreakdownSection';
 import { LitterOutcomeModal } from './breeding/LitterOutcomeModal';
 import { PairingLoggerSection } from './breeding/PairingLoggerSection';
 import { ModuleOwned } from './ModuleOwned';
+import {
+  getSandboxModuleOverrides,
+  isModulePanelOn,
+  subscribeSandboxModuleOverrides,
+} from '../app/moduleHiderIds';
 import { useBreedingBindings } from './breeding/useBreedingBindings';
 import type { BreedingScreenProps } from './breeding/useBreedingBindings';
 
 export function BreedingScreen(props: BreedingScreenProps) {
   const [calendarModalOpen, setCalendarModalOpen] = useState(false);
+  // The logger gives up its right-hand columns only while the genetics card below is actually
+  // mounted beside it, so the span reads the same switch `ModuleOwned` reads — and re-reads it when
+  // a browser sandbox override flips the module.
+  useSyncExternalStore(
+    subscribeSandboxModuleOverrides,
+    getSandboxModuleOverrides,
+    getSandboxModuleOverrides
+  );
+  const geneticsPanelOn = isModulePanelOn('genetics');
   const {
     activeData,
     animals,
@@ -168,6 +182,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
         canSubmitBreeding={canSubmitBreeding}
         damId={damId}
         females={females}
+        geneticsPanelOn={geneticsPanelOn}
         handleLogSubmit={handleLogSubmit}
         includeArchivedParents={includeArchivedParents}
         loggerSectionRef={loggerSectionRef}

@@ -8,6 +8,8 @@
  */
 import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { countLabel } from '../hub/HubHeader';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { renderHub } from './support/hubFixture';
 
 // The jump bar's Sync / Multi-Device tab ships hidden with `p2p-sync` and `cloud-sync`; this suite
@@ -51,5 +53,40 @@ describe('HubHeader', () => {
     renderHub();
     expect(screen.getByRole('tab', { name: /03 · Exporters/ })).toBeTruthy();
     expect(screen.getByRole('tab', { name: /01 · System Backup/ })).toBeTruthy();
+  });
+});
+
+describe('HubHeader telemetry wording', () => {
+  it('writes a count with the noun that matches it', () => {
+    expect(countLabel(1, 'breeding')).toBe('1 breeding');
+    expect(countLabel(2, 'breeding')).toBe('2 breedings');
+    expect(countLabel(0, 'photo')).toBe('0 photos');
+    expect(countLabel(1, 'species', 'species')).toBe('1 species');
+  });
+
+  it('shows the workspace counts whole, with no wrong plural', () => {
+    const snapshot = makeCompactSampleSnapshot();
+    const { container } = renderHub();
+    const expected = `${countLabel(snapshot.animals.length, 'animal')} · ${countLabel(
+      snapshot.breedings.length,
+      'breeding'
+    )}`;
+    const valueLine = Array.from(container.querySelectorAll('div')).find(
+      (el) => (el.textContent ?? '').trim() === expected
+    );
+    expect(valueLine).toBeTruthy();
+    expect(valueLine?.className).toContain('break-words');
+    expect(valueLine?.className ?? '').not.toContain('truncate');
+    expect(container.textContent ?? '').not.toMatch(/\b1 (animals|breedings|photos|snapshots|chores)\b/);
+  });
+
+  it('keeps the section hints whole beside their labels', () => {
+    renderHub();
+    const imports = screen.getByRole('tab', { name: /02 · Imports/ });
+    const exporters = screen.getByRole('tab', { name: /03 · Exporters/ });
+    expect(imports.textContent ?? '').toContain('Native first');
+    expect(exporters.textContent ?? '').toContain('Open formats');
+    expect(imports.querySelector('.truncate')).toBeNull();
+    expect(exporters.querySelector('.truncate')).toBeNull();
   });
 });

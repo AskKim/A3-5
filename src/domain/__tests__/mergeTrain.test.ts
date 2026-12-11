@@ -121,7 +121,7 @@ describe('merge-train FIFO queue drainer', () => {
     expect(fx.statuses.every((s) => s.state === 'success')).toBe(true);
   });
 
-  it('asks for one dev Pages publish per landing, on the commit main now holds', async () => {
+  it('asks for one dev Pages publish per drain, on the commit main now holds', async () => {
     const fx = setupBareFixture();
     const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
 
@@ -147,6 +147,67 @@ describe('merge-train FIFO queue drainer', () => {
     expect(summary.landed).toBe(1);
     expect(publishes).toHaveLength(1);
     expect(publishes[0].sha).toBe(git(fx.bare, ['rev-parse', 'main']));
+  });
+
+  it('asks for one publish for two landings in one drain, on the tip main ends at', async () => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+
+    for (const name of ['first', 'second']) {
+      git(fx.dev, ['checkout', '-q', '-b', name, baseSha]);
+      writeFile(fx.dev, `src/${name}.ts`, `export const ${name} = 1;\n`);
+      git(fx.dev, ['add', '-A']);
+      git(fx.dev, ['commit', '-q', '-m', name]);
+      const sha = git(fx.dev, ['rev-parse', 'HEAD']);
+      git(fx.dev, ['push', '-q', 'origin', `${sha}:refs/heads/queue-${name === 'first' ? '1000' : '2000'}-${sha.slice(0, 7)}`]);
+    }
+
+    const publishes: PagesPublishUpdate[] = [];
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async () => {},
+      publishPages: async (update) => {
+        publishes.push(update);
+      },
+    });
+
+    // Two landings, one request: the second landing's own build would cancel the first's.
+    expect(summary.landed).toBe(2);
+    expect(publishes).toHaveLength(1);
+    expect(publishes[0].sha).toBe(git(fx.bare, ['rev-parse', 'main']));
+  });
+
+  it('keeps the landing and marks the commit when the dev Pages publish is refused', async () => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'p1', baseSha]);
+    writeFile(fx.dev, 'src/refused.ts', 'export const refused = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'refused']);
+    const sha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${sha}:refs/heads/queue-1000-${sha.slice(0, 7)}`]);
+
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+      publishPages: async () => {
+        throw new Error('the "run workflow" request for deploy-pages.yml was refused (HTTP 403)');
+      },
+    });
+
+    expect(summary.landed).toBe(1);
+    const publishStatus = fx.statuses.find((s) => s.context === 'merge-train-pages');
+    expect(publishStatus?.state).toBe('error');
+    expect(publishStatus?.sha).toBe(git(fx.bare, ['rev-parse', 'main']));
   });
 
   it('lands a branch whose only conflict is a regenerated render, keeping the merged copy', async () => {
