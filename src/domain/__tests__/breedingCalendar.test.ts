@@ -169,6 +169,20 @@ describe('breedingCalendar — offline moon phases, holidays, month grid & weath
     expect(model.birthCount).toBe(1);
     expect(model.taskCount).toBe(1);
     expect(model.showCount).toBe(1);
+    expect(model.bredCount).toBe(1);
+    expect(model.deadlineCount).toBe(1);
+    expect(model.weanCount).toBe(0);
+    // Bred, due, birth, chore, show and its entry deadline: the pills add up to Month Events.
+    expect(model.eventCount).toBe(6);
+    expect(model.eventCount).toBe(
+      model.dueCount +
+        model.birthCount +
+        model.taskCount +
+        model.showCount +
+        model.bredCount +
+        model.deadlineCount +
+        model.weanCount
+    );
 
     const allCells = model.weeks.flat();
     // January 1 2027 appears inside the trailing week of December 2026 grid
@@ -198,6 +212,127 @@ describe('breedingCalendar — offline moon phases, holidays, month grid & weath
     });
     expect(suppressed.weeks.flat().every((c) => c.holidays.length === 0)).toBe(true);
     expect(suppressed.weeks.flat().every((c) => !c.moonPhase.isPrimaryQuarterDay)).toBe(true);
+  });
+
+  it('folds the kindling check into the due pill and drops shows when the module is off', () => {
+    const rabbit = makeSpeciesProfile('Rabbit');
+    const doe = makeAnimal('d7', { name: 'Willow', sex: 'Female' });
+    const buck = makeAnimal('s7', { name: 'Ash', sex: 'Male' });
+
+    // Bred 6 Nov 2026 + the preset's 31-day rabbit gestation = 7 Dec 2026.
+    const pairing: BreedingRecord = {
+      id: 'br-fold',
+      species: 'Rabbit',
+      sireId: buck.id,
+      sireName: buck.name,
+      damId: doe.id,
+      damName: doe.name,
+      bredDateIso: '2026-11-06',
+      expectedDueDateIso: '2026-12-07',
+      actualBirthDateIso: '',
+      status: 'Bred',
+      projectedCoiPercent: 0,
+      liveCount: 0,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 0,
+      offspringCreated: false,
+      notes: '',
+      createdAt: '2026-11-06T12:00:00Z',
+      updatedAt: '2026-11-06T12:00:00Z',
+    };
+
+    const kindling: WorkspaceTask = {
+      id: 't-kindling',
+      species: 'Rabbit',
+      title: 'Expected Kindling Check & Kit Count: Willow (× Ash)',
+      category: 'Birth Check',
+      priority: 'High',
+      dueDateIso: '2026-12-07',
+      linkedBreedingId: 'br-fold',
+      linkedAnimalId: doe.id,
+      linkedAnimalName: doe.name,
+      completed: false,
+      createdAt: '2026-11-06T12:00:00Z',
+      updatedAt: '2026-11-06T12:00:00Z',
+    };
+
+    const winterShow: ShowEvent = {
+      id: 'sh-fold',
+      species: 'Rabbit',
+      name: 'Winter Classic',
+      eventDateIso: '2026-12-15',
+      entryDeadlineIso: '2026-12-05',
+      location: 'Columbus, OH',
+      sanctioningBody: 'ARBA',
+      enteredAnimalIds: [doe.id],
+      notes: '',
+      createdAt: '2026-11-01T12:00:00Z',
+      updatedAt: '2026-11-01T12:00:00Z',
+    };
+
+    const params = {
+      monthKey: '2026-12',
+      speciesProfile: rabbit,
+      breedings: [pairing],
+      tasks: [kindling],
+      shows: [winterShow],
+      animals: [doe, buck],
+    };
+    const model = buildBreedingCalendarMonth(params);
+    const cells = model.weeks.flat();
+
+    const dueDay = cells.find((c) => c.dateIso === '2026-12-07');
+    expect(dueDay?.events).toHaveLength(1);
+    expect(dueDay?.events[0].kind).toBe('breeding_due');
+    expect(dueDay?.events[0].title).toBe('Due (Kindling): Willow × Ash');
+    expect(dueDay?.events[0].subtitle).toContain('Gestation 31d');
+    expect(dueDay?.events[0].subtitle).toContain('Kindling check and kit count');
+    expect(dueDay?.events.some((e) => e.kind === 'task')).toBe(false);
+
+    expect(model.taskCount).toBe(0);
+    expect(model.dueCount).toBe(1);
+    expect(model.showCount).toBe(1);
+    expect(model.deadlineCount).toBe(1);
+    expect(cells.find((c) => c.dateIso === '2026-12-05')?.events[0].kind).toBe('show_deadline');
+    // Due, the show and its entry deadline. The bred date is in November, outside this grid.
+    expect(model.eventCount).toBe(3);
+    expect(model.eventCount).toBe(
+      model.dueCount +
+        model.birthCount +
+        model.taskCount +
+        model.showCount +
+        model.bredCount +
+        model.deadlineCount +
+        model.weanCount
+    );
+
+    const withoutShows = buildBreedingCalendarMonth({ ...params, showsVisible: false });
+    expect(withoutShows.showCount).toBe(0);
+    expect(withoutShows.deadlineCount).toBe(0);
+    expect(withoutShows.eventCount).toBe(1);
+    expect(
+      withoutShows.weeks
+        .flat()
+        .some((c) => c.events.some((e) => e.kind === 'show' || e.kind === 'show_deadline'))
+    ).toBe(false);
+    // The due pill is untouched by the gate.
+    expect(
+      withoutShows.weeks
+        .flat()
+        .find((c) => c.dateIso === '2026-12-07')?.events[0].kind
+    ).toBe('breeding_due');
+
+    // A kindling check already done reads as done on the due pill, and still draws only once.
+    const done = buildBreedingCalendarMonth({
+      ...params,
+      tasks: [{ ...kindling, completed: true }],
+    });
+    const doneDue = done.weeks.flat().find((c) => c.dateIso === '2026-12-07')?.events ?? [];
+    expect(doneDue).toHaveLength(1);
+    expect(doneDue[0].completed).toBe(true);
+    expect(doneDue[0].subtitle).toContain('(done)');
+    expect(done.taskCount).toBe(0);
   });
 
   it('formats F/C temperatures, describes WMO weather codes, and normalizes forecast bundles safely', () => {

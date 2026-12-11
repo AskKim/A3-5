@@ -47,6 +47,7 @@ import {
   formatWeight,
   getSpeciesIdentifierLabels,
   isAnimalArchived,
+  selectDefaultPedigreeSubjectId,
   PedigreeGenerationDepth,
   resolveSpeciesWeightUnit,
   SpeciesProfile,
@@ -201,7 +202,8 @@ export function usePedigreeScreenBindings({
     if (selectedSubjectId && herdById.has(selectedSubjectId)) {
       return herdById.get(selectedSubjectId)!;
     }
-    return animals[0] ?? null;
+    const defaultId = selectDefaultPedigreeSubjectId(animals);
+    return (defaultId ? herdById.get(defaultId) : undefined) ?? animals[0] ?? null;
   }, [selectedSubjectId, herdById, animals]);
 
   const subjectPrimaryPhoto = subject ? primaryPhotoByAnimalId.get(subject.id) : undefined;

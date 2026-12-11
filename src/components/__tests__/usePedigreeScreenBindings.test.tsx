@@ -141,6 +141,27 @@ describe('usePedigreeScreenBindings — subject and navigation', () => {
     expect(empty.result.current.coi).toBeNull();
   });
 
+  it('opens on the first live animal and keeps a stored archived selection', () => {
+    const archivedFirst = makeAnimal('hook-archived-first', {
+      name: 'Old Maple',
+      status: 'Archived',
+    });
+    const live = makeAnimal('hook-live', { name: 'Fern' });
+    const mixedHerd = [archivedFirst, live];
+    const mixedHerdById = new Map(mixedHerd.map((animal) => [animal.id, animal]));
+    const props = {
+      activeData: activeData({ animals: mixedHerd, herdById: mixedHerdById }),
+      allAnimals: mixedHerd,
+    };
+
+    const fallback = mount({ ...props, selectedSubjectId: null });
+    expect(fallback.result.current.subject?.id).toBe(live.id);
+    fallback.unmount();
+
+    const stored = mount({ ...props, selectedSubjectId: archivedFirst.id });
+    expect(stored.result.current.subject?.id).toBe(archivedFirst.id);
+  });
+
   it('resets the viewport scroll when a root is picked and records the trail', () => {
     const { result, props } = mount();
     const viewport = attachViewport(result.current);

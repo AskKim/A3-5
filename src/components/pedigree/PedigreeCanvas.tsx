@@ -86,6 +86,7 @@ import { computeZoomAnchor, computeZoomScrollTargets } from '@features/viewport/
 const FounderAndHeritabilityPanel = lazyNamedRoute<
   ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
 >(() => import('./../FounderAndHeritabilityPanel'), 'FounderAndHeritabilityPanel', 'Founder Analytics');
+import { MAX_TREE_ZOOM, MIN_TREE_ZOOM } from './pedigreeTypes';
 import type { PedigreeScreenModel } from './pedigreeTypes';
 
 /**
@@ -260,7 +261,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
         </div>
 
         <div className="px-3 sm:px-4 py-1.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/35 text-[11px] text-[var(--workspace-muted)]">
-          Pinch to zoom or use +/- buttons · Drag inside chart to pan
+          Pinch to zoom or use +/- buttons ({Math.round(MIN_TREE_ZOOM * 100)}%–{Math.round(MAX_TREE_ZOOM * 100)}%) · Drag inside chart to pan
         </div>
 
         <div

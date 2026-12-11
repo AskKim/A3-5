@@ -97,6 +97,21 @@ describe('buildSpeciesCoiMap', () => {
     expect(elsewhere.size).toBe(0);
   });
 
+  it('opens the pedigree COI on the first live animal and honours a stored archived one', () => {
+    const snapshot = {
+      ...makeEmptySnapshot(),
+      animals: [makeAnimal('archived-first', { archived: true }), makeAnimal('live-second')],
+    };
+    const data = buildSpeciesBaseData(snapshot, 'Rabbit', false);
+
+    expect([...buildSpeciesCoiMap(data, false, 'pedigree', null, null).keys()]).toEqual([
+      'live-second',
+    ]);
+    expect([...buildSpeciesCoiMap(data, false, 'pedigree', 'archived-first', null).keys()]).toEqual([
+      'archived-first',
+    ]);
+  });
+
   it('skips non-species routes and empty herds', () => {
     const snapshot = { ...makeEmptySnapshot(), animals: [makeAnimal('a1')] };
     const data = buildSpeciesBaseData(snapshot, 'Rabbit', false);

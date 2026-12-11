@@ -335,6 +335,19 @@ export function isAnimalActive(
 }
 
 /**
+ * The pedigree subject a route opens on when no selection is stored: the first live animal in herd
+ * order, and the first animal only when every animal is archived.
+ *
+ * One selector for both callers — the screen's `subject` and the store's COI map — so the drawn tree
+ * and the Wright COI figure can never describe two different animals.
+ */
+export function selectDefaultPedigreeSubjectId(animals: readonly Animal[]): string | null {
+  if (animals.length === 0) return null;
+  const firstLive = animals.find((animal) => !isAnimalArchived(animal));
+  return (firstLive ?? animals[0]).id;
+}
+
+/**
  * Returns true when an animal is actively listed For Sale and eligible for public showcase export
  * (excludes Sold, Deceased, Archived records and pedigree-only Reference stubs).
  */
