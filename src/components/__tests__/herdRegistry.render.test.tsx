@@ -399,6 +399,33 @@ describe('HerdScreen registry list', () => {
     expect(rowNames().slice(0, 2)).toEqual(['Cedar', 'Willow']);
   });
 
+  it('lets a phone user read a whole name and the breed line', () => {
+    const longName = 'Cinnamon Hollow Ember';
+    renderHerd({
+      roster: [
+        makeAnimal('a-long', {
+          name: longName,
+          sex: 'Female',
+          status: 'Active',
+          breed: 'New Zealand',
+          variety: 'Red',
+        }),
+      ],
+    });
+
+    // The name wraps on a phone (three lines is the most a real name needs at 320 px) and stays
+    // one line from `sm` up; the tooltip is the desktop courtesy for both widths.
+    const nameSpan = screen.getByText(longName);
+    expect(nameSpan.getAttribute('title')).toBe(longName);
+    expect(nameSpan.className).toContain('line-clamp-3');
+    expect(nameSpan.className).toContain('sm:line-clamp-1');
+
+    // The cut line keeps its whole text in the tooltip, so the two can never disagree.
+    const subtitle = screen.getByText(/New Zealand/).closest('[title]');
+    expect(subtitle?.getAttribute('title')).toBe((subtitle?.textContent || '').trim());
+    expect(subtitle?.getAttribute('title')).toMatch(/^Doe · New Zealand Red · Active/);
+  });
+
   it('selects all shown rows and completes a two-step batch delete', () => {
     renderHerd();
 
