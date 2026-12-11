@@ -5,7 +5,8 @@
  * PART 1 — FOR HUMANS: The Prompts Directory route, reached from Admin.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * The lazy prompt catalog inside its `DevelopmentErrorBoundary`, returning to the route it was opened from. Part of `src/components/routes/`.
+ * The lazy prompt catalog inside its `DevelopmentErrorBoundary`, returning to Admin, its only entry
+ * point since IMP-296. Part of `src/components/routes/`.
  */
 
 import type { ComponentProps } from 'react';
@@ -20,12 +21,12 @@ const PromptsDirectoryScreen = lazyNamedRoute<
 export const promptsRoute = {
   id: 'prompts',
   label: 'Prompts Directory',
-  render: ({ returnRouteFromPrompts, navigate }: RouteRenderContext) => (
+  render: ({ navigate }: RouteRenderContext) => (
     <DevelopmentErrorBoundary
       onExitToSettings={() => navigate('settings')}
       onExitToHome={() => navigate('home')}
     >
-      <PromptsDirectoryScreen onBackToDevelopment={() => navigate(returnRouteFromPrompts)} />
+      <PromptsDirectoryScreen onBackToAdmin={() => navigate('admin')} />
     </DevelopmentErrorBoundary>
   ),
 } as const satisfies RouteView;

@@ -9,7 +9,7 @@
  * milestones, certificate preview and stale post-birth chore shifting).
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BreedingScreen } from '../BreedingScreen';
@@ -28,6 +28,7 @@ import {
   makeSpeciesProfile,
 } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
+import { clearSandboxModuleOverrides, setSandboxModuleOverride } from '../../app/moduleHiderIds';
 
 const TS = '2026-01-15T12:00:00.000Z';
 
@@ -161,11 +162,14 @@ function submitOutcome() {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  clearSandboxModuleOverrides();
 });
 
 describe('BreedingScreen pairing logger', () => {
   it('logs a selected pair with status, fee and notes, then clears the form', async () => {
     const onLogBreeding = vi.fn(async (_params: LogParams): Promise<boolean> => true);
+    // The fee controls are a surface gate on the economics route module, off by default.
+    setSandboxModuleOverride('economics', 'active');
     renderScreen({ onLogBreeding });
     fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
       target: { value: rivalBuck.id },
@@ -296,6 +300,79 @@ describe('BreedingScreen pairing logger', () => {
     expect((cascade as HTMLInputElement).checked).toBe(true);
     fireEvent.click(cascade);
     expect((cascade as HTMLInputElement).checked).toBe(false);
+  });
+
+  it('words the subtitle from the genetics switch and re-words it on a sandbox override', () => {
+    renderScreen();
+    const subtitle = screen.getByText(/Select or quick-type a/);
+    expect(subtitle.textContent).toContain('log the pairing and auto-schedule workspace tasks.');
+    expect(screen.queryByText(/coat color Punnett ratios/)).toBeNull();
+
+    act(() => setSandboxModuleOverride('genetics', 'active'));
+    expect(screen.getByText(/coat color Punnett ratios/)).toBeTruthy();
+  });
+
+  it('names the missing parent and date instead of printing a count of zero chores', () => {
+    renderScreen({
+      activeData: makeActiveData({ animals: [dam, rivalDoe], breedings: [bredRecord] }),
+    });
+    expect(screen.queryByText(/0 Master Task List chores/)).toBeNull();
+    expect(screen.getByText('To preview the chores, pick a Buck.')).toBeTruthy();
+    const cascade = screen.getByRole('checkbox', { name: /Auto-cascade/ }) as HTMLInputElement;
+    expect(cascade.disabled).toBe(false);
+
+    fireEvent.change(screen.getByLabelText('Breeding Date'), { target: { value: '' } });
+    expect(
+      screen.getByText('To preview the chores, pick a Buck, then set the breeding date.')
+    ).toBeTruthy();
+  });
+
+  it('keeps the quick-typed parent fields neutral until a name is typed, then marks needs attention', () => {
+    renderScreen();
+    fireEvent.click(screen.getAllByRole('button', { name: /Or type new/ })[0]);
+    const input = screen.getByLabelText(`Sire (${profile.maleLabel})`) as HTMLInputElement;
+    const helperText = `Auto-adds to ${profile.name} Herd as ${profile.maleLabel} (Needs Attention)`;
+    expect(input.className).toContain('border-[var(--workspace-border)]');
+    expect(input.className).not.toContain('terracotta');
+    expect(screen.getByText(helperText).className).toContain('text-[var(--workspace-muted)]');
+
+    // Whitespace-only counts as blank, so the field still looks neutral.
+    fireEvent.change(input, { target: { value: '   ' } });
+    expect(input.className).not.toContain('terracotta');
+
+    fireEvent.change(input, { target: { value: 'Stranger' } });
+    expect(input.className).toContain('border-[var(--workspace-terracotta)]/70');
+    expect(screen.getByText(helperText).className).toContain(
+      'text-[var(--workspace-terracotta)]'
+    );
+
+    // Toggling back to the herd picker leaves no terracotta class behind.
+    fireEvent.click(screen.getByRole('button', { name: 'Pick from herd' }));
+    const picker = screen.getByLabelText(`Sire (${profile.maleLabel})`) as HTMLSelectElement;
+    expect(picker.className).not.toContain('terracotta');
+  });
+
+  it('hides the fee controls while economics is off and posts a fee typed before it was hidden', async () => {
+    const onLogBreeding = vi.fn(async (_params: LogParams): Promise<boolean> => true);
+    setSandboxModuleOverride('economics', 'active');
+    renderScreen({ onLogBreeding });
+    fireEvent.change(screen.getByLabelText('Stud or service fee direction'), {
+      target: { value: 'earned' },
+    });
+    fireEvent.change(screen.getByLabelText('Fee Amount (USD)'), { target: { value: '40' } });
+
+    act(() => setSandboxModuleOverride('economics', 'hidden'));
+    expect(screen.queryByLabelText('Stud or service fee direction')).toBeNull();
+    expect(screen.queryByLabelText('Fee Amount (USD)')).toBeNull();
+    expect(
+      screen.getByText('Turn on the Economics module to record a stud / service fee.')
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: `Log ${profile.name} Breeding` }));
+    await waitFor(() => expect(onLogBreeding).toHaveBeenCalledTimes(1));
+    const payload = onLogBreeding.mock.calls[0][0];
+    expect(payload.serviceFeeDirection).toBe('earned');
+    expect(payload.serviceFeeCents).toBe(4000);
   });
 });
 

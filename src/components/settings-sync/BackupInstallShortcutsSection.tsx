@@ -194,7 +194,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                               </>
                             ) : (
                               <>
-                                Use your browser address bar install icon or menu (&vellip;) &rarr;{' '}
+                                Use your browser address bar install icon or menu ({'\u22EE'}) &rarr;{' '}
                                 <strong>Install App</strong> / <strong>Add to Home screen</strong> so Pedigree works reliably in Airplane Mode.
                               </>
                             )}

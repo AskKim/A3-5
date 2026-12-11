@@ -29,6 +29,7 @@ import {
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   buildComparativeGrowthChartModel,
+  buildWorkspaceCohortBenchmarkCurve,
   evaluateLitterSurvivalAndMilestones,
   formatCompactWeightAxisTick,
   formatRateOfGain,
@@ -36,6 +37,7 @@ import {
   ParentSurvivalPerformanceSummary,
 } from '../domain/growthAnalytics';
 import {
+  addDaysIso,
   Animal,
   WorkspaceSettings,
   BreedingRecord,
@@ -49,6 +51,7 @@ import {
   parseWeightInputToGrams,
   resolveSpeciesWeightUnit,
   TargetWeightPoint,
+  todayDateIso,
 } from '../domain/models';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
@@ -121,8 +124,6 @@ export function GrowthAndSurvivalLab({
 
   const [activeTab, setActiveTab] = useState<LabTab>('growth');
   const [chartMode, setChartMode] = useState<ChartMetricMode>('weight');
-  const [showTargetCurve, setShowTargetCurve] = useState<boolean>(true);
-  const [showCohortBenchmark, setShowCohortBenchmark] = useState<boolean>(true);
   const [animalSearch, setAnimalSearch] = useState<string>('');
   const [animalSexFilter, setAnimalSexFilter] = useState<'all' | 'Male' | 'Female'>('all');
   const [includeArchivedAnimals, setIncludeArchivedAnimals] = useState<boolean>(false);
@@ -151,25 +152,73 @@ export function GrowthAndSurvivalLab({
     return counts;
   }, [careLogs]);
 
-  // Default smart initial selection: up to 4 animals in the active species with birthDate & weigh-ins
+  // Default smart initial selection: up to 4 animals in the active species with birthDate & weigh-ins.
+  // A once-weighed senior must not crowd out growing stock, so the pick runs in tiers: animals with
+  // at least 2 weigh-ins in the last 180 days, then juniors under 180 days with a weigh-in, then any
+  // eligible animal. Within a tier the ranking is the historical one (log count, newest DOB, name).
   const defaultAnimalIds = useMemo(() => {
-    const scored = animals
-      .filter((a) => !isAnimalArchived(a))
+    const referenceIso = todayDateIso();
+    const recentCutoffIso = addDaysIso(referenceIso, -180);
+    const recentWeightCountByAnimalId = new Map<string, number>();
+    for (const log of careLogs) {
+      if (log.weightGrams <= 0) continue;
+      const logDateIso = log.dateIso.slice(0, 10);
+      if (!logDateIso || logDateIso < recentCutoffIso) continue;
+      recentWeightCountByAnimalId.set(
+        log.animalId,
+        (recentWeightCountByAnimalId.get(log.animalId) || 0) + 1
+      );
+    }
+
+    const ranked = animals
+      .filter((a) => !isAnimalArchived(a) && Boolean(a.birthDateIso))
       .map((a) => ({
         animal: a,
         logsCount: weightLogCountByAnimalId.get(a.id) || 0,
         hasWeight: a.weightGrams > 0,
-        hasDob: Boolean(a.birthDateIso),
+        recentLogs: recentWeightCountByAnimalId.get(a.id) || 0,
+        isGrowingJunior: (a.birthDateIso || '') >= recentCutoffIso,
       }))
-      .filter((x) => x.hasDob && (x.logsCount > 0 || x.hasWeight))
+      .filter((x) => x.logsCount > 0 || x.hasWeight)
       .sort(
         (a, b) =>
           b.logsCount - a.logsCount ||
           (b.animal.birthDateIso || '').localeCompare(a.animal.birthDateIso || '') ||
           a.animal.name.localeCompare(b.animal.name)
       );
-    return scored.slice(0, 4).map((x) => x.animal.id);
-  }, [animals, weightLogCountByAnimalId]);
+
+    const picked: typeof ranked = [];
+    const takeTier = (matches: (entry: (typeof ranked)[number]) => boolean) => {
+      for (const entry of ranked) {
+        if (picked.length >= 4) return;
+        if (picked.includes(entry)) continue;
+        if (matches(entry)) picked.push(entry);
+      }
+    };
+    takeTier((entry) => entry.recentLogs >= 2);
+    takeTier((entry) => entry.isGrowingJunior && entry.logsCount > 0);
+    takeTier(() => true);
+
+    return picked.map((x) => x.animal.id);
+  }, [animals, weightLogCountByAnimalId, careLogs]);
+
+  // An overlay that holds no points must never start checked: a hidden overlay would still widen
+  // the age axis, pushing the real curves into a corner of the plot.
+  const targetCurvePointCount = useMemo(
+    () => normalizeTargetWeightCurve(speciesProfile.targetWeightCurve).length,
+    [speciesProfile.targetWeightCurve]
+  );
+  const hasCohortBenchmark = useMemo(
+    () =>
+      buildWorkspaceCohortBenchmarkCurve({
+        animals,
+        careLogs,
+        speciesName: speciesProfile.name,
+      }).length > 0,
+    [animals, careLogs, speciesProfile.name]
+  );
+  const [showTargetCurve, setShowTargetCurve] = useState<boolean>(() => targetCurvePointCount > 0);
+  const [showCohortBenchmark, setShowCohortBenchmark] = useState<boolean>(() => hasCohortBenchmark);
 
   const [selectedAnimalIds, setSelectedAnimalIds] = useState<string[]>(defaultAnimalIds);
   const [selectionCapNotice, setSelectionCapNotice] = useState<string | null>(null);
@@ -177,6 +226,8 @@ export function GrowthAndSurvivalLab({
   // Re-initialize cleanly when switching species
   useSpeciesReset(speciesProfile.name, () => {
     setSelectedAnimalIds(defaultAnimalIds);
+    setShowTargetCurve(targetCurvePointCount > 0);
+    setShowCohortBenchmark(hasCohortBenchmark);
     setSelectionCapNotice(null);
     setAnimalSearch('');
     setAnimalSexFilter('all');
@@ -307,8 +358,9 @@ export function GrowthAndSurvivalLab({
         careLogs,
         speciesProfile,
         includeCohortBenchmark: showCohortBenchmark,
+        includeTargetCurve: showTargetCurve,
       }),
-    [animals, selectedAnimalIds, careLogs, speciesProfile, showCohortBenchmark]
+    [animals, selectedAnimalIds, careLogs, speciesProfile, showCohortBenchmark, showTargetCurve]
   );
 
   // Full survival evaluation (unfiltered first so seasonal dropdown has all seasons)

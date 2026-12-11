@@ -9,6 +9,7 @@
  * stays in the screen's bindings hook, and this panel takes a `Pick<BreedingBindings, …>` slice.
  */
 
+import { useSyncExternalStore } from 'react';
 import { AlertTriangle, FileText, Loader2, Plus, RefreshCw, Search, Trash2, UserPlus, X } from 'lucide-react';
 import {
   addDaysIso,
@@ -44,6 +45,12 @@ import {
 } from '../../domain/models';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import { SearchableParentPicker } from '../SearchableParentPicker';
+import {
+  getSandboxModuleOverrides,
+  isModulePanelOn,
+  subscribeSandboxModuleOverrides,
+} from '../../app/moduleHiderIds';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 
 import type { BreedingBindings } from './useBreedingBindings';
 
@@ -92,8 +99,73 @@ export type PairingLoggerSectionProps = Pick<
   | 'usingQuickSire'
 >;
 
+/**
+ * Input class for a quick-typed parent: neutral until the user types, terracotta (the validation
+ * colour) only once a name is present and the animal really will be added as Needs Attention.
+ */
+function quickParentInputClass(isBlank: boolean): string {
+  const border = isBlank
+    ? 'border-[var(--workspace-border)]'
+    : 'border-[var(--workspace-terracotta)]/70';
+  return `w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border ${border} text-sm`;
+}
+
+/** Helper line under a quick-typed parent, in the same two states as its input. */
+function quickParentHelperClass(isBlank: boolean): string {
+  return `text-[11px] ${isBlank ? 'text-[var(--workspace-muted)]' : 'text-[var(--workspace-terracotta)]'}`;
+}
+
+/**
+ * The one line under the auto-cascade checkbox when there is no chore preview to count.
+ *
+ * Names the configuration the preview needs — the same three causes the bindings guard on — and
+ * never prints a count of zero. A species with parents and a date but no milestones gets its own
+ * sentence instead of being told to pick a parent that is already picked.
+ */
+function buildChorePreviewHint(args: {
+  hasSire: boolean;
+  hasDam: boolean;
+  hasBredDate: boolean;
+  maleLabel: string;
+  femaleLabel: string;
+}): string {
+  let parents = '';
+  if (!args.hasSire && !args.hasDam) {
+    parents = `pick a ${args.maleLabel} and a ${args.femaleLabel}`;
+  } else if (!args.hasSire) {
+    parents = `pick a ${args.maleLabel}`;
+  } else if (!args.hasDam) {
+    parents = `pick a ${args.femaleLabel}`;
+  }
+  if (parents === '' && args.hasBredDate) {
+    return 'No Master Task List chores are set up for this species yet.';
+  }
+  const parts = [parents, args.hasBredDate ? '' : 'set the breeding date'].filter(Boolean);
+  return `To preview the chores, ${parts.join(', then ')}.`;
+}
+
 export function PairingLoggerSection(props: PairingLoggerSectionProps) {
   const { archivedCount, archivedDamSelection, archivedSireSelection, autoCascade, baseId, bredDateIso, breedingSubmitLock, canSubmitBreeding, damId, females, handleLogSubmit, includeArchivedParents, loggerSectionRef, males, notes, previewTasks, quickDamName, quickSireName, resolvedCurrency, resolvedSchedule, serviceFeeDirection, serviceFeeInput, setAutoCascade, setBredDateIso, setDamId, setIncludeArchivedParents, setNotes, setQuickAddDam, setQuickAddSire, setQuickDamName, setQuickSireName, setServiceFeeDirection, setServiceFeeInput, setSireId, setStatus, sireId, speciesProfile, status, tasks, usingQuickDam, usingQuickSire } = props;
+  // A browser sandbox override must re-word the subtitle and re-gate the fee block live; one
+  // subscription here covers both checks below, the same way `ModuleOwned` does it.
+  useSyncExternalStore(
+    subscribeSandboxModuleOverrides,
+    getSandboxModuleOverrides,
+    getSandboxModuleOverrides
+  );
+  const geneticsOn = isModulePanelOn('genetics');
+  const economicsOn = isAppRouteEnabled('economics');
+  const quickSireBlank = quickSireName.trim() === '';
+  const quickDamBlank = quickDamName.trim() === '';
+  const hasSire = usingQuickSire ? !quickSireBlank : sireId !== '';
+  const hasDam = usingQuickDam ? !quickDamBlank : damId !== '';
+  const choreHint = buildChorePreviewHint({
+    hasSire,
+    hasDam,
+    hasBredDate: bredDateIso !== '',
+    maleLabel: speciesProfile.maleLabel,
+    femaleLabel: speciesProfile.femaleLabel,
+  });
   return (
     <>
       {/* Left 6 Columns: Cage-Side Pairing Logger & Master Task List Preview */}
@@ -107,8 +179,10 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
               {speciesProfile.name} Pairing &amp; Cage-Side Logger
             </h2>
             <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-              Select or quick-type a {speciesProfile.maleLabel} and {speciesProfile.femaleLabel} to
-              test Wright COI, coat color Punnett ratios, and auto-schedule workspace tasks.
+              Select or quick-type a {speciesProfile.maleLabel} and {speciesProfile.femaleLabel} to{' '}
+              {geneticsOn
+                ? 'test Wright COI, coat color Punnett ratios, and auto-schedule workspace tasks.'
+                : 'log the pairing and auto-schedule workspace tasks.'}
             </p>
           </div>
           {archivedCount > 0 && (
@@ -157,9 +231,9 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                     placeholder={`Type unlisted ${speciesProfile.maleLabel} name...`}
                     value={quickSireName}
                     onChange={(e) => setQuickSireName(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-terracotta)]/70 text-sm"
+                    className={quickParentInputClass(quickSireBlank)}
                   />
-                  <p className="text-[11px] text-[var(--workspace-terracotta)]">
+                  <p className={quickParentHelperClass(quickSireBlank)}>
                     Auto-adds to {speciesProfile.name} Herd as {speciesProfile.maleLabel} (Needs
                     Attention)
                   </p>
@@ -224,9 +298,9 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                     placeholder={`Type unlisted ${speciesProfile.femaleLabel} name...`}
                     value={quickDamName}
                     onChange={(e) => setQuickDamName(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-terracotta)]/70 text-sm"
+                    className={quickParentInputClass(quickDamBlank)}
                   />
-                  <p className="text-[11px] text-[var(--workspace-terracotta)]">
+                  <p className={quickParentHelperClass(quickDamBlank)}>
                     Auto-adds to {speciesProfile.name} Herd as {speciesProfile.femaleLabel}{' '}
                     (Needs Attention)
                   </p>
@@ -302,45 +376,57 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
           </div>
 
           <div className="grid grid-cols-1 gap-4">
-            <div>
-              <label
-                htmlFor={`${baseId}-fee-direction`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-              >
-                Stud / Service Fee (Optional)
-              </label>
-              <select
-                id={`${baseId}-fee-direction`}
-                aria-label="Stud or service fee direction"
-                value={serviceFeeDirection}
-                onChange={(e) => setServiceFeeDirection(e.target.value as ServiceFeeDirection)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
-              >
-                <option value="none">No Stud / Service Fee</option>
-                <option value="earned">Stud Fee Earned (My {speciesProfile.maleLabel})</option>
-                <option value="paid">Service Fee Paid (Outside {speciesProfile.maleLabel})</option>
-              </select>
-            </div>
+            {economicsOn ? (
+              <>
+                <div>
+                  <label
+                    htmlFor={`${baseId}-fee-direction`}
+                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                  >
+                    Stud / Service Fee (Optional)
+                  </label>
+                  <select
+                    id={`${baseId}-fee-direction`}
+                    aria-label="Stud or service fee direction"
+                    value={serviceFeeDirection}
+                    onChange={(e) => setServiceFeeDirection(e.target.value as ServiceFeeDirection)}
+                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                  >
+                    <option value="none">No Stud / Service Fee</option>
+                    <option value="earned">Stud Fee Earned (My {speciesProfile.maleLabel})</option>
+                    <option value="paid">
+                      Service Fee Paid (Outside {speciesProfile.maleLabel})
+                    </option>
+                  </select>
+                </div>
 
-            {serviceFeeDirection !== 'none' && (
-              <div>
-                <label
-                  htmlFor={`${baseId}-fee-amount`}
-                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-                >
-                  Fee Amount ({resolvedCurrency})
-                </label>
-                <input
-                  id={`${baseId}-fee-amount`}
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  placeholder="0.00"
-                  value={serviceFeeInput}
-                  onChange={(e) => setServiceFeeInput(e.target.value)}
-                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
-                />
-              </div>
+                {serviceFeeDirection !== 'none' && (
+                  <div>
+                    <label
+                      htmlFor={`${baseId}-fee-amount`}
+                      className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                    >
+                      Fee Amount ({resolvedCurrency})
+                    </label>
+                    <input
+                      id={`${baseId}-fee-amount`}
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      placeholder="0.00"
+                      value={serviceFeeInput}
+                      onChange={(e) => setServiceFeeInput(e.target.value)}
+                      className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                    />
+                  </div>
+                )}
+              </>
+            ) : (
+              // Surface gate only: the direction and amount stay in the bindings hook, so a fee
+              // typed before the module was hidden is still in the submit payload.
+              <p className="text-[11px] text-[var(--workspace-muted)]">
+                Turn on the Economics module to record a stud / service fee.
+              </p>
             )}
           </div>
 
@@ -361,9 +447,27 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
               className="mt-0.5"
             />
             <span>
-              <strong>Auto-cascade {previewTasks.length} Master Task List chores</strong> (Expected{' '}
-              {speciesProfile.birthEventLabel}:{' '}
-              {formatReadableDate(addDaysIso(bredDateIso, resolvedSchedule.profile.gestationDays))})
+              {previewTasks.length > 0 ? (
+                <>
+                  <strong>Auto-cascade {previewTasks.length} Master Task List chores</strong>
+                  {bredDateIso !== '' && (
+                    <>
+                      {' '}
+                      (Expected {speciesProfile.birthEventLabel}:{' '}
+                      {formatReadableDate(
+                        addDaysIso(bredDateIso, resolvedSchedule.profile.gestationDays)
+                      )})
+                    </>
+                  )}
+                </>
+              ) : (
+                <>
+                  <strong>Auto-cascade Master Task List chores</strong>
+                  <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                    {choreHint}
+                  </span>
+                </>
+              )}
               {resolvedSchedule.matchedBreed && (
                 <span className="block text-[11px] text-[var(--workspace-sage)] font-medium mt-0.5">
                   Using {resolvedSchedule.matchedBreed} schedule override (
@@ -379,12 +483,14 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
               {previewTasks.map((pt, i) => (
                 <div
                   key={i}
-                  className="flex justify-between gap-3 text-[var(--workspace-muted)] font-mono tabular-nums"
+                  className="flex items-start justify-between gap-3 text-[var(--workspace-muted)] font-mono tabular-nums"
                 >
-                  <span className="font-sans truncate text-[var(--workspace-ink)]">
+                  <span className="min-w-0 break-words font-sans text-[var(--workspace-ink)]">
                     {pt.displayTitle}
                   </span>
-                  <span className="shrink-0">{formatReadableDate(pt.dueDateIso)}</span>
+                  <span className="shrink-0 whitespace-nowrap">
+                    {formatReadableDate(pt.dueDateIso)}
+                  </span>
                 </div>
               ))}
             </div>

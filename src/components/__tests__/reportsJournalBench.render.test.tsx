@@ -240,7 +240,13 @@ describe('BenchScreen', () => {
     );
 
     expect(screen.getByText('Quick Updates')).toBeTruthy();
-    expect(document.body.textContent).toMatch(/0 \/ 5 logged this session/);
+    // Match the session line to the queue header the Bench just rendered, so a richer sample
+    // herd does not pin this test to a stale animal count.
+    const queueCount = document.body.textContent?.match(/Bench Queue: (\d+) animals/)?.[1];
+    expect(queueCount).toBeDefined();
+    expect(document.body.textContent).toMatch(
+      new RegExp(`0 / ${queueCount} logged this session`)
+    );
 
     fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '4.8' } });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));

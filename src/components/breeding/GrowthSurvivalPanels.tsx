@@ -52,7 +52,16 @@ export function GrowthAdgSummaryTable({
           </tr>
         </thead>
         <tbody className="divide-y divide-[var(--workspace-border)]">
-          {plottedSeries.map((s) => (
+          {plottedSeries.map((s) => {
+            const adg = s.overallAdgGramsPerDay;
+            // The dash is "no number yet", not a gain: only a real positive value gets the sage colour.
+            const adgTone =
+              adg === null || !Number.isFinite(adg)
+                ? 'text-[var(--workspace-muted)]'
+                : adg < 0
+                  ? 'font-semibold text-[var(--workspace-terracotta)]'
+                  : 'font-semibold text-[var(--workspace-sage)]';
+            return (
             <tr key={s.animal.id} className="hover:bg-[var(--workspace-subtle)]/35">
               <td className="px-3 py-2">
                 <div className="flex items-center gap-2">
@@ -79,8 +88,10 @@ export function GrowthAdgSummaryTable({
                   ? `${s.latestAgeDays}d · ${formatWeight(s.latestWeightGrams, unit)}`
                   : '—'}
               </td>
-              <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap font-semibold text-[var(--workspace-sage)]">
-                {formatRateOfGain(s.overallAdgGramsPerDay, unit)}
+              <td
+                className={`px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap ${adgTone}`}
+              >
+                {formatRateOfGain(adg, unit)}
               </td>
               <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
                 {formatRateOfGain(s.peakAdgGramsPerDay, unit)}
@@ -106,7 +117,8 @@ export function GrowthAdgSummaryTable({
                 )}
               </td>
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
     </div>

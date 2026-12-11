@@ -74,10 +74,12 @@ Treat every live surface as shared production, in any repo, branch or dev copy:
   broke Pages builds before. Never remove, replace, downgrade or "modernise" Bun there, and never
   delete or retarget `configure-pages`, `upload-pages-artifact` or `deploy-pages`, even in a dev copy
   where the workflow's guard skips cleanly.
-- **The dev repo publishes itself; the live repo does not (owner decision, 2026-12-11).** A landing
-  on `main` publishes the dev site through exactly one path: after a landing, `scripts/merge-train.ts`
-  sends one "run workflow" request (a dispatch) for `deploy-pages.yml` on the new `main` tip. That
-  request only starts the workflow where its file carries the `workflow_call` trigger. `land-queue.yml`
+- **The dev repo publishes itself; the live repo does not (owner decision, 2026-12-11).** A drain
+  that moves `main` publishes the dev site through exactly one path: `scripts/merge-train.ts` sends
+  one "run workflow" request (a dispatch) for `deploy-pages.yml` on the tip the drain ended at, from
+  a `finally` so a failed branch cannot skip it, retried three times. A refusal is annotated with
+  `::error::` on the run and marked as a `merge-train-pages` error status on the landing commit — until
+  2026-12-11 it was only a warning, so 31 landings published nothing on green runs. `land-queue.yml`
   has no publish job of its own, and `reusable-pages-deploy.yml` (a called copy of the deploy steps)
   was removed on 2026-12-11 because it published the site a second time per landing. The live repo
   keeps the manual press: nothing there starts the publish without an owner. `verify:pages-publication`

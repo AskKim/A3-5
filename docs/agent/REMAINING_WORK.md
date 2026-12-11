@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **36 open plan files, 113 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 36 plan files in the folder, with an 8h claim window.
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **31 open plan files, 101 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 31 plan files in the folder, with an 8h claim window.
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -77,23 +77,19 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 2. Open plans
 
-**36 plan files are open: 30 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 35 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**31 plan files are open: 25 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 30 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
-| `workorder-admin-breadcrumbs` | 2 | Make the Prompts Directory and Suggestion Backlog read Admin, not Development, in their breadcrumbs and back buttons, and return both to… | free |
 | `workorder-admin-cluster-release-hiding` | 2 | Make the release-hiding cascade from `admin` to `hider-helper`, `workflows`, `prompts` and `suggestions` complete in the changelog gate,… | free |
 | `workorder-backup-reminder-grace` | 1 | Stop the "New changes since your last backup" banner from appearing straight after a successful export, without hiding a real edit made… | free |
 | `workorder-breeding-calendar` | 4 | Make the Breeding Calendar's Month Events count reconcile with its category pills including show entry deadlines, hide show events and… | free |
 | `workorder-breeding-certificate-and-pdf` | 4 | Give the breeding certificate a correct Record ID, a real workspace name, single Reg/GC labels and a direct offline .PDF download, and make… | free |
 | `workorder-breeding-desktop-columns` | 1 | Stop the Breeding screen from leaving the right half of a desktop window empty when the genetics module is off. | free |
-| `workorder-breeding-logger-panel` | 4 | Fix the four logger-panel defects the breeding evaluation found — stale coat-colour subtitle copy, the "0 chores" line and clipped chore… | free |
 | `workorder-breeding-parents-and-kindling` | 4 | Stop the breeding form from silently pairing the first alphabetical animals, default the actual kindling date to blank and fill it with… | free |
 | `workorder-coverage-importer-and-tail-1` | 5 | Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as… | claimed by `c38f980` |
 | `workorder-dev-robots-override` | 2 | Let a dev preview build emit `noindex, nofollow` and a disallowing robots.txt from an explicit build opt-in, while the production GitHub… | free |
-| `workorder-growth-lab-axis-and-adg` | 2 | Make the Growth & Survival Lab open on growing animals and plot only the visible data, then stop a single-weigh row from showing a green em… | free |
 | `workorder-growth-lab-table-width` | 3 | Make the Comparative ADG table in the Growth & Survival Lab fit its card, so no header is cut mid-word and no column hides off-screen. | free |
-| `workorder-growth-prerender-route` | 3 | Make `/growth/` a prerendered, sitemap-listed, deep-linkable page with its own title, description, canonical and static copy, on the web,… | free |
 | `workorder-growth-route-cold-load` | 3 | Make the address `/growth/` open the Growth & Survival Lab on a cold load and on a reload, instead of quietly landing on Breeding or Home. | free |
 | `workorder-herd-bench-labels-and-journal-gate` | 5 | Four small defects on screens a breeder reads every day, each confirmed in the tree on 2026-12-11. | free |
 | `workorder-herd-sample-intercept-a11y` | 2 | Make the "Sample rabbit data is still here" question on the Herd screen behave like every other dialog in the app. | free |
@@ -108,7 +104,6 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-prerender-canonical-audit` | 1 | Prove from the files on disk that `/dashboard/`, `/herd/`, `/breeding/`, `/pedigree/` and `/growth/` each emit their own trailing-slash… | free |
 | `workorder-route-head-sync-and-deploy-audit` | 2 | Make canonical and Open Graph/Twitter tags follow client navigation instead of keeping the last prerendered page, and prove that dev-only… | free |
 | `workorder-route-name-unify` | 3 | Give two screens one name each. | free |
-| `workorder-settings-install-ellipsis` | 1 | Make the Offline App Installation hint on /settings/ show a real vertical ellipsis instead of the visible text "&vellip;", and pin it with… | free |
 | `workorder-shell-brand-and-nav` | 3 | Make the shell agree with the app it frames. | free |
 | `workorder-tailwind-source-scope` | 2 | Stop Tailwind v4 auto-detection from scanning docs, plans, prompts and gate scripts, so bracketed tokens such as `min-w-[<n>px]`,… | free |
 | `handoff-opfs-sahpool-hardening` | 6 | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
