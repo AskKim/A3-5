@@ -48,6 +48,7 @@ import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades'
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import { HerdLegLightbox } from './HerdLegLightbox';
 import { HerdModalSuspenseBoundary } from './HerdModalSuspenseBoundary';
+import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
 
 const AnimalEditorModal = lazyNamedRoute<ComponentProps<typeof import('../AnimalEditorModal')['AnimalEditorModal']>>(() => import('../AnimalEditorModal'), 'AnimalEditorModal', 'Animal Editor');
 const PrintPreviewModal = lazyNamedRoute<ComponentProps<typeof import('../PrintPreviewModal')['PrintPreviewModal']>>(() => import('../PrintPreviewModal'), 'PrintPreviewModal', 'Print Preview');
@@ -200,11 +201,21 @@ export function HerdOverlays({
   speciesSampleRecordCount,
   store,
 }: HerdOverlaysProps) {
+  // The sample question is a real dialog, so it takes the same trap, `inert` background, scroll lock
+  // and focus restore as the Add Rabbit editor behind it. `closeOnEscape` stays off on purpose:
+  // Escape cannot answer a question whose every answer continues into the editor, and the backdrop
+  // has never dismissed it. The hook returns early while the question is closed.
+  const sampleBeforeAddDialogRef = useAccessibleDialog({
+    isOpen: showSampleBeforeAdd,
+    onClose: () => {},
+    closeOnEscape: false,
+  });
   return (
     <>
 {showSampleBeforeAdd && (
   <div className="fixed inset-0 kb-overlay z-50 flex items-center justify-center bg-black/50">
     <DialogShell
+      dialogRef={sampleBeforeAddDialogRef}
       ariaLabelledBy="sample-before-add-title"
       tabIndex={undefined}
       className="w-full max-w-md rounded-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-5 space-y-3"
