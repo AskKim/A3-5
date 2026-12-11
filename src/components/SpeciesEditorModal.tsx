@@ -43,6 +43,21 @@ import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 
+/**
+ * The spoken name for a milestone's delete button.
+ *
+ * Most milestone names are noun phrases ("Palpation Check"), so the button supplies the verb, but the
+ * rabbit preset's own name is already an instruction ("Remove Clean Nestbox") and the verb would be
+ * said twice. A name that already starts with "Remove" therefore keeps its own capitals and is not
+ * prefixed again.
+ */
+function milestoneRemoveLabel(label: string): string {
+  const trimmed = label.trim();
+  if (trimmed === '') return 'Remove';
+  if (/^remove\s/i.test(trimmed)) return trimmed;
+  return `Remove ${trimmed}`;
+}
+
 interface SpeciesEditorModalProps {
   initialProfile: SpeciesProfile | null;
   existingNames: string[];
@@ -975,7 +990,7 @@ export function SpeciesEditorModal({
                       onClick={() =>
                         setMilestones((prev) => prev.filter((_, itemIdx) => itemIdx !== idx))
                       }
-                      aria-label={`Remove ${m.label}`}
+                      aria-label={milestoneRemoveLabel(m.label)}
                       className="min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--workspace-subtle)] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] flex items-center justify-center"
                     >
                       <Trash2 className="w-4 h-4" />

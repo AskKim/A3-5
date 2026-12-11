@@ -10,6 +10,7 @@
 
 import type { ComponentProps } from 'react';
 import { lazyNamedRoute } from '../../utils/lazyRoute';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { RouteRenderContext, RouteView } from './types';
 
 const SpeciesMemoScreen = lazyNamedRoute<
@@ -24,7 +25,9 @@ export const memoRoute = {
       speciesProfile={activeSpeciesData.speciesProfile}
       onSaveMemo={store.saveSpeciesMemo}
       onBackToHub={() => navigate('dashboard')}
-      onOpenJournal={() => navigate('journal')}
+      // The journal module owns this door: while it is hidden the memo header shows no journal
+      // button, and the memo screen itself keeps rendering it only when the prop is present.
+      onOpenJournal={isAppRouteEnabled('journal') ? () => navigate('journal') : undefined}
     />
   ),
 } as const satisfies RouteView;

@@ -1147,7 +1147,7 @@ export function HerdScreen({
                 <input
                   type="text"
                   aria-label={`Search ${speciesProfile.name} by name, ID, or tag`}
-                  placeholder={`Search by name, ID, ${idLabels.shortLabel.toLowerCase()}, breed, variety, or cage...`}
+                  placeholder={`Search by name, ID, ${idLabels.shortLabel}, breed, variety, or cage...`}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   className="w-full min-h-[42px] pl-10 pr-9 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"

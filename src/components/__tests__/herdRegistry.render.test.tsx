@@ -598,6 +598,15 @@ describe('HerdScreen sample data', () => {
     birthDateIso: '2025-05-01',
   });
 
+  it('keeps the identifier label in the search placeholder as the app stores it', () => {
+    renderHerd();
+    // The sort dropdown beside the box prints "Sort: Ear Tattoo / ID", so the placeholder must not
+    // lower-case a label the app treats as a proper name.
+    expect(
+      (screen.getByPlaceholderText(/Ear Tattoo \/ ID/) as HTMLInputElement).placeholder
+    ).toBe('Search by name, ID, Ear Tattoo / ID, breed, variety, or cage...');
+  });
+
   it('marks sample rows with a chip and filters the herd down to them', () => {
     renderHerd({ logs: [], roster: [ownDoe, seedDoe] });
     expect(screen.getAllByText('Sample').length).toBeGreaterThan(0);
