@@ -121,6 +121,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Weekly Sunday maintenance sweep checking live-site uptime, broken doc links, build reproducibility, oversized images, expired artifacts, and security advisories.',
   },
   {
+    file: '.github/workflows/reusable-pages-deploy.yml',
+    name: 'Dev Pages Deploy (called after a landing)',
+    group: 'Reusable building blocks',
+    humans: 'Builds the app with Bun and publishes the dev GitHub Pages site. The Merge Train calls it after a merge onto `main` has landed. The live repo is not changed by it.',
+  },
+  {
     file: '.github/workflows/reusable-android-apk.yml',
     name: 'Reusable Android Wrapper APK Builder',
     group: 'Reusable building blocks',

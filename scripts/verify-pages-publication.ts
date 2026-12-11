@@ -10,7 +10,7 @@
  * Pages publication guardrail.
  *
  * The dev repo publishes itself: `deploy-pages.yml` also carries `workflow_call`, and
- * `.github/workflows/land-queue.yml` calls `.github/reusable-pages-deploy.yml` after a landing
+ * `.github/workflows/land-queue.yml` calls `.github/workflows/reusable-pages-deploy.yml` after a landing
  * (`publish` job, `needs: drain-queue`, `if: landed != '0'`). That is one caller with one
  * condition. A `push` trigger, a second caller, or an npm toolchain in either Pages file fails here.
  *
@@ -53,10 +53,10 @@ const REQUIRED_WORKFLOW_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
 
 /** The files that make up the only allowed automatic publish: the train, and one caller after a landing. */
 const TRAIN_PATH = '.github/workflows/land-queue.yml';
-const DEV_PUBLISH_PATH = '.github/reusable-pages-deploy.yml';
-const DEV_PUBLISH_CALL = 'uses: ./.github/reusable-pages-deploy.yml';
-/** The whole expression is wrapped in `${{ }}`: a bare value starting with `!` cannot be parsed. */
-const DEV_PUBLISH_CONDITION = "if: ${{ needs.drain-queue.outputs.landed != '0' }}";
+const DEV_PUBLISH_PATH = '.github/workflows/reusable-pages-deploy.yml';
+/** GitHub reads `uses: ./…` under `.github/workflows/`, so the path is part of the rule. */
+const DEV_PUBLISH_CALL = 'uses: ./.github/workflows/reusable-pages-deploy.yml';
+const DEV_PUBLISH_CONDITION = "needs.drain-queue.outputs.landed != '0'";
 
 /** Replacing Bun with another toolchain is the documented way this breaks Pages. */
 const FORBIDDEN_WORKFLOW_TEXT: ReadonlyArray<readonly [RegExp, string]> = [
