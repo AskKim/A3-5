@@ -9,7 +9,7 @@
  * page. The lazy modals are never opened here; the assertions stay on the herd contract.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HerdScreen } from '../HerdScreen';
 import { buildHerdStoreStub } from './support/herdStoreStub';
@@ -627,6 +627,38 @@ describe('HerdScreen sample data', () => {
     ).toBeNull();
     // finishSampleAsk opens the lazy AnimalEditorModal right after removing sample rows;
     // wait for it to finish mounting so its dynamic import never aborts during teardown.
+    await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy(), { timeout: 5_000 });
+  });
+
+  it('locks the page and marks the herd inert while the sample question is open', async () => {
+    let releaseDelete!: () => void;
+    const deleteGate = new Promise<void>((resolve) => {
+      releaseDelete = resolve;
+    });
+    const view = renderHerd({ logs: [], roster: [seedDoe] });
+    // Hold the sample delete open, so the dialog closes with no editor behind it yet and the
+    // cleanup can be observed on its own.
+    view.onDeleteSpeciesTestingData.mockImplementation(async () => {
+      await deleteGate;
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Add Rabbit/ }));
+    const dialog = screen.getByRole('dialog', { name: /Sample rabbit data is still here/ });
+    expect(document.body.style.overflow).toBe('hidden');
+    const inertBefore = Array.from(document.querySelectorAll('[inert]'));
+    expect(inertBefore.length).toBeGreaterThan(0);
+    expect(inertBefore.every((element) => !element.contains(dialog))).toBe(true);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Remove 1 sample record, then add/ })
+    );
+    expect(document.body.style.overflow).toBe('');
+    for (const element of inertBefore) expect(element.hasAttribute('inert')).toBe(false);
+
+    await act(async () => {
+      releaseDelete();
+      await deleteGate;
+    });
     await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy(), { timeout: 5_000 });
   });
 });

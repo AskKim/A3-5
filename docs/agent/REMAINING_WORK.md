@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **29 open plan files, 94 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 29 plan files in the folder, with an 8h claim window.
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **28 open plan files, 92 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 28 plan files in the folder, with an 8h claim window.
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -77,7 +77,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 2. Open plans
 
-**29 plan files are open: 23 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 28 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**28 plan files are open: 22 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 27 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
@@ -91,7 +91,6 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-dev-robots-override` | 2 | Let a dev preview build emit `noindex, nofollow` and a disallowing robots.txt from an explicit build opt-in, while the production GitHub… | free |
 | `workorder-growth-prerender-route` | 3 | Make `/growth/` a prerendered, sitemap-listed, deep-linkable page with its own title, description, canonical and static copy, on the web,… | free |
 | `workorder-herd-bench-labels-and-journal-gate` | 5 | Four small defects on screens a breeder reads every day, each confirmed in the tree on 2026-12-11. | free |
-| `workorder-herd-sample-intercept-a11y` | 2 | Make the "Sample rabbit data is still here" question on the Herd screen behave like every other dialog in the app. | free |
 | `workorder-home-dashboard-copy` | 3 | Fix the copy a breeder reads first: the species hub's empty state and the Home species card. | free |
 | `workorder-llms-alternate-link` | 1 | Add one BASE_URL-safe `<link rel="alternate" type="text/markdown" href="…llms.txt">` discovery tag to the built page head — and to every… | free |
 | `workorder-nav-columns-and-active-parent` | 1 | Remove the empty right-side track in the mobile bottom nav by sizing it from the buttons that render, and show Breeding as the active… | free |
