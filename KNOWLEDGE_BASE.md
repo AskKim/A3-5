@@ -121,14 +121,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 636 TypeScript/TSX/CSS files, 227,331 lines.
-- **Tests:** 570 test files, 165,419 lines, run by Vitest.
+- **Source files:** 636 TypeScript/TSX/CSS files, 227,332 lines.
+- **Tests:** 570 test files, 165,446 lines, run by Vitest.
 - **Module split:** 636 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 562 content-specific modules.
 - **npm scripts:** 89 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 269 | 95,507 |
+| `src/components/` | 269 | 95,504 |
 | `src/domain/` | 140 | 65,993 |
 | `src/storage/` | 41 | 20,251 |
 | `src/hooks/` | 65 | 17,778 |
@@ -136,10 +136,10 @@ claim to be current.
 | `src/app/` | 42 | 5,525 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
-| `src/App.tsx/` | 1 | 1,573 |
+| `src/App.tsx/` | 1 | 1,568 |
 | `src/native/` | 1 | 1,300 |
 | `src/index.css/` | 1 | 648 |
-| `src/sw.ts/` | 1 | 312 |
+| `src/sw.ts/` | 1 | 321 |
 | `src/main.tsx/` | 1 | 88 |
 
 **Module split (generated).**
@@ -240,7 +240,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `economics` | Economics & 4-H Ledger | yes | hidden | `src/components/routes/economics.tsx` | 43 |
 | `crm` | Client CRM & Waitlist | no | hidden | `src/components/routes/crm.tsx` | 43 |
 | `reports` | Reports | yes | hidden | `src/components/routes/reports.tsx` | 35 |
-| `memo` | Species Memo | yes | active | `src/components/routes/memo.tsx` | 34 |
+| `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 34 |
 | `journal` | Personal Journal | yes | hidden | `src/components/routes/journal.tsx` | 37 |
 | `judge` | Judge's Notebook | no | hidden | `src/components/routes/judge.tsx` | 40 |
 | `importExport` | Import / Export Hub | yes | active | `src/components/routes/importExport.tsx` | 89 |
@@ -957,8 +957,11 @@ API under a slot key, caps 150 MB/file and 300 MB total, notifies open clients a
 import hub), precache from `self.__WB_MANIFEST` plus outdated-cache cleanup, a CacheFirst route for the
 same-origin OCR engine, and the navigation fallback with a denylist. No cross-origin request is made or
 cached: fonts are self-hosted and precached. `globIgnores` excludes install screenshots, `splash/**`
-(iOS launch plates the app never fetches), `ocr/**` (6.8 MiB fetched on first scan), and the
-registry/rationale/ledger-prose chunks. A full build precached **151 entries / ≈6.0 MiB**.
+(iOS launch plates the app never fetches), `ocr/**` (6.8 MiB fetched on first scan), the
+registry/rationale/ledger-prose chunks, and the prerendered screen pages (`<screen>/index.html`):
+those pages are served for crawlers, which are online, so they are not precached — an offline cold
+open of a screen answers with the precached landing shell and the app resolves the route from the
+path (2026-12-11: −9 pages, −170 KiB of install). A full build precached **154 entries / 4,759 KiB**.
 
 The worker is built separately (`dist/sw.js`, ≈21 KiB / 7.4 KiB gzip). `pwaUpdateManager.ts` is the
 governor: `auto` / `notify` / `pinned`, an uncached `version.json`/`status.json` check, and a
