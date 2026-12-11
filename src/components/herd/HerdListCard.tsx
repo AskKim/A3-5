@@ -21,6 +21,7 @@ import {
   formatSexForSpecies,
   formatWeight,
   doesAnimalNeedAttention,
+  getCullKind,
   isAnimalArchived,
   isAnimalAvailableForSale,
   normalizeOwnershipType,
@@ -295,7 +296,9 @@ export function HerdListCard({
                           {normalizeOwnershipType(a.ownershipType) !== 'Owned'
                             ? ` · ${normalizeOwnershipType(a.ownershipType)}`
                             : ''}
-                          {a.culled ? ' · Flagged Cull' : ''}
+                          {getCullKind(a)
+                            ? ` · ${getCullKind(a) === 'Hard' ? 'Hard cull (terminal)' : 'Soft cull (to sell)'}`
+                            : ''}
                           {a.offloadedArchiveKey ? ' · Offloaded Stub' : ''}
                           {a.cageLocation ? ` · ${a.cageLocation}` : ''}
                         </div>

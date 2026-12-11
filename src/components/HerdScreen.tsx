@@ -49,6 +49,7 @@ import {
 import {
   buildCarrierAnalysisById,
   buildFullCarrierAnalysisById,
+  animalInHerdScope,
   buildVisibleCoiByAnimalId,
   countHerdFilterTabCounts,
   filterAndSortHerdAnimals,
@@ -656,8 +657,12 @@ export function HerdScreen({
     femaleCount,
     juniorCount,
     activeCount,
+    cullCount,
     forSaleCount,
     archivedCount,
+    retiredCount,
+    soldCount,
+    deceasedCount,
     needsAttentionCount,
     needsFixCount,
     withdrawalCount,
@@ -665,6 +670,19 @@ export function HerdScreen({
     () => countHerdFilterTabCounts(animals, withdrawalByAnimalId, statusFilter),
     [animals, withdrawalByAnimalId, statusFilter]
   );
+
+  // The Active scope is the working herd, so it says what it leaves out instead of only counting
+  // what it keeps. Empty when nothing is hidden, and only printed while Active is selected.
+  const hiddenFromActiveLabel = useMemo(() => {
+    if (statusFilter !== 'Active') return '';
+    const parts = [
+      retiredCount ? `${retiredCount} retired` : '',
+      cullCount ? `${cullCount} cull-pending` : '',
+      soldCount ? `${soldCount} sold` : '',
+      deceasedCount ? `${deceasedCount} deceased` : '',
+    ].filter(Boolean);
+    return parts.length > 0 ? `Active hides ${parts.join(', ')}.` : '';
+  }, [statusFilter, retiredCount, cullCount, soldCount, deceasedCount]);
 
   const speciesGeneticsSpec = useMemo(
     () => getGeneticsSpecForSpecies(speciesProfile.name),
@@ -720,7 +738,7 @@ export function HerdScreen({
   // The breed counts follow the status scope, so each chip matches what the list can show (for
   // example Active only) instead of counting archived animals the keeper cannot see.
   const statusScopedAnimals = useMemo(
-    () => animals.filter((a) => (statusFilter === 'Archived') === isAnimalArchived(a)),
+    () => animals.filter((a) => animalInHerdScope(a, statusFilter)),
     [animals, statusFilter]
   );
   const herdBreeds = useMemo(() => listHerdBreeds(statusScopedAnimals), [statusScopedAnimals]);
@@ -1177,6 +1195,9 @@ export function HerdScreen({
                   className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-xs font-medium shrink-0 tabular-nums"
                 >
                   <option value="Active">Active ({activeCount})</option>
+                  {cullCount > 0 || statusFilter === 'Cull' ? (
+                    <option value="Cull">Cull list ({cullCount})</option>
+                  ) : null}
                   <option value="Archived">Archived ({archivedCount})</option>
                 </select>
                 {(
@@ -1316,6 +1337,12 @@ export function HerdScreen({
               </button>
             </div>
           </div>
+
+          {hiddenFromActiveLabel && (
+            <p className="text-[11px] text-[var(--workspace-muted)] px-0.5" data-testid="herd-active-hint">
+              {hiddenFromActiveLabel}
+            </p>
+          )}
 
           {/* Carrier Trait Screening & Finder Strip */}
           <ModuleOwned moduleId="genetics" label="Herd Carrier Filter">

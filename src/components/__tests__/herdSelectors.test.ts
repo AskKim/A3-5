@@ -123,8 +123,12 @@ describe('countHerdFilterTabCounts', () => {
       femaleCount: 2,
       juniorCount: 1,
       activeCount: 4,
+      cullCount: 0,
       forSaleCount: 1,
       archivedCount: 1,
+      retiredCount: 0,
+      soldCount: 0,
+      deceasedCount: 0,
       needsAttentionCount: 1,
       needsFixCount: 0,
       withdrawalCount: 2,
@@ -137,8 +141,12 @@ describe('countHerdFilterTabCounts', () => {
       femaleCount: 1,
       juniorCount: 0,
       activeCount: 4,
+      cullCount: 0,
       forSaleCount: 0,
       archivedCount: 1,
+      retiredCount: 0,
+      soldCount: 0,
+      deceasedCount: 0,
       needsAttentionCount: 0,
       needsFixCount: 0,
       withdrawalCount: 0,
@@ -151,12 +159,36 @@ describe('countHerdFilterTabCounts', () => {
       femaleCount: 0,
       juniorCount: 0,
       activeCount: 0,
+      cullCount: 0,
       forSaleCount: 0,
       archivedCount: 0,
+      retiredCount: 0,
+      soldCount: 0,
+      deceasedCount: 0,
       needsAttentionCount: 0,
       needsFixCount: 0,
       withdrawalCount: 0,
     });
+  });
+
+  it('takes retired and cull-pending animals out of Active, and the three scopes partition the herd', () => {
+    const retired = makeAnimal('a-ret', { name: 'Sorrel', status: 'Retired', archived: true });
+    const soft = makeAnimal('a-soft', { name: 'Juniper Soft', status: 'Active', culled: true, cullKind: 'Soft' });
+    const hard = makeAnimal('a-hard', { name: 'Juniper Hard', status: 'Active', culled: true, cullKind: 'Hard' });
+    const herd = [...roster, retired, soft, hard];
+
+    const active = countHerdFilterTabCounts(herd, withdrawals, 'Active');
+    const cull = countHerdFilterTabCounts(herd, withdrawals, 'Cull');
+    const archived = countHerdFilterTabCounts(herd, withdrawals, 'Archived');
+
+    expect(active.activeCount).toBe(4);
+    expect(active.cullCount).toBe(2);
+    expect(active.archivedCount).toBe(2);
+    expect(active.retiredCount).toBe(1);
+    expect(active.activeCount + active.cullCount + active.archivedCount).toBe(herd.length);
+    expect(cull.cullCount).toBe(2);
+    expect(archived.retiredCount).toBe(1);
+    expect(archived.activeCount).toBe(active.activeCount);
   });
 
   it('counts the animals flagged for an ear-number fix inside the selected status', () => {
@@ -182,6 +214,28 @@ describe('filterAndSortHerdAnimals', () => {
     expect(
       filterAndSortHerdAnimals(filterInputs({ statusFilter: 'Archived', filterKey: 'Male' }))
     ).toEqual([]);
+  });
+
+  it('scopes the Cull list to the animals waiting on a cull, soft or hard', () => {
+    const soft = makeAnimal('a-soft', { name: 'Soft', status: 'Active', culled: true });
+    const hard = makeAnimal('a-hard', {
+      name: 'Hard',
+      status: 'Active',
+      culled: true,
+      cullKind: 'Hard',
+    });
+    const retired = makeAnimal('a-ret', { name: 'Retired', status: 'Retired', archived: true });
+    const herd = [...roster, soft, hard, retired];
+
+    expect(ids(filterAndSortHerdAnimals(filterInputs({ animals: herd, statusFilter: 'Cull' })))).toEqual([
+      'a-soft',
+      'a-hard',
+    ]);
+    // A culled animal is never in Active, and a retired one is never in Cull.
+    expect(ids(filterAndSortHerdAnimals(filterInputs({ animals: herd })))).not.toContain('a-soft');
+    expect(
+      ids(filterAndSortHerdAnimals(filterInputs({ animals: herd, statusFilter: 'Cull' })))
+    ).not.toContain('a-ret');
   });
 
   it('applies every filter tab', () => {
