@@ -41,6 +41,14 @@
  * name fails instead of counting as a pass. This is the authoritative sweep; `verify:reflow`'s pinned
  * list is the browser-free stand-in that shares its viewport record and its route set.
  *
+ * A module switched to `hidden` in `src/app/moduleHiderIds.ts` is out of the sweep, because its screen
+ * is not in the build: `economics`, `reports` and `journal` stayed deep-linkable names after they were
+ * hidden, and the app answers `?route=economics` with the dashboard, so demanding their own title made
+ * this gate red on every run that reached it while no screen was broken. The route set is the same
+ * `visibleDeepLinkRoutes(HIDDEN_MODULE_IDS)` list `scripts/prerender.ts` writes pages from, and the
+ * pass line names the hidden screens it did not measure, so a hide can never silently shrink the
+ * sweep. A hidden screen's disappearance from the build stays `verify:hidden-omission`'s job.
+ *
  * Getting Started owns a fresh profile: `src/App.tsx` renders it instead of the requested screen while
  * `evaluateSetupState(snapshot).needsGettingStarted` holds, so every `?route=` link on an unused
  * profile opens the same onboarding page and `document.title` stays the static shell title. Each
@@ -78,6 +86,8 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
+import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds.ts';
+import { visibleDeepLinkRoutes } from './hidden-omission-plan.ts';
 import { blankRouteProblem, type RenderSample } from './reflow-browser-sample';
 
 const ROOT = process.cwd();
@@ -139,12 +149,22 @@ const linkable = new Set([...linkableBlock.matchAll(/'([^']+)'/g)].map((entry) =
 if (linkable.size === 0) fail(`could not read DEEP_LINKABLE_ROUTE_NAMES from ${path.relative(ROOT, DEEP_LINK_SOURCE)}`);
 
 /**
- * `home` plus every screen a `?route=` link may open. The rest of `ROUTE_TITLES` needs a species, an
- * animal or a shell entry that a fresh profile does not have, so the app serves the request with the
- * dashboard and the screen under test is never on the page to measure.
+ * `home` plus every screen a `?route=` link may open in *this* build. The rest of `ROUTE_TITLES` needs
+ * a species, an animal or a shell entry that a fresh profile does not have, so the app serves the
+ * request with the dashboard and the screen under test is never on the page to measure.
+ *
+ * A deep-linkable name whose module is `hidden` is also out: `visibleDeepLinkRoutes` is the same list
+ * `scripts/prerender.ts` writes pages from, so the sweep measures the screens the build ships and
+ * never demands a title from a screen that is not in it.
  */
-const routes = [...routeTitles.keys()].filter((route) => route === 'home' || linkable.has(route));
-const unmeasured = [...routeTitles.keys()].filter((route) => !routes.includes(route));
+const servedRoutes = new Set<string>(visibleDeepLinkRoutes(HIDDEN_MODULE_IDS));
+const routes = [...routeTitles.keys()].filter(
+  (route) => route === 'home' || (linkable.has(route) && servedRoutes.has(route))
+);
+const hiddenRoutes = [...routeTitles.keys()].filter(
+  (route) => route !== 'home' && linkable.has(route) && !servedRoutes.has(route)
+);
+const unmeasured = [...routeTitles.keys()].filter((route) => !routes.includes(route) && !hiddenRoutes.includes(route));
 
 const serve = (): Promise<{ origin: string; close: () => Promise<void> }> =>
   new Promise((resolvePromise, rejectPromise) => {
@@ -467,8 +487,12 @@ const run = async (): Promise<void> => {
     unmeasured.length === 0
       ? ''
       : ` Not measured: ${unmeasured.length} route(s) no ?route= link can open without a preselected record (${unmeasured.join(', ')}).`;
+  const hiddenNote =
+    hiddenRoutes.length === 0
+      ? ''
+      : ` ${hiddenRoutes.length} deep-linkable screen(s) are hidden modules this build does not ship, so they are not measured (${hiddenRoutes.join(', ')}).`;
   console.log(
-    `[verify:reflow-browser] PASS — ${routes.length} route(s) x ${VIEWPORTS.length} viewport(s) = ${measured} rendered measurements, every route rendered rather than blank, answered to its own ROUTE_TITLES name, kept its content on screen with no horizontal document scroll and nothing unreachable past the viewport. Each measurement finished Getting Started on its fresh profile (blank name, preselected species, empty workspace) before the route was read.${notMeasured}`
+    `[verify:reflow-browser] PASS — ${routes.length} route(s) x ${VIEWPORTS.length} viewport(s) = ${measured} rendered measurements, every route rendered rather than blank, answered to its own ROUTE_TITLES name, kept its content on screen with no horizontal document scroll and nothing unreachable past the viewport. Each measurement finished Getting Started on its fresh profile (blank name, preselected species, empty workspace) before the route was read.${hiddenNote}${notMeasured}`
   );
 };
 
