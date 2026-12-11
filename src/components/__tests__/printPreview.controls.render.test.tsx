@@ -674,6 +674,83 @@ describe('BatchPrintPanel module gates', () => {
   });
 });
 
+describe('PrintPreviewModal — pedigree style disclosure', () => {
+  const originalMatchMedia = window.matchMedia;
+
+  const stubWidth = (isDesktop: boolean) => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: (query: string) => ({
+        matches: isDesktop,
+        media: query,
+        onchange: null,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        dispatchEvent: () => false,
+      }),
+    });
+  };
+
+  afterEach(() => {
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: originalMatchMedia,
+    });
+  });
+
+  it('starts collapsed at phone width and opens every control from the summary row', () => {
+    stubWidth(false);
+    render(<ModalHarness initialPedigree={{ orientation: 'landscape', showWeights: true }} />);
+
+    const toggle = screen.getByRole('button', { name: /Style/ });
+    // A hidden region is out of the a11y tree, so resolve it by the id the button controls.
+    const region = document.getElementById(toggle.getAttribute('aria-controls')!) as HTMLElement;
+    expect(region.getAttribute('aria-label')).toBe('Pedigree print style options');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(region.hidden).toBe(true);
+    expect(screen.queryByRole('group', { name: 'Page orientation' })).toBeNull();
+    // The summary states the live format, orientation, layout and active preset.
+    expect(toggle.textContent).toContain('Formal Certificate');
+    expect(toggle.textContent).toContain('Landscape');
+    const defaultLayout = PEDIGREE_LAYOUT_PRESETS.find((l) => l.id === 'classic_standard');
+    if (defaultLayout) expect(toggle.textContent).toContain(defaultLayout.label);
+    const defaultPreset = PEDIGREE_QUICK_STYLE_PRESETS.find(
+      (qp) =>
+        qp.colorPreset === 'classic_sage' &&
+        qp.borderStyle === 'classic_rule' &&
+        qp.layoutPreset === 'classic_standard'
+    );
+    expect(toggle.textContent).toContain(defaultPreset ? defaultPreset.label : 'Custom Style');
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(region.hidden).toBe(false);
+    const toolbar = pedigreeToolbar();
+    fireEvent.click(within(toolbar).getByRole('button', { name: /Portrait/ }));
+    expect(
+      within(toolbar).getByRole('button', { name: /Portrait/ }).getAttribute('aria-pressed')
+    ).toBe('true');
+    expect(toggle.textContent).toContain('Portrait');
+  });
+
+  it('starts open at desktop width and closes from the same summary row', () => {
+    stubWidth(true);
+    render(<ModalHarness initialPedigree={{}} />);
+
+    const toggle = screen.getByRole('button', { name: /Style/ });
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(within(pedigreeToolbar()).getByLabelText('Pedigree layout preset')).toBeTruthy();
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(
+      (document.getElementById(toggle.getAttribute('aria-controls')!) as HTMLElement).hidden
+    ).toBe(true);
+  });
+});
+
 describe('PrintPreviewModal — summary copy rejection', () => {
   it('reports a clipboard error instead of confirming the copy', async () => {
     mocks.copyTextWithFallback.mockRejectedValue(new Error('Clipboard permission denied'));

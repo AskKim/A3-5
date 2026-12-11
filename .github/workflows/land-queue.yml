@@ -127,4 +127,9 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           MERGE_TRAIN: "1"
+          # The bundle check in the train builds the tree the deploy will build. The dev-preview
+          # identity policy (`DEV_PAGES_REPO` naming this repo) decides how much `sitemap.xml`
+          # carries, so the train must see the same value the deploy sees or it measures a
+          # different build than the one it is guarding.
+          DEV_PAGES_REPO: ${{ vars.DEV_PAGES_REPO }}
         run: npx tsx "$MERGE_TRAIN_SCRIPT"

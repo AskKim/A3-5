@@ -5,46 +5,26 @@
  * PART 1 — FOR HUMANS: The developer console route: diagnostics, connectivity probes and dev tools.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * The lazy development screen inside its `DevelopmentErrorBoundary`, with the props the shell hands it. Part of `src/components/routes/`.
+ * The Development route, part of `src/components/routes/`.
+ *
+ * The screen, its error boundary and its props builder are one lazy module
+ * (`../routeViews/DevelopmentRouteView`): importing `buildDevelopmentScreenProps` here put an eager
+ * 5.1 KiB builder in the boot chunk for a screen this route loads lazily, and the measured boot
+ * budget caught it (2026-12-11). Keep the route thin — id, label and the lazy handle.
  */
 
-import type { ComponentProps } from 'react';
-import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
-import { buildDevelopmentScreenProps } from '../developmentScreenStoreProps';
 import { lazyNamedRoute } from '../../utils/lazyRoute';
 import type { RouteRenderContext, RouteView } from './types';
+import type { DevelopmentRouteViewProps } from '../routeViews/DevelopmentRouteView';
 
-const DevelopmentScreen = lazyNamedRoute<
-  ComponentProps<typeof import('../DevelopmentScreen')['DevelopmentScreen']>
->(() => import('../DevelopmentScreen'), 'DevelopmentScreen', 'Development');
+const DevelopmentRouteView = lazyNamedRoute<DevelopmentRouteViewProps>(
+  () => import('../routeViews/DevelopmentRouteView'),
+  'DevelopmentRouteView',
+  'Development'
+);
 
 export const developmentRoute = {
   id: 'development',
   label: 'Development',
-  render: ({
-    store,
-    snapshot,
-    activeSpeciesName,
-    deviceCapability,
-    openHubDoor,
-    navigate,
-  }: RouteRenderContext) => (
-    <DevelopmentErrorBoundary
-      onExitToSettings={() => navigate('settings')}
-      onExitToHome={() => navigate('home')}
-    >
-      {/* Admin owns the prompts and backlog screens (IMP-296), so Developer no longer offers
-          them: an owned screen has one entry point, which is what makes one switch enough. */}
-      <DevelopmentScreen
-        {...buildDevelopmentScreenProps({
-          store,
-          snapshot,
-          activeSpeciesName,
-          deviceCapability,
-          openSettings: () => navigate('settings'),
-          openImportExportHub: openHubDoor,
-        })}
-      />
-    </DevelopmentErrorBoundary>
-  ),
+  render: (context: RouteRenderContext) => <DevelopmentRouteView context={context} />,
 } as const satisfies RouteView;

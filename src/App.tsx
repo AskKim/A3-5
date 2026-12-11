@@ -660,9 +660,9 @@ return (
             event.preventDefault();
             setRoute(ROUTES.home);
           }}
-          className="block shrink-0 whitespace-nowrap font-display text-base sm:text-lg font-semibold tracking-tight text-left"
+          className="block shrink-0 whitespace-nowrap font-display text-xs sm:text-sm font-semibold tracking-tight text-left"
         >
-          Pedigree
+          The Free Pedigree Project
         </a>
 
         {/* Zone 2: Concise Single-Line Navigation Links */}

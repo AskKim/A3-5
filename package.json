@@ -51,6 +51,7 @@
     "preflight:lint": "node prompts/preflight/uni/scripts/preflight-lint.mjs",
     "preflight:report": "node prompts/preflight/uni/scripts/preflight-final-report.mjs",
     "verify:chunks": "tsx scripts/verify-chunk-graph.ts",
+    "verify:bundle-budget": "tsx scripts/verify-bundle-budget.ts",
     "verify:hidden-omission": "tsx scripts/verify-hidden-omission.ts",
     "verify:build": "npm run build && npm run verify:chunks && npm run verify:hidden-omission && npm run verify:reflow-browser",
     "verify:hidden-builds": "tsx scripts/verify-hidden-builds.ts",
