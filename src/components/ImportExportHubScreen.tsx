@@ -524,9 +524,9 @@ export function ImportExportHubScreen({
       ? [{ id: 'sync', label: 'Sync / Multi-Device', hint: 'Workers & family' }]
       : []),
     { id: 'backup', label: '01 · System Backup', hint: 'Files & local vault' },
-    { id: 'imports', label: '02 · Imports', hint: 'Native first, then external' },
+    { id: 'imports', label: '02 · Imports', hint: 'Native first' },
     ...(exportersEnabled
-      ? [{ id: 'exporters', label: '03 · Exporters', hint: 'Open non-native formats' }]
+      ? [{ id: 'exporters', label: '03 · Exporters', hint: 'Open formats' }]
       : []),
   ] as Array<{ id: ImportExportHubSection; label: string; hint: string }>;
   // A deep link or Settings jump can name a section whose module is now hidden: fall back to the
