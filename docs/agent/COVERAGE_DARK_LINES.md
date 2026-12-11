@@ -136,7 +136,7 @@ honest caller can take.
 | `src/hooks/workspaceStore/useShowAndFeedActions.ts` | 263, `if (!batch) return` in the allocation cascade | The record builder reads the same snapshot, and a missing batch makes it return `null` with `onAborted`, so the save and its cascade never run. |
 | `src/hooks/workspaceStore/usePedigreeLookup.ts` | 140, 158, the `else break` in the ancestor-cache trim loop | The loop condition is `cache.size > 256` (the limit), so a Map that enters the body always has a first key and the `break` never runs. |
 
-### Unreachable arms in the repo-wide sweep child
+### Unreachable arms in the first repo-wide sweep child
 
 Found by the eight rows of `workorder-coverage-repo-sweep-1` (2026-12-11). The rows left 3,521 dark
 statements outside the boot-locked files as ordinary backlog across every area; these are the ones no
@@ -167,6 +167,17 @@ honest caller can take.
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 288, `if (!link) return` in the app-link copy | `appBaseUrl()` is empty only on a host with no `window`. |
 | `src/components/HealthReferencePanel.tsx` | 266-271, the restricted-source block message in `handleOpenWiki` | `filterHealthWikiReferences` (`src/domain/healthReference.ts:790-793`) already removes every guide a restricted source matches, so no rendered link can reach the block. It is kept as defence in depth, and `healthReferencePanel.deep.render.test.tsx` proves a restricted domain is never offered. |
 | `src/components/pedigree/usePedigreeScreenBindings.tsx` | 896-913, the pinch and pan touch handlers | jsdom cannot construct a real `TouchList`, so the handlers cannot be driven honestly; already recorded for the components child. |
+
+### Unreachable arms in the second repo-wide sweep child
+
+Found by the eight rows of `workorder-coverage-repo-sweep-2` (2026-12-11). The rows left 3,346 dark
+statements outside the boot-locked files as ordinary backlog; these are the ones no honest caller can take.
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/engine/bridge/platformBridge.ts` | 88, `getHostGlobal`'s `typeof globalThis === 'undefined'` return | The check runs inside a loaded module, where `globalThis` always exists. |
+| `src/components/PairingComparisonMatrix.tsx` | 215, 218, `selectSameBreedCandidates`'s `!anchorAnimal` and blank-breed returns | The button that calls it renders only when the anchor exists and has a breed. |
+| `src/storage/localSyncFolderHandles.ts` | the 50 MB delta and 100,000-operation ceilings | Reached only with a fixture of that size, which costs more memory than a unit suite should hold; the under-ceiling path is covered. |
 
 ### Why these are kept rather than deleted
 
