@@ -12,7 +12,9 @@
  * reproduced here, in the same order of precedence:
  *
  * 1. the share-target POST handler (registered first, so nothing else can swallow the form body),
- * 2. precache + cleanup of outdated revisions (offline-first; IMP-088 depends on the full chunk set),
+ * 2. precache + cleanup of outdated revisions (offline-first; IMP-088 depends on the full chunk set).
+ *    Every emitted file is precached except the twelve prerendered screen pages: they are served for
+ *    crawlers, which are online, and an offline open of a screen uses the landing shell instead.
  * 3. the navigation fallback with the same denylist as before,
  * 4. nothing cross-origin: the brand faces are self-hosted in `public/fonts/` and arrive through the
  *    precache, so no font CDN is contacted and no runtime font cache is registered.
@@ -207,7 +209,14 @@ async function respondToNavigation({ request, url }: { request: Request; url: UR
     try {
       return await fetch(request);
     } catch {
-      // An installed copy that lost its shell falls through to the 404 document below.
+      // Served but not precached: the twelve prerendered screen pages are for crawlers, and a
+      // crawler is online, so they are left out of the install set to save ~229 KiB (vite.config.ts).
+      // An offline cold open of a screen therefore answers with the precached landing shell, and the
+      // app resolves the route from the path; an unknown path still gets the 404 document below.
+      const landingShell = await caches.match(new URL('index.html', scopeUrl()).toString(), {
+        ignoreSearch: true,
+      });
+      if (landingShell) return landingShell;
     }
   }
 
