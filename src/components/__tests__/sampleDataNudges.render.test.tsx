@@ -3,8 +3,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * The sample-data nudges and the per-species removal buttons: both are choices, never blocks, and
- * every removal calls the action the screen passed in.
+ * The sample-data nudges and the one removal drop-down: both are choices, never blocks, and every
+ * removal calls the action the screen passed in.
  */
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -74,49 +74,11 @@ describe('SampleDataNudges', () => {
   });
 });
 
-describe('SampleDataNotice per-species removal', () => {
-  it('confirms one species and calls that species action, not Remove all', () => {
-    const removeAll = vi.fn();
-    const removeSpecies = vi.fn();
-    render(
-      <SampleDataNotice
-        snapshot={snapshot}
-        variant="settings"
-        onRemoveAllSampleData={removeAll}
-        onRemoveSpeciesSampleData={removeSpecies}
-      />
-    );
+describe('SampleDataNotice removal menu', () => {
+  const removalButton = () => screen.getByRole('button', { name: /choose a species or all/i });
+  const openMenu = () => fireEvent.click(removalButton());
 
-    fireEvent.click(screen.getByRole('button', { name: 'Remove Rabbit sample data' }));
-    fireEvent.click(
-      screen.getAllByRole('button', { name: 'Remove Rabbit sample data' }).at(-1) as HTMLElement
-    );
-
-    expect(removeSpecies).toHaveBeenCalledWith('Rabbit');
-    expect(removeAll).not.toHaveBeenCalled();
-  });
-
-  it('brings the confirmation into view when a species row opens it', () => {
-    const scrollIntoView = vi.fn();
-    const original = Element.prototype.scrollIntoView;
-    Element.prototype.scrollIntoView = scrollIntoView;
-    try {
-      render(
-        <SampleDataNotice
-          snapshot={snapshot}
-          variant="settings"
-          onRemoveAllSampleData={vi.fn()}
-          onRemoveSpeciesSampleData={vi.fn()}
-        />
-      );
-      fireEvent.click(screen.getByRole('button', { name: 'Remove Rabbit sample data' }));
-      expect(scrollIntoView).toHaveBeenCalled();
-    } finally {
-      Element.prototype.scrollIntoView = original;
-    }
-  });
-
-  it('offers the per-species buttons in the home variant too', () => {
+  it('says on the button that it opens a menu, and opens one list of choices', () => {
     render(
       <SampleDataNotice
         snapshot={snapshot}
@@ -125,7 +87,93 @@ describe('SampleDataNotice per-species removal', () => {
       />
     );
 
-    expect(screen.getByRole('button', { name: 'Remove Rabbit sample data' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Remove Goat sample data' })).toBeTruthy();
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(removalButton().getAttribute('aria-expanded')).toBe('false');
+    openMenu();
+    expect(removalButton().getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('menu', { name: 'Remove sample data options' })).toBeTruthy();
+  });
+
+  it('offers one option per added species with sample records, then Remove all', () => {
+    const withEmptySpecies = {
+      ...snapshot,
+      speciesProfiles: [...snapshot.speciesProfiles, makeSpeciesProfile('Dog')],
+    };
+    render(
+      <SampleDataNotice
+        snapshot={withEmptySpecies}
+        onRemoveAllSampleData={vi.fn()}
+        onRemoveSpeciesSampleData={vi.fn()}
+      />
+    );
+    openMenu();
+
+    const items = screen.getAllByRole('menuitem').map((item) => item.textContent);
+    expect(items).toHaveLength(3);
+    expect(items[0]).toContain('Remove Rabbit sample data');
+    expect(items[1]).toContain('Remove Goat sample data');
+    expect(items[2]).toContain('Remove all sample data');
+    // The profile exists but holds no sample records, so it has nothing to remove.
+    expect(screen.queryByRole('menuitem', { name: /Remove Dog sample data/ })).toBeNull();
+  });
+
+  it('closes the menu when a choice opens the confirmation', () => {
+    render(
+      <SampleDataNotice
+        snapshot={snapshot}
+        onRemoveAllSampleData={vi.fn()}
+        onRemoveSpeciesSampleData={vi.fn()}
+      />
+    );
+    openMenu();
+    fireEvent.click(screen.getByRole('menuitem', { name: /Remove Rabbit sample data/ }));
+
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(screen.getByText(/sample records in Rabbit/)).toBeTruthy();
+  });
+
+  it('confirms one species and calls that species action, not Remove all', () => {
+    const removeAll = vi.fn();
+    const removeSpecies = vi.fn();
+    render(
+      <SampleDataNotice
+        snapshot={snapshot}
+        onRemoveAllSampleData={removeAll}
+        onRemoveSpeciesSampleData={removeSpecies}
+      />
+    );
+
+    openMenu();
+    fireEvent.click(screen.getByRole('menuitem', { name: /Remove Rabbit sample data/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Rabbit sample data' }));
+
+    expect(removeSpecies).toHaveBeenCalledWith('Rabbit');
+    expect(removeAll).not.toHaveBeenCalled();
+  });
+
+  it('brings the confirmation into view when a species option opens it', () => {
+    const scrollIntoView = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      render(
+        <SampleDataNotice
+          snapshot={snapshot}
+          onRemoveAllSampleData={vi.fn()}
+          onRemoveSpeciesSampleData={vi.fn()}
+        />
+      );
+      openMenu();
+      fireEvent.click(screen.getByRole('menuitem', { name: /Remove Rabbit sample data/ }));
+      expect(scrollIntoView).toHaveBeenCalled();
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
+  it('keeps the drop-down button alone when no removal action is passed in', () => {
+    render(<SampleDataNotice snapshot={snapshot} />);
+    expect(screen.queryByRole('button', { name: /choose a species or all/i })).toBeNull();
+    expect(screen.queryByRole('menu')).toBeNull();
   });
 });

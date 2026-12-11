@@ -117,7 +117,6 @@ describe('SampleDataNotice residuals', () => {
     render(
       <SampleDataNotice
         snapshot={snapshot}
-        variant="settings"
         onLoadSampleData={onLoadSampleData}
         onRemoveAllSampleData={onRemoveAllSampleData}
       />
@@ -127,12 +126,19 @@ describe('SampleDataNotice residuals', () => {
     const explore = screen.queryByRole('button', { name: 'Explore more' });
     if (explore) fireEvent.click(explore);
 
-    fireEvent.click(screen.getByRole('button', { name: /Remove all sample data/ }));
+    const openRemovalMenu = () =>
+      fireEvent.click(screen.getByRole('button', { name: /choose a species or all/i }));
+    const chooseRemoveAll = () =>
+      fireEvent.click(screen.getByRole('menuitem', { name: /Remove all sample data/ }));
+
+    openRemovalMenu();
+    chooseRemoveAll();
     expect(screen.getByText(/Only sample data is removed/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByText(/Only sample data is removed/)).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: /Remove all sample data/ }));
+    openRemovalMenu();
+    chooseRemoveAll();
     fireEvent.click(screen.getByRole('button', { name: 'Remove sample data' }));
     await waitFor(() => expect(onRemoveAllSampleData).toHaveBeenCalledTimes(1));
   });
@@ -148,7 +154,8 @@ describe('SampleDataNotice residuals', () => {
         onRemoveAllSampleData={() => pending}
       />
     );
-    fireEvent.click(screen.getByRole('button', { name: /Remove all sample data/ }));
+    fireEvent.click(screen.getByRole('button', { name: /choose a species or all/i }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Remove all sample data/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove sample data' }));
     expect((screen.getByRole('button', { name: /Removing/ }) as HTMLButtonElement).disabled).toBe(
       true

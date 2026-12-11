@@ -47,7 +47,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | --- | --- |
 | `HomeSpeciesScreen.tsx` | The landing screen: name the barn on first use, then pick a species. |
 | `GettingStartedScreen.tsx` | The three-step first run: workspace name, species kept, then empty workspace, sample herd or import. |
-| `SampleDataNotice.tsx` | The sample-data strip shared by Home and Settings: counts, Explore more, one-click removal for all rows and a "Remove <species> sample data" button per species. |
+| `SampleDataNotice.tsx` | The sample-data strip shared by Home and Settings: counts, Explore more, and one "Remove sample data — choose a species or all" drop-down with an option per added species plus Remove all. |
 | `SampleDataNudges.tsx` | The gentle sample-data reminder: names species with real records beside samples on Home, and warns before an export that sample animals are included — dismissible, never a block. |
 | `RouteHeading.tsx` | Renders the single page `<h1>` for the routes whose screens have no heading of their own, and drives the route title/focus chrome. |
 | `SpeciesDashboardScreen.tsx` | The at-a-glance hub for one species: pregnancies, today's chores, what needs attention. |
