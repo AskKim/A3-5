@@ -174,6 +174,12 @@ function defaultRunChecks(cwd: string): { ok: boolean; detail: string } {
     { label: 'verify:gates', cmd: 'npm', args: ['run', 'verify:gates'] },
     { label: 'preflight:lint', cmd: 'npm', args: ['run', 'preflight:lint'] },
     { label: 'gen-preflight', cmd: 'node', args: ['prompts/preflight/uni/scripts/gen-preflight.mjs'] },
+    // The bundle ceiling, measured on the tree that is about to land. `verify:chunks` reads a
+    // `dist/`, and the Pages deploy used to be the only place one existed — so a branch could land
+    // over a budget and leave `main` red until the next deploy. This builds the deploy's own tree
+    // and checks it here, last, so a cheap gate fails first and the 90-second build is paid once per
+    // branch that is otherwise clean. A failure names the ceiling, the measurement and the file.
+    { label: 'verify:bundle-budget', cmd: 'npm', args: ['run', 'verify:bundle-budget'] },
   ];
   for (const step of steps) {
     const res = runCmd(step.cmd, step.args, cwd);

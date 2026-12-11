@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 640
-- **Reusable Framework (non-content-specific):** 74 (11.6%)
+- **Total Non-Test Source Modules:** 642
+- **Reusable Framework (non-content-specific):** 74 (11.5%)
   - Engine Foundation (`src/engine/`): 40
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 566 (88.4%)
+- **Content-Specific Modules:** 568 (88.5%)
   - Domain Engines (`src/domain/`): 140
   - App Composition & Configs (`src/app/`): 43
   - Storage Adapters & Workers (`src/storage/`): 41
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 65
-  - UI Screens & Modals (`src/components/`): 272
+  - UI Screens & Modals (`src/components/`): 274
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -125,7 +125,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (566)
+## 2. Content-Specific Modules (568)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (140)
 
@@ -442,7 +442,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (272)
+### Content-Specific UI Screens & Modals (`src/components/`) (274)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -668,6 +668,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/routes/tasks.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/types.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/workflows.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/routeViews/DevelopmentRouteView.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/routeViews/SettingsRouteView.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SampleDataNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SampleDataNudges.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SchedulerGantt.tsx` | Content-specific React screen, panel, or modal component. |
