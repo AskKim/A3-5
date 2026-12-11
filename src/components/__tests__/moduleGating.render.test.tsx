@@ -473,6 +473,11 @@ describe('module registry gating coverage', () => {
     }
   );
 
+  it('accepts the growth deep link while its module is visible', () => {
+    expect(resolveDeepLinkableRouteName('growth')).toBe('growth');
+    expect(resolveDeepLinkableRouteName('growth', (candidate) => candidate !== 'growth')).toBeNull();
+  });
+
   it('rejects a deep link into any hidden route module', () => {
     for (const routeId of MODULE_ROUTE_IDS) {
       if (!(DEEP_LINKABLE_ROUTE_NAMES as readonly string[]).includes(routeId)) continue;
