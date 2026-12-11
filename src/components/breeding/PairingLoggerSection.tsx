@@ -260,6 +260,8 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   onChange={(e) => setSireId(e.target.value)}
                   className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
                 >
+                  {/* A blank first option, so an empty selection never displays the first animal. */}
+                  <option value="">Select a {speciesProfile.maleLabel}…</option>
                   {archivedSireSelection && (
                     <option value={archivedSireSelection.id}>
                       {archivedSireSelection.name} ({archivedSireSelection.tattoo}) [Archived]
@@ -327,6 +329,8 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   onChange={(e) => setDamId(e.target.value)}
                   className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
                 >
+                  {/* A blank first option, so an empty selection never displays the first animal. */}
+                  <option value="">Select a {speciesProfile.femaleLabel}…</option>
                   {archivedDamSelection && (
                     <option value={archivedDamSelection.id}>
                       {archivedDamSelection.name} ({archivedDamSelection.tattoo}) [Archived]

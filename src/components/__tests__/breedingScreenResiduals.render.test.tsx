@@ -17,6 +17,7 @@ import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades'
 import {
   getSpeciesIdentifierLabels,
   parseWeightInputToGrams,
+  todayDateIso,
   resolveSpeciesWeightUnit,
   type Animal,
   type BreedingRecord,
@@ -118,6 +119,10 @@ describe('BreedingScreen residual pairing paths', () => {
     const onLogBreeding = vi.fn(async (_params: LogParams): Promise<boolean> => true);
     renderScreen({ onLogBreeding });
 
+    // Blank parent default: the sire must be chosen explicitly before a pairing can be logged.
+    fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
+      target: { value: sire.id },
+    });
     fireEvent.click(screen.getAllByRole('button', { name: /Or type new/ })[1]);
     const damInput = screen.getByLabelText(`Dam (${profile.femaleLabel})`) as HTMLInputElement;
     expect(damInput.placeholder).toBe(`Type unlisted ${profile.femaleLabel} name...`);
@@ -135,11 +140,16 @@ describe('BreedingScreen residual pairing paths', () => {
     expect(payload.quickDamName).toBe('Mystery Doe');
     expect(payload.dam).toBeUndefined();
     expect(payload.sire?.id).toBe(sire.id);
-    await waitFor(() =>
-      expect(
-        (screen.getByLabelText(`Dam (${profile.femaleLabel})`) as HTMLSelectElement).value
-      ).toBe(dam.id)
-    );
+    // New contract: the picker comes back blank, not re-pointed at the first doe in the herd.
+    await waitFor(() => {
+      const damSelect = screen.getByLabelText(
+        `Dam (${profile.femaleLabel})`
+      ) as HTMLSelectElement;
+      expect(damSelect.value).toBe('');
+      expect(damSelect.options[damSelect.selectedIndex]?.textContent?.trim()).toBe(
+        `Select a ${profile.femaleLabel}…`
+      );
+    });
   });
 
   it('clears an active ledger search from its own button', () => {
@@ -218,6 +228,10 @@ describe('BreedingScreen residual litter outcome paths', () => {
       onUpdateOutcome,
     });
     openOutcome();
+    // A Born/Weaned outcome now needs an actual date, so give the record one before saving.
+    fireEvent.change(screen.getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
+      target: { value: '2026-01-15' },
+    });
 
     expect(
       (screen.getByLabelText('Milestone 1 age in days') as HTMLInputElement).value
@@ -245,6 +259,10 @@ describe('BreedingScreen residual litter outcome paths', () => {
     );
     renderScreen({ onUpdateOutcome });
     openOutcome();
+    // A Born/Weaned outcome now needs an actual date, so give the record one before saving.
+    fireEvent.change(screen.getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
+      target: { value: '2026-01-15' },
+    });
 
     fireEvent.click(screen.getByRole('button', { name: 'Custom' }));
     fireEvent.click(screen.getByRole('button', { name: 'Custom' }));
@@ -274,7 +292,8 @@ describe('BreedingScreen residual litter outcome paths', () => {
     expect(milestones[0].totalWeightGrams).toBe(parseWeightInputToGrams('2.00', weightUnit));
   });
 
-  it('fills the kindling date when the status becomes Born and opens the certificate from the dialog', () => {
+  // New contract: a blank date fills with TODAY on a Born/Weaned status, never the future due date.
+  it('fills the kindling date with today when the status becomes Born and opens the certificate from the dialog', () => {
     renderScreen();
     const dialog = openOutcome();
 
@@ -284,7 +303,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     fireEvent.change(within(dialog).getByLabelText('Status'), { target: { value: 'Born' } });
     expect(
       (screen.getByLabelText(`Actual ${profile.birthEventLabel} Date`) as HTMLInputElement).value
-    ).toBe(bredRecord.expectedDueDateIso);
+    ).toBe(todayDateIso());
 
     fireEvent.click(within(dialog).getByRole('button', { name: /Breeding Cert/ }));
     const certificate = screen.getByRole('dialog', {

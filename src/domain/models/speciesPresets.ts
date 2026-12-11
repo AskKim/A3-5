@@ -57,7 +57,7 @@ export const PREDEFINED_SPECIES_PRESETS: Omit<SpeciesProfile, 'createdAt' | 'upd
         priority: 'High',
       },
       {
-        label: 'Remove Clean Nestbox',
+        label: 'Remove & Clean Nestbox',
         relativeTo: 'AFTER_BIRTH',
         daysOffset: 21,
         category: 'Nestbox',

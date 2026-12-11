@@ -5,11 +5,13 @@
  * PART 1 — FOR HUMANS: The litter and birth outcome dialog: status, counts, ultrasound, milestones, offspring drafts, tattoo-conflict override and post-birth task shifting.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Moved verbatim out of `BreedingScreen`; it owns no state. Every hook, handler, lock and gate
- * stays in the screen's bindings hook, and this panel takes a `Pick<BreedingBindings, …>` slice.
+ * Moved verbatim out of `BreedingScreen`; every hook, handler, lock and gate stays in the screen's
+ * bindings hook, and this panel takes a `Pick<BreedingBindings, …>` slice. Its one piece of local
+ * state is the ultrasound disclosure's open flag, derived from the record it opens on.
  */
 
-import { AlertTriangle, FileText, Loader2, Plus, RefreshCw, Search, Trash2, UserPlus, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AlertTriangle, ChevronDown, FileText, Loader2, Plus, RefreshCw, Search, Trash2, UserPlus, X } from 'lucide-react';
 import {
   addDaysIso,
   Animal,
@@ -109,6 +111,26 @@ export type LitterOutcomeModalProps = Pick<
 
 export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
   const { baseId, closeOutcomeModal, editingRecord, effectiveWeightUnit, hasLitterTattooConflict, idLabels, litterTattooConflicts, notes, outBirthIso, outConflictError, outFeeDirection, outFeeInput, outFostered, outLive, outMilestones, outNotes, outOffspringDrafts, outOverrideInput, outRegisterCount, outShiftPostBirthTasks, outStatus, outStillborn, outUltrasoundDateIso, outUltrasoundFetalCount, outUltrasoundProjectedDueIso, outUltrasoundResult, outWeaned, outcomeDialogRef, outcomeMissedCleanupCount, outcomeStalePostBirth, outcomeSubmitLock, resolvedCurrency, setBreedingCertPreview, setOutBirthIso, setOutConflictError, setOutFeeDirection, setOutFeeInput, setOutFostered, setOutLive, setOutMilestones, setOutNotes, setOutOffspringDrafts, setOutOverrideInput, setOutShiftPostBirthTasks, setOutStatus, setOutStillborn, setOutUltrasoundDateIso, setOutUltrasoundFetalCount, setOutUltrasoundProjectedDueIso, setOutUltrasoundResult, setOutWeaned, speciesProfile, status, submitOutcome, syncOffspringDraftCount, weightInputMeta } = props;
+  const needsBirthDate = outStatus === 'Born' || outStatus === 'Weaned';
+  const ultrasoundPanelId = `${baseId}-out-us-panel`;
+  // Folded closed for a rabbit workspace, open for every other species, and always open when the
+  // record already carries a scan so a saved ultrasound is never hidden. Keyed on the record id so
+  // opening a second record never inherits the first one's fold state.
+  const [ultrasoundOpen, setUltrasoundOpen] = useState(false);
+  const editingRecordId = editingRecord?.id ?? '';
+  useEffect(() => {
+    if (!editingRecord) return;
+    const recordHasUltrasound = Boolean(
+      editingRecord.ultrasoundDateIso ||
+        normalizeUltrasoundResult(editingRecord.ultrasoundResult) ||
+        (editingRecord.ultrasoundFetalCount ?? 0) > 0 ||
+        editingRecord.ultrasoundProjectedDueIso
+    );
+    const isRabbitWorkspace = speciesProfile.name.trim().toLowerCase() === 'rabbit';
+    setUltrasoundOpen(recordHasUltrasound || !isRabbitWorkspace);
+    // `editingRecord` is read fresh; only the record identity may re-seed the fold state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editingRecordId, speciesProfile.name]);
   return (
     <>
     {/* Litter / Birth Outcome Modal */}
@@ -155,12 +177,10 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 onChange={(e) => {
                   const next = e.target.value as BreedingStatus;
                   setOutStatus(next);
+                  // Fill today, never the future due date: the due date is a projection, not a fact.
                   if ((next === 'Born' || next === 'Weaned') && !outBirthIso) {
-                    setOutBirthIso(
-                      editingRecord.actualBirthDateIso ||
-                        editingRecord.expectedDueDateIso ||
-                        todayDateIso()
-                    );
+                    setOutBirthIso(editingRecord.actualBirthDateIso || todayDateIso());
+                    setOutConflictError(null);
                   }
                 }}
                 className="w-full min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
@@ -183,9 +203,26 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 id={`${baseId}-out-birth`}
                 type="date"
                 value={outBirthIso}
-                onChange={(e) => setOutBirthIso(e.target.value)}
+                onChange={(e) => {
+                  setOutBirthIso(e.target.value);
+                  setOutConflictError(null);
+                }}
                 className="w-full min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
               />
+              {needsBirthDate && !outBirthIso && (
+                <p className="mt-1 text-[11px] text-[var(--workspace-muted)]">
+                  Pick the actual {speciesProfile.birthEventLabel.toLowerCase()} date before saving.
+                </p>
+              )}
+              {outConflictError &&
+                !(outOffspringDrafts.length > 0 && hasLitterTattooConflict) && (
+                  <p
+                    role="alert"
+                    className="mt-1 text-[11px] font-semibold text-[var(--workspace-danger)]"
+                  >
+                    {outConflictError}
+                  </p>
+                )}
             </div>
           </div>
 
@@ -286,10 +323,22 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
           </div>
 
           <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
-            <div className="font-semibold text-[var(--workspace-ink)]">
-              Ultrasound Confirmation (Optional)
-            </div>
-            <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => setUltrasoundOpen(!ultrasoundOpen)}
+              aria-expanded={ultrasoundOpen}
+              aria-controls={ultrasoundPanelId}
+              className="w-full min-h-[44px] flex items-center justify-between gap-2 text-left font-semibold text-[var(--workspace-ink)] rounded-lg hover:bg-[var(--workspace-subtle)]"
+            >
+              <span>Ultrasound Confirmation (Optional)</span>
+              <ChevronDown
+                className={`w-4 h-4 shrink-0 transition-transform ${
+                  ultrasoundOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+            <div id={ultrasoundPanelId} hidden={!ultrasoundOpen} className="grid grid-cols-2 gap-2.5">
               <div>
                 <label
                   htmlFor={`${baseId}-out-us-date`}

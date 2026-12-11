@@ -23,18 +23,13 @@ import {
   AlertTriangle,
   ArrowRight,
   BookOpen,
-  CalendarCheck,
   Clock,
-  FileBarChart2,
-  GitFork,
   HelpCircle,
   Home,
-  ListFilter,
   MoreHorizontal,
   RefreshCw,
   Settings,
   ShieldAlert,
-  Sparkles,
   WifiOff,
   X,
 } from 'lucide-react';
@@ -44,6 +39,8 @@ import { getDefaultPedigreeBridge } from '@app/pedigreeAppWiring';
 import { PlatformBridgeProvider } from '@app/PlatformBridgeContext';
 import type { IPlatformBridge } from '@engine/bridge';
 import { AsyncErrorToastHost } from './components/AsyncErrorToastHost';
+import { PrimaryNav } from './components/PrimaryNav';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { PwaInstallBanner } from './components/PwaInstallBanner';
 import { RouteHeading } from './components/RouteHeading';
 import { ActiveSpeciesSwitcher } from './components/ActiveSpeciesSwitcher';
@@ -592,15 +589,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     setRoute(target);
   };
 
-  const navItems: Array<{ id: WorkspaceRoute; label: string; shortcut: string }> = [
-    { id: ROUTES.home, label: 'All Species', shortcut: 'h' },
-    { id: ROUTES.dashboard, label: 'Dashboard', shortcut: 'd' },
-    { id: ROUTES.herd, label: 'Herd', shortcut: 'r' },
-    { id: ROUTES.breeding, label: 'Breeding', shortcut: 'b' },
-    { id: ROUTES.pedigree, label: 'Pedigree', shortcut: 'p' },
-    { id: ROUTES.reports, label: 'Reports', shortcut: 'o' },
-  ].filter((item) => isAppRouteEnabled(item.id));
-
   const footerHints: Array<{ route: WorkspaceRoute; key: string; label: string }> = [
     { route: ROUTES.home, key: 'H', label: 'Home' },
     { route: ROUTES.dashboard, key: 'D', label: 'Dashboard' },
@@ -616,33 +604,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     { route: ROUTES.importExport, key: 'I', label: 'Import/Export' },
     { route: ROUTES.settings, key: 'S', label: 'Settings' },
   ].filter((hint) => isAppRouteEnabled(hint.route));
-
-  const shortcutHelpEntries: Array<{
-    key: string;
-    label: string;
-    desc: string;
-    route?: WorkspaceRoute;
-  }> = [
-    { key: 'H', label: 'All Species Home', desc: 'View workspace summary & species hub list', route: ROUTES.home },
-    { key: 'D', label: 'Species Dashboard', desc: 'Open active species overview & tasks', route: ROUTES.dashboard },
-    { key: 'R', label: 'Herd Registry', desc: 'Open Herd (or Select Livestock Herd from Home)', route: ROUTES.herd },
-    { key: 'K', label: 'Bench', desc: 'Fast sequential cage-row entry for weights, BCS, trims & moves', route: ROUTES.bench },
-    { key: 'B', label: 'Breeding Lab', desc: 'COI pairing check, Punnett predictions & births', route: ROUTES.breeding },
-    { key: 'P', label: 'Pedigree Explorer', desc: 'Interactive 3–6 generation ancestry tree', route: ROUTES.pedigree },
-    { key: 'F', label: 'Feed & Lot Ledger', desc: 'Feed purchases, tag OCR lot indexing & biosecurity purge', route: ROUTES.feed },
-    { key: 'E', label: 'Economics & 4-H Ledger', desc: 'Expenses, receipts, P&L margins, meat/pelt yields, mileage tax & 4-H/FFA books', route: ROUTES.economics },
-    { key: 'C', label: 'Client CRM & Waitlist', desc: 'Buyer contacts, ranked waitlist matching, deposits & sales agreements', route: ROUTES.crm },
-    { key: 'J', label: 'Personal Journal', desc: 'Date-organized journal with rich notes, color tags, ratings & search', route: ROUTES.journal },
-    { key: 'G', label: "The Judge's Notebook", desc: 'Optional show judge schedule, bids, contracts, club directory & travel expenses', route: ROUTES.judge },
-    { key: 'O', label: 'Reports', desc: 'Reports, printable herd rosters & inventory summaries', route: ROUTES.reports },
-    { key: 'I', label: 'Import / Export Hub', desc: 'System backups, native restores, sync & external exporters', route: ROUTES.importExport },
-    { key: 'S', label: 'Settings', desc: 'Workspace preferences, calendar sync, appearance & diagnostics', route: ROUTES.settings },
-    { key: '?', label: 'Shortcuts Help', desc: 'Open this quick keyboard reference' },
-    { key: 'Tab / Esc', label: 'Dialog Controls', desc: 'Cycle controls inside modals or press Esc to close' },
-  ];
-  const visibleShortcutHelpEntries = shortcutHelpEntries.filter(
-    (entry) => entry.route === undefined || isAppRouteEnabled(entry.route)
-  );
 
   // The banner reads its own persisted dismissal, so this is the platform rule only.
   const showInstallReminder =
@@ -666,7 +627,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     showShortcutsHelp,
     snapshot,
     store,
-    visibleShortcutHelpEntries,
   };
   const headerOverflowDeps: AppHeaderOverflowDeps = {
     openImportExportHub,
@@ -706,49 +666,7 @@ return (
         </a>
 
         {/* Zone 2: Concise Single-Line Navigation Links */}
-        <nav
-          aria-label="Primary Navigation"
-          className="hidden md:flex items-center md:gap-2.5 lg:gap-5 text-xs lg:text-sm font-medium shrink-0"
-        >
-          {navItems.map((item) => {
-            const active = route === item.id;
-            // A real anchor, not a button: the twelve prerendered screens are the site's link
-            // graph, and a crawler can only follow hrefs. The href is the screen's own path
-            // (`./herd/`), which the build emits as a page; `?route=` stays a first-class alias
-            // that the boot resolver accepts and rewrites to that path. The click handler keeps
-            // in-app navigation instant and lets modified clicks (new tab, copy link) fall through
-            // to the canonical path.
-            return (
-              <a
-                key={item.id}
-                href={routeHrefFor(item.id, import.meta.env.BASE_URL)}
-                onClick={(event) => {
-                  if (
-                    event.button !== 0 ||
-                    event.metaKey ||
-                    event.ctrlKey ||
-                    event.shiftKey ||
-                    event.altKey
-                  ) {
-                    return;
-                  }
-                  event.preventDefault();
-                  handlePrimaryNavClick(item.id);
-                }}
-                aria-current={active ? 'page' : undefined}
-                aria-keyshortcuts={item.shortcut || undefined}
-                title={item.shortcut ? `${item.label} (Shortcut: ${item.shortcut.toUpperCase()})` : item.label}
-                className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${
-                  active
-                    ? 'border-[var(--workspace-sage)] text-[var(--workspace-ink)] font-semibold'
-                    : 'border-transparent text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                }`}
-              >
-                {item.label}
-              </a>
-            );
-          })}
-        </nav>
+        <PrimaryNav route={route} onNavigate={handlePrimaryNavClick} />
 
         {/* Zone 3: Quick Reload, Offline Status, Light/Dark Toggle & Settings */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -1485,49 +1403,7 @@ return (
       />
 
       {/* Mobile Pocket-First Bottom Navigation Bar (< 768px) */}
-      <nav
-        aria-label="Mobile Bottom Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-30 safe-area-nav safe-area-bottom safe-area-edges bg-[var(--workspace-surface)]/95 backdrop-blur-md border-t border-[var(--workspace-border)] grid grid-cols-6 items-center"
-      >
-        {(
-          [
-            [ROUTES.home, 'All Species', Home],
-            [ROUTES.dashboard, 'Dashboard', CalendarCheck],
-            [ROUTES.herd, 'Herd', ListFilter],
-            [ROUTES.breeding, 'Breeding', Sparkles],
-            [ROUTES.pedigree, 'Pedigree', GitFork],
-            [ROUTES.reports, 'Reports', FileBarChart2],
-          ] as const
-        )
-          .filter(([id]) => isAppRouteEnabled(id))
-          .map(([id, label, Icon]) => {
-          const active = route === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => handlePrimaryNavClick(id)}
-              aria-current={active ? 'page' : undefined}
-              className={`h-full min-w-0 flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
-                active ? 'text-[var(--workspace-ink)] font-semibold' : 'text-[var(--workspace-muted)]'
-              }`}
-            >
-              <span
-                className={`px-2 py-0.5 rounded-full transition-colors ${
-                  active
-                    ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                    : ''
-                }`}
-              >
-                <Icon className="w-4 h-4" aria-hidden="true" />
-              </span>
-              {/* No `truncate`: "All Species" needs two lines at 320px, and an ellipsised
-                  "All Spe…" would invent a third name for the route the bar must match. */}
-              <span className="max-w-full text-center leading-[1.15]">{label}</span>
-            </button>
-          );
-        })}
-      </nav>
+      <MobileBottomNav route={route} onNavigate={handlePrimaryNavClick} />
     </div>
     </PlatformBridgeProvider>
   );
