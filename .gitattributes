@@ -4,6 +4,10 @@
 # the attribute is inert and git falls back to a normal conflict.
 MODULES.md         merge=ours
 KNOWLEDGE_BASE.md  merge=ours
+# The queue index is a render of `docs/plans/` and the claim files, so any landing that adds or deletes
+# a plan rewrites it. Two chats doing that at once must not stop on it: keep the local copy and let
+# `scripts/post-git-merge.sh` rebuild it with `npm run plans:index -- --write` from the merged plans.
+docs/agent/REMAINING_WORK.md  merge=ours
 # The same holds for every other render: the inventory is rebuilt by the post-merge hook, so its
 # merge answer is always the local copy.
 EXTRACTION_INVENTORY.md                     merge=ours
