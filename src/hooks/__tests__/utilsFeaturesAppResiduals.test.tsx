@@ -38,7 +38,7 @@ import {
   isFileReaderSupported,
   readBlobAsArrayBuffer,
   readBlobAsText,
-} from '../es2018Shims';
+} from '../../utils/es2018Shims';
 import {
   configureGoogleCalendarClient,
   consumeGoogleCalendarOAuthCallback,
@@ -58,7 +58,7 @@ import {
   signInGoogleCalendar,
   signOutGoogleCalendar,
   startGoogleCalendarOAuthRedirect,
-} from '../googleCalendarClient';
+} from '../../utils/googleCalendarClient';
 import {
   decodeCsvInput,
   isSafeHeaderKey,
@@ -92,7 +92,7 @@ import {
   shareBinaryFileOrDownload,
   shareTextFileOrDownload,
   shouldBypassOpfsForIosGesture,
-} from '../webFileActions';
+} from '../../utils/webFileActions';
 import { renderHook } from '@testing-library/react';
 import {
   LAST_ROUTE_STORAGE_KEY,
@@ -564,7 +564,7 @@ describe('googleCalendarClient', () => {
       tasks: [{ dueDateIso: '2026-01-02' }, { dueDateIso: 'not-a-date' }],
       config: {},
       calendarLabel: 'Herd',
-      buildPayload: (task) => ({ id: `evt-${task.dueDateIso}` }),
+      buildPayload: (task: { dueDateIso: string }) => ({ id: `evt-${task.dueDateIso}` }),
     });
     expect(result).toEqual({
       createdCount: 1,

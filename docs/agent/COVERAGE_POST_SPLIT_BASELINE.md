@@ -376,7 +376,9 @@ plan lifecycle requires. It is the first child to work every area at once instea
 added one new suite and edited no source file. Both figures in every pair come from one whole-suite run
 with the JSON reporter, so a pair compares with itself and with the area totals: the before run at
 `98023369` (543 files, 5,483 tests, all green) and the after run on the row-complete tree (551 files,
-5,969 tests, all green). The eight suites run 486 tests in total.
+5,969 tests, all green). The eight suites run 486 tests in total. Row C8's suite sits under `src/hooks/__tests__/` rather than
+`src/utils/__tests__/`: the hooks arms it covers import hooks and domain fixtures, and `src/utils` travels
+with the extracted engine, so `verify:extraction` refuses a cross-layer import in that tree.
 
 | Row | New suite | Tests | Dark statements |
 | --- | --- | --- | --- |
