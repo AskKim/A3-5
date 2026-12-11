@@ -121,8 +121,8 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 635 TypeScript/TSX/CSS files, 227,069 lines.
-- **Tests:** 569 test files, 165,082 lines, run by Vitest.
+- **Source files:** 635 TypeScript/TSX/CSS files, 227,078 lines.
+- **Tests:** 569 test files, 165,111 lines, run by Vitest.
 - **Module split:** 635 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 561 content-specific modules.
 - **npm scripts:** 89 declared in `package.json`.
 
@@ -139,7 +139,7 @@ claim to be current.
 | `src/App.tsx/` | 1 | 1,573 |
 | `src/native/` | 1 | 1,300 |
 | `src/index.css/` | 1 | 632 |
-| `src/sw.ts/` | 1 | 312 |
+| `src/sw.ts/` | 1 | 321 |
 | `src/main.tsx/` | 1 | 88 |
 
 **Module split (generated).**
@@ -957,8 +957,11 @@ API under a slot key, caps 150 MB/file and 300 MB total, notifies open clients a
 import hub), precache from `self.__WB_MANIFEST` plus outdated-cache cleanup, a CacheFirst route for the
 same-origin OCR engine, and the navigation fallback with a denylist. No cross-origin request is made or
 cached: fonts are self-hosted and precached. `globIgnores` excludes install screenshots, `splash/**`
-(iOS launch plates the app never fetches), `ocr/**` (6.8 MiB fetched on first scan), and the
-registry/rationale/ledger-prose chunks. A full build precached **151 entries / ≈6.0 MiB**.
+(iOS launch plates the app never fetches), `ocr/**` (6.8 MiB fetched on first scan), the
+registry/rationale/ledger-prose chunks, and the prerendered screen pages (`<screen>/index.html`):
+those pages are served for crawlers, which are online, so they are not precached — an offline cold
+open of a screen answers with the precached landing shell and the app resolves the route from the
+path (2026-12-11: −9 pages, −170 KiB of install). A full build precached **154 entries / 4,759 KiB**.
 
 The worker is built separately (`dist/sw.js`, ≈21 KiB / 7.4 KiB gzip). `pwaUpdateManager.ts` is the
 governor: `auto` / `notify` / `pinned`, an uncached `version.json`/`status.json` check, and a

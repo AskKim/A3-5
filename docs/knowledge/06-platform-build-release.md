@@ -86,8 +86,11 @@ API under a slot key, caps 150 MB/file and 300 MB total, notifies open clients a
 import hub), precache from `self.__WB_MANIFEST` plus outdated-cache cleanup, a CacheFirst route for the
 same-origin OCR engine, and the navigation fallback with a denylist. No cross-origin request is made or
 cached: fonts are self-hosted and precached. `globIgnores` excludes install screenshots, `splash/**`
-(iOS launch plates the app never fetches), `ocr/**` (6.8 MiB fetched on first scan), and the
-registry/rationale/ledger-prose chunks. A full build precached **151 entries / ≈6.0 MiB**.
+(iOS launch plates the app never fetches), `ocr/**` (6.8 MiB fetched on first scan), the
+registry/rationale/ledger-prose chunks, and the prerendered screen pages (`<screen>/index.html`):
+those pages are served for crawlers, which are online, so they are not precached — an offline cold
+open of a screen answers with the precached landing shell and the app resolves the route from the
+path (2026-12-11: −9 pages, −170 KiB of install). A full build precached **154 entries / 4,759 KiB**.
 
 The worker is built separately (`dist/sw.js`, ≈21 KiB / 7.4 KiB gzip). `pwaUpdateManager.ts` is the
 governor: `auto` / `notify` / `pinned`, an uncached `version.json`/`status.json` check, and a
