@@ -196,6 +196,34 @@ export function visibleDeepLinkRoutes(
 }
 
 /**
+ * How an offline visit to one prerendered page is answered.
+ *
+ * The build leaves the `<page>/index.html` documents out of the install set on purpose — they exist so
+ * a crawler sees a real page, and a crawler is always online — and `respondToNavigation` in
+ * `src/sw.ts` answers a navigation to a prerendered path from the precached landing shell, which
+ * boots the app and resolves the route from the path. So "is the document precached" is the wrong
+ * question for those pages, and "is the offline visit answered" is the right one.
+ *
+ * @param page The document a visit resolves to, e.g. `herd/index.html`
+ * @param precached Precache entries as the worker lists them, e.g. `herd/index.html` or `/herd/index.html`
+ * @param landingShell Whether the landing `index.html` is precached
+ * @param navigationFallback Whether the built worker registers a navigation handler that falls back to `404.html`
+ * @returns `precached` for its own document, `landing-shell` for the shell route, `unanswered` when neither exists
+ */
+export function offlinePageAnswer(
+  page: string,
+  precached: readonly string[],
+  landingShell: boolean,
+  navigationFallback: boolean
+): 'precached' | 'landing-shell' | 'unanswered' {
+  const normalise = (entry: string): string => entry.replace(/^\.?\//, '').split('?')[0];
+  const wanted = normalise(page);
+  if (precached.some((entry) => normalise(entry) === wanted)) return 'precached';
+  if (landingShell && navigationFallback) return 'landing-shell';
+  return 'unanswered';
+}
+
+/**
  * Removes a hidden screen's URL from a sitemap document.
  *
  * `public/sitemap.xml` is authored once with every deep-linkable screen, and `siteIdentity` fills

@@ -32,6 +32,7 @@ import {
   hiddenContentModulesWithoutRoute,
   hiddenRouteIdsFor,
   loadRouteSources,
+  offlinePageAnswer,
   parseRouteScreens,
   planHiddenOmission,
 } from './hidden-omission-plan';
@@ -92,6 +93,23 @@ function verifyPrecacheSetEquality(precacheUrls: readonly string[]): void {
   };
   const globPatterns = configList('globPatterns');
   const globIgnores = configList('globIgnores');
+  // One ignore entry is written as a spread — `...DEEP_LINKABLE_ROUTE_NAMES.map((name) =>
+  // `${name}/index.html`)` — so the literal reader above cannot see the nine page exclusions, and
+  // every prerendered page read as intended-but-absent. Expand it from the same list the config
+  // reads, and fail loudly if the config stops expressing the exclusion either way, so this cannot
+  // quietly go blind again.
+  const pageSpread = /\.\.\.DEEP_LINKABLE_ROUTE_NAMES\.map\(\s*\(name\)\s*=>\s*`\$\{name\}\/index\.html`\s*\)/.test(
+    config
+  );
+  const pageIgnores = pageSpread
+    ? DEEP_LINKABLE_ROUTE_NAMES.map((name) => `${name}/index.html`)
+    : globIgnores.filter((pattern) => pattern.endsWith('/index.html'));
+  if (!pageSpread && pageIgnores.length !== DEEP_LINKABLE_ROUTE_NAMES.length) {
+    fail(
+      'vite.config.ts no longer excludes the prerendered pages through `DEEP_LINKABLE_ROUTE_NAMES` or one literal per page — the offline answer for those pages cannot be checked.'
+    );
+  }
+  globIgnores.push(...pageIgnores);
   if (globPatterns.length === 0) {
     fail('vite.config.ts declares no `injectManifest.globPatterns` — the precache contract is unreadable.');
     return;
@@ -146,6 +164,22 @@ function verifyPrecacheSetEquality(precacheUrls: readonly string[]): void {
       `[verify:hidden-omission] WARNING — \`${file}\` matches the precache glob but exceeds maximumFileSizeToCacheInBytes, so Workbox skips it.`
     );
   }
+  // Every excluded page still has to be answerable offline. Its own document is the first answer;
+  // the precached landing shell the worker resolves a route from is the second. Neither is a fail.
+  const workerFile = path.join(DIST, 'sw.js');
+  const worker = fs.existsSync(workerFile) ? fs.readFileSync(workerFile, 'utf8') : '';
+  const navigationFallback =
+    worker.includes('registerRoute') && worker.includes('navigate') && worker.includes('404.html');
+  const landingShell = actualSet.has('index.html');
+  for (const page of pageIgnores) {
+    const answer = offlinePageAnswer(page, actual, landingShell, navigationFallback);
+    if (answer === 'unanswered') {
+      fail(
+        `\`${page}\` is left out of the precache, and neither the landing shell nor the worker's navigation fallback answers it — an offline open of that page would fail.`
+      );
+    }
+  }
+
   if (intended.length === 0) {
     fail('the PWA precache glob matches no file in dist/ — the glob or the build output changed.');
   }
