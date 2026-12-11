@@ -171,6 +171,58 @@ describe('SampleDataNotice removal menu', () => {
     }
   });
 
+  it('closes the menu when the keeper taps anywhere outside it', () => {
+    render(
+      <SampleDataNotice
+        snapshot={snapshot}
+        onRemoveAllSampleData={vi.fn()}
+        onRemoveSpeciesSampleData={vi.fn()}
+      />
+    );
+    openMenu();
+    expect(screen.queryByRole('menu')).toBeTruthy();
+
+    fireEvent.mouseDown(document.body);
+
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(removalButton().getAttribute('aria-expanded')).toBe('false');
+    // Nothing was chosen, so no confirmation panel opened.
+    expect(screen.queryByText(/Only sample data is removed/)).toBeNull();
+  });
+
+  it('closes the menu on Escape and puts focus back on the menu button', () => {
+    render(
+      <SampleDataNotice
+        snapshot={snapshot}
+        onRemoveAllSampleData={vi.fn()}
+        onRemoveSpeciesSampleData={vi.fn()}
+      />
+    );
+    openMenu();
+    expect(screen.queryByRole('menu')).toBeTruthy();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(document.activeElement).toBe(removalButton());
+    expect(screen.queryByText(/Only sample data is removed/)).toBeNull();
+  });
+
+  it('keeps the menu open when the keeper taps inside it', () => {
+    render(
+      <SampleDataNotice
+        snapshot={snapshot}
+        onRemoveAllSampleData={vi.fn()}
+        onRemoveSpeciesSampleData={vi.fn()}
+      />
+    );
+    openMenu();
+
+    fireEvent.mouseDown(screen.getByRole('menu'));
+
+    expect(screen.queryByRole('menu')).toBeTruthy();
+  });
+
   it('keeps the drop-down button alone when no removal action is passed in', () => {
     render(<SampleDataNotice snapshot={snapshot} />);
     expect(screen.queryByRole('button', { name: /choose a species or all/i })).toBeNull();

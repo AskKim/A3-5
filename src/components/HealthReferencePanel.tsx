@@ -870,7 +870,7 @@ export function HealthReferencePanel({
                   No PDF filenames matched &ldquo;{pdfQuery}&rdquo;.
                 </p>
               ) : (
-                <div className="max-h-64 overflow-y-auto divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)]">
+                <div className="max-h-64 overflow-y-auto divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] scrollbar-themed">
                   {combinedPdfEntries.map((entry) => (
                     <div
                       key={entry.id}

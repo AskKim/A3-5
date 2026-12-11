@@ -13,7 +13,8 @@
  * visibility is what stops sample records and real records being silently mixed.
  *
  * Removal starts from one drop-down button: its label says it opens a menu, and its options are one
- * row per added species that still holds sample records, then "Remove all sample data".
+ * row per added species that still holds sample records, then "Remove all sample data". A tap outside
+ * the menu or the Escape key closes it without removing anything.
  *
  * Removal is a two-step confirmation that names the computed counts, and it is explicitly not the
  * typed factory-wipe phrase: removing sample data does not destroy the keeper's own records, and the
@@ -48,6 +49,33 @@ export function SampleDataNotice({
   useEffect(() => {
     if (confirming !== null) confirmRef.current?.scrollIntoView?.({ block: 'nearest' });
   }, [confirming]);
+  /** The menu button and the menu panel: a tap on anything else closes the open menu. */
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    /** A tap outside the button and the panel closes the menu; a tap inside either one is kept. */
+    const onPointerDown = (event: Event) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (menuRef.current?.contains(target) || menuButtonRef.current?.contains(target)) return;
+      setMenuOpen(false);
+    };
+    /** Escape closes the menu and puts focus back on its button, so the keyboard stays where it was. */
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('touchstart', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('touchstart', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
   const [busy, setBusy] = useState(false);
   const setup = useMemo(() => evaluateSetupState(snapshot), [snapshot]);
 
@@ -126,6 +154,7 @@ export function SampleDataNotice({
             )}
             {canRemove && (
               <button
+                ref={menuButtonRef}
                 type="button"
                 disabled={busy}
                 aria-haspopup="menu"
@@ -147,6 +176,7 @@ export function SampleDataNotice({
 
         {canRemove && menuOpen && (
           <div
+            ref={menuRef}
             id="sample-data-removal-menu"
             role="menu"
             aria-label="Remove sample data options"

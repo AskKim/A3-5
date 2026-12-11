@@ -443,7 +443,7 @@ export function HubSyncPanel({
             </div>
           )}
         </div>
-        <div className="space-y-2.5 max-h-64 overflow-y-auto">
+        <div className="space-y-2.5 max-h-64 overflow-y-auto scrollbar-themed">
           {syncConflictsProp.slice(0, 10).map((c) => (
             <div
               key={c.conflict_id}

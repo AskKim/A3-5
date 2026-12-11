@@ -770,7 +770,7 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
                     role="region"
                     tabIndex={0}
                     aria-label="Native bridge events this session"
-                    className="divide-y divide-[var(--workspace-border)] max-h-40 overflow-y-auto border border-[var(--workspace-border)] rounded-xl"
+                    className="divide-y divide-[var(--workspace-border)] max-h-40 overflow-y-auto border border-[var(--workspace-border)] rounded-xl scrollbar-themed"
                   >
                     {nativeEvents.slice(0, 20).map((ev, i) => (
                       <div key={`${ev.timestamp}-${i}`} className="p-2 text-[11px] font-mono">

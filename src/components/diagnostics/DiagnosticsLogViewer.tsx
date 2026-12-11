@@ -225,7 +225,7 @@ export function DiagnosticsLogViewer(props: DiagnosticsLogViewerProps) {
                 No diagnostic entries match this filter yet.
               </p>
             ) : (
-              <div className="divide-y divide-[var(--workspace-border)] max-h-72 overflow-y-auto bg-[var(--workspace-surface)] rounded-lg border border-[var(--workspace-border)]">
+              <div className="divide-y divide-[var(--workspace-border)] max-h-72 overflow-y-auto bg-[var(--workspace-surface)] rounded-lg border border-[var(--workspace-border)] scrollbar-themed">
                 {filteredEntries.slice(0, 80).map((entry) => {
                   const isExpanded = expandedLogId === entry.id;
                   const levelColor =

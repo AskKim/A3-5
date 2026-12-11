@@ -208,21 +208,34 @@ label:has(> input[type='checkbox']) {
     scrollbar-color: var(--workspace-border) transparent;
   }
 
-  .scrollbar-themed::-webkit-scrollbar {
+  /*
+   * The document's own scrollbar is the same light platform strip on every page, and no page
+   * element can carry the utility for it, so the root gets the same treatment here.
+   */
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--workspace-border) transparent;
+  }
+
+  .scrollbar-themed::-webkit-scrollbar,
+  html::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
 
-  .scrollbar-themed::-webkit-scrollbar-track {
+  .scrollbar-themed::-webkit-scrollbar-track,
+  html::-webkit-scrollbar-track {
     background: transparent;
   }
 
-  .scrollbar-themed::-webkit-scrollbar-thumb {
+  .scrollbar-themed::-webkit-scrollbar-thumb,
+  html::-webkit-scrollbar-thumb {
     background: var(--workspace-border);
     border-radius: 999px;
   }
 
-  .scrollbar-themed::-webkit-scrollbar-thumb:hover {
+  .scrollbar-themed::-webkit-scrollbar-thumb:hover,
+  html::-webkit-scrollbar-thumb:hover {
     background: var(--workspace-muted);
   }
 

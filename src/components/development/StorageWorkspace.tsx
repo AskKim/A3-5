@@ -366,7 +366,7 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                         role="region"
                         tabIndex={0}
                         aria-label="Files in the selected OPFS namespace"
-                        className="divide-y divide-[var(--workspace-border)] max-h-44 overflow-y-auto"
+                        className="divide-y divide-[var(--workspace-border)] max-h-44 overflow-y-auto scrollbar-themed"
                       >
                         {target.entries.map((entry) => (
                           <div
