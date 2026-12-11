@@ -92,6 +92,18 @@ function git(cwd: string, args: string[]): ExecResult {
   return runCmd('git', args, cwd);
 }
 
+/**
+ * A network blip right after a push must not lose the publish: retry a short, idempotent git call
+ * (`fetch`) instead of letting one failed read abort the drain with the landing already on `main`.
+ */
+function gitWithRetry(cwd: string, args: string[], attempts = 3): boolean {
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    if (git(cwd, args).status === 0) return true;
+    if (attempt < attempts - 1) spawnSync('sleep', ['2'], { cwd, encoding: 'utf8' });
+  }
+  return false;
+}
+
 function gitOrThrow(cwd: string, args: string[]): string {
   const res = git(cwd, args);
   if (res.status !== 0) {
@@ -455,25 +467,42 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         continue;
       }
 
-      gitOrThrow(cwd, ['fetch', 'origin', 'main']);
-      const ancestorCheck = git(cwd, ['merge-base', '--is-ancestor', incomingSha, 'origin/main']);
-      if (ancestorCheck.status !== 0) {
-        throw new Error(`Invariant violation: ${incomingSha} is not an ancestor of origin/main after push`);
+      // The push above already succeeded, so a failed fetch here is a warning, not a failed landing:
+      // the checked-out commit is what `origin/main` now holds. Falling back to HEAD keeps the
+      // publish and the branch cleanup below from being skipped by one lost network read.
+      const fetched = gitWithRetry(cwd, ['fetch', 'origin', 'main']);
+      if (!fetched) {
+        console.warn('[merge-train] WARN: could not fetch origin/main after the push; using the pushed commit.');
       }
-      const landedSha = gitOrThrow(cwd, ['rev-parse', 'origin/main']);
+      const landedRef = fetched ? 'origin/main' : 'HEAD';
+      const ancestorCheck = git(cwd, ['merge-base', '--is-ancestor', incomingSha, landedRef]);
+      if (ancestorCheck.status !== 0) {
+        throw new Error(`Invariant violation: ${incomingSha} is not an ancestor of ${landedRef} after push`);
+      }
+      const landedSha = gitOrThrow(cwd, ['rev-parse', landedRef]);
 
-      await setStatus({
-        sha: incomingSha,
-        state: 'success',
-        context: 'merge-train',
-        description: `Landed on main as ${landedSha.slice(0, 7)}`,
-      });
-      gitOrThrow(cwd, ['push', 'origin', '--delete', branch]);
-      // `main` has moved, so publish the dev site now. A failed dispatch is a warning: the landing stands.
+      try {
+        await setStatus({
+          sha: incomingSha,
+          state: 'success',
+          context: 'merge-train',
+          description: `Landed on main as ${landedSha.slice(0, 7)}`,
+        });
+      } catch (err) {
+        console.warn(`[merge-train] WARN: could not set the landing status: ${err instanceof Error ? err.message : String(err)}`);
+      }
+      // `main` has moved, so publish the dev site first: a second network blip must not be able to
+      // skip the publish, which is the step a landing owes. A failed dispatch is a warning too.
       try {
         await publishPages({ sha: landedSha });
       } catch (err) {
         console.warn(`[merge-train] WARN: Pages publish failed: ${err instanceof Error ? err.message : String(err)}`);
+      }
+      try {
+        gitOrThrow(cwd, ['push', 'origin', '--delete', branch]);
+      } catch (err) {
+        // A queue branch left behind is drained again next run and then lands as a no-op.
+        console.warn(`[merge-train] WARN: could not delete ${branch}: ${err instanceof Error ? err.message : String(err)}`);
       }
       console.log(`[merge-train] LANDED ${branch} (${incomingSha.slice(0, 7)}) -> main (${landedSha.slice(0, 7)})`);
       processed.push({
