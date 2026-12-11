@@ -284,7 +284,7 @@ export function SearchableParentPicker({
           id={listboxId}
           role="listbox"
           aria-label={`${label} search results`}
-          className="absolute left-0 right-0 z-30 mt-1 max-h-52 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg"
+          className="absolute left-0 right-0 z-30 mt-1 max-h-52 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg scrollbar-themed"
         >
           {virtualWindow.windowRange.paddingTop > 0 && (
             <div style={{ height: virtualWindow.windowRange.paddingTop }} aria-hidden="true" />

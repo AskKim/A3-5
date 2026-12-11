@@ -508,7 +508,7 @@ export function ReportsScreen({
             </div>
 
             {filteredCatalogEntries.length > 0 ? (
-              <ul className="divide-y divide-[var(--workspace-border)]/70 lg:max-h-[68vh] lg:overflow-y-auto">
+              <ul className="divide-y divide-[var(--workspace-border)]/70 lg:max-h-[68vh] lg:overflow-y-auto scrollbar-themed">
                 {filteredCatalogEntries.map((entry) => {
                   const Icon = REPORT_ICON_MAP[entry.iconKey] || ClipboardList;
                   const isActive = entry.id === selectedReportId;
@@ -725,7 +725,7 @@ export function ReportsScreen({
                   role="region"
                   tabIndex={0}
                   aria-label={`${activeReport.title} results table`}
-                  className="max-h-[65vh] overflow-auto"
+                  className="max-h-[65vh] overflow-auto scrollbar-themed"
                 >
                   <table
                     aria-label="Report results"

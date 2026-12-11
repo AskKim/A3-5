@@ -468,7 +468,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                                   role="region"
                                   tabIndex={0}
                                   aria-label="Upcoming Google Calendar events"
-                                  className="space-y-1 text-[11px] text-[var(--workspace-muted)] max-h-40 overflow-y-auto"
+                                  className="space-y-1 text-[11px] text-[var(--workspace-muted)] max-h-40 overflow-y-auto scrollbar-themed"
                                 >
                                   {googleEvents.map((event) => (
                                     <li

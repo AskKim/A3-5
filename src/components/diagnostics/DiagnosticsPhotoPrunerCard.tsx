@@ -190,7 +190,7 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                     role="region"
                     tabIndex={0}
                     aria-label="Per-species photo breakdown"
-                    className="divide-y divide-[var(--workspace-border)] max-h-40 overflow-y-auto text-[11px]"
+                    className="divide-y divide-[var(--workspace-border)] max-h-40 overflow-y-auto text-[11px] scrollbar-themed"
                   >
                     {photoFootprint.speciesBreakdown.map((sp) => (
                       <div

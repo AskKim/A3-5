@@ -621,7 +621,7 @@ export function GrowthAndSurvivalLab({
                 Include Archived / Sold / Past Stock
               </label>
 
-              <div className="max-h-64 overflow-y-auto divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)]">
+              <div className="max-h-64 overflow-y-auto divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] scrollbar-themed">
                 {candidateAnimals.length === 0 ? (
                   <div className="p-4 text-xs text-[var(--workspace-muted)] text-center">
                     No {speciesProfile.name.toLowerCase()} records match this filter.
@@ -729,7 +729,7 @@ export function GrowthAndSurvivalLab({
                     Define your own goal weight checkpoints ({weightMeta.shortUnit}) by age in days
                     for {speciesProfile.name}.
                   </p>
-                  <div className="space-y-1.5 max-h-48 overflow-y-auto pr-0.5">
+                  <div className="space-y-1.5 max-h-48 overflow-y-auto pr-0.5 scrollbar-themed">
                     {draftTargetPoints.map((row, idx) => (
                       <div key={row.id} className="grid grid-cols-12 gap-1.5 items-center">
                         <input

@@ -192,7 +192,7 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
               id="importer-species-listbox"
               role="listbox"
               aria-label="Default species options"
-              className="absolute z-30 left-0 right-0 mt-1 max-h-64 overflow-y-auto rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] shadow-xl divide-y divide-[var(--workspace-border)]"
+              className="absolute z-30 left-0 right-0 mt-1 max-h-64 overflow-y-auto rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] shadow-xl divide-y divide-[var(--workspace-border)] scrollbar-themed"
             >
               {speciesDisplayOptions.map((opt, idx) => {
                 const optionId = `importer-species-opt-${idx}`;

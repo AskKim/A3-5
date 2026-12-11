@@ -101,7 +101,7 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
                     role="region"
                     tabIndex={0}
                     aria-label="Schema diagnostic report"
-                    className="max-h-48 overflow-auto p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-[11px] whitespace-pre-wrap"
+                    className="max-h-48 overflow-auto p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-[11px] whitespace-pre-wrap scrollbar-themed"
                   >
                     {preview.schemaDiagnosticReport}
                   </pre>

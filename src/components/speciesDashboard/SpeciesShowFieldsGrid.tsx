@@ -191,7 +191,7 @@ export function SpeciesShowFieldsGrid({
                     No {speciesProfile.name.toLowerCase()} animals recorded yet.
                   </p>
                 ) : (
-                  <div className="max-h-36 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 border border-[var(--workspace-border)] rounded-xl p-2.5 bg-[var(--workspace-canvas)]">
+                  <div className="max-h-36 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 border border-[var(--workspace-border)] rounded-xl p-2.5 bg-[var(--workspace-canvas)] scrollbar-themed">
                     {(showIncludeArchivedEntries ? animals : activeAnimals).map((a) => {
                       const checked = showAnimalIds.includes(a.id);
                       const wEval = showDateWithdrawalByAnimalId.get(a.id);
