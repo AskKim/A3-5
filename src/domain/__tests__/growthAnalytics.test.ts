@@ -380,6 +380,47 @@ describe('growthAnalytics — date, season, litter survival, milestones & compar
     expect(chartModel.maxWeightGrams).toBe(2200);
   });
 
+  it('keeps an unchecked goal curve out of the age axis', () => {
+    const rabbitProfile = {
+      ...makeSpeciesProfile('Rabbit'),
+      targetWeightCurve: [
+        { ageDays: 14, weightGrams: 450 },
+        { ageDays: 300, weightGrams: 4000 },
+      ],
+    };
+    const kit = makeAnimal('axis-kit', {
+      name: 'Axis Kit',
+      birthDateIso: '2026-04-01',
+      weightGrams: 1500,
+    });
+    const axisLogs: CareLog[] = [
+      makeWeightLog('axis-1', 'axis-kit', '2026-04-22', 440),
+      makeWeightLog('axis-2', 'axis-kit', '2026-05-27', 1650),
+    ];
+
+    const withGoal = buildComparativeGrowthChartModel({
+      animals: [kit],
+      selectedAnimalIds: ['axis-kit'],
+      careLogs: axisLogs,
+      speciesProfile: rabbitProfile,
+      includeCohortBenchmark: false,
+      referenceDateIso: '2026-06-01',
+    });
+    expect(withGoal.maxAgeDays).toBe(300);
+
+    const withoutGoal = buildComparativeGrowthChartModel({
+      animals: [kit],
+      selectedAnimalIds: ['axis-kit'],
+      careLogs: axisLogs,
+      speciesProfile: rabbitProfile,
+      includeCohortBenchmark: false,
+      includeTargetCurve: false,
+      referenceDateIso: '2026-06-01',
+    });
+    expect(withoutGoal.maxAgeDays).toBe(56);
+    expect(withoutGoal.targetCurve).toHaveLength(2);
+  });
+
   it('formats Rate of Gain and axis ticks across all WeightUnits cleanly', () => {
     expect(formatRateOfGain(null, 'grams')).toBe('—');
     expect(formatRateOfGain(42.5, 'grams')).toBe('+42.5 g/d');

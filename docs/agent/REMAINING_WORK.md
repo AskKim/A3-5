@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **30 open plan files, 98 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 30 plan files in the folder, with an 8h claim window.
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **28 open plan files, 92 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 28 plan files in the folder, with an 8h claim window.
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -77,7 +77,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 2. Open plans
 
-**30 plan files are open: 24 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 29 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**28 plan files are open: 22 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 27 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
@@ -85,11 +85,9 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-backup-reminder-grace` | 1 | Stop the "New changes since your last backup" banner from appearing straight after a successful export, without hiding a real edit made… | free |
 | `workorder-breeding-calendar` | 4 | Make the Breeding Calendar's Month Events count reconcile with its category pills including show entry deadlines, hide show events and… | free |
 | `workorder-breeding-certificate-and-pdf` | 4 | Give the breeding certificate a correct Record ID, a real workspace name, single Reg/GC labels and a direct offline .PDF download, and make… | free |
-| `workorder-breeding-logger-panel` | 4 | Fix the four logger-panel defects the breeding evaluation found — stale coat-colour subtitle copy, the "0 chores" line and clipped chore… | free |
 | `workorder-breeding-parents-and-kindling` | 4 | Stop the breeding form from silently pairing the first alphabetical animals, default the actual kindling date to blank and fill it with… | free |
 | `workorder-coverage-importer-and-tail-1` | 5 | Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as… | claimed by `c38f980` |
 | `workorder-dev-robots-override` | 2 | Let a dev preview build emit `noindex, nofollow` and a disallowing robots.txt from an explicit build opt-in, while the production GitHub… | free |
-| `workorder-growth-lab-axis-and-adg` | 2 | Make the Growth & Survival Lab open on growing animals and plot only the visible data, then stop a single-weigh row from showing a green em… | free |
 | `workorder-growth-prerender-route` | 3 | Make `/growth/` a prerendered, sitemap-listed, deep-linkable page with its own title, description, canonical and static copy, on the web,… | free |
 | `workorder-herd-bench-labels-and-journal-gate` | 5 | Four small defects on screens a breeder reads every day, each confirmed in the tree on 2026-12-11. | free |
 | `workorder-herd-sample-intercept-a11y` | 2 | Make the "Sample rabbit data is still here" question on the Herd screen behave like every other dialog in the app. | free |

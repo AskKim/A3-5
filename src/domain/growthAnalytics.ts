@@ -928,6 +928,7 @@ export function buildComparativeGrowthChartModel(params: {
   careLogs: CareLog[];
   speciesProfile: SpeciesProfile;
   includeCohortBenchmark?: boolean;
+  includeTargetCurve?: boolean;
   referenceDateIso?: string;
 }): ComparativeGrowthChartModel {
   const {
@@ -936,6 +937,7 @@ export function buildComparativeGrowthChartModel(params: {
     careLogs,
     speciesProfile,
     includeCohortBenchmark = true,
+    includeTargetCurve = true,
     referenceDateIso = todayDateIso(),
   } = params;
 
@@ -979,7 +981,7 @@ export function buildComparativeGrowthChartModel(params: {
       }
     }
   }
-  for (const tp of targetCurve) {
+  for (const tp of includeTargetCurve ? targetCurve : []) {
     allAges.push(tp.ageDays);
     allWeights.push(tp.weightGrams);
   }
