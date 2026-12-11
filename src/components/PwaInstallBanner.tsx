@@ -31,6 +31,7 @@ export function isInstallOfferDismissed(): boolean {
   try {
     return window.localStorage.getItem(INSTALL_OFFER_DISMISSED_KEY) === '1';
   } catch {
+    // Storage is unavailable (private browsing, a WebView): show the offer rather than fail boot.
     return false;
   }
 }
