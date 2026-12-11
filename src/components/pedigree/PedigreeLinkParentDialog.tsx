@@ -198,7 +198,7 @@ export function PedigreeLinkParentDialog(props: PedigreeLinkParentDialogProps) {
                     }`}
               </p>
             ) : (
-              <div className="max-h-56 overflow-y-auto divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl">
+              <div className="max-h-56 overflow-y-auto divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl scrollbar-themed">
                 {visibleLinkCandidates.map((cand) => (
                   <button
                     key={cand.id}

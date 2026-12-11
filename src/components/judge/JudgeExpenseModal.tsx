@@ -55,7 +55,7 @@ export function JudgeExpenseModal({
   >
     <form
       onSubmit={(e) => void handleSubmitExpense(e)}
-      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg kb-sheet-90vh overflow-y-auto p-6 space-y-4 focus:outline-none"
+      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg kb-sheet-90vh overflow-y-auto p-6 space-y-4 focus:outline-none scrollbar-themed"
     >
       <div className="flex items-start justify-between gap-3">
         <div>

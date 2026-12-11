@@ -240,7 +240,7 @@ export function CalendarImportModal({
       aria-modal="true"
       aria-labelledby="calendar-import-title"
     >
-      <div className="relative w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-5 space-y-4">
+      <div className="relative w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-5 space-y-4 scrollbar-themed">
         <ModuleBadge moduleId="ics-calendar" />
         <div className="flex items-start justify-between gap-3">
           <div>

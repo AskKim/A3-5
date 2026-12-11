@@ -621,7 +621,7 @@ export function ShowsScreen({
           onBackdropDismiss={() => {
             if (!showSubmitLock.isSubmitting) closeShowEditor();
           }}
-          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center kb-overlay overflow-y-auto"
+          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center kb-overlay overflow-y-auto scrollbar-themed"
         >
           <form
             onSubmit={submitShow}
@@ -634,7 +634,7 @@ export function ShowsScreen({
               onClose={closeShowEditor}
             />
 
-            <div className="p-5 overflow-y-auto space-y-4 text-xs flex-1">
+            <div className="p-5 overflow-y-auto space-y-4 text-xs flex-1 scrollbar-themed">
               <SpeciesShowFieldsGrid
                 baseId={baseId}
                 showName={showName}

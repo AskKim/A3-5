@@ -145,7 +145,7 @@ export function ArchivedHerdsModal({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-4">
+        <div className="flex-1 overflow-y-auto p-6 space-y-4 scrollbar-themed">
           <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs cursor-pointer">
             <input
               type="checkbox"

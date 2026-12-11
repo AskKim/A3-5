@@ -894,7 +894,7 @@ export function JournalScreen({
         >
           <form
             onSubmit={(e) => void handleSaveEditor(e)}
-            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-92vh overflow-y-auto p-5 space-y-4 shadow-2xl"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-92vh overflow-y-auto p-5 space-y-4 shadow-2xl scrollbar-themed"
           >
             <div className="flex items-start justify-between gap-3">
               <div>

@@ -103,7 +103,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                 </div>
 
                 {showImportLifecycleList && (
-                  <div className="max-h-56 overflow-y-auto divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-surface)]">
+                  <div className="max-h-56 overflow-y-auto divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-surface)] scrollbar-themed">
                     {preview.animals.map((a) => {
                       const isArch =
                         a.id in archiveOverrides
@@ -389,7 +389,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                 </div>
               </div>
 
-              <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-0.5">
+              <div className="space-y-2.5 max-h-[420px] overflow-y-auto pr-0.5 scrollbar-themed">
                 {preview.conflicts.map((conflict) => {
                   const isExpanded = expandedConflictIds[conflict.animalId] ?? true;
                   return (

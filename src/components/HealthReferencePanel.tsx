@@ -1062,12 +1062,12 @@ export function HealthReferenceModal({
           onClose();
         }
       }}
-      className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-[1px] flex items-center justify-center overflow-y-auto"
+      className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-[1px] flex items-center justify-center overflow-y-auto scrollbar-themed"
     >
       <DialogShell
         dialogRef={dialogRef}
         ariaLabel={`Health Reference Wikis & Veterinary PDFs for ${speciesName}`}
-        className="w-full max-w-3xl kb-sheet-90vh overflow-y-auto rounded-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] shadow-xl p-5 sm:p-6 space-y-4 focus:outline-none"
+        className="w-full max-w-3xl kb-sheet-90vh overflow-y-auto rounded-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] shadow-xl p-5 sm:p-6 space-y-4 focus:outline-none scrollbar-themed"
       >
         <div className="flex items-center justify-between gap-2 pb-1">
           <span className="text-xs font-mono text-[var(--workspace-muted)]">

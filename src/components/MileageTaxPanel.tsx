@@ -688,7 +688,7 @@ export function MileageTaxPanel({
         >
           <form
             onSubmit={(e) => void handleSubmit(e)}
-            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh overflow-y-auto p-5 space-y-4 shadow-2xl"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh overflow-y-auto p-5 space-y-4 shadow-2xl scrollbar-themed"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
