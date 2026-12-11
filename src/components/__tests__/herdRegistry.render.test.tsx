@@ -228,6 +228,46 @@ describe('HerdScreen registry list', () => {
     expect(rowNames()).toEqual(['Clover']);
   });
 
+  it('reads the cull kind on the row and names what the Active scope hides', () => {
+    const soft = makeAnimal('a-soft', {
+      name: 'Cinder',
+      sex: 'Male',
+      tattoo: 'CN6',
+      culled: true,
+      cullKind: 'Soft',
+    });
+    const hard = makeAnimal('a-hard', {
+      name: 'Ash',
+      sex: 'Male',
+      tattoo: 'AS8',
+      culled: true,
+      cullKind: 'Hard',
+    });
+    const retired = makeAnimal('a-ret', {
+      name: 'Sorrel',
+      sex: 'Male',
+      tattoo: 'SR1',
+      status: 'Retired',
+      archived: true,
+    });
+    renderHerd({ roster: [willow, cedar, soft, hard, retired] });
+
+    // Active is the working herd: the cull-pending pair and the retired animal are out of it.
+    expect(rowNames()).toEqual(['Willow', 'Cedar']);
+    const hint = screen.getByTestId('herd-active-hint').textContent ?? '';
+    expect(hint).toContain('1 retired');
+    expect(hint).toContain('2 cull-pending');
+
+    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Cull' } });
+    expect(rowNames()).toEqual(['Cinder', 'Ash']);
+    expect(screen.getByRole('button', { name: /Cinder/ }).textContent).toContain(
+      'Soft cull (to sell)'
+    );
+    expect(screen.getByRole('button', { name: /Ash/ }).textContent).toContain(
+      'Hard cull (terminal)'
+    );
+  });
+
   it('opens on one breed at a time when the species asks for it, and keeps every animal in the herd', () => {
     const lop = makeAnimal('a-lop', {
       name: 'Lop Doe',

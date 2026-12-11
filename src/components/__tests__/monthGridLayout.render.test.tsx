@@ -1,0 +1,127 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The month grid fits a phone, and each day's event pill names the event in one
+ * word there instead of showing a title cut in half.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `src/components/__tests__/monthGridLayout.render.test.tsx` — the phone-width contract of the shared
+ * `MonthGrid`. jsdom has no layout, so the assertions are on the classes that decide layout: the
+ * 560 px floor must be `sm`-only, and a pill must carry both a short phone label and the full title
+ * for the wider grid. The measured proof lives in the plan (`docs/plans/workorder-breeding-calendar-
+ * phone-month.yaml`) and in the browser runs it records.
+ */
+
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  MonthGrid,
+  shortEventLabel,
+} from '../calendar/MonthGrid';
+import type { BreedingCalendarDayCell, BreedingCalendarEvent } from '../../domain/breedingCalendar';
+
+const moonPhase = {
+  dateIso: '2026-12-10',
+  phaseId: 'full_moon' as const,
+  emoji: '🌕',
+  label: 'Full Moon',
+  illuminationPercent: 100,
+  ageDays: 14,
+  isPrimaryQuarterDay: true,
+  primaryQuarterId: 'full_moon' as const,
+};
+
+function dayCell(dayOfMonth: number, events: BreedingCalendarEvent[]): BreedingCalendarDayCell {
+  return {
+    dateIso: `2026-12-${String(dayOfMonth).padStart(2, '0')}`,
+    dayOfMonth,
+    inCurrentMonth: true,
+    isToday: false,
+    moonPhase,
+    holidays: [],
+    weather: null,
+    events,
+  };
+}
+
+function event(overrides: Partial<BreedingCalendarEvent>): BreedingCalendarEvent {
+  return {
+    id: 'ev-1',
+    dateIso: '2026-12-10',
+    kind: 'breeding_due',
+    title: 'Due (Kindling): Cinnamon Hollow Ember',
+    subtitle: 'Copper Creek Blaze × Cinnamon Hollow Ember',
+    tone: 'terracotta',
+    ...overrides,
+  };
+}
+
+function renderWeek(events: BreedingCalendarEvent[]): void {
+  const week = [dayCell(10, events), ...Array.from({ length: 6 }, (_, index) => dayCell(11 + index, []))];
+  render(
+    <MonthGrid
+      weeks={[week]}
+      selectedDateIso="2026-12-10"
+      onSelectDate={() => {}}
+      showMoonPhases
+      temperatureUnit="F"
+    />
+  );
+}
+
+afterEach(() => cleanup());
+
+describe('shortEventLabel', () => {
+  it('names a breeding event by its kind and a chore by the first word of its title', () => {
+    expect(shortEventLabel(event({ kind: 'breeding_due' }))).toBe('Due');
+    expect(shortEventLabel(event({ kind: 'breeding_birth' }))).toBe('Birth');
+    expect(shortEventLabel(event({ kind: 'breeding_wean' }))).toBe('Wean');
+    expect(shortEventLabel(event({ kind: 'breeding_bred' }))).toBe('Bred');
+    expect(shortEventLabel(event({ kind: 'show' }))).toBe('Show');
+    expect(shortEventLabel(event({ kind: 'show_deadline' }))).toBe('Entry');
+    expect(shortEventLabel(event({ kind: 'task', title: 'Place Nestbox: Cinnamon Hollow Ember' }))).toBe(
+      'Nestbox'
+    );
+    expect(
+      shortEventLabel(event({ kind: 'task', title: 'Pre-Kindling Health & Behavior Check: Ember' }))
+    ).toBe('Kindling');
+    expect(shortEventLabel(event({ kind: 'task', title: 'Wean Kits: Ember' }))).toBe('Wean');
+  });
+
+  it('falls back to the kind word for a chore whose title opens with a colon', () => {
+    expect(shortEventLabel(event({ kind: 'task', title: ': orphan title' }))).toBe('Task');
+  });
+
+  it('renders a one-word title once, so no text appears twice on the page', () => {
+    renderWeek([event({ kind: 'task', title: 'Due' })]);
+    expect(screen.getAllByText('Due')).toHaveLength(1);
+  });
+});
+
+describe('phone month grid', () => {
+  it('keeps the 560 px floor for wide screens only', () => {
+    renderWeek([]);
+    const grid = document.querySelector('div.min-w-0');
+    expect(grid).not.toBeNull();
+    expect(grid?.className).toContain('sm:min-w-[560px]');
+    expect(grid?.className).not.toMatch(/(^|\s)min-w-\[560px\]/);
+  });
+
+  it('shows one word on a phone and the full title on a wider grid, with the rest in a tooltip', () => {
+    const due = event({});
+    renderWeek([due]);
+
+    const shortLabel = screen.getAllByText('Due').find((node) => node.closest('[title]'));
+    expect(shortLabel).toBeTruthy();
+    expect(shortLabel?.className).toContain('sm:hidden');
+
+    const fullTitle = screen.getByText(due.title);
+    expect(fullTitle.className).toContain('hidden');
+    expect(fullTitle.className).toContain('sm:inline');
+
+    const pill = fullTitle.parentElement;
+    expect(pill?.getAttribute('title')).toBe(`${due.title} — ${due.subtitle}`);
+  });
+});

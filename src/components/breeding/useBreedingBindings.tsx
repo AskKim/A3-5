@@ -164,12 +164,13 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     [animals]
   );
 
-  // A retired or cull-marked animal is never offered as a parent, even with Include Archived on:
-  // a pairing that names a culled sire is a wrong record, and a retired doe is not a breeding doe.
+  // Only a retired animal is out of breeding, and only an archived one is out of the herd. A cull
+  // flag alone keeps the animal in the pool until the cull is done: breeders keep using an animal
+  // they have flagged for sale, and sometimes one flagged for a terminal cull. A per-user setting
+  // for whether cull-flagged animals are offered may come later; today they always are.
   const isParentCandidate = useCallback(
     (a: (typeof animals)[number]) =>
-      isAnimalAvailableForBreeding(a) ||
-      (includeArchivedParents && isAnimalArchived(a) && a.status !== 'Retired' && !a.culled),
+      a.status !== 'Retired' && (!isAnimalArchived(a) || includeArchivedParents),
     [includeArchivedParents]
   );
 
