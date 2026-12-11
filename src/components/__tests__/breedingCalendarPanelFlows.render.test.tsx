@@ -229,6 +229,31 @@ describe('BreedingCalendarPanel month grid', () => {
     expect(screen.getByText(/^Kindlings:/).textContent).toContain('0');
     expect(screen.getByText(/^Chores:/).textContent).toContain('1');
     expect(screen.getByText(/^Shows:/).textContent).toContain('1');
+    const strip = screen.getByText(/Month Events:/).closest('span')?.parentElement;
+    expect(strip?.textContent).toContain('Bred: 1');
+    expect(screen.getByText(/^Wean targets:/).textContent).toContain('0');
+    expect(screen.getByText(/^Entry deadlines:/).textContent).toContain('0');
+  });
+
+  it('folds the same-day kindling chore into the due event and counts it once', () => {
+    renderPanel({
+      tasks: [
+        task({
+          id: 't-kindling',
+          title: 'Expected Kindling Check & Kit Count: Daisy (× Buck)',
+          category: 'Birth Check',
+          dueDateIso: dateOn(24),
+          linkedBreedingId: 'b1',
+        }),
+      ],
+      shows: [],
+    });
+
+    // Bred plus the single folded due pill; the chore is inside the due event, not beside it.
+    expect(screen.getByText(/Month Events:/).closest('span')?.textContent).toContain('2');
+    expect(screen.getByText(/^Due:/).textContent).toContain('1');
+    expect(screen.getByText(/^Chores:/).textContent).toContain('0');
+    expect(screen.queryByText('Expected Kindling Check & Kit Count: Daisy (× Buck)')).toBeNull();
   });
 
   it('prints the bred, due, chore and show events on their days', () => {

@@ -44,6 +44,7 @@ import {
   todayDateIso,
   WeatherForecastSettings,
 } from '../domain/models';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { useConnectivityStatus } from '../app/ports/storageProtection';
 import {
   fetchWeeklyWeatherForecast,
@@ -166,6 +167,11 @@ export function BreedingCalendarPanel({
     isOnline,
   ]);
 
+  // A display gate, not a data gate: with the Shows workspace off the calendar draws no show or
+  // entry-deadline events and counts none, while the stored shows stay untouched for the Shows
+  // screen and the export builders.
+  const showsVisible = isAppRouteEnabled('shows');
+
   const calendarModel = useMemo(
     () =>
       buildBreedingCalendarMonth({
@@ -179,6 +185,7 @@ export function BreedingCalendarPanel({
         showMoonPhases,
         showHolidays,
         todayIso,
+        showsVisible,
       }),
     [
       monthKey,
@@ -192,6 +199,7 @@ export function BreedingCalendarPanel({
       showMoonPhases,
       showHolidays,
       todayIso,
+      showsVisible,
     ]
   );
 
@@ -445,8 +453,21 @@ export function BreedingCalendarPanel({
           Chores: <strong>{calendarModel.taskCount}</strong>
         </span>
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          Shows: <strong>{calendarModel.showCount}</strong>
+          Wean targets: <strong>{calendarModel.weanCount}</strong>
         </span>
+        <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+          Bred: <strong>{calendarModel.bredCount}</strong>
+        </span>
+        {showsVisible && (
+          <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+            Shows: <strong>{calendarModel.showCount}</strong>
+          </span>
+        )}
+        {showsVisible && (
+          <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]">
+            Entry deadlines: <strong>{calendarModel.deadlineCount}</strong>
+          </span>
+        )}
       </div>
 
       {/* Optional Online 7-Day Weather Forecast Drawer */}
@@ -783,8 +804,8 @@ export function BreedingCalendarPanel({
                 </div>
                 {selectedCell.events.length === 0 ? (
                   <p className="text-xs text-[var(--workspace-muted)] italic">
-                    No {speciesProfile.name.toLowerCase()} breeding events, tasks, or shows scheduled
-                    on this date.
+                    No {speciesProfile.name.toLowerCase()} breeding events, tasks
+                    {showsVisible ? ', or shows' : ''} scheduled on this date.
                   </p>
                 ) : (
                   <div
