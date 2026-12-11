@@ -12,35 +12,37 @@
  * who explored them must always be able to see how much is left and clear it in one action — that
  * visibility is what stops sample records and real records being silently mixed.
  *
+ * Removal starts from one drop-down button: its label says it opens a menu, and its options are one
+ * row per added species that still holds sample records, then "Remove all sample data".
+ *
  * Removal is a two-step confirmation that names the computed counts, and it is explicitly not the
  * typed factory-wipe phrase: removing sample data does not destroy the keeper's own records, and the
  * copy says so. Every count is computed from the snapshot at render time.
  */
 
-import { Database, Sparkles, Trash2 } from 'lucide-react';
+import { ChevronDown, Database, Sparkles, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { countSpeciesTestingRecords, type WorkspaceSnapshot } from '../domain/models';
 import { evaluateSetupState } from '../domain/onboarding';
 
 interface SampleDataNoticeProps {
   snapshot: WorkspaceSnapshot;
-  /** `home` is a full strip; `settings` adds the per-species breakdown. */
-  variant?: 'home' | 'settings';
   onRemoveAllSampleData?: () => void | Promise<void>;
-  /** Removes one species' sample rows; every row gets its own button beside "Remove all". */
+  /** Removes one species' sample rows; the species gets its own option in the removal menu. */
   onRemoveSpeciesSampleData?: (speciesName: string) => void | Promise<void>;
   onLoadSampleData?: (speciesNames: string[]) => void | Promise<void>;
 }
 
 export function SampleDataNotice({
   snapshot,
-  variant = 'home',
   onRemoveAllSampleData,
   onRemoveSpeciesSampleData,
   onLoadSampleData,
 }: SampleDataNoticeProps) {
   /** `'all'`, one species name, or `null` when no confirmation is open. */
   const [confirming, setConfirming] = useState<'all' | string | null>(null);
+  /** One menu holds every removal choice: each added species with sample rows, then Remove all. */
+  const [menuOpen, setMenuOpen] = useState(false);
   /** The confirmation panel can sit below a long per-species list; bring it into view when it opens. */
   const confirmRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -70,6 +72,14 @@ export function SampleDataNotice({
         .filter((row) => row.count > 0),
     [snapshot]
   );
+
+  /** Opens the confirmation panel for one choice and closes the menu. */
+  const chooseRemoval = (choice: 'all' | string) => {
+    setMenuOpen(false);
+    setConfirming(choice);
+  };
+
+  const canRemove = Boolean(onRemoveAllSampleData || onRemoveSpeciesSampleData);
 
   const run = async (action: () => void | Promise<void>) => {
     if (busy) return;
@@ -114,41 +124,65 @@ export function SampleDataNotice({
                 Explore more
               </button>
             )}
-            {onRemoveAllSampleData && (
+            {canRemove && (
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => setConfirming('all')}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                aria-controls="sample-data-removal-menu"
+                onClick={() => setMenuOpen((open) => !open)}
                 className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center gap-1.5"
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                Remove all sample data
+                Remove sample data — choose a species or all
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform ${menuOpen ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                />
               </button>
             )}
           </div>
         </div>
 
-        {(variant === 'settings' || onRemoveSpeciesSampleData) && perSpecies.length > 0 && (
-          <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[var(--workspace-muted)]">
-            {perSpecies.map((row) => (
-              <li key={row.name} className="inline-flex items-center gap-1.5">
-                <span>
-                  {row.name}: {row.count.toLocaleString()}
+        {canRemove && menuOpen && (
+          <div
+            id="sample-data-removal-menu"
+            role="menu"
+            aria-label="Remove sample data options"
+            className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-1.5 space-y-0.5"
+          >
+            {onRemoveSpeciesSampleData &&
+              perSpecies.map((row) => (
+                <button
+                  key={row.name}
+                  type="button"
+                  role="menuitem"
+                  disabled={busy}
+                  onClick={() => chooseRemoval(row.name)}
+                  className="w-full min-h-[36px] px-2.5 py-1.5 rounded-lg text-left text-xs text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-50 flex items-center justify-between gap-2"
+                >
+                  <span>Remove {row.name} sample data</span>
+                  <span className="text-[11px] text-[var(--workspace-muted)] tabular-nums">
+                    {row.count.toLocaleString()}
+                  </span>
+                </button>
+              ))}
+            {onRemoveAllSampleData && (
+              <button
+                type="button"
+                role="menuitem"
+                disabled={busy}
+                onClick={() => chooseRemoval('all')}
+                className="w-full min-h-[36px] px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-terracotta-tint)] disabled:opacity-50 flex items-center justify-between gap-2"
+              >
+                <span>Remove all sample data</span>
+                <span className="text-[11px] tabular-nums">
+                  {setup.sampleRecordCount.toLocaleString()}
                 </span>
-                {onRemoveSpeciesSampleData && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => setConfirming(row.name)}
-                    aria-label={`Remove ${row.name} sample data`}
-                    className="min-h-[24px] px-1.5 py-0.5 rounded-md border border-[var(--workspace-terracotta)]/60 text-[var(--workspace-terracotta)] font-semibold hover:bg-[var(--workspace-terracotta-tint)] disabled:opacity-50"
-                  >
-                    Remove {row.name} sample data
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
+              </button>
+            )}
+          </div>
         )}
 
         {confirming !== null && (

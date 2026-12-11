@@ -198,7 +198,6 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
       {/* Workspace Data: sample-data visibility and its one-click lifecycle */}
       <SampleDataNotice
         snapshot={snapshot}
-        variant="settings"
         onRemoveAllSampleData={onRemoveAllSampleData}
         onRemoveSpeciesSampleData={onRemoveSpeciesSampleData}
         onLoadSampleData={onLoadSampleData}
