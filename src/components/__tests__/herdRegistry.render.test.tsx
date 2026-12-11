@@ -244,11 +244,14 @@ describe('HerdScreen registry list', () => {
 
     expect(screen.getByText(/Not a herd boundary/)).toBeTruthy();
     expect((screen.getByLabelText('Herd breed view') as HTMLSelectElement).value).toBe('by-breed');
+    // The counts follow the Active scope, so they match the rows the list can show.
+    expect(screen.getByRole('button', { name: 'Holland Lop (1)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'New Zealand (3)' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Holland Lop (1)' }));
     expect(rowNames()).toEqual(['Lop Doe']);
 
     // The breed column stays the first order: Holland Lop, then the New Zealand animals by name.
-    fireEvent.click(screen.getByRole('button', { name: 'All breeds (5)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'All breeds (4)' }));
     expect(rowNames()).toEqual(['Lop Doe', 'Cedar', 'Pip', 'Willow']);
   });
 
