@@ -84,15 +84,31 @@ status:
     asks the module hider, so a hidden screen keeps a visible door to it. Fix, one line plus one
     import, in `src/components/routes/memo.tsx`: `import { isAppRouteEnabled } from
     '../../app/ModuleHider'` and pass `onOpenJournal={isAppRouteEnabled('journal') ? () =>
-    navigate('journal') : undefined}`. `SpeciesMemoScreen` already renders the button only when the
-    prop is present (`src/components/SpeciesMemoScreen.tsx:286`), so it needs no change and no new
-    prop. Do not edit `src/App.tsx`, `src/main.tsx`, `index.html` or `src/domain/bootEntryLocks.ts`,
+    navigate('journal') : undefined}`. The id in that call must be the journal module's own id,
+    `'journal'`, and never `'memo'`: gating on `'memo'` would tie the door to the screen that carries
+    it, so hiding the journal would leave the dead button in place while hiding the memo Pad would
+    remove a button whose target is still open. That call moves ownership of the button to the
+    journal module — the memo route keeps the layout, and the journal module decides whether its door
+    exists. `SpeciesMemoScreen` already renders the button only when the prop is present
+    (`src/components/SpeciesMemoScreen.tsx:286`), so it needs no change and no new prop. Text audit,
+    already done: the button's only text is the literal `Personal Journal` at `:296`, and `[Jj]ournal`
+    appears nowhere else in `SpeciesMemoScreen.tsx` (`:55`, `:82`, `:286`, `:291`, `:296` are the
+    prop's type, destructure, condition, call and label). So the header promise is that one button and
+    nothing else, and the run must not add a journal sentence anywhere to replace it. Do not edit `src/App.tsx`, `src/main.tsx`, `index.html` or `src/domain/bootEntryLocks.ts`,
     and do not flip the journal's status in `MODULE_STATUS`: turning the journal on is an owner
     decision, not a polish fix. Edge cases: the runtime sandbox override is read by
     `isAppRouteEnabled`, so a developer who switches the journal on sees the button again without a
     code change; the check runs when the memo screen mounts, not once at import time; the screen's own
     suite passes the prop directly and keeps working, which proves the screen is unchanged; hiding the
-    button must not move Save Memo or break the header wrap at 320px. Test to extend, not add: no suite
+    button must not move Save Memo or break the header wrap at 320px. Text correctness, both ways,
+    is part of the row and is checked by hand in this run: with the journal off the Memo Pad header
+    must contain no `Personal Journal` text at all — not visible, not in the accessible name of any
+    control, and not in the memo's helper sentence — and no empty gap where the button was, so the
+    `Write`/`Formatted View` group and `Save Memo`/`Saved` stay together; with the journal on (a
+    sandbox override, or the owner's `MODULE_STATUS` flip) the button must read exactly
+    `Personal Journal`, keep its `BookOpen` icon, its `flushSaveNow(true)` call and its place after
+    Save Memo, and open the journal. A species name must not leak into that label: the button is the
+    journal's door, not a per-species action. Test to extend, not add: no suite
     renders `memoRoute` itself; search `src/components/__tests__/` for `memoRoute` before writing
     anything, and if no route suite exists, let `npx tsc --noEmit` plus the screen suite be the check
     and say so in the verdict instead of adding a suite.
@@ -101,8 +117,11 @@ status:
     to N4, then `npm run verify:gates` and `npm run build`. Look at the running app once at desktop
     width and at 320x512: the Bench cage cell must read "R-06" for "Hutch R-06" with the full label
     still in the badge, the Herd search box must read "Ear Tattoo / ID", the schedule delete button's
-    spoken name must say "Remove" once, and the Memo Pad header must have no "Personal Journal"
-    button while the journal is hidden. Then delete this plan file, release any claim, and land on
+    spoken name must say "Remove" once, and the Memo Pad header must contain no "Personal Journal"
+    text at all while the journal is hidden — no button, no helper sentence, no gap that suggests a
+    missing control. Then switch the journal on in the sandbox Module Hider and look again: the button
+    must read exactly "Personal Journal" and open the journal screen. Switch it back off before the
+    commit. Then delete this plan file, release any claim, and land on
     `main` through `npm run land`. If a gate, a suite or a viewport cannot be done, name it in the
     verdict instead of implying it was.
     Verified line: tsc / four focused suites / gates / build reported, plus any viewport that could
@@ -120,5 +139,7 @@ decisions:
   - "THE LABEL KEEPS ITS OWN CAPITALS — the sort dropdown already prints 'Sort: Ear Tattoo / ID'; the placeholder should not lower-case a label the app treats as a proper name, and a hand-edited species label must survive as stored."
   - "THE MILESTONE KEEPS ITS NAME — 'Remove Clean Nestbox' is the breeder's own instruction, printed in schedules; the button's spoken name is what gets fixed, not the data."
   - "GATE THE DOOR, NOT THE SCREEN — the journal is `hidden` in `MODULE_STATUS`, so the memo route asks `isAppRouteEnabled` before passing `onOpenJournal`; `SpeciesMemoScreen` keeps its single optional prop and zero coupling to the hider."
-verified: "2026-12-11 authoring-only baseline: no source changed and no row has run. tsc=pending | focused suites=pending | build=pending | verify:plans checked after the split. Facts re-read at this tip: BenchScreen.tsx:782-800, HerdScreen.tsx:1140-1160 and :1230-1245, speciesPresets.ts:52-62, SpeciesEditorModal.tsx:940-990, speciesEditorModal.deep.render.test.tsx:183-196, moduleHiderIds.ts:155, routes/memo.tsx:20-29, SpeciesMemoScreen.tsx:283-300, SpeciesDashboardScreen.tsx:871, benchScreenFlows.render.test.tsx:30-90. No dev server was started in this pass: the defects were confirmed from source, not from a screenshot."
+  - "THE BUTTON BELONGS TO THE JOURNAL MODULE — the gate reads the journal's own id, `'journal'`, so hiding the journal removes its door and hiding the memo screen leaves the door to a screen that is still open; the memo screen is the wall, the journal module owns the door."
+  - "THE HEADER SPEAKS ONLY WHILE THE DOOR EXISTS — `Personal Journal` is the memo header's one journal word (checked at `SpeciesMemoScreen.tsx:55`, `82`, `286`, `291`, `296`), so with the journal off the text must be absent rather than reworded, and no replacement sentence may be invented."
+verified: "2026-12-11 authoring-only baseline: no source changed and no row has run. tsc=pending | focused suites=pending | build=pending | verify:plans checked after the split and after this text-correctness amendment. Facts re-read at this tip: BenchScreen.tsx:782-800, HerdScreen.tsx:1140-1160 and :1230-1245, speciesPresets.ts:52-62, SpeciesEditorModal.tsx:940-990, speciesEditorModal.deep.render.test.tsx:183-196, moduleHiderIds.ts:155 and :362 (`MODULE_OWNERS` carries routes, not buttons, which is why the button is gated by id at its one call site), routes/memo.tsx:20-29, SpeciesMemoScreen.tsx:283-300 plus every `[Jj]ournal` hit in that file (:55, :82, :286, :291, :296), SpeciesDashboardScreen.tsx:871, benchScreenFlows.render.test.tsx:30-90. No dev server was started in this pass: the defects were confirmed from source, not from a screenshot."
 next_action: "Claim with `npm run plans:claim -- claim --plan workorder-herd-bench-labels-and-journal-gate --mine <label>`, run `npm run plans:sync`, take N1 to N4, and finish with N5; the plan file is deleted in the run that lands it."
