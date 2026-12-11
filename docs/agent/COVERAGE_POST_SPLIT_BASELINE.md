@@ -369,7 +369,152 @@ idle maintenance, task/calendar and shell effects), whose suite took the cheap a
 the arms that no honest caller can take are recorded in `docs/agent/COVERAGE_DARK_LINES.md` under the
 third store-hooks child.
 
-## The repo-wide sweep child, closed 2026-12-11
+## The second repo-wide sweep child, closed 2026-12-11
+
+`workorder-coverage-repo-sweep-2` closed all eight of its ordered rows and was then deleted, as the
+plan lifecycle requires. It took the next-largest dark cluster in every area. Each row added one new
+suite and edited no source file. Both figures in every pair come from one whole-suite run with the JSON
+reporter: the before run at `b9832f69` (551 files, 5,971 tests, all green) and the after run on the
+row-complete tree (559 files, 6,259 tests, all green). The eight suites run 288 tests in total.
+
+| Row | New suite | Tests | Dark statements |
+| --- | --- | --- | --- |
+| D1 | `componentsModalBacklogResiduals.test.tsx` | 31 | 176 -> 113 |
+| D2 | `componentsScreenPanelsResiduals.test.tsx` | 36 | 162 -> 120 |
+| D3 | `componentsBindingBacklogResiduals.test.tsx` | 13 | 159 -> 146 |
+| D4 | `domainImporterBacklogResiduals.test.ts` | 31 | 191 -> 144 |
+| D5 | `domainCoreBacklogResiduals.test.ts` | 42 | 168 -> 93 |
+| D6 | `storageBacklogResiduals2.test.ts` | 29 | 171 -> 152 |
+| D7 | `engineBacklogResiduals2.test.ts` | 75 | 165 -> 112 |
+| D8 | `utilsFeaturesAppResiduals.test.tsx` | 31 | 191 -> 132 |
+
+Per-file pairs (statements / branches / functions, then dark statements):
+
+### Row D1
+
+| File | Before (st / branch / fn) | After (st / branch / fn) | Dark |
+| --- | --- | --- | --- |
+| `components/AnimalEditorModal.tsx` | 88.13 / 85.59 / 81.58 | 88.13 / 85.59 / 81.58 | 38 -> 38 |
+| `components/SpeciesMigrationModal.tsx` | 75.00 / 70.92 / 60.61 | 94.00 / 83.69 / 93.94 | 25 -> 6 |
+| `components/judge/JudgeAssignmentModal.tsx` | 59.68 / 41.67 / 61.67 | 69.35 / 75.00 / 68.33 | 25 -> 19 |
+| `components/SearchableParentPicker.tsx` | 80.00 / 80.15 / 74.07 | 87.83 / 83.97 / 81.48 | 23 -> 14 |
+| `components/PrintPreviewModal.tsx` | 92.79 / 74.48 / 97.30 | 92.79 / 74.48 / 97.30 | 22 -> 22 |
+| `components/UnifiedBackupVaultPanel.tsx` | 72.15 / 46.91 / 68.00 | 96.20 / 82.72 / 88.00 | 22 -> 3 |
+| `components/WipedStorageRecoveryModal.tsx` | 76.67 / 76.70 / 84.21 | 87.78 / 83.50 / 89.47 | 21 -> 11 |
+
+### Row D2
+
+| File | Before (st / branch / fn) | After (st / branch / fn) | Dark |
+| --- | --- | --- | --- |
+| `components/AnimalPhotoGallery.tsx` | 92.02 / 82.35 / 92.86 | 92.02 / 82.35 / 92.86 | 19 -> 19 |
+| `components/PairingComparisonMatrix.tsx` | 88.05 / 76.54 / 90.32 | 94.97 / 80.77 / 96.77 | 19 -> 8 |
+| `components/DevelopmentScreen.tsx` | 92.34 / 65.18 / 93.75 | 92.34 / 65.18 / 93.75 | 18 -> 18 |
+| `components/SpeciesDashboardScreen.tsx` | 93.62 / 84.97 / 84.75 | 93.62 / 84.97 / 84.75 | 18 -> 18 |
+| `components/SpeciesHubBlocks.tsx` | 81.63 / 85.86 / 73.58 | 81.63 / 85.86 / 73.58 | 18 -> 18 |
+| `components/external-importer/PlatformSpeciesSelector.tsx` | 73.53 / 76.36 / 65.00 | 82.35 / 85.45 / 70.00 | 18 -> 12 |
+| `components/speciesDashboard/SpeciesShowResultsEditor.tsx` | 50.00 / 61.02 / 39.29 | 80.56 / 76.27 / 75.00 | 18 -> 7 |
+| `components/ModuleBadgeInspector.tsx` | 92.24 / 82.22 / 89.58 | 92.24 / 82.22 / 89.58 | 17 -> 17 |
+| `components/SampleDataNotice.tsx` | 57.50 / 62.96 / 50.00 | 92.50 / 88.89 / 90.00 | 17 -> 3 |
+
+### Row D3
+
+| File | Before (st / branch / fn) | After (st / branch / fn) | Dark |
+| --- | --- | --- | --- |
+| `components/pedigree/usePedigreeScreenBindings.tsx` | 95.53 / 86.27 / 97.78 | 95.53 / 86.27 / 97.78 | 31 -> 31 |
+| `components/external-importer/useExternalImporterBindings.tsx` | 91.69 / 77.96 / 91.53 | 91.69 / 77.96 / 91.53 | 27 -> 27 |
+| `components/breeding/useBreedingBindings.tsx` | 94.39 / 83.98 / 98.08 | 94.39 / 83.98 / 98.08 | 16 -> 16 |
+| `components/hub/useHubImportActions.ts` | 87.83 / 67.89 / 66.67 | 87.83 / 67.89 / 66.67 | 14 -> 14 |
+| `components/hub/useHubBackupActions.ts` | 95.24 / 80.52 / 100.00 | 95.24 / 80.52 / 100.00 | 12 -> 12 |
+| `components/breeding/GeneticsBreakdownSection.tsx` | 0.00 / 0.00 / 0.00 | 11.76 / 5.68 / 7.69 | 17 -> 15 |
+| `components/speciesDashboard/SpeciesPulseStrip.tsx` | 15.79 / 62.86 / 15.79 | 21.05 / 62.86 / 21.05 | 16 -> 15 |
+| `components/settings-sync/CalendarSection.tsx` | 61.90 / 75.68 / 54.84 | 71.43 / 75.68 / 67.74 | 16 -> 12 |
+| `components/settings-sync/useSettingsSyncBindings.tsx` | 95.69 / 90.78 / 88.37 | 98.28 / 92.20 / 95.35 | 10 -> 4 |
+
+### Row D4
+
+| File | Before (st / branch / fn) | After (st / branch / fn) | Dark |
+| --- | --- | --- | --- |
+| `domain/importers/pedigreeImportCore.ts` | 90.71 / 80.24 / 86.05 | 91.26 / 83.10 / 86.05 | 34 -> 32 |
+| `domain/importers/pedigreeOcrLayoutAndPreview.ts` | 91.89 / 71.53 / 100.00 | 92.12 / 71.88 / 100.00 | 34 -> 33 |
+| `domain/importers/herdBossRunState.ts` | 84.97 / 73.15 / 73.08 | 88.08 / 81.48 / 76.92 | 29 -> 23 |
+| `domain/importers/herdBossSecondaryAndPhotos.ts` | 89.41 / 63.06 / 77.78 | 91.95 / 70.27 / 77.78 | 25 -> 19 |
+| `domain/importers/evansPedigreeImporter.ts` | 90.13 / 76.00 / 81.82 | 90.13 / 76.00 / 81.82 | 23 -> 23 |
+| `domain/importers/herdBossTables.ts` | 86.71 / 67.09 / 100.00 | 98.27 / 79.75 / 100.00 | 23 -> 3 |
+| `domain/importers/pedigreeOcrParser.ts` | 88.14 / 77.08 / 100.00 | 94.33 / 81.77 / 100.00 | 23 -> 11 |
+
+### Row D5
+
+| File | Before (st / branch / fn) | After (st / branch / fn) | Dark |
+| --- | --- | --- | --- |
+| `domain/models/helpers.ts` | 94.01 / 82.67 / 94.17 | 98.00 / 87.85 / 94.17 | 27 -> 9 |
+| `domain/healthReference.ts` | 90.48 / 83.99 / 100.00 | 94.87 / 89.68 / 100.00 | 26 -> 14 |
+| `domain/dataHealthCheck.ts` | 94.52 / 75.80 / 87.93 | 98.03 / 78.77 / 98.28 | 25 -> 9 |
+| `domain/cloudAppFolderSync.ts` | 87.50 / 77.93 / 100.00 | 93.23 / 84.68 / 100.00 | 24 -> 13 |
+| `domain/promptsCatalog.ts` | 84.21 / 81.82 / 92.00 | 93.42 / 90.91 / 100.00 | 24 -> 10 |
+| `domain/backupVaultMerge.ts` | 92.86 / 67.90 / 97.22 | 94.16 / 69.74 / 97.22 | 22 -> 18 |
+| `domain/backupArchive.ts` | 95.73 / 78.96 / 100.00 | 95.73 / 78.96 / 100.00 | 20 -> 20 |
+
+### Row D6
+
+| File | Before (st / branch / fn) | After (st / branch / fn) | Dark |
+| --- | --- | --- | --- |
+| `storage/localSyncFolderHandles.ts` | 89.68 / 81.77 / 86.59 | 93.52 / 84.90 / 90.24 | 51 -> 32 |
+| `storage/opfsNamespaceAndCanary.ts` | 90.62 / 84.78 / 89.06 | 90.62 / 84.78 / 89.06 | 47 -> 47 |
+| `storage/webSqliteAdapter.ts` | 94.36 / 83.15 / 85.14 | 94.36 / 83.15 / 85.14 | 37 -> 37 |
+| `storage/deviceCapabilityDetector.ts` | 76.77 / 75.91 / 72.73 | 76.77 / 76.64 / 72.73 | 36 -> 36 |
+
+### Row D7
+
+| File | Before (st / branch / fn) | After (st / branch / fn) | Dark |
+| --- | --- | --- | --- |
+| `engine/bridge/platformBridge.ts` | 91.20 / 84.68 / 97.83 | 94.72 / 87.10 / 97.83 | 30 -> 18 |
+| `engine/primitives/pdfDocumentExtractor.ts` | 92.74 / 79.04 / 100.00 | 92.98 / 79.73 / 100.00 | 30 -> 29 |
+| `engine/storage/browserStorageAdapters.ts` | 91.49 / 77.38 / 91.46 | 91.79 / 78.57 / 91.46 | 28 -> 27 |
+| `engine/storage/lanWebRtcTransport.ts` | 84.05 / 72.73 / 84.62 | 96.32 / 85.86 / 96.15 | 26 -> 6 |
+| `engine/storage/resilientStorageAdapter.ts` | 77.59 / 66.67 / 100.00 | 93.97 / 82.29 / 100.00 | 26 -> 7 |
+| `engine/codecs/archiveAndCsvUtils.ts` | 93.84 / 92.86 / 100.00 | 93.84 / 92.86 / 100.00 | 25 -> 25 |
+
+### Row D8
+
+| File | Before (st / branch / fn) | After (st / branch / fn) | Dark |
+| --- | --- | --- | --- |
+| `utils/webFileActions.ts` | 88.41 / 77.39 / 97.14 | 88.41 / 77.39 / 97.14 | 32 -> 32 |
+| `utils/useAccessibleDialog.ts` | 76.36 / 63.29 / 100.00 | 89.09 / 79.75 / 100.00 | 26 -> 12 |
+| `utils/useVirtualWindow.ts` | 92.57 / 86.36 / 93.10 | 92.57 / 86.36 / 93.10 | 15 -> 15 |
+| `utils/es2018Shims.ts` | 93.61 / 80.56 / 87.50 | 96.80 / 82.64 / 87.50 | 14 -> 7 |
+| `utils/lazyRoute.tsx` | 88.89 / 82.50 / 83.33 | 91.11 / 92.50 / 83.33 | 10 -> 8 |
+| `features/csv-importer/csvImporter.ts` | 83.80 / 76.98 / 86.67 | 91.55 / 85.71 / 100.00 | 23 -> 12 |
+| `features/ocr-parser/ocrTextPipeline.ts` | 79.27 / 45.10 / 95.45 | 90.24 / 68.63 / 100.00 | 17 -> 8 |
+| `features/ics-calendar/icsBuilder.ts` | 81.71 / 71.19 / 81.82 | 100.00 / 83.05 / 100.00 | 15 -> 0 |
+| `features/reminders/reminderSchedule.ts` | 91.96 / 83.49 / 100.00 | 92.86 / 85.32 / 100.00 | 9 -> 8 |
+| `app/pedigreeAppWiring.ts` | 78.10 / 68.92 / 76.36 | 78.10 / 68.92 / 76.36 | 30 -> 30 |
+
+The rows closed 371 of the 374 dark statements the repo lost; the other three came from files the new
+suites touch on the way to their targets.
+
+| Area | Before (st / branch / fn) | After (st / branch / fn) | Dark |
+| --- | --- | --- | --- |
+| `src/components` | 90.34 / 81.27 / 85.11 | 91.19 / 82.01 / 86.21 | 1,363 -> 1,244 |
+| `src/domain` | 94.79 / 81.57 / 95.98 | 95.49 / 82.33 / 96.34 | 919 -> 796 |
+| `src/storage` | 92.60 / 78.52 / 91.75 | 92.86 / 78.70 / 92.08 | 486 -> 469 |
+| `src/engine` | 92.23 / 83.85 / 93.82 | 93.41 / 84.91 / 94.47 | 368 -> 312 |
+| `src/utils` | 91.47 / 82.22 / 94.50 | 93.13 / 84.77 / 94.50 | 118 -> 95 |
+| `src/features` | 90.81 / 80.84 / 95.73 | 94.89 / 85.45 / 100.00 | 81 -> 45 |
+| `src/app` | 90.42 / 79.07 / 88.35 | 90.42 / 79.07 / 88.35 | 79 -> 79 |
+| `src/hooks` | 98.40 / 87.67 / 97.32 | 98.40 / 87.64 / 97.32 | 73 -> 73 |
+
+The repo moved from 92.80 / 81.36 / 89.84 / 94.37 to 93.52 / 82.09 / 90.53 / 95.02, and its dark
+statements fell from 3,720 to 3,346. Every area floor still holds with more headroom than it had
+(components 84/75/77/84, domain 92/78/93/94, storage 90/76/90/91, engine 85/75/90/88, hooks
+89/76/84/89), so no ratchet was part of this child.
+
+No existing assertion was weakened, skipped or deleted, and no threshold, exclude or include list moved.
+The 3,346 dark statements still left, plus the boot-locked `src/App.tsx`, `src/main.tsx` and `src/sw.ts`,
+are ordinary backlog; the arms no honest caller can take are recorded in `docs/agent/COVERAGE_DARK_LINES.md`
+under the second repo-wide sweep child. The `src/app` and `src/hooks` rows closed nothing in their own
+pair because the suites that own those files were not extended past their first pass.
+
+## The first repo-wide sweep child, closed 2026-12-11
 
 `workorder-coverage-repo-sweep-1` closed all eight of its ordered rows and was then deleted, as the
 plan lifecycle requires. It is the first child to work every area at once instead of one area: each row
