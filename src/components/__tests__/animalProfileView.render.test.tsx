@@ -343,6 +343,37 @@ describe('AnimalProfileView — header, status and routing actions', () => {
     expect(screen.getByText(/Cull Flag.*Injury/)).toBeTruthy();
   });
 
+  it('lists a crossbred animal under the species crossbreed name', () => {
+    const crossSire = makeAnimal('a-x-sire', { name: 'Cross Sire', sex: 'Male', breed: 'New Zealand' });
+    const crossDam = makeAnimal('a-x-dam', { name: 'Cross Dam', sex: 'Female', breed: 'Rex' });
+    const crossKid = makeAnimal('a-x-kid', {
+      name: 'Cross Kid',
+      tattoo: 'X-1',
+      breed: 'New Zealand',
+      sireId: crossSire.id,
+      damId: crossDam.id,
+    });
+    const crossHerd = [crossSire, crossDam, crossKid];
+    const muttProfile = {
+      ...speciesProfile,
+      crossbreed: {
+        naming: 'mutt-type' as const,
+        muttBreed: 'Mutt - Meat Type',
+        autoPromote: false,
+        pedigreeDepth: 3,
+      },
+    };
+
+    renderView({
+      activeAnimal: crossKid,
+      allAnimals: crossHerd,
+      herdById: new Map(crossHerd.map((animal) => [animal.id, animal])),
+      speciesProfile: muttProfile,
+    });
+
+    expect(screen.getByText(/Mutt - Meat Type/)).toBeTruthy();
+  });
+
   it('falls back to the inquire label when no asking price is recorded', () => {
     renderView({ activeAnimal: { ...willow, askingPriceCents: 0, saleNotes: '' } as Animal });
 

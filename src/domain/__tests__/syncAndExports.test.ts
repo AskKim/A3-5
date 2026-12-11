@@ -389,6 +389,35 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(noFooterHtml).not.toContain('Breeder Signature:');
   });
 
+  it('prints the species crossbreed name instead of the raw breed for a cross', () => {
+    const sire = makeAnimal('cb-sire', { name: 'Cross Sire', breed: 'New Zealand' });
+    const dam = makeAnimal('cb-dam', { name: 'Cross Dam', breed: 'Rex' });
+    const kid = makeAnimal('cb-kid', {
+      name: 'Cross Kid',
+      breed: 'New Zealand',
+      sireId: sire.id,
+      damId: dam.id,
+    });
+    const baseProfile = makeSpeciesProfile('Rabbit');
+    const herd = [sire, dam, kid];
+    const settings = makeSettings();
+
+    const muttProfile = {
+      ...baseProfile,
+      crossbreed: {
+        naming: 'mutt-type' as const,
+        muttBreed: 'Mutt - Meat Type',
+        autoPromote: false,
+        pedigreeDepth: 3,
+      },
+    };
+    const muttHtml = generateFormalPedigreeHtml(kid, herd, [muttProfile], settings, 3);
+    expect(muttHtml).toContain('Breed &amp; Variety:</strong> Mutt - Meat Type');
+
+    const crossHtml = generateFormalPedigreeHtml(kid, herd, [baseProfile], settings, 3);
+    expect(crossHtml).toContain('Breed &amp; Variety:</strong> New Zealand x Rex');
+  });
+
   it('forces light-only color-scheme and white #ffffff print backgrounds with zero dark background fills in .HTM exports', () => {
     const subj = makeAnimal('p-ink', {
       name: 'Ink Saver',

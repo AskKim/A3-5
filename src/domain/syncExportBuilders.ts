@@ -10,6 +10,7 @@
 
 import { renderHtmlDocument } from '@engine/render/htmlDocument';
 import { formatCompactCarrierDisclosure } from './carrierGenetics';
+import { resolveCrossbreedBreedName } from './crossbreedFractions';
 import { formatGenotypeArray } from './geneticsEngine';
 import {
   escapeSafeHtml,
@@ -165,6 +166,13 @@ export function generateFormalPedigreeHtml(
       : new Map<string, AnimalWoolSummary>();
   const subjectWoolSummary =
     woolHarvestList.length > 0 ? summarizeAnimalWoolHarvests(woolHarvestList, subject.id) : null;
+  // The species' crossbreed naming applies on the printed document too, so a mutt-named cross is
+  // listed as its mutt breed and a cross name reads `<A> x <B>`.
+  const subjectBreedName = resolveCrossbreedBreedName(
+    subject,
+    Array.from(herdById.values()),
+    sp
+  );
   const subjectWoolLine = subjectWoolSummary ? formatWoolWeightSummary(subjectWoolSummary) : '';
 
   const isFamilyPortrait = theme.layoutPreset === 'family_portrait';
@@ -489,7 +497,7 @@ export function generateFormalPedigreeHtml(
       <div class="subject-box">
         <div><strong>Name:</strong> ${escapeHtml(subject.name)}</div>
         <div><strong>Tattoo / ID:</strong> ${escapeHtml(subject.tattoo || 'Unmarked')}</div>
-        <div><strong>Breed &amp; Variety:</strong> ${escapeHtml(subject.breed)} ${escapeHtml(subject.variety)}</div>
+        <div><strong>Breed &amp; Variety:</strong> ${escapeHtml(subjectBreedName)} ${escapeHtml(subject.variety)}</div>
         <div><strong>Sex:</strong> ${escapeHtml(formatSexForSpecies(subject.sex, sp))}</div>
         <div><strong>DOB:</strong> ${escapeHtml(formatReadableDate(subject.birthDateIso))}</div>
         ${showWeights ? `<div><strong>Weight:</strong> ${escapeHtml(formatPedigreeWeight(subject.weightGrams, effectiveWeightUnit, arbaLbsOzDotNotation))}</div>` : ''}

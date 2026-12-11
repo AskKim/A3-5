@@ -11,12 +11,13 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { Animal } from '../models';
+import { Animal, type SpeciesProfile } from '../models';
 import {
   crossbreedAnimalName,
   describeCrossbreed,
   evaluateCrossbreedPair,
   isOutsidePedigreeWindow,
+  resolveCrossbreedBreedName,
   shareToFractionLabel,
 } from '../crossbreedFractions';
 
@@ -233,6 +234,56 @@ describe('unknown and looping pedigrees', () => {
     const summary = describeCrossbreed(a, [a, b]);
     expect(summary.parts.length).toBeGreaterThan(0);
     expect(Number.isFinite(summary.breedShare)).toBe(true);
+  });
+});
+
+describe('resolveCrossbreedBreedName', () => {
+  const crossProfile = (overrides: Record<string, unknown> = {}) =>
+    ({
+      name: 'Rabbit',
+      crossbreed: {
+        naming: 'cross-name',
+        muttBreed: '',
+        autoPromote: true,
+        pedigreeDepth: 3,
+        ...overrides,
+      },
+    }) as unknown as SpeciesProfile;
+
+  const sire = animal('sire', 'New Zealand');
+  const dam = animal('dam', 'Rex');
+  const kid = animal('kid', 'New Zealand', { sireId: 'sire', damId: 'dam' });
+  const herd = [sire, dam, kid];
+
+  it('names a cross as A x B with cross-name naming', () => {
+    expect(resolveCrossbreedBreedName(kid, herd, crossProfile())).toBe('New Zealand x Rex');
+  });
+
+  it('names a cross as the mutt breed with mutt naming', () => {
+    expect(
+      resolveCrossbreedBreedName(kid, herd, crossProfile({ naming: 'mutt-type', muttBreed: 'Mutt - Meat Type' }))
+    ).toBe('Mutt - Meat Type');
+  });
+
+  it('keeps the own breed when the animal is not a cross', () => {
+    const pure = animal('pure', 'New Zealand', { sireId: 'sire2', damId: 'dam2' });
+    const herd2 = [animal('sire2', 'New Zealand'), animal('dam2', 'New Zealand'), pure];
+    expect(resolveCrossbreedBreedName(pure, herd2, crossProfile())).toBe('New Zealand');
+  });
+
+  it('keeps the own breed when the outcross ancestor left the pedigree window', () => {
+    const great = animal('great', 'Rex');
+    const g1 = animal('g1', 'New Zealand', { sireId: 'great' });
+    const g2 = animal('g2', 'New Zealand', { sireId: 'g1' });
+    const g3 = animal('g3', 'New Zealand', { sireId: 'g2' });
+    const g4 = animal('g4', 'New Zealand', { sireId: 'g3' });
+    expect(resolveCrossbreedBreedName(g4, [great, g1, g2, g3, g4], crossProfile())).toBe(
+      'New Zealand'
+    );
+  });
+
+  it('applies the default cross-name naming when the profile has no setting', () => {
+    expect(resolveCrossbreedBreedName(kid, herd, undefined)).toBe('New Zealand x Rex');
   });
 });
 

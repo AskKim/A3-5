@@ -39,6 +39,7 @@ import {
   normalizeOwnershipType,
 } from '../../domain/models';
 import { formatGenotypeArray } from '../../domain/geneticsEngine';
+import { resolveCrossbreedBreedName } from '../../domain/crossbreedFractions';
 import type { AnimalCarrierLineageAnalysis, HerdCarrierFilterMode } from '../../domain/carrierGenetics';
 import { formatClearedProofBadge, getAnimalCarrierDisclosures } from '../../domain/carrierGenetics';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
@@ -553,7 +554,8 @@ export function AnimalProfileView({
           {activeAnimal.name}
         </h2>
         <p className="text-sm text-[var(--workspace-muted)]">
-          {formatSexForSpecies(activeAnimal.sex, speciesProfile)} · {activeAnimal.breed}{' '}
+          {formatSexForSpecies(activeAnimal.sex, speciesProfile)} ·{' '}
+          {resolveCrossbreedBreedName(activeAnimal, [...herdById.values()], speciesProfile)}{' '}
           {activeAnimal.variety} · DOB {formatReadableDate(activeAnimal.birthDateIso)}
         </p>
         {isAnimalAvailableForSale(activeAnimal) && (
