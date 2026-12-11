@@ -25,7 +25,7 @@ export const suggestionsRoute = {
       onExitToSettings={() => navigate('settings')}
       onExitToHome={() => navigate('home')}
     >
-      <SuggestionsBacklogScreen onBackToDevelopment={() => navigate('development')} />
+      <SuggestionsBacklogScreen onBackToAdmin={() => navigate('admin')} />
     </DevelopmentErrorBoundary>
   ),
 } as const satisfies RouteView;

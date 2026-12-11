@@ -20,17 +20,14 @@ const AdminScreen = lazyNamedRoute<
 export const adminRoute = {
   id: 'admin',
   label: 'Admin',
-  render: ({ setReturnRouteFromPrompts, navigate }: RouteRenderContext) => (
+  render: ({ navigate }: RouteRenderContext) => (
     <DevelopmentErrorBoundary
       onExitToSettings={() => navigate('settings')}
       onExitToHome={() => navigate('home')}
     >
       <AdminScreen
         onBackToSettings={() => navigate('settings')}
-        onOpenPrompts={() => {
-          setReturnRouteFromPrompts('admin');
-          navigate('prompts');
-        }}
+        onOpenPrompts={() => navigate('prompts')}
         onOpenSuggestions={() => navigate('suggestions')}
         onOpenModules={() => navigate('hider-helper')}
         onOpenWorkflows={() => navigate('workflows')}

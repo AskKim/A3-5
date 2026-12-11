@@ -938,12 +938,13 @@ class MainActivity : AppCompatActivity() {
         private val ACTION_OPEN_DIAGNOSTICS = BuildConfig.ACTION_OPEN_DIAGNOSTICS
         private const val ACTION_OPEN_ROUTE = "org.askkim.pedigree.wrapper.OPEN_ROUTE"
 
-        /** Mirrors `DEEP_LINKABLE_ROUTES` in `useBarnStore.ts`; keep the two lists in step. */
+        /** Mirrors `DEEP_LINKABLE_ROUTE_NAMES` in `src/domain/deepLinkRoutes.ts`; keep the two lists in step. */
         private val DEEP_LINKABLE_ROUTES = setOf(
             "dashboard",
             "herd",
             "bench",
             "breeding",
+            "growth",
             "pedigree",
             "economics",
             "reports",

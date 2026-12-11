@@ -215,8 +215,10 @@ export function pruneSitemapRoutes(sitemap: string, hiddenRoutes: readonly strin
     const block = new RegExp(`\\n?\\s*<url>\\s*<loc>[^<]*/${routeName}/</loc>[\\s\\S]*?</url>`, 'g');
     next = next.replace(block, '');
   }
+  // The authored comment spells the count as a word; match any word so adding a screen does not
+  // silently leave a stale number in the shipped sitemap.
   return next.replace(
-    /Twelve indexable URLs/,
+    /\b[A-Za-z]+ indexable URLs/,
     `${DEEP_LINKABLE_ROUTE_NAMES.length + 1 - hiddenRoutes.length} indexable URLs`
   );
 }

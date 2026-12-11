@@ -9,10 +9,10 @@
  *
  * Pages publication guardrail.
  *
- * The dev repo publishes itself: `merge-train.ts` dispatches `deploy-pages.yml` on the new `main` tip
- * after a landing, and that dispatch acts because `deploy-pages.yml` carries `workflow_call`. That is
- * one caller with one condition. A `push` trigger, a called copy of the deploy steps, a second caller,
- * or an npm toolchain in the Pages file fails here.
+ * The dev repo publishes itself: `merge-train.ts` dispatches `deploy-pages.yml` once per drain, on
+ * the `main` tip the drain ended at, and that dispatch acts because `deploy-pages.yml` carries
+ * `workflow_call`. That is one caller with one condition. A `push` trigger, a called copy of the
+ * deploy steps, a second caller, or an npm toolchain in the Pages file fails here.
  *
  * In the home repository (`AskKim/Pedigree`) this code is what serves the live site: a push to
  * `release` publishes GitHub Pages from that branch, and `deploy-pages.yml` builds the artifact it
@@ -144,7 +144,7 @@ if (!fs.existsSync(trainScriptFile)) {
   }
   // Without this call the dispatch would be dead code: the landing would never publish.
   if (!/await publishPages\(/.test(script)) {
-    problems.push(`${TRAIN_SCRIPT_PATH} no longer calls publishPages after a landing, so nothing publishes the dev site`);
+    problems.push(`${TRAIN_SCRIPT_PATH} no longer calls publishPages after a drain, so nothing publishes the dev site`);
   }
 }
 
@@ -157,5 +157,5 @@ if (problems.length > 0) {
 }
 
 console.log(
-  '[verify:pages-publication] Pages workflow keeps Bun, its Pages actions and the manual publish press; the only automatic publish is the one dispatch from the Merge Train after a landing.'
+  '[verify:pages-publication] Pages workflow keeps Bun, its Pages actions and the manual publish press; the only automatic publish is the one dispatch from the Merge Train after a drain.'
 );
