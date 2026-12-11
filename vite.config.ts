@@ -669,6 +669,14 @@ export default defineConfig(() => {
             // `src/sw.ts` resolves the route from the path). Precaching them cost ~229 KiB of the
             // install budget on every device for text no offline open can read.
             ...DEEP_LINKABLE_ROUTE_NAMES.map((name) => `${name}/index.html`),
+            // On-demand owner surfaces, ~219 KiB of the budget: the developer console (diagnostics,
+            // probes, dev tools) and the Admin hide-module helper. A keeper in the field opens
+            // neither, so neither earns an install download on every device. Both stay in the build;
+            // the `on-demand-chunks` route in `src/sw.ts` keeps the first online open, and a profile
+            // that has never opened one cannot open it for the first time without a network — the
+            // same accepted cost as the diagnostics ledger below.
+            'assets/DevelopmentRouteView-*.js',
+            'assets/HideModuleHelperPage-*.js',
           ],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },

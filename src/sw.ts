@@ -286,6 +286,18 @@ registerRoute(
   cacheFirst('diagnostics-chunks')
 );
 
+// Two owner surfaces are deliberately left out of the precache (see `vite.config.ts`): the developer
+// console route and the Admin hide-module helper, ~219 KiB that a field device never opens. This
+// route is what keeps them usable offline after the first online open, exactly like the diagnostics
+// ledger above. A profile that has never opened one of them cannot open it for the first time without
+// a network: the lazy import fails and its route error boundary offers a retry.
+registerRoute(
+  ({ url }) =>
+    url.origin === self.location.origin &&
+    /\/(?:DevelopmentRouteView|HideModuleHelperPage)-[\w-]+\.js$/.test(url.pathname),
+  cacheFirst('on-demand-chunks')
+);
+
 // The OCR engine is deliberately not precached (see `vite.config.ts`): the first scan fetches the
 // worker, core and English data from this origin and this route keeps them, so every later scan works
 // offline. Same-origin only — nothing here may ever match a CDN host.
