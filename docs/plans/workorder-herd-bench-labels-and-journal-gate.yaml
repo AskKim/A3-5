@@ -1,0 +1,124 @@
+# Split on 2026-12-11 from workorder-herd-bench-and-modals-polish (authoring pass) because the five-row
+# file mixed four independent string/name/gating edits with one behavioural dialog change that must be
+# watched in a running app. This is split 1 of 2: the four small edits. Split 2 is
+# workorder-herd-sample-intercept-a11y.yaml (the "Sample rabbit data is still here" dialog).
+# No dependency between the two: they share no file, no suite and no decision.
+# Unattended: one run closes all five rows.
+target_release: v0.1.0-alpha.3 or later
+goal: >-
+  Four small defects on screens a breeder reads every day, each confirmed in the tree on 2026-12-11.
+  The Bench card's no-photo avatar cuts a cage label at six characters and shows "Hutch "
+  (`src/components/BenchScreen.tsx:786`). The Herd search box lower-cases the identifier label the sort
+  dropdown beside it prints in capitals (`src/components/HerdScreen.tsx:1150` against `:1241`). Edit
+  Livestock Schedule's milestone delete button announces "Remove Remove Clean Nestbox"
+  (`src/components/SpeciesEditorModal.tsx:978`, `src/domain/models/speciesPresets.ts:60`). The Memo Pad
+  header still offers "Personal Journal" although the journal module is `hidden`
+  (`src/components/routes/memo.tsx:27`, `src/app/moduleHiderIds.ts:155`). Four files, one small edit
+  each, no new dependency, no new suite.
+status:
+  - [TODO] N1 bench cage-cell avatar | The Bench card's no-photo avatar cuts the cage label and shows an
+    empty-looking word. `src/components/BenchScreen.tsx:782-788` renders a 56x56 monospace cell whose
+    text is `{activeRow.cageLabel ? activeRow.cageLabel.slice(0, 6) : '—'}`. Root cause: a hard
+    6-character slice on the whole label, written for a label that was assumed to be a code. "Hutch
+    R-06" is 10 characters, so the cell shows "Hutch" plus a trailing space and the cage code the
+    breeder works from is cut off. Fix, all inside `BenchScreen.tsx`: derive the cell text from the last
+    whitespace-separated token of the trimmed cage label (that token is the code in "Hutch R-06",
+    "Row A · Pen 3" and "Cage 12"), cut that token at 6 characters so it still fits the 56px cell, and
+    use the animal's initial when the animal has no cage label (first non-space character of
+    `activeAnimal.name`, uppercased; `'—'` only when both are empty). Mark the cell `aria-hidden="true"`:
+    the cage label and section are already read aloud by the badge at `:793-800`, so the cell must not
+    repeat them. Do not touch the photo branch above it (`activeThumb`), the badge, the section label or
+    the queue order. Edge cases: an empty or whitespace-only label shows the animal initial and never
+    "—" for a named animal; a single-token label ("Hutch", "R-06") stays itself; a last token longer
+    than 6 characters is cut, not wrapped; a label with a trailing separator ("Hutch R-06 ") trims
+    before tokenising; a name that starts with a space or a quote still yields one visible letter; a
+    photo always wins over the code. Test to extend, not add: `src/components/__tests__/`
+    `benchScreenFlows.render.test.tsx` already renders cages labelled `R-1` (`:30-40`) and asserts the
+    label is on screen (`:88`); add one case there that labels a cage "Hutch R-06" and asserts the cell
+    text is "R-06" while the badge still reads "Hutch R-06". The existing `R-1` assertions must keep
+    passing unchanged.
+    Verify: `npx vitest run src/components/__tests__/benchScreenFlows.render.test.tsx`.
+  - [TODO] N2 herd search placeholder case | The Herd search box prints the identifier label in lower
+    case while the sort dropdown next to it prints the same label in capitals. `HerdScreen.tsx:1150`
+    builds `Search by name, ID, ${idLabels.shortLabel.toLowerCase()}, breed, variety, or cage...`, and
+    `getSpeciesIdentifierLabels` returns `shortLabel: 'Ear Tattoo / ID'`
+    (`src/domain/models/helpers.ts:545`), so the box reads "ear tattoo / id" while `HerdScreen.tsx:1241`
+    reads "Sort: Ear Tattoo / ID". Fix: drop the `.toLowerCase()` in that one placeholder, so it reads
+    "Search by name, ID, Ear Tattoo / ID, breed, variety, or cage...". Do not change the `aria-label` at
+    `:1148` in this order, and do not change the Bench filter placeholder that uses the same pattern
+    (`src/components/BenchScreen.tsx:569-570`): that is a different screen and a separate decision.
+    Edge cases: a hand-edited species `shortLabel` renders exactly as stored, capitals included; a
+    shorter label ("Ear Tag / ID") keeps the sentence readable because only the label changed case; the
+    sentence's own words stay sentence-case; the input width, `max-w` and clear button are untouched.
+    Test to extend, not add: no suite asserts this placeholder today, so add one assertion to
+    `src/components/__tests__/herdRegistry.render.test.tsx` using
+    `getByPlaceholderText(/Ear Tattoo \/ ID/)`, and keep every existing query in that file.
+    Verify: `npx vitest run src/components/__tests__/herdRegistry.render.test.tsx`.
+  - [TODO] N3 schedule milestone delete name | Edit Livestock Schedule's milestone delete buttons
+    announce "Remove Remove Clean Nestbox". `src/components/SpeciesEditorModal.tsx:978` sets
+    `aria-label={`Remove ${m.label}`}`, and the rabbit preset's fourth milestone is already named
+    `Remove Clean Nestbox` (`src/domain/models/speciesPresets.ts:60`), so the verb is spoken twice for
+    the one row whose own name starts with a verb. Root cause: the button assumes every milestone name
+    is a noun phrase. Fix: add a module-scope helper in `SpeciesEditorModal.tsx` next to the existing
+    milestone description helpers, returning the trimmed label unchanged when it already starts with
+    "Remove" (case-insensitive, one following space required) and `Remove ${trimmed}` otherwise; use it
+    for the `aria-label`. Results: "Remove Clean Nestbox" stays "Remove Clean Nestbox"; "Palpation
+    Check" stays "Remove Palpation Check"; "Candling Eggs" stays "Remove Candling Eggs". Do not rename
+    the milestone data, do not change the visible row, the trash icon, its size or its handler. Edge
+    cases: "remove nestbox" typed by the breeder keeps its own capitals and is not prefixed; "Removed
+    Nestbox" is not a verb match and still gets the prefix, which is correct because it names a thing;
+    leading whitespace is trimmed before matching, so "  Remove Clean Nestbox" does not duplicate; an
+    empty label cannot reach the row because adding one is refused, and the helper returns `Remove`
+    alone rather than throwing if it ever does. Test to extend, not add:
+    `src/components/__tests__/speciesEditorModal.deep.render.test.tsx:188` already clicks "Remove
+    Candling Eggs" and must keep passing; add one assertion in the preset test at `:183-196` that the
+    preset's delete button is named "Remove Clean Nestbox" and that no button is named "Remove Remove
+    Clean Nestbox".
+    Verify: `npx vitest run src/components/__tests__/speciesEditorModal.deep.render.test.tsx`.
+  - [TODO] N4 memo personal-journal gate | The Rabbit Memo Pad header offers a "Personal Journal"
+    button that opens nothing. `src/components/routes/memo.tsx:20-29` always passes
+    `onOpenJournal={() => navigate('journal')}`. The journal route is switched off in the shipped
+    configuration: `journal: 'hidden'` (`src/app/moduleHiderIds.ts:155`), and every other caller gates
+    it — `SpeciesDashboardScreen.tsx:871` and `SpeciesPulseStrip.tsx:199` render their journal entry
+    only inside `isAppRouteEnabled('journal')`. Root cause: the memo route is the one caller that never
+    asks the module hider, so a hidden screen keeps a visible door to it. Fix, one line plus one
+    import, in `src/components/routes/memo.tsx`: `import { isAppRouteEnabled } from
+    '../../app/ModuleHider'` and pass `onOpenJournal={isAppRouteEnabled('journal') ? () =>
+    navigate('journal') : undefined}`. `SpeciesMemoScreen` already renders the button only when the
+    prop is present (`src/components/SpeciesMemoScreen.tsx:286`), so it needs no change and no new
+    prop. Do not edit `src/App.tsx`, `src/main.tsx`, `index.html` or `src/domain/bootEntryLocks.ts`,
+    and do not flip the journal's status in `MODULE_STATUS`: turning the journal on is an owner
+    decision, not a polish fix. Edge cases: the runtime sandbox override is read by
+    `isAppRouteEnabled`, so a developer who switches the journal on sees the button again without a
+    code change; the check runs when the memo screen mounts, not once at import time; the screen's own
+    suite passes the prop directly and keeps working, which proves the screen is unchanged; hiding the
+    button must not move Save Memo or break the header wrap at 320px. Test to extend, not add: no suite
+    renders `memoRoute` itself; search `src/components/__tests__/` for `memoRoute` before writing
+    anything, and if no route suite exists, let `npx tsc --noEmit` plus the screen suite be the check
+    and say so in the verdict instead of adding a suite.
+    Verify: `npx tsc --noEmit && npx vitest run src/components/__tests__/speciesMemoScreenFlows.render.test.tsx`.
+  - [TODO] N5 verify and land | Close the run. Run `npx tsc --noEmit`, the four focused suites from N1
+    to N4, then `npm run verify:gates` and `npm run build`. Look at the running app once at desktop
+    width and at 320x512: the Bench cage cell must read "R-06" for "Hutch R-06" with the full label
+    still in the badge, the Herd search box must read "Ear Tattoo / ID", the schedule delete button's
+    spoken name must say "Remove" once, and the Memo Pad header must have no "Personal Journal"
+    button while the journal is hidden. Then delete this plan file, release any claim, and land on
+    `main` through `npm run land`. If a gate, a suite or a viewport cannot be done, name it in the
+    verdict instead of implying it was.
+    Verified line: tsc / four focused suites / gates / build reported, plus any viewport that could
+    not be measured named.
+constraints:
+  - "SMALL EDITS ONLY: four files, one edit each. No new component, route, screen, state, dependency, storage key or test suite; no rename of a milestone, a cage label or the journal module."
+  - "ONE OWNER PER FILE: N1 owns `src/components/BenchScreen.tsx` and its one suite; N2 owns `src/components/HerdScreen.tsx` and its one suite; N3 owns `src/components/SpeciesEditorModal.tsx` and its one suite; N4 owns `src/components/routes/memo.tsx` and no suite. No row edits another row's file."
+  - "TESTS ARE RETARGETED OR EXTENDED, NEVER WEAKENED: every existing assertion, floor and include list stays; no skip, no loosened regex, no `as any`, `@ts-ignore` or `@ts-expect-error`."
+  - "SHARED MODULES STAY CONTENT-FREE: no livestock or pedigree term enters `@engine/*` or `@features/*`; every change stays inside an existing content component or route, and no feature imports a sibling feature."
+  - "DO NOT TOUCH: `src/main.tsx`, `src/App.tsx`, `index.html`, `src/domain/bootEntryLocks.ts`, `src/domain/models/speciesPresets.ts`, `src/domain/models/helpers.ts`, `src/app/moduleHiderIds.ts`, `src/utils/useAccessibleDialog.ts`, `src/components/DialogShell.tsx`, `prompts/master_system_prompt.md`, `release`, `.github/workflows/deploy-pages.yml`, `.github/workflows/release.yml`."
+  - "ONE RUN: claim, do N1 to N4, then N5; heartbeat with `npm run plans:claim -- touch --plan workorder-herd-bench-labels-and-journal-gate --mine <label>` at the block boundary."
+decisions:
+  - "THE CAGE CODE IS THE LAST TOKEN — labels are written 'Hutch R-06' and 'Row A · Pen 3', so the last word is the code the breeder reads; a new `cageCode` field or a domain helper would widen the model for a six-character cell."
+  - "THE ANIMAL INITIAL REPLACES THE DASH — an unlabelled cage leaves the cell empty, and the animal's first letter is the only useful thing left to show."
+  - "THE LABEL KEEPS ITS OWN CAPITALS — the sort dropdown already prints 'Sort: Ear Tattoo / ID'; the placeholder should not lower-case a label the app treats as a proper name, and a hand-edited species label must survive as stored."
+  - "THE MILESTONE KEEPS ITS NAME — 'Remove Clean Nestbox' is the breeder's own instruction, printed in schedules; the button's spoken name is what gets fixed, not the data."
+  - "GATE THE DOOR, NOT THE SCREEN — the journal is `hidden` in `MODULE_STATUS`, so the memo route asks `isAppRouteEnabled` before passing `onOpenJournal`; `SpeciesMemoScreen` keeps its single optional prop and zero coupling to the hider."
+verified: "2026-12-11 authoring-only baseline: no source changed and no row has run. tsc=pending | focused suites=pending | build=pending | verify:plans checked after the split. Facts re-read at this tip: BenchScreen.tsx:782-800, HerdScreen.tsx:1140-1160 and :1230-1245, speciesPresets.ts:52-62, SpeciesEditorModal.tsx:940-990, speciesEditorModal.deep.render.test.tsx:183-196, moduleHiderIds.ts:155, routes/memo.tsx:20-29, SpeciesMemoScreen.tsx:283-300, SpeciesDashboardScreen.tsx:871, benchScreenFlows.render.test.tsx:30-90. No dev server was started in this pass: the defects were confirmed from source, not from a screenshot."
+next_action: "Claim with `npm run plans:claim -- claim --plan workorder-herd-bench-labels-and-journal-gate --mine <label>`, run `npm run plans:sync`, take N1 to N4, and finish with N5; the plan file is deleted in the run that lands it."
