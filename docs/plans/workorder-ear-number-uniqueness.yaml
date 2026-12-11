@@ -1,0 +1,18 @@
+goal: Give each species an ear-number uniqueness level (Species, Breed, Variety, Sex, Always Allowed; default Sex), and turn a collision into a dialog with Edit, a link into that species' settings, and Add anyway that flags the animal for a later fix.
+status:
+  - [TODO] src/domain/models/settingsAndSpecies.ts | add `earNumberUniqueness` to SpeciesProfile (Species | Breed | Variety | Sex | Always Allowed), default Sex, optional so old profiles load, plus the migration that fills it
+  - [TODO] src/domain/animalConflicts.ts | group the duplicate-tattoo check by the chosen level instead of species-wide, keep the existing `duplicate_tattoo` kind and severity, add the level and the clashing animals to the conflict detail so the dialog can name them, and add the "add anyway" fix-later flag: a saved animal keeps a `needsFixLater` marker (new field on the animal record) so settings and the herd screen can list it, and clearing it happens when the number is edited
+  - [TODO] src/components/animalEditor/useAnimalEditorForm.ts | on save, run the level-aware check and open the collision dialog instead of saving silently; Add anyway writes the animal with the fix-later flag
+  - [TODO] src/components/animalEditor/EarNumberCollisionDialog.tsx | new dialog: the clashing animals, Edit (returns to the field), a link to that species' settings section, and Add anyway; reachable from the keyboard and readable at phone width
+  - [TODO] src/components/SpeciesEditorModal.tsx | ear-number uniqueness section: the five levels with a one-line example of each, the Sex default marked as the default, and the current clashes listed under it
+  - [TODO] src/domain/__tests__/animalConflicts.test.ts + src/components/__tests__/animalEditor.deep.render.test.tsx | cover every level, the default when the setting is absent, a collision at each level, and Add anyway setting the fix-later flag
+  - [TODO] docs/decisions/decisions.json | one ledger row for the settled uniqueness default (Sex) and the add-anyway-fix-later behaviour
+constraints:
+  - No hard block: the collision is a dialog with Add anyway, never a refused save, so a tester can always keep working.
+  - The default stays Sex: two animals of the same species, breed and variety with the same ear number are allowed when they are different sexes.
+  - Ear number is stored as `tattoo`; keep that field name and the existing conflict kind `duplicate_tattoo` so exports, imports and the conflict list keep working.
+  - Boot-locked files (src/App.tsx, src/main.tsx, index.html) stay untouched in this work order.
+  - Layer rule: the level check lives in @domain; the editor and the species modal only read it. No cross-feature imports.
+decisions: Default level is Sex (owner, 2026-12-11). Crossbreed fractions are not in this file.
+verified: tsc=pending | test=pending | build=pending
+next_action: Step 1 — src/domain/models/settingsAndSpecies.ts: add the optional `earNumberUniqueness` field with the Sex default, then the migration that fills it on load.
