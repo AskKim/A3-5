@@ -283,8 +283,10 @@ of statement headroom, so no ratchet was part of this child.
 
 No existing assertion was weakened, skipped or deleted, and no threshold, exclude or include list
 moved. The eight new suites ran 139 tests in total. Dark arms that stay are recorded in
-`docs/agent/COVERAGE_DARK_LINES.md` under the second store-hooks child. The rest of `src/hooks`
-(eleven files, 12 to 16 dark each) is backlog for a later `store-hooks-3` child, not scope here.
+`docs/agent/COVERAGE_DARK_LINES.md` under the second store-hooks child. The rest of `src/hooks` was
+framed as the successor `workorder-coverage-store-hooks-3`, not scope here. Re-measured on
+2026-12-11 at `3fb45bc9` before that child was written: 51 files still hold a dark statement, 308
+dark in total (not the eleven files guessed here), so the child groups them into eight rows.
 
 ## The storage child, closed 2026-12-10
 
