@@ -1157,18 +1157,22 @@ export function HerdScreen({
         <>
           <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-3">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 min-w-0">
-              <div className="relative flex-1 min-w-[220px] max-w-md">
+              {/* The desktop row has free space beside this field, so it grows there; the
+                  placeholder itself stays short enough for the 356 px phone field. */}
+              <div className="relative flex-1 min-w-[220px] max-w-md lg:max-w-lg">
                 <Search
                   className="w-4 h-4 text-[var(--workspace-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
                   type="text"
-                  aria-label={`Search ${speciesProfile.name} by name, ID, or tag`}
-                  placeholder={`Search by name, ID, ${idLabels.shortLabel}, breed, variety, or cage...`}
+                  // The full sentence names every field the search covers, including the
+                  // species' own identifier label; the visible hint is what a 356 px field holds.
+                  aria-label={`Search ${speciesProfile.name} by name, ID, ${idLabels.shortLabel}, breed, variety, or cage`}
+                  placeholder="Name, ID, breed…"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  className="w-full min-h-[42px] pl-10 pr-9 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
+                  className="w-full min-h-[42px] pl-9 pr-9 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
                 />
                 {query && (
                   <button

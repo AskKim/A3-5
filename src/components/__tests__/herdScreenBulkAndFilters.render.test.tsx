@@ -291,7 +291,9 @@ describe('HerdScreen filter tabs and live counts', () => {
 
   it('searches the registration and grand-champion fields, and clears a no-match search', () => {
     renderHerd();
-    const search = screen.getByLabelText('Search Rabbit by name, ID, or tag');
+    const search = screen.getByLabelText(
+      'Search Rabbit by name, ID, Ear Tattoo / ID, breed, variety, or cage'
+    );
 
     fireEvent.change(search, { target: { value: 'REG-77' } });
     expect(rowNames()).toEqual(['Willow']);
