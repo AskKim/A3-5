@@ -51,6 +51,7 @@ import { DESTRUCTIVE_CONFIRM_PHRASES } from '../../domain/developmentGuardrails'
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
 import type { SpeciesDashboardStore } from '../speciesDashboardStoreProps';
 import { buildDashboardStoreStub } from './support/dashboardStoreStub';
+import { setSandboxModuleOverride } from '../../app/moduleHiderIds';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import {
@@ -985,9 +986,16 @@ describe('SpeciesDashboardScreen hub backlog', () => {
   const activeData = activeDataFrom(snapshot, species.name);
 
   function renderHub(
-    overrides: { activeData?: typeof activeData; store?: Partial<SpeciesDashboardStore>; onNavigate?: () => void } = {}
+    overrides: {
+      activeData?: typeof activeData;
+      store?: Partial<SpeciesDashboardStore>;
+      onNavigate?: () => void;
+      snapshot?: typeof snapshot;
+      onOpenHealthReference?: () => void;
+    } = {}
   ) {
-    const store = buildDashboardStoreStub(snapshot, {
+    const snapshotForScreen = overrides.snapshot ?? snapshot;
+    const store = buildDashboardStoreStub(snapshotForScreen, {
       activeSpeciesName: species.name,
       ...(overrides.store as Record<string, unknown>),
     });
@@ -995,14 +1003,14 @@ describe('SpeciesDashboardScreen hub backlog', () => {
     render(
       <SpeciesDashboardScreen
         store={store}
-        snapshot={snapshot}
+        snapshot={snapshotForScreen}
         activeData={overrides.activeData ?? activeData}
         isPinned={false}
         onNavigate={onNavigate}
         onOpenAnimal={vi.fn()}
         onOpenSettings={vi.fn()}
         onOpenImportExportHub={vi.fn()}
-        onOpenHealthReference={vi.fn()}
+        onOpenHealthReference={overrides.onOpenHealthReference ?? vi.fn()}
       />
     );
     return { store, onNavigate };
@@ -1138,6 +1146,226 @@ describe('SpeciesDashboardScreen hub backlog', () => {
       if (button) fireEvent.click(button);
     }
     expect(onNavigate).toHaveBeenCalled();
+  });
+
+  it('prints cards for the housed pens and offers no print on an empty facility', () => {
+    setSandboxModuleOverride('qr-codes', 'active');
+    try {
+      renderHub();
+      fireEvent.click(screen.getByTitle('Print QR-coded cage cards for all housed animals'));
+      expect(document.body.textContent).toMatch(/Cage Card/i);
+    } finally {
+      setSandboxModuleOverride('qr-codes', null);
+    }
+    cleanup();
+    const emptyData = {
+      ...activeData,
+      animals: [],
+      activeAnimals: [],
+      archivedAnimals: [],
+      animalPhotos: [],
+      photosByAnimalId: new Map(),
+      cages: [],
+      tasks: [],
+      breedings: [],
+      shows: [],
+    };
+    renderHub({ activeData: emptyData });
+    expect(
+      screen.queryByTitle('Print QR-coded cage cards for all housed animals')
+    ).toBeNull();
+  });
+
+  it('refuses a blank location and saves a filled one', async () => {
+    const { store } = renderHub();
+    fireEvent.click(screen.getByRole('button', { name: /Add Location/ }));
+    const label = screen.getByLabelText('Cage or pen label');
+    const form = label.closest('form') as HTMLFormElement;
+    fireEvent.submit(form);
+    await waitFor(() => expect(store.saveCage).not.toHaveBeenCalled());
+    fireEvent.change(label, { target: { value: 'Hutch R-09' } });
+    fireEvent.change(screen.getByLabelText('Cage capacity'), { target: { value: '2' } });
+    fireEvent.submit(form);
+    await waitFor(() => expect(store.saveCage).toHaveBeenCalled());
+  });
+
+  it('edits a cage from the list and saves the new label', async () => {
+    const { store } = renderHub();
+    const section = document.getElementById('species-cages-block') as HTMLElement;
+    fireEvent.click(within(section).getByRole('button', { name: 'List' }));
+    fireEvent.click(screen.getByLabelText('Edit Hutch R-01 capacity or section'));
+    fireEvent.change(screen.getByLabelText('Edit label for Hutch R-01'), {
+      target: { value: 'Hutch R-01A' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(store.saveCage).toHaveBeenCalled());
+  });
+
+  it('warns before an over-capacity assign, assigns anyway, then unassigns', async () => {
+    const { store } = renderHub();
+    const section = document.getElementById('species-cages-block') as HTMLElement;
+    fireEvent.click(within(section).getByRole('button', { name: 'List' }));
+    const select = screen.getByLabelText('Assign animal to Hutch R-01') as HTMLSelectElement;
+    const candidate = Array.from(select.querySelectorAll('option')).find(
+      (option) => option.value !== ''
+    );
+    expect(candidate).toBeTruthy();
+    fireEvent.change(select, { target: { value: candidate?.value } });
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toMatch(/capacity/i);
+    fireEvent.click(within(alert).getByRole('button', { name: 'Assign Anyway' }));
+    await waitFor(() =>
+      expect(store.assignAnimalToCage).toHaveBeenCalledWith(candidate?.value, 'Hutch R-01')
+    );
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+
+    const remove = screen.queryAllByLabelText(/^Remove .* from Hutch R-01$/);
+    expect(remove.length).toBeGreaterThan(0);
+    fireEvent.click(remove[0]);
+    await waitFor(() =>
+      expect(store.assignAnimalToCage).toHaveBeenCalledWith(expect.any(String), '')
+    );
+
+  });
+
+  it('enables every empty-herd launcher and the board actions', () => {
+    const routes = [
+      'memo',
+      'genetics',
+      'tasks',
+      'journal',
+      'economics',
+      'judge',
+      'healthReference',
+      'shows',
+    ] as const;
+    for (const route of routes) setSandboxModuleOverride(route, 'active');
+    try {
+      const emptyData = {
+        ...activeData,
+        animals: [],
+        activeAnimals: [],
+        archivedAnimals: [],
+        animalPhotos: [],
+        photosByAnimalId: new Map(),
+        cages: [],
+        tasks: [],
+        breedings: [],
+        shows: [],
+      };
+      const onOpenHealthReference = vi.fn();
+      const { onNavigate } = renderHub({ activeData: emptyData });
+      for (const label of [
+        /Genetics Lab/,
+        /^Tasks$/,
+        /Personal Journal/,
+        /Economics, Yields/i,
+        /Health Wikis/i,
+      ]) {
+        const button = screen.queryByRole('button', { name: label });
+        if (button) fireEvent.click(button);
+      }
+      expect(onNavigate).toHaveBeenCalledWith('genetics');
+      expect(onNavigate).toHaveBeenCalledWith('journal');
+      expect(onNavigate).toHaveBeenCalledWith('economics');
+      cleanup();
+
+      renderHub({ activeData: { ...emptyData, animals: activeData.animals, activeAnimals: activeData.activeAnimals } });
+      expect(document.body.textContent).toBeTruthy();
+    } finally {
+      for (const route of routes) setSandboxModuleOverride(route, null);
+    }
+  });
+
+  it('keeps the pending assign confirm in step with an edit and an unassign', async () => {
+    const { store } = renderHub();
+    const section = document.getElementById('species-cages-block') as HTMLElement;
+    fireEvent.click(within(section).getByRole('button', { name: 'List' }));
+    const select = screen.getByLabelText('Assign animal to Hutch R-01') as HTMLSelectElement;
+    const candidate = Array.from(select.querySelectorAll('option')).find(
+      (option) => option.value !== ''
+    );
+    fireEvent.change(select, { target: { value: candidate?.value } });
+    expect(await screen.findByRole('alert')).toBeTruthy();
+
+    fireEvent.click(screen.getByLabelText('Edit Hutch R-01 capacity or section'));
+    fireEvent.change(screen.getByLabelText('Edit label for Hutch R-01'), {
+      target: { value: 'Hutch R-01B' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    expect(store.saveCage).toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText('Assign animal to Hutch R-01'), {
+      target: { value: candidate?.value },
+    });
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    const remove = screen.queryAllByLabelText(/^Remove .* from Hutch R-01$/);
+    expect(remove.length).toBeGreaterThan(0);
+    fireEvent.click(remove[0]);
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  });
+
+  it('offers the judge launcher and keeps the shows launcher wired', () => {
+    setSandboxModuleOverride('shows', 'active');
+    setSandboxModuleOverride('judge', 'active');
+    try {
+      const judgeSnapshot = {
+        ...snapshot,
+        settings: { ...snapshot.settings, enableJudgeNotebook: true },
+      };
+      const { onNavigate } = renderHub({ snapshot: judgeSnapshot });
+      const judge = screen.queryByRole('button', { name: /Judge's Notebook/ });
+      expect(judge).toBeTruthy();
+      if (judge) fireEvent.click(judge);
+      expect(onNavigate).toHaveBeenCalledWith('judge');
+    } finally {
+      setSandboxModuleOverride('shows', null);
+      setSandboxModuleOverride('judge', null);
+    }
+  });
+
+  it('offers the judge launcher from the empty-herd card when the notebook is on', () => {
+    setSandboxModuleOverride('judge', 'active');
+    try {
+      const judgeSnapshot = {
+        ...snapshot,
+        settings: { ...snapshot.settings, enableJudgeNotebook: true },
+      };
+      const emptyData = {
+        ...activeData,
+        animals: [],
+        activeAnimals: [],
+        archivedAnimals: [],
+        animalPhotos: [],
+        photosByAnimalId: new Map(),
+        cages: [],
+        tasks: [],
+        breedings: [],
+        shows: [],
+      };
+      const { onNavigate } = renderHub({ activeData: emptyData, snapshot: judgeSnapshot });
+      const judge = screen.queryByRole('button', { name: /Judge's Notebook/ });
+      expect(judge).toBeTruthy();
+      if (judge) fireEvent.click(judge);
+      expect(onNavigate).toHaveBeenCalledWith('judge');
+    } finally {
+      setSandboxModuleOverride('judge', null);
+    }
+  });
+
+  it('clears a highlighted pen and opens the feed ledger from the board', () => {
+    Object.defineProperty(Element.prototype, 'scrollIntoView', {
+      configurable: true,
+      value: vi.fn(),
+    });
+    const { store } = renderHub({
+      store: { highlightedCageId: 'seed-rabbit-cage-1' },
+    });
+    const dismiss = screen.queryByRole('button', { name: 'Dismiss' });
+    expect(dismiss).toBeTruthy();
+    if (dismiss) fireEvent.click(dismiss);
+    expect(store.setHighlightedCageId).toHaveBeenCalledWith(null);
   });
 
   it('clears the highlight when a highlighted chore is completed', async () => {

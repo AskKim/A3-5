@@ -12,13 +12,15 @@
  * row D3 of `workorder-coverage-repo-sweep-2`. It mounts the presentational sections directly with
  * the prop slices their screens hand them; the screens' own suites stay untouched.
  */
-import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GeneticsBreakdownSection } from '../breeding/GeneticsBreakdownSection';
 import { SpeciesPulseStrip } from '../speciesDashboard/SpeciesPulseStrip';
 import { evaluateCrmFollowUpReminders } from '../../domain/clientCrm';
 import { evaluateFeedInventorySummary } from '../../domain/feedInventory';
-import { makeCompactSampleSnapshot, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import { makeAnimal, makeCompactSampleSnapshot, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
+import { parseExternalImportOffThread } from '../../app/ports/offThreadWorkerClient';
 import type { GeneticsBreakdownSectionProps } from '../breeding/GeneticsBreakdownSection';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import { CalendarSection } from '../settings-sync/CalendarSection';
@@ -35,14 +37,25 @@ import { LitterOutcomeModal } from '../breeding/LitterOutcomeModal';
 import { MAX_SQLITE_DB_BYTES } from '../../domain/inputSanitization';
 import type { PedigreeScreenProps } from '../pedigree/pedigreeTypes';
 import { GENERIC_TIER_STORAGE_POLICIES } from '../../engine/primitives/deviceCapabilityTiers';
-import { syncWithPickedDirectory } from '../../app/ports/localSyncChannels';
+import { resumePersistedDirectorySyncIfGranted, syncWithPickedDirectory } from '../../app/ports/localSyncChannels';
 import { BackgroundPausedError } from '../../app/ports/backgroundFreezeCoordinator';
 
 // The folder-sync transport is the one seam a unit test cannot open: the real one asks the browser
 // for a directory picker. Everything else in the module stays real for the other describes here.
 vi.mock('../../app/ports/localSyncChannels', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../app/ports/localSyncChannels')>();
-  return { ...actual, syncWithPickedDirectory: vi.fn() };
+  return {
+    ...actual,
+    syncWithPickedDirectory: vi.fn(),
+    resumePersistedDirectorySyncIfGranted: vi.fn(),
+  };
+});
+
+// The off-thread parser is the only way a staged archive becomes a preview; the worker itself is a
+// different suite's subject, so this file returns the preview the commit flow consumes.
+vi.mock('../../app/ports/offThreadWorkerClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../app/ports/offThreadWorkerClient')>();
+  return { ...actual, parseExternalImportOffThread: vi.fn() };
 });
 
 afterEach(() => cleanup());
@@ -937,5 +950,287 @@ describe('hub upload finished arms', () => {
     expect(params.setBackupError).toHaveBeenCalledWith(
       expect.stringContaining('archive read failed')
     );
+  });
+});
+
+describe('hub folder resume arms', () => {
+  it('finishes a granted resume and reports what it read and wrote', async () => {
+    vi.mocked(resumePersistedDirectorySyncIfGranted).mockResolvedValueOnce({
+      resumed: true,
+      folderName: 'Farm',
+      peerFilesRead: 2,
+      incomingOps: [],
+      encryptedPeersSkipped: 0,
+      wroteEncrypted: false,
+    });
+    const params = makeHubImportParams();
+    const { result } = renderHook(() => useHubImportActions(params));
+    await act(async () => {
+      await result.current.executeResumeDirectorySync(false);
+    });
+    expect(params.setSyncFeedback).toHaveBeenCalledWith(
+      expect.stringMatching(/Resumed & synced folder "Farm".*2 peer delta file\(s\)/)
+    );
+    expect(params.setSyncError).toHaveBeenLastCalledWith(null);
+    expect(params.setFolderSyncBusy).toHaveBeenLastCalledWith(false);
+  });
+
+  it('asks for the folder permission again when the resume is refused', async () => {
+    vi.mocked(resumePersistedDirectorySyncIfGranted).mockResolvedValueOnce({
+      resumed: false,
+      reason: 'permission_required',
+      folderName: 'Farm',
+    });
+    const params = makeHubImportParams();
+    const { result } = renderHook(() => useHubImportActions(params));
+    await act(async () => {
+      await result.current.executeResumeDirectorySync(false);
+    });
+    // The permission answer is a paused-job notice, not an error line: it must not import, and the
+    // busy flag has to drop so the panel asks for the folder again.
+    expect(params.onImportDeltaOperations).not.toHaveBeenCalled();
+    expect(params.setSyncError).toHaveBeenLastCalledWith(null);
+    expect(params.setFolderSyncBusy).toHaveBeenLastCalledWith(false);
+  });
+
+  it('reports a failed resume as an error', async () => {
+    vi.mocked(resumePersistedDirectorySyncIfGranted).mockRejectedValueOnce(
+      new Error('resume failed')
+    );
+    const params = makeHubImportParams();
+    const { result } = renderHook(() => useHubImportActions(params));
+    await act(async () => {
+      await result.current.executeResumeDirectorySync(false);
+    });
+    expect(params.setSyncError).toHaveBeenCalledWith('resume failed');
+    expect(params.setFolderSyncBusy).toHaveBeenLastCalledWith(false);
+  });
+
+  it('refuses a delta batch whose combined size passes the mobile limit', async () => {
+    const files = [0, 1, 2].map((i) => {
+      const file = new File([new Uint8Array(1)], `delta-${i}.json`, { type: 'application/json' });
+      Object.defineProperty(file, 'size', { value: 40 * 1024 * 1024 });
+      return file;
+    });
+    const input = document.createElement('input');
+    input.type = 'file';
+    fireEvent.change(input, { target: { files } });
+    const params = makeHubImportParams();
+    const { result } = renderHook(() => useHubImportActions(params));
+    await act(async () => {
+      await result.current.handleDeltaFilesUpload(input.files);
+    });
+    expect(params.setSyncError).toHaveBeenCalledWith(
+      expect.stringMatching(/Combined delta batch exceeds/)
+    );
+    expect(params.onImportDeltaOperations).not.toHaveBeenCalled();
+  });
+});
+
+describe('external importer archive and commit arms', () => {
+  function makePreview(over: Partial<PlatformImportPreview> = {}): PlatformImportPreview {
+    return {
+      platformId: 'universal-pedigree',
+      platformName: 'Universal Pedigree',
+      archiveNames: ['herd.csv'],
+      diagnostics: [],
+      stagedPhotos: [],
+      stagedPhotosRawBytes: 0,
+      missingPhotoZipRefsCount: 0,
+      deferredMediaCount: 0,
+      deferredMediaBytes: 0,
+      deferredMediaSampleNames: [],
+      deferredManifestRowCount: 0,
+      animalsWithMultipleImagesCount: 0,
+      warnings: [],
+      speciesDetected: ['Rabbit'],
+      newSpeciesProfiles: [],
+      animals: [makeAnimal('an-import-1', { species: 'Rabbit', tattoo: 'IMP1' })],
+      matchedExistingAnimalsCount: 0,
+      conflicts: [],
+      parentLinksResolved: 0,
+      placeholderAncestorsCreated: 0,
+      cages: [],
+      breedings: [],
+      tasks: [],
+      careLogs: [],
+      shows: [],
+      schemaDiagnosticReport: 'no issues found',
+      ...over,
+    };
+  }
+
+  async function stageOneFile(
+    result: ReturnType<typeof useExternalImporterBindings>,
+    name = 'herd.csv'
+  ) {
+    const input = document.createElement('input');
+    input.type = 'file';
+    fireEvent.change(input, {
+      target: { files: [new File(['id\nIMP1'], name, { type: 'text/csv' })] },
+    });
+    await act(async () => {
+      await result.handleStageFiles(input.files);
+    });
+  }
+
+  it('turns a staged archive into a preview and commits it', async () => {
+    const preview = makePreview();
+    vi.mocked(parseExternalImportOffThread).mockResolvedValueOnce(preview);
+    const props = makeImporterProps();
+    const { result } = renderHook(() => useExternalImporterBindings(props));
+    await stageOneFile(result.current);
+    await waitFor(() => expect(result.current.hasImportableRecords).toBe(true));
+    expect(result.current.effectiveParseError).toBeNull();
+
+    await act(async () => {
+      await result.current.handleCommit();
+    });
+    expect(props.onCommitImport).toHaveBeenCalledWith(preview, [], {});
+    expect(result.current.hasImportableRecords).toBe(false);
+  });
+
+  it('clears the preview and shows the parser message when the parse fails', async () => {
+    vi.mocked(parseExternalImportOffThread).mockRejectedValueOnce(new Error('unpack failed'));
+    const props = makeImporterProps();
+    const { result } = renderHook(() => useExternalImporterBindings(props));
+    await stageOneFile(result.current);
+    await waitFor(() => expect(result.current.effectiveParseError).toBe('unpack failed'));
+    expect(result.current.hasImportableRecords).toBe(false);
+  });
+
+  it('copies the diagnostic report and falls back to the manual panel when copy is unsupported', async () => {
+    vi.mocked(parseExternalImportOffThread).mockResolvedValueOnce(
+      makePreview({ schemaDiagnosticReport: 'diagnostic text' })
+    );
+    const props = makeImporterProps();
+    const { result } = renderHook(() => useExternalImporterBindings(props));
+    await stageOneFile(result.current);
+    await waitFor(() => expect(result.current.hasImportableRecords).toBe(true));
+    await act(async () => {
+      await result.current.handleCopyDiagnostic();
+    });
+    expect(result.current.copiedReport || result.current.manualCopyDiagnostic).toBe(true);
+  });
+});
+
+describe('litter outcome stored-animal tattoo arms', () => {
+  it('lists the stored animal that already carries the litter tattoo', () => {
+    const snapshot = makeCompactSampleSnapshot();
+    const stored = makeAnimal('stored-tattoo-1', {
+      species: 'Rabbit',
+      sex: 'Female',
+      tattoo: 'AB1',
+      name: 'Stored Doe',
+    });
+    const withStored = { ...snapshot, animals: [...snapshot.animals, stored] };
+    const props = makeBreedingProps({
+      activeData: activeDataFrom(withStored, 'Rabbit'),
+      settings: snapshot.settings,
+    });
+    const record = snapshot.breedings.find((b) => b.species === 'Rabbit');
+    const harness = renderHook(() => useBreedingBindings(props));
+    act(() => harness.result.current.openOutcomeModal(record!));
+    act(() =>
+      harness.result.current.setOutOffspringDrafts([
+        { index: 0, name: 'Kit A', tattoo: 'AB1', sex: 'Female' },
+      ])
+    );
+    render(<LitterOutcomeModal {...harness.result.current} />);
+    expect(screen.getByText(/Stored Doe/)).toBeTruthy();
+  });
+});
+
+describe('genetics breakdown shared-ancestry arms', () => {
+  it('lists the shared ancestor path and the locus breakdown for a related pair', () => {
+    const base = makeCompactSampleSnapshot();
+    const sire = base.animals.find((a) => a.sex === 'Male');
+    const dam = base.animals.find((a) => a.sex === 'Female');
+    expect(sire && dam).toBeTruthy();
+    const shared = makeAnimal('shared-ancestor', {
+      species: 'Rabbit',
+      sex: 'Male',
+      tattoo: 'SH1',
+      name: 'Shared Grandsire',
+      genotype: sire!.genotype,
+    });
+    const relatedSire = { ...sire!, sireId: shared.id };
+    const relatedDam = { ...dam!, sireId: shared.id };
+    const snapshot = {
+      ...base,
+      animals: [
+        ...base.animals.filter((a) => a.id !== sire!.id && a.id !== dam!.id),
+        relatedSire,
+        relatedDam,
+        shared,
+      ],
+    };
+    const props = makeBreedingProps({
+      activeData: activeDataFrom(snapshot, 'Rabbit'),
+      settings: snapshot.settings,
+    });
+    const { result } = renderHook(() => useBreedingBindings(props));
+    act(() => result.current.handleLoadPairingFromMatrix(relatedSire.id, relatedDam.id));
+    expect(result.current.coiAnalysis?.sharedAncestors.length).toBeGreaterThan(0);
+    render(
+      <GeneticsBreakdownSection
+        coiAnalysis={result.current.coiAnalysis}
+        damProvenance={result.current.damProvenance}
+        geneticsPreview={result.current.geneticsPreview}
+        pairingCarrierRisks={result.current.pairingCarrierRisks}
+        selectedDam={result.current.selectedDam}
+        selectedSire={result.current.selectedSire}
+        sireProvenance={result.current.sireProvenance}
+        speciesProfile={result.current.speciesProfile}
+        usingQuickDam={result.current.usingQuickDam}
+        usingQuickSire={result.current.usingQuickSire}
+      />
+    );
+    expect(screen.getByText(/Shared Ancestor Path Contributions/)).toBeTruthy();
+    expect(screen.getAllByText(/Shared Grandsire/).length).toBeGreaterThan(0);
+  });
+});
+
+describe('pedigree viewport zoom arms', () => {
+  it('zooms in and resets through the viewport keyboard handler', () => {
+    const snapshot = makeCompactSampleSnapshot();
+    const subject = snapshot.animals[0];
+    const props = makePedigreeProps({
+      activeData: activeDataFrom(snapshot, 'Rabbit'),
+      allAnimals: snapshot.animals,
+      selectedSubjectId: subject.id,
+    });
+    const harness = renderHook(() => usePedigreeScreenBindings(props));
+
+    function Viewport() {
+      return (
+        <div
+          data-testid="pedigree-viewport"
+          ref={harness.result.current.viewportRef}
+          onKeyDown={harness.result.current.handleViewportKeyDown}
+        />
+      );
+    }
+    render(<Viewport />);
+    const viewport = screen.getByTestId('pedigree-viewport');
+    Object.defineProperty(viewport, 'clientWidth', { value: 800, configurable: true });
+    Object.defineProperty(viewport, 'clientHeight', { value: 600, configurable: true });
+    viewport.getBoundingClientRect = () => ({
+      left: 0,
+      top: 0,
+      right: 800,
+      bottom: 600,
+      width: 800,
+      height: 600,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    const before = harness.result.current.zoom;
+    fireEvent.keyDown(viewport, { key: '+' });
+    expect(harness.result.current.zoom).toBeGreaterThan(before);
+    fireEvent.keyDown(viewport, { key: '0' });
+    expect(harness.result.current.zoom).toBe(1);
   });
 });
