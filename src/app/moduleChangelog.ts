@@ -141,6 +141,29 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'FFA project books',
     terms: ['FFA project book', 'FFA book', 'FFA'],
   },
+  // The Admin cluster. Hiding `admin` takes these four with it (`MODULE_OWNERS`), so each needs its
+  // own words: a bare `workflow` would fire on every release note about CI, and `admin` alone would
+  // miss the Prompts Directory line.
+  admin: {
+    label: 'Admin tools',
+    terms: ['Admin tools', 'Admin page', 'Admin room'],
+  },
+  prompts: {
+    label: 'Prompts Directory',
+    terms: ['Prompts Directory', 'prompts directory'],
+  },
+  suggestions: {
+    label: 'Suggestion Backlog',
+    terms: ['Suggestion Backlog', 'suggestion backlog'],
+  },
+  'hider-helper': {
+    label: 'Hide Module Helper',
+    terms: ['Hide Module Helper', 'module hider'],
+  },
+  workflows: {
+    label: 'Admin workflows',
+    terms: ['Admin workflows', 'workflow list'],
+  },
 });
 
 /** One hidden module as the rule needs it, with its copy already resolved. */

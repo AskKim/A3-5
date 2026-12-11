@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **12 open plan files, 49 open rows (2 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 12 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **11 open plan files, 47 open rows (2 `[DONE]`, 3 `[OWNER]`), 0 claimed, 1 quiet** of 11 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -73,16 +73,15 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 1. Holds
 
-1 plan file is held by a live claim: `workorder-coverage-importer-and-tail-1` by `c38f980`. No claim is quiet, so every other open plan is free to claim.
+No plan file carries a live `claimed_by:` on this tip. 1 quiet claim is scored free: `workorder-coverage-importer-and-tail-1` (`c38f980`).
 
 ## 2. Open plans
 
-**12 plan files are open: 6 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 11 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**11 plan files are open: 5 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 10 are free to claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
-| `workorder-admin-cluster-release-hiding` | 2 | Make the release-hiding cascade from `admin` to `hider-helper`, `workflows`, `prompts` and `suggestions` complete in the changelog gate,… | free |
-| `workorder-coverage-importer-and-tail-1` | 5 | Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as… | claimed by `c38f980` |
+| `workorder-coverage-importer-and-tail-1` | 5 | Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as… | quiet claim `c38f980`, scored free |
 | `workorder-llms-alternate-link` | 1 | Add one BASE_URL-safe `<link rel="alternate" type="text/markdown" href="…llms.txt">` discovery tag to the built page head — and to every… | free |
 | `workorder-pedigree-preview-and-jsonld` | 1 (1 `[DONE]`) | Give the print preview pane its height back on a small viewport without losing a control, and record what the shipped JSON-LD already says… | free |
 | `workorder-prerender-canonical-audit` | 1 | Prove from the files on disk that `/dashboard/`, `/herd/`, `/breeding/`, `/pedigree/` and `/growth/` each emit their own trailing-slash… | free |
@@ -103,7 +102,7 @@ counted above and are not listed in the table.
 
 ## 3. Quiet claims
 
-A quiet claim is a claim whose heartbeat is older than the 8-hour window, so `verify:plans` scores it free and `claim` will adopt it. No claim is quiet on this tip.
+A quiet claim is a claim whose heartbeat is older than the 8-hour window, so `verify:plans` scores it free and `claim` will adopt it. On this tip: `workorder-coverage-importer-and-tail-1` (`c38f980`).
 
 <!-- generated:remaining-work:queue:end -->
 
