@@ -10,7 +10,8 @@
 #
 #   Dev publish: `merge-train.ts` sends a "run workflow" request to `deploy-pages.yml` on the new
 #   `main` tip right after a landing, so this file has no publish job of its own. One request per
-#   landing is the only automatic publish.
+#   landing is the only automatic publish. It needs the "Actions" permission (write) on the Merge Train
+#   GitHub App: with `contents` only, GitHub answers that request with HTTP 403.
 
 name: Merge Train (queue-* -> main)
 

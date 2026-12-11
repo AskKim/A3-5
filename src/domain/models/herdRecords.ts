@@ -39,6 +39,11 @@ export interface Animal {
   archived?: boolean;
   needsAttention?: boolean;
   ignoredConflicts?: AnimalConflictKind[];
+  /**
+   * Set when the keeper pressed Add anyway on an ear-number collision. The animal is saved as typed
+   * and listed for a later fix; editing its ear number clears the marker.
+   */
+  needsFixLater?: boolean;
   birthDateIso: string; // YYYY-MM-DD or ""
   weightGrams: number;
   genotype: GenotypeAllelePair[];
