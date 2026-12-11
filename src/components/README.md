@@ -11,16 +11,22 @@ One module per route in `routes/`. Each owns that route's `lazyNamedRoute` scree
 props the shell hands it, so adding a screen edits `routes/index.tsx` and never the boot-locked
 `src/App.tsx` (or its `BOOT_ENTRY_LOCK_CHECKSUMS` hash).
 
+`routeViews/` holds the lazy half of a route whose props builder is heavy: the screen and the builder
+load together when the screen is opened, so neither sits in the boot chunk. Never static-import a
+`routeViews/` module from a boot path, or the builder is back in the boot closure.
+
 | File | Owns |
 | --- | --- |
 | `routes/index.tsx` | `ROUTES`, the total `ROUTE_VIEWS` record and `ROUTE_LABELS`; the shell mounts `ROUTE_VIEWS[route].render(routeContext)`. |
 | `routes/types.ts` | `RouteRenderContext` and `RouteView`: the read-only contract every route module implements. |
+| `routeViews/SettingsRouteView.tsx` | The Settings screen with its props builder, loaded lazily by `routes/settings.tsx` so the builder stays out of the boot chunk. |
+| `routeViews/DevelopmentRouteView.tsx` | The developer console with its error boundary and props builder, loaded lazily by `routes/development.tsx`. |
 | `routes/admin.tsx` | The Admin route: module ownership, prompts and backlog entry points. |
 | `routes/bench.tsx` | The Bench route: fast sequential weights, BCS, trims and moves. |
 | `routes/breeding.tsx` | The Breeding Lab route: COI checks, Punnett predictions and births. |
 | `routes/crm.tsx` | The Client CRM route: buyer contacts, waitlist matching and reservations. |
 | `routes/dashboard.tsx` | The Species Dashboard route: the active species' overview screen. |
-| `routes/development.tsx` | The developer console route: diagnostics, connectivity probes and dev tools. |
+| `routes/development.tsx` | The developer console route: diagnostics, connectivity probes and dev tools. Loads `routeViews/DevelopmentRouteView` lazily, so the props builder stays out of the boot chunk. |
 | `routes/economics.tsx` | The Economics & 4-H Ledger route. |
 | `routes/feed.tsx` | The Feed Ledger route: purchases, lot tags and biosecurity purge. |
 | `routes/growth.tsx` | The Growth & Survival Lab route: comparative weight curves and litter survival charts. |
@@ -38,7 +44,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `routes/pedigree.tsx` | The Pedigree Explorer route: the 3-6 generation ancestry tree. |
 | `routes/prompts.tsx` | The Prompts Directory route, reached from Admin. |
 | `routes/reports.tsx` | The Reports route: printable rosters and inventory summaries. |
-| `routes/settings.tsx` | The Settings route: preferences, storage defense, sync and diagnostics. |
+| `routes/settings.tsx` | The Settings route: preferences, storage defense, sync and diagnostics. Loads `routeViews/SettingsRouteView` lazily, so the props builder stays out of the boot chunk. |
 | `routes/suggestions.tsx` | The Suggestions Backlog route, reached from Admin. |
 
 ## Shell, onboarding and recovery
@@ -67,11 +73,13 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `AsyncErrorToastHost.tsx` | The non-blocking notice when a background job fails or pauses. |
 | `ShellModals.tsx` | The four app-level lazy dialogs the shell opens: calendar sync, storage recovery, health library and documentation. |
 | `DialogShell.tsx` | The one overlay element every dialog renders: `role="dialog"`, `aria-modal`, the accessible name and backdrop dismissal, with focus trapping left to `useAccessibleDialog`. |
+| `PrimaryNav.tsx` | The desktop primary navigation: real anchors, filtered once, and the parent route lit for a nested screen. |
+| `MobileBottomNav.tsx` | The phone bottom bar: one grid track per rendered button, safe-area and 44px targets from the shell CSS, parent lit for a nested screen. |
 | `PWAInstallButton.tsx` | The install offer and the offline banner. |
 | `PwaInstallBanner.tsx` | The shell's install offer: one line on a phone, the full sentence at `sm` and up, and the one persisted dismissal flag. |
 | `WipedStorageRecoveryModal.tsx` | Detecting browser-cleared storage and offering recovery instead of an empty barn. |
 | `AboutModal.tsx` | What the app is, and the statement that records stay on the device. |
-| `HelpDocumentationModal.tsx` | In-app help: the basic workflow plus per-species guides. |
+| `HelpDocumentationModal.tsx` | In-app help: the basic workflow plus per-species guides. Also exports `ShortcutsHelpDialog`, the keyboard quick reference, so its sixteen-row table rides this lazy chunk instead of the boot shell. |
 
 ## Herd, animals and species
 

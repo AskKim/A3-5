@@ -352,6 +352,7 @@
       "sites:stage": "Build staging for the Sites upload, not a check.",
       "verify:build": "Aggregate of build, verify:chunks, verify:hidden-omission and verify:reflow-browser; the steps run those parts directly.",
       "verify:fast": "Fast local inner-loop aggregate (tsc --noEmit, vitest run --changed, and verify:gates); preflight steps run verify:gates directly.",
+      "verify:bundle-budget": "Build-only, and run where landings happen: the Merge Train runs it last on the merged tree (scripts/merge-train.ts#defaultRunChecks), and the deploy runs verify:chunks on the same build. A preflight step would pay a whole production build for a check that already guards every merge.",
       "verify:hidden-builds": "Deliberately outside verify and CI by design (scripts/README.md): a three-build experiment, not a release gate."
     }
   }

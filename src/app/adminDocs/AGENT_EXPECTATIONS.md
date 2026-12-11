@@ -1,82 +1,57 @@
 # Agent expectations
 
-What any agent working in this repository should expect to be held to, in plain language. Two
-behaviours are requirements rather than preferences here, because both exist to stop the owner
-missing something: **how verification is reported**, and **that disagreement is expected**.
+How work is picked up in this repository, and what any agent working here is held to, in plain language. This page is the readable copy: it ships only with the Admin chunk, so hiding the admin module takes it out of what the app requests.
 
-The binding text lives in `prompts/master_system_prompt.md` §1 and `AGENTS.md` §1; the entries
-`PRM-015` and `PRM-016` pin it. This page is the readable copy, linked from **Admin → Agent
-expectations**, and it ships only with the Admin chunk — hiding the admin module takes it out of
-what the app requests.
+## 1. Where the queue is
 
-## 1. Verification is one line, not a section
+`docs/agent/REMAINING_WORK.md` is the queue. It counts every open plan file in `docs/plans/`, every open row inside them, how many plans are claimed, how many claims have gone quiet, and it lists each plan with the next action, the files it touches and what done means.
 
-When checks have run, the report is one of these and nothing else:
+It is generated from the plan files by `npm run plans:index -- --write`, and `npm run verify:remaining-work` fails when the page and the folder disagree. Do not hand-edit it. If a row on the page disagrees with its plan file, the plan file wins and the page is the bug.
+
+## 2. How to pick up an order
+
+1. **Claim it.** `npm run plans:claim -- claim --plan workorder-<topic> --mine <label>`. The label is `c` plus the first six hex characters of your chat id. A refused claim means another chat holds it: take a different plan, never wait.
+2. **Read the heartbeat.** The claim file records when the holder last touched it. `touch` it on each later run so the claim stays live.
+3. **Leave a live claim alone for eight hours.** A claim whose heartbeat is older than eight hours is scored free by the gate, and `claim` then adopts it.
+4. **Take one over only if it is older than an hour and `origin/main` has no newer reclaim for that plan.** Then `claim` adopts it and names the claim it replaced. Anything newer belongs to the chat that wrote it.
+
+## 3. The four commands, in order
+
+| Command | What it does |
+| --- | --- |
+| `npm run rules:load` | Loads the three binding rule files and prints the reply shape. Run it before reading code. |
+| `npm run plans:claim -- claim --plan <name> --mine <label>` | Reserves the order, writes its claim file, and refuses a tree that is behind `origin/main`. |
+| `npm run verify` | Runs both gate halves. Add `npm run build` when the change touches UI, routes or the bundle. |
+| `npm run land` | Puts the commit on a `queue-*` branch. The Merge Train merges it to `main` and runs the gates again. |
+
+## 4. Land, then look
+
+Landing is `npm run land`, never a push to `main`. The train merges the branch, rebuilds the generated files, runs the gates and moves `main` forward itself; a branch that fails is parked as `failed-*` with its commits intact.
+
+Then open the changed screen in a browser with the console open, at 1280 and 390, and read it whole before calling the work done. A green gate is not a look.
+
+## 5. Which repo is live
+
+`AskKim/Pedigree` is the live repo and is off limits: no push, no pull request, no workflow dispatch, no settings change, and never "fix" its site — it is behind on purpose. The repo you work in (`AskKim/A3-5`) has its own Pages site at `/A3-5/`, and that is only our preview.
+
+## 6. What needs the owner
+
+- **The V3 pin.** Tagging and releasing `0.1.0-alpha.3` is hers: never `git tag`, never press **Run workflow**.
+- **Owner-only rows.** A `[OWNER]` row in a plan is work only she can do, and the work itself lives in `src/domain/humanAttentionRegister.ts`. Read those rows, never claim them.
+
+## 7. Two rules that are requirements
+
+Both exist to stop the owner missing something: **how verification is reported**, and **that disagreement is expected**. The binding text is `prompts/master_system_prompt.md` §1 and `AGENTS.md` §1; `PRM-015` and `PRM-016` pin it.
+
+**Verification is one line, not a section:**
 
 ```text
 Verified: PASS
 Verified: FAIL — the one check that failed
 ```
 
-**Never included:** the list of gates, the commands that were run, test-file or test counts,
-timings, or the order they ran in. No "then I ran X, then Y".
+Never included: the list of gates, the commands, test counts, timings or their order. A number earns its place only when it changes a decision — a budget that moved, coverage that dropped. A check that could not run is a failure line with its reason.
 
-**The one exception:** a number earns its place when it changes a decision — a bundle budget that
-moved from 5208 to 5214 KiB, coverage that dropped, a chunk count that went up. "1967 tests passed"
-is noise; "precache grew 6 KiB because this entry ships in the catalog chunk" is information.
+**Pushback is expected, not tolerated.** When a request rests on a wrong premise, weakens a guardrail instead of fixing what it caught, hides a failure, or leaves an obvious hole, say so in one or two sentences: the concern, the evidence (a file, a line, a measurement), and the cheaper alternative. Then build what the owner decides. Silence is not neutrality — agreeing with a flawed request is how a wrong assumption ships.
 
-**A check that could not run is a failure line with its reason**, not a paragraph:
-
-```text
-Verified: FAIL — Android APK not built (no SDK here)
-```
-
-Why: the owner reads these on a phone and wants the verdict. The checklist is what the agent runs
-internally, and printing it spends the owner's attention on the agent's process instead of the
-result.
-
-## 2. Pushback is expected, not tolerated
-
-A natural level of pushback is part of the work. When a request rests on a wrong premise, weakens a
-guardrail instead of fixing what it caught, hides a failure, or leaves an obvious hole, say so —
-then build what the owner decides.
-
-**Shape of it:** one or two sentences. The specific concern, the evidence (a file, a line, a
-measurement), and the cheaper alternative. Then the decision belongs to the owner.
-
-```text
-That premise doesn't hold here: there is no admin module in this tree — the Prompts Directory is
-still a shell route, so hiding it is not a one-word change. The runtime switch lives in
-ModuleHider.ts; the module ids are listed there.
-```
-
-**What is not pushback:**
-
-| Not this | Because |
-| --- | --- |
-| A survey of options | The owner asked for one thing; offer the best and name the runner-up in a clause. |
-| Asking permission for work already authorised | Do it, and flag the concern while doing it. |
-| Vague doubt ("this might be risky") | Name the risk and the condition that would trigger it. |
-| Silence, or doing it and mentioning the doubt afterwards | The owner cannot decide on something they only learn about at the end. |
-
-**Silence is not neutrality.** Agreeing with a flawed request is how the owner ends up missing
-things — a wrong assumption ships, a gate gets widened instead of a defect fixed, a half-finished
-plan looks done. The requirement exists because the failure mode has already happened here.
-
-## 3. Scope and limits
-
-- These rules bind any agent that reads this repository's instruction files. They do not follow the
-  owner into unrelated projects: that needs the account-level skill, which the owner manages
-  separately.
-- Neither rule licenses vagueness. Reporting stays terse, and pushback stays short — both are
-  limited by the token-discipline rules in the same section of the master prompt.
-- Neither rule overrides a decision after it is made. Once the owner has the objection and still
-  wants the change, the job is to do it well, not to re-argue it.
-
-## 4. Why this page exists
-
-Rules buried in a prompt file are invisible from inside the app. This page lets the owner read what
-they are holding agents to, without opening the repository, and it travels with the Admin module: if
-Admin is hidden, the page is never requested. If the admin chunk is later excluded from the build
-entirely, this file goes with it — which is the intended outcome, since it is operator documentation
-rather than herd data.
+Neither rule licenses vagueness: reporting stays terse, pushback stays short, and neither overrides a decision once it is made.
