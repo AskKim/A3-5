@@ -121,8 +121,8 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 642 TypeScript/TSX/CSS files, 228,605 lines.
-- **Tests:** 577 test files, 167,005 lines, run by Vitest.
+- **Source files:** 642 TypeScript/TSX/CSS files, 228,594 lines.
+- **Tests:** 577 test files, 167,063 lines, run by Vitest.
 - **Module split:** 642 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 568 content-specific modules.
 - **npm scripts:** 90 declared in `package.json`.
 
@@ -139,7 +139,7 @@ claim to be current.
 | `src/App.tsx/` | 1 | 1,411 |
 | `src/native/` | 1 | 1,300 |
 | `src/index.css/` | 1 | 648 |
-| `src/sw.ts/` | 1 | 332 |
+| `src/sw.ts/` | 1 | 321 |
 | `src/main.tsx/` | 1 | 88 |
 
 **Module split (generated).**
@@ -961,7 +961,17 @@ cached: fonts are self-hosted and precached. `globIgnores` excludes install scre
 registry/rationale/ledger-prose chunks, and the prerendered screen pages (`<screen>/index.html`):
 those pages are served for crawlers, which are online, so they are not precached — an offline cold
 open of a screen answers with the precached landing shell and the app resolves the route from the
-path (2026-12-11: −9 pages, −170 KiB of install). A full build precached **154 entries / 4,759 KiB**.
+path (2026-12-11: −9 pages, −170 KiB of install). A full build precached **143 entries / 4,585 KiB**
+after the Admin cut and the duplicate-icon fix below.
+
+**Admin is owner-only and online-only by design.** Admin is the owner's development tool, not a
+breeder screen, so it is left out of the precache and has no runtime cache either: an offline open
+fails cleanly instead of serving a restored copy. A breeder's self-rescue tools live on the
+**Developer** page linked from Settings, not in Admin. Do not add Admin to the precache or to a
+runtime cache without the owner's word. The six install icons were also precached twice (once by
+`globPatterns`, once by `includeAssets`, and the manifest icons again by the plugin default); a
+duplicate is not a size problem but a broken install, so `verify:chunks` now fails on any repeated
+precache URL.
 
 The worker is built separately (`dist/sw.js`, ≈21 KiB / 7.4 KiB gzip). `pwaUpdateManager.ts` is the
 governor: `auto` / `notify` / `pinned`, an uncached `version.json`/`status.json` check, and a
@@ -1278,7 +1288,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 2 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
-| `vite` | `^8.4.2` | 7 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `vite` | `^8.4.2` | 8 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 4 | The test runner for the 336 suites under `src/**/__tests__`. |
 
@@ -1297,6 +1307,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 **Tests.** Test files live beside their subject in `__tests__/` folders (the live count is generated in chapter 01) and run under Vitest. Suites default to the `node` environment, and a file that needs a DOM opts in per file with an `@vitest-environment jsdom` pragma; `fake-indexeddb` supplies storage to those. Coverage is enforced by `verify:coverage` with per-area floors and collected by the `v8` provider, never `istanbul`; the shard
 commands (`coverage:domain|components|storage|hooks|engine|native`) measure one area and enforce no floor, so
 they are a diagnostic, never a substitute.
+
+**The floor measured on main (2026-12-11).** A full `verify:coverage` on `main` at `2d1b046c` took **256 s** over **577 files** and passed: global **93.76% statements / 82.51% branches / 90.97% functions / 95.21% lines** against floors of 87/75/82/89, every per-area floor held with 3 to 9 points to spare (domain 95.55/82.48/96.46/97.28 of 92/78/93/94, components 91.97/83.27/87.10/93.20 of 84/75/77/84, storage 92.87/78.68/92.08/94.62 of 90/76/90/91, hooks 98.40/87.44/97.32/98.93 of 89/76/84/89, engine 93.41/84.91/94.47/95.41 of 85/75/90/88), and `verify:zero-coverage` found no `src/` file of 50 or more statements at 0%. "CI owns it" means exactly this: the `verify` job in `.github/workflows/ci.yml` (step "Run domain unit tests and enforce the coverage floor") runs `npm run verify:coverage` on every push and pull request, with these same `vitest.config.ts` floors and no stricter rule of its own — CI owns the schedule, not a different check. The global floors now sit about 7 points under main, but their replacement belongs to P4 of `handoff-v4-package-shell-and-gate-split.yaml`, which is post-release and still `[TODO]`; the raise this file's own rule implies (floor = measured − 1) is 92/81/89/94.
 
 **Measured baseline (2026-12-08).** A full `verify:coverage` run took **275.0 s wall clock** while its
 per-file durations summed to **259.0 s** across **491 files** and **4,653 tests** — an effective

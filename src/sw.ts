@@ -286,17 +286,6 @@ registerRoute(
   cacheFirst('diagnostics-chunks')
 );
 
-// The Admin page and its two tools are deliberately not precached (see `vite.config.ts`): they are
-// not a screen a first visit needs offline, and together they cost ~141 KiB of the install budget.
-// This route keeps a first online open, so every later open works offline; a profile that never
-// opened Admin cannot open it for the first time with no network, and says so with the route error.
-registerRoute(
-  ({ url }) =>
-    url.origin === self.location.origin &&
-    /\/(?:AdminScreen|AdminWorkflowsScreen|HideModuleHelperPage)-[\w-]+\.js$/.test(url.pathname),
-  cacheFirst('admin-tooling')
-);
-
 // The OCR engine is deliberately not precached (see `vite.config.ts`): the first scan fetches the
 // worker, core and English data from this origin and this route keeps them, so every later scan works
 // offline. Same-origin only — nothing here may ever match a CDN host.

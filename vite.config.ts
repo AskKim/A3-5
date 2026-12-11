@@ -661,10 +661,10 @@ export default defineConfig(() => {
             // budget for a picture the service worker can never serve anything from.
             'splash/**',
             // The Admin page and the two tools only it opens (the workflow chart and the hidden-module
-            // helper) are the owner's own toolkit, not a screen a first visit needs offline. Together
-            // they are ~141 KiB of the install budget. `src/sw.ts` keeps a first online open in the
-            // `admin-tooling` cache, so the cost is one online visit before they work offline; a
-            // profile that never opened Admin cannot open it for the first time with no network.
+            // helper) are the owner's own development toolkit, and she wants it online-only: ~141 KiB
+            // off the install budget, no runtime cache either (`src/sw.ts` has no admin route), so an
+            // offline open never shows Admin — it lands on Home instead. Do not add these back to the
+            // precache or to a cache without the owner's word (docs/knowledge/06-platform-build-release.md).
             'assets/AdminScreen-*',
             'assets/AdminWorkflowsScreen-*',
             'assets/HideModuleHelperPage-*',
