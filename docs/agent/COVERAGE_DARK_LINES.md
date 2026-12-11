@@ -136,6 +136,37 @@ honest caller can take.
 | `src/hooks/workspaceStore/useShowAndFeedActions.ts` | 263, `if (!batch) return` in the allocation cascade | The record builder reads the same snapshot, and a missing batch makes it return `null` with `onAborted`, so the save and its cascade never run. |
 | `src/hooks/workspaceStore/usePedigreeLookup.ts` | 140, 158, the `else break` in the ancestor-cache trim loop | The loop condition is `cache.size > 256` (the limit), so a Map that enters the body always has a first key and the `break` never runs. |
 
+### Unreachable arms in the repo-wide sweep child
+
+Found by the eight rows of `workorder-coverage-repo-sweep-1` (2026-12-11). The rows left 3,521 dark
+statements outside the boot-locked files as ordinary backlog across every area; these are the ones no
+honest caller can take.
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/domain/importers/conflictResolver.ts` | 195, `formatParentLabel`'s `if (!parentId) return 'Unlinked'` | Its only caller enters only when both parent ids are non-empty. |
+| `src/domain/importers/conflictResolver.ts` | 206, `isSameParentAnimal`'s equal-id `return true` | The only caller enters only when the two ids differ. |
+| `src/domain/importers/registry.ts` | 39, the "No import format ships" throw | It needs `PLATFORM_IMPORTERS` empty at module load, which only a hidden build produces. |
+| `src/domain/importers/pedigreeImportCore.ts` | 111, `parseShowLine`'s `if (!name) return null` | Every separator form (`' | BOB'`, `'— BOB'`, `'12'`, `'3 legs'`) leaves a non-empty name. |
+| `src/domain/carrierGenetics.ts` | 193-197, `getClearedProofLongLabel` | The helper has no caller anywhere in `src/`. |
+| `src/domain/backupArchive.ts` | 210-211, the photo-name collision loop | The duplicate prefix is per animal, so two photos of one animal never share a path. |
+| `src/domain/backupArchive.ts` | 487, 982, the blank-species-name guard | Every species name comes from a profile or an animal record, which is always non-empty. |
+| `src/domain/backupArchive.ts` | 659-661, the empty-generator arm | `generateWorkspaceBackupJsonChunks` always yields at least the closing `}`. |
+| `src/domain/backupArchive.ts` | 1141, 1217, the 150 MB refusals | They need a fixture larger than 150 MB, which is not a reasonable test cost. |
+| `src/engine/codecs/archiveAndCsvUtils.ts` | 131, 228-229, the empty-bytes arms | `validateUploadFileSize` refuses an empty upload before the decoder or `looksMostlyText` sees it. |
+| `src/engine/codecs/archiveAndCsvUtils.ts` | 153-159, 170-177, the UTF-16BE manual swap fallback | Node's `TextDecoder` always supports `utf-16be`, so the `catch` never runs here. |
+| `src/engine/codecs/archiveAndCsvUtils.ts` | 190, the missing-`windows-1252` fallback | The runtime always has that decoder. |
+| `src/engine/codecs/archiveAndCsvUtils.ts` | 295, 323, 421, 454, the size ceilings | A 400 MB archive, 50 MB text or table, or 200,000 rows costs more memory than a unit suite should hold. |
+| `src/engine/codecs/archiveAndCsvUtils.ts` | 462, the `finalizeHeaders` `continue` | An unsafe key is already replaced with `column_N`, so it cannot fire. |
+| `src/engine/codecs/archiveAndCsvUtils.ts` | 731, the no-digit token guard | The token comes from `/-?\d[\d.,]*/`, so it always contains a digit. |
+| `src/engine/storage/crossTabSync.ts` | 69, 76, 84, 97, 118, 151-152, 169, the already-settled guards | Each needs two settlements of one lock request, which the public API never produces. |
+| `src/engine/storage/opfsStream.ts` | 141-142, the `FileReader` error and abort assignments | The suite drives the rejection path, but V8 still reports these two handler statements dark. |
+| `src/engine/storage/opfsStream.ts` | 595, the zero-length slice inside the sync-handle loop | `chunkDataToUint8Arrays` never returns an empty slice for a non-empty chunk. |
+| `src/features/document-export/printStagePresenters.ts` | 216, the eight-pass sanitiser cap | A static string converges in at most two passes; the paired-tag regex consumes a whole nested block. |
+| `src/hooks/useRouteChrome.ts` | 38, `typeof document === 'undefined'` | The suite runs in jsdom, where `document` always exists. |
+| `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 288, `if (!link) return` in the app-link copy | `appBaseUrl()` is empty only on a host with no `window`. |
+| `src/components/pedigree/usePedigreeScreenBindings.tsx` | 896-913, the pinch and pan touch handlers | jsdom cannot construct a real `TouchList`, so the handlers cannot be driven honestly; already recorded for the components child. |
+
 ### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call
