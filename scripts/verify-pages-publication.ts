@@ -114,7 +114,21 @@ if (!fs.existsSync(workflowFile)) {
     problems.push(
       `${WORKFLOW_PATH} has no "${GUARD_STEP}" step: a copy of this workflow in the live repo could publish there`
     );
-  } else if (buildAt !== -1 && guardAt > buildAt) {
+  }
+  if (guardAt !== -1) {
+    // The guard runs on a bare runner: it needs the script from the checkout and Bun to run it. A
+    // guard that fails for a missing tool refuses every run, including the dev repo's own.
+    for (const [needle, description] of [
+      ['actions/checkout@v4', 'the checkout the guard script needs'],
+      ['oven-sh/setup-bun@v2', 'the Bun runtime the guard script needs'],
+    ] as const) {
+      const at = workflow.indexOf(needle);
+      if (at === -1 || at > guardAt) {
+        problems.push(`${WORKFLOW_PATH} must run ${description} before "${GUARD_STEP}"`);
+      }
+    }
+  }
+  if (guardAt !== -1 && buildAt !== -1 && guardAt > buildAt) {
     problems.push(
       `${WORKFLOW_PATH} runs "${GUARD_STEP}" after ${FIRST_BUILD_ACTION}; the guard must refuse before anything is built`
     );
