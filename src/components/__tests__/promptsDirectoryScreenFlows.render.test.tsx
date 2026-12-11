@@ -8,7 +8,7 @@
  * unchanged, rejected, invalid and offline arms, and the empty results each section shows.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PromptsDirectoryScreen } from '../PromptsDirectoryScreen';
 import type { PromptCatalogEntry, PromptsCatalogManifest } from '../../domain/promptsCatalog';
@@ -59,10 +59,13 @@ afterEach(() => {
 
 describe('PromptsDirectoryScreen — catalogue, search and source preview', () => {
   it('renders the header, breadcrumb, totals and both sections from the bundled snapshot', () => {
-    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
 
     expect(screen.getByRole('heading', { name: 'Repository Prompts Directory' })).toBeTruthy();
     expect(screen.getByLabelText('Prompt folder file structure breadcrumb')).toBeTruthy();
+    // Owned by Admin since IMP-296: the crumb and the back control both name Admin.
+    expect(within(screen.getByRole('banner')).getByText('Admin')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Back to Development/i })).toBeNull();
     expect(screen.getByText('Bundled snapshot', { exact: false })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Active Prompts' })).toBeTruthy();
     expect(
@@ -78,13 +81,13 @@ describe('PromptsDirectoryScreen — catalogue, search and source preview', () =
 
   it('calls back when the breeder leaves the directory', () => {
     const onBack = vi.fn();
-    render(<PromptsDirectoryScreen onBackToDevelopment={onBack} />);
-    fireEvent.click(screen.getByRole('button', { name: /Back to Development/ }));
+    render(<PromptsDirectoryScreen onBackToAdmin={onBack} />);
+    fireEvent.click(screen.getByRole('button', { name: /Back to Admin/ }));
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
   it('filters by filename, title, summary and when-to-use, and reports the shown count', () => {
-    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
     const search = screen.getByLabelText('Filter prompts by filename or description');
 
     fireEvent.change(search, { target: { value: 'master_system_prompt_old_v1' } });
@@ -101,7 +104,7 @@ describe('PromptsDirectoryScreen — catalogue, search and source preview', () =
   });
 
   it('shows a no-match sentence in each section when the search matches nothing', () => {
-    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
     const search = screen.getByLabelText('Filter prompts by filename or description');
     fireEvent.change(search, { target: { value: 'zzz-no-such-prompt' } });
 
@@ -110,7 +113,7 @@ describe('PromptsDirectoryScreen — catalogue, search and source preview', () =
   });
 
   it('opens and closes a prompt source preview from its own toggle', () => {
-    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
     const viewButtons = screen.getAllByRole('button', { name: /View Source/ });
     expect(viewButtons.length).toBeGreaterThan(0);
 
@@ -127,7 +130,7 @@ describe('PromptsDirectoryScreen — catalogue, search and source preview', () =
   });
 
   it('labels an archived card and its protection state', () => {
-    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
     expect(screen.getAllByText('Archived (Reference Only)').length).toBeGreaterThan(0);
     expect(
       screen.getAllByText('DO_NOT_REMOVE_WITHOUT_CONFIRMATION').length
@@ -145,7 +148,7 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
         })
     );
 
-    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
 
     const busy = screen.getByRole('button', { name: /Scanning \/prompts/ });
@@ -166,7 +169,7 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
       )
     );
 
-    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
 
     const status = await screen.findByRole('status');
@@ -192,7 +195,7 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
       )
     );
 
-    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
 
     const status = await screen.findByRole('status');
@@ -205,7 +208,7 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
     const entries = [makeEntry({ title: 'Stable Prompt', filename: 'stable.md', relativePath: 'prompts/stable.md' })];
     stubFetch(async () => jsonResponse(manifestOf(entries)));
 
-    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
     await screen.findByText('Stable Prompt');
     await waitFor(() => expect(screen.queryByRole('status')).toBeTruthy());
@@ -222,7 +225,7 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
   it('falls back to the bundled snapshot when the endpoint answers non-OK', async () => {
     stubFetch(async () => jsonResponse({}, false, 404));
 
-    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
 
     const status = await screen.findByRole('status');
@@ -235,7 +238,7 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
   it('falls back when the manifest body is not a manifest at all', async () => {
     stubFetch(async () => jsonResponse({ nope: true }));
 
-    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
 
     const status = await screen.findByRole('status');
@@ -247,7 +250,7 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
       throw new Error('offline');
     });
 
-    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
 
     const status = await screen.findByRole('status');

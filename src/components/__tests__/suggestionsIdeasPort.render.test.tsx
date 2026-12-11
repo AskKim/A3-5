@@ -29,7 +29,7 @@ const buildPort = (over: Partial<IdeasBacklogPort> = {}): IdeasBacklogPort => ({
 const renderScreen = (port: IdeasBacklogPort) =>
   render(
     <IdeasBacklogPortProvider value={port}>
-      <SuggestionsBacklogScreen onBackToDevelopment={() => {}} />
+      <SuggestionsBacklogScreen onBackToAdmin={() => {}} />
     </IdeasBacklogPortProvider>
   );
 

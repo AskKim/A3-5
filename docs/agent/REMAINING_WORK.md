@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **29 open plan files, 94 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 29 plan files in the folder, with an 8h claim window.
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **28 open plan files, 92 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 28 plan files in the folder, with an 8h claim window.
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -77,11 +77,10 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 2. Open plans
 
-**29 plan files are open: 23 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 28 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**28 plan files are open: 22 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 27 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
-| `workorder-admin-breadcrumbs` | 2 | Make the Prompts Directory and Suggestion Backlog read Admin, not Development, in their breadcrumbs and back buttons, and return both to… | free |
 | `workorder-admin-cluster-release-hiding` | 2 | Make the release-hiding cascade from `admin` to `hider-helper`, `workflows`, `prompts` and `suggestions` complete in the changelog gate,… | free |
 | `workorder-backup-reminder-grace` | 1 | Stop the "New changes since your last backup" banner from appearing straight after a successful export, without hiding a real edit made… | free |
 | `workorder-breeding-calendar` | 4 | Make the Breeding Calendar's Month Events count reconcile with its category pills including show entry deadlines, hide show events and… | free |
