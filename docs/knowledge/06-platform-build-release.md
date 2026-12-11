@@ -98,8 +98,9 @@ breeder screen, so it is left out of the precache and has no runtime cache eithe
 fails cleanly instead of serving a restored copy. A breeder's self-rescue tools live on the
 **Developer** page linked from Settings, not in Admin. Do not add Admin to the precache or to a
 runtime cache without the owner's word. The Developer console chunk (`DevelopmentRouteView`) keeps
-a small `on-demand-chunks` cache of its own; Admin has no part in it. The six install icons were also precached twice (once by
-`globPatterns`, once by `includeAssets`, and the manifest icons again by the plugin default); a
+a small `on-demand-chunks` cache of its own; Admin has no part in it. The six install icons were
+also precached twice (once by `globPatterns`, once by `includeAssets`, and the manifest icons again
+by the plugin default); a
 duplicate is not a size problem but a broken install, so `verify:chunks` now fails on any repeated
 precache URL.
 

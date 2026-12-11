@@ -78,6 +78,14 @@
         "src/components/__tests__/hideModuleHelperPage.render.test.tsx"
       ],
       "reason": "Both sides built the same extraction-readiness panel: main landed it in chat cf58bd1 as EXTRACTION_SURFACES, this branch as a FRAMEWORK_AREAS chart. Merging took main's landed design, so this branch's chart test and its edit to the helper-page suite were rolled back on purpose; the test path immediately came back as the drift guard for main's list, which is why it still exists with different content."
+    },
+    {
+      "merge": "d31edabb46e34b2735cfc01ad49737c12586abb5",
+      "paths": [
+        "src/__tests__/serviceWorker.test.ts",
+        "docs/knowledge/06-platform-build-release.md"
+      ],
+      "reason": "Both sides edited these two files for the same subject: main added the DevelopmentRouteView route and its tests, this branch removed Admin from that route and wrote the Admin online-only rule. The merge keeps main's developer-console coverage and this branch's Admin removal, so the result matches neither parent copy; no landed edit was lost."
     }
   ]
 }

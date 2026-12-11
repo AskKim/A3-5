@@ -122,7 +122,7 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 642 TypeScript/TSX/CSS files, 228,635 lines.
-- **Tests:** 577 test files, 167,268 lines, run by Vitest.
+- **Tests:** 578 test files, 167,537 lines, run by Vitest.
 - **Module split:** 642 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 568 content-specific modules.
 - **npm scripts:** 90 declared in `package.json`.
 
@@ -969,8 +969,9 @@ breeder screen, so it is left out of the precache and has no runtime cache eithe
 fails cleanly instead of serving a restored copy. A breeder's self-rescue tools live on the
 **Developer** page linked from Settings, not in Admin. Do not add Admin to the precache or to a
 runtime cache without the owner's word. The Developer console chunk (`DevelopmentRouteView`) keeps
-a small `on-demand-chunks` cache of its own; Admin has no part in it. The six install icons were also precached twice (once by
-`globPatterns`, once by `includeAssets`, and the manifest icons again by the plugin default); a
+a small `on-demand-chunks` cache of its own; Admin has no part in it. The six install icons were
+also precached twice (once by `globPatterns`, once by `includeAssets`, and the manifest icons again
+by the plugin default); a
 duplicate is not a size problem but a broken install, so `verify:chunks` now fails on any repeated
 precache URL.
 
