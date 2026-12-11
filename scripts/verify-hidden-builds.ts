@@ -100,8 +100,15 @@ function withHidden(source: string, ids: readonly string[]): string {
     if (!ALL_MODULE_IDS.includes(id)) {
       fail(`"${id}" is not a registered module id — see FRAMEWORK_MODULE_IDS / CONTENT_MODULE_IDS`);
     }
+    if (MODULE_STATUS[id as keyof typeof MODULE_STATUS] === 'hidden') {
+      // Already hidden on this tree — the release ships without it whatever this scenario asks for,
+      // so there is nothing to flip. The scenario is still valid: what it audits is the build this
+      // hide list produces, not the word it started from. The caller fails a scenario that changes
+      // nothing, so this cannot quietly turn an audit into a no-op.
+      continue;
+    }
     if (MODULE_STATUS[id as keyof typeof MODULE_STATUS] !== 'active') {
-      fail(`"${id}" is not active at rest; the flips assume an all-active tree`);
+      fail(`"${id}" has no usable status word in MODULE_STATUS`);
     }
     const pattern = new RegExp(`^(\\s*)'?${escapeForRegExp(id)}'?:\\s*'active',`, 'gm');
     const matches = next.match(pattern) ?? [];
@@ -189,7 +196,11 @@ let restoreOk = true;
 try {
   for (const scenario of scenarios) {
     console.log(`[verify:hidden-builds] ${scenario.id}: ${scenario.label}`);
-    fs.writeFileSync(HIDER, withHidden(original, scenario.hide));
+    const flipped = withHidden(original, scenario.hide);
+    if (flipped === original) {
+      fail(`scenario "${scenario.id}" hides nothing this tree still ships; every id it names is already hidden at rest`);
+    }
+    fs.writeFileSync(HIDER, flipped);
     const build = runNpm(['run', 'build'], { NODE_ENV: 'production' });
     if (!build.ok) {
       console.error(build.output.split('\n').slice(-20).join('\n'));

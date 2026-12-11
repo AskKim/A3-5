@@ -23,6 +23,7 @@ import path from 'node:path';
 import {
   HIDDEN_MODULE_IDS,
   MODULE_STATUS,
+  hiddenModuleIdsWithOwners,
   type AppModuleId,
 } from '../src/app/moduleHiderIds';
 import {
@@ -51,7 +52,10 @@ function knownEntries(): HiddenModuleChangelogEntry[] {
 
 function hiddenEntries(): HiddenModuleChangelogEntry[] {
   const entries: HiddenModuleChangelogEntry[] = [];
-  for (const id of HIDDEN_MODULE_IDS) {
+  // The same ownership rule the runtime and the build use: hiding `admin` also hides the Prompts
+  // Directory, the Suggestion Backlog, the Hide Module Helper and the Workflows page, so a release
+  // note may not advertise any of them either.
+  for (const id of hiddenModuleIdsWithOwners(HIDDEN_MODULE_IDS)) {
     const copy = MODULE_CHANGELOG_COPY[id];
     if (!copy) {
       problems.push(
