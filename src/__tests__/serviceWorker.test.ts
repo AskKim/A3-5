@@ -595,6 +595,35 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     expect(fetchMock).toHaveBeenCalledWith(request);
   });
 
+  it('answers a screen with the precached landing shell when its page is not precached', async () => {
+    // The twelve prerendered screen pages are served but not precached (vite.config.ts), so an
+    // offline cold open of a screen must still boot the app instead of ending at the 404 document.
+    const { match } = stubCaches({
+      match: async (key) =>
+        String(key).endsWith('/index.html') && !String(key).includes('/growth/')
+          ? new Response('landing shell')
+          : undefined,
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new Error('offline');
+      })
+    );
+    const worker = await bootWorker();
+    const [, respondToNavigation] = worker.routes[0];
+
+    const response = await respondToNavigation({
+      request: navigateRequest('/growth/'),
+      url: new URL(`${APP_ORIGIN}/growth/`),
+    });
+
+    expect(response.status).toBe(200);
+    await expect(response.text()).resolves.toBe('landing shell');
+    expect(match).toHaveBeenCalledWith(`${SCOPE}growth/index.html`, { ignoreSearch: true });
+    expect(match).toHaveBeenCalledWith(`${SCOPE}index.html`, { ignoreSearch: true });
+  });
+
   it('answers with the cached 404 document when an uncached shell meets a dead network', async () => {
     const { match } = stubCaches({
       match: async (key) =>
