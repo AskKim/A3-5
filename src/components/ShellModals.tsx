@@ -32,13 +32,13 @@ export const HealthReferenceModal = lazyNamedRoute<
   ComponentProps<typeof import('./HealthReferencePanel')['HealthReferenceModal']>
 >(() => import('./HealthReferencePanel'), 'HealthReferenceModal', 'Health Reference Library');
 
+// One loader for the docs chunk: the shortcuts dialog lives in it too, and a second import
+// expression would add a second graph edge for the same file.
+const loadHelpDocsModule = () => import('./HelpDocumentationModal');
+
 export const HelpDocumentationModal = lazyNamedRoute<
   ComponentProps<typeof import('./HelpDocumentationModal')['HelpDocumentationModal']>
->(
-  () => import('./HelpDocumentationModal'),
-  'HelpDocumentationModal',
-  'Documentation & Species Guides'
-);
+>(loadHelpDocsModule, 'HelpDocumentationModal', 'Documentation & Species Guides');
 
 import { ROUTES } from './routes';
 import { normalizeCalendarSyncSettings } from '../domain/models';
@@ -59,7 +59,8 @@ const ShortcutsHelpDialog = lazyNamedRoute<{
   dialogRef: React.RefObject<HTMLDivElement | null>;
   onClose: () => void;
   onOpenHelpDocs: () => void;
-}>(() => import('./ShortcutsHelpDialog'), 'ShortcutsHelpDialog', 'Keyboard Shortcuts');
+  isRouteEnabled: (route: string) => boolean;
+}>(loadHelpDocsModule, 'ShortcutsHelpDialog', 'Keyboard Shortcuts');
 
 /** The App bindings the shell modals read: their visibility state, refs and handlers. */
 export interface AppShellModalDeps {
@@ -307,6 +308,7 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
                 setShowShortcutsHelp(false);
                 setShowHelpDocs(true);
               }}
+              isRouteEnabled={isAppRouteEnabled}
             />
           </Suspense>
         </RouteErrorBoundary>

@@ -38,8 +38,11 @@ vi.mock('../CalendarIntegrationModals', () => ({
   ),
 }));
 
-vi.mock('../HelpDocumentationModal', () => ({
-  HelpDocumentationModal: ({
+vi.mock('../HelpDocumentationModal', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../HelpDocumentationModal')>();
+  return {
+    ...actual,
+    HelpDocumentationModal: ({
     activeSpeciesName,
     onClose,
   }: {
@@ -53,8 +56,9 @@ vi.mock('../HelpDocumentationModal', () => ({
         Close documentation
       </button>
     </div>
-  ),
-}));
+    ),
+  };
+});
 
 vi.mock('../WipedStorageRecoveryModal', () => ({
   WipedStorageRecoveryModal: ({ onStartOverEmpty }: { onStartOverEmpty: () => void }) => (
