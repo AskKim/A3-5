@@ -35,6 +35,7 @@ import {
 } from '../useLastRouteMemory';
 import { useKeyboardInset } from '../useKeyboardInset';
 import { routeDocumentTitle, useRouteChrome } from '../useRouteChrome';
+import { normalizeRouteBase } from '../../domain/routePaths';
 import { updateSettingsInternalAction, type SettingsActionDeps } from '../workspaceStore/useSettingsActions';
 import {
   reconcileActiveSpecies,
@@ -215,6 +216,73 @@ describe('useRouteChrome', () => {
 
     expect(document.title).toBe(routeDocumentTitle('herd'));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'auto' });
+  });
+
+  it('rewrites the canonical, description and social tags when the route changes', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    document.head.innerHTML = [
+      '<link rel="canonical" href="https://askkim.github.io/Pedigree/settings/" />',
+      '<meta name="description" content="the settings sentence" />',
+      '<meta property="og:url" content="https://askkim.github.io/Pedigree/settings/" />',
+      '<meta property="og:title" content="Settings — The Free Pedigree Project" />',
+      '<meta property="og:description" content="the settings sentence" />',
+      '<meta name="twitter:url" content="https://askkim.github.io/Pedigree/settings/" />',
+      '<meta name="twitter:title" content="Settings — The Free Pedigree Project" />',
+      '<meta name="twitter:description" content="the settings sentence" />',
+    ].join('');
+
+    const { rerender } = renderHook(({ route }) => useRouteChrome(route), {
+      initialProps: { route: 'settings' as WorkspaceRoute },
+    });
+
+    rerender({ route: 'herd' as WorkspaceRoute });
+
+    const canonical = document.querySelector('link[rel="canonical"]');
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    expect(canonical?.getAttribute('href')).toContain('askkim.github.io');
+    expect(canonical?.getAttribute('href')?.endsWith('/herd/')).toBe(true);
+    expect(ogUrl?.getAttribute('content')).toBe(canonical?.getAttribute('href'));
+    expect(document.title).toBe(routeDocumentTitle('herd'));
+    expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain(
+      'Animal records'
+    );
+    expect(document.querySelector('meta[name="twitter:title"]')?.getAttribute('content')).toBe(
+      routeDocumentTitle('herd')
+    );
+    expect(document.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
+    expect(document.querySelectorAll('meta[property="og:url"]')).toHaveLength(1);
+    expect(document.querySelectorAll('meta[name="twitter:url"]')).toHaveLength(1);
+
+    // A screen with no page of its own names the landing address, not a path nothing emits.
+    rerender({ route: 'genetics' as WorkspaceRoute });
+    expect(canonical?.getAttribute('href')?.endsWith('/genetics/')).toBe(false);
+    expect(canonical?.getAttribute('href')).toBe(
+      `https://askkim.github.io${normalizeRouteBase(import.meta.env.BASE_URL)}`
+    );
+
+    // The back button is a route change like any other: the head returns to the page you came from.
+    rerender({ route: 'settings' as WorkspaceRoute });
+    expect(canonical?.getAttribute('href')?.endsWith('/settings/')).toBe(true);
+    expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain(
+      'Set up the workspace'
+    );
+    document.head.innerHTML = '';
+  });
+
+  it('leaves a head with no canonical alone instead of inventing one', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    document.head.innerHTML = '<meta name="description" content="kept" />';
+
+    const { rerender } = renderHook(({ route }) => useRouteChrome(route), {
+      initialProps: { route: 'home' as WorkspaceRoute },
+    });
+    rerender({ route: 'herd' as WorkspaceRoute });
+
+    expect(document.querySelector('link[rel="canonical"]')).toBeNull();
+    expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toContain(
+      'Animal records'
+    );
+    document.head.innerHTML = '';
   });
 });
 

@@ -5,14 +5,14 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 642
+- **Total Non-Test Source Modules:** 643
 - **Reusable Framework (non-content-specific):** 74 (11.5%)
   - Engine Foundation (`src/engine/`): 40
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 568 (88.5%)
+- **Content-Specific Modules:** 569 (88.5%)
   - Domain Engines (`src/domain/`): 140
-  - App Composition & Configs (`src/app/`): 43
+  - App Composition & Configs (`src/app/`): 44
   - Storage Adapters & Workers (`src/storage/`): 41
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 65
@@ -125,7 +125,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (568)
+## 2. Content-Specific Modules (569)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (140)
 
@@ -272,7 +272,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (43)
+### Application Composition & Configs (`src/app/`, `@app/*`) (44)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -318,6 +318,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/ports/vetDocsFolder.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/weatherForecast.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/webSqliteMaintenance.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/routeHeadMetadata.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/uiItemSwitches.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 
 ### Content-Bound Storage Adapters & Workers (`src/storage/`) (41)
