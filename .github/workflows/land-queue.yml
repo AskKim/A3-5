@@ -10,8 +10,8 @@
 #
 #   Dev publish: `merge-train.ts` sends a "run workflow" request to `deploy-pages.yml` on the new
 #   `main` tip right after a landing, so this file has no publish job of its own. One request per
-#   landing is the only automatic publish. It needs `actions: write`, granted to the App token here
-#   and to the job below; without it GitHub answers the request with HTTP 403.
+#   landing is the only automatic publish. It needs the "Actions" permission (write) on the Merge Train
+#   GitHub App: with `contents` only, GitHub answers that request with HTTP 403.
 
 name: Merge Train (queue-* -> main)
 
@@ -36,11 +36,8 @@ concurrency:
   group: main-merge-train
   cancel-in-progress: false
 
-# `actions: write` lets the App token ask the Pages workflow to run after a landing; without it
-# GitHub answers that "run workflow" request with HTTP 403.
 permissions:
   contents: read
-  actions: write
 
 jobs:
   drain-queue:
@@ -86,7 +83,6 @@ jobs:
         with:
           app-id: ${{ secrets.MERGE_TRAIN_APP_ID }}
           private-key: ${{ secrets.MERGE_TRAIN_APP_PRIVATE_KEY }}
-          permission-actions: write
 
       - name: Checkout repository (full history for merge-integrity)
         if: ${{ steps.gate.outputs.should_run == 'true' }}
