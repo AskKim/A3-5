@@ -1083,7 +1083,7 @@ return (
             {speciesProfile.name} Workspace Modules
           </h2>
           <span className="text-xs text-[var(--workspace-muted)]">
-            Use ↑ ↓ / ⤒ arrows (or drag blocks) to sort
+            Use ↑ ↓ arrows (or drag a block) to sort
           </span>
         </div>
 

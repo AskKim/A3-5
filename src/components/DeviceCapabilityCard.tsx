@@ -59,8 +59,13 @@ export function DeviceCapabilityCard({
 }: DeviceCapabilityCardProps) {
   const [showTierMatrix, setShowTierMatrix] = useState(false);
   const [showBrowserMatrix, setShowBrowserMatrix] = useState(false);
+  // Phones get one summary row first: the advice is worth keeping, but not before the workspace.
+  // The breakpoint below `sm` decides, so a wider window still shows the whole card. Onboarding
+  // counts too — the setup form above is what the first run has to reach.
+  const [showHomeDetails, setShowHomeDetails] = useState(false);
   const tierMatrixId = useId();
   const browserMatrixId = useId();
+  const homeDetailsId = useId();
 
   const { assessment, browserCompatibility } = controller;
   const { definition, tier, formFactor, signalSummary, confidence } = assessment;
@@ -139,11 +144,48 @@ export function DeviceCapabilityCard({
         ? 'text-[var(--workspace-terracotta)]'
         : 'text-[var(--workspace-sage)]';
 
+  const collapseOnPhone = location === 'home';
+
   return (
     <section
       aria-label="Device Capability & Memory Profile"
-      className={`border rounded-2xl p-4 sm:p-5 space-y-3 text-xs ${cardSurfaceClass}`}
+      className={`border rounded-2xl text-xs ${cardSurfaceClass}`}
     >
+      {/* One-row summary under `sm`, so the workspace heading comes first on a phone. */}
+      {collapseOnPhone && !showHomeDetails && (
+        <div className="sm:hidden flex items-center gap-2 p-3">
+          <StatusIcon className={`w-4 h-4 shrink-0 ${iconColorClass}`} aria-hidden="true" />
+          <div className="min-w-0 flex-1">
+            <div className="font-semibold text-[var(--workspace-ink)] truncate">
+              {definition.badgeLabel}
+            </div>
+          </div>
+          <button
+            type="button"
+            aria-expanded={showHomeDetails}
+            aria-controls={homeDetailsId}
+            onClick={() => setShowHomeDetails(true)}
+            className="min-h-[36px] min-w-fit shrink-0 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-ink)] whitespace-nowrap"
+          >
+            Details
+          </button>
+          {canCloseHere && (
+            <button
+              type="button"
+              onClick={controller.dismissOnHome}
+              aria-label="Close device capability notice"
+              className="min-h-[36px] min-w-[36px] shrink-0 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-ink)] inline-flex items-center justify-center"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
+
+      <div
+        id={homeDetailsId}
+        className={`${collapseOnPhone && !showHomeDetails ? 'hidden sm:block' : 'block'} p-4 sm:p-5 space-y-3`}
+      >
       {/* Header Row */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-2.5 min-w-0">
@@ -532,6 +574,7 @@ export function DeviceCapabilityCard({
           </div>
         </div>
       )}
+      </div>
     </section>
   );
 }

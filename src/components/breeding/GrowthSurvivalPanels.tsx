@@ -25,6 +25,16 @@ type GrowthSeries = ReturnType<
 
 type WeightUnit = ReturnType<typeof import('../../domain/models').resolveSpeciesWeightUnit>;
 
+/**
+ * The species' own unit from a rate-of-gain sentence: `"+0.98 oz/d (+27.8 g/d)"` gives
+ * `"+0.98 oz/d"`. The converting figure stays in the cell's `title`, because a growth table reads
+ * with one unit per column — extension and breed-association record sheets print average daily gain
+ * as a single figure — and two units in one cell is what pushed this table past its card.
+ */
+function primaryRateOfGain(text: string): string {
+  return text.split(' (')[0];
+}
+
 /** The side-by-side rate-of-gain table for the animals on the chart. */
 export function GrowthAdgSummaryTable({
   plottedSeries,
@@ -34,13 +44,20 @@ export function GrowthAdgSummaryTable({
   unit: WeightUnit;
 }) {
   return (
-    <div
-      role="region"
-      tabIndex={0}
-      aria-label="Comparative average daily gain summary table"
-      className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl"
-    >
-      <table aria-label="Comparative average daily gain summary" className="w-full text-xs">
+    <div className="space-y-1.5">
+      <p className="sm:hidden text-[11px] text-[var(--workspace-muted)]">
+        Swipe the table sideways to see every column.
+      </p>
+      <div
+        role="region"
+        tabIndex={0}
+        aria-label="Comparative average daily gain summary table"
+        className="overflow-x-auto overscroll-x-contain border border-[var(--workspace-border)] rounded-xl"
+      >
+      <table
+        aria-label="Comparative average daily gain summary"
+        className="w-full min-w-[38rem] text-xs"
+      >
         <thead className="bg-[var(--workspace-canvas)] border-b border-[var(--workspace-border)] text-[var(--workspace-muted)]">
           <tr>
             <th scope="col" className="text-left font-semibold px-3 py-2">Animal</th>
@@ -63,14 +80,14 @@ export function GrowthAdgSummaryTable({
                   : 'font-semibold text-[var(--workspace-sage)]';
             return (
             <tr key={s.animal.id} className="hover:bg-[var(--workspace-subtle)]/35">
-              <td className="px-3 py-2">
-                <div className="flex items-center gap-2">
+              <td className="px-3 py-2 min-w-[10rem]">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
                   <span
                     aria-hidden="true"
                     className="w-2.5 h-2.5 rounded-full shrink-0"
                     style={{ backgroundColor: s.color }}
                   />
-                  <span className="font-medium">{s.animal.name}</span>
+                  <span className="font-medium break-words">{s.animal.name}</span>
                   {s.animal.tattoo && (
                     <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                       {s.animal.tattoo}
@@ -78,25 +95,39 @@ export function GrowthAdgSummaryTable({
                   )}
                 </div>
               </td>
-              <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
-                {s.startAgeDays !== null && s.startWeightGrams !== null
-                  ? `${s.startAgeDays}d · ${formatWeight(s.startWeightGrams, unit)}`
-                  : '—'}
+              <td className="px-3 py-2 text-right font-mono tabular-nums">
+                {s.startAgeDays !== null && s.startWeightGrams !== null ? (
+                  <>
+                    {s.startAgeDays}d ·
+                    <span className="whitespace-nowrap"> {formatWeight(s.startWeightGrams, unit)}</span>
+                  </>
+                ) : (
+                  '—'
+                )}
               </td>
-              <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
-                {s.latestAgeDays !== null && s.latestWeightGrams !== null
-                  ? `${s.latestAgeDays}d · ${formatWeight(s.latestWeightGrams, unit)}`
-                  : '—'}
+              <td className="px-3 py-2 text-right font-mono tabular-nums">
+                {s.latestAgeDays !== null && s.latestWeightGrams !== null ? (
+                  <>
+                    {s.latestAgeDays}d ·
+                    <span className="whitespace-nowrap"> {formatWeight(s.latestWeightGrams, unit)}</span>
+                  </>
+                ) : (
+                  '—'
+                )}
               </td>
               <td
-                className={`px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap ${adgTone}`}
+                className={`px-3 py-2 text-right font-mono tabular-nums ${adgTone}`}
+                title={formatRateOfGain(adg, unit)}
               >
-                {formatRateOfGain(adg, unit)}
+                {primaryRateOfGain(formatRateOfGain(adg, unit))}
               </td>
-              <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
-                {formatRateOfGain(s.peakAdgGramsPerDay, unit)}
+              <td
+                className="px-3 py-2 text-right font-mono tabular-nums"
+                title={formatRateOfGain(s.peakAdgGramsPerDay, unit)}
+              >
+                {primaryRateOfGain(formatRateOfGain(s.peakAdgGramsPerDay, unit))}
               </td>
-              <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
+              <td className="px-3 py-2 text-right font-mono tabular-nums">
                 {s.targetDeltaGrams !== null ? (
                   <span
                     className={
@@ -121,6 +152,7 @@ export function GrowthAdgSummaryTable({
           })}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

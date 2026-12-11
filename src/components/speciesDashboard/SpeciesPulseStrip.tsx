@@ -85,9 +85,9 @@ export function SpeciesPulseStrip({
               <button
                 type="button"
                 onClick={() => onNavigate('herd')}
-                className="text-left px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
+                className="text-left min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
               >
-                <span className="text-xs text-[var(--workspace-muted)] truncate">
+                <span className="text-xs text-[var(--workspace-muted)] sm:truncate leading-snug">
                   {speciesProfile.name} Herd
                 </span>
                 <span className="font-mono text-xs font-semibold tabular-nums whitespace-nowrap">
@@ -100,9 +100,9 @@ export function SpeciesPulseStrip({
               <button
                 type="button"
                 onClick={() => onNavigate('breeding')}
-                className="text-left px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
+                className="text-left min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
               >
-                <span className="text-xs text-[var(--workspace-muted)] truncate">
+                <span className="text-xs text-[var(--workspace-muted)] sm:truncate leading-snug">
                   {speciesProfile.birthEventLabel}s
                 </span>
                 <span className="font-mono text-xs font-semibold tabular-nums whitespace-nowrap">
@@ -115,9 +115,9 @@ export function SpeciesPulseStrip({
               <button
                 type="button"
                 onClick={() => onNavigate('tasks')}
-                className="text-left px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
+                className="text-left min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
               >
-                <span className="text-xs text-[var(--workspace-muted)] truncate">Open Chores</span>
+                <span className="text-xs text-[var(--workspace-muted)] sm:truncate leading-snug">Open Chores</span>
                 <span className="font-mono text-xs font-semibold tabular-nums">
                   {openTasksCount}
                 </span>
@@ -128,9 +128,9 @@ export function SpeciesPulseStrip({
               <button
                 type="button"
                 onClick={() => onNavigate('shows')}
-                className="text-left px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
+                className="text-left min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
               >
-                <span className="text-xs text-[var(--workspace-muted)] truncate">Cages / Shows</span>
+                <span className="text-xs text-[var(--workspace-muted)] sm:truncate leading-snug">Cages / Shows</span>
                 <span className="font-mono text-xs font-semibold tabular-nums">
                   {cages.length} / {upcomingShows.length}
                 </span>
@@ -142,7 +142,7 @@ export function SpeciesPulseStrip({
               <button
                 type="button"
                 onClick={onHideSummaryGrid}
-                className="self-end sm:self-center inline-flex items-center min-h-[24px] text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap shrink-0"
+                className="self-end sm:self-center inline-flex items-center justify-center min-h-[32px] min-w-fit px-2.5 py-1 rounded-lg text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap shrink-0"
               >
                 Hide strip
               </button>
