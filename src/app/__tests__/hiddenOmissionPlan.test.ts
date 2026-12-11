@@ -15,6 +15,7 @@ import {
   hiddenStubSource,
   loadRouteSources,
   missingRouteScreens,
+  offlinePageAnswer,
   parseRouteScreens,
   planHiddenOmission,
   pruneSitemapRoutes,
@@ -311,5 +312,29 @@ describe('conditional and lazy module stubs', () => {
         exportName: 'BinderOptionsPanel',
       },
     ]);
+  });
+});
+
+describe('offlinePageAnswer', () => {
+  it('answers from the page document when the worker precaches it', () => {
+    expect(offlinePageAnswer('herd/index.html', ['herd/index.html'], false, false)).toBe('precached');
+  });
+
+  it('reads a leading slash and a revision query as the same entry', () => {
+    expect(offlinePageAnswer('herd/index.html', ['/herd/index.html?__WB_REVISION__=abc'], false, false)).toBe(
+      'precached'
+    );
+  });
+
+  it('answers a page left out of the precache from the landing shell', () => {
+    expect(offlinePageAnswer('growth/index.html', ['assets/app-abc.js'], true, true)).toBe('landing-shell');
+  });
+
+  it('reports an unanswered page when the shell itself is missing', () => {
+    expect(offlinePageAnswer('growth/index.html', ['assets/app-abc.js'], false, true)).toBe('unanswered');
+  });
+
+  it('reports an unanswered page when the worker has no navigation fallback', () => {
+    expect(offlinePageAnswer('growth/index.html', ['index.html'], true, false)).toBe('unanswered');
   });
 });
