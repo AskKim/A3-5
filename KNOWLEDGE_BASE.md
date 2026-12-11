@@ -121,14 +121,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 637 TypeScript/TSX/CSS files, 228,185 lines.
-- **Tests:** 572 test files, 166,154 lines, run by Vitest.
+- **Source files:** 637 TypeScript/TSX/CSS files, 228,278 lines.
+- **Tests:** 572 test files, 166,231 lines, run by Vitest.
 - **Module split:** 637 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 563 content-specific modules.
 - **npm scripts:** 89 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 270 | 96,062 |
+| `src/components/` | 270 | 96,155 |
 | `src/domain/` | 140 | 66,293 |
 | `src/storage/` | 41 | 20,267 |
 | `src/hooks/` | 65 | 17,778 |
@@ -1250,7 +1250,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 10 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `^1.89.0` | 189 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 268 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `react` | `^19.3.1` | 269 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 11 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |

@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **13 open plan files, 51 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 13 plan files in the folder, with an 8h claim window.
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **13 open plan files, 50 open rows (2 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 13 plan files in the folder, with an 8h claim window.
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -85,7 +85,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-coverage-importer-and-tail-1` | 5 | Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as… | claimed by `c38f980` |
 | `workorder-llms-alternate-link` | 1 | Add one BASE_URL-safe `<link rel="alternate" type="text/markdown" href="…llms.txt">` discovery tag to the built page head — and to every… | free |
 | `workorder-nav-columns-and-active-parent` | 1 | Remove the empty right-side track in the mobile bottom nav by sizing it from the buttons that render, and show Breeding as the active… | free |
-| `workorder-pedigree-preview-and-jsonld` | 2 | Give the print preview pane its height back on a small viewport without losing a control, and record what the shipped JSON-LD already says… | free |
+| `workorder-pedigree-preview-and-jsonld` | 1 (1 `[DONE]`) | Give the print preview pane its height back on a small viewport without losing a control, and record what the shipped JSON-LD already says… | free |
 | `workorder-prerender-canonical-audit` | 1 | Prove from the files on disk that `/dashboard/`, `/herd/`, `/breeding/`, `/pedigree/` and `/growth/` each emit their own trailing-slash… | free |
 | `workorder-route-head-sync-and-deploy-audit` | 2 | Make canonical and Open Graph/Twitter tags follow client navigation instead of keeping the last prerendered page, and prove that dev-only… | free |
 | `handoff-opfs-sahpool-hardening` | 6 | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
