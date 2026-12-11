@@ -30,7 +30,11 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { DEEP_LINKABLE_ROUTE_NAMES, type DeepLinkableRouteName } from '../src/domain/deepLinkRoutes';
-import { routeHrefFor } from '../src/domain/routePaths';
+import {
+  legacyRouteSegments,
+  routeHrefFor,
+  routeSlugFor,
+} from '../src/domain/routePaths';
 import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds';
 import { pruneSitemapRoutes, visibleDeepLinkRoutes } from './hidden-omission-plan';
 import { resolveSiteIdentity, type SiteIdentity } from './siteIdentity';
@@ -239,9 +243,11 @@ function extractWebsiteBlock(jsonLdRegion: string): string {
 }
 
 function pageUrlFor(identity: SiteIdentity, routeName: DeepLinkableRouteName | null): string {
-  // `identity.url` already ends with the deployment base, so the screen's own segment is appended
-  // rather than resolved as a relative URL (which would repeat the base).
-  return routeName ? `${identity.url}${routeName}/` : identity.url;
+  // `identity.url` already ends with the deployment base, so the screen's published segment is
+  // appended rather than resolved as a relative URL (which would repeat the base). The segment is
+  // the slug, not the route name: the canonical always names the address the screen is published
+  // at, including on the legacy page that still serves an old link.
+  return routeName ? `${identity.url}${routeSlugFor(routeName)}/` : identity.url;
 }
 
 function structuredDataBlocks(
@@ -410,17 +416,25 @@ export async function emitPrerenderedPages(options: {
   await writeFile(indexPath, landing, 'utf8');
 
   for (const routeName of visibleRoutes) {
-    const pageDir = path.join(distDir, routeName);
+    const pageHtml = buildPageHtml(baseHtml, identity, routeName, visibleRoutes);
+    const pageDir = path.join(distDir, routeSlugFor(routeName));
     await mkdir(pageDir, { recursive: true });
-    await writeFile(
-      path.join(pageDir, 'index.html'),
-      buildPageHtml(baseHtml, identity, routeName, visibleRoutes),
-      'utf8'
-    );
+    await writeFile(path.join(pageDir, 'index.html'), pageHtml, 'utf8');
+  }
+
+  // A screen whose address was renamed keeps its old segment as a page that serves the same shell,
+  // so a shared link still opens on GitHub Pages, which has no server to redirect it. The page's
+  // canonical already names the published address, and a clean boot rewrites the bar to it.
+  const legacySegments = legacyRouteSegments().filter((entry) => visibleRoutes.includes(entry.name));
+  for (const entry of legacySegments) {
+    const legacyDir = path.join(distDir, entry.legacy);
+    await mkdir(legacyDir, { recursive: true });
+    const legacyHtml = buildPageHtml(baseHtml, identity, entry.name, visibleRoutes);
+    await writeFile(path.join(legacyDir, 'index.html'), legacyHtml, 'utf8');
   }
 
   await pruneSitemap(distDir, hiddenRoutes);
-  return visibleRoutes.length + 1;
+  return visibleRoutes.length + legacySegments.length + 1;
 }
 
 async function main(): Promise<void> {
