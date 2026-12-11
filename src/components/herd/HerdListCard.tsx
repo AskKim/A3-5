@@ -132,7 +132,7 @@ export function HerdListCard({
           role="region"
           tabIndex={0}
           aria-label={`${speciesProfile.name} herd list`}
-          className="max-h-[72vh] overflow-y-auto"
+          className="max-h-[72vh] overflow-y-auto scrollbar-themed"
         >
           {herdVirtual.windowRange.paddingTop > 0 && (
             <div

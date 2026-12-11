@@ -286,7 +286,7 @@ export function CarrierTraitCombobox({
           role="listbox"
           aria-multiselectable="true"
           aria-label={`${label} options`}
-          className="absolute left-0 right-0 z-30 mt-1 max-h-56 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg divide-y divide-[var(--workspace-border)]"
+          className="absolute left-0 right-0 z-30 mt-1 max-h-56 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg divide-y divide-[var(--workspace-border)] scrollbar-themed"
         >
           {displayOptions.length === 0 ? (
             <div className="px-3 py-3 text-xs text-[var(--workspace-muted)]">

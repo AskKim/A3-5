@@ -1215,7 +1215,7 @@ export function JournalScreen({
                     No {speciesProfile.name.toLowerCase()} animals recorded yet.
                   </p>
                 ) : (
-                  <div className="max-h-28 overflow-y-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-2 space-y-1">
+                  <div className="max-h-28 overflow-y-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-2 space-y-1 scrollbar-themed">
                     {animals.map((a) => {
                       const checked = editor.linkedAnimalIds.includes(a.id);
                       return (

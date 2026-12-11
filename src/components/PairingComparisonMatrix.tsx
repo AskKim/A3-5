@@ -512,7 +512,7 @@ export function PairingComparisonMatrix({
                     No candidate {candidatePluralLabel.toLowerCase()} matched your filter.
                   </p>
                 ) : (
-                  <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto pr-1">
+                  <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto pr-1 scrollbar-themed">
                     {filteredCandidatePickerList.map((cand) => {
                       const isSelected = selectedIdSet.has(cand.id);
                       const atCap =
