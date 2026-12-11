@@ -37,6 +37,18 @@ export interface HubHeaderProps {
   snapshot: WorkspaceSnapshot;
 }
 
+/**
+ * A count with its noun, written the way the tile reads aloud: "1 breeding", "2 breedings".
+ *
+ * The strip used to print a bare number beside a fixed plural, so a workspace with one breeding read
+ * "1 breedings" and one snapshot read "1 snapshots". The noun stays a word rather than an icon so a
+ * screen reader and a copy-paste both keep it, and a noun that is its own plural ("species") passes
+ * the same form twice.
+ */
+export function countLabel(count: number, singular: string, plural = `${singular}s`): string {
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+
 export function HubHeader({
   engineName,
   onOpenReports,
@@ -99,30 +111,31 @@ export function HubHeader({
   <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
     <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
       <div className="text-[11px] text-[var(--workspace-muted)]">Workspace Records</div>
-      <div className="font-mono font-semibold tabular-nums mt-0.5 truncate">
-        {snapshot.animals.length} animals · {snapshot.breedings.length} breedings
+      <div className="font-mono font-semibold tabular-nums mt-0.5 break-words">
+        {countLabel(snapshot.animals.length, 'animal')} ·{' '}
+        {countLabel(snapshot.breedings.length, 'breeding')}
       </div>
-      <div className="text-[10px] font-mono tabular-nums text-[var(--workspace-muted)] mt-0.5 truncate">
-        {snapshot.speciesProfiles.length} species · {snapshot.tasks.length} chores
+      <div className="text-[10px] font-mono tabular-nums text-[var(--workspace-muted)] mt-0.5 break-words">
+        {countLabel(snapshot.speciesProfiles.length, 'species', 'species')} ·{' '}
+        {countLabel(snapshot.tasks.length, 'chore')}
       </div>
     </div>
     <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
       <div className="text-[11px] text-[var(--workspace-muted)]">Stored Photos</div>
-      <div className="font-mono font-semibold tabular-nums mt-0.5 truncate">
-        {allPhotos.length} photo{allPhotos.length === 1 ? '' : 's'} ·{' '}
-        {formatByteSizePure(totalStoredPhotoBytes)}
+      <div className="font-mono font-semibold tabular-nums mt-0.5 break-words">
+        {countLabel(allPhotos.length, 'photo')} · {formatByteSizePure(totalStoredPhotoBytes)}
       </div>
-      <div className="text-[10px] font-mono text-[var(--workspace-muted)] mt-0.5 truncate">
+      <div className="text-[10px] font-mono text-[var(--workspace-muted)] mt-0.5 break-words">
         Preserved in .ZIP &amp; full .JSON
       </div>
     </div>
     {backupVaultEnabled && (
     <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
       <div className="text-[11px] text-[var(--workspace-muted)]">Local Backup Vault</div>
-      <div className="font-mono font-semibold tabular-nums mt-0.5 truncate">
-        {totalVaultEntries} snapshot{totalVaultEntries === 1 ? '' : 's'}
+      <div className="font-mono font-semibold tabular-nums mt-0.5 break-words">
+        {countLabel(totalVaultEntries, 'snapshot')}
       </div>
-      <div className="text-[10px] font-mono text-[var(--workspace-muted)] mt-0.5 truncate">
+      <div className="text-[10px] font-mono text-[var(--workspace-muted)] mt-0.5 break-words">
         {opfsSupported
           ? `${opfsVaultBackups.length} OPFS · ${rollingBackups.length} IDB`
           : 'IndexedDB rolling mode'}
@@ -132,7 +145,7 @@ export function HubHeader({
     <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
       <div className="text-[11px] text-[var(--workspace-muted)]">Backup Status</div>
       <div
-        className={`font-semibold mt-0.5 truncate ${
+        className={`font-semibold mt-0.5 break-words ${
           backupStatus?.level === 'up_to_date'
             ? 'text-[var(--workspace-sage)]'
             : 'text-[var(--workspace-terracotta)]'
@@ -144,7 +157,7 @@ export function HubHeader({
             : 'Backup Recommended'
           : 'Ready'}
       </div>
-      <div className="text-[10px] font-mono text-[var(--workspace-muted)] mt-0.5 truncate">
+      <div className="text-[10px] font-mono text-[var(--workspace-muted)] mt-0.5 break-words">
         {backupStatus ? `Last: ${backupStatus.lastExportLabel}` : 'No external export yet'}
       </div>
     </div>
@@ -171,9 +184,9 @@ export function HubHeader({
               : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
           }`}
         >
-          <div className="text-xs font-semibold truncate">{tab.label}</div>
+          <div className="text-xs font-semibold break-words">{tab.label}</div>
           <div
-            className={`text-[11px] truncate ${
+            className={`text-[11px] break-words ${
               active ? 'opacity-90' : 'text-[var(--workspace-muted)]'
             }`}
           >
