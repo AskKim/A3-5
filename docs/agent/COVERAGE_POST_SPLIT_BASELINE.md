@@ -375,14 +375,14 @@ third store-hooks child.
 plan lifecycle requires. It took the next-largest dark cluster in every area. Each row added one new
 suite and edited no source file. Both figures in every pair come from one whole-suite run with the JSON
 reporter: the before run at `b9832f69` (551 files, 5,971 tests, all green) and the after run on the
-row-complete tree (559 files, 6,259 tests, all green). The eight suites run 310 tests in total; rows D2 and D3 took a later extension, so their figures below are
-from the finished suites.
+row-complete tree (559 files, 6,259 tests, all green). The eight suites run 335 tests in total; rows D2 and D3 took two later extensions, so their figures below
+are from the finished suites.
 
 | Row | New suite | Tests | Dark statements |
 | --- | --- | --- | --- |
 | D1 | `componentsModalBacklogResiduals.test.tsx` | 31 | 176 -> 113 |
-| D2 | `componentsScreenPanelsResiduals.test.tsx` | 42 | 162 -> 110 |
-| D3 | `componentsBindingBacklogResiduals.test.tsx` | 25 | 159 -> 130 |
+| D2 | `componentsScreenPanelsResiduals.test.tsx` | 51 | 162 -> 107 |
+| D3 | `componentsBindingBacklogResiduals.test.tsx` | 45 | 159 -> 112 |
 | D4 | `domainImporterBacklogResiduals.test.ts` | 31 | 191 -> 144 |
 | D5 | `domainCoreBacklogResiduals.test.ts` | 42 | 168 -> 93 |
 | D6 | `storageBacklogResiduals2.test.ts` | 29 | 171 -> 152 |
@@ -490,36 +490,38 @@ Per-file pairs (statements / branches / functions, then dark statements):
 | `features/reminders/reminderSchedule.ts` | 91.96 / 83.49 / 100.00 | 92.86 / 85.32 / 100.00 | 9 -> 8 |
 | `app/pedigreeAppWiring.ts` | 78.10 / 68.92 / 76.36 | 78.10 / 68.92 / 76.36 | 30 -> 30 |
 
-The rows closed 397 of the 402 dark statements the repo lost across the child and its extension; the other
-five came from files the new suites touch on the way to their targets.
+The D2 and D3 rows were measured again in two later extensions, each with its own whole-suite pair:
+first 3,385 -> 3,357 dark at `857951cf` (6,333 -> 6,351 tests), then 3,358 -> 3,334 dark at `a48b2d40`
+(6,351 -> 6,380 tests). Across the child and both extensions the repo went from 3,720 dark statements to
+3,334, and the two rows closed 26 and then 22 of them.
 
-The D2 and D3 extension was measured on its own whole-suite pair: before at `857951cf` (6,333 tests,
-93.49 / 82.08 / 90.45 / 94.99, 3,385 dark) and after on the extended tree (6,351 tests, 93.55 / 82.12 /
-90.55 / 95.04, 3,357 dark). It closed 26 dark statements in the two rows' files, and D2 and D3 now drive
-every file their rows list through the real bindings. The arms still dark in `usePedigreeScreenBindings`
-are the jsdom `TouchList` handlers already recorded in `docs/agent/COVERAGE_DARK_LINES.md`.
+### D2 and D3 final pairs
 
-| Area | Before (st / branch / fn) | After (st / branch / fn) | Dark |
+| File | Before (st / branch / fn) | After (st / branch / fn) | Dark |
 | --- | --- | --- | --- |
-| `src/components` | 90.34 / 81.27 / 85.11 | 91.19 / 82.01 / 86.21 | 1,363 -> 1,244 |
-| `src/domain` | 94.79 / 81.57 / 95.98 | 95.49 / 82.33 / 96.34 | 919 -> 796 |
-| `src/storage` | 92.60 / 78.52 / 91.75 | 92.86 / 78.70 / 92.08 | 486 -> 469 |
-| `src/engine` | 92.23 / 83.85 / 93.82 | 93.41 / 84.91 / 94.47 | 368 -> 312 |
-| `src/utils` | 91.47 / 82.22 / 94.50 | 93.13 / 84.77 / 94.50 | 118 -> 95 |
-| `src/features` | 90.81 / 80.84 / 95.73 | 94.89 / 85.45 / 100.00 | 81 -> 45 |
-| `src/app` | 90.42 / 79.07 / 88.35 | 90.42 / 79.07 / 88.35 | 79 -> 79 |
-| `src/hooks` | 98.40 / 87.67 / 97.32 | 98.40 / 87.64 / 97.32 | 73 -> 73 |
+| `components/AnimalPhotoGallery.tsx` | 92.02 / 82.35 / 92.86 | 92.02 / 82.35 / 92.86 | 19 -> 19 |
+| `components/PairingComparisonMatrix.tsx` | 94.97 / 80.77 / 96.77 | 94.97 / 80.77 / 96.77 | 8 -> 8 |
+| `components/DevelopmentScreen.tsx` | 93.19 / 66.96 / 93.75 | 93.19 / 67.86 / 93.75 | 16 -> 16 |
+| `components/SpeciesDashboardScreen.tsx` | 93.97 / 84.97 / 86.44 | 94.33 / 84.97 / 88.14 | 17 -> 16 |
+| `components/SpeciesHubBlocks.tsx` | 87.76 / 87.88 / 81.13 | 90.82 / 88.89 / 84.91 | 12 -> 9 |
+| `components/external-importer/PlatformSpeciesSelector.tsx` | 82.35 / 85.45 / 70.00 | 82.35 / 85.45 / 70.00 | 12 -> 12 |
+| `components/speciesDashboard/SpeciesShowResultsEditor.tsx` | 80.56 / 76.27 / 75.00 | 80.56 / 76.27 / 75.00 | 7 -> 7 |
+| `components/ModuleBadgeInspector.tsx` | 92.24 / 82.22 / 89.58 | 92.24 / 82.22 / 89.58 | 17 -> 17 |
+| `components/SampleDataNotice.tsx` | 92.86 / 89.47 / 90.91 | 92.86 / 89.47 / 90.91 | 3 -> 3 |
+| `components/pedigree/usePedigreeScreenBindings.tsx` | 95.53 / 86.27 / 97.78 | 95.53 / 86.27 / 97.78 | 31 -> 31 |
+| `components/external-importer/useExternalImporterBindings.tsx` | 92.92 / 79.57 / 93.22 | 93.85 / 81.18 / 93.22 | 23 -> 20 |
+| `components/breeding/useBreedingBindings.tsx` | 97.19 / 87.50 / 100.00 | 99.65 / 89.84 / 100.00 | 8 -> 1 |
+| `components/hub/useHubImportActions.ts` | 88.70 / 68.81 / 66.67 | 88.70 / 70.64 / 66.67 | 13 -> 13 |
+| `components/hub/useHubBackupActions.ts` | 95.63 / 81.17 / 100.00 | 98.02 / 84.42 / 100.00 | 11 -> 5 |
+| `components/breeding/GeneticsBreakdownSection.tsx` | 11.76 / 5.68 / 7.69 | 23.53 / 28.41 / 15.38 | 15 -> 13 |
+| `components/speciesDashboard/SpeciesPulseStrip.tsx` | 28.57 / 64.86 / 28.57 | 28.57 / 64.86 / 28.57 | 15 -> 15 |
+| `components/settings-sync/CalendarSection.tsx` | 76.19 / 78.38 / 74.19 | 76.19 / 78.38 / 74.19 | 10 -> 10 |
+| `components/settings-sync/useSettingsSyncBindings.tsx` | 98.28 / 92.20 / 95.35 | 98.28 / 92.20 / 95.35 | 4 -> 4 |
 
-The repo moved from 92.80 / 81.36 / 89.84 / 94.37 to 93.52 / 82.09 / 90.53 / 95.02, and its dark
-statements fell from 3,720 to 3,346. Every area floor still holds with more headroom than it had
-(components 84/75/77/84, domain 92/78/93/94, storage 90/76/90/91, engine 85/75/90/88, hooks
-89/76/84/89), so no ratchet was part of this child.
+The arms still dark in these two rows are the jsdom `TouchList` handlers in `usePedigreeScreenBindings`
+(already in `docs/agent/COVERAGE_DARK_LINES.md`) and reachable backlog: the importer's off-thread archive
+parse, the pedigree zoom/pan frames that need a rendered viewport, and the deeper genetics preview rows.
 
-No existing assertion was weakened, skipped or deleted, and no threshold, exclude or include list moved.
-The 3,346 dark statements still left, plus the boot-locked `src/App.tsx`, `src/main.tsx` and `src/sw.ts`,
-are ordinary backlog; the arms no honest caller can take are recorded in `docs/agent/COVERAGE_DARK_LINES.md`
-under the second repo-wide sweep child. The `src/app` and `src/hooks` rows closed nothing in their own
-pair because the suites that own those files were not extended past their first pass.
 
 ## The first repo-wide sweep child, closed 2026-12-11
 
