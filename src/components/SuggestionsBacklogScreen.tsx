@@ -63,7 +63,7 @@ function readBundledBacklogMarkdown(): string {
 }
 
 interface SuggestionsBacklogScreenProps {
-  onBackToDevelopment: () => void;
+  onBackToAdmin: () => void;
 }
 
 interface IdeaCaptureComposerProps {
@@ -348,7 +348,7 @@ const BacklogSectionsView = memo(function BacklogSectionsView({
   );
 });
 
-export function SuggestionsBacklogScreen({ onBackToDevelopment }: SuggestionsBacklogScreenProps) {
+export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogScreenProps) {
   const ideasBacklog = useIdeasBacklogPort();
   const searchId = useId();
   const exportLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
@@ -522,7 +522,7 @@ export function SuggestionsBacklogScreen({ onBackToDevelopment }: SuggestionsBac
               className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-[var(--workspace-muted)]"
             >
               <FolderTree className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-              <span>Development</span>
+              <span>Admin</span>
               <span aria-hidden="true">/</span>
               <span className="text-[var(--workspace-ink)] font-semibold">Suggestion Backlog</span>
               <span aria-hidden="true">·</span>
@@ -541,11 +541,11 @@ export function SuggestionsBacklogScreen({ onBackToDevelopment }: SuggestionsBac
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto max-w-full">
             <button
               type="button"
-              onClick={onBackToDevelopment}
+              onClick={onBackToAdmin}
               className="min-h-[44px] sm:min-h-[38px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
             >
               <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Back to Development</span>
+              <span>Back to Admin</span>
             </button>
 
             <button

@@ -69,7 +69,7 @@ const buildPort = (over: Partial<IdeasBacklogPort> = {}): IdeasBacklogPort => ({
 const renderScreen = (port: IdeasBacklogPort) =>
   render(
     <IdeasBacklogPortProvider value={port}>
-      <SuggestionsBacklogScreen onBackToDevelopment={() => {}} />
+      <SuggestionsBacklogScreen onBackToAdmin={() => {}} />
     </IdeasBacklogPortProvider>
   );
 
@@ -124,7 +124,7 @@ describe('SuggestionsBacklogScreen bundled backlog', () => {
     const { SuggestionsBacklogScreen: Fresh } = await import('../SuggestionsBacklogScreen');
     render(
       <IdeasBacklogPortProvider value={buildPort({ load: vi.fn(async () => []) })}>
-        <Fresh onBackToDevelopment={() => {}} />
+        <Fresh onBackToAdmin={() => {}} />
       </IdeasBacklogPortProvider>
     );
 
@@ -308,16 +308,20 @@ describe('SuggestionsBacklogScreen pending-idea actions', () => {
     expect(screen.getByText(/No pending ideas captured yet/)).toBeTruthy();
   });
 
-  it('returns to the development hub from the header', async () => {
+  it('returns to the admin room from the header', async () => {
     const onBack = vi.fn();
     render(
       <IdeasBacklogPortProvider value={buildPort()}>
-        <SuggestionsBacklogScreen onBackToDevelopment={onBack} />
+        <SuggestionsBacklogScreen onBackToAdmin={onBack} />
       </IdeasBacklogPortProvider>
     );
     await screen.findByText(IDEA.text);
 
-    fireEvent.click(screen.getByRole('button', { name: /Back to Development/ }));
+    // Owned by Admin since IMP-296: the crumb and the back control both name Admin.
+    expect(within(screen.getByRole('banner')).getByText('Admin')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Back to Development/i })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /Back to Admin/ }));
     expect(onBack).toHaveBeenCalledTimes(1);
     expect(within(screen.getByRole('banner')).getAllByText(/Suggestion Backlog/).length).toBeGreaterThan(
       0

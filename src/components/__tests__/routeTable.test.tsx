@@ -122,7 +122,7 @@ describe('the route renders', () => {
     workspace.unmount();
   });
 
-  it('mounts the suggestions backlog with the real session', async () => {
+  it('mounts the suggestions backlog with the real session and returns to Admin', async () => {
     const workspace = await mountWorkspace();
     const { container } = renderRoute('suggestions', workspace.context);
 
@@ -131,6 +131,22 @@ describe('the route renders', () => {
     ).toBeTruthy();
     const owner = container.querySelector('[data-module-owner]');
     expect(owner?.getAttribute('data-module-owner')).toBe('suggestions');
+
+    fireEvent.click(screen.getByRole('button', { name: /Back to Admin/ }));
+    expect(workspace.context.navigate).toHaveBeenCalledWith('admin');
+    workspace.unmount();
+  });
+
+  it('mounts the prompts directory and returns to Admin', async () => {
+    const workspace = await mountWorkspace();
+    renderRoute('prompts', workspace.context);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Repository Prompts Directory' }, lazyRouteWait)
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Back to Admin/ }));
+    expect(workspace.context.navigate).toHaveBeenCalledWith('admin');
     workspace.unmount();
   });
 
