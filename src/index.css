@@ -1,4 +1,20 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+/*
+ * Tailwind v4 auto-detection starts at the project root and scans every plain-text file it is not
+ * told to skip, so plans, docs, prompts and the gate scripts all feed it candidates. Those files
+ * talk about utilities in prose (a doc comment quoting a bracketed size, a script naming a command),
+ * and each mention compiles into a rule nothing renders. `source(none)` turns detection off; the
+ * `@source` below is the allowlist of directories that actually hold class names: the stylesheet
+ * lives in `src/`, so the path covers components, app, features, domain, engine and hooks. A utility
+ * missing from the bundle means this path is wrong — widen it here, never add a safelist.
+ */
+@source "./**/*.{ts,tsx}";
+/*
+ * Tests render no UI: several assert on the stdout of a gate and quote a bracketed summary such as a
+ * `verify:` line, which is a candidate but never a class. Nothing under `__tests__` can add a rule a
+ * screen needs, so it is the one path this allowlist leaves out.
+ */
+@source not "./**/__tests__/**";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {

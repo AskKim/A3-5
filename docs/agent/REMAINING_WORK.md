@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **21 open plan files, 74 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 21 plan files in the folder, with an 8h claim window.
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **20 open plan files, 72 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 20 plan files in the folder, with an 8h claim window.
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -77,7 +77,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 2. Open plans
 
-**21 plan files are open: 15 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 20 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**20 plan files are open: 14 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 19 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
@@ -95,7 +95,6 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-route-head-sync-and-deploy-audit` | 2 | Make canonical and Open Graph/Twitter tags follow client navigation instead of keeping the last prerendered page, and prove that dev-only… | free |
 | `workorder-route-name-unify` | 3 | Give two screens one name each. | free |
 | `workorder-shell-brand-and-nav` | 3 | Make the shell agree with the app it frames. | free |
-| `workorder-tailwind-source-scope` | 2 | Stop Tailwind v4 auto-detection from scanning docs, plans, prompts and gate scripts, so bracketed tokens such as `min-w-[<n>px]`,… | free |
 | `handoff-opfs-sahpool-hardening` | 6 | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |
 | `handoff-v4-boot-lock-shims-and-cutover` | 4 (2 `[OWNER]`) | Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims… | free, 2 `[OWNER]` row(s) |
