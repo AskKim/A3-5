@@ -179,10 +179,11 @@ function defaultRunChecks(cwd: string): { ok: boolean; detail: string } {
 }
 
 /**
- * Publishing the dev GitHub Pages site is one dispatch of the manual-only `deploy-pages.yml` on the
- * `main` tip that just landed. The workflow file appears only when a queue branch carries the same
- * file, so the dev repo publishes and the live repo needs no edit here. Before that, or without a
- * token, nothing is sent.
+ * Publishing the dev GitHub Pages site is one "run workflow" request (a dispatch) for the otherwise
+ * manual-only `deploy-pages.yml`, on the `main` tip that just landed. This is the only automatic
+ * publish path: `land-queue.yml` has no publish job. The request only reaches a repo whose
+ * `deploy-pages.yml` carries `workflow_call`, so the live repo keeps its manual press. Before that,
+ * or without a token, nothing is sent.
  */
 async function defaultPublishPages(update: PagesPublishUpdate): Promise<void> {
   const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? '';

@@ -472,6 +472,47 @@ export function resolveCrossbreedSettings(
 }
 
 /**
+ * How strictly one ear number must be unique inside a species.
+ * `Sex` is the default: the same number may belong to a buck and a doe, never to two of one sex.
+ */
+export type EarNumberUniquenessLevel = 'Species' | 'Breed' | 'Variety' | 'Sex' | 'Always Allowed';
+
+/** The level a profile falls back to when it has no setting of its own. */
+export const DEFAULT_EAR_NUMBER_UNIQUENESS: EarNumberUniquenessLevel = 'Sex';
+
+/** Every level, in the order the settings screen offers them. */
+export const EAR_NUMBER_UNIQUENESS_LEVELS: readonly EarNumberUniquenessLevel[] = [
+  'Species',
+  'Breed',
+  'Variety',
+  'Sex',
+  'Always Allowed',
+];
+
+/** One line the species settings screen shows under each level. */
+export const EAR_NUMBER_UNIQUENESS_EXAMPLES: Record<EarNumberUniquenessLevel, string> = {
+  Species: 'Unique in the whole species, whatever the breed, variety or sex.',
+  Breed: 'May repeat in another breed of the same species.',
+  Variety: 'May repeat in another variety of the same breed.',
+  Sex: 'May repeat when the sex differs; two of one sex may not share it.',
+  'Always Allowed': 'A repeated ear number never opens a dialog.',
+};
+
+/**
+ * Reads a stored level, falling back to `Sex`. This is also the migration: an older profile row has
+ * no value, so it loads as the default instead of being rewritten on open.
+ */
+export function normalizeEarNumberUniqueness(raw: unknown): EarNumberUniquenessLevel {
+  if (typeof raw === 'string') {
+    const clean = raw.trim();
+    if ((EAR_NUMBER_UNIQUENESS_LEVELS as readonly string[]).includes(clean)) {
+      return clean as EarNumberUniquenessLevel;
+    }
+  }
+  return DEFAULT_EAR_NUMBER_UNIQUENESS;
+}
+
+/**
  * Livestock species biological schedule, sex/offspring terminology, and Master Task List templates.
  */
 export interface SpeciesProfile {
@@ -495,6 +536,8 @@ export interface SpeciesProfile {
   breedOverrides?: BreedScheduleOverride[];
   targetWeightCurve?: TargetWeightPoint[];
   crossbreed?: SpeciesCrossbreedSettings;
+  /** Optional so older profiles load; absent means `Sex`. */
+  earNumberUniqueness?: EarNumberUniquenessLevel;
   _rev?: number;
   createdAt: string;
   updatedAt: string;

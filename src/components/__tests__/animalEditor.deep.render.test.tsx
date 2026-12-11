@@ -256,7 +256,7 @@ describe('AnimalEditorModal guards', () => {
     expect(spies.onSave).not.toHaveBeenCalled();
   });
 
-  it('requires an override to reuse another same-sex tattoo', async () => {
+  it('opens the collision dialog for a reused same-sex ear number and saves on Add anyway', async () => {
     const spies = renderEditor();
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Atlas Two' } });
@@ -265,17 +265,31 @@ describe('AnimalEditorModal guards', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() =>
-      expect(
-        screen.getAllByRole('alert').some((node) => node.textContent?.includes('override'))
-      ).toBe(true)
+      expect(screen.getByRole('button', { name: 'Add anyway' })).toBeTruthy()
     );
     expect(spies.onSave).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Edit ear number' })).toBeTruthy();
 
-    fireEvent.change(screen.getByPlaceholderText('Type override'), {
-      target: { value: 'override' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add anyway' }));
     await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
+    expect(spies.onSave.mock.calls[0][0].needsFixLater).toBe(true);
+  });
+
+  it('returns to the ear number field instead of saving when Edit is chosen', async () => {
+    const spies = renderEditor();
+
+    fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Atlas Two' } });
+    fireEvent.change(screen.getByLabelText('Ear Tattoo / Tag ID'), { target: { value: 'ATLAS' } });
+    fireEvent.click(screen.getByRole('button', { name: speciesProfile.maleLabel }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Edit ear number' })).toBeTruthy()
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit ear number' }));
+
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Add anyway' })).toBeNull());
+    expect(spies.onSave).not.toHaveBeenCalled();
   });
 
   it('asks before saving into a full pen and saves on confirmation', async () => {

@@ -24,7 +24,9 @@ import {
   Animal,
   AnimalConflictKind,
   BiologicalSex,
+  EarNumberUniquenessLevel,
   isSameSpecies,
+  normalizeEarNumberUniqueness,
   normalizeIgnoredConflicts,
   nowIsoUtc,
 } from './models';
@@ -45,6 +47,8 @@ export interface AnimalConflictSummary {
   animalId: string;
   species: string;
   duplicateTattooPeers: DuplicateTattooPeer[];
+  /** The grouping this summary used, so the dialog and the species screen can name it. */
+  duplicateTattooLevel: EarNumberUniquenessLevel;
   sireSexMismatch: ParentSexMismatchDetail | null;
   damSexMismatch: ParentSexMismatchDetail | null;
   conflictKinds: AnimalConflictKind[];
@@ -82,6 +86,101 @@ export interface ImportConflictFlagResult {
 
 function normalizeTattooKey(raw: string | undefined | null): string {
   return (raw || '').trim().toLowerCase();
+}
+
+/** One ear-number collision question, answered at the level the species chose. */
+export interface EarNumberCollisionQuery {
+  tattoo: string;
+  sex: BiologicalSex;
+  species: string;
+  breed?: string;
+  variety?: string;
+  /** Absent means the species default, `Sex`. */
+  level?: EarNumberUniquenessLevel;
+  animals: Animal[];
+  excludeAnimalIds?: string[];
+}
+
+/**
+ * Finds existing animals that share this ear number inside the species' uniqueness level.
+ * `Species` compares the whole species, `Breed` and `Variety` widen the group each step, `Sex`
+ * allows one number per sex, and `Always Allowed` never reports a collision.
+ */
+export function findEarNumberCollisions(query: EarNumberCollisionQuery): Animal[] {
+  const level = normalizeEarNumberUniqueness(query.level);
+  if (level === 'Always Allowed') return [];
+  const tatKey = normalizeTattooKey(query.tattoo);
+  if (!tatKey) return [];
+  const excluded = new Set(query.excludeAnimalIds || []);
+  const breedKey = normalizeTattooKey(query.breed);
+  const varietyKey = normalizeTattooKey(query.variety);
+  return query.animals.filter((a) => {
+    if (excluded.has(a.id)) return false;
+    if (!isSameSpecies(a.species, query.species)) return false;
+    if (normalizeTattooKey(a.tattoo) !== tatKey) return false;
+    switch (level) {
+      case 'Species':
+        return true;
+      case 'Breed':
+        return normalizeTattooKey(a.breed) === breedKey;
+      case 'Variety':
+        return normalizeTattooKey(a.variety) === varietyKey;
+      case 'Sex':
+        return a.sex === query.sex;
+    }
+  });
+}
+
+/** One shared ear number, grouped at the species' chosen level. */
+export interface EarNumberClashGroup {
+  tattoo: string;
+  animalIds: string[];
+}
+
+/**
+ * Lists the ear numbers that more than one animal already shares at this level, so the species
+ * settings screen can show the current clashes under the choice.
+ */
+export function listEarNumberClashGroups(
+  animals: Animal[],
+  level?: EarNumberUniquenessLevel
+): EarNumberClashGroup[] {
+  const resolved = normalizeEarNumberUniqueness(level);
+  if (resolved === 'Always Allowed') return [];
+  const groups = new Map<string, Animal[]>();
+  for (const animal of animals) {
+    const key = `${(animal.species || '').trim().toLowerCase()}|${earNumberGroupKey(animal, resolved)}`;
+    if (!key.endsWith('|')) {
+      const list = groups.get(key) || [];
+      list.push(animal);
+      groups.set(key, list);
+    }
+  }
+  const out: EarNumberClashGroup[] = [];
+  for (const list of groups.values()) {
+    if (list.length > 1) {
+      out.push({ tattoo: list[0].tattoo.trim(), animalIds: list.map((a) => a.id) });
+    }
+  }
+  return out;
+}
+
+/** The map key a level groups one animal by; empty means "never a collision". */
+function earNumberGroupKey(animal: Animal, level: EarNumberUniquenessLevel): string {
+  const tatKey = normalizeTattooKey(animal.tattoo);
+  if (!tatKey) return '';
+  switch (level) {
+    case 'Species':
+      return tatKey;
+    case 'Breed':
+      return `${tatKey}|b:${normalizeTattooKey(animal.breed)}`;
+    case 'Variety':
+      return `${tatKey}|v:${normalizeTattooKey(animal.variety)}`;
+    case 'Sex':
+      return `${tatKey}|s:${animal.sex}`;
+    case 'Always Allowed':
+      return '';
+  }
 }
 
 export function isOverrideConfirmationValid(raw: string | undefined | null): boolean {
@@ -202,7 +301,8 @@ export function findOffspringRequiringParentSex(
  * Computes live per-animal conflict summaries across all animals (strictly species-isolated).
  */
 export function analyzeWorkspaceAnimalConflicts(
-  animals: Animal[]
+  animals: Animal[],
+  options?: { levelForSpecies?: (species: string) => EarNumberUniquenessLevel }
 ): Map<string, AnimalConflictSummary> {
   const result = new Map<string, AnimalConflictSummary>();
 
@@ -217,21 +317,26 @@ export function analyzeWorkspaceAnimalConflicts(
   for (const speciesGroup of bySpecies.values()) {
     const byId = new Map<string, Animal>();
     const byTattoo = new Map<string, Animal[]>();
+    const speciesName = speciesGroup[0]?.species ?? '';
+    // Without a resolver the grouping stays species-wide, which is what imports have always used.
+    const level: EarNumberUniquenessLevel = options?.levelForSpecies
+      ? normalizeEarNumberUniqueness(options.levelForSpecies(speciesName))
+      : 'Species';
 
     for (const a of speciesGroup) {
       byId.set(a.id, a);
-      const tatKey = normalizeTattooKey(a.tattoo);
-      if (tatKey) {
-        const list = byTattoo.get(tatKey) || [];
+      const groupKey = earNumberGroupKey(a, level);
+      if (groupKey) {
+        const list = byTattoo.get(groupKey) || [];
         list.push(a);
-        byTattoo.set(tatKey, list);
+        byTattoo.set(groupKey, list);
       }
     }
 
     for (const a of speciesGroup) {
-      const tatKey = normalizeTattooKey(a.tattoo);
-      const duplicateTattooPeers: DuplicateTattooPeer[] = tatKey
-        ? (byTattoo.get(tatKey) || [])
+      const groupKey = earNumberGroupKey(a, level);
+      const duplicateTattooPeers: DuplicateTattooPeer[] = groupKey
+        ? (byTattoo.get(groupKey) || [])
             .filter((peer) => peer.id !== a.id)
             .map((peer) => ({
               peer,
@@ -301,6 +406,7 @@ export function analyzeWorkspaceAnimalConflicts(
         animalId: a.id,
         species: a.species,
         duplicateTattooPeers,
+        duplicateTattooLevel: level,
         sireSexMismatch,
         damSexMismatch,
         conflictKinds,

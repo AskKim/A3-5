@@ -75,13 +75,13 @@ Treat every live surface as shared production, in any repo, branch or dev copy:
   delete or retarget `configure-pages`, `upload-pages-artifact` or `deploy-pages`, even in a dev copy
   where the workflow's guard skips cleanly.
 - **The dev repo publishes itself; the live repo does not (owner decision, 2026-12-11).** A landing
-  on `main` publishes the dev site: `land-queue.yml`'s `publish` job calls
-  `.github/workflows/reusable-pages-deploy.yml` (a `workflow_call` copy of the deploy steps) when the Merge
-  Train landed at least one branch, and `scripts/merge-train.ts` also dispatches `deploy-pages.yml`
-  on the new `main` tip for any repo that already carries the `workflow_call` trigger. Both run from
-  `main`. The live repo keeps the manual press: nothing there starts the publish without an owner.
-  `verify:pages-publication` allows exactly one such call, gates it on the landing count, and keeps
-  the dev copy's step list equal to `deploy-pages.yml`.
+  on `main` publishes the dev site through exactly one path: after a landing, `scripts/merge-train.ts`
+  sends one "run workflow" request (a dispatch) for `deploy-pages.yml` on the new `main` tip. That
+  request only starts the workflow where its file carries the `workflow_call` trigger. `land-queue.yml`
+  has no publish job of its own, and `reusable-pages-deploy.yml` (a called copy of the deploy steps)
+  was removed on 2026-12-11 because it published the site a second time per landing. The live repo
+  keeps the manual press: nothing there starts the publish without an owner. `verify:pages-publication`
+  fails on a second publish path, on a missing dispatch, and on a `push` trigger.
 - **An explicit request is required.** Change any of the above only when the current request names it
   ("update release", "change the Pages source", "edit deploy-pages.yml"). Working in a dev copy is
   never permission to clean up the live path, and a failing live-side check is reported, not fixed

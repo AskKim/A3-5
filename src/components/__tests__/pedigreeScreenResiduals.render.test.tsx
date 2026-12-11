@@ -90,6 +90,7 @@ const activeConflict: AnimalConflictSummary = {
   animalId: kid.id,
   species: speciesProfile.name,
   duplicateTattooPeers: [],
+  duplicateTattooLevel: 'Species',
   sireSexMismatch: null,
   damSexMismatch: null,
   conflictKinds: ['duplicate_tattoo'],

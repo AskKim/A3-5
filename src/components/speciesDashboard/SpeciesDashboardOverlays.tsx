@@ -460,6 +460,7 @@ export function SpeciesDashboardSettingsSection({
           initialProfile={speciesProfile}
           existingNames={existingSpeciesNames}
           recordCount={totalRecordCount}
+          speciesAnimals={animals}
           onSave={store.saveSpeciesProfile}
           onDelete={store.deleteSpeciesProfile}
           onDownloadTimestampedBackup={(name) =>

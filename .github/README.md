@@ -12,14 +12,13 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 | --- | --- |
 | `workflows/ci.yml` | Full test suite + coverage floor, all `scripts/gates.json` gates, builds, mobile reflow, `schema-guard`. |
 | `workflows/ci-reusable.yml` | Modular PR/dispatch trial calling `reusable-*` (paths filter, actionlint, repo guard, build, PWA audit, APK, round-trip, license, smoke). |
-| `workflows/land-queue.yml` | Single-writer Merge Train (`queue-* -> main` via `scripts/merge-train.ts`); skips polls cleanly when unconfigured or idle. After a landing its `publish` job calls `.github/workflows/reusable-pages-deploy.yml` to publish the dev Pages site. |
+| `workflows/land-queue.yml` | Single-writer Merge Train (`queue-* -> main` via `scripts/merge-train.ts`); skips polls cleanly when unconfigured or idle. After a landing its script asks `deploy-pages.yml` to run once, which publishes the dev Pages site. |
 | `workflows/cleanup-failed-branches.yml` | Weekly Monday 09:00 UTC report-only audit plus manual cleanup of `failed-*` Merge Train branches; the schedule always forces `dry_run: true`. |
 | `workflows/codeql.yml` | Advanced CodeQL for `actions`, `javascript-typescript` and `java-kotlin`; the wrapper is really built with the PWA staged first, so `:app:verifyWebAssets` passes. |
 | `workflows/guardrails.yml` | Fast YAML + `actionlint` + protected folder (`import/`, `export/`, `upload/`, `old/`) + React entrypoint checks. |
 | `workflows/preflight.yml` | Zero-install PreFlight manifest & context validation. |
 | `workflows/build-android-apk.yml` | Runs `npm test` + `npm run verify:gates`, builds root PWA, packages debug/release Android APKs. |
-| `workflows/deploy-pages.yml` | **LIVE / OFF-LIMITS:** Manual-only (`workflow_dispatch`) Bun-only GitHub Pages publisher, plus `workflow_call` for the dev publish step. |
-| `workflows/reusable-pages-deploy.yml` | Dev copy of the Pages deploy (`workflow_call`), the same steps as `deploy-pages.yml`, called by the Merge Train after a landing; `verify:pages-publication` keeps the two step lists equal. |
+| `workflows/deploy-pages.yml` | **LIVE / OFF-LIMITS:** Manual-only (`workflow_dispatch`) Bun-only GitHub Pages publisher, plus `workflow_call` for the one dev publish step. |
 | `workflows/release.yml` | **LIVE / OFF-LIMITS:** Manual/tag dual PWA + Android release bundler with PreFlight wart gate. |
 | `workflows/promote-to-pedigree.yml` | Manual cross-repo `main` promotion (`dry_run: true` + `create_backups: true` defaults; uses `PEDIGREE_PROMOTE_TOKEN` or `DEV_REPO_PUSH_TOKEN`, optional `PROMOTE_TARGET_REPO`). |
 | `workflows/push-to-dev-repo.yml` | Reusable (`workflow_call` + `workflow_dispatch`) dev-repo launcher: resolves or auto-creates a dev repo and pushes `main` to it (`dry_run: true` default). |

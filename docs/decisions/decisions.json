@@ -122,19 +122,15 @@
     {
       "id": "2026-12-04-manual-bun-only-pages-deploy-on-release",
       "decidedOn": "2026-12-04",
-      "decision": "The live Pages site is published by hand from the release branch by deploy-pages.yml, which runs on Bun only and keeps its workflow_dispatch trigger; the dev repo instead publishes after each merge onto main.",
-      "why": "An automatic trigger could publish half-finished main work to the live site, which is kept behind on purpose, and a switch to npm/Node broke Pages builds before; the dev site wants every landing published.",
+      "decision": "The live Pages site is published by hand from the release branch by deploy-pages.yml, which runs on Bun only and keeps its workflow_dispatch trigger; the dev repo instead publishes once after each merge onto main, through one dispatch of deploy-pages.yml from scripts/merge-train.ts and no second publish path.",
+      "why": "An automatic trigger could publish half-finished main work to the live site, which is kept behind on purpose, and a switch to npm/Node broke Pages builds before; the dev site wants every landing published, and a called copy of the deploy steps published it a second time per landing.",
       "level": "gated",
       "status": "active",
       "where": ".github/workflows/deploy-pages.yml",
       "gate": "verify:pages-publication",
       "invariants": [
         {
-          "filePath": ".github/workflows/land-queue.yml",
-          "requiredSubstrings": ["uses: ./.github/workflows/reusable-pages-deploy.yml", "needs.drain-queue.outputs.landed != '0'"]
-        },
-        {
-          "filePath": ".github/workflows/reusable-pages-deploy.yml",
+          "filePath": ".github/workflows/deploy-pages.yml",
           "requiredSubstrings": ["oven-sh/setup-bun@v2", "workflow_call"]
         }
       ]
@@ -1109,6 +1105,15 @@
       "level": "rule",
       "status": "active",
       "where": "src/domain/crossbreedFractions.ts"
+    },
+    {
+      "id": "2026-12-11-ear-number-uniqueness-by-sex",
+      "decidedOn": "2026-12-11",
+      "decision": "Each species stores an ear-number uniqueness level (Species, Breed, Variety, Sex, Always Allowed) that defaults to Sex. A collision is never a refused save: the animal editor opens a dialog with Edit, a link to the species settings and Add anyway, and Add anyway saves the animal with `needsFixLater` set until the number is edited.",
+      "why": "Two animals of one species, breed and variety may legitimately share an ear number when they are different sexes, so a species-wide block was too strict. A dialog with Add anyway keeps a tester working when the record is right and the rule is wrong, and the fix-later marker keeps the exception visible instead of silent.",
+      "level": "soft",
+      "status": "active",
+      "where": "src/domain/animalConflicts.ts"
     }
   ]
 }

@@ -11,15 +11,21 @@
  */
 
 import { Download, Loader2, Plus, Sparkles, Trash2, X } from 'lucide-react';
-import React, { useId, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import {
+  Animal,
   BreedMilestoneOffsetOverride,
   BreedScheduleOverride,
+  DEFAULT_EAR_NUMBER_UNIQUENESS,
+  EAR_NUMBER_UNIQUENESS_EXAMPLES,
+  EAR_NUMBER_UNIQUENESS_LEVELS,
+  EarNumberUniquenessLevel,
   generateUuid,
   isSameSpecies,
   MilestoneRelativeTo,
   normalizeBreedScheduleOverrides,
   normalizeCrossbreedSettings,
+  normalizeEarNumberUniqueness,
   nowIsoUtc,
   PREDEFINED_SPECIES_PRESETS,
   SpeciesMilestoneTemplate,
@@ -32,6 +38,7 @@ import {
   WeightUnit,
 } from '../domain/models';
 import { describeMilestoneOffset } from '../domain/taskMaster';
+import { listEarNumberClashGroups } from '../domain/animalConflicts';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
@@ -53,6 +60,8 @@ interface SpeciesEditorModalProps {
   calendarCodeOwner?: (code: string, speciesName: string) => string | null;
   /** Persists the code for a species name (the same `calendarImport` extra JSON Settings writes). */
   onSaveCalendarCode?: (speciesName: string, code: string) => void;
+  /** This species' animals, so the section can list the ear numbers they already share. */
+  speciesAnimals?: Animal[];
   onClose: () => void;
 }
 
@@ -90,6 +99,7 @@ export function SpeciesEditorModal({
   initialCalendarCode,
   calendarCodeOwner,
   onSaveCalendarCode,
+  speciesAnimals,
   onClose,
 }: SpeciesEditorModalProps) {
   const baseId = useId();
@@ -155,6 +165,16 @@ export function SpeciesEditorModal({
     normalizeBreedScheduleOverrides(initialProfile?.breedOverrides)
   );
   const [calendarCode, setCalendarCode] = useState(initialCalendarCode ?? '');
+  const [earNumberUniqueness, setEarNumberUniqueness] = useState<EarNumberUniquenessLevel>(
+    normalizeEarNumberUniqueness(initialProfile?.earNumberUniqueness)
+  );
+  const earNumberClashes = useMemo(() => {
+    const scope = (name || initialProfile?.name || '').trim();
+    const scoped = scope
+      ? (speciesAnimals ?? []).filter((a) => isSameSpecies(a.species, scope))
+      : [];
+    return listEarNumberClashGroups(scoped, earNumberUniqueness);
+  }, [speciesAnimals, name, initialProfile?.name, earNumberUniqueness]);
 
   // Two or three alphanumerics is the whole code grammar; the uniqueness answer comes from the host,
   // which owns the settings map (and answers null for "free" or "your own code").
@@ -373,6 +393,7 @@ export function SpeciesEditorModal({
         crossbreed: normalizeCrossbreedSettings(crossbreedDraft),
         milestones,
         breedOverrides: normalizeBreedScheduleOverrides(breedOverrides),
+        earNumberUniqueness,
         createdAt: initialProfile?.createdAt || ts,
         updatedAt: ts,
       });
@@ -747,6 +768,79 @@ export function SpeciesEditorModal({
               </p>
             </div>
           </div>
+
+          <fieldset className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
+            <legend className="text-sm font-semibold">Ear number uniqueness</legend>
+            <p className="text-xs text-[var(--workspace-muted)]">
+              How strictly an ear number must be unique in this species.
+            </p>
+            <div className="space-y-1.5">
+              {EAR_NUMBER_UNIQUENESS_LEVELS.map((level) => {
+                const isDefault = level === DEFAULT_EAR_NUMBER_UNIQUENESS;
+                return (
+                  <label
+                    key={level}
+                    htmlFor={`${baseId}-ear-unique-${level.replace(/\s+/g, '-').toLowerCase()}`}
+                    className="flex items-start gap-2.5 min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] cursor-pointer"
+                  >
+                    <input
+                      id={`${baseId}-ear-unique-${level.replace(/\s+/g, '-').toLowerCase()}`}
+                      type="radio"
+                      name={`${baseId}-ear-unique`}
+                      className="mt-0.5"
+                      value={level}
+                      checked={earNumberUniqueness === level}
+                      onChange={() => setEarNumberUniqueness(level)}
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-xs font-semibold text-[var(--workspace-ink)]">
+                        {level}
+                        {isDefault && (
+                          <span className="ml-1 font-normal text-[var(--workspace-muted)]">
+                            (default)
+                          </span>
+                        )}
+                      </span>
+                      <span className="block text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                        {EAR_NUMBER_UNIQUENESS_EXAMPLES[level]}
+                      </span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+            {speciesAnimals && speciesAnimals.length > 0 && (
+              <div className="space-y-1.5">
+                <div className="text-xs font-medium text-[var(--workspace-muted)]">
+                  Current clashes at this level
+                </div>
+                {earNumberClashes.length === 0 ? (
+                  <p className="text-[11px] text-[var(--workspace-muted)]">
+                    No current clashes at this level.
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl">
+                    {earNumberClashes.map((clash) => (
+                      <li
+                        key={clash.tattoo}
+                        className="px-3.5 py-2.5 text-xs flex flex-wrap items-baseline gap-x-2 gap-y-0.5"
+                      >
+                        <span className="font-mono font-semibold">{clash.tattoo}</span>
+                        <span className="text-[var(--workspace-muted)]">
+                          {clash.animalIds
+                            .map((id) => {
+                              const match = speciesAnimals.find((a) => a.id === id);
+                              return match && match.name.trim() ? match.name.trim() : id;
+                            })
+                            .join(', ')}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </fieldset>
 
           <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">

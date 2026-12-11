@@ -46,6 +46,7 @@ import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import type { LedgerEntry, YouthProjectBook } from '../../domain/models/ledgerAndModules';
+import { projectToDraft } from '../economics/ledgerDrafts';
 import type { AnimalPhoto } from '../../domain/models/herdRecords';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type { CapturedIdeaEntry } from '../../domain/suggestionsBacklog';
@@ -689,6 +690,38 @@ describe('EconomicsLedgerScreen residuals', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: /Save/i }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     setSandboxModuleOverride('youth-4h-books', null);
+  });
+
+  it('opens a legacy 4-H book with blank reflection fields instead of throwing', () => {
+    // A row written before goalsAndReflection / showAndCommunityNotes / notes existed carries no
+    // value for them, and the form's submit path trims every draft string.
+    const legacy = JSON.parse(
+      JSON.stringify({
+        id: 'legacy-book',
+        species: species.name,
+        organization: '4-H',
+        projectTitle: 'Older Meat Pen',
+        memberName: 'Ada',
+        clubOrChapter: '',
+        leaderOrAdvisor: '',
+        projectYear: '2024',
+        startDateIso: '2024-01-01',
+        endDateIso: '',
+        status: 'Completed',
+        linkedAnimalIds: [],
+        linkedBreedingIds: [],
+        startingInventoryValueCents: 0,
+        endingInventoryValueCents: 0,
+        feedLogs: [],
+        createdAt: '2024-01-01T00:00:00.000Z',
+        updatedAt: '2024-01-01T00:00:00.000Z',
+      })
+    ) as YouthProjectBook;
+
+    const draft = projectToDraft(legacy);
+    expect(draft.goalsAndReflection).toBe('');
+    expect(draft.showAndCommunityNotes).toBe('');
+    expect(draft.notes).toBe('');
   });
 });
 

@@ -14,7 +14,7 @@ import type { Database } from 'sql.js';
 import { assertSchemaNotFromFuture } from '../domain/models';
 import { PEDIGREE_SQLITE_SCHEMA } from './sqliteSchema';
 
-export const SQLITE_SCHEMA_VERSION = 11;
+export const SQLITE_SCHEMA_VERSION = 12;
 
 /** Tables the migration-failure rescue streams out, in this order, when no snapshot can be read. */
 const SALVAGE_TABLE_NAMES = ['animals', 'species_profiles'] as const;
@@ -92,6 +92,8 @@ const ALTER_STATEMENTS: readonly string[] = [
     "ALTER TABLE cages ADD COLUMN last_maintenance_date_iso TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE shows ADD COLUMN results_json TEXT NOT NULL DEFAULT '[]';",
     "ALTER TABLE workspace_tasks ADD COLUMN start_date_iso TEXT NOT NULL DEFAULT '';",
+    "ALTER TABLE species_profiles ADD COLUMN ear_number_uniqueness TEXT NOT NULL DEFAULT 'Sex';",
+    'ALTER TABLE animals ADD COLUMN needs_fix_later INTEGER NOT NULL DEFAULT 0;',
 ];
 
 export interface SqliteSchemaAlterColumn {

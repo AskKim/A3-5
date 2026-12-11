@@ -38,6 +38,7 @@ import {
   JudgeExpense,
   LedgerEntry,
   MileageLog,
+  normalizeEarNumberUniqueness,
   normalizeAnimalStatus,
   normalizeBreedScheduleOverrides,
   normalizeCrossbreedSettings,
@@ -417,6 +418,7 @@ export function mapSpeciesProfileRow(
         `species_profiles(${String(r.name)}).crossbreed_json`
       )
     ),
+    earNumberUniqueness: normalizeEarNumberUniqueness(r.ear_number_uniqueness),
     createdAt: String(r.created_at),
     updatedAt: String(r.updated_at),
   };
@@ -480,6 +482,7 @@ export function mapSqliteAnimalRow(
         `animals(${animalLabel}).ignored_conflicts_json`
       )
     ),
+    needsFixLater: Number(r.needs_fix_later) === 1 ? true : undefined,
     birthDateIso: String(r.birth_date_iso),
     weightGrams: sanitizeNonNeg(r.weight_grams, 0),
     genotype: toSafeArray(

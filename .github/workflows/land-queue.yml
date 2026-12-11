@@ -8,13 +8,10 @@
 #   gate skips scheduled polls cleanly when App secrets are unset or no `queue-*` branches exist.
 #   Required secrets: `MERGE_TRAIN_APP_ID`, `MERGE_TRAIN_APP_PRIVATE_KEY`.
 #
-#   Dev publish: after the train drains, the `publish` job calls
-#   `.github/workflows/reusable-pages-deploy.yml` (a `workflow_call` copy of the Pages deploy steps)
-#   when at least one branch landed. GitHub reads `uses: ./…` as a path under `.github/workflows/`.
-#   The `if:` is wrapped in `${{ }}`, because a bare value starting with `!` (as `!=` does) cannot be
-#   parsed. `merge-train.ts` also dispatches `deploy-pages.yml` on the new `main` tip, which only
-#   acts once `deploy-pages.yml` carries `workflow_call` in this repo; one `pages` group makes the
-#   two wait for each other.
+#   Dev publish: `merge-train.ts` sends a "run workflow" request to `deploy-pages.yml` on the new
+#   `main` tip right after a landing, so this file has no publish job of its own. One request per
+#   landing is the only automatic publish. It needs the "Actions" permission (write) on the Merge Train
+#   GitHub App: with `contents` only, GitHub answers that request with HTTP 403.
 
 name: Merge Train (queue-* -> main)
 
@@ -43,22 +40,9 @@ permissions:
   contents: read
 
 jobs:
-  publish:
-    name: Publish the dev Pages site
-    needs: drain-queue
-    if: needs.drain-queue.outputs.landed != '0' && needs.drain-queue.result == 'success'
-    uses: ./.github/workflows/reusable-pages-deploy.yml
-    # Every permission a called job asks for has to be granted here; the callee can only narrow it.
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-
   drain-queue:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    outputs:
-      landed: ${{ steps.drain.outputs.landed }}
     steps:
       - name: Check secrets & pending queue branches
         id: gate
@@ -131,9 +115,4 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           MERGE_TRAIN: "1"
-        run: |
-          set -o pipefail
-          npx tsx "$MERGE_TRAIN_SCRIPT" | tee "${RUNNER_TEMP}/drain.log"
-          LANDED=$(grep -c '^\[merge-train\] LANDED ' "${RUNNER_TEMP}/drain.log" || true)
-          echo "landed=${LANDED:-0}" >> "$GITHUB_OUTPUT"
-          echo "Merge Train landed ${LANDED:-0} branch(es)."
+        run: npx tsx "$MERGE_TRAIN_SCRIPT"
