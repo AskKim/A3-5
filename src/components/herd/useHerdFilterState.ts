@@ -15,8 +15,12 @@
 import { useMemo, useReducer } from 'react';
 import { HerdCarrierFilterMode } from '../../domain/carrierGenetics';
 
-/** Which records the herd list is scoped to; the category tabs filter inside it. */
-export type HerdStatusFilter = 'Active' | 'Archived';
+/**
+ * Which records the herd list is scoped to; the category tabs filter inside it.
+ * `Active` is the working herd, `Cull` is the animals waiting to be sold or finished, and
+ * `Archived` keeps retired, sold, deceased and pedigree-only records.
+ */
+export type HerdStatusFilter = 'Active' | 'Cull' | 'Archived';
 
 /**
  * The category tab: `all` means every type within the chosen status, so a click on the pressed

@@ -23,6 +23,7 @@ import {
   Animal,
   AnimalStatus,
   BiologicalSex,
+  CullKind,
   OWNERSHIP_TYPES,
   SpeciesProfile,
   formatReadableDate,
@@ -767,6 +768,8 @@ export function AnimalEditorCullPanel({
   baseId,
   culled,
   setCulled,
+  cullKind,
+  setCullKind,
   setPendingWithdrawalWarning,
   cullDateIso,
   setCullDateIso,
@@ -776,6 +779,8 @@ export function AnimalEditorCullPanel({
   baseId: string;
   culled: boolean;
   setCulled: (value: boolean) => void;
+  cullKind: CullKind;
+  setCullKind: (value: CullKind) => void;
   setPendingWithdrawalWarning: (value: WithdrawalDispositionWarning | null) => void;
   cullDateIso: string;
   setCullDateIso: (value: string) => void;
@@ -800,13 +805,50 @@ export function AnimalEditorCullPanel({
               />
               <span>
                 <strong className="text-[var(--workspace-ink)]">
-                  Flagged for Cull / Breeding Removal
+                  Cull — remove from breeding
                 </strong>
                 <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                  Marks this animal for the Cull Decision Report with optional date and reason.
+                  The animal leaves the working herd and the breeding pickers. Choose soft (sell) or
+                  hard (terminal), with an optional date and reason.
                 </span>
               </span>
             </label>
+
+            {culled && (
+              <fieldset className="space-y-2">
+                <legend className="text-[11px] font-medium text-[var(--workspace-muted)] mb-1">
+                  Cull kind
+                </legend>
+                {(
+                  [
+                    ['Soft', 'Soft cull — sell or retire from breeding'],
+                    ['Hard', 'Hard cull — terminal, butcher'],
+                  ] as const
+                ).map(([kind, label]) => (
+                  <label
+                    key={kind}
+                    className="flex items-start gap-2.5 cursor-pointer min-h-[32px]"
+                  >
+                    <input
+                      type="radio"
+                      name={`${baseId}-cull-kind`}
+                      value={kind}
+                      checked={cullKind === kind}
+                      onChange={() => setCullKind(kind)}
+                      className="mt-0.5 accent-[var(--workspace-terracotta)]"
+                    />
+                    <span>
+                      <span className="text-[var(--workspace-ink)]">{label}</span>
+                      <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                        {kind === 'Soft'
+                          ? 'Waits in the Cull list until it is sold. Nothing is archived yet.'
+                          : 'Waits in the Cull list until the cull is finished; finishing archives the animal.'}
+                      </span>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+            )}
 
             {culled && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">

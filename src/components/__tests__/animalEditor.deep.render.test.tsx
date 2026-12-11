@@ -149,10 +149,10 @@ describe('AnimalEditorModal status transitions', () => {
     );
   });
 
-  it('flags a cull decision with its date and reason', async () => {
+  it('flags a soft cull decision with its kind, date and reason', async () => {
     const spies = renderEditor({ animal: kit });
 
-    fireEvent.click(screen.getByRole('checkbox', { name: /Flagged for Cull/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Cull — remove from breeding/ }));
     fireEvent.change(screen.getByLabelText('Cull Reason'), {
       target: { value: 'Low Production' },
     });
@@ -160,7 +160,20 @@ describe('AnimalEditorModal status transitions', () => {
 
     await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
     expect(spies.onSave.mock.calls[0][0]).toEqual(
-      expect.objectContaining({ culled: true, cullReason: 'Low Production' })
+      expect.objectContaining({ culled: true, cullKind: 'Soft', cullReason: 'Low Production' })
+    );
+  });
+
+  it('records a hard (terminal) cull when that kind is chosen', async () => {
+    const spies = renderEditor({ animal: kit });
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /Cull — remove from breeding/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Hard cull — terminal, butcher/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
+    expect(spies.onSave.mock.calls[0][0]).toEqual(
+      expect.objectContaining({ culled: true, cullKind: 'Hard' })
     );
   });
 });

@@ -22,10 +22,26 @@ import { getConflictSortPriority } from '../../domain/animalConflicts';
 import { createSpeciesCoiEvaluator } from '../../domain/pedigreeCalculator';
 import {
   doesAnimalNeedAttention,
+  isAnimalActive,
   isAnimalArchived,
   isAnimalAvailableForSale,
+  isAnimalCullPending,
   isSampleTestingId,
 } from '../../domain/models';
+
+/**
+ * The one herd-scope rule: which record belongs in the selected status scope. Every count, the list
+ * and the breed chips use it, so the three scopes partition the herd and Active can never quietly
+ * keep an animal that another scope also shows.
+ */
+export function animalInHerdScope(
+  animal: Pick<Animal, 'archived' | 'status' | 'culled' | 'cullKind'>,
+  scope: HerdStatusFilter
+): boolean {
+  if (scope === 'Archived') return isAnimalArchived(animal);
+  if (scope === 'Cull') return isAnimalCullPending(animal);
+  return isAnimalActive(animal);
+}
 
 /** One breed in a species herd, with how many animals carry it. */
 export interface HerdBreedOption {
@@ -56,8 +72,13 @@ export interface HerdFilterTabCounts {
   femaleCount: number;
   juniorCount: number;
   activeCount: number;
+  cullCount: number;
   forSaleCount: number;
   archivedCount: number;
+  /** The archived kinds, so the Active option can name what it leaves out. */
+  retiredCount: number;
+  soldCount: number;
+  deceasedCount: number;
   needsAttentionCount: number;
   needsFixCount: number;
   withdrawalCount: number;
@@ -72,18 +93,28 @@ export function countHerdFilterTabCounts(
   let female = 0;
   let junior = 0;
   let active = 0;
+  let cull = 0;
   let forSale = 0;
   let archived = 0;
+  let retired = 0;
+  let sold = 0;
+  let deceased = 0;
   let needsAttention = 0;
   let needsFix = 0;
   let withdrawal = 0;
   for (const a of animals) {
-    const isArchived = isAnimalArchived(a);
-    // The two status totals label the dropdown, so they always count the whole herd; every
+    // The three status totals label the dropdown, so they always count the whole herd; every
     // category total counts only the records in the selected status.
-    if (isArchived) archived++;
-    else active++;
-    if ((statusFilter === 'Archived') !== isArchived) continue;
+    if (isAnimalArchived(a)) {
+      archived++;
+      if (a.status === 'Retired') retired++;
+      else if (a.status === 'Sold') sold++;
+      else if (a.status === 'Deceased') deceased++;
+    } else if (isAnimalCullPending(a)) {
+      cull++;
+    }
+    if (isAnimalActive(a)) active++;
+    if (!animalInHerdScope(a, statusFilter)) continue;
     if (a.sex === 'Male') male++;
     else if (a.sex === 'Female') female++;
     if (a.status === 'Junior') junior++;
@@ -97,8 +128,12 @@ export function countHerdFilterTabCounts(
     femaleCount: female,
     juniorCount: junior,
     activeCount: active,
+    cullCount: cull,
     forSaleCount: forSale,
     archivedCount: archived,
+    retiredCount: retired,
+    soldCount: sold,
+    deceasedCount: deceased,
     needsAttentionCount: needsAttention,
     needsFixCount: needsFix,
     withdrawalCount: withdrawal,
@@ -152,7 +187,7 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
   const q = query.trim().toLowerCase();
   const breedKey = breedFilter.trim().toLowerCase();
   const filtered = animals.filter((a) => {
-    if ((statusFilter === 'Archived') !== isAnimalArchived(a)) return false;
+    if (!animalInHerdScope(a, statusFilter)) return false;
     if (breedKey && (a.breed || '').trim().toLowerCase() !== breedKey) return false;
     if (filterKey === 'Male' && a.sex !== 'Male') return false;
     if (filterKey === 'Female' && a.sex !== 'Female') return false;
