@@ -705,7 +705,7 @@ export function SpeciesEditorModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label
                 htmlFor={`${baseId}-breeds`}
@@ -743,7 +743,7 @@ export function SpeciesEditorModal({
               </p>
             </div>
 
-            <div>
+            <div className="sm:col-span-2">
               <label
                 htmlFor={`${baseId}-unit`}
                 className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
@@ -1238,7 +1238,7 @@ export function SpeciesEditorModal({
                       <div key={`${rule.label}-${mIdx}`} className="flex items-center justify-between gap-2">
                         <label
                           htmlFor={`${baseId}-override-ms-${mIdx}`}
-                          className="text-xs text-[var(--workspace-ink)] truncate"
+                          className="min-w-0 text-xs text-[var(--workspace-ink)] leading-snug"
                           title={`${rule.label} (${describeMilestoneOffset(rule.relativeTo, rule.daysOffset, birthEventLabel || 'Birth')})`}
                         >
                           {rule.label}
