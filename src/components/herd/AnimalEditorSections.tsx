@@ -962,16 +962,10 @@ export function AnimalEditorLineageParents({
                       <option key={c.id} value={c.id}>
                         {c.name} {c.tattoo ? `(${c.tattoo})` : ''}
                         {isAnimalArchived(c) ? ' [Archived]' : ''}
-                        {parentCrossbreedWarnings?.has(c.id) ? ' — crossbreed check' : ''}
+                        {parentCrossbreedWarnings?.has(c.id) ? ' ⚠' : ''}
                       </option>
                     ))}
                   </select>
-                )}
-                {sireId && parentCrossbreedWarnings?.has(sireId) && (
-                  <p className="text-[11px] text-[var(--workspace-terracotta)] font-medium mt-1">
-                    Crossbreed check: {parentCrossbreedWarnings.get(sireId)} You can still keep this
-                    choice.
-                  </p>
                 )}
                 {hasMismatchedCurrentSire && currentSireObj && (
                   <p className="text-[11px] text-[var(--workspace-terracotta)] font-medium mt-1">
@@ -1017,16 +1011,10 @@ export function AnimalEditorLineageParents({
                       <option key={c.id} value={c.id}>
                         {c.name} {c.tattoo ? `(${c.tattoo})` : ''}
                         {isAnimalArchived(c) ? ' [Archived]' : ''}
-                        {parentCrossbreedWarnings?.has(c.id) ? ' — crossbreed check' : ''}
+                        {parentCrossbreedWarnings?.has(c.id) ? ' ⚠' : ''}
                       </option>
                     ))}
                   </select>
-                )}
-                {damId && parentCrossbreedWarnings?.has(damId) && (
-                  <p className="text-[11px] text-[var(--workspace-terracotta)] font-medium mt-1">
-                    Crossbreed check: {parentCrossbreedWarnings.get(damId)} You can still keep this
-                    choice.
-                  </p>
                 )}
                 {hasMismatchedCurrentDam && currentDamObj && (
                   <p className="text-[11px] text-[var(--workspace-terracotta)] font-medium mt-1">
@@ -1036,6 +1024,20 @@ export function AnimalEditorLineageParents({
                 )}
               </div>
             </div>
+
+            {/* One note for the chosen pair: the reason can name either parent, so showing it under
+                both pickers read as two problems and cropped the option text. */}
+            {(() => {
+              const chosenWarning =
+                (sireId && parentCrossbreedWarnings?.get(sireId)) ||
+                (damId && parentCrossbreedWarnings?.get(damId)) ||
+                '';
+              return chosenWarning ? (
+                <p className="text-[11px] text-[var(--workspace-terracotta)] font-medium">
+                  Crossbreed check: {chosenWarning} You can still keep this choice.
+                </p>
+              ) : null;
+            })()}
           </div>
   );
 }
