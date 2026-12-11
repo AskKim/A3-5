@@ -35,6 +35,10 @@ design, not drift to repair.
 - **One automatic publish path here.** `.github/workflows/deploy-pages.yml` has no `push` trigger, and
   `verify:pages-publication` fails a second publish path. The one dispatch is sent from the Merge
   Train after a drain, retried, and marked on the landing commit when it is refused.
+- **The dev workflow refuses to run in the live repo.** Its file also sits in the live repo, so its
+  first step runs `scripts/assert-dev-pages-repo.ts` and fails the run before any build when
+  `github.repository` is `AskKim/Pedigree`, or when the repository variable `DEV_PAGES_REPO` does not
+  name the current repo. A repo that cannot prove it is the dev preview fails; it never skips.
 - **The live repository still carries an older automatic publish path.** Its `release` copy of
   `.github/workflows/deploy-pages.yml` runs on `push` to `main` and `release`, so a push there can
   publish without a press. That is **Kim's decision to fix**, it is outside this tree, and **no agent

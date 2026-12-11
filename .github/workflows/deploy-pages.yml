@@ -8,6 +8,13 @@
 #   `workflow_call`; the live copy has only the manual press, which is the one trigger used there.
 #   Bun-only, unchanged.
 #
+#   DEV-REPO GUARD (2026-12-11): the first step of `guard` runs
+#   `bun scripts/assert-dev-pages-repo.ts`, which fails the run before any build when
+#   `github.repository` is `AskKim/Pedigree`, and also when the repository variable
+#   `DEV_PAGES_REPO` is unset or does not name this repo. Set `DEV_PAGES_REPO` to `owner/repo` in
+#   Settings -> Secrets and variables -> Actions -> Variables of the dev repo, and nowhere else.
+#   `verify:pages-publication` fails when the step or the marker check is removed.
+#
 #   WHY THE DEV SITE USED TO STAY STALE (checked 2026-12-11 in this repo's run history):
 #     - Nothing here runs on a push. The only automatic start was the one dispatch request from
 #       `scripts/merge-train.ts`, and that request needs the Merge Train App's `actions: read and
@@ -53,6 +60,17 @@ jobs:
     outputs:
       deploy: ${{ steps.check.outputs.deploy }}
     steps:
+      # This file also sits in the live repo so it survives the copy back to dev, so a copy can be
+      # started there. The live site publishes by hand from `release`, so the run must die here —
+      # before checkout, build or deploy — unless the repo proves it is the dev repo. The proof is
+      # the repo variable DEV_PAGES_REPO, not a name: the dev repo has been renamed before, and a
+      # file travels with the copy. Refusing is an error, never a silent skip.
+      - name: Refuse to run outside the dev repo
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DEV_PAGES_REPO: ${{ vars.DEV_PAGES_REPO }}
+        run: bun scripts/assert-dev-pages-repo.ts
+
       - name: Check Pages availability
         id: check
         env:
