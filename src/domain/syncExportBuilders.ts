@@ -47,6 +47,7 @@ import {
   PedigreeLayoutPresetId,
   resolvePedigreePrintTheme,
 } from './pedigreePrintStyles';
+import { buildShowHonorParts, formatGrandChampionNumber } from './grandChampionLabel';
 import { computeAnimalShowSummary } from './showResults';
 import {
   AnimalWoolSummary,
@@ -174,6 +175,17 @@ export function generateFormalPedigreeHtml(
     sp
   );
   const subjectWoolLine = subjectWoolSummary ? formatWoolWeightSummary(subjectWoolSummary) : '';
+  const subjShow = computeAnimalShowSummary(
+    subject,
+    printOptions?.shows ?? [],
+    printOptions?.careLogs ?? []
+  );
+  // One Grand Champion string for the subject box, built by the same `@domain` helper the direct PDF
+  // uses, so a stored `GC-4421` cannot print as `GC #: GC-4421` here and `GC #4421` there.
+  const subjectHonors = buildShowHonorParts({
+    grandChampionNumber: subject.grandChampionNumber,
+    shortLabel: subjShow.gcProgress.shortLabel,
+  });
 
   const isFamilyPortrait = theme.layoutPreset === 'family_portrait';
   const isIagarbAngora = theme.layoutPreset === 'iagarb_angora';
@@ -226,7 +238,9 @@ export function generateFormalPedigreeHtml(
     const ancLegs = ancShowSummary ? ancShowSummary.effectiveLegs : a.legsCount;
     const regParts = [
       a.registrationNumber ? `Reg: ${escapeHtml(a.registrationNumber)}` : '',
-      a.grandChampionNumber ? `GC: ${escapeHtml(a.grandChampionNumber)}` : '',
+      a.grandChampionNumber
+        ? `GC: ${escapeHtml(formatGrandChampionNumber(a.grandChampionNumber))}`
+        : '',
       ancLegs > 0 ? `Legs: ${ancLegs}` : '',
       ancShowSummary?.awardsSummaryText ? escapeHtml(ancShowSummary.awardsSummaryText) : '',
     ].filter(Boolean);
@@ -502,17 +516,15 @@ export function generateFormalPedigreeHtml(
         <div><strong>DOB:</strong> ${escapeHtml(formatReadableDate(subject.birthDateIso))}</div>
         ${showWeights ? `<div><strong>Weight:</strong> ${escapeHtml(formatPedigreeWeight(subject.weightGrams, effectiveWeightUnit, arbaLbsOzDotNotation))}</div>` : ''}
         ${subject.registrationNumber ? `<div><strong>Reg #:</strong> ${escapeHtml(subject.registrationNumber)}</div>` : ''}
-        ${subject.grandChampionNumber ? `<div><strong>GC #:</strong> ${escapeHtml(subject.grandChampionNumber)}</div>` : ''}
+        ${subjectHonors.gcField ? `<div><strong>GC #:</strong> ${escapeHtml(subjectHonors.grandChampionNumber)}</div>` : ''}
         ${(() => {
-          const subjShow = computeAnimalShowSummary(
-            subject,
-            printOptions?.shows ?? [],
-            printOptions?.careLogs ?? []
-          );
           const legDisplay = subjShow.effectiveLegs;
           const parts: string[] = [];
-          if (legDisplay > 0 || subjShow.showsEntered > 0) {
-            parts.push(`<div><strong>Legs / GC:</strong> ${escapeHtml(subjShow.gcProgress.shortLabel)}</div>`);
+          if (
+            (legDisplay > 0 || subjShow.showsEntered > 0 || subjectHonors.grandChampionNumber) &&
+            subjectHonors.legsLabel
+          ) {
+            parts.push(`<div><strong>Legs / GC:</strong> ${escapeHtml(subjectHonors.legsLabel)}</div>`);
           }
           if (subjShow.awardsSummaryText) {
             parts.push(`<div><strong>Show Wins:</strong> ${escapeHtml(subjShow.awardsSummaryText)}</div>`);

@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 635
-- **Reusable Framework (non-content-specific):** 74 (11.7%)
+- **Total Non-Test Source Modules:** 636
+- **Reusable Framework (non-content-specific):** 74 (11.6%)
   - Engine Foundation (`src/engine/`): 40
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 561 (88.3%)
-  - Domain Engines (`src/domain/`): 139
+- **Content-Specific Modules:** 562 (88.4%)
+  - Domain Engines (`src/domain/`): 140
   - App Composition & Configs (`src/app/`): 42
   - Storage Adapters & Workers (`src/storage/`): 41
   - Native Bridge (`src/native/`): 1
@@ -125,9 +125,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (561)
+## 2. Content-Specific Modules (562)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (139)
+### Domain Engines & Compatibility Facades (`src/domain/`) (140)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -173,6 +173,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/genetics/pairingSimulation.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/genetics/speciesSpecs.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/geneticsEngine.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/grandChampionLabel.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/growthAnalytics.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/healthReference.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/humanAttentionRegister.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
