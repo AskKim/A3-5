@@ -1,0 +1,70 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The bar of screen buttons at the bottom of a phone screen.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * MobileBottomNav — the phone bar. The enabled list is filtered once and the track count comes from it, so a hidden module leaves no empty column; zero entries render no bar. A nested route lights its parent. Safe-area and 44px targets come from the shell CSS.
+ */
+
+import { CalendarCheck, FileBarChart2, GitFork, Home, ListFilter, Sparkles } from 'lucide-react';
+import { isAppRouteEnabled } from '@app/ModuleHider';
+import { resolveActiveNavRoute } from '../app/activeNavParent';
+import { ROUTES } from './routes';
+import type { WorkspaceRoute } from '../hooks/workspaceStore/workspaceRoutes';
+
+const MOBILE_NAV_ITEMS = [
+  [ROUTES.home, 'All Species', Home],
+  [ROUTES.dashboard, 'Dashboard', CalendarCheck],
+  [ROUTES.herd, 'Herd', ListFilter],
+  [ROUTES.breeding, 'Breeding', Sparkles],
+  [ROUTES.pedigree, 'Pedigree', GitFork],
+  [ROUTES.reports, 'Reports', FileBarChart2],
+] as const;
+
+export function MobileBottomNav({
+  route,
+  onNavigate,
+}: {
+  route: WorkspaceRoute;
+  onNavigate: (route: WorkspaceRoute) => void;
+}) {
+  const activeRoute = resolveActiveNavRoute(route);
+  const items = MOBILE_NAV_ITEMS.filter(([id]) => isAppRouteEnabled(id));
+  if (items.length === 0) return null;
+
+  return (
+    <nav
+      aria-label="Mobile Bottom Navigation"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-30 safe-area-nav safe-area-bottom safe-area-edges bg-[var(--workspace-surface)]/95 backdrop-blur-md border-t border-[var(--workspace-border)] items-center"
+      // One track per rendered button: the bar always fills its width, whatever is hidden.
+      style={{ display: 'grid', gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+    >
+      {items.map(([id, label, Icon]) => {
+        const active = activeRoute === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            onClick={() => onNavigate(id)}
+            aria-current={active ? 'page' : undefined}
+            className={`h-full min-w-0 flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
+              active ? 'text-[var(--workspace-ink)] font-semibold' : 'text-[var(--workspace-muted)]'
+            }`}
+          >
+            <span
+              className={`px-2 py-0.5 rounded-full transition-colors ${
+                active ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]' : ''
+              }`}
+            >
+              <Icon className="w-4 h-4" aria-hidden="true" />
+            </span>
+            {/* No `truncate`: "All Species" needs two lines at 320px. */}
+            <span className="max-w-full text-center leading-[1.15]">{label}</span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
