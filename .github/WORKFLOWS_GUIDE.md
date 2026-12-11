@@ -97,6 +97,7 @@ When you click **Run workflow**, GitHub shows checkboxes, dropdowns, and text bo
 - **Step 2 needs one dev repo set up first.** It now stops in its first check and prints the fix if either item is missing:
   1. **The dev repo name** — repository variable `AI_STUDIO_DEV_REPO`, or type the name in the `dev_repo` box.
   2. **Secret `DEV_REPO_PUSH_TOKEN`** — a fine-grained token with **Contents: Read and write** on that dev repo. No other token can read it.
+- **Step 2 needs no write check:** it only reads the dev repo; it pushes the PR branch inside this repo with `GITHUB_TOKEN`, so the dev-repo write-access and workflow-scope preflight does not apply.
 - **Which `anchor` to pick:** `latest` needs only the dev repo and an existing `dev_branch` (`main` is usual). `snapshot` also needs `.ai-studio-slim-meta.json` in the dev repo (Step 1 writes it); without it the run warns and starts at the `main` tip instead of failing.
 
 ### Deploy to GitHub Pages (`deploy-pages.yml`) — *Publish the Live Website*
