@@ -44,6 +44,7 @@ import { getDefaultPedigreeBridge } from '@app/pedigreeAppWiring';
 import { PlatformBridgeProvider } from '@app/PlatformBridgeContext';
 import type { IPlatformBridge } from '@engine/bridge';
 import { AsyncErrorToastHost } from './components/AsyncErrorToastHost';
+import { PwaInstallBanner } from './components/PwaInstallBanner';
 import { RouteHeading } from './components/RouteHeading';
 import { ActiveSpeciesSwitcher } from './components/ActiveSpeciesSwitcher';
 import { formatSystemTaskTitle } from './domain/calendarExport';
@@ -109,7 +110,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   // wordmark keeps its space instead of being squeezed out of the toolbar.
   const [showHeaderMenu, setShowHeaderMenu] = useState(false);
   const headerMenuButtonRef = useRef<HTMLButtonElement | null>(null);
-  const [dismissedInstallBanner, setDismissedInstallBanner] = useState(false);
   const [dismissedCompatBanner, setDismissedCompatBanner] = useState(false);
   const [dismissedClockDriftBanner, setDismissedClockDriftBanner] = useState(false);
   const [dismissedWithdrawalSpecies, setDismissedWithdrawalSpecies] = useState<string[]>([]);
@@ -644,11 +644,9 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     (entry) => entry.route === undefined || isAppRouteEnabled(entry.route)
   );
 
+  // The banner reads its own persisted dismissal, so this is the platform rule only.
   const showInstallReminder =
-    !activeBridge.getCapabilities().hasNativeBridge &&
-    !dismissedInstallBanner &&
-    !isInstalled &&
-    (canPromptInstall || isIos);
+    !activeBridge.getCapabilities().hasNativeBridge && !isInstalled && (canPromptInstall || isIos);
 
     const shellModalDeps: AppShellModalDeps = {
     activeSpeciesName,
@@ -1016,43 +1014,12 @@ return (
           ))}
 
         {/* Home Screen Install & Storage Eviction Defense Prompt */}
-        {showInstallReminder && (
-          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[var(--workspace-muted)]">
-              {isIos ? (
-                <>
-                  <strong className="text-[var(--workspace-ink)]">Protect Local Herd Data:</strong> Tap{' '}
-                  <strong>Share</strong> &rarr; <strong>Add to Home Screen</strong> on iOS Safari so
-                  your offline workspace database stays immune to 7-day tab cleanup.
-                </>
-              ) : (
-                <>
-                  <strong className="text-[var(--workspace-ink)]">Install Offline Workspace PWA:</strong>{' '}
-                  Add The Free Pedigree Project to your Home Screen / Desktop for airplane-mode access and
-                  elevated storage lock.
-                </>
-              )}
-            </span>
-            <div className="flex flex-wrap items-center gap-2 max-w-full">
-              {canPromptInstall && (
-                <button
-                  type="button"
-                  onClick={() => void promptInstall()}
-                  className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
-                >
-                  Install App
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setDismissedInstallBanner(true)}
-                className="min-h-[44px] sm:min-h-[32px] px-2 text-[11px] text-[var(--workspace-muted)] underline"
-              >
-                Dismiss
-              </button>
-            </div>
-          </div>
-        )}
+        <PwaInstallBanner
+          visible={showInstallReminder}
+          isIos={isIos}
+          canPromptInstall={canPromptInstall}
+          onInstall={() => void promptInstall()}
+        />
 
         {/* Idle Export Canary Warning Banner (IMP-018) */}
         {store.exportCanaryWarning && (

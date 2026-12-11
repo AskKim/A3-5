@@ -86,7 +86,6 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-calendar-screen-door-or-retire` | 2 | Settle the Calendar screen that nobody can open — retire it, or give it one door — so the dogfood build ships no reachable-looking surface… | free |
 | `workorder-coverage-importer-and-tail-1` | 5 | Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as… | claimed by `c38f980` |
 | `workorder-herd-search-field` | 1 | Make the herd search hint readable at 1280 and honest at 390, where the field cannot hold it, without changing what the search matches. | free |
-| `workorder-install-banner-placement` | 1 | Keep the offline-install offer and cut what it costs the first screen on a phone: one compact line instead of a 122 px block on every… | free |
 | `workorder-llms-alternate-link` | 1 | Add one BASE_URL-safe `<link rel="alternate" type="text/markdown" href="…llms.txt">` discovery tag to the built page head — and to every… | free |
 | `workorder-nav-columns-and-active-parent` | 1 | Remove the empty right-side track in the mobile bottom nav by sizing it from the buttons that render, and show Breeding as the active… | free |
 | `workorder-pedigree-preview-and-jsonld` | 2 | Give the print preview pane its height back on a small viewport without losing a control, and record what the shipped JSON-LD already says… | free |
