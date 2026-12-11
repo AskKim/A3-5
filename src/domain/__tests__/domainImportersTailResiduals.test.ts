@@ -23,6 +23,8 @@ import {
   parsePedigreeOcrResult,
 } from '../importers/pedigreeOcrLayoutAndPreview';
 import { UniversalPedigreeImporter } from '../importers/csvPedigreeImporter';
+import { EvansPedigreeImporter } from '../importers/evansPedigreeImporter';
+import { HerdBossImporter } from '../importers/herdBossImporter';
 import { makeAnimal, makeEmptySnapshot } from './testFixtures';
 import { buildFullPredefinedSampleSnapshot } from '../sampleData';
 
@@ -173,10 +175,10 @@ describe('universal table importer guards', () => {
     expect(preview.diagnostics).toHaveLength(1);
     expect(preview.diagnostics[0].matchedColumns).toEqual(['Tattoo', 'Weight']);
     expect(preview.animals.map((animal) => animal.name)).toEqual(['B12', 'C7']);
-    // The gap this test records: no warning is raised, so a keeper sees tag-shaped names with no
-    // explanation. A warning is one KiB of bundle and main sits exactly on the precache ceiling, so
-    // the fix waits in this row's next_action rather than spending the last KiB here.
-    expect(preview.warnings).toEqual([]);
+    // The rows are kept, but not silently: the keeper is told the names are tags before merging.
+    expect(preview.warnings).toEqual([
+      'No name column was found in herd.csv. Each animal from that table is named after its tag (tattoo or registration number); check the review list before merging.',
+    ]);
   });
 
   it('takes the name from the table when it has a name column', () => {
@@ -208,6 +210,132 @@ describe('universal table importer guards', () => {
     expect(preview.conflicts).toHaveLength(1);
     expect(preview.conflicts[0].animalId).toBe('a1');
     expect(preview.conflicts[0].contradictions.map((item) => item.field)).toEqual(['breed']);
+  });
+});
+
+describe('Evans chart refusals', () => {
+  const page = (name: string, text: string) => ({
+    fileName: name,
+    bytes: new TextEncoder().encode(text),
+  });
+  const evans = (name: string, text: string) =>
+    EvansPedigreeImporter.parse([page(name, text)], makeEmptySnapshot(), { fallbackSpeciesName: 'Rabbit' });
+
+  it('refuses a login page instead of importing an animal called "Sign in"', () => {
+    const preview = evans('chart.htm', '<html><body><h1>Sign in</h1><form><input name="u"></form></body></html>');
+
+    expect(preview.animals).toEqual([]);
+    expect(preview.warnings).toEqual([
+      'Could not locate an animal or pedigree table inside "chart.htm". Verify it is an exported pedigree HTML page rather than a login/redirect page.',
+    ]);
+  });
+
+  it('refuses an HTML page whose chart table is empty', () => {
+    const preview = evans('chart.htm', '<html><body><table><tr><td></td></tr></table></body></html>');
+
+    expect(preview.animals).toEqual([]);
+    expect(preview.warnings[0]).toContain('Could not locate an animal or pedigree table inside "chart.htm"');
+  });
+
+  it('refuses a spreadsheet and names the formats it does read', () => {
+    const preview = evans('herd.csv', 'Name,Tattoo\nBella,B12\n');
+
+    expect(preview.animals).toEqual([]);
+    expect(preview.warnings).toEqual([
+      'Skipped "herd.csv": the Evans importer reads .HTM/.HTML pedigree charts only.',
+    ]);
+  });
+
+  it('refuses an empty file without naming a page it never read', () => {
+    const preview = evans('blank.htm', '   ');
+
+    expect(preview.animals).toEqual([]);
+    expect(preview.warnings).toEqual(['Skipped empty file "blank.htm".']);
+  });
+
+  it('still takes the subject from a pedigree page that lists no ancestors', () => {
+    const preview = evans(
+      'chart.htm',
+      '<html><body><h2>Pedigree - Copper (CP-1)</h2><p>No ancestors listed.</p></body></html>'
+    );
+
+    expect(preview.animals).toHaveLength(1);
+    expect(preview.animals[0].name).toBe('Pedigree - Copper');
+    expect(preview.animals[0].tattoo).toBe('CP-1');
+    expect(preview.warnings).toEqual([]);
+  });
+});
+
+describe('HerdBoss claimed-image re-entry', () => {
+  const enc = (text: string): Uint8Array => new TextEncoder().encode(text);
+  /** A 1x1 PNG made in the test: nothing ships, and the reader only checks the extension. */
+  const PNG = new Uint8Array([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4,
+    0x89, 0x00, 0x00, 0x00, 0x0a, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0x00, 0x01, 0x00, 0x00,
+    0x05, 0x00, 0x05, 0x0d, 0x0d, 0x2d, 0x0d, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae,
+    0x42, 0x60, 0x82,
+  ]);
+  const HERD = 'ID,Species,Name,Tag,Sex\n1,Rabbit,Alpha Doe,PD1,Doe\n2,Rabbit,Beta Buck,TP2,Buck\n';
+  const herd = (files: Array<{ fileName: string; bytes: Uint8Array }>) =>
+    HerdBossImporter.parse(files, makeEmptySnapshot(), { fallbackSpeciesName: 'Rabbit' });
+
+  it('gives a photo named twice to the first animal only, and counts it missing for the second', () => {
+    const preview = herd([
+      { fileName: 'animals.csv', bytes: enc(HERD) },
+      { fileName: 'photos.csv', bytes: enc('AnimalID,FileName\n1,front.jpg\n2,front.jpg\n') },
+      { fileName: 'export/photos/front.jpg', bytes: PNG },
+    ]);
+    const [alpha, beta] = preview.animals.map((animal) => animal.id);
+
+    expect(preview.stagedPhotos).toHaveLength(1);
+    expect(preview.stagedPhotos[0].animalId).toBe(alpha);
+    expect(preview.stagedPhotos[0].entryPath).toBe('export/photos/front.jpg');
+    // The second animal is told the file was not found rather than shown the first animal's picture.
+    expect(preview.missingPhotoZipRefsCount).toBe(1);
+    expect(preview.stagedPhotos.some((photo) => photo.animalId === beta)).toBe(false);
+  });
+
+  it('keeps one photo when the same file arrives twice for the same animal', () => {
+    const preview = herd([
+      { fileName: 'animals.csv', bytes: enc(HERD) },
+      { fileName: 'photos.csv', bytes: enc('AnimalID,FileName\n1,front.jpg\n1,front.jpg\n') },
+      { fileName: 'export/photos/1/front.jpg', bytes: PNG },
+    ]);
+
+    expect(preview.stagedPhotos).toHaveLength(1);
+    expect(preview.missingPhotoZipRefsCount).toBe(0);
+    expect(preview.animalsWithMultipleImagesCount).toBe(0);
+  });
+
+  it('keeps one photo when a manifest row and an inline column name the same file', () => {
+    const preview = herd([
+      {
+        fileName: 'animals.csv',
+        bytes: enc('ID,Species,Name,Tag,Sex,Photo\n1,Rabbit,Alpha Doe,PD1,Doe,front.jpg\n'),
+      },
+      { fileName: 'photos.csv', bytes: enc('AnimalID,FileName\n1,front.jpg\n') },
+      { fileName: 'export/photos/1/front.jpg', bytes: PNG },
+    ]);
+
+    expect(preview.stagedPhotos).toHaveLength(1);
+    expect(preview.missingPhotoZipRefsCount).toBe(0);
+  });
+
+  it('does not hand a claimed photo to the animal whose folder names it', () => {
+    const preview = herd([
+      { fileName: 'animals.csv', bytes: enc(HERD) },
+      { fileName: 'photos.csv', bytes: enc('AnimalID,FileName\n1,exports/TP2/front.jpg\n') },
+      { fileName: 'exports/TP2/front.jpg', bytes: PNG },
+    ]);
+    const [alpha, beta] = preview.animals.map((animal) => animal.id);
+
+    expect(preview.stagedPhotos).toHaveLength(1);
+    expect(preview.stagedPhotos[0].animalId).toBe(alpha);
+    expect(preview.stagedPhotos.some((photo) => photo.animalId === beta)).toBe(false);
+    // The folder scan must not turn a claimed file into a second copy or a deferred attachment.
+    expect(preview.deferredMediaCount).toBe(0);
+    expect(preview.missingPhotoZipRefsCount).toBe(0);
   });
 });
 

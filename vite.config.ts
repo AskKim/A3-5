@@ -668,6 +668,9 @@ export default defineConfig(() => {
             'assets/AdminScreen-*',
             'assets/AdminWorkflowsScreen-*',
             'assets/HideModuleHelperPage-*',
+            // The developer console: diagnostics, probes and dev tools, reached only by tapping
+            // Development. Same rule as the Admin toolkit above.
+            'assets/DevelopmentRouteView-*',
             // The OCR engine (worker + WASM core + English data, ~6.8 MiB) is fetched on first scan
             // and kept by the `ocr-engine` CacheFirst route in `src/sw.ts`; precaching it would make
             // every visitor download a feature most never open.
