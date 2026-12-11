@@ -54,6 +54,7 @@ const CHAPTERS = [
   'docs/knowledge/07-engineering-system.md',
   'docs/knowledge/08-history-and-hard-lessons.md',
   'docs/knowledge/09-evaluation-and-review.md',
+  'docs/knowledge/10-live-and-dev-repositories.md',
 ] as const;
 
 /**
