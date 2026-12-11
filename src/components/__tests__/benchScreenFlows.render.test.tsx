@@ -149,6 +149,50 @@ describe('BenchScreen queue and filters', () => {
     expect(screen.getAllByText('Maple').length).toBeGreaterThan(0);
   });
 
+  it('counts the breeds the Bench filters can show and clears the pick on reset', () => {
+    const animals = [
+      makeAnimal('a1', { name: 'Maple', cageLocation: 'R-1', breed: 'New Zealand' }),
+      makeAnimal('a2', {
+        name: 'Juniper',
+        cageLocation: 'R-2',
+        status: 'Junior',
+        breed: 'Holland Lop',
+      }),
+      makeAnimal('a3', { name: 'Willow', cageLocation: 'R-3', breed: 'Holland Lop' }),
+    ];
+    const { snapshot } = benchData(animals);
+    renderBench(
+      { settings: { ...snapshot.settings, speciesHerdView: { Rabbit: 'by-breed' } } },
+      animals
+    );
+
+    // The herd group keeps one animal of each breed, so the counts must follow it.
+    fireEvent.change(screen.getByLabelText('Herd Group'), { target: { value: 'active_only' } });
+    const bar = screen.getByRole('group', { name: 'Bench breed filter' });
+    expect(within(bar).getByRole('button', { name: 'All breeds (2)' })).toBeTruthy();
+    expect(within(bar).getByRole('button', { name: 'Holland Lop (1)' })).toBeTruthy();
+    expect(within(bar).getByRole('button', { name: 'New Zealand (1)' })).toBeTruthy();
+
+    fireEvent.click(within(bar).getByRole('button', { name: 'Holland Lop (1)' }));
+    expect(document.body.textContent).toMatch(/1 animal/);
+    expect(screen.getAllByText('Willow').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Maple')).toBeNull();
+
+    // A search with no matches shows the empty state; its reset must clear the breed pick too.
+    fireEvent.change(screen.getByLabelText('Quick Jump / Filter'), {
+      target: { value: 'nobody-matches' },
+    });
+    expect(screen.getByText(/No Rabbit Animals Match This Bench Filter/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Bench Filters' }));
+
+    const resetBar = screen.getByRole('group', { name: 'Bench breed filter' });
+    expect(
+      within(resetBar).getByRole('button', { name: 'All breeds (3)' }).getAttribute('aria-pressed')
+    ).toBe('true');
+    expect(document.body.textContent).toMatch(/3 animals/);
+    expect(screen.getAllByText('Maple').length).toBeGreaterThan(0);
+  });
+
   it('shows no breed bar when the species keeps its breeds together', () => {
     renderBench();
     expect(screen.queryByRole('group', { name: 'Bench breed filter' })).toBeNull();
