@@ -14,7 +14,9 @@
 import {
   BlankPedigreePdfExportParams,
   buildBlankPedigreePdfBytes,
+  buildHtmlDocumentPdfBytes,
   buildPedigreePdfBytes,
+  HtmlDocumentPdfOptions,
   PedigreePdfExportParams,
 } from '../domain/pdfExporter';
 import { buildAndDownloadPdfDocument, rasterDataUrlToPdfJpeg } from '../utils/webPdfActions';
@@ -53,6 +55,16 @@ export async function buildAndDownloadPedigreePdf(
     },
     buildPedigreePdfBytes
   );
+}
+
+/**
+ * Downloads any printable HTML document as a real offline PDF (the Breeding Certificate uses this).
+ * The domain builder is content-agnostic: HTML text in, PDF bytes out.
+ */
+export async function buildAndDownloadCertificatePdf(
+  params: HtmlDocumentPdfOptions & { pdfFilename: string }
+): Promise<void> {
+  await buildAndDownloadPdfDocument(params.pdfFilename, params, buildHtmlDocumentPdfBytes);
 }
 
 export async function buildAndDownloadBlankPedigreePdf(

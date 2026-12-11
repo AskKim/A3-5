@@ -10,7 +10,9 @@ import {
 } from '../models';
 import {
   buildBlankPedigreePdfBytes,
+  buildHtmlDocumentPdfBytes,
   buildPedigreePdfBytes,
+  PdfDocumentError,
   fitPedigreeCellLines,
   layoutPedigreeCellBlock,
   pedigreeCellNameLineLimit,
@@ -404,6 +406,53 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
     );
     expect(pdfText).not.toContain('GC #: GC-');
     expect(pdfText).toContain('GC #4421');
+  });
+
+  it('prints an HTML document as selectable vector text and paginates a long one', () => {
+    const html = `<html><head><style>body { color: red; }</style></head><body>
+      <div class="frame"><h1>Official Breeding Certificate</h1>
+      <div><strong>Reg # / GC #:</strong> REG-778 &middot; GC-12</div>
+      <div>Breeder Signature: ____________</div></div></body></html>`;
+    const pdfText = bytesToLatin1(
+      buildHtmlDocumentPdfBytes({
+        htmlContent: html,
+        pageOrientation: 'portrait',
+        title: 'Breeding Certificate — Aster × Briar',
+      })
+    );
+
+    expect(pdfText.startsWith('%PDF-1.4')).toBe(true);
+    expect(pdfText).toContain('/MediaBox [0 0 612 792]');
+    expect(pdfText).toContain('Official Breeding Certificate');
+    expect(pdfText).toContain('Reg # / GC #: REG-778 | GC-12');
+    expect(pdfText).toContain('Breeder Signature: ____________');
+    expect(pdfText).toContain('Breeding Certificate - Aster x Briar');
+    expect(pdfText).not.toContain('color: red');
+    expect(pdfText).toContain('/Count 1');
+
+    const longHtml = `<html><body>${Array.from(
+      { length: 160 },
+      (_, i) =>
+        `<p>Line ${i + 1}: the quick brown fox jumps over the lazy dog and keeps running to the next page.</p>`
+    ).join('')}</body></html>`;
+    const longText = bytesToLatin1(buildHtmlDocumentPdfBytes({ htmlContent: longHtml }));
+    const pageCount = Number((longText.match(/\/Count (\d+)/) || [])[1]);
+    expect(pageCount).toBeGreaterThan(1);
+    expect(longText).toContain(`Page 1 of ${pageCount}`);
+    expect(longText).toContain(`Page ${pageCount} of ${pageCount}`);
+  });
+
+  it('throws a typed error for empty or textless HTML instead of writing an empty file', () => {
+    expect(() => buildHtmlDocumentPdfBytes({ htmlContent: '   ' })).toThrow(PdfDocumentError);
+
+    let thrown: unknown;
+    try {
+      buildHtmlDocumentPdfBytes({ htmlContent: '<html><head><style>a { color: red; }</style></head></html>' });
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown instanceof PdfDocumentError).toBe(true);
+    expect((thrown as PdfDocumentError).code).toBe('no-readable-text');
   });
 
   it('builds a valid offline PDF 1.4 binary for blank write-in pedigree templates', () => {
