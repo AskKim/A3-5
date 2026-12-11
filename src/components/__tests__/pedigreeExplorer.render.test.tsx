@@ -17,6 +17,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PedigreeScreen } from '../PedigreeScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
+import { isAnimalArchived } from '../../domain/models';
 import type { Animal, WorkspaceSnapshot, PedigreeGenerationDepth } from '../../domain/models';
 import { makeCompactSampleSnapshot, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
@@ -191,6 +192,46 @@ describe('PedigreeScreen subject navigation', () => {
       target: { value: unrelated.id },
     });
     expect(handlers.onSelectSubject).toHaveBeenCalledWith(unrelated.id);
+  });
+
+  it('groups the picker into live and archived animals and opens on a live one', () => {
+    const archived = {
+      ...animalFrom(templates[0], { id: 'ped-archived', name: 'Old Maple', sex: 'Female' }),
+      status: 'Archived' as const,
+    };
+    const herdWithArchived = [archived, ...herd];
+    const data = activeDataFrom(
+      makeEmptySnapshot({ speciesProfiles: [speciesProfile], animals: herdWithArchived }),
+      speciesProfile.name
+    );
+
+    renderPedigree({ activeData: data, selectedSubjectId: null });
+
+    const select = screen.getByLabelText(
+      `Select ${speciesProfile.name} Subject`
+    ) as HTMLSelectElement;
+    const groups = [...select.querySelectorAll('optgroup')];
+    expect(groups.map((group) => group.getAttribute('label'))).toEqual([
+      'Active Herd',
+      'Archived / Pedigree Ancestors',
+    ]);
+    const archivedOptions = [...groups[1].querySelectorAll('option')];
+    expect(archivedOptions.length).toBeGreaterThan(0);
+    for (const option of archivedOptions) {
+      expect(option.textContent).not.toContain('[Archived]');
+    }
+    // The archived animal is listed first in the herd, but the live group comes first in the picker.
+    const firstLive = data.animals.find((animal) => !isAnimalArchived(animal));
+    expect(groups[0].querySelector('option')?.value).toBe(firstLive?.id);
+  });
+
+  it('shows one zoom hint beside the chart with the real range', () => {
+    renderPedigree();
+
+    const hint = screen.getByText(/Pinch to zoom or use \+\/- buttons/);
+    expect(hint.textContent).toContain('20%–200%');
+    expect(hint.textContent).toContain('Drag inside chart to pan');
+    expect(screen.queryByText(/swipe edges to scroll page/)).toBeNull();
   });
 
   it('drills into an ancestor, shows the trail and steps back through it', () => {
