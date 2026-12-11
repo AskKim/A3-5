@@ -55,7 +55,8 @@ const REQUIRED_WORKFLOW_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
 const TRAIN_PATH = '.github/workflows/land-queue.yml';
 const DEV_PUBLISH_PATH = '.github/reusable-pages-deploy.yml';
 const DEV_PUBLISH_CALL = 'uses: ./.github/reusable-pages-deploy.yml';
-const DEV_PUBLISH_CONDITION = "needs.drain-queue.outputs.landed != '0'";
+/** The whole expression is wrapped in `${{ }}`: a bare value starting with `!` cannot be parsed. */
+const DEV_PUBLISH_CONDITION = "if: ${{ needs.drain-queue.outputs.landed != '0' }}";
 
 /** Replacing Bun with another toolchain is the documented way this breaks Pages. */
 const FORBIDDEN_WORKFLOW_TEXT: ReadonlyArray<readonly [RegExp, string]> = [
