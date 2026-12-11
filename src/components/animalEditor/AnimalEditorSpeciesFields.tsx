@@ -13,6 +13,11 @@
 import { AlertTriangle } from 'lucide-react';
 import React from 'react';
 import { CageAssignmentCapacityWarning, CageOccupancyEvaluation } from '../../domain/alerts';
+import {
+  breedSuggestionsForSpecies,
+  shouldWarnBrokenFromSolidParents,
+  suggestVarietiesForBreed,
+} from '../../domain/arbaBreeds';
 import { SpeciesProfile } from '../../domain/models';
 import { CageLocation } from '../../domain/models';
 
@@ -27,6 +32,10 @@ export interface AnimalEditorSpeciesFieldsProps {
   setBreed: React.Dispatch<React.SetStateAction<string>>;
   variety: string;
   setVariety: React.Dispatch<React.SetStateAction<string>>;
+  /** The chosen sire's variety, when one is picked; used by the Broken-parent warning only. */
+  sireVariety?: string | undefined;
+  /** The chosen dam's variety, when one is picked; used by the Broken-parent warning only. */
+  damVariety?: string | undefined;
   cageLocation: string;
   setCageLocation: React.Dispatch<React.SetStateAction<string>>;
   setPendingCapacityWarning: React.Dispatch<
@@ -45,10 +54,20 @@ export const AnimalEditorSpeciesFields: React.FC<AnimalEditorSpeciesFieldsProps>
   setBreed,
   variety,
   setVariety,
+  sireVariety,
+  damVariety,
   cageLocation,
   setCageLocation,
   setPendingCapacityWarning,
-}) => (
+}) => {
+  const breedSuggestions = breedSuggestionsForSpecies(
+    speciesProfile.name,
+    speciesProfile.exampleBreeds
+  );
+  const varietySuggestions = suggestVarietiesForBreed(speciesProfile.name, breed);
+  const brokenParentWarning = shouldWarnBrokenFromSolidParents(variety, sireVariety, damVariety);
+
+  return (
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div className="sm:col-span-2">
               <label
@@ -66,7 +85,7 @@ export const AnimalEditorSpeciesFields: React.FC<AnimalEditorSpeciesFieldsProps>
                 className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               />
               <datalist id="breed-suggestions">
-                {speciesProfile.exampleBreeds.map((b) => (
+                {breedSuggestions.map((b) => (
                   <option key={b} value={b} />
                 ))}
               </datalist>
@@ -82,11 +101,24 @@ export const AnimalEditorSpeciesFields: React.FC<AnimalEditorSpeciesFieldsProps>
               <input
                 id={`${baseId}-variety`}
                 type="text"
+                list={`${baseId}-variety-suggestions`}
                 placeholder="e.g. Red"
                 value={variety}
                 onChange={(e) => setVariety(e.target.value)}
                 className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               />
+              <datalist id={`${baseId}-variety-suggestions`}>
+                {varietySuggestions.map((v) => (
+                  <option key={v} value={v} />
+                ))}
+              </datalist>
+              {brokenParentWarning && (
+                <p className="mt-1 text-[11px] text-[var(--workspace-terracotta)]">
+                  Both parents are recorded as non-Broken. A Broken animal can still come from a
+                  solid-looking carrier — check the genetics before you register it. This is a
+                  warning, not a block.
+                </p>
+              )}
             </div>
 
             <div>
@@ -140,4 +172,5 @@ export const AnimalEditorSpeciesFields: React.FC<AnimalEditorSpeciesFieldsProps>
               )}
             </div>
           </div>
-);
+  );
+};

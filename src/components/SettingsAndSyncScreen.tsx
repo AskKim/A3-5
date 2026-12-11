@@ -180,6 +180,7 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
     onOpenImportExportHub,
     onRefreshGoogleCalendars,
     onRemoveAllSampleData,
+    onRemoveSpeciesSampleData,
     onResetAndRetryCloudSync,
     onSaveSpecies,
     onUpdateSettings,
@@ -199,6 +200,7 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
         snapshot={snapshot}
         variant="settings"
         onRemoveAllSampleData={onRemoveAllSampleData}
+        onRemoveSpeciesSampleData={onRemoveSpeciesSampleData}
         onLoadSampleData={onLoadSampleData}
       />
 

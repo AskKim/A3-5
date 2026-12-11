@@ -297,7 +297,7 @@ export async function deleteSpeciesTestingDataAction(
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const { purgeSpeciesTestingDataPure } = await import('../../domain/sampleData');
-    const { nextSnapshot, removedAnimals, removedTotalRecords, removedAnimalIds } =
+    const { nextSnapshot, removedAnimals, removedTotalRecords, removedAnimalIds, clearedParentLinks } =
       purgeSpeciesTestingDataPure(currentSnapshot, speciesName);
     if (removedTotalRecords === 0) {
       deps.notify(`No testing records found in ${speciesName}.`);
@@ -310,7 +310,10 @@ export async function deleteSpeciesTestingDataAction(
       clearSelectionForRemovedAnimals(deps, removedAnimalIds);
       await deps.reloadFromAdapter();
       deps.notify(
-        `Deleted ${speciesName} testing data (${removedAnimals} sample animals, ${removedTotalRecords} total testing records).`
+        `Deleted ${speciesName} testing data (${removedAnimals} sample animals, ${removedTotalRecords} total testing records).` +
+          (clearedParentLinks > 0
+            ? ` Cleared ${clearedParentLinks} sample parent link${clearedParentLinks === 1 ? '' : 's'} on real animals.`
+            : '')
       );
     } catch (err) {
       deps.reportPersistenceFailure(`delete ${speciesName} testing data`, err);

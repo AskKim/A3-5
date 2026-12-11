@@ -1,0 +1,88 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Gentle reminders about sample data. On Home they name each species that
+ * holds real records beside sample animals; before a backup or export they say that sample animals
+ * will be in it. They never block anything.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Pure @domain: reads a `WorkspaceSnapshot` and counts rows, so both the Home strip and the
+ * import/export hub render the same numbers. No DOM, no storage, no clock.
+ *
+ * The nudges are advisory only. The one hard rule lives in `sampleDataPurge.ts` — a real animal
+ * never keeps a sample animal as sire or dam.
+ */
+
+import { isSampleTestingId, isSameSpecies, type WorkspaceSnapshot } from './models';
+
+export interface SampleDataNudgeRow {
+  speciesName: string;
+  /** Seeded `seed-` animals in this species. */
+  sampleAnimalCount: number;
+  /** Real (and imported) animals in this species. */
+  realAnimalCount: number;
+  /** Every real record in this species: animals, breedings, chores, cages, care logs and shows. */
+  realRecordCount: number;
+}
+
+export interface SampleDataNudgeState {
+  /** Species that hold both sample animals and real records. */
+  rows: SampleDataNudgeRow[];
+  /** Sample animals in the whole workspace, across every species. */
+  sampleAnimalCount: number;
+  /** Real records that sit beside sample animals, summed over `rows`. */
+  realRecordCountBesideSamples: number;
+  /**
+   * Changes whenever the counts change, so a dismissal sticks for one set of numbers only and a
+   * later purge or import brings the nudge back.
+   */
+  dismissKey: string;
+}
+
+function countRealRecordsInSpecies(snapshot: WorkspaceSnapshot, speciesName: string): number {
+  const count = (rows: readonly { id: string; species?: string }[] | undefined): number =>
+    (rows ?? []).filter(
+      (row) => isSameSpecies(row.species ?? '', speciesName) && !isSampleTestingId(row.id)
+    ).length;
+
+  return (
+    count(snapshot.animals) +
+    count(snapshot.breedings) +
+    count(snapshot.tasks) +
+    count(snapshot.cages) +
+    count(snapshot.careLogs) +
+    count(snapshot.shows)
+  );
+}
+
+/** Classifies sample animals against the real records beside them. Pure. */
+export function evaluateSampleDataNudges(snapshot: WorkspaceSnapshot): SampleDataNudgeState {
+  const rows: SampleDataNudgeRow[] = [];
+  let sampleAnimalCount = 0;
+
+  for (const profile of snapshot.speciesProfiles) {
+    const speciesName = profile.name;
+    const sampleAnimalCountInSpecies = snapshot.animals.filter(
+      (animal) => isSameSpecies(animal.species, speciesName) && isSampleTestingId(animal.id)
+    ).length;
+    sampleAnimalCount += sampleAnimalCountInSpecies;
+    if (sampleAnimalCountInSpecies === 0) continue;
+
+    const realAnimalCount = snapshot.animals.filter(
+      (animal) => isSameSpecies(animal.species, speciesName) && !isSampleTestingId(animal.id)
+    ).length;
+    const realRecordCount = countRealRecordsInSpecies(snapshot, speciesName);
+    if (realRecordCount === 0) continue;
+
+    rows.push({ speciesName, sampleAnimalCount: sampleAnimalCountInSpecies, realAnimalCount, realRecordCount });
+  }
+
+  const realRecordCountBesideSamples = rows.reduce((total, row) => total + row.realRecordCount, 0);
+  const dismissKey = [
+    sampleAnimalCount,
+    ...rows.map((row) => `${row.speciesName.trim().toLowerCase()}:${row.realRecordCount}`),
+  ].join('|');
+
+  return { rows, sampleAnimalCount, realRecordCountBesideSamples, dismissKey };
+}
