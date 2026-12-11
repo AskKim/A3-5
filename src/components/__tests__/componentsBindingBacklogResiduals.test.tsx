@@ -34,6 +34,7 @@ import type { ExternalImporterPanelProps } from '../external-importer/externalIm
 import { useHubBackupActions, type useHubBackupActionsParams } from '../hub/useHubBackupActions';
 import { useHubImportActions, type useHubImportActionsParams } from '../hub/useHubImportActions';
 import { useBreedingBindings, type BreedingScreenProps } from '../breeding/useBreedingBindings';
+import { todayDateIso } from '../../domain/models';
 import { usePedigreeScreenBindings } from '../pedigree/usePedigreeScreenBindings';
 import { LitterOutcomeModal } from '../breeding/LitterOutcomeModal';
 import { MAX_SQLITE_DB_BYTES } from '../../domain/inputSanitization';
@@ -758,6 +759,8 @@ describe('breeding outcome finished arms', () => {
   it('drops a weigh-in row whose weight is blank', async () => {
     const { props, result, record } = mountBreedingFull();
     act(() => result.current.openOutcomeModal(record!));
+    // A Born/Weaned outcome now needs an actual date, so give the record one before saving.
+    act(() => result.current.setOutBirthIso('2026-01-15'));
     act(() =>
       result.current.setOutMilestones([
         { id: 'm1', ageDaysInput: '7', label: '', liveCountInput: '', weightInput: '', entryMode: 'total' },
@@ -864,7 +867,8 @@ describe('hub action finished arms', () => {
 });
 
 describe('litter outcome modal finished arms', () => {
-  it('fills the birth date when a status that needs one is chosen on a blank date', () => {
+  // New contract: a blank date fills with today on Born/Weaned, never the expected due date.
+  it('fills the birth date with today when a status that needs one is chosen on a blank date', () => {
     const snapshot = makeCompactSampleSnapshot();
     const props = makeBreedingProps({
       activeData: activeDataFrom(snapshot, 'Rabbit'),
@@ -873,12 +877,14 @@ describe('litter outcome modal finished arms', () => {
     const record = snapshot.breedings.find((b) => b.species === 'Rabbit');
     const harness = renderHook(() => useBreedingBindings(props));
     act(() => harness.result.current.openOutcomeModal(record!));
-    render(<LitterOutcomeModal {...harness.result.current} />);
+    const { rerender } = render(<LitterOutcomeModal {...harness.result.current} />);
     const birth = screen.getByLabelText(/Actual .* Date/) as HTMLInputElement;
     fireEvent.change(birth, { target: { value: '' } });
+    rerender(<LitterOutcomeModal {...harness.result.current} />);
     fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'Weaned' } });
+    rerender(<LitterOutcomeModal {...harness.result.current} />);
     expect((screen.getByLabelText(/Actual .* Date/) as HTMLInputElement).value).toBe(
-      record!.expectedDueDateIso
+      todayDateIso()
     );
   });
 
