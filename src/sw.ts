@@ -286,15 +286,16 @@ registerRoute(
   cacheFirst('diagnostics-chunks')
 );
 
-// The Admin page and its two tools are deliberately not precached (see `vite.config.ts`): they are
-// not a screen a first visit needs offline, and together they cost ~141 KiB of the install budget.
-// This route keeps a first online open, so every later open works offline; a profile that never
-// opened Admin cannot open it for the first time with no network, and says so with the route error.
+// The Admin page, its two tools and the developer console are deliberately not precached (see
+// `vite.config.ts`): none is a screen a first visit needs offline, and together they cost ~288 KiB of
+// the install budget. This route keeps a first online open, so every later open works offline; a
+// profile that never opened one cannot open it for the first time with no network, and says so with
+// the route error and a retry.
 registerRoute(
   ({ url }) =>
     url.origin === self.location.origin &&
-    /\/(?:AdminScreen|AdminWorkflowsScreen|HideModuleHelperPage)-[\w-]+\.js$/.test(url.pathname),
-  cacheFirst('admin-tooling')
+    /\/(?:AdminScreen|AdminWorkflowsScreen|HideModuleHelperPage|DevelopmentRouteView)-[\w-]+\.js$/.test(url.pathname),
+  cacheFirst('on-demand-chunks')
 );
 
 // The OCR engine is deliberately not precached (see `vite.config.ts`): the first scan fetches the
