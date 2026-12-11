@@ -19,6 +19,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SpeciesShowsList } from '../speciesDashboard/SpeciesShowsList';
 import { JudgeShowsTab, type JudgeShowsTabProps } from '../judge/JudgeShowsTab';
 import type { Animal, JudgeAssignment, ShowEvent } from '../../domain/models';
+import { HerdBulkActionBar } from '../herd/HerdBulkActionBar';
+import type { HerdScreenStore } from '../herdScreenStoreProps';
+import { makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 
 afterEach(cleanup);
 
@@ -264,5 +267,82 @@ describe('JudgeShowsTab', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Delete' }));
     expect(props.onDeleteJudgeAssignment).toHaveBeenCalledWith('j1');
+  });
+});
+
+describe('HerdBulkActionBar refusals', () => {
+  const bar = (overrides: Record<string, unknown> = {}) => {
+    const spy = {
+      archiveAnimals: vi.fn(),
+      openGrowthCompareForAnimals: vi.fn(),
+      openBatchPrintPreview: vi.fn(),
+      onDeleteAnimalsBatch: vi.fn(),
+      setCheckedIds: vi.fn(),
+      setConfirmBatchDelete: vi.fn(),
+      setMigrationModalState: vi.fn(),
+    };
+    const view = render(
+      <HerdBulkActionBar
+        checkedIds={['a-1', 'a-2']}
+        setCheckedIds={spy.setCheckedIds}
+        confirmBatchDelete={false}
+        setConfirmBatchDelete={spy.setConfirmBatchDelete}
+        speciesProfile={makeSpeciesProfile('Rabbit')}
+        store={spy as unknown as HerdScreenStore}
+        openBatchPrintPreview={spy.openBatchPrintPreview}
+        onDeleteAnimalsBatch={spy.onDeleteAnimalsBatch}
+        setMigrationModalState={spy.setMigrationModalState}
+        {...overrides}
+      />
+    );
+    return { ...spy, ...view };
+  };
+
+  it('shows no bulk control at all until something is ticked', () => {
+    bar({ checkedIds: [] });
+
+    expect(screen.queryByRole('button', { name: /Delete Selected/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Move to Archived/ })).toBeNull();
+    expect(screen.queryByText(/selected/)).toBeNull();
+  });
+
+  it('names a single animal in the singular', () => {
+    bar({ checkedIds: ['a-1'] });
+
+    expect(screen.getByText(/1 Rabbit selected/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Batch Print \(1\)/ })).toBeTruthy();
+  });
+
+  it('hides the growth compare when the workspace has no such action', () => {
+    const spy = {
+      archiveAnimals: vi.fn(),
+      openBatchPrintPreview: vi.fn(),
+    };
+    render(
+      <HerdBulkActionBar
+        checkedIds={['a-1']}
+        setCheckedIds={vi.fn()}
+        confirmBatchDelete={false}
+        setConfirmBatchDelete={vi.fn()}
+        speciesProfile={makeSpeciesProfile('Rabbit')}
+        store={spy as unknown as HerdScreenStore}
+        openBatchPrintPreview={spy.openBatchPrintPreview}
+        onDeleteAnimalsBatch={vi.fn()}
+        setMigrationModalState={vi.fn()}
+      />
+    );
+
+    expect(screen.queryByRole('button', { name: /Compare Rate of Gain/ })).toBeNull();
+  });
+
+  it('drops the armed delete when the keeper archives instead of deleting', () => {
+    const spy = bar({ confirmBatchDelete: true });
+
+    fireEvent.click(screen.getByRole('button', { name: /Move to Archived/ }));
+
+    expect(spy.archiveAnimals).toHaveBeenCalledWith(['a-1', 'a-2'], true);
+    expect(spy.setCheckedIds).toHaveBeenCalledWith([]);
+    // Otherwise the next selection opens with a red "Confirm Delete" one click away.
+    expect(spy.setConfirmBatchDelete).toHaveBeenCalledWith(false);
   });
 });
