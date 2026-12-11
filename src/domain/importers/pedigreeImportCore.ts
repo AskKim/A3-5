@@ -773,7 +773,7 @@ export function buildPedigreeImportPreview(
       );
       if (named) continue;
       warnings.push(
-        `No name column was found in ${diagnostic.entryPath}. Each animal from that table is named after its tag (tattoo or registration number); check the review list before merging.`
+        `No name column in ${diagnostic.entryPath}; named by tag.`
       );
     }
 

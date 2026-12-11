@@ -171,8 +171,7 @@ describe('universal table importer guards', () => {
 
     expect(preview.animals.map((animal) => animal.name)).toEqual(['B12', 'C7']);
     expect(preview.warnings).toHaveLength(1);
-    expect(preview.warnings[0]).toContain('No name column was found in herd.csv');
-    expect(preview.warnings[0]).toContain('named after its tag');
+    expect(preview.warnings[0]).toBe('No name column in herd.csv; named by tag.');
   });
 
   it('says nothing about names when the table has a name column', () => {
