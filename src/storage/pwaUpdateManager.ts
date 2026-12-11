@@ -210,6 +210,17 @@ export function attachControllerChangeReloadGuard(
   });
 }
 
+/**
+ * Where the two published manifests live: beside `index.html` at the build root, never beside the
+ * page being read. `fetch('./version.json')` on `/herd/` asks for `/herd/version.json`, gets a 404
+ * and the gate answers "unavailable", so a keeper who never sits on the root never hears about an
+ * update. `BASE_URL` is the deployment base (`/`, `/Pedigree/`, `/A3-5/`) and ends with a slash.
+ */
+function manifestUrl(file: 'version.json' | 'status.json'): string {
+  const base = import.meta.env.BASE_URL || '/';
+  return `${base.endsWith('/') ? base : `${base}/`}${file}`;
+}
+
 async function fetchJsonNoStore(
   url: string,
   fetchFn: typeof fetch
@@ -246,8 +257,8 @@ export async function fetchUpgradeGateDecision(options?: {
   if (!fetchFn) return null;
 
   const [rawVersion, rawStatus] = await Promise.all([
-    fetchJsonNoStore('./version.json', fetchFn),
-    fetchJsonNoStore('./status.json', fetchFn),
+    fetchJsonNoStore(manifestUrl('version.json'), fetchFn),
+    fetchJsonNoStore(manifestUrl('status.json'), fetchFn),
   ]);
 
   const remoteVersion = parseVersionManifestJson(rawVersion);

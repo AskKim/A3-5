@@ -205,6 +205,7 @@ describe('pwaUpdateManager governor', () => {
     resetPwaUpdateManagerForTests();
     resetConnectivityStateForTests();
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
     vi.restoreAllMocks();
     vi.resetModules();
   });
@@ -297,6 +298,47 @@ describe('pwaUpdateManager governor', () => {
 
       expect(await checkForPwaUpdateNow({ force: true, fetchImpl })).toBe('checked');
       expect(fetchImpl).toHaveBeenCalled();
+    });
+  });
+
+  describe('manifest location', () => {
+    // A relative `./version.json` resolved against the page, so `/herd/` asked for
+    // `/herd/version.json` and the 404 read as "no update". The requests must name the build root.
+    it('asks the build root for both manifests while a deep route is open', async () => {
+      // This suite runs without a DOM, so the deep route is stubbed: the point is that the module
+      // never asks the page where it is, and a reader can see the path it deliberately ignores.
+      const deepLocation = { pathname: '/herd/', href: 'https://example.test/herd/', origin: 'https://example.test' };
+      vi.stubGlobal('window', { location: deepLocation });
+      vi.stubGlobal('location', deepLocation);
+      const fetchImpl = manifestFetch();
+
+      expect(await checkForPwaUpdateNow({ fetchImpl })).toBe('checked');
+
+      const urls = fetchImpl.mock.calls.map((call) => String(call[0]));
+      expect(urls.some((url) => url.startsWith('/version.json?'))).toBe(true);
+      expect(urls.some((url) => url.startsWith('/status.json?'))).toBe(true);
+      expect(urls.filter((url) => url.includes('/herd/'))).toEqual([]);
+    });
+
+    it('keeps both manifests under a sub-path deployment base', async () => {
+      vi.stubEnv('BASE_URL', '/Pedigree/');
+      const fetchImpl = manifestFetch();
+
+      await checkForPwaUpdateNow({ fetchImpl });
+
+      const urls = fetchImpl.mock.calls.map((call) => String(call[0]));
+      expect(urls.some((url) => /^\/Pedigree\/version\.json\?/.test(url))).toBe(true);
+      expect(urls.some((url) => /^\/Pedigree\/status\.json\?/.test(url))).toBe(true);
+    });
+
+    it('still reports offline without asking the network for either manifest', async () => {
+      setManualOfflineMode(true);
+      const fetchImpl = manifestFetch();
+
+      expect(await checkForPwaUpdateNow({ force: true, fetchImpl })).toBe('offline');
+      expect(fetchImpl).not.toHaveBeenCalled();
+
+      setManualOfflineMode(false);
     });
   });
 
