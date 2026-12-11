@@ -200,7 +200,7 @@ export function EconomicsModals({
   >
     <form
       onSubmit={(e) => void handleSubmitLedger(e)}
-      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh overflow-y-auto p-5 space-y-4 shadow-2xl"
+      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh overflow-y-auto p-5 space-y-4 shadow-2xl scrollbar-themed"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 id="ledger-modal-title" className="text-base font-bold">
@@ -564,7 +564,7 @@ export function EconomicsModals({
   >
     <form
       onSubmit={(e) => void handleSubmitProcessing(e)}
-      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh overflow-y-auto p-5 space-y-4 shadow-2xl"
+      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh overflow-y-auto p-5 space-y-4 shadow-2xl scrollbar-themed"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 id="proc-modal-title" className="text-base font-bold">
@@ -862,7 +862,7 @@ export function EconomicsModals({
   >
     <form
       onSubmit={(e) => void handleSubmitProject(e)}
-      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh overflow-y-auto p-5 space-y-4 shadow-2xl"
+      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh overflow-y-auto p-5 space-y-4 shadow-2xl scrollbar-themed"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 id="project-modal-title" className="text-base font-bold">
@@ -1058,7 +1058,7 @@ export function EconomicsModals({
             Enrolled {speciesProfile.name} Livestock ({projectDraft.linkedAnimalIds.length}{' '}
             selected)
           </span>
-          <div className="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+          <div className="max-h-32 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] scrollbar-themed">
             {animals.map((a) => {
               const checked = projectDraft.linkedAnimalIds.includes(a.id);
               return (

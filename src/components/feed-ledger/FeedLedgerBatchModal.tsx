@@ -125,7 +125,7 @@ export function FeedLedgerBatchModal({
 
             <form
               onSubmit={(e) => void handleSubmitBatch(e)}
-              className="flex-1 overflow-y-auto p-5 space-y-4"
+              className="flex-1 overflow-y-auto p-5 space-y-4 scrollbar-themed"
             >
               {/* Pre-Compression OCR Capture Box */}
               <div className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-4 space-y-3">
@@ -264,7 +264,7 @@ export function FeedLedgerBatchModal({
                         role="region"
                         tabIndex={0}
                         aria-label="Raw OCR text for this batch"
-                        className="mt-1.5 max-h-28 overflow-y-auto rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-2 text-[10.5px] font-mono whitespace-pre-wrap text-[var(--workspace-muted)]"
+                        className="mt-1.5 max-h-28 overflow-y-auto rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-2 text-[10.5px] font-mono whitespace-pre-wrap text-[var(--workspace-muted)] scrollbar-themed"
                       >
                         {batchDraft.ocrRawText}
                       </pre>

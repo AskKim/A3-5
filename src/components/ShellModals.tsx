@@ -263,7 +263,7 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[60vh] overflow-y-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[60vh] overflow-y-auto scrollbar-themed">
               {snapshot.speciesProfiles.map((sp) => (
                 <button
                   key={sp.id}

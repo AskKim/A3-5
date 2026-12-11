@@ -273,7 +273,7 @@ export function AdminScreen({
           className="fixed inset-0 kb-overlay-lg z-50 flex items-start justify-center overflow-hidden bg-black/40"
         >
           <div
-            className={`${CARD_CLASS} w-full max-w-3xl kb-sheet-85vh overflow-y-auto`}
+            className={`${CARD_CLASS} w-full max-w-3xl kb-sheet-85vh overflow-y-auto scrollbar-themed`}
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">

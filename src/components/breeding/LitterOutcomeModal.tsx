@@ -139,7 +139,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-6 space-y-4">
+          <div className="flex-1 overflow-y-auto p-6 space-y-4 scrollbar-themed">
 
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
@@ -617,7 +617,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 <div className="font-semibold text-[var(--workspace-ink)]">
                   Review {speciesProfile.offspringLabel} Names, {idLabels.shortLabel}s &amp; Sex
                 </div>
-                <div className="space-y-2 max-h-56 overflow-y-auto pr-0.5">
+                <div className="space-y-2 max-h-56 overflow-y-auto pr-0.5 scrollbar-themed">
                   {outOffspringDrafts.map((row, idx) => {
                     const rowConflict = litterTattooConflicts.find((c) => c.rowIndex === idx);
                     return (

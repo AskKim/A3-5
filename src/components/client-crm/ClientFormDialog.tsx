@@ -40,7 +40,7 @@ export function ClientFormDialog({ bindings }: { bindings: Pick<
           >
             <form
               onSubmit={(e) => void handleSaveClientForm(e)}
-              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg kb-sheet-90vh overflow-y-auto p-5 space-y-4 focus:outline-none"
+              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg kb-sheet-90vh overflow-y-auto p-5 space-y-4 focus:outline-none scrollbar-themed"
             >
               <div className="flex items-start justify-between gap-3">
                 <h2 id="crm-client-modal-title" className="font-display text-lg font-semibold">

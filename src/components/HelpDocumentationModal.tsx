@@ -314,7 +314,7 @@ export function HelpDocumentationModal({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-6">
+        <div className="flex-1 overflow-y-auto p-5 space-y-6 scrollbar-themed">
           {(sectionFilter === 'all' || sectionFilter === 'app') && (
             <section aria-labelledby="help-app-features-heading" className="space-y-3">
               <div>

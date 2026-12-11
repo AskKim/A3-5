@@ -158,7 +158,7 @@ export function CalendarSyncConfirmModal({
           </button>
         </div>
 
-        <div className="p-5 overflow-y-auto space-y-4 text-xs">
+        <div className="p-5 overflow-y-auto space-y-4 text-xs scrollbar-themed">
           {!isOnline && (
             <div className="p-3 rounded-xl bg-[var(--workspace-terracotta)]/10 border border-[var(--workspace-terracotta)]/40 flex items-start gap-2.5 text-[var(--workspace-ink)]">
               <AlertTriangle
@@ -180,7 +180,7 @@ export function CalendarSyncConfirmModal({
             role="region"
             tabIndex={0}
             aria-label="Tasks scheduled for this date"
-            className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] divide-y divide-[var(--workspace-border)] max-h-48 overflow-y-auto"
+            className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] divide-y divide-[var(--workspace-border)] max-h-48 overflow-y-auto scrollbar-themed"
           >
             {datedTasks.map((t) => {
               const title = formatExternalCalendarTaskSummary(t, config, context);

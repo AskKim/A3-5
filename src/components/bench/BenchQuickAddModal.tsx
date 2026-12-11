@@ -198,7 +198,7 @@ export function BenchQuickAddModal({
           </button>
         </div>
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="p-4 space-y-3.5 overflow-y-auto">
+        <form onSubmit={(e) => void handleSubmit(e)} className="p-4 space-y-3.5 overflow-y-auto scrollbar-themed">
           {errorMessage && (
             <div
               role="alert"

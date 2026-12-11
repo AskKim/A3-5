@@ -206,7 +206,7 @@ export function SpeciesMigrationModal({
       ariaLabel={heading}
       className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
-      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-xl kb-sheet-90vh overflow-y-auto">
+      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-xl kb-sheet-90vh overflow-y-auto scrollbar-themed">
         <div className="sticky top-0 bg-[var(--workspace-surface)] border-b border-[var(--workspace-border)] px-6 py-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <ArrowRightLeft className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
@@ -257,7 +257,7 @@ export function SpeciesMigrationModal({
                   role="region"
                   tabIndex={0}
                   aria-label="All animals included in this migration"
-                  className="max-h-40 overflow-y-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2 space-y-1 text-[11px]"
+                  className="max-h-40 overflow-y-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2 space-y-1 text-[11px] scrollbar-themed"
                 >
                   {animalsToMove.map((a) => (
                     <div key={a.id} className="flex items-center justify-between gap-2">
@@ -538,7 +538,7 @@ export function SpeciesMigrationModal({
                       role="region"
                       tabIndex={0}
                       aria-label="Animals included in this migration"
-                      className="max-h-36 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-2.5 space-y-1 text-[11px]"
+                      className="max-h-36 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-2.5 space-y-1 text-[11px] scrollbar-themed"
                     >
                       {animalsToMove.map((a) => (
                         <div key={a.id} className="flex items-center justify-between gap-2">

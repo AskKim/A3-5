@@ -116,7 +116,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                           </span>
                         </div>
 
-                        <div className="max-h-72 overflow-y-auto divide-y divide-[var(--workspace-border)]">
+                        <div className="max-h-72 overflow-y-auto divide-y divide-[var(--workspace-border)] scrollbar-themed">
                           {sortedCols.map((col, colIdx) => {
                             const selectId = `${baseId}-colmap-${table.entryPath}-${colIdx}`;
                             const isMapped = Boolean(col.assignedField);
@@ -245,7 +245,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                 role="region"
                 tabIndex={0}
                 aria-label="Unresolved parent links"
-                className="max-h-52 overflow-y-auto divide-y divide-[var(--workspace-border)] rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
+                className="max-h-52 overflow-y-auto divide-y divide-[var(--workspace-border)] rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] scrollbar-themed"
               >
                 {preview.unresolvedParentLinks.map((link, idx) => (
                   <div
