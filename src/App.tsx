@@ -118,11 +118,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   const hasOpenModal = openDomModalCount > 0;
   const [importExportInitialSection, setImportExportInitialSection] =
     useState<ImportExportHubSection>('all');
-  const [returnRouteFromPrompts, setReturnRouteFromPrompts] = useState<
-    'settings' | 'development' | 'admin'
-  >(
-    ROUTES.development
-  );
   const [healthReferenceSection, setHealthReferenceSection] = useState<
     'all' | 'wikis' | 'pdfs' | null
   >(null);
@@ -581,8 +576,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     onRequestWithdrawalFocus: () => setRequestedHerdWithdrawalNonce((n) => n + 1),
     importExportInitialSection,
     onConsumeImportExportSection: () => setImportExportInitialSection('all'),
-    returnRouteFromPrompts,
-    setReturnRouteFromPrompts,
     openHelpDocs: () => setShowHelpDocs(true),
   };
 
@@ -700,7 +693,7 @@ return (
       <header className="sticky top-0 z-30 min-h-14 safe-area-top safe-area-header w-full bg-[var(--workspace-surface)]/95 backdrop-blur-md border-b border-[var(--workspace-border)] flex items-center justify-between gap-2 md:gap-3 lg:gap-6 overflow-x-clip">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
-          href="./"
+          href={routeHrefFor('home', import.meta.env.BASE_URL)}
           onClick={(event) => {
             // A modified click keeps the real URL (new tab, copy address); a plain click stays in-app.
             if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
@@ -879,7 +872,7 @@ return (
         {/* Page-level <h1> + route title/focus chrome for screens with no heading of their own */}
         <RouteHeading
           route={route}
-          homeTitle={`${snapshot.settings.workspaceName || 'My workspace'} dashboard`}
+          homeTitle={`${snapshot.settings.workspaceName || 'My workspace'} — All Species`}
         />
 
         {/* Offline Workspace Mode Banner on Mobile */}
@@ -1531,8 +1524,8 @@ return (
       >
         {(
           [
-            [ROUTES.home, 'Home', Home],
-            [ROUTES.dashboard, 'Workspace', CalendarCheck],
+            [ROUTES.home, 'All Species', Home],
+            [ROUTES.dashboard, 'Dashboard', CalendarCheck],
             [ROUTES.herd, 'Herd', ListFilter],
             [ROUTES.breeding, 'Breeding', Sparkles],
             [ROUTES.pedigree, 'Pedigree', GitFork],
@@ -1561,7 +1554,9 @@ return (
               >
                 <Icon className="w-4 h-4" aria-hidden="true" />
               </span>
-              <span className="truncate max-w-full px-0.5">{label}</span>
+              {/* No `truncate`: "All Species" needs two lines at 320px, and an ellipsised
+                  "All Spe…" would invent a third name for the route the bar must match. */}
+              <span className="max-w-full text-center leading-[1.15]">{label}</span>
             </button>
           );
         })}
