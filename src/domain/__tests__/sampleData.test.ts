@@ -24,8 +24,29 @@ describe('sampleData 6-generation pedigree seeding', () => {
       const activeAnimals = speciesAnimals.filter((a) => !isAnimalArchived(a));
       const inactiveAnimals = speciesAnimals.filter((a) => isAnimalArchived(a));
 
-      expect(activeAnimals.length).toBeGreaterThanOrEqual(5);
+      // Herds that linebreed on a shared grandsire keep one fewer active animal, so 11 or 12.
+      expect(activeAnimals.length).toBeGreaterThanOrEqual(11);
+      expect(activeAnimals.length).toBeLessThanOrEqual(12);
       expect(inactiveAnimals.length).toBeGreaterThan(100);
+
+      // Three breed groups and one crossbred animal per species, so breed views can be tried
+      // without hand-editing a row.
+      const breeds = new Set(activeAnimals.map((a) => a.breed));
+      expect(breeds.size).toBeGreaterThanOrEqual(3);
+      const crossbred = activeAnimals.find((a) => a.breed.includes('×'));
+      expect(crossbred).toBeDefined();
+      expect(crossbred!.breed.split('×').map((part) => part.trim())).toHaveLength(2);
+      expect(crossbred!.sireId).not.toBe('');
+      expect(crossbred!.damId).not.toBe('');
+
+      // The linebred prospect carries the same ancestors twice.
+      const linebred = activeAnimals.find((a) => a.name.endsWith('Onyx'));
+      expect(linebred).toBeDefined();
+      const linebredAncestors = buildPedigreeSlots(linebred!, herdById, 6)
+        .filter((slot) => slot.generation > 0 && slot.animal !== null)
+        .map((slot) => slot.animal!.id);
+      expect(linebredAncestors).toHaveLength(126);
+      expect(new Set(linebredAncestors).size).toBeLessThan(linebredAncestors.length);
 
       const fullSixGenActive = activeAnimals.filter((a) => {
         const slots = buildPedigreeSlots(a, herdById, 6);
@@ -35,7 +56,8 @@ describe('sampleData 6-generation pedigree seeding', () => {
 
       const ratio = fullSixGenActive.length / activeAnimals.length;
       expect(ratio).toBeGreaterThanOrEqual(0.5);
-      expect(ratio).toBeLessThanOrEqual(0.6);
+      expect(ratio).toBeLessThanOrEqual(0.85);
+      expect(fullSixGenActive.length).toBe(9);
 
       // Every generated animal must carry a seed- ID so Delete Testing Data removes it cleanly
       expect(speciesAnimals.every((a) => isSampleTestingId(a.id))).toBe(true);
@@ -49,6 +71,23 @@ describe('sampleData 6-generation pedigree seeding', () => {
     const jrFemale = bundle!.animals.find((a) => a.id === 'seed-rabbit-jr-female')!;
     const coi = calculateAnimalCoi(jrFemale, herdById);
     expect(coi.coiPercent).toBeCloseTo(12.5, 2);
+
+    // The second breed line, the crossbred pair and the litters are real seeded records.
+    expect(bundle!.animals.some((a) => a.breed === 'Californian')).toBe(true);
+    const crossFemale = bundle!.animals.find((a) => a.id === 'seed-rabbit-cross-female')!;
+    expect(crossFemale.breed).toBe('New Zealand × Californian');
+    expect(crossFemale.genotypeRaw).not.toBe('');
+    const linebredProspect = bundle!.animals.find((a) => a.id === 'seed-rabbit-linebred-prospect')!;
+    expect(calculateAnimalCoi(linebredProspect, herdById).coiPercent).toBeGreaterThan(0);
+
+    const bornLitter = bundle!.breedings.find((b) => b.id === 'seed-rabbit-litter-born')!;
+    expect(bornLitter.status).toBe('Born');
+    expect(bornLitter.offspringCreated).toBe(false);
+    expect(bornLitter.liveCount).toBeGreaterThan(0);
+    expect(bornLitter.litterWeightMilestones?.length).toBeGreaterThan(0);
+    expect(
+      bundle!.breedings.some((b) => b.status === 'Weaned' && b.offspringCreated && b.weanedCount > 0)
+    ).toBe(true);
 
     for (const animal of bundle!.animals) {
       const genetics = inferHiddenAlleles(animal, herdById, bundle!.animals);
@@ -65,8 +104,8 @@ describe('sampleData 6-generation pedigree seeding', () => {
       const slots = buildPedigreeSlots(a, herdById, 6);
       return slots.filter((s) => s.generation > 0 && s.animal !== null).length === 126;
     }).length;
-    expect(fullCount).toBe(3);
-    expect(active.length).toBe(6);
+    expect(fullCount).toBe(9);
+    expect(active.length).toBe(12);
 
     const base = buildFullPredefinedSampleSnapshot();
     const purged = purgeSpeciesTestingDataPure(base, 'Rabbit');

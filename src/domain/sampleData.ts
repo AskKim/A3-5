@@ -14,6 +14,12 @@
  * complete 6-generation pedigree backed by archived/inactive foundation ancestors), active breedings,
  * cascaded Master Task List chores, cage/pen locations, weight/leg logs, and show rosters for ALL
  * predefined species—led by an ARBA-standard New Zealand Red rabbitry.
+ *
+ * Each species carries three breed groups — its primary breed, a second breed and a crossbred
+ * (`Breed A × Breed B`) pair — so breed views, crossbred records and a deliberately linebred animal
+ * (the same ancestors appear twice) can be tested with no hand-editing. Two litter records ship per
+ * species: one `Weaned` litter behind the two 95-day-old juniors, and one `Born` litter that has not
+ * yet been turned into animal rows, so "add offspring from litter" can be tried on real data.
  */
 
 import { parseGenotypeString } from './geneticsEngine';
@@ -82,6 +88,25 @@ interface SeedFamilySpec {
   showTitle: string;
   showLocation: string;
 }
+
+/**
+ * The second breed each sample herd carries beside its primary breed. Breed views, crossbred rows
+ * and the second-breed pedigree line all read this; a species without a row falls back to its first
+ * preset example breed that differs from the seeded primary breed.
+ */
+const SECOND_BREED_BY_SPECIES: Readonly<Record<string, string>> = Object.freeze({
+  rabbit: 'Californian',
+  goat: 'Nubian',
+  sheep: 'Dorper',
+  'swine-pig': 'Duroc',
+  cattle: 'Highland',
+  'guinea-pig': 'Teddy',
+  chinchilla: 'Beige',
+  ferret: 'Silver',
+  alpaca: 'Suri',
+  dog: 'Labrador Retriever',
+  cat: 'Ragdoll',
+});
 
 const SPECIES_SEED_SPECS: SeedFamilySpec[] = [
   {
@@ -407,6 +432,11 @@ export function buildSampleDataForSpecies(
   const today = referenceTodayIso || todayDateIso();
   const matchedSpec = SPECIES_SEED_SPECS.find((s) => isSameSpecies(s.species, speciesName));
   const matchedPreset = PREDEFINED_SPECIES_PRESETS.find((p) => isSameSpecies(p.name, speciesName));
+  const speciesSlug = speciesName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const secondBreed =
+    SECOND_BREED_BY_SPECIES[speciesSlug] ??
+    matchedPreset?.exampleBreeds.find((breed) => !isSameSpecies(breed, matchedSpec?.breed ?? '')) ??
+    `Heritage ${speciesName.trim()} Cross`;
 
   const speciesProfile: SpeciesProfile = speciesProfileOverride
     ? { ...speciesProfileOverride, updatedAt: ts }
@@ -463,6 +493,7 @@ export function buildSampleDataForSpecies(
     weightGrams: number;
     variety: string;
     genoRaw?: string;
+    breed?: string;
     sireId?: string;
     damId?: string;
     cage: string;
@@ -476,7 +507,7 @@ export function buildSampleDataForSpecies(
       tattoo: `${spec.tagPrefix}-${params.idx}`,
       name: params.name.trim(),
       species: spec.species,
-      breed: spec.breed,
+      breed: params.breed || spec.breed,
       variety: params.variety,
       sex: params.sex,
       status: params.status,
@@ -795,6 +826,203 @@ export function buildSampleDataForSpecies(
   }
   attachAncestors({ rootId: mgdId, branchKey: 'mgd', branchCode: 'N', depth: 4 });
 
+  // Second breed line, crossbred pair and a linebred pair. Together they give the sample herd
+  // three breed groups, one animal whose pedigree repeats the same ancestors, and one animal bred
+  // across two breeds — all without the owner editing a row. The second-breed foundations get five
+  // generations of archived ancestors, so every added animal keeps a complete 6-generation pedigree.
+  const crossBreed = `${spec.breed} × ${secondBreed}`;
+  const crossGeno = slug === 'rabbit' ? 'Aa Bb CC Dd ee ww' : '';
+  const altFoundationSireId = seedId(slug, 'alt-found-sire');
+  const altFoundationDamId = seedId(slug, 'alt-found-dam');
+
+  animals.push(
+    makeAnimal({
+      id: altFoundationSireId,
+      idx: '401',
+      name: `Foundation ${secondBreed} Atlas`,
+      sex: 'Male',
+      status: 'Retired',
+      archived: true,
+      daysOld: 1240,
+      weightGrams: Math.round(spec.avgAdultGrams * 1.01),
+      variety: spec.varietyB,
+      cage: '',
+      legs: 2,
+      regSuffix: '9401',
+      breed: secondBreed,
+      notes: `Archived foundation sire of the ${secondBreed} line.`,
+    }),
+    makeAnimal({
+      id: altFoundationDamId,
+      idx: '402',
+      name: `Foundation ${secondBreed} Willow`,
+      sex: 'Female',
+      status: 'Retired',
+      archived: true,
+      daysOld: 1210,
+      weightGrams: Math.round(spec.avgAdultGrams * 1.02),
+      variety: spec.varietyB,
+      cage: '',
+      legs: 2,
+      regSuffix: '9402',
+      breed: secondBreed,
+      notes: `Archived foundation dam of the ${secondBreed} line.`,
+    })
+  );
+  animalById.set(altFoundationSireId, animals[animals.length - 2]);
+  animalById.set(altFoundationDamId, animals[animals.length - 1]);
+
+  attachAncestors({
+    rootId: altFoundationSireId,
+    branchKey: 'alt-sire',
+    branchCode: 'S',
+    depth: 5,
+  });
+  attachAncestors({
+    rootId: altFoundationDamId,
+    branchKey: 'alt-dam',
+    branchCode: 'T',
+    depth: 5,
+  });
+
+  const altSireId = seedId(slug, 'alt-sire');
+  const altDamId = seedId(slug, 'alt-dam');
+  const crossFemaleId = seedId(slug, 'cross-female');
+  const crossMaleId = seedId(slug, 'cross-male');
+  const linebredDamId = seedId(slug, 'linebred-dam');
+  const linebredProspectId = seedId(slug, 'linebred-prospect');
+
+  animals.push(
+    makeAnimal({
+      id: altSireId,
+      idx: '403',
+      name: `${spec.breederName.trim()} Regent`,
+      sex: 'Male',
+      status: 'Active',
+      daysOld: 620,
+      weightGrams: spec.avgAdultGrams,
+      variety: spec.varietyB,
+      cage: `${spec.cagePrefix}-09`,
+      legs: 2,
+      regSuffix: '9410',
+      breed: secondBreed,
+      sireId: altFoundationSireId,
+      damId: altFoundationDamId,
+      notes: `Herd sire of the ${secondBreed} line; throws strong topline and steady growth.`,
+    }),
+    makeAnimal({
+      id: altDamId,
+      idx: '404',
+      name: `${spec.breederName.trim()} Tansy`,
+      sex: 'Female',
+      status: 'Active',
+      daysOld: 590,
+      weightGrams: Math.round(spec.avgAdultGrams * 1.03),
+      variety: spec.varietyB,
+      cage: `${spec.cagePrefix}-10`,
+      legs: 1,
+      regSuffix: '9411',
+      breed: secondBreed,
+      sireId: altFoundationSireId,
+      damId: altFoundationDamId,
+      notes: `Herd dam of the ${secondBreed} line and full sister to ${spec.breederName.trim()} Regent.`,
+    }),
+    makeAnimal({
+      id: crossFemaleId,
+      idx: '405',
+      name: `${spec.breederName.trim()} Ember Cross`,
+      sex: 'Female',
+      status: 'Active',
+      daysOld: 430,
+      weightGrams: Math.round(spec.avgAdultGrams * 0.98),
+      variety: spec.varietyA,
+      genoRaw: crossGeno,
+      cage: `${spec.cagePrefix}-11`,
+      legs: 1,
+      regSuffix: '9418',
+      breed: crossBreed,
+      sireId,
+      damId: altDamId,
+      notes: `First-generation cross of ${spec.breed} and ${secondBreed}; tests the crossbred breed view and its genotype record.`,
+    }),
+    makeAnimal({
+      id: crossMaleId,
+      idx: '406',
+      name: `${spec.breederName.trim()} Cinder Cross`,
+      sex: 'Male',
+      status: 'Junior',
+      daysOld: 88,
+      weightGrams: Math.round(spec.juniorGrams * 1.02),
+      variety: spec.varietyB,
+      genoRaw: crossGeno,
+      cage: `${spec.cagePrefix}-12`,
+      legs: 0,
+      regSuffix: '',
+      breed: crossBreed,
+      sireId: altSireId,
+      damId: crossFemaleId,
+      notes: `Second-generation cross (back to ${secondBreed}) grown out from the crossbred litter.`,
+    }),
+    makeAnimal({
+      id: linebredDamId,
+      idx: '407',
+      name: `${spec.breederName.trim()} Ivy`,
+      sex: 'Female',
+      status: 'Active',
+      daysOld: 380,
+      weightGrams: Math.round(spec.avgAdultGrams * 0.99),
+      variety: spec.varietyB,
+      cage: `${spec.cagePrefix}-13`,
+      legs: 1,
+      regSuffix: '9426',
+      breed: secondBreed,
+      sireId: altSireId,
+      damId: altDamId,
+      notes: `Linebred ${secondBreed} dam from a full-sibling pairing; her two grandparents repeat.`,
+    }),
+    makeAnimal({
+      id: linebredProspectId,
+      idx: '408',
+      name: `${spec.breederName.trim()} Onyx`,
+      sex: 'Male',
+      status: 'Junior',
+      daysOld: 80,
+      weightGrams: Math.round(spec.juniorGrams * 0.96),
+      variety: spec.varietyB,
+      genoRaw: crossGeno,
+      cage: `${spec.cagePrefix}-14`,
+      legs: 0,
+      regSuffix: '',
+      breed: secondBreed,
+      sireId: altSireId,
+      damId: linebredDamId,
+      notes: 'Linebred prospect: his sire is also his maternal grandsire, so an ancestor appears twice.',
+    })
+  );
+
+  const extraAnimalIds = [
+    altSireId,
+    altDamId,
+    crossFemaleId,
+    crossMaleId,
+    linebredDamId,
+    linebredProspectId,
+  ];
+  extraAnimalIds.forEach((id, offset) => {
+    const animal = animalById.get(id);
+    if (!animal) return;
+    cages.push({
+      id: seedId(slug, `cage-extra-${offset + 1}`),
+      species: spec.species,
+      label: animal.cageLocation,
+      section: offset < 2 ? 'Second Breed Row' : offset < 4 ? 'Crossbred Row' : 'Linebred Row',
+      capacity: offset >= 4 ? 2 : 1,
+      notes: `Assigned to ${animal.name} (${animal.tattoo})`,
+      createdAt: ts,
+      updatedAt: ts,
+    });
+  });
+
   const herdMap = new Map(animals.map((a) => [a.id, a]));
   const sire = herdMap.get(sireId)!;
   const dam = herdMap.get(damId)!;
@@ -825,6 +1053,91 @@ export function buildSampleDataForSpecies(
     offspringCreated: false,
     status: 'Bred',
     notes: `Repeat pairing of ${sire.tattoo} × ${dam.tattoo} following strong prior ${speciesProfile.offspringLabel.toLowerCase()} litter.`,
+    createdAt: ts,
+    updatedAt: ts,
+  };
+
+  // One finished litter behind the two 95-day-old juniors, and one Born litter with no animal rows
+  // yet. The second is the row that proves "add offspring from litter" on real sample data; its
+  // weigh-ins give the growth views a litter with milestones to chart.
+  const completedLitterBornIso = addDaysIso(today, -95);
+  const completedLitter: BreedingRecord = {
+    id: seedId(slug, 'litter-completed'),
+    species: spec.species,
+    sireId: sire.id,
+    damId: dam.id,
+    sireName: sire.name,
+    damName: dam.name,
+    bredDateIso: addDaysIso(completedLitterBornIso, -speciesProfile.gestationDays),
+    expectedDueDateIso: completedLitterBornIso,
+    actualBirthDateIso: completedLitterBornIso,
+    projectedCoiPercent: activeBreeding.projectedCoiPercent,
+    liveCount: 6,
+    stillbornCount: 0,
+    fosteredCount: 0,
+    weanedCount: 5,
+    offspringCreated: true,
+    status: 'Weaned',
+    litterWeightMilestones: [
+      {
+        id: seedId(slug, 'litter-completed-w21'),
+        ageDays: 21,
+        dateIso: addDaysIso(completedLitterBornIso, 21),
+        label: '21-Day Weigh-In',
+        liveCount: 6,
+        totalWeightGrams: Math.round(spec.juniorGrams * 0.64),
+        avgWeightGrams: Math.round((spec.juniorGrams * 0.64) / 6),
+        notes: 'Even litter; all six still nursing well.',
+      },
+    ],
+    notes: `Completed litter behind ${spec.names.juniorFemale} and ${spec.names.juniorMale}; five of six weaned.`,
+    createdAt: ts,
+    updatedAt: ts,
+  };
+
+  const bornLitterBirthIso = addDaysIso(today, -12);
+  const bornSire = herdMap.get(altSireId)!;
+  const bornDam = herdMap.get(crossFemaleId)!;
+  const bornLitter: BreedingRecord = {
+    id: seedId(slug, 'litter-born'),
+    species: spec.species,
+    sireId: bornSire.id,
+    damId: bornDam.id,
+    sireName: bornSire.name,
+    damName: bornDam.name,
+    bredDateIso: addDaysIso(bornLitterBirthIso, -speciesProfile.gestationDays),
+    expectedDueDateIso: bornLitterBirthIso,
+    actualBirthDateIso: bornLitterBirthIso,
+    projectedCoiPercent: Math.round(calculatePairingCoi(altSireId, crossFemaleId, herdMap).coiPercent * 100) / 100,
+    liveCount: 5,
+    stillbornCount: 1,
+    fosteredCount: 0,
+    weanedCount: 0,
+    offspringCreated: false,
+    status: 'Born',
+    litterWeightMilestones: [
+      {
+        id: seedId(slug, 'litter-born-w7'),
+        ageDays: 7,
+        dateIso: addDaysIso(bornLitterBirthIso, 7),
+        label: '7-Day Weigh-In',
+        liveCount: 5,
+        totalWeightGrams: Math.round(spec.juniorGrams * 0.15),
+        avgWeightGrams: Math.round((spec.juniorGrams * 0.15) / 5),
+        notes: 'Five live kits weighed together.',
+      },
+      {
+        id: seedId(slug, 'litter-born-w10'),
+        ageDays: 10,
+        dateIso: addDaysIso(bornLitterBirthIso, 10),
+        label: '10-Day Weigh-In',
+        liveCount: 5,
+        totalWeightGrams: Math.round(spec.juniorGrams * 0.3),
+        avgWeightGrams: Math.round((spec.juniorGrams * 0.3) / 5),
+        notes: 'Eyes open; kits starting to sample feed.',
+      },
+    ],
+    notes: 'Born litter with no animal rows yet — open it and use Add offspring to herd to test that flow.',
     createdAt: ts,
     updatedAt: ts,
   };
@@ -894,6 +1207,19 @@ export function buildSampleDataForSpecies(
       createdAt: ts,
       updatedAt: ts,
     },
+    {
+      id: seedId(slug, 'care-4'),
+      species: spec.species,
+      animalId: crossFemaleId,
+      dateIso: addDaysIso(today, -14),
+      type: 'Weight Check',
+      title: 'Crossbred Doe Weight Check',
+      weightGrams: Math.round(spec.avgAdultGrams * 0.97),
+      showLegEarned: false,
+      notes: `First-generation ${spec.breed} × ${secondBreed} doe; growth track starts here.`,
+      createdAt: ts,
+      updatedAt: ts,
+    },
   ];
 
   const shows: ShowEvent[] = [
@@ -905,7 +1231,27 @@ export function buildSampleDataForSpecies(
       sanctioningBody: spec.sanctionBody,
       eventDateIso: addDaysIso(today, 18),
       entryDeadlineIso: addDaysIso(today, 10),
-      enteredAnimalIds: [sireId, jrFemaleId],
+      enteredAnimalIds: [sireId, jrFemaleId, crossFemaleId],
+      results: [
+        {
+          animalId: sireId,
+          classPlacement: '1st',
+          awards: ['BOB', 'BOV'],
+          judgeName: 'Sample ARBA Judge',
+          judgeNotes: 'Best of breed on type and shoulder.',
+          legsEarned: 1,
+          eLegAttachments: [],
+        },
+        {
+          animalId: crossFemaleId,
+          classPlacement: '2nd',
+          awards: ['BOSV'],
+          judgeName: 'Sample ARBA Judge',
+          judgeNotes: 'Best opposite variety on coat and topline.',
+          legsEarned: 1,
+          eLegAttachments: [],
+        },
+      ],
       notes: `Confirm tattoo legibility and travel carriers before entry deadline.`,
       createdAt: ts,
       updatedAt: ts,
@@ -959,7 +1305,7 @@ export function buildSampleDataForSpecies(
     speciesProfile,
     animals,
     cages,
-    breedings: [activeBreeding],
+    breedings: [activeBreeding, completedLitter, bornLitter],
     tasks,
     careLogs,
     shows,
