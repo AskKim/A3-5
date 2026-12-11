@@ -123,14 +123,8 @@ export interface BreedingCalendarDayCell {
   events: BreedingCalendarEvent[];
 }
 
-interface BreedingCalendarMonthModel {
-  year: number;
-  month: number; // 1..12
-  monthKey: string; // YYYY-MM
-  monthLabel: string;
-  prevMonthKey: string;
-  nextMonthKey: string;
-  weeks: BreedingCalendarDayCell[][];
+/** The pill numbers a month carries, each one a count of drawn events. */
+export interface BreedingCalendarMonthCounts {
   eventCount: number;
   dueCount: number;
   birthCount: number;
@@ -139,6 +133,53 @@ interface BreedingCalendarMonthModel {
   bredCount: number;
   deadlineCount: number;
   weanCount: number;
+}
+
+interface BreedingCalendarMonthModel extends BreedingCalendarMonthCounts {
+  year: number;
+  month: number; // 1..12
+  monthKey: string; // YYYY-MM
+  monthLabel: string;
+  prevMonthKey: string;
+  nextMonthKey: string;
+  weeks: BreedingCalendarDayCell[][];
+}
+
+/**
+ * Counts the events of one month from the week cells themselves — the same array `MonthGrid`
+ * renders — so a pill and the grid can never be two answers to one question. Cells that belong to
+ * the neighbouring month are skipped: the grid draws them greyed as context, and a "December" pill
+ * that counted them would name a day December does not own.
+ */
+export function summarizeCalendarMonth(
+  weeks: BreedingCalendarDayCell[][]
+): BreedingCalendarMonthCounts {
+  const counts: BreedingCalendarMonthCounts = {
+    eventCount: 0,
+    dueCount: 0,
+    birthCount: 0,
+    taskCount: 0,
+    showCount: 0,
+    bredCount: 0,
+    deadlineCount: 0,
+    weanCount: 0,
+  };
+  for (const week of weeks) {
+    for (const cell of week) {
+      if (!cell.inCurrentMonth) continue;
+      counts.eventCount += cell.events.length;
+      for (const ev of cell.events) {
+        if (ev.kind === 'breeding_due') counts.dueCount += 1;
+        else if (ev.kind === 'breeding_birth') counts.birthCount += 1;
+        else if (ev.kind === 'task') counts.taskCount += 1;
+        else if (ev.kind === 'show') counts.showCount += 1;
+        else if (ev.kind === 'show_deadline') counts.deadlineCount += 1;
+        else if (ev.kind === 'breeding_bred') counts.bredCount += 1;
+        else if (ev.kind === 'breeding_wean') counts.weanCount += 1;
+      }
+    }
+  }
+  return counts;
 }
 
 /**
@@ -686,16 +727,6 @@ export function buildBreedingCalendarMonth(params: {
 
   const weeks: BreedingCalendarDayCell[][] = [];
   const currentMonthKey = formatMonthKey(year, month);
-  let eventCount = 0;
-  // Every counter comes from the same events the grid draws, in one pass, so the category pills
-  // always add up to `eventCount` — a number the breeder reads beside them.
-  let dueCount = 0;
-  let birthCount = 0;
-  let taskCount = 0;
-  let showCount = 0;
-  let bredCount = 0;
-  let deadlineCount = 0;
-  let weanCount = 0;
 
   for (let i = 0; i < totalCells; i += 1) {
     const dateIso = addDaysIso(gridStartIso, i);
@@ -721,18 +752,6 @@ export function buildBreedingCalendarMonth(params: {
       };
       return order[a.kind] - order[b.kind] || a.title.localeCompare(b.title);
     });
-    if (inCurrentMonth) {
-      eventCount += events.length;
-      for (const ev of events) {
-        if (ev.kind === 'breeding_due') dueCount += 1;
-        else if (ev.kind === 'breeding_birth') birthCount += 1;
-        else if (ev.kind === 'task') taskCount += 1;
-        else if (ev.kind === 'show') showCount += 1;
-        else if (ev.kind === 'show_deadline') deadlineCount += 1;
-        else if (ev.kind === 'breeding_bred') bredCount += 1;
-        else if (ev.kind === 'breeding_wean') weanCount += 1;
-      }
-    }
     const weekIdx = Math.floor(i / 7);
     if (!weeks[weekIdx]) weeks[weekIdx] = [];
     weeks[weekIdx].push({
@@ -755,13 +774,7 @@ export function buildBreedingCalendarMonth(params: {
     prevMonthKey: shiftMonthKey(currentMonthKey, -1),
     nextMonthKey: shiftMonthKey(currentMonthKey, 1),
     weeks,
-    eventCount,
-    dueCount,
-    birthCount,
-    taskCount,
-    showCount,
-    bredCount,
-    deadlineCount,
-    weanCount,
+    // The counters come from the grid's own cells, so the pills add up to what a reader can count.
+    ...summarizeCalendarMonth(weeks),
   };
 }
