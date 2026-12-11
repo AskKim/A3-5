@@ -205,7 +205,9 @@ function buildCountsBlock(entries: PlanEntry[]): string {
     'fails when the page and the folder disagree, so neither is hand-built. On this tip: ' +
     `**${open.length} open plan files, ${totals.open} open rows (${totals.done} \`[DONE]\`, ` +
     `${totals.owner} \`[OWNER]\`), ${totals.claimed} claimed, ${totals.quiet} quiet**` +
-    ` of ${entries.length} plan files in the folder, with an ${PLAN_CLAIM_QUIET_HOURS}h claim window.`;
+    ` of ${entries.length} plan files in the folder, with an ${PLAN_CLAIM_QUIET_HOURS}h claim window.` +
+    ' How to pick one up, in plain English: **Admin → Agent expectations** ' +
+    '(`src/app/adminDocs/AGENT_EXPECTATIONS.md`).';
   const stale =
     closed.length > 0
       ? ` ${closed.length} file(s) have no open row and must be deleted: ` +
