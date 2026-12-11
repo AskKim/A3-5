@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **20 open plan files, 72 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 20 plan files in the folder, with an 8h claim window.
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **19 open plan files, 70 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 19 plan files in the folder, with an 8h claim window.
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -77,7 +77,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 2. Open plans
 
-**20 plan files are open: 14 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 19 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**19 plan files are open: 13 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 18 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
@@ -89,7 +89,6 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-home-dashboard-copy` | 3 | Fix the copy a breeder reads first: the species hub's empty state and the Home species card. | free |
 | `workorder-llms-alternate-link` | 1 | Add one BASE_URL-safe `<link rel="alternate" type="text/markdown" href="…llms.txt">` discovery tag to the built page head — and to every… | free |
 | `workorder-nav-columns-and-active-parent` | 1 | Remove the empty right-side track in the mobile bottom nav by sizing it from the buttons that render, and show Breeding as the active… | free |
-| `workorder-pedigree-pdf-parity` | 2 | Make the direct `.PDF` pedigree print what the `.HTM` preview prints for the same animal, and print each Grand Champion fact once. | free |
 | `workorder-pedigree-preview-and-jsonld` | 2 | Give the print preview pane its height back on a small viewport without losing a control, and record what the shipped JSON-LD already says… | free |
 | `workorder-prerender-canonical-audit` | 1 | Prove from the files on disk that `/dashboard/`, `/herd/`, `/breeding/`, `/pedigree/` and `/growth/` each emit their own trailing-slash… | free |
 | `workorder-route-head-sync-and-deploy-audit` | 2 | Make canonical and Open Graph/Twitter tags follow client navigation instead of keeping the last prerendered page, and prove that dev-only… | free |

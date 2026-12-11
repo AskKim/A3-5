@@ -8,7 +8,14 @@ import {
   formatPedigreeWeight,
   formatWeightArbaLbsOzDot,
 } from '../models';
-import { buildBlankPedigreePdfBytes, buildPedigreePdfBytes } from '../pdfExporter';
+import {
+  buildBlankPedigreePdfBytes,
+  buildPedigreePdfBytes,
+  fitPedigreeCellLines,
+  layoutPedigreeCellBlock,
+  pedigreeCellNameLineLimit,
+  type PedigreeCellLine,
+} from '../pdfExporter';
 import {
   exportWorkspaceBackupJson,
   generateFormalPedigreeHtml,
@@ -292,6 +299,111 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
     expect(pdf8Text).toContain('Sheet 1 of 4');
     expect(pdf8Text).toContain('Sheet 4 of 4');
     expect(pdf8Text).toContain('G8 Patriarch');
+  });
+
+  it('keeps the deepest ancestor cell inside its border and prints Reg, GC and Legs once', () => {
+    const profiles = [makeSpeciesProfile('Rabbit')];
+    const settings = makeSettings();
+    const gs1 = makeAnimal('lng-g1', { name: 'Ironwood Champion', sex: 'Male', tattoo: 'IC-1' });
+    const gd1 = makeAnimal('lng-g2', { name: 'Cloverdale Duchess', sex: 'Female', tattoo: 'CD-2' });
+    const gs2 = makeAnimal('lng-g3', { name: 'Timberline Sterling', sex: 'Male', tattoo: 'TS-3' });
+    // The bottom-right Gen-3 slot: the longest name and the full meta chain on a 3-generation sheet.
+    const gd2 = makeAnimal('lng-g4', {
+      name: 'Briarwood Meadowlark Sovereign of Willow Creek Rabbitry',
+      sex: 'Female',
+      tattoo: 'BMS-7788',
+      variety: 'Chestnut Agouti',
+      registrationNumber: 'ARBA-GC-7788',
+      grandChampionNumber: 'GC-901',
+      legsCount: 3,
+      weightGrams: Math.round(10 * 16 * 28.349523125),
+    });
+    const sire = makeAnimal('lng-s', { name: 'Atlas', sex: 'Male', sireId: gs1.id, damId: gd1.id });
+    const dam = makeAnimal('lng-d', { name: 'Fern', sex: 'Female', sireId: gs2.id, damId: gd2.id });
+    const kit = makeAnimal('lng-k', { name: 'Juniper', sex: 'Female', sireId: sire.id, damId: dam.id });
+
+    const pdfText = bytesToLatin1(
+      buildPedigreePdfBytes({
+        subject: kit,
+        allAnimals: [kit, sire, dam, gs1, gd1, gs2, gd2],
+        speciesProfiles: profiles,
+        settings,
+        generations: 3,
+        printOptions: { orientation: 'landscape' },
+      })
+    );
+
+    expect(pdfText).toContain('Reg: ARBA-GC-7788');
+    expect(pdfText).toContain('GC: 901');
+    expect(pdfText).not.toContain('GC: GC');
+    expect(pdfText).toContain('Legs: 3');
+  });
+
+  it('drops the lowest-priority ancestor fact first and never lets the block cross the border', () => {
+    const line = (text: string): PedigreeCellLine => ({
+      text,
+      font: 'F1',
+      size: 6,
+      rgb: [0, 0, 0],
+    });
+    const groups = [
+      [line('NAME')],
+      [line('ID')],
+      [line('DOB')],
+      [line('REG')],
+      [line('WOOL')],
+      [line('GENO')],
+      [line('CARRIER')],
+    ];
+
+    // 30 pt holds four lines: Reg # survives, and only the tail below it is dropped.
+    expect(fitPedigreeCellLines(groups, 30, 7).map((entry) => entry.text)).toEqual([
+      'NAME',
+      'ID',
+      'DOB',
+      'REG',
+    ]);
+
+    for (const cellH of [6, 9, 14.5, 21, 28, 36, 44, 50, 80]) {
+      const block = layoutPedigreeCellBlock(groups, cellH, 8.5, 7, 100);
+      expect(block.startY).toBeGreaterThanOrEqual(100);
+      expect(block.lastBaselineY).toBeGreaterThanOrEqual(block.startY);
+      expect(block.lastBaselineY).toBeLessThanOrEqual(100 + cellH - 1 + 1e-9);
+    }
+
+    // A short cell keeps one name line; a tall one may wrap to two.
+    expect(pedigreeCellNameLineLimit(20, 7)).toBe(1);
+    expect(pedigreeCellNameLineLimit(38, 7)).toBe(2);
+    expect(pedigreeCellNameLineLimit(38, 14)).toBe(1);
+  });
+
+  it('prints a stored Grand Champion number once on the HTML sheet and the PDF subject box', () => {
+    const profiles = [makeSpeciesProfile('Rabbit')];
+    const settings = makeSettings();
+    const subject = makeAnimal('gc-once', {
+      name: 'Amber',
+      sex: 'Female',
+      tattoo: 'AM1',
+      grandChampionNumber: 'GC-4421',
+      legsCount: 2,
+    });
+
+    const html = generateFormalPedigreeHtml(subject, [subject], profiles, settings, 3);
+    expect(html).not.toContain('GC #GC-');
+    expect(html).not.toContain('GC #:</strong> GC-');
+    expect(html).toContain('GC #4421');
+
+    const pdfText = bytesToLatin1(
+      buildPedigreePdfBytes({
+        subject,
+        allAnimals: [subject],
+        speciesProfiles: profiles,
+        settings,
+        generations: 3,
+      })
+    );
+    expect(pdfText).not.toContain('GC #: GC-');
+    expect(pdfText).toContain('GC #4421');
   });
 
   it('builds a valid offline PDF 1.4 binary for blank write-in pedigree templates', () => {
