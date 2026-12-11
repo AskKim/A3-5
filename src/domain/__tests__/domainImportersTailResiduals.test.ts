@@ -23,6 +23,7 @@ import {
   parsePedigreeOcrResult,
 } from '../importers/pedigreeOcrLayoutAndPreview';
 import { UniversalPedigreeImporter } from '../importers/csvPedigreeImporter';
+import { EvansPedigreeImporter } from '../importers/evansPedigreeImporter';
 import { makeAnimal, makeEmptySnapshot } from './testFixtures';
 import { buildFullPredefinedSampleSnapshot } from '../sampleData';
 
@@ -173,10 +174,10 @@ describe('universal table importer guards', () => {
     expect(preview.diagnostics).toHaveLength(1);
     expect(preview.diagnostics[0].matchedColumns).toEqual(['Tattoo', 'Weight']);
     expect(preview.animals.map((animal) => animal.name)).toEqual(['B12', 'C7']);
-    // The gap this test records: no warning is raised, so a keeper sees tag-shaped names with no
-    // explanation. A warning is one KiB of bundle and main sits exactly on the precache ceiling, so
-    // the fix waits in this row's next_action rather than spending the last KiB here.
-    expect(preview.warnings).toEqual([]);
+    // The rows are kept, but not silently: the keeper is told the names are tags before merging.
+    expect(preview.warnings).toEqual([
+      'No name column was found in herd.csv. Each animal from that table is named after its tag (tattoo or registration number); check the review list before merging.',
+    ]);
   });
 
   it('takes the name from the table when it has a name column', () => {
@@ -208,6 +209,59 @@ describe('universal table importer guards', () => {
     expect(preview.conflicts).toHaveLength(1);
     expect(preview.conflicts[0].animalId).toBe('a1');
     expect(preview.conflicts[0].contradictions.map((item) => item.field)).toEqual(['breed']);
+  });
+});
+
+describe('Evans chart refusals', () => {
+  const page = (name: string, text: string) => ({
+    fileName: name,
+    bytes: new TextEncoder().encode(text),
+  });
+  const evans = (name: string, text: string) =>
+    EvansPedigreeImporter.parse([page(name, text)], makeEmptySnapshot(), { fallbackSpeciesName: 'Rabbit' });
+
+  it('refuses a login page instead of importing an animal called "Sign in"', () => {
+    const preview = evans('chart.htm', '<html><body><h1>Sign in</h1><form><input name="u"></form></body></html>');
+
+    expect(preview.animals).toEqual([]);
+    expect(preview.warnings).toEqual([
+      'Could not locate an animal or pedigree table inside "chart.htm". Verify it is an exported pedigree HTML page rather than a login/redirect page.',
+    ]);
+  });
+
+  it('refuses an HTML page whose chart table is empty', () => {
+    const preview = evans('chart.htm', '<html><body><table><tr><td></td></tr></table></body></html>');
+
+    expect(preview.animals).toEqual([]);
+    expect(preview.warnings[0]).toContain('Could not locate an animal or pedigree table inside "chart.htm"');
+  });
+
+  it('refuses a spreadsheet and names the formats it does read', () => {
+    const preview = evans('herd.csv', 'Name,Tattoo\nBella,B12\n');
+
+    expect(preview.animals).toEqual([]);
+    expect(preview.warnings).toEqual([
+      'Skipped "herd.csv": the Evans importer reads .HTM/.HTML pedigree charts only.',
+    ]);
+  });
+
+  it('refuses an empty file without naming a page it never read', () => {
+    const preview = evans('blank.htm', '   ');
+
+    expect(preview.animals).toEqual([]);
+    expect(preview.warnings).toEqual(['Skipped empty file "blank.htm".']);
+  });
+
+  it('still takes the subject from a pedigree page that lists no ancestors', () => {
+    const preview = evans(
+      'chart.htm',
+      '<html><body><h2>Pedigree - Copper (CP-1)</h2><p>No ancestors listed.</p></body></html>'
+    );
+
+    expect(preview.animals).toHaveLength(1);
+    expect(preview.animals[0].name).toBe('Pedigree - Copper');
+    expect(preview.animals[0].tattoo).toBe('CP-1');
+    expect(preview.warnings).toEqual([]);
   });
 });
 
