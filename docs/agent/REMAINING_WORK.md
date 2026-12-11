@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **21 open plan files, 67 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 21 plan files in the folder, with an 8h claim window.
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **20 open plan files, 65 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 20 plan files in the folder, with an 8h claim window.
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -77,7 +77,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 2. Open plans
 
-**21 plan files are open: 15 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 20 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**20 plan files are open: 14 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 19 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
@@ -86,7 +86,6 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-breeding-certificate-and-pdf` | 4 | Give the breeding certificate a correct Record ID, a real workspace name, single Reg/GC labels and a direct offline .PDF download, and make… | free |
 | `workorder-breeding-parents-and-kindling` | 4 | Stop the breeding form from silently pairing the first alphabetical animals, default the actual kindling date to blank and fill it with… | free |
 | `workorder-coverage-importer-and-tail-1` | 5 | Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as… | claimed by `c38f980` |
-| `workorder-dev-robots-override` | 2 | Let a dev preview build emit `noindex, nofollow` and a disallowing robots.txt from an explicit build opt-in, while the production GitHub… | free |
 | `workorder-growth-table-phone` | 1 | Make the growth rate table answer its question on a phone without a sideways swipe, while keeping the six-column table that reads well at… | free |
 | `workorder-herd-row-titles` | 1 | Let a keeper read a whole animal name on a phone herd row, or reach it in one tap, without widening the row or losing the breed and ID line. | free |
 | `workorder-herd-search-field` | 1 | Make the herd search hint readable at 1280 and honest at 390, where the field cannot hold it, without changing what the search matches. | free |
