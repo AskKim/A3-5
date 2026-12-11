@@ -717,7 +717,13 @@ export function HerdScreen({
     ]
   );
 
-  const herdBreeds = useMemo(() => listHerdBreeds(animals), [animals]);
+  // The breed counts follow the status scope, so each chip matches what the list can show (for
+  // example Active only) instead of counting archived animals the keeper cannot see.
+  const statusScopedAnimals = useMemo(
+    () => animals.filter((a) => (statusFilter === 'Archived') === isAnimalArchived(a)),
+    [animals, statusFilter]
+  );
+  const herdBreeds = useMemo(() => listHerdBreeds(statusScopedAnimals), [statusScopedAnimals]);
 
   // Only show dedicated Animal Page when user explicitly opened an animal (`selectedAnimalId`)
   const activeAnimal = useMemo(() => {
@@ -1357,13 +1363,13 @@ export function HerdScreen({
                   type="button"
                   aria-pressed={breedFilter === ''}
                   onClick={() => setBreedFilter('')}
-                  className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`min-h-[44px] px-3.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                     breedFilter === ''
                       ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
                       : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                   }`}
                 >
-                  All breeds ({animals.length})
+                  All breeds ({statusScopedAnimals.length})
                 </button>
                 {herdBreeds.map((group) => (
                   <button
@@ -1373,7 +1379,7 @@ export function HerdScreen({
                     onClick={() =>
                       setBreedFilter(breedFilter === group.breed ? '' : group.breed)
                     }
-                    className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+                    className={`min-h-[44px] px-3.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                       breedFilter === group.breed
                         ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
                         : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
