@@ -176,9 +176,11 @@ shown at **Admin → Pre-release verification**, bundled with the Admin chunk on
 
 ## Agent expectations
 
-[`AGENT_EXPECTATIONS.md`](../src/app/adminDocs/AGENT_EXPECTATIONS.md) is the readable copy of the two rules every agent
-in this repo is held to — verification is reported as one line, and pushback is expected rather than
-tolerated. The binding text is in `../prompts/master_system_prompt.md` §1 and `../AGENTS.md` §1, pinned
+[`AGENT_EXPECTATIONS.md`](../src/app/adminDocs/AGENT_EXPECTATIONS.md) is the one-page how-to for picking up work —
+where the queue is, how to claim an order and read its heartbeat, the four commands in order, landing on
+`main` and looking at the changed screen, which repo is live, and what needs the owner (the V3 pin and the
+`[OWNER]` rows) — plus the two rules every agent here is held to: verification is reported as one line, and
+pushback is expected rather than tolerated. The binding text is in `../prompts/master_system_prompt.md` §1 and `../AGENTS.md` §1, pinned
 by `PRM-015` and `PRM-016`; the Admin screen shows this page in a modal, so it ships with the Admin
 chunk and stops being requested when the admin module is hidden.
 
