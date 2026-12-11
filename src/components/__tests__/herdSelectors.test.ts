@@ -125,6 +125,7 @@ describe('countHerdFilterTabCounts', () => {
       forSaleCount: 1,
       archivedCount: 1,
       needsAttentionCount: 1,
+      needsFixCount: 0,
       withdrawalCount: 2,
     });
   });
@@ -138,6 +139,7 @@ describe('countHerdFilterTabCounts', () => {
       forSaleCount: 0,
       archivedCount: 1,
       needsAttentionCount: 0,
+      needsFixCount: 0,
       withdrawalCount: 0,
     });
   });
@@ -151,8 +153,18 @@ describe('countHerdFilterTabCounts', () => {
       forSaleCount: 0,
       archivedCount: 0,
       needsAttentionCount: 0,
+      needsFixCount: 0,
       withdrawalCount: 0,
     });
+  });
+
+  it('counts the animals flagged for an ear-number fix inside the selected status', () => {
+    const flagged = [...roster, makeAnimal('a-fix', { name: 'Clover', status: 'Active', needsFixLater: true })];
+    expect(countHerdFilterTabCounts(flagged, withdrawals, 'Active').needsFixCount).toBe(1);
+    expect(
+      countHerdFilterTabCounts([...flagged, { ...hazel, needsFixLater: true }], withdrawals, 'Archived')
+        .needsFixCount
+    ).toBe(1);
   });
 });
 
@@ -189,6 +201,11 @@ describe('filterAndSortHerdAnimals', () => {
     expect(
       ids(filterAndSortHerdAnimals(filterInputs({ filterKey: 'NeedsAttention' })))
     ).toEqual(['a-buck']);
+    expect(ids(filterAndSortHerdAnimals(filterInputs({ filterKey: 'NeedsFix' })))).toEqual([]);
+    const flagged = [...roster, makeAnimal('a-fix', { name: 'Clover', status: 'Active', needsFixLater: true })];
+    expect(
+      ids(filterAndSortHerdAnimals(filterInputs({ animals: flagged, filterKey: 'NeedsFix' })))
+    ).toEqual(['a-fix']);
   });
 
   it('searches every indexed field case-insensitively', () => {

@@ -31,6 +31,7 @@ export type HerdFilterTab =
   | 'Sample'
   | 'Withdrawal'
   | 'NeedsAttention'
+  | 'NeedsFix'
   | 'Conflicts';
 
 export type HerdSortOption =

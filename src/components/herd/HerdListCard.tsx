@@ -235,6 +235,14 @@ export function HerdListCard({
                                 : ''}
                             </span>
                           )}
+                          {a.needsFixLater && (
+                            <span
+                              title="Another animal shares this ear number; edit the number to clear this marker"
+                              className="text-[11px] font-semibold text-[var(--workspace-terracotta)] shrink-0"
+                            >
+                              · Ear # to fix
+                            </span>
+                          )}
                           {doesAnimalNeedAttention(a) && (
                             <span className="text-[11px] font-semibold text-[var(--workspace-terracotta)] shrink-0">
                               · Needs Attention
