@@ -4,7 +4,9 @@
  *
  * PART 1 — FOR HUMANS: Protects the live GitHub Pages publish path from being simplified or switched off.
  *   It also checks that the dev publish is exactly one path: the Merge Train dispatching the Pages
- *   workflow after a landing, never a push trigger and never a second publish job.
+ *   workflow after a landing, never a push trigger and never a second publish job. It also holds the
+ *   dev-repo guard: the first step refuses `AskKim/Pedigree` and any repo whose `DEV_PAGES_REPO`
+ *   variable does not name it, before anything is built.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Pages publication guardrail.
@@ -32,6 +34,8 @@ const WORKFLOW_PATH = '.github/workflows/deploy-pages.yml';
 
 /** [needle, what it is] - each one is load-bearing for the live site. */
 const REQUIRED_WORKFLOW_TEXT: ReadonlyArray<readonly [string, string]> = [
+  ['bun scripts/assert-dev-pages-repo.ts', 'the dev-repo guard step'],
+  ['DEV_PAGES_REPO: ${{ vars.DEV_PAGES_REPO }}', 'the dev marker variable the guard reads'],
   ['oven-sh/setup-bun@v2', 'the Bun runtime step'],
   ['bun install', 'dependency install through Bun'],
   ['bun run build', 'the production build through Bun'],
@@ -41,6 +45,14 @@ const REQUIRED_WORKFLOW_TEXT: ReadonlyArray<readonly [string, string]> = [
   ['actions/deploy-pages@v4', 'the Pages deploy action'],
   ['pages: write', 'the pages: write permission'],
 ];
+
+/**
+ * The guard has to run before anything is built, so its step is checked by position, not by presence:
+ * a guard placed after `configure-pages` would refuse only after the bundle exists.
+ */
+const GUARD_STEP = 'Refuse to run outside the dev repo';
+const FIRST_BUILD_ACTION = 'actions/configure-pages@v5';
+const GUARD_SCRIPT = 'scripts/assert-dev-pages-repo.ts';
 
 /**
  * Trigger keys are checked as YAML keys, not as words: `workflow_dispatch` also appears in the
@@ -93,6 +105,38 @@ if (!fs.existsSync(workflowFile)) {
 
   for (const [pattern, description] of FORBIDDEN_WORKFLOW_TEXT) {
     if (pattern.test(codeLines(workflow))) problems.push(`${WORKFLOW_PATH} gained ${description}`);
+  }
+
+  // The dev-repo guard: present, before the first build action, and backed by the marker check.
+  const guardAt = workflow.indexOf(`- name: ${GUARD_STEP}`);
+  const buildAt = workflow.indexOf(FIRST_BUILD_ACTION);
+  if (guardAt === -1) {
+    problems.push(
+      `${WORKFLOW_PATH} has no "${GUARD_STEP}" step: a copy of this workflow in the live repo could publish there`
+    );
+  } else if (buildAt !== -1 && guardAt > buildAt) {
+    problems.push(
+      `${WORKFLOW_PATH} runs "${GUARD_STEP}" after ${FIRST_BUILD_ACTION}; the guard must refuse before anything is built`
+    );
+  }
+  if (!workflow.includes(GUARD_SCRIPT)) {
+    problems.push(`${WORKFLOW_PATH} lost the guard script path (\`${GUARD_SCRIPT}\`)`);
+  }
+
+  const guardScript = path.join(process.cwd(), GUARD_SCRIPT);
+  if (!fs.existsSync(guardScript)) {
+    problems.push(`${GUARD_SCRIPT} is missing - it is what refuses the live repo`);
+  } else {
+    const script = fs.readFileSync(guardScript, 'utf8');
+    for (const [needle, description] of [
+      ['AskKim/Pedigree', 'the live repo it refuses'],
+      ["DEV_MARKER_VARIABLE = 'DEV_PAGES_REPO'", 'the marker variable it reads'],
+      ['process.exit(1)', 'the hard failure (a skip would read like a published site)'],
+    ] as const) {
+      if (!script.includes(needle)) {
+        problems.push(`${GUARD_SCRIPT} lost ${description} (\`${needle}\`)`);
+      }
+    }
   }
 
   const scripts = JSON.parse(

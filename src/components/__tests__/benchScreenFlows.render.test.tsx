@@ -36,15 +36,18 @@ function cage(id: string, label: string, capacity: number, section = 'Row A'): C
   };
 }
 
-function benchData(animals = [
-  makeAnimal('a1', { name: 'Maple', cageLocation: 'R-1' }),
-  makeAnimal('a2', { name: 'Juniper', cageLocation: 'R-2', status: 'Junior' }),
-  makeAnimal('a3', { name: 'Willow', cageLocation: 'R-3', status: 'Active' }),
-]) {
+function benchData(
+  animals = [
+    makeAnimal('a1', { name: 'Maple', cageLocation: 'R-1' }),
+    makeAnimal('a2', { name: 'Juniper', cageLocation: 'R-2', status: 'Junior' }),
+    makeAnimal('a3', { name: 'Willow', cageLocation: 'R-3', status: 'Active' }),
+  ],
+  cages = [cage('c1', 'R-1', 1), cage('c2', 'R-2', 1), cage('c3', 'R-3', 2)]
+) {
   const snapshot: WorkspaceSnapshot = makeEmptySnapshot({
     speciesProfiles: [makeSpeciesProfile('Rabbit')],
     animals,
-    cages: [cage('c1', 'R-1', 1), cage('c2', 'R-2', 1), cage('c3', 'R-3', 2)],
+    cages,
     settings: makeSettings(),
   });
   return { snapshot, activeData: activeDataFrom(snapshot, 'Rabbit') };
@@ -52,9 +55,10 @@ function benchData(animals = [
 
 function renderBench(
   overrides: Partial<Parameters<typeof BenchScreen>[0]> = {},
-  animals?: Parameters<typeof benchData>[0]
+  animals?: Parameters<typeof benchData>[0],
+  cages?: Parameters<typeof benchData>[1]
 ) {
-  const { snapshot, activeData } = benchData(animals);
+  const { snapshot, activeData } = benchData(animals, cages);
   const onCommitEntry = vi.fn(async (draft: { animalId: string }) => ({
     ok: true,
     animalId: draft.animalId,
@@ -89,6 +93,19 @@ describe('BenchScreen queue and filters', () => {
     expect(document.body.textContent).toMatch(/0 \/ 3 logged this session \(0%\)/);
     fireEvent.click(screen.getByRole('button', { name: /Open Profile/ }));
     expect(onOpenAnimal).toHaveBeenCalledWith('a1');
+  });
+
+  it('shows the cage code, not the first six characters, in the no-photo avatar cell', () => {
+    renderBench(
+      undefined,
+      [makeAnimal('a1', { name: 'Maple', cageLocation: 'Hutch R-06' })],
+      [cage('c1', 'Hutch R-06', 1)]
+    );
+    // The badge carries the whole label for the breeder and for a screen reader…
+    expect(screen.getAllByText('Hutch R-06').length).toBeGreaterThan(0);
+    // …and the decorated cell repeats neither the label nor the section.
+    const cell = screen.getByText('R-06');
+    expect(cell.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('narrows the queue by section, herd group and search', () => {

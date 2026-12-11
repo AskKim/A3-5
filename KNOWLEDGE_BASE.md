@@ -121,14 +121,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 635 TypeScript/TSX/CSS files, 226,960 lines.
-- **Tests:** 568 test files, 164,943 lines, run by Vitest.
+- **Source files:** 635 TypeScript/TSX/CSS files, 227,069 lines.
+- **Tests:** 569 test files, 165,082 lines, run by Vitest.
 - **Module split:** 635 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 561 content-specific modules.
 - **npm scripts:** 89 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 269 | 95,377 |
+| `src/components/` | 269 | 95,486 |
 | `src/domain/` | 139 | 65,768 |
 | `src/storage/` | 41 | 20,251 |
 | `src/hooks/` | 65 | 17,778 |
@@ -240,7 +240,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `economics` | Economics & 4-H Ledger | yes | hidden | `src/components/routes/economics.tsx` | 43 |
 | `crm` | Client CRM & Waitlist | no | hidden | `src/components/routes/crm.tsx` | 43 |
 | `reports` | Reports | yes | hidden | `src/components/routes/reports.tsx` | 35 |
-| `memo` | Species Memo | yes | active | `src/components/routes/memo.tsx` | 31 |
+| `memo` | Species Memo | yes | active | `src/components/routes/memo.tsx` | 34 |
 | `journal` | Personal Journal | yes | hidden | `src/components/routes/journal.tsx` | 37 |
 | `judge` | Judge's Notebook | no | hidden | `src/components/routes/judge.tsx` | 40 |
 | `importExport` | Import / Export Hub | yes | active | `src/components/routes/importExport.tsx` | 89 |
@@ -1650,6 +1650,10 @@ design, not drift to repair.
 - **One automatic publish path here.** `.github/workflows/deploy-pages.yml` has no `push` trigger, and
   `verify:pages-publication` fails a second publish path. The one dispatch is sent from the Merge
   Train after a drain, retried, and marked on the landing commit when it is refused.
+- **The dev workflow refuses to run in the live repo.** Its file also sits in the live repo, so its
+  first step runs `scripts/assert-dev-pages-repo.ts` and fails the run before any build when
+  `github.repository` is `AskKim/Pedigree`, or when the repository variable `DEV_PAGES_REPO` does not
+  name the current repo. A repo that cannot prove it is the dev preview fails; it never skips.
 - **The live repository still carries an older automatic publish path.** Its `release` copy of
   `.github/workflows/deploy-pages.yml` runs on `push` to `main` and `release`, so a push there can
   publish without a press. That is **Kim's decision to fix**, it is outside this tree, and **no agent
