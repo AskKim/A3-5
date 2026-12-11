@@ -299,6 +299,7 @@ const ALLOWED_SYNC_FIELDS_BY_ENTITY: Record<SyncEntityType, ReadonlySet<string>>
     'dismissedTaskGroupKeys',
     'dismissedMemoAlertSignatures',
     'speciesHubBlockOrder',
+    'speciesHerdView',
     'includePhotoOnPedigree',
     'breederLogoDataUrl',
     'breederEmail',

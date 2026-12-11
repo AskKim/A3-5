@@ -27,6 +27,30 @@ import {
   isSampleTestingId,
 } from '../../domain/models';
 
+/** One breed in a species herd, with how many animals carry it. */
+export interface HerdBreedOption {
+  /** The breed text exactly as the herd spells it, used as the filter value. */
+  breed: string;
+  count: number;
+}
+
+/**
+ * The breeds present in a herd, A–Z, with a count each, so a rabbitry that runs two breeds side by
+ * side can pick one. An animal with no breed text is counted but never given a chip of its own.
+ */
+export function listHerdBreeds(animals: Animal[]): HerdBreedOption[] {
+  const byKey = new Map<string, { breed: string; count: number }>();
+  for (const a of animals) {
+    const breed = (a.breed || '').trim();
+    if (!breed) continue;
+    const key = breed.toLowerCase();
+    const found = byKey.get(key);
+    if (found) found.count += 1;
+    else byKey.set(key, { breed, count: 1 });
+  }
+  return [...byKey.values()].sort((a, b) => a.breed.localeCompare(b.breed));
+}
+
 export interface HerdFilterTabCounts {
   maleCount: number;
   femaleCount: number;
@@ -100,6 +124,8 @@ export interface HerdFilterAndSortInputs {
   statusFilter: HerdStatusFilter;
   filterKey: HerdFilterTab;
   sortBy: HerdSortOption;
+  /** Exact breed text to scope to, or `''` for every breed. */
+  breedFilter?: string;
   hasCarrierFilter: boolean;
   carrierFilterMode: HerdCarrierFilterMode;
   carrierTraitQuery: string;
@@ -115,6 +141,7 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
     statusFilter,
     filterKey,
     sortBy,
+    breedFilter = '',
     hasCarrierFilter,
     carrierFilterMode,
     carrierTraitQuery,
@@ -123,8 +150,10 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
     withdrawalByAnimalId,
   } = inputs;
   const q = query.trim().toLowerCase();
+  const breedKey = breedFilter.trim().toLowerCase();
   const filtered = animals.filter((a) => {
     if ((statusFilter === 'Archived') !== isAnimalArchived(a)) return false;
+    if (breedKey && (a.breed || '').trim().toLowerCase() !== breedKey) return false;
     if (filterKey === 'Male' && a.sex !== 'Male') return false;
     if (filterKey === 'Female' && a.sex !== 'Female') return false;
     if (filterKey === 'Junior' && a.status !== 'Junior') return false;
@@ -171,6 +200,13 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
       const wb = withdrawalByAnimalId.get(b.id)?.daysRemaining ?? Number.POSITIVE_INFINITY;
       if (wa !== wb) return wa - wb;
       return a.name.localeCompare(b.name);
+    }
+    if (sortBy === 'breed') {
+      const ba = (a.breed || '').trim().toLowerCase();
+      const bb = (b.breed || '').trim().toLowerCase();
+      // A record with no breed text sorts after the named breeds rather than ahead of them.
+      if (!ba !== !bb) return ba ? -1 : 1;
+      return ba.localeCompare(bb) || a.name.localeCompare(b.name);
     }
     if (sortBy === 'name') {
       return a.name.localeCompare(b.name);

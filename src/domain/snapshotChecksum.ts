@@ -68,6 +68,7 @@ export function settingsAsStorageReadsThem(settings: WorkspaceSettings): Workspa
     dismissedTaskGroupKeys: s.dismissedTaskGroupKeys ?? {},
     dismissedMemoAlertSignatures: s.dismissedMemoAlertSignatures ?? {},
     speciesHubBlockOrder: s.speciesHubBlockOrder ?? {},
+    speciesHerdView: s.speciesHerdView ?? {},
     includePhotoOnPedigree: Boolean(s.includePhotoOnPedigree),
     calendarSync: normalizeCalendarSyncSettings(s.calendarSync),
     calendarImport: s.calendarImport ? normalizeCalendarImportSettings(s.calendarImport) : undefined,

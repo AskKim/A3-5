@@ -242,6 +242,40 @@ export function normalizeDefaultPedigreeGenerations(
   return fallback;
 }
 
+/**
+ * How one species' herd list shows its breeds.
+ * `together` keeps one list of every breed; `by-breed` sorts by breed and offers a breed picker,
+ * so a rabbitry that runs two breeds side by side can look at one at a time without a herd boundary.
+ */
+export type SpeciesHerdViewMode = 'together' | 'by-breed';
+
+export const DEFAULT_SPECIES_HERD_VIEW: SpeciesHerdViewMode = 'together';
+
+/** Keeps only known modes and trims the species names, dropping empty or duplicate keys. */
+export function normalizeSpeciesHerdView(raw: unknown): Record<string, SpeciesHerdViewMode> {
+  const out: Record<string, SpeciesHerdViewMode> = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  for (const [name, mode] of Object.entries(raw as Record<string, unknown>)) {
+    const key = name.trim().slice(0, 80);
+    if (!key) continue;
+    if (mode === 'by-breed' || mode === 'together') out[key] = mode;
+  }
+  return out;
+}
+
+/** The herd view for one species, with the default for a species that has no choice saved. */
+export function resolveSpeciesHerdView(
+  settings: WorkspaceSettings | null | undefined,
+  speciesName: string
+): SpeciesHerdViewMode {
+  const map = normalizeSpeciesHerdView(settings?.speciesHerdView);
+  const key = (speciesName || '').trim().toLowerCase();
+  for (const [name, mode] of Object.entries(map)) {
+    if (name.toLowerCase() === key) return mode;
+  }
+  return DEFAULT_SPECIES_HERD_VIEW;
+}
+
 export interface WorkspaceSettings {
   id: string;
   workspaceName: string;
@@ -263,6 +297,8 @@ export interface WorkspaceSettings {
   dismissedTaskGroupKeys?: Record<string, string | string[]>;
   dismissedMemoAlertSignatures?: Record<string, string>;
   speciesHubBlockOrder?: Record<string, SpeciesHubBlockId[]>;
+  /** Herd list view chosen per species name: every breed together, or one breed at a time. */
+  speciesHerdView?: Record<string, SpeciesHerdViewMode>;
   includePhotoOnPedigree?: boolean;
   breederLogoDataUrl?: string;
   breederEmail?: string;

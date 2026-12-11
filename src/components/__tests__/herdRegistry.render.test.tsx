@@ -131,8 +131,12 @@ const baseLogs: CareLog[] = [
   }),
 ];
 
-function buildWorkspace(logs: CareLog[], roster: WorkspaceSnapshot['animals'] = [willow, cedar, pip, hazel]) {
-  const settings = makeSettings({ preferredUnit: 'grams' });
+function buildWorkspace(
+  logs: CareLog[],
+  roster: WorkspaceSnapshot['animals'] = [willow, cedar, pip, hazel],
+  settingsOverrides: Partial<ReturnType<typeof makeSettings>> = {}
+) {
+  const settings = makeSettings({ preferredUnit: 'grams', ...settingsOverrides });
   const speciesProfile = makeSpeciesProfile('Rabbit');
   const animals = roster;
   const snapshot: WorkspaceSnapshot = makeEmptySnapshot({
@@ -150,11 +154,13 @@ function renderHerd(
     selectedAnimalId?: string | null;
     logs?: CareLog[];
     roster?: WorkspaceSnapshot['animals'];
+    settings?: Partial<ReturnType<typeof makeSettings>>;
   } = {}
 ) {
   const { activeData, snapshot, settings, speciesProfile } = buildWorkspace(
     options.logs ?? baseLogs,
-    options.roster
+    options.roster,
+    options.settings
   );
   const spies = {
     onSelectAnimal: vi.fn(),
@@ -165,6 +171,7 @@ function renderHerd(
     onDeleteCareLog: vi.fn(),
     onAddCareLog: vi.fn(async () => true),
     onDeleteSpeciesTestingData: vi.fn(async () => undefined),
+    onUpdateSettings: vi.fn(async () => undefined),
   };
   const view = render(
     <HerdScreen
@@ -178,6 +185,7 @@ function renderHerd(
         deleteCareLog: spies.onDeleteCareLog,
         addCareLog: spies.onAddCareLog,
         deleteSpeciesTestingData: spies.onDeleteSpeciesTestingData,
+        updateSettings: spies.onUpdateSettings,
       })}
       snapshot={snapshot}
       activeData={activeData}
@@ -218,6 +226,44 @@ describe('HerdScreen registry list', () => {
     expect(screen.getByText(/Ear # to fix/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Needs Fix (1)' }));
     expect(rowNames()).toEqual(['Clover']);
+  });
+
+  it('opens on one breed at a time when the species asks for it, and keeps every animal in the herd', () => {
+    const lop = makeAnimal('a-lop', {
+      name: 'Lop Doe',
+      sex: 'Female',
+      status: 'Active',
+      tattoo: 'L-7',
+      breed: 'Holland Lop',
+      birthDateIso: '2025-02-02',
+    });
+    renderHerd({
+      roster: [willow, cedar, pip, hazel, lop],
+      settings: { speciesHerdView: { Rabbit: 'by-breed' } },
+    });
+
+    expect(screen.getByText(/Not a herd boundary/)).toBeTruthy();
+    expect((screen.getByLabelText('Herd breed view') as HTMLSelectElement).value).toBe('by-breed');
+    fireEvent.click(screen.getByRole('button', { name: 'Holland Lop (1)' }));
+    expect(rowNames()).toEqual(['Lop Doe']);
+
+    // The breed column stays the first order: Holland Lop, then the New Zealand animals by name.
+    fireEvent.click(screen.getByRole('button', { name: 'All breeds (5)' }));
+    expect(rowNames()).toEqual(['Lop Doe', 'Cedar', 'Pip', 'Willow']);
+  });
+
+  it('saves the breed view for this species only when the keeper changes it', () => {
+    const { onUpdateSettings } = renderHerd();
+
+    expect(screen.queryByText(/Not a herd boundary/)).toBeNull();
+    fireEvent.change(screen.getByLabelText('Herd breed view'), {
+      target: { value: 'by-breed' },
+    });
+
+    expect(onUpdateSettings).toHaveBeenCalledWith(
+      { speciesHerdView: { Rabbit: 'by-breed' } },
+      { silent: true }
+    );
   });
 
   it('filters by every indexed field and clears the search', () => {
