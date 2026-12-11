@@ -55,6 +55,12 @@ import { isAppRouteEnabled } from '@app/ModuleHider';
 import { ArrowRight, BookOpen, X } from 'lucide-react';
 import { Suspense } from 'react';
 
+const ShortcutsHelpDialog = lazyNamedRoute<{
+  dialogRef: React.RefObject<HTMLDivElement | null>;
+  onClose: () => void;
+  onOpenHelpDocs: () => void;
+}>(() => import('./ShortcutsHelpDialog'), 'ShortcutsHelpDialog', 'Keyboard Shortcuts');
+
 /** The App bindings the shell modals read: their visibility state, refs and handlers. */
 export interface AppShellModalDeps {
   activeSpeciesName: string;
@@ -74,7 +80,6 @@ export interface AppShellModalDeps {
   setShowShortcutsHelp: React.Dispatch<React.SetStateAction<boolean>>;
   snapshot: NonNullable<WorkspaceStore['snapshot']>;
   store: WorkspaceStoreShellOverlayFacade;
-  visibleShortcutHelpEntries: ReadonlyArray<{ key: string; label: string; desc: string }>;
 }
 
 /** The app-level overlays, moved out of the boot-locked shell verbatim. */
@@ -97,7 +102,6 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
     showShortcutsHelp,
     snapshot,
     store,
-    visibleShortcutHelpEntries,
   } = deps;
   return (
     <>
@@ -288,72 +292,24 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
         </div>
       )}
 
-      {/* Keyboard Shortcuts Quick-Reference Modal */}
+      {/* Keyboard Shortcuts Quick-Reference Modal (lazy: its table stays out of the boot chunk) */}
       {showShortcutsHelp && (
-        <div
-          ref={shortcutsModalRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="keyboard-shortcuts-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowShortcutsHelp(false);
-          }}
-          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+        <RouteErrorBoundary
+          routeKey="shortcuts-help"
+          routeLabel="Keyboard Shortcuts"
+          onNavigateHome={() => setShowShortcutsHelp(false)}
         >
-          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-md p-6 space-y-4 focus:outline-none">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 id="keyboard-shortcuts-title" className="font-display text-xl font-semibold">
-                  Keyboard Shortcuts &amp; Navigation
-                </h2>
-                <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-                  Single-key navigation works anywhere outside text inputs or open modals.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowShortcutsHelp(false)}
-                aria-label="Close keyboard shortcuts help"
-                className="min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
+          <Suspense fallback={<RouteLoadingFallback label="Keyboard Shortcuts" />}>
+            <ShortcutsHelpDialog
+              dialogRef={shortcutsModalRef}
+              onClose={() => setShowShortcutsHelp(false)}
+              onOpenHelpDocs={() => {
                 setShowShortcutsHelp(false);
                 setShowHelpDocs(true);
               }}
-              className="w-full min-h-[38px] px-3 py-2 rounded-xl border border-[var(--workspace-sage)]/55 bg-[var(--workspace-sage-tint)] hover:opacity-90 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center justify-between gap-2"
-            >
-              <span className="inline-flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-                Open Full Documentation &amp; Species Guides
-              </span>
-              <ArrowRight className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-            </button>
-
-            <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl text-xs bg-[var(--workspace-canvas)]">
-              {visibleShortcutHelpEntries.map((item) => (
-                <div
-                  key={item.key}
-                  className="px-3.5 py-2.5 flex items-center justify-between gap-3"
-                >
-                  <div className="min-w-0">
-                    <div className="font-semibold text-[var(--workspace-ink)]">{item.label}</div>
-                    <div className="text-[11px] text-[var(--workspace-muted)]">{item.desc}</div>
-                  </div>
-                  <kbd className="px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-[11px] font-semibold text-[var(--workspace-ink)] shrink-0">
-                    {item.key}
-                  </kbd>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+            />
+          </Suspense>
+        </RouteErrorBoundary>
       )}
     </>
   );

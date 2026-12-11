@@ -605,33 +605,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     { route: ROUTES.settings, key: 'S', label: 'Settings' },
   ].filter((hint) => isAppRouteEnabled(hint.route));
 
-  const shortcutHelpEntries: Array<{
-    key: string;
-    label: string;
-    desc: string;
-    route?: WorkspaceRoute;
-  }> = [
-    { key: 'H', label: 'All Species Home', desc: 'View workspace summary & species hub list', route: ROUTES.home },
-    { key: 'D', label: 'Species Dashboard', desc: 'Open active species overview & tasks', route: ROUTES.dashboard },
-    { key: 'R', label: 'Herd Registry', desc: 'Open Herd (or Select Livestock Herd from Home)', route: ROUTES.herd },
-    { key: 'K', label: 'Bench', desc: 'Fast sequential cage-row entry for weights, BCS, trims & moves', route: ROUTES.bench },
-    { key: 'B', label: 'Breeding Lab', desc: 'COI pairing check, Punnett predictions & births', route: ROUTES.breeding },
-    { key: 'P', label: 'Pedigree Explorer', desc: 'Interactive 3–6 generation ancestry tree', route: ROUTES.pedigree },
-    { key: 'F', label: 'Feed & Lot Ledger', desc: 'Feed purchases, tag OCR lot indexing & biosecurity purge', route: ROUTES.feed },
-    { key: 'E', label: 'Economics & 4-H Ledger', desc: 'Expenses, receipts, P&L margins, meat/pelt yields, mileage tax & 4-H/FFA books', route: ROUTES.economics },
-    { key: 'C', label: 'Client CRM & Waitlist', desc: 'Buyer contacts, ranked waitlist matching, deposits & sales agreements', route: ROUTES.crm },
-    { key: 'J', label: 'Personal Journal', desc: 'Date-organized journal with rich notes, color tags, ratings & search', route: ROUTES.journal },
-    { key: 'G', label: "The Judge's Notebook", desc: 'Optional show judge schedule, bids, contracts, club directory & travel expenses', route: ROUTES.judge },
-    { key: 'O', label: 'Reports', desc: 'Reports, printable herd rosters & inventory summaries', route: ROUTES.reports },
-    { key: 'I', label: 'Import / Export Hub', desc: 'System backups, native restores, sync & external exporters', route: ROUTES.importExport },
-    { key: 'S', label: 'Settings', desc: 'Workspace preferences, calendar sync, appearance & diagnostics', route: ROUTES.settings },
-    { key: '?', label: 'Shortcuts Help', desc: 'Open this quick keyboard reference' },
-    { key: 'Tab / Esc', label: 'Dialog Controls', desc: 'Cycle controls inside modals or press Esc to close' },
-  ];
-  const visibleShortcutHelpEntries = shortcutHelpEntries.filter(
-    (entry) => entry.route === undefined || isAppRouteEnabled(entry.route)
-  );
-
   // The banner reads its own persisted dismissal, so this is the platform rule only.
   const showInstallReminder =
     !activeBridge.getCapabilities().hasNativeBridge && !isInstalled && (canPromptInstall || isIos);
@@ -654,7 +627,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     showShortcutsHelp,
     snapshot,
     store,
-    visibleShortcutHelpEntries,
   };
   const headerOverflowDeps: AppHeaderOverflowDeps = {
     openImportExportHub,
