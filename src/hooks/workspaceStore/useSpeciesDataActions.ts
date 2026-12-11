@@ -564,6 +564,7 @@ export async function removeAllSampleDataAction(deps: SpeciesDataActionsDeps): P
     const removedSpecies: string[] = [];
     let removedAnimals = 0;
     let removedRecords = 0;
+    let clearedParentLinks = 0;
     for (const name of speciesNames) {
       const result = purgeSpeciesTestingDataPure(nextSnapshot, name);
       if (result.removedTotalRecords === 0) continue;
@@ -571,6 +572,7 @@ export async function removeAllSampleDataAction(deps: SpeciesDataActionsDeps): P
       removedSpecies.push(name);
       removedAnimals += result.removedAnimals;
       removedRecords += result.removedTotalRecords;
+      clearedParentLinks += result.clearedParentLinks;
       for (const id of result.removedAnimalIds) removedAnimalIds.add(id);
     }
     if (removedRecords === 0) {
@@ -584,7 +586,10 @@ export async function removeAllSampleDataAction(deps: SpeciesDataActionsDeps): P
       clearSelectionForRemovedAnimals(deps, removedAnimalIds);
       await deps.reloadFromAdapter();
       deps.notify(
-        `Removed ${removedAnimals} sample animals and ${removedRecords} sample records across ${removedSpecies.length} species. Your own records were not touched.`
+        `Removed ${removedAnimals} sample animals and ${removedRecords} sample records across ${removedSpecies.length} species. Your own records were not touched.` +
+          (clearedParentLinks > 0
+            ? ` Cleared ${clearedParentLinks} sample parent link${clearedParentLinks === 1 ? '' : 's'} on real animals.`
+            : '')
       );
     } catch (err) {
       deps.reportPersistenceFailure('remove all sample data', err);

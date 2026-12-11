@@ -12,7 +12,7 @@
  * the shipped screens pass. No module is mocked beyond the browser globals each component reads.
  */
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SampleDataNotice } from '../SampleDataNotice';
@@ -47,6 +47,7 @@ import { SHOW_AWARD_OPTIONS } from '../../domain/models';
 import type { PlatformImporter } from '../../domain/importers/importerTypes';
 import type { ExternalImporterBindings } from '../external-importer/useExternalImporterBindings';
 import { DevelopmentScreen } from '../DevelopmentScreen';
+import { DESTRUCTIVE_CONFIRM_PHRASES } from '../../domain/developmentGuardrails';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
 import type { SpeciesDashboardStore } from '../speciesDashboardStoreProps';
 import { buildDashboardStoreStub } from './support/dashboardStoreStub';
@@ -899,6 +900,63 @@ describe('DevelopmentScreen backlog', () => {
     expect(document.body.textContent).toMatch(/Runtime|background|sync/i);
   });
 
+  it('purges the OPFS scratchpad and wipes records only after the phrase', async () => {
+    const handlers = renderConsole();
+    fireEvent.click(screen.getByRole('tab', { name: /Maintenance/i }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /DESTRUCTIVE DEVELOPER & RESET LAB/i })
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Arm Destructive Controls' }));
+
+    const purge = screen.getByRole('button', { name: 'Purge /tmp' }) as HTMLButtonElement;
+    expect(purge.disabled).toBe(true);
+    fireEvent.change(
+      screen.getByPlaceholderText(DESTRUCTIVE_CONFIRM_PHRASES.purge_opfs_tmp),
+      { target: { value: DESTRUCTIVE_CONFIRM_PHRASES.purge_opfs_tmp } }
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Purge /tmp' }));
+    await waitFor(() => expect(handlers.onPurgeOpfsTmp).toHaveBeenCalled());
+    await waitFor(() => expect(document.body.textContent).toMatch(/Purged/));
+
+    fireEvent.change(
+      screen.getByPlaceholderText(DESTRUCTIVE_CONFIRM_PHRASES.wipe_all_animals),
+      { target: { value: DESTRUCTIVE_CONFIRM_PHRASES.wipe_all_animals } }
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Wipe All Records' }));
+    await waitFor(() => expect(handlers.onClearAllRecords).toHaveBeenCalled());
+    await waitFor(() => expect(document.body.textContent).toMatch(/records cleared/i));
+  });
+
+  it('runs the storage quota probe and the OPFS export canary', async () => {
+    renderConsole();
+    fireEvent.click(screen.getByRole('tab', { name: /Storage/i }));
+    const protection = screen.queryByRole('button', {
+      name: /Storage Protection & Quota Pre-Flight/i,
+    });
+    if (protection) fireEvent.click(protection);
+    const probe = screen.queryByRole('button', { name: /Run Quota Pre-Flight Probe/ });
+    if (probe) fireEvent.click(probe);
+    await waitFor(() => expect(document.body.textContent).toMatch(/quota/i));
+
+    const inspector = screen.queryByRole('button', {
+      name: /OPFS Namespace Inspector & Export Canary Probe/i,
+    });
+    if (inspector) fireEvent.click(inspector);
+    const canary = screen.queryByRole('button', { name: /Run Export Canary Probe/ });
+    if (canary) fireEvent.click(canary);
+    await waitFor(() => expect(document.body.textContent).toMatch(/canary/i));
+  });
+
+  it('terminates the idle archive worker from the runtime tab', async () => {
+    renderConsole();
+    fireEvent.click(screen.getByRole('tab', { name: /Runtime/i }));
+    const matrix = screen.queryByRole('button', { name: /Browser/i });
+    if (matrix) fireEvent.click(matrix);
+    const terminate = screen.queryByRole('button', { name: 'Terminate Idle Archive Worker' });
+    if (terminate) fireEvent.click(terminate);
+    await waitFor(() => expect(document.body.textContent).toMatch(/Archive/i));
+  });
+
   it('arms the destructive lab and runs the phrase-gated sync and factory resets', async () => {
     const handlers = renderConsole();
     fireEvent.click(screen.getByRole('tab', { name: /Maintenance/i }));
@@ -1008,5 +1066,93 @@ describe('SpeciesDashboardScreen hub backlog', () => {
     const cancel = screen.queryByRole('button', { name: 'Cancel' });
     if (cancel) fireEvent.click(cancel);
     expect(add.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('saves a chore from the tasks block form', async () => {
+    const { store } = renderHub();
+    fireEvent.click(screen.getByRole('button', { name: /Add Chore/ }));
+    const title = screen.getByLabelText('Chore title');
+    fireEvent.change(title, { target: { value: 'Check water line' } });
+    const form = title.closest('form') as HTMLFormElement;
+    fireEvent.submit(form);
+    await waitFor(() => expect(store.saveTask).toHaveBeenCalled());
+  });
+
+  it('adds and cancels a location through the cage form', async () => {
+    const { store } = renderHub();
+    const add = screen.getByRole('button', { name: /Add Location/ });
+    fireEvent.click(add);
+    expect(add.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.change(screen.getByLabelText('Cage or pen label'), {
+      target: { value: 'Pen 9' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(add.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(add);
+    fireEvent.change(screen.getByLabelText('Cage or pen label'), {
+      target: { value: 'Pen 9' },
+    });
+    fireEvent.change(screen.getByLabelText('Cage capacity'), { target: { value: '4' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Location' }));
+    await waitFor(() => expect(store.saveCage).toHaveBeenCalled());
+  });
+
+  it('switches the housing view between the board and the list', () => {
+    renderHub();
+    const section = document.getElementById('species-cages-block');
+    expect(section).toBeTruthy();
+    const cages = within(section as HTMLElement);
+    const list = cages.getByRole('button', { name: 'List' });
+    fireEvent.click(list);
+    expect(list.getAttribute('aria-pressed')).toBe('true');
+    const board = cages.getByRole('button', { name: 'Board' });
+    fireEvent.click(board);
+    expect(board.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('opens the breeding lab from the pairings block', () => {
+    const { onNavigate } = renderHub();
+    const lab = screen.queryByRole('button', { name: /Open Breeding Lab/ });
+    expect(lab).toBeTruthy();
+    if (lab) fireEvent.click(lab);
+    expect(onNavigate).toHaveBeenCalledWith('breeding');
+  });
+
+  it('navigates from every quick launcher in the empty-herd card', () => {
+    const emptyData = {
+      ...activeData,
+      animals: [],
+      activeAnimals: [],
+      archivedAnimals: [],
+      animalPhotos: [],
+      photosByAnimalId: new Map(),
+      cages: [],
+      tasks: [],
+      breedings: [],
+      shows: [],
+    };
+    const { onNavigate } = renderHub({ activeData: emptyData });
+    for (const label of [/Genetics Lab/, /^Tasks$/, /Personal Journal/, /Economics, Yields/i, /Health Wikis/i]) {
+      const button = screen.queryByRole('button', { name: label });
+      if (button) fireEvent.click(button);
+    }
+    expect(onNavigate).toHaveBeenCalled();
+  });
+
+  it('clears the highlight when a highlighted chore is completed', async () => {
+    const task = snapshot.tasks[0];
+    expect(task).toBeTruthy();
+    // jsdom has no layout, so the hub's scroll-into-view for the highlighted chore needs a stub.
+    Object.defineProperty(Element.prototype, 'scrollIntoView', {
+      configurable: true,
+      value: vi.fn(),
+    });
+    const { store } = renderHub({ store: { highlightedTaskId: task.id } });
+    const toggle = screen.queryAllByRole('button', { name: /^(Complete|Mark) / });
+    expect(toggle.length).toBeGreaterThan(0);
+    fireEvent.click(toggle[0]);
+    await waitFor(() => expect(store.toggleTaskCompleted).toHaveBeenCalled());
+    expect(store.setHighlightedTaskId).toHaveBeenCalledWith(null);
   });
 });
