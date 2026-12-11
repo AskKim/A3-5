@@ -276,7 +276,7 @@ export function SpeciesDashboardSettingsSection({
         <button
           type="button"
           onClick={() => setShowSpeciesConfigModal(true)}
-          className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+          className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap text-left"
         >
           <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
           Edit {speciesProfile.name} Schedule, Weight Unit &amp; Milestones
