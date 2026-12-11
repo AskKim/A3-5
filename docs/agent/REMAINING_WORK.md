@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **24 open plan files, 75 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 24 plan files in the folder, with an 8h claim window.
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **23 open plan files, 76 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 23 plan files in the folder, with an 8h claim window.
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -77,7 +77,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 2. Open plans
 
-**24 plan files are open: 18 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 23 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**23 plan files are open: 17 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 22 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
@@ -90,15 +90,14 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-growth-table-phone` | 1 | Make the growth rate table answer its question on a phone without a sideways swipe, while keeping the six-column table that reads well at… | free |
 | `workorder-herd-row-titles` | 1 | Let a keeper read a whole animal name on a phone herd row, or reach it in one tap, without widening the row or losing the breed and ID line. | free |
 | `workorder-herd-search-field` | 1 | Make the herd search hint readable at 1280 and honest at 390, where the field cannot hold it, without changing what the search matches. | free |
+| `workorder-herd-status-flags` | 6 | Give the herd's three cull/retire flags one honest model: a cull kind of Soft (sell) or Hard (butcher) beside the existing `culled` flag,… | free |
 | `workorder-home-dashboard-copy` | 3 | Fix the copy a breeder reads first: the species hub's empty state and the Home species card. | free |
 | `workorder-install-banner-placement` | 1 | Keep the offline-install offer and cut what it costs the first screen on a phone: one compact line instead of a 122 px block on every… | free |
 | `workorder-llms-alternate-link` | 1 | Add one BASE_URL-safe `<link rel="alternate" type="text/markdown" href="…llms.txt">` discovery tag to the built page head — and to every… | free |
 | `workorder-nav-columns-and-active-parent` | 1 | Remove the empty right-side track in the mobile bottom nav by sizing it from the buttons that render, and show Breeding as the active… | free |
-| `workorder-pedigree-pdf-parity` | 2 | Make the direct `.PDF` pedigree print what the `.HTM` preview prints for the same animal, and print each Grand Champion fact once. | free |
 | `workorder-pedigree-preview-and-jsonld` | 2 | Give the print preview pane its height back on a small viewport without losing a control, and record what the shipped JSON-LD already says… | free |
 | `workorder-prerender-canonical-audit` | 1 | Prove from the files on disk that `/dashboard/`, `/herd/`, `/breeding/`, `/pedigree/` and `/growth/` each emit their own trailing-slash… | free |
 | `workorder-route-head-sync-and-deploy-audit` | 2 | Make canonical and Open Graph/Twitter tags follow client navigation instead of keeping the last prerendered page, and prove that dev-only… | free |
-| `workorder-shell-brand-and-nav` | 3 | Make the shell agree with the app it frames. | free |
 | `handoff-opfs-sahpool-hardening` | 6 | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |
 | `handoff-v4-boot-lock-shims-and-cutover` | 4 (2 `[OWNER]`) | Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims… | free, 2 `[OWNER]` row(s) |

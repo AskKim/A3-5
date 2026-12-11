@@ -121,25 +121,25 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 635 TypeScript/TSX/CSS files, 227,167 lines.
-- **Tests:** 569 test files, 165,284 lines, run by Vitest.
-- **Module split:** 635 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 561 content-specific modules.
+- **Source files:** 636 TypeScript/TSX/CSS files, 227,343 lines.
+- **Tests:** 570 test files, 165,488 lines, run by Vitest.
+- **Module split:** 636 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 562 content-specific modules.
 - **npm scripts:** 89 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 269 | 95,507 |
-| `src/domain/` | 139 | 65,818 |
+| `src/components/` | 269 | 95,504 |
+| `src/domain/` | 140 | 65,993 |
 | `src/storage/` | 41 | 20,262 |
 | `src/hooks/` | 65 | 17,778 |
 | `src/engine/` | 40 | 12,245 |
 | `src/app/` | 42 | 5,525 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
-| `src/App.tsx/` | 1 | 1,573 |
+| `src/App.tsx/` | 1 | 1,568 |
 | `src/native/` | 1 | 1,300 |
 | `src/index.css/` | 1 | 648 |
-| `src/sw.ts/` | 1 | 312 |
+| `src/sw.ts/` | 1 | 321 |
 | `src/main.tsx/` | 1 | 88 |
 
 **Module split (generated).**
@@ -151,14 +151,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 40 | 6.3% |
 | Non-content features (`src/features/`) | 22 | 3.5% |
 | Reusable utilities (`src/utils/`) | 12 | 1.9% |
-| Domain engines (`src/domain/`) | 139 | 21.9% |
+| Domain engines (`src/domain/`) | 140 | 22.0% |
 | App composition (`src/app/`) | 42 | 6.6% |
-| Storage adapters (`src/storage/`) | 41 | 6.5% |
+| Storage adapters (`src/storage/`) | 41 | 6.4% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
 | State hooks (`src/hooks/`) | 65 | 10.2% |
-| UI screens (`src/components/`) | 269 | 42.4% |
+| UI screens (`src/components/`) | 269 | 42.3% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 635 | 100% |
+| **Total** | 636 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -957,8 +957,11 @@ API under a slot key, caps 150 MB/file and 300 MB total, notifies open clients a
 import hub), precache from `self.__WB_MANIFEST` plus outdated-cache cleanup, a CacheFirst route for the
 same-origin OCR engine, and the navigation fallback with a denylist. No cross-origin request is made or
 cached: fonts are self-hosted and precached. `globIgnores` excludes install screenshots, `splash/**`
-(iOS launch plates the app never fetches), `ocr/**` (6.8 MiB fetched on first scan), and the
-registry/rationale/ledger-prose chunks. A full build precached **151 entries / ≈6.0 MiB**.
+(iOS launch plates the app never fetches), `ocr/**` (6.8 MiB fetched on first scan), the
+registry/rationale/ledger-prose chunks, and the prerendered screen pages (`<screen>/index.html`):
+those pages are served for crawlers, which are online, so they are not precached — an offline cold
+open of a screen answers with the precached landing shell and the app resolves the route from the
+path (2026-12-11: −9 pages, −170 KiB of install). A full build precached **154 entries / 4,759 KiB**.
 
 The worker is built separately (`dist/sw.js`, ≈21 KiB / 7.4 KiB gzip). `pwaUpdateManager.ts` is the
 governor: `auto` / `notify` / `pinned`, an uncached `version.json`/`status.json` check, and a
