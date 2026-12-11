@@ -5,7 +5,8 @@
  * PART 1 — FOR HUMANS: The pedigree export bar: format switch, orientation, colours, border, layout, quick presets, genotype/weight switches and the breeder logo.
  * PART 2 — FOR AI / DEVELOPERS: A `Pick` of `PrintPreviewBindings` over the modal's untouched pedigree options markup; the option objects and handlers stay the modal's.
  */
-import { Upload } from 'lucide-react';
+import { useEffect, useId, useState } from 'react';
+import { ChevronDown, Upload } from 'lucide-react';
 import {
   PEDIGREE_BORDER_STYLES,
   PEDIGREE_COLOR_PRESETS,
@@ -18,6 +19,8 @@ import {
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { ModuleOwned } from '../ModuleOwned';
 import type { PrintPreviewBindings } from './printPreviewTypes';
+
+const DESKTOP_QUERY = '(min-width: 640px)';
 
 export type PedigreeStylePanelProps = Pick<
   PrintPreviewBindings,
@@ -47,6 +50,27 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
     pedigreePrintOptions,
   } = props;
 
+  // Collapsed at phone width and open from `sm` up. The breakpoint decides the default; once the
+  // user taps the summary row, their choice wins until the next breakpoint change.
+  const [isWide, setIsWide] = useState(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia(DESKTOP_QUERY).matches
+      : true
+  );
+  const [userOpen, setUserOpen] = useState<boolean | null>(null);
+  const panelId = useId();
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia(DESKTOP_QUERY);
+    const onChange = (event: MediaQueryListEvent) => {
+      setIsWide(event.matches);
+      setUserOpen(null);
+    };
+    setIsWide(query.matches);
+    query.addEventListener?.('change', onChange);
+    return () => query.removeEventListener?.('change', onChange);
+  }, []);
+
   if (!pedigreePrintOptions || !onChangePedigreePrintOptions) {
     return null;
   }
@@ -55,8 +79,76 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
   // format alone, so a switch cannot leave a format button that has no module behind it.
   const pedigreeCardsEnabled = isAppRouteEnabled('pedigree-cards');
 
+  const open = userOpen ?? isWide;
+  const isCardMode = pedigreeDocMode === 'shareable_card';
+  const orientationLabel =
+    (pedigreePrintOptions.orientation ?? 'landscape') === 'landscape' ? 'Landscape' : 'Portrait';
+  const layoutLabel =
+    PEDIGREE_LAYOUT_PRESETS.find(
+      (layout) => layout.id === (pedigreePrintOptions.layoutPreset ?? 'classic_standard')
+    )?.label ?? 'Classic Standard';
+  const activePreset = PEDIGREE_QUICK_STYLE_PRESETS.find(
+    (qp) =>
+      (pedigreePrintOptions.colorPreset ?? 'classic_sage') === qp.colorPreset &&
+      (pedigreePrintOptions.borderStyle ?? 'classic_rule') === qp.borderStyle &&
+      (pedigreePrintOptions.layoutPreset ?? 'classic_standard') === qp.layoutPreset
+  );
+  const activePresetLabel = activePreset?.label ?? 'Custom Style';
+  // A preset often names its own layout, so print that name once instead of twice.
+  const showsItsOwnLayout = activePresetLabel === layoutLabel;
+  const summaryParts = [
+    isCardMode ? 'Shareable Card' : 'Formal Certificate',
+    ...(isCardMode ? [] : [orientationLabel, layoutLabel]),
+    ...(showsItsOwnLayout ? [] : [activePresetLabel]),
+  ];
+
   return (
-          <div className="px-3 sm:px-5 py-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/75 flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs">
+    <section
+      aria-label="Pedigree print style"
+      className="border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/75"
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setUserOpen(!open)}
+        className={`w-full min-h-[44px] px-3 sm:px-5 py-2 flex items-center justify-between gap-2 text-left hover:bg-[var(--workspace-subtle)] ${
+          open ? 'border-b border-[var(--workspace-border)]' : ''
+        }`}
+      >
+        <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[11px] min-w-0">
+          <span className="font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+            Style
+          </span>
+          {summaryParts.map((part, index) => (
+            <span
+              key={`${part}-${index}`}
+              className={
+                index === 0
+                  ? 'font-semibold text-[var(--workspace-ink)]'
+                  : 'text-[var(--workspace-muted)]'
+              }
+            >
+              {index === 0 ? part : `· ${part}`}
+            </span>
+          ))}
+        </span>
+        <span className="flex items-center gap-1 shrink-0 text-[11px] text-[var(--workspace-muted)]">
+          <span className="hidden sm:inline">{open ? 'Hide' : 'Show'}</span>
+          <ChevronDown
+            className={`w-4 h-4 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+            aria-hidden="true"
+          />
+        </span>
+      </button>
+
+      <div
+        id={panelId}
+        role="region"
+        aria-label="Pedigree print style options"
+        hidden={!open}
+      >
+          <div className="px-3 sm:px-5 py-2 flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs">
             {onChangePedigreeDocMode && pedigreeCardsEnabled && (
               <div
                 role="group"
@@ -378,6 +470,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
               />
             )}
           </div>
-
+      </div>
+    </section>
   );
 }
