@@ -142,6 +142,8 @@ export interface SpeciesDashboardOverlayDeps {
   snapshot: WorkspaceSnapshot;
   testingRecordCount: number;
   totalRecordCount: number;
+  /** True while the hub shows its empty state, which owns the one "Add sample data" button. */
+  hubIsEmpty: boolean;
 }
 import { ArrowLeftRight, ArrowRightLeft, BookOpen, Download, Pin, Plus, Settings, SlidersHorizontal, Trash2 } from 'lucide-react';
 import {
@@ -207,6 +209,7 @@ export function SpeciesDashboardSettingsSection({
     testingRecordCount,
     today,
     totalRecordCount,
+  hubIsEmpty,
   } = deps;
   return (
     <section
@@ -291,14 +294,16 @@ export function SpeciesDashboardSettingsSection({
             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
             Delete Testing Data ({testingRecordCount})
           </button>
-        ) : (
+        ) : hubIsEmpty ? null : (
+          // A species with nothing logged yet shows the hub's empty state, which carries the one
+          // "Add sample data" button; a second one here would name the same action twice on one screen.
           <button
             type="button"
             onClick={() => store.seedSpeciesSampleData(speciesProfile.name)}
             className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-            Add Testing Data
+            Add sample data
           </button>
         )}
 
