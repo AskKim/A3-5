@@ -2,10 +2,17 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # PART 1 — FOR HUMANS: Processes `npm run land` queue branches one at a time, runs checks, and
-#   safely advances `main` (or parks broken changes on a `failed-*` branch).
+#   safely advances `main` (or parks broken changes on a `failed-*` branch). When a landing moves
+#   `main`, it then publishes the dev GitHub Pages site.
 # PART 2 — FOR AI / DEVELOPERS: Single-writer Merge Train (`scripts/merge-train.ts`). Pre-flight
 #   gate skips scheduled polls cleanly when App secrets are unset or no `queue-*` branches exist.
 #   Required secrets: `MERGE_TRAIN_APP_ID`, `MERGE_TRAIN_APP_PRIVATE_KEY`.
+#
+#   Dev publish: `merge-train.ts` dispatches `deploy-pages.yml` (manual press) on the new `main`
+#   tip when it lands, and this repo does not carry `deploy-pages.yml` yet, so this repo gets
+#   nothing from that. Instead, after the train drains, `release-verdict` calls `deploy-pages.yml`
+#   through `workflow_call` (`.github/reusable-pages-deploy.yml`), which needs no token and no
+#   extra permission. A repo whose `deploy-pages.yml` has no `workflow_call` publishes nothing.
 
 name: Merge Train (queue-* -> main)
 
@@ -34,9 +41,22 @@ permissions:
   contents: read
 
 jobs:
+  publish:
+    name: Publish the dev Pages site
+    needs: drain-queue
+    if: needs.drain-queue.outputs.landed != '0'
+    uses: ./.github/reusable-pages-deploy.yml
+    # Every permission the called workflow's jobs ask for has to be granted here.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
   drain-queue:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      landed: ${{ steps.drain.outputs.landed }}
     steps:
       - name: Check secrets & pending queue branches
         id: gate
@@ -103,9 +123,15 @@ jobs:
           git config user.email "$BOT_EMAIL"
 
       - name: Drain queue-* branches onto main
+        id: drain
         if: ${{ steps.gate.outputs.should_run == 'true' }}
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           MERGE_TRAIN: "1"
-        run: npx tsx "$MERGE_TRAIN_SCRIPT"
+        run: |
+          set -o pipefail
+          npx tsx "$MERGE_TRAIN_SCRIPT" | tee "${RUNNER_TEMP}/drain.log"
+          LANDED=$(grep -c '^\[merge-train\] LANDED ' "${RUNNER_TEMP}/drain.log" || true)
+          echo "landed=${LANDED:-0}" >> "$GITHUB_OUTPUT"
+          echo "Merge Train landed ${LANDED:-0} branch(es)."

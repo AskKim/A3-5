@@ -70,7 +70,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/deploy-pages.yml',
     name: 'Deploy to GitHub Pages',
     group: 'Release & distribution',
-    humans: '',
+    humans: 'Builds the app with Bun and publishes it to GitHub Pages. In the live repo you press "Run workflow" by hand. In the dev repo, each merge onto `main` calls it, so the dev site publishes itself. The names this workflow needs are kept here, so the dev repo gets them when it copies this repo.',
   },
   {
     file: '.github/workflows/promote-to-pedigree.yml',
@@ -106,7 +106,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/land-queue.yml',
     name: 'Merge Train (queue-* -> main)',
     group: 'Repository ops & promotion',
-    humans: 'Processes `npm run land` queue branches one at a time, runs checks, and safely advances `main` (or parks broken changes on a `failed-*` branch).',
+    humans: 'Processes `npm run land` queue branches one at a time, runs checks, and safely advances `main` (or parks broken changes on a `failed-*` branch). When a landing moves `main`, it then publishes the dev GitHub Pages site.',
   },
   {
     file: '.github/workflows/push-to-dev-repo.yml',

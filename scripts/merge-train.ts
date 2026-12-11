@@ -45,6 +45,13 @@ export interface DrainOptions {
   skipNpmInstall?: boolean;
   /** Skip `npm run rules:load` in synthetic repos that do not carry the full rules chain. */
   skipRulesLoad?: boolean;
+  /** Override the post-landing Pages publish (used by tests; defaults to GitHub REST API when token is set). */
+  publishPages?: (update: PagesPublishUpdate) => Promise<void>;
+}
+
+export interface PagesPublishUpdate {
+  /** The new `main` tip the Pages workflow is dispatched on. */
+  sha: string;
 }
 
 export interface DrainItemResult {
@@ -171,6 +178,39 @@ function defaultRunChecks(cwd: string): { ok: boolean; detail: string } {
   return { ok: true, detail: 'all checks passed' };
 }
 
+/**
+ * Publishing the dev GitHub Pages site is one dispatch of the manual-only `deploy-pages.yml` on the
+ * `main` tip that just landed. The workflow file appears only when a queue branch carries the same
+ * file, so the dev repo publishes and the live repo needs no edit here. Before that, or without a
+ * token, nothing is sent.
+ */
+async function defaultPublishPages(update: PagesPublishUpdate): Promise<void> {
+  const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? '';
+  const repo = process.env.GITHUB_REPOSITORY ?? '';
+  const workflow = path.join(process.cwd(), '.github', 'workflows', 'deploy-pages.yml');
+  if (!token || !repo) return;
+  if (!fs.existsSync(workflow)) return;
+  if (!fs.readFileSync(workflow, 'utf8').includes('workflow_call')) {
+    console.log('[merge-train] deploy-pages.yml has no workflow_call, so this repo has no dev publish step.');
+    return;
+  }
+  const response = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/deploy-pages.yml/dispatches`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ ref: 'main' }),
+  });
+  if (!response.ok) {
+    console.warn(`[merge-train] WARN: could not publish Pages from ${update.sha}: HTTP ${response.status}`);
+    return;
+  }
+  console.log(`[merge-train] PUBLISH queued: deploy-pages.yml on main (${update.sha.slice(0, 7)}).`);
+}
+
 async function defaultSetCommitStatus(update: CommitStatusUpdate): Promise<void> {
   const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? '';
   const repo = process.env.GITHUB_REPOSITORY ?? '';
@@ -223,6 +263,7 @@ async function quarantineBranch(
 export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
   const cwd = path.resolve(options.cwd);
   const setStatus = options.setCommitStatus ?? defaultSetCommitStatus;
+  const publishPages = options.publishPages ?? defaultPublishPages;
   const runChecks = options.runChecks ?? defaultRunChecks;
   const processed: DrainItemResult[] = [];
   const seenBranches = new Set<string>();
@@ -427,6 +468,12 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         description: `Landed on main as ${landedSha.slice(0, 7)}`,
       });
       gitOrThrow(cwd, ['push', 'origin', '--delete', branch]);
+      // `main` has moved, so publish the dev site now. A failed dispatch is a warning: the landing stands.
+      try {
+        await publishPages({ sha: landedSha });
+      } catch (err) {
+        console.warn(`[merge-train] WARN: Pages publish failed: ${err instanceof Error ? err.message : String(err)}`);
+      }
       console.log(`[merge-train] LANDED ${branch} (${incomingSha.slice(0, 7)}) -> main (${landedSha.slice(0, 7)})`);
       processed.push({
         branch,

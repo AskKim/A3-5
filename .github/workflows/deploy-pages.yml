@@ -1,3 +1,12 @@
+# PART 1 — FOR HUMANS: Builds the app with Bun and publishes it to GitHub Pages. In the live repo
+#   you press "Run workflow" by hand. In the dev repo, each merge onto `main` calls it, so the dev
+#   site publishes itself. The names this workflow needs are kept here, so the dev repo gets them
+#   when it copies this repo.
+# PART 2 — FOR AI / DEVELOPERS: `workflow_dispatch` is the manual press; `workflow_call` is the dev
+#   publish step, called by `release-verdict` in `.github/workflows/land-queue.yml` after
+#   `scripts/merge-train.ts` has published a `main` tip. The call takes no inputs and inherits the
+#   caller's `main` as its ref. The live repo only ever uses the manual press. Bun-only, unchanged.
+
 name: Deploy to GitHub Pages
 
 on:
@@ -6,6 +15,8 @@ on:
   # and `release` is kept a version and a half behind while testing. This copy becomes the
   # release branch, so the manual-only rule has to live in the file, not only in settings.
   workflow_dispatch:
+  # Dev publish step: the Merge Train calls this once per landing (see PART 2 above).
+  workflow_call:
 
 permissions:
   contents: read
