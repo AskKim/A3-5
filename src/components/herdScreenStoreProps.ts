@@ -69,6 +69,7 @@ export type HerdScreenStore = Pick<
   | 'restoreAnimalConflictAlert'
   | 'restoreArchivedHerdBundle'
   | 'saveAnimal'
+  | 'saveSpeciesProfile'
   | 'saveWoolHarvest'
   | 'selectedAnimalId'
   | 'setPrimaryAnimalPhoto'

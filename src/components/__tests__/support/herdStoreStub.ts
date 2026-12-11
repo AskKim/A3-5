@@ -37,6 +37,7 @@ export function buildHerdStoreStub(
     restoreAnimalConflictAlert: vi.fn(),
     restoreArchivedHerdBundle: vi.fn(async () => undefined),
     saveAnimal: vi.fn(async () => null),
+    saveSpeciesProfile: vi.fn(async () => true),
     saveWoolHarvest: vi.fn(async () => null),
     selectedAnimalId: snapshot.animals[0]?.id ?? null,
     setPrimaryAnimalPhoto: vi.fn(async () => undefined),

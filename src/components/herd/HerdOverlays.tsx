@@ -53,6 +53,7 @@ const AnimalEditorModal = lazyNamedRoute<ComponentProps<typeof import('../Animal
 const PrintPreviewModal = lazyNamedRoute<ComponentProps<typeof import('../PrintPreviewModal')['PrintPreviewModal']>>(() => import('../PrintPreviewModal'), 'PrintPreviewModal', 'Print Preview');
 const ArchivedHerdsModal = lazyNamedRoute<ComponentProps<typeof import('../ArchivedHerdsModal')['ArchivedHerdsModal']>>(() => import('../ArchivedHerdsModal'), 'ArchivedHerdsModal', 'Archived Herds');
 const SpeciesMigrationModal = lazyNamedRoute<ComponentProps<typeof import('../SpeciesMigrationModal')['SpeciesMigrationModal']>>(() => import('../SpeciesMigrationModal'), 'SpeciesMigrationModal', 'Species Migration');
+const SpeciesEditorModal = lazyNamedRoute<ComponentProps<typeof import('../SpeciesEditorModal')['SpeciesEditorModal']>>(() => import('../SpeciesEditorModal'), 'SpeciesEditorModal', 'Species Settings');
 
 export interface HerdOverlaysProps {
   allAnimals: Animal[];
@@ -117,6 +118,8 @@ export interface HerdOverlaysProps {
   showAnimalModal: boolean;
   showArchivedHerdsModal: boolean;
   showSampleBeforeAdd: boolean;
+  showSpeciesSettings: boolean;
+  setShowSpeciesSettings: Dispatch<SetStateAction<boolean>>;
   showcaseHydratedPhotos: Record<string, string>;
   showcaseOptions: { scopeAllSpecies: boolean; includePhotos: boolean; includeGenotypes: boolean; layoutMode: BreederShowcaseLayoutMode; };
   snapshot: WorkspaceSnapshot;
@@ -188,6 +191,8 @@ export function HerdOverlays({
   showAnimalModal,
   showArchivedHerdsModal,
   showSampleBeforeAdd,
+  showSpeciesSettings,
+  setShowSpeciesSettings,
   showcaseHydratedPhotos,
   showcaseOptions,
   snapshot,
@@ -267,7 +272,28 @@ export function HerdOverlays({
           : undefined
       }
       onDelete={onDeleteAnimal}
+      onOpenSpeciesSettings={() => {
+        setShowAnimalModal(false);
+        setShowSpeciesSettings(true);
+      }}
       onClose={() => setShowAnimalModal(false)}
+    />
+  </HerdModalSuspenseBoundary>
+)}
+
+{showSpeciesSettings && (
+  <HerdModalSuspenseBoundary
+    routeKey="herd-species-settings"
+    label="Species Settings"
+    onClose={() => setShowSpeciesSettings(false)}
+  >
+    <SpeciesEditorModal
+      initialProfile={speciesProfile}
+      existingNames={speciesProfiles.map((profile) => profile.name)}
+      recordCount={animals.length}
+      speciesAnimals={animals}
+      onSave={store.saveSpeciesProfile}
+      onClose={() => setShowSpeciesSettings(false)}
     />
   </HerdModalSuspenseBoundary>
 )}

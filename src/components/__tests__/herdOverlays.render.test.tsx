@@ -29,6 +29,7 @@ vi.mock('../AnimalEditorModal', () => ({
     onSave: (draft: never) => Promise<string | null>;
     onOffloadRetiredAnimal?: (animalId: string) => Promise<void>;
     onSetAutoOffloadRetired?: (enabled: boolean) => void;
+    onOpenSpeciesSettings?: () => void;
   }) => (
     <div role="dialog" aria-label="Animal Editor Stub">
       <button type="button" onClick={() => void props.onSave({} as never)}>
@@ -40,11 +41,34 @@ vi.mock('../AnimalEditorModal', () => ({
       <button type="button" onClick={() => props.onSetAutoOffloadRetired?.(true)}>
         set-auto-offload
       </button>
+      <button type="button" onClick={() => props.onOpenSpeciesSettings?.()}>
+        open-species-settings
+      </button>
       <button type="button" onClick={() => props.onDelete({ id: 'deleted-1' } as Animal)}>
         delete-animal
       </button>
       <button type="button" onClick={props.onClose}>
         close-animal-editor
+      </button>
+    </div>
+  ),
+}));
+
+vi.mock('../SpeciesEditorModal', () => ({
+  SpeciesEditorModal: (props: {
+    initialProfile: { name: string } | null;
+    speciesAnimals?: { id: string }[];
+    onSave: (profile: never) => void;
+    onClose: () => void;
+  }) => (
+    <div role="dialog" aria-label="Species Editor Stub">
+      <span data-testid="species-settings-name">{props.initialProfile?.name}</span>
+      <span data-testid="species-settings-animals">{props.speciesAnimals?.length ?? 0}</span>
+      <button type="button" onClick={() => void props.onSave({} as never)}>
+        save-species
+      </button>
+      <button type="button" onClick={props.onClose}>
+        close-species-settings
       </button>
     </div>
   ),
@@ -273,6 +297,8 @@ function herdOverlayProps(overrides: Partial<HerdOverlaysProps> = {}): HerdOverl
     showAnimalModal: false,
     showArchivedHerdsModal: false,
     showSampleBeforeAdd: false,
+    showSpeciesSettings: false,
+    setShowSpeciesSettings: vi.fn(),
     showcaseHydratedPhotos: {},
     showcaseOptions: {
       scopeAllSpecies: false,
@@ -291,6 +317,34 @@ function herdOverlayProps(overrides: Partial<HerdOverlaysProps> = {}): HerdOverl
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+});
+
+describe('HerdOverlays — species settings route', () => {
+  it('renders the species editor for the active species and saves through the store', async () => {
+    const store = buildHerdStoreStub(snapshot);
+    const props = herdOverlayProps({ showSpeciesSettings: true, store });
+    render(<HerdOverlays {...props} />);
+
+    expect(await screen.findByRole('dialog', { name: 'Species Editor Stub' })).toBeTruthy();
+    expect(screen.getByTestId('species-settings-name').textContent).toBe(speciesProfile.name);
+    expect(screen.getByTestId('species-settings-animals').textContent).toBe(
+      String(activeData.animals.length)
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'save-species' }));
+    expect(store.saveSpeciesProfile).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'close-species-settings' }));
+    expect(props.setShowSpeciesSettings).toHaveBeenCalledWith(false);
+  });
+
+  it('closes the animal editor and opens the species settings from the collision dialog', async () => {
+    const props = herdOverlayProps({ showAnimalModal: true });
+    render(<HerdOverlays {...props} />);
+
+    expect(await screen.findByRole('dialog', { name: 'Animal Editor Stub' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'open-species-settings' }));
+    expect(props.setShowAnimalModal).toHaveBeenCalledWith(false);
+    expect(props.setShowSpeciesSettings).toHaveBeenCalledWith(true);
+  });
 });
 
 describe('HerdOverlays — sample-data question', () => {

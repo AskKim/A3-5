@@ -204,6 +204,22 @@ afterEach(() => {
 });
 
 describe('HerdScreen registry list', () => {
+  it('lists the animals flagged for an ear-number fix behind their own tab and badge', () => {
+    const clover = makeAnimal('a-fix', {
+      name: 'Clover',
+      sex: 'Female',
+      status: 'Active',
+      tattoo: 'A-9',
+      birthDateIso: '2025-01-01',
+      needsFixLater: true,
+    });
+    renderHerd({ roster: [willow, cedar, pip, hazel, clover] });
+
+    expect(screen.getByText(/Ear # to fix/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Needs Fix (1)' }));
+    expect(rowNames()).toEqual(['Clover']);
+  });
+
   it('filters by every indexed field and clears the search', () => {
     renderHerd();
     const search = screen.getByLabelText('Search Rabbit by name, ID, or tag');
