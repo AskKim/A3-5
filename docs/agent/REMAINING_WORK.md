@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **18 open plan files, 70 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 18 plan files in the folder, with an 8h claim window.
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **17 open plan files, 66 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 17 plan files in the folder, with an 8h claim window.
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -77,12 +77,11 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 2. Open plans
 
-**18 plan files are open: 12 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 17 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**17 plan files are open: 11 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 16 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-admin-cluster-release-hiding` | 2 | Make the release-hiding cascade from `admin` to `hider-helper`, `workflows`, `prompts` and `suggestions` complete in the changelog gate,… | free |
-| `workorder-breeding-certificate-and-pdf` | 4 | Give the breeding certificate a correct Record ID, a real workspace name, single Reg/GC labels and a direct offline .PDF download, and make… | free |
 | `workorder-breeding-parents-and-kindling` | 4 | Stop the breeding form from silently pairing the first alphabetical animals, default the actual kindling date to blank and fill it with… | free |
 | `workorder-coverage-importer-and-tail-1` | 5 | Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as… | claimed by `c38f980` |
 | `workorder-dev-robots-override` | 2 | Let a dev preview build emit `noindex, nofollow` and a disallowing robots.txt from an explicit build opt-in, while the production GitHub… | free |

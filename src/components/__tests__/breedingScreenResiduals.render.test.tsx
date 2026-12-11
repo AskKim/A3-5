@@ -294,6 +294,8 @@ describe('BreedingScreen residual litter outcome paths', () => {
       (within(certificate).getByLabelText('Optional breeding certificate note') as HTMLInputElement)
         .value
     ).toBe('Nine kits, all vigorous');
+    // The certificate preview offers the direct offline `.PDF`, not only `.HTM` and Print.
+    expect(within(certificate).getByRole('button', { name: /Download \.PDF/ })).toBeTruthy();
   });
 
   it('edits an offspring draft and names the herd record a duplicate tattoo matches', () => {
