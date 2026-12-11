@@ -60,6 +60,7 @@ import {
   GrowthAdgSummaryTable,
   SurvivalLitterMilestoneBadges,
   SurvivalParentPerformancePanel,
+  type GrowthSort,
 } from './breeding/GrowthSurvivalPanels';
 
 interface GrowthAndSurvivalLabProps {
@@ -127,6 +128,10 @@ export function GrowthAndSurvivalLab({
   const [animalSearch, setAnimalSearch] = useState<string>('');
   const [animalSexFilter, setAnimalSexFilter] = useState<'all' | 'Male' | 'Female'>('all');
   const [includeArchivedAnimals, setIncludeArchivedAnimals] = useState<boolean>(false);
+  // The rate-of-gain filter and order live here so the phone cards and the desktop table cannot
+  // disagree, and the choice survives a tab or chart-mode change.
+  const [adgQuery, setAdgQuery] = useState<string>('');
+  const [adgSort, setAdgSort] = useState<GrowthSort>('chart');
   const [inspectedPoint, setInspectedPoint] = useState<InspectedChartPoint | null>(null);
 
   // Survival tab controls
@@ -1247,7 +1252,14 @@ export function GrowthAndSurvivalLab({
 
             {/* Comparative ADG Summary Table */}
             {plottedSeries.length > 0 && (
-              <GrowthAdgSummaryTable plottedSeries={plottedSeries} unit={unit} />
+              <GrowthAdgSummaryTable
+                plottedSeries={plottedSeries}
+                unit={unit}
+                query={adgQuery}
+                sort={adgSort}
+                onQueryChange={setAdgQuery}
+                onSortChange={setAdgSort}
+              />
             )}
           </div>
         </div>

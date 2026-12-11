@@ -287,6 +287,45 @@ describe('GrowthAndSurvivalLab growth tab', () => {
     expect(region.className).toContain('overflow-x-auto');
   });
 
+  it('filters and sorts the phone cards and the desktop table from one control row', () => {
+    renderLab();
+
+    const cards = screen.getByRole('list', { name: 'Comparative average daily gain per animal' });
+    const table = screen.getByRole('table', { name: 'Comparative average daily gain summary' });
+    const rowsOf = (element: HTMLElement) =>
+      element.querySelectorAll('li, tbody tr').length;
+    const firstOf = (element: HTMLElement) =>
+      (element.querySelector('li') ?? element.querySelector('tbody tr'))?.textContent ?? '';
+
+    // One filter for both forms: typing in it narrows the cards and the table together.
+    const filter = screen.getByLabelText('Filter animals by name, tattoo or breed');
+    fireEvent.change(filter, { target: { value: 'thump' } });
+    expect(rowsOf(cards)).toBe(1);
+    expect(rowsOf(table)).toBe(1);
+    expect(screen.getByRole('status').textContent).toContain('1 of 2');
+    fireEvent.change(filter, { target: { value: 'zzz' } });
+    expect(screen.getByText('No animal matches this filter.')).toBeTruthy();
+
+    // The filter survives a sort change, and both forms show the same order after every sort.
+    fireEvent.change(filter, { target: { value: '' } });
+    const sort = screen.getByLabelText('Sort animals');
+    const names = ['Bella', 'Thumper'];
+    const orderOf = (element: HTMLElement) =>
+      [...element.querySelectorAll('li, tbody tr')].map((row) =>
+        names.find((name) => (row.textContent ?? '').includes(name)) ?? '?'
+      );
+    fireEvent.change(sort, { target: { value: 'adg-desc' } });
+    expect(orderOf(cards)).toEqual(orderOf(table));
+    fireEvent.change(sort, { target: { value: 'name' } });
+    expect(firstOf(cards)).toContain('Bella');
+    expect(firstOf(table)).toContain('Bella');
+    expect(orderOf(cards)).toEqual(orderOf(table));
+    fireEvent.change(filter, { target: { value: 'bella' } });
+    fireEvent.change(sort, { target: { value: 'goal-desc' } });
+    expect(rowsOf(cards)).toBe(1);
+    expect(firstOf(table)).toContain('Bella');
+  });
+
   it('opens on growing stock, not a once-weighed senior', () => {
     const today = todayDateIso();
     const juniors = [1, 2, 3, 4].map((n) =>

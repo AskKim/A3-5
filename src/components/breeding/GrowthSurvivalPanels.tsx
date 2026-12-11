@@ -99,16 +99,96 @@ function growthMeasures(s: GrowthSeries, unit: WeightUnit): GrowthMeasure[] {
   ];
 }
 
+export type GrowthSort = 'chart' | 'name' | 'adg-desc' | 'goal-desc';
+
+/**
+ * One row order for both forms: the table and the phone cards map over this array, so a filter or a
+ * sort can never show one animal on a phone and another on a desktop. `chart` keeps the order the
+ * lab built; a missing measure sorts last instead of pretending to be zero.
+ */
+function orderedSeries(series: GrowthSeries[], query: string, sort: GrowthSort): GrowthSeries[] {
+  const needle = query.trim().toLowerCase();
+  const filtered = needle
+    ? series.filter((s) =>
+        [s.animal.name, s.animal.tattoo, s.animal.breed]
+          .filter(Boolean)
+          .some((field) => (field as string).toLowerCase().includes(needle))
+      )
+    : series;
+  if (sort === 'chart') return filtered;
+  const rows = [...filtered];
+  if (sort === 'name') {
+    rows.sort((a, b) => a.animal.name.localeCompare(b.animal.name));
+    return rows;
+  }
+  const measure = (s: GrowthSeries) =>
+    sort === 'adg-desc' ? s.overallAdgGramsPerDay : s.targetDeltaGrams;
+  rows.sort((a, b) => {
+    const left = measure(a);
+    const right = measure(b);
+    if (left === null) return right === null ? 0 : 1;
+    if (right === null) return -1;
+    return right - left;
+  });
+  return rows;
+}
+
 /** The side-by-side rate-of-gain table for the animals on the chart. */
 export function GrowthAdgSummaryTable({
   plottedSeries,
   unit,
+  query,
+  sort,
+  onQueryChange,
+  onSortChange,
 }: {
   plottedSeries: GrowthSeries[];
   unit: WeightUnit;
+  query: string;
+  sort: GrowthSort;
+  onQueryChange: (next: string) => void;
+  onSortChange: (next: GrowthSort) => void;
 }) {
+  const filterId = 'growth-adg-filter';
+  const sortId = 'growth-adg-sort';
+  const rows = orderedSeries(plottedSeries, query, sort);
+
   return (
     <div className="space-y-1.5">
+      {/* One control row for both forms, so a phone filters and sorts the same numbers as a desk. */}
+      <div className="flex flex-wrap items-center gap-2">
+        <label htmlFor={filterId} className="sr-only">
+          Filter animals by name, tattoo or breed
+        </label>
+        <input
+          id={filterId}
+          type="search"
+          value={query}
+          onChange={(event) => onQueryChange(event.target.value)}
+          placeholder="Filter by name, tattoo or breed"
+          className="min-w-0 flex-1 basis-40 min-h-[38px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2.5 text-xs"
+        />
+        <label htmlFor={sortId} className="sr-only">
+          Sort animals
+        </label>
+        <select
+          id={sortId}
+          value={sort}
+          onChange={(event) => onSortChange(event.target.value as GrowthSort)}
+          className="min-h-[38px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2 text-xs"
+        >
+          <option value="chart">Chart order</option>
+          <option value="name">Name, A to Z</option>
+          <option value="adg-desc">Overall ADG, high to low</option>
+          <option value="goal-desc">vs. Goal, best first</option>
+        </select>
+        <span className="text-[11px] text-[var(--workspace-muted)]" role="status">
+          {rows.length} of {plottedSeries.length}
+        </span>
+      </div>
+      {rows.length === 0 && (
+        <p className="text-xs text-[var(--workspace-muted)]">No animal matches this filter.</p>
+      )}
       {/* The hint stays, but only where the table actually scrolls: below `sm` the cards answer it,
           and from `md` up the 38 rem table fits the pane again. */}
       <p className="hidden sm:block md:hidden text-[11px] text-[var(--workspace-muted)]">
@@ -119,7 +199,7 @@ export function GrowthAdgSummaryTable({
         aria-label="Comparative average daily gain per animal"
         className="sm:hidden print:hidden space-y-2"
       >
-        {plottedSeries.map((s) => (
+        {rows.map((s) => (
           <li
             key={s.animal.id}
             className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2.5 space-y-1.5"
@@ -181,7 +261,7 @@ export function GrowthAdgSummaryTable({
           </tr>
         </thead>
         <tbody className="divide-y divide-[var(--workspace-border)]">
-          {plottedSeries.map((s) => (
+          {rows.map((s) => (
             <tr key={s.animal.id} className="hover:bg-[var(--workspace-subtle)]/35">
               <td className="px-3 py-2 min-w-[10rem]">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
