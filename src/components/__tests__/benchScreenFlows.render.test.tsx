@@ -109,10 +109,49 @@ describe('BenchScreen queue and filters', () => {
     });
     expect(screen.getByText(/No Rabbit Animals Match This Bench Filter/)).toBeTruthy();
     expect(
-      screen.getByText('Try switching back to All Rows & Cages or clearing your search filter.')
+      screen.getByText(
+        'Try switching back to All Rows & Cages, clearing your search filter, or picking All breeds.'
+      )
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Reset Bench Filters' }));
     expect(screen.getAllByText('Maple').length).toBeGreaterThan(0);
+  });
+
+  it('walks one breed at a time when the species herd view picks a breed', () => {
+    const animals = [
+      makeAnimal('a1', { name: 'Maple', cageLocation: 'R-1', breed: 'New Zealand' }),
+      makeAnimal('a2', {
+        name: 'Juniper',
+        cageLocation: 'R-2',
+        status: 'Junior',
+        breed: 'Holland Lop',
+      }),
+      makeAnimal('a3', { name: 'Willow', cageLocation: 'R-3', breed: 'Holland Lop' }),
+    ];
+    const { snapshot } = benchData(animals);
+    renderBench(
+      { settings: { ...snapshot.settings, speciesHerdView: { Rabbit: 'by-breed' } } },
+      animals
+    );
+
+    const bar = screen.getByRole('group', { name: 'Bench breed filter' });
+    expect(within(bar).getByRole('button', { name: 'All breeds (3)' })).toBeTruthy();
+    expect(within(bar).getByRole('button', { name: 'Holland Lop (2)' })).toBeTruthy();
+    expect(within(bar).getByRole('button', { name: 'New Zealand (1)' })).toBeTruthy();
+
+    fireEvent.click(within(bar).getByRole('button', { name: 'Holland Lop (2)' }));
+    expect(document.body.textContent).toMatch(/2 animals/);
+    expect(screen.getByText(/#1 of 2/)).toBeTruthy();
+    expect(screen.queryByText('Maple')).toBeNull();
+
+    fireEvent.click(within(bar).getByRole('button', { name: 'All breeds (3)' }));
+    expect(document.body.textContent).toMatch(/3 animals/);
+    expect(screen.getAllByText('Maple').length).toBeGreaterThan(0);
+  });
+
+  it('shows no breed bar when the species keeps its breeds together', () => {
+    renderBench();
+    expect(screen.queryByRole('group', { name: 'Bench breed filter' })).toBeNull();
   });
 
   it('explains an empty herd and returns to the hub', () => {
