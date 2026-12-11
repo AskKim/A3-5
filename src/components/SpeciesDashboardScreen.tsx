@@ -844,7 +844,7 @@ export function SpeciesDashboardScreen({
               <span className="p-1 rounded-md bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] inline-flex items-center justify-center">
                 <StickyNote className="w-3.5 h-3.5" aria-hidden="true" />
               </span>
-              <span>Open {speciesProfile.name} Note / Memo Pad</span>
+              <span>Open {speciesProfile.name} Memo Pad</span>
               <ArrowRight className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             </button>
             )}

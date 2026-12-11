@@ -121,15 +121,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 635 TypeScript/TSX/CSS files, 227,078 lines.
-- **Tests:** 569 test files, 165,111 lines, run by Vitest.
+- **Source files:** 635 TypeScript/TSX/CSS files, 227,165 lines.
+- **Tests:** 569 test files, 165,271 lines, run by Vitest.
 - **Module split:** 635 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 561 content-specific modules.
 - **npm scripts:** 89 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 269 | 95,486 |
-| `src/domain/` | 139 | 65,768 |
+| `src/components/` | 269 | 95,507 |
+| `src/domain/` | 139 | 65,818 |
 | `src/storage/` | 41 | 20,251 |
 | `src/hooks/` | 65 | 17,778 |
 | `src/engine/` | 40 | 12,245 |
@@ -138,7 +138,7 @@ claim to be current.
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,573 |
 | `src/native/` | 1 | 1,300 |
-| `src/index.css/` | 1 | 632 |
+| `src/index.css/` | 1 | 648 |
 | `src/sw.ts/` | 1 | 321 |
 | `src/main.tsx/` | 1 | 88 |
 
@@ -240,7 +240,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `economics` | Economics & 4-H Ledger | yes | hidden | `src/components/routes/economics.tsx` | 43 |
 | `crm` | Client CRM & Waitlist | no | hidden | `src/components/routes/crm.tsx` | 43 |
 | `reports` | Reports | yes | hidden | `src/components/routes/reports.tsx` | 35 |
-| `memo` | Species Memo | yes | active | `src/components/routes/memo.tsx` | 34 |
+| `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 34 |
 | `journal` | Personal Journal | yes | hidden | `src/components/routes/journal.tsx` | 37 |
 | `judge` | Judge's Notebook | no | hidden | `src/components/routes/judge.tsx` | 40 |
 | `importExport` | Import / Export Hub | yes | active | `src/components/routes/importExport.tsx` | 89 |

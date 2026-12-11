@@ -57,6 +57,54 @@ const MIN_ANCHORS = 7;
 const MAX_REACHABLE_BYTES = 100 * 1024;
 const EXEMPT_EXTENSIONS = new Set(['.js', '.css', '.map']);
 
+/**
+ * Utilities only prose can write: no class in `src/**\/*.{ts,tsx}` spells one, so a hit means the
+ * stylesheet is being compiled from a doc comment, a plan or a gate script rather than from the app.
+ * They are compared against a copy of the CSS with its selector escapes undone (`.h-\\[20px\\]`
+ * reads as `.h-[20px]`), which is how the class is written in the prose that leaks it.
+ */
+const PROSE_ONLY_CSS_TOKENS: ReadonlyArray<string> = ['min-w-[<n>px]', 'h-[20px]', 'min-h-[16px]'];
+
+/**
+ * A bracket rule whose property carries a hyphen (`aspect-ratio`) or a `--` prefix is authored CSS.
+ * A single word is a CSS property only when it is one of these; `[verify:indexability]` and
+ * `[plans:claim]` compile from prose and read as commands, not properties. Extend the list when the
+ * app gains a real single-word property, never to quiet a command name.
+ */
+const SINGLE_WORD_CSS_PROPERTIES = new Set([
+  'all',
+  'appearance',
+  'background',
+  'border',
+  'clip',
+  'color',
+  'content',
+  'cursor',
+  'display',
+  'filter',
+  'float',
+  'font',
+  'gap',
+  'grid',
+  'inset',
+  'isolation',
+  'list',
+  'margin',
+  'mask',
+  'opacity',
+  'outline',
+  'overflow',
+  'padding',
+  'position',
+  'quotes',
+  'resize',
+  'text',
+  'transform',
+  'transition',
+  'visibility',
+  'zoom',
+]);
+
 function readArg(name: string): string | undefined {
   const prefix = `--${name}=`;
   const match = process.argv.slice(2).find((arg) => arg.startsWith(prefix));
@@ -422,6 +470,36 @@ export function verifyIndexability(distDir: string, explicitBase?: string): Inde
     if (normalizedReachable.has(relative)) {
       problems.push(
         `${relative} is ${Math.round(size / 1024)} KB and reachable from a page; keep large artifacts out of the crawl path.`
+      );
+    }
+  }
+
+  /*
+   * The compiled stylesheet is precached on first install, so a rule no element renders is paid for
+   * by every visitor. Tailwind v4 reads every plain-text file under the project root by default,
+   * which turns a doc comment that mentions a utility into a real candidate; `src/index.css` now
+   * registers only `src/**\/*.{ts,tsx}`, and this check is the proof that it stayed that way.
+   */
+  for (const absolute of walk(path.join(distDir, 'assets'))) {
+    if (!absolute.endsWith('.css')) continue;
+    const relative = path.relative(distDir, absolute).split(path.sep).join('/');
+    const css = readText(absolute);
+    const plain = css.replace(/\\(.)/g, '$1');
+    for (const token of PROSE_ONLY_CSS_TOKENS) {
+      if (!plain.includes(token)) continue;
+      problems.push(
+        `${relative} compiles \`${token}\`, which only prose writes — the Tailwind source path is reading more than the app's own source.`
+      );
+    }
+    const reported = new Set<string>();
+    for (const match of css.matchAll(/\.\\?\[\s*([a-z][a-z0-9-]*)\s*\\?:[^\]{}]*\\?\]\s*\{/g)) {
+      const property = match[1];
+      if (property.includes('-') || SINGLE_WORD_CSS_PROPERTIES.has(property) || reported.has(property)) {
+        continue;
+      }
+      reported.add(property);
+      problems.push(
+        `${relative} compiles an arbitrary-property rule for \`${property}\`, which is not a CSS property — a command name from prose reached the stylesheet.`
       );
     }
   }

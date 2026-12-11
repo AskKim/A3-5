@@ -1055,7 +1055,7 @@ describe('SpeciesDashboardScreen hub backlog', () => {
       shows: [],
     };
     const { onNavigate, store } = renderHub({ activeData: emptyData });
-    const launcher = screen.queryByRole('button', { name: /Note \/ Memo Pad/ });
+    const launcher = screen.queryByRole('button', { name: /Memo Pad/ });
     expect(launcher).toBeTruthy();
     if (launcher) fireEvent.click(launcher);
     expect(onNavigate).toHaveBeenCalled();
