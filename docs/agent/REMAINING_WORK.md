@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **29 open plan files, 98 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 29 plan files in the folder, with an 8h claim window.
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **26 open plan files, 92 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 26 plan files in the folder, with an 8h claim window.
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -77,19 +77,17 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 2. Open plans
 
-**29 plan files are open: 23 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 28 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**26 plan files are open: 20 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 25 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-admin-cluster-release-hiding` | 2 | Make the release-hiding cascade from `admin` to `hider-helper`, `workflows`, `prompts` and `suggestions` complete in the changelog gate,… | free |
 | `workorder-breeding-calendar` | 4 | Make the Breeding Calendar's Month Events count reconcile with its category pills including show entry deadlines, hide show events and… | free |
 | `workorder-breeding-certificate-and-pdf` | 4 | Give the breeding certificate a correct Record ID, a real workspace name, single Reg/GC labels and a direct offline .PDF download, and make… | free |
-| `workorder-breeding-desktop-columns` | 1 | Stop the Breeding screen from leaving the right half of a desktop window empty when the genetics module is off. | free |
 | `workorder-breeding-parents-and-kindling` | 4 | Stop the breeding form from silently pairing the first alphabetical animals, default the actual kindling date to blank and fill it with… | free |
 | `workorder-coverage-importer-and-tail-1` | 5 | Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as… | claimed by `c38f980` |
 | `workorder-dev-robots-override` | 2 | Let a dev preview build emit `noindex, nofollow` and a disallowing robots.txt from an explicit build opt-in, while the production GitHub… | free |
 | `workorder-growth-lab-table-width` | 3 | Make the Comparative ADG table in the Growth & Survival Lab fit its card, so no header is cut mid-word and no column hides off-screen. | free |
-| `workorder-growth-route-cold-load` | 3 | Make the address `/growth/` open the Growth & Survival Lab on a cold load and on a reload, instead of quietly landing on Breeding or Home. | free |
 | `workorder-herd-bench-labels-and-journal-gate` | 5 | Four small defects on screens a breeder reads every day, each confirmed in the tree on 2026-12-11. | free |
 | `workorder-home-dashboard-copy` | 3 | Fix the copy a breeder reads first: the species hub's empty state and the Home species card. | free |
 | `workorder-llms-alternate-link` | 1 | Add one BASE_URL-safe `<link rel="alternate" type="text/markdown" href="…llms.txt">` discovery tag to the built page head — and to every… | free |
@@ -98,7 +96,6 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-pedigree-picker-and-hint` | 2 | Group the pedigree subject picker into live and archived animals, start on a live animal when one exists, and show one zoom hint instead of… | free |
 | `workorder-pedigree-preview-and-jsonld` | 2 | Give the print preview pane its height back on a small viewport without losing a control, and record what the shipped JSON-LD already says… | free |
 | `workorder-phone-home-and-dashboard` | 4 | Make the phone view of Home and the species hub start with the workspace, and stop the pulse strip and sort hint from clipping. | free |
-| `workorder-phone-import-export-labels` | 2 | Stop the Import / Export Hub from cutting its stat values and section subtitles mid-word on a phone. | free |
 | `workorder-prerender-canonical-audit` | 1 | Prove from the files on disk that `/dashboard/`, `/herd/`, `/breeding/`, `/pedigree/` and `/growth/` each emit their own trailing-slash… | free |
 | `workorder-route-head-sync-and-deploy-audit` | 2 | Make canonical and Open Graph/Twitter tags follow client navigation instead of keeping the last prerendered page, and prove that dev-only… | free |
 | `workorder-route-name-unify` | 3 | Give two screens one name each. | free |
