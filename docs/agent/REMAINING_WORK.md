@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **29 open plan files, 98 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 29 plan files in the folder, with an 8h claim window.
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **28 open plan files, 94 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 28 plan files in the folder, with an 8h claim window.
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -77,7 +77,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 2. Open plans
 
-**29 plan files are open: 23 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 28 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**28 plan files are open: 22 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 27 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
@@ -97,7 +97,6 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-pedigree-pdf-parity` | 2 | Make the direct `.PDF` pedigree print what the `.HTM` preview prints for the same animal, and print each Grand Champion fact once. | free |
 | `workorder-pedigree-picker-and-hint` | 2 | Group the pedigree subject picker into live and archived animals, start on a live animal when one exists, and show one zoom hint instead of… | free |
 | `workorder-pedigree-preview-and-jsonld` | 2 | Give the print preview pane its height back on a small viewport without losing a control, and record what the shipped JSON-LD already says… | free |
-| `workorder-phone-home-and-dashboard` | 4 | Make the phone view of Home and the species hub start with the workspace, and stop the pulse strip and sort hint from clipping. | free |
 | `workorder-phone-import-export-labels` | 2 | Stop the Import / Export Hub from cutting its stat values and section subtitles mid-word on a phone. | free |
 | `workorder-prerender-canonical-audit` | 1 | Prove from the files on disk that `/dashboard/`, `/herd/`, `/breeding/`, `/pedigree/` and `/growth/` each emit their own trailing-slash… | free |
 | `workorder-route-head-sync-and-deploy-audit` | 2 | Make canonical and Open Graph/Twitter tags follow client navigation instead of keeping the last prerendered page, and prove that dev-only… | free |
