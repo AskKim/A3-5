@@ -15,6 +15,10 @@ It is a standing index, not a plan: it is never claimed, it holds no `[TODO]` ro
 the work it describes lives in the plan files. A plan is the unit of work; this page is the index of
 units, so a reader can choose one without opening seven YAML files.
 
+The counts and the table in §2 are generated from `docs/plans/*.yaml` and the claim files by
+`npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder
+disagree. Do not hand-edit the generated regions — change the plan file, then regenerate.
+
 **How to take work.** Read the group you are allowed to take (a *claimed* plan belongs to the chat named
 on it), open the plan file, claim it with the command in its `constraints:` block, then work one row
 per landing. A finished plan is deleted in the run that finishes it, with its claim, and its line is
@@ -29,8 +33,7 @@ wins for the work and this page is the bug — fix the page.
   `plans:claim -- claim` will adopt it; `WORKED-UNCLAIMED` means it was edited inside the window with
   no claim, so read that plan's recent commits before you re-solve its rows.
 - **quiet** — a claim whose heartbeat is older than 8 hours. It appears on its own `QUIET` line, is
-  scored free, and is adopted by the next `claim`. (No plan is quiet on the 2026-12-04 tip after
-  `handoff-coverage-close` was retired.)
+  scored free, and is adopted by the next `claim`.
 
 **What only the owner can do** is not a plan item at all: it lives in
 `src/domain/humanAttentionRegister.ts`, the single owner queue with an explicit `hard`/`soft` tier.
@@ -38,13 +41,11 @@ wins for the work and this page is the bug — fix the page.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Provenance.** The ledger was refreshed on 2026-12-04 after deleting finished `handoff-coverage-close`
-and superseded `handoff-landing-ruleset-verify`, and its counts were re-derived on 2026-12-09 against
-the live tree, on 2026-12-10 when `handoff-coverage-post-split` was added, and again on 2026-12-10
-when that campaign finished and its plan was deleted together with its ratchet child. `npm run
-verify:plans` and `npm run plans:claim -- list` report: **6 open plan files, 40 rows
-(34 `[TODO]`/`[WIP]`, 4 `[DONE]`, 2 `[OWNER]`), 0 claimed, 1 quiet**. Re-run the three commands
-below before trusting a count; a later tip invalidates the counts, not the commands.
+<!-- generated:remaining-work:counts:start -->
+
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **31 open plan files, 100 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 31 plan files in the folder, with an 8h claim window.
+
+<!-- generated:remaining-work:counts:end -->
 
 **Re-derive this page's own ledger** (one command each, all cheap):
 
@@ -68,41 +69,64 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ---
 
-## 1. Holds — none live, one quiet
+<!-- generated:remaining-work:queue:start -->
 
-No plan file carries a live `claimed_by:` on this tip. `plan-show-legs-calendar-split` carries a quiet
-claim (`cc2631f`, last heartbeat 9 hours ago), so `verify:plans` scores it free and `claim` will adopt
-it; a `touch` would keep that claim alive instead.
+## 1. Holds
 
-## 2. Open plans — free to claim
+1 plan file is held by a live claim: `workorder-coverage-importer-and-tail-1` by `c38f980`. No claim is quiet, so every other open plan is free to claim.
 
-All **six** `handoff-*/plan-*.yaml` files are open and free to claim. None carries a live claim;
-`plan-show-legs-calendar-split` carries a quiet one and is scored free. Counts re-derived on
-2026-12-10 after the coverage campaign closed: **6 plans, 40 rows
-(34 `[TODO]`/`[WIP]`, 4 `[DONE]`, 2 `[OWNER]`), 0 claimed, 1 quiet**.
-Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+## 2. Open plans
+
+**31 plan files are open: 25 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 30 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
-| `handoff-opfs-sahpool-hardening` | 6 | Incremental OPFS SQLite driver: writer lease, whole-image snapshot, init that cannot wipe the pool or block boot, syntax floor gate | free |
-| `handoff-v4-barrel-and-import-cleanup` | 7 | V4 M2 import, barrel and protocol cleanup so `@engine/*`, `@features/*` and `@utils/*` have no relative leaks before the package shell | free |
-| `handoff-v4-package-shell-and-gate-split` | 6 | V4 package shell, exports map, standalone Vitest config, split architecture tests and 13 repointed gate scripts | free |
-| `handoff-v4-engine-extraction` | 7 (1 `[DONE]`) | V4 prep sets 1–5, extraction of the framework repo and starter template, post-extraction polish; post-`0.1.0-alpha.3` only | free, release- and owner-gated |
-| `handoff-v4-boot-lock-shims-and-cutover` | 4 (2 `[OWNER]`) | Boot-lock shim parity, standalone `engine` repo, atomic submodule cutover and `starter` scaffold; C2 and C5 are `[OWNER]` rows owned by register row `settings-owner-created-repos` | free, owner gate on C2/C5 |
-| `plan-show-legs-calendar-split` | 6 (3 `[DONE]`) | Split the show world into judge tools, exhibitor show and leg records, and a calendar that both land on | quiet claim `cc2631f`, scored free |
+| `workorder-admin-breadcrumbs` | 2 | Make the Prompts Directory and Suggestion Backlog read Admin, not Development, in their breadcrumbs and back buttons, and return both to… | free |
+| `workorder-admin-cluster-release-hiding` | 2 | Make the release-hiding cascade from `admin` to `hider-helper`, `workflows`, `prompts` and `suggestions` complete in the changelog gate,… | free |
+| `workorder-backup-reminder-grace` | 1 | Stop the "New changes since your last backup" banner from appearing straight after a successful export, without hiding a real edit made… | free |
+| `workorder-breeding-calendar` | 4 | Make the Breeding Calendar's Month Events count reconcile with its category pills including show entry deadlines, hide show events and… | free |
+| `workorder-breeding-certificate-and-pdf` | 4 | Give the breeding certificate a correct Record ID, a real workspace name, single Reg/GC labels and a direct offline .PDF download, and make… | free |
+| `workorder-breeding-logger-panel` | 4 | Fix the four logger-panel defects the breeding evaluation found — stale coat-colour subtitle copy, the "0 chores" line and clipped chore… | free |
+| `workorder-breeding-parents-and-kindling` | 4 | Stop the breeding form from silently pairing the first alphabetical animals, default the actual kindling date to blank and fill it with… | free |
+| `workorder-coverage-importer-and-tail-1` | 5 | Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as… | claimed by `c38f980` |
+| `workorder-dev-robots-override` | 2 | Let a dev preview build emit `noindex, nofollow` and a disallowing robots.txt from an explicit build opt-in, while the production GitHub… | free |
+| `workorder-growth-lab-axis-and-adg` | 2 | Make the Growth & Survival Lab open on growing animals and plot only the visible data, then stop a single-weigh row from showing a green em… | free |
+| `workorder-growth-prerender-route` | 3 | Make `/growth/` a prerendered, sitemap-listed, deep-linkable page with its own title, description, canonical and static copy, on the web,… | free |
+| `workorder-herd-bench-labels-and-journal-gate` | 5 | Four small defects on screens a breeder reads every day, each confirmed in the tree on 2026-12-11. | free |
+| `workorder-herd-sample-intercept-a11y` | 2 | Make the "Sample rabbit data is still here" question on the Herd screen behave like every other dialog in the app. | free |
+| `workorder-home-dashboard-copy` | 3 | Fix the copy a breeder reads first: the species hub's empty state and the Home species card. | free |
+| `workorder-llms-alternate-link` | 1 | Add one BASE_URL-safe `<link rel="alternate" type="text/markdown" href="…llms.txt">` discovery tag to the built page head — and to every… | free |
+| `workorder-nav-columns-and-active-parent` | 1 | Remove the empty right-side track in the mobile bottom nav by sizing it from the buttons that render, and show Breeding as the active… | free |
+| `workorder-pedigree-pdf-parity` | 2 | Make the direct `.PDF` pedigree print what the `.HTM` preview prints for the same animal, and print each Grand Champion fact once. | free |
+| `workorder-pedigree-picker-and-hint` | 2 | Group the pedigree subject picker into live and archived animals, start on a live animal when one exists, and show one zoom hint instead of… | free |
+| `workorder-pedigree-preview-and-jsonld` | 2 | Give the print preview pane its height back on a small viewport without losing a control, and record what the shipped JSON-LD already says… | free |
+| `workorder-prerender-canonical-audit` | 1 | Prove from the files on disk that `/dashboard/`, `/herd/`, `/breeding/`, `/pedigree/` and `/growth/` each emit their own trailing-slash… | free |
+| `workorder-route-head-sync-and-deploy-audit` | 2 | Make canonical and Open Graph/Twitter tags follow client navigation instead of keeping the last prerendered page, and prove that dev-only… | free |
+| `workorder-route-name-unify` | 3 | Give two screens one name each. | free |
+| `workorder-settings-install-ellipsis` | 1 | Make the Offline App Installation hint on /settings/ show a real vertical ellipsis instead of the visible text "&vellip;", and pin it with… | free |
+| `workorder-shell-brand-and-nav` | 3 | Make the shell agree with the app it frames. | free |
+| `workorder-tailwind-source-scope` | 2 | Stop Tailwind v4 auto-detection from scanning docs, plans, prompts and gate scripts, so bracketed tokens such as `min-w-[<n>px]`,… | free |
+| `handoff-opfs-sahpool-hardening` | 6 | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
+| `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |
+| `handoff-v4-boot-lock-shims-and-cutover` | 4 (2 `[OWNER]`) | Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims… | free, 2 `[OWNER]` row(s) |
+| `handoff-v4-engine-extraction` | 7 (1 `[DONE]`) | V4 — Run pre-split prep sets 1–5, extract the content-agnostic framework into its own repo + starter template, and hand off post-extraction… | free |
+| `handoff-v4-package-shell-and-gate-split` | 6 | Build the V4 framework package shell, exports map, standalone Vitest config, split architecture tests, recalibrated coverage floors, and… | free |
+| `handoff-v4-post-extraction-launch-readiness` | 7 (1 `[OWNER]`) | Post-extraction public-launch readiness — prove zero domain leakage, an opt-in plugin surface, one documented Android bridge config, a… | free, 1 `[OWNER]` row(s) |
 
 Two rules decide where a row belongs. Owner-only work is never a `[TODO]`: it is
 `[OWNER] <file_path> | owner: <register-row-id> | <what only the owner can do>` in the plan, and the
 work itself lives in `src/domain/humanAttentionRegister.ts` (`verify:plans` checks the id exists).
 `docs/plans/*.md` files are outside that gate: `verify:plans` reads `handoff-*/plan-*.yaml` only, so
 the five `v4-engine-prep-set-*-of-5-*.md` files and `ai-studio-secrets-setup-guide.md` are not
-counted above.
+counted above and are not listed in the table.
 
-## 3. Quiet claims — one on this tip
+## 3. Quiet claims
 
-A quiet claim is a claim whose heartbeat is older than the 8-hour window: the plan is scored free by
-`verify:plans` and `claim` will adopt it. On this tip that is `plan-show-legs-calendar-split`
-(`cc2631f`, 9 hours).
+A quiet claim is a claim whose heartbeat is older than the 8-hour window, so `verify:plans` scores it free and `claim` will adopt it. No claim is quiet on this tip.
+
+<!-- generated:remaining-work:queue:end -->
+
+---
 
 ## 4. Ledger corrections and 2026-12-04 cleanup
 
@@ -166,7 +190,8 @@ single owner queue, and each row states `tier: 'hard' | 'soft'`. Read the open r
 ## 6. Re-verify this page's own claims
 
 ```bash
-npm run verify:plans                       # 7 open / 0 claimed / 1 quiet
+npm run plans:index -- --check             # this page against docs/plans (also a gate: verify:remaining-work)
+npm run verify:plans                       # claimed/open/quiet counts, WORKED-UNCLAIMED
 npm run plans:claim -- list                # the claims and their ages
 npm run verify:plan-freshness              # open rows quoting numbers the tree contradicts
 test -e src/domain/models.ts && wc -l src/domain/models.ts src/domain/geneticsEngine.ts

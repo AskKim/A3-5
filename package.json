@@ -64,6 +64,8 @@
     "rules:load": "tsx scripts/agent-rules.ts --load",
     "plans:list": "tsx scripts/plans-list.ts",
     "plans:sync": "tsx scripts/plans-sync.ts",
+    "plans:index": "tsx scripts/remaining-work.ts",
+    "verify:remaining-work": "tsx scripts/remaining-work.ts --check",
     "pre-merge:check": "tsx scripts/pre-merge-check.ts",
     "land": "tsx scripts/land.ts",
     "verify:sweep-parity": "tsx scripts/verify-sweep-parity.ts",
