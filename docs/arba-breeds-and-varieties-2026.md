@@ -1,5 +1,13 @@
 # ARBA Breeds and Varieties (seed data)
 
+## PART 1 — FOR HUMANS
+
+The breed and variety names the app suggests, copied from ARBA, so the breed box offers real
+choices. You can still type any breed or variety you like. A "Broken" colour is offered as
+`Broken <colour>`.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 Source: ARBA *Standard of Perfection* 2026–2030 (53 rabbit breeds, 13 cavy breeds) and the
 **January 2026 Official Breed ID Guide**, "Registration Variety" column.
 <https://arba.net/product/standard-of-perfection> ·
