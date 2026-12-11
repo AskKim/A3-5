@@ -3,9 +3,24 @@
 #   site publishes itself. The names this workflow needs are kept here, so the dev repo gets them
 #   when it copies this repo.
 # PART 2 — FOR AI / DEVELOPERS: `workflow_dispatch` is the manual press. In the dev repo,
-#   `scripts/merge-train.ts` also dispatches this file on the `main` tip that just landed, so a
-#   landing publishes the dev site. That dispatch only acts where this file carries `workflow_call`;
-#   the live copy has only the manual press, which is the one trigger used there. Bun-only, unchanged.
+#   `scripts/merge-train.ts` also dispatches this file once per drain, on the `main` tip that just
+#   landed, so a landing publishes the dev site. That dispatch only acts where this file carries
+#   `workflow_call`; the live copy has only the manual press, which is the one trigger used there.
+#   Bun-only, unchanged.
+#
+#   WHY THE DEV SITE USED TO STAY STALE (checked 2026-12-11 in this repo's run history):
+#     - Nothing here runs on a push. The only automatic start was the one dispatch request from
+#       `scripts/merge-train.ts`, and that request needs the Merge Train App's `actions: read and
+#       write`. A refusal was a console warning on a green run, so 31 landings between 06:16 and
+#       17:01 UTC published nothing while every run looked fine. The script now retries the request
+#       three times, annotates the run with `::error::` and marks the landing commit
+#       (`merge-train-pages`) when it is still refused.
+#     - One request per landing also made each landing cancel the build its predecessor had asked
+#       for (`concurrency: pages, cancel-in-progress: true`), so a burst of merges deployed nothing
+#       until it paused. The request is now sent once per drain, on the final tip.
+#     - The build runs `bun run test` before publishing, so a merge with a red test publishes
+#       nothing and reports a red run. That step is kept on purpose: this same file publishes the
+#       live site from the `release` branch, and that press must stay gated.
 
 name: Deploy to GitHub Pages
 
@@ -15,7 +30,7 @@ on:
   # and `release` is kept a version and a half behind while testing. This copy becomes the
   # release branch, so the manual-only rule has to live in the file, not only in settings.
   workflow_dispatch:
-  # Dev publish step: the Merge Train dispatches this once per landing (see PART 2 above).
+  # Dev publish step: the Merge Train dispatches this once per drain (see PART 2 above).
   workflow_call:
 
 permissions:
@@ -66,14 +81,18 @@ jobs:
               exit 0
               ;;
           esac
-          echo "deploy=false" >> "$GITHUB_OUTPUT"
-          {
-            echo "### GitHub Pages deployment skipped"
-            echo ""
-            echo "${reason}"
-            echo ""
-            echo "The workflow is unchanged and will deploy again as soon as that is satisfied."
-          } >> "$GITHUB_STEP_SUMMARY"
+                        echo "deploy=false" >> "$GITHUB_OUTPUT"
+              {
+                echo "### GitHub Pages deployment skipped"
+                echo ""
+                echo "${reason}"
+                echo ""
+                echo "The workflow is unchanged and will deploy again as soon as that is satisfied."
+              } >> "$GITHUB_STEP_SUMMARY"
+              # A green skipped run reads like a published site. Annotate it, so a Pages source that
+              # cannot be deployed by Actions is visible in the Actions list and not only in this
+              # run's summary.
+              echo "::warning::GitHub Pages deployment skipped — ${reason}"
 
   build:
     needs: guard
