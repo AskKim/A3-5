@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **8 open plan files, 42 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 8 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **8 open plan files, 41 open rows (2 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 8 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -82,7 +82,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-coverage-importer-and-tail-1` | 3 | Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as… | claimed by `c80cd5d` |
-| `workorder-route-head-sync-and-deploy-audit` | 2 | Make canonical and Open Graph/Twitter tags follow client navigation instead of keeping the last prerendered page, and prove that dev-only… | free |
+| `workorder-route-head-sync-and-deploy-audit` | 1 (1 `[DONE]`) | Make canonical and Open Graph/Twitter tags follow client navigation instead of keeping the last prerendered page, and prove that dev-only… | free |
 | `handoff-opfs-sahpool-hardening` | 6 | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |
 | `handoff-v4-boot-lock-shims-and-cutover` | 4 (2 `[OWNER]`) | Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims… | free, 2 `[OWNER]` row(s) |
