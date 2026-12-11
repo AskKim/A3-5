@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 639
-- **Reusable Framework (non-content-specific):** 74 (11.6%)
+- **Total Non-Test Source Modules:** 642
+- **Reusable Framework (non-content-specific):** 74 (11.5%)
   - Engine Foundation (`src/engine/`): 40
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 565 (88.4%)
+- **Content-Specific Modules:** 568 (88.5%)
   - Domain Engines (`src/domain/`): 140
-  - App Composition & Configs (`src/app/`): 42
+  - App Composition & Configs (`src/app/`): 43
   - Storage Adapters & Workers (`src/storage/`): 41
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 65
-  - UI Screens & Modals (`src/components/`): 272
+  - UI Screens & Modals (`src/components/`): 274
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -125,7 +125,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (565)
+## 2. Content-Specific Modules (568)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (140)
 
@@ -272,10 +272,11 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (42)
+### Application Composition & Configs (`src/app/`, `@app/*`) (43)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
+| `src/app/activeNavParent.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/adminModuleReference.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/adminWorkflowCatalog.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/adminWorkflows.ts` | Application-level species/domain configuration or dependency-injection wiring. |
@@ -441,7 +442,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (272)
+### Content-Specific UI Screens & Modals (`src/components/`) (274)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -604,6 +605,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/JudgeNotebookScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MarkdownLite.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MileageTaxPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/MobileBottomNav.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ModuleBadgeInspector.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ModuleMaintenanceSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ModuleOwned.tsx` | Content-specific React screen, panel, or modal component. |
@@ -622,6 +624,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/pedigree/usePedigreeScreenBindings.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PedigreeOcrScannerPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PedigreeScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/PrimaryNav.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/print-preview/BatchPrintPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/print-preview/BinderOptionsPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/print-preview/PedigreeStylePanel.tsx` | Content-specific React screen, panel, or modal component. |

@@ -183,8 +183,11 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     [animals, isParentCandidate]
   );
 
-  const [sireId, setSireId] = useState<string>(males[0]?.id || '');
-  const [damId, setDamId] = useState<string>(females[0]?.id || '');
+  // No silent default: a blank pair is the honest first-run state, because a wrong sire writes the
+  // wrong father into the record and its chores. `canSubmitBreeding` keeps the submit button
+  // disabled until the user picks both parents.
+  const [sireId, setSireId] = useState<string>('');
+  const [damId, setDamId] = useState<string>('');
   const [quickAddSire, setQuickAddSire] = useState<boolean>(males.length === 0);
   const [quickSireName, setQuickSireName] = useState<string>('');
   const [quickAddDam, setQuickAddDam] = useState<boolean>(females.length === 0);
@@ -214,16 +217,17 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     [animals, females, damId]
   );
 
-  // Keep selected Sire & Dam synchronized whenever user switches active species or toggles Include Archived
+  // Clear a parent that left the candidate list (species switch, Include Archived off) instead of
+  // re-pointing the form at the first animal: only a choice the user made may fill a select.
   useEffect(() => {
-    if (!males.some((m) => m.id === sireId) && !archivedSireSelection) {
-      setSireId(males[0]?.id || '');
+    if (sireId && !males.some((m) => m.id === sireId) && !archivedSireSelection) {
+      setSireId('');
     }
     if (males.length === 0) {
       setQuickAddSire(true);
     }
-    if (!females.some((f) => f.id === damId) && !archivedDamSelection) {
-      setDamId(females[0]?.id || '');
+    if (damId && !females.some((f) => f.id === damId) && !archivedDamSelection) {
+      setDamId('');
     }
     if (females.length === 0) {
       setQuickAddDam(true);
@@ -231,6 +235,8 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   }, [males, females, sireId, damId, archivedSireSelection, archivedDamSelection]);
 
   useSpeciesReset(speciesProfile.name, () => {
+    setSireId('');
+    setDamId('');
     setQuickAddSire(males.length === 0);
     setQuickSireName('');
     setQuickAddDam(females.length === 0);
@@ -551,7 +557,8 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   const openOutcomeModal = (rec: BreedingRecord) => {
     setEditingRecord(rec);
     setOutStatus(rec.status === 'Bred' || rec.status === 'Palpated Positive' ? 'Born' : rec.status);
-    setOutBirthIso(rec.actualBirthDateIso || rec.expectedDueDateIso || todayDateIso());
+    // A future due date is a wrong date, not a helpful guess: blank until the user says when.
+    setOutBirthIso(rec.actualBirthDateIso || '');
     setOutLive(String(rec.liveCount || 0));
     setOutStillborn(String(rec.stillbornCount || 0));
     setOutFostered(String(rec.fosteredCount || 0));
@@ -628,6 +635,14 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     if (hasLitterTattooConflict && !isLitterOverrideConfirmed) {
       setOutConflictError(
         `One or more ${speciesProfile.offspringLabel.toLowerCase()} records reuse an existing ${idLabels.shortLabel.toLowerCase()} for the same sex within ${speciesProfile.name}. Type "override" below or change the duplicate ID(s) before saving.`
+      );
+      return;
+    }
+    // A Born/Weaned outcome without a real date is a record no chore can anchor to: refuse it
+    // instead of saving a kindling whose date is blank.
+    if ((outStatus === 'Born' || outStatus === 'Weaned') && !outBirthIso) {
+      setOutConflictError(
+        `Pick the actual ${speciesProfile.birthEventLabel.toLowerCase()} date before saving.`
       );
       return;
     }

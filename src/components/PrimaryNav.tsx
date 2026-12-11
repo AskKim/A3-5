@@ -1,0 +1,74 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The row of screen links in the top bar on a wide screen.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * PrimaryNav — the desktop primary navigation. Real anchors keep the prerendered screens a crawlable link graph; in-app clicks stay instant; a nested route lights its parent. Renders nothing when no entry is enabled.
+ */
+
+import { isAppRouteEnabled } from '@app/ModuleHider';
+import { routeHrefFor } from '../domain/routePaths';
+import { resolveActiveNavRoute } from '../app/activeNavParent';
+import { ROUTES } from './routes';
+import type { WorkspaceRoute } from '../hooks/workspaceStore/workspaceRoutes';
+
+const PRIMARY_NAV_ITEMS = [
+  [ROUTES.home, 'All Species', 'h'],
+  [ROUTES.dashboard, 'Dashboard', 'd'],
+  [ROUTES.herd, 'Herd', 'r'],
+  [ROUTES.breeding, 'Breeding', 'b'],
+  [ROUTES.pedigree, 'Pedigree', 'p'],
+  [ROUTES.reports, 'Reports', 'o'],
+] as const;
+
+export function PrimaryNav({
+  route,
+  onNavigate,
+}: {
+  route: WorkspaceRoute;
+  onNavigate: (route: WorkspaceRoute) => void;
+}) {
+  const activeRoute = resolveActiveNavRoute(route);
+
+  return (
+    <nav
+      aria-label="Primary Navigation"
+      className="hidden md:flex items-center md:gap-2.5 lg:gap-5 text-xs lg:text-sm font-medium shrink-0"
+    >
+      {PRIMARY_NAV_ITEMS.filter(([id]) => isAppRouteEnabled(id)).map(([id, label, shortcut]) => {
+        const active = activeRoute === id;
+        return (
+          <a
+            key={id}
+            href={routeHrefFor(id, import.meta.env.BASE_URL)}
+            onClick={(event) => {
+              if (
+                event.button !== 0 ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+              ) {
+                return;
+              }
+              event.preventDefault();
+              onNavigate(id);
+            }}
+            aria-current={active ? 'page' : undefined}
+            aria-keyshortcuts={shortcut}
+            title={`${label} (Shortcut: ${shortcut.toUpperCase()})`}
+            className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${
+              active
+                ? 'border-[var(--workspace-sage)] text-[var(--workspace-ink)] font-semibold'
+                : 'border-transparent text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+            }`}
+          >
+            {label}
+          </a>
+        );
+      })}
+    </nav>
+  );
+}

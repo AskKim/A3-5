@@ -66,11 +66,18 @@ vi.mock('../../utils/lazyRoute', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../utils/lazyRoute')>();
   return {
     ...actual,
-    lazyNamedRoute:
-      (_importer: unknown, _exportName: string, label: string) =>
-      function RouteStub() {
-        return <div data-testid="route-stub" data-label={label} />;
-      },
+        lazyNamedRoute: (
+      importer: Parameters<typeof actual.lazyNamedRoute>[0],
+      exportName: string,
+      label: string
+    ) =>
+      // The shortcuts dialog is a lazy chunk too, and this suite reads its rows, so it keeps the
+      // real component; only screen routes are stubbed.
+      label === 'Keyboard Shortcuts'
+        ? actual.lazyNamedRoute(importer, exportName, label)
+        : function RouteStub() {
+            return <div data-testid="route-stub" data-label={label} />;
+          },
     RouteLoadingFallback: () => null,
   };
 });
@@ -274,7 +281,7 @@ describe('module gating in the shell', () => {
     expect(mocks.setRoute).not.toHaveBeenCalledWith(HIDDEN_MODULE_ID);
   });
 
-  it('drops the hidden module from navigation, shortcuts, help and footer hints', () => {
+  it('drops the hidden module from navigation, shortcuts, help and footer hints', async () => {
     render(<App />);
 
     // Primary navigation renders real anchors (`?route=` hrefs) so the app has a crawlable link
@@ -289,25 +296,28 @@ describe('module gating in the shell', () => {
     expect(within(footer as HTMLElement).getByText(/bench/i)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /keyboard shortcuts help/i }));
-    const dialog = screen.getByRole('dialog');
+    // The shortcuts dialog is a lazy chunk now, so wait for it before reading its rows.
+    const dialog = await screen.findByRole('dialog');
     expect(within(dialog).queryByText(/breeding/i)).toBeNull();
     expect(within(dialog).getByText('Bench')).toBeTruthy();
   });
 
-  it('withdraws the import/export shortcut-help row', () => {
+  it('withdraws the import/export shortcut-help row', async () => {
     // The header door is gone (the hub now lives in Settings), so the shortcut-help row is the
     // remaining shell door this gate can withdraw.
     HIDDEN_MODULES.add('importExport');
     render(<App />);
 
     fireEvent.click(screen.getByRole('button', { name: /keyboard shortcuts help/i }));
-    expect(within(screen.getByRole('dialog')).queryByText(/Import \/ Export Hub/)).toBeNull();
+    const hiddenDialog = await screen.findByRole('dialog');
+    expect(within(hiddenDialog).queryByText(/Import \/ Export Hub/)).toBeNull();
     cleanup();
 
     HIDDEN_MODULES.delete('importExport');
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /keyboard shortcuts help/i }));
-    expect(within(screen.getByRole('dialog')).getByText(/Import \/ Export Hub/)).toBeTruthy();
+    const shownDialog = await screen.findByRole('dialog');
+    expect(within(shownDialog).getByText(/Import \/ Export Hub/)).toBeTruthy();
   });
 
   it('ignores the hidden module key while its neighbour still navigates', () => {
