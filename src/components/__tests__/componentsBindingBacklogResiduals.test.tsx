@@ -20,6 +20,7 @@ import { evaluateCrmFollowUpReminders } from '../../domain/clientCrm';
 import { evaluateFeedInventorySummary } from '../../domain/feedInventory';
 import { makeAnimal, makeCompactSampleSnapshot, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
+import type { AnimalImportConflict } from '../../domain/importers/conflictResolver';
 import { parseExternalImportOffThread } from '../../app/ports/offThreadWorkerClient';
 import type { GeneticsBreakdownSectionProps } from '../breeding/GeneticsBreakdownSection';
 import { activeDataFrom } from './activeSpeciesDataFixture';
@@ -39,6 +40,8 @@ import type { PedigreeScreenProps } from '../pedigree/pedigreeTypes';
 import { GENERIC_TIER_STORAGE_POLICIES } from '../../engine/primitives/deviceCapabilityTiers';
 import { resumePersistedDirectorySyncIfGranted, syncWithPickedDirectory } from '../../app/ports/localSyncChannels';
 import { BackgroundPausedError } from '../../app/ports/backgroundFreezeCoordinator';
+import { simulatePairingGenetics } from '../../domain/genetics/pairingSimulation';
+import { calculatePairingCoi } from '../../domain/pedigreeCalculator';
 
 // The folder-sync transport is the one seam a unit test cannot open: the real one asks the browser
 // for a directory picker. Everything else in the module stays real for the other describes here.
@@ -57,6 +60,14 @@ vi.mock('../../app/ports/offThreadWorkerClient', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../app/ports/offThreadWorkerClient')>();
   return { ...actual, parseExternalImportOffThread: vi.fn() };
 });
+
+// Only the clipboard helper is replaced: a jsdom page has no clipboard, and the hook's manual
+// fallback is the branch under test here.
+vi.mock('../../utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+  return { ...actual, copyTextWithFallback: vi.fn(async () => 'unsupported' as const) };
+});
+
 
 afterEach(() => cleanup());
 
@@ -1232,5 +1243,240 @@ describe('pedigree viewport zoom arms', () => {
     expect(harness.result.current.zoom).toBeGreaterThan(before);
     fireEvent.keyDown(viewport, { key: '0' });
     expect(harness.result.current.zoom).toBe(1);
+  });
+});
+
+describe('genetics real-pair prediction arms', () => {
+  it('renders the Punnett rows and carrier risks from a real genotype pair', () => {
+    const snapshot = makeCompactSampleSnapshot();
+    const sire = makeAnimal('gen-sire', {
+      species: 'Rabbit',
+      sex: 'Male',
+      name: 'Gen Sire',
+      genotypeRaw: 'AA BB CC DD ee',
+    });
+    const dam = makeAnimal('gen-dam', {
+      species: 'Rabbit',
+      sex: 'Female',
+      name: 'Gen Dam',
+      genotypeRaw: 'Aa BB C_ DD Ee',
+    });
+    const withPair = { ...snapshot, animals: [...snapshot.animals, sire, dam] };
+    const props = makeBreedingProps({
+      activeData: activeDataFrom(withPair, 'Rabbit'),
+      settings: snapshot.settings,
+    });
+    const { result } = renderHook(() => useBreedingBindings(props));
+    act(() => result.current.handleLoadPairingFromMatrix('gen-sire', 'gen-dam'));
+    expect(result.current.selectedSire?.id).toBe('gen-sire');
+    expect(result.current.geneticsPreview).toBeTruthy();
+
+    render(
+      <GeneticsBreakdownSection
+        {...geneticsProps({
+          coiAnalysis: result.current.coiAnalysis,
+          damProvenance: result.current.damProvenance,
+          geneticsPreview: result.current.geneticsPreview,
+          pairingCarrierRisks: result.current.pairingCarrierRisks,
+          selectedDam: result.current.selectedDam,
+          selectedSire: result.current.selectedSire,
+          sireProvenance: result.current.sireProvenance,
+        })}
+      />
+    );
+    expect(screen.getByText(/Coat Color Punnett Predictions/)).toBeTruthy();
+    expect(screen.getByText(/Wright COI/)).toBeTruthy();
+  });
+});
+
+describe('external importer conflict and integrity arms', () => {
+  function realPreview(over: Partial<PlatformImportPreview> = {}): PlatformImportPreview {
+    return {
+      platformId: 'universal-pedigree',
+      platformName: 'Universal Pedigree',
+      archiveNames: ['herd.csv'],
+      diagnostics: [],
+      stagedPhotos: [],
+      stagedPhotosRawBytes: 0,
+      missingPhotoZipRefsCount: 0,
+      deferredMediaCount: 0,
+      deferredMediaBytes: 0,
+      deferredMediaSampleNames: [],
+      deferredManifestRowCount: 0,
+      animalsWithMultipleImagesCount: 0,
+      warnings: [],
+      speciesDetected: ['Rabbit'],
+      newSpeciesProfiles: [],
+      animals: [],
+      matchedExistingAnimalsCount: 0,
+      conflicts: [],
+      parentLinksResolved: 0,
+      placeholderAncestorsCreated: 0,
+      cages: [],
+      breedings: [],
+      tasks: [],
+      careLogs: [],
+      shows: [],
+      schemaDiagnosticReport: 'diagnostic text',
+      ...over,
+    };
+  }
+
+  async function stageCsv(result: ReturnType<typeof useExternalImporterBindings>, body = 'id\nIMP1') {
+    const input = document.createElement('input');
+    input.type = 'file';
+    fireEvent.change(input, {
+      target: { files: [new File([body], 'herd.csv', { type: 'text/csv' })] },
+    });
+    await act(async () => {
+      await result.handleStageFiles(input.files);
+    });
+  }
+
+  it('seeds conflict choices and applies per-animal and bulk choices', async () => {
+    const existing = makeAnimal('an-existing-1', { species: 'Rabbit', tattoo: 'TN1', name: 'Stored' });
+    const incoming = makeAnimal('an-incoming-1', { species: 'Rabbit', tattoo: 'TN1', name: 'Incoming' });
+    const conflict: AnimalImportConflict = {
+      animalId: 'an-incoming-1',
+      species: 'Rabbit',
+      displayName: 'Stored',
+      displayTag: 'TN1',
+      matchedBy: 'ID',
+      existingAnimal: existing,
+      incomingAnimal: incoming,
+      contradictions: [
+        {
+          field: 'name',
+          label: 'Name',
+          existingDisplay: 'Stored',
+          incomingDisplay: 'Incoming',
+          supportsCombine: false,
+          defaultChoice: 'incoming',
+        },
+      ],
+    };
+    const snapshot = { ...makeEmptySnapshot(), animals: [existing] };
+    vi.mocked(parseExternalImportOffThread).mockResolvedValueOnce(
+      realPreview({ animals: [incoming], conflicts: [conflict] })
+    );
+    const { result } = renderHook(() =>
+      useExternalImporterBindings(makeImporterProps({ snapshot }))
+    );
+    await stageCsv(result.current);
+    await waitFor(() => expect(result.current.totalContradictingFieldsCount).toBe(1));
+    expect(result.current.previewDataIntegritySummary).toBeTruthy();
+
+    act(() => result.current.setAllChoicesForAnimal('an-incoming-1', 'existing'));
+    act(() => result.current.setAllChoicesBulk('incoming'));
+    expect(result.current.conflictSelections['an-incoming-1::name']).toBe('incoming');
+    expect(result.current.expandedConflictIds['an-incoming-1']).toBe(true);
+  });
+
+  it('ignores a parse that resolves after the panel unmounts', async () => {
+    let resolveParse: (value: PlatformImportPreview) => void = () => undefined;
+    vi.mocked(parseExternalImportOffThread).mockImplementation(
+      () => new Promise<PlatformImportPreview>((resolve) => {
+        resolveParse = resolve;
+      })
+    );
+    const { result, unmount } = renderHook(() =>
+      useExternalImporterBindings(makeImporterProps())
+    );
+    await stageCsv(result.current);
+    unmount();
+    await act(async () => {
+      resolveParse(realPreview({ animals: [makeAnimal('an-late-1', { species: 'Rabbit' })] }));
+      await Promise.resolve();
+    });
+    vi.mocked(parseExternalImportOffThread).mockReset();
+  });
+
+});
+
+describe('pedigree loaded-neighbourhood arms', () => {
+  it('asks the neighbourhood port for the subject at depth three and merges the rows', async () => {
+    const snapshot = makeCompactSampleSnapshot();
+    const subject = snapshot.animals[0];
+    const ancestor = makeAnimal('lazy-anc-1', {
+      species: 'Rabbit',
+      name: 'Lazy Ancestor',
+      tattoo: 'LA1',
+    });
+    const onLoadPedigreeNeighborhood = vi.fn(async () => [ancestor]);
+    const { result } = renderHook(() =>
+      usePedigreeScreenBindings(
+        makePedigreeProps({
+          activeData: activeDataFrom(snapshot, 'Rabbit'),
+          allAnimals: snapshot.animals,
+          selectedSubjectId: subject.id,
+          onLoadPedigreeNeighborhood,
+        })
+      )
+    );
+    await waitFor(() =>
+      expect(onLoadPedigreeNeighborhood).toHaveBeenCalledWith([subject.id], 3)
+    );
+    expect(result.current.hasSubject).toBe(true);
+  });
+
+  it('loads the deeper neighbourhood when the print modal opens at four generations', async () => {
+    const snapshot = makeCompactSampleSnapshot();
+    const subject = snapshot.animals[0];
+    const onLoadPedigreeNeighborhood = vi.fn(async () => []);
+    const { result } = renderHook(() =>
+      usePedigreeScreenBindings(
+        makePedigreeProps({
+          activeData: activeDataFrom(snapshot, 'Rabbit'),
+          allAnimals: snapshot.animals,
+          selectedSubjectId: subject.id,
+          generations: 4,
+          onLoadPedigreeNeighborhood,
+        })
+      )
+    );
+    act(() => {
+      void result.current.handleOpenPrintModal();
+    });
+    await waitFor(() =>
+      expect(onLoadPedigreeNeighborhood).toHaveBeenCalledWith([subject.id], 4)
+    );
+    await waitFor(() => expect(result.current.printHydrating).toBe(false));
+  });
+});
+
+describe('genetics preview from real parents', () => {
+  it('renders the shipped Punnett rows from a real sire and dam', () => {
+    const sire = makeAnimal('real-sire-1', {
+      species: 'Rabbit',
+      sex: 'Male',
+      genotypeRaw: 'AA BB CC DD EE',
+    });
+    const dam = makeAnimal('real-dam-1', {
+      species: 'Rabbit',
+      sex: 'Female',
+      genotypeRaw: 'aa bb CC DD EE',
+    });
+    const preview = simulatePairingGenetics(sire, dam, 'Rabbit');
+    expect(preview.isCustomSpeciesFallback).toBe(false);
+    expect(preview.locusBreakdowns.length).toBeGreaterThan(0);
+    const herdById = new Map([
+      [sire.id, sire],
+      [dam.id, dam],
+    ]);
+    const coiAnalysis = calculatePairingCoi(sire.id, dam.id, herdById);
+
+    render(
+      <GeneticsBreakdownSection
+        {...geneticsProps({
+          coiAnalysis,
+          geneticsPreview: preview,
+          selectedSire: sire,
+          selectedDam: dam,
+        })}
+      />
+    );
+    expect(screen.getByText(/Coat Color Punnett Predictions/i)).toBeTruthy();
+    expect(document.body.textContent).toMatch(/Projected Kinship/);
+    expect(document.body.textContent).toMatch(/%/);
   });
 });

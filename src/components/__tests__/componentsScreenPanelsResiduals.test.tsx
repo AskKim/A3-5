@@ -39,7 +39,14 @@ import {
   makeEmptySnapshot,
   makeSpeciesProfile,
 } from '../../domain/__tests__/testFixtures';
-import type { Animal, AnimalPhoto, ShowAnimalResult } from '../../domain/models';
+import type {
+  Animal,
+  AnimalPhoto,
+  BreedingRecord,
+  CageLocation,
+  ShowAnimalResult,
+  WorkspaceTask,
+} from '../../domain/models';
 import { PairingComparisonMatrix } from '../PairingComparisonMatrix';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import { MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT } from '../../domain/showResults';
@@ -60,12 +67,23 @@ import {
   type DeviceCapabilityController,
 } from '../../storage/deviceCapabilityDetector';
 
-// The Gantt child has its own suites; the hub only has to hand it the task list here.
-vi.mock('../SchedulerGantt', () => ({
-  SchedulerGantt: ({ tasks }: { tasks: unknown[] }) => (
-    <div data-testid="gantt-stub">{`${tasks.length} chores`}</div>
-  ),
-}));
+// The Gantt child has its own suites; the hub only has to hand it the task list here. One test
+// flips `real` so the shipped timeline mounts instead of the stub and the block's Gantt arm runs.
+const ganttMode = vi.hoisted(() => ({ real: false, throwing: false }));
+vi.mock('../SchedulerGantt', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../SchedulerGantt')>();
+  const Real = actual.SchedulerGantt;
+  return {
+    SchedulerGantt: (props: ComponentProps<typeof Real>) => {
+      if (ganttMode.throwing) throw new Error('Scheduler chunk failed to load');
+      return ganttMode.real ? (
+        <Real {...props} />
+      ) : (
+        <div data-testid="gantt-stub">{`${props.tasks.length} chores`}</div>
+      );
+    },
+  };
+});
 
 // The console reads these ports on mount; fake them so the screen renders in jsdom.
 vi.mock('../../app/ports/opfsStorage', async (importOriginal) => ({
@@ -1382,5 +1400,156 @@ describe('SpeciesDashboardScreen hub backlog', () => {
     fireEvent.click(toggle[0]);
     await waitFor(() => expect(store.toggleTaskCompleted).toHaveBeenCalled());
     expect(store.setHighlightedTaskId).toHaveBeenCalledWith(null);
+  });
+
+  function stalePostBirthFixture() {
+    const dam = activeData.activeAnimals[0];
+    const sire = activeData.activeAnimals[1] ?? dam;
+    const breeding: BreedingRecord = {
+      id: 'br-stale',
+      species: species.name,
+      sireId: sire.id,
+      damId: dam.id,
+      sireName: sire.name,
+      damName: dam.name,
+      bredDateIso: '2025-12-01',
+      expectedDueDateIso: '2026-01-10',
+      actualBirthDateIso: '2026-01-02',
+      projectedCoiPercent: 1.5,
+      liveCount: 2,
+      stillbornCount: 1,
+      fosteredCount: 0,
+      weanedCount: 0,
+      offspringCreated: true,
+      status: 'Born',
+      notes: '',
+      createdAt: '2025-12-01T00:00:00.000Z',
+      updatedAt: '2026-01-02T00:00:00.000Z',
+    };
+    const staleTask: WorkspaceTask = {
+      id: 'task-stale',
+      species: species.name,
+      title: 'Wean kits: first weight check',
+      category: 'Weaning',
+      priority: 'Normal',
+      startDateIso: '',
+      dueDateIso: '2026-01-05',
+      linkedAnimalId: '',
+      linkedAnimalName: '',
+      linkedBreedingId: 'br-stale',
+      completed: false,
+      createdAt: '2026-01-02T00:00:00.000Z',
+      updatedAt: '2026-01-02T00:00:00.000Z',
+    };
+    const birthTask: WorkspaceTask = {
+      id: 'task-birth',
+      species: species.name,
+      title: 'Kindling check: confirm the litter size',
+      category: 'Birth Check',
+      priority: 'High',
+      startDateIso: '',
+      dueDateIso: '2026-01-02',
+      linkedAnimalId: '',
+      linkedAnimalName: '',
+      linkedBreedingId: 'br-stale',
+      completed: false,
+      createdAt: '2026-01-02T00:00:00.000Z',
+      updatedAt: '2026-01-02T00:00:00.000Z',
+    };
+    return {
+      data: { ...activeData, breedings: [breeding], tasks: [staleTask, birthTask] },
+      birthTask,
+    };
+  }
+
+  it('flags a stale post-birth chore and recalculates it from the breeding block', async () => {
+    const { data } = stalePostBirthFixture();
+    const { store } = renderHub({ activeData: data });
+    const shift = await screen.findByRole('button', { name: /Shift 1 Post-Birth Chore/ });
+    fireEvent.click(shift);
+    await waitFor(() =>
+      expect(store.recalculateBreedingPostBirthTasks).toHaveBeenCalledWith('br-stale')
+    );
+  });
+
+  it('opens and closes the birth tray and deletes the chore it was opened for', async () => {
+    const { data, birthTask } = stalePostBirthFixture();
+    const { store } = renderHub({ activeData: data });
+    const record = await screen.findByRole('button', { name: /^Record / });
+    fireEvent.click(record);
+    expect(record.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(record);
+    expect(record.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(record);
+    const titleStart = birthTask.title.split(':')[0];
+    fireEvent.click(
+      screen.getByRole('button', { name: new RegExp(`^Delete chore .*${titleStart}`) })
+    );
+    await waitFor(() => expect(store.deleteTask).toHaveBeenCalledWith(birthTask.id));
+  });
+
+  it('opens the feed ledger from a pen with a linked feedlot inventory', async () => {
+    const cage: CageLocation = {
+      id: 'cage-feed',
+      species: species.name,
+      label: 'Alfalfa pen',
+      section: 'Barn',
+      capacity: 4,
+      notes: '',
+      feedLotName: 'Alfalfa Hay',
+      feedStockRemaining: 12,
+      feedStockUnit: 'lbs',
+      dailyRationNote: '',
+      feedLowThreshold: 3,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    };
+    const { onNavigate } = renderHub({ activeData: { ...activeData, cages: [cage] } });
+    fireEvent.click(screen.getByRole('button', { name: 'Board' }));
+    const open = await screen.findByRole('button', { name: 'Open Feed Ledger' });
+    fireEvent.click(open);
+    expect(onNavigate).toHaveBeenCalledWith('feed');
+  });
+
+  it('mounts the real scheduler gantt in the tasks block', async () => {
+    ganttMode.real = true;
+    try {
+      renderHub();
+      fireEvent.click(screen.getByRole('button', { name: 'Gantt' }));
+      expect(
+        await screen.findByRole('button', { name: 'Shift Gantt timeline back 7 days' })
+      ).toBeTruthy();
+    } finally {
+      ganttMode.real = false;
+    }
+  });
+
+  it('routes home from the gantt error boundary when the chunk fails', async () => {
+    ganttMode.throwing = true;
+    try {
+      const { onNavigate } = renderHub();
+      fireEvent.click(screen.getByRole('button', { name: 'Gantt' }));
+      const home = await screen.findByRole('button', { name: 'Back to Home' });
+      fireEvent.click(home);
+      expect(onNavigate).toHaveBeenCalledWith('home');
+    } finally {
+      ganttMode.throwing = false;
+    }
+  });
+
+  it('opens the shows module from the hub when that module is enabled', async () => {
+    // The hub block itself belongs to the `judge` module, and its door belongs to `shows`.
+    setSandboxModuleOverride('judge', 'active');
+    setSandboxModuleOverride('shows', 'active');
+    try {
+      const { onNavigate } = renderHub();
+      const open = await screen.findByRole('button', { name: /Open Shows/ });
+      fireEvent.click(open);
+      expect(onNavigate).toHaveBeenCalledWith('shows');
+    } finally {
+      setSandboxModuleOverride('shows', null);
+      setSandboxModuleOverride('judge', null);
+    }
   });
 });
