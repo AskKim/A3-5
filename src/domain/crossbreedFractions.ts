@@ -17,7 +17,7 @@
  * only the *highest* share matters, because that is the breed the offspring is listed as.
  */
 
-import { Animal } from './models';
+import { Animal, resolveCrossbreedSettings, type SpeciesProfile } from './models';
 
 /** Generations of pedigree the outcross ancestor must clear before the animal is pure again. */
 export const PEDIGREE_WINDOW_DEPTH = 3;
@@ -358,6 +358,30 @@ export function evaluateCrossbreedPair(params: {
     outcrossFraction,
     isCross: true,
   };
+}
+
+/**
+ * The breed name an animal is listed under, with the species' crossbreed naming applied: the mutt
+ * breed, or `<A> x <B>`, while the outcross ancestor still sits inside the pedigree window, and the
+ * animal's own breed text otherwise.
+ */
+export function resolveCrossbreedBreedName(
+  animal: Animal,
+  animals: Animal[],
+  profile: SpeciesProfile | null | undefined
+): string {
+  const ownBreed = (animal.breed || '').trim();
+  const settings = resolveCrossbreedSettings(profile);
+  const summary = describeCrossbreed(animal, animals, settings.pedigreeDepth);
+  if (!summary.isCross) return ownBreed;
+  return (
+    crossbreedAnimalName({
+      breed: summary.registerAsBreed,
+      otherBreed: summary.outcrossBreed,
+      naming: settings.naming,
+      muttBreed: settings.muttBreed,
+    }) || ownBreed
+  );
 }
 
 /** `New Zealand x Rex`, or the species' mutt type when the species uses mutt naming. */
