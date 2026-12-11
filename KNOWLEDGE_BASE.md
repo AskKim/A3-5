@@ -121,17 +121,17 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 643 TypeScript/TSX/CSS files, 228,807 lines.
-- **Tests:** 580 test files, 168,012 lines, run by Vitest.
+- **Source files:** 643 TypeScript/TSX/CSS files, 228,929 lines.
+- **Tests:** 580 test files, 168,071 lines, run by Vitest.
 - **Module split:** 643 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 569 content-specific modules.
 - **npm scripts:** 90 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 274 | 96,519 |
-| `src/domain/` | 140 | 66,322 |
+| `src/domain/` | 140 | 66,440 |
 | `src/storage/` | 41 | 20,267 |
-| `src/hooks/` | 65 | 17,849 |
+| `src/hooks/` | 65 | 17,853 |
 | `src/engine/` | 40 | 12,245 |
 | `src/app/` | 44 | 5,714 |
 | `src/utils/` | 12 | 3,480 |
@@ -403,6 +403,12 @@ your local network (two devices on the same Wi-Fi, no server) or through a cloud
 Conflicts are shown to you rather than silently overwritten, and a clock that is wrong on one device
 does not let an old edit win.
 
+**The backup reminder compares content, not the clock.** Each export stamps a fingerprint of the
+records it carried (`backupStatus.ts`, `computeBackupContentFingerprint`). The banner appears only
+when the current records hash differently, so a save that changed nothing, or a clock tick in the
+same minute, stays quiet; any changed field, new photo or deleted record always changes the hash. A
+backup stored before the field existed still falls back to the updatedAt plus 60-second grace rule.
+
 **Photos.** Full-size photos are not held in the app's memory all the time: the database keeps a
 thumbnail, and the full image is loaded only when opened. Photos that belong to sold or deceased
 animals can be packed into an archive file and offloaded, keeping the records but freeing the device.
@@ -621,6 +627,14 @@ parent-sex mismatch). `bench.ts` is the fast sequential entry engine.
 reconciles `Animal.legsCount` as a delta rather than an overwrite, sanitises E-Leg certificate photos
 (no script survives), and feeds the honour summaries used by pedigrees, reports and the binder.
 `binder.ts` / `binderSections.ts` assemble the printable show binder.
+
+**Pedigree sheets — one landscape page at 3 generations.** `syncExportBuilders.ts`
+(`generateFormalPedigreeHtml`) draws the printable sheet; `pdfExporter.ts` draws the direct PDF, which
+is one page at 3-6 generations by construction. The sheet now fits 3 generations on a Letter
+landscape page: `sheetFit` tightens paddings, margins and type below 7 generations while keeping every
+fact, and the print block lets table cells break so a 4- or 6-generation chart takes 2-3 pages
+instead of 4-5. Do not re-add `break-inside: avoid` to a row-spanning cell: that one rule made the
+whole chart an unbreakable box.
 
 **Other record families.** `feedInventory.ts` + `feedManufacturerDirectory.ts` (stock, lots, expiry,
 biosecurity purge window, recall lookup), `economicsLedger.ts` (income/expense, category totals, 4-H

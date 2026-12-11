@@ -13,7 +13,7 @@
  * sub-hook only supplies `useCallback` identity.
  */
 import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
-import type { LastBackupMeta } from '../../domain/backupStatus';
+import { computeBackupContentFingerprint, type LastBackupMeta } from '../../domain/backupStatus';
 import type { WorkspaceSnapshot, WorkspaceSettings } from '../../domain/models';
 import { getAdjustedNowIsoUtc, getAdjustedNowMs } from '../../storage/storageProtection';
 import {
@@ -43,16 +43,20 @@ export async function recordBackupExportAction(
   format: BackupExportFormat,
   fileName?: string
 ): Promise<void> {
+  const snapshot = deps.snapshotRef.current;
   const meta: LastBackupMeta = {
     exportedAtIso: getAdjustedNowIsoUtc(),
     format,
     fileName,
+    // The records as they look right now. The banner later compares against this, so a clock tick
+    // with no changed record cannot raise it, and a real edit always can.
+    ...(snapshot ? { contentFingerprint: computeBackupContentFingerprint(snapshot) } : {}),
   };
   deps.setLocalLastBackupMeta(meta);
   deps.setLocalSnoozedUntilMs(0);
   writeStoredLastBackupMeta(meta);
   clearStoredSnoozedUntilMs();
-  if (deps.snapshotRef.current) {
+  if (snapshot) {
     await deps.enqueueStoreMutation(() =>
       deps.updateSettingsInternal(
         { lastBackupMeta: meta, backupReminderSnoozedUntilMs: 0 },
