@@ -74,6 +74,7 @@ export const AnimalEditorSpeciesFields: React.FC<AnimalEditorSpeciesFieldsProps>
   const brokenParentWarning = shouldWarnBrokenFromSolidParents(variety, sireVariety, damVariety);
 
   return (
+    <div className="space-y-2">
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div className="sm:col-span-2">
               <label
@@ -123,13 +124,6 @@ export const AnimalEditorSpeciesFields: React.FC<AnimalEditorSpeciesFieldsProps>
                   <option key={v} value={v} />
                 ))}
               </datalist>
-              {brokenParentWarning && (
-                <p className="mt-1 text-[11px] text-[var(--workspace-terracotta)]">
-                  Both parents are recorded as non-Broken. A Broken animal can still come from a
-                  solid-looking carrier — check the genetics before you register it. This is a
-                  warning, not a block.
-                </p>
-              )}
             </div>
 
             <div>
@@ -183,5 +177,20 @@ export const AnimalEditorSpeciesFields: React.FC<AnimalEditorSpeciesFieldsProps>
               )}
             </div>
           </div>
+
+      {brokenParentWarning && (
+        <p
+          role="note"
+          className="flex items-start gap-1.5 text-[11px] text-[var(--workspace-terracotta)]"
+        >
+          <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+          <span>
+            Both parents are recorded as non-Broken. A Broken animal can still come from a
+            solid-looking carrier — check the genetics before you register it. This is a warning,
+            not a block.
+          </span>
+        </p>
+      )}
+    </div>
   );
 };
