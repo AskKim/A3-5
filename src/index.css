@@ -199,6 +199,34 @@ label:has(> input[type='checkbox']) {
   }
 
   /*
+   * A region that scrolls inside a card keeps its scrollbar, but painted in the workspace colors.
+   * Left to the platform, Chromium paints a light strip with arrow buttons on a dark card, which
+   * reads as a stray control at the card edge rather than as the scrollbar it is.
+   */
+  .scrollbar-themed {
+    scrollbar-width: thin;
+    scrollbar-color: var(--workspace-border) transparent;
+  }
+
+  .scrollbar-themed::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .scrollbar-themed::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-themed::-webkit-scrollbar-thumb {
+    background: var(--workspace-border);
+    border-radius: 999px;
+  }
+
+  .scrollbar-themed::-webkit-scrollbar-thumb:hover {
+    background: var(--workspace-muted);
+  }
+
+  /*
    * Mobile ergonomics — the two things a phone does that a desktop never does.
    *
    * iOS auto-zooms the page when a form control under 16px takes focus, and stays zoomed after the

@@ -445,7 +445,7 @@ export function SpeciesEditorModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5 scrollbar-themed">
           {!isEditing && (
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
@@ -985,14 +985,14 @@ export function SpeciesEditorModal({
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
+            <div className="flex flex-wrap items-stretch gap-2 pt-1">
               <input
                 type="text"
                 aria-label="New milestone label"
                 placeholder="New milestone (e.g. Candling Eggs / Ultrasound)"
                 value={ruleLabel}
                 onChange={(e) => setRuleLabel(e.target.value)}
-                className="sm:col-span-4 min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                className="flex-1 min-w-0 basis-[220px] min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               />
               <input
                 type="number"
@@ -1001,13 +1001,13 @@ export function SpeciesEditorModal({
                 max={700}
                 value={ruleDays}
                 onChange={(e) => setRuleDays(e.target.value)}
-                className="sm:col-span-2 min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
+                className="w-20 min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
               />
               <select
                 aria-label="Milestone timing relative to event"
                 value={ruleRelativeTo}
                 onChange={(e) => setRuleRelativeTo(e.target.value as MilestoneRelativeTo)}
-                className="sm:col-span-3 min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                className="flex-1 min-w-0 basis-[200px] min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               >
                 <option value="AFTER_BRED">Days After Bred</option>
                 <option value="BEFORE_BIRTH">Days Before {birthEventLabel || 'Birth'}</option>
@@ -1017,7 +1017,7 @@ export function SpeciesEditorModal({
                 aria-label="Rule category"
                 value={ruleCategory}
                 onChange={(e) => setRuleCategory(e.target.value as TaskCategory)}
-                className="sm:col-span-2 min-h-[40px] px-2 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                className="flex-1 min-w-0 basis-[120px] min-h-[40px] px-2 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               >
                 {TASK_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -1029,7 +1029,7 @@ export function SpeciesEditorModal({
                 value={rulePriority}
                 onChange={(e) => setRulePriority(e.target.value as TaskPriority)}
                 aria-label="Rule priority"
-                className="sm:col-span-1 min-h-[40px] px-1.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                className="flex-1 min-w-0 basis-[90px] min-h-[40px] px-2 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
               >
                 {TASK_PRIORITIES.map((p) => (
                   <option key={p} value={p}>
@@ -1037,15 +1037,15 @@ export function SpeciesEditorModal({
                   </option>
                 ))}
               </select>
+              <button
+                type="button"
+                onClick={handleAddMilestone}
+                className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Add Custom Date Rule
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={handleAddMilestone}
-              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Add Custom Date Rule
-            </button>
           </div>
 
           <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
