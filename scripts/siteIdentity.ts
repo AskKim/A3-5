@@ -16,6 +16,15 @@
  * Base path precedence: an explicit `--base` flag (what `.github/workflows/deploy-pages.yml`
  * passes, `/` included), then `GITHUB_REPOSITORY` in CI, then the path in
  * `package.json#homepage`.
+ *
+ * ROBOTS POLICY (`robotsPolicy`): the same tree is published twice. The product is the live repo;
+ * the copy is a dev preview nobody should find in a search result. The switch is the positive proof
+ * the Pages guard job already uses (`.github/workflows/deploy-pages.yml`): the repository names
+ * itself in the `DEV_PAGES_REPO` variable. A build that proves it is the dev copy writes
+ * `noindex, nofollow` into every page, turns `robots.txt` into `Disallow: /` for every group and
+ * empties the sitemap, so nothing from a preview is offered for indexing. Production needs no edit:
+ * with the variable unset the policy is `index`, the live repository is refused by name, and no
+ * dev value is written into shared source.
  */
 
 import { readFileSync } from 'node:fs';
@@ -24,6 +33,7 @@ import path from 'node:path';
 import type { Plugin } from 'vite';
 import { HIDDEN_MODULE_IDS, isRouteVisibleWithHidden } from '../src/app/moduleHiderIds';
 import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
+import { LIVE_REPO } from './assert-dev-pages-repo';
 import { pruneSitemapRoutes } from './hidden-omission-plan';
 
 /** `public/` files Vite copies verbatim and `siteIdentityPlugin` rewrites inside `dist/`. */
@@ -57,6 +67,12 @@ export interface ResolveSiteIdentityOptions {
 }
 
 type EnvBag = Record<string, string | undefined>;
+
+/**
+ * What the build tells crawlers. A type, not a boolean, so a third state (for example `preview`
+ * with a shorter cache) has somewhere to live when one is needed.
+ */
+export type RobotsPolicy = 'index' | 'noindex';
 
 function readProcessEnv(): EnvBag {
   const runtime = globalThis as unknown as { process?: { env?: EnvBag } };
@@ -162,6 +178,52 @@ export function resolveSiteIdentity(options: ResolveSiteIdentityOptions = {}): S
     lastModified,
     version: readPackageVersion(rootDir),
   };
+}
+
+/**
+ * True only when this build can prove it is the dev copy: the repository names itself in
+ * `DEV_PAGES_REPO`, the same variable `.github/workflows/deploy-pages.yml` refuses without. The live
+ * repository is named and always stays indexable, so a stray variable can never de-index the product,
+ * and an unset variable (production, a local build) is `index` because a preview is the exception.
+ */
+export function robotsPolicy(env: EnvBag = readProcessEnv()): RobotsPolicy {
+  const repository = (env.GITHUB_REPOSITORY ?? '').trim().toLowerCase();
+  const declaredDevRepo = (env.DEV_PAGES_REPO ?? '').trim().toLowerCase();
+  if (!repository) return 'index';
+  if (repository === LIVE_REPO.trim().toLowerCase()) return 'index';
+  return declaredDevRepo && declaredDevRepo === repository ? 'noindex' : 'index';
+}
+
+/** Rewrites every `<meta name="robots">` tag the page carries; `index` builds are untouched. */
+function applyRobotsMeta(html: string, policy: RobotsPolicy): string {
+  if (policy === 'index') return html;
+  return html.replace(/<meta\b[^>]*\bname=["']robots["'][^>]*>/gi, (tag) =>
+    /\bcontent=["'][^"']*["']/i.test(tag)
+      ? tag.replace(/\bcontent=["'][^"']*["']/i, 'content="noindex, nofollow"')
+      : tag
+  );
+}
+
+/**
+ * `robots.txt` for a preview: every group that allowed crawling now disallows it, and the AI-crawler
+ * group keeps its own `Disallow: /` because a named group replaces the `*` group. The `Sitemap:` line
+ * stays: it points at a sitemap that offers nothing.
+ */
+function applyRobotsPolicyToRobotsTxt(text: string, policy: RobotsPolicy): string {
+  if (policy === 'index') return text;
+  const body = text
+    .split('\n')
+    .map((line) => (/^\s*Allow:\s*\/\s*$/.test(line) ? line.replace(/Allow:/, 'Disallow:') : line))
+    .join('\n');
+  return `# Dev preview. This build is not the product, so every crawler is told to stay out.\n${body}`;
+}
+
+/** A preview offers no page for indexing: the sitemap keeps its shape and loses every `<url>`. */
+function applyRobotsPolicyToSitemap(xml: string, policy: RobotsPolicy): string {
+  if (policy === 'index') return xml;
+  return xml
+    .replace(/\n?\s*<url>[\s\S]*?<\/url>/g, '')
+    .replace(/<\/urlset>/, '  <!-- Dev preview: no page is offered for indexing. -->\n</urlset>');
 }
 
 /** Replaces every `%SITE_*%` token in a source or emitted file with the resolved value. */
@@ -289,10 +351,17 @@ export function siteIdentityPlugin(): Plugin {
       outDir = path.resolve(config.root, config.build.outDir);
     },
     transformIndexHtml: {
+      // `pre`, so the robots meta is rewritten before `scripts/prerender.ts` copies this page into
+      // every `dist/<route>/index.html`: one pass, and no page can carry the other policy.
       order: 'pre',
-      handler: (html) => applyVerificationMeta(applySiteIdentity(html, identity), readProcessEnv()),
+      handler: (html) =>
+        applyRobotsMeta(
+          applyVerificationMeta(applySiteIdentity(html, identity), readProcessEnv()),
+          robotsPolicy()
+        ),
     },
     async closeBundle() {
+      const policy = robotsPolicy();
       for (const fileName of SITE_IDENTITY_PUBLIC_FILES) {
         const filePath = path.join(outDir, fileName);
         let source: string;
@@ -303,10 +372,12 @@ export function siteIdentityPlugin(): Plugin {
           throw error;
         }
         let resolved = applySiteIdentity(source, identity);
+        if (fileName === 'robots.txt') resolved = applyRobotsPolicyToRobotsTxt(resolved, policy);
+        if (fileName === 'sitemap.xml') resolved = applyRobotsPolicyToSitemap(resolved, policy);
         // A hidden deep-linkable screen must not keep its sitemap entry. This runs after the
         // prerender pass, which is why the prune lives in the shared plan helper and not only
         // there: `visibleDeepLinkRoutes` is the one list prerender and this writer both honour.
-        if (fileName === 'sitemap.xml') {
+        if (fileName === 'sitemap.xml' && policy === 'index') {
           resolved = pruneSitemapRoutes(
             resolved,
             DEEP_LINKABLE_ROUTE_NAMES.filter(

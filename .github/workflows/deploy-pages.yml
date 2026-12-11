@@ -8,6 +8,11 @@
 #   `workflow_call`; the live copy has only the manual press, which is the one trigger used there.
 #   Bun-only, unchanged.
 #
+#   ROBOTS POLICY (2026-12-11): the build step passes `vars.DEV_PAGES_REPO` into the build, and
+#   `scripts/siteIdentity.ts` builds `noindex, nofollow` and `Disallow: /` only when that variable
+#   names this repository. The dev repo sets it (the guard needs it too); the live repo must leave it
+#   unset, and even if it were set there, the live repository is refused by name and stays indexable.
+#
 #   DEV-REPO GUARD (2026-12-11): the first step of `guard` runs
 #   `bun scripts/assert-dev-pages-repo.ts`, which fails the run before any build when
 #   `github.repository` is `AskKim/Pedigree`, and also when the repository variable
@@ -175,6 +180,12 @@ jobs:
           GOOGLE_SITE_VERIFICATION: ${{ secrets.GOOGLE_SITE_VERIFICATION }}
           BING_SITE_VERIFICATION: ${{ secrets.BING_SITE_VERIFICATION }}
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          # Robots policy. This is the same positive proof the `guard` job refuses without: only the
+          # repository named in DEV_PAGES_REPO may build `noindex, nofollow` + `Disallow: /`. Production
+          # leaves the variable unset, so its build stays indexable byte for byte, and the variable lives
+          # in repository settings rather than in this file, which the dev tree is force-pushed from.
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DEV_PAGES_REPO: ${{ vars.DEV_PAGES_REPO }}
         run: |
           BASE_PATH="${{ steps.pages.outputs.base_path }}"
           if [ -z "$BASE_PATH" ]; then

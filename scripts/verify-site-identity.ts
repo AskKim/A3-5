@@ -28,7 +28,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { HIDDEN_MODULE_IDS, isRouteVisibleWithHidden } from '../src/app/moduleHiderIds';
 import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
-import { resolveBuiltBase, resolveSiteIdentity } from './siteIdentity';
+import { resolveBuiltBase, resolveSiteIdentity, robotsPolicy } from './siteIdentity';
 
 interface Failure {
   artifact: string;
@@ -69,6 +69,46 @@ function extractSitemapUrl(robotsTxt: string): string | null {
 
 function extractSitemapLocations(sitemapXml: string): string[] {
   return [...sitemapXml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((match) => match[1]);
+}
+
+/**
+ * `robots.txt` split into crawler groups: consecutive `User-agent` lines open one group, and its
+ * rules run until a blank line or the next group. A named group replaces `*` instead of extending it,
+ * so each group has to be judged on its own rules.
+ */
+function robotsGroups(robotsTxt: string): string[][] {
+  const groups: string[][] = [];
+  let current: string[] | null = null;
+  let seenRule = false;
+  for (const raw of robotsTxt.split('\n')) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    if (/^user-agent:/i.test(line)) {
+      if (!current || seenRule) {
+        current = [];
+        groups.push(current);
+        seenRule = false;
+      }
+      current.push(line);
+      continue;
+    }
+    if (!current) continue;
+    seenRule = true;
+    current.push(line);
+  }
+  return groups;
+}
+
+/** True when every group says `Disallow: /` and none says `Allow: /`. */
+function groupsDisallowAll(groups: string[][]): boolean {
+  return (
+    groups.length > 0 &&
+    groups.every(
+      (group) =>
+        group.some((line) => /^disallow:\s*\/\s*$/i.test(line)) &&
+        !group.some((line) => /^allow:\s*\/\s*$/i.test(line))
+    )
+  );
 }
 
 function parseUrl(rawUrl: string): URL | null {
@@ -120,6 +160,9 @@ function main(): void {
   const expectedBase = normalizeBase(resolution.base);
   const siteUrl = resolution.url.endsWith('/') ? resolution.url : `${resolution.url}/`;
   const failures: Failure[] = [];
+  // The policy the build should have written. It is the build's own rule, read from the same
+  // environment, so this gate cannot disagree with `scripts/siteIdentity.ts` about which site it is.
+  const policy = robotsPolicy();
 
   // In CI the base is derived from the repository, so a canonical that disagrees with it means the
   // build and this gate read different bases — exactly the drift this gate exists to catch.
@@ -162,6 +205,22 @@ function main(): void {
       failures.push({
         artifact: page.file,
         detail: `unresolved build token(s): ${[...new Set(unresolved)].join(', ')}`,
+      });
+    }
+    const robotsMeta = [...html.matchAll(/<meta\b[^>]*\bname="robots"[^>]*>/gi)]
+      .map((match) => /\bcontent="([^"]*)"/i.exec(match[0])?.[1] ?? '')
+      .join(' ');
+    if (policy === 'noindex') {
+      if (!/noindex/i.test(robotsMeta) || !/nofollow/i.test(robotsMeta)) {
+        failures.push({
+          artifact: page.file,
+          detail: `robots meta is "${robotsMeta || 'missing'}", but this build proves it is the dev preview and must say "noindex, nofollow"`,
+        });
+      }
+    } else if (/noindex/i.test(robotsMeta)) {
+      failures.push({
+        artifact: page.file,
+        detail: `robots meta says noindex ("${robotsMeta}"), but this build is indexable: only a repository named in DEV_PAGES_REPO may be noindexed`,
       });
     }
     const canonicals = extractCanonicalUrls(html);
@@ -224,7 +283,34 @@ function main(): void {
     }
   }
 
-  if (sitemapXml) {
+  if (robotsTxt) {
+    const groups = robotsGroups(robotsTxt);
+    const disallowsAll = groupsDisallowAll(groups);
+    if (policy === 'noindex' && !disallowsAll) {
+      failures.push({
+        artifact: 'robots.txt',
+        detail:
+          'this build is the dev preview, but a crawler group still allows the site: every group must say "Disallow: /"',
+      });
+    }
+    if (policy === 'index' && disallowsAll) {
+      failures.push({
+        artifact: 'robots.txt',
+        detail:
+          'every crawler group is disallowed, but this build is the product; only a repository named in DEV_PAGES_REPO may be noindexed',
+      });
+    }
+  }
+
+  if (sitemapXml && policy === 'noindex') {
+    const offered = extractSitemapLocations(sitemapXml);
+    if (offered.length > 0) {
+      failures.push({
+        artifact: 'sitemap.xml',
+        detail: `${offered.length} page(s) are still offered for indexing in a dev preview: ${offered.slice(0, 3).join(', ')}`,
+      });
+    }
+  } else if (sitemapXml) {
     const locations = extractSitemapLocations(sitemapXml);
     const unique = new Set(locations);
     const expected = new Set(pages.map((page) => page.url));
@@ -291,7 +377,9 @@ function main(): void {
   }
 
   console.log(
-    `[verify:site-identity] PASS — ${pages.length} canonicals, ${pages.length} sitemap URLs, robots.txt and the 404.html redirect all agree on ${siteUrl} (base "${expectedBase}").`
+    policy === 'noindex'
+      ? `[verify:site-identity] PASS — dev preview: robots meta, robots.txt (Disallow: /) and an empty sitemap agree that nothing at ${siteUrl} is offered for indexing (base "${expectedBase}").`
+      : `[verify:site-identity] PASS — ${pages.length} canonicals, ${pages.length} sitemap URLs, robots.txt and the 404.html redirect all agree on ${siteUrl} (base "${expectedBase}").`
   );
 }
 
