@@ -1059,9 +1059,12 @@ describe('SpeciesDashboardScreen hub backlog', () => {
     expect(launcher).toBeTruthy();
     if (launcher) fireEvent.click(launcher);
     expect(onNavigate).toHaveBeenCalled();
+    // One button only: the hub's empty state owns this action while the species has no records.
     fireEvent.click(screen.getByRole('button', { name: 'Add sample data' }));
     expect(store.seedSpeciesSampleData).toHaveBeenCalled();
-    const register = screen.queryByRole('button', { name: /Register your first/ });
+    const register = screen.queryByRole('button', {
+      name: new RegExp(`Register First ${species.name}`),
+    });
     if (register) fireEvent.click(register);
     expect(onNavigate).toHaveBeenCalled();
   });
