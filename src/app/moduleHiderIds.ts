@@ -158,7 +158,7 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   tasks: 'active',
   shows: 'active',
   'e-legs': 'active',
-  calendar: 'active',
+  calendar: 'hidden',
   healthReference: 'hidden',
   binder: 'hidden',
   'qr-codes': 'hidden',
