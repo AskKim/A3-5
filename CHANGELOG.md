@@ -55,3 +55,4 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Shareable pedigree card & breeder showcase is not in this build (`pedigree-cards` is switched off for now).
 - Cage, hutch & pen cards is not in this build (`cage-cards` is switched off for now).
 - QR codes & scannable cards is not in this build (`qr-codes` is switched off for now).
+- The calendar is not in this build (`calendar` is switched off for now).

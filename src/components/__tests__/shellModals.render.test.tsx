@@ -38,8 +38,11 @@ vi.mock('../CalendarIntegrationModals', () => ({
   ),
 }));
 
-vi.mock('../HelpDocumentationModal', () => ({
-  HelpDocumentationModal: ({
+vi.mock('../HelpDocumentationModal', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../HelpDocumentationModal')>();
+  return {
+    ...actual,
+    HelpDocumentationModal: ({
     activeSpeciesName,
     onClose,
   }: {
@@ -53,8 +56,9 @@ vi.mock('../HelpDocumentationModal', () => ({
         Close documentation
       </button>
     </div>
-  ),
-}));
+    ),
+  };
+});
 
 vi.mock('../WipedStorageRecoveryModal', () => ({
   WipedStorageRecoveryModal: ({ onStartOverEmpty }: { onStartOverEmpty: () => void }) => (
@@ -111,7 +115,6 @@ function makeShellDeps(overrides: Partial<AppShellModalDeps> = {}): AppShellModa
     showShortcutsHelp: false,
     setShowShortcutsHelp: vi.fn(),
     snapshot,
-    visibleShortcutHelpEntries: [],
     store: {
       pendingCalendarSync: null,
       cancelPendingCalendarSync: vi.fn(),
@@ -235,17 +238,17 @@ describe('AppShellModals', () => {
     expect(deps.setShowHerdSpeciesPicker).toHaveBeenCalledTimes(2);
   });
 
-  it('lists the shortcuts and opens the documentation from them', () => {
-    const deps = makeShellDeps({
-      showShortcutsHelp: true,
-      visibleShortcutHelpEntries: [{ key: 'h', label: 'Herd', desc: 'Open the herd screen' }],
-    });
+  it('lists the shortcuts and opens the documentation from them', async () => {
+    const deps = makeShellDeps({ showShortcutsHelp: true });
 
     render(<AppShellModals deps={deps} />);
 
-    expect(screen.getByRole('heading', { name: 'Keyboard Shortcuts & Navigation' })).toBeTruthy();
-    expect(screen.getByText('Herd')).toBeTruthy();
-    expect(screen.getByText('h')).toBeTruthy();
+    // The dialog and its table are a lazy chunk, so the first paint is the loading status.
+    expect(
+      await screen.findByRole('heading', { name: 'Keyboard Shortcuts & Navigation' })
+    ).toBeTruthy();
+    expect(screen.getByText('Herd Registry')).toBeTruthy();
+    expect(screen.getByText('R')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Open Full Documentation/ }));
     expect(deps.setShowShortcutsHelp).toHaveBeenCalledWith(false);
