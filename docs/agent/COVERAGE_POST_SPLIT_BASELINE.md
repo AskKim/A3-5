@@ -375,13 +375,14 @@ third store-hooks child.
 plan lifecycle requires. It took the next-largest dark cluster in every area. Each row added one new
 suite and edited no source file. Both figures in every pair come from one whole-suite run with the JSON
 reporter: the before run at `b9832f69` (551 files, 5,971 tests, all green) and the after run on the
-row-complete tree (559 files, 6,259 tests, all green). The eight suites run 288 tests in total.
+row-complete tree (559 files, 6,259 tests, all green). The eight suites run 310 tests in total; rows D2 and D3 took a later extension, so their figures below are
+from the finished suites.
 
 | Row | New suite | Tests | Dark statements |
 | --- | --- | --- | --- |
 | D1 | `componentsModalBacklogResiduals.test.tsx` | 31 | 176 -> 113 |
-| D2 | `componentsScreenPanelsResiduals.test.tsx` | 36 | 162 -> 120 |
-| D3 | `componentsBindingBacklogResiduals.test.tsx` | 13 | 159 -> 146 |
+| D2 | `componentsScreenPanelsResiduals.test.tsx` | 42 | 162 -> 110 |
+| D3 | `componentsBindingBacklogResiduals.test.tsx` | 25 | 159 -> 130 |
 | D4 | `domainImporterBacklogResiduals.test.ts` | 31 | 191 -> 144 |
 | D5 | `domainCoreBacklogResiduals.test.ts` | 42 | 168 -> 93 |
 | D6 | `storageBacklogResiduals2.test.ts` | 29 | 171 -> 152 |
@@ -407,28 +408,28 @@ Per-file pairs (statements / branches / functions, then dark statements):
 | File | Before (st / branch / fn) | After (st / branch / fn) | Dark |
 | --- | --- | --- | --- |
 | `components/AnimalPhotoGallery.tsx` | 92.02 / 82.35 / 92.86 | 92.02 / 82.35 / 92.86 | 19 -> 19 |
-| `components/PairingComparisonMatrix.tsx` | 88.05 / 76.54 / 90.32 | 94.97 / 80.77 / 96.77 | 19 -> 8 |
-| `components/DevelopmentScreen.tsx` | 92.34 / 65.18 / 93.75 | 92.34 / 65.18 / 93.75 | 18 -> 18 |
-| `components/SpeciesDashboardScreen.tsx` | 93.62 / 84.97 / 84.75 | 93.62 / 84.97 / 84.75 | 18 -> 18 |
-| `components/SpeciesHubBlocks.tsx` | 81.63 / 85.86 / 73.58 | 81.63 / 85.86 / 73.58 | 18 -> 18 |
-| `components/external-importer/PlatformSpeciesSelector.tsx` | 73.53 / 76.36 / 65.00 | 82.35 / 85.45 / 70.00 | 18 -> 12 |
-| `components/speciesDashboard/SpeciesShowResultsEditor.tsx` | 50.00 / 61.02 / 39.29 | 80.56 / 76.27 / 75.00 | 18 -> 7 |
+| `components/PairingComparisonMatrix.tsx` | 94.97 / 80.77 / 96.77 | 94.97 / 80.77 / 96.77 | 8 -> 8 |
+| `components/DevelopmentScreen.tsx` | 92.34 / 65.18 / 93.75 | 93.62 / 67.86 / 93.75 | 18 -> 15 |
+| `components/SpeciesDashboardScreen.tsx` | 93.62 / 84.97 / 84.75 | 93.97 / 84.97 / 86.44 | 18 -> 17 |
+| `components/SpeciesHubBlocks.tsx` | 81.63 / 85.86 / 73.58 | 87.76 / 87.88 / 81.13 | 18 -> 12 |
+| `components/external-importer/PlatformSpeciesSelector.tsx` | 82.35 / 85.45 / 70.00 | 82.35 / 85.45 / 70.00 | 12 -> 12 |
+| `components/speciesDashboard/SpeciesShowResultsEditor.tsx` | 80.56 / 76.27 / 75.00 | 80.56 / 76.27 / 75.00 | 7 -> 7 |
 | `components/ModuleBadgeInspector.tsx` | 92.24 / 82.22 / 89.58 | 92.24 / 82.22 / 89.58 | 17 -> 17 |
-| `components/SampleDataNotice.tsx` | 57.50 / 62.96 / 50.00 | 92.50 / 88.89 / 90.00 | 17 -> 3 |
+| `components/SampleDataNotice.tsx` | 92.86 / 89.47 / 90.91 | 92.86 / 89.47 / 90.91 | 3 -> 3 |
 
 ### Row D3
 
 | File | Before (st / branch / fn) | After (st / branch / fn) | Dark |
 | --- | --- | --- | --- |
 | `components/pedigree/usePedigreeScreenBindings.tsx` | 95.53 / 86.27 / 97.78 | 95.53 / 86.27 / 97.78 | 31 -> 31 |
-| `components/external-importer/useExternalImporterBindings.tsx` | 91.69 / 77.96 / 91.53 | 91.69 / 77.96 / 91.53 | 27 -> 27 |
-| `components/breeding/useBreedingBindings.tsx` | 94.39 / 83.98 / 98.08 | 94.39 / 83.98 / 98.08 | 16 -> 16 |
-| `components/hub/useHubImportActions.ts` | 87.83 / 67.89 / 66.67 | 87.83 / 67.89 / 66.67 | 14 -> 14 |
-| `components/hub/useHubBackupActions.ts` | 95.24 / 80.52 / 100.00 | 95.24 / 80.52 / 100.00 | 12 -> 12 |
-| `components/breeding/GeneticsBreakdownSection.tsx` | 0.00 / 0.00 / 0.00 | 11.76 / 5.68 / 7.69 | 17 -> 15 |
-| `components/speciesDashboard/SpeciesPulseStrip.tsx` | 15.79 / 62.86 / 15.79 | 21.05 / 62.86 / 21.05 | 16 -> 15 |
-| `components/settings-sync/CalendarSection.tsx` | 61.90 / 75.68 / 54.84 | 71.43 / 75.68 / 67.74 | 16 -> 12 |
-| `components/settings-sync/useSettingsSyncBindings.tsx` | 95.69 / 90.78 / 88.37 | 98.28 / 92.20 / 95.35 | 10 -> 4 |
+| `components/external-importer/useExternalImporterBindings.tsx` | 91.69 / 77.96 / 91.53 | 92.92 / 79.57 / 93.22 | 27 -> 23 |
+| `components/breeding/useBreedingBindings.tsx` | 94.39 / 83.98 / 98.08 | 97.19 / 87.50 / 100.00 | 16 -> 8 |
+| `components/hub/useHubImportActions.ts` | 87.83 / 67.89 / 66.67 | 88.70 / 68.81 / 66.67 | 14 -> 13 |
+| `components/hub/useHubBackupActions.ts` | 95.24 / 80.52 / 100.00 | 95.63 / 81.17 / 100.00 | 12 -> 11 |
+| `components/breeding/GeneticsBreakdownSection.tsx` | 11.76 / 5.68 / 7.69 | 11.76 / 5.68 / 7.69 | 15 -> 15 |
+| `components/speciesDashboard/SpeciesPulseStrip.tsx` | 28.57 / 64.86 / 28.57 | 28.57 / 64.86 / 28.57 | 15 -> 15 |
+| `components/settings-sync/CalendarSection.tsx` | 71.43 / 75.68 / 67.74 | 76.19 / 78.38 / 74.19 | 12 -> 10 |
+| `components/settings-sync/useSettingsSyncBindings.tsx` | 98.28 / 92.20 / 95.35 | 98.28 / 92.20 / 95.35 | 4 -> 4 |
 
 ### Row D4
 
@@ -489,8 +490,14 @@ Per-file pairs (statements / branches / functions, then dark statements):
 | `features/reminders/reminderSchedule.ts` | 91.96 / 83.49 / 100.00 | 92.86 / 85.32 / 100.00 | 9 -> 8 |
 | `app/pedigreeAppWiring.ts` | 78.10 / 68.92 / 76.36 | 78.10 / 68.92 / 76.36 | 30 -> 30 |
 
-The rows closed 371 of the 374 dark statements the repo lost; the other three came from files the new
-suites touch on the way to their targets.
+The rows closed 397 of the 402 dark statements the repo lost across the child and its extension; the other
+five came from files the new suites touch on the way to their targets.
+
+The D2 and D3 extension was measured on its own whole-suite pair: before at `857951cf` (6,333 tests,
+93.49 / 82.08 / 90.45 / 94.99, 3,385 dark) and after on the extended tree (6,351 tests, 93.55 / 82.12 /
+90.55 / 95.04, 3,357 dark). It closed 26 dark statements in the two rows' files, and D2 and D3 now drive
+every file their rows list through the real bindings. The arms still dark in `usePedigreeScreenBindings`
+are the jsdom `TouchList` handlers already recorded in `docs/agent/COVERAGE_DARK_LINES.md`.
 
 | Area | Before (st / branch / fn) | After (st / branch / fn) | Dark |
 | --- | --- | --- | --- |
