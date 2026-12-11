@@ -658,6 +658,14 @@ export default defineConfig(() => {
             // app itself never does, so precaching nine plate-sized PNGs would cost the install
             // budget for a picture the service worker can never serve anything from.
             'splash/**',
+            // The Admin page and the two tools only it opens (the workflow chart and the hidden-module
+            // helper) are the owner's own toolkit, not a screen a first visit needs offline. Together
+            // they are ~141 KiB of the install budget. `src/sw.ts` keeps a first online open in the
+            // `admin-tooling` cache, so the cost is one online visit before they work offline; a
+            // profile that never opened Admin cannot open it for the first time with no network.
+            'assets/AdminScreen-*',
+            'assets/AdminWorkflowsScreen-*',
+            'assets/HideModuleHelperPage-*',
             // The OCR engine (worker + WASM core + English data, ~6.8 MiB) is fetched on first scan
             // and kept by the `ocr-engine` CacheFirst route in `src/sw.ts`; precaching it would make
             // every visitor download a feature most never open.
@@ -672,13 +680,13 @@ export default defineConfig(() => {
           ],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },
-        includeAssets: [
-          'icon.svg',
-          'apple-touch-icon.png',
-          'pedigree-192x192.png',
-          'pedigree-512x512.png',
-          'pedigree-maskable-512x512.png',
-        ],
+        // No `includeAssets`: every icon it used to list is matched by `globPatterns` already, so
+        // listing it again put the same six files in the precache twice — 43 KiB of the install
+        // budget for a second copy of `icon.svg`, the two app icons and the maskable pair.
+        // `includeManifestIcons` does the same for the manifest's four icons (the plugin's default
+        // is `true`), so the glob keeps one copy of each and this keeps the second out.
+        includeManifestIcons: false,
+
         manifest: {
           id: './',
           name: 'Pedigree',
