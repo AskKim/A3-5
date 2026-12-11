@@ -407,7 +407,9 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
     openSection('Backup & Shortcuts');
 
     expect(screen.queryByRole('button', { name: 'Install App Now' })).toBeNull();
-    expect(screen.getByText(/Use your browser address bar install icon/)).toBeTruthy();
+    const hint = screen.getByText(/Use your browser address bar install icon/);
+    expect(hint.textContent).toContain('\u22EE');
+    expect(hint.textContent).not.toContain('&vellip;');
   });
 
   it('hides the install card once the app is installed', () => {
