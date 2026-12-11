@@ -454,7 +454,7 @@ export function HomeSpeciesScreen({
             <button
               type="button"
               onClick={onHideSummaryGrid}
-                              className="self-end sm:self-center inline-flex items-center min-h-[24px] text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap shrink-0"
+                              className="self-end sm:self-center inline-flex items-center justify-center min-h-[32px] min-w-fit px-2.5 py-1 rounded-lg text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap shrink-0"
               >
                 Hide strip
               </button>
@@ -640,7 +640,7 @@ export function HomeSpeciesScreen({
             Your Livestock ({snapshot.speciesProfiles.length})
           </h2>
           <span className="text-xs text-[var(--workspace-muted)]">
-            Use ↑ ↓ / ⤒ arrows (or drag cards) to sort
+            Use ↑ ↓ arrows (or drag a card) to sort
           </span>
         </div>
 

@@ -201,6 +201,28 @@ describe('DeviceCapabilityCard', () => {
     expect(container.innerHTML).not.toBe('');
   });
 
+  it('starts a phone Home visit as one summary row and opens the full advice from Details', () => {
+    const controller = makeController(3);
+
+    render(
+      <DeviceCapabilityCard
+        location="home"
+        controller={controller}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={5}
+      />,
+    );
+
+    const details = screen.getByRole('button', { name: 'Details' });
+    expect(details.getAttribute('aria-expanded')).toBe('false');
+    // The full advice stays mounted for the wider breakpoint that shows it without a tap.
+    expect(screen.getByText('See All 5 Tiers')).toBeTruthy();
+
+    fireEvent.click(details);
+    expect(screen.queryByRole('button', { name: 'Details' })).toBeNull();
+    expect(screen.getByText(controller.assessment.definition.title)).toBeTruthy();
+  });
+
   it('closes the full card from Settings on a tier that may be dismissed', () => {
     const controller = makeController(3);
 
