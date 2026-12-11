@@ -177,6 +177,12 @@ statements outside the boot-locked files as ordinary backlog; these are the ones
 | --- | --- | --- |
 | `src/engine/bridge/platformBridge.ts` | 88, `getHostGlobal`'s `typeof globalThis === 'undefined'` return | The check runs inside a loaded module, where `globalThis` always exists. |
 | `src/components/PairingComparisonMatrix.tsx` | 215, 218, `selectSameBreedCandidates`'s `!anchorAnimal` and blank-breed returns | The button that calls it renders only when the anchor exists and has a breed. |
+| `src/components/DevelopmentScreen.tsx` | 440, 470, 489, 499, 521, 533, 545, the destructive-action guard returns | Each one fires only while its button is disabled, and the UI keeps it disabled until the phrase is typed and the confirmation armed. |
+| `src/components/SpeciesDashboardScreen.tsx` | 518, the empty-pen print guard | Every print control renders only when the pen has occupants, so the handler cannot see an empty list. |
+| `src/components/SpeciesDashboardScreen.tsx` | 676, the blank-label cage save guard | The Save button is disabled while the label is blank. |
+| `src/components/SpeciesDashboardScreen.tsx` | 705, 707, the quick-assign empty-id guards | The select supplies only real animal ids, so neither guard can fire from the form. |
+| `src/components/SpeciesDashboardScreen.tsx` | 735, the "Assign Anyway" guard | The button renders only while a capacity confirmation is pending. |
+| `src/components/SpeciesHubBlocks.tsx` | 888, `return null` for an unknown block id | `orderedBlockIds` yields only ids an editor knows, so no other id reaches the block switch. |
 | `src/storage/localSyncFolderHandles.ts` | the 50 MB delta and 100,000-operation ceilings | Reached only with a fixture of that size, which costs more memory than a unit suite should hold; the under-ceiling path is covered. |
 
 ### Why these are kept rather than deleted
