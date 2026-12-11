@@ -40,7 +40,8 @@ export type HerdSortOption =
   | 'withdrawal_soonest'
   | 'name'
   | 'tattoo'
-  | 'newest_dob';
+  | 'newest_dob'
+  | 'breed';
 
 export interface HerdFilterState {
   query: string;
@@ -118,10 +119,13 @@ const INITIAL: HerdFilterState = {
   confirmBatchDelete: false,
 };
 
-export function useHerdFilterState(defaultFilterKey: HerdFilterTab) {
+export function useHerdFilterState(
+  defaultFilterKey: HerdFilterTab,
+  defaultSortBy: HerdSortOption = 'default'
+) {
   const [state, dispatch] = useReducer(
     herdFilterReducer,
-    { ...INITIAL, filterKey: defaultFilterKey },
+    { ...INITIAL, filterKey: defaultFilterKey, sortBy: defaultSortBy },
     (init) => init
   );
   const setters = useMemo<HerdFilterSetters>(

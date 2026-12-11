@@ -42,6 +42,7 @@ import {
   normalizeAnimalStatus,
   normalizeBreedScheduleOverrides,
   normalizeCrossbreedSettings,
+  normalizeSpeciesHerdView,
   normalizeCalendarSyncSettings,
   normalizeClientKind,
   normalizeCurrencyCode,
@@ -290,6 +291,7 @@ export function mapSettingsRow(
       typeof extraSettings.speciesHubBlockOrder === 'object'
         ? (extraSettings.speciesHubBlockOrder as WorkspaceSettings['speciesHubBlockOrder'])
         : {},
+    speciesHerdView: normalizeSpeciesHerdView(extraSettings.speciesHerdView),
     includePhotoOnPedigree: Boolean(extraSettings.includePhotoOnPedigree),
     breederLogoDataUrl:
       typeof extraSettings.breederLogoDataUrl === 'string'

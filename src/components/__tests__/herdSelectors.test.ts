@@ -13,6 +13,7 @@ import {
   buildVisibleCoiByAnimalId,
   countHerdFilterTabCounts,
   filterAndSortHerdAnimals,
+  listHerdBreeds,
   sliceVisibleHerdAnimals,
 } from '../herd/herdSelectors';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
@@ -248,6 +249,30 @@ describe('filterAndSortHerdAnimals', () => {
     expect(ids(result)).toEqual(['twin-b', 'twin-a']);
   });
 
+  it('sorts by breed A–Z and puts an empty breed last', () => {
+    const herd = [
+      makeAnimal('b-rex', { name: 'Rex Doe', breed: 'Rex' }),
+      makeAnimal('b-nz', { name: 'Zed', breed: 'new zealand' }),
+      makeAnimal('b-empty', { name: 'Unnamed Breed', breed: '' }),
+    ];
+    expect(
+      ids(filterAndSortHerdAnimals(filterInputs({ animals: herd, sortBy: 'breed' })))
+    ).toEqual(['b-nz', 'b-rex', 'b-empty']);
+  });
+
+  it('scopes the list to one breed, ignoring case and outer spaces', () => {
+    const herd = [
+      makeAnimal('b-nz', { name: 'Zed', breed: 'New Zealand' }),
+      makeAnimal('b-rex', { name: 'Rex Doe', breed: 'Rex' }),
+    ];
+    expect(
+      ids(filterAndSortHerdAnimals(filterInputs({ animals: herd, breedFilter: ' rex ' })))
+    ).toEqual(['b-rex']);
+    expect(
+      ids(filterAndSortHerdAnimals(filterInputs({ animals: herd, breedFilter: '' })))
+    ).toEqual(['b-nz', 'b-rex']);
+  });
+
   it('drops animals that fail an active carrier filter', () => {
     const full = buildFullCarrierAnalysisById(roster, herdById, true);
     const filtered = filterAndSortHerdAnimals(
@@ -259,6 +284,27 @@ describe('filterAndSortHerdAnimals', () => {
       })
     );
     expect(filtered).toEqual([]);
+  });
+});
+
+describe('listHerdBreeds', () => {
+  it('lists each breed once, A–Z, with its count and the herd spelling', () => {
+    const herd = [
+      makeAnimal('b-1', { breed: 'Rex' }),
+      makeAnimal('b-2', { breed: 'new zealand' }),
+      makeAnimal('b-3', { breed: 'New Zealand' }),
+      makeAnimal('b-4', { breed: '' }),
+    ];
+    // The first spelling the herd uses is the label, so a keeper's own casing survives.
+    expect(listHerdBreeds(herd)).toEqual([
+      { breed: 'new zealand', count: 2 },
+      { breed: 'Rex', count: 1 },
+    ]);
+  });
+
+  it('returns nothing for an empty herd or a herd with no breed text', () => {
+    expect(listHerdBreeds([])).toEqual([]);
+    expect(listHerdBreeds([makeAnimal('b-1', { breed: '  ' })])).toEqual([]);
   });
 });
 

@@ -52,6 +52,7 @@ import {
   buildVisibleCoiByAnimalId,
   countHerdFilterTabCounts,
   filterAndSortHerdAnimals,
+  listHerdBreeds,
   sliceVisibleHerdAnimals,
 } from './herd/herdSelectors';
 import { isAppRouteEnabled } from '../app/ModuleHider';
@@ -116,7 +117,9 @@ import {
   isAnimalAvailableForSale,
   normalizeOwnershipType,
   parseWeightInputToGrams,
+  resolveSpeciesHerdView,
   resolveSpeciesWeightUnit,
+  SpeciesHerdViewMode,
   SpeciesProfile,
   todayDateIso,
   UltrasoundResult,
@@ -235,6 +238,11 @@ export function HerdScreen({
     woolHarvests = [],
   } = activeData;
 
+  // The species' herd view setting: every breed in one list, or a breed picker that opens already
+  // sorted by breed. The Bench and the other screens keep their own behaviour until this is proven.
+  const herdViewMode = resolveSpeciesHerdView(settings, speciesProfile.name);
+  const [breedFilter, setBreedFilter] = useState('');
+
   const effectiveWeightUnit = resolveSpeciesWeightUnit(speciesProfile, settings);
   const weightMeta = getWeightInputMeta(effectiveWeightUnit);
   const idLabels = getSpeciesIdentifierLabels(speciesProfile.name);
@@ -267,7 +275,7 @@ export function HerdScreen({
     setCheckedIds,
     confirmBatchDelete,
     setConfirmBatchDelete,
-  } = useHerdFilterState('all');
+  } = useHerdFilterState('all', herdViewMode === 'by-breed' ? 'breed' : 'default');
   const [migrationModalState, setMigrationModalState] = useState<{
     mode: 'single' | 'multi-select';
     animalIds: string[];
@@ -282,6 +290,7 @@ export function HerdScreen({
     setBatchPhotoHydrating(false);
     setCarrierFilterMode('all');
     setCarrierTraitQuery('');
+    setBreedFilter('');
   });
 
   useEffect(() => {
@@ -684,6 +693,7 @@ export function HerdScreen({
         statusFilter,
         filterKey,
         sortBy,
+        breedFilter,
         hasCarrierFilter,
         carrierFilterMode,
         carrierTraitQuery,
@@ -697,6 +707,7 @@ export function HerdScreen({
       statusFilter,
       filterKey,
       sortBy,
+      breedFilter,
       hasCarrierFilter,
       carrierFilterMode,
       carrierTraitQuery,
@@ -705,6 +716,8 @@ export function HerdScreen({
       withdrawalByAnimalId,
     ]
   );
+
+  const herdBreeds = useMemo(() => listHerdBreeds(animals), [animals]);
 
   // Only show dedicated Animal Page when user explicitly opened an animal (`selectedAnimalId`)
   const activeAnimal = useMemo(() => {
@@ -802,7 +815,7 @@ export function HerdScreen({
     estimateSize: 80,
     overscan: isConstrainedDevice ? 3 : 8,
     initialFallbackCount: isConstrainedDevice ? 20 : HERD_PAGE_SIZE,
-    resetKey: `${speciesProfile.name}::${statusFilter}::${filterKey}::${sortBy}::${query}::${carrierFilterMode}::${carrierTraitQuery}`,
+    resetKey: `${speciesProfile.name}::${statusFilter}::${filterKey}::${sortBy}::${query}::${carrierFilterMode}::${carrierTraitQuery}::${breedFilter}`,
   });
 
   const visibleAnimals = useMemo(
@@ -1222,6 +1235,35 @@ export function HerdScreen({
                 <option value="name">Sort: Name (A–Z)</option>
                 <option value="tattoo">Sort: {idLabels.shortLabel}</option>
                 <option value="newest_dob">Sort: Newest DOB</option>
+                <option value="breed">Sort: Breed (A–Z)</option>
+              </select>
+
+              <label htmlFor="herd-breed-view-select" className="sr-only">
+                Herd breed view
+              </label>
+              <select
+                id="herd-breed-view-select"
+                aria-label="Herd breed view"
+                value={herdViewMode}
+                onChange={(e) => {
+                  const mode = e.target.value as SpeciesHerdViewMode;
+                  setBreedFilter('');
+                  setSortBy(mode === 'by-breed' ? 'breed' : 'default');
+                  onUpdateSettings(
+                    {
+                      speciesHerdView: {
+                        ...(settings.speciesHerdView ?? {}),
+                        [speciesProfile.name]: mode,
+                      },
+                    },
+                    { silent: true }
+                  );
+                }}
+                title={`Saved for ${speciesProfile.name}: another species keeps its own choice`}
+                className="min-h-[42px] max-w-full px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium"
+              >
+                <option value="together">Herd view: All breeds together</option>
+                <option value="by-breed">Herd view: One breed at a time</option>
               </select>
 
               {forSaleCount > 0 && isAppRouteEnabled('pedigree-cards') && (
@@ -1297,6 +1339,52 @@ export function HerdScreen({
             setMigrationModalState,
             }}
           />
+
+          {herdViewMode === 'by-breed' && herdBreeds.length > 1 && (
+            <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl px-3 py-2.5 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold">Breed</span>
+                <span className="text-[11px] text-[var(--workspace-muted)]">
+                  Not a herd boundary: every animal stays in this {speciesProfile.name} herd.
+                </span>
+              </div>
+              <div
+                role="group"
+                aria-label="Breed filter"
+                className="flex flex-wrap items-center gap-1.5"
+              >
+                <button
+                  type="button"
+                  aria-pressed={breedFilter === ''}
+                  onClick={() => setBreedFilter('')}
+                  className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+                    breedFilter === ''
+                      ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                      : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                  }`}
+                >
+                  All breeds ({animals.length})
+                </button>
+                {herdBreeds.map((group) => (
+                  <button
+                    key={group.breed}
+                    type="button"
+                    aria-pressed={breedFilter === group.breed}
+                    onClick={() =>
+                      setBreedFilter(breedFilter === group.breed ? '' : group.breed)
+                    }
+                    className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+                      breedFilter === group.breed
+                        ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                        : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                    }`}
+                  >
+                    {group.breed} ({group.count})
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Herd List Card */}
           <HerdListCard

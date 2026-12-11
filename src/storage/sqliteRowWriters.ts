@@ -112,6 +112,7 @@ export function upsertSettingsRow(db: Database, s: WorkspaceSettings): void {
     dismissedTaskGroupKeys: s.dismissedTaskGroupKeys ?? {},
     dismissedMemoAlertSignatures: s.dismissedMemoAlertSignatures ?? {},
     speciesHubBlockOrder: s.speciesHubBlockOrder ?? {},
+    speciesHerdView: s.speciesHerdView ?? {},
     includePhotoOnPedigree: s.includePhotoOnPedigree ?? false,
     breederLogoDataUrl: s.breederLogoDataUrl
       ? sanitizeSafeRasterImageDataUrl(s.breederLogoDataUrl) || undefined
