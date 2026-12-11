@@ -22,6 +22,8 @@ import {
   buildPlatformImportPreviewFromOcrDrafts,
   parsePedigreeOcrResult,
 } from '../importers/pedigreeOcrLayoutAndPreview';
+import { UniversalPedigreeImporter } from '../importers/csvPedigreeImporter';
+import { makeAnimal, makeEmptySnapshot } from './testFixtures';
 import { buildFullPredefinedSampleSnapshot } from '../sampleData';
 
 const scan = (rawText: string, extra: Record<string, unknown> = {}) =>
@@ -150,6 +152,62 @@ describe('parsePedigreeOcrResult 2D word-box chart', () => {
     // The boxes carry no column spread, so the tree reader declines and the line text decides.
     expect(oneColumn.layoutMode).toBe('line_heuristic');
     expect(oneColumn.slots.find((slot) => slot.slotKey === 'subject')?.name).toBe('Bella');
+  });
+});
+
+describe('universal table importer guards', () => {
+  const csv = (text: string) => ({ fileName: 'herd.csv', bytes: new TextEncoder().encode(text) });
+  const importCsv = (
+    text: string,
+    snapshot: ReturnType<typeof makeEmptySnapshot> = makeEmptySnapshot()
+  ) => UniversalPedigreeImporter.parse([csv(text)], snapshot, { fallbackSpeciesName: 'Rabbit' });
+  const workspaceWithBella = () => ({
+    ...makeEmptySnapshot(),
+    animals: [makeAnimal('a1', { name: 'Bella', tattoo: 'B12', breed: 'New Zealand' })],
+  });
+
+  it('keeps every row of a table with no name column, under its tag', () => {
+    const preview = importCsv('Tattoo,Weight\nB12,2.4\nC7,1.9\n');
+
+    // The table is recognised and only the columns it has are claimed, so no row is dropped.
+    expect(preview.diagnostics).toHaveLength(1);
+    expect(preview.diagnostics[0].matchedColumns).toEqual(['Tattoo', 'Weight']);
+    expect(preview.animals.map((animal) => animal.name)).toEqual(['B12', 'C7']);
+    // The gap this test records: no warning is raised, so a keeper sees tag-shaped names with no
+    // explanation. A warning is one KiB of bundle and main sits exactly on the precache ceiling, so
+    // the fix waits in this row's next_action rather than spending the last KiB here.
+    expect(preview.warnings).toEqual([]);
+  });
+
+  it('takes the name from the table when it has a name column', () => {
+    const preview = importCsv('Name,Tattoo,Breed\nBella,B12,New Zealand\n');
+
+    expect(preview.animals[0].name).toBe('Bella');
+    expect(preview.warnings).toEqual([]);
+  });
+
+  it('collapses two identical rows into one animal instead of importing a duplicate', () => {
+    const preview = importCsv('Name,Tattoo,Breed\nBella,B12,New Zealand\nBella,B12,New Zealand\n');
+
+    expect(preview.animals).toHaveLength(1);
+    expect(preview.animals[0].name).toBe('Bella');
+  });
+
+  it('matches a row to the workspace animal with that tag instead of adding a copy', () => {
+    const preview = importCsv('Name,Tattoo,Breed\nBella,B12,New Zealand\n', workspaceWithBella());
+
+    expect(preview.animals).toHaveLength(1);
+    expect(preview.animals[0].id).toBe('a1');
+    expect(preview.matchedExistingAnimalsCount).toBe(1);
+    expect(preview.conflicts).toEqual([]);
+  });
+
+  it('flags a contradicting field on the matched animal instead of merging it silently', () => {
+    const preview = importCsv('Name,Tattoo,Breed\nBella,B12,Holland Lop\n', workspaceWithBella());
+
+    expect(preview.conflicts).toHaveLength(1);
+    expect(preview.conflicts[0].animalId).toBe('a1');
+    expect(preview.conflicts[0].contradictions.map((item) => item.field)).toEqual(['breed']);
   });
 });
 
