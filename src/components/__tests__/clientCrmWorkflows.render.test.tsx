@@ -29,6 +29,12 @@ vi.mock('../../utils/webFileActions', async (importOriginal) => {
   return { ...actual, downloadTextFile: mocks.downloadTextFile };
 });
 
+// Pin the calendar date the screen defaults to. The suite compares persisted dates against TODAY, so a
+// run that crosses midnight between the module load and a render would otherwise compare two days.
+// Only `Date` is faked: timers stay real, so the dialog waits and `findBy` queries behave as usual.
+vi.useFakeTimers({ toFake: ['Date'] });
+vi.setSystemTime(new Date('2026-12-10T12:00:00.000Z'));
+
 const TODAY = todayDateIso();
 
 function crmSnapshot(): WorkspaceSnapshot {
