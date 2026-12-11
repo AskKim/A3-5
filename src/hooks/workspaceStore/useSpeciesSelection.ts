@@ -51,6 +51,7 @@ import {
   countSpeciesNonTestingRecords,
   countSpeciesTestingRecords,
   resolveSpeciesProfile,
+  selectDefaultPedigreeSubjectId,
 } from '../../domain/models';
 import {
   buildSpeciesHerdMap,
@@ -286,6 +287,7 @@ export function buildSpeciesCoiMap(
   if (route === 'pedigree') {
     const targetSubject =
       (pedigreeAnimalId && baseSpeciesData.herdById.get(pedigreeAnimalId)) ||
+      baseSpeciesData.herdById.get(selectDefaultPedigreeSubjectId(baseSpeciesData.animals) ?? '') ||
       baseSpeciesData.animals[0] ||
       null;
     if (targetSubject) {
