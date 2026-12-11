@@ -1,4 +1,5 @@
 # Coverage campaign, second repo-wide child. The first repo-wide sweep closed its eight rows and left
+claimed_by: c38f980
 # the long tail plus one importer-hook arm as backlog. A fresh whole-suite measurement at `9addfa53`
 # (568 files, 6,432 tests, 6,429 passed, 3 skipped) shows 390 files still hold 3,261 dark statements.
 # This child takes the last honest importer arm and the largest remaining dark cluster in each of four
