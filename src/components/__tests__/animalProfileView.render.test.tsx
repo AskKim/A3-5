@@ -337,10 +337,26 @@ describe('AnimalProfileView — header, status and routing actions', () => {
 
     expect(screen.getByRole('heading', { name: 'Willow' })).toBeTruthy();
     expect(screen.getByText(/W-1 · Rabbit · Active/)).toBeTruthy();
-    expect(screen.getByText(/Flagged for Cull/)).toBeTruthy();
+    expect(screen.getByText(/Soft cull \(to sell\)/)).toBeTruthy();
     expect(screen.getByText(/Listed For Sale/)).toBeTruthy();
     expect(screen.getByText(/Proven doe/)).toBeTruthy();
-    expect(screen.getByText(/Cull Flag.*Injury/)).toBeTruthy();
+    expect(screen.getByText(/Soft cull — to be sold.*Injury/)).toBeTruthy();
+    // A soft cull has no finish action: the honest exit is the Sold status.
+    expect(screen.queryByRole('button', { name: /Finish hard cull/ })).toBeNull();
+  });
+
+  it('finishes a hard cull in two presses and archives the animal', () => {
+    const props = renderView({
+      activeAnimal: { ...willow, culled: true, cullKind: 'Hard' } as Animal,
+    });
+
+    expect(screen.getByText(/Hard cull \(terminal\)/)).toBeTruthy();
+    expect(screen.getByText(/Hard cull — terminal/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Finish hard cull/ }));
+    expect(props.store.archiveAnimals).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: /Confirm — archive Willow\?/ }));
+    expect(props.store.archiveAnimals).toHaveBeenCalledWith([willow.id], true);
   });
 
   it('lists a crossbred animal under the species crossbreed name', () => {

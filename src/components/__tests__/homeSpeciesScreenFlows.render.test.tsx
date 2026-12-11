@@ -399,7 +399,7 @@ describe('HomeSpeciesScreen — card alerts', () => {
   it('announces babies due soon and opens breeding', () => {
     const { handlers } = renderHome();
     const card = cardFor('Rabbit');
-    expect(within(card).getByText(/1 Kits? Due Soon/)).toBeTruthy();
+    expect(within(card).getByText(/1 Doe Due Soon/)).toBeTruthy();
     fireEvent.click(within(card).getByRole('button', { name: 'View Breeding' }));
     expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'breeding');
   });

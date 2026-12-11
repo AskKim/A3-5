@@ -10,7 +10,7 @@
  * handler, lock and piece of state; this module renders the same element tree in the same order, and
  * keeps the same guards, thresholds and formatting.
  */
-import React, { Suspense } from 'react';
+import React, { Suspense, useState } from 'react';
 import type { ComponentProps, ComponentType, Dispatch, FormEvent, LazyExoticComponent, SetStateAction } from 'react';
 import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowLeft, ArrowRightLeft, Award, CheckCircle2, Edit3, FileText, GitFork, Printer, RotateCcw, ShieldAlert, Tag } from 'lucide-react';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
@@ -34,8 +34,10 @@ import {
   formatReadableDate,
   formatSexForSpecies,
   formatWeight,
+  getCullKind,
   isAnimalArchived,
   isAnimalAvailableForSale,
+  isAnimalCullPending,
   normalizeOwnershipType,
 } from '../../domain/models';
 import { formatGenotypeArray } from '../../domain/geneticsEngine';
@@ -236,6 +238,9 @@ export function AnimalProfileView({
   weightMeta,
   weightPoints,
 }: AnimalProfileViewProps) {
+  // Two-press arm for the terminal cull: the first press asks, the second archives for good.
+  const [confirmFinishHardCull, setConfirmFinishHardCull] = useState(false);
+  const cullKind = getCullKind(activeAnimal);
   return (
     <>
 <div className="space-y-4">
@@ -546,7 +551,7 @@ export function AnimalProfileView({
           {normalizeOwnershipType(activeAnimal.ownershipType) !== 'Owned'
             ? ` · ${normalizeOwnershipType(activeAnimal.ownershipType)}`
             : ''}
-          {activeAnimal.culled ? ' · Flagged for Cull' : ''}
+          {cullKind ? ` · ${cullKind === 'Hard' ? 'Hard cull (terminal)' : 'Soft cull (to sell)'}` : ''}
           {isAnimalArchived(activeAnimal) ? ' · Archived (Pedigree Retained)' : ''}
           {activeAnimal.cageLocation ? ` · ${activeAnimal.cageLocation}` : ''}
         </div>
@@ -579,8 +584,10 @@ export function AnimalProfileView({
           activeAnimal.status === 'Deceased') && (
           <p className="text-xs text-[var(--workspace-muted)] font-mono tabular-nums pt-0.5">
             {[
-              activeAnimal.culled
-                ? `Cull Flag${activeAnimal.cullDateIso ? ` (${formatReadableDate(activeAnimal.cullDateIso)})` : ''}${activeAnimal.cullReason ? `: ${activeAnimal.cullReason}` : ''}`
+              cullKind
+                ? `${cullKind === 'Hard' ? 'Hard cull — terminal' : 'Soft cull — to be sold'}${
+                    activeAnimal.cullDateIso ? ` (${formatReadableDate(activeAnimal.cullDateIso)})` : ''
+                  }${activeAnimal.cullReason ? `: ${activeAnimal.cullReason}` : ''}`
                 : '',
               activeAnimal.status === 'Sold' &&
               (activeAnimal.soldDateIso ||
@@ -673,6 +680,24 @@ export function AnimalProfileView({
             >
               <Tag className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
               Showcase
+            </button>
+          )}
+          {cullKind === 'Hard' && isAnimalCullPending(activeAnimal) && (
+            <button
+              type="button"
+              onClick={() => {
+                if (!confirmFinishHardCull) {
+                  setConfirmFinishHardCull(true);
+                  return;
+                }
+                setConfirmFinishHardCull(false);
+                void store.archiveAnimals([activeAnimal.id], true);
+              }}
+              title="Terminal cull: archives this animal and keeps its cull record for the pedigree tree"
+              className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)]/60 text-xs font-semibold text-[var(--workspace-terracotta)] hover:brightness-105 inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Archive className="w-3.5 h-3.5" aria-hidden="true" />
+              {confirmFinishHardCull ? `Confirm — archive ${activeAnimal.name}?` : 'Finish hard cull'}
             </button>
           )}
           <button

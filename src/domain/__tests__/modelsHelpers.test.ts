@@ -32,6 +32,7 @@ import {
   getWeightInputMeta,
   isAnimalActive,
   isAnimalArchived,
+  isAnimalAvailableForBreeding,
   isAnimalAvailableForSale,
   isSameSpecies,
   millisToDateIso,
@@ -160,6 +161,19 @@ describe('models helpers — status and weight', () => {
     expect(isAnimalAvailableForSale({ forSale: true })).toBe(true);
     expect(isAnimalAvailableForSale({ forSale: true, ownershipType: 'Reference' })).toBe(false);
     expect(isAnimalAvailableForSale({ forSale: false })).toBe(false);
+  });
+
+  it('keeps a cull-flagged animal in breeding and takes only a retired one out', () => {
+    expect(isAnimalAvailableForBreeding({ status: 'Active' })).toBe(true);
+    expect(isAnimalAvailableForBreeding({ status: 'Active', culled: true, cullKind: 'Soft' })).toBe(
+      true
+    );
+    expect(isAnimalAvailableForBreeding({ status: 'Active', culled: true, cullKind: 'Hard' })).toBe(
+      true
+    );
+    expect(isAnimalAvailableForBreeding({ status: 'Retired', archived: true })).toBe(false);
+    expect(isAnimalAvailableForBreeding({ status: 'Archived', archived: true })).toBe(false);
+    expect(isAnimalAvailableForBreeding(null)).toBe(false);
   });
 
   it('normalizes the status words an import may carry', () => {

@@ -173,6 +173,7 @@ const ALLOWED_SYNC_FIELDS_BY_ENTITY: Record<SyncEntityType, ReadonlySet<string>>
     'ownerName',
     'ownershipType',
     'culled',
+    'cullKind',
     'cullDateIso',
     'cullReason',
     'deceasedDateIso',

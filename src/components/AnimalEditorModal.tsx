@@ -78,6 +78,7 @@ import {
   isAnimalArchived,
   isSameSpecies,
   normalizeCurrencyCode,
+  normalizeCullKind,
   normalizeOwnershipType,
   normalizeEarNumberUniqueness,
   normalizeRufusLevel,
@@ -199,7 +200,7 @@ export function AnimalEditorModal({
     grandChampionNumber, setGrandChampionNumber, legsCount, setLegsCount,
     cageLocation, setCageLocation, breederName, setBreederName,
     ownerName, setOwnerName, ownershipType, setOwnershipType,
-    culled, setCulled, cullDateIso, setCullDateIso,
+    culled, setCulled, cullKind, setCullKind, cullDateIso, setCullDateIso,
     cullReason, setCullReason, deceasedDateIso, setDeceasedDateIso,
     deathCause, setDeathCause, soldDateIso, setSoldDateIso,
     salePriceInput, setSalePriceInput, purchaseCostInput, setPurchaseCostInput,
@@ -277,6 +278,7 @@ export function AnimalEditorModal({
     setOwnerName(remote.ownerName ?? defaultOwnerName);
     setOwnershipType(normalizeOwnershipType(remote.ownershipType, 'Owned'));
     setCulled(Boolean(remote.culled));
+    setCullKind(normalizeCullKind(remote.cullKind));
     setCullDateIso(remote.cullDateIso || '');
     setCullReason(remote.cullReason || '');
     setDeceasedDateIso(remote.deceasedDateIso || '');
@@ -757,6 +759,7 @@ export function AnimalEditorModal({
             ownerName: ownerName.trim(),
             ownershipType,
             culled,
+            cullKind: culled ? cullKind : undefined,
             cullDateIso: culled ? cullDateIso : '',
             cullReason: culled ? cullReason.trim() : '',
             deceasedDateIso: status === 'Deceased' ? deceasedDateIso : initialAnimal?.deceasedDateIso || '',
@@ -1026,6 +1029,8 @@ export function AnimalEditorModal({
               baseId={baseId}
               culled={culled}
               setCulled={setCulled}
+              cullKind={cullKind}
+              setCullKind={setCullKind}
               setPendingWithdrawalWarning={setPendingWithdrawalWarning}
               cullDateIso={cullDateIso}
               setCullDateIso={setCullDateIso}

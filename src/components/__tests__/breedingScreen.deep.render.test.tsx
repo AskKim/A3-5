@@ -232,6 +232,39 @@ describe('BreedingScreen pairing logger', () => {
     );
   });
 
+  it('offers a cull-flagged parent and refuses only a retired one', () => {
+    const softBuck = makeAnimal('buck-soft', {
+      name: 'Cinder',
+      tattoo: 'CN6',
+      sex: 'Male',
+      culled: true,
+      cullKind: 'Soft',
+    });
+    const hardBuck = makeAnimal('buck-hard', {
+      name: 'Ash',
+      tattoo: 'AS8',
+      sex: 'Male',
+      culled: true,
+      cullKind: 'Hard',
+    });
+    const retiredBuck = makeAnimal('buck-ret', {
+      name: 'Sorrel',
+      tattoo: 'SR1',
+      sex: 'Male',
+      status: 'Retired',
+      archived: true,
+    });
+    renderScreen({
+      activeData: makeActiveData({ animals: [sire, dam, softBuck, hardBuck, retiredBuck] }),
+    });
+
+    const sireSelect = screen.getByLabelText(`Sire (${profile.maleLabel})`) as HTMLSelectElement;
+    const ids = Array.from(sireSelect.options).map((o) => o.value);
+    expect(ids).toContain(softBuck.id);
+    expect(ids).toContain(hardBuck.id);
+    expect(ids).not.toContain(retiredBuck.id);
+  });
+
   it('quick-types an unlisted sire and disables logging until the name is present', async () => {
     const onLogBreeding = vi.fn(async (_params: LogParams): Promise<boolean> => true);
     renderScreen({ onLogBreeding });

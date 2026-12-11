@@ -19,10 +19,12 @@ import {
   AnimalStatus,
   BiologicalSex,
   ClearedCarrierRecord,
+  CullKind,
   doesAnimalNeedAttention,
   formatWeightInputValue,
   isAnimalArchived,
   isSameSpecies,
+  normalizeCullKind,
   normalizeOwnershipType,
   normalizeRufusLevel,
   OwnershipType,
@@ -59,6 +61,7 @@ export interface AnimalEditorFormState {
   ownerName: string;
   ownershipType: OwnershipType;
   culled: boolean;
+  cullKind: CullKind;
   cullDateIso: string;
   cullReason: string;
   deceasedDateIso: string;
@@ -139,6 +142,7 @@ export function buildAnimalEditorFormState(init: AnimalEditorFormInit): AnimalEd
     ownerName: initialAnimal?.ownerName ?? defaultOwnerName,
     ownershipType: normalizeOwnershipType(initialAnimal?.ownershipType, 'Owned'),
     culled: Boolean(initialAnimal?.culled),
+    cullKind: normalizeCullKind(initialAnimal?.cullKind),
     cullDateIso: initialAnimal?.cullDateIso || '',
     cullReason: initialAnimal?.cullReason || '',
     deceasedDateIso: initialAnimal?.deceasedDateIso || '',
@@ -186,6 +190,7 @@ export type AnimalEditorFormSetters = {
   setOwnerName: Setter<AnimalEditorFormState['ownerName']>;
   setOwnershipType: Setter<AnimalEditorFormState['ownershipType']>;
   setCulled: Setter<AnimalEditorFormState['culled']>;
+  setCullKind: Setter<AnimalEditorFormState['cullKind']>;
   setCullDateIso: Setter<AnimalEditorFormState['cullDateIso']>;
   setCullReason: Setter<AnimalEditorFormState['cullReason']>;
   setDeceasedDateIso: Setter<AnimalEditorFormState['deceasedDateIso']>;
@@ -272,6 +277,8 @@ function animalEditorFormReducer(
       return { ...state, ownershipType: resolve(state.ownershipType, action.value) };
     case 'culled':
       return { ...state, culled: resolve(state.culled, action.value) };
+    case 'cullKind':
+      return { ...state, cullKind: resolve(state.cullKind, action.value) };
     case 'cullDateIso':
       return { ...state, cullDateIso: resolve(state.cullDateIso, action.value) };
     case 'cullReason':
@@ -338,6 +345,7 @@ export function useAnimalEditorForm(init: AnimalEditorFormInit): AnimalEditorFor
     setOwnerName: (value) => dispatch({ type: 'ownerName', value }),
     setOwnershipType: (value) => dispatch({ type: 'ownershipType', value }),
     setCulled: (value) => dispatch({ type: 'culled', value }),
+    setCullKind: (value) => dispatch({ type: 'cullKind', value }),
     setCullDateIso: (value) => dispatch({ type: 'cullDateIso', value }),
     setCullReason: (value) => dispatch({ type: 'cullReason', value }),
     setDeceasedDateIso: (value) => dispatch({ type: 'deceasedDateIso', value }),

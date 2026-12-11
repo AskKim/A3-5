@@ -43,6 +43,7 @@ import {
   getSpeciesIdentifierLabels,
   getWeightInputMeta,
   isAnimalArchived,
+  isAnimalAvailableForBreeding,
   LitterWeightMilestone,
   normalizeCurrencyCode,
   normalizeLitterWeightMilestones,
@@ -163,23 +164,23 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     [animals]
   );
 
+  // Only a retired animal is out of breeding, and only an archived one is out of the herd. A cull
+  // flag alone keeps the animal in the pool until the cull is done: breeders keep using an animal
+  // they have flagged for sale, and sometimes one flagged for a terminal cull. A per-user setting
+  // for whether cull-flagged animals are offered may come later; today they always are.
+  const isParentCandidate = useCallback(
+    (a: (typeof animals)[number]) =>
+      a.status !== 'Retired' && (!isAnimalArchived(a) || includeArchivedParents),
+    [includeArchivedParents]
+  );
+
   const males = useMemo(
-    () =>
-      animals.filter(
-        (a) =>
-          a.sex === 'Male' &&
-          (!isAnimalArchived(a) || includeArchivedParents)
-      ),
-    [animals, includeArchivedParents]
+    () => animals.filter((a) => a.sex === 'Male' && isParentCandidate(a)),
+    [animals, isParentCandidate]
   );
   const females = useMemo(
-    () =>
-      animals.filter(
-        (a) =>
-          a.sex === 'Female' &&
-          (!isAnimalArchived(a) || includeArchivedParents)
-      ),
-    [animals, includeArchivedParents]
+    () => animals.filter((a) => a.sex === 'Female' && isParentCandidate(a)),
+    [animals, isParentCandidate]
   );
 
   const [sireId, setSireId] = useState<string>(males[0]?.id || '');
