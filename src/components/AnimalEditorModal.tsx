@@ -15,6 +15,7 @@
 import { AlertCircle, AlertTriangle, Loader2, ShieldAlert, X } from 'lucide-react';
 import React, { useId, useMemo, useRef, useState } from 'react';
 import { useAnimalEditorForm } from './animalEditor/useAnimalEditorForm';
+import { EarNumberCollisionDialog } from './animalEditor/EarNumberCollisionDialog';
 import { AnimalEditorArchivePrompt } from './animalEditor/AnimalEditorArchivePrompt';
 import { AnimalEditorPhotoSection } from './animalEditor/AnimalEditorPhotoSection';
 import { AnimalEditorGeneticsSection } from './animalEditor/AnimalEditorGeneticsSection';
@@ -25,9 +26,8 @@ import {
   AnimalSaveDraft,
   ConcurrentEditConflictError,
   findAllSpeciesDuplicateTattooPeers,
+  findEarNumberCollisions,
   findOffspringRequiringParentSex,
-  findSameSexDuplicateTattooCollisions,
-  isOverrideConfirmationValid,
 } from '../domain/animalConflicts';
 import {
   CageAssignmentCapacityWarning,
@@ -74,6 +74,7 @@ import {
   isSameSpecies,
   normalizeCurrencyCode,
   normalizeOwnershipType,
+  normalizeEarNumberUniqueness,
   normalizeRufusLevel,
   parseWeightInputToGrams,
   SpeciesProfile,
@@ -97,7 +98,6 @@ import { DialogShell } from './DialogShell';
 import {
   AnimalEditorRemoteUpdateBanner,
   AnimalEditorIdentityFields,
-  AnimalEditorDuplicateOverride,
   AnimalEditorDuplicateNote,
   AnimalEditorSexAndStatusFields,
   AnimalEditorOwnershipFields,
@@ -130,6 +130,8 @@ interface AnimalEditorModalProps {
   onOffloadRetiredAnimal?: (animalId: string) => Promise<void> | void;
   onSetAutoOffloadRetired?: (enabled: boolean) => void;
   onDelete?: (animal: Animal) => Promise<void> | void;
+  /** Opens this species' settings, where the uniqueness level is changed. */
+  onOpenSpeciesSettings?: () => void;
   onClose: () => void;
 }
 
@@ -151,6 +153,7 @@ export function AnimalEditorModal({
   onOffloadRetiredAnimal,
   onSetAutoOffloadRetired,
   onDelete,
+  onOpenSpeciesSettings,
   onClose,
 }: AnimalEditorModalProps) {
   const isEditing = Boolean(initialAnimal?.id);
@@ -213,14 +216,15 @@ export function AnimalEditorModal({
   const idLabels = getSpeciesIdentifierLabels(speciesProfile.name);
   const resolvedCurrency = normalizeCurrencyCode(currencyCode, 'USD');
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [duplicateOverrideInput, setDuplicateOverrideInput] = useState('');
+  const [pendingEarNumberCollisions, setPendingEarNumberCollisions] = useState<Animal[] | null>(
+    null
+  );
   const [submitGuardError, setSubmitGuardError] = useState<string | null>(null);
   const [concurrentConflict, setConcurrentConflict] = useState<{
     conflictingFields: AnimalConcurrentConflictField[];
     remoteAnimal: Animal;
     message: string;
   } | null>(null);
-  const overrideInputRef = useRef<HTMLInputElement | null>(null);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
 
   const openedAnimalBaseRef = useRef<Animal | null>(initialAnimal);
@@ -496,16 +500,24 @@ export function AnimalEditorModal({
     [initialAnimal?.id]
   );
 
-  const sameSexTattooCollisions = useMemo(
+  const earNumberLevel = useMemo(
+    () => normalizeEarNumberUniqueness(speciesProfile.earNumberUniqueness),
+    [speciesProfile.earNumberUniqueness]
+  );
+
+  const earNumberCollisions = useMemo(
     () =>
-      findSameSexDuplicateTattooCollisions({
+      findEarNumberCollisions({
         tattoo,
         sex,
+        breed,
+        variety,
         species: speciesProfile.name,
+        level: earNumberLevel,
         animals: speciesAnimals,
         excludeAnimalIds: excludeSelfIds,
       }),
-    [tattoo, sex, speciesProfile.name, speciesAnimals, excludeSelfIds]
+    [tattoo, sex, breed, variety, speciesProfile.name, earNumberLevel, speciesAnimals, excludeSelfIds]
   );
 
   const allSameSpeciesTattooPeers = useMemo(
@@ -518,10 +530,6 @@ export function AnimalEditorModal({
       }),
     [tattoo, speciesProfile.name, speciesAnimals, excludeSelfIds]
   );
-
-  const requiresDuplicateOverrideOnCreate =
-    !isEditing && sameSexTattooCollisions.length > 0;
-  const overrideConfirmed = isOverrideConfirmationValid(duplicateOverrideInput);
 
   const projectedCoi = useMemo(() => {
     if (!sireId || !damId) return null;
@@ -642,7 +650,12 @@ export function AnimalEditorModal({
     return Math.round(parsed * 100);
   };
 
-  const executeSave = async (forceConcurrentOverwrite = false) => {
+  const executeSave = async (forceConcurrentOverwrite = false, markNeedsFixLater = false) => {
+    if (!markNeedsFixLater && earNumberCollisions.length > 0) {
+      // Never a refused save: the dialog offers Edit, the species settings and Add anyway.
+      setPendingEarNumberCollisions(earNumberCollisions);
+      return;
+    }
     setSubmitGuardError(null);
     setConcurrentConflict(null);
     setPendingWithdrawalWarning(null);
@@ -678,6 +691,12 @@ export function AnimalEditorModal({
             status,
             archived,
             needsAttention,
+            // Add anyway sets the marker; editing the number is what clears it.
+            needsFixLater:
+              markNeedsFixLater ||
+              (initialAnimal?.needsFixLater && tattoo.trim() === initialAnimal.tattoo)
+                ? true
+                : undefined,
             birthDateIso,
             weightGrams: parseWeightInputToGrams(weightInput, preferredUnit),
             genotype: parseGenotypeString(genotypeRaw, speciesProfile.name),
@@ -794,17 +813,6 @@ export function AnimalEditorModal({
       setSubmitGuardError(sexChangeMismatchError);
       return;
     }
-    if (requiresDuplicateOverrideOnCreate && !overrideConfirmed) {
-      setSubmitGuardError(
-        `This ${idLabels.shortLabel.toLowerCase()} already belongs to another ${formatSexForSpecies(
-          sex,
-          speciesProfile
-        ).toLowerCase()} in your ${speciesProfile.name} herd. Use a unique ${idLabels.shortLabel.toLowerCase()} or type "override" below to save anyway.`
-      );
-      overrideInputRef.current?.focus();
-      return;
-    }
-
     const dispositionWarning = evaluateWithdrawalDispositionWarning(activeWithdrawal, {
       animalName: name.trim() || initialAnimal?.name || '',
       isNewlySold: status === 'Sold' && initialAnimal?.status !== 'Sold',
@@ -821,6 +829,7 @@ export function AnimalEditorModal({
   };
 
   return (
+    <>
     <DialogShell
       dialogRef={dialogRef}
       ariaLabel={isEditing ? `Edit ${initialAnimal?.name}` : `Register ${speciesProfile.name}`}
@@ -880,23 +889,7 @@ export function AnimalEditorModal({
               setSubmitGuardError={setSubmitGuardError}
             />
 
-          {requiresDuplicateOverrideOnCreate && (
-<AnimalEditorDuplicateOverride
-              baseId={baseId}
-              idLabels={idLabels}
-              speciesProfile={speciesProfile}
-              tattoo={tattoo}
-              sex={sex}
-              sameSexTattooCollisions={sameSexTattooCollisions}
-              overrideInputRef={overrideInputRef}
-              duplicateOverrideInput={duplicateOverrideInput}
-              setDuplicateOverrideInput={setDuplicateOverrideInput}
-              setSubmitGuardError={setSubmitGuardError}
-              overrideConfirmed={overrideConfirmed}
-            />
-          )}
-
-          {!requiresDuplicateOverrideOnCreate && allSameSpeciesTattooPeers.length > 0 && (
+          {allSameSpeciesTattooPeers.length > 0 && (
 <AnimalEditorDuplicateNote
               tattoo={tattoo}
               allSameSpeciesTattooPeers={allSameSpeciesTattooPeers}
@@ -1438,5 +1431,33 @@ export function AnimalEditorModal({
         )}
       </div>
     </DialogShell>
+    {pendingEarNumberCollisions && (
+      <EarNumberCollisionDialog
+        tattoo={tattoo.trim()}
+        level={earNumberLevel}
+        collisions={pendingEarNumberCollisions}
+        idLabel={idLabels.shortLabel}
+        speciesName={speciesProfile.name}
+        onEdit={() => {
+          setPendingEarNumberCollisions(null);
+          const field = document.getElementById(`${baseId}-tattoo`);
+          if (field instanceof HTMLInputElement) field.focus();
+        }}
+        onOpenSpeciesSettings={
+          onOpenSpeciesSettings
+            ? () => {
+                setPendingEarNumberCollisions(null);
+                onOpenSpeciesSettings();
+              }
+            : undefined
+        }
+        onAddAnyway={() => {
+          setPendingEarNumberCollisions(null);
+          void executeSave(false, true);
+        }}
+        onClose={() => setPendingEarNumberCollisions(null)}
+      />
+    )}
+    </>
   );
 }
