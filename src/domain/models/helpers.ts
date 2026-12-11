@@ -370,8 +370,10 @@ export function isAnimalActive(
 }
 
 /**
- * Returns true when an animal may be offered as a parent. A retired animal is not a breeding animal,
- * and neither is one marked for a cull, whatever the Include Archived toggle says.
+ * Returns true when an animal may be offered as a parent. Only a retired animal is out of breeding,
+ * and only an archived one is out of the herd: a cull flag alone keeps the animal in the breeding
+ * pool until the cull is actually done, because many breeders keep using an animal they have
+ * flagged for sale. A per-user setting for whether cull-flagged animals are offered may come later.
  */
 export function isAnimalAvailableForBreeding(
   animal:
@@ -381,7 +383,7 @@ export function isAnimalAvailableForBreeding(
 ): boolean {
   if (!animal) return false;
   if (animal.status === 'Retired') return false;
-  return isAnimalActive(animal);
+  return !isAnimalArchived(animal);
 }
 
 /**
