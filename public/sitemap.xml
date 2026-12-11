@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- Twelve indexable URLs: the landing page plus one prerendered page per deep-linkable screen
+  <!-- Thirteen indexable URLs: the landing page plus one prerendered page per deep-linkable screen
        (`dist/<name>/index.html`). The `?route=` form is the app's permanent alias, not a second
        page: it canonicalises to the path, so it is deliberately absent from this list.
        `lastmod` is the deployment date, which is the last time these URLs' content changed;
@@ -23,6 +23,10 @@
   </url>
   <url>
     <loc>%SITE_URL%breeding/</loc>
+    <lastmod>%SITE_LASTMOD%</lastmod>
+  </url>
+  <url>
+    <loc>%SITE_URL%growth/</loc>
     <lastmod>%SITE_LASTMOD%</lastmod>
   </url>
   <url>

@@ -18,6 +18,7 @@ export const DEEP_LINKABLE_ROUTE_NAMES = [
   'herd',
   'bench',
   'breeding',
+  'growth',
   'pedigree',
   'economics',
   'reports',

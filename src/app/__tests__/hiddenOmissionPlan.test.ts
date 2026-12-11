@@ -17,6 +17,7 @@ import {
   missingRouteScreens,
   parseRouteScreens,
   planHiddenOmission,
+  pruneSitemapRoutes,
   resolveStubModule,
   visibleDeepLinkRoutes,
 } from '../../../scripts/hidden-omission-plan';
@@ -219,6 +220,46 @@ describe('visible deep-link routes', () => {
 
   it('keeps the shell settings page, which no module can hide', () => {
     expect(visibleDeepLinkRoutes(['settings'])).toContain('settings');
+  });
+
+  it('drops growth from the page list and the sitemap while its neighbours survive', () => {
+    const visible = visibleDeepLinkRoutes(['growth']);
+    expect(visible).not.toContain('growth');
+    expect(visible).toContain('breeding');
+    expect(visible).toContain('pedigree');
+
+    // The sitemap the identity plugin prunes has its `%SITE_URL%` tokens substituted already.
+    const sitemap = [
+      '<urlset>',
+      '  <url><loc>https://example.test/</loc></url>',
+      '  <url><loc>https://example.test/breeding/</loc></url>',
+      '  <url><loc>https://example.test/growth/</loc></url>',
+      '  <url><loc>https://example.test/pedigree/</loc></url>',
+      '</urlset>',
+    ].join('\n');
+    const pruned = pruneSitemapRoutes(sitemap, ['growth']);
+
+    expect(pruned).not.toContain('https://example.test/growth/');
+    expect(pruned).toContain('<loc>https://example.test/</loc>');
+    expect(pruned).toContain('https://example.test/breeding/');
+    expect(pruned).toContain('https://example.test/pedigree/');
+  });
+
+  it('keeps the sitemap count line true after a hidden route is pruned', () => {
+    const sitemap = [
+      '<urlset>',
+      '  <!-- Thirteen indexable URLs: the landing page plus one page per screen. -->',
+      '  <url><loc>https://example.test/</loc></url>',
+      ...DEEP_LINKABLE_ROUTE_NAMES.map(
+        (name) => `  <url><loc>https://example.test/${name}/</loc></url>`
+      ),
+      '</urlset>',
+    ].join('\n');
+    const pruned = pruneSitemapRoutes(sitemap, ['growth']);
+    const locCount = (pruned.match(/<loc>/g) ?? []).length;
+
+    expect(locCount).toBe(DEEP_LINKABLE_ROUTE_NAMES.length);
+    expect(pruned).toContain(`${locCount} indexable URLs`);
   });
 });
 

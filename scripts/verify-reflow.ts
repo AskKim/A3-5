@@ -58,6 +58,7 @@ const SWEPT_ROUTES = [
   'herd',
   'bench',
   'breeding',
+  'growth',
   'pedigree',
   'economics',
   'reports',

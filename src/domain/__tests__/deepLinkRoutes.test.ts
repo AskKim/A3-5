@@ -16,6 +16,23 @@ describe('deep link routes', () => {
     }
   });
 
+  it('keeps the advertised screens in workspace order', () => {
+    expect(DEEP_LINKABLE_ROUTE_NAMES).toEqual([
+      'dashboard',
+      'herd',
+      'bench',
+      'breeding',
+      'growth',
+      'pedigree',
+      'economics',
+      'reports',
+      'memo',
+      'journal',
+      'importExport',
+      'settings',
+    ]);
+  });
+
   it('trims surrounding whitespace from an incoming value', () => {
     expect(resolveDeepLinkableRouteName('  herd ')).toBe('herd');
   });
