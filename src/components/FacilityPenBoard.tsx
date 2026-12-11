@@ -545,7 +545,7 @@ export function FacilityPenBoard({
       ) : (
         <div
           className={`space-y-4 ${
-            fullScreen ? '' : 'max-h-[34rem] overflow-y-auto pr-1'
+            fullScreen ? '' : 'max-h-[34rem] overflow-y-auto pr-1 scrollbar-themed'
           }`}
         >
           {visibleSections.map((sec) => (

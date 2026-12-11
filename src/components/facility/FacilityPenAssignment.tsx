@@ -64,6 +64,7 @@ export function FacilityPenAssignment({
               value=""
               disabled={actionLock.isKeyLocked(`assign:${cage.id}`)}
               aria-label={`Assign animal to ${cage.label}`}
+              title={`Assign ${speciesProfile.name} to ${cage.label}`}
               onChange={(e) => {
                 const picked = e.target.value;
                 if (picked) {
@@ -75,7 +76,7 @@ export function FacilityPenAssignment({
               <option value="">
                 {actionLock.isKeyLocked(`assign:${cage.id}`)
                   ? 'Assigning...'
-                  : `+ Assign ${speciesProfile.name} to ${cage.label}...`}
+                  : '+ Assign...'}
               </option>
               {unassignedCandidates.length > 0 && (
                 <optgroup label="Unassigned">

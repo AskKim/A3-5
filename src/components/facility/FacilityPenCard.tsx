@@ -369,11 +369,11 @@ export function FacilityPenCard({
 
         {/* Open Linked Tasks Summary */}
         {openLinkedTasks.length > 0 && (
-          <div className="text-[11px] text-[var(--workspace-muted)] flex items-center gap-1.5">
-            <span className="font-mono font-semibold text-[var(--workspace-ink)]">
+          <div className="text-[11px] text-[var(--workspace-muted)] flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+            <span className="font-mono font-semibold text-[var(--workspace-ink)] whitespace-nowrap">
               {openLinkedTasks.length} open task{openLinkedTasks.length === 1 ? '' : 's'}:
             </span>
-            <span className="truncate">{openLinkedTasks[0].title}</span>
+            <span className="min-w-0 break-words">{openLinkedTasks[0].title}</span>
           </div>
         )}
 
