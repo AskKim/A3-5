@@ -241,6 +241,20 @@ describe('GrowthAndSurvivalLab growth tab', () => {
     expect(within(table as HTMLElement).getByText('Bella')).toBeTruthy();
     expect(within(table as HTMLElement).getByText('Thumper')).toBeTruthy();
     expect(within(table as HTMLElement).getByText('Overall ADG')).toBeTruthy();
+
+    // Every column is present and reachable: the region scrolls instead of hiding a column, and a
+    // gain cell shows one unit with the exact conversion kept in its title.
+    const headers = within(table as HTMLElement)
+      .getAllByRole('columnheader')
+      .map((cell) => (cell.textContent ?? '').trim());
+    expect(headers).toEqual(['Animal', 'Start', 'Latest', 'Overall ADG', 'Peak Segment', 'vs. Goal']);
+    expect((table as HTMLElement).parentElement?.className).toContain('overflow-x-auto');
+    const bellaRow = within(table as HTMLElement).getByText('Bella').closest('tr') as HTMLElement;
+    for (const index of [3, 4]) {
+      const gainCell = bellaRow.querySelectorAll('td')[index];
+      expect(((gainCell.textContent ?? '').match(/\/d/g) ?? []).length).toBeLessThanOrEqual(1);
+      expect(gainCell.getAttribute('title')).toBeTruthy();
+    }
   });
 
   it('opens on growing stock, not a once-weighed senior', () => {
