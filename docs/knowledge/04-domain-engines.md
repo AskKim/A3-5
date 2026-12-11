@@ -89,6 +89,14 @@ reconciles `Animal.legsCount` as a delta rather than an overwrite, sanitises E-L
 (no script survives), and feeds the honour summaries used by pedigrees, reports and the binder.
 `binder.ts` / `binderSections.ts` assemble the printable show binder.
 
+**Pedigree sheets — one landscape page at 3 generations.** `syncExportBuilders.ts`
+(`generateFormalPedigreeHtml`) draws the printable sheet; `pdfExporter.ts` draws the direct PDF, which
+is one page at 3-6 generations by construction. The sheet now fits 3 generations on a Letter
+landscape page: `sheetFit` tightens paddings, margins and type below 7 generations while keeping every
+fact, and the print block lets table cells break so a 4- or 6-generation chart takes 2-3 pages
+instead of 4-5. Do not re-add `break-inside: avoid` to a row-spanning cell: that one rule made the
+whole chart an unbreakable box.
+
 **Other record families.** `feedInventory.ts` + `feedManufacturerDirectory.ts` (stock, lots, expiry,
 biosecurity purge window, recall lookup), `economicsLedger.ts` (income/expense, category totals, 4-H
 book figures), `clientCrm.ts` (contacts, waitlists, reservations, deposit reminders), `journal.ts`,

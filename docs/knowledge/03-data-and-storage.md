@@ -32,6 +32,12 @@ your local network (two devices on the same Wi-Fi, no server) or through a cloud
 Conflicts are shown to you rather than silently overwritten, and a clock that is wrong on one device
 does not let an old edit win.
 
+**The backup reminder compares content, not the clock.** Each export stamps a fingerprint of the
+records it carried (`backupStatus.ts`, `computeBackupContentFingerprint`). The banner appears only
+when the current records hash differently, so a save that changed nothing, or a clock tick in the
+same minute, stays quiet; any changed field, new photo or deleted record always changes the hash. A
+backup stored before the field existed still falls back to the updatedAt plus 60-second grace rule.
+
 **Photos.** Full-size photos are not held in the app's memory all the time: the database keeps a
 thumbnail, and the full image is loaded only when opened. Photos that belong to sold or deceased
 animals can be packed into an archive file and offloaded, keeping the records but freeing the device.

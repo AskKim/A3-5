@@ -21,6 +21,11 @@ export interface LastBackupMeta {
   exportedAtIso: string;
   format: 'zip' | 'sqlite' | 'json';
   fileName?: string;
+  /**
+   * Fingerprint of the records the export carried (`computeBackupContentFingerprint`). Absent on
+   * backups made before this field existed; those fall back to the timestamp rule.
+   */
+  contentFingerprint?: string;
 }
 
 type BackupHealthLevel =
@@ -192,6 +197,109 @@ export function hasNonTestingWorkspaceData(snapshot: WorkspaceSnapshot): boolean
  */
 export const BACKUP_EXPORT_GRACE_MS = 60_000;
 
+/** Keys that record *when* a row was written, not what it holds. */
+const BOOKKEEPING_KEYS = new Set(['updatedAt', 'createdAt', '_rev']);
+/** Settings fields that move on their own (the reminder bookkeeping) and must not count as data. */
+const SETTINGS_BOOKKEEPING_KEYS = new Set([
+  'lastBackupMeta',
+  'backupReminderSnoozedUntilMs',
+  'updatedAt',
+]);
+/** Image payload fields; hashed once per revision instead of re-read on every render. */
+const PHOTO_PAYLOAD_KEYS = new Set(['dataUrl', 'thumbnailDataUrl']);
+
+const photoPayloadHashCache = new Map<string, string>();
+
+/** 32-bit FNV-1a over UTF-16 code units. Two seeds make a 64-bit hex fingerprint. */
+function hash32(text: string, seed: number): string {
+  let h = seed >>> 0;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, '0');
+}
+
+function hashText(text: string): string {
+  return hash32(text, 0x811c9dc5) + hash32(text, 0x9e3779b9);
+}
+
+function photoPayloadFingerprint(id: string, payload: string): string {
+  const key = `${id}|${payload.length}|${payload.slice(0, 24)}|${payload.slice(-24)}`;
+  const cached = photoPayloadHashCache.get(key);
+  if (cached) return cached;
+  const value = hashText(payload);
+  if (photoPayloadHashCache.size > 4_000) photoPayloadHashCache.clear();
+  photoPayloadHashCache.set(key, value);
+  return value;
+}
+
+/** Canonical JSON: keys sorted, bookkeeping fields dropped, so equal data always reads equal. */
+function canonicalize(value: unknown, key: string): unknown {
+  if (Array.isArray(value)) return value.map((item) => canonicalize(item, key));
+  if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>;
+    const out: Record<string, unknown> = {};
+    const id = typeof record.id === 'string' ? record.id : key;
+    for (const childKey of Object.keys(record).sort()) {
+      if (BOOKKEEPING_KEYS.has(childKey)) continue;
+      if (SETTINGS_BOOKKEEPING_KEYS.has(childKey)) continue;
+      const child = record[childKey];
+      out[childKey] =
+        PHOTO_PAYLOAD_KEYS.has(childKey) && typeof child === 'string'
+          ? `sha:${photoPayloadFingerprint(id, child)}`
+          : canonicalize(child, childKey);
+    }
+    return out;
+  }
+  return value;
+}
+
+/**
+ * Fingerprint of everything a backup is meant to protect: every record and settings field, with
+ * write clocks and the reminder's own bookkeeping left out. Collections are sorted by id first, so a
+ * reordered array reads the same. Any real edit — a changed field, a renamed animal, a new photo,
+ * a deleted record — changes the canonical text and so the fingerprint.
+ */
+export function canonicalBackupContent(snapshot: WorkspaceSnapshot): string {
+  const collections: Array<[string, Array<{ id?: string }>]> = [
+    ['animals', snapshot.animals ?? []],
+    ['animalPhotos', snapshot.animalPhotos ?? []],
+    ['speciesProfiles', snapshot.speciesProfiles ?? []],
+    ['cages', snapshot.cages ?? []],
+    ['breedings', snapshot.breedings ?? []],
+    ['tasks', snapshot.tasks ?? []],
+    ['careLogs', snapshot.careLogs ?? []],
+    ['shows', snapshot.shows ?? []],
+    ['feedBatches', snapshot.feedBatches ?? []],
+    ['feedAllocations', snapshot.feedAllocations ?? []],
+    ['ledgerEntries', snapshot.ledgerEntries ?? []],
+    ['processingLogs', snapshot.processingLogs ?? []],
+    ['youthProjectBooks', snapshot.youthProjectBooks ?? []],
+    ['clientContacts', snapshot.clientContacts ?? []],
+    ['waitlistEntries', snapshot.waitlistEntries ?? []],
+    ['animalReservations', snapshot.animalReservations ?? []],
+    ['woolHarvests', snapshot.woolHarvests ?? []],
+    ['mileageLogs', snapshot.mileageLogs ?? []],
+    ['journalEntries', snapshot.journalEntries ?? []],
+    ['judgeClubs', snapshot.judgeClubs ?? []],
+    ['judgeAssignments', snapshot.judgeAssignments ?? []],
+    ['judgeExpenses', snapshot.judgeExpenses ?? []],
+  ];
+  const ordered = collections.map(([name, rows]) => [
+    name,
+    [...rows]
+      .sort((a, b) => String(a.id ?? '').localeCompare(String(b.id ?? '')))
+      .map((row) => canonicalize(row, name)),
+  ]);
+  return JSON.stringify([ordered, canonicalize(snapshot.settings ?? {}, 'settings')]);
+}
+
+/** Hashes `canonicalBackupContent`; see that function for what a fingerprint covers. */
+export function computeBackupContentFingerprint(snapshot: WorkspaceSnapshot): string {
+  return hashText(canonicalBackupContent(snapshot));
+}
+
 /**
  * Returns `true` when a record instant is a genuine edit made after the export, not the export's
  * own bookkeeping write.
@@ -239,10 +347,13 @@ export function evaluateBackupStatus(
     : null;
 
   // The export's own settings write lands seconds after `exportedAtIso`, so only a record newer
-  // than the export plus `BACKUP_EXPORT_GRACE_MS` counts as a pending change.
+  // than the export plus `BACKUP_EXPORT_GRACE_MS` counts as a pending change. When the backup
+  // carries a content fingerprint, that wins: equal data means no banner, whatever the clock says.
   const hasChangesSinceBackup = Boolean(
     hasValidLastBackup &&
-      recordIsNewerThanExport(latestRecordUpdatedAt, lastBackup!.exportedAtIso, nowMs)
+      (lastBackup!.contentFingerprint
+        ? lastBackup!.contentFingerprint !== computeBackupContentFingerprint(snapshot)
+        : recordIsNewerThanExport(latestRecordUpdatedAt, lastBackup!.exportedAtIso, nowMs))
   );
 
   const lastExportLabel = hasValidLastBackup
