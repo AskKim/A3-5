@@ -136,6 +136,20 @@ interface BreedingCalendarMonthModel {
   birthCount: number;
   taskCount: number;
   showCount: number;
+  bredCount: number;
+  deadlineCount: number;
+  weanCount: number;
+}
+
+/**
+ * The auto-cascaded kindling reminder a pairing creates on its own due date. It repeats the due
+ * date, so the calendar folds it into the due pill instead of drawing two pills for one event.
+ * The title is the species preset's milestone label (`src/domain/models/speciesPresets.ts`).
+ */
+const KINDLING_CHECK_TITLE = 'Expected Kindling Check & Kit Count';
+
+function isKindlingCheckChore(task: WorkspaceTask): boolean {
+  return task.category === 'Birth Check' && task.title.startsWith(KINDLING_CHECK_TITLE);
 }
 
 function parseYmdParts(dateIso: string): { year: number; month: number; day: number } | null {
@@ -488,8 +502,14 @@ export function buildBreedingCalendarMonth(params: {
   showMoonPhases?: boolean;
   showHolidays?: boolean;
   todayIso?: string;
+  /**
+   * Whether the Shows workspace is on. A display gate only: the stored shows and their entry
+   * deadlines stay untouched, and the Shows screen and the export builders keep reading them.
+   */
+  showsVisible?: boolean;
 }): BreedingCalendarMonthModel {
   const { year, month } = parseMonthKey(params.monthKey);
+  const showsVisible = params.showsVisible !== false;
   const todayIso = params.todayIso && isValidYmdIso(params.todayIso) ? params.todayIso : todayDateIso();
   const showMoonPhases = params.showMoonPhases !== false;
   const showHolidays = params.showHolidays !== false;
@@ -532,21 +552,34 @@ export function buildBreedingCalendarMonth(params: {
     eventsByDate.set(ev.dateIso, list);
   };
 
-  let dueCount = 0;
-  let birthCount = 0;
-  let taskCount = 0;
-  let showCount = 0;
-
   const birthLabel = params.speciesProfile.birthEventLabel || 'Birth';
+
+  // A pairing that is still open owns one due date. Its kindling reminder on that same date is the
+  // same event to a breeder, so the two are folded below instead of drawn twice.
+  const effectiveDueByBreedingId = new Map<string, string>();
+  for (const b of params.breedings) {
+    const due = b.ultrasoundProjectedDueIso || b.expectedDueDateIso;
+    if (due && b.status !== 'Born' && b.status !== 'Weaned' && b.status !== 'Missed') {
+      effectiveDueByBreedingId.set(b.id, due);
+    }
+  }
+  const foldedKindlingByBreedingId = new Map<string, WorkspaceTask>();
+
   const taskBreedingWeanKeys = new Set<string>();
   for (const t of params.tasks) {
     if (t.linkedBreedingId && t.category === 'Weaning' && t.dueDateIso) {
       taskBreedingWeanKeys.add(`${t.linkedBreedingId}::${t.dueDateIso}`);
     }
+    if (
+      t.dueDateIso &&
+      t.linkedBreedingId &&
+      isKindlingCheckChore(t) &&
+      effectiveDueByBreedingId.get(t.linkedBreedingId) === t.dueDateIso
+    ) {
+      foldedKindlingByBreedingId.set(t.linkedBreedingId, t);
+      continue;
+    }
     if (t.dueDateIso) {
-      if (t.dueDateIso.startsWith(formatMonthKey(year, month))) {
-        taskCount += 1;
-      }
       addEvent({
         id: `task-${t.id}`,
         dateIso: t.dueDateIso,
@@ -579,26 +612,25 @@ export function buildBreedingCalendarMonth(params: {
 
     const effectiveDue = b.ultrasoundProjectedDueIso || b.expectedDueDateIso;
     if (effectiveDue && b.status !== 'Born' && b.status !== 'Weaned' && b.status !== 'Missed') {
-      if (effectiveDue.startsWith(formatMonthKey(year, month))) {
-        dueCount += 1;
-      }
+      const foldedKindling = foldedKindlingByBreedingId.get(b.id);
+      const dueSubtitle = b.ultrasoundProjectedDueIso
+        ? 'Ultrasound projected due date'
+        : `Gestation ${params.speciesProfile.gestationDays}d`;
       addEvent({
         id: `due-${b.id}`,
         dateIso: effectiveDue,
         kind: 'breeding_due',
         title: `Due (${birthLabel}): ${pairTitle}`,
-        subtitle: b.ultrasoundProjectedDueIso
-          ? 'Ultrasound projected due date'
-          : `Gestation ${params.speciesProfile.gestationDays}d`,
+        subtitle: foldedKindling
+          ? `${dueSubtitle} · Kindling check and kit count${foldedKindling.completed ? ' (done)' : ''}`
+          : dueSubtitle,
         tone: 'terracotta',
+        completed: foldedKindling?.completed === true,
         breedingId: b.id,
       });
     }
 
     if (b.actualBirthDateIso) {
-      if (b.actualBirthDateIso.startsWith(formatMonthKey(year, month))) {
-        birthCount += 1;
-      }
       addEvent({
         id: `birth-${b.id}`,
         dateIso: b.actualBirthDateIso,
@@ -627,11 +659,8 @@ export function buildBreedingCalendarMonth(params: {
     }
   }
 
-  for (const s of params.shows) {
+  for (const s of showsVisible ? params.shows : []) {
     if (s.eventDateIso) {
-      if (s.eventDateIso.startsWith(formatMonthKey(year, month))) {
-        showCount += 1;
-      }
       addEvent({
         id: `show-${s.id}`,
         dateIso: s.eventDateIso,
@@ -658,6 +687,15 @@ export function buildBreedingCalendarMonth(params: {
   const weeks: BreedingCalendarDayCell[][] = [];
   const currentMonthKey = formatMonthKey(year, month);
   let eventCount = 0;
+  // Every counter comes from the same events the grid draws, in one pass, so the category pills
+  // always add up to `eventCount` — a number the breeder reads beside them.
+  let dueCount = 0;
+  let birthCount = 0;
+  let taskCount = 0;
+  let showCount = 0;
+  let bredCount = 0;
+  let deadlineCount = 0;
+  let weanCount = 0;
 
   for (let i = 0; i < totalCells; i += 1) {
     const dateIso = addDaysIso(gridStartIso, i);
@@ -685,6 +723,15 @@ export function buildBreedingCalendarMonth(params: {
     });
     if (inCurrentMonth) {
       eventCount += events.length;
+      for (const ev of events) {
+        if (ev.kind === 'breeding_due') dueCount += 1;
+        else if (ev.kind === 'breeding_birth') birthCount += 1;
+        else if (ev.kind === 'task') taskCount += 1;
+        else if (ev.kind === 'show') showCount += 1;
+        else if (ev.kind === 'show_deadline') deadlineCount += 1;
+        else if (ev.kind === 'breeding_bred') bredCount += 1;
+        else if (ev.kind === 'breeding_wean') weanCount += 1;
+      }
     }
     const weekIdx = Math.floor(i / 7);
     if (!weeks[weekIdx]) weeks[weekIdx] = [];
@@ -713,5 +760,8 @@ export function buildBreedingCalendarMonth(params: {
     birthCount,
     taskCount,
     showCount,
+    bredCount,
+    deadlineCount,
+    weanCount,
   };
 }
