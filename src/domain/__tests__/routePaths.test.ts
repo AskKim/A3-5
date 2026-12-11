@@ -1,10 +1,35 @@
 import { describe, expect, it } from 'vitest';
 import {
   isRouteLandingPath,
+  legacyRouteSegments,
   normalizeRouteBase,
   routeHrefFor,
   routeNameFromPathname,
+  routeSlugFor,
 } from '../routePaths';
+
+describe('routePaths — a published address that differs from the route name', () => {
+  it('publishes Import / Export at the lowercase address', () => {
+    expect(routeHrefFor('importExport', '/')).toBe('/import-export/');
+    expect(routeHrefFor('importExport', '/A3-5/')).toBe('/A3-5/import-export/');
+    expect(routeSlugFor('importExport')).toBe('import-export');
+  });
+
+  it('opens the same screen from the address it used to live at', () => {
+    expect(routeNameFromPathname('/import-export/', '/')).toBe('importExport');
+    expect(routeNameFromPathname('/importExport/', '/')).toBe('importExport');
+  });
+
+  it('leaves every other screen on its own name', () => {
+    expect(routeSlugFor('herd')).toBe('herd');
+    expect(routeHrefFor('herd', '/')).toBe('/herd/');
+    expect(routeNameFromPathname('/herd/', '/')).toBe('herd');
+  });
+
+  it('names the legacy segment a prerender has to keep serving', () => {
+    expect(legacyRouteSegments()).toEqual([{ name: 'importExport', legacy: 'importExport' }]);
+  });
+});
 
 describe('routePaths — addresses that the build and the app agree on', () => {
   it('names the landing page for `home`, never a page the build does not emit', () => {

@@ -12,7 +12,7 @@
  * the four components and keeps only the Suspense/error-boundary wrappers.
  */
 
-import type { ComponentProps } from 'react';
+import { useEffect, type ComponentProps } from 'react';
 
 import { lazyNamedRoute } from '../utils/lazyRoute';
 
@@ -342,18 +342,30 @@ export function AppHeaderOverflowMenu({ deps }: { deps: AppHeaderOverflowDeps })
     setShowShortcutsHelp,
     showHeaderMenu,
   } = deps;
+  // Escape closes the menu from anywhere. The menu moves no focus and locks nothing, so it is a
+  // plain group of buttons the keeper can leave with Tab, a click on the backdrop or Escape.
+  useEffect(() => {
+    if (!showHeaderMenu) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      setShowHeaderMenu(false);
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [showHeaderMenu, setShowHeaderMenu]);
   return (
 <>
           <div
             aria-hidden="true"
             onClick={() => setShowHeaderMenu(false)}
-            className="min-[360px]:hidden fixed inset-0 z-40"
+            className="sm:hidden fixed inset-0 z-40"
           />
           <div
             id="header-more-menu"
             role="group"
             aria-label="More actions"
-            className="min-[360px]:hidden fixed top-16 right-3 z-50 w-56 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg p-1.5 space-y-1"
+            className="sm:hidden fixed top-16 right-3 z-50 w-56 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg p-1.5 space-y-1"
           >
             <button
               type="button"
