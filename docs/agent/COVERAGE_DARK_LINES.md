@@ -125,7 +125,7 @@ statements in those files are backlog, not listed here.
 
 ### Residual arms in the third store-hooks child
 
-Found by the eight rows of `workorder-coverage-store-hooks-3` (2026-12-11). The 85 statements that
+Found by the eight rows of `workorder-coverage-store-hooks-3` (2026-12-11). The 82 statements that
 still sit dark after that child are ordinary backlog, not listed here; these five arms are the ones no
 honest caller can take.
 

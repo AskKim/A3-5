@@ -11,10 +11,21 @@
  * Residual suite for the S8 row of `workorder-coverage-store-hooks-3`. Each test drives the real
  * module through its own ports or a real DOM, never a mock of the unit it covers.
  */
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import type { WorkspaceRoute } from '../workspaceStore/workspaceRoutes';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import { createBudgetedPhotoCache } from '../workspaceStore/usePhotoCache';
+import {
+  addSampleDataForSpeciesAction,
+  useSpeciesDataActions,
+  type SpeciesDataActionsDeps,
+} from '../workspaceStore/useSpeciesDataActions';
+import {
+  reoptimizeOversizedAnimalPhotosAction,
+  type DiagnosticsMaintenanceDeps,
+} from '../workspaceStore/useDiagnosticsMaintenance';
 import {
   LAST_ROUTE_STORAGE_KEY,
   readRememberedRoute,
@@ -34,6 +45,16 @@ import {
   deleteAnimalsBatchAction,
   type AnimalsCrudDeps,
 } from '../workspaceStore/useAnimalsCrud';
+
+const reoptimizeSpy = vi.fn(async (): Promise<{ updated: boolean; reclaimedBytes: number }> => ({
+  updated: false,
+  reclaimedBytes: 0,
+}));
+
+vi.mock('../../storage/webImageOptimizer', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../storage/webImageOptimizer')>();
+  return { ...actual, reoptimizeAnimalPhotoRecord: () => reoptimizeSpy() };
+});
 
 function fakeStorage(overrides: Partial<Storage> = {}): Storage {
   const map = new Map<string, string>();
@@ -55,7 +76,6 @@ function fakeStorage(overrides: Partial<Storage> = {}): Storage {
 }
 
 const originalVisualViewport = Object.getOwnPropertyDescriptor(window, 'visualViewport');
-
 afterEach(() => {
   vi.restoreAllMocks();
   if (originalVisualViewport) {
@@ -316,5 +336,167 @@ describe('animal batch actions with no snapshot loaded', () => {
     await deleteAnimalsBatchAction(deps, []);
 
     expect(deps.saveSafetyRollingBackup).not.toHaveBeenCalled();
+  });
+});
+
+describe('a launch with no navigation-timing entry', () => {
+  it('treats a failed navigation read as a plain navigation', () => {
+    vi.spyOn(performance, 'getEntriesByType').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+
+    expect(shouldRestoreRememberedRoute()).toBe(false);
+  });
+});
+
+interface SpeciesRecorded {
+  notices: string[];
+  replaced: WorkspaceSnapshot[];
+}
+
+function speciesDeps(snapshot: WorkspaceSnapshot | null, recorded: SpeciesRecorded): SpeciesDataActionsDeps {
+  return {
+    enqueueStoreMutation: (task) => task(),
+    snapshotRef: { current: snapshot },
+    deviceId: 'device-1',
+    nextEntityRev: (_id, rev) => (rev ?? 0) + 1,
+    allocateNextLogicalCounter: () => 1,
+    nowIsoUtc: () => '2026-12-11T00:00:00.000Z',
+    recordOutboxOps: async () => {},
+    reloadFromAdapter: async () => {},
+    notify: (message) => recorded.notices.push(message),
+    reportPersistenceFailure: () => {},
+    adapterRef: {
+      current: {
+        replaceSnapshot: async (next) => {
+          recorded.replaced.push(next);
+        },
+      },
+    },
+    snapshot,
+    saveSafetyRollingBackup: async () => {},
+    photoCacheRef: { current: createBudgetedPhotoCache() },
+    selectedAnimalId: null,
+    pedigreeAnimalId: null,
+    setSelectedAnimalId: () => {},
+    setPedigreeAnimalId: () => {},
+    clearLocalSyncAndBackupReminderState: async () => {},
+    hydrateSnapshotForExport: async (target) => target!,
+    recordBackupExport: async () => {},
+    setPedigreeGenerations: () => {},
+    setActiveSpeciesName: () => {},
+    setRoute: () => {},
+  };
+}
+
+describe('species sample data with no matching dataset', () => {
+  it('keeps a keeper task id the multi-species sample does not own', async () => {
+    const snapshot = makeEmptySnapshot();
+    snapshot.settings = { ...snapshot.settings, ignoredTaskIds: ['keeper-task'] };
+    const recorded: SpeciesRecorded = { notices: [], replaced: [] };
+    const deps = speciesDeps(snapshot, recorded);
+
+    await addSampleDataForSpeciesAction(deps, ['Rabbit']);
+
+    expect(recorded.replaced).toHaveLength(1);
+    expect(recorded.replaced[0].settings.ignoredTaskIds).toEqual(['keeper-task']);
+  });
+
+  it('keeps a keeper task id the seeded bundle does not own', async () => {
+    const snapshot = makeEmptySnapshot();
+    snapshot.settings = { ...snapshot.settings, ignoredTaskIds: ['keeper-task'] };
+    const recorded: SpeciesRecorded = { notices: [], replaced: [] };
+    const deps = speciesDeps(snapshot, recorded);
+    const { result } = renderHook(() => useSpeciesDataActions(deps));
+
+    await act(async () => {
+      await result.current.seedSpeciesSampleData('Rabbit');
+    });
+
+    expect(recorded.replaced).toHaveLength(1);
+    expect(recorded.replaced[0].settings.ignoredTaskIds).toEqual(['keeper-task']);
+  });
+});
+
+function photo(id: string, animalId: string, large: boolean): AnimalPhoto {
+  const payload = large ? 'A'.repeat(60000) : 'AAAA';
+  return {
+    id,
+    species: 'Rabbit',
+    animalId,
+    isPrimary: large,
+    sortOrder: 0,
+    caption: '',
+    originalFileName: `${id}.jpg`,
+    mimeType: 'image/jpeg',
+    width: large ? 4000 : 32,
+    height: large ? 4000 : 32,
+    originalBytes: large ? 60000 : 128,
+    storedBytes: large ? 60000 : 96,
+    thumbnailDataUrl: 'data:image/jpeg;base64,AAAA',
+    dataUrl: `data:image/jpeg;base64,${payload}`,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  };
+}
+
+function diagnosticsDeps(
+  base: WorkspaceSnapshot,
+  hydrated: WorkspaceSnapshot,
+  notices: string[]
+): DiagnosticsMaintenanceDeps {
+  return {
+    enqueueStoreMutation: async (task) => task(),
+    snapshotRef: { current: base },
+    deviceId: 'device-1',
+    nextEntityRev: (_id, rev) => (rev ?? 0) + 1,
+    allocateNextLogicalCounter: () => 1,
+    nowIsoUtc: () => '2026-12-11T00:00:00.000Z',
+    recordOutboxOps: async () => {},
+    reloadFromAdapter: async () => {},
+    notify: (message) => notices.push(message),
+    reportPersistenceFailure: () => {},
+    snapshot: base,
+    adapterRef: {
+      current: {
+        engineName: 'memory',
+        replaceSnapshot: async () => {},
+        saveAnimalPhotosBatch: async () => {},
+        initialize: async () => base,
+        resetConnection: async () => base,
+      },
+    },
+    photoCacheRef: { current: createBudgetedPhotoCache() },
+    hydrateSnapshotForExport: async () => hydrated,
+    saveSafetyRollingBackup: async () => {},
+    refreshStorageStatus: () => {},
+    setSnapshot: () => {},
+    resetSelections: () => {},
+  };
+}
+
+describe('photo re-optimization when only some rows overflow', () => {
+  it('skips a photo the hydrated snapshot reports as already inside the preset', async () => {
+    const oversized = photo('p1', 'a1', true);
+    const base: WorkspaceSnapshot = {
+      ...makeEmptySnapshot(),
+      settings: { ...makeEmptySnapshot().settings, imageOptimizationPreset: 'compact' },
+      animals: [makeAnimal('a1', { name: 'a1' })],
+      animalPhotos: [oversized],
+    };
+    const hydrated: WorkspaceSnapshot = {
+      ...base,
+      animalPhotos: [oversized, photo('p2', 'a1', false)],
+    };
+    const notices: string[] = [];
+
+    const result = await reoptimizeOversizedAnimalPhotosAction(
+      diagnosticsDeps(base, hydrated, notices)
+    );
+
+    expect(result).toEqual({ updatedCount: 0, oversizedFound: 1, reclaimedBytes: 0 });
+    expect(notices).toEqual([
+      'Checked oversized photos — existing encodings are already smaller than re-encoding.',
+    ]);
   });
 });

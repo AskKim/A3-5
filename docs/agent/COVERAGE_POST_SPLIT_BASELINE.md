@@ -293,14 +293,16 @@ dark in total (not the eleven files guessed here), so the child groups them into
 `workorder-coverage-store-hooks-3` closed all eight of its ordered rows and was then deleted, as the
 plan lifecycle requires. Both figures in every pair come from one whole-suite run with the JSON
 reporter: the before run at `3e555ce6` (535 files, 5,300 tests, all green) and the after run on the
-row-complete tree (543 files, 5,479 tests, all green). A pair therefore compares with itself and with
+row-complete tree (543 files, 5,483 tests, all green). A pair therefore compares with itself and with
 the area total; it is not comparable with the per-suite pairs in the older sections.
 
 The eight rows added one new suite each under `src/hooks/__tests__/` and edited no hook source: 
 `workspaceStoreFacadeResiduals2.test.tsx` (12 tests), `careAndBreedingWritesResiduals.test.ts` (31),
 `entityAdaptersAndPhotoResiduals.test.ts` (42), `speciesSelectorsAndOrderingResiduals.test.ts` (29),
 `pedigreeAndCollectionResiduals.test.ts` (18), `syncActionsResiduals.test.ts` (19),
-`backupTransfersResiduals.test.ts` (13) and `startupAndShellResiduals.test.ts` (15) — 179 tests in total.
+`backupTransfersResiduals.test.ts` (13) and `startupAndShellResiduals.test.ts` (19) — 183 tests in total.
+The startup/shell suite took a second pass the same day, which is why it carries four tests more than the
+first closing run and why three of the row S8 figures below are better than that run measured.
 
 | File | Before (st / branch / fn) | After (st / branch / fn) | Dark |
 | --- | --- | --- | --- |
@@ -343,26 +345,26 @@ The eight rows added one new suite each under `src/hooks/__tests__/` and edited 
 | `backupReminder.ts` | 95.83 / 100.00 / 100.00 | 100.00 / 100.00 / 100.00 | 1 → 0 |
 | `storePorts.ts` | 95.45 / 86.36 / 90.00 | 100.00 / 95.45 / 100.00 | 1 → 0 |
 | `useStartupHydration.ts` | 95.51 / 84.38 / 90.48 | 95.51 / 84.38 / 90.48 | 8 → 8 |
-| `useLastRouteMemory.ts` | 80.56 / 81.82 / 100.00 | 88.89 / 90.91 / 100.00 | 7 → 4 |
+| `useLastRouteMemory.ts` | 80.56 / 81.82 / 100.00 | 91.67 / 90.91 / 100.00 | 7 → 3 |
 | `useIdleMaintenance.ts` | 91.43 / 81.16 / 100.00 | 91.43 / 81.16 / 100.00 | 6 → 6 |
 | `useKeyboardInset.ts` | 91.67 / 77.78 / 100.00 | 95.83 / 88.89 / 100.00 | 4 → 2 |
 | `useRouteChrome.ts` | 96.43 / 80.00 / 100.00 | 96.43 / 80.00 / 100.00 | 1 → 1 |
 | `useWorkspaceShellEffects.ts` | 95.16 / 83.87 / 94.12 | 95.16 / 87.10 / 94.12 | 3 → 3 |
 | `useTaskCalendarActions.ts` | 96.13 / 88.61 / 97.14 | 96.13 / 88.61 / 97.14 | 7 → 7 |
 | `useAnimalsCrud.ts` | 96.10 / 85.29 / 81.82 | 96.75 / 85.88 / 81.82 | 6 → 5 |
-| `useSpeciesDataActions.ts` | 98.05 / 90.72 / 98.70 | 98.05 / 90.72 / 98.70 | 6 → 6 |
-| `useDiagnosticsMaintenance.ts` | 99.41 / 89.77 / 100.00 | 99.41 / 89.77 / 100.00 | 1 → 1 |
+| `useSpeciesDataActions.ts` | 98.05 / 90.72 / 98.70 | 98.37 / 90.72 / 100.00 | 6 → 5 |
+| `useDiagnosticsMaintenance.ts` | 99.41 / 89.77 / 100.00 | 100.00 / 90.91 / 100.00 | 1 → 0 |
 | `useSnapshotReload.ts` | 98.70 / 96.15 / 96.00 | 98.70 / 100.00 / 96.00 | 1 → 1 |
 | `useSettingsActions.ts` | 97.67 / 87.50 / 100.00 | 100.00 / 93.75 / 100.00 | 1 → 0 |
 | `useCollectionActions.ts` | 90.00 / — / 50.00 | 90.00 / — / 50.00 | 1 → 1 |
 
-`src/hooks` as a whole moved from 93.26 / 81.08 / 87.95 to 98.14 / 87.46 / 97.14, and its dark
-statements fell from 308 to 85. The repo moved from 90.70 / 79.20 / 87.09 / 92.53 to 91.13 / 79.56 /
-88.02 / 92.89. The hooks floor (89/76/84/89) already holds the gain with nine points of statement
+`src/hooks` as a whole moved from 93.26 / 81.08 / 87.95 to 98.21 / 87.50 / 97.23, and its dark
+statements fell from 308 to 82. The repo moved from 90.70 / 79.20 / 87.09 / 92.53 to 91.14 / 79.57 /
+88.03 / 92.90. The hooks floor (89/76/84/89) already holds the gain with nine points of statement
 headroom, so no ratchet was part of this child.
 
 No existing assertion was weakened, skipped or deleted, and no threshold, exclude or include list moved.
-The 85 statements still dark are ordinary backlog, concentrated in the row S8 files (startup hydration,
+The 82 statements still dark are ordinary backlog, concentrated in the row S8 files (startup hydration,
 idle maintenance, task/calendar and shell effects), whose suite took the cheap and honest arms first;
 the arms that no honest caller can take are recorded in `docs/agent/COVERAGE_DARK_LINES.md` under the
 third store-hooks child.
