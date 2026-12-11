@@ -873,6 +873,7 @@ export function AnimalEditorLineageParents({
   damCandidates,
   currentDamObj,
   hasMismatchedCurrentDam,
+  parentCrossbreedWarnings,
 }: {
   baseId: string;
   speciesProfile: SpeciesProfile;
@@ -890,6 +891,8 @@ export function AnimalEditorLineageParents({
   damCandidates: Animal[];
   currentDamObj: Animal | undefined;
   hasMismatchedCurrentDam: boolean;
+  /** Parent id -> the crossbreed reason it is not the best fit. Warn only: the choice stays open. */
+  parentCrossbreedWarnings?: ReadonlyMap<string, string>;
 }) {
   return (
           <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
@@ -959,9 +962,16 @@ export function AnimalEditorLineageParents({
                       <option key={c.id} value={c.id}>
                         {c.name} {c.tattoo ? `(${c.tattoo})` : ''}
                         {isAnimalArchived(c) ? ' [Archived]' : ''}
+                        {parentCrossbreedWarnings?.has(c.id) ? ' — crossbreed check' : ''}
                       </option>
                     ))}
                   </select>
+                )}
+                {sireId && parentCrossbreedWarnings?.has(sireId) && (
+                  <p className="text-[11px] text-[var(--workspace-terracotta)] font-medium mt-1">
+                    Crossbreed check: {parentCrossbreedWarnings.get(sireId)} You can still keep this
+                    choice.
+                  </p>
                 )}
                 {hasMismatchedCurrentSire && currentSireObj && (
                   <p className="text-[11px] text-[var(--workspace-terracotta)] font-medium mt-1">
@@ -1007,9 +1017,16 @@ export function AnimalEditorLineageParents({
                       <option key={c.id} value={c.id}>
                         {c.name} {c.tattoo ? `(${c.tattoo})` : ''}
                         {isAnimalArchived(c) ? ' [Archived]' : ''}
+                        {parentCrossbreedWarnings?.has(c.id) ? ' — crossbreed check' : ''}
                       </option>
                     ))}
                   </select>
+                )}
+                {damId && parentCrossbreedWarnings?.has(damId) && (
+                  <p className="text-[11px] text-[var(--workspace-terracotta)] font-medium mt-1">
+                    Crossbreed check: {parentCrossbreedWarnings.get(damId)} You can still keep this
+                    choice.
+                  </p>
                 )}
                 {hasMismatchedCurrentDam && currentDamObj && (
                   <p className="text-[11px] text-[var(--workspace-terracotta)] font-medium mt-1">

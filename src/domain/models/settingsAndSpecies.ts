@@ -419,6 +419,58 @@ export function normalizeTargetWeightCurve(raw: unknown): TargetWeightPoint[] {
   return Array.from(byAge.values()).sort((a, b) => a.ageDays - b.ageDays);
 }
 
+/** How a species names an animal whose parents are two different breeds. */
+export type CrossbreedNaming = 'cross-name' | 'mutt-type';
+
+/**
+ * Per-species crossbreed rules. Optional on a profile, so a profile saved before this setting
+ * existed still loads and simply takes the defaults.
+ */
+export interface SpeciesCrossbreedSettings {
+  /** `cross-name` writes `<A> x <B>`; `mutt-type` writes the mutt breed below. */
+  naming: CrossbreedNaming;
+  /** The breed a mutt-named cross is listed as, e.g. `Mutt - Meat Type`. */
+  muttBreed: string;
+  /** Promote the offspring to the breed once the outcross ancestor leaves the pedigree. */
+  autoPromote: boolean;
+  /** Generations the outcross ancestor must clear. 3 is the 1/8 frontier. */
+  pedigreeDepth: number;
+}
+
+export const DEFAULT_CROSSBREED_SETTINGS: SpeciesCrossbreedSettings = {
+  naming: 'cross-name',
+  muttBreed: '',
+  autoPromote: true,
+  pedigreeDepth: 3,
+};
+
+/** Coerces a stored crossbreed block into a complete, valid setting. */
+export function normalizeCrossbreedSettings(raw: unknown): SpeciesCrossbreedSettings {
+  const obj =
+    raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  const naming: CrossbreedNaming = obj.naming === 'mutt-type' ? 'mutt-type' : 'cross-name';
+  const muttBreed = typeof obj.muttBreed === 'string' ? obj.muttBreed.trim().slice(0, 60) : '';
+  const depthNum = Number(obj.pedigreeDepth);
+  const pedigreeDepth =
+    Number.isFinite(depthNum) && depthNum >= 2 && depthNum <= 6
+      ? Math.round(depthNum)
+      : DEFAULT_CROSSBREED_SETTINGS.pedigreeDepth;
+  return {
+    naming,
+    muttBreed,
+    // A mutt-named cross has nothing to promote into, so promotion is off for that naming.
+    autoPromote: naming === 'mutt-type' ? false : obj.autoPromote !== false,
+    pedigreeDepth,
+  };
+}
+
+/** The crossbreed settings to use for a profile, filling the defaults for an older record. */
+export function resolveCrossbreedSettings(
+  profile: SpeciesProfile | null | undefined
+): SpeciesCrossbreedSettings {
+  return normalizeCrossbreedSettings(profile?.crossbreed);
+}
+
 /**
  * How strictly one ear number must be unique inside a species.
  * `Sex` is the default: the same number may belong to a buck and a doe, never to two of one sex.
@@ -483,6 +535,7 @@ export interface SpeciesProfile {
   milestones: SpeciesMilestoneTemplate[];
   breedOverrides?: BreedScheduleOverride[];
   targetWeightCurve?: TargetWeightPoint[];
+  crossbreed?: SpeciesCrossbreedSettings;
   /** Optional so older profiles load; absent means `Sex`. */
   earNumberUniqueness?: EarNumberUniquenessLevel;
   _rev?: number;

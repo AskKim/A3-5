@@ -36,6 +36,7 @@ import {
   LedgerEntry,
   MileageLog,
   normalizeBreedScheduleOverrides,
+  normalizeCrossbreedSettings,
   normalizeCalendarSyncSettings,
   normalizeClientKind,
   normalizeCurrencyCode,
@@ -161,8 +162,8 @@ export function upsertSettingsRow(db: Database, s: WorkspaceSettings): void {
 export function upsertSpeciesRow(db: Database, sp: SpeciesProfile): void {
   db.run(
     `INSERT OR REPLACE INTO species_profiles
-     (id, name, sort_order, default_animal_prefix, preferred_unit, memo_text, memo_updated_at, gestation_days, rebreed_days_after_birth, wean_days_after_birth, maturity_days, birth_event_label, male_label, female_label, offspring_label, example_breeds_json, milestones_json, breed_overrides_json, target_weight_curve_json, ear_number_uniqueness, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     (id, name, sort_order, default_animal_prefix, preferred_unit, memo_text, memo_updated_at, gestation_days, rebreed_days_after_birth, wean_days_after_birth, maturity_days, birth_event_label, male_label, female_label, offspring_label, example_breeds_json, milestones_json, breed_overrides_json, target_weight_curve_json, crossbreed_json, ear_number_uniqueness, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       sp.id,
       sp.name,
@@ -183,6 +184,7 @@ export function upsertSpeciesRow(db: Database, sp: SpeciesProfile): void {
       JSON.stringify(sp.milestones),
       JSON.stringify(normalizeBreedScheduleOverrides(sp.breedOverrides)),
       JSON.stringify(normalizeTargetWeightCurve(sp.targetWeightCurve)),
+      JSON.stringify(normalizeCrossbreedSettings(sp.crossbreed)),
       sp.earNumberUniqueness || 'Sex',
       sp.createdAt,
       sp.updatedAt,
