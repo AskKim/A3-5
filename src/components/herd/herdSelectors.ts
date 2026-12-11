@@ -35,6 +35,7 @@ export interface HerdFilterTabCounts {
   forSaleCount: number;
   archivedCount: number;
   needsAttentionCount: number;
+  needsFixCount: number;
   withdrawalCount: number;
 }
 
@@ -50,6 +51,7 @@ export function countHerdFilterTabCounts(
   let forSale = 0;
   let archived = 0;
   let needsAttention = 0;
+  let needsFix = 0;
   let withdrawal = 0;
   for (const a of animals) {
     const isArchived = isAnimalArchived(a);
@@ -63,6 +65,7 @@ export function countHerdFilterTabCounts(
     if (a.status === 'Junior') junior++;
     if (isAnimalAvailableForSale(a)) forSale++;
     if (doesAnimalNeedAttention(a)) needsAttention++;
+    if (a.needsFixLater) needsFix++;
     if (withdrawalByAnimalId.get(a.id)?.isActive) withdrawal++;
   }
   return {
@@ -73,6 +76,7 @@ export function countHerdFilterTabCounts(
     forSaleCount: forSale,
     archivedCount: archived,
     needsAttentionCount: needsAttention,
+    needsFixCount: needsFix,
     withdrawalCount: withdrawal,
   };
 }
@@ -127,6 +131,7 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
     if (filterKey === 'ForSale' && !isAnimalAvailableForSale(a)) return false;
     if (filterKey === 'Withdrawal' && !withdrawalByAnimalId.get(a.id)?.isActive) return false;
     if (filterKey === 'NeedsAttention' && !doesAnimalNeedAttention(a)) return false;
+    if (filterKey === 'NeedsFix' && !a.needsFixLater) return false;
     if (filterKey === 'Sample' && !isSampleTestingId(a.id)) return false;
     if (filterKey === 'Conflicts' && !conflictsByAnimalId.get(a.id)?.hasAnyConflict) {
       return false;

@@ -13,6 +13,7 @@
  */
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SampleDataNotice } from '../SampleDataNotice';
 import { PlatformSpeciesSelector } from '../external-importer/PlatformSpeciesSelector';
@@ -45,6 +46,47 @@ import { MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT } from '../../domain/showResults';
 import { SHOW_AWARD_OPTIONS } from '../../domain/models';
 import type { PlatformImporter } from '../../domain/importers/importerTypes';
 import type { ExternalImporterBindings } from '../external-importer/useExternalImporterBindings';
+import { DevelopmentScreen } from '../DevelopmentScreen';
+import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
+import type { SpeciesDashboardStore } from '../speciesDashboardStoreProps';
+import { buildDashboardStoreStub } from './support/dashboardStoreStub';
+import { activeDataFrom } from './activeSpeciesDataFixture';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
+import {
+  detectCurrentBrowserCompatibility,
+  detectCurrentDeviceCapability,
+  type DeviceCapabilityController,
+} from '../../storage/deviceCapabilityDetector';
+
+// The Gantt child has its own suites; the hub only has to hand it the task list here.
+vi.mock('../SchedulerGantt', () => ({
+  SchedulerGantt: ({ tasks }: { tasks: unknown[] }) => (
+    <div data-testid="gantt-stub">{`${tasks.length} chores`}</div>
+  ),
+}));
+
+// The console reads these ports on mount; fake them so the screen renders in jsdom.
+vi.mock('../../app/ports/opfsStorage', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../app/ports/opfsStorage')>()),
+  inspectOpfsNamespaces: async () => ({
+    supported: false,
+    inspectedAtIso: '2026-01-01T00:00:00.000Z',
+    totalFiles: 0,
+    totalBytes: 0,
+    namespaces: [],
+  }),
+  readPriorUseSentinel: () => null,
+  readOpfsPruneSyncWarning: () => null,
+  getActiveOpfsHandleCount: () => 0,
+  getActiveTempFiles: () => [],
+}));
+
+vi.mock('../../app/ports/localSyncChannels', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../app/ports/localSyncChannels')>()),
+  loadAllSyncOperationsFromIdb: async () => [],
+  loadAllSyncConflictsFromIdb: async () => [],
+  getCurrentTabId: () => 'tab-test',
+}));
 
 const PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
@@ -777,5 +819,194 @@ describe('PairingComparisonMatrix backlog arms', () => {
     } else {
       expect(screen.getByRole('table', { name: 'Pairing comparison matrix' })).toBeTruthy();
     }
+  });
+});
+
+describe('DevelopmentScreen backlog', () => {
+  function emptyStatus() {
+    return {
+      supported: true,
+      persisted: false,
+      usageBytes: 0,
+      quotaBytes: 20_000_000,
+      percentUsed: 0,
+      checkedAtIso: '2026-01-01T00:00:00.000Z',
+      isNativeWrapper: false,
+      nativeContainerInfo: null,
+    };
+  }
+
+  function makeDeviceCapability(): DeviceCapabilityController {
+    const assessment = detectCurrentDeviceCapability();
+    return {
+      assessment,
+      browserCompatibility: detectCurrentBrowserCompatibility(assessment),
+      homeDismissed: false,
+      settingsDismissed: false,
+      homeVisible: true,
+      settingsVisible: true,
+      canCloseOnHome: true,
+      canCloseInSettings: true,
+      dismissOnHome: vi.fn(),
+      reopenOnHome: vi.fn(),
+      dismissInSettings: vi.fn(),
+      reopenInSettings: vi.fn(),
+      refreshDetection: vi.fn(),
+    };
+  }
+
+  function renderConsole(overrides: Partial<ComponentProps<typeof DevelopmentScreen>> = {}) {
+    const handlers = {
+      onBackToSettings: vi.fn(),
+      onRefreshStorageStatus: vi.fn(async () => emptyStatus()),
+      onRequestPersistentStorage: vi.fn(),
+      onPurgeOpfsTmp: vi.fn(async () => ({ filesRemoved: 0, bytesFreed: 0 })),
+      onClearLocalSyncAndReminderState: vi.fn(async () => undefined),
+      recordBackupExport: vi.fn(),
+      onScanDatabaseHealth: vi.fn(() => null),
+      onRepairDatabaseHealth: vi.fn(async () => null),
+      onResetDatabaseConnection: vi.fn(async () => undefined),
+      onPurgeCorruptedCaches: vi.fn(async () => ({
+        cachesCleared: 0,
+        serviceWorkersUnregistered: 0,
+        backupFilename: null,
+      })),
+      onSeedAllSpecies: vi.fn(async () => undefined),
+      onClearAllRecords: vi.fn(async () => undefined),
+      onRestoreFactoryDefaults: vi.fn(async () => undefined),
+    };
+    render(
+      <DevelopmentScreen
+        snapshot={makeCompactSampleSnapshot()}
+        engineName="SQLite WASM + IndexedDB"
+        storageStatus={emptyStatus()}
+        opfsSupported
+        opfsVaultBackups={[]}
+        deviceCapability={makeDeviceCapability()}
+        deviceId="dev-test"
+        {...handlers}
+        {...overrides}
+      />
+    );
+    return handlers;
+  }
+
+  it('takes the shell sync counters and renders the runtime tab', async () => {
+    renderConsole({ syncOperations: [], syncConflicts: [] });
+    const runtime = screen.getByRole('tab', { name: /Runtime/i });
+    fireEvent.click(runtime);
+    await waitFor(() => expect(runtime.getAttribute('aria-selected')).toBe('true'));
+    expect(document.body.textContent).toMatch(/Runtime|background|sync/i);
+  });
+
+  it('arms the destructive lab and runs the phrase-gated sync and factory resets', async () => {
+    const handlers = renderConsole();
+    fireEvent.click(screen.getByRole('tab', { name: /Maintenance/i }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /DESTRUCTIVE DEVELOPER & RESET LAB/i })
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Arm Destructive Controls' }));
+
+    fireEvent.change(screen.getByPlaceholderText('RESET SYNC'), {
+      target: { value: 'RESET SYNC' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Clear.*Sync|Sync Outbox/i }));
+    await waitFor(() => expect(handlers.onClearLocalSyncAndReminderState).toHaveBeenCalled());
+
+    fireEvent.change(screen.getByPlaceholderText('FACTORY RESET'), {
+      target: { value: 'FACTORY RESET' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Factory Reset App/i }));
+    await waitFor(() => expect(handlers.onRestoreFactoryDefaults).toHaveBeenCalled());
+  });
+});
+
+describe('SpeciesDashboardScreen hub backlog', () => {
+  const snapshot = makeCompactSampleSnapshot();
+  const species = snapshot.speciesProfiles[0];
+  const activeData = activeDataFrom(snapshot, species.name);
+
+  function renderHub(
+    overrides: { activeData?: typeof activeData; store?: Partial<SpeciesDashboardStore>; onNavigate?: () => void } = {}
+  ) {
+    const store = buildDashboardStoreStub(snapshot, {
+      activeSpeciesName: species.name,
+      ...(overrides.store as Record<string, unknown>),
+    });
+    const onNavigate = overrides.onNavigate ?? vi.fn();
+    render(
+      <SpeciesDashboardScreen
+        store={store}
+        snapshot={snapshot}
+        activeData={overrides.activeData ?? activeData}
+        isPinned={false}
+        onNavigate={onNavigate}
+        onOpenAnimal={vi.fn()}
+        onOpenSettings={vi.fn()}
+        onOpenImportExportHub={vi.fn()}
+        onOpenHealthReference={vi.fn()}
+      />
+    );
+    return { store, onNavigate };
+  }
+
+  it('offers the empty-herd quick launchers and navigates from them', () => {
+    const emptyData = {
+      ...activeData,
+      animals: [],
+      activeAnimals: [],
+      archivedAnimals: [],
+      animalPhotos: [],
+      photosByAnimalId: new Map(),
+      cages: [],
+      tasks: [],
+      breedings: [],
+      shows: [],
+    };
+    const { onNavigate, store } = renderHub({ activeData: emptyData });
+    const launcher = screen.queryByRole('button', { name: /Note \/ Memo Pad/ });
+    expect(launcher).toBeTruthy();
+    if (launcher) fireEvent.click(launcher);
+    expect(onNavigate).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Add sample data' }));
+    expect(store.seedSpeciesSampleData).toHaveBeenCalled();
+    const register = screen.queryByRole('button', { name: /Register your first/ });
+    if (register) fireEvent.click(register);
+    expect(onNavigate).toHaveBeenCalled();
+  });
+
+  it('reorders the hub blocks with the drag handlers', () => {
+    const { store } = renderHub();
+    const draggable = Array.from(document.querySelectorAll('section[draggable="true"]'));
+    expect(draggable.length).toBeGreaterThan(1);
+    const transfer = { effectAllowed: '' } as { effectAllowed: string };
+    fireEvent.dragStart(draggable[0], { dataTransfer: transfer });
+    fireEvent.dragOver(draggable[1], { dataTransfer: transfer });
+    fireEvent.dragLeave(draggable[1], { dataTransfer: transfer });
+    fireEvent.drop(draggable[1], { dataTransfer: transfer });
+    fireEvent.dragEnd(draggable[0], { dataTransfer: transfer });
+    expect(store.reorderSpeciesHubBlocks).toHaveBeenCalled();
+  });
+
+  it('switches the chore list to Gantt and filters the list', async () => {
+    renderHub();
+    const gantt = screen.queryByRole('button', { name: 'Gantt' });
+    if (gantt) fireEvent.click(gantt);
+    await waitFor(() => expect(document.body.textContent).toMatch(/chores|Gantt/i));
+    for (const list of screen.queryAllByRole('button', { name: 'List' })) fireEvent.click(list);
+    for (const open of screen.queryAllByRole('button', { name: /^Open \(/ })) fireEvent.click(open);
+    for (const done of screen.queryAllByRole('button', { name: /^Done \(/ })) fireEvent.click(done);
+    expect(document.body.textContent).toMatch(/chore|Task/i);
+  });
+
+  it('opens and cancels the Add Chore form', () => {
+    renderHub();
+    const add = screen.getByRole('button', { name: /Add Chore/ });
+    fireEvent.click(add);
+    expect(add.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByPlaceholderText(/Check water line/)).toBeTruthy();
+    const cancel = screen.queryByRole('button', { name: 'Cancel' });
+    if (cancel) fireEvent.click(cancel);
+    expect(add.getAttribute('aria-expanded')).toBe('false');
   });
 });

@@ -321,6 +321,8 @@ export function HerdScreen({
     setShowAnimalModal(true);
   };
   const [showArchivedHerdsModal, setShowArchivedHerdsModal] = useState(false);
+  // The ear-number collision dialog sends the keeper here to change the species' uniqueness level.
+  const [showSpeciesSettings, setShowSpeciesSettings] = useState(false);
 
   // Print preview state
   const [pedigreeDocMode, setPedigreeDocMode] = useState<'formal_certificate' | 'shareable_card'>(
@@ -648,6 +650,7 @@ export function HerdScreen({
     forSaleCount,
     archivedCount,
     needsAttentionCount,
+    needsFixCount,
     withdrawalCount,
   } = useMemo(
     () => countHerdFilterTabCounts(animals, withdrawalByAnimalId, statusFilter),
@@ -1173,6 +1176,9 @@ export function HerdScreen({
                     ...(needsAttentionCount > 0 || filterKey === 'NeedsAttention'
                       ? ([['NeedsAttention', `Needs Attention (${needsAttentionCount})`]] as const)
                       : []),
+                    ...(needsFixCount > 0 || filterKey === 'NeedsFix'
+                      ? ([['NeedsFix', `Needs Fix (${needsFixCount})`]] as const)
+                      : []),
                     ...(conflictedAnimalCount > 0 || filterKey === 'Conflicts'
                       ? ([['Conflicts', `Conflicts (${conflictedAnimalCount})`]] as const)
                       : []),
@@ -1186,7 +1192,7 @@ export function HerdScreen({
                     className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                       filterKey === key
                         ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                        : key === 'Withdrawal' || key === 'NeedsAttention' || key === 'Conflicts'
+                        : key === 'Withdrawal' || key === 'NeedsAttention' || key === 'NeedsFix' || key === 'Conflicts'
                         ? 'text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-terracotta-tint)]'
                         : key === 'ForSale'
                         ? 'text-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)]'
@@ -1387,6 +1393,8 @@ export function HerdScreen({
             showAnimalModal,
             showArchivedHerdsModal,
             showSampleBeforeAdd,
+            showSpeciesSettings,
+            setShowSpeciesSettings,
             showcaseHydratedPhotos,
             showcaseOptions,
             snapshot,
