@@ -210,7 +210,9 @@ export function SearchableParentPicker({
               }
             }
           }}
-          className="w-full min-h-[42px] pl-9 pr-8 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)]"
+          // The field draws its own clear button, so the browser's search-cancel button is hidden:
+          // leaving both on showed two clear icons on top of each other.
+          className="w-full min-h-[42px] pl-9 pr-8 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)] [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
         />
         {query && (
           <button
