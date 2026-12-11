@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **28 open plan files, 92 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 28 plan files in the folder, with an 8h claim window.
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **27 open plan files, 91 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 27 plan files in the folder, with an 8h claim window.
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -77,7 +77,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 2. Open plans
 
-**28 plan files are open: 22 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 27 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**27 plan files are open: 21 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 26 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
@@ -100,7 +100,6 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-prerender-canonical-audit` | 1 | Prove from the files on disk that `/dashboard/`, `/herd/`, `/breeding/`, `/pedigree/` and `/growth/` each emit their own trailing-slash… | free |
 | `workorder-route-head-sync-and-deploy-audit` | 2 | Make canonical and Open Graph/Twitter tags follow client navigation instead of keeping the last prerendered page, and prove that dev-only… | free |
 | `workorder-route-name-unify` | 3 | Give two screens one name each. | free |
-| `workorder-settings-install-ellipsis` | 1 | Make the Offline App Installation hint on /settings/ show a real vertical ellipsis instead of the visible text "&vellip;", and pin it with… | free |
 | `workorder-shell-brand-and-nav` | 3 | Make the shell agree with the app it frames. | free |
 | `workorder-tailwind-source-scope` | 2 | Stop Tailwind v4 auto-detection from scanning docs, plans, prompts and gate scripts, so bracketed tokens such as `min-w-[<n>px]`,… | free |
 | `handoff-opfs-sahpool-hardening` | 6 | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
