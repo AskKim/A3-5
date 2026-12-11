@@ -21,6 +21,7 @@
   "verify:contract",
   "verify:plans",
   "verify:plan-freshness",
+  "verify:remaining-work",
   "verify:a11y-keyboard",
   "verify:a11y-targets",
   "verify:contrast",
