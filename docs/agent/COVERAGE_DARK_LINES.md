@@ -167,6 +167,10 @@ honest caller can take.
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 288, `if (!link) return` in the app-link copy | `appBaseUrl()` is empty only on a host with no `window`. |
 | `src/components/HealthReferencePanel.tsx` | 266-271, the restricted-source block message in `handleOpenWiki` | `filterHealthWikiReferences` (`src/domain/healthReference.ts:790-793`) already removes every guide a restricted source matches, so no rendered link can reach the block. It is kept as defence in depth, and `healthReferencePanel.deep.render.test.tsx` proves a restricted domain is never offered. |
 | `src/components/pedigree/usePedigreeScreenBindings.tsx` | 896-913, the pinch and pan touch handlers | jsdom cannot construct a real `TouchList`, so the handlers cannot be driven honestly; already recorded for the components child. |
+| `src/components/pedigree/usePedigreeScreenBindings.tsx` | 87, the `FounderAndHeritabilityPanel` lazy import thunk | The constant is declared in the module and never referenced by a panel, so React never runs the thunk. It is a dead binding, not a reachable arm. |
+| `src/components/pedigree/usePedigreeScreenBindings.tsx` | 721-723, the no-viewport branch of `applyZoomCentered` | Every caller either runs from a wheel handler bound to a live viewport or returns early when `viewportRef.current` is null (`handleViewportKeyDown`), so no input reaches the branch. |
+| `src/components/pedigree/usePedigreeScreenBindings.tsx` | 929, `cancelAnimationFrame(pendingPinchFrame)` in cleanup | `pendingPinchFrame` is only set by the `touchmove` handler, and jsdom has no `TouchList`, so it is always null at cleanup. Same constraint as 896-913. |
+| `src/components/pedigree/usePedigreeScreenBindings.tsx` | 1061, `if (!sl) continue` in the photo-slot map | Every key comes from `slotByKey`, which is filled from the same slot list, so the lookup cannot miss. |
 
 ### Unreachable arms in the second repo-wide sweep child
 
