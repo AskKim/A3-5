@@ -311,7 +311,9 @@ describe('HerdScreen registry list', () => {
 
   it('filters by every indexed field and clears the search', () => {
     renderHerd();
-    const search = screen.getByLabelText('Search Rabbit by name, ID, or tag');
+    const search = screen.getByLabelText(
+      'Search Rabbit by name, ID, Ear Tattoo / ID, breed, variety, or cage'
+    );
 
     expect((screen.getByLabelText('Herd status') as HTMLSelectElement).value).toBe('Active');
     expect(rowNames()).toEqual(['Willow', 'Cedar', 'Pip']);
@@ -337,7 +339,9 @@ describe('HerdScreen registry list', () => {
 
   it('shows the empty state with a clear-search affordance', () => {
     renderHerd();
-    fireEvent.change(screen.getByLabelText('Search Rabbit by name, ID, or tag'), {
+    fireEvent.change(
+      screen.getByLabelText('Search Rabbit by name, ID, Ear Tattoo / ID, breed, variety, or cage'),
+      {
       target: { value: 'nobody' },
     });
 
@@ -667,11 +671,13 @@ describe('HerdScreen sample data', () => {
 
   it('keeps the identifier label in the search placeholder as the app stores it', () => {
     renderHerd();
-    // The sort dropdown beside the box prints "Sort: Ear Tattoo / ID", so the placeholder must not
-    // lower-case a label the app treats as a proper name.
-    expect(
-      (screen.getByPlaceholderText(/Ear Tattoo \/ ID/) as HTMLInputElement).placeholder
-    ).toBe('Search by name, ID, Ear Tattoo / ID, breed, variety, or cage...');
+    // The visible hint is short enough for a 356 px phone field; the full sentence, with the
+    // species' own identifier label as the app stores it, stays on the input's aria-label.
+    const search = screen.getByPlaceholderText('Name, ID, breed…') as HTMLInputElement;
+    expect(search.placeholder).toBe('Name, ID, breed…');
+    expect(search.getAttribute('aria-label')).toBe(
+      'Search Rabbit by name, ID, Ear Tattoo / ID, breed, variety, or cage'
+    );
   });
 
   it('marks sample rows with a chip and filters the herd down to them', () => {
