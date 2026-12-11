@@ -18,7 +18,11 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFil
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { type CommitStatusUpdate, drainQueue } from '../../../scripts/merge-train';
+import {
+  type CommitStatusUpdate,
+  type PagesPublishUpdate,
+  drainQueue,
+} from '../../../scripts/merge-train';
 
 const ROOT = process.cwd();
 
@@ -115,6 +119,34 @@ describe('merge-train FIFO queue drainer', () => {
     expect(existsSync(join(fx.train, 'src/one.ts'))).toBe(true);
     expect(existsSync(join(fx.train, 'src/two.ts'))).toBe(true);
     expect(fx.statuses.every((s) => s.state === 'success')).toBe(true);
+  });
+
+  it('asks for one dev Pages publish per landing, on the commit main now holds', async () => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'b1', baseSha]);
+    writeFile(fx.dev, 'src/published.ts', 'export const published = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'published']);
+    const sha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${sha}:refs/heads/queue-1000-${sha.slice(0, 7)}`]);
+
+    const publishes: PagesPublishUpdate[] = [];
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async () => {},
+      publishPages: async (update) => {
+        publishes.push(update);
+      },
+    });
+
+    expect(summary.landed).toBe(1);
+    expect(publishes).toHaveLength(1);
+    expect(publishes[0].sha).toBe(git(fx.bare, ['rev-parse', 'main']));
   });
 
   it('lands a branch whose only conflict is a regenerated render, keeping the merged copy', async () => {
