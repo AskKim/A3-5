@@ -48,7 +48,7 @@ describe('SampleDataNudges', () => {
 
   it('stays dismissed until the counts change', () => {
     const { rerender } = render(<SampleDataNudges snapshot={snapshot} variant="export" />);
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep sample animals in this backup' }));
     expect(screen.queryByText(/will be in this backup/)).toBeNull();
 
     rerender(<SampleDataNudges snapshot={snapshot} variant="export" />);

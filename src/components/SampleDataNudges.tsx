@@ -110,6 +110,9 @@ export function SampleDataNudges({
           )}
           <button
             type="button"
+            aria-label={
+              variant === 'export' ? 'Keep sample animals in this backup' : 'Hide this sample-data reminder'
+            }
             onClick={() => setDismissedKey(nudges.dismissKey)}
             className="min-h-[36px] px-2 py-1.5 text-[11px] text-[var(--workspace-muted)] underline"
           >
