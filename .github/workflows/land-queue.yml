@@ -8,10 +8,19 @@
 #   gate skips scheduled polls cleanly when App secrets are unset or no `queue-*` branches exist.
 #   Required secrets: `MERGE_TRAIN_APP_ID`, `MERGE_TRAIN_APP_PRIVATE_KEY`.
 #
+#   Permissions the Merge Train GitHub App needs (Settings -> GitHub Apps -> Permissions),
+#   all three set to "Read and write":
+#     - Contents        - push `queue-*`/`failed-*` branches, delete them, and advance `main`
+#     - Actions         - send the one "run workflow" request to `deploy-pages.yml`
+#     - Commit statuses - post the `merge-train` status after a landing or a quarantine
+#   API names: `contents`, `actions`, `statuses`. In the permission list the statuses one is
+#   called "Commit statuses", not "Statuses" - that is the label to look for.
+#
 #   Dev publish: `merge-train.ts` sends a "run workflow" request to `deploy-pages.yml` on the new
 #   `main` tip right after a landing, so this file has no publish job of its own. One request per
-#   landing is the only automatic publish. It needs the "Actions" permission (write) on the Merge Train
-#   GitHub App: with `contents` only, GitHub answers that request with HTTP 403.
+#   landing is the only automatic publish. It needs the Actions permission (write) on the app: with
+#   `contents` only, GitHub answers that request with HTTP 403. Without Commit statuses, the status
+#   call only prints a warning, so a missing permission there is easy to miss.
 
 name: Merge Train (queue-* -> main)
 
