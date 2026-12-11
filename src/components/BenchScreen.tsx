@@ -94,6 +94,19 @@ const FOCUS_MODES: ReadonlyArray<{ id: BenchFocusMode; label: string }> = [
   { id: 'cage_move', label: 'Cage Move' },
 ];
 
+/**
+ * The six-character stand-in shown where a photo would be: the last word of the cage label, which is
+ * the code a breeder works from ("Hutch R-06", "Row A · Pen 3"), cut to fit the 56px cell. A cage
+ * with no label shows the animal's first letter, and only a nameless, cageless row shows a dash.
+ */
+function benchAvatarCode(cageLabel: string | undefined, animalName: string): string {
+  const label = (cageLabel ?? '').trim();
+  const code = label === '' ? '' : (label.split(/\s+/).pop() ?? '');
+  const initial = animalName.trim().charAt(0).toUpperCase();
+  const text = code || initial;
+  return text === '' ? '—' : text.slice(0, 6);
+}
+
 export function BenchScreen({
   activeData,
   settings,
@@ -782,8 +795,11 @@ export function BenchScreen({
                   className="w-14 h-14 rounded-xl object-cover border border-[var(--workspace-border)] shrink-0"
                 />
               ) : (
-                <div className="w-14 h-14 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] flex items-center justify-center text-xs font-mono font-bold text-[var(--workspace-muted)] shrink-0">
-                  {activeRow.cageLabel ? activeRow.cageLabel.slice(0, 6) : '—'}
+                <div
+                  aria-hidden="true"
+                  className="w-14 h-14 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] flex items-center justify-center text-xs font-mono font-bold text-[var(--workspace-muted)] shrink-0"
+                >
+                  {benchAvatarCode(activeRow.cageLabel, activeAnimal.name)}
                 </div>
               )}
 
