@@ -16,11 +16,14 @@
 #   API names: `contents`, `actions`, `statuses`. In the permission list the statuses one is
 #   called "Commit statuses", not "Statuses" - that is the label to look for.
 #
-#   Dev publish: `merge-train.ts` sends a "run workflow" request to `deploy-pages.yml` on the new
-#   `main` tip right after a landing, so this file has no publish job of its own. One request per
-#   landing is the only automatic publish. It needs the Actions permission (write) on the app: with
-#   `contents` only, GitHub answers that request with HTTP 403. Without Commit statuses, the status
-#   call only prints a warning, so a missing permission there is easy to miss.
+#   Dev publish: `merge-train.ts` sends a "run workflow" request to `deploy-pages.yml` once per
+#   drain, on the `main` tip the drain ended at, so this file has no publish job of its own. That
+#   request is the only automatic publish. It needs the Actions permission (write) on the app: with
+#   `contents` only, GitHub answers that request with HTTP 403. A refusal used to be a warning, which
+#   is how 31 landings on 2026-12-11 published nothing on green runs; it is now retried three times,
+#   annotated with `::error::` on the run and marked as a `merge-train-pages` error status on the
+#   landing commit. Without Commit statuses, both status calls only print a warning, so a missing
+#   permission there is easy to miss.
 
 name: Merge Train (queue-* -> main)
 

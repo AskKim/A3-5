@@ -29,7 +29,7 @@ Pedigree/
 │   │   ├── deploy-pages.yml               <-- Manual dispatch only; never add a push trigger
 │   │   ├── export_repo_to_md.yml
 │   │   ├── guardrails.yml
-│   │   ├── land-queue.yml                 <-- Single-writer Merge Train behind `npm run land`; publishes dev Pages after a landing
+│   │   ├── land-queue.yml                 <-- Single-writer Merge Train behind `npm run land`; publishes dev Pages after a drain
 │   │   ├── preflight.yml
 │   │   ├── promote-to-pedigree.yml
 │   │   ├── push-to-dev-repo.yml

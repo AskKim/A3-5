@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Writes the twelve real pages a search engine can read — one per screen,
+ * PART 1 — FOR HUMANS: Writes the thirteen real pages a search engine can read — one per screen,
  * each with its own address, title, description and short explanation of what that screen does.
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -48,7 +48,7 @@ export interface PrerenderPageCopy {
   readonly paragraphs: readonly [string, ...string[]];
 }
 
-/** Copy for the eleven deep-linkable screens; the landing page keeps its own. */
+/** Copy for the twelve deep-linkable screens; the landing page keeps its own. */
 export const PRERENDERED_PAGE_COPY: Readonly<Record<DeepLinkableRouteName, PrerenderPageCopy>> =
   Object.freeze({
     dashboard: {
@@ -85,6 +85,15 @@ export const PRERENDERED_PAGE_COPY: Readonly<Record<DeepLinkableRouteName, Prere
       paragraphs: [
         'The Breeding screen records a mating and works out the rest of the calendar from species-specific gestation lengths — due date, nest-box date and weaning date — using plain calendar dates so no timezone shifts them.',
         'Upcoming litters, repeat breedings and pregnancy outcomes stay together per pair, which makes a breeding history readable without a spreadsheet.',
+      ],
+    },
+    growth: {
+      title: 'Growth & Survival Lab',
+      description:
+        'Weigh-in trends, average daily gain, target weight curves and litter survival, computed offline from the records on this device.',
+      paragraphs: [
+        'The Growth & Survival Lab charts weight against age for the animals you choose, with start and latest weights, overall and peak average daily gain, and a goal curve you set per species.',
+        'Every curve comes from the weigh-ins and birth dates stored on this device, and litter survival is counted from your own breeding records, so the page reads the same with the network switched off.',
       ],
     },
     pedigree: {
@@ -169,6 +178,7 @@ const ROUTE_LABELS: Readonly<Record<DeepLinkableRouteName, string>> = Object.fre
   herd: 'Herd',
   bench: 'Bench',
   breeding: 'Breeding',
+  growth: 'Growth',
   pedigree: 'Pedigree',
   economics: 'Economics',
   reports: 'Reports',
