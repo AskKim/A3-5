@@ -288,6 +288,85 @@ framed as the successor `workorder-coverage-store-hooks-3`, not scope here. Re-m
 2026-12-11 at `3fb45bc9` before that child was written: 51 files still hold a dark statement, 308
 dark in total (not the eleven files guessed here), so the child groups them into eight rows.
 
+## The third store-hooks child, closed 2026-12-11
+
+`workorder-coverage-store-hooks-3` closed all eight of its ordered rows and was then deleted, as the
+plan lifecycle requires. Both figures in every pair come from one whole-suite run with the JSON
+reporter: the before run at `3e555ce6` (535 files, 5,300 tests, all green) and the after run on the
+row-complete tree (543 files, 5,479 tests, all green). A pair therefore compares with itself and with
+the area total; it is not comparable with the per-suite pairs in the older sections.
+
+The eight rows added one new suite each under `src/hooks/__tests__/` and edited no hook source: 
+`workspaceStoreFacadeResiduals2.test.tsx` (12 tests), `careAndBreedingWritesResiduals.test.ts` (31),
+`entityAdaptersAndPhotoResiduals.test.ts` (42), `speciesSelectorsAndOrderingResiduals.test.ts` (29),
+`pedigreeAndCollectionResiduals.test.ts` (18), `syncActionsResiduals.test.ts` (19),
+`backupTransfersResiduals.test.ts` (13) and `startupAndShellResiduals.test.ts` (15) — 179 tests in total.
+
+| File | Before (st / branch / fn) | After (st / branch / fn) | Dark |
+| --- | --- | --- | --- |
+| `src/hooks/useWorkspaceStore.ts` | 87.32 / 75.69 / 69.84 | 93.81 / 85.42 / 76.19 | 43 → 21 |
+| `useCareLogActions.ts` | 79.27 / 67.57 / 92.86 | 100.00 / 89.19 / 100.00 | 17 → 0 |
+| `useBreedingAndTasks.ts` | 82.26 / 85.11 / 54.55 | 98.39 / 89.36 / 95.45 | 11 → 1 |
+| `useShowAndFeedActions.ts` | 96.62 / 74.22 / 98.11 | 99.32 / 79.69 / 100.00 | 5 → 1 |
+| `useReservationSale.ts` | 96.00 / 74.42 / 85.71 | 100.00 / 79.07 / 100.00 | 2 → 0 |
+| `useAlertDismissals.ts` | 85.42 / 78.57 / 80.00 | 95.83 / 92.86 / 100.00 | 7 → 2 |
+| `collectionLogActions.ts` | 84.21 / 60.00 / 78.57 | 100.00 / 80.00 / 100.00 | 6 → 0 |
+| `useEntityAdapters.ts` | 87.39 / 88.10 / 70.00 | 97.48 / 100.00 / 92.50 | 15 → 3 |
+| `usePhotoCache.ts` | 88.66 / 87.04 / 77.78 | 96.91 / 94.44 / 100.00 | 11 → 3 |
+| `usePhotoMutations.ts` | 92.86 / 70.00 / 84.00 | 100.00 / 85.00 / 100.00 | 7 → 0 |
+| `useOpfsVaultActions.ts` | 90.16 / 88.24 / 70.00 | 100.00 / 88.24 / 100.00 | 6 → 0 |
+| `useOpfsArchiveOffload.ts` | 95.24 / 95.83 / 87.50 | 97.62 / 95.83 / 100.00 | 2 → 1 |
+| `speciesSelectors.ts` | 89.47 / 46.40 / 91.01 | 100.00 / 76.00 / 100.00 | 14 → 0 |
+| `useSpeciesOrdering.ts` | 85.37 / 75.00 / 72.22 | 100.00 / 100.00 / 100.00 | 12 → 0 |
+| `useSpeciesProfileWrites.ts` | 91.86 / 76.32 / 85.71 | 100.00 / 89.47 / 100.00 | 7 → 0 |
+| `useSpeciesBackupAndMigration.ts` | 92.59 / 84.00 / 90.00 | 100.00 / 100.00 / 100.00 | 4 → 0 |
+| `useSpeciesProfileActions.ts` | 98.51 / 80.95 / 96.30 | 100.00 / 87.30 / 100.00 | 1 → 0 |
+| `usePedigreeLookup.ts` | 88.50 / 83.33 / 90.91 | 97.35 / 90.48 / 100.00 | 13 → 3 |
+| `collectionJudgeNotebookActions.ts` | 84.21 / 60.00 / 78.57 | 100.00 / 80.00 / 100.00 | 6 → 0 |
+| `collectionClientRegisterActions.ts` | 94.52 / 84.83 / 91.18 | 100.00 / 88.28 / 100.00 | 4 → 0 |
+| `collectionFinanceActions.ts` | 90.70 / 85.90 / 86.21 | 100.00 / 88.46 / 100.00 | 4 → 0 |
+| `collectionBackupImportActions.ts` | 96.43 / 65.00 / 100.00 | 100.00 / 70.00 / 100.00 | 2 → 0 |
+| `useSyncActions.ts` | 95.04 / 75.83 / 89.19 | 98.76 / 85.83 / 97.30 | 12 → 3 |
+| `useSyncConflictResolution.ts` | 91.43 / 87.88 / 85.71 | 97.14 / 90.91 / 100.00 | 6 → 2 |
+| `useSyncOutbox.ts` | 92.31 / 84.38 / 90.91 | 100.00 / 90.63 / 100.00 | 4 → 0 |
+| `useCloudSyncActions.ts` | 87.50 / 87.50 / 63.64 | 100.00 / 87.50 / 100.00 | 4 → 0 |
+| `useSyncConflictDismissal.ts` | 93.75 / 100.00 / 88.89 | 100.00 / 100.00 / 100.00 | 1 → 0 |
+| `syncConflictSlice.tsx` | 91.67 / 50.00 / 100.00 | 100.00 / 100.00 / 100.00 | 1 → 0 |
+| `syncStateSlice.tsx` | 90.91 / 85.71 / 100.00 | 100.00 / 100.00 / 100.00 | 1 → 0 |
+| `vaultSlice.tsx` | 87.50 / 50.00 / 100.00 | 100.00 / 100.00 / 100.00 | 1 → 0 |
+| `useStorageStatus.ts` | 93.33 / 70.00 / 77.78 | 100.00 / 70.00 / 100.00 | 2 → 0 |
+| `useBackupFileTransfers.ts` | 90.74 / 75.93 / 85.00 | 100.00 / 90.74 / 100.00 | 10 → 0 |
+| `backupImportController.ts` | 88.37 / 71.43 / 71.43 | 100.00 / 100.00 / 100.00 | 5 → 0 |
+| `useBackupExports.ts` | 92.45 / 84.44 / 100.00 | 100.00 / 88.89 / 100.00 | 4 → 0 |
+| `useBackupReminderActions.ts` | 90.48 / 83.33 / 71.43 | 100.00 / 100.00 / 100.00 | 2 → 0 |
+| `useRollingBackupActions.ts` | 89.47 / 75.00 / 80.00 | 100.00 / 75.00 / 100.00 | 2 → 0 |
+| `backupReminder.ts` | 95.83 / 100.00 / 100.00 | 100.00 / 100.00 / 100.00 | 1 → 0 |
+| `storePorts.ts` | 95.45 / 86.36 / 90.00 | 100.00 / 95.45 / 100.00 | 1 → 0 |
+| `useStartupHydration.ts` | 95.51 / 84.38 / 90.48 | 95.51 / 84.38 / 90.48 | 8 → 8 |
+| `useLastRouteMemory.ts` | 80.56 / 81.82 / 100.00 | 88.89 / 90.91 / 100.00 | 7 → 4 |
+| `useIdleMaintenance.ts` | 91.43 / 81.16 / 100.00 | 91.43 / 81.16 / 100.00 | 6 → 6 |
+| `useKeyboardInset.ts` | 91.67 / 77.78 / 100.00 | 95.83 / 88.89 / 100.00 | 4 → 2 |
+| `useRouteChrome.ts` | 96.43 / 80.00 / 100.00 | 96.43 / 80.00 / 100.00 | 1 → 1 |
+| `useWorkspaceShellEffects.ts` | 95.16 / 83.87 / 94.12 | 95.16 / 87.10 / 94.12 | 3 → 3 |
+| `useTaskCalendarActions.ts` | 96.13 / 88.61 / 97.14 | 96.13 / 88.61 / 97.14 | 7 → 7 |
+| `useAnimalsCrud.ts` | 96.10 / 85.29 / 81.82 | 96.75 / 85.88 / 81.82 | 6 → 5 |
+| `useSpeciesDataActions.ts` | 98.05 / 90.72 / 98.70 | 98.05 / 90.72 / 98.70 | 6 → 6 |
+| `useDiagnosticsMaintenance.ts` | 99.41 / 89.77 / 100.00 | 99.41 / 89.77 / 100.00 | 1 → 1 |
+| `useSnapshotReload.ts` | 98.70 / 96.15 / 96.00 | 98.70 / 100.00 / 96.00 | 1 → 1 |
+| `useSettingsActions.ts` | 97.67 / 87.50 / 100.00 | 100.00 / 93.75 / 100.00 | 1 → 0 |
+| `useCollectionActions.ts` | 90.00 / — / 50.00 | 90.00 / — / 50.00 | 1 → 1 |
+
+`src/hooks` as a whole moved from 93.26 / 81.08 / 87.95 to 98.14 / 87.46 / 97.14, and its dark
+statements fell from 308 to 85. The repo moved from 90.70 / 79.20 / 87.09 / 92.53 to 91.13 / 79.56 /
+88.02 / 92.89. The hooks floor (89/76/84/89) already holds the gain with nine points of statement
+headroom, so no ratchet was part of this child.
+
+No existing assertion was weakened, skipped or deleted, and no threshold, exclude or include list moved.
+The 85 statements still dark are ordinary backlog, concentrated in the row S8 files (startup hydration,
+idle maintenance, task/calendar and shell effects), whose suite took the cheap and honest arms first;
+the arms that no honest caller can take are recorded in `docs/agent/COVERAGE_DARK_LINES.md` under the
+third store-hooks child.
+
 ## The storage child, closed 2026-12-10
 
 `handoff-coverage-storage` (parent row C4) closed all eight of its ordered rows and was then deleted,
