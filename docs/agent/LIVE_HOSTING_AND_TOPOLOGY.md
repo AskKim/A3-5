@@ -84,6 +84,12 @@ Treat every live surface as shared production, in any repo, branch or dev copy:
   was removed on 2026-12-11 because it published the site a second time per landing. The live repo
   keeps the manual press: nothing there starts the publish without an owner. `verify:pages-publication`
   fails on a second publish path, on a missing dispatch, and on a `push` trigger.
+- **The dev workflow refuses to run in the live repo (2026-12-11).** `deploy-pages.yml` also sits in
+  the live repo so it survives the copy back to dev, so its first `guard` step runs
+  `bun scripts/assert-dev-pages-repo.ts`: `github.repository` equal to `AskKim/Pedigree` fails the run
+  before any build, and every other repo must be named by the repository variable `DEV_PAGES_REPO` or
+  it fails too (an unproven repo fails, never skips). Set that variable to `owner/repo` in the dev
+  repo's Settings → Secrets and variables → Actions → Variables, and only there.
 - **The live repo still carries an older automatic publish path.** Its `release` copy of
   `deploy-pages.yml` runs on `push` to `main` and `release`, so a push there can still publish without
   a press. That is Kim's decision to fix (found 2026-12-11), it is outside this tree, and no agent may
