@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **18 open plan files, 60 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 18 plan files in the folder, with an 8h claim window.
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **17 open plan files, 59 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 17 plan files in the folder, with an 8h claim window.
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -77,7 +77,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 2. Open plans
 
-**18 plan files are open: 12 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 17 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**17 plan files are open: 11 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 16 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
@@ -85,7 +85,6 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-breeding-parents-and-kindling` | 4 | Stop the breeding form from silently pairing the first alphabetical animals, default the actual kindling date to blank and fill it with… | free |
 | `workorder-calendar-screen-door-or-retire` | 2 | Settle the Calendar screen that nobody can open — retire it, or give it one door — so the dogfood build ships no reachable-looking surface… | free |
 | `workorder-coverage-importer-and-tail-1` | 5 | Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as… | claimed by `c38f980` |
-| `workorder-growth-table-phone` | 1 | Make the growth rate table answer its question on a phone without a sideways swipe, while keeping the six-column table that reads well at… | free |
 | `workorder-herd-search-field` | 1 | Make the herd search hint readable at 1280 and honest at 390, where the field cannot hold it, without changing what the search matches. | free |
 | `workorder-install-banner-placement` | 1 | Keep the offline-install offer and cut what it costs the first screen on a phone: one compact line instead of a 122 px block on every… | free |
 | `workorder-llms-alternate-link` | 1 | Add one BASE_URL-safe `<link rel="alternate" type="text/markdown" href="…llms.txt">` discovery tag to the built page head — and to every… | free |
