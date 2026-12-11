@@ -54,6 +54,7 @@ import {
   todayDateIso,
 } from '../domain/models';
 import { SampleDataNotice } from './SampleDataNotice';
+import { SampleDataNudges } from './SampleDataNudges';
 import type { WorkspaceRoute } from '../hooks/workspaceStore/storeFacades';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
@@ -80,6 +81,7 @@ interface HomeSpeciesScreenProps {
   onOpenSettings?: () => void;
   onOpenImportExportHub?: (section?: ImportExportHubSection) => void;
   onRemoveAllSampleData?: () => void;
+  onRemoveSpeciesSampleData?: (speciesName: string) => void;
   onLoadSampleData?: (speciesNames: string[]) => void;
 }
 
@@ -104,6 +106,7 @@ export function HomeSpeciesScreen({
   onOpenSettings,
   onOpenImportExportHub,
   onRemoveAllSampleData,
+  onRemoveSpeciesSampleData,
   onLoadSampleData,
 }: HomeSpeciesScreenProps) {
   const [draggedSpeciesId, setDraggedSpeciesId] = useState<string | null>(null);
@@ -355,7 +358,14 @@ export function HomeSpeciesScreen({
       <SampleDataNotice
         snapshot={snapshot}
         onRemoveAllSampleData={onRemoveAllSampleData}
+        onRemoveSpeciesSampleData={onRemoveSpeciesSampleData}
         onLoadSampleData={onLoadSampleData}
+      />
+
+      <SampleDataNudges
+        snapshot={snapshot}
+        variant="home"
+        onRemoveSampleAnimals={onRemoveAllSampleData}
       />
 
       {/* Device Capability Onboarding & Low-Memory Protection Box */}
@@ -692,35 +702,40 @@ export function HomeSpeciesScreen({
                 <div className="space-y-3">
                   {/* Card Header: Drag Grip + Invisibly Linked Name + Open Hub + Reorder Arrows */}
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                    <div className="flex items-start gap-1.5 min-w-0 flex-1">
                       <span
                         title="Drag card to reorder"
-                        className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex shrink-0"
+                        className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex shrink-0 mt-1"
                         aria-hidden="true"
                       >
                         <GripVertical className="w-4 h-4" />
                       </span>
-                      <h3 className="font-display text-lg font-semibold leading-snug truncate min-w-0">
-                        <button
-                          type="button"
-                          onClick={() => onOpenSpecies(sp.name, 'dashboard')}
-                          aria-label={`Open ${sp.name} hub`}
-                          className="rounded text-left text-inherit font-inherit truncate max-w-full min-w-[24px] min-h-[24px] px-1 -mx-1 inline-flex items-center hover:opacity-80 focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] cursor-pointer"
-                        >
-                          {sp.name}
-                        </button>
-                      </h3>
-                      {sampleCountBySpecies[sp.name.trim().toLowerCase()] > 0 && (
-                        <span
-                          title="This species still holds sample records — remove them from the sample-data strip"
-                          className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/40 shrink-0"
-                        >
-                          Sample · {sampleCountBySpecies[sp.name.trim().toLowerCase()].toLocaleString()}
-                        </span>
-                      )}
-                      <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
-                        #{index + 1}
-                      </span>
+                      {/* Two rows: the name button, then the sample badge beside the card index. */}
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <h3 className="font-display text-lg font-semibold leading-snug min-w-0">
+                          <button
+                            type="button"
+                            onClick={() => onOpenSpecies(sp.name, 'dashboard')}
+                            aria-label={`Open ${sp.name} hub`}
+                            className="rounded text-left text-inherit font-inherit max-w-full min-w-[24px] min-h-[24px] px-1 -mx-1 inline-flex items-center hover:opacity-80 focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] cursor-pointer break-words"
+                          >
+                            {sp.name}
+                          </button>
+                        </h3>
+                        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                          {sampleCountBySpecies[sp.name.trim().toLowerCase()] > 0 && (
+                            <span
+                              title="This species still holds sample records — remove them from the sample-data strip"
+                              className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/40 shrink-0 whitespace-nowrap"
+                            >
+                              Sample · {sampleCountBySpecies[sp.name.trim().toLowerCase()].toLocaleString()}
+                            </span>
+                          )}
+                          <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
+                            #{index + 1}
+                          </span>
+                        </div>
+                      </div>
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">

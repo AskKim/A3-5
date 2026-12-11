@@ -27,6 +27,8 @@ interface SampleDataNoticeProps {
   /** `home` is a full strip; `settings` adds the per-species breakdown. */
   variant?: 'home' | 'settings';
   onRemoveAllSampleData?: () => void | Promise<void>;
+  /** Removes one species' sample rows; every row gets its own button beside "Remove all". */
+  onRemoveSpeciesSampleData?: (speciesName: string) => void | Promise<void>;
   onLoadSampleData?: (speciesNames: string[]) => void | Promise<void>;
 }
 
@@ -34,9 +36,11 @@ export function SampleDataNotice({
   snapshot,
   variant = 'home',
   onRemoveAllSampleData,
+  onRemoveSpeciesSampleData,
   onLoadSampleData,
 }: SampleDataNoticeProps) {
-  const [confirming, setConfirming] = useState(false);
+  /** `'all'`, one species name, or `null` when no confirmation is open. */
+  const [confirming, setConfirming] = useState<'all' | string | null>(null);
   const [busy, setBusy] = useState(false);
   const setup = useMemo(() => evaluateSetupState(snapshot), [snapshot]);
 
@@ -69,7 +73,7 @@ export function SampleDataNotice({
       await action();
     } finally {
       setBusy(false);
-      setConfirming(false);
+      setConfirming(null);
     }
   };
 
@@ -109,7 +113,7 @@ export function SampleDataNotice({
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => setConfirming(true)}
+                onClick={() => setConfirming('all')}
                 className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center gap-1.5"
               >
                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -119,36 +123,59 @@ export function SampleDataNotice({
           </div>
         </div>
 
-        {variant === 'settings' && perSpecies.length > 0 && (
+        {(variant === 'settings' || onRemoveSpeciesSampleData) && perSpecies.length > 0 && (
           <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[var(--workspace-muted)]">
             {perSpecies.map((row) => (
-              <li key={row.name}>
-                {row.name}: {row.count.toLocaleString()}
+              <li key={row.name} className="inline-flex items-center gap-1.5">
+                <span>
+                  {row.name}: {row.count.toLocaleString()}
+                </span>
+                {onRemoveSpeciesSampleData && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setConfirming(row.name)}
+                    aria-label={`Remove ${row.name} sample data`}
+                    className="min-h-[24px] px-1.5 py-0.5 rounded-md border border-[var(--workspace-terracotta)]/60 text-[var(--workspace-terracotta)] font-semibold hover:bg-[var(--workspace-terracotta-tint)] disabled:opacity-50"
+                  >
+                    Remove {row.name} sample data
+                  </button>
+                )}
               </li>
             ))}
           </ul>
         )}
 
-        {confirming && (
+        {confirming !== null && (
           <div className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-surface)] p-3 space-y-2">
             <p className="text-xs text-[var(--workspace-ink)]">
-              Remove {setup.sampleRecordCount.toLocaleString()} sample records (
-              {setup.sampleAnimalCount.toLocaleString()} sample animals) across {speciesCount}{' '}
-              species? Only sample data is removed — your own and imported records are not touched.
+              {confirming === 'all'
+                ? `Remove ${setup.sampleRecordCount.toLocaleString()} sample records (${setup.sampleAnimalCount.toLocaleString()} sample animals) across ${speciesCount} species? Only sample data is removed — your own and imported records are not touched.`
+                : `Remove ${(perSpecies.find((row) => row.name === confirming)?.count ?? 0).toLocaleString()} sample records in ${confirming}? Only sample data is removed — your own and imported records are not touched.`}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => void run(() => onRemoveAllSampleData?.())}
+                onClick={() =>
+                  void run(() =>
+                    confirming === 'all'
+                      ? onRemoveAllSampleData?.()
+                      : onRemoveSpeciesSampleData?.(confirming)
+                  )
+                }
                 className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-terracotta)] text-white text-xs font-semibold disabled:opacity-50"
               >
-                {busy ? 'Removing…' : 'Remove sample data'}
+                {busy
+                  ? 'Removing…'
+                  : confirming === 'all'
+                    ? 'Remove sample data'
+                    : `Remove ${confirming} sample data`}
               </button>
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => setConfirming(false)}
+                onClick={() => setConfirming(null)}
                 className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium"
               >
                 Cancel

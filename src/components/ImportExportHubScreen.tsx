@@ -85,6 +85,7 @@ import { useHubImportActions } from './hub/useHubImportActions';
 import { ArchivedHerdsModal } from './ArchivedHerdsModal';
 import { CalendarImportModal } from './CalendarImportModal';
 import { normalizeCalendarImportSettings } from '../domain/calendarImportSettings';
+import { SampleDataNudges } from './SampleDataNudges';
 
 /** Shared lock key for the bulk conflict-resolve buttons (never a real conflict id). */
 const BULK_RESOLVE_LOCK_KEY = '__bulk_conflict_resolve__';
@@ -164,6 +165,8 @@ interface ImportExportHubScreenProps {
   ) => Promise<void>;
   onDownloadArchivedHerdBundle?: (archiveKey: string) => Promise<void>;
   onDeleteArchivedHerdBundle?: (archiveKey: string) => Promise<void>;
+  /** Removes every sample animal; offered by the pre-export nudge, never required to export. */
+  onRemoveAllSampleData?: (() => void | Promise<void>) | undefined;
 }
 
 export function ImportExportHubScreen({
@@ -192,6 +195,7 @@ export function ImportExportHubScreen({
   onRestoreArchivedHerdBundle,
   onDownloadArchivedHerdBundle,
   onDeleteArchivedHerdBundle,
+  onRemoveAllSampleData,
 }: ImportExportHubScreenProps) {
   const {
     syncConflicts: syncConflictsProp,
@@ -557,6 +561,11 @@ export function ImportExportHubScreen({
           onOpenSettings,
           snapshot,
         }}
+      />
+      <SampleDataNudges
+        snapshot={snapshot}
+        variant="export"
+        onRemoveSampleAnimals={onRemoveAllSampleData}
       />
       {/* =================================================================== */}
       <HubSyncPanel

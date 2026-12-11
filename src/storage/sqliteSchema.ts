@@ -47,6 +47,7 @@ export const PEDIGREE_SQLITE_SCHEMA = `
     milestones_json TEXT NOT NULL,
     breed_overrides_json TEXT NOT NULL DEFAULT '[]',
     target_weight_curve_json TEXT NOT NULL DEFAULT '[]',
+    crossbreed_json TEXT NOT NULL DEFAULT '{}',
     ear_number_uniqueness TEXT NOT NULL DEFAULT 'Sex',
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL

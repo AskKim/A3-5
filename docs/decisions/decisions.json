@@ -1098,6 +1098,15 @@
       ]
     },
     {
+      "id": "2026-12-11-crossbreed-three-generation-window",
+      "decidedOn": "2026-12-11",
+      "decision": "A crossbred animal is named as a cross only while its outcross ancestor is inside the species' pedigree window (three generations, 1/8). One generation further on (1/16) the ancestor has left the pedigree and the animal registers as its breed again. Both parents may be 1/8 of the same outside line, but every partial parent must carry its highest share of the breed the offspring is listed as, and two different outside breeds are refused with a warning, never a block.",
+      "why": "ARBA does not track percentages; it only requires the outcross ancestor to drop off the pedigree. The 1/2, 1/4 and 1/8 split is our own bookkeeping for that window, so it follows the ancestor rather than a fixed ratio, and the rule warns instead of blocking because a breeder may still want the record.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/domain/crossbreedFractions.ts"
+    },
+    {
       "id": "2026-12-11-ear-number-uniqueness-by-sex",
       "decidedOn": "2026-12-11",
       "decision": "Each species stores an ear-number uniqueness level (Species, Breed, Variety, Sex, Always Allowed) that defaults to Sex. A collision is never a refused save: the animal editor opens a dialog with Edit, a link to the species settings and Add anyway, and Add anyway saves the animal with `needsFixLater` set until the number is edited.",
