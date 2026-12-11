@@ -10,6 +10,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AppModuleRegistration } from '@engine/primitives/appConfig';
 import { MODULE_OWNERS, isRouteVisibleIn, PEDIGREE_APP_CONFIG } from '../ModuleHider';
+import { hiddenModuleIdsWithOwners } from '../moduleHiderIds';
 import type { IPedigreeAppConfiguration } from '../appConfig.interface';
 
 function configWithHidden(...hiddenIds: readonly string[]): IPedigreeAppConfiguration {
@@ -56,6 +57,31 @@ describe('Module Hider ownership', () => {
     const herdHidden = configWithHidden('herd');
     expect(isRouteVisibleIn(herdHidden, 'herd')).toBe(false);
     expect(isRouteVisibleIn(herdHidden, 'prompts')).toBe(true);
+  });
+
+  it('expands a hidden owner into its children for the changelog, and never into hide-module', () => {
+    const adminCluster = hiddenModuleIdsWithOwners(['admin']);
+    expect(adminCluster).toContain('admin');
+    expect(adminCluster).toContain('prompts');
+    expect(adminCluster).toContain('suggestions');
+    expect(adminCluster).toContain('hider-helper');
+    expect(adminCluster).toContain('workflows');
+    expect(adminCluster).not.toContain('hide-module');
+    expect(adminCluster).toHaveLength(5);
+
+    // `growth` follows `breeding`, so the same rule has to carry that pair too.
+    const breedingPair = hiddenModuleIdsWithOwners(['breeding']);
+    expect(breedingPair).toContain('breeding');
+    expect(breedingPair).toContain('growth');
+    expect(breedingPair).toHaveLength(2);
+  });
+
+  it('never duplicates an id that is both hidden and owned, and keeps registry order', () => {
+    const both = hiddenModuleIdsWithOwners(['prompts', 'admin']);
+    expect(both.filter((id) => id === 'prompts')).toHaveLength(1);
+    expect(both.filter((id) => id === 'admin')).toHaveLength(1);
+    expect(both).toHaveLength(5);
+    expect(hiddenModuleIdsWithOwners([])).toEqual([]);
   });
 
   it('keeps the shell screens open regardless of any module', () => {
