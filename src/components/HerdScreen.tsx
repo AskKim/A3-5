@@ -1118,9 +1118,9 @@ export function HerdScreen({
       ) : (
         /* Species-Isolated Herd List View with Multi-Select */
         <>
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-3">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 min-w-0">
-              <div className="relative flex-1 max-w-md">
+              <div className="relative flex-1 min-w-[220px] max-w-md">
                 <Search
                   className="w-4 h-4 text-[var(--workspace-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
@@ -1144,8 +1144,9 @@ export function HerdScreen({
                   </button>
                 )}
               </div>
+            </div>
 
-              <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] overflow-x-auto scrollbar-hidden">
+            <div className="w-full lg:order-3 flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
                 <label htmlFor="herd-status-select" className="sr-only">
                   Herd status
                 </label>
@@ -1202,10 +1203,9 @@ export function HerdScreen({
                     {label}
                   </button>
                 ))}
-              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 max-w-full">
+            <div className="lg:order-2 flex flex-wrap items-center gap-2 max-w-full">
               <label htmlFor="herd-sort-select" className="sr-only">
                 Sort Herd Records
               </label>

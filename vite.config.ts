@@ -949,7 +949,9 @@ export default defineConfig(() => {
       // already holds 3000) without any code change: `PORT=4321 npm run dev`.
       port: Number.parseInt(process.env.PORT ?? '', 10) || 3000,
       // No blanket host allow: localhost is permitted by default and extra preview hosts are
-      // admitted per process through `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS`.
+      // admitted per process through `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS`, which Vite only
+      // appends to an existing array — so the array must be here even when no host is listed yet.
+      allowedHosts: previewAllowedHosts(),
       fs: {
         deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', 'import', 'import/**', 'old', 'old/**'],
       },

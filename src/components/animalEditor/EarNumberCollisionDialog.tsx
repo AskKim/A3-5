@@ -109,18 +109,18 @@ export function EarNumberCollisionDialog({
           )}
         </div>
 
-        <div className="px-5 py-4 border-t border-[var(--workspace-border)] flex flex-col sm:flex-row gap-2">
+        <div className="px-5 py-4 border-t border-[var(--workspace-border)] grid gap-2 sm:grid-cols-2">
           <button
             type="button"
             onClick={onEdit}
-            className="min-h-[40px] flex-1 rounded-lg bg-[var(--workspace-accent,#2563eb)] px-3 text-sm font-semibold text-white"
+            className="min-h-[40px] rounded-lg bg-[var(--workspace-accent,#2563eb)] px-3 text-sm font-semibold text-white whitespace-nowrap"
           >
             Edit ear number
           </button>
           <button
             type="button"
             onClick={onAddAnyway}
-            className="min-h-[40px] flex-1 rounded-lg border border-[var(--workspace-border)] px-3 text-sm font-semibold hover:bg-[var(--workspace-subtle)]"
+            className="min-h-[40px] rounded-lg border border-[var(--workspace-border)] px-3 text-sm font-semibold hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
           >
             Add anyway
           </button>
@@ -128,7 +128,7 @@ export function EarNumberCollisionDialog({
             <button
               type="button"
               onClick={onOpenSpeciesSettings}
-              className="min-h-[40px] flex-1 rounded-lg border border-[var(--workspace-border)] px-3 text-sm hover:bg-[var(--workspace-subtle)]"
+              className="min-h-[40px] rounded-lg border border-[var(--workspace-border)] px-3 text-sm hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
             >
               Open {speciesName} settings
             </button>
@@ -136,7 +136,7 @@ export function EarNumberCollisionDialog({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[40px] flex-1 rounded-lg border border-[var(--workspace-border)] px-3 text-sm hover:bg-[var(--workspace-subtle)]"
+            className="min-h-[40px] rounded-lg border border-[var(--workspace-border)] px-3 text-sm hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
           >
             Cancel
           </button>

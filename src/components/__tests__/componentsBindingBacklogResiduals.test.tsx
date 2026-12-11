@@ -12,13 +12,15 @@
  * row D3 of `workorder-coverage-repo-sweep-2`. It mounts the presentational sections directly with
  * the prop slices their screens hand them; the screens' own suites stay untouched.
  */
-import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GeneticsBreakdownSection } from '../breeding/GeneticsBreakdownSection';
 import { SpeciesPulseStrip } from '../speciesDashboard/SpeciesPulseStrip';
 import { evaluateCrmFollowUpReminders } from '../../domain/clientCrm';
 import { evaluateFeedInventorySummary } from '../../domain/feedInventory';
-import { makeCompactSampleSnapshot, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import { makeAnimal, makeCompactSampleSnapshot, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
+import { parseExternalImportOffThread } from '../../app/ports/offThreadWorkerClient';
 import type { GeneticsBreakdownSectionProps } from '../breeding/GeneticsBreakdownSection';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import { CalendarSection } from '../settings-sync/CalendarSection';
@@ -31,8 +33,30 @@ import { useHubBackupActions, type useHubBackupActionsParams } from '../hub/useH
 import { useHubImportActions, type useHubImportActionsParams } from '../hub/useHubImportActions';
 import { useBreedingBindings, type BreedingScreenProps } from '../breeding/useBreedingBindings';
 import { usePedigreeScreenBindings } from '../pedigree/usePedigreeScreenBindings';
+import { LitterOutcomeModal } from '../breeding/LitterOutcomeModal';
+import { MAX_SQLITE_DB_BYTES } from '../../domain/inputSanitization';
 import type { PedigreeScreenProps } from '../pedigree/pedigreeTypes';
 import { GENERIC_TIER_STORAGE_POLICIES } from '../../engine/primitives/deviceCapabilityTiers';
+import { resumePersistedDirectorySyncIfGranted, syncWithPickedDirectory } from '../../app/ports/localSyncChannels';
+import { BackgroundPausedError } from '../../app/ports/backgroundFreezeCoordinator';
+
+// The folder-sync transport is the one seam a unit test cannot open: the real one asks the browser
+// for a directory picker. Everything else in the module stays real for the other describes here.
+vi.mock('../../app/ports/localSyncChannels', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../app/ports/localSyncChannels')>();
+  return {
+    ...actual,
+    syncWithPickedDirectory: vi.fn(),
+    resumePersistedDirectorySyncIfGranted: vi.fn(),
+  };
+});
+
+// The off-thread parser is the only way a staged archive becomes a preview; the worker itself is a
+// different suite's subject, so this file returns the preview the commit flow consumes.
+vi.mock('../../app/ports/offThreadWorkerClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../app/ports/offThreadWorkerClient')>();
+  return { ...actual, parseExternalImportOffThread: vi.fn() };
+});
 
 afterEach(() => cleanup());
 
@@ -573,5 +597,640 @@ describe('useHubImportActions backlog arms', () => {
     expect(params.setSyncError).toHaveBeenCalledWith(
       expect.stringMatching(/at least 8 characters/)
     );
+  });
+
+  it('reports a clean pause when the phone puts the folder sync aside', async () => {
+    vi.mocked(syncWithPickedDirectory).mockRejectedValueOnce(new BackgroundPausedError('Folder Sync'));
+    const params = makeHubImportParams();
+    const { result } = renderHook(() => useHubImportActions(params));
+    await act(async () => {
+      await result.current.handleDirectorySync();
+    });
+    expect(params.setSyncFeedback).toHaveBeenCalledWith(
+      expect.stringMatching(/paused cleanly/)
+    );
+    expect(params.setSyncError).toHaveBeenLastCalledWith(null);
+    expect(params.setFolderSyncBusy).toHaveBeenLastCalledWith(false);
+  });
+
+  it('reports a pause that needs the owner when the permission was lost', async () => {
+    vi.mocked(syncWithPickedDirectory).mockRejectedValueOnce(
+      new BackgroundPausedError('Folder Sync', { severityIssue: 'Folder permission was lost.' })
+    );
+    const params = makeHubImportParams();
+    const { result } = renderHook(() => useHubImportActions(params));
+    await act(async () => {
+      await result.current.handleDirectorySync();
+    });
+    expect(params.setSyncFeedback).toHaveBeenCalledWith(
+      expect.stringContaining('Folder permission was lost.')
+    );
+    expect(params.setFolderSyncBusy).toHaveBeenLastCalledWith(false);
+  });
+
+  it('reports the abort when the picker is closed without a choice', async () => {
+    const abort = Object.assign(new Error('aborted'), { name: 'AbortError' });
+    vi.mocked(syncWithPickedDirectory).mockRejectedValueOnce(abort);
+    const params = makeHubImportParams();
+    const { result } = renderHook(() => useHubImportActions(params));
+    await act(async () => {
+      await result.current.handleDirectorySync();
+    });
+    expect(params.setSyncNeutral).toHaveBeenCalledWith(
+      expect.stringMatching(/picker was closed without a choice/)
+    );
+  });
+
+  it('reports a failed folder sync as an error', async () => {
+    vi.mocked(syncWithPickedDirectory).mockRejectedValueOnce(new Error('folder is gone'));
+    const params = makeHubImportParams();
+    const { result } = renderHook(() => useHubImportActions(params));
+    await act(async () => {
+      await result.current.handleDirectorySync();
+    });
+    expect(params.setSyncError).toHaveBeenCalledWith('folder is gone');
+  });
+
+  it('writes the folder sync feedback for a clean run', async () => {
+    vi.mocked(syncWithPickedDirectory).mockResolvedValueOnce({
+      folderName: 'Farm',
+      peerFilesRead: 2,
+      incomingOps: [],
+      wroteEncrypted: false,
+      encryptedPeersSkipped: 0,
+    });
+    const params = makeHubImportParams();
+    const { result } = renderHook(() => useHubImportActions(params));
+    await act(async () => {
+      await result.current.handleDirectorySync();
+    });
+    expect(params.setSyncFeedback).toHaveBeenCalledWith(
+      expect.stringMatching(/Synced folder "Farm".*2 peer delta file\(s\)/)
+    );
+    expect(params.setSyncError).toHaveBeenLastCalledWith(null);
+  });
+});
+
+describe('external importer finished arms', () => {
+  function mountImporterFull(over: Partial<ExternalImporterPanelProps> = {}) {
+    const props = makeImporterProps(over);
+    return { props, ...renderHook(() => useExternalImporterBindings(props)) };
+  }
+
+  it('drops a duplicate species name from the dropdown list', () => {
+    const duplicate = { ...makeSpeciesProfile('Sheep') };
+    const snapshot = makeEmptySnapshot({
+      speciesProfiles: [
+        makeSpeciesProfile('Rabbit'),
+        makeSpeciesProfile('Sheep'),
+        duplicate,
+      ],
+    });
+    const { result } = mountImporterFull({ snapshot });
+    const sheep = result.current.dropdownSpeciesOptions.filter(
+      (option) => option.name.toLowerCase() === 'sheep'
+    );
+    expect(sheep).toHaveLength(1);
+  });
+
+  it('reports a brand-new type only when the typed name has text', () => {
+    const { result } = mountImporterFull();
+    act(() => result.current.setFallbackSpecies(''));
+    expect(result.current.typedSpeciesIsBrandNew).toBe(false);
+    act(() => result.current.setFallbackSpecies('Zebu'));
+    expect(result.current.typedSpeciesIsBrandNew).toBe(true);
+  });
+
+  it('stores and then clears a CSV column override', () => {
+    const { result } = mountImporterFull();
+    act(() => result.current.handleCsvColumnSelectionChange('animals.csv', 'Tag', 'tattoo', 'earTag'));
+    expect(Object.keys(result.current.csvColumnMapping)).toHaveLength(1);
+    act(() => result.current.handleCsvColumnSelectionChange('animals.csv', 'Tag', '', ''));
+    expect(result.current.csvColumnMapping).toEqual({});
+  });
+});
+
+describe('breeding outcome finished arms', () => {
+  function mountBreedingFull() {
+    const snapshot = makeCompactSampleSnapshot();
+    const props = makeBreedingProps({
+      activeData: activeDataFrom(snapshot, 'Rabbit'),
+      settings: snapshot.settings,
+    });
+    const record = snapshot.breedings.find((b) => b.species === 'Rabbit');
+    return { props, record, ...renderHook(() => useBreedingBindings(props)) };
+  }
+
+  it('rebuilds and then clears the offspring drafts as the register count changes', () => {
+    const { result, record } = mountBreedingFull();
+    expect(record).toBeTruthy();
+    act(() => result.current.openOutcomeModal(record!));
+    act(() => result.current.syncOffspringDraftCount('3'));
+    expect(result.current.outOffspringDrafts).toHaveLength(3);
+    act(() => result.current.syncOffspringDraftCount('3'));
+    expect(result.current.outOffspringDrafts).toHaveLength(3);
+    act(() => result.current.syncOffspringDraftCount('0'));
+    expect(result.current.outOffspringDrafts).toEqual([]);
+    expect(result.current.outOverrideInput).toBe('');
+  });
+
+  it('ignores an outcome submit with no record open', async () => {
+    const { props, result } = mountBreedingFull();
+    await act(async () => {
+      await result.current.submitOutcome({ preventDefault: vi.fn() } as never);
+    });
+    expect(props.onUpdateOutcome).not.toHaveBeenCalled();
+  });
+
+  it('drops a weigh-in row whose weight is blank', async () => {
+    const { props, result, record } = mountBreedingFull();
+    act(() => result.current.openOutcomeModal(record!));
+    act(() =>
+      result.current.setOutMilestones([
+        { id: 'm1', ageDaysInput: '7', label: '', liveCountInput: '', weightInput: '', entryMode: 'total' },
+      ])
+    );
+    await act(async () => {
+      await result.current.submitOutcome({ preventDefault: vi.fn() } as never);
+    });
+    expect(props.onUpdateOutcome).toHaveBeenCalled();
+    expect(vi.mocked(props.onUpdateOutcome).mock.calls[0][1].litterWeightMilestones).toEqual([]);
+  });
+
+  it('rounds a non-numeric service fee to zero and skips the scroll on a missing element', async () => {
+    const { props, result } = mountBreedingFull();
+    act(() => {
+      result.current.handleLoadPairingFromMatrix('', '');
+      result.current.setQuickAddSire(true);
+      result.current.setQuickSireName('Buck');
+      result.current.setQuickAddDam(true);
+      result.current.setQuickDamName('Doe');
+      result.current.setBredDateIso('2026-01-01');
+      result.current.setServiceFeeDirection('paid');
+      result.current.setServiceFeeInput('n/a');
+    });
+    await act(async () => {
+      await result.current.handleLogSubmit({ preventDefault: vi.fn() } as never);
+    });
+    expect(props.onLogBreeding).toHaveBeenCalledWith(
+      expect.objectContaining({ serviceFeeCents: 0 })
+    );
+  });
+
+  it('renders the COI and Punnett projections for a real pair', () => {
+    const snapshot = makeCompactSampleSnapshot();
+    const sire = snapshot.animals.find((a) => a.sex === 'Male');
+    const dam = snapshot.animals.find((a) => a.sex === 'Female');
+    const props = makeBreedingProps({
+      activeData: activeDataFrom(snapshot, 'Rabbit'),
+      settings: snapshot.settings,
+    });
+    const { result } = renderHook(() => useBreedingBindings(props));
+    act(() => result.current.handleLoadPairingFromMatrix(sire?.id ?? '', dam?.id ?? ''));
+    render(
+      <GeneticsBreakdownSection
+        coiAnalysis={result.current.coiAnalysis}
+        damProvenance={result.current.damProvenance}
+        geneticsPreview={result.current.geneticsPreview}
+        pairingCarrierRisks={result.current.pairingCarrierRisks}
+        selectedDam={result.current.selectedDam}
+        selectedSire={result.current.selectedSire}
+        sireProvenance={result.current.sireProvenance}
+        speciesProfile={result.current.speciesProfile}
+        usingQuickDam={result.current.usingQuickDam}
+        usingQuickSire={result.current.usingQuickSire}
+      />
+    );
+    expect(screen.getByText(/Projected Kinship/)).toBeTruthy();
+  });
+});
+
+describe('hub action finished arms', () => {
+  it('reports a failed SQLite export', async () => {
+    const params = makeBackupParams({
+      onExportSqliteBytes: async () => {
+        throw new Error('disk full');
+      },
+    });
+    const { result } = renderHook(() => useHubBackupActions(params));
+    await act(async () => {
+      await result.current.handleDownloadSqlite();
+    });
+    expect(params.setBackupError).toHaveBeenCalledWith('disk full');
+  });
+
+  it('asks before building a photos-only archive on a low-memory device', async () => {
+    const photo = {
+      id: 'photo-1',
+      species: 'Rabbit',
+      animalId: 'an-1',
+      isPrimary: true,
+      sortOrder: 0,
+      caption: '',
+      originalFileName: 'buck.jpg',
+      mimeType: 'image/jpeg',
+      width: 800,
+      height: 600,
+      originalBytes: 1000,
+      storedBytes: 1000,
+      thumbnailDataUrl: 'data:image/jpeg;base64,AA',
+      dataUrl: 'data:image/jpeg;base64,AA',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    };
+    const params = makeBackupParams({
+      allPhotos: [photo],
+      heavyZipGate: { requiresConfirmation: true, title: 'Low memory', body: '', advice: '' },
+    });
+    const { result } = renderHook(() => useHubBackupActions(params));
+    await act(async () => {
+      await result.current.handleDownloadPhotosOnlyZip(false);
+    });
+    expect(params.setPendingHeavyZipExport).toHaveBeenCalledWith('photos');
+  });
+});
+
+describe('litter outcome modal finished arms', () => {
+  it('fills the birth date when a status that needs one is chosen on a blank date', () => {
+    const snapshot = makeCompactSampleSnapshot();
+    const props = makeBreedingProps({
+      activeData: activeDataFrom(snapshot, 'Rabbit'),
+      settings: snapshot.settings,
+    });
+    const record = snapshot.breedings.find((b) => b.species === 'Rabbit');
+    const harness = renderHook(() => useBreedingBindings(props));
+    act(() => harness.result.current.openOutcomeModal(record!));
+    render(<LitterOutcomeModal {...harness.result.current} />);
+    const birth = screen.getByLabelText(/Actual .* Date/) as HTMLInputElement;
+    fireEvent.change(birth, { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'Weaned' } });
+    expect((screen.getByLabelText(/Actual .* Date/) as HTMLInputElement).value).toBe(
+      record!.expectedDueDateIso
+    );
+  });
+
+  it('lists a duplicate tattoo inside the litter before it can be saved', () => {
+    const snapshot = makeCompactSampleSnapshot();
+    const props = makeBreedingProps({
+      activeData: activeDataFrom(snapshot, 'Rabbit'),
+      settings: snapshot.settings,
+    });
+    const record = snapshot.breedings.find((b) => b.species === 'Rabbit');
+    const harness = renderHook(() => useBreedingBindings(props));
+    act(() => harness.result.current.openOutcomeModal(record!));
+    act(() =>
+      harness.result.current.setOutOffspringDrafts([
+        { index: 0, name: 'Kit A', tattoo: 'AB1', sex: 'Female' },
+        { index: 1, name: 'Kit B', tattoo: 'AB1', sex: 'Female' },
+      ])
+    );
+    render(<LitterOutcomeModal {...harness.result.current} />);
+    expect(screen.getByText(/Duplicate .* detected for same sex/i)).toBeTruthy();
+    expect(screen.getAllByText(/duplicates litter row/i).length).toBeGreaterThan(0);
+  });
+});
+
+describe('hub upload finished arms', () => {
+  it('reports the size refusal for an oversized SQLite file', async () => {
+    const file = new File([new Uint8Array(1)], 'huge.sqlite');
+    Object.defineProperty(file, 'size', { value: MAX_SQLITE_DB_BYTES + 1 });
+    const params = makeBackupParams();
+    const { result } = renderHook(() => useHubBackupActions(params));
+    await act(async () => {
+      await result.current.handleSqliteUpload(file, true);
+    });
+    expect(params.onImportSqliteBytes).not.toHaveBeenCalled();
+    expect(params.setImportError).toHaveBeenCalledWith(expect.stringMatching(/exceeds the rational/i));
+  });
+
+  it('reports a failed restore inspection', async () => {
+    const file = new File([new Uint8Array([1, 2, 3])], 'small.sqlite');
+    const params = makeBackupParams({
+      onInspectSqliteRestoreBytes: async () => {
+        throw new Error('inspection failed');
+      },
+    });
+    const { result } = renderHook(() => useHubBackupActions(params));
+    await act(async () => {
+      await result.current.handleSqliteUpload(file, true);
+    });
+    expect(params.setImportError).toHaveBeenCalledWith('inspection failed');
+  });
+
+  it('adds the low-memory advice when a photos archive cannot be built', async () => {
+    const photo = {
+      id: 'photo-2',
+      species: 'Rabbit',
+      animalId: 'an-1',
+      isPrimary: true,
+      sortOrder: 0,
+      caption: '',
+      originalFileName: 'doe.jpg',
+      mimeType: 'image/jpeg',
+      width: 800,
+      height: 600,
+      originalBytes: 1000,
+      storedBytes: 1000,
+      thumbnailDataUrl: 'data:image/jpeg;base64,AA',
+      dataUrl: 'data:image/jpeg;base64,AA',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    };
+    const params = makeBackupParams({
+      allPhotos: [photo],
+      heavyZipGate: { requiresConfirmation: true, title: 'Low memory', body: '', advice: '' },
+      onHydrateSnapshotForExport: async () => {
+        throw new Error('archive read failed');
+      },
+    });
+    const { result } = renderHook(() => useHubBackupActions(params));
+    await act(async () => {
+      await result.current.handleDownloadPhotosOnlyZip(true);
+    });
+    expect(params.setBackupError).toHaveBeenCalledWith(
+      expect.stringContaining('archive read failed')
+    );
+  });
+});
+
+describe('hub folder resume arms', () => {
+  it('finishes a granted resume and reports what it read and wrote', async () => {
+    vi.mocked(resumePersistedDirectorySyncIfGranted).mockResolvedValueOnce({
+      resumed: true,
+      folderName: 'Farm',
+      peerFilesRead: 2,
+      incomingOps: [],
+      encryptedPeersSkipped: 0,
+      wroteEncrypted: false,
+    });
+    const params = makeHubImportParams();
+    const { result } = renderHook(() => useHubImportActions(params));
+    await act(async () => {
+      await result.current.executeResumeDirectorySync(false);
+    });
+    expect(params.setSyncFeedback).toHaveBeenCalledWith(
+      expect.stringMatching(/Resumed & synced folder "Farm".*2 peer delta file\(s\)/)
+    );
+    expect(params.setSyncError).toHaveBeenLastCalledWith(null);
+    expect(params.setFolderSyncBusy).toHaveBeenLastCalledWith(false);
+  });
+
+  it('asks for the folder permission again when the resume is refused', async () => {
+    vi.mocked(resumePersistedDirectorySyncIfGranted).mockResolvedValueOnce({
+      resumed: false,
+      reason: 'permission_required',
+      folderName: 'Farm',
+    });
+    const params = makeHubImportParams();
+    const { result } = renderHook(() => useHubImportActions(params));
+    await act(async () => {
+      await result.current.executeResumeDirectorySync(false);
+    });
+    // The permission answer is a paused-job notice, not an error line: it must not import, and the
+    // busy flag has to drop so the panel asks for the folder again.
+    expect(params.onImportDeltaOperations).not.toHaveBeenCalled();
+    expect(params.setSyncError).toHaveBeenLastCalledWith(null);
+    expect(params.setFolderSyncBusy).toHaveBeenLastCalledWith(false);
+  });
+
+  it('reports a failed resume as an error', async () => {
+    vi.mocked(resumePersistedDirectorySyncIfGranted).mockRejectedValueOnce(
+      new Error('resume failed')
+    );
+    const params = makeHubImportParams();
+    const { result } = renderHook(() => useHubImportActions(params));
+    await act(async () => {
+      await result.current.executeResumeDirectorySync(false);
+    });
+    expect(params.setSyncError).toHaveBeenCalledWith('resume failed');
+    expect(params.setFolderSyncBusy).toHaveBeenLastCalledWith(false);
+  });
+
+  it('refuses a delta batch whose combined size passes the mobile limit', async () => {
+    const files = [0, 1, 2].map((i) => {
+      const file = new File([new Uint8Array(1)], `delta-${i}.json`, { type: 'application/json' });
+      Object.defineProperty(file, 'size', { value: 40 * 1024 * 1024 });
+      return file;
+    });
+    const input = document.createElement('input');
+    input.type = 'file';
+    fireEvent.change(input, { target: { files } });
+    const params = makeHubImportParams();
+    const { result } = renderHook(() => useHubImportActions(params));
+    await act(async () => {
+      await result.current.handleDeltaFilesUpload(input.files);
+    });
+    expect(params.setSyncError).toHaveBeenCalledWith(
+      expect.stringMatching(/Combined delta batch exceeds/)
+    );
+    expect(params.onImportDeltaOperations).not.toHaveBeenCalled();
+  });
+});
+
+describe('external importer archive and commit arms', () => {
+  function makePreview(over: Partial<PlatformImportPreview> = {}): PlatformImportPreview {
+    return {
+      platformId: 'universal-pedigree',
+      platformName: 'Universal Pedigree',
+      archiveNames: ['herd.csv'],
+      diagnostics: [],
+      stagedPhotos: [],
+      stagedPhotosRawBytes: 0,
+      missingPhotoZipRefsCount: 0,
+      deferredMediaCount: 0,
+      deferredMediaBytes: 0,
+      deferredMediaSampleNames: [],
+      deferredManifestRowCount: 0,
+      animalsWithMultipleImagesCount: 0,
+      warnings: [],
+      speciesDetected: ['Rabbit'],
+      newSpeciesProfiles: [],
+      animals: [makeAnimal('an-import-1', { species: 'Rabbit', tattoo: 'IMP1' })],
+      matchedExistingAnimalsCount: 0,
+      conflicts: [],
+      parentLinksResolved: 0,
+      placeholderAncestorsCreated: 0,
+      cages: [],
+      breedings: [],
+      tasks: [],
+      careLogs: [],
+      shows: [],
+      schemaDiagnosticReport: 'no issues found',
+      ...over,
+    };
+  }
+
+  async function stageOneFile(
+    result: ReturnType<typeof useExternalImporterBindings>,
+    name = 'herd.csv'
+  ) {
+    const input = document.createElement('input');
+    input.type = 'file';
+    fireEvent.change(input, {
+      target: { files: [new File(['id\nIMP1'], name, { type: 'text/csv' })] },
+    });
+    await act(async () => {
+      await result.handleStageFiles(input.files);
+    });
+  }
+
+  it('turns a staged archive into a preview and commits it', async () => {
+    const preview = makePreview();
+    vi.mocked(parseExternalImportOffThread).mockResolvedValueOnce(preview);
+    const props = makeImporterProps();
+    const { result } = renderHook(() => useExternalImporterBindings(props));
+    await stageOneFile(result.current);
+    await waitFor(() => expect(result.current.hasImportableRecords).toBe(true));
+    expect(result.current.effectiveParseError).toBeNull();
+
+    await act(async () => {
+      await result.current.handleCommit();
+    });
+    expect(props.onCommitImport).toHaveBeenCalledWith(preview, [], {});
+    expect(result.current.hasImportableRecords).toBe(false);
+  });
+
+  it('clears the preview and shows the parser message when the parse fails', async () => {
+    vi.mocked(parseExternalImportOffThread).mockRejectedValueOnce(new Error('unpack failed'));
+    const props = makeImporterProps();
+    const { result } = renderHook(() => useExternalImporterBindings(props));
+    await stageOneFile(result.current);
+    await waitFor(() => expect(result.current.effectiveParseError).toBe('unpack failed'));
+    expect(result.current.hasImportableRecords).toBe(false);
+  });
+
+  it('copies the diagnostic report and falls back to the manual panel when copy is unsupported', async () => {
+    vi.mocked(parseExternalImportOffThread).mockResolvedValueOnce(
+      makePreview({ schemaDiagnosticReport: 'diagnostic text' })
+    );
+    const props = makeImporterProps();
+    const { result } = renderHook(() => useExternalImporterBindings(props));
+    await stageOneFile(result.current);
+    await waitFor(() => expect(result.current.hasImportableRecords).toBe(true));
+    await act(async () => {
+      await result.current.handleCopyDiagnostic();
+    });
+    expect(result.current.copiedReport || result.current.manualCopyDiagnostic).toBe(true);
+  });
+});
+
+describe('litter outcome stored-animal tattoo arms', () => {
+  it('lists the stored animal that already carries the litter tattoo', () => {
+    const snapshot = makeCompactSampleSnapshot();
+    const stored = makeAnimal('stored-tattoo-1', {
+      species: 'Rabbit',
+      sex: 'Female',
+      tattoo: 'AB1',
+      name: 'Stored Doe',
+    });
+    const withStored = { ...snapshot, animals: [...snapshot.animals, stored] };
+    const props = makeBreedingProps({
+      activeData: activeDataFrom(withStored, 'Rabbit'),
+      settings: snapshot.settings,
+    });
+    const record = snapshot.breedings.find((b) => b.species === 'Rabbit');
+    const harness = renderHook(() => useBreedingBindings(props));
+    act(() => harness.result.current.openOutcomeModal(record!));
+    act(() =>
+      harness.result.current.setOutOffspringDrafts([
+        { index: 0, name: 'Kit A', tattoo: 'AB1', sex: 'Female' },
+      ])
+    );
+    render(<LitterOutcomeModal {...harness.result.current} />);
+    expect(screen.getByText(/Stored Doe/)).toBeTruthy();
+  });
+});
+
+describe('genetics breakdown shared-ancestry arms', () => {
+  it('lists the shared ancestor path and the locus breakdown for a related pair', () => {
+    const base = makeCompactSampleSnapshot();
+    const sire = base.animals.find((a) => a.sex === 'Male');
+    const dam = base.animals.find((a) => a.sex === 'Female');
+    expect(sire && dam).toBeTruthy();
+    const shared = makeAnimal('shared-ancestor', {
+      species: 'Rabbit',
+      sex: 'Male',
+      tattoo: 'SH1',
+      name: 'Shared Grandsire',
+      genotype: sire!.genotype,
+    });
+    const relatedSire = { ...sire!, sireId: shared.id };
+    const relatedDam = { ...dam!, sireId: shared.id };
+    const snapshot = {
+      ...base,
+      animals: [
+        ...base.animals.filter((a) => a.id !== sire!.id && a.id !== dam!.id),
+        relatedSire,
+        relatedDam,
+        shared,
+      ],
+    };
+    const props = makeBreedingProps({
+      activeData: activeDataFrom(snapshot, 'Rabbit'),
+      settings: snapshot.settings,
+    });
+    const { result } = renderHook(() => useBreedingBindings(props));
+    act(() => result.current.handleLoadPairingFromMatrix(relatedSire.id, relatedDam.id));
+    expect(result.current.coiAnalysis?.sharedAncestors.length).toBeGreaterThan(0);
+    render(
+      <GeneticsBreakdownSection
+        coiAnalysis={result.current.coiAnalysis}
+        damProvenance={result.current.damProvenance}
+        geneticsPreview={result.current.geneticsPreview}
+        pairingCarrierRisks={result.current.pairingCarrierRisks}
+        selectedDam={result.current.selectedDam}
+        selectedSire={result.current.selectedSire}
+        sireProvenance={result.current.sireProvenance}
+        speciesProfile={result.current.speciesProfile}
+        usingQuickDam={result.current.usingQuickDam}
+        usingQuickSire={result.current.usingQuickSire}
+      />
+    );
+    expect(screen.getByText(/Shared Ancestor Path Contributions/)).toBeTruthy();
+    expect(screen.getAllByText(/Shared Grandsire/).length).toBeGreaterThan(0);
+  });
+});
+
+describe('pedigree viewport zoom arms', () => {
+  it('zooms in and resets through the viewport keyboard handler', () => {
+    const snapshot = makeCompactSampleSnapshot();
+    const subject = snapshot.animals[0];
+    const props = makePedigreeProps({
+      activeData: activeDataFrom(snapshot, 'Rabbit'),
+      allAnimals: snapshot.animals,
+      selectedSubjectId: subject.id,
+    });
+    const harness = renderHook(() => usePedigreeScreenBindings(props));
+
+    function Viewport() {
+      return (
+        <div
+          data-testid="pedigree-viewport"
+          ref={harness.result.current.viewportRef}
+          onKeyDown={harness.result.current.handleViewportKeyDown}
+        />
+      );
+    }
+    render(<Viewport />);
+    const viewport = screen.getByTestId('pedigree-viewport');
+    Object.defineProperty(viewport, 'clientWidth', { value: 800, configurable: true });
+    Object.defineProperty(viewport, 'clientHeight', { value: 600, configurable: true });
+    viewport.getBoundingClientRect = () => ({
+      left: 0,
+      top: 0,
+      right: 800,
+      bottom: 600,
+      width: 800,
+      height: 600,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    const before = harness.result.current.zoom;
+    fireEvent.keyDown(viewport, { key: '+' });
+    expect(harness.result.current.zoom).toBeGreaterThan(before);
+    fireEvent.keyDown(viewport, { key: '0' });
+    expect(harness.result.current.zoom).toBe(1);
   });
 });
