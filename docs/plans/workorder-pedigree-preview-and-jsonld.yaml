@@ -1,0 +1,31 @@
+# Child 3 of 3 split from `workorder-pedigree-export-and-chart`. One small UI row for the print
+# preview and one audit-only row for the head metadata. The audit row edits nothing, so it rides with
+# a UI row instead of earning its own run: a run that changes no file is not a landable slice.
+#
+# Codebase verdict taken while authoring (read-only; no source edited):
+#   - `src/components/PrintPreviewModal.tsx` stacks `PreviewToolbar`, then `PedigreeStylePanel`
+#     (format switch, orientation, Colors, Border, Layout, quick presets, weight and genotype
+#     switches, logo) as an always-open block, then the notices and the stage. On a phone the settings
+#     rows push the preview pane below the fold.
+#   - `index.html` already carries `license` and a seven-entry `featureList` in the authored
+#     `WebApplication` node, so neither needs adding. `sameAs` is absent from the `WebApplication`,
+#     `WebSite` and `Organization` nodes. The file is SHA-256 locked in
+#     `src/domain/bootEntryLocks.ts`, and `scripts/prerender.ts` keeps only the authored `WebSite`
+#     node when it prerenders a route page, so an authored addition reaches `/` and not `/pedigree/`.
+#     The Open Graph and Twitter card tags sit outside the `PRERENDER_JSONLD_*` marker pair.
+target_release: v0.1.0-alpha.3
+goal: Give the print preview pane its height back on a small viewport without losing a control, and record what the shipped JSON-LD already says before anyone touches the locked shell. Measured by: the style rows start collapsed at phone width and open at desktop width with every control and handler unchanged and `aria-expanded` tracking the state; and a four-fact audit in the run report naming what is present, what is missing, and the exact patch the owner would approve. No file in the boot-lock set changes.
+status:
+  - [TODO] src/components/print-preview/PedigreeStylePanel.tsx | P5 preview density — make the style block collapsible while keeping every control: a one-line summary row (format, orientation, layout, active quick preset) that expands on tap, collapsed by default below the `sm` breakpoint and open above it, driven by a real button with `aria-expanded` and a labelled region so keyboard and screen readers keep the state. Do not hide the Layout select or the quick presets on a wide screen, do not change what any handler writes, and leave the child order in `src/components/PrintPreviewModal.tsx` alone so herd, binder and batch print previews keep their rows. If the summary row crowds the toolbar at 320 px, fix it by wrapping and shorter visible labels, never by removing a button. Verify: `npx vitest run src/components/__tests__/printPreview.controls.render.test.tsx src/components/__tests__/printPreview.render.test.tsx`.
+  - [TODO] index.html | P6 JSON-LD audit, no edit — report, do not change this file: it is SHA-256 locked in `src/domain/bootEntryLocks.ts`, and `AGENTS.md` allows an edit only on an explicit owner request. Put four facts and a ready patch in the run report. (a) The authored `WebApplication` node already carries `license` and a seven-entry `featureList`; neither is duplicated and both stay. (b) `sameAs` is absent from the `WebApplication`, `WebSite` and `Organization` nodes, so the patch is one `sameAs` array on the `WebApplication` node, with each URL resolved from the repo's own metadata rather than typed by hand. (c) `scripts/prerender.ts` regenerates the region from `structuredDataBlocks` and keeps only the authored `WebSite` block on a route page, so an authored addition reaches `/` only — the owner must know that before approving. (d) The Open Graph and Twitter card tags sit outside the marker pair and the patch leaves them byte-identical. After approval, a separate run makes the edit, runs `npm run relock:boot -- --write`, and confirms the OG/Twitter tags did not move. Verify: `npx tsx scripts/relock-boot.ts` (fresh-lock check only, no write), and state in the report that no boot-locked file changed.
+constraints:
+  - "BOUNDED RUN: one row per run, in order. Read only the files a row names, with `code_search` plus a line window; no whole-repo scan and no screen dump in the report."
+  - "SCOPE: this child edits `src/components/print-preview/PedigreeStylePanel.tsx` and the print-preview suites it names. `index.html` is read and reported, never written."
+  - "DO NOT TOUCH: `src/main.tsx`, `src/App.tsx`, `index.html`, `src/domain/bootEntryLocks.ts`, `release`, `.github/workflows/deploy-pages.yml`, `.github/workflows/release.yml`, `prompts/master_system_prompt.md`, the export files of `workorder-pedigree-pdf-parity`, and the pedigree screen files of `workorder-pedigree-picker-and-hint`."
+  - "LAYERS: no `@engine/*` or `@features/*` file is edited; the panel keeps consuming its existing app-layer bindings."
+  - "NO REGRESSION BY WEAKENING: never skip, weaken or delete an existing assertion that guards the toolbar, the style handlers or the preview stage; no `as any`, `@ts-ignore` or `@ts-expect-error`."
+  - "UI IS UNVERIFIED UNTIL SEEN: open Print Preview at phone width and at desktop width before reporting, and say in the report which widths were seen and which were not."
+  - "BOOT-LOCK IS THE BOUNDARY: any edit to `index.html` needs the owner's explicit request in a later run; this child ends with the audit, not with a patch applied."
+decisions: "The audit rides with the preview row instead of taking its own run, because a row that changes no file cannot land on its own and would sit in the plans folder as a false `EXISTING INCOMPLETE:` notice. The style block is made collapsible rather than trimmed: a removed control is a lost feature, a collapsed one is one tap away. The JSON-LD edit waits for the owner because the file is boot-locked and the prerender would honour the addition on `/` only."
+verified: tsc=pending | test=pending | build=pending
+next_action: "Run `npm run plans:sync`, take P5, look at Print Preview at phone and desktop width, run the audit for P6 into the report, then `npm run verify:fast`, delete this file and land. The export rows are `workorder-pedigree-pdf-parity`; the screen rows are `workorder-pedigree-picker-and-hint`."
