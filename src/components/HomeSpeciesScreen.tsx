@@ -51,6 +51,7 @@ import {
   countSpeciesTestingRecords,
   formatReadableDate,
   isAnimalArchived,
+  pluralizeSpeciesLabel,
   todayDateIso,
 } from '../domain/models';
 import { SampleDataNotice } from './SampleDataNotice';
@@ -663,6 +664,9 @@ export function HomeSpeciesScreen({
             ) => {
             const isFirst = index === 0;
             const isLast = index === snapshot.speciesProfiles.length - 1;
+            // The arriving-babies alert holds one row per breeding, so the count is dams due, not
+            // offspring: name the dam with her own species word, singular or plural.
+            const damWord = sp.femaleLabel?.trim() || 'Dam';
             const isDragTarget =
               dragOverSpeciesId === sp.id && draggedSpeciesId !== null && draggedSpeciesId !== sp.id;
 
@@ -858,7 +862,11 @@ export function HomeSpeciesScreen({
                           />
                           <div className="min-w-0">
                             <div className="font-semibold text-[var(--workspace-ink)]">
-                              {arrivingAlert.items.length} {arrivingAlert.offspringPluralLabel} Due Soon
+                              {arrivingAlert.items.length}{' '}
+                              {arrivingAlert.items.length === 1
+                                ? damWord
+                                : pluralizeSpeciesLabel(damWord)}{' '}
+                              Due Soon
                             </div>
                             <div className="text-[11px] text-[var(--workspace-muted)] truncate">
                               {arrivingAlert.items

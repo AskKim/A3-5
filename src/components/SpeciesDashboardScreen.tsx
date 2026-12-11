@@ -749,6 +749,10 @@ export function SpeciesDashboardScreen({
     });
   };
 
+  // One flag for the hub's empty state: the page it swaps in carries the one "Add sample data"
+  // button, so the settings strip below must not offer the same action a second time.
+  const hubIsEmpty = animals.length === 0 && breedings.length === 0 && tasks.length === 0;
+
   const overlayDeps: SpeciesDashboardOverlayDeps = {
     activeData,
     animals,
@@ -770,6 +774,7 @@ export function SpeciesDashboardScreen({
     herdById,
     highlightedCageId,
     hubDeleteConfirm,
+    hubIsEmpty,
     includeSingleCardQr,
     isPinned,
     nonTestingCount,
@@ -805,7 +810,7 @@ export function SpeciesDashboardScreen({
     <SpeciesDashboardSettingsSection deps={overlayDeps} />
   );
 
-  if (animals.length === 0 && breedings.length === 0 && tasks.length === 0) {
+  if (hubIsEmpty) {
     return (
       <div className="space-y-6">
         <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-8 text-center space-y-4">
@@ -816,7 +821,7 @@ export function SpeciesDashboardScreen({
             No {speciesProfile.name.toLowerCase()} records are logged yet. Register your first{' '}
             {speciesProfile.maleLabel.toLowerCase()} or{' '}
             {speciesProfile.femaleLabel.toLowerCase()} to start your own herd — or load a sample herd
-            to try pedestals and Master Task List cascading.
+            to try pedigrees and Master Task List cascading.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             {isAppRouteEnabled('herd') && (
@@ -825,7 +830,7 @@ export function SpeciesDashboardScreen({
               onClick={() => onNavigate('herd')}
               className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
             >
-              Register your first {speciesProfile.femaleLabel.toLowerCase()}
+              Register First {speciesProfile.name}
             </button>
             )}
             <button
