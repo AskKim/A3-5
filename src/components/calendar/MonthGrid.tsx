@@ -22,6 +22,52 @@ import { formatTemperatureForUnit, type BreedingCalendarDayCell, type BreedingCa
 
 const WEEKDAY_HEADERS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 
+/**
+ * One word per event kind, at most eight characters: the widest label a 42 px phone cell holds at
+ * 9 px. `Entry` rather than `Deadline` because the pill must not clip its own word.
+ */
+const EVENT_SHORT_LABELS: Record<BreedingCalendarEvent['kind'], string> = {
+  breeding_bred: 'Bred',
+  breeding_due: 'Due',
+  breeding_birth: 'Birth',
+  breeding_wean: 'Wean',
+  task: 'Task',
+  show: 'Show',
+  show_deadline: 'Entry',
+};
+
+/**
+ * The word a chore is known by on a phone, found in its title. Ordered: `Place Nestbox` names the
+ * box, `Pre-Kindling Health & Behavior Check` names the kindling window, and only a title with none
+ * of these falls back to its first word.
+ */
+const TASK_SHORT_LABELS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/nestbox/i, 'Nestbox'],
+  [/kindl/i, 'Kindling'],
+  [/wean/i, 'Wean'],
+  [/palpat/i, 'Palp'],
+  [/rebreed|breed/i, 'Breed'],
+  [/health|check/i, 'Health'],
+];
+
+/**
+ * The label a phone cell shows instead of a clipped full title.
+ *
+ * A breeding event's kind is already the word a keeper needs (`Due`, `Birth`, `Wean`). A chore's own
+ * title carries its name (`Palpation Check: …`, `Place Nestbox: …`), so the word is picked from it
+ * rather than shown as the word `Task`.
+ */
+export function shortEventLabel(event: BreedingCalendarEvent): string {
+  if (event.kind === 'task') {
+    for (const [pattern, label] of TASK_SHORT_LABELS) {
+      if (pattern.test(event.title)) return label;
+    }
+    const head = event.title.split(/[\s:(]/)[0].trim();
+    if (head) return head;
+  }
+  return EVENT_SHORT_LABELS[event.kind];
+}
+
 export interface MonthGridProps {
   /** One month's weeks, from `buildBreedingCalendarMonth`. */
   weeks: BreedingCalendarDayCell[][];
@@ -63,10 +109,10 @@ export function MonthGrid({
   temperatureUnit,
 }: MonthGridProps) {
   return (
-    <div className="min-w-[560px] border border-[var(--workspace-border)] rounded-xl overflow-hidden bg-[var(--workspace-canvas)]">
-      <div className="grid grid-cols-7 border-b border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+    <div className="min-w-0 sm:min-w-[560px] border border-[var(--workspace-border)] rounded-xl overflow-hidden bg-[var(--workspace-canvas)]">
+      <div className="grid grid-cols-7 border-b border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[10px] sm:text-[11px] font-semibold uppercase tracking-normal sm:tracking-wide text-[var(--workspace-muted)]">
         {WEEKDAY_HEADERS.map((d) => (
-          <div key={d} className="px-2 py-2 text-center">
+          <div key={d} className="px-0.5 py-1.5 sm:px-2 sm:py-2 text-center">
             {d}
           </div>
         ))}
@@ -86,7 +132,7 @@ export function MonthGrid({
                   // the full date rides along in its description so a screen reader still has it.
                   aria-pressed={isSelected}
                   aria-description={cell.dateIso}
-                  className={`min-h-[92px] p-1.5 text-left flex flex-col justify-between gap-1 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[var(--workspace-sage)] ${
+                  className={`min-h-[68px] p-0.5 sm:min-h-[92px] sm:p-1.5 text-left flex flex-col justify-between gap-0.5 sm:gap-1 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[var(--workspace-sage)] ${
                     isSelected
                       ? 'bg-[var(--workspace-sage-tint)]/75 ring-1 ring-inset ring-[var(--workspace-sage)]'
                       : cell.inCurrentMonth
@@ -94,9 +140,9 @@ export function MonthGrid({
                         : 'bg-[var(--workspace-canvas)]/70 opacity-60 hover:opacity-85'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-1">
+                  <div className="flex items-start justify-between gap-0.5 sm:gap-1">
                     <span
-                      className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-mono tabular-nums ${
+                      className={`inline-flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full text-[11px] sm:text-xs font-mono tabular-nums ${
                         cell.isToday
                           ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-bold'
                           : 'font-semibold text-[var(--workspace-ink)]'
@@ -104,7 +150,7 @@ export function MonthGrid({
                     >
                       {cell.dayOfMonth}
                     </span>
-                    <div className="flex items-center gap-1 text-[11px]">
+                    <div className="flex items-center gap-0.5 sm:gap-1 text-[11px]">
                       {cell.weather && (
                         <span
                           title={`${cell.weather.label}: ${formatTemperatureForUnit(
@@ -136,7 +182,7 @@ export function MonthGrid({
                       <div
                         key={h.id}
                         title={h.name}
-                        className="px-1 py-0.5 rounded text-[9px] font-medium truncate bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]"
+                        className="px-0 sm:px-1 py-0.5 rounded text-[8px] sm:text-[9px] font-medium leading-tight break-words sm:line-clamp-2 bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]"
                       >
                         {h.shortLabel}
                       </div>
@@ -145,12 +191,23 @@ export function MonthGrid({
                       <div
                         key={ev.id}
                         title={`${ev.title} — ${ev.subtitle}`}
-                        className={`px-1 py-0.5 rounded border text-[9px] font-medium truncate ${getEventToneClasses(
+                        className={`px-0 sm:px-1.5 py-0.5 rounded border text-[8px] sm:text-[9px] font-medium leading-tight truncate sm:line-clamp-2 sm:whitespace-normal sm:break-words ${getEventToneClasses(
                           ev.tone,
                           ev.completed
                         )}`}
                       >
-                        {ev.title}
+                        {/* Below `sm` the cell is ~52 px: one word, not a word cut in half. At `sm`
+                            and up the full title returns and its `title` keeps the rest. A title that
+                            is already one word renders once, so the same text is never on the page
+                            twice. */}
+                        {shortEventLabel(ev) === ev.title ? (
+                          <span>{ev.title}</span>
+                        ) : (
+                          <>
+                            <span className="sm:hidden">{shortEventLabel(ev)}</span>
+                            <span className="hidden sm:inline">{ev.title}</span>
+                          </>
+                        )}
                       </div>
                     ))}
                     {cell.events.length > 2 && (
