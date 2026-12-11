@@ -122,12 +122,22 @@
     {
       "id": "2026-12-04-manual-bun-only-pages-deploy-on-release",
       "decidedOn": "2026-12-04",
-      "decision": "The Pages site is published by hand from the release branch by deploy-pages.yml, which runs on Bun only and keeps its workflow_dispatch trigger.",
-      "why": "An automatic trigger could publish half-finished main work, and a switch to npm/Node broke Pages builds before.",
+      "decision": "The live Pages site is published by hand from the release branch by deploy-pages.yml, which runs on Bun only and keeps its workflow_dispatch trigger; the dev repo instead publishes after each merge onto main.",
+      "why": "An automatic trigger could publish half-finished main work to the live site, which is kept behind on purpose, and a switch to npm/Node broke Pages builds before; the dev site wants every landing published.",
       "level": "gated",
       "status": "active",
       "where": ".github/workflows/deploy-pages.yml",
-      "gate": "verify:pages-publication"
+      "gate": "verify:pages-publication",
+      "invariants": [
+        {
+          "filePath": ".github/workflows/land-queue.yml",
+          "requiredSubstrings": ["uses: ./.github/reusable-pages-deploy.yml", "needs.drain-queue.outputs.landed != '0'"]
+        },
+        {
+          "filePath": ".github/reusable-pages-deploy.yml",
+          "requiredSubstrings": ["oven-sh/setup-bun@v2", "workflow_call"]
+        }
+      ]
     },
     {
       "id": "2026-12-04-single-writer-merge-train-quarantine-never-force",
