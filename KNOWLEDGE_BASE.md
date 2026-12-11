@@ -122,9 +122,9 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 637 TypeScript/TSX/CSS files, 228,117 lines.
-- **Tests:** 572 test files, 166,129 lines, run by Vitest.
+- **Tests:** 573 test files, 166,178 lines, run by Vitest.
 - **Module split:** 637 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 563 content-specific modules.
-- **npm scripts:** 89 declared in `package.json`.
+- **npm scripts:** 90 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1117,11 +1117,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-89 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+90 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (49)**
+**Verification gates (50)**
 
 | Script | Command |
 | --- | --- |
@@ -1145,6 +1145,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:gates` | `tsx scripts/run-gates.ts` |
 | `npm run verify:fast` | `tsc --noEmit && vitest run --changed --passWithNoTests && npm run verify:gates` |
 | `npm run verify:chunks` | `tsx scripts/verify-chunk-graph.ts` |
+| `npm run verify:bundle-budget` | `tsx scripts/verify-bundle-budget.ts` |
 | `npm run verify:hidden-omission` | `tsx scripts/verify-hidden-omission.ts` |
 | `npm run verify:build` | `npm run build && npm run verify:chunks && npm run verify:hidden-omission && npm run verify:reflow-browser` |
 | `npm run verify:hidden-builds` | `tsx scripts/verify-hidden-builds.ts` |
@@ -1275,9 +1276,9 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `oxlint` | `^1.97.0` | 0 | Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API. |
 | `playwright` | `^1.65.1` | 3 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
-| `tsx` | `^4.21.0` | 1 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
+| `tsx` | `^4.21.0` | 2 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
-| `vite` | `^8.4.2` | 6 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `vite` | `^8.4.2` | 7 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 4 | The test runner for the 336 suites under `src/**/__tests__`. |
 

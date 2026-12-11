@@ -345,6 +345,8 @@ function resolvePrecacheSize(url: string): number | null {
 
 const precacheMissing: string[] = [];
 const precacheUrlName = (url: string) => path.basename(url);
+/** Resolved size per precache URL, so a failure can name the file that grew, not just the total. */
+const precacheFileSizes = new Map<string, number>();
 let precacheBytes = 0;
 let dataPrecacheBytes = 0;
 /** Data chunks that actually appear in the precache, so the aggregate ceiling can be derived. */
@@ -355,6 +357,7 @@ for (const url of precacheUrls) {
     precacheMissing.push(url);
     continue;
   }
+  precacheFileSizes.set(url, size);
   if (isDataChunk(precacheUrlName(url))) {
     dataPrecacheBytes += size;
     precachedDataChunkNames.add(baseName(precacheUrlName(url)));
@@ -394,14 +397,19 @@ if (!fs.existsSync(BUDGET)) {
     label: string,
     measuredValue: number,
     cap: number,
-    unit: string
+    unit: string,
+    biggest?: string
   ): void => {
     if (!Number.isFinite(cap) || cap <= 0) {
       budgetFailures.push(`${label}: budget is not a positive number (${String(cap)})`);
       return;
     }
+    // `biggest` names the file inside the set that carries the most bytes: a total that grew is
+    // only actionable once the reader knows what grew, and the train's quarantine line has room for
+    // exactly one line — this is the one that answers "where do I look"
+    const detail = biggest ? ` — biggest file: ${biggest}` : '';
     if (measuredValue > cap) {
-      budgetFailures.push(`${label}: ${measuredValue}${unit} exceeds the ${cap}${unit} budget`);
+      budgetFailures.push(`${label}: ${measuredValue}${unit} exceeds the ${cap}${unit} budget${detail}`);
       return;
     }
     if (measuredValue < cap * 0.95) {
@@ -417,10 +425,20 @@ if (!fs.existsSync(BUDGET)) {
     `largest chunk (${largest[0]})`,
     measured.largestChunkKiB,
     budget.largestChunkKiB,
-    'KiB'
+    'KiB',
+    `${largest[0]} (${toKiB(largest[1])} KiB)`
   );
   ceiling('precache entries', measured.precacheEntries, budget.precacheEntries, '');
-  ceiling('precache size', measured.precacheKiB, budget.precacheKiB, 'KiB');
+  const biggestPrecache = [...precacheFileSizes.entries()]
+    .filter(([url]) => !isDataChunk(precacheUrlName(url)))
+    .sort((a, b) => b[1] - a[1])[0];
+  ceiling(
+    'precache size',
+    measured.precacheKiB,
+    budget.precacheKiB,
+    'KiB',
+    biggestPrecache ? `${path.basename(biggestPrecache[0])} (${toKiB(biggestPrecache[1])} KiB)` : undefined
+  );
   // Derived, not pinned: every data chunk sits under a ceiling taken from the source that renders
   // into it, so a ledger entry edits nothing here — see DATA_CHUNK_SOURCE_RATIOS. A declared data
   // chunk with no derived ceiling fails rather than slipping back into the code budgets.
@@ -462,7 +480,14 @@ if (!fs.existsSync(BUDGET)) {
     );
   }
   ceiling('boot closure chunks', measured.boot.maxChunks, budget.boot.maxChunks, '');
-  ceiling('boot closure size', measured.boot.maxKiB, budget.boot.maxKiB, 'KiB');
+  const biggestBoot = [...bootFiles].sort((a, b) => (sizes.get(b) ?? 0) - (sizes.get(a) ?? 0))[0];
+  ceiling(
+    'boot closure size',
+    measured.boot.maxKiB,
+    budget.boot.maxKiB,
+    'KiB',
+    biggestBoot ? `${biggestBoot} (${toKiB(sizes.get(biggestBoot) ?? 0)} KiB)` : undefined
+  );
 
   const declaredBoot = new Set(budget.boot.chunks ?? []);
   const measuredBoot = new Set(measured.boot.chunks);
