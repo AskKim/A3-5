@@ -24,8 +24,8 @@
  * `src/app/ModuleHider.ts`, which is what the release flow reviews. This screen must never write.
  */
 
-import { ArrowLeft, BookOpen, ClipboardCheck, FileCode2, Layers, LayoutGrid, Lightbulb, ScrollText, ShieldCheck, Workflow, X } from 'lucide-react';
-import React, { useState } from 'react';
+import { ArrowLeft, BookOpen, ClipboardCheck, FileCode2, Layers, LayoutGrid, LifeBuoy, Lightbulb, ScrollText, ShieldCheck, Workflow, X } from 'lucide-react';
+import React, { Suspense, useState } from 'react';
 // Both pages live under `src/app/adminDocs/` so they ride this Admin chunk. A root-level `docs/`
 // import is a layer violation (`verify:layers`), and a `.md` import outside a chunk would either
 // fail the build or move the prose into a shared chunk.
@@ -34,6 +34,15 @@ import PRE_RELEASE_VERIFICATION_MARKDOWN from '../app/adminDocs/PRE_RELEASE_DEVI
 import { HumanAttentionRegisterPage } from './HumanAttentionRegisterPage';
 import { MarkdownLite } from './MarkdownLite';
 import { DialogShell } from './DialogShell';
+import type { WorkspaceSnapshot } from './routes/types';
+
+/**
+ * Lost & Found is lazy on purpose: its list, its committed log and its demo components all arrive
+ * when the owner opens it, so nothing about the page runs at boot or when Admin merely loads.
+ */
+const LostAndFoundPage = React.lazy(() =>
+  import('./LostAndFoundPage').then((module) => ({ default: module.LostAndFoundPage }))
+);
 
 interface AdminScreenProps {
   onBackToSettings: () => void;
@@ -41,6 +50,10 @@ interface AdminScreenProps {
   onOpenSuggestions: () => void;
   onOpenModules: () => void;
   onOpenWorkflows: () => void;
+  /** The live workspace, so a Lost & Found demo draws real counts. Absent only in a bare test. */
+  snapshot?: WorkspaceSnapshot;
+  /** Opens one of the routes a Lost & Found row links to. */
+  onOpenRoute?: (route: string) => void;
 }
 
 const CARD_CLASS =
@@ -95,13 +108,35 @@ export function AdminScreen({
   onOpenSuggestions,
   onOpenModules,
   onOpenWorkflows,
+  snapshot,
+  onOpenRoute,
 }: AdminScreenProps) {
   const [openDoc, setOpenDoc] = useState<OperatorDocId | null>(null);
   const [showAttentionRegister, setShowAttentionRegister] = useState(false);
+  const [showLostAndFound, setShowLostAndFound] = useState(false);
   const openDocContent = OPERATOR_DOCS.find((doc) => doc.id === openDoc) ?? null;
 
   if (showAttentionRegister) {
     return <HumanAttentionRegisterPage onBackToAdmin={() => setShowAttentionRegister(false)} />;
+  }
+
+  if (showLostAndFound) {
+    const back = () => setShowLostAndFound(false);
+    return (
+      <Suspense
+        fallback={
+          <div className={CARD_CLASS}>
+            <p className="text-xs text-[var(--workspace-muted)]">Opening Lost &amp; Found…</p>
+          </div>
+        }
+      >
+        <LostAndFoundPage
+          snapshot={snapshot as WorkspaceSnapshot}
+          onBackToAdmin={back}
+          onOpenRoute={(route) => onOpenRoute?.(route)}
+        />
+      </Suspense>
+    );
   }
 
   return (
@@ -210,6 +245,23 @@ export function AdminScreen({
             <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
               Everything that waits on a person — release checks, owner decisions, accounts and
               device proofs — with a tick list kept on this device.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowLostAndFound(true)}
+            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
+          >
+            <div className="flex items-center gap-2">
+              <LifeBuoy className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
+                Lost &amp; Found
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+              The rare screens, dialogs and error states in one list: open each one for real, mark it
+              seen, and a stale row shows by its date.
             </p>
           </button>
         </div>

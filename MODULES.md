@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 642
+- **Total Non-Test Source Modules:** 644
 - **Reusable Framework (non-content-specific):** 74 (11.5%)
   - Engine Foundation (`src/engine/`): 40
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 568 (88.5%)
-  - Domain Engines (`src/domain/`): 140
+- **Content-Specific Modules:** 570 (88.5%)
+  - Domain Engines (`src/domain/`): 141
   - App Composition & Configs (`src/app/`): 43
   - Storage Adapters & Workers (`src/storage/`): 41
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 65
-  - UI Screens & Modals (`src/components/`): 274
+  - UI Screens & Modals (`src/components/`): 275
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -125,9 +125,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (568)
+## 2. Content-Specific Modules (570)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (140)
+### Domain Engines & Compatibility Facades (`src/domain/`) (141)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -200,6 +200,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/inputSanitization.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/journal.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/judgeNotebook.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/lostAndFound.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/mileageTaxLog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/milestones.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -442,7 +443,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (274)
+### Content-Specific UI Screens & Modals (`src/components/`) (275)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -603,6 +604,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/judge/JudgeShowsTab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/judge/judgeStatusTone.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/JudgeNotebookScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/LostAndFoundPage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MarkdownLite.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MileageTaxPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MobileBottomNav.tsx` | Content-specific React screen, panel, or modal component. |
