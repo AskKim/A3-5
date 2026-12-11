@@ -63,6 +63,7 @@ import {
   getWeightInputMeta,
   isSameSpecies,
   parseWeightInputToGrams,
+  resolveSpeciesHerdView,
   resolveSpeciesWeightUnit,
   todayDateIso,
 } from '../domain/models';
@@ -70,6 +71,7 @@ import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { BenchQuickAddModal } from './bench/BenchQuickAddModal';
+import { listHerdBreeds } from './herd/herdSelectors';
 
 interface BenchScreenProps {
   activeData: ActiveSpeciesData;
@@ -121,6 +123,10 @@ export function BenchScreen({
   const [sectionFilter, setSectionFilter] = useState<string>(BENCH_SECTION_ALL);
   const [statusFilter, setStatusFilter] = useState<BenchStatusFilter>('housing');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  // The species' own breed cut, the same saved choice the Herd Registry uses. View only: it
+  // narrows the walkthrough queue and never touches an animal record or the herd boundary.
+  const herdViewMode = resolveSpeciesHerdView(settings, speciesProfile.name);
+  const [breedFilter, setBreedFilter] = useState<string>('');
   const [focusMode, setFocusMode] = useState<BenchFocusMode>('all');
   const [autoAdvance, setAutoAdvance] = useState<boolean>(true);
   const [entryDateIso, setEntryDateIso] = useState<string>(() => todayDateIso());
@@ -150,6 +156,7 @@ export function BenchScreen({
     setSectionFilter(BENCH_SECTION_ALL);
     setStatusFilter('housing');
     setSearchQuery('');
+    setBreedFilter('');
     setActiveAnimalId(null);
     setLoggedSessionMap({});
     setLastSavedBanner(null);
@@ -185,7 +192,9 @@ export function BenchScreen({
 
   const withdrawalByAnimalId = useMemo(() => buildWithdrawalByAnimalMap(careLogs), [careLogs]);
 
-  const queue = useMemo(
+  // The rows the Bench can walk before the breed cut, so each breed chip counts what this
+  // screen's own row, herd-group and search filters can actually show.
+  const scopeRows = useMemo(
     () =>
       buildBenchQueue({
         animals,
@@ -199,6 +208,19 @@ export function BenchScreen({
         },
       }),
     [animals, cages, careLogs, speciesProfile.name, sectionFilter, statusFilter, searchQuery]
+  );
+
+  const queue = useMemo(
+    () =>
+      breedFilter
+        ? scopeRows.filter((row) => row.animal.breed.trim().toLowerCase() === breedFilter.trim().toLowerCase())
+        : scopeRows,
+    [scopeRows, breedFilter]
+  );
+
+  const benchBreeds = useMemo(
+    () => listHerdBreeds(scopeRows.map((row) => row.animal)),
+    [scopeRows]
   );
 
   const unassignedCount = useMemo(
@@ -553,6 +575,50 @@ export function BenchScreen({
           </div>
         </div>
 
+        {herdViewMode === 'by-breed' && benchBreeds.length > 1 && (
+          <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-2xl px-3 py-2.5 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold">Breed</span>
+              <span className="text-[11px] text-[var(--workspace-muted)]">
+                Not a herd boundary: every animal stays in this {speciesProfile.name} herd.
+              </span>
+            </div>
+            <div role="group" aria-label="Bench breed filter" className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                aria-pressed={breedFilter === ''}
+                onClick={() => setBreedFilter('')}
+                className={`min-h-[44px] px-3.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+                  breedFilter === ''
+                    ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                    : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                }`}
+              >
+                All breeds ({scopeRows.length})
+              </button>
+              {benchBreeds.map((group) => (
+                <button
+                  key={group.breed}
+                  type="button"
+                  aria-pressed={breedFilter === group.breed}
+                  onClick={() => {
+                    const next = breedFilter === group.breed ? '' : group.breed;
+                    setBreedFilter(next);
+                    setActiveAnimalId(null);
+                  }}
+                  className={`min-h-[44px] px-3.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+                    breedFilter === group.breed
+                      ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                      : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                  }`}
+                >
+                  {group.breed} ({group.count})
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Focus Mode Strip + Auto-Advance Toggle + Progress Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Entry focus mode">
@@ -666,20 +732,25 @@ export function BenchScreen({
             No {speciesProfile.name} Animals Match This Bench Filter
           </h2>
           <p className="text-xs text-[var(--workspace-muted)] max-w-md mx-auto">
-            {sectionFilter !== BENCH_SECTION_ALL || statusFilter !== 'housing' || searchQuery.trim()
-              ? 'Try switching back to All Rows & Cages or clearing your search filter.'
+            {sectionFilter !== BENCH_SECTION_ALL ||
+            statusFilter !== 'housing' ||
+            searchQuery.trim() ||
+            breedFilter
+              ? 'Try switching back to All Rows & Cages, clearing your search filter, or picking All breeds.'
               : `Add active or junior ${speciesProfile.name.toLowerCase()} records in the Herd Registry to start sequential cage-side entry.`}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
             {(sectionFilter !== BENCH_SECTION_ALL ||
               statusFilter !== 'housing' ||
-              searchQuery.trim()) && (
+              searchQuery.trim() ||
+              breedFilter) && (
               <button
                 type="button"
                 onClick={() => {
                   setSectionFilter(BENCH_SECTION_ALL);
                   setStatusFilter('housing');
                   setSearchQuery('');
+                  setBreedFilter('');
                 }}
                 className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
               >

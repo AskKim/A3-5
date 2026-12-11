@@ -57,6 +57,46 @@ describe('bench — Fast Sequential Batch Entry Engine', () => {
     expect(extractSpeciesCageSections(cages, 'Goat')).toEqual(['Pasture 1']);
   });
 
+  it('walks one breed at a time when a breed is picked, without touching any record', () => {
+    const animals = [
+      makeAnimal('a1', { name: 'Maple', cageLocation: 'R-1', breed: 'New Zealand' }),
+      makeAnimal('a2', { name: 'Juniper', cageLocation: 'R-2', breed: 'Holland Lop' }),
+      makeAnimal('a3', { name: 'Willow', cageLocation: 'R-3', breed: '  holland lop  ' }),
+      makeAnimal('a4', { name: 'Fern', cageLocation: 'R-4', breed: '' }),
+    ];
+    const cages = [
+      makeCage('c1', { label: 'R-1' }),
+      makeCage('c2', { label: 'R-2' }),
+      makeCage('c3', { label: 'R-3' }),
+      makeCage('c4', { label: 'R-4' }),
+    ];
+    const all = buildBenchQueue({
+      animals,
+      cages,
+      careLogs: [],
+      options: { speciesName: 'Rabbit', statusFilter: 'housing' },
+    });
+    expect(all).toHaveLength(4);
+
+    const oneBreed = buildBenchQueue({
+      animals,
+      cages,
+      careLogs: [],
+      options: {
+        speciesName: 'Rabbit',
+        statusFilter: 'housing',
+        breedFilter: ' holland lop ',
+      },
+    });
+    expect(oneBreed.map((row) => row.animal.id)).toEqual(['a2', 'a3']);
+    expect(animals.map((a) => a.breed)).toEqual([
+      'New Zealand',
+      'Holland Lop',
+      '  holland lop  ',
+      '',
+    ]);
+  });
+
   it('builds a strictly species-isolated, naturally ordered cage walkthrough queue with latest BCS & nail trim dates', () => {
     const cages: CageLocation[] = [
       makeCage('c1', { species: 'Rabbit', label: 'Hutch R-2', section: 'Row A' }),

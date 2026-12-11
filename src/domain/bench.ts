@@ -55,6 +55,8 @@ interface BenchFilterOptions {
   sectionFilter?: string;
   statusFilter?: BenchStatusFilter;
   searchQuery?: string;
+  /** Exact breed text to walk only, or `''` for every breed. View only: no record changes. */
+  breedFilter?: string;
 }
 
 export interface BenchBatchEntryDraft {
@@ -119,6 +121,7 @@ export function buildBenchQueue(params: {
   const sectionFilter = options.sectionFilter || BENCH_SECTION_ALL;
   const statusFilter = options.statusFilter || 'housing';
   const query = (options.searchQuery || '').trim().toLowerCase();
+  const breedKey = (options.breedFilter || '').trim().toLowerCase();
 
   // Map species cages by normalized label
   const cageByLabelKey = new Map<string, CageLocation>();
@@ -163,6 +166,7 @@ export function buildBenchQueue(params: {
     if (!isCageOccupyingAnimal(animal)) continue;
     if (statusFilter === 'active_only' && animal.status !== 'Active') continue;
     if (statusFilter === 'junior_only' && animal.status !== 'Junior') continue;
+    if (breedKey && (animal.breed || '').trim().toLowerCase() !== breedKey) continue;
 
     const rawCageLabel = (animal.cageLocation || '').trim();
     const matchedCage = rawCageLabel
