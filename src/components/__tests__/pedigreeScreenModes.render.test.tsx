@@ -19,6 +19,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PedigreeScreen } from '../PedigreeScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
+import { isAnimalArchived } from '../../domain/models';
 import type {
   Animal,
   AnimalConflictKind,
@@ -665,5 +666,7 @@ describe('PedigreeScreen subject fallback and single-animal tree', () => {
 });
 
 function animals0Name(): string {
-  return speciesAnimals.animals[0].name;
+  // The default subject is the first live animal; the fixture chain starts on a retired one.
+  const firstLive = speciesAnimals.animals.find((animal) => !isAnimalArchived(animal));
+  return (firstLive ?? speciesAnimals.animals[0]).name;
 }

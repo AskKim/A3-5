@@ -9,7 +9,7 @@
  *
  * Strictly scoped to `activeData.speciesProfile.name`. Features:
  * - 3/4/5/6-gen depth selector
- * - Native two-finger pinch-to-zoom (`touch-action: none`) + pan & +/- zoom controls (25%–200%)
+ * - Native two-finger pinch-to-zoom (`touch-action: none`) + pan & +/- zoom controls (20%–200%)
  * - Active-first parent linking with optional "Include Archived" toggle
  * - Optional primary animal photo embedding in exported formal `.HTM` / PDF pedigrees
  */
@@ -124,6 +124,15 @@ export type PedigreeControlsPanelProps = Pick<
 
 export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
   const { animals, coi, compact, conflictsByAnimalId, generations, handleOpenBlankTemplateModal, handleOpenPrintModal, handleSelectRootFromDropdown, hasVisibleGenotypes, herdById, isArbaFlagOverlayActive, onChangeGenerations, onIgnoreConflicts, onOpenAnimalInHerd, onRestoreConflictAlert, onToggleIncludePhotoOnPedigree, printHydrating, settings, slots, speciesProfile, subject, subjectPrimaryPhoto, subjectShowSummary, treeAnalysis, zoom } = props;
+  // Live animals first; archived ones keep their place in the picker but are announced by the group
+  // label, so the same state is not read twice from the option text.
+  const activeAnimals = animals.filter((animal) => !isAnimalArchived(animal));
+  const archivedAnimals = animals.filter((animal) => isAnimalArchived(animal));
+  const renderSubjectOption = (animal: Animal) => (
+    <option key={animal.id} value={animal.id}>
+      {animal.name} ({animal.tattoo || 'No ID'}) — {formatSexForSpecies(animal.sex, speciesProfile)}
+    </option>
+  );
   return (
     <>
       {/* Pedigree Controls Toolbar */}
@@ -140,12 +149,14 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                 onChange={(e) => handleSelectRootFromDropdown(e.target.value)}
                 className="w-full sm:w-auto max-w-full min-w-0 min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
               >
-                {animals.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name} ({a.tattoo || 'No ID'}) — {formatSexForSpecies(a.sex, speciesProfile)}
-                    {isAnimalArchived(a) ? ' [Archived]' : ''}
-                  </option>
-                ))}
+                {activeAnimals.length > 0 && (
+                  <optgroup label="Active Herd">{activeAnimals.map(renderSubjectOption)}</optgroup>
+                )}
+                {archivedAnimals.length > 0 && (
+                  <optgroup label="Archived / Pedigree Ancestors">
+                    {archivedAnimals.map(renderSubjectOption)}
+                  </optgroup>
+                )}
               </select>
             </div>
 
@@ -449,9 +460,6 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--workspace-muted)] border-t border-[var(--workspace-border)] pt-2.5">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span>
-              Pinch with two fingers to zoom (20%–200%), drag to pan, and swipe edges to scroll page
-            </span>
             {hasVisibleGenotypes && isModulePanelOn('genetics') && (
               <AlleleProvenanceLegend compact />
             )}
