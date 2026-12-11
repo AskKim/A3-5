@@ -35,6 +35,70 @@ function primaryRateOfGain(text: string): string {
   return text.split(' (')[0];
 }
 
+/**
+ * `"84d · 1.20 kg"` for a weighed point, and `—` when the animal has no such point yet. Both forms
+ * of the table (the six-column table and the phone card) read their text from here, so a missing
+ * number can never appear in one place and be blank in the other.
+ */
+function ageWeightText(ageDays: number | null, grams: number | null, unit: WeightUnit): string {
+  if (ageDays === null || grams === null) return '—';
+  return `${ageDays}d · ${formatWeight(grams, unit)}`;
+}
+
+/** One measure of one animal, already formatted: the table cell and the card row share it. */
+interface GrowthMeasure {
+  label: string;
+  value: string;
+  tone: string;
+  title?: string;
+}
+
+/**
+ * The five measures of one animal, in column order. `label` is the table's header text and the
+ * card's text label, so the two forms cannot drift apart, and the tone classes are the ones the
+ * table has always used (a real gain is sage, a loss is terracotta, a dash is muted).
+ */
+function growthMeasures(s: GrowthSeries, unit: WeightUnit): GrowthMeasure[] {
+  const adg = s.overallAdgGramsPerDay;
+  const adgTone =
+    adg === null || !Number.isFinite(adg)
+      ? 'text-[var(--workspace-muted)]'
+      : adg < 0
+        ? 'font-semibold text-[var(--workspace-terracotta)]'
+        : 'font-semibold text-[var(--workspace-sage)]';
+  const targetTone =
+    s.targetDeltaGrams === null
+      ? 'text-[var(--workspace-muted)]'
+      : s.targetDeltaGrams >= 0
+        ? 'text-[var(--workspace-sage)]'
+        : 'text-[var(--workspace-terracotta)]';
+  const targetText =
+    s.targetDeltaGrams !== null
+      ? `${s.targetDeltaGrams >= 0 ? '+' : '-'}${formatWeight(Math.abs(s.targetDeltaGrams), unit)}${
+          s.targetDeltaPct !== null
+            ? ` (${s.targetDeltaPct >= 0 ? '+' : ''}${s.targetDeltaPct}%)`
+            : ''
+        }`
+      : '—';
+  return [
+    { label: 'Start', value: ageWeightText(s.startAgeDays, s.startWeightGrams, unit), tone: '' },
+    { label: 'Latest', value: ageWeightText(s.latestAgeDays, s.latestWeightGrams, unit), tone: '' },
+    {
+      label: 'Overall ADG',
+      value: primaryRateOfGain(formatRateOfGain(adg, unit)),
+      tone: adgTone,
+      title: formatRateOfGain(adg, unit),
+    },
+    {
+      label: 'Peak Segment',
+      value: primaryRateOfGain(formatRateOfGain(s.peakAdgGramsPerDay, unit)),
+      tone: '',
+      title: formatRateOfGain(s.peakAdgGramsPerDay, unit),
+    },
+    { label: 'vs. Goal', value: targetText, tone: targetTone },
+  ];
+}
+
 /** The side-by-side rate-of-gain table for the animals on the chart. */
 export function GrowthAdgSummaryTable({
   plottedSeries,
@@ -45,14 +109,62 @@ export function GrowthAdgSummaryTable({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="sm:hidden text-[11px] text-[var(--workspace-muted)]">
+      {/* The hint stays, but only where the table actually scrolls: below `sm` the cards answer it,
+          and from `md` up the 38 rem table fits the pane again. */}
+      <p className="hidden sm:block md:hidden text-[11px] text-[var(--workspace-muted)]">
         Swipe the table sideways to see every column.
       </p>
+      {/* Phone form: one card per animal, so the five measures are on screen without a swipe. */}
+      <ul
+        aria-label="Comparative average daily gain per animal"
+        className="sm:hidden print:hidden space-y-2"
+      >
+        {plottedSeries.map((s) => (
+          <li
+            key={s.animal.id}
+            className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2.5 space-y-1.5"
+          >
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span
+                aria-hidden="true"
+                className="w-2.5 h-2.5 rounded-full shrink-0"
+                style={{ backgroundColor: s.color }}
+              />
+              <span className="font-medium text-sm break-words min-w-0">{s.animal.name}</span>
+              {s.animal.tattoo && (
+                <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
+                  {s.animal.tattoo}
+                </span>
+              )}
+            </div>
+            {s.animal.breed && (
+              <p className="text-[11px] text-[var(--workspace-muted)] break-words">
+                {s.animal.breed}
+              </p>
+            )}
+            <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+              {growthMeasures(s, unit).map((measure) => (
+                <div key={measure.label} className="min-w-0">
+                  <dt className="text-[10px] uppercase tracking-wide text-[var(--workspace-muted)]">
+                    {measure.label}
+                  </dt>
+                  <dd
+                    className={`font-mono tabular-nums break-words ${measure.tone}`}
+                    title={measure.title}
+                  >
+                    {measure.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        ))}
+      </ul>
       <div
         role="region"
         tabIndex={0}
         aria-label="Comparative average daily gain summary table"
-        className="overflow-x-auto overscroll-x-contain border border-[var(--workspace-border)] rounded-xl"
+        className="hidden sm:block print:block overflow-x-auto overscroll-x-contain border border-[var(--workspace-border)] rounded-xl"
       >
       <table
         aria-label="Comparative average daily gain summary"
@@ -69,16 +181,7 @@ export function GrowthAdgSummaryTable({
           </tr>
         </thead>
         <tbody className="divide-y divide-[var(--workspace-border)]">
-          {plottedSeries.map((s) => {
-            const adg = s.overallAdgGramsPerDay;
-            // The dash is "no number yet", not a gain: only a real positive value gets the sage colour.
-            const adgTone =
-              adg === null || !Number.isFinite(adg)
-                ? 'text-[var(--workspace-muted)]'
-                : adg < 0
-                  ? 'font-semibold text-[var(--workspace-terracotta)]'
-                  : 'font-semibold text-[var(--workspace-sage)]';
-            return (
+          {plottedSeries.map((s) => (
             <tr key={s.animal.id} className="hover:bg-[var(--workspace-subtle)]/35">
               <td className="px-3 py-2 min-w-[10rem]">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
@@ -95,61 +198,17 @@ export function GrowthAdgSummaryTable({
                   )}
                 </div>
               </td>
-              <td className="px-3 py-2 text-right font-mono tabular-nums">
-                {s.startAgeDays !== null && s.startWeightGrams !== null ? (
-                  <>
-                    {s.startAgeDays}d ·
-                    <span className="whitespace-nowrap"> {formatWeight(s.startWeightGrams, unit)}</span>
-                  </>
-                ) : (
-                  '—'
-                )}
-              </td>
-              <td className="px-3 py-2 text-right font-mono tabular-nums">
-                {s.latestAgeDays !== null && s.latestWeightGrams !== null ? (
-                  <>
-                    {s.latestAgeDays}d ·
-                    <span className="whitespace-nowrap"> {formatWeight(s.latestWeightGrams, unit)}</span>
-                  </>
-                ) : (
-                  '—'
-                )}
-              </td>
-              <td
-                className={`px-3 py-2 text-right font-mono tabular-nums ${adgTone}`}
-                title={formatRateOfGain(adg, unit)}
-              >
-                {primaryRateOfGain(formatRateOfGain(adg, unit))}
-              </td>
-              <td
-                className="px-3 py-2 text-right font-mono tabular-nums"
-                title={formatRateOfGain(s.peakAdgGramsPerDay, unit)}
-              >
-                {primaryRateOfGain(formatRateOfGain(s.peakAdgGramsPerDay, unit))}
-              </td>
-              <td className="px-3 py-2 text-right font-mono tabular-nums">
-                {s.targetDeltaGrams !== null ? (
-                  <span
-                    className={
-                      s.targetDeltaGrams >= 0
-                        ? 'text-[var(--workspace-sage)]'
-                        : 'text-[var(--workspace-terracotta)]'
-                    }
-                  >
-                    {s.targetDeltaGrams >= 0 ? '+' : '-'}
-                    {formatWeight(Math.abs(s.targetDeltaGrams), unit)} (
-                    {s.targetDeltaPct !== null
-                      ? `${s.targetDeltaPct >= 0 ? '+' : ''}${s.targetDeltaPct}%`
-                      : ''}
-                    )
-                  </span>
-                ) : (
-                  <span className="text-[var(--workspace-muted)]">—</span>
-                )}
-              </td>
+              {growthMeasures(s, unit).map((measure) => (
+                <td
+                  key={measure.label}
+                  className={`px-3 py-2 text-right font-mono tabular-nums ${measure.tone}`}
+                  title={measure.title}
+                >
+                  <span className="whitespace-nowrap">{measure.value}</span>
+                </td>
+              ))}
             </tr>
-            );
-          })}
+          ))}
         </tbody>
       </table>
       </div>

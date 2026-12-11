@@ -257,6 +257,36 @@ describe('GrowthAndSurvivalLab growth tab', () => {
     }
   });
 
+  it('stacks the same five measures into one card per animal on a phone', () => {
+    renderLab();
+
+    const cards = screen.getByRole('list', {
+      name: 'Comparative average daily gain per animal',
+    });
+    expect(within(cards).getAllByRole('listitem')).toHaveLength(2);
+    const bellaCard = within(cards).getByText('Bella').closest('li') as HTMLElement;
+
+    // The card carries the table's own header text as a visible label, one per measure.
+    expect(Array.from(bellaCard.querySelectorAll('dt')).map((dt) => dt.textContent)).toEqual([
+      'Start',
+      'Latest',
+      'Overall ADG',
+      'Peak Segment',
+      'vs. Goal',
+    ]);
+    expect(bellaCard.querySelectorAll('dd')).toHaveLength(5);
+    expect(bellaCard.textContent ?? '').toContain('Bella');
+
+    // Cards for the phone, table for `sm` and up (and for print): the two never show together.
+    expect(cards.className).toContain('sm:hidden');
+    expect(cards.className).toContain('print:hidden');
+    const table = screen.getByRole('table', { name: 'Comparative average daily gain summary' });
+    const region = table.parentElement as HTMLElement;
+    expect(region.className).toContain('hidden');
+    expect(region.className).toContain('print:block');
+    expect(region.className).toContain('overflow-x-auto');
+  });
+
   it('opens on growing stock, not a once-weighed senior', () => {
     const today = todayDateIso();
     const juniors = [1, 2, 3, 4].map((n) =>
