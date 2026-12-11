@@ -1,0 +1,87 @@
+# Split on 2026-12-11 from workorder-home-dashboard-nav-polish (authoring pass) because the six-row
+# file mixed copy edits, route-name work and a boot-locked shell edit in one phase.
+# This is split 1 of 3: the copy on the species hub's empty state and on the Home species card.
+# Split 2 is workorder-route-name-unify.yaml; split 3 is workorder-shell-brand-and-nav.yaml.
+# No dependency: this plan can run before, after or beside split 2, and split 3 does not depend on it.
+# Unattended: one run closes all three rows.
+target_release: v0.1.0-alpha.3 or later
+goal: >-
+  Fix the copy a breeder reads first: the species hub's empty state and the Home species card.
+  Three defects, all confirmed in the tree on 2026-12-11. The hub's empty-state sentence says "to try
+  pedestals and Master Task List cascading" (`src/components/SpeciesDashboardScreen.tsx:819`) and the app
+  has no pedestal concept anywhere. The same empty state's primary button reads "Register your first doe"
+  (`:834`, built from `speciesProfile.femaleLabel.toLowerCase()`) while the Herd screen it opens offers
+  `Register First {speciesProfile.name}` (`src/components/herd/HerdListCard.tsx:109`). The secondary button
+  says "Add sample data" (`:836`) while the hub action bar's button for the same
+  `store.seedSpeciesSampleData(speciesProfile.name)` call says "Add Testing Data"
+  (`src/components/speciesDashboard/SpeciesDashboardOverlays.tsx:301`). On Home, one pregnant doe shows
+  "1 Kits Due Soon" because the badge always uses the plural offspring label
+  (`src/components/HomeSpeciesScreen.tsx:861`, `src/domain/alerts.ts:186`), and the count is breedings,
+  not offspring. Two rows of strings plus the closing check; no rewrite, no new file.
+status:
+  - [TODO] A1 dashboard empty-state copy | Three string fixes in the species hub empty state.
+    (a) `src/components/SpeciesDashboardScreen.tsx:819` "to try pedestals and Master Task List cascading"
+    becomes "to try pedigrees and Master Task List cascading". "pedestals" is a typing slip for the
+    domain word; the hub's own launcher and the pedigree screens use "pedigrees".
+    (b) The primary button at line 830-835 becomes `Register First {speciesProfile.name}`, the Herd
+    screen's wording verbatim, including capitals. Do not change the sentence above it ("Register your
+    first doe or buck") — it is prose and it uses the species' own terms. Edge cases: a custom species
+    name longer than "Rabbit" must still fit the 44px button — the button already wraps, so do not add
+    `whitespace-nowrap`; the male/female labels are no longer read by this button, so a species with a
+    hand-edited `femaleLabel` cannot break it.
+    (c) `:836` and `SpeciesDashboardOverlays.tsx:301` both become "Add sample data": the sentence case
+    `SampleDataNotice` already uses ("Remove sample data"), the store method names
+    (`seedSpeciesSampleData`, `addSampleData`), and the string two suites already query. Edge cases: the
+    two buttons never render together (the empty state returns early at `:815` when there are no animals,
+    breedings or tasks; the overlay button renders only when `testingRecordCount === 0`), so one screen
+    never shows two buttons with one name — prove that by running the two suites named below. The
+    destructive pair "Delete Testing Data ({n})" (`SpeciesDashboardOverlays.tsx:296`) and its typed
+    confirmation stay as they are: renaming the whole testing/sample vocabulary reaches the purge flow
+    and six suites, and this plan is only the add side. Put that scope call in the commit body.
+    Tests to retarget in the same commit: `src/components/__tests__/speciesDashboardHub.render.test.tsx:501,505`
+    (matches `/Register your first/` — use the species name) and
+    `src/components/__tests__/componentsScreenPanelsResiduals.test.tsx:1064` (same regex). Keep the
+    seed-click assertion at line 502 and the order check at line 506.
+    Verify: `npx vitest run src/components/__tests__/speciesDashboardHub.render.test.tsx src/components/__tests__/componentsScreenPanelsResiduals.test.tsx`.
+  - [TODO] A2 arriving-litter badge count | Stop reporting litters as kits on the Home species card.
+    `src/components/HomeSpeciesScreen.tsx:861` renders `{arrivingAlert.items.length} {arrivingAlert.offspringPluralLabel} Due Soon`,
+    and `src/domain/alerts.ts:186` supplies only the plural. Root cause, not only grammar:
+    `evaluateSpeciesArrivingBabiesAlert` pushes one item per `BreedingRecord` in the gestation window, so
+    `items.length` is the number of dams due, not the number of kits. A doe carrying eight kits still
+    makes one item, so "1 Kit" would be a second wrong sentence. Render the dam count with the species'
+    own word: `{n} {n === 1 ? sp.femaleLabel : pluralizeSpeciesLabel(sp.femaleLabel)} Due Soon`, using the
+    `sp` already destructured inside `speciesAlertRows.map` (`:651`) and importing `pluralizeSpeciesLabel`
+    from `../domain/models`. Results: Rabbit "1 Doe" / "2 Does"; Goat "1 Doe" / "2 Does"; Sheep
+    "1 Ewe" / "2 Ewes"; Swine "1 Sow" / "2 Sows"; Cattle "1 Cow" / "2 Cows"; Alpaca "1 Hembra" /
+    "2 Hembras"; Dog "1 Female" / "2 Females". Edge cases: a blank `femaleLabel` on a hand-made profile
+    falls back to `'Dam'` (as `src/domain/syncExportBuilders.ts:642` does); the helper already handles
+    labels ending in `s/x/ch/sh` and a consonant-`y`; and the second line of the badge (dam names plus
+    timing labels) stays unchanged. Leave `offspringPluralLabel` in `ArrivingBabiesAlertEvaluation` and
+    leave `src/domain/__tests__/alerts.test.ts:163` alone: it is still a tested part of the evaluation.
+    Cases that must not regress: one due dam, two or more, a dam due today, a dam past due inside
+    `maxPastDueDays`, and a species with no breedings in the window (badge hidden).
+    Test to retarget: `src/components/__tests__/homeSpeciesScreenFlows.render.test.tsx:402` asserts
+    `/1 Kits? Due Soon/`. Change it to the dam wording; add the plural case there only if the suite
+    already seeds two due breedings, and do not add a new suite.
+    Verify: `npx vitest run src/components/__tests__/homeSpeciesScreenFlows.render.test.tsx src/domain/__tests__/alerts.test.ts`.
+  - [TODO] A3 verify and land | Close the run. Run `npx tsc --noEmit`, the three focused suites from A1
+    and A2, then `npm run verify:gates` and `npm run build`. Look at the hub empty state and a Home card
+    with one due dam on the preview at desktop width and at 320x512: the three buttons must still fit,
+    "Register First <species>" must not clip, and the badge must read "1 <dam word> Due Soon". Then
+    delete this plan file in this run, release any claim, and land on `main`. If a gate or a look cannot
+    be done, name it in the verdict instead of implying it.
+    Verified line: tsc / focused suites / gates / build each reported, plus the one viewport that could
+    not be measured named.
+constraints:
+  - "TEXT-ONLY CHANGE: five strings and one import. No new component, route, state, dependency or test suite; no rename of the testing/sample-data vocabulary beyond the two add-side buttons; no change to the Herd screen's wording, which is the reference."
+  - "ONE OWNER PER FILE: A1 owns `src/components/SpeciesDashboardScreen.tsx` and `src/components/speciesDashboard/SpeciesDashboardOverlays.tsx` plus the two named suites; A2 owns `src/components/HomeSpeciesScreen.tsx` and the one named suite. Neither row edits the other's files."
+  - "TESTS ARE RETARGETED, NEVER WEAKENED: every non-label assertion, floor and include list stays; no skip, no loosened regex, no `as any`, `@ts-ignore` or `@ts-expect-error`."
+  - "DO NOT TOUCH: `src/main.tsx`, `src/App.tsx`, `index.html`, `src/domain/bootEntryLocks.ts`, `prompts/master_system_prompt.md`, `release`, `.github/workflows/deploy-pages.yml`, `.github/workflows/release.yml`. The shell strings are split 3's work, not this plan's."
+  - "ONE RUN: claim, do A1 and A2, then A3; heartbeat with `npm run plans:claim -- touch --plan workorder-home-dashboard-copy --mine <label>` at the block boundary."
+decisions:
+  - "PEDIGREES, NOT PEDESTALS — the sentence promises the pedigree feature; the app has no pedestal, so the word is a slip."
+  - "HERD'S CALL TO ACTION WINS — 'Register First Rabbit' names the species and matches the screen the button opens; 'Register your first doe' names one sex and drops the species."
+  - "ONE NAME FOR THE ADD-SIDE ACTION — 'Add sample data' already matches the notice, the store methods and two suites; 'Add Testing Data' reads like a developer fixture to the breeder. The destructive pair keeps its name and the asymmetry is recorded, because the purge rename is a separate, larger change."
+  - "THE BADGE COUNTS DAMS — the alert holds one item per breeding, so naming the dam with correct singular and plural is the only wording that stays true for a doe carrying eight kits and for cattle as well as rabbits."
+verified: "2026-12-11 authoring-only baseline: no row has run. tsc=pending | test=pending | build=pending. Read from the tree at this commit: SpeciesDashboardScreen.tsx:815-836, SpeciesDashboardOverlays.tsx:296,301, HerdListCard.tsx:109, HomeSpeciesScreen.tsx:651,861, alerts.ts:46-53,186, speciesPresets.ts:18-28, the two hub suites and homeSpeciesScreenFlows.test.tsx:402."
+next_action: "Claim with `npm run plans:claim -- claim --plan workorder-home-dashboard-copy --mine <label>`, run `npm run plans:sync`, take A1 then A2, and finish with A3; the plan file is deleted in the run that lands it."
