@@ -15,6 +15,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GrowthAndSurvivalLab } from '../GrowthAndSurvivalLab';
+import { addDaysIso, todayDateIso } from '../../domain/models';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type {
   Animal,
@@ -240,6 +241,82 @@ describe('GrowthAndSurvivalLab growth tab', () => {
     expect(within(table as HTMLElement).getByText('Bella')).toBeTruthy();
     expect(within(table as HTMLElement).getByText('Thumper')).toBeTruthy();
     expect(within(table as HTMLElement).getByText('Overall ADG')).toBeTruthy();
+  });
+
+  it('opens on growing stock, not a once-weighed senior', () => {
+    const today = todayDateIso();
+    const juniors = [1, 2, 3, 4].map((n) =>
+      makeAnimal(`junior-${n}`, {
+        name: `Junior ${n}`,
+        birthDateIso: addDaysIso(today, -60 - n),
+        weightGrams: 0,
+      })
+    );
+    const senior = makeAnimal('senior-1', {
+      name: 'Senior Doe',
+      birthDateIso: addDaysIso(today, -540),
+      weightGrams: 0,
+    });
+    const tierLogs: CareLog[] = [
+      ...juniors.map((animal, index) =>
+        makeCareLog(`junior-log-${index}`, animal.id, addDaysIso(today, -10 - index), 1200)
+      ),
+      makeCareLog('senior-log', senior.id, addDaysIso(today, -400), 4200),
+    ];
+
+    renderLab({
+      activeData: makeActiveData({ animals: [...juniors, senior], careLogs: tierLogs }),
+    });
+
+    expect(screen.getByText('Select Rabbits to Compare (4/8)')).toBeTruthy();
+    expect(
+      (screen.getByRole('checkbox', { name: /Junior 1/ }) as HTMLInputElement).checked
+    ).toBe(true);
+    expect(
+      (screen.getByRole('checkbox', { name: /Senior Doe/ }) as HTMLInputElement).checked
+    ).toBe(false);
+  });
+
+  it('starts with an empty goal curve and an empty cohort unchecked', () => {
+    renderLab({
+      activeData: makeActiveData({
+        animals: [bella, thumper],
+        careLogs: [],
+        speciesProfile: makeProfile([]),
+      }),
+    });
+
+    expect(
+      (screen.getByRole('checkbox', { name: /Cohort Benchmark/ }) as HTMLInputElement).checked
+    ).toBe(false);
+    expect(
+      (screen.getByRole('checkbox', { name: /Rabbit Target \/ Goal Curve/ }) as HTMLInputElement)
+        .checked
+    ).toBe(false);
+  });
+
+  it('shows the ADG dash for a single-weigh animal in the muted tone', () => {
+    const today = todayDateIso();
+    const solo = makeAnimal('solo-1', {
+      name: 'Solo Kit',
+      birthDateIso: addDaysIso(today, -40),
+      weightGrams: 0,
+    });
+
+    renderLab({
+      activeData: makeActiveData({
+        animals: [solo],
+        careLogs: [makeCareLog('solo-log', solo.id, addDaysIso(today, -5), 900)],
+      }),
+    });
+
+    const table = screen.getByRole('table', { name: 'Comparative average daily gain summary' });
+    const row = within(table).getByText('Solo Kit').closest('tr') as HTMLElement;
+    const adgCell = row.querySelectorAll('td')[3];
+    expect(adgCell.textContent).toBe('—');
+    expect(adgCell.className).toContain('text-[var(--workspace-muted)]');
+    expect(adgCell.className).not.toContain('text-[var(--workspace-sage)]');
+    expect(adgCell.className).not.toContain('font-semibold');
   });
 
   it('switches to ADG mode, inspects a point and clears the readout', () => {
