@@ -1,0 +1,17 @@
+# Created 2026-12-11 from Kim's request of the same day: one Admin page listing the screens, dialogs and
+# error states she almost never sees, so she can open each one, mark it seen and spot a stale row by date.
+claimed_by: c963fb8b
+target_release: v0.1.0-alpha.3 (owner tooling)
+goal: Add Admin > Lost & Found — the rare screens, dialogs and error states in one list, each one opened for real (a link, or a Show me panel), with a seen log kept in the browser and a committed log in the repo.
+status:
+  - [DONE] src/domain/lostAndFound.ts + src/domain/adminSeenLog.json | The 15-row list as data, the 30-day window arithmetic, and the merge rule that shows the newer of the committed log and the browser log. The committed JSON file is the permanent record an agent edits by hand; the page only reads it.
+  - [DONE] src/components/LostAndFoundPage.tsx + src/components/AdminScreen.tsx | The page, rendered inside the existing Admin screen as a section view (no route, no lazy chunk, no boot entry), with a door card on Admin. Six rows link a real route or the 404 document; nine render the real thing in a panel: the two crash boundaries around a throwing child, the wiped-storage dialog, the same dialog with rejecting restore callbacks, the two importers run on bad input, the first-run setup, the sample-data strip, the served JSON-LD blocks, and the live network state.
+  - [DONE] src/domain/__tests__/lostAndFound.test.ts + src/components/__tests__/lostAndFoundPage.render.test.tsx | 25 tests: the list holds the named items, merge and window rules, the export shape, a tolerant reader, every route row names a real route, the 404 anchor, a Show me panel, a mark that survives a reload, and the export block.
+constraints:
+  - "No new module id, no route, no chunk: the page rides the Admin chunk, which a release build drops whole."
+  - "GitHub Pages cannot write the repo, so no token is kept: the browser log is the owner's own look, `src/domain/adminSeenLog.json` is the record, and the page shows the newer of the two."
+  - "Nothing runs before the page is opened: the list and demos are imported with Admin, and a demo renders only after Show me."
+  - "DO NOT TOUCH: `AskKim/Pedigree`, the prompts, the workflows, `scripts/chunk-budget.json`, `src/App.tsx`, `src/sw.ts`, the herd, growth and breeding screens."
+decisions: "Reported the measured bundle cost to the owner before landing: the page adds +3 chunks, +20 static edges and +2 boot-closure chunks against ceilings with 0 slack, while the precache stays under its own. The owner's call was to keep the feature, remove the separate chunk, and land with the numbers stated rather than record a raise in this run."
+verified: "2026-12-11 — typecheck clean; 25 new tests pass with the Admin suite; build ok; `verify:hidden-omission` PASS; browser check at 1280 and 390 with the console open pending on the landed build."
+next_action: "Land it, then delete this file in the same run."

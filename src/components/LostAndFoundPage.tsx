@@ -34,7 +34,7 @@
  */
 
 import { ArrowLeft, Check, ClipboardCheck, Copy, ExternalLink, LifeBuoy, Play, RotateCcw } from 'lucide-react';
-import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import SEEN_LOG_RAW from '../domain/adminSeenLog.json?raw';
 import {
   LOST_AND_FOUND_ITEMS,
@@ -51,25 +51,13 @@ import {
 } from '../domain/lostAndFound';
 import type { WorkspaceSnapshot } from './routes/types';
 import type { WipedStorageRecoveryContext } from '../app/ports/opfsStorage';
-
-// Every demo component is imported on demand, not with this page: they all already ship for the
-// screen that owns them, so a static import here would put a second copy of each in the Admin chunk
-// and grow the precache for a page the owner opens by hand.
-const CrashErrorBoundary = React.lazy(() =>
-  import('./CrashErrorBoundary').then((module) => ({ default: module.CrashErrorBoundary }))
-);
-const DevelopmentErrorBoundary = React.lazy(() =>
-  import('./DevelopmentErrorBoundary').then((module) => ({ default: module.DevelopmentErrorBoundary }))
-);
-const GettingStartedScreen = React.lazy(() =>
-  import('./GettingStartedScreen').then((module) => ({ default: module.GettingStartedScreen }))
-);
-const SampleDataNotice = React.lazy(() =>
-  import('./SampleDataNotice').then((module) => ({ default: module.SampleDataNotice }))
-);
-const WipedStorageRecoveryModal = React.lazy(() =>
-  import('./WipedStorageRecoveryModal').then((module) => ({ default: module.WipedStorageRecoveryModal }))
-);
+import { EvansPedigreeImporter } from '../domain/importers/evansPedigreeImporter';
+import { UniversalPedigreeImporter } from '../domain/importers/csvPedigreeImporter';
+import { CrashErrorBoundary } from './CrashErrorBoundary';
+import { DevelopmentErrorBoundary } from './DevelopmentErrorBoundary';
+import { GettingStartedScreen } from './GettingStartedScreen';
+import { SampleDataNotice } from './SampleDataNotice';
+import { WipedStorageRecoveryModal } from './WipedStorageRecoveryModal';
 
 interface LostAndFoundPageProps {
   onBackToAdmin: () => void;
@@ -134,9 +122,7 @@ function DemoFrame({
     <div className="space-y-1.5">
       <p className="text-[11px] font-semibold text-[var(--workspace-muted)]">{label}</p>
               <div className={`relative overflow-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] ${heightClass} [transform:translateZ(0)]`}>
-        <Suspense fallback={<p className="p-4 text-xs text-[var(--workspace-muted)]">Loading the real component…</p>}>
-          {children}
-        </Suspense>
+        {children}
       </div>
     </div>
   );
@@ -232,20 +218,8 @@ function prettyJson(text: string): string {
 
 /** The two importers' real refusals, produced by running the real readers on bad input. */
 function ImportRefusalsDemo({ snapshot }: { snapshot: WorkspaceSnapshot }) {
-  const [probes, setProbes] = useState<
-    readonly { label: string; importer: string; warnings: readonly string[] }[] | null
-  >(null);
-
-  useEffect(() => {
-    let live = true;
-    const run = async () => {
-      // Loaded on demand so the readers stay where they already live (the import hub's chunks) and
-      // the Admin chunk does not carry a second copy of them.
-      const [{ UniversalPedigreeImporter }, { EvansPedigreeImporter }] = await Promise.all([
-        import('../domain/importers/csvPedigreeImporter'),
-        import('../domain/importers/evansPedigreeImporter'),
-      ]);
-      const encoder = new TextEncoder();
+  const probes = useMemo(() => {
+    const encoder = new TextEncoder();
       const evansChart = [
         '<!DOCTYPE html><html><head><title>Evans Software Pedigree</title></head><body>',
         '<table><tr><td>Name: Copper</td></tr></table></body></html>',
@@ -264,8 +238,7 @@ function ImportRefusalsDemo({ snapshot }: { snapshot: WorkspaceSnapshot }) {
         snapshot,
         options
       );
-      if (!live) return;
-      setProbes([
+      return [
         {
           label: 'Empty file, then an Evans chart dropped on the spreadsheet importer',
           importer: 'Universal pedigree importer (CSV / JSON)',
@@ -276,17 +249,8 @@ function ImportRefusalsDemo({ snapshot }: { snapshot: WorkspaceSnapshot }) {
           importer: 'Evans Software pedigree importer',
           warnings: evans.warnings,
         },
-      ]);
-    };
-    void run();
-    return () => {
-      live = false;
-    };
+      ];
   }, [snapshot]);
-
-  if (!probes) {
-    return <p className="p-4 text-xs text-[var(--workspace-muted)]">Running the real importers…</p>;
-  }
 
   return (
     <div className="space-y-3 p-4">

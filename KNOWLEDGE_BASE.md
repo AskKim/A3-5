@@ -121,15 +121,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 644 TypeScript/TSX/CSS files, 229,728 lines.
-- **Tests:** 577 test files, 167,030 lines, run by Vitest.
+- **Source files:** 644 TypeScript/TSX/CSS files, 229,724 lines.
+- **Tests:** 581 test files, 168,017 lines, run by Vitest.
 - **Module split:** 644 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 570 content-specific modules.
 - **npm scripts:** 90 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 275 | 97,269 |
-| `src/domain/` | 141 | 66,673 |
+| `src/components/` | 275 | 97,224 |
+| `src/domain/` | 141 | 66,702 |
 | `src/storage/` | 41 | 20,267 |
 | `src/hooks/` | 65 | 17,778 |
 | `src/engine/` | 40 | 12,245 |
@@ -139,7 +139,7 @@ claim to be current.
 | `src/App.tsx/` | 1 | 1,411 |
 | `src/native/` | 1 | 1,300 |
 | `src/index.css/` | 1 | 648 |
-| `src/sw.ts/` | 1 | 321 |
+| `src/sw.ts/` | 1 | 333 |
 | `src/main.tsx/` | 1 | 88 |
 
 **Module split (generated).**
@@ -961,7 +961,19 @@ cached: fonts are self-hosted and precached. `globIgnores` excludes install scre
 registry/rationale/ledger-prose chunks, and the prerendered screen pages (`<screen>/index.html`):
 those pages are served for crawlers, which are online, so they are not precached — an offline cold
 open of a screen answers with the precached landing shell and the app resolves the route from the
-path (2026-12-11: −9 pages, −170 KiB of install). A full build precached **154 entries / 4,759 KiB**.
+path (2026-12-11: −9 pages, −170 KiB of install). A full build precached **142 entries / 4,439 KiB**
+after the Admin and developer-console cuts and the duplicate-icon fix below.
+
+**Admin is owner-only and online-only by design.** Admin is the owner's development tool, not a
+breeder screen, so it is left out of the precache and has no runtime cache either: an offline open
+fails cleanly instead of serving a restored copy. A breeder's self-rescue tools live on the
+**Developer** page linked from Settings, not in Admin. Do not add Admin to the precache or to a
+runtime cache without the owner's word. The Developer console chunk (`DevelopmentRouteView`) keeps
+a small `on-demand-chunks` cache of its own; Admin has no part in it. The six install icons were
+also precached twice (once by `globPatterns`, once by `includeAssets`, and the manifest icons again
+by the plugin default); a
+duplicate is not a size problem but a broken install, so `verify:chunks` now fails on any repeated
+precache URL.
 
 The worker is built separately (`dist/sw.js`, ≈21 KiB / 7.4 KiB gzip). `pwaUpdateManager.ts` is the
 governor: `auto` / `notify` / `pinned`, an uncached `version.json`/`status.json` check, and a
@@ -1278,7 +1290,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 2 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
-| `vite` | `^8.4.2` | 7 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `vite` | `^8.4.2` | 8 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 4 | The test runner for the 336 suites under `src/**/__tests__`. |
 

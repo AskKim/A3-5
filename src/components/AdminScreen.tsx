@@ -25,7 +25,7 @@
  */
 
 import { ArrowLeft, BookOpen, ClipboardCheck, FileCode2, Layers, LayoutGrid, LifeBuoy, Lightbulb, ScrollText, ShieldCheck, Workflow, X } from 'lucide-react';
-import React, { Suspense, useState } from 'react';
+import React, { useState } from 'react';
 // Both pages live under `src/app/adminDocs/` so they ride this Admin chunk. A root-level `docs/`
 // import is a layer violation (`verify:layers`), and a `.md` import outside a chunk would either
 // fail the build or move the prose into a shared chunk.
@@ -35,14 +35,10 @@ import { HumanAttentionRegisterPage } from './HumanAttentionRegisterPage';
 import { MarkdownLite } from './MarkdownLite';
 import { DialogShell } from './DialogShell';
 import type { WorkspaceSnapshot } from './routes/types';
-
-/**
- * Lost & Found is lazy on purpose: its list, its committed log and its demo components all arrive
- * when the owner opens it, so nothing about the page runs at boot or when Admin merely loads.
- */
-const LostAndFoundPage = React.lazy(() =>
-  import('./LostAndFoundPage').then((module) => ({ default: module.LostAndFoundPage }))
-);
+// Imported, not lazily split: Lost & Found is a page inside Admin, and Admin is one chunk that a
+// release build drops whole. A lazy page here would buy a separate chunk, a route-shaped edge and a
+// boot-closure entry for a page nobody but the owner opens.
+import { LostAndFoundPage } from './LostAndFoundPage';
 
 interface AdminScreenProps {
   onBackToSettings: () => void;
@@ -121,21 +117,12 @@ export function AdminScreen({
   }
 
   if (showLostAndFound) {
-    const back = () => setShowLostAndFound(false);
     return (
-      <Suspense
-        fallback={
-          <div className={CARD_CLASS}>
-            <p className="text-xs text-[var(--workspace-muted)]">Opening Lost &amp; Found…</p>
-          </div>
-        }
-      >
-        <LostAndFoundPage
-          snapshot={snapshot as WorkspaceSnapshot}
-          onBackToAdmin={back}
-          onOpenRoute={(route) => onOpenRoute?.(route)}
-        />
-      </Suspense>
+      <LostAndFoundPage
+        snapshot={snapshot as WorkspaceSnapshot}
+        onBackToAdmin={() => setShowLostAndFound(false)}
+        onOpenRoute={(route) => onOpenRoute?.(route)}
+      />
     );
   }
 
