@@ -373,6 +373,26 @@ describe('HealthReferencePanel wiki sources', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  it('never offers a guide whose domain is on the restricted list', () => {
+    mocks.state.restricted = [
+      {
+        id: 'restricted-merck',
+        name: 'Merck reposts',
+        domains: ['merckvetmanual.com'],
+        reason: 'Mirror of the manual',
+        builtIn: false,
+      },
+    ];
+    renderPanel();
+    for (const button of screen.queryAllByRole('button', { name: /Open Guide/ })) {
+      fireEvent.click(button);
+    }
+    expect(mocks.openExternalUrl).not.toHaveBeenCalledWith(
+      expect.stringContaining('merckvetmanual.com'),
+      'health_wiki'
+    );
+  });
+
   it('blocks links to a restricted source and removes the restriction again', async () => {
     const { onStatusNotice } = renderPanel();
     fireEvent.click(screen.getByRole('button', { name: /Restricted Wiki Sources/ }));

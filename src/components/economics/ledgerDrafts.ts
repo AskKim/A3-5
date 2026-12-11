@@ -222,8 +222,10 @@ export function projectToDraft(project: YouthProjectBook): YouthProjectFormDraft
     linkedBreedingIds: [...(project.linkedBreedingIds ?? [])],
     startingInventoryValue: formatCentsToInput(project.startingInventoryValueCents),
     endingInventoryValue: formatCentsToInput(project.endingInventoryValueCents),
-    goalsAndReflection: project.goalsAndReflection,
-    showAndCommunityNotes: project.showAndCommunityNotes,
-    notes: project.notes,
+    // A book saved before these free-text fields existed has no value here, and the form's submit
+    // path calls `.trim()` on every draft string, so a legacy row must open with '' not `undefined`.
+    goalsAndReflection: project.goalsAndReflection ?? '',
+    showAndCommunityNotes: project.showAndCommunityNotes ?? '',
+    notes: project.notes ?? '',
   };
 }
