@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **18 open plan files, 69 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 18 plan files in the folder, with an 8h claim window.
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **21 open plan files, 67 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 21 plan files in the folder, with an 8h claim window.
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -77,19 +77,22 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 2. Open plans
 
-**18 plan files are open: 12 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 17 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**21 plan files are open: 15 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 20 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-admin-cluster-release-hiding` | 2 | Make the release-hiding cascade from `admin` to `hider-helper`, `workflows`, `prompts` and `suggestions` complete in the changelog gate,… | free |
+| `workorder-breeding-calendar-phone-month` | 2 | Make the Breeding Calendar month readable at 390 and make its event pills name their event at 1280 and 390, without changing the 1280… | free |
 | `workorder-breeding-certificate-and-pdf` | 4 | Give the breeding certificate a correct Record ID, a real workspace name, single Reg/GC labels and a direct offline .PDF download, and make… | free |
 | `workorder-breeding-parents-and-kindling` | 4 | Stop the breeding form from silently pairing the first alphabetical animals, default the actual kindling date to blank and fill it with… | free |
 | `workorder-coverage-importer-and-tail-1` | 5 | Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as… | claimed by `c38f980` |
 | `workorder-dev-robots-override` | 2 | Let a dev preview build emit `noindex, nofollow` and a disallowing robots.txt from an explicit build opt-in, while the production GitHub… | free |
-| `workorder-herd-status-flags` | 6 | Give the herd's three cull/retire flags one honest model: a cull kind of Soft (sell) or Hard (butcher) beside the existing `culled` flag,… | free |
+| `workorder-growth-table-phone` | 1 | Make the growth rate table answer its question on a phone without a sideways swipe, while keeping the six-column table that reads well at… | free |
+| `workorder-herd-row-titles` | 1 | Let a keeper read a whole animal name on a phone herd row, or reach it in one tap, without widening the row or losing the breed and ID line. | free |
+| `workorder-herd-search-field` | 1 | Make the herd search hint readable at 1280 and honest at 390, where the field cannot hold it, without changing what the search matches. | free |
+| `workorder-install-banner-placement` | 1 | Keep the offline-install offer and cut what it costs the first screen on a phone: one compact line instead of a 122 px block on every… | free |
 | `workorder-llms-alternate-link` | 1 | Add one BASE_URL-safe `<link rel="alternate" type="text/markdown" href="…llms.txt">` discovery tag to the built page head — and to every… | free |
 | `workorder-nav-columns-and-active-parent` | 1 | Remove the empty right-side track in the mobile bottom nav by sizing it from the buttons that render, and show Breeding as the active… | free |
-| `workorder-pedigree-pdf-parity` | 2 | Make the direct `.PDF` pedigree print what the `.HTM` preview prints for the same animal, and print each Grand Champion fact once. | free |
 | `workorder-pedigree-preview-and-jsonld` | 2 | Give the print preview pane its height back on a small viewport without losing a control, and record what the shipped JSON-LD already says… | free |
 | `workorder-prerender-canonical-audit` | 1 | Prove from the files on disk that `/dashboard/`, `/herd/`, `/breeding/`, `/pedigree/` and `/growth/` each emit their own trailing-slash… | free |
 | `workorder-route-head-sync-and-deploy-audit` | 2 | Make canonical and Open Graph/Twitter tags follow client navigation instead of keeping the last prerendered page, and prove that dev-only… | free |

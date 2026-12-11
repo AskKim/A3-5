@@ -42,7 +42,7 @@
  * so a copy deployed at the domain root is verified as built instead of being told it moved.
  */
 
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds';
@@ -480,7 +480,10 @@ export function verifyIndexability(distDir: string, explicitBase?: string): Inde
    * which turns a doc comment that mentions a utility into a real candidate; `src/index.css` now
    * registers only `src/**\/*.{ts,tsx}`, and this check is the proof that it stayed that way.
    */
-  for (const absolute of walk(path.join(distDir, 'assets'))) {
+  // A build that emitted nothing yet has no `assets/`: say so as the missing-corpus problem above
+  // instead of throwing ENOENT out of the middle of the check.
+  const assetsDir = path.join(distDir, 'assets');
+  for (const absolute of existsSync(assetsDir) ? walk(assetsDir) : []) {
     if (!absolute.endsWith('.css')) continue;
     const relative = path.relative(distDir, absolute).split(path.sep).join('/');
     const css = readText(absolute);

@@ -93,8 +93,16 @@ echo "[merge] Regenerated MODULES.md from its source."
 echo "[merge] Reconciled every claimed_by marker with its claim file."
 echo "[merge] Re-loaded the binding rules and refreshed the session receipt."
 if [ "${1:-}" = "--stage" ]; then
-  # Inside `pre-commit`, so the fresh renders belong to the commit being created.
-  if ! git add -- MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md docs/agent/REMAINING_WORK.md $AGENT_PRIMERS; then
+  # Inside `pre-commit`, so the fresh renders belong to the commit being created. Only paths that
+  # exist are staged: one missing pathspec fails the whole `git add`, and that failure turns a merge
+  # (or this hook's own fixture, which carries no plans and so no `REMAINING_WORK.md`) red for a file
+  # the render simply did not write.
+  rendered=""
+  for file in MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md docs/agent/REMAINING_WORK.md $AGENT_PRIMERS; do
+    if [ -e "$file" ]; then rendered="$rendered $file"; fi
+  done
+  # shellcheck disable=SC2086 # the list is built as one space-separated argument list above
+  if ! git add -- $rendered; then
     stale "staging the fresh renders failed."
   fi
   echo "[merge] Staged them with this commit."

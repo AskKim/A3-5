@@ -43,6 +43,7 @@ import {
   getSpeciesIdentifierLabels,
   getWeightInputMeta,
   isAnimalArchived,
+  isAnimalAvailableForBreeding,
   LitterWeightMilestone,
   normalizeCurrencyCode,
   normalizeLitterWeightMilestones,
@@ -163,23 +164,22 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     [animals]
   );
 
+  // A retired or cull-marked animal is never offered as a parent, even with Include Archived on:
+  // a pairing that names a culled sire is a wrong record, and a retired doe is not a breeding doe.
+  const isParentCandidate = useCallback(
+    (a: (typeof animals)[number]) =>
+      isAnimalAvailableForBreeding(a) ||
+      (includeArchivedParents && isAnimalArchived(a) && a.status !== 'Retired' && !a.culled),
+    [includeArchivedParents]
+  );
+
   const males = useMemo(
-    () =>
-      animals.filter(
-        (a) =>
-          a.sex === 'Male' &&
-          (!isAnimalArchived(a) || includeArchivedParents)
-      ),
-    [animals, includeArchivedParents]
+    () => animals.filter((a) => a.sex === 'Male' && isParentCandidate(a)),
+    [animals, isParentCandidate]
   );
   const females = useMemo(
-    () =>
-      animals.filter(
-        (a) =>
-          a.sex === 'Female' &&
-          (!isAnimalArchived(a) || includeArchivedParents)
-      ),
-    [animals, includeArchivedParents]
+    () => animals.filter((a) => a.sex === 'Female' && isParentCandidate(a)),
+    [animals, isParentCandidate]
   );
 
   const [sireId, setSireId] = useState<string>(males[0]?.id || '');

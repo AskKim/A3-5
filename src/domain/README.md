@@ -92,6 +92,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | File | Owns |
 | --- | --- |
 | `pdfExporter.ts` | A direct PDF writer — searchable pedigrees with no library. |
+| `grandChampionLabel.ts` | One Grand Champion string — the stored number normalised once, for both the HTML sheet and the PDF. |
 | `pedigreePrintStyles.ts` | Print colours, borders and layout presets. |
 | `batchPrint.ts` | Many documents (pedigrees, cage cards) in one pass. |
 | `alternativeCertificates.ts` | Printable certificates for cases the standard form does not cover. |
