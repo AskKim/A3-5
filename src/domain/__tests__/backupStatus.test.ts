@@ -6,6 +6,7 @@ import {
   getLatestSnapshotTimestamp,
   hasNonTestingWorkspaceData,
   LastBackupMeta,
+  recordIsNewerThanExport,
 } from '../backupStatus';
 import { makeAnimal, makeEmptySnapshot, makeSettings } from './testFixtures';
 
@@ -120,6 +121,62 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     expect(overdue.level).toBe('overdue');
     expect(overdue.ageDays).toBeGreaterThanOrEqual(7);
     expect(overdue.showDismissibleBanner).toBe(true);
+  });
+
+  it('ignores the export’s own settings write and still reports a real later edit', () => {
+    const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
+    // The export stamps 11:59:55 and its settings write lands at 12:00:00, five seconds later.
+    const exportMeta: LastBackupMeta = {
+      exportedAtIso: '2026-06-15T11:59:55.000Z',
+      format: 'zip',
+      fileName: 'pedigree-backup.zip',
+    };
+    const ownWrite = makeEmptySnapshot({
+      settings: makeSettings({ updatedAt: '2026-06-15T12:00:00.000Z' }),
+      animals: [makeAnimal('real-1', { updatedAt: '2026-06-15T11:59:00.000Z' })],
+    });
+    const quiet = evaluateBackupStatus(ownWrite, exportMeta, nowMs, 0);
+    expect(quiet.hasChangesSinceBackup).toBe(false);
+    expect(quiet.level).toBe('up_to_date');
+    expect(quiet.showDismissibleBanner).toBe(false);
+
+    // Two minutes later the breeder saves a real edit, outside the export's grace window.
+    const realEdit = makeEmptySnapshot({
+      settings: makeSettings({ updatedAt: '2026-06-15T12:02:00.000Z' }),
+      animals: [makeAnimal('real-1', { updatedAt: '2026-06-15T12:02:00.000Z' })],
+    });
+    const pending = evaluateBackupStatus(realEdit, exportMeta, nowMs, 0);
+    expect(pending.hasChangesSinceBackup).toBe(true);
+    expect(pending.level).toBe('changes_pending');
+    expect(pending.headline).toBe('New changes since your last backup');
+    expect(pending.latestRecordUpdatedAt).toBe('2026-06-15T12:02:00.000Z');
+  });
+
+  it('clamps a future-stamped export so the workspace cannot stay up to date for ever', () => {
+    const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
+    const futureExport: LastBackupMeta = {
+      exportedAtIso: '2026-06-15T12:30:00.000Z',
+      format: 'json',
+    };
+    const laterEdit = makeEmptySnapshot({
+      settings: makeSettings({ updatedAt: '2026-06-15T12:05:00.000Z' }),
+      animals: [makeAnimal('real-1', { updatedAt: '2026-06-15T12:05:00.000Z' })],
+    });
+
+    const status = evaluateBackupStatus(laterEdit, futureExport, nowMs, 0);
+    expect(status.hasChangesSinceBackup).toBe(true);
+    expect(status.level).toBe('changes_pending');
+  });
+
+  it('falls back to string order when an instant cannot be parsed', () => {
+    const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
+    expect(
+      recordIsNewerThanExport('2026-06-15T12:00:00.000Z?x', '2026-06-15T11:00:00.000Z', nowMs)
+    ).toBe(true);
+    expect(
+      recordIsNewerThanExport('2026-06-15T09:00:00.000Z', '2026-06-15T11:00:00.000Z', nowMs)
+    ).toBe(false);
+    expect(recordIsNewerThanExport('', '2026-06-15T11:00:00.000Z', nowMs)).toBe(false);
   });
 
   it('compares an offset timestamp as an instant, not as a string', () => {
