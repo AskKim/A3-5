@@ -12,7 +12,8 @@
 #   tree, and this repo holds 42 workflow files, so the push is rejected unless the token has
 #   "Contents: Read and write" and "Workflows: Read and write" (fine-grained token) or the classic
 #   `repo` and `workflow` scopes. The first step reads the target's `permissions.push` flag and the
-#   classic scope header before any fetch, and stops with that sentence if either is missing.
+#   classic scope header before any fetch, and stops with that sentence if either is missing. With
+#   `create_backups` on it also checks the source repo, because the run creates a backup branch there.
 
 name: Promote Main to Pedigree
 
@@ -87,6 +88,7 @@ jobs:
           THIS_REPO: ${{ github.repository }}
           OWNER: ${{ github.repository_owner }}
           PROMOTE_TOKEN: ${{ secrets.PEDIGREE_PROMOTE_TOKEN || secrets.DEV_REPO_PUSH_TOKEN }}
+          CREATE_BACKUPS: ${{ inputs.create_backups }}
         run: |
           set -euo pipefail
 
@@ -137,38 +139,50 @@ jobs:
             exit 1
           fi
 
-          # Plain-language preflight, before any fetch: say whether the target is missing,
-          # unreadable by the token, or readable but not writable, and name the setting that fixes it.
+          # Plain-language preflight, before any fetch: say whether a repo is missing, unreadable
+          # by the token, or readable but not writable, and name the setting that fixes each case.
           CTX_DIR="${RUNNER_TEMP}/promote-to-pedigree"
           rm -rf "$CTX_DIR"
           mkdir -p "$CTX_DIR"
-          SET_TOKEN="Add 'Contents: Read and write' and 'Workflows: Read and write' on '${DST_REPO}' to secret PEDIGREE_PROMOTE_TOKEN (or DEV_REPO_PUSH_TOKEN), or use a classic PAT with the 'repo' and 'workflow' scopes."
 
-          DST_CODE="$(curl -sS -o "${CTX_DIR}/target.json" -w '%{http_code}' \
-            -H "Authorization: Bearer ${PROMOTE_TOKEN}" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${DST_REPO}" || printf '000')"
-          case "$DST_CODE" in
-            200)
-              if [ "$(jq -r '.permissions.push // false' "${CTX_DIR}/target.json")" != "true" ]; then
-                echo "::error::The token can read target repo '${DST_REPO}' but cannot write to it, so the promotion would fail. ${SET_TOKEN}"
+          check_write_access() {
+            local repo="$1" role="$2" fix="$3"
+            local body="${CTX_DIR}/${role}.json" code
+            code="$(curl -sS -o "$body" -w '%{http_code}' \
+              -H "Authorization: Bearer ${PROMOTE_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${repo}" || printf '000')"
+            case "$code" in
+              200)
+                if [ "$(jq -r '.permissions.push // false' "$body")" != "true" ]; then
+                  echo "::error::The token can read the ${role} repo '${repo}' but cannot write to it, so the run would fail. ${fix}"
+                  exit 1
+                fi
+                echo "The token can write to the ${role} repo '${repo}'."
+                ;;
+              404)
+                echo "::error::GitHub cannot see the ${role} repo '${repo}' (HTTP 404). Either the repo does not exist, or the token has no access to it. This workflow never creates a repo, so make it in GitHub first. ${fix}"
                 exit 1
-              fi
-              echo "Target repo '${DST_REPO}' exists and the token can write to it."
-              ;;
-            404)
-              echo "::error::GitHub cannot see target repo '${DST_REPO}' (HTTP 404). Either the repo does not exist, or the token has no access to it. This workflow never creates a repo, so make it in GitHub first. ${SET_TOKEN}"
-              exit 1
-              ;;
-            401|403)
-              echo "::error::The token cannot read target repo '${DST_REPO}' (HTTP ${DST_CODE}). ${SET_TOKEN}"
-              exit 1
-              ;;
-            *)
-              echo "::error::The write check on target repo '${DST_REPO}' failed (HTTP ${DST_CODE}). Check githubstatus.com, then run again."
-              exit 1
-              ;;
-          esac
+                ;;
+              401|403)
+                echo "::error::The token cannot read the ${role} repo '${repo}' (HTTP ${code}). ${fix}"
+                exit 1
+                ;;
+              *)
+                echo "::error::The write check on the ${role} repo '${repo}' failed (HTTP ${code}). Check githubstatus.com, then run again."
+                exit 1
+                ;;
+            esac
+          }
+
+          TARGET_FIX="Add 'Contents: Read and write' and 'Workflows: Read and write' on '${DST_REPO}' to secret PEDIGREE_PROMOTE_TOKEN (or DEV_REPO_PUSH_TOKEN), or use a classic PAT with the 'repo' and 'workflow' scopes."
+          check_write_access "$DST_REPO" "target" "$TARGET_FIX"
+
+          # The run also creates a backup branch on the source, so it needs write there too.
+          if [ "$CREATE_BACKUPS" = "true" ] && [ "${SRC_REPO,,}" != "${DST_REPO,,}" ]; then
+            SOURCE_FIX="Add 'Contents: Read and write' on '${SRC_REPO}' to secret PEDIGREE_PROMOTE_TOKEN (or DEV_REPO_PUSH_TOKEN), or turn create_backups off so no source backup is made."
+            check_write_access "$SRC_REPO" "source" "$SOURCE_FIX"
+          fi
 
           # A classic PAT sends its scopes in `x-oauth-scopes`. A missing `workflow` scope passes
           # the repo check and then fails at the push, so stop here with the same plain sentence.
