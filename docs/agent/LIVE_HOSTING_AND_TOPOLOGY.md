@@ -76,7 +76,7 @@ Treat every live surface as shared production, in any repo, branch or dev copy:
   where the workflow's guard skips cleanly.
 - **The dev repo publishes itself; the live repo does not (owner decision, 2026-12-11).** A landing
   on `main` publishes the dev site: `land-queue.yml`'s `publish` job calls
-  `.github/reusable-pages-deploy.yml` (a `workflow_call` copy of the deploy steps) when the Merge
+  `.github/workflows/reusable-pages-deploy.yml` (a `workflow_call` copy of the deploy steps) when the Merge
   Train landed at least one branch, and `scripts/merge-train.ts` also dispatches `deploy-pages.yml`
   on the new `main` tip for any repo that already carries the `workflow_call` trigger. Both run from
   `main`. The live repo keeps the manual press: nothing there starts the publish without an owner.

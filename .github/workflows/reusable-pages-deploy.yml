@@ -6,8 +6,9 @@
 # PART 2 — FOR AI / DEVELOPERS: This is the dev copy of `.github/workflows/deploy-pages.yml`, which
 #   stays manual-only and off limits. Both run in the same `pages` concurrency group, so a merge to
 #   `main` and a manual press wait for each other instead of racing. The steps, checks and the Pages
-#   calls copy `deploy-pages.yml`; the guard stays inside `deploy-pages.yml` because it is called
-#   from there too. Refs named with `./` resolve only inside `.github/`, so this file lives here.
+#   calls copy `deploy-pages.yml`. GitHub reads `uses: ./…` as a path under `.github/workflows/`, so
+#   this file has to live there; a "reusable-" file name keeps it out of the workflow list on
+#   purpose, because it is a building block with no trigger of its own.
 #
 #   The live repo does not start this workflow: it is called by `land-queue.yml`, and nothing else.
 

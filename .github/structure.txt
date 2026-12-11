@@ -18,7 +18,6 @@ Pedigree/
 │   ├── instructions/                      <-- Copilot path-scoped instruction files
 │   │   ├── android-wrapper.instructions.md <-- Wrapper-boundary rules for Copilot
 │   │   └── engine-and-features.instructions.md <-- Engine/feature layer rules for Copilot
-│   ├── reusable-pages-deploy.yml          <-- Dev Pages deploy (`workflow_call`) called by the Merge Train after a landing
 │   ├── workflows/                         <-- Callers plus the local reusable-*.yml library (caller inputs: docs/WORKFLOW_DEPLOYMENT.md)
 │   │   ├── ai-studio-1-launch-dev-repo.yml
 │   │   ├── ai-studio-2-sync-back-pr.yml
@@ -28,6 +27,7 @@ Pedigree/
 │   │   ├── cleanup-failed-branches.yml
 │   │   ├── codeql.yml
 │   │   ├── deploy-pages.yml               <-- Manual dispatch only; never add a push trigger
+│   │   ├── reusable-pages-deploy.yml      <-- Dev Pages deploy (`workflow_call`) called by the Merge Train after a landing
 │   │   ├── export_repo_to_md.yml
 │   │   ├── guardrails.yml
 │   │   ├── land-queue.yml                 <-- Single-writer Merge Train behind `npm run land`; publishes dev Pages after a landing
