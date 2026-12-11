@@ -152,8 +152,8 @@ describe('SpeciesEditorModal creation', () => {
 
     // The preset's fourth rule is already an instruction, so the delete button must not say the
     // verb twice to a screen reader.
-    expect(screen.getByRole('button', { name: 'Remove Clean Nestbox' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Remove Remove Clean Nestbox' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Remove & Clean Nestbox' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Remove Remove & Clean Nestbox' })).toBeNull();
 
     submitForm();
     const saved = onSave.mock.calls[0][0];
