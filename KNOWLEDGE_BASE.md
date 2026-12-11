@@ -120,16 +120,16 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 630 TypeScript/TSX/CSS files, 223,571 lines.
-- **Tests:** 551 test files, 154,416 lines, run by Vitest.
-- **Module split:** 630 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 556 content-specific modules.
+- **Source files:** 631 TypeScript/TSX/CSS files, 224,201 lines.
+- **Tests:** 552 test files, 154,791 lines, run by Vitest.
+- **Module split:** 631 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 557 content-specific modules.
 - **npm scripts:** 87 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 267 | 94,122 |
-| `src/domain/` | 136 | 63,715 |
-| `src/storage/` | 41 | 20,227 |
+| `src/components/` | 267 | 94,305 |
+| `src/domain/` | 137 | 64,150 |
+| `src/storage/` | 41 | 20,239 |
 | `src/hooks/` | 65 | 17,768 |
 | `src/engine/` | 40 | 12,245 |
 | `src/app/` | 42 | 5,531 |
@@ -150,14 +150,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 40 | 6.3% |
 | Non-content features (`src/features/`) | 22 | 3.5% |
 | Reusable utilities (`src/utils/`) | 12 | 1.9% |
-| Domain engines (`src/domain/`) | 136 | 21.6% |
+| Domain engines (`src/domain/`) | 137 | 21.7% |
 | App composition (`src/app/`) | 42 | 6.7% |
 | Storage adapters (`src/storage/`) | 41 | 6.5% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
 | State hooks (`src/hooks/`) | 65 | 10.3% |
-| UI screens (`src/components/`) | 267 | 42.4% |
+| UI screens (`src/components/`) | 267 | 42.3% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 630 | 100% |
+| **Total** | 631 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1438,10 +1438,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 61 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 62 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-11 | A crossbred animal is named as a cross only while its outcross ancestor is inside the species' pedigree window (three generations, 1/8). One generation further on (1/16) the ancestor has left the pedigree and the animal registers as its breed again. Both parents may be 1/8 of the same outside line, but every partial parent must carry its highest share of the breed the offspring is listed as, and two different outside breeds are refused with a warning, never a block. |
 | 2026-12-10 | A parent claim that has gone quiet while a child claim is live is a report, not a gate failure: `verify:plans` prints a `QUIET-PARENT` line for it, and `plans:claim reconcile` repairs it by copying the live child's heartbeat onto the quiet parent. `childClaimProblem` still fails an unclaimed parent, another label's parent, and a parent with no open steps. |
 | 2026-12-10 | `scripts/post-git-merge.sh` reloads the binding rules with `npm run -s rules:load` as its last step, after `knowledge:write` and `regen:agent-config`, and `verify:agent-config` fails if that call is deleted from the hook. |
 | 2026-12-10 | New plan files are docs/plans/workorder-<topic>.yaml; existing handoff-*.yaml and plan-*.yaml files stay valid, are read, claimed and deleted the same way, and no new handoff-* file is created. |
@@ -1453,7 +1454,6 @@ usually a scar.
 | 2026-12-08 | `regen:agent-config` re-measures every current file size on `docs/agent/PLATFORM_RULES_FINDINGS.md` — both size tables, the ten-primer and path-scoped totals, the master-prompt and route sentences, and the sentences that quote `AGENTS.md`'s size — while the restructure record and the platform measurements stay the dated evidence they are. A sentence whose wording no longer holds its figure makes the render fail instead of leaving a stale number. |
 | 2026-12-08 | `regen:agent-config` re-measures every reading map skip-table figure it can resolve — `MODULES.md`, `EXTRACTION_INVENTORY.md` and `KNOWLEDGE_BASE.md` today, and any ledger added or page re-pointed later — from the render it holds or the file on disk, in the same pass that rewrites its byte table, so a landing merge that rebuilds those renders cannot leave the map stale; `verify:agent-config` measures the same rows and fails any figure that disagrees with its file, wherever in the table it sits, not only the three ledgers named today. |
 | 2026-12-08 | `docs/agent/CORE_DIGEST.md` is held 200 B below its 2,500 B budget: `regen:agent-config` (and through it `verify:agent-config`) fails above `DIGEST_CAP_BYTES - DIGEST_HEADROOM_BYTES` (2,300 B), not only at 2,500 B, and the `verify:agent-config` pass line prints the digest's remaining headroom beside the `AGENTS.md` and `FREEBUFF.md` figures. |
-| 2026-12-08 | Every digest + delta primer is held 1,024 B below Windsurf's 6,000 B cap: `regen:agent-config` (and through it `verify:agent-config`) fails above `DIGEST_PRIMER_CAP_BYTES - DIGEST_PRIMER_HEADROOM_BYTES` (4,976 B), not only at 6,000 B. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

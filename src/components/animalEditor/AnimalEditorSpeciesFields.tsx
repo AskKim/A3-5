@@ -29,6 +29,11 @@ export interface AnimalEditorSpeciesFieldsProps {
   setVariety: React.Dispatch<React.SetStateAction<string>>;
   cageLocation: string;
   setCageLocation: React.Dispatch<React.SetStateAction<string>>;
+  /**
+   * The breed split while the animal's outcross ancestor is still on the pedigree, e.g.
+   * `New Zealand 3/4 · Rex 1/4`. Empty when there is nothing to show.
+   */
+  crossbreedNote?: string;
   setPendingCapacityWarning: React.Dispatch<
     React.SetStateAction<CageAssignmentCapacityWarning | null>
   >;
@@ -47,6 +52,7 @@ export const AnimalEditorSpeciesFields: React.FC<AnimalEditorSpeciesFieldsProps>
   setVariety,
   cageLocation,
   setCageLocation,
+  crossbreedNote,
   setPendingCapacityWarning,
 }) => (
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
@@ -70,6 +76,11 @@ export const AnimalEditorSpeciesFields: React.FC<AnimalEditorSpeciesFieldsProps>
                   <option key={b} value={b} />
                 ))}
               </datalist>
+              {crossbreedNote ? (
+                <p className="mt-1 text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
+                  Crossbreed split: {crossbreedNote}
+                </p>
+              ) : null}
             </div>
 
             <div>

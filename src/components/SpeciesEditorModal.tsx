@@ -19,6 +19,7 @@ import {
   isSameSpecies,
   MilestoneRelativeTo,
   normalizeBreedScheduleOverrides,
+  normalizeCrossbreedSettings,
   nowIsoUtc,
   PREDEFINED_SPECIES_PRESETS,
   SpeciesMilestoneTemplate,
@@ -140,6 +141,11 @@ export function SpeciesEditorModal({
   const [breedsCsv, setBreedsCsv] = useState(
     initialProfile?.exampleBreeds?.join(', ') || ''
   );
+  // Crossbreed rules open on the saved values, or on the defaults for a species saved before the
+  // settings existed. The modal owns the draft; the domain normalizer owns the validity.
+  const [crossbreedDraft, setCrossbreedDraft] = useState(() =>
+    normalizeCrossbreedSettings(initialProfile?.crossbreed)
+  );
   const [milestones, setMilestones] = useState<SpeciesMilestoneTemplate[]>(
     initialProfile?.milestones
       ? [...initialProfile.milestones]
@@ -204,6 +210,7 @@ export function SpeciesEditorModal({
     setFemaleLabel('Dam');
     setOffspringLabel('Offspring');
     setBreedsCsv('');
+    setCrossbreedDraft(normalizeCrossbreedSettings(undefined));
     setMilestones(DEFAULT_CUSTOM_MILESTONES.map((m) => ({ ...m })));
     setBreedOverrides([]);
     clearBreedOverrideDraft();
@@ -227,6 +234,7 @@ export function SpeciesEditorModal({
     setFemaleLabel(preset.femaleLabel);
     setOffspringLabel(preset.offspringLabel);
     setBreedsCsv(preset.exampleBreeds.join(', '));
+    setCrossbreedDraft(normalizeCrossbreedSettings(preset.crossbreed));
     setMilestones(preset.milestones.map((m) => ({ ...m })));
     setBreedOverrides(normalizeBreedScheduleOverrides(preset.breedOverrides));
     clearBreedOverrideDraft();
@@ -362,6 +370,7 @@ export function SpeciesEditorModal({
         femaleLabel: femaleLabel.trim() || 'Female',
         offspringLabel: offspringLabel.trim() || 'Offspring',
         exampleBreeds: parsedBreeds,
+        crossbreed: normalizeCrossbreedSettings(crossbreedDraft),
         milestones,
         breedOverrides: normalizeBreedScheduleOverrides(breedOverrides),
         createdAt: initialProfile?.createdAt || ts,
@@ -737,6 +746,106 @@ export function SpeciesEditorModal({
                 e.g. Decimal lbs or kg for Cattle/Dogs, lbs &amp; oz or grams for Rabbits.
               </p>
             </div>
+          </div>
+
+          <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold">Crossbreed Naming</h3>
+              <span className="text-xs text-[var(--workspace-muted)]">
+                How a {name || 'species'} animal with two breeds in its pedigree is named
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label
+                  htmlFor={`${baseId}-crossbreed-naming`}
+                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                >
+                  Naming
+                </label>
+                <select
+                  id={`${baseId}-crossbreed-naming`}
+                  value={crossbreedDraft.naming}
+                  onChange={(e) =>
+                    setCrossbreedDraft((prev) =>
+                      normalizeCrossbreedSettings({
+                        ...prev,
+                        naming: e.target.value,
+                      })
+                    )
+                  }
+                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                >
+                  <option value="cross-name">Cross name (A x B)</option>
+                  <option value="mutt-type">Mutt type</option>
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor={`${baseId}-crossbreed-mutt`}
+                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                >
+                  Mutt breed name
+                </label>
+                <input
+                  id={`${baseId}-crossbreed-mutt`}
+                  type="text"
+                  placeholder="e.g. Mutt - Meat Type"
+                  value={crossbreedDraft.muttBreed}
+                  disabled={crossbreedDraft.naming !== 'mutt-type'}
+                  onChange={(e) =>
+                    setCrossbreedDraft((prev) =>
+                      normalizeCrossbreedSettings({ ...prev, muttBreed: e.target.value })
+                    )
+                  }
+                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm disabled:opacity-60"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor={`${baseId}-crossbreed-depth`}
+                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                >
+                  Pedigree generations
+                </label>
+                <select
+                  id={`${baseId}-crossbreed-depth`}
+                  value={String(crossbreedDraft.pedigreeDepth)}
+                  onChange={(e) =>
+                    setCrossbreedDraft((prev) =>
+                      normalizeCrossbreedSettings({ ...prev, pedigreeDepth: Number(e.target.value) })
+                    )
+                  }
+                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                >
+                  <option value="3">3 generations (1/8)</option>
+                  <option value="4">4 generations (1/16)</option>
+                </select>
+              </div>
+            </div>
+
+            <label className="flex items-start gap-2 text-xs text-[var(--workspace-ink)]">
+              <input
+                type="checkbox"
+                checked={crossbreedDraft.autoPromote}
+                disabled={crossbreedDraft.naming === 'mutt-type'}
+                onChange={(e) =>
+                  setCrossbreedDraft((prev) =>
+                    normalizeCrossbreedSettings({ ...prev, autoPromote: e.target.checked })
+                  )
+                }
+                className="mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)] disabled:opacity-50"
+              />
+              <span className={crossbreedDraft.naming === 'mutt-type' ? 'opacity-60' : ''}>
+                Promote the offspring into the breed once the outside ancestor leaves the pedigree.
+                {crossbreedDraft.naming === 'mutt-type'
+                  ? ' Off while the species names crosses as a mutt type, because a mutt name is not a breed to promote into.'
+                  : ''}
+              </span>
+            </label>
           </div>
 
           <div className="border-t border-[var(--workspace-border)] pt-4 space-y-3">

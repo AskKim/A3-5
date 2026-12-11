@@ -277,6 +277,7 @@ const ALLOWED_SYNC_FIELDS_BY_ENTITY: Record<SyncEntityType, ReadonlySet<string>>
     'offspringLabel',
     'exampleBreeds',
     'milestones',
+    'crossbreed',
     '_rev',
   ]),
   settings: new Set([

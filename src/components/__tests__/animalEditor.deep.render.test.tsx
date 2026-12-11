@@ -366,6 +366,59 @@ describe('AnimalEditorModal cross-tab edits', () => {
   });
 });
 
+describe('AnimalEditorModal crossbreed split', () => {
+  const rexDoe = makeAnimal('x-rex', {
+    name: 'Rusty',
+    breed: 'Rex',
+    sex: 'Female',
+    tattoo: 'RUSTY',
+    cageLocation: 'R-3',
+  });
+  const crossKit = makeAnimal('x-kit', {
+    name: 'Ember',
+    sex: 'Unknown',
+    tattoo: 'EMBER',
+    cageLocation: '',
+    sireId: 'a-buck',
+    damId: 'x-rex',
+    status: 'Junior',
+  });
+
+  function renderCrossbred(animal: Animal) {
+    render(
+      <AnimalEditorModal
+        initialAnimal={animal}
+        speciesProfile={speciesProfile}
+        speciesAnimals={[buck, rexDoe, crossKit]}
+        speciesCages={pens}
+        animalCareLogs={[]}
+        preferredUnit="lbs_oz"
+        currencyCode="USD"
+        defaultBreederName="Breeder"
+        defaultOwnerName="Owner"
+        opfsSupported={false}
+        autoOffloadRetiredToOpfs={false}
+        onSave={vi.fn(async () => 'x-kit')}
+        onDelete={vi.fn(async () => undefined)}
+        onClose={vi.fn()}
+        onOffloadRetiredAnimal={vi.fn(async () => undefined)}
+        onSetAutoOffloadRetired={vi.fn()}
+      />
+    );
+  }
+
+  it('shows the breed split while the outside ancestor is on the pedigree', () => {
+    renderCrossbred(crossKit);
+    expect(screen.getByText(/Crossbreed split: .*New Zealand 1\/2/)).toBeTruthy();
+    expect(screen.getByText(/Rex 1\/2/)).toBeTruthy();
+  });
+
+  it('shows no split for a purebred animal', () => {
+    renderCrossbred(kit);
+    expect(screen.queryByText(/Crossbreed split:/)).toBeNull();
+  });
+});
+
 describe('AnimalEditorModal pedigree-cards gate', () => {
   it('takes the For Sale listing block away with the module', () => {
     FORCED_MODULES.delete('pedigree-cards');

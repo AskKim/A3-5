@@ -53,6 +53,7 @@ const LEGACY_FIXTURES: Record<number, number> = {
   7: 3,
   8: 1,
   9: 0,
+  10: 0,
 };
 
 let SQL: SqlJsStatic;
@@ -144,7 +145,7 @@ function declaredDefault(ddl: string): string | number | null {
 
 describe('forward-only SQLite migration matrix', () => {
   it('has a legacy fixture for every version the app has ever stamped', () => {
-    expect(SQLITE_SCHEMA_VERSION).toBe(10);
+    expect(SQLITE_SCHEMA_VERSION).toBe(11);
     for (let version = 0; version < SQLITE_SCHEMA_VERSION; version += 1) {
       expect(
         LEGACY_FIXTURES[version],
@@ -185,7 +186,8 @@ describe('forward-only SQLite migration matrix', () => {
         }
 
         const reAdded = droppedColumns(version);
-        // v9 is the newest legacy fixture and predates no added column; the rename is what it proves.
+        // v9 and v10 are the newest legacy fixtures and predate no added column; the rename is
+        // what v9 proves and v10 proves a current-shape database boots unchanged.
         if (version < 9) expect(reAdded.length).toBeGreaterThan(0);
         for (const column of reAdded) {
           const expected = declaredDefault(column.ddl);

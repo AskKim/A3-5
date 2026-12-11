@@ -40,6 +40,7 @@ import {
   MileageLog,
   normalizeAnimalStatus,
   normalizeBreedScheduleOverrides,
+  normalizeCrossbreedSettings,
   normalizeCalendarSyncSettings,
   normalizeClientKind,
   normalizeCurrencyCode,
@@ -407,6 +408,13 @@ export function mapSpeciesProfileRow(
           [],
           `species_profiles(${String(r.name)}).target_weight_curve_json`
         )
+      )
+    ),
+    crossbreed: normalizeCrossbreedSettings(
+      ctx.safeParseJson(
+        r.crossbreed_json || '{}',
+        {},
+        `species_profiles(${String(r.name)}).crossbreed_json`
       )
     ),
     createdAt: String(r.created_at),
