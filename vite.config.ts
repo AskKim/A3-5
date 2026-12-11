@@ -17,6 +17,7 @@ import { buildIdentityLabel, readBuildIdentity, type BuildIdentity } from './scr
 import { emitPrerenderedPages } from './scripts/prerender.ts';
 import { readCliBase, resolveSiteIdentity, siteIdentityPlugin } from './scripts/siteIdentity.ts';
 import { cspMetaPlugin } from './scripts/vite-plugin-csp.ts';
+import { llmsAlternateLinkPlugin } from './scripts/vite-plugin-llms-alternate.ts';
 import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-screens.ts';
 import { omitHiddenPayloadsPlugin } from './scripts/vite-plugin-omit-hidden-payloads.ts';
 import { VITE_HMR_CLIENT_STUB_SOURCE } from './src/app/devHmrClientStub.ts';
@@ -636,6 +637,7 @@ export default defineConfig(() => {
       devServiceWorkerCleanupPlugin(),
       promptsDirectoryPlugin(),
       siteIdentityPlugin(),
+      llmsAlternateLinkPlugin(),
       prerenderPlugin(),
       cspMetaPlugin(),
       VitePWA({
