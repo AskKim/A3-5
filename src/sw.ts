@@ -286,6 +286,18 @@ registerRoute(
   cacheFirst('diagnostics-chunks')
 );
 
+// The developer console is deliberately not precached (see `vite.config.ts`): it is not a screen a
+// first visit needs offline, and it costs ~146 KiB of the install budget. This route keeps a first
+// online open, so every later open works offline; a profile that never opened it cannot open it for
+// the first time with no network, and says so with the route error and a retry. The Admin page is
+// deliberately not in this route: it is owner-only and online-only, with no cache of any kind.
+registerRoute(
+  ({ url }) =>
+    url.origin === self.location.origin &&
+    /\/DevelopmentRouteView-[\w-]+\.js$/.test(url.pathname),
+  cacheFirst('on-demand-chunks')
+);
+
 // The OCR engine is deliberately not precached (see `vite.config.ts`): the first scan fetches the
 // worker, core and English data from this origin and this route keeps them, so every later scan works
 // offline. Same-origin only — nothing here may ever match a CDN host.

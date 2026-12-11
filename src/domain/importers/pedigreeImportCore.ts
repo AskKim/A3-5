@@ -761,6 +761,22 @@ export function buildPedigreeImportPreview(
       );
     }
 
+    // A table with no name column is not refused: the keeper's tag is still a real record, and the
+    // importer names the animal after it. That fallback must be said out loud, though, because a
+    // review list of tag-shaped names reads like a parsing fault when nobody has been warned.
+    for (const diagnostic of diagnostics) {
+      if (diagnostic.classification !== 'animals') continue;
+      // Only a flat table has columns to be missing: a JSON tree names each node itself.
+      if (!/\.(?:csv|tsv|txt)$/i.test(diagnostic.entryPath)) continue;
+      const named = diagnostic.matchedColumns.some((column) =>
+        /^(?:name|animal|animal\s+name|subject|subject\s+animal)$/i.test(column.trim())
+      );
+      if (named) continue;
+      warnings.push(
+        `No name column was found in ${diagnostic.entryPath}. Each animal from that table is named after its tag (tattoo or registration number); check the review list before merging.`
+      );
+    }
+
     const allKnownAnimalsById = new Map<string, Animal>();
     for (const ex of existingSnapshot.animals) allKnownAnimalsById.set(ex.id, ex);
     for (const inc of animalsById.values()) {

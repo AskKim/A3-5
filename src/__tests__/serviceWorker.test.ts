@@ -10,7 +10,7 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Behavioural suite for `src/sw.ts`. The worker has no exports and runs its whole body at import:
- * it precaches, registers three routes and adds four listeners. The harness therefore mocks the two
+ * it precaches, registers four routes and adds four listeners. The harness therefore mocks the two
  * workbox modules, builds the worker-only members of `self` (`__WB_MANIFEST`, `registration.scope`,
  * `skipWaiting`, `clients`), installs a `caches` double, and imports the module once per test with
  * `vi.resetModules()` after capturing every registered listener and route.
@@ -230,13 +230,13 @@ afterEach(() => {
 });
 
 describe('worker boot — what a first load must do before any request arrives', () => {
-  it('precaches the injected manifest, cleans old revisions and registers three routes', async () => {
+  it('precaches the injected manifest, cleans old revisions and registers four routes', async () => {
     const worker = await bootWorker();
 
     expect(workbox.precacheAndRoute).toHaveBeenCalledTimes(1);
     expect(workbox.precacheAndRoute).toHaveBeenCalledWith(MANIFEST);
     expect(workbox.cleanupOutdatedCaches).toHaveBeenCalledTimes(1);
-    expect(worker.routes).toHaveLength(3);
+    expect(worker.routes).toHaveLength(4);
     for (const [predicate, handler] of worker.routes) {
       expect(typeof predicate).toBe('function');
       expect(typeof handler).toBe('function');
@@ -667,7 +667,7 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
   });
 });
 
-describe('runtime caches — the two files kept out of the precache stay usable offline', () => {
+describe('runtime caches — the files kept out of the precache stay usable offline', () => {
   it('matches only same-origin diagnostics chunks for the first route', async () => {
     const worker = await bootWorker();
     const [matchesDiagnostics] = worker.routes[1];
@@ -698,9 +698,61 @@ describe('runtime caches — the two files kept out of the precache stay usable 
     ).toBe(false);
   });
 
-  it('matches only the OCR engine files for the second route', async () => {
+  it('matches only the developer console chunk for the second route', async () => {
     const worker = await bootWorker();
-    const [matchesOcr] = worker.routes[2];
+    const [matchesOnDemand] = worker.routes[2];
+
+    for (const path of ['/A3-5/assets/DevelopmentRouteView-a1b2c3.js']) {
+      expect(
+        matchesOnDemand({
+          request: new Request(`${APP_ORIGIN}${path}`),
+          url: new URL(`${APP_ORIGIN}${path}`),
+        })
+      ).toBe(true);
+    }
+    for (const path of [
+      '/A3-5/assets/index-a1b2c3.js',
+      '/A3-5/assets/HerdScreen-a1b2c3.js',
+      '/A3-5/assets/DevelopmentRouteViewHelper-a1b2c3.js',
+      // Admin is owner-only and online-only by design: no route, no cache (KB chapter 06).
+      '/A3-5/assets/AdminScreen-a1b2c3.js',
+      '/A3-5/assets/AdminWorkflowsScreen-a1b2c3.js',
+      '/A3-5/assets/HideModuleHelperPage-a1b2c3.js',
+    ]) {
+      expect(
+        matchesOnDemand({
+          request: new Request(`${APP_ORIGIN}${path}`),
+          url: new URL(`${APP_ORIGIN}${path}`),
+        })
+      ).toBe(false);
+    }
+    expect(
+      matchesOnDemand({
+        request: new Request('https://cdn.example/DevelopmentRouteView-a1b2c3.js'),
+        url: new URL('https://cdn.example/DevelopmentRouteView-a1b2c3.js'),
+      })
+    ).toBe(false);
+  });
+
+  it('serves a cached owner chunk from the on-demand cache without touching the network', async () => {
+    const cached = new Response('cached owner chunk');
+    const { match } = stubCaches({ match: async () => cached });
+    const fetchMock = vi.fn(async () => new Response('network chunk'));
+    vi.stubGlobal('fetch', fetchMock);
+    const worker = await bootWorker();
+    const [, cacheFirst] = worker.routes[2];
+
+    const request = new Request(`${APP_ORIGIN}/A3-5/assets/DevelopmentRouteView-a1b2c3.js`);
+    const response = await cacheFirst({ request, url: new URL(request.url) });
+
+    await expect(response.text()).resolves.toBe('cached owner chunk');
+    expect(match).toHaveBeenCalledWith(request, { cacheName: 'on-demand-chunks' });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('matches only the OCR engine files for the last route', async () => {
+    const worker = await bootWorker();
+    const [matchesOcr] = worker.routes[3];
 
     for (const path of [
       '/ocr/worker.min.js',
@@ -741,7 +793,7 @@ describe('runtime caches — the two files kept out of the precache stay usable 
     const fetchMock = vi.fn(async () => new Response('fresh wasm', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
     const worker = await bootWorker();
-    const [, cacheFirst] = worker.routes[2];
+    const [, cacheFirst] = worker.routes[3];
 
     const request = new Request(`${APP_ORIGIN}/ocr/worker.min.js`);
     const response = await cacheFirst({ request, url: new URL(request.url) });
@@ -762,7 +814,7 @@ describe('runtime caches — the two files kept out of the precache stay usable 
       vi.fn(async () => new Response('missing engine', { status: 404 }))
     );
     const worker = await bootWorker();
-    const [, cacheFirst] = worker.routes[2];
+    const [, cacheFirst] = worker.routes[3];
 
     const request = new Request(`${APP_ORIGIN}/ocr/eng.traineddata.gz`);
     const response = await cacheFirst({ request, url: new URL(request.url) });

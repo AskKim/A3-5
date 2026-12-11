@@ -388,6 +388,19 @@ if (process.argv.includes('--write-budget')) {
 const budgetFailures: string[] = [];
 const budgetWarnings: string[] = [];
 
+// A file listed twice is not a size problem, it is a broken install: Workbox rejects a manifest
+// with conflicting entries, the worker never finishes installing, and every cold offline open
+// answers 404 while every budget line still reads green. The 2026-12-11 icon duplication did
+// exactly that, so the list is checked for repeats, not just counted.
+const duplicatePrecacheUrls = [
+  ...new Set(precacheUrls.filter((url, index) => precacheUrls.indexOf(url) !== index)),
+];
+if (duplicatePrecacheUrls.length > 0) {
+  budgetFailures.push(
+    `precache lists ${duplicatePrecacheUrls.length} file(s) twice (${duplicatePrecacheUrls.slice(0, 3).join(', ')}) — Workbox refuses a manifest with conflicting entries, so the install never finishes and every offline open fails`
+  );
+}
+
 if (!fs.existsSync(BUDGET)) {
   budgetFailures.push(`missing ${path.relative(ROOT, BUDGET)}; run \`npm run verify:chunks -- --write-budget\``);
 } else {

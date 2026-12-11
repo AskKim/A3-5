@@ -17,6 +17,7 @@ import { buildIdentityLabel, readBuildIdentity, type BuildIdentity } from './scr
 import { emitPrerenderedPages } from './scripts/prerender.ts';
 import { readCliBase, resolveSiteIdentity, siteIdentityPlugin } from './scripts/siteIdentity.ts';
 import { cspMetaPlugin } from './scripts/vite-plugin-csp.ts';
+import { llmsAlternateLinkPlugin } from './scripts/vite-plugin-llms-alternate.ts';
 import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-screens.ts';
 import { omitHiddenPayloadsPlugin } from './scripts/vite-plugin-omit-hidden-payloads.ts';
 import { VITE_HMR_CLIENT_STUB_SOURCE } from './src/app/devHmrClientStub.ts';
@@ -636,6 +637,7 @@ export default defineConfig(() => {
       devServiceWorkerCleanupPlugin(),
       promptsDirectoryPlugin(),
       siteIdentityPlugin(),
+      llmsAlternateLinkPlugin(),
       prerenderPlugin(),
       cspMetaPlugin(),
       VitePWA({
@@ -658,6 +660,17 @@ export default defineConfig(() => {
             // app itself never does, so precaching nine plate-sized PNGs would cost the install
             // budget for a picture the service worker can never serve anything from.
             'splash/**',
+            // The Admin page and the two tools only it opens (the workflow chart and the hidden-module
+            // helper) are the owner's own development toolkit, and she wants it online-only: ~141 KiB
+            // off the install budget, no runtime cache either (`src/sw.ts` has no admin route), so an
+            // offline open never shows Admin — it lands on Home instead. Do not add these back to the
+            // precache or to a cache without the owner's word (docs/knowledge/06-platform-build-release.md).
+            'assets/AdminScreen-*',
+            'assets/AdminWorkflowsScreen-*',
+            'assets/HideModuleHelperPage-*',
+            // The developer console: diagnostics, probes and dev tools, reached only by tapping
+            // Development. Same rule as the Admin toolkit above.
+            'assets/DevelopmentRouteView-*',
             // The OCR engine (worker + WASM core + English data, ~6.8 MiB) is fetched on first scan
             // and kept by the `ocr-engine` CacheFirst route in `src/sw.ts`; precaching it would make
             // every visitor download a feature most never open.
@@ -672,13 +685,13 @@ export default defineConfig(() => {
           ],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },
-        includeAssets: [
-          'icon.svg',
-          'apple-touch-icon.png',
-          'pedigree-192x192.png',
-          'pedigree-512x512.png',
-          'pedigree-maskable-512x512.png',
-        ],
+        // No `includeAssets`: every icon it used to list is matched by `globPatterns` already, so
+        // listing it again put the same six files in the precache twice — 43 KiB of the install
+        // budget for a second copy of `icon.svg`, the two app icons and the maskable pair.
+        // `includeManifestIcons` does the same for the manifest's four icons (the plugin's default
+        // is `true`), so the glob keeps one copy of each and this keeps the second out.
+        includeManifestIcons: false,
+
         manifest: {
           id: './',
           name: 'Pedigree',

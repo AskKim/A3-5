@@ -78,6 +78,9 @@ export function HerdBulkActionBar({
             onClick={() => {
               store.archiveAnimals(checkedIds, true);
               setCheckedIds([]);
+              // Archiving instead of deleting must drop the delete arm, or the next selection opens
+              // with a red "Confirm Delete" waiting for a single click.
+              setConfirmBatchDelete(false);
             }}
             className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
@@ -90,6 +93,7 @@ export function HerdBulkActionBar({
             onClick={() => {
               store.archiveAnimals(checkedIds, false);
               setCheckedIds([]);
+              setConfirmBatchDelete(false);
             }}
             className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
