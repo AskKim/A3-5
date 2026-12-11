@@ -1,0 +1,14 @@
+{
+  "plan": "workorder-coverage-importer-and-tail-1",
+  "label": "c80cd5d",
+  "kind": "chat",
+  "claimedAt": "2026-12-11T21:26:15Z",
+  "heartbeatAt": "2026-12-11T21:26:15Z",
+  "branch": "freebuff/80cd5dbe2c4d09391aa966e5",
+  "baseSha": "26f16122cf9a476226b71dd76ec77d6ee6994bda",
+  "takeover": {
+    "from": "c38f980",
+    "oldHeartbeatAt": "2026-12-11T13:25:43Z",
+    "reason": "owner-authorised take-over of an abandoned claim; the team agent went home and the claim had not been touched since 13:25 UTC"
+  }
+}
