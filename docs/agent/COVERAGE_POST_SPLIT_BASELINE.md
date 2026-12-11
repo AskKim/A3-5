@@ -375,14 +375,14 @@ third store-hooks child.
 plan lifecycle requires. It took the next-largest dark cluster in every area. Each row added one new
 suite and edited no source file. Both figures in every pair come from one whole-suite run with the JSON
 reporter: the before run at `b9832f69` (551 files, 5,971 tests, all green) and the after run on the
-row-complete tree (559 files, 6,259 tests, all green). The eight suites run 335 tests in total; rows D2 and D3 took two later extensions, so their figures below
+row-complete tree (559 files, 6,259 tests, all green). The eight suites run 354 tests in total; rows D2 and D3 took three later extensions, so their figures below
 are from the finished suites.
 
 | Row | New suite | Tests | Dark statements |
 | --- | --- | --- | --- |
 | D1 | `componentsModalBacklogResiduals.test.tsx` | 31 | 176 -> 113 |
-| D2 | `componentsScreenPanelsResiduals.test.tsx` | 51 | 162 -> 107 |
-| D3 | `componentsBindingBacklogResiduals.test.tsx` | 45 | 159 -> 112 |
+| D2 | `componentsScreenPanelsResiduals.test.tsx` | 60 | 162 -> 98 |
+| D3 | `componentsBindingBacklogResiduals.test.tsx` | 55 | 159 -> 103 |
 | D4 | `domainImporterBacklogResiduals.test.ts` | 31 | 191 -> 144 |
 | D5 | `domainCoreBacklogResiduals.test.ts` | 42 | 168 -> 93 |
 | D6 | `storageBacklogResiduals2.test.ts` | 29 | 171 -> 152 |
@@ -490,10 +490,10 @@ Per-file pairs (statements / branches / functions, then dark statements):
 | `features/reminders/reminderSchedule.ts` | 91.96 / 83.49 / 100.00 | 92.86 / 85.32 / 100.00 | 9 -> 8 |
 | `app/pedigreeAppWiring.ts` | 78.10 / 68.92 / 76.36 | 78.10 / 68.92 / 76.36 | 30 -> 30 |
 
-The D2 and D3 rows were measured again in two later extensions, each with its own whole-suite pair:
+The D2 and D3 rows were measured again in three later extensions, each with its own whole-suite pair:
 first 3,385 -> 3,357 dark at `857951cf` (6,333 -> 6,351 tests), then 3,358 -> 3,334 dark at `a48b2d40`
-(6,351 -> 6,380 tests). Across the child and both extensions the repo went from 3,720 dark statements to
-3,334, and the two rows closed 26 and then 22 of them.
+(6,351 -> 6,380 tests), then 3,334 -> 3,317 dark at `f68fc76e` (6,384 -> 6,403 tests). Across the child
+and the three extensions the repo went from 3,720 dark statements to 3,317.
 
 ### D2 and D3 final pairs
 
@@ -501,27 +501,28 @@ first 3,385 -> 3,357 dark at `857951cf` (6,333 -> 6,351 tests), then 3,358 -> 3,
 | --- | --- | --- | --- |
 | `components/AnimalPhotoGallery.tsx` | 92.02 / 82.35 / 92.86 | 92.02 / 82.35 / 92.86 | 19 -> 19 |
 | `components/PairingComparisonMatrix.tsx` | 94.97 / 80.77 / 96.77 | 94.97 / 80.77 / 96.77 | 8 -> 8 |
-| `components/DevelopmentScreen.tsx` | 93.19 / 66.96 / 93.75 | 93.19 / 67.86 / 93.75 | 16 -> 16 |
-| `components/SpeciesDashboardScreen.tsx` | 93.97 / 84.97 / 86.44 | 94.33 / 84.97 / 88.14 | 17 -> 16 |
-| `components/SpeciesHubBlocks.tsx` | 87.76 / 87.88 / 81.13 | 90.82 / 88.89 / 84.91 | 12 -> 9 |
+| `components/DevelopmentScreen.tsx` | 93.62 / 68.75 / 93.75 | 93.19 / 67.86 / 93.75 | 15 -> 16 |
+| `components/SpeciesDashboardScreen.tsx` | 94.33 / 84.97 / 88.14 | 97.16 / 87.86 / 96.61 | 16 -> 8 |
+| `components/SpeciesHubBlocks.tsx` | 90.82 / 88.89 / 84.91 | 91.84 / 88.89 / 86.79 | 9 -> 8 |
 | `components/external-importer/PlatformSpeciesSelector.tsx` | 82.35 / 85.45 / 70.00 | 82.35 / 85.45 / 70.00 | 12 -> 12 |
 | `components/speciesDashboard/SpeciesShowResultsEditor.tsx` | 80.56 / 76.27 / 75.00 | 80.56 / 76.27 / 75.00 | 7 -> 7 |
 | `components/ModuleBadgeInspector.tsx` | 92.24 / 82.22 / 89.58 | 92.24 / 82.22 / 89.58 | 17 -> 17 |
 | `components/SampleDataNotice.tsx` | 92.86 / 89.47 / 90.91 | 92.86 / 89.47 / 90.91 | 3 -> 3 |
 | `components/pedigree/usePedigreeScreenBindings.tsx` | 95.53 / 86.27 / 97.78 | 95.53 / 86.27 / 97.78 | 31 -> 31 |
-| `components/external-importer/useExternalImporterBindings.tsx` | 92.92 / 79.57 / 93.22 | 93.85 / 81.18 / 93.22 | 23 -> 20 |
-| `components/breeding/useBreedingBindings.tsx` | 97.19 / 87.50 / 100.00 | 99.65 / 89.84 / 100.00 | 8 -> 1 |
-| `components/hub/useHubImportActions.ts` | 88.70 / 68.81 / 66.67 | 88.70 / 70.64 / 66.67 | 13 -> 13 |
-| `components/hub/useHubBackupActions.ts` | 95.63 / 81.17 / 100.00 | 98.02 / 84.42 / 100.00 | 11 -> 5 |
-| `components/breeding/GeneticsBreakdownSection.tsx` | 11.76 / 5.68 / 7.69 | 23.53 / 28.41 / 15.38 | 15 -> 13 |
-| `components/speciesDashboard/SpeciesPulseStrip.tsx` | 28.57 / 64.86 / 28.57 | 28.57 / 64.86 / 28.57 | 15 -> 15 |
+| `components/external-importer/useExternalImporterBindings.tsx` | 93.85 / 81.18 / 93.22 | 93.85 / 81.18 / 93.22 | 20 -> 20 |
+| `components/breeding/useBreedingBindings.tsx` | 99.65 / 89.84 / 100.00 | 99.65 / 89.84 / 100.00 | 1 -> 1 |
+| `components/hub/useHubImportActions.ts` | 88.70 / 70.64 / 66.67 | 94.78 / 75.23 / 66.67 | 13 -> 6 |
+| `components/hub/useHubBackupActions.ts` | 98.02 / 84.42 / 100.00 | 98.02 / 84.42 / 100.00 | 5 -> 5 |
+| `components/breeding/GeneticsBreakdownSection.tsx` | 23.53 / 28.41 / 15.38 | 29.41 / 29.55 / 23.08 | 13 -> 12 |
+| `components/speciesDashboard/SpeciesPulseStrip.tsx` | 28.57 / 64.86 / 28.57 | 33.33 / 64.86 / 33.33 | 15 -> 14 |
 | `components/settings-sync/CalendarSection.tsx` | 76.19 / 78.38 / 74.19 | 76.19 / 78.38 / 74.19 | 10 -> 10 |
 | `components/settings-sync/useSettingsSyncBindings.tsx` | 98.28 / 92.20 / 95.35 | 98.28 / 92.20 / 95.35 | 4 -> 4 |
 
-The arms still dark in these two rows are the jsdom `TouchList` handlers in `usePedigreeScreenBindings`
-(already in `docs/agent/COVERAGE_DARK_LINES.md`) and reachable backlog: the importer's off-thread archive
-parse, the pedigree zoom/pan frames that need a rendered viewport, and the deeper genetics preview rows.
-
+The arms still dark in these two rows are the jsdom-only guards already listed in
+`docs/agent/COVERAGE_DARK_LINES.md` and reachable backlog: the importer's off-thread conflict and photo
+preview rows, the pedigree arms that need a fully rendered, sized screen with loaded neighbourhoods, the
+deeper genetics preview rows, and a few species-hub fixtures that need a stale post-birth task or a linked
+feedlot inventory.
 
 ## The first repo-wide sweep child, closed 2026-12-11
 
