@@ -167,6 +167,64 @@ describe('UniversalPedigreeImporter — ancestor text and HTML hygiene', () => {
     expect(animal.genotypeRaw).toBe('A_B_C');
   });
 
+  it('turns a named show line into one show with an exact award code, and a number never makes a show', () => {
+    const html = [
+      '<html><body>',
+      '<p>Name: Bramble Apple</p>',
+      '<p>Ear: BR-5</p>',
+      '<p>Legs: 2</p>',
+      '<p>Show: MAC Convention 2024 — BOB</p>',
+      '</body></html>',
+    ].join('');
+
+    const preview = EvansPedigreeImporter.parse([file('bramble.htm', html)], makeEmptySnapshot(), {
+      fallbackSpeciesName: 'Rabbit',
+    });
+
+    expect(preview.animals).toHaveLength(1);
+    expect(preview.animals[0].legsCount).toBe(2);
+    expect(preview.shows).toHaveLength(1);
+    const show = preview.shows[0];
+    expect(show.name).toBe('MAC Convention 2024');
+    expect(show.species).toBe('Rabbit');
+    expect(show.enteredAnimalIds).toEqual([preview.animals[0].id]);
+    expect(show.results).toEqual([
+      expect.objectContaining({ animalId: preview.animals[0].id, awards: ['BOB'], legsEarned: 0 }),
+    ]);
+
+    const legsOnlyHtml = [
+      '<html><body>',
+      '<p>Name: Pip</p>',
+      '<p>Ear: PP-1</p>',
+      '<p>Legs: 1</p>',
+      '</body></html>',
+    ].join('');
+    const legsOnly = EvansPedigreeImporter.parse([file('pip.htm', legsOnlyHtml)], makeEmptySnapshot(), {
+      fallbackSpeciesName: 'Rabbit',
+    });
+    expect(legsOnly.animals[0].legsCount).toBe(1);
+    expect(legsOnly.shows).toEqual([]);
+  });
+
+  it('keeps an award the app has no code for as its written text', () => {
+    const html = [
+      '<html><body>',
+      '<p>Name: Clover</p>',
+      '<p>Ear: CL-1</p>',
+      '<p>Show: MAC 2024, Best Opp</p>',
+      '</body></html>',
+    ].join('');
+
+    const preview = EvansPedigreeImporter.parse([file('clover.htm', html)], makeEmptySnapshot(), {
+      fallbackSpeciesName: 'Rabbit',
+    });
+
+    expect(preview.shows).toHaveLength(1);
+    expect(preview.shows[0].name).toBe('MAC 2024');
+    expect(preview.shows[0].results?.[0].awards).toEqual([]);
+    expect(preview.shows[0].results?.[0].awardNotes).toBe('Best Opp');
+  });
+
   it('keeps the breed text from an Evans breed-and-variety line', () => {
     const html = [
       '<html><body>',

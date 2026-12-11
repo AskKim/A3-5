@@ -80,6 +80,49 @@ state that would take it. None of them is a missing test.
 | `src/components/ShellModals.tsx` | the four `Suspense` fallback blocks (lines 109-188) and line 213 | A stubbed dynamic import resolves before React paints the fallback, and a real pending chunk needs a slow network; the loaded dialogs themselves are covered. |
 | `src/components/WoolHarvestPanel.tsx` | the negative-weight arm | The weight input carries `min="0"`, so the form cannot submit a negative value; a blank weight saves 0 g and shows the eligibility gap. |
 
+### Residual arms in the third components child
+
+Found by the eight rows of `workorder-coverage-components-3` (2026-12-10). The remaining dark arms in
+those files are backlog, not listed here.
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/components/herd/HerdOverlays.tsx` | 382-384, the `Suspense` boundary's `onClose` | It runs only when a lazy dialog throws, and the suite stubs the dialog so it loads without a chunk. |
+| `src/components/SchedulerGantt.tsx` | 311, the `if (!updated) return` guard in the nudge handler | `Start -1d` and `Move -1d` always produce a new date for a rendered bar, and a chore whose dates cannot resolve is never selectable. |
+| `src/components/SchedulerGantt.tsx` | 334, `return sessionRef.current` in `ensureLanSession` | Both callers close and null the session before asking, so the early return cannot see a session. |
+| `src/components/SchedulerGantt.tsx` | 461-462, the "Complete the LAN P2P pairing first." guard | `connected` is only set by a live session, so `sessionRef.current` is never null at that point. |
+| `src/components/SchedulerGantt.tsx` | 509, the blank-input guard in the manual merge | The Merge button is disabled while the input is blank. |
+| `src/components/SpeciesDashboardScreen.tsx` | 431, `typeof window === 'undefined'` | The suite runs in jsdom, where `window` and `window.location` always exist; the guard is for a worker or SSR host. |
+| `src/components/SpeciesDashboardScreen.tsx` | 518, the empty-list guard before cage-card printing | The print buttons are hidden for a pen with no occupants. |
+| `src/components/SpeciesDashboardScreen.tsx` | 705, 707, the `!animalId` / `!animal` guards in quick-assign | The picker offers only assignable animals, so both are already real. |
+| `src/components/HerdScreen.tsx` | 162, 166, 170, 174, the `lazyNamedRoute(() => import(...))` loader thunks | Each body is only the dynamic import, and V8 reports the thunk dark even after the chunk resolves. |
+| `src/components/HerdScreen.tsx` | 468, 527, 589, the effect `cancelled` guards | They need an unmount or a preview swap while a photo request is still in flight; the suite asserts the resolved path instead. |
+| `src/components/HerdScreen.tsx` | 503, 570, the "stop after 40 photos" caps | A 41-photo fixture costs more than the two statements are worth; the under-cap path is covered. |
+| `src/components/GrowthAndSurvivalLab.tsx` | 365, `if (!onSaveTargetWeightCurve) return` | The button that opens the editor is rendered only when that callback exists, so the guard cannot fire from the UI. |
+| `src/components/pedigree/usePedigreeScreenBindings.tsx` | the two-finger pinch and single-finger pan touch handlers | jsdom does not construct a real `TouchList`, so the handlers cannot be driven honestly. |
+| `src/components/pedigree/usePedigreeScreenBindings.tsx` | the print-modal `cancelled` cleanup arms | They need an unmount while a photo promise is still pending. |
+
+### Residual arms in the second store-hooks child
+
+Found by the eight rows of `workorder-coverage-store-hooks-2` (2026-12-10). The remaining dark
+statements in those files are backlog, not listed here.
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/hooks/useWorkspaceStore.ts` | 208, the `performance.memory` heap-monitor interval | Only Chromium exposes that non-standard API; `pauseReportingAndHeapCeiling` pins the missing-host path. |
+| `src/hooks/useWorkspaceStore.ts` | 366, the outbox failure toast in `recordOutboxOps` | It needs a store port that throws on the outbox write while persistence still succeeds; the suites give every port a working fake. |
+| `src/hooks/useWorkspaceStore.ts` | 481, `window.location.search` in the history effect | Startup hydration clears the query string before that effect's first run, so it always reads empty. |
+| `src/hooks/useWorkspaceStore.ts` | 580-584, `stepBack` on a one-entry non-home stack | The history fixtures always keep a previous entry to go back to. |
+| `src/hooks/useWorkspaceStore.ts` | 1032-1051, the feed-tag auto-purge timer | It waits 2.5 s for a visible document before it runs; the purge it calls has its own suite. |
+| `src/hooks/workspaceStore/useSpeciesDataActions.ts` | 194-195, 486-487, 492, the "no predefined sample dataset" notices | `buildSampleDataForSpecies` builds a bundle for any species name, custom ones included, so the bundle list never comes back empty. |
+| `src/hooks/workspaceStore/useSpeciesDataActions.ts` | 566, the `continue` in `removeAllSampleData` | `collectSampleSpeciesNames` lists only a species that holds testing records, so the purge never comes back empty. |
+| `src/hooks/workspaceStore/useBreeding.ts` | branches only: the Google Calendar queue arms and the personal-message plurals | The queue arm needs the hidden `ics-calendar` module route forced on, which this harness cannot do honestly; the plurals need a message count the UI cannot set. |
+| `src/hooks/workspaceStore/useBackupExports.ts` | 136-141, the >15.5 MB refusal and the second (14 MB) dehydrate pass | It needs a snapshot holding more than 14 MB of non-photo JSON; the guard is cheap, and that fixture would cost the whole run its memory. |
+| `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 191, the writable-calendar list success arm | No suite reaches the connect flow with a resolved calendar list; every one stops at the token or the failure answer. |
+| `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 288, `if (!link) return` in the app-link copy | `appBaseUrl()` is empty only on a host with no `window`, and the suite renders in jsdom. |
+| `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 369, `if (!currentSnapshot) return 0` | The closure only runs inside `enqueueStoreMutation`, which the store calls after hydration. |
+| `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 388-390, the escalation success notify | The escalation rows assert the returned count instead of the toast. |
+
 ### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call

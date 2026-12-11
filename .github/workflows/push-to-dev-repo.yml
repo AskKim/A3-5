@@ -5,12 +5,16 @@
 #   repo is assigned or it doesn't exist yet, it creates one automatically (`dry_run: true` and
 #   `create_backup: true` by default so you can preview diffs safely first).
 # PART 2 — FOR AI / DEVELOPERS: Dual `workflow_dispatch` + `workflow_call` dev-repo launcher.
-#   Validates inputs/token/repo existence before checkout (`persist-credentials: false`), previews
-#   `git diff --stat`, creates REST API backups, and pushes via `GIT_ASKPASS`. Note: GitHub
-#   Fine-grained PATs cannot create personal-account repos (`POST /user/repos` needs Classic PAT).
-#   An existing target is also checked for push permission, so a read-only token stops in the
-#   first check with a plain message instead of raw git output at the final push (dry runs skip
-#   that check, because they push nothing).
+#   Validates inputs/token/repo existence AND write access before checkout (`persist-credentials:
+#   false`), previews `git diff --stat`, creates REST API backups, and pushes via `GIT_ASKPASS`.
+#   Note: GitHub Fine-grained PATs cannot create personal-account repos (`POST /user/repos` needs
+#   Classic PAT).
+#
+#   THE TOKEN MUST WRITE WORKFLOWS TOO: this source tree holds 42 workflow files, so a push that
+#   updates `.github/workflows/` is rejected unless the token has "Workflows: Read and write"
+#   (fine-grained token) or the classic `workflow` scope. The first step reads the repo's
+#   `permissions.push` flag and the classic scope header before checkout, and stops with that
+#   sentence if either is missing.
 
 name: Push Main to Dev Repo
 
@@ -127,12 +131,15 @@ jobs:
           SRC_BRANCH: ${{ inputs.source_branch }}
           DST_BRANCH: ${{ inputs.target_branch }}
           INPUT_VISIBILITY: ${{ inputs.visibility }}
-          DRY_RUN: ${{ inputs.dry_run }}
           THIS_REPO: ${{ github.repository }}
           OWNER: ${{ github.repository_owner }}
           TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN || secrets.PEDIGREE_PROMOTE_TOKEN }}
         run: |
           set -euo pipefail
+
+          # GitHub rejects a push that changes `.github/workflows/` unless the token can write
+          # workflows. Name that plainly here, so a missing scope is not a mystery at the push.
+          WORKFLOW_SCOPE_NOTE="This source tree holds 42 workflow files, so the push must also update .github/workflows/. That needs 'Workflows: Read and write' on the token (fine-grained PAT) or the classic 'workflow' scope."
 
           if [ -z "$TOKEN" ]; then
             echo "::error::Missing secret DEV_REPO_PUSH_TOKEN (or PEDIGREE_PROMOTE_TOKEN). Set it in GitHub: Settings -> Secrets and variables -> Actions."
@@ -186,28 +193,27 @@ jobs:
             exit 1
           fi
 
-          # Plain-language preflight: a readable but read-only target stops here, not at the push.
-          SET_TOKEN="Add repository secret DEV_REPO_PUSH_TOKEN: a fine-grained token with 'Contents: Read and write' on ${FULL_REPO} (Settings -> Secrets and variables -> Actions -> Secrets). This workflow copies .github/workflows too, so the token also needs 'Workflows: Read and write'."
+          CTX_DIR="${RUNNER_TEMP}/push-to-dev-repo"
+          rm -rf "$CTX_DIR"
+          mkdir -p "$CTX_DIR"
 
-          BODY_FILE="$(mktemp)"
-          trap 'rm -f "$BODY_FILE"' EXIT
-          HTTP_CODE=$(curl -sS -o "$BODY_FILE" -w '%{http_code}' \
+          # Read the repo body, not only the status: `permissions.push` says whether the token can
+          # write there. Checking it now fails before checkout instead of at the push.
+          HTTP_CODE=$(curl -sS -o "${CTX_DIR}/repo.json" -w '%{http_code}' \
             -H "Authorization: Bearer ${TOKEN}" \
             -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${FULL_REPO}" || printf '000')
+            "https://api.github.com/repos/${FULL_REPO}")
 
           REPO_EXISTS=false
           case "$HTTP_CODE" in
             200)
               REPO_EXISTS=true
-              if [ "$DRY_RUN" = "true" ]; then
-                echo "Target dev repo '${FULL_REPO}' exists. Dry run: no write check, because nothing is pushed."
-              elif [ "$(jq -r '.permissions.push // false' "$BODY_FILE")" != "true" ]; then
-                echo "::error::The token can read dev repo '${FULL_REPO}' but cannot write to it, so the push would fail. ${SET_TOKEN}"
+              echo "Target dev repo '${FULL_REPO}' exists."
+              if [ "$(jq -r '.permissions.push // false' "${CTX_DIR}/repo.json")" != "true" ]; then
+                echo "::error::The token can read dev repo '${FULL_REPO}' but cannot write to it, so the push would fail. Add 'Contents: Read and write' on '${FULL_REPO}' to secret DEV_REPO_PUSH_TOKEN (or PEDIGREE_PROMOTE_TOKEN). ${WORKFLOW_SCOPE_NOTE}"
                 exit 1
-              else
-                echo "Target dev repo '${FULL_REPO}' exists and the token can write to it."
               fi
+              echo "The token can write to '${FULL_REPO}'."
               ;;
             404)
               USER_CODE=$(curl -sS -o /dev/null -w '%{http_code}' \
@@ -218,13 +224,31 @@ jobs:
                 echo "::error::Token authentication failed (GET /user returned HTTP ${USER_CODE}); check DEV_REPO_PUSH_TOKEN / PEDIGREE_PROMOTE_TOKEN."
                 exit 1
               fi
-              echo "Target dev repo '${FULL_REPO}' does not exist yet (verified token auth). The token must be able to create it and write to it; see DEV_REPO_PUSH_TOKEN."
+              echo "Target dev repo '${FULL_REPO}' does not exist yet (verified token auth)."
               ;;
             *)
               echo "::error::GitHub API check for '${FULL_REPO}' failed with HTTP ${HTTP_CODE}."
               exit 1
               ;;
           esac
+
+          # A classic PAT sends its scopes in `x-oauth-scopes`. A missing `workflow` scope passes
+          # the repo check and then fails at the push, so stop here with the same plain sentence.
+          USER_CODE=$(curl -sS -D "${CTX_DIR}/user-headers.txt" -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer ${TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/user")
+          if [ "$USER_CODE" != "200" ]; then
+            echo "::error::Token authentication failed (GET /user returned HTTP ${USER_CODE}); check DEV_REPO_PUSH_TOKEN / PEDIGREE_PROMOTE_TOKEN."
+            exit 1
+          fi
+
+          OAUTH_SCOPES="$(awk 'BEGIN { IGNORECASE = 1 } /^x-oauth-scopes:/ { sub(/^[^:]*:[[:space:]]*/, ""); gsub(/\r/, ""); print; exit }' "${CTX_DIR}/user-headers.txt")"
+          if [ -n "$OAUTH_SCOPES" ] && [[ ",${OAUTH_SCOPES// /}," != *",workflow,"* ]]; then
+            echo "::error::The token is a classic PAT without the 'workflow' scope (scopes: ${OAUTH_SCOPES}), so the push would be rejected. ${WORKFLOW_SCOPE_NOTE}"
+            exit 1
+          fi
+          echo "Workflow write check: ${WORKFLOW_SCOPE_NOTE}"
 
           {
             echo "target_repo=${FULL_REPO}"

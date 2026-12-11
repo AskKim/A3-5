@@ -257,6 +257,35 @@ a canvas decoder; the calendar export in `useBreeding` needs a delivery mode and
 the concurrent-edit merge in `useAnimalsCrud` needs two revisions of one row; and the hook wrappers
 of the profile, selector and pedigree slices are not entered by a direct action call.
 
+## The second store-hooks child, closed 2026-12-10
+
+`workorder-coverage-store-hooks-2` closed all eight of its ordered rows and was then deleted, as the
+plan lifecycle requires. Each row added one new suite under `src/hooks/__tests__/` and edited no hook
+source. Unlike the per-row pairs above, both figures here are whole-suite runs, so a pair compares
+with itself and also with the area total. The before run is `57be6374` (527 files, 5,159 tests); the
+after run is the same command on the row-complete tree (535 files, 5,298 tests, all green).
+
+| File | Before (st/branch/fn) | After (st/branch/fn) | New suite |
+| --- | --- | --- | --- |
+| `src/hooks/useWorkspaceStore.ts` | 84.07 / 70.83 / 61.90 | 87.32 / 75.69 / 69.84 | `workspaceStoreFacadeResiduals.test.tsx` |
+| `workspaceStore/useDiagnosticsMaintenance.ts` | 78.70 / 68.18 / 96.30 | 99.41 / 89.77 / 100.00 | `diagnosticsMaintenanceResiduals.test.ts` |
+| `workspaceStore/useSpeciesDataActions.ts` | 91.21 / 78.35 / 90.91 | 98.05 / 90.72 / 98.70 | `speciesDataActionsResiduals.test.ts` |
+| `workspaceStore/useBreeding.ts` | 91.70 / 77.32 / 87.50 | 100.00 / 86.08 / 100.00 | `breedingResiduals.test.ts` |
+| `workspaceStore/useBackupExports.ts` | 64.15 / 53.33 / 57.14 | 92.45 / 84.44 / 100.00 | `backupExportsResiduals.test.ts` |
+| `workspaceStore/useTaskCalendarActions.ts` | 89.50 / 75.95 / 91.43 | 96.13 / 88.61 / 97.14 | `taskCalendarActionsResiduals.test.ts` |
+| `workspaceStore/useSnapshotReload.ts` | 76.62 / 65.38 / 76.00 | 98.70 / 96.15 / 96.00 | `snapshotReloadResiduals.test.ts` |
+| `workspaceStore/useAnimalsCrud.ts` | 88.31 / 71.18 / 72.73 | 96.10 / 85.29 / 81.82 | `animalsCrudResiduals.test.ts` |
+
+`src/hooks` as a whole moved from 90.05 / 77.15 / 85.00 to 93.26 / 81.08 / 87.95, and its dark
+statements fell from 455 to 308. The repo moved from 90.42 / 78.97 / 86.80 / 92.27 to
+90.70 / 79.20 / 87.09 / 92.52. The hooks floor (89/76/84/89) already holds the gain with 4.26 points
+of statement headroom, so no ratchet was part of this child.
+
+No existing assertion was weakened, skipped or deleted, and no threshold, exclude or include list
+moved. The eight new suites ran 139 tests in total. Dark arms that stay are recorded in
+`docs/agent/COVERAGE_DARK_LINES.md` under the second store-hooks child. The rest of `src/hooks`
+(eleven files, 12 to 16 dark each) is backlog for a later `store-hooks-3` child, not scope here.
+
 ## The storage child, closed 2026-12-10
 
 `handoff-coverage-storage` (parent row C4) closed all eight of its ordered rows and was then deleted,
@@ -379,6 +408,44 @@ runner cannot take. The CLI entry points under `scripts/*.ts` are not measured o
 gate runner, a verifier or a generator that writes a tracked file, so importing one from a suite
 would run its side effects during the test. Each one is written down in
 `docs/agent/COVERAGE_DARK_LINES.md`.
+
+## The third components child, closed 2026-12-10
+
+`workorder-coverage-components-3`, the successor named at the end of the second components section,
+closed all eight of its ordered rows and was then deleted, as the plan lifecycle requires. Both
+figures come from a whole-suite run with the JSON reporter (`--coverage.reportOnFailure`): the before
+on the framing run at `7adc2622` and the after on the tip that carries the eight suites, so a pair
+compares with itself.
+
+| File | Before (st / branch / fn) | After (st / branch / fn) | Dark statements |
+| --- | --- | --- | --- |
+| `src/components/herd/HerdOverlays.tsx` | 51.43 / 80.77 / 42.86 | 85.71 / 94.62 / 80.95 | 34 → 10 |
+| `src/components/herd/AnimalProfileView.tsx` | 59.38 / 66.79 / 53.06 | 78.13 / 78.73 / 75.51 | 26 → 14 |
+| `src/components/AnimalEditorModal.tsx` | 69.69 / 75.88 / 64.47 | 85.00 / 84.41 / 77.63 | 97 → 48 |
+| `src/components/SchedulerGantt.tsx` | 87.76 / 80.45 / 84.52 | 98.30 / 90.91 / 100.00 | 36 → 5 |
+| `src/components/SpeciesDashboardScreen.tsx` | 85.82 / 67.84 / 83.05 | 89.72 / 78.95 / 84.75 | 40 → 29 |
+| `src/components/HerdScreen.tsx` | 90.93 / 80.97 / 90.63 | 96.98 / 87.89 / 94.79 | 36 → 12 |
+| `src/components/GrowthAndSurvivalLab.tsx` | 88.54 / 82.97 / 83.33 | 97.52 / 88.64 / 95.83 | 37 → 8 |
+| `src/components/pedigree/usePedigreeScreenBindings.tsx` | 92.78 / 80.15 / 96.67 | 95.38 / 85.78 / 97.78 | 50 → 32 |
+
+| Set | Before (st / br / fn) | After (st / br / fn) |
+| --- | --- | --- |
+| `src/components/` | 86.77 / 78.04 / 80.70 over 13,923 statements | 88.35 / 79.50 / 82.43 over 13,923 |
+
+Eight new suites ran 106 tests, all green: `herdOverlays`, `animalProfileView`, `animalEditorModal`,
+`schedulerGanttResiduals`, `speciesDashboardResiduals`, `herdScreenResidualBranches`,
+`growthAndSurvivalLabResiduals` and `usePedigreeScreenBindings`. No existing suite was edited, no
+assertion was weakened or deleted, and no threshold, exclude or include list moved. The components
+floors (84/75/77/84) already hold the gain, so no ratchet is part of this child.
+
+Dark paths that stay, with their reasons in `docs/agent/COVERAGE_DARK_LINES.md`, are the arms no
+honest caller can take. The remaining dark arms in these eight files are ordinary backlog for the
+next components child, not recorded as unreachable.
+
+The framing run also repaired two tests `main` had left red, which the full coverage gate could not
+pass: the Admin Workflows catalog was regenerated from the workflow files, and the `[OWNER]` plan-row
+fixture moved to the `workorder-` prefix and copied the prefix allowlist into its throwaway
+workspace.
 
 ## The native app shard, added 2026-12-10
 
@@ -519,4 +586,23 @@ loader whose body is only `import()`; the four `Suspense` fallbacks in `ShellMod
 stubbed import resolves before the fallback paints; and the negative-weight arm in
 `WoolHarvestPanel`, because the input carries `min="0"`. The rest of `src/components` remains the
 backlog of the successor child `handoff-coverage-components-3`; the store-hooks, storage, domain and
-app-shell successors are unchanged.
+app-shell successors closed later the same day, and each has its own section above.
+
+## The coverage handoff sequence (audit, 2026-12-10)
+
+`docs/plans/` keeps only open work, so the sequence is read from `git log --diff-filter=A` on
+`docs/plans/*coverage*.yaml`. In first-added order the coverage handoffs are:
+
+| # | Work order | Added | Closed |
+| --- | --- | --- | --- |
+| 1 | `handoff-coverage-ratchet` | 2026-11-28 `6917b6a1` | 2026-12-02 `96380afe`; the name was reused for the C8 child on 2026-12-10 |
+| 2 | `handoff-coverage-gaps` | 2026-12-02 `6e0c7422` | 2026-12-02 `8fbebb85`, plan and claim deleted |
+| 3 | `handoff-coverage-gaps-2` | 2026-12-02 `d46aaaa5` | 2026-12-02 `ffa939a3`, plan and claim deleted |
+| 4 | `handoff-coverage-gaps-3` to `-10`, the genetics, PWA, startup, storage and close slices | 2026-12-02 to 2026-12-03 | each closed or retired in the run that finished it |
+| 5 | `handoff-coverage-post-split` and its children C2-C8 | 2026-12-10 `2bec8394` | parent deleted `e9745a18`; each child deleted when its rows closed |
+
+So the second coverage handoff is `handoff-coverage-gaps`, and it is complete: `8fbebb85` deleted both
+`docs/plans/handoff-coverage-gaps.yaml` and `docs/plans/claims/handoff-coverage-gaps.json`, and no claim
+file for it exists on `main`. Everything after it is successor work, not a second handoff:
+`handoff-coverage-gaps-2` continues the same campaign, and `handoff-coverage-components-2` and
+`handoff-coverage-components-3` were successors framed inside the post-split campaign.

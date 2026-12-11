@@ -185,7 +185,8 @@ function parseEvansHtmlEntry(
     seedHint: string,
     defaultBreed?: string
   ) => Animal,
-  linkParent: (child: Animal, role: 'sire' | 'dam', parent: Animal) => void
+  linkParent: (child: Animal, role: 'sire' | 'dam', parent: Animal) => void,
+  markShowHint: (meta: ParsedCellMeta, animalId: string) => void
 ): { animalsImported: number; ancestorLinks: number } {
   const html = entry.textContent || '';
   if (!html.trim()) return { animalsImported: 0, ancestorLinks: 0 };
@@ -257,7 +258,10 @@ function parseEvansHtmlEntry(
   if (!treeTable) {
     // No multi-row pedigree table, but if subject block has usable fields, import subject alone
     if (!subjectMeta.isUnknown && subjectMeta.name) {
-      createAnimalRecord(subjectMeta, `${entry.entryPath}-subject`);
+      markShowHint(
+        subjectMeta,
+        createAnimalRecord(subjectMeta, `${entry.entryPath}-subject`).id
+      );
       animalsImported++;
     }
     return { animalsImported, ancestorLinks };
@@ -312,17 +316,27 @@ function parseEvansHtmlEntry(
   if (hasSubjectCol) {
     const subSlot = occupied[0][0];
     const parsedCol0 = subSlot ? parseAncestorTextLines(subSlot.cell.textLines, 'Unknown') : null;
-    const chosenMeta =
+    // The show line can sit on either half of the subject's record; the cell wins, the header fills.
+    const chosenMeta: ParsedCellMeta =
       parsedCol0 && !parsedCol0.isUnknown
-        ? fillSubjectMetaGaps(parsedCol0, subjectMeta)
+        ? fillSubjectMetaGaps(
+            {
+              ...parsedCol0,
+              showName: parsedCol0.showName || subjectMeta.showName,
+              showAward: parsedCol0.showAward || subjectMeta.showAward,
+            },
+            subjectMeta
+          )
         : subjectMeta;
     if (!chosenMeta.isUnknown && chosenMeta.name) {
       subjectAnimal = createAnimalRecord(chosenMeta, `${entry.entryPath}-subject`);
+      markShowHint(chosenMeta, subjectAnimal.id);
       cellAnimals.set('0:0', subjectAnimal);
       animalsImported++;
     }
   } else if (!subjectMeta.isUnknown && subjectMeta.name) {
     subjectAnimal = createAnimalRecord(subjectMeta, `${entry.entryPath}-subject`);
+    markShowHint(subjectMeta, subjectAnimal.id);
     animalsImported++;
   } else {
     const fallbackName = sanitizeSingleLineText(
@@ -337,6 +351,7 @@ function parseEvansHtmlEntry(
       },
       `${entry.entryPath}-subject`
     );
+    markShowHint(subjectMeta, subjectAnimal.id);
     animalsImported++;
   }
 
@@ -432,13 +447,15 @@ function importHtmlPedigreeEntry(
   entry: ReturnType<typeof extractVirtualEntries>[number],
   text: string
 ): void {
-  const { warnings, ensureSpecies, resolveOrInsertAnimal, linkParentSafe, diagnostics } = state;
+  const { warnings, ensureSpecies, resolveOrInsertAnimal, linkParentSafe, diagnostics, markShowHint } =
+    state;
   const sp = ensureSpecies(undefined, text, entry.baseName);
   const res = parseEvansHtmlEntry(
     entry,
     sp.name,
     (meta, seedHint, defaultBreed) => resolveOrInsertAnimal(sp.name, meta, seedHint, defaultBreed),
-    linkParentSafe
+    linkParentSafe,
+    markShowHint
   );
   diagnostics.push({
     archiveName: entry.archiveName,
@@ -523,6 +540,8 @@ function fillSubjectMetaGaps(cell: ParsedCellMeta, header: ParsedCellMeta): Pars
     registrationNumber: cell.registrationNumber || header.registrationNumber,
     grandChampionNumber: cell.grandChampionNumber || header.grandChampionNumber,
     legsCount: cell.legsCount || header.legsCount,
+    showName: cell.showName || header.showName,
+    showAward: cell.showAward || header.showAward,
     genotypeRaw: cell.genotypeRaw || header.genotypeRaw,
     sex: cell.sex === 'Unknown' && header.sex !== 'Unknown' ? header.sex : cell.sex,
     notes: cell.notes || header.notes,

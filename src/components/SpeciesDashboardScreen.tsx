@@ -974,7 +974,8 @@ export function SpeciesDashboardScreen({
     onMoveHubBlock,
     onNavigate,
     onOpenAnimal,
-    onOpenShows: () => onNavigate('shows'),
+    // The one launcher on this hub that opens `shows`; it leaves with that module.
+    onOpenShows: isAppRouteEnabled('shows') ? () => onNavigate('shows') : undefined,
     onResolveSyncConflict,
     openTasksCount,
     orderedBlockIds,

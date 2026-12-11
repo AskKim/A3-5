@@ -15,6 +15,7 @@ import { formatCurrencyCents, formatReadableDate, formatSexForSpecies, formatWei
 import { createSpeciesCoiEvaluator } from '../../pedigreeCalculator';
 import { computeAnimalShowSummary } from '../../showResults';
 import { diffDaysIso, isIsoWithinRange, formatAnimalRef, formatStageLabel } from '../reportHelpers';
+import type { ReportColumn } from '../reportTypes';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
 
 export function nonAdultReport(ctx: ReportContext, helpers: ReportBodyHelpers): ReportBody {
@@ -89,9 +90,18 @@ export function nonAdultReport(ctx: ReportContext, helpers: ReportBodyHelpers): 
   };
 }
 
+/** The show columns of the male and female reports, in their fixed order. */
+const showColumnsFor = (): ReportColumn[] => [
+  { key: 'legs', label: 'Show Legs', align: 'right' },
+  { key: 'showWins', label: 'Show Wins' },
+  { key: 'showPoints', label: 'Points', align: 'right' },
+  { key: 'gcProgress', label: 'GC Progress' },
+];
+
 export function maleReport(ctx: ReportContext, helpers: ReportBodyHelpers): ReportBody {
   const { speciesProfile, filter, referenceDateIso, weightUnit, idShortLabel, offspringPlural, speciesAnimals, speciesBreedings, speciesCareLogs } = ctx;
-  const { matchesFilter } = helpers;
+  const { matchesFilter, showColumnsVisible } = helpers;
+  const showColumns = showColumnsVisible;
   const males = speciesAnimals
     .filter(
       (a) =>
@@ -157,10 +167,7 @@ export function maleReport(ctx: ReportContext, helpers: ReportBodyHelpers): Repo
       { key: 'weight', label: 'Weight', align: 'right' },
       { key: 'breedings', label: 'Breedings', align: 'right' },
       { key: 'liveOffspring', label: `Live ${offspringPlural}`, align: 'right' },
-      { key: 'legs', label: 'Show Legs', align: 'right' },
-      { key: 'showWins', label: 'Show Wins' },
-      { key: 'showPoints', label: 'Points', align: 'right' },
-      { key: 'gcProgress', label: 'GC Progress' },
+      ...(showColumns ? showColumnsFor() : []),
       { key: 'regNo', label: 'Reg #' },
       { key: 'gcNo', label: 'GC #' },
       { key: 'status', label: 'Status' },
@@ -169,14 +176,23 @@ export function maleReport(ctx: ReportContext, helpers: ReportBodyHelpers): Repo
     summaryMetrics: [
       { label: `Total ${speciesProfile.name} Males`, value: String(rows.length) },
       { label: 'Active Owned Males', value: String(activeOwned) },
-      { label: 'Combined Show Legs', value: String(totalLegs) },
-      {
-        label: 'GC / Eligible Males',
-        value: String(gcOrEligibleCount),
-        tone: gcOrEligibleCount > 0 ? 'positive' : 'neutral',
-      },
-      ...(totalShowPoints > 0
-        ? [{ label: 'Total Show Points', value: String(Math.round(totalShowPoints * 100) / 100) }]
+      ...(showColumns
+        ? [
+            { label: 'Combined Show Legs', value: String(totalLegs) },
+            {
+              label: 'GC / Eligible Males',
+              value: String(gcOrEligibleCount),
+              tone: gcOrEligibleCount > 0 ? ('positive' as const) : ('neutral' as const),
+            },
+            ...(totalShowPoints > 0
+              ? [
+                  {
+                    label: 'Total Show Points',
+                    value: String(Math.round(totalShowPoints * 100) / 100),
+                  },
+                ]
+              : []),
+          ]
         : []),
     ],
   };
@@ -184,7 +200,8 @@ export function maleReport(ctx: ReportContext, helpers: ReportBodyHelpers): Repo
 
 export function femaleReport(ctx: ReportContext, helpers: ReportBodyHelpers): ReportBody {
   const { speciesProfile, filter, referenceDateIso, weightUnit, idShortLabel, birthLabel, offspringPlural, speciesAnimals, speciesBreedings, speciesCareLogs } = ctx;
-  const { matchesFilter } = helpers;
+  const { matchesFilter, showColumnsVisible } = helpers;
+  const showColumns = showColumnsVisible;
   const females = speciesAnimals
     .filter(
       (a) =>
@@ -258,10 +275,7 @@ export function femaleReport(ctx: ReportContext, helpers: ReportBodyHelpers): Re
       { key: 'births', label: `${birthLabel}s`, align: 'right' },
       { key: 'liveOffspring', label: `Live ${offspringPlural}`, align: 'right' },
       { key: 'weaned', label: 'Weaned', align: 'right' },
-      { key: 'legs', label: 'Show Legs', align: 'right' },
-      { key: 'showWins', label: 'Show Wins' },
-      { key: 'showPoints', label: 'Points', align: 'right' },
-      { key: 'gcProgress', label: 'GC Progress' },
+      ...(showColumns ? showColumnsFor() : []),
       { key: 'regNo', label: 'Reg #' },
       { key: 'gcNo', label: 'GC #' },
       { key: 'status', label: 'Status' },
@@ -271,12 +285,16 @@ export function femaleReport(ctx: ReportContext, helpers: ReportBodyHelpers): Re
       { label: `Total ${speciesProfile.name} Females`, value: String(rows.length) },
       { label: 'Active Owned Females', value: String(activeOwned) },
       { label: `Total ${offspringPlural} Weaned`, value: String(totalWeaned) },
-      { label: 'Combined Show Legs', value: String(totalLegs) },
-      {
-        label: 'GC / Eligible Females',
-        value: String(gcOrEligibleCount),
-        tone: gcOrEligibleCount > 0 ? 'positive' : 'neutral',
-      },
+      ...(showColumns
+        ? [
+            { label: 'Combined Show Legs', value: String(totalLegs) },
+            {
+              label: 'GC / Eligible Females',
+              value: String(gcOrEligibleCount),
+              tone: gcOrEligibleCount > 0 ? ('positive' as const) : ('neutral' as const),
+            },
+          ]
+        : []),
     ],
   };
 }

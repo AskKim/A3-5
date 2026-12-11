@@ -12,15 +12,16 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { HUMAN_REGISTER_ITEMS } from '../humanAttentionRegister';
 
 const ROOT = process.cwd();
-const SCRIPT = join(ROOT, 'scripts/verify-plans.ts');
+
 const TSX = join(ROOT, 'node_modules/tsx/dist/cli.mjs');
+const SCRIPT = join(ROOT, 'scripts/verify-plans.ts');
 const OWNED_ID = HUMAN_REGISTER_ITEMS[0].id;
 
 const plan = (rows: string) => `goal: fixture plan
@@ -36,7 +37,22 @@ next_action: src/a.ts
 function fixture(rows: string): string {
   const dir = mkdtempSync(join(tmpdir(), 'plan-owner-'));
   mkdirSync(join(dir, 'docs/plans'), { recursive: true });
-  writeFileSync(join(dir, 'docs/plans/plan-fixture.yaml'), plan(rows));
+  // The prefix rule needs its allowlist in full: an absent file is a gate problem, a short one breaks
+  // the shrink-only limit, and an entry whose plan is gone is refused. So the workspace lists every
+  // retired name the repo lists and creates each one, which keeps the owner-row verdict the only
+  // variable under test. This landing removes our finished plan from the repo list and lowers the
+  // gate's ceiling to match, so the copy here agrees with the repo while it lands.
+  mkdirSync(join(dir, 'scripts'), { recursive: true });
+  const legacyNames = JSON.parse(
+    readFileSync(join(ROOT, 'scripts/legacy-plan-files.json'), 'utf8')
+  ) as string[];
+  writeFileSync(join(dir, 'scripts/legacy-plan-files.json'), `${JSON.stringify(legacyNames)}\n`);
+  for (const name of legacyNames) {
+    writeFileSync(join(dir, 'docs/plans', name), plan('  - [TODO] src/c.ts | keep the listed name alive'));
+  }
+  // The plan gate refuses the retired `plan-` prefix on a newly written file, so the fixture uses
+  // the current `workorder-` name and the suite keeps testing the owner-row rules alone.
+  writeFileSync(join(dir, 'docs/plans/workorder-fixture.yaml'), plan(rows));
   return dir;
 }
 
@@ -72,6 +88,6 @@ describe('[OWNER] plan rows', () => {
     const res = run(fixture(`  - [OWNER] src/b.ts | owner: ${OWNED_ID} | the owner flips the switch`));
     expect(res.status).toBe(1);
     expect(res.stderr).toContain('has no open agent step');
-    expect(res.stderr).toContain('git rm docs/plans/plan-fixture.yaml');
+    expect(res.stderr).toContain('git rm docs/plans/workorder-fixture.yaml');
   });
 });

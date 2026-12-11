@@ -518,7 +518,29 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hides the Shows & Events screen and its screen chunk; the species hub keeps its show count card, show records stay, and the judge notebook in judge is unaffected.',
+      'Hides the Shows & Events screen and its screen chunk, the "Open Shows & Events" button on the species hub card (the card keeps its upcoming and recorded counts), and the show columns and metrics in the Male and Female reports; show records stay and the judge notebook in judge is unaffected.',
+  },
+  'e-legs': {
+    id: 'e-legs',
+    title: 'E-Legs',
+    summary:
+      "The leg ledger for a species: each animal's effective legs toward a Grand Championship, the judges who gave them, certificate numbers, the certificate vault, and logging a leg from one place.",
+    suite: 'src/components/__tests__/eLegsScreen.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote:
+      'Hides the E-Legs screen and its screen chunk; show records and certificate photos stay in shows, the animal profile keeps its read-only leg summary, and no leg count changes.',
+  },
+  calendar: {
+    id: 'calendar',
+    title: 'Calendar',
+    summary:
+      'One month view of everything dated for a species: shows and entry deadlines, open chores, and breedings (bred and due), with moon phases and holiday markers.',
+    suite: 'src/components/__tests__/calendarScreen.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote:
+      'Hides the Calendar screen and its screen chunk; show, task and breeding records stay, and the breeding calendar in Breeding keeps its own month grid.',
   },
   healthReference: {
     id: 'healthReference',

@@ -11,6 +11,33 @@
       "where": "src/hooks/workspaceStore/restoreOrchestrator.ts"
     },
     {
+      "id": "2026-12-10-workorder-plan-file-prefix",
+      "decidedOn": "2026-12-10",
+      "decision": "New plan files are docs/plans/workorder-<topic>.yaml; existing handoff-*.yaml and plan-*.yaml files stay valid, are read, claimed and deleted the same way, and no new handoff-* file is created.",
+      "why": "The term was renamed to work order, but the write instructions and the plan tools still named handoff files, so a request for a work order produced a handoff-prefixed file.",
+      "level": "gated",
+      "status": "active",
+      "where": "docs/agent/WORK_ORDER_PROTOCOL.md",
+      "gate": "verify:decisions",
+      "invariants": [
+        {
+          "filePath": "scripts/verify-plans.ts",
+          "requiredSubstrings": [
+            "legacy-plan-files.json",
+            "readLegacyPlanFiles",
+            "prefix — save new plans as docs/plans/workorder-<topic>.yaml",
+            "is gone — remove the line",
+            "ends in .yml",
+            "LEGACY_PLAN_FILE_LIMIT"
+          ]
+        },
+        {
+          "filePath": "docs/agent/WORK_ORDER_PROTOCOL.md",
+          "requiredSubstrings": ["`verify:plans` fails any new `handoff-*` or `plan-*` file"]
+        }
+      ]
+    },
+    {
       "id": "2026-11-28-every-platform-guarantee-has-a-gate",
       "decidedOn": "2026-11-28",
       "decision": "Each platform-depth guarantee is paired with a named gate that fails on its own regression, and a recorded budget ceiling moves only through --write-budget in the commit that needs it.",
@@ -347,7 +374,7 @@
     {
       "id": "2026-12-04-operational-prompts-and-mission-goals-pins",
       "decidedOn": "2026-12-04",
-      "decision": "The backlog start and resume prompts and the error-log prompt keep their protection flag, their handoff scan rules and their decision-ledger pointer, and MISSION_GOALS keeps its self-solve and claim entry points.",
+      "decision": "The backlog start and resume prompts and the error-log prompt keep their protection flag, their work-order scan rules and their decision-ledger pointer, and MISSION_GOALS keeps its self-solve and claim entry points.",
       "why": "These operational prompts drive multi-run work, so losing the scan rule or the ledger pointer silently turns a claimed plan into duplicated work.",
       "level": "gated",
       "status": "active",
@@ -361,7 +388,7 @@
             "suggestions-backlog.md",
             "resume_backlog_plan_prompt.md",
             "handoff-*.yaml",
-            "scan every `handoff-*.yaml`, not just the first",
+            "scan every `workorder-*.yaml` and legacy `handoff-*.yaml`, not just the first",
             "a finished file is not a finished directory",
             "never `Complete: [Task Name]`",
             "docs/decisions/decisions.json",
@@ -375,8 +402,8 @@
             "prompts/master_system_prompt.md",
             "handoff-*.yaml",
             "not a stopping point",
-            "re-scan `docs/plans/handoff-*.yaml` after every closure",
-            "List **every** open `handoff-*.yaml`",
+            "re-scan `docs/plans/workorder-*.yaml` and the legacy `handoff-*.yaml` after every closure",
+            "List **every** open work-order file (`workorder-*` and legacy `handoff-*`)",
             "never `Complete: [Task Name]`",
             "docs/decisions/decisions.json",
             "npm run verify:decisions"

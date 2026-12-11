@@ -842,7 +842,11 @@ export function AnimalProfileView({
       )}
     </div>
 
-    {/* Show Honors, Grand Champion Progress & E-Leg Vault */}
+    {/* Show Honors, Grand Champion Progress & E-Leg Vault.
+        The summary itself is read UNGATED on purpose (plan row `profile-crosstalk`): a breeder with
+        `shows` or `e-legs` switched off still sees the legs and awards their animal earned. Only
+        the write/open affordance — opening a certificate full-screen — belongs to `e-legs`, so the
+        vault's thumbnails become plain markers while that module is hidden. */}
     {activeAnimalShowSummary &&
       (activeAnimalShowSummary.showsEntered > 0 ||
         activeAnimalShowSummary.effectiveLegs > 0 ||
@@ -962,6 +966,7 @@ export function AnimalProfileView({
               <div className="text-xs font-medium text-[var(--workspace-muted)]">
                 E-Leg Certificate Vault ({activeAnimalShowSummary.eLegAttachments.length})
               </div>
+              <ModuleOwned moduleId="e-legs" label="E-Leg certificate viewer">
               <div className="flex flex-wrap gap-2">
                 {activeAnimalShowSummary.eLegAttachments.map((att) => (
                   <button
@@ -995,6 +1000,7 @@ export function AnimalProfileView({
                   </button>
                 ))}
               </div>
+              </ModuleOwned>
             </div>
           )}
         </div>

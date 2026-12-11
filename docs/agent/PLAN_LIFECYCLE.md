@@ -18,7 +18,7 @@ the block — stays in [`WORK_ORDER_PROTOCOL.md` § *Startup Check*](./WORK_ORDE
 bullet in [`AGENTS.md` §8](../../AGENTS.md#8-turn-end-handoff-line-required). This page holds the mechanics behind those commands.
 
 **The commands themselves:** `npm run plans:claim -- claim|touch|release|reconcile --plan
-handoff-<topic> --mine <label>`.
+workorder-<topic> --mine <label>` (a legacy `handoff-<topic>` or `plan-<topic>` file takes its own name).
 
 ## Quiet claims versus live claims
 
@@ -34,10 +34,10 @@ a free plan.
 
 ## Parent and child claims
 
-A large project that splits out a secondary handoff keeps **both** claims: splitting is not handing
+A large project that splits out a secondary work order keeps **both** claims: splitting is not handing
 the parent off, the chat is still doing that work, just in a second file.
 
-- Claim the child with `--parent handoff-<parent>`, which claims or re-affirms the parent for the
+- Claim the child with `--parent workorder-<parent>`, which claims or re-affirms the parent for the
   same label.
 - `touch` the child on later runs — that refreshes the parent too.
 - `release` the parent only through `--with-children`, which releases the pair.

@@ -53,6 +53,7 @@ import {
   WeatherLocationSearchResult,
 } from '../app/ports/weatherForecast';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { getEventToneClasses, MonthGrid } from './calendar/MonthGrid';
 
 interface BreedingCalendarPanelProps {
   speciesProfile: SpeciesProfile;
@@ -65,26 +66,6 @@ interface BreedingCalendarPanelProps {
     patch: Partial<WorkspaceSettings>,
     options?: { silent?: boolean }
   ) => Promise<void> | void;
-}
-
-const WEEKDAY_HEADERS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
-
-function getEventToneClasses(tone: BreedingCalendarEvent['tone'], completed?: boolean): string {
-  if (completed) {
-    return 'bg-[var(--workspace-subtle)] text-[var(--workspace-muted)] border-[var(--workspace-border)] line-through opacity-75';
-  }
-  switch (tone) {
-    case 'terracotta':
-      return 'bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border-[var(--workspace-terracotta)]/50';
-    case 'sage':
-      return 'bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border-[var(--workspace-sage)]/50';
-    case 'amber':
-      return 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/40';
-    case 'sky':
-      return 'bg-sky-500/10 text-sky-800 dark:text-sky-300 border-sky-500/40';
-    default:
-      return 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] border-[var(--workspace-border)]';
-  }
 }
 
 export function BreedingCalendarPanel({
@@ -704,105 +685,13 @@ export function BreedingCalendarPanel({
       {/* Calendar Month Grid + Selected Day Details */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
         <div className="xl:col-span-8 overflow-x-auto">
-          <div className="min-w-[560px] border border-[var(--workspace-border)] rounded-xl overflow-hidden bg-[var(--workspace-canvas)]">
-            <div className="grid grid-cols-7 border-b border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
-              {WEEKDAY_HEADERS.map((d) => (
-                <div key={d} className="px-2 py-2 text-center">
-                  {d}
-                </div>
-              ))}
-            </div>
-
-            <div className="divide-y divide-[var(--workspace-border)]">
-              {calendarModel.weeks.map((week, wIdx) => (
-                <div key={wIdx} className="grid grid-cols-7 divide-x divide-[var(--workspace-border)]">
-                  {week.map((cell) => {
-                    const isSelected = cell.dateIso === selectedDateIso;
-                    return (
-                      <button
-                        key={cell.dateIso}
-                        type="button"
-                        onClick={() => setSelectedDateIso(cell.dateIso)}
-                        className={`min-h-[92px] p-1.5 text-left flex flex-col justify-between gap-1 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[var(--workspace-sage)] ${
-                          isSelected
-                            ? 'bg-[var(--workspace-sage-tint)]/75 ring-1 ring-inset ring-[var(--workspace-sage)]'
-                            : cell.inCurrentMonth
-                            ? 'bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)]/50'
-                            : 'bg-[var(--workspace-canvas)]/70 opacity-60 hover:opacity-85'
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-1">
-                          <span
-                            className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-mono tabular-nums ${
-                              cell.isToday
-                                ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-bold'
-                                : 'font-semibold text-[var(--workspace-ink)]'
-                            }`}
-                          >
-                            {cell.dayOfMonth}
-                          </span>
-                          <div className="flex items-center gap-1 text-[11px]">
-                            {cell.weather && (
-                              <span
-                                title={`${cell.weather.label}: ${formatTemperatureForUnit(
-                                  cell.weather.tempMaxC,
-                                  weatherConfig.temperatureUnit
-                                )}`}
-                                className="font-mono text-[10px] text-[var(--workspace-muted)]"
-                              >
-                                {cell.weather.iconEmoji}
-                              </span>
-                            )}
-                            {showMoonPhases && (
-                              <span
-                                title={`${cell.moonPhase.label} (${cell.moonPhase.illuminationPercent}%)`}
-                                className={
-                                  cell.moonPhase.isPrimaryQuarterDay
-                                    ? 'px-1 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]'
-                                    : ''
-                                }
-                              >
-                                {cell.moonPhase.emoji}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="space-y-0.5 min-w-0">
-                          {cell.holidays.slice(0, 1).map((h) => (
-                            <div
-                              key={h.id}
-                              title={h.name}
-                              className="px-1 py-0.5 rounded text-[9px] font-medium truncate bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]"
-                            >
-                              {h.shortLabel}
-                            </div>
-                          ))}
-                          {cell.events.slice(0, 2).map((ev) => (
-                            <div
-                              key={ev.id}
-                              title={`${ev.title} — ${ev.subtitle}`}
-                              className={`px-1 py-0.5 rounded border text-[9px] font-medium truncate ${getEventToneClasses(
-                                ev.tone,
-                                ev.completed
-                              )}`}
-                            >
-                              {ev.title}
-                            </div>
-                          ))}
-                          {cell.events.length > 2 && (
-                            <div className="text-[9px] font-mono text-[var(--workspace-muted)] pl-0.5">
-                              +{cell.events.length - 2} more
-                            </div>
-                          )}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-          </div>
+          <MonthGrid
+            weeks={calendarModel.weeks}
+            selectedDateIso={selectedDateIso}
+            onSelectDate={setSelectedDateIso}
+            showMoonPhases={showMoonPhases}
+            temperatureUnit={weatherConfig.temperatureUnit}
+          />
         </div>
 
         {/* Selected Day Details Inspector */}

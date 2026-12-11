@@ -69,6 +69,12 @@ export interface Animal {
   sireId: string;
   damId: string;
   notes: string;
+  /**
+   * The show name and award text a pedigree chart wrote for this animal, before the importer turned
+   * them into a `ShowEvent`. Set by the importer only; never counts as a leg or a show.
+   */
+  importShowName?: string;
+  importShowAward?: string;
   offloadedArchiveKey?: string;
   offloadedAtIso?: string;
   _rev?: number;
@@ -320,6 +326,17 @@ export interface ShowAnimalResult {
   legsEarned: number;
   pointsEarned?: number;
   legCertificateNumber?: string;
+  /**
+   * The show name and award text a pedigree chart wrote for this animal, before the importer turned
+   * them into a `ShowEvent`. Only stored on the importing animal's record; never counts as a leg.
+   */
+  importShowName?: string;
+  importShowAward?: string;
+  /**
+   * An award written in words the app has no code for (e.g. a chart's `Best Opposite`), kept as the
+   * breeder wrote it. Only set when the words are not one of `ShowAwardCode`.
+   */
+  awardNotes?: string;
   eLegAttachments: ShowELegAttachment[];
 }
 

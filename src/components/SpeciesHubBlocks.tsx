@@ -105,7 +105,8 @@ export interface SpeciesHubBlockDeps {
   onMoveHubBlock: ReturnType<typeof bindSpeciesDashboardActions>['onMoveHubBlock'];
   onNavigate: SpeciesDashboardScreenProps['onNavigate'];
   onOpenAnimal: SpeciesDashboardScreenProps['onOpenAnimal'];
-  onOpenShows: () => void;
+  /** `undefined` when the `shows` module is hidden: the block then keeps its counts, not its door. */
+  onOpenShows?: () => void;
   onResolveSyncConflict: typeof NO_CONFLICT_REVIEW;
   openTasksCount: number;
   orderedBlockIds: SpeciesHubBlockId[];
@@ -856,13 +857,15 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                       {renderReorderControls()}
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={onOpenShows}
-                    className="min-h-[38px] self-start px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5"
-                  >
-                    Open Shows &amp; Events
-                  </button>
+                  {onOpenShows && (
+                    <button
+                      type="button"
+                      onClick={onOpenShows}
+                      className="min-h-[38px] self-start px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5"
+                    >
+                      Open Shows &amp; Events
+                    </button>
+                  )}
                 </section>
               );
             }

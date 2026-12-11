@@ -1,0 +1,170 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The month grid used by the breeding calendar and the Calendar screen — seven
+ * weekdays, seven columns, moon phase and holiday markers, and each day's events shown as small chips.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `src/components/calendar/MonthGrid.tsx` — the month grid taken verbatim out of
+ * `BreedingCalendarPanel`, so the panel keeps its own screen and the Calendar screen reuses the same
+ * grid instead of copying it. One grid, one set of markers.
+ *
+ * Presentational only: the month model comes from `buildBreedingCalendarMonth` (the one date, moon,
+ * holiday and event engine in `@domain/breedingCalendar`), and the selected day, the marker switches
+ * and the temperature unit stay with the caller.
+ *
+ * A chip is a marker, never a button: it sits inside the day button, and a nested control would be
+ * invalid markup. The caller opens a record from its own day-details list instead.
+ */
+
+import { formatTemperatureForUnit, type BreedingCalendarDayCell, type BreedingCalendarEvent } from '@domain/breedingCalendar';
+
+const WEEKDAY_HEADERS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+
+export interface MonthGridProps {
+  /** One month's weeks, from `buildBreedingCalendarMonth`. */
+  weeks: BreedingCalendarDayCell[][];
+  /** The day the caller highlights, `YYYY-MM-DD`. */
+  selectedDateIso: string;
+  onSelectDate: (dateIso: string) => void;
+  showMoonPhases: boolean;
+  /** The temperature unit the grid's weather emoji tooltip is written in. */
+  temperatureUnit: Parameters<typeof formatTemperatureForUnit>[1];
+}
+
+/** Chip styling per event tone, with a completed event dimmed and struck through. */
+export function getEventToneClasses(
+  tone: BreedingCalendarEvent['tone'],
+  completed?: boolean
+): string {
+  if (completed) {
+    return 'bg-[var(--workspace-subtle)] text-[var(--workspace-muted)] border-[var(--workspace-border)] line-through opacity-75';
+  }
+  switch (tone) {
+    case 'terracotta':
+      return 'bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border-[var(--workspace-terracotta)]/50';
+    case 'sage':
+      return 'bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border-[var(--workspace-sage)]/50';
+    case 'amber':
+      return 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/40';
+    case 'sky':
+      return 'bg-sky-500/10 text-sky-800 dark:text-sky-300 border-sky-500/40';
+    default:
+      return 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] border-[var(--workspace-border)]';
+  }
+}
+
+export function MonthGrid({
+  weeks,
+  selectedDateIso,
+  onSelectDate,
+  showMoonPhases,
+  temperatureUnit,
+}: MonthGridProps) {
+  return (
+    <div className="min-w-[560px] border border-[var(--workspace-border)] rounded-xl overflow-hidden bg-[var(--workspace-canvas)]">
+      <div className="grid grid-cols-7 border-b border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+        {WEEKDAY_HEADERS.map((d) => (
+          <div key={d} className="px-2 py-2 text-center">
+            {d}
+          </div>
+        ))}
+      </div>
+
+      <div className="divide-y divide-[var(--workspace-border)]">
+        {weeks.map((week, wIdx) => (
+          <div key={wIdx} className="grid grid-cols-7 divide-x divide-[var(--workspace-border)]">
+            {week.map((cell) => {
+              const isSelected = cell.dateIso === selectedDateIso;
+              return (
+                <button
+                  key={cell.dateIso}
+                  type="button"
+                  onClick={() => onSelectDate(cell.dateIso)}
+                  // The day number is the cell's accessible name, as it was before the grid moved;
+                  // the full date rides along in its description so a screen reader still has it.
+                  aria-pressed={isSelected}
+                  aria-description={cell.dateIso}
+                  className={`min-h-[92px] p-1.5 text-left flex flex-col justify-between gap-1 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[var(--workspace-sage)] ${
+                    isSelected
+                      ? 'bg-[var(--workspace-sage-tint)]/75 ring-1 ring-inset ring-[var(--workspace-sage)]'
+                      : cell.inCurrentMonth
+                        ? 'bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)]/50'
+                        : 'bg-[var(--workspace-canvas)]/70 opacity-60 hover:opacity-85'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-1">
+                    <span
+                      className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-mono tabular-nums ${
+                        cell.isToday
+                          ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-bold'
+                          : 'font-semibold text-[var(--workspace-ink)]'
+                      }`}
+                    >
+                      {cell.dayOfMonth}
+                    </span>
+                    <div className="flex items-center gap-1 text-[11px]">
+                      {cell.weather && (
+                        <span
+                          title={`${cell.weather.label}: ${formatTemperatureForUnit(
+                            cell.weather.tempMaxC,
+                            temperatureUnit
+                          )}`}
+                          className="font-mono text-[10px] text-[var(--workspace-muted)]"
+                        >
+                          {cell.weather.iconEmoji}
+                        </span>
+                      )}
+                      {showMoonPhases && (
+                        <span
+                          title={`${cell.moonPhase.label} (${cell.moonPhase.illuminationPercent}%)`}
+                          className={
+                            cell.moonPhase.isPrimaryQuarterDay
+                              ? 'px-1 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]'
+                              : ''
+                          }
+                        >
+                          {cell.moonPhase.emoji}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="space-y-0.5 min-w-0">
+                    {cell.holidays.slice(0, 1).map((h) => (
+                      <div
+                        key={h.id}
+                        title={h.name}
+                        className="px-1 py-0.5 rounded text-[9px] font-medium truncate bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]"
+                      >
+                        {h.shortLabel}
+                      </div>
+                    ))}
+                    {cell.events.slice(0, 2).map((ev) => (
+                      <div
+                        key={ev.id}
+                        title={`${ev.title} — ${ev.subtitle}`}
+                        className={`px-1 py-0.5 rounded border text-[9px] font-medium truncate ${getEventToneClasses(
+                          ev.tone,
+                          ev.completed
+                        )}`}
+                      >
+                        {ev.title}
+                      </div>
+                    ))}
+                    {cell.events.length > 2 && (
+                      <div className="text-[9px] font-mono text-[var(--workspace-muted)] pl-0.5">
+                        +{cell.events.length - 2} more
+                      </div>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

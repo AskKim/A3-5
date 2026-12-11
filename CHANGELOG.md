@@ -12,8 +12,6 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 ### Added
 
 - Per-species printable exports: pedigree certificates and herd sheets render with each species' own
-  terminology instead of the default livestock wording.
-- All-day calendar entries, so a breeding, kindling or weaning date no longer shifts by timezone.
 
 ### Changed
 
@@ -56,5 +54,4 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Printable binder export is not in this build (`binder-export` is switched off for now).
 - Shareable pedigree card & breeder showcase is not in this build (`pedigree-cards` is switched off for now).
 - Cage, hutch & pen cards is not in this build (`cage-cards` is switched off for now).
-- Shows, legs & exhibitor entries is not in this build (`shows` is switched off for now).
 - QR codes & scannable cards is not in this build (`qr-codes` is switched off for now).

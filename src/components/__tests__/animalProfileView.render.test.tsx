@@ -1,0 +1,723 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The animal profile page as a breeder reads it — the header and its print
+ * actions, the withdrawal and needs-attention banners, the conflict alerts, the lineage links, the
+ * show honours and the genetics panel. Each case renders the real view with the handlers the herd
+ * screen passes in, so what is asserted is the element the handler is wired to.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `AnimalProfileView` is presentational: `HerdScreen` owns every handler and this module renders them.
+ * The suite therefore builds the full prop set once (`buildProps`) and each case overrides only what
+ * it asserts, which also covers the optional-block branches (withdrawal, conflict, archive stub,
+ * honours, genetics, notes) in both their present and absent forms.
+ */
+
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { AnimalProfileView, type AnimalProfileViewProps } from '../herd/AnimalProfileView';
+import type { ComponentProps } from 'react';
+import { buildHerdStoreStub } from './support/herdStoreStub';
+import { clearSandboxModuleOverrides, setSandboxModuleOverride } from '../../app/moduleHiderIds';
+import { lazyNamedRoute } from '../../utils/lazyRoute';
+import { computeAnimalShowSummary } from '../../domain/showResults';
+import { inferHiddenAlleles } from '../../domain/geneticsEngine';
+import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics';
+import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
+import type { CoiAnalysis } from '../../domain/pedigreeCalculator';
+import type { Animal, AnimalPhoto, ShowEvent } from '../../domain/models';
+import {
+  makeAnimal,
+  makeEmptySnapshot,
+  makeSettings,
+  makeSpeciesProfile,
+} from '../../domain/__tests__/testFixtures';
+
+const TS = '2026-01-15T12:00:00.000Z';
+const THUMB =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+
+const sire = makeAnimal('a-sire', {
+  name: 'Baron',
+  sex: 'Male',
+  tattoo: 'S-1',
+  status: 'Active',
+});
+const dam = makeAnimal('a-dam', {
+  name: 'Clover',
+  sex: 'Female',
+  tattoo: 'D-1',
+  status: 'Archived',
+});
+const kid = makeAnimal('a-kid', { name: 'Pip', tattoo: 'K-1', sireId: sire.id, damId: dam.id });
+const willow = makeAnimal('a-willow', {
+  name: 'Willow',
+  sex: 'Female',
+  tattoo: 'W-1',
+  breed: 'New Zealand',
+  variety: 'Red',
+  birthDateIso: '2025-03-01',
+  sireId: sire.id,
+  damId: dam.id,
+  forSale: true,
+  askingPriceCents: 4500,
+  saleNotes: 'Proven doe',
+  registrationNumber: 'REG-77',
+  grandChampionNumber: 'GC-9',
+  legsCount: 3,
+  genotypeRaw: 'A-B-',
+  rufusLevel: 'Medium',
+  confirmedCarrierOf: ['Albino / White Recessive'],
+  suspectedCarrierOf: ['Dilute Coat Color'],
+  clearedCarrierOf: [{ trait: 'Long Coat / Wool', proofType: 'dna_tested' }],
+  notes: 'Calm and easy to handle.',
+});
+const allAnimals = [sire, dam, kid, willow];
+const herdById = new Map(allAnimals.map((animal) => [animal.id, animal]));
+const speciesProfile = makeSpeciesProfile('Rabbit');
+const settings = makeSettings({
+  currencyCode: 'USD',
+  includePhotoOnPedigree: true,
+  imageOptimizationPreset: 'balanced',
+});
+
+const photo: AnimalPhoto = {
+  id: 'photo-willow',
+  species: 'Rabbit',
+  animalId: willow.id,
+  isPrimary: true,
+  sortOrder: 0,
+  caption: '',
+  originalFileName: 'willow.png',
+  mimeType: 'image/png',
+  width: 1,
+  height: 1,
+  originalBytes: 68,
+  storedBytes: 68,
+  thumbnailDataUrl: THUMB,
+  dataUrl: THUMB,
+  createdAt: TS,
+  updatedAt: TS,
+};
+
+const coi: CoiAnalysis = {
+  coiFraction: 0.0313,
+  coiPercent: 3.13,
+  risk: { code: 'LOW', label: 'Low', guidance: 'Outcrossed enough for a breeding pair.' },
+  sharedAncestors: [],
+  knownAncestorsIn3Gen: 6,
+  knownAncestorsIn4Gen: 12,
+};
+
+const show: ShowEvent = {
+  id: 'show-1',
+  species: 'Rabbit',
+  name: 'Spring Show',
+  location: 'Fairgrounds',
+  sanctioningBody: 'ARBA',
+  eventDateIso: '2026-01-10',
+  entryDeadlineIso: '',
+  enteredAnimalIds: [willow.id],
+  results: [
+    {
+      animalId: willow.id,
+      classPlacement: '1st',
+      awards: ['BOB'],
+      judgeName: 'Judge Ada',
+      judgeNotes: 'Best coat',
+      legsEarned: 2,
+      pointsEarned: 5,
+      legCertificateNumber: 'CERT-3',
+      eLegAttachments: [
+        {
+          id: 'eleg-1',
+          fileName: 'eleg-1.png',
+          mimeType: 'image/png',
+          width: 1,
+          height: 1,
+          storedBytes: 68,
+          thumbnailDataUrl: THUMB,
+          dataUrl: THUMB,
+          caption: 'Leg certificate',
+          addedAtIso: TS,
+        },
+      ],
+    },
+  ],
+  notes: '',
+  createdAt: TS,
+  updatedAt: TS,
+};
+
+const withdrawal: AnimalWithdrawalEvaluation = {
+  animalId: willow.id,
+  isActive: true,
+  clearDateIso: '2026-02-01',
+  daysRemaining: 12,
+  countdownLabel: '12 days',
+  shortCountdownLabel: '12d',
+  activeLogs: [],
+  medicationSummary: 'Ivermectin',
+};
+
+const lineage: AnimalCarrierLineageAnalysis = {
+  confirmed: ['Albino / White Recessive'],
+  suspected: ['Dilute Coat Color'],
+  cleared: [],
+  genotypeCleared: [{ trait: 'Long Coat / Wool', locus: 'l', pair: 'll' }],
+  lineagePotential: [
+    {
+      trait: 'Albino / White Recessive',
+      viaBranches: ['Sire'],
+      sourceAncestors: [
+        {
+          id: sire.id,
+          name: 'Baron',
+          tattoo: 'S-1',
+          branch: 'Sire',
+          generation: 1,
+          status: 'Suspected',
+        },
+      ],
+    },
+  ],
+  blockedBranches: [
+    {
+      trait: 'Long Coat / Wool',
+      branch: 'Dam',
+      clearedById: dam.id,
+      clearedByName: 'Clover',
+      clearedByTattoo: 'D-1',
+      proofLabel: 'DNA Clear',
+      generation: 1,
+    },
+  ],
+  hasAnyDirect: true,
+  hasAnyLineagePotential: true,
+};
+
+type WoolHarvestPanelProps = ComponentProps<
+  typeof import('../WoolHarvestPanel')['WoolHarvestPanel']
+>;
+
+const WoolHarvestPanel = lazyNamedRoute<WoolHarvestPanelProps>(
+  () => import('../WoolHarvestPanel'),
+  'WoolHarvestPanel',
+  'Wool & Fiber Panel'
+);
+
+const noopLock = {
+  lockedKeys: [] as string[],
+  hasAnyLocked: false,
+  isKeyLocked: () => false,
+  runKeyLocked: async <T,>(_key: string, fn: () => T | Promise<T>) => ({
+    skipped: false,
+    value: await fn(),
+  }),
+};
+
+const careLogSubmitLock = {
+  isSubmitting: false,
+  isLockedNow: () => false,
+  runLocked: async <T,>(fn: () => T | Promise<T>) => ({ skipped: false, value: await fn() }),
+};
+
+function buildProps(overrides: Partial<AnimalProfileViewProps> = {}): AnimalProfileViewProps {
+  const store = buildHerdStoreStub(makeEmptySnapshot({ animals: allAnimals }));
+  return {
+    WoolHarvestPanel,
+    activeAlleleProvenance: null,
+    activeAnimal: willow,
+    activeAnimalLogs: [],
+    activeAnimalShowSummary: null,
+    activeAnimalWithdrawal: null,
+    activeAnimalWoolHarvests: [],
+    activeCarriers: { confirmed: [], suspected: [], cleared: [], hasAny: false },
+    activeLineageAnalysis: null,
+    allAnimals,
+    alleleInference: null,
+    appBaseUrl: 'https://example.test/',
+    careLogSubmitLock,
+    effectiveWeightUnit: 'grams',
+    idLabels: { fieldLabel: 'Tattoo', shortLabel: 'ID', placeholder: 'W-1' },
+    includeThermalCageCardQr: true,
+    inlineAnimalLock: noopLock,
+    logAdministrationRoute: '',
+    logBodyConditionScore: '',
+    logDateIso: '2026-01-15',
+    logDosage: '',
+    logFamachaScore: '',
+    logFecalEggCount: '',
+    logMedicationName: '',
+    logNotes: '',
+    logShowLeg: false,
+    logTitle: '',
+    logType: 'Health / Vet',
+    logUltrasoundFetalCount: '',
+    logUltrasoundResult: '',
+    logWeightInput: '',
+    logWithdrawalDays: '',
+    offspring: [kid],
+    onDeleteCareLog: vi.fn(),
+    onIgnoreConflicts: vi.fn(),
+    onOpenHealthReference: vi.fn(),
+    onOpenPedigreeForAnimal: vi.fn(),
+    onRestoreConflictAlert: vi.fn(),
+    onSaveAnimal: vi.fn(async () => null),
+    onToggleIncludePhotoOnPedigree: vi.fn(),
+    openBirthCertificatePreview: vi.fn(),
+    openFormalPedigreePreview: vi.fn(),
+    resetLogFields: vi.fn(),
+    setELegLightbox: vi.fn(),
+    setEditingAnimal: vi.fn(),
+    setLogAdministrationRoute: vi.fn(),
+    setLogBodyConditionScore: vi.fn(),
+    setLogDateIso: vi.fn(),
+    setLogDosage: vi.fn(),
+    setLogFamachaScore: vi.fn(),
+    setLogFecalEggCount: vi.fn(),
+    setLogMedicationName: vi.fn(),
+    setLogNotes: vi.fn(),
+    setLogShowLeg: vi.fn(),
+    setLogTitle: vi.fn(),
+    setLogType: vi.fn(),
+    setLogUltrasoundFetalCount: vi.fn(),
+    setLogUltrasoundResult: vi.fn(),
+    setLogWeightInput: vi.fn(),
+    setLogWithdrawalDays: vi.fn(),
+    setMigrationModalState: vi.fn(),
+    setPreviewDoc: vi.fn(),
+    setShowAnimalModal: vi.fn(),
+    setShowArchivedHerdsModal: vi.fn(),
+    setShowLogForm: vi.fn(),
+    setVisibleCareLogCount: vi.fn(),
+    settings,
+    showLogForm: false,
+    speciesGeneticsSpec: null,
+    speciesProfile,
+    herdById,
+    conflictsByAnimalId: new Map(),
+    photosByAnimalId: new Map([[willow.id, [photo]]]),
+    primaryPhotoByAnimalId: new Map([[willow.id, photo]]),
+    speciesProfiles: [speciesProfile],
+    store,
+    submitCareLog: vi.fn(async () => undefined),
+    visibleCareLogCount: 5,
+    visibleCoiByAnimalId: new Map(),
+    weightMeta: { unitLabel: 'Weight', shortUnit: 'g', placeholder: '4000' },
+    weightPoints: [],
+    ...overrides,
+  };
+}
+
+function renderView(overrides: Partial<AnimalProfileViewProps> = {}) {
+  const props = buildProps(overrides);
+  render(<AnimalProfileView {...props} />);
+  return props;
+}
+
+beforeEach(() => {
+  setSandboxModuleOverride('genetics', 'active');
+  setSandboxModuleOverride('cage-cards', 'active');
+  setSandboxModuleOverride('pedigree-cards', 'active');
+  setSandboxModuleOverride('qr-codes', 'active');
+});
+
+afterEach(() => {
+  cleanup();
+  clearSandboxModuleOverrides();
+});
+
+describe('AnimalProfileView — header, status and routing actions', () => {
+  it('renders the identity line, the sale listing and the cull/sold detail line', () => {
+    renderView({ activeAnimal: { ...willow, culled: true, cullReason: 'Injury' } as Animal });
+
+    expect(screen.getByRole('heading', { name: 'Willow' })).toBeTruthy();
+    expect(screen.getByText(/W-1 · Rabbit · Active/)).toBeTruthy();
+    expect(screen.getByText(/Flagged for Cull/)).toBeTruthy();
+    expect(screen.getByText(/Listed For Sale/)).toBeTruthy();
+    expect(screen.getByText(/Proven doe/)).toBeTruthy();
+    expect(screen.getByText(/Cull Flag.*Injury/)).toBeTruthy();
+  });
+
+  it('falls back to the inquire label when no asking price is recorded', () => {
+    renderView({ activeAnimal: { ...willow, askingPriceCents: 0, saleNotes: '' } as Animal });
+
+    expect(screen.getByText(/Inquire for Price/)).toBeTruthy();
+  });
+
+  it('goes back to the herd and toggles archive / restore', () => {
+    const props = renderView();
+
+    fireEvent.click(screen.getByRole('button', { name: /Back to Rabbit Herd/ }));
+    expect(props.store.setSelectedAnimalId).toHaveBeenCalledWith(null);
+
+    fireEvent.click(screen.getByRole('button', { name: /Move to Archived/ }));
+    expect(props.store.archiveAnimals).toHaveBeenCalledWith([willow.id], true);
+
+    cleanup();
+    const archived = renderView({ activeAnimal: { ...willow, status: 'Archived' } as Animal });
+    expect(screen.getByRole('button', { name: /Restore to Active Herd/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Restore to Active Herd/ }));
+    expect(archived.store.archiveAnimals).toHaveBeenCalledWith([willow.id], false);
+  });
+
+  it('opens the species migration modal for this one animal', () => {
+    const props = renderView();
+
+    fireEvent.click(screen.getByRole('button', { name: /Move Species/ }));
+    expect(props.setMigrationModalState).toHaveBeenCalledWith({
+      mode: 'single',
+      animalIds: [willow.id],
+    });
+  });
+
+  it('skips the archived button work when the inline lock already holds the key', () => {
+    const runKeyLocked = vi.fn(async () => ({ skipped: true }));
+    renderView({
+      inlineAnimalLock: {
+        lockedKeys: [`archive-${willow.id}`],
+        hasAnyLocked: true,
+        isKeyLocked: (key: string) => key === `archive-${willow.id}`,
+        runKeyLocked,
+      },
+    });
+
+    const button = screen.getByRole('button', { name: /Move to Archived/ });
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
+describe('AnimalProfileView — alert banners', () => {
+  it('shows the active withdrawal countdown and the needs-attention actions', () => {
+    const props = renderView({
+      activeAnimal: { ...willow, needsAttention: true } as Animal,
+      activeAnimalWithdrawal: withdrawal,
+    });
+
+    expect(screen.getByRole('status').textContent).toMatch(/Active Medication Withdrawal/);
+    expect(screen.getByText(/Ivermectin/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Edit Details/ }));
+    expect(props.setEditingAnimal).toHaveBeenCalledWith(
+      expect.objectContaining({ id: willow.id })
+    );
+    expect(props.setShowAnimalModal).toHaveBeenCalledWith(true);
+
+    fireEvent.click(screen.getByRole('button', { name: /Mark Attention Resolved/ }));
+    expect(props.onSaveAnimal).toHaveBeenCalledWith(
+      expect.objectContaining({ needsAttention: false })
+    );
+  });
+
+  it('renders an urgent conflict with its peer links and the ignore action', () => {
+    const props = renderView({
+      conflictsByAnimalId: new Map([
+        [
+          willow.id,
+          {
+            animalId: willow.id,
+            species: 'Rabbit',
+            duplicateTattooPeers: [{ peer: kid, sameSex: false }],
+            sireSexMismatch: {
+              role: 'sire',
+              expectedSex: 'Male',
+              parent: sire,
+              actualSex: 'Female',
+            },
+            damSexMismatch: null,
+            conflictKinds: ['duplicate-tattoo'],
+            ignoredKinds: [],
+            activeKinds: ['duplicate-tattoo'],
+            hasAnyConflict: true,
+            hasActiveConflict: true,
+            isIgnoredWithSoftWarning: false,
+            headlineReasons: ['duplicate tattoo'],
+          },
+        ],
+      ]) as unknown as AnimalProfileViewProps['conflictsByAnimalId'],
+    });
+
+    expect(screen.getByRole('alert').textContent).toMatch(/Profile Data Conflict Detected/);
+    fireEvent.click(screen.getAllByRole('button', { name: /^Pip \(/ })[0]);
+    expect(props.store.setSelectedAnimalId).toHaveBeenCalledWith(kid.id);
+    fireEvent.click(screen.getAllByRole('button', { name: /^Baron/ })[0]);
+    expect(props.store.setSelectedAnimalId).toHaveBeenCalledWith(sire.id);
+
+    fireEvent.click(screen.getByRole('button', { name: /Ignore Conflict/ }));
+    expect(props.onIgnoreConflicts).toHaveBeenCalledWith(willow.id, ['duplicate-tattoo']);
+  });
+
+  it('renders the ignored soft warning with the re-enable action', () => {
+    const props = renderView({
+      conflictsByAnimalId: new Map([
+        [
+          willow.id,
+          {
+            animalId: willow.id,
+            species: 'Rabbit',
+            duplicateTattooPeers: [{ peer: kid, sameSex: false }],
+            sireSexMismatch: null,
+            damSexMismatch: null,
+            conflictKinds: ['duplicate-tattoo'],
+            ignoredKinds: ['duplicate-tattoo'],
+            activeKinds: [],
+            hasAnyConflict: true,
+            hasActiveConflict: false,
+            isIgnoredWithSoftWarning: true,
+            headlineReasons: ['duplicate tattoo'],
+          },
+        ],
+      ]) as unknown as AnimalProfileViewProps['conflictsByAnimalId'],
+    });
+
+    expect(screen.getByRole('status').textContent).toMatch(/Soft Warning/);
+    expect(screen.getByText(/stays visible until/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Re-enable Alert/ }));
+    expect(props.onRestoreConflictAlert).toHaveBeenCalledWith(willow.id);
+  });
+
+  it('shows the archive stub with restore and /archives actions', () => {
+    const props = renderView({
+      activeAnimal: {
+        ...willow,
+        offloadedArchiveKey: 'archives/willow.zip',
+        offloadedAtIso: '2026-01-02T00:00:00.000Z',
+      } as Animal,
+    });
+
+    expect(screen.getByText(/Pedigree Reference Stub/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Restore Full Photos & Logs/ }));
+    expect(props.store.restoreArchivedHerdBundle).toHaveBeenCalledWith('archives/willow.zip', {
+      restoreToActiveStatus: false,
+      deleteArchiveAfterRestore: true,
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Open \/archives/ }));
+    expect(props.setShowArchivedHerdsModal).toHaveBeenCalledWith(true);
+  });
+
+  it('hides the stub block for an animal that was never offloaded', () => {
+    renderView();
+    expect(screen.queryByText(/Pedigree Reference Stub/)).not.toBeTruthy();
+  });
+});
+
+describe('AnimalProfileView — print and edit actions', () => {
+  it('wires every header action to the handler the screen passes', () => {
+    const props = renderView();
+
+    fireEvent.click(screen.getByRole('button', { name: /Pedigree Tree/ }));
+    expect(props.onOpenPedigreeForAnimal).toHaveBeenCalledWith(willow.id);
+
+    fireEvent.click(screen.getByRole('button', { name: /Cage Card/ }));
+    expect(props.setPreviewDoc).toHaveBeenCalledWith(
+      expect.objectContaining({ title: `Cage Card — Willow`, cageCardSubject: willow })
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /\.HTM \/ PDF/ }));
+    expect(props.openFormalPedigreePreview).toHaveBeenCalledWith(willow);
+
+    fireEvent.click(screen.getByRole('button', { name: /Birth Cert/ }));
+    expect(props.openBirthCertificatePreview).toHaveBeenCalledWith(willow);
+
+    fireEvent.click(screen.getByRole('button', { name: /Showcase/ }));
+    expect(props.setPreviewDoc).toHaveBeenCalledWith(
+      expect.objectContaining({ isShowcase: true })
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /^Edit$/ }));
+    expect(props.setEditingAnimal).toHaveBeenCalledWith(willow);
+    expect(props.setShowAnimalModal).toHaveBeenCalledWith(true);
+  });
+
+  it('hides the cage card and showcase buttons when their modules are hidden', () => {
+    clearSandboxModuleOverrides();
+    renderView();
+
+    expect(screen.queryByRole('button', { name: /Cage Card/ })).not.toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Showcase/ })).not.toBeTruthy();
+  });
+
+  it('toggles the print-photo preference when a primary photo exists', () => {
+    const props = renderView();
+
+    const checkbox = screen.getByRole('checkbox', {
+      name: /Print primary photo on \.HTM \/ PDF pedigree/,
+    });
+    expect((checkbox as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(checkbox);
+    expect(props.onToggleIncludePhotoOnPedigree).toHaveBeenCalledWith(false);
+  });
+
+  it('omits the photo preference when the animal has no primary photo', () => {
+    renderView({ primaryPhotoByAnimalId: new Map() });
+    expect(
+      screen.queryByRole('checkbox', { name: /Print primary photo/ })
+    ).not.toBeTruthy();
+  });
+});
+
+describe('AnimalProfileView — metrics, lineage and shows', () => {
+  it('renders COI completeness, registration and show-leg totals', () => {
+    renderView({ visibleCoiByAnimalId: new Map([[willow.id, coi]]) });
+
+    expect(screen.getByText(/3\.13% \(Low\)/)).toBeTruthy();
+    expect(screen.getByText(/6\/\d+ 3-gen/)).toBeTruthy();
+    expect(screen.getByText(/REG-77 · GC-9/)).toBeTruthy();
+  });
+
+  it('links lineage parents and offspring, and flags a parent sex mismatch', () => {
+    const props = renderView({
+      conflictsByAnimalId: new Map([
+        [
+          willow.id,
+          {
+            animalId: willow.id,
+            species: 'Rabbit',
+            duplicateTattooPeers: [],
+            sireSexMismatch: null,
+            damSexMismatch: {
+              role: 'dam',
+              expectedSex: 'Female',
+              parent: dam,
+              actualSex: 'Male',
+            },
+            conflictKinds: ['parent-sex-mismatch'],
+            ignoredKinds: [],
+            activeKinds: ['parent-sex-mismatch'],
+            hasAnyConflict: true,
+            hasActiveConflict: true,
+            isIgnoredWithSoftWarning: false,
+            headlineReasons: ['dam sex mismatch'],
+          },
+        ],
+      ]) as unknown as AnimalProfileViewProps['conflictsByAnimalId'],
+    });
+
+    expect(document.body.textContent).toContain('Sex mismatch: recorded as Buck');
+    fireEvent.click(screen.getByRole('button', { name: /Clover \(D-1\)/ }));
+    expect(props.store.setSelectedAnimalId).toHaveBeenCalledWith(dam.id);
+
+    expect(screen.getByText(/Recorded Kits \(1\)/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Pip \(K-1\)/ }));
+    expect(props.store.setSelectedAnimalId).toHaveBeenCalledWith(kid.id);
+  });
+
+  it('says Unknown / Foundation for an animal with no parents', () => {
+    renderView({
+      activeAnimal: makeAnimal('a-solo', { name: 'Solo' }),
+      offspring: [],
+    });
+
+    expect(screen.getAllByText(/Unknown \/ Foundation/)).toHaveLength(2);
+    expect(screen.queryByText(/Recorded Kits/)).not.toBeTruthy();
+  });
+
+  it('shows the show honours, awards and the E-Leg vault lightbox', () => {
+    // Opening a certificate full-screen is the `e-legs` module's affordance, and that id ships
+    // hidden until the `module-wiring` row switches it on.
+    setSandboxModuleOverride('e-legs', 'active');
+    const summary = computeAnimalShowSummary(
+      { ...willow, grandChampionNumber: '' } as Animal,
+      [show]
+    );
+    const props = renderView({ activeAnimalShowSummary: summary });
+
+    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Vault/)).toBeTruthy();
+    expect(screen.getByText(/Spring Show/)).toBeTruthy();
+    expect(screen.getByText(/Judge: Judge Ada/)).toBeTruthy();
+    expect(screen.getByText(/\+2 Legs/)).toBeTruthy();
+    expect(screen.getByText(/E-Leg Certificate Vault \(1\)/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Leg certificate/ }));
+    expect(props.setELegLightbox).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Willow — Spring Show' })
+    );
+  });
+
+  it('keeps the legs and awards readable while shows and e-legs are hidden, and gates only the viewer', () => {
+    setSandboxModuleOverride('shows', 'hidden');
+    setSandboxModuleOverride('e-legs', 'hidden');
+    renderView({
+      activeAnimal: { ...willow, grandChampionNumber: '' } as Animal,
+      activeAnimalShowSummary: computeAnimalShowSummary(willow, [show]),
+    });
+
+    // The read stays: the summary, the awards and the vault count are on the page.
+    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Vault/)).toBeTruthy();
+    expect(screen.getByText(/Spring Show/)).toBeTruthy();
+    expect(screen.getByText(/\+2 Legs/)).toBeTruthy();
+    expect(screen.getByText(/E-Leg Certificate Vault \(1\)/)).toBeTruthy();
+    // The write/open affordance is gone with its module.
+    expect(screen.queryByRole('button', { name: /Leg certificate/ })).toBeNull();
+  });
+
+  it('hides the honours section when the animal has no show record', () => {
+    renderView({
+      activeAnimal: makeAnimal('a-none'),
+      activeAnimalShowSummary: computeAnimalShowSummary(makeAnimal('a-none')),
+    });
+    expect(
+      screen.queryByText(/Show Honors, GC Progress & E-Leg Vault/)
+    ).not.toBeTruthy();
+  });
+});
+
+describe('AnimalProfileView — genetics and notes', () => {
+  it('renders carriers, cleared proofs, rufus intensity and the genotype', () => {
+    renderView({
+      activeCarriers: {
+        confirmed: ['Albino / White Recessive'],
+        suspected: ['Dilute Coat Color'],
+        cleared: [{ trait: 'Long Coat / Wool', proofType: 'dna_tested' }],
+        hasAny: true,
+      },
+      activeLineageAnalysis: lineage,
+    });
+
+    expect(screen.getByText(/Confirmed Carrier Of/)).toBeTruthy();
+    expect(screen.getAllByText(/Albino \/ White Recessive/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Long Coat \/ Wool \(DNA Clear\)/)).toBeTruthy();
+    expect(screen.getByText(/Rufus Intensity: Medium/)).toBeTruthy();
+    expect(screen.getByText(/Lineage Potential Carriers/)).toBeTruthy();
+    expect(screen.getByText(/Cleared Pedigree Branch Firewalls Active/)).toBeTruthy();
+  });
+
+  it('offers the inferred-allele save and lists its notes and conflicts', () => {
+    const inference = inferHiddenAlleles(willow, herdById, allAnimals, 'Rabbit');
+    const props = renderView({
+      alleleInference: inference,
+      speciesGeneticsSpec: null,
+    });
+
+    if (inference.notes.length > 0) {
+      expect(screen.getByText(/Inferred /)).toBeTruthy();
+      fireEvent.click(
+        screen.getByRole('button', { name: /Save Inferred Alleles \(\d+\)/ })
+      );
+      expect(props.onSaveAnimal).toHaveBeenCalledWith(
+        expect.objectContaining({ genotypeRaw: inference.formatted })
+      );
+    } else {
+      expect(screen.queryByRole('button', { name: /Save Inferred Alleles/ })).toBeNull();
+    }
+  });
+
+  it('hides the genetics panel while its module is hidden', () => {
+    setSandboxModuleOverride('genetics', 'hidden');
+    renderView();
+    expect(screen.queryByText(/Genetics, Carrier Disclosures/)).not.toBeTruthy();
+  });
+
+  it('renders the notes block only when the animal carries notes', () => {
+    renderView();
+    expect(screen.getByText(/Calm and easy to handle\./)).toBeTruthy();
+
+    cleanup();
+    renderView({ activeAnimal: { ...willow, notes: '' } as Animal });
+    expect(screen.queryByText(/Calm and easy to handle\./)).not.toBeTruthy();
+  });
+});

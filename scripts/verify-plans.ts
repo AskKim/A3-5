@@ -2,15 +2,15 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Fails when a finished handoff or plan file was left behind in docs/plans.
+ * PART 1 — FOR HUMANS: Fails when a finished work-order or plan file was left behind in docs/plans.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Finished-plan gate.
  *
- * `GEMINI.md` says a handoff/plan file is deleted in the run that finishes it, and one found already
- * finished at startup is deleted then. Nothing enforced that, so a completed handoff could sit in
+ * `GEMINI.md` says a work-order/plan file is deleted in the run that finishes it, and one found already
+ * finished at startup is deleted then. Nothing enforced that, so a completed work order could sit in
  * `docs/plans/` and reappear on every startup as a standing `EXISTING INCOMPLETE:` notice. This gate
- * fails on any `handoff-*.yaml` / `plan-*.yaml` that has no `[WIP]`/`[TODO]` step left and prints the
+ * fails on any `workorder-*.yaml` / `handoff-*.yaml` / `plan-*.yaml` that has no `[WIP]`/`[TODO]` step left and prints the
  * one-line fix.
  *
  * It also owns the claim marker: a top-level `claimed_by: <label>` says a chat is working that plan. The
@@ -49,7 +49,34 @@ import { HUMAN_REGISTER_ITEMS } from '../src/domain/humanAttentionRegister';
 
 const PLANS_DIR = path.join(process.cwd(), 'docs/plans');
 const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
-const PLAN_FILE = /^(?:handoff|plan)(?:-[^/]*)?\.yaml$/;
+const PLAN_FILE = /^(?:workorder|handoff|plan)(?:-[^/]*)?\.yaml$/;
+/**
+ * The `handoff-`/`plan-` files that predate the `workorder-` rename. Only these may keep the old
+ * prefix: a new file with it fails this gate, so the retired name cannot come back one file at a
+ * time. A finished file is deleted and its entry is removed with it.
+ */
+const LEGACY_LIST = path.join(process.cwd(), 'scripts', 'legacy-plan-files.json');
+
+function readLegacyPlanFiles(): { names: Set<string>; problem: string | null } {
+  try {
+    const parsed: unknown = JSON.parse(fs.readFileSync(LEGACY_LIST, 'utf8'));
+    if (!Array.isArray(parsed) || parsed.some((name) => typeof name !== 'string')) {
+      return { names: new Set(), problem: 'scripts/legacy-plan-files.json must be a JSON array of file names' };
+    }
+    return { names: new Set(parsed as string[]), problem: null };
+  } catch (error) {
+    // Reported, not swallowed: the problem string fails the gate, so an unreadable list cannot pass a legacy file.
+    return { names: new Set(), problem: `scripts/legacy-plan-files.json cannot be read: ${String(error)}` };
+  }
+}
+
+const LEGACY_PLAN_FILES = readLegacyPlanFiles();
+/**
+ * A ceiling, not a target. It equals the list length, so the list may only shrink: a finished plan
+ * lowers both in the same change, and adding a name fails until the ceiling is deliberately raised
+ * here. Without it, one change could add its own `handoff-` name to the list and pass.
+ */
+const LEGACY_PLAN_FILE_LIMIT = 6;
 const OPEN_STEP = /^\s*-\s*\[(?:WIP|TODO)\]/m;
 const CLAIMED_BY = /^claimed_by:[ \t]*([^\r\n]*?)[ \t]*$/m;
 const CLAIM_FILE = /^[^/]+\.json$/;
@@ -69,7 +96,7 @@ const flagValue = (flag: string): string | undefined => {
 const MINE_LABEL = flagValue('--mine');
 const VERBOSE = args.includes('--verbose');
 const slug = (file: string) =>
-  file.replace(/^handoff-/, '').replace(/^plan-/, '').replace(/\.yaml$/, '');
+  file.replace(/^(?:workorder|handoff)-/, '').replace(/^plan-/, '').replace(/\.yaml$/, '');
 
 const NOW = Date.now();
 const problems: string[] = [];
@@ -119,7 +146,36 @@ if (!fs.existsSync(PLANS_DIR)) {
     NOW
   );
 
+  if (LEGACY_PLAN_FILES.problem) problems.push(LEGACY_PLAN_FILES.problem);
+  const legacyCount = LEGACY_PLAN_FILES.names.size;
+  if (legacyCount > LEGACY_PLAN_FILE_LIMIT) {
+    problems.push(
+      `scripts/legacy-plan-files.json lists ${legacyCount} names; the limit is ${LEGACY_PLAN_FILE_LIMIT} and the list may only shrink — finish a listed plan instead of adding a name`
+    );
+  } else if (legacyCount < LEGACY_PLAN_FILE_LIMIT) {
+    problems.push(
+      `scripts/legacy-plan-files.json lists ${legacyCount} names but the limit is ${LEGACY_PLAN_FILE_LIMIT} — lower LEGACY_PLAN_FILE_LIMIT in scripts/verify-plans.ts to ${legacyCount} in the same change, because the list may only shrink`
+    );
+  }
+  for (const file of fs.readdirSync(PLANS_DIR).filter((name) => /\.yml$/i.test(name)).sort()) {
+    problems.push(
+      `docs/plans/${file} ends in .yml — the plan tools read .yaml only, so no gate, claim or list sees it; save plans as docs/plans/workorder-<topic>.yaml`
+    );
+  }
+  for (const name of LEGACY_PLAN_FILES.names) {
+    if (!fs.existsSync(path.join(PLANS_DIR, name))) {
+      problems.push(
+        `scripts/legacy-plan-files.json lists ${name}, but docs/plans/${name} is gone — remove the line, because a listed name may keep the retired prefix`
+      );
+    }
+  }
+
   for (const file of files) {
+    if (/^(?:handoff|plan)(?:-|$)/.test(file.replace(/\.yaml$/, '')) && !LEGACY_PLAN_FILES.names.has(file)) {
+      problems.push(
+        `docs/plans/${file} uses the retired \`handoff-\`/\`plan-\` prefix — save new plans as docs/plans/workorder-<topic>.yaml; only the names in scripts/legacy-plan-files.json may keep the old prefix`
+      );
+    }
     const text = fs.readFileSync(path.join(PLANS_DIR, file), 'utf8');
     const isOpen = OPEN_STEP.test(text);
     const claimedBy = text.match(CLAIMED_BY);
@@ -226,7 +282,7 @@ if (!fs.existsSync(PLANS_DIR)) {
   }
 }
 
-// A secondary handoff does not hand the parent off: the same chat keeps both claims, so a parent
+// A secondary work order does not hand the parent off: the same chat keeps both claims, so a parent
 // cannot read free while the work it spawned is still open under another file. A quiet parent is
 // reported, never failed: it is already scored free, and failing every landing on one abandoned
 // claim pair blocked work that had nothing to do with it.
