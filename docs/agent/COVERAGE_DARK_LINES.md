@@ -188,6 +188,7 @@ statements outside the boot-locked files as ordinary backlog; these are the ones
 | `src/components/SpeciesDashboardScreen.tsx` | 735, the "Assign Anyway" guard | The button renders only while a capacity confirmation is pending. |
 | `src/components/SpeciesHubBlocks.tsx` | 888, `return null` for an unknown block id | `orderedBlockIds` yields only ids an editor knows, so no other id reaches the block switch. |
 | `src/storage/localSyncFolderHandles.ts` | the 50 MB delta and 100,000-operation ceilings | Reached only with a fixture of that size, which costs more memory than a unit suite should hold; the under-ceiling path is covered. |
+| `src/components/routes/*.tsx` | every `render` arm outside the three mounted routes (e.g. `herd.tsx` 23-44, `pedigree.tsx` 23-53) | Each arm only calls `lazyNamedRoute(() => import('../Screen'))`, so entering it in jsdom pulls that screen's chunk and its store. `routeTable.test.tsx` mounts three routes and checks the three maps for all twenty-seven; C3 (2026-12-11) left the rest as loaders rather than mounting every screen. |
 
 ### Why these are kept rather than deleted
 
