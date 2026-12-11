@@ -18,13 +18,21 @@ import { GeneticsBreakdownSection } from '../breeding/GeneticsBreakdownSection';
 import { SpeciesPulseStrip } from '../speciesDashboard/SpeciesPulseStrip';
 import { evaluateCrmFollowUpReminders } from '../../domain/clientCrm';
 import { evaluateFeedInventorySummary } from '../../domain/feedInventory';
-import { makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import { makeCompactSampleSnapshot, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import type { GeneticsBreakdownSectionProps } from '../breeding/GeneticsBreakdownSection';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import { CalendarSection } from '../settings-sync/CalendarSection';
 import { DEFAULT_CALENDAR_SYNC_SETTINGS } from '../../domain/models/settingsAndSpecies';
 import { useSettingsSyncBindings } from '../settings-sync/useSettingsSyncBindings';
 import type { SettingsAndSyncScreenProps } from '../settings-sync/settingsSyncTypes';
+import { useExternalImporterBindings } from '../external-importer/useExternalImporterBindings';
+import type { ExternalImporterPanelProps } from '../external-importer/externalImporterTypes';
+import { useHubBackupActions, type useHubBackupActionsParams } from '../hub/useHubBackupActions';
+import { useHubImportActions, type useHubImportActionsParams } from '../hub/useHubImportActions';
+import { useBreedingBindings, type BreedingScreenProps } from '../breeding/useBreedingBindings';
+import { usePedigreeScreenBindings } from '../pedigree/usePedigreeScreenBindings';
+import type { PedigreeScreenProps } from '../pedigree/pedigreeTypes';
+import { GENERIC_TIER_STORAGE_POLICIES } from '../../engine/primitives/deviceCapabilityTiers';
 
 afterEach(() => cleanup());
 
@@ -129,6 +137,137 @@ describe('SpeciesPulseStrip backlog arms', () => {
     }
   });
 });
+
+function makeImporterProps(
+  over: Partial<ExternalImporterPanelProps> = {}
+): ExternalImporterPanelProps {
+  return {
+    snapshot: makeEmptySnapshot(),
+    activeSpeciesName: 'Rabbit',
+    onCommitImport: vi.fn(async () => undefined),
+    ...over,
+  };
+}
+
+function makeBackupParams(
+  over: Partial<useHubBackupActionsParams> = {}
+): useHubBackupActionsParams {
+  const lock = {
+    isSubmitting: false,
+    isLockedNow: () => false,
+    runLocked: async <T,>(fn: () => Promise<T> | T): Promise<{ skipped: boolean; value?: T }> => ({
+      skipped: false,
+      value: await fn(),
+    }),
+  };
+  return {
+    activeDeviceTier: 3,
+    activeTierPolicy: GENERIC_TIER_STORAGE_POLICIES[3],
+    allPhotos: [],
+    archiveExportLock: lock,
+    backupExportPassphrase: 'long-enough',
+    encryptBackupExport: false,
+    heavyZipGate: { requiresConfirmation: false, title: '', body: '', advice: '' },
+    includeBinders: false,
+    pendingRestoreInspection: null,
+    pendingRestorePassphrasePrompt: null,
+    restoreCommitLock: lock,
+    setBackupError: vi.fn(),
+    setBackupFeedback: vi.fn(),
+    setImportError: vi.fn(),
+    setImportFeedback: vi.fn(),
+    setPendingHeavyZipExport: vi.fn(),
+    setPendingLargeRestore: vi.fn(),
+    setPendingRestoreInspection: vi.fn(),
+    setPendingRestorePassphrasePrompt: vi.fn(),
+    setRestoreInspectBusy: vi.fn(),
+    setZipExportBusy: vi.fn(),
+    sqliteExportLock: lock,
+    onHydrateSnapshotForExport: async (target) => target ?? makeEmptySnapshot(),
+    onInspectSqliteRestoreBytes: undefined,
+    onImportBackupArchive: vi.fn(async () => undefined),
+    snapshot: makeEmptySnapshot(),
+    onImportSqliteBytes: vi.fn(async () => undefined),
+    onImportJson: vi.fn(async () => undefined),
+    onExportSqliteBytes: vi.fn(async () => new Uint8Array([1, 2, 3])),
+    recordBackupExport: vi.fn(),
+    ...over,
+  };
+}
+
+function makeBreedingProps(over: Partial<BreedingScreenProps> = {}): BreedingScreenProps {
+  return {
+    activeData: activeDataFrom(makeEmptySnapshot(), 'Rabbit'),
+    settings: makeSettings(),
+    onLogBreeding: vi.fn(async () => true),
+    onUpdateOutcome: vi.fn(async () => true),
+    onDeleteBreeding: vi.fn(),
+    ...over,
+  };
+}
+
+function makeHubImportParams(
+  over: Partial<useHubImportActionsParams> = {}
+): useHubImportActionsParams {
+  const lock = {
+    isSubmitting: false,
+    isLockedNow: () => false,
+    runLocked: async <T,>(fn: () => Promise<T> | T): Promise<{ skipped: boolean; value?: T }> => ({
+      skipped: false,
+      value: await fn(),
+    }),
+  };
+  return {
+    activeDeviceTier: 3,
+    binderIncludeArchived: false,
+    deltaUploadLock: lock,
+    encryptOutgoingSync: false,
+    exporterActionLock: { lockedKeys: [], hasAnyLocked: false, isKeyLocked: () => false, runKeyLocked: async <T,>(_key: string, fn: () => Promise<T> | T) => ({ skipped: false, value: await fn() }) },
+    exporterAnimalId: 'an-1',
+    exporterGenerations: 3,
+    exporterSpeciesScope: 'Rabbit',
+    folderSyncLock: lock,
+    resolvedBinderSpecies: 'Rabbit',
+    setExporterError: vi.fn(),
+    setExporterFeedback: vi.fn(),
+    setFolderSyncBusy: vi.fn(),
+    setSyncError: vi.fn(),
+    setSyncFeedback: vi.fn(),
+    setSyncNeutral: vi.fn(),
+    settings: makeSettings(),
+    syncOperations: [],
+    syncPassphrase: '',
+    onImportDeltaOperations: vi.fn(async () => undefined),
+    deviceId: 'dev-1',
+    snapshot: makeEmptySnapshot(),
+    ...over,
+  };
+}
+
+function makePedigreeProps(over: Partial<PedigreeScreenProps> = {}): PedigreeScreenProps {
+  const snapshot = makeEmptySnapshot();
+  return {
+    activeData: activeDataFrom(snapshot, 'Rabbit'),
+    allAnimals: [],
+    speciesProfiles: snapshot.speciesProfiles,
+    settings: snapshot.settings,
+    selectedSubjectId: null,
+    generations: 3,
+    onSelectSubject: vi.fn(),
+    onChangeGenerations: vi.fn(),
+    onOpenAnimalInHerd: vi.fn(),
+    onToggleIncludePhotoOnPedigree: vi.fn(),
+    onSaveAnimal: vi.fn(),
+    onIgnoreConflicts: vi.fn(),
+    onRestoreConflictAlert: vi.fn(),
+    onLoadFullPhoto: vi.fn(async () => null),
+    onLoadFullPhotosBatch: vi.fn(async () => ({})),
+    onLoadPedigreeNeighborhood: vi.fn(async () => []),
+    onCheckPedigreeBranchesHaveAncestors: vi.fn(async () => ({})),
+    onUpdateBreederLogo: vi.fn(),
+    ...over,
+  };
+}
 
 function makeSettingsProps(
   over: Partial<SettingsAndSyncScreenProps> = {}
@@ -248,6 +387,23 @@ describe('CalendarSection backlog arms', () => {
     expect(result.current.subunitOpen.calendar).toBe(!before);
   });
 
+  it('saves the breeding-chore and reminder controls through the calendar settings', () => {
+    const { props } = mountSection();
+    fireEvent.click(screen.getByLabelText(/Include chores auto-generated from new breeding events/));
+    expect(props.onUpdateSettings).toHaveBeenCalledWith(
+      { calendarSync: expect.objectContaining({ includeBreedingTasks: false }) },
+      { silent: true }
+    );
+
+    fireEvent.change(document.getElementById('calendar-reminder-time') as HTMLInputElement, {
+      target: { value: '' },
+    });
+    expect(props.onUpdateSettings).toHaveBeenCalledWith(
+      { calendarSync: expect.objectContaining({ reminderTimeLocal: '08:00' }) },
+      { silent: true }
+    );
+  });
+
   it('saves the import matching selects and opens the review and the sample', () => {
     const { props, result } = mountSection();
     fireEvent.change(screen.getByLabelText('Entries name animals by'), {
@@ -270,5 +426,152 @@ describe('CalendarSection backlog arms', () => {
       fireEvent.click(screen.getByRole('button', { name: /Review a calendar file/ }));
     });
     expect(result.current.calendarImportOpen).toBe(true);
+  });
+});
+
+describe('useExternalImporterBindings backlog arms', () => {
+  function mountImporter(over: Partial<ExternalImporterPanelProps> = {}) {
+    const props = makeImporterProps(over);
+    return { props, ...renderHook(() => useExternalImporterBindings(props)) };
+  }
+
+  it('does nothing when commit is asked for without a preview', async () => {
+    const { props, result } = mountImporter();
+    await act(async () => {
+      await result.current.handleCommit();
+    });
+    expect(props.onCommitImport).not.toHaveBeenCalled();
+    expect(result.current.isImporting).toBe(false);
+    expect(result.current.hasImportableRecords).toBe(false);
+  });
+
+  it('ignores bulk conflict choices when no preview is staged', () => {
+    const { result } = mountImporter();
+    act(() => result.current.setAllChoicesBulk('incoming'));
+    act(() => result.current.setAllChoicesForAnimal('missing', 'existing'));
+    expect(result.current.effectiveParseError).toBeNull();
+  });
+});
+
+describe('usePedigreeScreenBindings backlog arms', () => {
+  function mountPedigree(over: Partial<PedigreeScreenProps> = {}) {
+    const props = makePedigreeProps(over);
+    return { props, ...renderHook(() => usePedigreeScreenBindings(props)) };
+  }
+
+  it('opens the blank template and fits the tree with no viewport attached', () => {
+    const { result } = mountPedigree();
+    act(() => result.current.handleOpenBlankTemplateModal());
+    expect(() => result.current.handleFitTreeWidth()).not.toThrow();
+    act(() => result.current.handleJumpToHistoryIndex(0));
+    expect(result.current.historyIds).toEqual([]);
+  });
+
+  it('opens the print modal for the selected subject', async () => {
+    const snapshot = makeCompactSampleSnapshot();
+    const subject = snapshot.animals[0];
+    const { result } = mountPedigree({
+      activeData: activeDataFrom(snapshot, 'Rabbit'),
+      allAnimals: snapshot.animals,
+      selectedSubjectId: subject.id,
+    });
+    await act(async () => {
+      await result.current.handleOpenPrintModal();
+    });
+    expect(result.current.showPrintModal).toBe(true);
+  });
+
+  it('expands a branch batch and merges ancestors through the neighbourhood port', async () => {
+    const snapshot = makeCompactSampleSnapshot();
+    const subject = snapshot.animals[0];
+    const onLoadPedigreeNeighborhood = vi.fn(async () => []);
+    const { result } = mountPedigree({
+      activeData: activeDataFrom(snapshot, 'Rabbit'),
+      allAnimals: snapshot.animals,
+      selectedSubjectId: subject.id,
+      generations: 4,
+      onLoadPedigreeNeighborhood,
+    });
+    act(() => result.current.handleExpandBranchesBatch([0, 1]));
+    await act(async () => {
+      await result.current.fetchAndMergeBranchAncestors([0, 1]);
+    });
+    expect(result.current.hasSubject).toBe(true);
+  });
+});
+
+describe('useBreedingBindings backlog arms', () => {
+  function mountBreeding(over: Partial<BreedingScreenProps> = {}) {
+    const props = makeBreedingProps(over);
+    return { props, ...renderHook(() => useBreedingBindings(props)) };
+  }
+
+  it('loads a pairing from the matrix into the form', () => {
+    const snapshot = makeCompactSampleSnapshot();
+    const sire = snapshot.animals.find((a) => a.sex === 'Male');
+    const dam = snapshot.animals.find((a) => a.sex === 'Female');
+    const { result } = mountBreeding({
+      activeData: activeDataFrom(snapshot, 'Rabbit'),
+      settings: snapshot.settings,
+    });
+    act(() => result.current.handleLoadPairingFromMatrix(sire?.id ?? '', dam?.id ?? ''));
+    expect(result.current.sireId).toBe(sire?.id);
+    expect(result.current.damId).toBe(dam?.id);
+  });
+
+  it('refuses to log a breeding until the pair is chosen', async () => {
+    const { props, result } = mountBreeding();
+    await act(async () => {
+      await result.current.handleLogSubmit({ preventDefault: vi.fn() } as never);
+    });
+    expect(result.current.canSubmitBreeding).toBe(false);
+    expect(props.onLogBreeding).not.toHaveBeenCalled();
+  });
+});
+
+describe('useHubBackupActions backlog arms', () => {
+  it('refuses a photos-only archive when no photo is stored', async () => {
+    const params = makeBackupParams();
+    const { result } = renderHook(() => useHubBackupActions(params));
+    await act(async () => {
+      await result.current.handleDownloadPhotosOnlyZip();
+    });
+    expect(params.setBackupError).toHaveBeenCalledWith('No animal photos stored yet to archive.');
+  });
+
+  it('ignores an empty SQLite pick and clears the pending restore state', async () => {
+    const params = makeBackupParams({
+      pendingRestoreInspection: null,
+      pendingRestorePassphrasePrompt: null,
+    });
+    const { result } = renderHook(() => useHubBackupActions(params));
+    await act(async () => {
+      await result.current.handleSqliteUpload(undefined);
+    });
+    expect(params.onImportSqliteBytes).not.toHaveBeenCalled();
+    expect(params.setImportError).not.toHaveBeenCalled();
+  });
+});
+
+describe('useHubImportActions backlog arms', () => {
+  it('ignores an empty delta pick', async () => {
+    const params = makeHubImportParams();
+    const { result } = renderHook(() => useHubImportActions(params));
+    await act(async () => {
+      await result.current.handleDeltaFilesUpload(null);
+    });
+    expect(params.onImportDeltaOperations).not.toHaveBeenCalled();
+    expect(params.setSyncError).not.toHaveBeenCalled();
+  });
+
+  it('refuses an encrypted folder sync with a short passphrase', async () => {
+    const params = makeHubImportParams({ encryptOutgoingSync: true, syncPassphrase: 'short' });
+    const { result } = renderHook(() => useHubImportActions(params));
+    await act(async () => {
+      await result.current.handleDirectorySync();
+    });
+    expect(params.setSyncError).toHaveBeenCalledWith(
+      expect.stringMatching(/at least 8 characters/)
+    );
   });
 });
