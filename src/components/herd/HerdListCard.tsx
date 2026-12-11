@@ -156,6 +156,24 @@ export function HerdListCard({
                   ? 'text-[var(--workspace-terracotta)]'
                   : 'text-[var(--workspace-muted)]';
 
+              // One string for the line under the name, so its tooltip can never drift from its
+              // text: the phone cuts that line, and hovering a desktop row is the only way back.
+              const rowSubtitle = [
+                `${formatSexForSpecies(a.sex, speciesProfile)} · ${a.breed} ${a.variety} · ${a.status}`,
+                normalizeOwnershipType(a.ownershipType) !== 'Owned'
+                  ? normalizeOwnershipType(a.ownershipType)
+                  : '',
+                getCullKind(a)
+                  ? getCullKind(a) === 'Hard'
+                    ? 'Hard cull (terminal)'
+                    : 'Soft cull (to sell)'
+                  : '',
+                a.offloadedArchiveKey ? 'Offloaded Stub' : '',
+                a.cageLocation || '',
+              ]
+                .filter(Boolean)
+                .join(' · ');
+
               return (
                 <div
                   key={a.id}
@@ -182,7 +200,10 @@ export function HerdListCard({
                   <button
                     type="button"
                     onClick={() => store.setSelectedAnimalId(a.id)}
-                    className="flex-1 text-left flex items-center justify-between gap-3 min-w-0 min-h-[44px]"
+                    // `flex-wrap`: at 320px the weight column would leave the name about five
+                    // characters wide, so it drops to its own line there. The row, the tap target
+                    // and the badge line are unchanged.
+                    className="flex-1 text-left flex flex-wrap items-center justify-between gap-3 min-w-0 min-h-[44px]"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="relative w-10 h-10 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] overflow-hidden flex items-center justify-center shrink-0">
@@ -206,9 +227,20 @@ export function HerdListCard({
                         )}
                       </div>
 
-                      <div className="min-w-0">
+                      {/* `flex-1`: the name column takes the width the avatar and the weight
+                          column leave, instead of shrinking to its min-content width and letting
+                          the status badges eat it. That is what keeps a real name on two lines. */}
+                      <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                          <span className="font-medium text-sm truncate">{a.name}</span>
+                          <span
+                            title={a.name}
+                            // `basis-full` gives the name its own line on a phone, so the status
+                            // badges cannot squeeze it into a two-character column; from `sm` up the
+                            // row is wide enough to keep the one-line layout it had.
+                            className="font-medium text-sm break-words line-clamp-3 basis-full sm:basis-auto sm:line-clamp-1"
+                          >
+                            {a.name}
+                          </span>
                           {a.tattoo && (
                             <span className="font-mono text-xs text-[var(--workspace-muted)] shrink-0">
                               {a.tattoo}
@@ -288,7 +320,10 @@ export function HerdListCard({
                             );
                           })()}
                         </div>
-                        <div className="text-xs text-[var(--workspace-muted)] mt-0.5 truncate">
+                        <div
+                          title={rowSubtitle}
+                          className="text-xs text-[var(--workspace-muted)] mt-0.5 truncate"
+                        >
                           <span className={`font-medium ${sexColor}`}>
                             {formatSexForSpecies(a.sex, speciesProfile)}
                           </span>{' '}
