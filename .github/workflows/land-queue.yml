@@ -8,11 +8,13 @@
 #   gate skips scheduled polls cleanly when App secrets are unset or no `queue-*` branches exist.
 #   Required secrets: `MERGE_TRAIN_APP_ID`, `MERGE_TRAIN_APP_PRIVATE_KEY`.
 #
-#   Dev publish: `merge-train.ts` dispatches `deploy-pages.yml` (manual press) on the new `main`
-#   tip when it lands, and this repo does not carry `deploy-pages.yml` yet, so this repo gets
-#   nothing from that. Instead, after the train drains, `release-verdict` calls `deploy-pages.yml`
-#   through `workflow_call` (`.github/reusable-pages-deploy.yml`), which needs no token and no
-#   extra permission. A repo whose `deploy-pages.yml` has no `workflow_call` publishes nothing.
+#   Dev publish: after the train drains, the `publish` job calls
+#   `.github/workflows/reusable-pages-deploy.yml` (a `workflow_call` copy of the Pages deploy steps)
+#   when at least one branch landed. GitHub reads `uses: ./…` as a path under `.github/workflows/`.
+#   The `if:` is wrapped in `${{ }}`, because a bare value starting with `!` (as `!=` does) cannot be
+#   parsed. `merge-train.ts` also dispatches `deploy-pages.yml` on the new `main` tip, which only
+#   acts once `deploy-pages.yml` carries `workflow_call` in this repo; one `pages` group makes the
+#   two wait for each other.
 
 name: Merge Train (queue-* -> main)
 
@@ -45,8 +47,8 @@ jobs:
     name: Publish the dev Pages site
     needs: drain-queue
     if: needs.drain-queue.outputs.landed != '0'
-    uses: ./.github/reusable-pages-deploy.yml
-    # Every permission the called workflow's jobs ask for has to be granted here.
+    uses: ./.github/workflows/reusable-pages-deploy.yml
+    # Every permission a called job asks for has to be granted here; the callee can only narrow it.
     permissions:
       contents: read
       pages: write
