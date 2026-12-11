@@ -915,7 +915,7 @@ export function AnimalEditorModal({
             onClose={onClose}
           />
         ) : (
-        <form onSubmit={(e) => void handleSubmit(e)} className="flex-1 overflow-y-auto p-6 space-y-5">
+        <form onSubmit={(e) => void handleSubmit(e)} className="flex-1 overflow-y-auto p-6 space-y-5 scrollbar-themed">
           {remoteUpdatedWhileOpen && initialAnimal && !concurrentConflict && (
 <AnimalEditorRemoteUpdateBanner
               initialAnimal={initialAnimal}

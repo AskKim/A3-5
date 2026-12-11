@@ -92,7 +92,7 @@ export function EarNumberCollisionDialog({
           // The list is read-only, so the scroll region itself takes focus for keyboard scrolling.
           tabIndex={0}
           aria-label="Ear number collisions"
-          className="flex-1 overflow-y-auto px-5 py-4 space-y-3"
+          className="flex-1 overflow-y-auto px-5 py-4 space-y-3 scrollbar-themed"
         >
           <p className="text-sm text-[var(--workspace-muted)]">
             {EAR_NUMBER_UNIQUENESS_EXAMPLES[level]}
