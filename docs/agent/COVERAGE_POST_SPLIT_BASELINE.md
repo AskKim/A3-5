@@ -375,14 +375,14 @@ third store-hooks child.
 plan lifecycle requires. It took the next-largest dark cluster in every area. Each row added one new
 suite and edited no source file. Both figures in every pair come from one whole-suite run with the JSON
 reporter: the before run at `b9832f69` (551 files, 5,971 tests, all green) and the after run on the
-row-complete tree (559 files, 6,259 tests, all green). The eight suites run 354 tests in total; rows D2 and D3 took three later extensions, so their figures below
+row-complete tree (559 files, 6,259 tests, all green). The eight suites run 382 tests in total; rows D2 and D3 took five later extensions, so their figures below
 are from the finished suites.
 
 | Row | New suite | Tests | Dark statements |
 | --- | --- | --- | --- |
 | D1 | `componentsModalBacklogResiduals.test.tsx` | 31 | 176 -> 113 |
-| D2 | `componentsScreenPanelsResiduals.test.tsx` | 60 | 162 -> 98 |
-| D3 | `componentsBindingBacklogResiduals.test.tsx` | 55 | 159 -> 103 |
+| D2 | `componentsScreenPanelsResiduals.test.tsx` | 66 | 162 -> 88 |
+| D3 | `componentsBindingBacklogResiduals.test.tsx` | 77 | 159 -> 63 |
 | D4 | `domainImporterBacklogResiduals.test.ts` | 31 | 191 -> 144 |
 | D5 | `domainCoreBacklogResiduals.test.ts` | 42 | 168 -> 93 |
 | D6 | `storageBacklogResiduals2.test.ts` | 29 | 171 -> 152 |
@@ -490,39 +490,41 @@ Per-file pairs (statements / branches / functions, then dark statements):
 | `features/reminders/reminderSchedule.ts` | 91.96 / 83.49 / 100.00 | 92.86 / 85.32 / 100.00 | 9 -> 8 |
 | `app/pedigreeAppWiring.ts` | 78.10 / 68.92 / 76.36 | 78.10 / 68.92 / 76.36 | 30 -> 30 |
 
-The D2 and D3 rows were measured again in three later extensions, each with its own whole-suite pair:
+The D2 and D3 rows were measured again in five later extensions, each with its own whole-suite pair:
 first 3,385 -> 3,357 dark at `857951cf` (6,333 -> 6,351 tests), then 3,358 -> 3,334 dark at `a48b2d40`
-(6,351 -> 6,380 tests), then 3,334 -> 3,317 dark at `f68fc76e` (6,384 -> 6,403 tests). Across the child
-and the three extensions the repo went from 3,720 dark statements to 3,317.
+(6,351 -> 6,380 tests), then 3,334 -> 3,317 dark at `f68fc76e` (6,384 -> 6,403 tests), then 3,320 ->
+3,289 dark at `49760c71` (6,403 -> 6,415 tests), then 3,289 -> 3,261 dark at `8d3c8d83` (6,415 -> 6,432
+tests). Across the child and the five extensions the repo went from 3,720 dark statements to 3,261.
 
 ### D2 and D3 final pairs
 
 | File | Before (st / branch / fn) | After (st / branch / fn) | Dark |
 | --- | --- | --- | --- |
-| `components/AnimalPhotoGallery.tsx` | 92.02 / 82.35 / 92.86 | 92.02 / 82.35 / 92.86 | 19 -> 19 |
-| `components/PairingComparisonMatrix.tsx` | 94.97 / 80.77 / 96.77 | 94.97 / 80.77 / 96.77 | 8 -> 8 |
-| `components/DevelopmentScreen.tsx` | 93.62 / 68.75 / 93.75 | 93.19 / 67.86 / 93.75 | 15 -> 16 |
-| `components/SpeciesDashboardScreen.tsx` | 94.33 / 84.97 / 88.14 | 97.16 / 87.86 / 96.61 | 16 -> 8 |
-| `components/SpeciesHubBlocks.tsx` | 90.82 / 88.89 / 84.91 | 91.84 / 88.89 / 86.79 | 9 -> 8 |
-| `components/external-importer/PlatformSpeciesSelector.tsx` | 82.35 / 85.45 / 70.00 | 82.35 / 85.45 / 70.00 | 12 -> 12 |
-| `components/speciesDashboard/SpeciesShowResultsEditor.tsx` | 80.56 / 76.27 / 75.00 | 80.56 / 76.27 / 75.00 | 7 -> 7 |
-| `components/ModuleBadgeInspector.tsx` | 92.24 / 82.22 / 89.58 | 92.24 / 82.22 / 89.58 | 17 -> 17 |
-| `components/SampleDataNotice.tsx` | 92.86 / 89.47 / 90.91 | 92.86 / 89.47 / 90.91 | 3 -> 3 |
-| `components/pedigree/usePedigreeScreenBindings.tsx` | 95.53 / 86.27 / 97.78 | 95.53 / 86.27 / 97.78 | 31 -> 31 |
-| `components/external-importer/useExternalImporterBindings.tsx` | 93.85 / 81.18 / 93.22 | 93.85 / 81.18 / 93.22 | 20 -> 20 |
-| `components/breeding/useBreedingBindings.tsx` | 99.65 / 89.84 / 100.00 | 99.65 / 89.84 / 100.00 | 1 -> 1 |
-| `components/hub/useHubImportActions.ts` | 88.70 / 70.64 / 66.67 | 94.78 / 75.23 / 66.67 | 13 -> 6 |
-| `components/hub/useHubBackupActions.ts` | 98.02 / 84.42 / 100.00 | 98.02 / 84.42 / 100.00 | 5 -> 5 |
-| `components/breeding/GeneticsBreakdownSection.tsx` | 23.53 / 28.41 / 15.38 | 29.41 / 29.55 / 23.08 | 13 -> 12 |
-| `components/speciesDashboard/SpeciesPulseStrip.tsx` | 28.57 / 64.86 / 28.57 | 33.33 / 64.86 / 33.33 | 15 -> 14 |
-| `components/settings-sync/CalendarSection.tsx` | 76.19 / 78.38 / 74.19 | 76.19 / 78.38 / 74.19 | 10 -> 10 |
-| `components/settings-sync/useSettingsSyncBindings.tsx` | 98.28 / 92.20 / 95.35 | 98.28 / 92.20 / 95.35 | 4 -> 4 |
+| `components/AnimalPhotoGallery.tsx` | 92.02 / 62.50 / 92.86 | 92.02 / 62.50 / 92.86 | 19 -> 19 |
+| `components/PairingComparisonMatrix.tsx` | 94.97 / 60.00 / 96.77 | 94.97 / 60.00 / 96.77 | 8 -> 8 |
+| `components/DevelopmentScreen.tsx` | 93.19 / 34.55 / 93.75 | 93.62 / 36.36 / 93.75 | 16 -> 15 |
+| `components/SpeciesDashboardScreen.tsx` | 97.87 / 76.83 / 98.31 | 97.87 / 76.83 / 98.31 | 6 -> 6 |
+| `components/SpeciesHubBlocks.tsx` | 98.98 / 80.85 / 96.23 | 98.98 / 80.85 / 96.23 | 1 -> 1 |
+| `components/external-importer/PlatformSpeciesSelector.tsx` | 82.35 / 69.23 / 70.00 | 82.35 / 69.23 / 70.00 | 12 -> 12 |
+| `components/speciesDashboard/SpeciesShowResultsEditor.tsx` | 80.56 / 51.72 / 75.00 | 80.56 / 51.72 / 75.00 | 7 -> 7 |
+| `components/ModuleBadgeInspector.tsx` | 92.24 / 64.71 / 89.58 | 92.24 / 64.71 / 89.58 | 17 -> 17 |
+| `components/SampleDataNotice.tsx` | 92.86 / 77.78 / 90.91 | 93.48 / 78.95 / 91.30 | 3 -> 3 |
+| `components/pedigree/usePedigreeScreenBindings.tsx` | 95.53 / 71.72 / 97.78 | 96.83 / 76.77 / 97.78 | 31 -> 22 |
+| `components/external-importer/useExternalImporterBindings.tsx` | 96.92 / 65.91 / 98.31 | 99.69 / 79.55 / 100.00 | 10 -> 1 |
+| `components/breeding/useBreedingBindings.tsx` | 99.65 / 78.51 / 100.00 | 99.65 / 78.51 / 100.00 | 1 -> 1 |
+| `components/hub/useHubImportActions.ts` | 94.78 / 49.06 / 66.67 | 94.78 / 49.06 / 66.67 | 6 -> 6 |
+| `components/hub/useHubBackupActions.ts` | 98.02 / 69.23 / 100.00 | 98.02 / 69.23 / 100.00 | 5 -> 5 |
+| `components/breeding/GeneticsBreakdownSection.tsx` | 76.47 / 27.03 / 69.23 | 100.00 / 62.16 / 100.00 | 4 -> 0 |
+| `components/speciesDashboard/SpeciesPulseStrip.tsx` | 33.33 / 23.53 / 33.33 | 33.33 / 23.53 / 33.33 | 14 -> 14 |
+| `components/settings-sync/CalendarSection.tsx` | 76.19 / 55.56 / 74.19 | 76.19 / 55.56 / 74.19 | 10 -> 10 |
+| `components/settings-sync/useSettingsSyncBindings.tsx` | 98.28 / 85.33 / 95.35 | 98.28 / 85.33 / 95.35 | 4 -> 4 |
 
-The arms still dark in these two rows are the jsdom-only guards already listed in
-`docs/agent/COVERAGE_DARK_LINES.md` and reachable backlog: the importer's off-thread conflict and photo
-preview rows, the pedigree arms that need a fully rendered, sized screen with loaded neighbourhoods, the
-deeper genetics preview rows, and a few species-hub fixtures that need a stale post-birth task or a linked
-feedlot inventory.
+The arms still dark in these two rows are all recorded in `docs/agent/COVERAGE_DARK_LINES.md`: the jsdom
+`TouchList` handlers, the unreferenced lazy founder-panel thunk, the centered-zoom branch whose callers
+all need a live viewport, the pinch-frame cancel that needs a touch event, the unreachable photo-slot
+lookup, and the UI-disabled guards in the development and species screens. The importer parse effect that
+used to hang under jsdom does settle now: the harness had rebuilt the snapshot on every render, so the
+effect re-ran forever.
 
 ## The first repo-wide sweep child, closed 2026-12-11
 

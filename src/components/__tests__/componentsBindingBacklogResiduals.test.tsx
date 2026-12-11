@@ -20,6 +20,7 @@ import { evaluateCrmFollowUpReminders } from '../../domain/clientCrm';
 import { evaluateFeedInventorySummary } from '../../domain/feedInventory';
 import { makeAnimal, makeCompactSampleSnapshot, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
+import type { AnimalImportConflict } from '../../domain/importers/conflictResolver';
 import { parseExternalImportOffThread } from '../../app/ports/offThreadWorkerClient';
 import type { GeneticsBreakdownSectionProps } from '../breeding/GeneticsBreakdownSection';
 import { activeDataFrom } from './activeSpeciesDataFixture';
@@ -28,6 +29,7 @@ import { DEFAULT_CALENDAR_SYNC_SETTINGS } from '../../domain/models/settingsAndS
 import { useSettingsSyncBindings } from '../settings-sync/useSettingsSyncBindings';
 import type { SettingsAndSyncScreenProps } from '../settings-sync/settingsSyncTypes';
 import { useExternalImporterBindings } from '../external-importer/useExternalImporterBindings';
+import { copyTextWithFallback } from '../../utils/webFileActions';
 import type { ExternalImporterPanelProps } from '../external-importer/externalImporterTypes';
 import { useHubBackupActions, type useHubBackupActionsParams } from '../hub/useHubBackupActions';
 import { useHubImportActions, type useHubImportActionsParams } from '../hub/useHubImportActions';
@@ -39,6 +41,9 @@ import type { PedigreeScreenProps } from '../pedigree/pedigreeTypes';
 import { GENERIC_TIER_STORAGE_POLICIES } from '../../engine/primitives/deviceCapabilityTiers';
 import { resumePersistedDirectorySyncIfGranted, syncWithPickedDirectory } from '../../app/ports/localSyncChannels';
 import { BackgroundPausedError } from '../../app/ports/backgroundFreezeCoordinator';
+import { simulatePairingGenetics } from '../../domain/genetics/pairingSimulation';
+import { calculatePairingCoi } from '../../domain/pedigreeCalculator';
+import { analyzePairingCarrierRisks } from '../../domain/carrierGenetics';
 
 // The folder-sync transport is the one seam a unit test cannot open: the real one asks the browser
 // for a directory picker. Everything else in the module stays real for the other describes here.
@@ -57,6 +62,14 @@ vi.mock('../../app/ports/offThreadWorkerClient', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../app/ports/offThreadWorkerClient')>();
   return { ...actual, parseExternalImportOffThread: vi.fn() };
 });
+
+// Only the clipboard helper is replaced: a jsdom page has no clipboard, and the hook's manual
+// fallback is the branch under test here.
+vi.mock('../../utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+  return { ...actual, copyTextWithFallback: vi.fn(async () => 'unsupported' as const) };
+});
+
 
 afterEach(() => cleanup());
 
@@ -1232,5 +1245,720 @@ describe('pedigree viewport zoom arms', () => {
     expect(harness.result.current.zoom).toBeGreaterThan(before);
     fireEvent.keyDown(viewport, { key: '0' });
     expect(harness.result.current.zoom).toBe(1);
+  });
+});
+
+describe('genetics real-pair prediction arms', () => {
+  it('renders the Punnett rows and carrier risks from a real genotype pair', () => {
+    const snapshot = makeCompactSampleSnapshot();
+    const sire = makeAnimal('gen-sire', {
+      species: 'Rabbit',
+      sex: 'Male',
+      name: 'Gen Sire',
+      genotypeRaw: 'AA BB CC DD ee',
+    });
+    const dam = makeAnimal('gen-dam', {
+      species: 'Rabbit',
+      sex: 'Female',
+      name: 'Gen Dam',
+      genotypeRaw: 'Aa BB C_ DD Ee',
+    });
+    const withPair = { ...snapshot, animals: [...snapshot.animals, sire, dam] };
+    const props = makeBreedingProps({
+      activeData: activeDataFrom(withPair, 'Rabbit'),
+      settings: snapshot.settings,
+    });
+    const { result } = renderHook(() => useBreedingBindings(props));
+    act(() => result.current.handleLoadPairingFromMatrix('gen-sire', 'gen-dam'));
+    expect(result.current.selectedSire?.id).toBe('gen-sire');
+    expect(result.current.geneticsPreview).toBeTruthy();
+
+    render(
+      <GeneticsBreakdownSection
+        {...geneticsProps({
+          coiAnalysis: result.current.coiAnalysis,
+          damProvenance: result.current.damProvenance,
+          geneticsPreview: result.current.geneticsPreview,
+          pairingCarrierRisks: result.current.pairingCarrierRisks,
+          selectedDam: result.current.selectedDam,
+          selectedSire: result.current.selectedSire,
+          sireProvenance: result.current.sireProvenance,
+        })}
+      />
+    );
+    expect(screen.getByText(/Coat Color Punnett Predictions/)).toBeTruthy();
+    expect(screen.getByText(/Wright COI/)).toBeTruthy();
+  });
+});
+
+describe('external importer conflict and integrity arms', () => {
+  function realPreview(over: Partial<PlatformImportPreview> = {}): PlatformImportPreview {
+    return {
+      platformId: 'universal-pedigree',
+      platformName: 'Universal Pedigree',
+      archiveNames: ['herd.csv'],
+      diagnostics: [],
+      stagedPhotos: [],
+      stagedPhotosRawBytes: 0,
+      missingPhotoZipRefsCount: 0,
+      deferredMediaCount: 0,
+      deferredMediaBytes: 0,
+      deferredMediaSampleNames: [],
+      deferredManifestRowCount: 0,
+      animalsWithMultipleImagesCount: 0,
+      warnings: [],
+      speciesDetected: ['Rabbit'],
+      newSpeciesProfiles: [],
+      animals: [],
+      matchedExistingAnimalsCount: 0,
+      conflicts: [],
+      parentLinksResolved: 0,
+      placeholderAncestorsCreated: 0,
+      cages: [],
+      breedings: [],
+      tasks: [],
+      careLogs: [],
+      shows: [],
+      schemaDiagnosticReport: 'diagnostic text',
+      ...over,
+    };
+  }
+
+  async function stageCsv(result: ReturnType<typeof useExternalImporterBindings>, body = 'id\nIMP1') {
+    const input = document.createElement('input');
+    input.type = 'file';
+    fireEvent.change(input, {
+      target: { files: [new File([body], 'herd.csv', { type: 'text/csv' })] },
+    });
+    await act(async () => {
+      await result.handleStageFiles(input.files);
+    });
+  }
+
+  it('seeds conflict choices and applies per-animal and bulk choices', async () => {
+    const existing = makeAnimal('an-existing-1', { species: 'Rabbit', tattoo: 'TN1', name: 'Stored' });
+    const incoming = makeAnimal('an-incoming-1', { species: 'Rabbit', tattoo: 'TN1', name: 'Incoming' });
+    const conflict: AnimalImportConflict = {
+      animalId: 'an-incoming-1',
+      species: 'Rabbit',
+      displayName: 'Stored',
+      displayTag: 'TN1',
+      matchedBy: 'ID',
+      existingAnimal: existing,
+      incomingAnimal: incoming,
+      contradictions: [
+        {
+          field: 'name',
+          label: 'Name',
+          existingDisplay: 'Stored',
+          incomingDisplay: 'Incoming',
+          supportsCombine: false,
+          defaultChoice: 'incoming',
+        },
+      ],
+    };
+    const snapshot = { ...makeEmptySnapshot(), animals: [existing] };
+    vi.mocked(parseExternalImportOffThread).mockResolvedValueOnce(
+      realPreview({ animals: [incoming], conflicts: [conflict] })
+    );
+    const { result } = renderHook(() =>
+      useExternalImporterBindings(makeImporterProps({ snapshot }))
+    );
+    await stageCsv(result.current);
+    await waitFor(() => expect(result.current.totalContradictingFieldsCount).toBe(1));
+    expect(result.current.previewDataIntegritySummary).toBeTruthy();
+
+    act(() => result.current.setAllChoicesForAnimal('an-incoming-1', 'existing'));
+    act(() => result.current.setAllChoicesBulk('incoming'));
+    expect(result.current.conflictSelections['an-incoming-1::name']).toBe('incoming');
+    expect(result.current.expandedConflictIds['an-incoming-1']).toBe(true);
+  });
+
+  it('settles the shipped parser inline and shows the staged CSV preview', async () => {
+    const actual = await vi.importActual<
+      typeof import('../../app/ports/offThreadWorkerClient')
+    >('../../app/ports/offThreadWorkerClient');
+    vi.mocked(parseExternalImportOffThread).mockImplementationOnce(
+      actual.parseExternalImportOffThread
+    );
+    const props = makeImporterProps();
+    const { result } = renderHook(() => useExternalImporterBindings(props));
+    await stageCsv(
+      result.current,
+      'id,name,sex\nIMP1,Real Import,Male\n'
+    );
+    await waitFor(() => expect(result.current.isParsingArchive).toBe(false), {
+      timeout: 5000,
+    });
+    expect(result.current.effectiveParseError).toBeNull();
+    expect(result.current.hasImportableRecords).toBe(true);
+  });
+
+  it('keeps a user conflict choice when a re-parse re-seeds the defaults', async () => {
+    const existing = makeAnimal('an-existing-2', {
+      species: 'Rabbit',
+      tattoo: 'TN2',
+      name: 'Stored',
+    });
+    const incoming = makeAnimal('an-incoming-2', {
+      species: 'Rabbit',
+      tattoo: 'TN2',
+      name: 'Incoming',
+    });
+    const conflict: AnimalImportConflict = {
+      animalId: 'an-incoming-2',
+      species: 'Rabbit',
+      displayName: 'Stored',
+      displayTag: 'TN2',
+      matchedBy: 'ID',
+      existingAnimal: existing,
+      incomingAnimal: incoming,
+      contradictions: [
+        {
+          field: 'name',
+          label: 'Name',
+          existingDisplay: 'Stored',
+          incomingDisplay: 'Incoming',
+          supportsCombine: false,
+          defaultChoice: 'incoming',
+        },
+      ],
+    };
+    const snapshot = { ...makeEmptySnapshot(), animals: [existing] };
+    vi.mocked(parseExternalImportOffThread)
+      .mockResolvedValueOnce(realPreview({ animals: [incoming], conflicts: [conflict] }))
+      .mockResolvedValueOnce(realPreview({ animals: [incoming], conflicts: [conflict] }));
+    const { result } = renderHook(() =>
+      useExternalImporterBindings(makeImporterProps({ snapshot }))
+    );
+    await stageCsv(result.current);
+    await waitFor(() => expect(result.current.totalContradictingFieldsCount).toBe(1));
+    act(() => result.current.setFieldChoice('an-incoming-2', 'name', 'existing'));
+    expect(result.current.conflictSelections['an-incoming-2::name']).toBe('existing');
+
+    await stageCsv(result.current, 'id\nTN2');
+    await waitFor(() =>
+      expect(vi.mocked(parseExternalImportOffThread)).toHaveBeenCalledTimes(2)
+    );
+    await waitFor(() =>
+      expect(result.current.conflictSelections['an-incoming-2::name']).toBe('existing')
+    );
+  });
+
+  it('counts a parent sex mismatch that the import introduces', async () => {
+    const femaleParent = makeAnimal('an-female-parent', {
+      species: 'Rabbit',
+      sex: 'Female',
+      tattoo: 'FP1',
+      name: 'Female Parent',
+    });
+    const kit = makeAnimal('an-kit-1', {
+      species: 'Rabbit',
+      sex: 'Male',
+      tattoo: 'KT1',
+      name: 'Kit',
+      sireId: 'an-female-parent',
+    });
+    vi.mocked(parseExternalImportOffThread).mockResolvedValue(
+      realPreview({ animals: [femaleParent, kit], conflicts: [] })
+    );
+    const props = makeImporterProps();
+    const { result } = renderHook(() => useExternalImporterBindings(props));
+    await stageCsv(result.current);
+    await waitFor(() => expect(result.current.hasImportableRecords).toBe(true));
+    expect(result.current.previewDataIntegritySummary?.sexMismatchCount).toBeGreaterThan(0);
+    vi.mocked(parseExternalImportOffThread).mockReset();
+  });
+
+  it('ignores a workspace tattoo clash that no imported animal touches', async () => {
+    const a = makeAnimal('an-seeded-a', { species: 'Rabbit', tattoo: 'DUP1', name: 'A' });
+    const b = makeAnimal('an-seeded-b', { species: 'Rabbit', tattoo: 'DUP1', name: 'B' });
+    const incoming = makeAnimal('an-clean-1', {
+      species: 'Rabbit',
+      tattoo: 'CL1',
+      name: 'Clean',
+    });
+    vi.mocked(parseExternalImportOffThread).mockResolvedValueOnce(
+      realPreview({ animals: [incoming], conflicts: [] })
+    );
+    const snapshot = { ...makeEmptySnapshot(), animals: [a, b] };
+    const { result } = renderHook(() =>
+      useExternalImporterBindings(makeImporterProps({ snapshot }))
+    );
+    await stageCsv(result.current);
+    await waitFor(() => expect(result.current.hasImportableRecords).toBe(true));
+    expect(result.current.previewDataIntegritySummary).toBeNull();
+  });
+
+  it('ignores a per-animal choice for an id that has no conflict', async () => {
+    const existing = makeAnimal('an-existing-3', {
+      species: 'Rabbit',
+      tattoo: 'TN3',
+      name: 'Stored',
+    });
+    const incoming = makeAnimal('an-incoming-3', {
+      species: 'Rabbit',
+      tattoo: 'TN3',
+      name: 'Incoming',
+    });
+    const conflict: AnimalImportConflict = {
+      animalId: 'an-incoming-3',
+      species: 'Rabbit',
+      displayName: 'Stored',
+      displayTag: 'TN3',
+      matchedBy: 'ID',
+      existingAnimal: existing,
+      incomingAnimal: incoming,
+      contradictions: [
+        {
+          field: 'name',
+          label: 'Name',
+          existingDisplay: 'Stored',
+          incomingDisplay: 'Incoming',
+          supportsCombine: false,
+          defaultChoice: 'incoming',
+        },
+      ],
+    };
+    const snapshot = { ...makeEmptySnapshot(), animals: [existing] };
+    vi.mocked(parseExternalImportOffThread).mockResolvedValueOnce(
+      realPreview({ animals: [incoming], conflicts: [conflict] })
+    );
+    const { result } = renderHook(() =>
+      useExternalImporterBindings(makeImporterProps({ snapshot }))
+    );
+    await stageCsv(result.current);
+    await waitFor(() => expect(result.current.totalContradictingFieldsCount).toBe(1));
+    act(() => result.current.setAllChoicesForAnimal('missing-id', 'existing'));
+    expect(result.current.conflictSelections['an-incoming-3::name']).toBe('incoming');
+  });
+
+  it('does nothing when the report is copied before a preview exists', async () => {
+    const { result } = renderHook(() => useExternalImporterBindings(makeImporterProps()));
+    await act(async () => {
+      await result.current.handleCopyDiagnostic();
+    });
+    expect(result.current.copiedReport).toBe(false);
+    expect(result.current.manualCopyDiagnostic).toBe(false);
+  });
+
+  it('resets the copied-report timer on a second copy and clears the flag when it fires', async () => {
+    vi.mocked(parseExternalImportOffThread).mockResolvedValue(
+      realPreview({
+        animals: [makeAnimal('an-copy-1', { species: 'Rabbit', tattoo: 'CP1' })],
+        schemaDiagnosticReport: 'diagnostic text',
+      })
+    );
+    const props = makeImporterProps();
+    const { result } = renderHook(() => useExternalImporterBindings(props));
+    await stageCsv(result.current);
+    await waitFor(() => expect(result.current.hasImportableRecords).toBe(true));
+    vi.mocked(parseExternalImportOffThread).mockReset();
+    vi.mocked(copyTextWithFallback).mockResolvedValue('clipboard');
+    vi.useFakeTimers();
+    try {
+      await act(async () => {
+        await result.current.handleCopyDiagnostic();
+      });
+      expect(result.current.copiedReport).toBe(true);
+      expect(result.current.copiedReportTimerRef.current).not.toBeNull();
+
+      await act(async () => {
+        await result.current.handleCopyDiagnostic();
+      });
+      act(() => {
+        vi.advanceTimersByTime(2600);
+      });
+      expect(result.current.copiedReport).toBe(false);
+      expect(result.current.copiedReportTimerRef.current).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('ignores a parse that resolves after the panel unmounts', async () => {
+    let resolveParse: (value: PlatformImportPreview) => void = () => undefined;
+    vi.mocked(parseExternalImportOffThread).mockImplementation(
+      () => new Promise<PlatformImportPreview>((resolve) => {
+        resolveParse = resolve;
+      })
+    );
+    const { result, unmount } = renderHook(() =>
+      useExternalImporterBindings(makeImporterProps())
+    );
+    await stageCsv(result.current);
+    unmount();
+    await act(async () => {
+      resolveParse(realPreview({ animals: [makeAnimal('an-late-1', { species: 'Rabbit' })] }));
+      await Promise.resolve();
+    });
+    vi.mocked(parseExternalImportOffThread).mockReset();
+  });
+
+});
+
+describe('pedigree loaded-neighbourhood arms', () => {
+  it('asks the neighbourhood port for the subject at depth three and merges the rows', async () => {
+    const snapshot = makeCompactSampleSnapshot();
+    const subject = snapshot.animals[0];
+    const ancestor = makeAnimal('lazy-anc-1', {
+      species: 'Rabbit',
+      name: 'Lazy Ancestor',
+      tattoo: 'LA1',
+    });
+    const onLoadPedigreeNeighborhood = vi.fn(async () => [ancestor]);
+    const { result } = renderHook(() =>
+      usePedigreeScreenBindings(
+        makePedigreeProps({
+          activeData: activeDataFrom(snapshot, 'Rabbit'),
+          allAnimals: snapshot.animals,
+          selectedSubjectId: subject.id,
+          onLoadPedigreeNeighborhood,
+        })
+      )
+    );
+    await waitFor(() =>
+      expect(onLoadPedigreeNeighborhood).toHaveBeenCalledWith([subject.id], 3)
+    );
+    expect(result.current.hasSubject).toBe(true);
+  });
+
+  it('loads the deeper neighbourhood when the print modal opens at four generations', async () => {
+    const snapshot = makeCompactSampleSnapshot();
+    const subject = snapshot.animals[0];
+    const onLoadPedigreeNeighborhood = vi.fn(async () => []);
+    const { result } = renderHook(() =>
+      usePedigreeScreenBindings(
+        makePedigreeProps({
+          activeData: activeDataFrom(snapshot, 'Rabbit'),
+          allAnimals: snapshot.animals,
+          selectedSubjectId: subject.id,
+          generations: 4,
+          onLoadPedigreeNeighborhood,
+        })
+      )
+    );
+    act(() => {
+      void result.current.handleOpenPrintModal();
+    });
+    await waitFor(() =>
+      expect(onLoadPedigreeNeighborhood).toHaveBeenCalledWith([subject.id], 4)
+    );
+    await waitFor(() => expect(result.current.printHydrating).toBe(false));
+  });
+});
+
+describe('genetics preview from real parents', () => {
+  it('renders the shipped Punnett rows from a real sire and dam', () => {
+    const sire = makeAnimal('real-sire-1', {
+      species: 'Rabbit',
+      sex: 'Male',
+      genotypeRaw: 'AA BB CC DD EE',
+    });
+    const dam = makeAnimal('real-dam-1', {
+      species: 'Rabbit',
+      sex: 'Female',
+      genotypeRaw: 'aa bb CC DD EE',
+    });
+    const preview = simulatePairingGenetics(sire, dam, 'Rabbit');
+    expect(preview.isCustomSpeciesFallback).toBe(false);
+    expect(preview.locusBreakdowns.length).toBeGreaterThan(0);
+    const herdById = new Map([
+      [sire.id, sire],
+      [dam.id, dam],
+    ]);
+    const coiAnalysis = calculatePairingCoi(sire.id, dam.id, herdById);
+
+    render(
+      <GeneticsBreakdownSection
+        {...geneticsProps({
+          coiAnalysis,
+          geneticsPreview: preview,
+          selectedSire: sire,
+          selectedDam: dam,
+        })}
+      />
+    );
+    expect(screen.getByText(/Coat Color Punnett Predictions/i)).toBeTruthy();
+    expect(document.body.textContent).toMatch(/Projected Kinship/);
+    expect(document.body.textContent).toMatch(/%/);
+  });
+});
+
+describe('genetics carrier, lethal and sex-split rows from real parents', () => {
+  it('renders the danger, warning and info carrier cards the real analysis returns', () => {
+    const grandsire = makeAnimal('gs-1', { sex: 'Male' });
+    const sire = makeAnimal('sire-1', {
+      sex: 'Male',
+      sireId: grandsire.id,
+      genotypeRaw: 'Aa Aa',
+      confirmedCarrierOf: ['Dilute / Blue-Lilac-Fawn (dd)', 'Rex Coat (r)'],
+      clearedCarrierOf: [],
+    });
+    const dam = makeAnimal('dam-1', {
+      sex: 'Female',
+      sireId: grandsire.id,
+      genotypeRaw: 'aa Aa',
+      confirmedCarrierOf: ['Dilute / Blue-Lilac-Fawn (dd)'],
+      suspectedCarrierOf: ['Rex Coat (r)', 'Satin Coat (sa)'],
+      clearedCarrierOf: [],
+    });
+    const herdById = new Map([
+      [grandsire.id, grandsire],
+      [sire.id, sire],
+      [dam.id, dam],
+    ]);
+    const coiAnalysis = calculatePairingCoi(sire.id, dam.id, herdById);
+    expect(coiAnalysis.sharedAncestors.length).toBeGreaterThan(0);
+    expect(coiAnalysis.coiPercent).toBeGreaterThan(0);
+    const risks = analyzePairingCarrierRisks(sire, dam, herdById);
+    expect(risks.map((r) => r.severity).sort()).toEqual(['danger', 'info', 'warning']);
+
+    render(
+      <GeneticsBreakdownSection
+        {...geneticsProps({
+          coiAnalysis,
+          pairingCarrierRisks: risks,
+          selectedSire: sire,
+          selectedDam: dam,
+          geneticsPreview: simulatePairingGenetics(sire, dam, 'Rabbit'),
+        })}
+      />
+    );
+    expect(document.body.textContent).toMatch(/Shared Carrier & Lineage Risk Check \(3\)/);
+    expect(document.body.textContent).toMatch(/Both parents are Confirmed Carriers/);
+    expect(document.body.textContent).toMatch(/Shared trait on both sides/);
+    expect(document.body.textContent).toMatch(/Single-side disclosure/);
+  });
+
+  it('renders the Charlie lethal alert for an En carrier cross', () => {
+    const sire = makeAnimal('en-sire', { sex: 'Male', genotypeRaw: 'Enen' });
+    const dam = makeAnimal('en-dam', { sex: 'Female', genotypeRaw: 'Enen' });
+    const herdById = new Map([
+      [sire.id, sire],
+      [dam.id, dam],
+    ]);
+    const preview = simulatePairingGenetics(sire, dam, 'Rabbit');
+    expect(preview.lethalOrHealthAlerts.length).toBeGreaterThan(0);
+    render(
+      <GeneticsBreakdownSection
+        {...geneticsProps({
+          coiAnalysis: calculatePairingCoi(sire.id, dam.id, herdById),
+          geneticsPreview: preview,
+          selectedSire: sire,
+          selectedDam: dam,
+        })}
+      />
+    );
+    expect(document.body.textContent).toMatch(/Charlie \/ Megacolon Risk/);
+    expect(document.body.textContent).toMatch(/25%/);
+  });
+
+  it('renders male and female rows for the X-linked locus plus plain rows for an autosomal one', () => {
+    const sire = makeAnimal('cat-sire', {
+      species: 'Cat',
+      sex: 'Male',
+      genotypeRaw: 'OY Aa',
+    });
+    const dam = makeAnimal('cat-dam', {
+      species: 'Cat',
+      sex: 'Female',
+      genotypeRaw: 'Oo Aa',
+    });
+    const preview = simulatePairingGenetics(sire, dam, 'Cat');
+    const oLocus = preview.locusBreakdowns.find((b) => b.locus === 'O');
+    const aLocus = preview.locusBreakdowns.find((b) => b.locus === 'A');
+    expect(oLocus?.sexSplitOutcomes).toBeTruthy();
+    expect(aLocus?.sexSplitOutcomes).toBeUndefined();
+    const herdById = new Map([
+      [sire.id, sire],
+      [dam.id, dam],
+    ]);
+    render(
+      <GeneticsBreakdownSection
+        {...geneticsProps({
+          coiAnalysis: calculatePairingCoi(sire.id, dam.id, herdById),
+          geneticsPreview: preview,
+          selectedSire: sire,
+          selectedDam: dam,
+          speciesProfile: makeSpeciesProfile('Cat'),
+        })}
+      />
+    );
+    expect(document.body.textContent).toMatch(/Male \(XY\):/);
+    expect(document.body.textContent).toMatch(/Female \(XX\):/);
+    expect(document.body.textContent).toMatch(/Coat Color Punnett Predictions/);
+  });
+});
+
+describe('pedigree family-portrait hydration and viewport resets', () => {
+  const snapshot = makeCompactSampleSnapshot();
+  const subject = snapshot.animals[0];
+  const otherSubject = snapshot.animals[1];
+
+  function photo(photoId: string, animalId: string, dataUrl: string, thumbnailDataUrl: string) {
+    return {
+      id: photoId,
+      species: 'Rabbit',
+      animalId,
+      isPrimary: true,
+      sortOrder: 0,
+      caption: '',
+      originalFileName: `${photoId}.png`,
+      mimeType: 'image/png',
+      width: 64,
+      height: 64,
+      originalBytes: 128,
+      storedBytes: 128,
+      thumbnailDataUrl,
+      dataUrl,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    };
+  }
+
+  function mount(over: Partial<PedigreeScreenProps> = {}) {
+    const props = makePedigreeProps({
+      activeData: activeDataFrom(snapshot, 'Rabbit'),
+      allAnimals: snapshot.animals,
+      selectedSubjectId: subject.id,
+      ...over,
+    });
+    return renderHook((p: PedigreeScreenProps) => usePedigreeScreenBindings(p), {
+      initialProps: props,
+    });
+  }
+
+  it('merges lazy ancestors and swaps in the full family-portrait photos', async () => {
+    const lazyAncestor = makeAnimal('lazy-portrait-anc', {
+      species: 'Rabbit',
+      name: 'Portrait Ancestor',
+      tattoo: 'PA1',
+    });
+    const onLoadFullPhotosBatch = vi.fn(async (photoIds: string[]) => {
+      const loaded: Record<string, string> = {};
+      for (const id of photoIds) loaded[id] = `data:image/png;base64,FULL-${id}`;
+      return loaded;
+    });
+    const { result } = mount({
+      activeData: activeDataFrom(snapshot, 'Rabbit', {
+        primaryPhotoByAnimalId: new Map([
+          [subject.id, photo('photo-subj', subject.id, '', 'data:image/png;base64,THUMB-SUBJ')],
+        ]),
+      }),
+      onLoadFullPhotosBatch,
+    });
+
+    act(() => {
+      result.current.setLazyAncestorsById(new Map([[lazyAncestor.id, lazyAncestor]]));
+      result.current.setPedigreePrintOptions((prev) => ({ ...prev, layoutPreset: 'family_portrait' }));
+      result.current.setShowPrintModal(true);
+    });
+
+    await waitFor(() =>
+      expect(result.current.familyPortraitPhotosByAnimalId[subject.id]).toBe(
+        'data:image/png;base64,FULL-photo-subj'
+      )
+    );
+    expect(onLoadFullPhotosBatch).toHaveBeenCalledWith(['photo-subj']);
+    expect(result.current.lazyAncestorsById.get(lazyAncestor.id)?.name).toBe('Portrait Ancestor');
+  });
+
+  it('keeps an inline family photo and asks for no batch', () => {
+    const onLoadFullPhotosBatch = vi.fn(async () => ({}));
+    const { result } = mount({
+      activeData: activeDataFrom(snapshot, 'Rabbit', {
+        primaryPhotoByAnimalId: new Map([
+          [subject.id, photo('photo-inline', subject.id, 'data:image/png;base64,INLINE', '')],
+        ]),
+      }),
+      onLoadFullPhotosBatch,
+    });
+
+    act(() => {
+      result.current.setPedigreePrintOptions((prev) => ({ ...prev, layoutPreset: 'family_portrait' }));
+      result.current.setShowPrintModal(true);
+    });
+
+    expect(result.current.familyPortraitPhotosByAnimalId[subject.id]).toBe(
+      'data:image/png;base64,INLINE'
+    );
+    expect(onLoadFullPhotosBatch).not.toHaveBeenCalled();
+  });
+
+  it('drops a batch that resolves after the print modal closes', async () => {
+    let resolveBatch: (loaded: Record<string, string>) => void = () => undefined;
+    const onLoadFullPhotosBatch = vi.fn(
+      () =>
+        new Promise<Record<string, string>>((resolve) => {
+          resolveBatch = resolve;
+        })
+    );
+    const { result } = mount({
+      activeData: activeDataFrom(snapshot, 'Rabbit', {
+        primaryPhotoByAnimalId: new Map([
+          [subject.id, photo('photo-late', subject.id, '', 'data:image/png;base64,THUMB-LATE')],
+        ]),
+      }),
+      onLoadFullPhotosBatch,
+    });
+
+    act(() => {
+      result.current.setPedigreePrintOptions((prev) => ({ ...prev, layoutPreset: 'family_portrait' }));
+      result.current.setShowPrintModal(true);
+    });
+    expect(onLoadFullPhotosBatch).toHaveBeenCalledWith(['photo-late']);
+
+    act(() => result.current.setShowPrintModal(false));
+    await act(async () => {
+      resolveBatch({ 'photo-late': 'data:image/png;base64,FULL-LATE' });
+      await Promise.resolve();
+    });
+
+    expect(result.current.familyPortraitPhotosByAnimalId).toEqual({});
+  });
+
+  it('keeps history when the subject was reached through the internal dropdown', () => {
+    const { result, rerender } = mount();
+    act(() => result.current.handleSelectRootFromDropdown(otherSubject.id));
+    expect(result.current.internalNavIdRef.current).toBe(otherSubject.id);
+
+    rerender(
+      makePedigreeProps({
+        activeData: activeDataFrom(snapshot, 'Rabbit'),
+        allAnimals: snapshot.animals,
+        selectedSubjectId: otherSubject.id,
+      })
+    );
+
+    expect(result.current.internalNavIdRef.current).toBeNull();
+    // The guard returns early, so the trail the dropdown already set is kept.
+    expect(result.current.historyIds).toEqual([otherSubject.id]);
+  });
+
+  it('resets the zoom to one when the subject changes with no viewport attached', () => {
+    const { result, rerender } = mount();
+    act(() => result.current.setZoom(1.6));
+
+    rerender(
+      makePedigreeProps({
+        activeData: activeDataFrom(snapshot, 'Rabbit'),
+        allAnimals: snapshot.animals,
+        selectedSubjectId: otherSubject.id,
+      })
+    );
+
+    expect(result.current.zoom).toBe(1);
+    expect(result.current.subject?.id).toBe(otherSubject.id);
+  });
+
+  it('falls back to the herd map when no neighbourhood port is supplied', () => {
+    const { result } = mount({
+      allAnimals: snapshot.animals,
+      activeData: activeDataFrom(snapshot, 'Rabbit'),
+      onLoadPedigreeNeighborhood: undefined,
+    });
+
+    expect(result.current.gen0To3BaseMap.get(subject.id)?.id).toBe(subject.id);
   });
 });
