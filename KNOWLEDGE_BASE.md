@@ -234,7 +234,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 34 |
 | `tasks` | Tasks | no | active | `src/components/routes/tasks.tsx` | 40 |
 | `shows` | Shows & Events | no | active | `src/components/routes/shows.tsx` | 48 |
-| `calendar` | Calendar | no | active | `src/components/routes/calendar.tsx` | 46 |
+| `calendar` | Calendar | no | hidden | `src/components/routes/calendar.tsx` | 46 |
 | `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 58 |
 | `feed` | Feed Ledger | no | hidden | `src/components/routes/feed.tsx` | 44 |
 | `economics` | Economics & 4-H Ledger | yes | hidden | `src/components/routes/economics.tsx` | 43 |
