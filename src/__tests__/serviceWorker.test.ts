@@ -698,16 +698,11 @@ describe('runtime caches — the files kept out of the precache stay usable offl
     ).toBe(false);
   });
 
-  it('matches only the on-demand owner chunks for the second route', async () => {
+  it('matches only the developer console chunk for the second route', async () => {
     const worker = await bootWorker();
     const [matchesOnDemand] = worker.routes[2];
 
-    for (const path of [
-      '/A3-5/assets/DevelopmentRouteView-a1b2c3.js',
-      '/A3-5/assets/HideModuleHelperPage-a1b2c3.js',
-      '/A3-5/assets/AdminScreen-a1b2c3.js',
-      '/A3-5/assets/AdminWorkflowsScreen-a1b2c3.js',
-    ]) {
+    for (const path of ['/A3-5/assets/DevelopmentRouteView-a1b2c3.js']) {
       expect(
         matchesOnDemand({
           request: new Request(`${APP_ORIGIN}${path}`),
@@ -719,6 +714,10 @@ describe('runtime caches — the files kept out of the precache stay usable offl
       '/A3-5/assets/index-a1b2c3.js',
       '/A3-5/assets/HerdScreen-a1b2c3.js',
       '/A3-5/assets/DevelopmentRouteViewHelper-a1b2c3.js',
+      // Admin is owner-only and online-only by design: no route, no cache (KB chapter 06).
+      '/A3-5/assets/AdminScreen-a1b2c3.js',
+      '/A3-5/assets/AdminWorkflowsScreen-a1b2c3.js',
+      '/A3-5/assets/HideModuleHelperPage-a1b2c3.js',
     ]) {
       expect(
         matchesOnDemand({
