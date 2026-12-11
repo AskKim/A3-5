@@ -23,7 +23,7 @@ cd "$(git rev-parse --show-toplevel)" || exit 0
 # prompts/master_system_prompt.md leaves every session's rules receipt stale, and `verify:agent-config`
 # then fails on work that did nothing wrong (2026-12-10, a landing merge). Reloading here makes the
 # receipt match the merged tree, so the gate only fails a session that really skipped the load.
-RENDERED="MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md, the generated agent primers, the rules receipt"
+RENDERED="MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md, docs/agent/REMAINING_WORK.md, the generated agent primers, the rules receipt"
 AGENT_PRIMERS="GEMINI.md FREEBUFF.md CLAUDE.md .github/copilot-instructions.md .cursor/rules/project.mdc .windsurfrules .clinerules .roorules .roo/rules/project.md docs/agent/AGENT_READING_MAP.md docs/agent/PLATFORM_RULES_FINDINGS.md"
 
 stale() {
@@ -37,6 +37,7 @@ stale() {
     echo "[merge] !!!   npx tsx scripts/list-modules.ts --write"
     echo "[merge] !!!   npx tsx scripts/verify-inventory.ts --write"
     echo "[merge] !!!   npm run knowledge:write"
+    echo "[merge] !!!   npm run plans:index -- --write"
     echo "[merge] !!!   npm run regen:agent-config"
     echo "[merge] !!!   npm run rules:load"
     echo "[merge] !!! then commit the result (amend a rebase, or stage it)."
@@ -68,6 +69,12 @@ must 'inventory counts' npx tsx scripts/verify-inventory.ts --write
 # 2026-12-03 a sibling fix that added it was itself lost in a landing merge — which is the second
 # reason it belongs here rather than in one chat's habits.
 must 'knowledge base' npm run -s knowledge:write
+# `docs/agent/REMAINING_WORK.md` is the same kind of render: its tables are built from `docs/plans/`
+# and the claim files, so a landing that adds or deletes a plan rewrites it. `.gitattributes` keeps
+# the local copy of that page during a merge, which is only safe because it is rebuilt here from the
+# merged plan files; without this step the merge leaves a page listing plans that already landed
+# (2026-12-11, several chats were quarantined on that conflict).
+must 'remaining work' npm run -s plans:index -- --write
 # The platform rule primers, the reading map's byte table and its skip-table ledger figures, and the
 # survey page's primer sizes are renders of AGENTS.md, the core digest and docs/agent/platforms/:
 # `.gitattributes` keeps the local copy on conflict, so they are rebuilt here — and every figure is
@@ -87,7 +94,7 @@ echo "[merge] Reconciled every claimed_by marker with its claim file."
 echo "[merge] Re-loaded the binding rules and refreshed the session receipt."
 if [ "${1:-}" = "--stage" ]; then
   # Inside `pre-commit`, so the fresh renders belong to the commit being created.
-  if ! git add -- MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md $AGENT_PRIMERS; then
+  if ! git add -- MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md docs/agent/REMAINING_WORK.md $AGENT_PRIMERS; then
     stale "staging the fresh renders failed."
   fi
   echo "[merge] Staged them with this commit."
