@@ -278,6 +278,22 @@ describe('BreedingCalendarPanel month grid', () => {
     });
 
     expect(screen.getByText('+2 more')).toBeTruthy();
+
+    // The pill names the same four items the grid accounts for: two chips and the +2 marker.
+    const drawnChips = [...document.querySelectorAll('button[aria-description] [title]')].filter(
+      (el) => (el.getAttribute('title') || '').includes(' — ')
+    ).length;
+    expect(screen.getByText(/Month Events:/).closest('span')?.textContent).toContain('4');
+    expect(screen.getByText(/^Chores:/).textContent).toContain('4');
+    expect(drawnChips + 2).toBe(4);
+  });
+
+  it('hides the show pills when the workspace stores no show at all', () => {
+    renderPanel({ shows: [], tasks: [], breedings: [] });
+
+    expect(screen.queryByText(/^Shows:/)).toBeNull();
+    expect(screen.queryByText(/^Entry deadlines:/)).toBeNull();
+    expect(screen.getByText(/Month Events:/).closest('span')?.textContent).toContain('0');
   });
 
   it('moves a month at a time and returns to today', () => {

@@ -225,6 +225,19 @@ export function GrowthAndSurvivalLab({
   const [showTargetCurve, setShowTargetCurve] = useState<boolean>(() => targetCurvePointCount > 0);
   const [showCohortBenchmark, setShowCohortBenchmark] = useState<boolean>(() => hasCohortBenchmark);
 
+  // A curve with no points is off, not a switch the breeder can flip into a blank overlay. The
+  // moment a first point exists the overlay turns itself on, and the count is remembered so a
+  // deliberate off stays off while points remain.
+  const targetCurveAvailable = targetCurvePointCount > 0;
+  const targetCurveOn = targetCurveAvailable && showTargetCurve;
+  const previousTargetPointCount = useRef(targetCurvePointCount);
+  useEffect(() => {
+    if (previousTargetPointCount.current === 0 && targetCurvePointCount > 0) {
+      setShowTargetCurve(true);
+    }
+    previousTargetPointCount.current = targetCurvePointCount;
+  }, [targetCurvePointCount]);
+
   const [selectedAnimalIds, setSelectedAnimalIds] = useState<string[]>(defaultAnimalIds);
   const [selectionCapNotice, setSelectionCapNotice] = useState<string | null>(null);
 
@@ -363,9 +376,9 @@ export function GrowthAndSurvivalLab({
         careLogs,
         speciesProfile,
         includeCohortBenchmark: showCohortBenchmark,
-        includeTargetCurve: showTargetCurve,
+        includeTargetCurve: targetCurveOn,
       }),
-    [animals, selectedAnimalIds, careLogs, speciesProfile, showCohortBenchmark, showTargetCurve]
+    [animals, selectedAnimalIds, careLogs, speciesProfile, showCohortBenchmark, targetCurveOn]
   );
 
   // Full survival evaluation (unfiltered first so seasonal dropdown has all seasons)
@@ -768,17 +781,30 @@ export function GrowthAndSurvivalLab({
                 />
               </label>
 
-              <label className="flex items-center justify-between gap-2 cursor-pointer">
+              <label
+                className={`flex items-center justify-between gap-2 ${
+                  targetCurveAvailable ? 'cursor-pointer' : 'cursor-not-allowed'
+                }`}
+              >
                 <span>
-                  {speciesProfile.name} Target / Goal Curve ({chartModel.targetCurve.length} pts)
+                  {speciesProfile.name} Target / Goal Curve ({chartModel.targetCurve.length}{' '}
+                  {chartModel.targetCurve.length === 1 ? 'pt' : 'pts'}
+                  {targetCurveAvailable ? '' : ', off'})
                 </span>
                 <input
                   type="checkbox"
-                  checked={showTargetCurve}
+                  checked={targetCurveOn}
+                  disabled={!targetCurveAvailable}
                   onChange={(e) => setShowTargetCurve(e.target.checked)}
-                  className="accent-[var(--workspace-sage)]"
+                  className="accent-[var(--workspace-sage)] disabled:opacity-40"
                 />
               </label>
+              {!targetCurveAvailable && (
+                <p className="text-[11px] text-[var(--workspace-muted)]">
+                  No goal points yet, so no goal curve is drawn. Add a point with Edit Goal Curve,
+                  and this turns on by itself.
+                </p>
+              )}
 
               {editingTargetCurve && (
                 <div className="pt-2 border-t border-[var(--workspace-border)] space-y-2">
