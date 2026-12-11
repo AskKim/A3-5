@@ -24,6 +24,7 @@ import {
 } from '../importers/pedigreeOcrLayoutAndPreview';
 import { UniversalPedigreeImporter } from '../importers/csvPedigreeImporter';
 import { EvansPedigreeImporter } from '../importers/evansPedigreeImporter';
+import { HerdBossImporter } from '../importers/herdBossImporter';
 import { makeAnimal, makeEmptySnapshot } from './testFixtures';
 import { buildFullPredefinedSampleSnapshot } from '../sampleData';
 
@@ -262,6 +263,79 @@ describe('Evans chart refusals', () => {
     expect(preview.animals[0].name).toBe('Pedigree - Copper');
     expect(preview.animals[0].tattoo).toBe('CP-1');
     expect(preview.warnings).toEqual([]);
+  });
+});
+
+describe('HerdBoss claimed-image re-entry', () => {
+  const enc = (text: string): Uint8Array => new TextEncoder().encode(text);
+  /** A 1x1 PNG made in the test: nothing ships, and the reader only checks the extension. */
+  const PNG = new Uint8Array([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4,
+    0x89, 0x00, 0x00, 0x00, 0x0a, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0x00, 0x01, 0x00, 0x00,
+    0x05, 0x00, 0x05, 0x0d, 0x0d, 0x2d, 0x0d, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae,
+    0x42, 0x60, 0x82,
+  ]);
+  const HERD = 'ID,Species,Name,Tag,Sex\n1,Rabbit,Alpha Doe,PD1,Doe\n2,Rabbit,Beta Buck,TP2,Buck\n';
+  const herd = (files: Array<{ fileName: string; bytes: Uint8Array }>) =>
+    HerdBossImporter.parse(files, makeEmptySnapshot(), { fallbackSpeciesName: 'Rabbit' });
+
+  it('gives a photo named twice to the first animal only, and counts it missing for the second', () => {
+    const preview = herd([
+      { fileName: 'animals.csv', bytes: enc(HERD) },
+      { fileName: 'photos.csv', bytes: enc('AnimalID,FileName\n1,front.jpg\n2,front.jpg\n') },
+      { fileName: 'export/photos/front.jpg', bytes: PNG },
+    ]);
+    const [alpha, beta] = preview.animals.map((animal) => animal.id);
+
+    expect(preview.stagedPhotos).toHaveLength(1);
+    expect(preview.stagedPhotos[0].animalId).toBe(alpha);
+    expect(preview.stagedPhotos[0].entryPath).toBe('export/photos/front.jpg');
+    // The second animal is told the file was not found rather than shown the first animal's picture.
+    expect(preview.missingPhotoZipRefsCount).toBe(1);
+    expect(preview.stagedPhotos.some((photo) => photo.animalId === beta)).toBe(false);
+  });
+
+  it('keeps one photo when the same file arrives twice for the same animal', () => {
+    const preview = herd([
+      { fileName: 'animals.csv', bytes: enc(HERD) },
+      { fileName: 'photos.csv', bytes: enc('AnimalID,FileName\n1,front.jpg\n1,front.jpg\n') },
+      { fileName: 'export/photos/1/front.jpg', bytes: PNG },
+    ]);
+
+    expect(preview.stagedPhotos).toHaveLength(1);
+    expect(preview.missingPhotoZipRefsCount).toBe(0);
+    expect(preview.animalsWithMultipleImagesCount).toBe(0);
+  });
+
+  it('keeps one photo when a manifest row and an inline column name the same file', () => {
+    const preview = herd([
+      {
+        fileName: 'animals.csv',
+        bytes: enc('ID,Species,Name,Tag,Sex,Photo\n1,Rabbit,Alpha Doe,PD1,Doe,front.jpg\n'),
+      },
+      { fileName: 'photos.csv', bytes: enc('AnimalID,FileName\n1,front.jpg\n') },
+      { fileName: 'export/photos/1/front.jpg', bytes: PNG },
+    ]);
+
+    expect(preview.stagedPhotos).toHaveLength(1);
+    expect(preview.missingPhotoZipRefsCount).toBe(0);
+  });
+
+  it('does not hand a claimed photo to the animal whose folder names it', () => {
+    const preview = herd([
+      { fileName: 'animals.csv', bytes: enc(HERD) },
+      { fileName: 'photos.csv', bytes: enc('AnimalID,FileName\n1,exports/TP2/front.jpg\n') },
+      { fileName: 'exports/TP2/front.jpg', bytes: PNG },
+    ]);
+    const [alpha, beta] = preview.animals.map((animal) => animal.id);
+
+    expect(preview.stagedPhotos).toHaveLength(1);
+    expect(preview.stagedPhotos[0].animalId).toBe(alpha);
+    expect(preview.stagedPhotos.some((photo) => photo.animalId === beta)).toBe(false);
+    // The folder scan must not turn a claimed file into a second copy or a deferred attachment.
+    expect(preview.deferredMediaCount).toBe(0);
+    expect(preview.missingPhotoZipRefsCount).toBe(0);
   });
 });
 
