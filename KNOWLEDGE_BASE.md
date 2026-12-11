@@ -122,7 +122,7 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 642 TypeScript/TSX/CSS files, 228,447 lines.
-- **Tests:** 577 test files, 166,780 lines, run by Vitest.
+- **Tests:** 577 test files, 166,799 lines, run by Vitest.
 - **Module split:** 642 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 568 content-specific modules.
 - **npm scripts:** 90 declared in `package.json`.
 
@@ -1297,6 +1297,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 **Tests.** Test files live beside their subject in `__tests__/` folders (the live count is generated in chapter 01) and run under Vitest. Suites default to the `node` environment, and a file that needs a DOM opts in per file with an `@vitest-environment jsdom` pragma; `fake-indexeddb` supplies storage to those. Coverage is enforced by `verify:coverage` with per-area floors and collected by the `v8` provider, never `istanbul`; the shard
 commands (`coverage:domain|components|storage|hooks|engine|native`) measure one area and enforce no floor, so
 they are a diagnostic, never a substitute.
+
+**The floor measured on main (2026-12-11).** A full `verify:coverage` on `main` at `2d1b046c` took **256 s** over **577 files** and passed: global **93.76% statements / 82.51% branches / 90.97% functions / 95.21% lines** against floors of 87/75/82/89, every per-area floor held with 3 to 9 points to spare (domain 95.55/82.48/96.46/97.28 of 92/78/93/94, components 91.97/83.27/87.10/93.20 of 84/75/77/84, storage 92.87/78.68/92.08/94.62 of 90/76/90/91, hooks 98.40/87.44/97.32/98.93 of 89/76/84/89, engine 93.41/84.91/94.47/95.41 of 85/75/90/88), and `verify:zero-coverage` found no `src/` file of 50 or more statements at 0%. "CI owns it" means exactly this: the `verify` job in `.github/workflows/ci.yml` (step "Run domain unit tests and enforce the coverage floor") runs `npm run verify:coverage` on every push and pull request, with these same `vitest.config.ts` floors and no stricter rule of its own — CI owns the schedule, not a different check. The global floors now sit about 7 points under main, but their replacement belongs to P4 of `handoff-v4-package-shell-and-gate-split.yaml`, which is post-release and still `[TODO]`; the raise this file's own rule implies (floor = measured − 1) is 92/81/89/94.
 
 **Measured baseline (2026-12-08).** A full `verify:coverage` run took **275.0 s wall clock** while its
 per-file durations summed to **259.0 s** across **491 files** and **4,653 tests** — an effective

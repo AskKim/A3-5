@@ -221,6 +221,12 @@ describe('BreedingScreen pairing logger', () => {
   it('keeps the notes when the importer refuses to save the pairing', async () => {
     const onLogBreeding = vi.fn(async (_params: LogParams) => false);
     renderScreen({ onLogBreeding });
+    fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
+      target: { value: sire.id },
+    });
+    fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
+      target: { value: dam.id },
+    });
     fireEvent.change(screen.getByLabelText('Cage-side breeding notes'), {
       target: { value: 'Retry me' },
     });
@@ -269,7 +275,12 @@ describe('BreedingScreen pairing logger', () => {
     const onLogBreeding = vi.fn(async (_params: LogParams): Promise<boolean> => true);
     renderScreen({ onLogBreeding });
     const submit = screen.getByRole('button', { name: `Log ${profile.name} Breeding` });
-    expect((submit as HTMLButtonElement).disabled).toBe(false);
+    // A blank parent is not a pairing: the button stays disabled until both are chosen.
+    expect((submit as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
+      target: { value: dam.id },
+    });
+    expect((submit as HTMLButtonElement).disabled).toBe(true);
 
     fireEvent.click(screen.getAllByRole('button', { name: /Or type new/ })[0]);
     expect((submit as HTMLButtonElement).disabled).toBe(true);
@@ -291,11 +302,11 @@ describe('BreedingScreen pairing logger', () => {
     expect(payload.sire).toBeUndefined();
     expect(payload.quickSireName).toBe('Stranger');
     expect(payload.dam?.id).toBe(dam.id);
-    // A successful quick-add hands the logger back to the herd picker.
+    // A successful quick-add hands the logger back to the herd picker with no parent chosen.
     await waitFor(() =>
       expect(
         (screen.getByLabelText(`Sire (${profile.maleLabel})`) as HTMLSelectElement).value
-      ).toBe(sire.id)
+      ).toBe('')
     );
   });
 
@@ -350,13 +361,13 @@ describe('BreedingScreen pairing logger', () => {
       activeData: makeActiveData({ animals: [dam, rivalDoe], breedings: [bredRecord] }),
     });
     expect(screen.queryByText(/0 Master Task List chores/)).toBeNull();
-    expect(screen.getByText('To preview the chores, pick a Buck.')).toBeTruthy();
+    expect(screen.getByText('To preview the chores, pick a Buck and a Doe.')).toBeTruthy();
     const cascade = screen.getByRole('checkbox', { name: /Auto-cascade/ }) as HTMLInputElement;
     expect(cascade.disabled).toBe(false);
 
     fireEvent.change(screen.getByLabelText('Breeding Date'), { target: { value: '' } });
     expect(
-      screen.getByText('To preview the chores, pick a Buck, then set the breeding date.')
+      screen.getByText('To preview the chores, pick a Buck and a Doe, then set the breeding date.')
     ).toBeTruthy();
   });
 
@@ -389,6 +400,12 @@ describe('BreedingScreen pairing logger', () => {
     const onLogBreeding = vi.fn(async (_params: LogParams): Promise<boolean> => true);
     setSandboxModuleOverride('economics', 'active');
     renderScreen({ onLogBreeding });
+    fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
+      target: { value: sire.id },
+    });
+    fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
+      target: { value: dam.id },
+    });
     fireEvent.change(screen.getByLabelText('Stud or service fee direction'), {
       target: { value: 'earned' },
     });
@@ -554,6 +571,7 @@ describe('BreedingScreen litter outcome modal', () => {
     );
     renderScreen({ activeData: makeActiveData({ breedings: [bredRecord] }), onUpdateOutcome });
     openOutcomeFor(0);
+    fireEvent.change(screen.getByLabelText(/Actual .* Date/), { target: { value: '2026-04-01' } });
     fireEvent.change(screen.getByLabelText(/Auto-Create Junior/), {
       target: { value: '2' },
     });
@@ -583,6 +601,7 @@ describe('BreedingScreen litter outcome modal', () => {
     );
     renderScreen({ onUpdateOutcome });
     openOutcomeFor(0);
+    fireEvent.change(screen.getByLabelText(/Actual .* Date/), { target: { value: '2026-04-01' } });
     submitOutcome();
     await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
     expect(screen.getByRole('dialog', { name: 'Update Litter Outcome' })).toBeTruthy();
