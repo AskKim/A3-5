@@ -739,7 +739,7 @@ describe('SuggestionsBacklogScreen residuals', () => {
   function renderScreen(port: IdeasBacklogPort) {
     render(
       <IdeasBacklogPortProvider value={port}>
-        <SuggestionsBacklogScreen onBackToDevelopment={vi.fn()} />
+        <SuggestionsBacklogScreen onBackToAdmin={vi.fn()} />
       </IdeasBacklogPortProvider>
     );
   }
@@ -786,7 +786,7 @@ describe('SuggestionsBacklogScreen residuals', () => {
     const port = buildPort({ load: vi.fn(() => new Promise<CapturedIdeaEntry[]>(() => {})) });
     const view = render(
       <IdeasBacklogPortProvider value={port}>
-        <SuggestionsBacklogScreen onBackToDevelopment={vi.fn()} />
+        <SuggestionsBacklogScreen onBackToAdmin={vi.fn()} />
       </IdeasBacklogPortProvider>
     );
     view.unmount();
