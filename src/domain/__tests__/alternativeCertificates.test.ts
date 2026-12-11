@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   buildBreedingCertificateFileName,
   buildPetBirthCertificateFileName,
+  formatCertificateNumber,
   generateBreedingCertificateHtml,
   generatePetBirthCertificateHtml,
+  resolveCertificateWorkspaceName,
 } from '../alternativeCertificates';
 import { BreedingRecord } from '../models';
 import { makeAnimal, makeSettings, makeSpeciesProfile } from './testFixtures';
@@ -137,13 +139,121 @@ describe('alternativeCertificates — Pet-Sale Birth Cert & Breeding Certificate
     expect(html).toContain('Official Breeding Certificate');
     expect(html).toContain('Thunderbolt');
     expect(html).toContain('Snowflake');
-    expect(html).toContain('Reg REG-778');
-    expect(html).toContain('GC GC-12');
+    // The stored values already carry their own labels, so the card adds no second word.
+    expect(html).toContain('Reg # / GC #:</strong> REG-778 · GC-12');
+    expect(html).not.toContain('Reg REG-778');
+    expect(html).not.toContain('GC GC-12');
     expect(html).toContain('3.13%');
     expect(html).toContain('$45.00 (Stud Fee Received)');
     expect(html).toContain('6 Live');
     expect(html).toContain('5 Weaned');
     expect(html).toContain('Witnessed service &lt;verified&gt;');
     expect(html).toContain('contact@meadowbrook.example');
+  });
+
+  it('prints a whole Record ID, never cut mid-token, for a uuid-v4 or a 40-character legacy id', () => {
+    const uuid = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
+    const legacy = 'abcdef0123456789abcdef0123456789abcdef01';
+    const sire = makeAnimal('rid-sire', { name: 'Aster', sex: 'Male' });
+    const dam = makeAnimal('rid-dam', { name: 'Briar', sex: 'Female' });
+    const base: BreedingRecord = {
+      id: uuid,
+      species: 'Rabbit',
+      sireId: sire.id,
+      damId: dam.id,
+      sireName: 'Aster',
+      damName: 'Briar',
+      bredDateIso: '2026-03-01',
+      expectedDueDateIso: '2026-04-01',
+      actualBirthDateIso: '',
+      projectedCoiPercent: 0,
+      liveCount: 0,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 0,
+      offspringCreated: false,
+      status: 'Bred',
+      serviceFeeCents: 0,
+      serviceFeeDirection: 'paid',
+      notes: '',
+      createdAt: '2026-03-01T10:00:00.000Z',
+      updatedAt: '2026-03-01T10:00:00.000Z',
+    };
+    const settings = makeSettings({ workspaceName: 'Meadowbrook Rabbitry' });
+    const render = (record: BreedingRecord): string =>
+      generateBreedingCertificateHtml(record, sire, dam, makeSpeciesProfile('Rabbit'), settings);
+
+    const uuidHtml = render(base);
+    expect(uuidHtml).toContain(`Record ID: ${uuid}`);
+    expect(uuidHtml).toContain('word-break: break-all');
+    expect(uuidHtml).not.toContain(`Record ID: ${uuid.slice(0, 12)}<`);
+
+    const legacyHtml = render({ ...base, id: legacy });
+    expect(legacyHtml).toContain(`Record ID: ${legacy}`);
+    expect(legacyHtml).not.toContain(`Record ID: ${legacy.slice(0, 12)}<`);
+
+    expect(render({ ...base, id: '   ' })).toContain('Record ID: Unknown');
+  });
+
+  it('resolves one real workspace display name and treats the onboarding placeholder as unset', () => {
+    const settings = makeSettings({ workspaceName: 'Meadowbrook Rabbitry' });
+    expect(resolveCertificateWorkspaceName(settings)).toBe('Meadowbrook Rabbitry');
+    expect(
+      resolveCertificateWorkspaceName(makeSettings({ workspaceName: 'My Workspace', breederName: 'Oak Hollow' }))
+    ).toBe('Oak Hollow');
+    expect(
+      resolveCertificateWorkspaceName(makeSettings({ workspaceName: ' my workspace ', breederName: '  ' }))
+    ).toBe('The Free Pedigree Project');
+
+    const sire = makeAnimal('ws-sire', { name: 'Aster', sex: 'Male' });
+    const dam = makeAnimal('ws-dam', { name: 'Briar', sex: 'Female' });
+    const record: BreedingRecord = {
+      id: '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
+      species: 'Rabbit',
+      sireId: sire.id,
+      damId: dam.id,
+      sireName: 'Aster',
+      damName: 'Briar',
+      bredDateIso: '2026-03-01',
+      expectedDueDateIso: '2026-04-01',
+      actualBirthDateIso: '',
+      projectedCoiPercent: 0,
+      liveCount: 0,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 0,
+      offspringCreated: false,
+      status: 'Bred',
+      serviceFeeCents: 0,
+      serviceFeeDirection: 'paid',
+      notes: '',
+      createdAt: '2026-03-01T10:00:00.000Z',
+      updatedAt: '2026-03-01T10:00:00.000Z',
+    };
+    const html = generateBreedingCertificateHtml(
+      record,
+      sire,
+      dam,
+      makeSpeciesProfile('Rabbit'),
+      makeSettings({ workspaceName: 'My Workspace', breederName: 'Oak Hollow' })
+    );
+
+    expect(html).toContain('Record ID: 3f2504e0-4f89-41d3-9a0c-0305e82c3301');
+    expect(html).toContain('Oak Hollow');
+    expect(html).not.toContain('My Workspace');
+  });
+
+  it('labels bare numbers once and leaves an unrelated prefix alone', () => {
+    expect(formatCertificateNumber('REG-778', 'registration')).toBe('REG-778');
+    expect(formatCertificateNumber('Reg. 778', 'registration')).toBe('Reg. 778');
+    expect(formatCertificateNumber('Reg #778', 'registration')).toBe('Reg #778');
+    expect(formatCertificateNumber('Registration 778', 'registration')).toBe('Registration 778');
+    expect(formatCertificateNumber('ARBA-778', 'registration')).toBe('ARBA-778');
+    expect(formatCertificateNumber('778', 'registration')).toBe('Reg 778');
+    expect(formatCertificateNumber('REGAN-12', 'registration')).toBe('Reg REGAN-12');
+    expect(formatCertificateNumber('GC-12', 'grandChampion')).toBe('GC-12');
+    expect(formatCertificateNumber('GCH 12', 'grandChampion')).toBe('GC GCH 12');
+    expect(formatCertificateNumber('12', 'grandChampion')).toBe('GC 12');
+    expect(formatCertificateNumber('', 'registration')).toBe('');
   });
 });
