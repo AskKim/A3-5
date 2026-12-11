@@ -18,11 +18,23 @@
  * window's offset, so Home opened from deep in Import / Export rendered 470px down with no way to
  * tell it had started mid-page. Focus then uses `preventScroll`, because a focus that scrolls can
  * undo the same frame's jump (a heading below the fold, a lazy screen that mounts late).
+ *
+ * The head follows the route too: `scripts/prerender.ts` writes a per-page canonical, description
+ * and Open Graph / Twitter set into each `dist/<route>/index.html`, and a client navigation used to
+ * leave all of them naming the page the browser first opened. `syncDocumentHead` rewrites those tags
+ * in place — it never creates one, because the prerendered page already carries the full set and a
+ * created tag would risk a duplicate `og:*`. The canonical's origin is read from the live tag, so
+ * the deployment subpath stays the single build input it already is.
  */
 
 import { useEffect, useRef } from 'react';
-import type { WorkspaceRoute } from './workspaceStore/workspaceRoutes';
-import { ROUTE_TITLES } from './workspaceStore/workspaceRoutes';
+import {
+  canonicalRouteFor,
+  routeHeadMetadata,
+  type RouteHeadMetadata,
+} from '../app/routeHeadMetadata';
+import { routeHrefFor } from '../domain/routePaths';
+import { ROUTE_TITLES, type WorkspaceRoute } from './workspaceStore/workspaceRoutes';
 
 export const APP_TITLE_SUFFIX = 'The Free Pedigree Project';
 
@@ -31,12 +43,71 @@ export function routeDocumentTitle(route: WorkspaceRoute): string {
   return `${ROUTE_TITLES[route]} — ${APP_TITLE_SUFFIX}`;
 }
 
+/** Which field of a head tag carries which metadata value. */
+type HeadTagField = 'href' | 'content';
+
+/** The tags the prerender step writes per page, and the value each one holds. */
+const HEAD_TAGS: readonly (readonly [string, HeadTagField, keyof RouteHeadMetadata | 'url'])[] = [
+  ['link[rel="canonical"]', 'href', 'url'],
+  ['meta[name="description"]', 'content', 'description'],
+  ['meta[property="og:url"]', 'content', 'url'],
+  ['meta[property="og:title"]', 'content', 'title'],
+  ['meta[property="og:description"]', 'content', 'description'],
+  ['meta[name="twitter:url"]', 'content', 'url'],
+  ['meta[name="twitter:title"]', 'content', 'title'],
+  ['meta[name="twitter:description"]', 'content', 'description'],
+];
+
+/**
+ * The absolute address this route should name, built from the live canonical's origin plus the
+ * deployment base and the route path. Null when the head has no canonical (a dev server, a broken
+ * page), because a canonical this code invented would be worse than the one already there.
+ */
+export function documentCanonicalHref(
+  route: WorkspaceRoute,
+  base: string,
+  liveCanonical: string | null
+): string | null {
+  if (!liveCanonical) return null;
+  let origin: string;
+  try {
+    origin = new URL(liveCanonical).origin;
+  } catch {
+    // A canonical that is not a URL is already broken; keeping the head it describes silent is
+    // better than replacing it with an address this code guessed.
+    return null;
+  }
+  return `${origin}${routeHrefFor(canonicalRouteFor(route), base)}`;
+}
+
+/**
+ * Rewrites the head tags the page already carries. Json-LD, `<html lang>`, the manifest and the
+ * static first-paint copy are never touched, and a missing tag is skipped rather than created.
+ */
+export function syncDocumentHead(
+  metadata: RouteHeadMetadata,
+  canonicalUrl: string | null,
+  root: Document = document
+): void {
+  if (typeof document === 'undefined') return;
+  for (const [selector, field, source] of HEAD_TAGS) {
+    const value = source === 'url' ? canonicalUrl : metadata[source];
+    if (value === null || value === undefined) continue;
+    for (const element of root.querySelectorAll(selector)) {
+      element.setAttribute(field, value);
+    }
+  }
+}
+
 export function useRouteChrome(route: WorkspaceRoute): void {
   const isFirstRoute = useRef(true);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    document.title = routeDocumentTitle(route);
+    const metadata = routeHeadMetadata(route, routeDocumentTitle(route));
+    document.title = metadata.title;
+    const liveCanonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ?? null;
+    syncDocumentHead(metadata, documentCanonicalHref(route, import.meta.env.BASE_URL, liveCanonical));
 
     if (isFirstRoute.current) {
       isFirstRoute.current = false;

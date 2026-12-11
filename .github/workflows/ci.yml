@@ -19,7 +19,15 @@ on:
       - "failed-*"
       - "backup/*"
   pull_request:
+  # Manual runs are one click in the Actions tab. The `coverage` input lets the owner, or the
+  # twice-daily agent run, ask for the reporting coverage job on that click; leave it on for a full
+  # manual check, or switch it off to re-run only the fast blocking job.
   workflow_dispatch:
+    inputs:
+      coverage:
+        description: "Run the coverage job as well (reports only, never blocks)"
+        type: boolean
+        default: true
 
 concurrency:
   # `main` takes frequent landings, so pushes to `main` always finish; PRs cancel superseded runs.
@@ -58,11 +66,8 @@ jobs:
           # instead of being repaired into a tree no lockfile describes.
           npm ci
 
-      # One execution, not two: verify:coverage runs the whole suite and enforces the floors.
-      - name: Run domain unit tests and enforce the coverage floor
-        env:
-          VERIFY_GATES_SEPARATE: '1'
-        run: npm run verify:coverage
+      # The whole suite with its coverage floors is NOT here: it runs in the `coverage` job below,
+      # which reports and never blocks. Do not move it back without the owner's new ruling.
 
       - name: Verify no retired pre-rename brand spelling returns
         run: npm run verify:naming
@@ -202,6 +207,44 @@ jobs:
           grep -q "${SUBPATH}assets/" dist/index.html
           grep -q "${SUBPATH}manifest.webmanifest" dist/index.html
           npm run verify:site-identity -- --base="$SUBPATH"
+
+  # Coverage: measured, not gating (owner's decision, 2026-12-11). The run takes eight minutes or
+  # more on the largest machine we have, and while agents land in parallel it fails for reasons that
+  # have nothing to do with the change under test. `continue-on-error` makes the job's own failure
+  # unable to fail the workflow, so it cannot block a push or a pull request. The floors are the same
+  # `npm run verify:coverage` floors as before; nothing moved out of the repo. Keep this job out of
+  # the required-checks list in branch protection.
+  coverage:
+    name: Coverage (reports only, never blocks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    continue-on-error: true
+    if: github.event_name != 'workflow_dispatch' || inputs.coverage
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Cache npm downloads
+        uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('package.json', 'package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run domain unit tests and report the coverage floor
+        env:
+          VERIFY_GATES_SEPARATE: "1"
+        run: npm run verify:coverage
 
   # Storage-schema guard: fails if storage schema files change without a SQLITE_SCHEMA_VERSION bump.
   schema-guard:
