@@ -90,6 +90,23 @@ function buildMultiSpeciesTestSnapshot(): WorkspaceSnapshot {
     ownershipType: 'Owned',
   });
 
+  // Juvenile doe in active stock: the positive case for the Non-Adult Female audience. Willow below
+  // is the same age and sex but culled, and a cull flag takes an animal out of active stock
+  // (`isAnimalActive`, 4648b775), so she belongs in the cull report, not in an active-stock report.
+  const rJrDoeActive = makeAnimal('r-jr-doe-2', {
+    species: 'Rabbit',
+    name: 'Hazel',
+    tattoo: 'RB-07',
+    sex: 'Female',
+    status: 'Active',
+    birthDateIso: '2026-08-01', // 91 days old on 2026-10-31 -> Non-Adult < 150d
+    weightGrams: 2100,
+    sireId: rFounderBuck.id,
+    damId: rDoe1.id,
+    cageLocation: 'Growout-2',
+    ownershipType: 'Owned',
+  });
+
   // Juvenile doe flagged for culling
   const rJrDoe = makeAnimal('r-jr-doe', {
     species: 'Rabbit',
@@ -376,6 +393,7 @@ function buildMultiSpeciesTestSnapshot(): WorkspaceSnapshot {
       rFounderBuck,
       rDoe1,
       rJrBuck,
+      rJrDoeActive,
       rJrDoe,
       rSoldOffspring,
       rDeadKit,
@@ -507,7 +525,10 @@ describe('reportGenerators (Phase 3)', () => {
       filter: 'Non-Adult Female',
       referenceDateIso: '2026-10-31',
     });
-    expect(nonAdultFemales.rows.map((r) => r.cells.name)).toEqual(['Willow']);
+    // The audience rule picks the age-and-sex match from active stock; the culled doe of the same
+    // age and sex must not come back here, and `cullReport` below is where she is reported.
+    expect(nonAdultFemales.rows.map((r) => r.cells.name)).toEqual(['Hazel']);
+    expect(nonAdultFemales.rows.map((r) => r.cells.name)).not.toContain('Willow');
 
     const maleOnlyRoster = generateSpeciesReport(snapshot, 'Rabbit', 'roster-report', {
       filter: 'Male',
