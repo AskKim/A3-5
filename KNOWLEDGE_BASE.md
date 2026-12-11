@@ -121,14 +121,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 640 TypeScript/TSX/CSS files, 228,296 lines.
-- **Tests:** 575 test files, 166,549 lines, run by Vitest.
-- **Module split:** 640 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 566 content-specific modules.
-- **npm scripts:** 89 declared in `package.json`.
+- **Source files:** 642 TypeScript/TSX/CSS files, 228,447 lines.
+- **Tests:** 576 test files, 166,675 lines, run by Vitest.
+- **Module split:** 642 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 568 content-specific modules.
+- **npm scripts:** 90 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 272 | 96,272 |
+| `src/components/` | 274 | 96,423 |
 | `src/domain/` | 140 | 66,293 |
 | `src/storage/` | 41 | 20,267 |
 | `src/hooks/` | 65 | 17,778 |
@@ -148,17 +148,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 40 | 6.3% |
+| Engine foundation (`src/engine/`) | 40 | 6.2% |
 | Non-content features (`src/features/`) | 22 | 3.4% |
 | Reusable utilities (`src/utils/`) | 12 | 1.9% |
-| Domain engines (`src/domain/`) | 140 | 21.9% |
+| Domain engines (`src/domain/`) | 140 | 21.8% |
 | App composition (`src/app/`) | 43 | 6.7% |
 | Storage adapters (`src/storage/`) | 41 | 6.4% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
-| State hooks (`src/hooks/`) | 65 | 10.2% |
-| UI screens (`src/components/`) | 272 | 42.5% |
+| State hooks (`src/hooks/`) | 65 | 10.1% |
+| UI screens (`src/components/`) | 274 | 42.7% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 640 | 100% |
+| **Total** | 642 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -244,8 +244,8 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `journal` | Personal Journal | yes | hidden | `src/components/routes/journal.tsx` | 37 |
 | `judge` | Judge's Notebook | no | hidden | `src/components/routes/judge.tsx` | 40 |
 | `importExport` | Import / Export Hub | yes | active | `src/components/routes/importExport.tsx` | 89 |
-| `settings` | Settings | yes | shell | `src/components/routes/settings.tsx` | 50 |
-| `development` | Development | no | shell | `src/components/routes/development.tsx` | 51 |
+| `settings` | Settings | yes | shell | `src/components/routes/settings.tsx` | 32 |
+| `development` | Development | no | shell | `src/components/routes/development.tsx` | 31 |
 | `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 33 |
 | `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 32 |
 | `admin` | Admin | no | active | `src/components/routes/admin.tsx` | 38 |
@@ -1117,11 +1117,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-89 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+90 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (49)**
+**Verification gates (50)**
 
 | Script | Command |
 | --- | --- |
@@ -1145,6 +1145,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:gates` | `tsx scripts/run-gates.ts` |
 | `npm run verify:fast` | `tsc --noEmit && vitest run --changed --passWithNoTests && npm run verify:gates` |
 | `npm run verify:chunks` | `tsx scripts/verify-chunk-graph.ts` |
+| `npm run verify:bundle-budget` | `tsx scripts/verify-bundle-budget.ts` |
 | `npm run verify:hidden-omission` | `tsx scripts/verify-hidden-omission.ts` |
 | `npm run verify:build` | `npm run build && npm run verify:chunks && npm run verify:hidden-omission && npm run verify:reflow-browser` |
 | `npm run verify:hidden-builds` | `tsx scripts/verify-hidden-builds.ts` |
@@ -1250,7 +1251,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 10 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `^1.89.0` | 190 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 268 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `react` | `^19.3.1` | 267 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 11 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1275,9 +1276,9 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `oxlint` | `^1.97.0` | 0 | Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API. |
 | `playwright` | `^1.65.1` | 3 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
-| `tsx` | `^4.21.0` | 1 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
+| `tsx` | `^4.21.0` | 2 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
-| `vite` | `^8.4.2` | 6 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `vite` | `^8.4.2` | 7 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 4 | The test runner for the 336 suites under `src/**/__tests__`. |
 
