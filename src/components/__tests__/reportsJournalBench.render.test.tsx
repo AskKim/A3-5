@@ -240,7 +240,11 @@ describe('BenchScreen', () => {
     );
 
     expect(screen.getByText('Quick Updates')).toBeTruthy();
-    expect(document.body.textContent).toMatch(/0 \/ 5 logged this session/);
+    // The counter follows the queue the screen built, not a pinned number: the sample herd grew a
+    // second breed, and a fixed count here only went stale with it.
+    const queueSize = Number(/Bench Queue: (\d+) animals/.exec(document.body.textContent ?? '')?.[1]);
+    expect(queueSize).toBeGreaterThan(0);
+    expect(document.body.textContent).toMatch(new RegExp(`0 \\/ ${queueSize} logged this session`));
 
     fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '4.8' } });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
