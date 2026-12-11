@@ -87,6 +87,7 @@ When you click **Run workflow**, GitHub shows checkboxes, dropdowns, and text bo
 - **Safe defaults:** `dry_run` starts **checked (`true`)** and `create_backup` starts **checked (`true`)**. Target defaults to `DEV_REPO` var/secret, or `<this-repo>-dev` if left blank.
 - **First preview:** Leave `dry_run` checked → click **Run workflow** → check the summary to see whether the target repo exists, whether a new repo would be created (`private`/`public`), and the diff against `main`.
 - **To replace the dev repo's `main`:** Run again with `dry_run` **unchecked**. It force-pushes a complete replacement of `main` in the dev repo (creating a backup branch first if the branch already existed).
+- **Token write check:** before it copies anything, an existing target repo is checked for push permission. If the token can read the repo but not write to it, the run stops in the first step and names the secret to fix. Dry runs skip this check. The copy includes `.github/workflows`, so the token also needs **Workflows: Read & write**.
 - **Auto-creating a new repo:** GitHub Fine-grained PATs can push to any existing repo, **but cannot create new personal-account repositories**. Either create an empty repo in GitHub first, or use a Classic PAT (`repo` + `workflow`) in `DEV_REPO_PUSH_TOKEN` if you want it created automatically.
 
 ### AI Studio (1/2) & (2/2) — *Work in AI Studio Without Hitting the 1,000-File Limit*
