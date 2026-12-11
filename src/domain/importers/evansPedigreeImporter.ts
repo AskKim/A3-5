@@ -256,6 +256,19 @@ function parseEvansHtmlEntry(
     .sort((a, b) => b.length - a.length)[0];
 
   if (!treeTable) {
+    // A login or redirect page still has a heading, and importing it would add an animal called
+    // "Sign in". Only a page that says "pedigree", names the animal on a labelled line or lists
+    // chart fields is read as a subject-only chart.
+    const looksLikeChart =
+      /pedigree/i.test(withoutTables) ||
+      Boolean(labelledName) ||
+      bodyLines.some((line) =>
+        /^(?:name|animal|tattoo|tag|ear\s*tag|sex|dob|born|birth|breed|reg(?:istration)?|wt|weight)\s*:/i.test(
+          line
+        )
+      );
+    if (!looksLikeChart) return { animalsImported: 0, ancestorLinks: 0 };
+
     // No multi-row pedigree table, but if subject block has usable fields, import subject alone
     if (!subjectMeta.isUnknown && subjectMeta.name) {
       markShowHint(
