@@ -1,0 +1,18 @@
+goal: Give each species a crossbreed setting (name as "<A> x <B>" or as a mutt type), auto-promote the offspring into the pure breed once the outcross ancestor leaves the three-generation pedigree, show the outcross fraction on the record, and allow an already-crossed parent only when the split still permits it.
+status:
+  - [TODO] src/domain/models/settingsAndSpecies.ts | add the per-species crossbreed settings to SpeciesProfile: naming (cross-name vs a mutt type, with the mutt breed it maps to), auto-promote on/off, and the pedigree depth (3). Keep them optional so old species profiles load unchanged and the migration fills the defaults
+  - [TODO] src/domain/crossbreedFractions.ts | new pure module: outcrossFraction(animal) from the sire and dam fractions (each parent gives half), and isOutsidePedigreeWindow(animal, depth) for the 1/8 frontier; name the breed the offspring will register as (the breed with the highest share); no React, no storage, no hidden genetics module
+  - [TODO] src/domain/crossbreedFractions.ts | block-free rule set for the editor: an X-cross parent is offered only when the offspring's outcross fraction falls below the window and the other parent adds no outcross outside the window; both parents may be 1/8 when the shared outcross ancestor is the same breed line
+  - [TODO] src/components/SpeciesEditorModal.tsx | crossbreed section: naming choice, the mutt type to use, and auto-promote; grey out auto-promote and say why when the naming is a mutt type
+  - [TODO] src/components/animalEditor/AnimalEditorSpeciesFields.tsx + src/components/animalEditor/parentPicker | show the outcross fraction on the record while the animal is inside the pedigree window, and mark the parent choices that the rule excludes with the reason (still typable, warn only)
+  - [TODO] src/domain/__tests__/crossbreedFractions.test.ts + src/components/__tests__/speciesEditorModal.deep.render.test.tsx | cover 1/2, 1/4, 1/8, a 1/8 x 1/8 pairing, a 1/8 x pure pairing that leaves the window, the highest-share breed name, and the greyed-out auto-promote
+  - [TODO] docs/decisions/decisions.json | one ledger row for the settled crossbreed rule (window depth, name-by-highest-share, mutt naming turns auto-promote off)
+constraints:
+  - Warn, never block: a parent the rule excludes is still saveable, with a visible reason, so a user is never stuck in the editor.
+  - The outcross fraction is a display and a check only. ARBA does not track percentages; the app shows them because the animal is still on the pedigree, and it stops showing them once the ancestor leaves the three-generation window.
+  - The partial parents must carry the highest share of the breed the purebred offspring will be listed as. Do not accept a partial that favours a different breed.
+  - Boot-locked files (src/App.tsx, src/main.tsx, index.html) stay untouched in this work order.
+  - Layer rule: the fraction and window logic lives in @domain and the components only read it. No cross-feature imports.
+decisions: 1/8 at the third generation is correct (owner, 2026-12-11). Both parents may be 1/8 — ARBA only requires the outcross ancestor to fall off the pedigree, so an equal split on both sides is allowed when the partials favour the breed the offspring registers as. Showing 1/2, 1/4 and 1/8 is our own bookkeeping for the pedigree window, not an ARBA rule. Ear-number uniqueness is not in this file.
+verified: tsc=pending | test=pending | build=pending
+next_action: Step 1 — src/domain/models/settingsAndSpecies.ts: add the optional crossbreed settings block and its defaults, then the migration that fills them.
