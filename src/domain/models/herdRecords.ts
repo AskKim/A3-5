@@ -15,6 +15,7 @@ import type {
   BreedingStatus,
   CareLogType,
   ClearedCarrierRecord,
+  CullKind,
   FeedPurgeWindowDays,
   GenotypeAllelePair,
   MilestoneRelativeTo,
@@ -60,6 +61,8 @@ export interface Animal {
   ownerName: string;
   ownershipType?: OwnershipType;
   culled?: boolean;
+  /** Which cull the flag marks; absent on an older flagged record reads as `Soft`. */
+  cullKind?: CullKind;
   cullDateIso?: string;
   cullReason?: string;
   deceasedDateIso?: string;

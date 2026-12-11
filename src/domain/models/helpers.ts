@@ -16,6 +16,7 @@ import {
   type CareLogType,
   type ClearedCarrierProofType,
   type ClearedCarrierRecord,
+  type CullKind,
   type TaskCategory,
   type TaskPriority,
   type WeightUnit,
@@ -325,13 +326,62 @@ export function isAnimalArchived(
 }
 
 /**
- * Returns true when an animal is considered active (not archived/sold/deceased/retired).
+ * Which cull a flagged animal carries. An older flagged record with no kind is a soft cull: the
+ * copy that wrote it read "Cull / Breeding Removal", and a sale is the reversible reading.
+ */
+export function normalizeCullKind(raw?: string | null): CullKind {
+  return (raw || '').trim().toLowerCase() === 'hard' ? 'Hard' : 'Soft';
+}
+
+/**
+ * The cull an animal is marked for, or `null` when it is not flagged. The kind survives archiving,
+ * so a finished hard cull still reads as a hard cull on its profile.
+ */
+export function getCullKind(
+  animal: Partial<Pick<Animal, 'culled' | 'cullKind'>> | undefined | null
+): CullKind | null {
+  if (!animal?.culled) return null;
+  return normalizeCullKind(animal.cullKind);
+}
+
+/**
+ * Returns true while a culled animal is still in the working herd and waiting to leave it — a soft
+ * cull waits to be sold, a hard cull waits to be finished. An archived animal is no longer pending.
+ */
+export function isAnimalCullPending(
+  animal: Partial<Pick<Animal, 'culled' | 'cullKind' | 'archived' | 'status'>> | undefined | null
+): boolean {
+  if (!animal?.culled) return false;
+  return !isAnimalArchived(animal);
+}
+
+/**
+ * Returns true when an animal is considered active: in the working herd, not archived, sold,
+ * deceased, retired, or waiting on a cull.
  */
 export function isAnimalActive(
-  animal: Partial<Pick<Animal, 'archived' | 'status'>> | undefined | null
+  animal:
+    | Partial<Pick<Animal, 'archived' | 'status' | 'culled' | 'cullKind'>>
+    | undefined
+    | null
 ): boolean {
   if (!animal) return false;
-  return !isAnimalArchived(animal);
+  return !isAnimalArchived(animal) && !isAnimalCullPending(animal);
+}
+
+/**
+ * Returns true when an animal may be offered as a parent. A retired animal is not a breeding animal,
+ * and neither is one marked for a cull, whatever the Include Archived toggle says.
+ */
+export function isAnimalAvailableForBreeding(
+  animal:
+    | Partial<Pick<Animal, 'archived' | 'status' | 'culled' | 'cullKind'>>
+    | undefined
+    | null
+): boolean {
+  if (!animal) return false;
+  if (animal.status === 'Retired') return false;
+  return isAnimalActive(animal);
 }
 
 /**

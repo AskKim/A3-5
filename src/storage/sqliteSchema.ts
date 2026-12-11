@@ -82,6 +82,7 @@ export const PEDIGREE_SQLITE_SCHEMA = `
     owner_name TEXT NOT NULL,
     ownership_type TEXT NOT NULL DEFAULT 'Owned',
     culled INTEGER NOT NULL DEFAULT 0,
+    cull_kind TEXT NOT NULL DEFAULT '',
     cull_date_iso TEXT NOT NULL DEFAULT '',
     cull_reason TEXT NOT NULL DEFAULT '',
     deceased_date_iso TEXT NOT NULL DEFAULT '',
