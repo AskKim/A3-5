@@ -17,9 +17,11 @@
  *   `npm run plan-run-summary` rebuilds from `docs/plans/*.yaml` and `docs/plans/claims/*.json` with
  *   the one rule in `@domain/planSummary`. `src/app/__tests__/adminPlanRunSummary.test.ts` re-runs
  *   that call and fails when the snapshot drifts, so this page cannot describe a queue that moved.
- * - Prose comes from `src/app/adminDocs/RUN_RULES.md` and `RUN_PERMISSIONS.md`, imported with `?raw`
- *   and rendered through `MarkdownLite`. They point at `docs/decisions/decisions.json` instead of
- *   copying it: a decision changes in one place or not at all.
+ * - Prose comes from `src/app/adminDocs/RUN_RULES.md`, `SOURCES_AND_TRAPS.md` and
+ *   `RUN_PERMISSIONS.md`, imported with `?raw` and rendered through `MarkdownLite`. They point at
+ *   `docs/decisions/decisions.json` instead of copying it: a decision changes in one place or not at
+ *   all. The ladder and the traps sit beside the run rules, because a source mistake is caught by
+ *   reading, not by a failing gate.
  * - Read-only by construction: no store, no `localStorage`, no writes. The only cost it adds is this
  *   chunk's, and the admin module is off in the live build.
  */
@@ -29,6 +31,7 @@ import React, { useMemo } from 'react';
 import { ADMIN_PLAN_RUN_SUMMARY } from '../app/adminPlanRunSummary';
 import RUN_PERMISSIONS from '../app/adminDocs/RUN_PERMISSIONS.md?raw';
 import RUN_RULES from '../app/adminDocs/RUN_RULES.md?raw';
+import SOURCES_AND_TRAPS from '../app/adminDocs/SOURCES_AND_TRAPS.md?raw';
 import type { PlanClaimState } from '../domain/planClaims';
 import type { PlanSummaryRow } from '../domain/planSummary';
 import { MarkdownLite } from './MarkdownLite';
@@ -163,6 +166,9 @@ export function RunPage({ onBackToAdmin }: RunPageProps) {
           <MarkdownLite source={RUN_RULES} />
         </div>
         <div className={CARD_CLASS}>
+          <MarkdownLite source={SOURCES_AND_TRAPS} />
+        </div>
+        <div className={`${CARD_CLASS} lg:col-span-2`}>
           <MarkdownLite source={RUN_PERMISSIONS} />
         </div>
       </div>
