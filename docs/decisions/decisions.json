@@ -1177,6 +1177,24 @@
       "level": "soft",
       "status": "active",
       "where": "src/domain/models/speciesPresets.ts"
+    },
+    {
+      "id": "2026-12-11-a-plan-closes-on-its-goal-in-the-app",
+      "decidedOn": "2026-12-11",
+      "decision": "A work order or plan closes only after its goal is checked in the running app, never because its rows are ticked. When the rows are done and the goal still does not hold, the order is not done: reopen it and fix it, or say in the report exactly what is left, and the closing report names what was seen that proves the goal holds.",
+      "why": "On 2026-12-11 a growth lab order was ticked, its file deleted and its rows called done while the screen it named still opened on a 416-day doe and squeezed the real curves into the left fifth of the plot. Nobody noticed for a day, until an unrelated pass opened the page and saw it. The rows were true and the goal was not, so a row-by-row check passes exactly the case that shipped broken.",
+      "level": "rule",
+      "status": "active",
+      "where": "AGENTS.md"
+    },
+    {
+      "id": "2026-12-11-architecture-passes-run-from-one-template",
+      "decidedOn": "2026-12-11",
+      "decision": "A multi-round architecture pass follows `docs/agent/ARCHITECTURE_PASS_TEMPLATE.md`: one layer per round, the finding bar, the four-line record, the four-part proof and a five-line hand-off. The template adds no gate, schema, score or tool, and points at the existing runbook for everything else.",
+      "why": "The owner is about to audit the core architecture over several rounds and asked for guidance that makes the next pass cheaper without becoming a new system or a race to the top. The repo already has the gates, the sweep runbook and the plan schema, so the template fixes only the order, the bar, the record and the close; a round that needs more says so in its report instead of growing a second system.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/ARCHITECTURE_PASS_TEMPLATE.md"
     }
   ]
 }

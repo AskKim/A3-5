@@ -94,7 +94,7 @@ stale chunk hash, route-level error boundary) and by a `ModuleBadge` wrapper tha
 | Keyboard shortcuts | `h` home, `d` dashboard, `r` herd, `k` bench, `b` breeding, `p` pedigree, `f` feed, `e` economics, `c` crm, `j` journal, `g` judge, `o` reports, `i` import/export, `s` settings, `?` help | Ignored while typing, in a dialog or when a picker is open. A shortcut for a hidden module does nothing (no toast). |
 | Global banners | Offline mode, PWA update (notify/auto/pinned), install prompt, backup canary, cloud-quota circuit breaker, unbacked-edits reminder, vet-docs reminder | Each has its own dismiss/snooze action. |
 | Back handling | Native bridge `registerBackHandler` priorities 10 (app modals) / 5 (route dialogs); browser history entries are pushed per open modal | — |
-| Admin room | Reached from **Settings → Admin** (a button, not a nav item) | Cards: Prompts directory, Suggestion backlog, Workflows, Human attention, Hide Module Helper, Docs (Pre-release verification, Agent expectations). |
+| Admin room | Reached from **Settings → Admin** (a button, not a nav item) | Cards: Prompts directory, Suggestion backlog, Workflows, Human attention, Hide Module Helper, Run (read-only plan counts, rules and sources), Docs (Pre-release verification, Agent expectations). |
 | Hidden module gate | `isAppRouteEnabled(route)` guards the route render, nav, shortcuts, deep links, hub cards and stub-mounted panels | One switch in `src/app/moduleHiderIds.ts` (`MODULE_STATUS`). |
 
 ---

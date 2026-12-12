@@ -6,7 +6,7 @@ The list itself is not written here. It lives in the files that already hold it:
 
 - `AGENTS.md` §8 — landing authority: an agent may commit and merge to `main`; the release command, release names, the release and APK workflows, and `AskKim/Pedigree` stay off limits.
 - `FREEBUFF.md` — the rules of the runner the assistant works inside.
-- `docs/agent/AGENT_EXPECTATIONS.md` — how a run reports what it did, and when it must push back instead of guessing.
+- `AGENT_EXPECTATIONS.md` (beside this page) — how a run reports what it did, and when it must push back instead of guessing.
 - `docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md` — why the live copy is never treated as scratch space.
 
 If those files change, this page is still right: it points, it does not copy.

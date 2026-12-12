@@ -38,6 +38,7 @@ only together with the pointer to it in the always-loaded file.
 | [`SAMPLE_DATA_AUDIT.md`](./SAMPLE_DATA_AUDIT.md) | What the built-in sample herd seeds, the validity checks it passes, the defects fixed on 2026-12-12, and the gaps that wait on an owner decision. |
 | [`REMAINING_WORK.md`](./REMAINING_WORK.md) | The queue index: every open plan item grouped by claim state, each with why it is open, the next action, files, commands, acceptance and blocker, plus the ledger corrections and the owner-only decisions. |
 | [`FULL_SWEEP_RUNBOOK.md`](./FULL_SWEEP_RUNBOOK.md) | The full-sweep routine moved out of `AGENTS.md`: Phase 1 gate table, guardrails, launcher steps, report contract and the live-hosting hard stop. |
+| [`ARCHITECTURE_PASS_TEMPLATE.md`](./ARCHITECTURE_PASS_TEMPLATE.md) | The multi-round architecture pass: layer order, the finding bar, the four-line record, the four-part proof, the round close and what it must not grow into. |
 | [`AI_STUDIO_FAST_BOOT.md`](./AI_STUDIO_FAST_BOOT.md) | The AI Studio import fast-boot facts and the three-line boot reply, moved out of `AGENTS.md` §0. |
 | [`RULE_DETAILS.md`](./RULE_DETAILS.md) | Late-biting rule detail moved out of `AGENTS.md`: coverage timing, baseline builds, budget re-records, skill publishing, landing follow-through. |
 | [`CORE_DIGEST.md`](./CORE_DIGEST.md) | The 2,500 B digest of non-negotiables that every generated primer for a platform without `AGENTS.md` auto-load embeds. |

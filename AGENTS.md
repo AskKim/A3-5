@@ -27,9 +27,8 @@ Generator, reset and sync-back details for that repo: [`docs/agent/AI_STUDIO_FAS
 - **Canonical Rules: `AGENTS.md`.** This file is canonical and is the one most tools auto-load; every platform copy names it as its source, and when a copy and this file disagree, `AGENTS.md` wins and the copy is the bug. `prompts/master_system_prompt.md` remains the protected core prompt — do not delete, move, or edit it without explicit confirmation from the user — and is binding where it is read.
 - **Freebuff-Specific Rules:** the runner's own rules — one-line verify verdict, five-minute shell, sandbox reset, single Cloud browser — live in [`FREEBUFF.md`](FREEBUFF.md) beside this file; read it with the three binding documents.
 - **Pushback Is Expected (Required):** Disagree when the work warrants it — a wrong premise, a loosened gate, a hidden failure, an obvious hole. One or two sentences, the evidence, the cheaper alternative, then the owner's decision. Refraining from pushback is how the owner misses things. Directive: `prompts/master_system_prompt.md` §1.
-- **Release & Branch Context:** Alpha 2 is released; Alpha 3 modularity is the active line inside `ask-kim/pedigree`. Shared `@engine/*` and `@features/*` code moves into a standalone `engine` only after full modularity; unrelated apps live in separate repositories.
-- **Canonical Repository Home:** `https://github.com/AskKim/Pedigree` is the permanent home. Another repo, fork, AI Studio import, sandbox, export or foreign branch is a **development copy**: its branch name, workflow failures and missing Pages site are not facts about the home repo. Splitting the shared framework (`@engine/*`, `@features/*`) into its own repository weakens that only in part: this app's home stays `AskKim/Pedigree`.
-- **Live Repo vs The Copy You Are In:** `AskKim/Pedigree` is the **live** repo; its Pages site (`https://askkim.github.io/Pedigree/`) serves off its `release` branch and is **behind on purpose**. Agents have **no write rights** there: never open a pull request, push, dispatch a workflow or change a setting on it, and never try to change, sync or "fix" the live site. The repo you work in (check `git remote -v`; `AskKim/A3-5` at this writing) is a copy with its own Pages preview (`/A3-5/`), which agents fall back to when a built-in preview fails.
+- **Release & Branch Context:** Alpha 2 is released; Alpha 3 modularity is the active line inside `AskKim/Pedigree`. Shared `@engine/*` and `@features/*` code moves into a standalone `engine` only after full modularity; unrelated apps live in separate repositories.
+- **Repo Home, Live Copy, Dev Copy:** `https://github.com/AskKim/Pedigree` is the permanent home and the **live** repo; its Pages site (`https://askkim.github.io/Pedigree/`) serves off `release`, is **behind on purpose**, and agents have **no write rights** there — never open a pull request, push, dispatch a workflow or change a setting on it, and never "fix" the live site. Any other repo, fork, AI Studio import, sandbox, export, foreign branch or the copy you are in (check `git remote -v`; `AskKim/A3-5` at this writing, with its own `/A3-5/` Pages preview to fall back on when a built-in preview fails) is a **development copy**: its branch name, workflow failures and missing Pages site are not facts about the home repo. The framework split (`@engine/*`, `@features/*`) changing repository weakens that only in part: this app's home stays `AskKim/Pedigree`.
 - **Boot-Entry Lock Guardrail:** Boot and entry initialization files (`src/main.tsx`, `src/App.tsx`, `index.html`) are protected by SHA-256 `BOOT_ENTRY_LOCK_CHECKSUMS` in `src/domain/bootEntryLocks.ts`. Do NOT alter active boot/entry initialization unless explicitly requested and safe.
 - **Architecture & Recovery Reference:** Consult `ARCHITECTURE.md`, `android-wrapper/README.md`, `ROADMAP.md`, and `docs/decisions/decisions.json` only when relevant to code-editing tasks (skip on initial AI Studio boot).
 - **Preflight Launch, Reset & Re-arm Runbook:** `prompts/preflight/uni/pf-launcher-uni-readme.md` § *Resetting The Launcher (Agent Runbook)*. Any request to reset, re-arm, reopen a phase or start a repo fresh goes through that section's decision table, never by hand; generator and reset flags: [`docs/agent/RULE_DETAILS.md`](docs/agent/RULE_DETAILS.md).
@@ -84,8 +83,7 @@ The application must execute reliably across diverse host environments, and reac
 
 ## 5. Guardrails to Preserve Working Builds & Prevent Unrequested Rewrites
 
-### 5.1 Protection of Working Alpha 2 Baseline Features
-- Alpha 2 represents a tested, production-grade baseline.
+### 5.1 Protection of Working Baseline Features
 - **Strict Prohibition on Unrequested Refactoring:** Agents must never refactor, restructure, or rewrite existing working modules in `src/components/`, `src/domain/`, `src/storage/`, `src/hooks/`, or `android-wrapper/` unless explicitly instructed for a specific task.
 - **Additive Scaffolding:** Architectural improvements, stubs, and interfaces must be strictly additive and non-destructive.
 
@@ -101,6 +99,9 @@ The application must execute reliably across diverse host environments, and reac
   - **Inner loop (every routine commit / Work Order step):** run `npm run verify:fast` (`tsc --noEmit`, `vitest run --changed --passWithNoTests`, and `npm run verify:gates`) plus `npm run build` before declaring tasks complete. Run `npm run verify:build` (`build` + `verify:chunks` + `verify:hidden-omission` + `verify:reflow-browser`) whenever imports changed; the last three need `dist/`, hence outside `verify`, and `verify:reflow-browser` also needs Chromium — skip it only by naming it in the verdict, never silently. A docs/plans/rules-only change — only Markdown, `docs/plans/`, or rule docs, with nothing under `src/`, `scripts/`, `public/`, `package*.json`, `vite.config.ts` or `tsconfig*.json` — needs only `npm run verify:gates` locally.
   - **Outer gate (CI & milestone sign-off):** full `npm run verify:coverage` runs on GitHub Actions (`.github/workflows/ci.yml` on `push`, `pull_request`, and `workflow_dispatch`) and locally only when explicitly requested at milestone sign-off (`npm run verify` chains both halves, and each half names the half it did not run); report `verify:coverage` as CI-owned (or `skipped (docs-only)`) in the local verdict. Timings and shards: [`docs/agent/RULE_DETAILS.md`](docs/agent/RULE_DETAILS.md).
 - **Look At The Changed UI Before Landing (Required):** work that changes what the end user sees ends with the agent loading the app in a browser and looking at the changed route with its own eyes — at a phone width and a desktop width, console open — before the work lands. Tests miss what a page looks like. Record what was seen and what was fixed or left. The look comes before the landing, never after it.
+
+### 5.4 Close An Order On Its Goal, Not On Its Rows
+- **Sign-off is the goal in the app:** a work order or plan is finished only after its goal is checked in the running app, never because its rows are ticked. When every row is done and the goal still does not hold, the order is not done: reopen it and fix it, or say in the report exactly what is left. The closing report names what was seen that proves the goal holds — the look is §5.3 above, and the file, its claim and the queue line are §1 with [`PLAN_LIFECYCLE.md`](docs/agent/PLAN_LIFECYCLE.md).
 
 ---
 
@@ -152,7 +153,7 @@ answer is never mistaken for a finished job.
   needed", never "no next turn needed": while this chat's own claim has a row left open, the line
   names the request to type (`continue` starts that row) instead of `nothing`. Reserve `nothing` for
   a run that finished, released or deleted its plan.
-- **Landing Authority — any agent may commit, push and merge to `main` itself.** The owner's standing policy, its guardrails (gates green; state synced by merging `origin/main`, never by force-push, rebase or rewriting another chat's commits; rendered ledgers regenerated; `release`, `deploy-pages.yml`, `release.yml` and the Pages source untouched — [live hosting](docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md)), the single-writer Merge Train and the `npm run land` recipe are `prompts/master_system_prompt.md` §1 and [`LANDING_WINDOW.md`](docs/agent/LANDING_WINDOW.md). A work order is finished
+- **Landing Authority — any agent may commit, push and merge to `main` itself.** The owner's standing policy, its guardrails (gates green; state synced by merging `origin/main`, never by force-push, rebase or rewriting another chat's commits; rendered ledgers regenerated; `release`, `deploy-pages.yml` and the Pages source untouched — [live hosting](docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md)), the single-writer Merge Train and the `npm run land` recipe are `prompts/master_system_prompt.md` §1 and [`LANDING_WINDOW.md`](docs/agent/LANDING_WINDOW.md). A work order is finished
   only when its commits are on `main`: a local commit, an unpushed branch or a green local gate run is
   not a landing, so land it instead of asking. Never offer, claim or start another handoff while this
   run's work is unlanded.
@@ -173,6 +174,12 @@ answer is never mistaken for a finished job.
 ## Full sweep
 
 Trigger: full sweep — report only, never change source. The routine (gate table, guardrails, launcher steps, report contract) is [`docs/agent/FULL_SWEEP_RUNBOOK.md`](docs/agent/FULL_SWEEP_RUNBOOK.md); the portable mirror is `docs/FULL_SWEEP_SKILL.md`.
+
+---
+
+## Architecture pass
+
+Trigger: an architecture pass or a multi-round audit — "what is broken, what is not connected, what does not work as it should". Routine: [`docs/agent/ARCHITECTURE_PASS_TEMPLATE.md`](docs/agent/ARCHITECTURE_PASS_TEMPLATE.md) — one layer per round, the finding bar, the record and proof shape, the five-line hand-off; the gates it runs are the full-sweep runbook above.
 
 ---
 
