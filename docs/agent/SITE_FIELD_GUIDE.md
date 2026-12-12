@@ -298,11 +298,13 @@ one of these; a component doing maths inline is a rule violation.
   it; `sampleDataPurge.ts` removes it.
 - Keeper-facing entry points: Getting Started step 3 ("Start with a sample herd", recommended), Home's
   species card and "Remove sample data", Dashboard's "Delete Testing Data (315)", Settings.
-- Sizes quoted by the UI: Rabbit 293 animals / 315 records, Goat 293 / 314, Sheep 324 / 346, Cattle
-  293 / 314, Guinea Pig 324 / 345, Chinchilla 293 / 313, Ferret 324 / 345, and so on per species.
+- Sizes quoted by the UI: Rabbit 293 animals / 327 records, Goat 293 / 326, Sheep 324 / 358, Swine /
+  Pig 324 / 358, Cattle 293 / 326, Guinea Pig 324 / 357, Chinchilla 293 / 325, Ferret 324 / 357,
+  Alpaca 324 / 358, Dog 324 / 359, Cat 324 / 359.
 - Seen after seeding: 1 species (Rabbit), 293 animals — 11 active, 282 archived — 3 breedings (Bred,
-  Kindled, Weaned), 7 chores (5 open, 2 done), 7 cages/pens in 3 sections, 1 show, 1 rolling IndexedDB
-  mirror (192.4 KB), 1 vault snapshot, 0 photos, 0% quota.
+  Born, Weaned), 7 chores (5 open, 2 done), 13 cages/pens in 6 sections, 2 shows (one judged 21 days
+  back with results, one entered 18 days out with none), 8 weigh-ins, 1 cover photo, 1 rolling IndexedDB
+  mirror, 1 vault snapshot, 0% quota.
 - Sample records are labelled **SAMPLE** in the herd and on the species card, and backup flows warn that
   sample animals will be included.
 
