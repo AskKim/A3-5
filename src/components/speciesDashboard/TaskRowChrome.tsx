@@ -87,7 +87,7 @@ export function TaskRowHeader({
                                               </span>
                                             </>
                                           )}
-                                          {task.linkedAnimalId && (
+                                          {task.linkedAnimalId ? (
                                             <>
                                               <span aria-hidden="true">·</span>
                                               <button
@@ -98,6 +98,15 @@ export function TaskRowHeader({
                                                 {task.linkedAnimalName || 'View animal'}
                                               </button>
                                             </>
+                                          ) : (
+                                            task.linkedAnimalName && (
+                                              <>
+                                                <span aria-hidden="true">·</span>
+                                                <span className="text-[var(--workspace-muted)]">
+                                                  {task.linkedAnimalName}
+                                                </span>
+                                              </>
+                                            )
                                           )}
                                           {isHighlighted && (
                                             <>

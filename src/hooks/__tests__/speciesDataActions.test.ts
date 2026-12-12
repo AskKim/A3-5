@@ -478,7 +478,7 @@ describe('the global sample-data pair', () => {
     ]);
   });
 
-  it('says when the keeper’s own rows went with the sample animals', async () => {
+  it('keeps the keeper’s own chore and says the link was cleared', async () => {
     const recorded = recordedState();
     const sampleTask = buildFullPredefinedSampleSnapshot().tasks[0];
     const withAttached: WorkspaceSnapshot = {
@@ -489,6 +489,7 @@ describe('the global sample-data pair', () => {
           id: 'task-keeper-1',
           species: 'Rabbit',
           linkedAnimalId: 'seed-rabbit-1',
+          linkedAnimalName: 'Seed One',
         },
       ],
     };
@@ -496,8 +497,12 @@ describe('the global sample-data pair', () => {
 
     await removeAllSampleDataAction(deps);
 
+    const next = recorded.replaced.at(-1)!;
+    const keptTask = next.tasks.find((task) => task.id === 'task-keeper-1');
+    expect(keptTask?.linkedAnimalId).toBe('');
+    expect(keptTask?.linkedAnimalName).toBe('Seed One');
     expect(recorded.notifications[0]).toContain(
-      '1 record you had attached to sample animals went with them.'
+      '1 record you had attached to sample animals was kept, with the link cleared.'
     );
   });
 

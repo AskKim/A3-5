@@ -116,13 +116,26 @@ describe('OPFS vault corrupt-backup handling', () => {
 });
 
 describe('wiped-storage detection after eviction', () => {
-  it('recognises a returning user from the sentinel alone', async () => {
+  it('does not treat a sample-only sentinel as lost keeper data', async () => {
     installLocalStorageShim();
     const opfs = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => opfs.rootHandle);
-    // Sample rows use testing IDs, so onboarding is what makes the workspace count as real use.
+    // An onboarded keeper who chose the sample herd writes a sentinel, but holds no real rows.
     const snapshot = makeCompactSampleSnapshot();
     snapshot.settings.workspaceNameOnboarded = true;
+    markPriorUseSentinelFromSnapshot(snapshot);
+
+    const context = await detectReturningUserWipedStorage();
+    expect(context.detected).toBe(false);
+    expect(context.reason).toBe('none');
+  });
+
+  it('recognises a returning user from a sentinel that recorded a real animal', async () => {
+    installLocalStorageShim();
+    const opfs = createInMemoryOpfsMock();
+    setOpfsRootResolverForTest(async () => opfs.rootHandle);
+    const snapshot = makeCompactSampleSnapshot();
+    snapshot.animals.push({ ...snapshot.animals[0], id: 'keeper-animal-1', name: 'Keeper Doe' });
     markPriorUseSentinelFromSnapshot(snapshot);
 
     const context = await detectReturningUserWipedStorage();

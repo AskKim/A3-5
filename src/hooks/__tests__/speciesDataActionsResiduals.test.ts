@@ -218,7 +218,7 @@ describe('saving a species backup archive', () => {
 });
 
 describe('a purge that removes photographed animals', () => {
-  it('drops the cached bytes of every photo the new snapshot no longer holds', async () => {
+  it('keeps the cached bytes of a photo the keeper wrote on a sample animal', async () => {
     const recorded = emptyRecorded();
     const cache = createBudgetedPhotoCache();
     const dropSpy = vi.spyOn(cache, 'delete');
@@ -237,8 +237,11 @@ describe('a purge that removes photographed animals', () => {
     await deleteSpeciesTestingDataAction(deps, 'Rabbit');
 
     expect(recorded.replaced).toHaveLength(1);
-    expect(dropSpy).toHaveBeenCalledWith('photo-seed');
-    expect(dropSpy).not.toHaveBeenCalledWith('photo-real');
+    const kept = recorded.replaced[0].animalPhotos;
+    expect(kept.map((photo) => photo.id).sort()).toEqual(['photo-real', 'photo-seed']);
+    expect(kept.find((photo) => photo.id === 'photo-seed')?.animalId).toBe('');
+    expect(kept.find((photo) => photo.id === 'photo-real')?.animalId).toBe('rabbit-real-1');
+    expect(dropSpy).not.toHaveBeenCalled();
     expect(recorded.notifications[0]).toContain('Deleted Rabbit testing data');
   });
 

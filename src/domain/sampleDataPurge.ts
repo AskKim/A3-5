@@ -18,6 +18,11 @@ import {
 /**
  * Pure helper: deletes ONLY seeded testing data (`seed-...`) inside `speciesName`,
  * keeping real/imported records in `speciesName` and leaving every other species untouched.
+ *
+ * A record the keeper wrote on a sample animal — a chore, a care log, a photo, a feed allocation or
+ * a wool harvest — is the keeper's work, not sample data. It is kept, its link to the removed sample
+ * row is cleared, and the sample animal's name is kept in the row's own name or note field. Deleting
+ * it would be data loss.
  */
 export function purgeSpeciesTestingDataPure(
   snapshot: WorkspaceSnapshot,
@@ -30,23 +35,25 @@ export function purgeSpeciesTestingDataPure(
   /** Sample-parent links cleared on real animals, reported by the sample-data notice. */
   clearedParentLinks: number;
   /**
-   * Rows the keeper owns that went with a removed sample animal, breeding or feed batch: a chore
-   * linked to a sample animal, a care log or photo filed against one. They are not `seed-` rows, so
-   * the notice must not claim the keeper's own records were untouched.
+   * Rows the keeper owns that were attached to a removed sample animal, breeding or feed batch: a
+   * chore, a care log, a photo, a feed allocation or a wool harvest. They are kept with the link
+   * cleared, so the notice says how many were kept rather than claiming nothing of theirs changed.
    */
-  removedAttachedRecords: number;
+  keptAttachedRecords: number;
 } {
   const ts = nowIsoUtc();
   const removedAnimalIds = new Set<string>();
+  const removedAnimalNames = new Map<string, string>();
   const removedBreedingIds = new Set<string>();
   let removedTotalRecords = 0;
-  let removedAttachedRecords = 0;
+  let keptAttachedRecords = 0;
   /** Real animals whose sample sire or dam link was cleared, so the wipe leaves no broken record. */
   let clearedParentLinks = 0;
 
   for (const a of snapshot.animals) {
     if (isSameSpecies(a.species, speciesName) && isSampleTestingId(a.id)) {
       removedAnimalIds.add(a.id);
+      removedAnimalNames.set(a.id, (a.name || '').trim());
     }
   }
   for (const b of snapshot.breedings) {
@@ -79,15 +86,15 @@ export function purgeSpeciesTestingDataPure(
       };
     });
 
-  const nextPhotos = (snapshot.animalPhotos ?? []).filter((p) => {
-    const remove =
-      isSameSpecies(p.species, speciesName) &&
-      (isSampleTestingId(p.id) || removedAnimalIds.has(p.animalId));
-    if (remove) {
+  const nextPhotos = (snapshot.animalPhotos ?? []).flatMap((p) => {
+    if (isSameSpecies(p.species, speciesName) && isSampleTestingId(p.id)) {
       removedTotalRecords++;
-      if (!isSampleTestingId(p.id)) removedAttachedRecords++;
+      return [];
     }
-    return !remove;
+    if (!removedAnimalIds.has(p.animalId)) return [p];
+    // The keeper's own photo of a sample animal: kept as an orphan, caption and bytes intact.
+    keptAttachedRecords++;
+    return [{ ...p, animalId: '', updatedAt: ts }];
   });
 
   const nextCages = snapshot.cages.filter((c) => {
@@ -104,28 +111,35 @@ export function purgeSpeciesTestingDataPure(
     return true;
   });
 
-  const nextTasks = snapshot.tasks.filter((t) => {
-    const remove =
-      isSameSpecies(t.species, speciesName) &&
-      (isSampleTestingId(t.id) ||
-        removedAnimalIds.has(t.linkedAnimalId) ||
-        removedBreedingIds.has(t.linkedBreedingId));
-    if (remove) {
+  const nextTasks = snapshot.tasks.flatMap((t) => {
+    if (isSameSpecies(t.species, speciesName) && isSampleTestingId(t.id)) {
       removedTotalRecords++;
-      if (!isSampleTestingId(t.id)) removedAttachedRecords++;
+      return [];
     }
-    return !remove;
+    const animalGone = removedAnimalIds.has(t.linkedAnimalId);
+    const breedingGone = removedBreedingIds.has(t.linkedBreedingId);
+    if (!animalGone && !breedingGone) return [t];
+    // The keeper's own chore on a sample animal: kept, unlinked, with the animal's name kept.
+    keptAttachedRecords++;
+    const keptName =
+      (t.linkedAnimalName || '').trim() ||
+      (animalGone ? removedAnimalNames.get(t.linkedAnimalId) ?? '' : '') ||
+      'Deleted sample animal';
+    return [
+      { ...t, linkedAnimalId: '', linkedBreedingId: '', linkedAnimalName: keptName, updatedAt: ts },
+    ];
   });
 
-  const nextCareLogs = snapshot.careLogs.filter((l) => {
-    const remove =
-      isSameSpecies(l.species, speciesName) &&
-      (isSampleTestingId(l.id) || removedAnimalIds.has(l.animalId));
-    if (remove) {
+  const nextCareLogs = snapshot.careLogs.flatMap((l) => {
+    if (isSameSpecies(l.species, speciesName) && isSampleTestingId(l.id)) {
       removedTotalRecords++;
-      if (!isSampleTestingId(l.id)) removedAttachedRecords++;
+      return [];
     }
-    return !remove;
+    if (!removedAnimalIds.has(l.animalId)) return [l];
+    // The keeper's own care log on a sample animal: kept, unlinked, with the name in the note.
+    keptAttachedRecords++;
+    const note = `Sample animal: ${removedAnimalNames.get(l.animalId) || 'Deleted sample animal'} (removed)`;
+    return [{ ...l, animalId: '', notes: l.notes ? `${l.notes}\n${note}` : note, updatedAt: ts }];
   });
 
   const nextShows = snapshot.shows
@@ -151,15 +165,15 @@ export function purgeSpeciesTestingDataPure(
     return !remove;
   });
 
-  const nextFeedAllocations = (snapshot.feedAllocations ?? []).filter((fa) => {
-    const remove =
-      isSameSpecies(fa.species, speciesName) &&
-      (isSampleTestingId(fa.id) || removedFeedBatchIds.has(fa.feedBatchId));
-    if (remove) {
+  const nextFeedAllocations = (snapshot.feedAllocations ?? []).flatMap((fa) => {
+    if (isSameSpecies(fa.species, speciesName) && isSampleTestingId(fa.id)) {
       removedTotalRecords++;
-      if (!isSampleTestingId(fa.id)) removedAttachedRecords++;
+      return [];
     }
-    return !remove;
+    if (!removedFeedBatchIds.has(fa.feedBatchId)) return [fa];
+    // The keeper's own allocation of a sample feed lot: kept, unlinked; the ledger says "Removed batch".
+    keptAttachedRecords++;
+    return [{ ...fa, feedBatchId: '', updatedAt: ts }];
   });
 
   const nextLedgerEntries = (snapshot.ledgerEntries ?? []).filter((le) => {
@@ -198,15 +212,16 @@ export function purgeSpeciesTestingDataPure(
     return !remove;
   });
 
-  const nextWoolHarvests = (snapshot.woolHarvests ?? []).filter((wh) => {
-    const remove =
-      (isSameSpecies(wh.species, speciesName) && isSampleTestingId(wh.id)) ||
-      removedAnimalIds.has(wh.animalId);
-    if (remove) {
+  const nextWoolHarvests = (snapshot.woolHarvests ?? []).flatMap((wh) => {
+    if (isSameSpecies(wh.species, speciesName) && isSampleTestingId(wh.id)) {
       removedTotalRecords++;
-      if (!isSampleTestingId(wh.id)) removedAttachedRecords++;
+      return [];
     }
-    return !remove;
+    if (!removedAnimalIds.has(wh.animalId)) return [wh];
+    // The keeper's own fleece record on a sample animal: kept, unlinked, with the name in the note.
+    keptAttachedRecords++;
+    const note = `Sample animal: ${removedAnimalNames.get(wh.animalId) || 'Deleted sample animal'} (removed)`;
+    return [{ ...wh, animalId: '', notes: wh.notes ? `${wh.notes}\n${note}` : note, updatedAt: ts }];
   });
 
   const nextMileageLogs = (snapshot.mileageLogs ?? []).filter((ml) => {
@@ -268,7 +283,7 @@ export function purgeSpeciesTestingDataPure(
     removedTotalRecords,
     removedAnimalIds,
     clearedParentLinks,
-    removedAttachedRecords,
+    keptAttachedRecords,
   };
 }
 

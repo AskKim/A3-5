@@ -232,7 +232,7 @@ export function TasksScreen({
                       {task.priority}
                     </span>
                   )}
-                  {task.linkedAnimalId && (
+                  {task.linkedAnimalId ? (
                     <button
                       type="button"
                       onClick={() => onOpenAnimal(task.linkedAnimalId)}
@@ -240,6 +240,12 @@ export function TasksScreen({
                     >
                       {task.linkedAnimalName || task.linkedAnimalId}
                     </button>
+                  ) : (
+                    task.linkedAnimalName && (
+                      <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]">
+                        {task.linkedAnimalName}
+                      </span>
+                    )
                   )}
                 </div>
               </div>
