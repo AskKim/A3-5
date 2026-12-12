@@ -19,9 +19,17 @@ import { makeAnimal } from './testFixtures';
 
 describe('pdf primitives', () => {
   it('folds typographic punctuation and non-ASCII into PDF-safe ASCII', () => {
-    expect(toPdfAscii('Clover — “Ruby” – 4×2 · Café → ok')).toBe('Clover - "Ruby" - 4x2 | Caf -> ok');
+    expect(toPdfAscii('Clover — “Ruby” – 4×2 · Café → ok')).toBe('Clover - "Ruby" - 4x2 | Cafe -> ok');
     expect(toPdfAscii('   spaced\t\ntext  ')).toBe('spaced text');
     expect(toPdfAscii('')).toBe('');
+  });
+
+  it('folds an accented Latin name to letters instead of dropping them', () => {
+    expect(toPdfAscii('Sébastien O’Cuivré du Clos')).toBe("Sebastien O'Cuivre du Clos");
+    expect(toPdfAscii('Élodie d’Orléans')).toBe("Elodie d'Orleans");
+    expect(toPdfAscii('Ñandú Rojo del Sur')).toBe('Nandu Rojo del Sur');
+    expect(toPdfAscii('Grace Ålborg · Øyvind Þór')).toBe('Grace Alborg | Oyvind Thor');
+    expect(toPdfAscii('Łukasz Żółć')).toBe('Lukasz Zolc');
   });
 
   it('escapes backslashes and parentheses in literals', () => {
