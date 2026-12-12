@@ -232,7 +232,8 @@ describe('a purge the store refuses', () => {
 
     expect(recorded.failures).toHaveLength(1);
     expect(recorded.failures[0].action).toBe('migrate stock to Sheep');
-    expect(recorded.notifications).toEqual([]);
+    // The busy note paints before the write, so a refused write still leaves it on screen.
+    expect(recorded.notifications).toEqual(['Moving 1 animal to Sheep…']);
   });
 
   it('reports a refused sample-herd load and a refused sample purge', async () => {
