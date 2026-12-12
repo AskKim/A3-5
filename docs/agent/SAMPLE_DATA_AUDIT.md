@@ -227,6 +227,30 @@ deleted.
 
 Still open, outside the set: nothing.
 
+## Closed after the adversarial pass (2026-12-12)
+
+- **The Tasks door now opens, and two causes were behind it.** First, the gate served `dist/` at `/`
+  while this development copy builds for `/A3-5/`: every script and style URL was answered with
+  `index.html`, the browser refused the module for its MIME type, and the page's prerendered buttons
+  were there to find with nothing listening. The gate now serves the build under the base its own
+  canonical link names (`resolveBuiltBase`). Second, and only visible once the app mounted with the
+  five parked modules switched on, the pulse strip row squeezed the four metric tiles to 24 px wide
+  (`Open Chores` measured `[39, 324, 24, 60]`), so the middle of the tile sat on the `Cages / Shows`
+  tile and a pointer press there never reached Tasks — a real layout defect, not a gate artefact. The
+  strip now keeps a 20 rem floor at `lg` and the row wraps instead of squeezing (352 px strip, tiles
+  127 px wide), the door press lands on its own label, and the app opens Tasks. Nothing changed in the
+  Tasks screen or in its sample rows; `tasks` is now measured on all three widths in both builds.
+- **The backup a keeper downloads comes back.** Seen in the running app, not in a test: seeded the
+  11-species herd (3,810 records · 3,440 animals), downloaded `Complete Archive (.ZIP)`
+  (246,329 bytes, `pedigree-archive-2026-12-12-031122.zip`), cleared the workspace to an empty one,
+  restored that file through `Restore / Replace (.JSON / .ZIP)`. The pre-restore inspector read
+  3,440 animals, 11 photos, 33 breedings, 65 chores and 0 integrity findings. After the restore the
+  Rabbit hub read 293 animals (11 active), 2 kindlings, 5 chores, 13 cages and 1 show, Shows listed both
+  strings with the same dates (Nov 21, 2026 judged, Dec 30, 2026 entered) and results, Ruby Rose kept
+  `DOB Sep 8, 2026` with her weight logs including `6-Week Weaning Weight · Oct 20, 2026` and
+  `Animal Photos (1)`, and Settings → Remove sample data still listed the same per-species sample counts
+  (Rabbit 327, Goat 326, Sheep 358), so the sample marker survives the round trip too.
+
 Soft choices that can be reversed in one edit each:
 `2026-12-12-sample-feed-follows-the-module-switch` (feed rows follow the module) and
 `2026-12-12-sample-breed-names-extend-the-presets` (both breed names stay and the presets widen).

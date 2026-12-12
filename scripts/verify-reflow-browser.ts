@@ -95,6 +95,7 @@ import path from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
 import { HIDDEN_MODULE_IDS, MODULE_OWNERS, MODULE_STATUS } from '../src/app/moduleHiderIds.ts';
 import { visibleDeepLinkRoutes } from './hidden-omission-plan.ts';
+import { resolveBuiltBase } from './siteIdentity.ts';
 import { blankRouteProblem, type RenderSample } from './reflow-browser-sample';
 import { APP_ROUTE_PLANS, measureAppRoute } from './reflow-app-routes';
 
@@ -184,11 +185,25 @@ const hiddenRoutes = [...routeTitles.keys()].filter(
 );
 const unmeasured = [...routeTitles.keys()].filter((route) => !routes.includes(route) && !hiddenRoutes.includes(route));
 
+/**
+ * The base the build was made for, read back from `dist/index.html`'s own canonical link.
+ *
+ * A development copy builds for `/<repo>/` (`/A3-5/` here), so every script, style and image URL in
+ * the page carries that prefix while the files sit at the root of `dist/`. Serving `dist/` at `/`
+ * without stripping the prefix answered each asset with `index.html`, the browser refused the module
+ * for its MIME type and nothing mounted, which the sweep then reported as every route blank. The
+ * build's own base is the truth for a gate that reads `dist/`.
+ */
+const builtBase = (resolveBuiltBase(DIST) ?? '/').replace(/\/$/, '');
+
 const serve = (): Promise<{ origin: string; close: () => Promise<void> }> =>
   new Promise((resolvePromise, rejectPromise) => {
     const server = http.createServer((request, response) => {
       const url = new URL(request.url ?? '/', 'http://127.0.0.1');
-      const relative = decodeURIComponent(url.pathname);
+      let relative = decodeURIComponent(url.pathname);
+      if (builtBase !== '' && (relative === builtBase || relative.startsWith(`${builtBase}/`))) {
+        relative = relative.slice(builtBase.length) || '/';
+      }
       let filePath = path.join(DIST, relative);
       if (!filePath.startsWith(DIST)) {
         response.writeHead(403).end();
