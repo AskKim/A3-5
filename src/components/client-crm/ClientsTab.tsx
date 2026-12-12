@@ -15,6 +15,7 @@
 import type { CrmBindings } from './crmTypes';
 import { formatClientKindLabel, formatPreferredContactLabel } from '../../domain/clientCrm';
 import { Edit3, Mail, MapPin, Phone, Trash2, UserPlus, Users } from 'lucide-react';
+import { SampleDataModuleNote } from '../SampleDataModuleNote';
 
 export function ClientsTab({ bindings }: { bindings: Pick<
     CrmBindings,
@@ -41,6 +42,7 @@ export function ClientsTab({ bindings }: { bindings: Pick<
                   <p className="text-xs text-[var(--workspace-muted)]">
                     Save repeat show homes, 4-H/FFA families, homestead buyers, and preferred contact details here.
                   </p>
+                  <SampleDataModuleNote />
                   <button
                     type="button"
                     onClick={openNewClientModal}

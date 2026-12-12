@@ -23,7 +23,13 @@
 
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { isSampleTestingId, PREDEFINED_SPECIES_PRESETS, type WorkspaceSnapshot } from '../../domain/models';
+import {
+  countAllSpeciesRecords,
+  isSampleTestingId,
+  PREDEFINED_SPECIES_PRESETS,
+  type WorkspaceSnapshot,
+} from '../../domain/models';
+import { buildSampleDataForSpecies } from '../../domain/sampleData';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { createBudgetedPhotoCache } from '../workspaceStore/usePhotoCache';
@@ -566,6 +572,24 @@ describe('finishing Getting Started', () => {
       true
     );
     expect(recorded.notifications.join(' ')).toContain('sample herds loaded for Rabbit');
+
+    // The same six-generation set the other two doors write: the photo and the fleece are part of
+    // it, and the stored count matches what Getting Started promised on the step before.
+    const bundle = buildSampleDataForSpecies('Rabbit')!;
+    expect(next.animalPhotos).toHaveLength(bundle.animalPhotos.length);
+    expect(next.animalPhotos[0]?.animalId).toBe(bundle.animalPhotos[0]?.animalId);
+    expect(next.woolHarvests).toHaveLength(bundle.woolHarvests.length);
+    expect(next.shows).toHaveLength(bundle.shows.length);
+    expect(countAllSpeciesRecords(next, 'Rabbit')).toBe(
+      bundle.animals.length +
+        bundle.animalPhotos.length +
+        bundle.cages.length +
+        bundle.breedings.length +
+        bundle.tasks.length +
+        bundle.careLogs.length +
+        bundle.shows.length +
+        bundle.woolHarvests.length
+    );
   });
 
   it('reports a refused setup write and does not reload', async () => {

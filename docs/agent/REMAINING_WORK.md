@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **11 open plan files, 59 open rows (1 `[DONE]`, 3 `[OWNER]`), 0 claimed, 0 quiet** of 11 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **11 open plan files, 58 open rows (4 `[DONE]`, 3 `[OWNER]`), 0 claimed, 0 quiet** of 11 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -81,10 +81,10 @@ No plan file carries a live `claimed_by:` on this tip. No claim is quiet either,
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
+| `workorder-edge-case-sweep-2` | 3 (1 `[DONE]`) | Walk every remaining delete and double-submit surface on a device, and finish the offline checks the first sweep did not reach. | free |
 | `workorder-header-menu-and-hidden-docs` | 6 | Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two… | free |
 | `workorder-import-messy-files` | 5 | Close the import gaps the 2026-12-12 messy-file hunt left open, so every door a keeper brings a file through either lands the record whole… | free |
-| `workorder-pdf-output-gaps` | 2 | Make the certificate PDF look like the certificate the app previews, and stop a long ancestor name from being cut with an ellipsis at six… | free |
-| `workorder-unreachable-screens` | 3 | Decide which hidden modules come back, then give the reflow sweep a supported way to measure a hidden screen (the audit build), so every… | free |
+| `workorder-unreachable-screens` | 1 (2 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, and hold the… | free |
 | `workorder-v4-engine-shape-survey` | 6 | V4 pre-split survey — cannot run before 0.1.0-alpha.3 is tagged and released: measure and record where the code already holds the engine… | free |
 | `handoff-opfs-sahpool-hardening` | 6 | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |

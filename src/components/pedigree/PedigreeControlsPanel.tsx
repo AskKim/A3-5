@@ -163,8 +163,10 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
             <div className="space-y-1">
               {(() => {
                 const comp = coi ? getPedigreeCompletenessSummary(coi) : null;
+                const showShowTerms = settings.showShowBreederTerms !== false;
                 return (
                   <>
+                    {showShowTerms && (
                     <div className="text-xs font-mono tabular-nums text-[var(--workspace-muted)]">
                       Wright COI:{' '}
                       <strong className="text-[var(--workspace-ink)]">
@@ -176,6 +178,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                       · Known 3-Gen: {coi?.knownAncestorsIn3Gen ?? 0}/14
                       {comp ? ` (${comp.percent3Gen}%)` : ''}
                     </div>
+                    )}
                     {coi?.hasPedigreeCycle && (
                       <div role="alert" className="text-[11px] font-medium text-[var(--workspace-danger)]">
                         {coi.risk.guidance}
@@ -294,11 +297,11 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
           </div>
         </div>
 
-        {generations >= 7 && (
+        {generations >= 6 && (
           <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-3 py-2 text-[11px] text-[var(--workspace-muted)]">
             <strong className="text-[var(--workspace-ink)]">On-Demand {generations}-Gen Mode:</strong>{' '}
             Gen 4–{generations} branches expand lazily inside the tree to keep mobile memory light.
-            Download .PDF builds a legible multi-page US Letter chart ({generations === 7 ? '2 sheets: Sire & Dam lines' : '4 sheets: one per Grandparent quadrant'}).
+            Download .PDF builds a legible multi-page US Letter chart ({generations <= 7 ? '2 sheets: Sire & Dam lines' : '4 sheets: one per Grandparent quadrant'}).
           </div>
         )}
 
@@ -400,7 +403,10 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
         })()}
 
         {/* ARBA Registration Readiness Summary Banner */}
-        {isArbaFlagOverlayActive && treeAnalysis && treeAnalysis.blockingNodeCount > 0 && (
+        {settings.showShowBreederTerms !== false &&
+          isArbaFlagOverlayActive &&
+          treeAnalysis &&
+          treeAnalysis.blockingNodeCount > 0 && (
           <div
             role="status"
             className="rounded-xl border border-[var(--workspace-danger)]/75 bg-[var(--workspace-danger)]/8 px-3.5 py-2.5 text-xs flex flex-wrap items-start justify-between gap-2.5"
@@ -414,6 +420,10 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                 <div className="font-semibold text-[var(--workspace-ink)]">
                   ARBA Registration Blockers Detected ({treeAnalysis.blockingNodeCount} 3-gen{' '}
                   {treeAnalysis.blockingNodeCount === 1 ? 'node' : 'nodes'})
+                </div>
+                {/* The heading names ARBA; this sentence says what to do about it. */}
+                <div className="text-[11px] text-[var(--workspace-muted)]">
+                  A blank or incomplete ancestor stops an ARBA-registered litter. Fill the red boxes to clear it.
                 </div>
                 {treeAnalysis.subjectRegistration?.isBlocking && (
                   <div className="text-[11px] text-[var(--workspace-danger)] font-medium">

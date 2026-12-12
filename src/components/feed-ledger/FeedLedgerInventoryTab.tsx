@@ -40,6 +40,7 @@ import {
 } from 'lucide-react';
 
 import type { FeedLedgerBindings } from './useFeedLedgerBindings';
+import { SampleDataModuleNote } from '../SampleDataModuleNote';
 
 export type FeedLedgerInventoryTabProps = Pick<
   FeedLedgerBindings,
@@ -165,6 +166,7 @@ export function FeedLedgerInventoryTab({
                   Snap a photo of the sewn feed tag or receipt to auto-scan the mill lot number
                   before compression, or type purchase details manually.
                 </p>
+                {feedBatches.length === 0 ? <SampleDataModuleNote /> : null}
               </div>
               {feedBatches.length === 0 && (
                 <button

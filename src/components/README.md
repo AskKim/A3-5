@@ -55,6 +55,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `GettingStartedScreen.tsx` | The three-step first run: workspace name, species kept, then empty workspace, sample herd or import. |
 | `SampleDataNotice.tsx` | The sample-data strip shared by Home and Settings: counts, Explore more, and one "Remove sample data — choose a species or all" drop-down with an option per added species plus Remove all. While a load or removal runs it says what it is doing and how long it may take, and the buttons read Loading… / Removing… until it settles. |
 | `SampleDataNudges.tsx` | The gentle sample-data reminder: names species with real records beside samples on Home, and warns before an export that sample animals are included — dismissible, never a block. |
+| `SampleDataModuleNote.tsx` | The one line a module hidden by the MVP cut shows in its empty state: this module has no sample data, because the herd fills Herd, Breeding, Tasks and Shows only. Shared so ten screens cannot drift into ten wordings (decision `2026-12-12-hidden-modules-stay-empty-with-a-note`). |
 | `RouteHeading.tsx` | Renders the single page `<h1>` for the routes whose screens have no heading of their own, and drives the route title/focus chrome. |
 | `SpeciesDashboardScreen.tsx` | The at-a-glance hub for one species: pregnancies, today's chores, what needs attention. |
 | `GeneticsScreen.tsx` | The Genetics Lab: carrier status across the herd, the coat sandbox and predicted pairing outcomes. |
@@ -131,7 +132,8 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | File | Owns |
 | --- | --- |
 | `PedigreeScreen.tsx` | The pedigree explorer (three to six generations). |
-| `PrintPreviewModal.tsx` | Sandboxed print preview of pedigrees and cage cards. |
+| `PrintPreviewModal.tsx` | Sandboxed print preview of pedigrees and cage cards, and the one place a PDF download asks about characters the font cannot print. |
+| `PdfPrintWarningDialog.tsx` | Names the field, the value and the characters a PDF would lose, and offers go back or print with the marks. |
 | `print-preview/PreviewToolbar.tsx` | Print-preview title row: close, per-export toggles, zoom, share/download/PDF, copy summary, e-mail and print. |
 | `print-preview/PedigreeStylePanel.tsx` | Pedigree export bar: format switch, orientation, colour/border/layout presets, quick styles, genotype/weight switches and the breeder logo. |
 | `print-preview/BinderOptionsPanel.tsx` | Binder bar: cover/signature, species overview, health/litters, shows/kinship, photos, colour mode and archived switch. |

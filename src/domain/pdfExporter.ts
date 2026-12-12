@@ -31,7 +31,7 @@ import {
   fmtPt,
   formatAncestorLabel,
   isValidJpegImage,
-  toPdfAscii,
+  toWinAnsi,
   wrapPdfLines,
 } from './pdf/pdfPrimitives';
 import type { PdfRasterImage } from './pdf/pdfPrimitives';
@@ -39,10 +39,14 @@ export type { PdfRasterImage };
 import { formatGenotypeArray } from './geneticsEngine';
 import {
   Animal,
+  BreedingRecord,
   WorkspaceSettings,
+  formatBreedingStatusForSpecies,
+  formatCurrencyCents,
   formatPedigreeWeight,
   formatReadableDate,
   formatSexForSpecies,
+  normalizeCurrencyCode,
   normalizePedigreeGenerationDepth,
   nowIsoUtc,
   PedigreeGenerationDepth,
@@ -57,6 +61,8 @@ import {
   PedigreeSlot,
 } from './pedigreeCalculator';
 import { hexToPdfRgb, resolvePedigreePrintTheme } from './pedigreePrintStyles';
+import type { PedigreeColorPresetId } from './pedigreePrintStyles';
+import { formatCertificateNumber, resolveCertificateWorkspaceName } from './alternativeCertificates';
 import { buildShowHonorParts, formatGrandChampionNumber } from './grandChampionLabel';
 import { computeAnimalShowSummary } from './showResults';
 import type {
@@ -86,8 +92,10 @@ export interface PedigreePdfExportParams {
 /**
  * Builds a clean, vector-text + optional JPEG-image US Letter PDF (`Uint8Array`)
  * for 3–8 generation ARBA/Evans pedigrees.
- * - 3–6 Generations: Single-page US Letter certificate.
- * - 7 Generations: 2-page US Letter chart (Sire's Line Gen 2–7, Dam's Line Gen 2–7).
+ * - 3–5 Generations: Single-page US Letter certificate.
+ * - 6–7 Generations: 2-page US Letter chart (Sire's Line, Dam's Line). Six generations used to
+ *   share one sheet, which left a 6th-generation cell about 8 pt tall and cut a long name with an
+ *   ellipsis; the second sheet keeps every name whole.
  * - 8 Generations: 4-page US Letter chart (one quadrant per Gen-2 Grandparent, Gen 3–8).
  */
 export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Array {
@@ -215,7 +223,7 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
     Boolean(subject.rufusLevel);
 
   const pageSlices: PageSlice[] = [];
-  if (depth <= 6) {
+  if (depth <= 5) {
     pageSlices.push({
       rootGen: 0,
       rootSlotIdx: 0,
@@ -223,21 +231,21 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
       pageNumber: 1,
       totalPages: 1,
     });
-  } else if (depth === 7) {
+  } else if (depth <= 7) {
     const sire = slotMap.get('1:0')?.animal;
     const dam = slotMap.get('1:1')?.animal;
     pageSlices.push(
       {
         rootGen: 1,
         rootSlotIdx: 0,
-        branchBanner: `Sheet 1 of 2 | ${sp.maleLabel}'s Ancestry Line (Gen 2-7): ${formatAncestorLabel(sire, sp.maleLabel)}`,
+        branchBanner: `Sheet 1 of 2 | ${sp.maleLabel}'s Ancestry Line (Gen 2-${depth}): ${formatAncestorLabel(sire, sp.maleLabel)}`,
         pageNumber: 1,
         totalPages: 2,
       },
       {
         rootGen: 1,
         rootSlotIdx: 1,
-        branchBanner: `Sheet 2 of 2 | ${sp.femaleLabel}'s Ancestry Line (Gen 2-7): ${formatAncestorLabel(dam, sp.femaleLabel)}`,
+        branchBanner: `Sheet 2 of 2 | ${sp.femaleLabel}'s Ancestry Line (Gen 2-${depth}): ${formatAncestorLabel(dam, sp.femaleLabel)}`,
         pageNumber: 2,
         totalPages: 2,
       }
@@ -527,11 +535,11 @@ function renderPedigreePageHeader(
 
   if (isShowCert && !hasLogo) {
     const titleSize = isPortrait ? 15 : 16.5;
-    const titleW = estimateTextWidthPt(toPdfAscii(workspaceTitle), titleSize, true);
+    const titleW = estimateTextWidthPt(toWinAnsi(workspaceTitle), titleSize, true);
     drawText(innerLeft + Math.max(0, (innerWidth - titleW) / 2), cursorY + 13, workspaceTitle, 'F2', titleSize, primaryRgb);
     const centeredSub = `${subLeft}  |  ${rightMeta}`;
     const subSize = isPortrait ? 7.5 : 8.2;
-    const subW = estimateTextWidthPt(toPdfAscii(centeredSub), subSize, false);
+    const subW = estimateTextWidthPt(toWinAnsi(centeredSub), subSize, false);
     drawText(innerLeft + Math.max(0, (innerWidth - subW) / 2), cursorY + 26, centeredSub, 'F1', subSize, mutedInkRgb);
   } else {
     let titleOffsetX = innerLeft;
@@ -562,7 +570,7 @@ function renderPedigreePageHeader(
       mutedInkRgb
     );
     const rightSize = isCompactLedger ? 7.2 : isPortrait ? 7.5 : 8.5;
-    const rightW = estimateTextWidthPt(toPdfAscii(rightMeta), rightSize, false);
+    const rightW = estimateTextWidthPt(toWinAnsi(rightMeta), rightSize, false);
     drawText(
       Math.max(titleOffsetX + 180, innerLeft + innerWidth - rightW),
       cursorY + (isCompactLedger ? 23 : 27),
@@ -679,7 +687,9 @@ export function fitPedigreeCellLines(
   cellH: number,
   lineStep: number
 ): PedigreeCellLine[] {
-  const maxFitLines = Math.max(1, Math.floor((cellH - 2) / lineStep));
+  // `cellH - 1` is the last baseline the cell can hold, so a line that ends exactly there is kept.
+  // The old `cellH - 2` dropped the second name line in a 13.5 pt six-generation cell.
+  const maxFitLines = Math.max(1, Math.floor((cellH - 1) / lineStep));
   const visible: PedigreeCellLine[] = [];
   for (const group of groups) {
     const remaining = maxFitLines - visible.length;
@@ -789,7 +799,7 @@ function renderPedigreeAncestorTable(
         ? 7.6
         : 8.5;
     const metaSize = Math.max(4.4, nameSize - 1.1);
-    const lineStep = Math.max(5.5, metaSize + 1.6);
+    let lineStep = Math.max(5.5, metaSize + 1.6);
 
     for (let localIdx = 0; localIdx < localSlotCount; localIdx++) {
       const globalSlotIdx = (slice.rootSlotIdx << relDepth) + localIdx;
@@ -828,7 +838,21 @@ function renderPedigreeAncestorTable(
         cellH < 9 ? 1.4 : 2.0
       );
 
-      const nameLineLimit = pedigreeCellNameLineLimit(cellH, lineStep);
+      // A compact cell (5+ generations) may wrap the name to two lines when both fit, because a
+      // cut name is worse than a dropped ID line. Taller cells keep the stricter three-line rule.
+      let nameLineLimit =
+        compactMode && cellH >= 2 * lineStep + 1
+          ? 2
+          : pedigreeCellNameLineLimit(cellH, lineStep);
+      if (compactMode && nameLineLimit === 1 && cellH >= 12) {
+        // Tighten the leading to the cell instead of cutting the name: a 6th-generation cell is
+        // about 13.5 pt tall, and two 6.2 pt lines need 12.5 pt of it.
+        const tightened = Math.max(5.5, (cellH - 1) / 2);
+        if (tightened < lineStep) {
+          lineStep = tightened;
+          nameLineLimit = 2;
+        }
+      }
       const inlineTattoo = cellH < 13 && animal.tattoo ? `${animal.name} (${animal.tattoo})` : animal.name;
       const nameWrapped = wrapPdfLines(inlineTattoo, innerCellW, nameSize, nameLineLimit, true);
 
@@ -1100,6 +1124,291 @@ function assemblePedigreePdfObjects(params: {
 }
 
 
+export interface BreedingCertificatePdfOptions {
+  colorPreset?: PedigreeColorPresetId;
+  showBreederLogo?: boolean;
+  breederLogoDataUrl?: string;
+  breederContactLine?: string;
+  serviceNotes?: string;
+  studOwnerName?: string;
+  damOwnerName?: string;
+}
+
+export interface BreedingCertificatePdfParams {
+  breeding: BreedingRecord;
+  sire?: Animal;
+  dam?: Animal;
+  speciesProfile: SpeciesProfile;
+  settings: WorkspaceSettings;
+  options?: BreedingCertificatePdfOptions;
+  breederLogoJpeg?: PdfRasterImage;
+}
+
+/**
+ * Prints the Breeding Certificate from its own fields, in the same order and the same two boxes the
+ * screen preview shows: header, Sire and Dam cards, the nine facts, the notes, the certification
+ * sentence and the two signature lines. It used to reflow the preview's HTML into one column of
+ * labels, which is why the printed page read "Sire (Buck)" on one line and the name on the next.
+ */
+export function buildBreedingCertificatePdfBytes(
+  params: BreedingCertificatePdfParams
+): Uint8Array {
+  const { breeding, sire, dam, speciesProfile: sp, settings, options } = params;
+  const theme = resolvePedigreePrintTheme(
+    { colorPreset: options?.colorPreset ?? 'classic_sage' },
+    settings.customColors
+  );
+  const primaryRgb = hexToPdfRgb(theme.primaryHex);
+  const borderRgb = hexToPdfRgb(theme.borderHex);
+  const cellBorderRgb = hexToPdfRgb(theme.cellBorderHex);
+  const inkRgb = hexToPdfRgb(theme.inkHex);
+  const mutedInkRgb = hexToPdfRgb(theme.mutedInkHex);
+  const sireRgb = hexToPdfRgb(theme.sireHex);
+  const damRgb = hexToPdfRgb(theme.damHex);
+
+  const pageWidth = PT_LETTER_SHORT;
+  const pageHeight = PT_LETTER_LONG;
+  const draw = createPedigreePageOps(pageHeight, inkRgb, cellBorderRgb);
+  const { drawText, drawRect, drawLine, drawImage } = draw;
+
+  const workspaceName = resolveCertificateWorkspaceName(settings);
+  const contactLine = (options?.breederContactLine || '').trim();
+  const studOwner =
+    (options?.studOwnerName || '').trim() || (sire?.ownerName || '').trim() || workspaceName;
+  const damOwner =
+    (options?.damOwnerName || '').trim() || (dam?.ownerName || '').trim() || workspaceName;
+  const notes = (options?.serviceNotes ?? breeding.notes ?? '').trim();
+  const currency = normalizeCurrencyCode(settings.currencyCode, 'USD');
+  const serviceFeeDisplay =
+    breeding.serviceFeeCents && breeding.serviceFeeCents > 0
+      ? `${formatCurrencyCents(breeding.serviceFeeCents, currency)}${
+          breeding.serviceFeeDirection === 'earned'
+            ? ' (Stud Fee Received)'
+            : breeding.serviceFeeDirection === 'paid'
+            ? ' (Stud Fee Paid)'
+            : ''
+        }`
+      : 'None / On-Site Pairing';
+  const statusDisplay = formatBreedingStatusForSpecies(breeding.status, sp);
+  const outcomeDisplay =
+    breeding.actualBirthDateIso || breeding.liveCount > 0 || breeding.stillbornCount > 0
+      ? `${breeding.liveCount} Live | ${breeding.stillbornCount} Stillborn | ${breeding.weanedCount} Weaned`
+      : 'Awaiting Litter Outcome';
+  const birthEvent = sp.birthEventLabel;
+
+  drawRect(0, 0, pageWidth, pageHeight, { fillRgb: [1, 1, 1] });
+  drawRect(24, 24, pageWidth - 48, pageHeight - 48, { strokeRgb: borderRgb, lineWidth: 1.6 });
+  drawRect(28, 28, pageWidth - 56, pageHeight - 56, { strokeRgb: borderRgb, lineWidth: 0.7 });
+
+  const left = 46;
+  const width = pageWidth - left * 2;
+  const right = left + width;
+
+  let titleX = left;
+  const logo = params.breederLogoJpeg;
+  const showLogo = (options?.showBreederLogo ?? true) && isValidJpegImage(logo);
+  if (showLogo && logo) {
+    const scale = Math.min(44 / logo.width, 44 / logo.height);
+    const drawW = Math.max(12, logo.width * scale);
+    const drawH = Math.max(12, logo.height * scale);
+    drawImage('ImLogo', left, 52 + (44 - drawH) / 2, drawW, drawH);
+    titleX = left + drawW + 12;
+  }
+  drawText(titleX, 68, 'Official Breeding Certificate', 'F2', 18, primaryRgb);
+  drawText(
+    titleX,
+    84,
+    `${workspaceName} | ${sp.name} Service Record`,
+    'F1',
+    8.5,
+    mutedInkRgb
+  );
+  const recordId = `Record ID: ${(breeding.id ?? '').trim() || 'Unknown'}`;
+  drawText(
+    right - estimateTextWidthPt(toWinAnsi(recordId), 7.5, false),
+    68,
+    recordId,
+    'F1',
+    7.5,
+    mutedInkRgb
+  );
+  drawLine(left, 96, right, 96, borderRgb, 1.4);
+
+  // --- Sire and Dam cards, side by side, the same order as the preview ---
+  const cardGap = 12;
+  const cardW = (width - cardGap) / 2;
+  const cardH = 150;
+  const cardTop = 108;
+  const renderCard = (
+    x: number,
+    roleTitle: string,
+    animal: Animal | undefined,
+    fallbackName: string,
+    ownerLabel: string,
+    accentRgb: [number, number, number]
+  ) => {
+    drawRect(x, cardTop, cardW, cardH, { strokeRgb: cellBorderRgb, lineWidth: 0.8 });
+    drawRect(x, cardTop, 4, cardH, { fillRgb: accentRgb });
+    drawText(x + 12, cardTop + 16, roleTitle.toUpperCase(), 'F2', 7, mutedInkRgb);
+    // A long registered name gets three lines at a smaller size rather than a cut-off ellipsis.
+    const rawName = animal?.name || fallbackName || 'Unknown';
+    let nameSize = 12.5;
+    let nameStep = 14;
+    let nameLines = wrapPdfLines(rawName, cardW - 24, nameSize, 3, true);
+    if (nameLines.length > 2) {
+      nameSize = 10.5;
+      nameStep = 12;
+      nameLines = wrapPdfLines(rawName, cardW - 24, nameSize, 3, true);
+    }
+    nameLines.forEach((line, idx) =>
+      drawText(x + 12, cardTop + 34 + idx * nameStep, line, 'F2', nameSize, primaryRgb)
+    );
+    const metaTop = cardTop + 34 + nameLines.length * nameStep + 4;
+    const meta = [
+      `Tattoo / ID: ${animal?.tattoo || 'Unmarked'}`,
+      `Breed & Variety: ${[animal?.breed, animal?.variety].filter(Boolean).join(' | ') || '-'}`,
+      `Reg # / GC #: ${
+        [
+          formatCertificateNumber(animal?.registrationNumber || '', 'registration'),
+          formatCertificateNumber(animal?.grandChampionNumber || '', 'grandChampion'),
+        ]
+          .filter(Boolean)
+          .join(' | ') || 'Unregistered'
+      }`,
+      `Breeder: ${animal?.breederName || '-'}`,
+      `Owner: ${ownerLabel || animal?.ownerName || '-'}`,
+    ];
+    meta.forEach((line, idx) => {
+      const wrapped = wrapPdfLines(line, cardW - 24, 8, 1)[0] ?? '';
+      drawText(x + 12, metaTop + idx * 13, wrapped, 'F1', 8, inkRgb);
+    });
+  };
+  renderCard(left, `Sire (${sp.maleLabel})`, sire, breeding.sireName, studOwner, sireRgb);
+  renderCard(left + cardW + cardGap, `Dam (${sp.femaleLabel})`, dam, breeding.damName, damOwner, damRgb);
+
+  // --- Nine facts, three across, in the preview's order ---
+  const factsTop = cardTop + cardH + 14;
+  // 38 pt per row holds a two-line value: "2 Live | 0 Stillborn | 0 Weaned" is wider than one cell.
+  const factsH = 114;
+  const factCols = 3;
+  const factRows = 3;
+  const factW = width / factCols;
+  const factH = factsH / factRows;
+  drawRect(left, factsTop, width, factsH, { strokeRgb: cellBorderRgb, lineWidth: 0.8 });
+  const facts: Array<[string, string]> = [
+    ['Service / Bred Date', formatReadableDate(breeding.bredDateIso)],
+    ['Expected Due Date', formatReadableDate(breeding.expectedDueDateIso)],
+    [`Actual ${birthEvent} Date`, breeding.actualBirthDateIso ? formatReadableDate(breeding.actualBirthDateIso) : 'Pending / Not Recorded'],
+    ['Breeding Status', statusDisplay],
+    ['Projected Pairing COI', `${(breeding.projectedCoiPercent || 0).toFixed(2)}%`],
+    ['Stud / Service Fee', serviceFeeDisplay],
+    ['Offspring Outcome', outcomeDisplay],
+    ['Gestation Window', `${sp.gestationDays} days`],
+    ['Wean Target', `${sp.weanDaysAfterBirth} days post-${birthEvent.toLowerCase()}`],
+  ];
+  facts.forEach(([label, value], idx) => {
+    const col = idx % factCols;
+    const row = Math.floor(idx / factCols);
+    const fx = left + col * factW;
+    const fy = factsTop + row * factH;
+    if (col > 0) drawLine(fx, fy, fx, fy + factH, cellBorderRgb, 0.5);
+    if (row > 0) drawLine(fx, fy, fx + factW, fy, cellBorderRgb, 0.5);
+    drawText(fx + 8, fy + 13, label.toUpperCase(), 'F2', 6.6, mutedInkRgb);
+    const valueLines = wrapPdfLines(value, factW - 16, 9, 2, true);
+    valueLines.forEach((line, lineIdx) =>
+      drawText(fx + 8, fy + 25 + lineIdx * 10, line, 'F2', 9, inkRgb)
+    );
+  });
+
+  let cursorY = factsTop + factsH + 14;
+  if (notes) {
+    const noteLines = wrapPdfLines(notes, width - 24, 8.5, 3);
+    const noteH = Math.max(30, 18 + noteLines.length * 11);
+    drawRect(left, cursorY, width, noteH, { strokeRgb: cellBorderRgb, lineWidth: 0.8 });
+    drawText(left + 10, cursorY + 13, 'SERVICE & PAIRING NOTES', 'F2', 6.6, mutedInkRgb);
+    noteLines.forEach((line, idx) =>
+      drawText(left + 10, cursorY + 25 + idx * 11, line, 'F1', 8.5, inkRgb)
+    );
+    cursorY += noteH + 14;
+  }
+
+  const clause = `I hereby certify that the ${sp.femaleLabel.toLowerCase()} identified above was bred to the ${sp.maleLabel.toLowerCase()} listed above on ${formatReadableDate(breeding.bredDateIso)}, and that the registration, tattoo, and parentage details recorded on this certificate are accurate to the best of my knowledge.`;
+  const clauseLines = wrapPdfLines(clause, width, 8.8, 5);
+  clauseLines.forEach((line, idx) =>
+    drawText(left, cursorY + 10 + idx * 12, line, 'F1', 8.8, inkRgb)
+  );
+  cursorY += 10 + clauseLines.length * 12 + 24;
+
+  // --- Two signature lines, right under the clause as the preview shows them, never past the footer ---
+  const sigY = Math.min(cursorY, 690);
+  const sigW = (width - 24) / 2;
+  drawLine(left, sigY, left + sigW, sigY, inkRgb, 0.7);
+  drawLine(left + sigW + 24, sigY, right, sigY, inkRgb, 0.7);
+  drawText(
+    left,
+    sigY + 12,
+    `${sp.maleLabel} / Stud Owner Signature (${studOwner || 'Authorized Breeder'})   Date: ____________`,
+    'F1',
+    7.5,
+    mutedInkRgb
+  );
+  drawText(
+    left + sigW + 24,
+    sigY + 12,
+    `${sp.femaleLabel} Owner / Witness Signature (${damOwner || 'Owner'})   Date: ____________`,
+    'F1',
+    7.5,
+    mutedInkRgb
+  );
+
+  drawLine(left, 726, right, 726, cellBorderRgb, 0.6);
+  drawText(left, 738, contactLine || workspaceName, 'F1', 8, mutedInkRgb);
+  const issued = `Issued ${formatReadableDate(nowIsoUtc().slice(0, 10))}`;
+  drawText(right - estimateTextWidthPt(toWinAnsi(issued), 8, false), 738, issued, 'F1', 8, mutedInkRgb);
+
+  const stream = encodeAsciiBytes(draw.ops.join('\n'));
+  const xObjects: string[] = [];
+  const imageObjects: Array<{ id: number; bytes: Uint8Array }> = [];
+  if (showLogo && logo) {
+    const id = 8;
+    xObjects.push(`/ImLogo ${id} 0 R`);
+    imageObjects.push({
+      id,
+      bytes: concatUint8Arrays([
+        encodeAsciiBytes(
+          `<< /Type /XObject /Subtype /Image /Width ${Math.round(logo.width)} /Height ${Math.round(logo.height)} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logo.bytes.byteLength} >>\nstream\n`
+        ),
+        logo.bytes,
+        encodeAsciiBytes('\nendstream'),
+      ]),
+    });
+  }
+  const xObjDict = xObjects.length > 0 ? ` /XObject << ${xObjects.join(' ')} >>` : '';
+  const objects: Array<{ id: number; bytes: Uint8Array }> = [
+    { id: 1, bytes: encodeAsciiBytes('<< /Type /Catalog /Pages 2 0 R >>') },
+    { id: 2, bytes: encodeAsciiBytes('<< /Type /Pages /Kids [3 0 R] /Count 1 >>') },
+    {
+      id: 3,
+      bytes: encodeAsciiBytes(
+        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >>${xObjDict} >> /Contents 7 0 R >>`
+      ),
+    },
+    { id: 4, bytes: encodeAsciiBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>') },
+    { id: 5, bytes: encodeAsciiBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>') },
+    { id: 6, bytes: encodeAsciiBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>') },
+    {
+      id: 7,
+      bytes: concatUint8Arrays([
+        encodeAsciiBytes(`<< /Length ${stream.byteLength} >>\nstream\n`),
+        stream,
+        encodeAsciiBytes('\nendstream'),
+      ]),
+    },
+    ...imageObjects,
+  ];
+  return assemblePdfDocument(objects);
+}
+
 export type PdfDocumentOrientation = 'portrait' | 'landscape';
 
 export interface HtmlDocumentPdfOptions {
@@ -1112,6 +1421,17 @@ export interface HtmlDocumentPdfOptions {
 }
 
 /** A document the PDF writer cannot print, with a code the caller can show. */
+// Printed-text limits travel with the exporter that enforces them, so a caller that can build a PDF
+// can also ask what that PDF would lose, without a second module in the bundle graph.
+export {
+  collectCertificatePrintIssues,
+  collectPedigreePrintIssues,
+  describePdfPrintCharacters,
+  describePdfPrintLoss,
+  type PdfPrintIssue,
+  type PdfPrintIssueKind,
+} from './pdfPrintability';
+
 export class PdfDocumentError extends Error {
   readonly code: 'empty-html' | 'no-readable-text';
 
@@ -1151,8 +1471,8 @@ const HTML_BLOCK_END =
 
 /**
  * The readable text of an HTML document, one entry per block. Styles, scripts and tags are removed,
- * entities are decoded and the text is narrowed to the PDF font's ASCII range, so the page stays
- * selectable vector text instead of a screenshot.
+ * entities are decoded and the text is narrowed to the PDF font's WinAnsi range, so the page stays
+ * selectable vector text instead of a screenshot and accented names keep their letters.
  */
 export function extractHtmlDocumentTextLines(htmlContent: string): string[] {
   const text = (htmlContent ?? '')
@@ -1164,7 +1484,7 @@ export function extractHtmlDocumentTextLines(htmlContent: string): string[] {
   // A tag boundary leaves a space before its following punctuation (`2026 , and`).
   return decodeHtmlEntities(text)
     .split('\n')
-    .map((line) => toPdfAscii(line).replace(/\s+([,.;:])/g, '$1'))
+    .map((line) => toWinAnsi(line).replace(/\s+([,.;:])/g, '$1'))
     .filter((line) => line.length > 0);
 }
 
@@ -1191,7 +1511,7 @@ export function buildHtmlDocumentPdfBytes(options: HtmlDocumentPdfOptions): Uint
   const bodySize = 10;
   const leading = 13;
   const contentWidth = pageWidth - margin * 2;
-  const title = toPdfAscii(options.title ?? '');
+  const title = toWinAnsi(options.title ?? '');
   const titleLines = title ? wrapPdfLines(title, contentWidth, 16, 2, true) : [];
   const wrappedLines = lines.flatMap((line) => wrapPdfLines(line, contentWidth, bodySize, 10_000));
   const firstLineTop = margin + (titleLines.length ? titleLines.length * 20 + 12 : 10);

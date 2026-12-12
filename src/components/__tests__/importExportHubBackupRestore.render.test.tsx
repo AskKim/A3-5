@@ -443,9 +443,10 @@ describe('restore preview and commit', () => {
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
     fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into Workspace/i }));
 
-    expect(
-      (await screen.findByRole('status')).textContent
-    ).toMatch(/Restoring "pedigree-backup\.json"\. This can take a few seconds/);
+    // The note must be committed while the write is still pending: this assertion runs before the
+    // import promise resolves, so a note that only appears afterwards would fail it.
+    const note = await screen.findByRole('status');
+    expect(note.textContent).toMatch(/Restoring [\d,]+ animals from "pedigree-backup\.json"/);
     release();
     await waitFor(() => expect(onImportJson).toHaveBeenCalledTimes(1));
   });

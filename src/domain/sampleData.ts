@@ -23,6 +23,7 @@
  */
 
 import { parseGenotypeString } from './geneticsEngine';
+
 import {
   addDaysIso,
   Animal,
@@ -36,6 +37,7 @@ import {
   CareLog,
   countAllSpeciesRecords,
   countSpeciesNonTestingRecords,
+  buildSampleSpeciesMemo,
   countSpeciesTestingRecords,
   FeedAllocation,
   FeedBatch,
@@ -54,6 +56,7 @@ import { generateCascadedTasksForBreeding } from './taskMaster';
 export {
   countAllSpeciesRecords,
   countSpeciesNonTestingRecords,
+  buildSampleSpeciesMemo,
   countSpeciesTestingRecords,
   isSampleTestingId,
 };
@@ -68,6 +71,8 @@ interface SeedFamilySpec {
   cagePrefix: string;
   avgAdultGrams: number;
   juniorGrams: number;
+  /** Age at first breeding, in days. The age ladder below is built from this, not from a guess. */
+  firstBreedingDays: number;
   genoPgs?: string;
   genoPgd?: string;
   genoMgs?: string;
@@ -121,6 +126,7 @@ const SPECIES_SEED_SPECS: SeedFamilySpec[] = [
     cagePrefix: 'Hutch R',
     avgAdultGrams: 4650, // ~10 lb 4 oz ARBA Senior New Zealand Red
     juniorGrams: 2950,
+    firstBreedingDays: 150, // 5 months: a doe kindles at 6-7 months
     genoPgs: 'AA BB CC DD ee ww',
     genoPgd: 'AA Bb CC DD ee ww',
     genoMgs: 'AA BB CC DD ee ww',
@@ -153,6 +159,7 @@ const SPECIES_SEED_SPECS: SeedFamilySpec[] = [
     cagePrefix: 'Pen G',
     avgAdultGrams: 34000, // ~75 lbs
     juniorGrams: 16500,
+    firstBreedingDays: 210, // 7 months
     names: {
       pgs: 'Cedar Glen Orion *B',
       pgd: 'Willow Run Honeybee 2*M',
@@ -178,6 +185,7 @@ const SPECIES_SEED_SPECS: SeedFamilySpec[] = [
     cagePrefix: 'Paddock S',
     avgAdultGrams: 68000, // ~150 lbs
     juniorGrams: 31000,
+    firstBreedingDays: 210, // 7 months
     names: {
       pgs: 'Oakridge Monarch',
       pgd: 'Oakridge Fern',
@@ -203,6 +211,7 @@ const SPECIES_SEED_SPECS: SeedFamilySpec[] = [
     cagePrefix: 'Pasture Bay P',
     avgAdultGrams: 215000, // ~474 lbs
     juniorGrams: 48000,
+    firstBreedingDays: 180, // 6 months
     names: {
       pgs: 'Ironwood Duke',
       pgd: 'Ironwood Duchess',
@@ -228,6 +237,7 @@ const SPECIES_SEED_SPECS: SeedFamilySpec[] = [
     cagePrefix: 'Pasture C',
     avgAdultGrams: 340000, // ~750 lbs Dexter
     juniorGrams: 135000,
+    firstBreedingDays: 420, // 14 months: heifers are not bred before that
     names: {
       pgs: 'Kerry Glen Fergus',
       pgd: 'Kerry Glen Fiona',
@@ -253,6 +263,7 @@ const SPECIES_SEED_SPECS: SeedFamilySpec[] = [
     cagePrefix: 'Cavy Loft CV',
     avgAdultGrams: 1050, // ~2 lb 5 oz
     juniorGrams: 580,
+    firstBreedingDays: 90, // 3 months
     names: {
       pgs: 'Clover Patch Nutmeg',
       pgd: 'Clover Patch Ginger',
@@ -278,6 +289,7 @@ const SPECIES_SEED_SPECS: SeedFamilySpec[] = [
     cagePrefix: 'Tower CH',
     avgAdultGrams: 680,
     juniorGrams: 410,
+    firstBreedingDays: 210, // 7 months
     names: {
       pgs: 'Andes Mist Sterling',
       pgd: 'Andes Mist Cloud',
@@ -303,6 +315,7 @@ const SPECIES_SEED_SPECS: SeedFamilySpec[] = [
     cagePrefix: 'Suite F',
     avgAdultGrams: 1250,
     juniorGrams: 690,
+    firstBreedingDays: 240, // 8 months
     names: {
       pgs: 'Woodland Bandit',
       pgd: 'Woodland Willow',
@@ -328,6 +341,7 @@ const SPECIES_SEED_SPECS: SeedFamilySpec[] = [
     cagePrefix: 'Paddock A',
     avgAdultGrams: 64000, // ~141 lbs
     juniorGrams: 28000,
+    firstBreedingDays: 640, // 21 months: an alpaca bred younger than 18 months is a cri pregnancy
     names: {
       pgs: 'Sierra Gold Inca',
       pgd: 'Sierra Gold Sierra',
@@ -353,6 +367,7 @@ const SPECIES_SEED_SPECS: SeedFamilySpec[] = [
     cagePrefix: 'Kennel D',
     avgAdultGrams: 29500, // ~65 lbs
     juniorGrams: 11500,
+    firstBreedingDays: 365, // 12 months
     names: {
       pgs: 'Timberline Cedar Ridge',
       pgd: 'Timberline Honeybell',
@@ -378,6 +393,7 @@ const SPECIES_SEED_SPECS: SeedFamilySpec[] = [
     cagePrefix: 'Suite C',
     avgAdultGrams: 6400, // ~14 lbs
     juniorGrams: 2800,
+    firstBreedingDays: 300, // 10 months
     names: {
       pgs: 'Whispering Pines Magnus',
       pgd: 'Whispering Pines Freya',
@@ -458,6 +474,13 @@ export function buildSampleDataForSpecies(
     ? { ...matchedPreset, createdAt: ts, updatedAt: ts }
     : resolveSpeciesProfile(speciesName, []);
 
+  // The Memo Pad is an active screen. A short sample memo means it opens with something real to
+  // read instead of a blank pad, and the text is plainly a sample note, not a claim about the herd.
+  // `buildSampleSpeciesMemo` is shared with `hasNonTestingWorkspaceData`, which must not read this
+  // seeded memo as the keeper's own data.
+  speciesProfile.memoText = buildSampleSpeciesMemo(speciesProfile.name);
+  speciesProfile.memoUpdatedAt = ts;
+
   const codePrefix = (speciesProfile.name.replace(/[^a-zA-Z0-9]/g, '').slice(0, 3) || 'SP').toUpperCase();
   const spec: SeedFamilySpec = matchedSpec ?? {
     species: speciesProfile.name,
@@ -469,6 +492,7 @@ export function buildSampleDataForSpecies(
     cagePrefix: `Pen ${codePrefix}`,
     avgAdultGrams: 5400,
     juniorGrams: 2200,
+    firstBreedingDays: Math.max(150, Math.round((speciesProfile.gestationDays || 31) * 1.8)),
     names: {
       pgs: `Foundation ${speciesProfile.maleLabel} Atlas`,
       pgd: `Foundation ${speciesProfile.femaleLabel} Willow`,
@@ -486,6 +510,30 @@ export function buildSampleDataForSpecies(
   };
 
   const slug = spec.species.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+  // Age ladder. Every mating in the set must be one a breeder would accept: a dam bred before her
+  // first heat, or a cria calving at 70 days old, is a false record even when the dates add up.
+  // The ages are derived from the species' own first-breeding age and gestation, so a 6-generation
+  // alpaca pedigree is decades old while a rabbit one is a few years — which is how the two species
+  // really read. `generationDays` is the least time between a parent's birth and its offspring's.
+  const gestationDays = speciesProfile.gestationDays || 31;
+  const generationDays = spec.firstBreedingDays + gestationDays;
+  const jrDaysOld = 95; // the weaned litter behind the two juniors
+  const crossLitterDaysOld = 88; // the crossbred pair's own litter
+  const linebredDaysOld = 80; // the linebred prospect
+  const damDaysOld = generationDays + jrDaysOld + 25;
+  const crossFemaleDaysOld = generationDays + crossLitterDaysOld + 40;
+  const linebredDamDaysOld = generationDays + linebredDaysOld + 40;
+  const sireDaysOld = Math.max(damDaysOld, crossFemaleDaysOld + generationDays) + 20;
+  const altDamDaysOld = Math.max(crossFemaleDaysOld, linebredDamDaysOld) + generationDays + 20;
+  const altSireDaysOld = altDamDaysOld + 20;
+  // Her own parents must have been old enough to conceive her: 60 days of margin, then a 40-day gap
+  // between the pair so the sire and dam of one litter are not the same age to the day.
+  const pgsDaysOld = sireDaysOld + generationDays + 60;
+  const pgdDaysOld = pgsDaysOld - 40;
+  const mgsDaysOld = damDaysOld + generationDays + 60;
+  const mgdDaysOld = mgsDaysOld - 40;
+  const altFoundationDaysOld = altSireDaysOld + generationDays + 60;
 
   const pgsId = seedId(slug, 'pgs');
   const pgdId = seedId(slug, 'pgd');
@@ -552,7 +600,7 @@ export function buildSampleDataForSpecies(
       sex: 'Male',
       status: 'Retired',
       archived: true,
-      daysOld: 1120,
+      daysOld: pgsDaysOld,
       weightGrams: Math.round(spec.avgAdultGrams * 1.02),
       variety: spec.varietyA,
       genoRaw: spec.genoPgs,
@@ -568,7 +616,7 @@ export function buildSampleDataForSpecies(
       sex: 'Female',
       status: 'Retired',
       archived: true,
-      daysOld: 1080,
+      daysOld: pgdDaysOld,
       weightGrams: Math.round(spec.avgAdultGrams * 1.04),
       variety: spec.varietyA,
       genoRaw: spec.genoPgd,
@@ -587,7 +635,7 @@ export function buildSampleDataForSpecies(
         name: spec.names.mgs,
         sex: 'Male',
         status: 'Active',
-        daysOld: 980,
+        daysOld: mgsDaysOld,
         weightGrams: Math.round(spec.avgAdultGrams * 1.01),
         variety: spec.varietyB,
         genoRaw: spec.genoMgs,
@@ -606,7 +654,7 @@ export function buildSampleDataForSpecies(
       name: spec.names.mgd,
       sex: 'Female',
       status: 'Active',
-      daysOld: 940,
+      daysOld: mgdDaysOld,
       weightGrams: Math.round(spec.avgAdultGrams * 1.03),
       variety: spec.varietyB,
       genoRaw: spec.genoMgd,
@@ -621,7 +669,7 @@ export function buildSampleDataForSpecies(
       name: spec.names.sire,
       sex: 'Male',
       status: 'Active',
-      daysOld: 540,
+      daysOld: sireDaysOld,
       weightGrams: spec.avgAdultGrams,
       variety: spec.varietyA,
       genoRaw: spec.genoSire,
@@ -638,7 +686,7 @@ export function buildSampleDataForSpecies(
       name: spec.names.dam,
       sex: 'Female',
       status: 'Active',
-      daysOld: 510,
+      daysOld: damDaysOld,
       weightGrams: Math.round(spec.avgAdultGrams * 1.05),
       variety: spec.varietyA,
       genoRaw: spec.genoDam,
@@ -757,20 +805,17 @@ export function buildSampleDataForSpecies(
     const root = animalById.get(params.rootId);
     if (!root || params.depth <= 0) return;
 
-    const rootBirthDaysAgo =
-      params.branchKey === 'pgs'
-        ? 1120
-        : params.branchKey === 'pgd'
-        ? 1080
-        : params.branchKey === 'mgs'
-        ? 980
-        : 940;
+    // The root's own age, read back from its birth date, then one `generationDays` per level: an
+    // ancestor can never be younger than its descendant plus a viable generation.
+    const rootBirthDaysAgo = Math.round(
+      (Date.parse(today) - Date.parse(root.birthDateIso)) / 86400000
+    );
 
     let currentLevelIds: string[] = [root.id];
 
     for (let level = 1; level <= params.depth; level++) {
       const nextLevelIds: string[] = [];
-      const levelDaysOld = rootBirthDaysAgo + level * 540;
+      const levelDaysOld = rootBirthDaysAgo + level * generationDays;
 
       for (let i = 0; i < currentLevelIds.length; i++) {
         const child = animalById.get(currentLevelIds[i])!;
@@ -860,7 +905,7 @@ export function buildSampleDataForSpecies(
       sex: 'Male',
       status: 'Retired',
       archived: true,
-      daysOld: 1240,
+      daysOld: altFoundationDaysOld,
       weightGrams: Math.round(spec.avgAdultGrams * 1.01),
       variety: spec.varietyB,
       cage: '',
@@ -876,7 +921,7 @@ export function buildSampleDataForSpecies(
       sex: 'Female',
       status: 'Retired',
       archived: true,
-      daysOld: 1210,
+      daysOld: altFoundationDaysOld - 30,
       weightGrams: Math.round(spec.avgAdultGrams * 1.02),
       variety: spec.varietyB,
       cage: '',
@@ -916,7 +961,7 @@ export function buildSampleDataForSpecies(
       name: `${spec.breederName.trim()} Regent`,
       sex: 'Male',
       status: 'Active',
-      daysOld: 620,
+      daysOld: altSireDaysOld,
       weightGrams: spec.avgAdultGrams,
       variety: spec.varietyB,
       cage: `${spec.cagePrefix}-09`,
@@ -933,7 +978,7 @@ export function buildSampleDataForSpecies(
       name: `${spec.breederName.trim()} Tansy`,
       sex: 'Female',
       status: 'Active',
-      daysOld: 590,
+      daysOld: altDamDaysOld,
       weightGrams: Math.round(spec.avgAdultGrams * 1.03),
       variety: spec.varietyB,
       cage: `${spec.cagePrefix}-10`,
@@ -950,7 +995,7 @@ export function buildSampleDataForSpecies(
       name: `${spec.breederName.trim()} Ember Cross`,
       sex: 'Female',
       status: 'Active',
-      daysOld: 430,
+      daysOld: crossFemaleDaysOld,
       weightGrams: Math.round(spec.avgAdultGrams * 0.98),
       variety: spec.varietyA,
       genoRaw: crossGeno,
@@ -988,7 +1033,7 @@ export function buildSampleDataForSpecies(
       name: `${spec.breederName.trim()} Ivy`,
       sex: 'Female',
       status: 'Active',
-      daysOld: 380,
+      daysOld: linebredDamDaysOld,
       weightGrams: Math.round(spec.avgAdultGrams * 0.99),
       variety: spec.varietyB,
       cage: `${spec.cagePrefix}-13`,
@@ -1111,7 +1156,9 @@ export function buildSampleDataForSpecies(
         notes: 'Even litter; all six still nursing well.',
       },
     ],
-    notes: `Completed litter behind ${spec.names.juniorFemale} and ${spec.names.juniorMale}; five of six weaned.`,
+    // Six live, five weaned, two keepers in the herd: the note names the other three, so the litter
+    // count and the herd rows do not read as a lost record.
+    notes: `Completed litter behind ${spec.names.juniorFemale} and ${spec.names.juniorMale}; one of six was lost before weaning and three weaned kits went to pet homes, so the herd holds the two keepers.`,
     createdAt: ts,
     updatedAt: ts,
   };
@@ -1194,7 +1241,8 @@ export function buildSampleDataForSpecies(
       id: seedId(slug, 'care-1'),
       species: spec.species,
       animalId: jrFemaleId,
-      dateIso: addDaysIso(today, -45),
+      // Six weeks (42 days) after a birth 95 days ago: the title and the date agree.
+      dateIso: addDaysIso(today, -53),
       type: 'Weight Check',
       title: '6-Week Weaning Weight',
       weightGrams: Math.round(spec.juniorGrams * 0.62),
@@ -1207,7 +1255,8 @@ export function buildSampleDataForSpecies(
       id: seedId(slug, 'care-2'),
       species: spec.species,
       animalId: jrFemaleId,
-      dateIso: addDaysIso(today, -20),
+      // Ten weeks (70 days) old.
+      dateIso: addDaysIso(today, -25),
       type: 'Weight Check',
       title: '10-Week Growth Check',
       weightGrams: Math.round(spec.juniorGrams * 0.84),
@@ -1256,6 +1305,34 @@ export function buildSampleDataForSpecies(
       updatedAt: ts,
     },
     {
+      // The breeding dam and sire carry adult weigh-ins, so their animal pages show a weight
+      // history and not an empty journal. The weight equals the stored weight on the row.
+      id: seedId(slug, 'care-7'),
+      species: spec.species,
+      animalId: damId,
+      dateIso: addDaysIso(today, -7),
+      type: 'Weight Check',
+      title: 'Adult Weight at Rebreed Check',
+      weightGrams: Math.round(spec.avgAdultGrams * 1.05),
+      showLegEarned: false,
+      notes: 'Condition good ahead of the due date; weight held through gestation.',
+      createdAt: ts,
+      updatedAt: ts,
+    },
+    {
+      id: seedId(slug, 'care-8'),
+      species: spec.species,
+      animalId: sireId,
+      dateIso: addDaysIso(today, -19),
+      type: 'Weight Check',
+      title: 'Pre-Show Weight Check',
+      weightGrams: spec.avgAdultGrams,
+      showLegEarned: false,
+      notes: 'Weighed before the last show of the season.',
+      createdAt: ts,
+      updatedAt: ts,
+    },
+    {
       id: seedId(slug, 'care-6'),
       species: spec.species,
       animalId: jrMaleId,
@@ -1270,22 +1347,26 @@ export function buildSampleDataForSpecies(
     },
   ];
 
+  // Two shows, because one row cannot be both an entered show and a judged one. The past show
+  // carries results against its own date (the legs the herd holds), and the upcoming show carries
+  // entries with no placements yet. The judge is named after the sanctioning body, not ARBA for
+  // every species.
   const shows: ShowEvent[] = [
     {
-      id: seedId(slug, 'show-1'),
+      id: seedId(slug, 'show-results'),
       species: spec.species,
       name: spec.showTitle,
       location: spec.showLocation,
       sanctioningBody: spec.sanctionBody,
-      eventDateIso: addDaysIso(today, 18),
-      entryDeadlineIso: addDaysIso(today, 10),
-      enteredAnimalIds: [sireId, jrFemaleId, crossFemaleId],
+      eventDateIso: addDaysIso(today, -21),
+      entryDeadlineIso: addDaysIso(today, -35),
+      enteredAnimalIds: [sireId, crossFemaleId],
       results: [
         {
           animalId: sireId,
           classPlacement: '1st',
           awards: ['BOB', 'BOV'],
-          judgeName: 'Sample ARBA Judge',
+          judgeName: `Sample ${spec.sanctionBody} Judge`,
           judgeNotes: 'Best of breed on type and shoulder.',
           legsEarned: 1,
           eLegAttachments: [],
@@ -1294,13 +1375,27 @@ export function buildSampleDataForSpecies(
           animalId: crossFemaleId,
           classPlacement: '2nd',
           awards: ['BOSV'],
-          judgeName: 'Sample ARBA Judge',
+          judgeName: `Sample ${spec.sanctionBody} Judge`,
           judgeNotes: 'Best opposite variety on coat and topline.',
           legsEarned: 1,
           eLegAttachments: [],
         },
       ],
-      notes: `Confirm tattoo legibility and travel carriers before entry deadline.`,
+      notes: 'Ribbons and the judge\'s sheet are filed in the show binder.',
+      createdAt: ts,
+      updatedAt: ts,
+    },
+    {
+      id: seedId(slug, 'show-upcoming'),
+      species: spec.species,
+      name: spec.showTitle,
+      location: spec.showLocation,
+      sanctioningBody: spec.sanctionBody,
+      eventDateIso: addDaysIso(today, 18),
+      entryDeadlineIso: addDaysIso(today, 10),
+      enteredAnimalIds: [sireId, jrFemaleId, crossFemaleId],
+      results: [],
+      notes: 'Entry filed; confirm tattoo legibility and travel carriers before the deadline.',
       createdAt: ts,
       updatedAt: ts,
     },
@@ -1332,18 +1427,21 @@ export function buildSampleDataForSpecies(
     },
   ];
 
+  const damCageRow = cages.find((c) => c.label === dam.cageLocation);
   const feedAllocations: FeedAllocation[] = [
     {
       id: seedId(slug, 'feed-alloc-1'),
       species: spec.species,
       feedBatchId,
+      // The dam's pen, not the first pen in the list: the note names breeding stock, so the batch
+      // must go where the breeding dam actually lives.
       targetType: 'cage',
-      targetId: cages[0]?.id || '',
-      targetLabel: cages[0]?.label || `${spec.cagePrefix}-1`,
+      targetId: damCageRow?.id || cages[0]?.id || '',
+      targetLabel: damCageRow?.label || `${spec.cagePrefix}-1`,
       dateIso: addDaysIso(today, -2),
       quantity: 50,
       unit: 'lbs',
-      notes: 'Opened fresh bag for breeding stock hopper.',
+      notes: 'Opened fresh bag for the breeding pen hopper.',
       createdAt: ts,
       updatedAt: ts,
     },

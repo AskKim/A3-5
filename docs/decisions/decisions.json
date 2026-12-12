@@ -1197,6 +1197,15 @@
       "where": "docs/agent/ARCHITECTURE_PASS_TEMPLATE.md"
     },
     {
+      "id": "2026-12-12-five-hidden-modules-stay-off-as-a-group",
+      "decidedOn": "2026-12-12",
+      "decision": "Feed, Client CRM, Judge's Notebook, Genetics Lab and Calendar stay `hidden` in `MODULE_STATUS` for now, and come back as a group when the importers and exporters restore full MVP. They are not turned on one at a time.",
+      "why": "The owner's answer on 2026-12-12, asked because the reflow sweep could not measure those five screens: they are part of the MVP cut, not half-built work. Their cards and their F/C/G shortcuts are absent because the module hider removes a hidden module's screen, card, shortcut and build chunk together — one switch doing its job, not separate breaks. Turning one on alone would ship a partial MVP surface and move the bundle numbers for a screen nobody asked for yet. The order that waits on this is `docs/plans/workorder-unreachable-screens.yaml`; a later run that wants a door on one of these screens must read this row first.",
+      "level": "soft",
+      "status": "active",
+      "where": "src/app/moduleHiderIds.ts"
+    },
+    {
       "id": "2026-12-12-sample-tools-chunk-not-a-budget-raise",
       "decidedOn": "2026-12-12",
       "decision": "`domain/sampleData`, `domain/sampleDataPurge` and `domain/dataHealthCheck` build in their own `sample-tools` chunk and load only behind the `await import()` doors that already reach them; the boot ceiling stays at 1272 KiB.",
@@ -1213,6 +1222,24 @@
       "level": "soft",
       "status": "active",
       "where": "src/domain/sampleData.ts"
+    },
+    {
+      "id": "2026-12-12-sample-legs-predate-the-show-record",
+      "decidedOn": "2026-12-12",
+      "decision": "Archived foundation animals keep their `legsCount` with no show result behind it; the sample set does not invent past shows to justify legs already earned.",
+      "why": "The owner's answer on 2026-12-12, given as a declared guess she can reverse in one edit: seed one past show per animal that holds a leg. The reason to leave it is that ~130 fabricated shows would be fiction in a record a breeder might print, and a pedigree app that invents show results is worse than one that shows a leg with no ceremony behind it. The audit says the legs read as earned before records began and that this is deliberate.",
+      "level": "soft",
+      "status": "active",
+      "where": "docs/agent/SAMPLE_DATA_AUDIT.md"
+    },
+    {
+      "id": "2026-12-12-hidden-modules-stay-empty-with-a-note",
+      "decidedOn": "2026-12-12",
+      "decision": "A module that is switched on but hidden by the MVP cut stays empty of sample rows, and its empty state says in one line that this module has no sample data.",
+      "why": "The owner's answer on 2026-12-12 to the three-option order, given as a declared guess she can reverse in one edit: seed each module behind the registry gate, or fill only the ones that follow from existing records. The reason to leave them empty is that seeding rows into parked modules would rebuild the half-finished screens the MVP cut removed, and the empty-state line is what stops a blank screen reading as a broken app. The line lives once in `SampleDataModuleNote` so ten screens cannot drift into ten wordings.",
+      "level": "soft",
+      "status": "active",
+      "where": "src/components/SampleDataModuleNote.tsx"
     }
   ]
 }

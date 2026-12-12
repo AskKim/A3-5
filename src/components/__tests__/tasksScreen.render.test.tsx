@@ -91,7 +91,25 @@ describe('Tasks screen', () => {
     expect(onOpenAnimal).toHaveBeenCalledWith('rabbit-1');
 
     fireEvent.click(screen.getByRole('button', { name: /Delete Fill water bottles/i }));
+    expect(onDeleteTask).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert').textContent).toMatch(/Delete “Fill water bottles”\? This cannot be undone\./);
+
+    fireEvent.click(screen.getByRole('button', { name: /Yes, delete/i }));
     expect(onDeleteTask).toHaveBeenCalledWith('open-1');
+  });
+
+  it('adds one chore when the save is fired twice in the same frame', async () => {
+    const { onSaveTask } = renderScreen({ tasks: [] });
+
+    fireEvent.click(screen.getByRole('button', { name: /Add a chore/i }));
+    fireEvent.change(screen.getByLabelText('Chore title'), {
+      target: { value: 'Double tap chore' },
+    });
+    const form = screen.getByLabelText('Chore title').closest('form') as HTMLFormElement;
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+
+    expect(onSaveTask).toHaveBeenCalledTimes(1);
   });
 
   it('adds a chore through the shared form and sends the draft to the store', async () => {

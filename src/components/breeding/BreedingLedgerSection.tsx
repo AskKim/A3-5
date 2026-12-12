@@ -203,6 +203,16 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 max-w-full">
+                      {pendingDeleteBreedingId === b.id && (
+                        <p
+                          role="alert"
+                          className="basis-full sm:basis-auto sm:max-w-[280px] text-[11px] text-[var(--workspace-danger)] font-medium leading-snug"
+                        >
+                          Delete the pairing of {b.damName} and {b.sireName} bred{' '}
+                          {formatReadableDate(b.bredDateIso)}? Its linked post-birth chores are removed
+                          too. This cannot be undone.
+                        </p>
+                      )}
                       {onRecalculatePostBirthTasks &&
                         (stalePostBirthByBreedingId.get(b.id) ?? 0) > 0 && (
                           <button

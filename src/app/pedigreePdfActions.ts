@@ -13,13 +13,18 @@
 
 import {
   BlankPedigreePdfExportParams,
+  BreedingCertificatePdfParams,
   buildBlankPedigreePdfBytes,
-  buildHtmlDocumentPdfBytes,
+  buildBreedingCertificatePdfBytes,
   buildPedigreePdfBytes,
-  HtmlDocumentPdfOptions,
   PedigreePdfExportParams,
 } from '../domain/pdfExporter';
 import { buildAndDownloadPdfDocument, rasterDataUrlToPdfJpeg } from '../utils/webPdfActions';
+import {
+  collectCertificatePrintIssues,
+  collectPedigreePrintIssues,
+} from '../domain/pdfExporter';
+import { requestPdfPrintConfirmation } from './pdfPrintWarningStore';
 
 export async function buildAndDownloadPedigreePdf(
   params: Omit<PedigreePdfExportParams, 'subjectPhotoJpeg' | 'breederLogoJpeg'> & {
@@ -27,6 +32,16 @@ export async function buildAndDownloadPedigreePdf(
     primaryPhotoDataUrl?: string;
   }
 ): Promise<void> {
+  // Ask before building: a name in a script Helvetica cannot print must not reach paper as a gap.
+  const issues = collectPedigreePrintIssues({
+    subject: params.subject,
+    allAnimals: params.allAnimals,
+    generations: params.generations ?? 3,
+    workspaceName: params.settings?.workspaceName,
+    breederName: params.settings?.breederName,
+  });
+  if (!(await requestPdfPrintConfirmation(issues))) return;
+
   const showLogo = params.printOptions?.showBreederLogo ?? true;
   const rawLogoUrl = showLogo
     ? params.printOptions?.breederLogoDataUrl !== undefined
@@ -58,13 +73,37 @@ export async function buildAndDownloadPedigreePdf(
 }
 
 /**
- * Downloads any printable HTML document as a real offline PDF (the Breeding Certificate uses this).
- * The domain builder is content-agnostic: HTML text in, PDF bytes out.
+ * Downloads the Breeding Certificate as a real offline PDF, printed from its own fields so the page
+ * carries the same two boxes, labels and order the preview shows.
  */
 export async function buildAndDownloadCertificatePdf(
-  params: HtmlDocumentPdfOptions & { pdfFilename: string }
+  params: BreedingCertificatePdfParams & { pdfFilename: string }
 ): Promise<void> {
-  await buildAndDownloadPdfDocument(params.pdfFilename, params, buildHtmlDocumentPdfBytes);
+  const issues = collectCertificatePrintIssues({
+    breeding: params.breeding,
+    sire: params.sire,
+    dam: params.dam,
+    workspaceName: params.settings?.workspaceName,
+    breederName: params.settings?.breederName,
+    serviceNotes: params.options?.serviceNotes ?? params.breeding.notes,
+  });
+  if (!(await requestPdfPrintConfirmation(issues))) return;
+
+  const showLogo = params.options?.showBreederLogo ?? true;
+  const rawLogoUrl = showLogo
+    ? params.options?.breederLogoDataUrl !== undefined
+      ? params.options.breederLogoDataUrl
+      : params.settings.breederLogoDataUrl
+    : undefined;
+  const breederLogoJpeg = rawLogoUrl
+    ? await rasterDataUrlToPdfJpeg(rawLogoUrl, 360)
+    : undefined;
+
+  await buildAndDownloadPdfDocument(
+    params.pdfFilename,
+    { ...params, breederLogoJpeg },
+    buildBreedingCertificatePdfBytes
+  );
 }
 
 export async function buildAndDownloadBlankPedigreePdf(

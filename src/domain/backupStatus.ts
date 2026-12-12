@@ -12,10 +12,12 @@
 
 import {
   WorkspaceSnapshot,
+  isSampleSpeciesMemo,
   isSampleTestingId,
   nowEpochMs,
   PREDEFINED_SPECIES_PRESETS,
 } from './models';
+
 
 export interface LastBackupMeta {
   exportedAtIso: string;
@@ -159,8 +161,9 @@ export function hasNonTestingWorkspaceData(snapshot: WorkspaceSnapshot): boolean
   const hasCustomSpecies = (snapshot.speciesProfiles ?? []).some(
     (sp) => !PREDEFINED_SPECIES_LOWER.has(sp.name.trim().toLowerCase())
   );
+  // A seeded sample species carries a sample memo; only a memo the keeper wrote proves real use.
   const hasSpeciesMemo = (snapshot.speciesProfiles ?? []).some(
-    (sp) => (sp.memoText || '').trim().length > 0
+    (sp) => (sp.memoText || '').trim().length > 0 && !isSampleSpeciesMemo(sp.name, sp.memoText)
   );
 
   return (

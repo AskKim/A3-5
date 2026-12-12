@@ -690,6 +690,14 @@ export function parseWeightInputToGrams(input: string, unit: WeightUnit): number
     return 0;
   }
 
+  // Ounces on their own: "7 oz" or "7oz" -> 7 oz. A kit is weighed this way, and typing 7 into a
+  // pounds box would otherwise record 7 lb, sixteen times the real weight.
+  const ozMatch = /^(\d+(?:\.\d+)?)\s*oz$/i.exec(clean);
+  if (ozMatch) {
+    const oz = Number(ozMatch[1]);
+    return Number.isFinite(oz) && oz > 0 ? Math.round(oz * 28.349523125) : 0;
+  }
+
   const numeric = Number(clean);
   // `Number('1e400')` and `Number('Infinity')` pass an `isNaN` check but answer Infinity, and a
   // gram count has no honest infinite value: it must fall back to "unweighed" like every other

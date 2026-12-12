@@ -255,3 +255,120 @@ describe('sampleData 6-generation pedigree seeding', () => {
     expect(purged.nextSnapshot.woolHarvests).toEqual([]);
   });
 });
+
+/**
+ * A breeder reads the set as a real herd, so the dates have to survive arithmetic: a dam cannot be
+ * bred before her first heat, a judged show cannot sit in the future, and a weight check titled
+ * "6-Week" cannot be dated in week seven. These checks fail on a contradiction, not on style.
+ */
+describe('sampleData breeder-truth checks', () => {
+  /** Age a breeder would accept at first conception, in days. Stated here independently of the seeder. */
+  const FIRST_BREEDING_DAYS: Record<string, number> = {
+    Rabbit: 150,
+    Goat: 210,
+    Sheep: 210,
+    'Swine / Pig': 180,
+    Cattle: 420,
+    'Guinea Pig': 90,
+    Chinchilla: 210,
+    Ferret: 240,
+    Alpaca: 640,
+    Dog: 365,
+    Cat: 300,
+  };
+  const daySpan = (fromIso: string, toIso: string) =>
+    Math.round((Date.parse(toIso) - Date.parse(fromIso)) / 86400000);
+
+  it('never breeds a dam or sire before the species first-breeding age, on any litter', () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const byId = new Map(snapshot.animals.map((a) => [a.id, a]));
+    expect(snapshot.breedings.length).toBeGreaterThan(0);
+
+    for (const breeding of snapshot.breedings) {
+      const minimum = FIRST_BREEDING_DAYS[breeding.species];
+      expect(minimum, `no first-breeding age for ${breeding.species}`).toBeDefined();
+      const dam = byId.get(breeding.damId)!;
+      const sire = byId.get(breeding.sireId)!;
+      expect(daySpan(dam.birthDateIso, breeding.bredDateIso)).toBeGreaterThanOrEqual(minimum);
+      expect(daySpan(sire.birthDateIso, breeding.bredDateIso)).toBeGreaterThanOrEqual(minimum);
+      // The due window is the bred date plus this species' own gestation, and the litter is not
+      // claimed to arrive before it was conceived or after today.
+      const profile = snapshot.speciesProfiles.find((p) => p.name === breeding.species)!;
+      expect(breeding.expectedDueDateIso).toBe(
+        addDays(breeding.bredDateIso, profile.gestationDays!)
+      );
+      if (breeding.actualBirthDateIso) {
+        expect(breeding.actualBirthDateIso >= breeding.bredDateIso).toBe(true);
+        expect(breeding.actualBirthDateIso <= todayDateIso()).toBe(true);
+      }
+    }
+  });
+
+  it('dates every judged result on a show that has already happened, and enters only real animals', () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const today = todayDateIso();
+    const animalIds = new Set(snapshot.animals.map((a) => a.id));
+    const withResults = snapshot.shows.filter((s) => (s.results?.length ?? 0) > 0);
+    const upcoming = snapshot.shows.filter((s) => (s.results?.length ?? 0) === 0);
+
+    expect(withResults.length).toBe(PREDEFINED_SPECIES_PRESETS.length);
+    expect(upcoming.length).toBe(PREDEFINED_SPECIES_PRESETS.length);
+    for (const show of [...withResults, ...upcoming]) {
+      expect(show.entryDeadlineIso <= show.eventDateIso).toBe(true);
+      for (const id of show.enteredAnimalIds) expect(animalIds.has(id)).toBe(true);
+      for (const result of show.results ?? []) expect(show.enteredAnimalIds).toContain(result.animalId);
+    }
+    // The results belong to a show in the past; the entries belong to one still to come. One row
+    // cannot honestly be both.
+    for (const show of withResults) expect(show.eventDateIso < today).toBe(true);
+    for (const show of upcoming) expect(show.eventDateIso > today).toBe(true);
+  });
+
+  it('keeps care-log titles, feed amounts and litter counts arithmetically true', () => {
+    const snapshot = buildFullPredefinedSampleSnapshot(undefined, undefined, { includeFeed: true });
+    const byId = new Map(snapshot.animals.map((a) => [a.id, a]));
+
+    for (const log of snapshot.careLogs) {
+      const animal = byId.get(log.animalId)!;
+      const ageAtLog = daySpan(animal.birthDateIso, log.dateIso);
+      expect(ageAtLog).toBeGreaterThan(0);
+      const weeks = /(\d+)-Week/.exec(log.title);
+      if (weeks) expect(Math.abs(ageAtLog - Number(weeks[1]) * 7)).toBeLessThanOrEqual(3);
+    }
+
+    const cageById = new Map(snapshot.cages.map((c) => [c.id, c]));
+    for (const batch of snapshot.feedBatches) {
+      const allocated = snapshot.feedAllocations
+        .filter((a) => a.feedBatchId === batch.id)
+        .reduce((total, a) => total + a.quantity, 0);
+      expect(allocated).toBeLessThanOrEqual(batch.totalQuantity);
+      expect(batch.totalQuantity - allocated).toBeCloseTo(batch.remainingQuantity, 3);
+      expect(batch.manufactureDateIso <= batch.purchaseDateIso).toBe(true);
+    }
+    for (const allocation of snapshot.feedAllocations) {
+      const cage = cageById.get(allocation.targetId);
+      expect(cage, `feed allocation points at a missing pen`).toBeDefined();
+      const holder = snapshot.animals.find((a) => a.cageLocation === cage!.label);
+      expect(holder?.status, 'feed goes to a pen with no active animal').toBe('Active');
+    }
+
+    // A litter may hold more kits than the herd has rows, but then the note has to say where they
+    // went: an unexplained gap is the difference between a herd and a lost record.
+    const bredLitters = snapshot.breedings.filter((b) => b.offspringCreated);
+    expect(bredLitters.length).toBeGreaterThan(0);
+    for (const litter of bredLitters) {
+      const rows = snapshot.animals.filter(
+        (a) => a.sireId === litter.sireId && a.damId === litter.damId && a.birthDateIso === litter.actualBirthDateIso
+      );
+      if (rows.length !== litter.weanedCount) {
+        expect(litter.notes.toLowerCase()).toContain('pet homes');
+      }
+    }
+  });
+});
+
+function addDays(iso: string, days: number): string {
+  const date = new Date(`${iso}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}

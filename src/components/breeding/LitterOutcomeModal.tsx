@@ -66,6 +66,8 @@ export type LitterOutcomeModalProps = Pick<
   | 'outFeeInput'
   | 'outFostered'
   | 'outLive'
+  | 'outAddKitsToHerd'
+  | 'setAddKitsToHerd'
   | 'outMilestones'
   | 'outNotes'
   | 'outOffspringDrafts'
@@ -111,7 +113,7 @@ export type LitterOutcomeModalProps = Pick<
 >;
 
 export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
-  const { baseId, closeOutcomeModal, editingRecord, effectiveWeightUnit, hasLitterTattooConflict, idLabels, litterTattooConflicts, notes, outBirthIso, outConflictError, outFeeDirection, outFeeInput, outFostered, outLive, outMilestones, outNotes, outOffspringDrafts, outOverrideInput, outRegisterCount, outShiftPostBirthTasks, outStatus, outStillborn, outUltrasoundDateIso, outUltrasoundFetalCount, outUltrasoundProjectedDueIso, outUltrasoundResult, outWeaned, outcomeDialogRef, outcomeMissedCleanupCount, outcomeStalePostBirth, outcomeSubmitLock, resolvedCurrency, setBreedingCertPreview, setOutBirthIso, setOutConflictError, setOutFeeDirection, setOutFeeInput, setOutFostered, setOutLive, setOutMilestones, setOutNotes, setOutOffspringDrafts, setOutOverrideInput, setOutShiftPostBirthTasks, setOutStatus, setOutStillborn, setOutUltrasoundDateIso, setOutUltrasoundFetalCount, setOutUltrasoundProjectedDueIso, setOutUltrasoundResult, setOutWeaned, speciesProfile, status, submitOutcome, syncOffspringDraftCount, weightInputMeta } = props;
+  const { outAddKitsToHerd, setAddKitsToHerd, baseId, closeOutcomeModal, editingRecord, effectiveWeightUnit, hasLitterTattooConflict, idLabels, litterTattooConflicts, notes, outBirthIso, outConflictError, outFeeDirection, outFeeInput, outFostered, outLive, outMilestones, outNotes, outOffspringDrafts, outOverrideInput, outRegisterCount, outShiftPostBirthTasks, outStatus, outStillborn, outUltrasoundDateIso, outUltrasoundFetalCount, outUltrasoundProjectedDueIso, outUltrasoundResult, outWeaned, outcomeDialogRef, outcomeMissedCleanupCount, outcomeStalePostBirth, outcomeSubmitLock, resolvedCurrency, setBreedingCertPreview, setOutBirthIso, setOutConflictError, setOutFeeDirection, setOutFeeInput, setOutFostered, setOutLive, setOutMilestones, setOutNotes, setOutOffspringDrafts, setOutOverrideInput, setOutShiftPostBirthTasks, setOutStatus, setOutStillborn, setOutUltrasoundDateIso, setOutUltrasoundFetalCount, setOutUltrasoundProjectedDueIso, setOutUltrasoundResult, setOutWeaned, speciesProfile, status, submitOutcome, syncOffspringDraftCount, weightInputMeta } = props;
   const needsBirthDate = outStatus === 'Born' || outStatus === 'Weaned';
   const ultrasoundPanelId = `${baseId}-out-us-panel`;
   // Folded closed for a rabbit workspace, open for every other species, and always open when the
@@ -645,21 +647,25 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
 
           <div className="space-y-2.5 text-xs">
             <div>
-              <label
-                htmlFor={`${baseId}-out-register-count`}
-                className="block text-[var(--workspace-muted)] mb-1"
-              >
-                Auto-Create Junior {speciesProfile.offspringLabel} Records in Herd (0 – 16)
+              {/* No second number to read: the box says in words what the save will create. */}
+              <label className="flex items-start gap-2.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={outAddKitsToHerd}
+                  onChange={(e) => setAddKitsToHerd(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 accent-[var(--workspace-sage)] rounded"
+                />
+                <span className="text-[var(--workspace-ink)]">
+                  Add these kits to the herd as animals
+                </span>
               </label>
-              <input
-                id={`${baseId}-out-register-count`}
-                type="number"
-                min={0}
-                max={16}
-                value={outRegisterCount}
-                onChange={(e) => syncOffspringDraftCount(e.target.value)}
-                className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
-              />
+              <p className="mt-1 text-[11px] text-[var(--workspace-muted)]">
+                {outAddKitsToHerd
+                  ? `${Math.max(0, Math.round(Number(outLive) || 0))} ${speciesProfile.offspringLabel.toLowerCase()} record${
+                      Math.max(0, Math.round(Number(outLive) || 0)) === 1 ? '' : 's'
+                    } will be added to your herd.`
+                  : 'No animal records will be added. The counts are kept on the litter.'}
+              </p>
             </div>
 
             {outOffspringDrafts.length > 0 && (

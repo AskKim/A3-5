@@ -598,13 +598,16 @@ export function AnimalPhotoGallery({
                   </span>
 
                   {confirmDeleteId === activePhoto.id ? (
-                    <div className="flex items-center gap-1">
+                    <div className="flex flex-wrap items-center justify-end gap-1">
+                      <span role="alert" className="text-[11px] text-[var(--workspace-danger)] w-full text-right">
+                        Delete this photo? This cannot be undone.
+                      </span>
                       <button
                         type="button"
                         onClick={() => void handleDeletePhoto(activePhoto.id)}
                         className="min-h-[28px] px-2 py-0.5 rounded-md bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
                       >
-                        Remove
+                        Yes, delete
                       </button>
                       <button
                         type="button"
