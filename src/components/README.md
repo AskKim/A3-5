@@ -79,7 +79,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `PwaInstallBanner.tsx` | The shell's install offer: one line on a phone, the full sentence at `sm` and up, and the one persisted dismissal flag. |
 | `WipedStorageRecoveryModal.tsx` | Detecting browser-cleared storage and offering recovery instead of an empty barn. |
 | `AboutModal.tsx` | What the app is, and the statement that records stay on the device. |
-| `HelpDocumentationModal.tsx` | In-app help: the basic workflow plus per-species guides. Also exports `ShortcutsHelpDialog`, the keyboard quick reference, so its sixteen-row table rides this lazy chunk instead of the boot shell. |
+| `HelpDocumentationModal.tsx` | In-app help: one honest "not built yet" line and no guide content until the docs and species guides are written (temporary `DOCS_SECTION_PLACEHOLDER`). Also exports `ShortcutsHelpDialog`, the keyboard quick reference, so its sixteen-row table rides this lazy chunk instead of the boot shell. |
 
 ## Herd, animals and species
 

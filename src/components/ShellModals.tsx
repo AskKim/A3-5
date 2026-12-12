@@ -376,7 +376,12 @@ export function AppHeaderOverflowMenu({ deps }: { deps: AppHeaderOverflowDeps })
               className="w-full min-h-[44px] px-3 rounded-lg text-left text-xs font-medium flex items-center gap-2 hover:bg-[var(--workspace-subtle)]"
             >
               <BookOpen className="w-4 h-4 text-[var(--workspace-muted)]" aria-hidden="true" />
-              Documentation &amp; Species Guides
+              <span>
+                Documentation &amp; Species Guides
+                {/* The temporary honest line (twin of `DOCS_SECTION_PLACEHOLDER`). Row 2 of
+                    `docs/plans/workorder-header-menu-and-hidden-docs.yaml` deletes this whole menu. */}
+                <span className="block text-[10px] font-normal text-[var(--workspace-muted)]">Not built yet</span>
+              </span>
             </button>
             <button
               type="button"
