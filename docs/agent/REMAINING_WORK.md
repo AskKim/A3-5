@@ -83,7 +83,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | --- | --- | --- | --- |
 | `workorder-coverage-importer-and-tail-1` | 2 | Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as… | claimed by `c80cd5d` |
 | `workorder-header-menu-and-hidden-docs` | 6 | Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two… | free |
-| `workorder-sample-data-gaps` | 1 (4 `[DONE]`) | Close the sample-data gaps the 2026-12-12 audit found — records seeded into a hidden module, three seeded breed names that are not in the… | claimed by `ce2d390` |
+| `workorder-sample-data-gaps` | 1 (4 `[DONE]`) | Close the sample-data gaps the 2026-12-12 audit found — records seeded into a hidden module, two seeded breed names that are not in the… | claimed by `ce2d390` |
 | `workorder-v4-engine-shape-survey` | 6 | V4 pre-split survey — cannot run before 0.1.0-alpha.3 is tagged and released: measure and record where the code already holds the engine… | free |
 | `handoff-opfs-sahpool-hardening` | 6 | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |

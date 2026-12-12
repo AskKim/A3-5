@@ -3,8 +3,8 @@
 ## PART 1 — FOR HUMANS
 
 A short report on the built-in sample herd the app loads when someone chooses "Reload Sample Data": what
-it fills in for each of the 11 species, the defects that were wrong and are now fixed, and the one gap
-still waiting on the owner.
+it fills in for each of the 11 species, the five things that were wrong and are now fixed, and the one
+gap still waiting on the owner.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -88,6 +88,9 @@ Checked with a throwaway script over the built snapshot, then with the app's own
    the growth chart could never place cannot be saved.
 4. **No test guarded the pen link.** Added one to `src/domain/__tests__/sampleData.test.ts`: every
    animal with a pen label must have a pen record for its species.
+5. **The back-cross male was labelled like a first cross.** His sire is pure second breed and his dam
+   is the `A × B` cross, so he is ¾ B, yet his breed read `A × B`. Fixed in `src/domain/sampleData.ts`:
+   his breed is now `B × (A × B)`, which is the usual way a back-cross is written.
 
 ## What this run closed (2026-12-12)
 
@@ -96,7 +99,7 @@ Checked with a throwaway script over the built snapshot, then with the app's own
    "Domestic Ferret Sable" against preset lists that held only `Standard Gray` and `Sable`. The owner
    was away; the soft choice of 2026-12-12 keeps both seeded names and adds them to the preset
    `exampleBreeds` lists, first, where a keeper will see them. `docs/decisions/decisions.json` carries
-   the row.
+   the row, `2026-12-12-sample-breed-names-extend-the-presets`.
 2. **The back-cross wore a first-cross label.** The crossbred male's sire is pure second breed and his
    dam is the `A × B` doe, so he is three-quarters B; he now reads `B × (A × B)` while his sister keeps
    `A × B`. The breed filter and the crossbred view therefore hold four labels, not three, and the

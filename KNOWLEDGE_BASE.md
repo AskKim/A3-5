@@ -121,19 +121,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 646 TypeScript/TSX/CSS files, 229,544 lines.
-- **Tests:** 581 test files, 168,735 lines, run by Vitest.
-- **Module split:** 646 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 572 content-specific modules.
+- **Source files:** 647 TypeScript/TSX/CSS files, 229,640 lines.
+- **Tests:** 582 test files, 168,866 lines, run by Vitest.
+- **Module split:** 647 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 573 content-specific modules.
 - **npm scripts:** 91 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 275 | 96,490 |
-| `src/domain/` | 141 | 66,887 |
+| `src/components/` | 275 | 96,535 |
+| `src/domain/` | 142 | 66,917 |
 | `src/storage/` | 41 | 20,267 |
-| `src/hooks/` | 65 | 17,918 |
+| `src/hooks/` | 65 | 17,930 |
 | `src/engine/` | 40 | 12,245 |
-| `src/app/` | 45 | 5,840 |
+| `src/app/` | 45 | 5,849 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,417 |
@@ -151,14 +151,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 40 | 6.2% |
 | Non-content features (`src/features/`) | 22 | 3.4% |
 | Reusable utilities (`src/utils/`) | 12 | 1.9% |
-| Domain engines (`src/domain/`) | 141 | 21.8% |
+| Domain engines (`src/domain/`) | 142 | 21.9% |
 | App composition (`src/app/`) | 45 | 7.0% |
 | Storage adapters (`src/storage/`) | 41 | 6.3% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
-| State hooks (`src/hooks/`) | 65 | 10.1% |
-| UI screens (`src/components/`) | 275 | 42.6% |
+| State hooks (`src/hooks/`) | 65 | 10.0% |
+| UI screens (`src/components/`) | 275 | 42.5% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 646 | 100% |
+| **Total** | 647 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1481,7 +1481,7 @@ usually a scar.
 
 | Date | Decision |
 | --- | --- |
-| 2026-12-12 | The sample herd keeps the breed names `Standard Chinchilla` and `Domestic Ferret`, and both names join the preset `exampleBreeds` lists (first, ahead of the colour varieties) instead of being renamed to `Standard Gray` and `Sable`. |
+| 2026-12-12 | Keep the sample herd's `Standard Chinchilla` and `Domestic Ferret` breed names as they are and add those names to the species breed presets, instead of renaming the sample animals to match today's shorter preset lists. |
 | 2026-12-12 | Facts follow one ladder, first step first: the master prompt; then `AGENTS.md` and its core file; then the knowledge base; then general industry best practice; then ARBA, the breed association pages and the species association pages. Every species carries its own traps, learned by discovery. The one known today: the House Rabbit Society is never a source for rabbits. |
 | 2026-12-12 | Memory and bundle budgets are mission critical. No gate, chunk weight, precache count or first-load budget may be raised quietly: a raise must buy a real feature and must carry its reason in the same commit. |
 | 2026-12-12 | Only the routes in `DEEP_LINKABLE_ROUTE_NAMES` get an address and a prerendered page of their own; every other route stays in-app only. This is the current soft choice at dogfood scope, not a permanent one, and it flips in one place if the owner changes her mind. |

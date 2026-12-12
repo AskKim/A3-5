@@ -345,7 +345,7 @@ Run these from the repo root on Node 22 (`npm ci` first).
 | `npm run verify:fast` | The inner loop: typecheck + changed tests + `verify:gates`. |
 | `npm run verify:gates` | The gate runner (`scripts/gates.json`): naming, layers, engine, extraction, inventory, structure, readmes, modules, module-hidability, decisions, plans, remaining-work, knowledge base, contract, changelog-modules, versions, licence, android, dual-audience, a11y, contrast, reflow, silent catches, memory, facades, human register, merge integrity, sweep parity, agent config, rule duplication, agent doc links, site identity, indexability, pages publication. This is the required check for a docs-only change. |
 | `npm run verify:coverage` | Full suite with coverage floors + `verify-zero-coverage`. CI-owned. |
-| `npm run verify:build` | `build` + `verify:chunks` + `verify:hidden-omission` + `verify:reflow-browser` (the last needs Chromium). |
+| `npm run verify:build` | `build` + `verify:chunks` + `verify:hidden-omission` + `verify:reflow-browser` (the last needs Chromium: run `npx playwright install chromium` first and follow [`BROWSER_GATES_ROOTLESS.md`](./BROWSER_GATES_ROOTLESS.md); a `BLOCKED` line is not a pass). |
 | `npm run verify:chunks` / `verify:bundle-budget` | Boot chunk count, largest chunk, precache size, data-chunk ceilings, no duplicate precache URL, no new chunk cycle (`scripts/chunk-budget.json`). |
 | `npm run verify:hidden-omission` / `verify:hidden-builds` | A hidden module's screen chunk and payload really left `dist/`. |
 | `npm run verify:layers` / `verify:engine` / `verify:extraction` | Import direction and layer purity; `src/engine`+`features`+`utils` compile with the app layers absent. |
