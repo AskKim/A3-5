@@ -106,9 +106,7 @@ the domain imports it, so the app and the engine share one constant.
 Routed through it: `src/domain/models/helpers.ts` (all five formatters and the parser),
 `src/domain/importers/pedigreeOcrParser.ts:329` and `:340`, `src/domain/growthAnalytics.ts:1025`,
 `:1036` and `:1046`, `src/domain/reportGenerators/reportHelpers.ts:86`, and
-`src/engine/codecs/archiveAndCsvUtils.ts:681`, `:709` and `:710`, plus two sites that arrived on main
-in the same window: the ounce-only branch of `parseWeightInputToGrams` and the gram-to-pound hint in
-`src/components/herd/HerdCareJournal.tsx`. **No stored value changes meaning:**
+`src/engine/codecs/archiveAndCsvUtils.ts:681`, `:709` and `:710`. **No stored value changes meaning:**
 every copy already used 453.59237, so this is the same arithmetic from one place. A 10 lb animal still
 reads `10.0 lbs` on the herd row, `10.00` in the ARBA dot form, `10.0lb` on the growth axis and
 `4,536 g` in storage. Checked on screen: a rabbit entered as 10 lb read `10 lb 0 oz` on the herd row,
@@ -294,6 +292,6 @@ migrations and quota paths, the prerender and chunk graph, and the screens' empt
 
 1. Layer 1, boot and entry — cold boot, deep link, empty storage; `src/main.tsx`, `src/App.tsx`, `src/domain/bootEntryLocks.ts` (report only, never edit).
 2. Findings 1 and 2 are fixed in this round (see the dated blocks above); nothing else was touched.
-3. Finding 3 (ten lists per screen) is parked behind the alpha.3 tag as row `E7` of `docs/plans/handoff-v4-engine-extraction.yaml` — that order file was closed and deleted on main, so the row moved to the successor order instead of a new one.
+3. Finding 3 (ten lists per screen) is parked behind the alpha.3 tag as row `E7` of `docs/plans/handoff-v4-engine-extraction.yaml`; main closed and deleted the survey order file while this pass ran, so the row moved to the successor order rather than a new one.
 4. Storage's three React imports (finding 4) stay open; they are the first cut before an engine package can load alone.
 5. `isValidYmdIso` is still written twice (`src/domain/scheduler.ts:104`, `src/domain/breedingCalendar.ts:28`) — small, not fixed here.
