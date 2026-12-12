@@ -82,7 +82,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `PwaInstallBanner.tsx` | The shell's install offer: one line on a phone, the full sentence at `sm` and up, and the one persisted dismissal flag. |
 | `WipedStorageRecoveryModal.tsx` | Detecting browser-cleared storage and offering recovery instead of an empty barn. |
 | `AboutModal.tsx` | What the app is, and the statement that records stay on the device. |
-| `HelpDocumentationModal.tsx` | In-app help: one honest "not built yet" line and no guide content until the docs and species guides are written (temporary `DOCS_SECTION_PLACEHOLDER`). The `documentation` module owns this file and ships hidden, so a release build stubs it out and no door opens it. |
+| `HelpDocumentationModal.tsx` | In-app help: one honest sentence that the guides are still being written, and no guide content. The `documentation` module owns this file and ships hidden, so a release build stubs it out and no door opens it. |
 | `ShortcutsHelpDialog.tsx` | The keyboard quick reference: sixteen rows, each route row dropped while its screen is hidden, and the way into the guides only while the `documentation` module is on. Its own lazy chunk, so hiding the guides cannot take it out of the release. |
 
 ## Herd, animals and species
