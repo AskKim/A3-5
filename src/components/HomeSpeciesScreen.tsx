@@ -83,7 +83,8 @@ interface HomeSpeciesScreenProps {
   onOpenImportExportHub?: (section?: ImportExportHubSection) => void;
   onRemoveAllSampleData?: () => void;
   onRemoveSpeciesSampleData?: (speciesName: string) => void;
-  onLoadSampleData?: (speciesNames: string[]) => void;
+  /** Returned so the sample-data strip can hold its busy state for the whole write. */
+  onLoadSampleData?: (speciesNames: string[]) => void | Promise<void>;
 }
 
 export function HomeSpeciesScreen({

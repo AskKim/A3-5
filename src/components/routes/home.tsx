@@ -94,9 +94,7 @@ export const homeRoute = {
       onRemoveSpeciesSampleData={(speciesName) => {
         void store.deleteSpeciesTestingData(speciesName);
       }}
-      onLoadSampleData={(speciesNames) => {
-        void store.addSampleData(speciesNames);
-      }}
+      onLoadSampleData={(speciesNames) => store.addSampleData(speciesNames)}
       onNavigateToAddSpecies={() => {
         store.setOpenAddSpeciesInSettings(true);
         navigate('settings');

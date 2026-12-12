@@ -123,9 +123,7 @@ export function buildSettingsScreenProps(
     onRemoveSpeciesSampleData: (speciesName: string) => {
       void store.deleteSpeciesTestingData(speciesName);
     },
-    onLoadSampleData: (speciesNames) => {
-      void store.addSampleData(speciesNames);
-    },
+    onLoadSampleData: (speciesNames) => store.addSampleData(speciesNames),
     cloudSyncState: store.cloudSyncState,
     cloudSyncBusy: store.cloudSyncBusy,
     onResetAndRetryCloudSync: store.resetAndRetryCloudSync,

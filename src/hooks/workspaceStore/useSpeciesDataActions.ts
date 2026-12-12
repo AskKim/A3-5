@@ -477,14 +477,15 @@ export async function addSampleDataForSpeciesAction(
       return;
     }
     const { buildSampleDataForSpecies } = await import('../../domain/sampleData');
-    const bundles = names
-      .map((name) => {
-        const profile = currentSnapshot.speciesProfiles.find((sp) =>
-          isSameSpecies(sp.name, name)
-        );
-        return buildSampleDataForSpecies(name, profile);
-      })
-      .filter((bundle): bundle is NonNullable<typeof bundle> => Boolean(bundle));
+    // One species per turn of the event loop: loading all eleven in a single task freezes a
+    // throttled phone for most of a second, and the busy state would never paint.
+    const bundles: NonNullable<ReturnType<typeof buildSampleDataForSpecies>>[] = [];
+    for (const name of names) {
+      const profile = currentSnapshot.speciesProfiles.find((sp) => isSameSpecies(sp.name, name));
+      const bundle = buildSampleDataForSpecies(name, profile);
+      if (bundle) bundles.push(bundle);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
     if (bundles.length === 0) {
       deps.notify(`No predefined sample dataset found for ${names.join(', ')}.`);
       return;
