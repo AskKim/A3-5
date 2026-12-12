@@ -31,7 +31,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 7,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 15,
+  finishedToday: 16,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -140,7 +140,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Keep an edited sample animal when sample data is removed and say how many are kept, remember the chosen weight unit per species, and fix the front-…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 2,
+    openSteps: 1,
     claimedBy: "c80cd5d",
     claimState: "claimed",
   },
