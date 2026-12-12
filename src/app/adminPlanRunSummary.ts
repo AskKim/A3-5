@@ -23,9 +23,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 13,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 3,
+  claimedNow: 4,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 10,
+  freePlans: 9,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -95,9 +95,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and finish the C…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 2,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 1,
+    claimedBy: "cb1bd82",
+    claimState: "claimed",
   },
   {
     name: "workorder-header-menu-and-hidden-docs",
@@ -122,7 +122,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Keep an edited sample animal when sample data is removed and say how many are kept, remember the chosen weight unit per species, and fix the front-…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 3,
+    openSteps: 2,
     claimedBy: "c80cd5d",
     claimState: "claimed",
   },

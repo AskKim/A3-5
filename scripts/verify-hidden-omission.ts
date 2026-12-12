@@ -294,8 +294,9 @@ if (!manifest) {
     ? fs.readFileSync(path.join(DIST, 'sw.js'), 'utf8')
     : '';
 
-  // A route imports its screen dynamically, so the stub is a chunk of its own: it carries the
-  // screen's name but is a few dozen bytes. Name checks skip it; weight is the real measure below.
+  // A route imports its screen dynamically, so the placeholder is a chunk of its own: every omitted
+  // screen in a build shares one, so this is one few-dozen-byte file whatever the hide list. Name
+  // checks skip it; weight is the real measure below.
   const STUB_CHUNK = '_hidden-screen_';
   const precacheUrls = [...serviceWorker.matchAll(/"url":"([^"]+)"/g)].map((match) => match[1]);
 

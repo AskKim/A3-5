@@ -52,7 +52,6 @@ import { MobileBottomNav } from "./components/MobileBottomNav";
 import { PwaInstallBanner } from "./components/PwaInstallBanner";
 import { RouteHeading } from "./components/RouteHeading";
 import { ActiveSpeciesSwitcher } from "./components/ActiveSpeciesSwitcher";
-import { formatSystemTaskTitle } from "./domain/calendarExport";
 import { routeHrefFor } from "./domain/routePaths";
 import {
   createDefaultVetDocsFolderMeta,

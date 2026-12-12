@@ -39,6 +39,7 @@ import {
 } from '../../domain/geneticsEngine';
 import { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import {
+  cleanWorkspacePersonName,
   Animal,
   AnimalConflictKind,
   WorkspaceSettings,
@@ -266,7 +267,7 @@ export function PedigreeLinkParentDialog(props: PedigreeLinkParentDialogProps) {
           currencyCode={settings.currencyCode}
           optimizationPresetId={settings.imageOptimizationPreset}
           defaultBreederName={settings.breederName}
-          defaultOwnerName={settings.workspaceName}
+          defaultOwnerName={cleanWorkspacePersonName(settings.workspaceName)}
           forcedSex={creatingParentSlot.expectedSex}
           onSave={(draft, pendingPhotos) =>
             onSaveAnimal(
