@@ -121,22 +121,22 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 659 TypeScript/TSX/CSS files, 233,725 lines.
-- **Tests:** 596 test files, 172,793 lines, run by Vitest.
+- **Source files:** 659 TypeScript/TSX/CSS files, 233,603 lines.
+- **Tests:** 596 test files, 172,734 lines, run by Vitest.
 - **Module split:** 659 non-test modules — 75 reusable framework modules (engine, features, reusable utils) and 584 content-specific modules.
 - **npm scripts:** 91 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 282 | 98,168 |
-| `src/domain/` | 144 | 68,708 |
+| `src/components/` | 282 | 98,072 |
+| `src/domain/` | 144 | 68,709 |
 | `src/storage/` | 41 | 20,301 |
 | `src/hooks/` | 66 | 18,116 |
 | `src/engine/` | 41 | 12,318 |
-| `src/app/` | 46 | 6,042 |
+| `src/app/` | 46 | 6,060 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
-| `src/App.tsx/` | 1 | 1,592 |
+| `src/App.tsx/` | 1 | 1,547 |
 | `src/native/` | 1 | 1,300 |
 | `src/index.css/` | 1 | 648 |
 | `src/sw.ts/` | 1 | 333 |
@@ -1320,7 +1320,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 2 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
-| `vite` | `^8.4.2` | 8 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `vite` | `^8.4.2` | 9 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 4 | The test runner for the 336 suites under `src/**/__tests__`. |
 

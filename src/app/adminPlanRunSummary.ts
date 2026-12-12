@@ -23,9 +23,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 14,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 4,
+  claimedNow: 5,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 10,
+  freePlans: 9,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -113,9 +113,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two already liv…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 6,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 4,
+    claimedBy: "c8cceda",
+    claimState: "claimed",
   },
   {
     name: "workorder-lost-and-found-followups",
