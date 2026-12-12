@@ -153,9 +153,8 @@ describe('offloadAnimalsToOpfsArchiveUnqueued', () => {
 
     expect(deps.replaceSnapshot).not.toHaveBeenCalled();
     // Only the busy note paints; a refused write never claims success.
-    expect(deps.notify.mock.calls.map((c) => c[0])).toEqual([
-      'Offloading 1 animal to OPFS /archives…',
-    ]);
+    expect(deps.notify).toHaveBeenCalledTimes(1);
+    expect(deps.notify).toHaveBeenCalledWith('Offloading 1 animal to OPFS /archives…');
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
       'offload animals to OPFS /archives',
       quotaErr
