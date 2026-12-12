@@ -217,7 +217,7 @@ describe('WipedStorageRecoveryModal', () => {
       )
     );
     release();
-    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+    await waitFor(() => expect(onReloadSampleData).toHaveBeenCalledTimes(1));
   });
 
   it('offers an empty-workspace reset as its own plainly named action', async () => {
