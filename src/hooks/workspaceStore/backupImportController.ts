@@ -19,6 +19,7 @@
 import type { ImportConflictFlagResult } from '../../domain/animalConflicts';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { applyImportConflictAttentionFlags } from '../../domain/animalConflicts';
+import { hasWorkspaceDataToProtect } from '../../domain/backupStatus';
 import { stripRestoredBackupBookkeeping } from './restoreOrchestrator';
 
 type BackupImportMode = 'merge' | 'replace';
@@ -90,7 +91,7 @@ export async function installImportedSnapshot(
   };
 
   if (params.mode === 'replace') {
-    if (currentSnapshot.animals.length > 0) {
+    if (hasWorkspaceDataToProtect(currentSnapshot)) {
       await ports.saveSafetyRollingBackup(currentSnapshot, params.safetyNote);
     }
     ports.clearPhotoCache();

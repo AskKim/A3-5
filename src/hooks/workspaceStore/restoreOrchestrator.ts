@@ -17,6 +17,7 @@
  * Callers stay responsible for: serialising the restore through `enqueueStoreMutation`, decoding
  * their own file format, and anything specific to their source (the OPFS path switches species).
  */
+import { hasWorkspaceDataToProtect } from '../../domain/backupStatus';
 import { appPerfTimings } from '../../utils/perfTiming';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { computeSnapshotChecksum } from '../../domain/snapshotChecksum';
@@ -115,7 +116,7 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
     const expected = rowCounts(payload.snapshot);
 
     const safetySnapshot =
-      currentSnapshot && !deps.wipedRecoveryDetected && currentSnapshot.animals.length > 0
+      currentSnapshot && !deps.wipedRecoveryDetected && hasWorkspaceDataToProtect(currentSnapshot)
         ? currentSnapshot
         : null;
     if (safetySnapshot) {

@@ -256,7 +256,8 @@ describe('restoreOpfsVaultBackupAction', () => {
   });
 
   it('skips the safety snapshot when there is nothing to lose', async () => {
-    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf(0) } });
+    // A photo is real data even with no animal left, so an empty workspace clears both.
+    const { deps } = makeDeps({ snapshotRef: { current: { ...snapshotOf(0), animalPhotos: [] } } });
     await restoreOpfsVaultBackupAction(deps, 'k');
     expect(deps.saveSafetyRollingBackup).not.toHaveBeenCalled();
   });

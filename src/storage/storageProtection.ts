@@ -9,6 +9,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
+import { hasWorkspaceDataToProtect } from '../domain/backupStatus';
 import { getTierStoragePolicy } from '../domain/deviceCapability';
 import {
   WorkspaceSnapshot,
@@ -333,7 +334,7 @@ export async function saveRollingSnapshotBackup(
   }
 ): Promise<void> {
   if (!getSafeIndexedDb()) return;
-  if (snapshot.animals.length === 0 && !options?.allowEmpty) {
+  if (!hasWorkspaceDataToProtect(snapshot) && !options?.allowEmpty) {
     return;
   }
   try {
@@ -347,7 +348,7 @@ export async function saveRollingSnapshotBackup(
       ? stripPhotoDataUrlsFromSnapshot(snapshot, policy.snapshotThumbnailBudgetChars)
       : snapshot;
 
-    if (targetSnapshot.animals.length === 0 && !options?.allowEmpty) {
+    if (!hasWorkspaceDataToProtect(targetSnapshot) && !options?.allowEmpty) {
       return;
     }
 

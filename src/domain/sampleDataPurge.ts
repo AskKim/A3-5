@@ -29,11 +29,18 @@ export function purgeSpeciesTestingDataPure(
   removedAnimalIds: Set<string>;
   /** Sample-parent links cleared on real animals, reported by the sample-data notice. */
   clearedParentLinks: number;
+  /**
+   * Rows the keeper owns that went with a removed sample animal, breeding or feed batch: a chore
+   * linked to a sample animal, a care log or photo filed against one. They are not `seed-` rows, so
+   * the notice must not claim the keeper's own records were untouched.
+   */
+  removedAttachedRecords: number;
 } {
   const ts = nowIsoUtc();
   const removedAnimalIds = new Set<string>();
   const removedBreedingIds = new Set<string>();
   let removedTotalRecords = 0;
+  let removedAttachedRecords = 0;
   /** Real animals whose sample sire or dam link was cleared, so the wipe leaves no broken record. */
   let clearedParentLinks = 0;
 
@@ -76,7 +83,10 @@ export function purgeSpeciesTestingDataPure(
     const remove =
       isSameSpecies(p.species, speciesName) &&
       (isSampleTestingId(p.id) || removedAnimalIds.has(p.animalId));
-    if (remove) removedTotalRecords++;
+    if (remove) {
+      removedTotalRecords++;
+      if (!isSampleTestingId(p.id)) removedAttachedRecords++;
+    }
     return !remove;
   });
 
@@ -100,7 +110,10 @@ export function purgeSpeciesTestingDataPure(
       (isSampleTestingId(t.id) ||
         removedAnimalIds.has(t.linkedAnimalId) ||
         removedBreedingIds.has(t.linkedBreedingId));
-    if (remove) removedTotalRecords++;
+    if (remove) {
+      removedTotalRecords++;
+      if (!isSampleTestingId(t.id)) removedAttachedRecords++;
+    }
     return !remove;
   });
 
@@ -108,7 +121,10 @@ export function purgeSpeciesTestingDataPure(
     const remove =
       isSameSpecies(l.species, speciesName) &&
       (isSampleTestingId(l.id) || removedAnimalIds.has(l.animalId));
-    if (remove) removedTotalRecords++;
+    if (remove) {
+      removedTotalRecords++;
+      if (!isSampleTestingId(l.id)) removedAttachedRecords++;
+    }
     return !remove;
   });
 
@@ -139,7 +155,10 @@ export function purgeSpeciesTestingDataPure(
     const remove =
       isSameSpecies(fa.species, speciesName) &&
       (isSampleTestingId(fa.id) || removedFeedBatchIds.has(fa.feedBatchId));
-    if (remove) removedTotalRecords++;
+    if (remove) {
+      removedTotalRecords++;
+      if (!isSampleTestingId(fa.id)) removedAttachedRecords++;
+    }
     return !remove;
   });
 
@@ -183,7 +202,10 @@ export function purgeSpeciesTestingDataPure(
     const remove =
       (isSameSpecies(wh.species, speciesName) && isSampleTestingId(wh.id)) ||
       removedAnimalIds.has(wh.animalId);
-    if (remove) removedTotalRecords++;
+    if (remove) {
+      removedTotalRecords++;
+      if (!isSampleTestingId(wh.id)) removedAttachedRecords++;
+    }
     return !remove;
   });
 
@@ -246,6 +268,7 @@ export function purgeSpeciesTestingDataPure(
     removedTotalRecords,
     removedAnimalIds,
     clearedParentLinks,
+    removedAttachedRecords,
   };
 }
 

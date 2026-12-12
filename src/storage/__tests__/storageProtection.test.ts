@@ -462,6 +462,20 @@ describe('rolling snapshot backups', () => {
     expect(list[0].animalCount).toBe(0);
   });
 
+  it('keeps a rolling backup for real records even when no animal exists yet', async () => {
+    const memoOnly = makeEmptySnapshot({
+      speciesProfiles: [
+        { ...makeEmptySnapshot().speciesProfiles[0], memoText: 'Spring weigh-in notes' },
+      ],
+    });
+
+    await saveRollingSnapshotBackup(memoOnly, { dehydratePhotos: false });
+
+    const list = await listRollingSnapshotBackups();
+    expect(list).toHaveLength(1);
+    expect(list[0].animalCount).toBe(0);
+  });
+
   it('prunes older backups down to the requested cap, newest first', async () => {
     const nowSpy = vi.spyOn(Date, 'now');
     for (let i = 0; i < 3; i++) {

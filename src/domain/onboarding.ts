@@ -13,8 +13,9 @@
  * `evaluateSetupState()` is a pure read of one snapshot:
  *   - `sampleRecordCount` / `sampleSpeciesNames` come from `countSpeciesTestingRecords()`, the same
  *     predicate the per-species sample badges already use, so the strip and the badge agree;
- *   - `realRecordCount` counts non-`seed-` rows across every record collection plus photos that do
- *     not belong to a sample animal, and custom or annotated species profiles;
+ *   - `realRecordCount` counts non-`seed-` rows across every record collection plus photos the
+ *     keeper added (a `seed-` id is the sample herd's own photo), and custom or annotated species
+ *     profiles;
  *   - `isPristineWorkspace` is `!hasNonTestingWorkspaceData()` — the predicate `opfsStorage` already
  *     uses to tell sample-only from real use;
  *   - `needsGettingStarted` is true only for a workspace with no records at all, no completed setup
@@ -79,9 +80,10 @@ export function evaluateSetupState(snapshot: WorkspaceSnapshot): SetupState {
     0
   );
 
-  const realPhotos = (snapshot.animalPhotos ?? []).filter(
-    (photo) => !isSampleTestingId(photo.id) && !sampleAnimalIds.has(photo.animalId)
-  ).length;
+  // A photo the keeper added is real use even when it hangs off a sample animal; only the sample
+  // herd's own photos carry `seed-` ids. This is the same rule `hasNonTestingWorkspaceData` uses,
+  // so the two answers to "is this workspace pristine?" cannot disagree.
+  const realPhotos = (snapshot.animalPhotos ?? []).filter((photo) => !isSampleTestingId(photo.id)).length;
   const customSpecies = snapshot.speciesProfiles.filter(
     (profile) => !PREDEFINED_SPECIES_LOWER.has(profile.name.trim().toLowerCase())
   ).length;
