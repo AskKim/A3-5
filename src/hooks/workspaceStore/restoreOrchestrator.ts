@@ -173,8 +173,13 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
             ? `Restore verification failed (expected ${expected.animals} animals / ${expected.photos} photos, found ${detail}). Your previous workspace was put back.`
             : `Restore verification failed (expected ${expected.animals} animals / ${expected.photos} photos, found ${detail}).`
         );
+        // The banner quotes this message, and the safety rollback above already ran: say that the
+        // keeper's own workspace is still here, not just that the restore failed.
+        const failure = checksumOk
+          ? 'Restore verification failed'
+          : 'Restore checksum verification failed';
         throw new Error(
-          checksumOk ? 'Restore verification failed' : 'Restore checksum verification failed'
+          safetySnapshot ? `${failure}; your previous workspace was put back` : failure
         );
       }
     }

@@ -387,8 +387,10 @@ export function UnifiedBackupVaultPanel({
                     </span>
                   </div>
                   <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)] truncate">
-                    OPFS /backups · v{item.schemaVersion} · {item.animalCount} animals ·{' '}
-                    {item.photoCount} photos · {formatByteSizePure(item.byteSize)}
+                    OPFS /backups · v{item.schemaVersion} · {item.animalCount} animal
+                    {item.animalCount === 1 ? '' : 's'} ·{' '}
+                    {item.photoCount} photo{item.photoCount === 1 ? '' : 's'} ·{' '}
+                    {formatByteSizePure(item.byteSize)}
                     {item.note ? ` · ${item.note}` : ''}
                   </div>
                 </div>
@@ -481,7 +483,9 @@ export function UnifiedBackupVaultPanel({
                     </span>
                   </div>
                   <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
-                    IndexedDB Fallback · {rb.animalCount} animals · {rb.photoCount ?? 0} photos ·{' '}
+                    IndexedDB Fallback · {rb.animalCount} animal
+                    {rb.animalCount === 1 ? '' : 's'} · {rb.photoCount ?? 0} photo
+                    {(rb.photoCount ?? 0) === 1 ? '' : 's'} ·{' '}
                     {rb.speciesCount} species · {formatByteSizePure(rb.byteSize)}
                   </div>
                 </div>

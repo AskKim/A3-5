@@ -1153,7 +1153,7 @@ describe('collection backup imports', () => {
 
     await h.actions.importJsonBackup('{}', 'replace');
 
-    expect(h.notify).toHaveBeenCalledWith('Restored 2 animals & 1 photos from JSON backup.');
+    expect(h.notify).toHaveBeenCalledWith('Restored 2 animals & 1 photo from JSON backup.');
   });
 
   it('does not lend the current workspace settings to a replace restore', async () => {

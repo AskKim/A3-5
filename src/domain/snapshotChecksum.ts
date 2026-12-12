@@ -203,8 +203,13 @@ export function snapshotStatedValuesSurvived(
       return a.every((row, index) => agree(row, (b as unknown[])[index]));
     }
     if (a && typeof a === 'object' && b && typeof b === 'object') {
-      return Object.keys(a as object).every((key) =>
-        agree((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key])
+      return Object.keys(a as object).every(
+        (key) =>
+          // Photo bytes are payload, not identity: a file and the committed read hold the same
+          // photo under different keys (`dataUrl` vs `thumbnailDataUrl`) or with the bytes left
+          // out. Comparing them rejected every vault restore that carried a photo.
+          VOLATILE_KEYS.has(key) ||
+          agree((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key])
       );
     }
     return a === b;
