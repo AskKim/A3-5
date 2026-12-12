@@ -19,6 +19,7 @@
 import { useCallback } from 'react';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { isOpfsSupported, saveOpfsHerdArchive } from '../../storage/opfsStorage';
+import { nextPaint } from './paintBeforeWrite';
 
 type BackupVaultModule = typeof import('../../domain/backupVault');
 type ArchivedBundle = ReturnType<BackupVaultModule['buildArchivedAnimalsBundle']>;

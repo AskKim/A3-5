@@ -28,6 +28,7 @@ import {
   type WorkspaceSettings,
   type WorkspaceSnapshot,
 } from '../../domain/models';
+import { nextPaint } from './paintBeforeWrite';
 import type { SpeciesBackupReason } from '../../domain/syncAndExports';
 import type { SpeciesMigrationOptions, SpeciesMigrationResult } from '../../domain/speciesMigration';
 import { diffSnapshotsToSyncOperations } from '../../domain/syncOutbox';
@@ -137,6 +138,14 @@ export async function migrateAnimalsSpeciesAction(
 
     try {
       await deps.saveSafetyRollingBackup(currentSnapshot);
+      const movingCount = options?.migrateEntireSpecies
+        ? animalIds.length || currentSnapshot.animals.length
+        : animalIds.length;
+      deps.notify(
+        `Moving ${movingCount} animal${movingCount === 1 ? '' : 's'} to ${targetSpeciesName}…`
+      );
+      // Paint the note before the migration takes the main thread.
+      await nextPaint();
       const { migrateAnimalsToSpecies } = await import('../../domain/speciesMigration');
       const result = migrateAnimalsToSpecies(
         currentSnapshot,
