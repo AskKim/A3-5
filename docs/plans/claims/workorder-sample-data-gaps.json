@@ -1,0 +1,9 @@
+{
+  "plan": "workorder-sample-data-gaps",
+  "label": "ce2d390",
+  "kind": "chat",
+  "claimedAt": "2026-12-12T05:41:37Z",
+  "heartbeatAt": "2026-12-12T05:41:37Z",
+  "branch": "freebuff/e2d390d107871b251ad48449",
+  "baseSha": "02fa4a3e93040ef1189e39d97b700d4251feba57"
+}

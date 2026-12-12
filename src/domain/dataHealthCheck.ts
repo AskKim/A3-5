@@ -32,12 +32,14 @@ import {
   Animal,
   AnimalPhoto,
   AnimalReservation,
+  BreedingRecord,
   WorkspaceSnapshot,
   JournalEntry,
   WorkspaceSettings,
   ClientContact,
   FeedAllocation,
   FeedBatch,
+  isAnimalArchived,
   isSameSpecies,
   JudgeAssignment,
   JudgeClubContact,
@@ -68,7 +70,10 @@ type HealthIssueCode =
   | 'PHOTO_PRIMARY_MISMATCH'
   | 'ORPHANED_PHOTO'
   | 'INVALID_SETTINGS_SPECIES'
-  | 'NEGATIVE_NUMERIC_FIELD';
+  | 'NEGATIVE_NUMERIC_FIELD'
+  | 'BREEDING_MISSING_PARENT'
+  | 'BREEDING_PARENT_ARCHIVED'
+  | 'CARE_LOG_BEFORE_BIRTH';
 
 interface HealthIssue {
   code: HealthIssueCode;
@@ -396,6 +401,76 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       title: `${parentSexMismatchCount} parent sex mismatch(es) (${mismatchParts.join(', ')})`,
       detail:
         'Left untouched so imported pedigrees stay intact. Open Herd -> Conflicts to correct parent sex or unlink mismatched parents.',
+    });
+  }
+
+  // 3c. Records that point at the wrong time or the wrong animal: a pairing with no sire or dam,
+  // an open pairing whose sire or dam was archived, and a care log dated before its animal was
+  // born. All three stay on disk (zero data loss) and are reported so a breeder can correct the
+  // row on the screen that owns it.
+  const rawBreedings = (Array.isArray(snapshot.breedings) ? snapshot.breedings : []).filter(
+    (b): b is BreedingRecord => isPlainObject(b) && typeof b.id === 'string'
+  );
+  let breedingMissingParentCount = 0;
+  let breedingArchivedParentCount = 0;
+  for (const breeding of rawBreedings) {
+    const sireId = safeStr(breeding.sireId).trim();
+    const damId = safeStr(breeding.damId).trim();
+    if (!sireId || !damId) {
+      breedingMissingParentCount++;
+      continue;
+    }
+    // A finished pairing keeps its history when a parent is later archived; only a pairing that is
+    // still expected to produce (Planned, Bred, Palpated Positive) is a problem with an archived parent.
+    const status = safeStr(breeding.status).trim();
+    if (status === 'Born' || status === 'Weaned' || status === 'Missed') continue;
+    const sire = allById.get(sireId);
+    const dam = allById.get(damId);
+    if (sire && isAnimalArchived(sire)) breedingArchivedParentCount++;
+    else if (dam && isAnimalArchived(dam)) breedingArchivedParentCount++;
+  }
+
+  let careLogBeforeBirthCount = 0;
+  for (const log of Array.isArray(snapshot.careLogs) ? snapshot.careLogs : []) {
+    if (!isPlainObject(log)) continue;
+    const animal = allById.get(safeStr(log.animalId));
+    const bornOn = safeStr(animal?.birthDateIso).slice(0, 10);
+    const loggedOn = safeStr(log.dateIso).slice(0, 10);
+    if (!bornOn || !loggedOn) continue;
+    if (loggedOn < bornOn) careLogBeforeBirthCount++;
+  }
+
+  if (breedingMissingParentCount > 0) {
+    issues.push({
+      code: 'BREEDING_MISSING_PARENT',
+      severity: 'warn',
+      autoRepairable: false,
+      count: breedingMissingParentCount,
+      title: `${breedingMissingParentCount} breeding record(s) with no sire or no dam`,
+      detail:
+        'Left untouched so the pairing history survives. Open Breedings and pick both parents (or mark the pairing Missed) so due dates and pedigrees compute.',
+    });
+  }
+  if (breedingArchivedParentCount > 0) {
+    issues.push({
+      code: 'BREEDING_PARENT_ARCHIVED',
+      severity: 'warn',
+      autoRepairable: false,
+      count: breedingArchivedParentCount,
+      title: `${breedingArchivedParentCount} open breeding(s) whose sire or dam is archived`,
+      detail:
+        'An archived parent is normally gone from the breeding herd. Open the breeding to pair an active animal, or mark the pairing Missed.',
+    });
+  }
+  if (careLogBeforeBirthCount > 0) {
+    issues.push({
+      code: 'CARE_LOG_BEFORE_BIRTH',
+      severity: 'warn',
+      autoRepairable: false,
+      count: careLogBeforeBirthCount,
+      title: `${careLogBeforeBirthCount} care log(s) dated before the animal was born`,
+      detail:
+        'Kept because the note or the date may still be right. Open the log on the animal profile and correct the date or the animal it belongs to.',
     });
   }
 

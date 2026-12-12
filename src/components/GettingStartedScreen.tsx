@@ -135,11 +135,13 @@ export function GettingStartedScreen({
                 animals: bundle.animals.length,
                 records:
                   bundle.animals.length +
+                  bundle.animalPhotos.length +
                   bundle.cages.length +
                   bundle.breedings.length +
                   bundle.tasks.length +
                   bundle.careLogs.length +
-                  bundle.shows.length,
+                  bundle.shows.length +
+                  bundle.woolHarvests.length,
               }
             : { speciesName: name, animals: 0, records: 0 };
           // Publish the partial map, then hand the thread back so the rows can paint.

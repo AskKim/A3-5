@@ -1186,6 +1186,15 @@
       "level": "rule",
       "status": "active",
       "where": "docs/agent/ARCHITECTURE_PASS_TEMPLATE.md"
+    },
+    {
+      "id": "2026-12-12-keep-sample-breed-names-in-presets",
+      "decidedOn": "2026-12-12",
+      "decision": "The sample herd keeps the breed names `Standard Chinchilla` and `Domestic Ferret`, and both names join the preset `exampleBreeds` lists (first, ahead of the colour varieties) instead of being renamed to `Standard Gray` and `Sable`.",
+      "why": "Both names are what a keeper types and what the seeded rows already carry, so adding them to the suggestion lists costs two strings and no migration; renaming the seeded rows instead would rewrite stored breed text and lose the records a returning owner recognises. The owner was away when this was settled, so it is a soft choice she can reverse by renaming the two seeded rows.",
+      "level": "soft",
+      "status": "active",
+      "where": "docs/agent/SAMPLE_DATA_AUDIT.md"
     }
   ]
 }
