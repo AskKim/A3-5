@@ -970,6 +970,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const {
     logBreedingWithCascade,
     updateBreedingOutcome,
+    importKindlingCsv,
     recalculateBreedingPostBirthTasks,
     completeBreedingTaskWithOutcome,
     deleteBreeding,
@@ -1510,6 +1511,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     assignAnimalToCage,
     logBreedingWithCascade,
     updateBreedingOutcome,
+    importKindlingCsv,
     recalculateBreedingPostBirthTasks,
     completeBreedingTaskWithOutcome,
     deleteBreeding,

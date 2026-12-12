@@ -25,6 +25,7 @@ export const breedingRoute = {
       settings={snapshot.settings}
       onLogBreeding={(params) => store.logBreedingWithCascade(params)}
       onUpdateOutcome={(existing, patch) => store.updateBreedingOutcome(existing, patch)}
+      onImportKindlingCsv={(raw) => store.importKindlingCsv(raw)}
       onRecalculatePostBirthTasks={(breedingId) =>
         store.recalculateBreedingPostBirthTasks(breedingId)
       }
