@@ -1,9 +1,0 @@
-{
-  "plan": "workorder-herd-screen-polish",
-  "label": "c80cd5d",
-  "kind": "chat",
-  "claimedAt": "2026-12-12T15:41:56Z",
-  "heartbeatAt": "2026-12-12T15:41:56Z",
-  "branch": "freebuff/80cd5dbe2c4d09391aa966e5",
-  "baseSha": "6bb980f9f1e4f12e95a7459b42c98f5cad37b254"
-}

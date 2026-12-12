@@ -86,12 +86,12 @@ export const AnimalEditorSpeciesFields: React.FC<AnimalEditorSpeciesFieldsProps>
               <input
                 id={`${baseId}-breed`}
                 type="text"
-                list="breed-suggestions"
+                list={`${baseId}-breed-suggestions`}
                 value={breed}
                 onChange={(e) => setBreed(e.target.value)}
                 className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               />
-              <datalist id="breed-suggestions">
+              <datalist id={`${baseId}-breed-suggestions`}>
                 {breedSuggestions.map((b) => (
                   <option key={b} value={b} />
                 ))}
