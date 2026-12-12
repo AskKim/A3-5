@@ -392,6 +392,17 @@ export function isAnimalActive(
 }
 
 /**
+ * Whether an archived record may come back to the herd. A finished sale can, because the record is
+ * the animal's own history and a buyer may return it; a finished hard cull cannot, because the
+ * animal was terminated and must never re-enter breeding stock.
+ */
+export function canRestoreToHerd(
+  animal: Partial<Pick<Animal, 'culled' | 'cullKind'>> | undefined | null
+): boolean {
+  return getCullKind(animal) !== 'Hard';
+}
+
+/**
  * Returns true when an animal may be offered as a parent. Only a retired animal is out of breeding,
  * and only an archived one is out of the herd: a cull flag alone keeps the animal in the breeding
  * pool until the cull is actually done, because many breeders keep using an animal they have
