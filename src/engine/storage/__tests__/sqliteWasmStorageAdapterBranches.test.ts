@@ -18,6 +18,7 @@ import {
   SqliteWasmStorageAdapter,
   isValidSqliteBinary,
 } from '../sqliteWasmStorageAdapter';
+import { clearStorageWarning, getStorageWarning } from '../storageWatch';
 
 const BACKING_KEY = 'core_store.sqlite';
 
@@ -91,6 +92,22 @@ describe('opening a store', () => {
 
     expect(adapter.unreadableSnapshotKept).toBe(true);
     await expect(backing.getItem(`${BACKING_KEY}.unreadable`)).resolves.toEqual(damaged);
+  });
+
+  it('reports a refused save so the keeper is told to export', async () => {
+    class FullStore extends MemoryStorageAdapter {
+      public override async setItem(_key: string, _value: Uint8Array | string): Promise<void> {
+        throw Object.assign(new Error('The quota has been exceeded.'), {
+          name: 'QuotaExceededError',
+        });
+      }
+    }
+    const writer = new SqliteWasmStorageAdapter({ backingAdapter: new FullStore() });
+    await writer.initialize();
+
+    await expect(writer.setItem('row', 'value')).rejects.toThrow(/quota/i);
+    expect(getStorageWarning()?.kind).toBe('write-refused');
+    clearStorageWarning();
   });
 
   it('keeps no copy when the store is simply empty', async () => {

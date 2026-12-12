@@ -15,6 +15,7 @@
 import { useEffect, type ComponentProps } from 'react';
 
 import { lazyNamedRoute } from '../utils/lazyRoute';
+import { StorageWarningBanner } from './StorageWarningBanner';
 
 export const CalendarSyncConfirmModal = lazyNamedRoute<
   ComponentProps<typeof import('./CalendarIntegrationModals')['CalendarSyncConfirmModal']>
@@ -104,6 +105,7 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
   } = deps;
   return (
     <>
+      <StorageWarningBanner />
 {/* Online Google Calendar Confirmation + Automatic Offline .ICS Fallback */}
       {calendarModuleEnabled && store.pendingCalendarSync && (
         <RouteErrorBoundary
