@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **31 open plan files, 100 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 31 plan files in the folder, with an 8h claim window.
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **31 open plan files, 100 open rows (1 `[DONE]`, 3 `[OWNER]`), 0 claimed, 1 quiet** of 31 plan files in the folder, with an 8h claim window.
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -73,11 +73,11 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 1. Holds
 
-1 plan file is held by a live claim: `workorder-coverage-importer-and-tail-1` by `c38f980`. No claim is quiet, so every other open plan is free to claim.
+No plan file carries a live `claimed_by:` on this tip. 1 quiet claim is scored free: `workorder-coverage-importer-and-tail-1` (`c38f980`).
 
 ## 2. Open plans
 
-**31 plan files are open: 25 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 30 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**31 plan files are open: 25 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 30 are free to claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
@@ -88,7 +88,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-breeding-certificate-and-pdf` | 4 | Give the breeding certificate a correct Record ID, a real workspace name, single Reg/GC labels and a direct offline .PDF download, and make… | free |
 | `workorder-breeding-logger-panel` | 4 | Fix the four logger-panel defects the breeding evaluation found — stale coat-colour subtitle copy, the "0 chores" line and clipped chore… | free |
 | `workorder-breeding-parents-and-kindling` | 4 | Stop the breeding form from silently pairing the first alphabetical animals, default the actual kindling date to blank and fill it with… | free |
-| `workorder-coverage-importer-and-tail-1` | 5 | Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as… | claimed by `c38f980` |
+| `workorder-coverage-importer-and-tail-1` | 5 | Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as… | quiet claim `c38f980`, scored free |
 | `workorder-dev-robots-override` | 2 | Let a dev preview build emit `noindex, nofollow` and a disallowing robots.txt from an explicit build opt-in, while the production GitHub… | free |
 | `workorder-growth-lab-axis-and-adg` | 2 | Make the Growth & Survival Lab open on growing animals and plot only the visible data, then stop a single-weigh row from showing a green em… | free |
 | `workorder-growth-prerender-route` | 3 | Make `/growth/` a prerendered, sitemap-listed, deep-linkable page with its own title, description, canonical and static copy, on the web,… | free |
@@ -122,7 +122,7 @@ counted above and are not listed in the table.
 
 ## 3. Quiet claims
 
-A quiet claim is a claim whose heartbeat is older than the 8-hour window, so `verify:plans` scores it free and `claim` will adopt it. No claim is quiet on this tip.
+A quiet claim is a claim whose heartbeat is older than the 8-hour window, so `verify:plans` scores it free and `claim` will adopt it. On this tip: `workorder-coverage-importer-and-tail-1` (`c38f980`).
 
 <!-- generated:remaining-work:queue:end -->
 

@@ -270,7 +270,8 @@ describe('GettingStartedScreen residuals', () => {
   });
 
   it('warns an over-budget device and keeps only the smallest sample herd', async () => {
-    renderScreen({ deviceCapability: capabilityWithBudget(1) });
+    // 500 records holds one sample species but not two, so the trim has something to fix.
+    renderScreen({ deviceCapability: capabilityWithBudget(500) });
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     fireEvent.click(screen.getByRole('checkbox', { name: /Goat/i }));
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
@@ -283,6 +284,12 @@ describe('GettingStartedScreen residuals', () => {
     const keep = screen.getByRole('button', { name: /Keep only the smallest sample herd/i });
     fireEvent.click(keep);
     expect(document.body.textContent).toMatch(/1 species\./);
+    // The trim exists to keep the sample, so the smaller herd must be chosen and offered again.
+    const sample = screen.getByRole('radio', {
+      name: /Start with a sample herd/i,
+    }) as HTMLInputElement;
+    await waitFor(() => expect(sample.disabled).toBe(false));
+    expect(sample.checked).toBe(true);
   });
 });
 
