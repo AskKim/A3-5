@@ -264,7 +264,10 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                 <Compass className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                 <span>Jump to Settings Section</span>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+              {/* One column until `sm`: at 360px two columns cut these labels to "Calendar & Alar…",
+                  "Storage & Phot…" and "Backup & Short…", which is the 360px–639px band losing
+                  content (seen on the deployed build at 360x640, 2026-12-12). */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2">
                 {sectionJumpItems.map((item) => {
                   const isOpen = subunitOpen[item.id];
                   return (
