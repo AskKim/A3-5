@@ -70,7 +70,10 @@ export function GeneticsScreen({ activeData, onBackToHub, onOpenBreeding }: Gene
     <div className="space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="font-display text-2xl font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-2">
+          <h1
+            id="page-title"
+            className="font-display text-2xl font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-2"
+          >
             <Dna className="w-5 h-5 text-[var(--workspace-sage)]" aria-hidden="true" />
             Genetics Lab — {speciesProfile.name}
           </h1>

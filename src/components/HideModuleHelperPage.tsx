@@ -37,6 +37,7 @@
  */
 
 import { ArrowLeft, ChevronDown, Layers } from 'lucide-react';
+import { routeHrefFor } from '../domain/routePaths';
 import { useState } from 'react';
 import { ModuleReferenceScreen } from './ModuleReferenceScreen';
 import { ModuleMaintenanceSection } from './ModuleMaintenanceSection';
@@ -91,13 +92,13 @@ export function HideModuleHelperPage({ onBackToAdmin }: { onBackToAdmin?: () => 
   const [extractionOpen, setExtractionOpen] = useState(false);
 
   return (
-    <section className="space-y-5" aria-labelledby="hide-module-helper-title">
+    <section className="space-y-5" aria-labelledby="page-title">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2">
             <Layers className="h-5 w-5 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
             <h1
-              id="hide-module-helper-title"
+              id="page-title"
               className="font-display text-xl font-bold text-[var(--workspace-ink)]"
             >
               Hide Module Helper
@@ -110,16 +111,11 @@ export function HideModuleHelperPage({ onBackToAdmin }: { onBackToAdmin?: () => 
           </p>
         </div>
         <a
-          href="#admin-screen-title"
+          href={routeHrefFor('admin', import.meta.env.BASE_URL)}
           onClick={(event) => {
+            if (!onBackToAdmin) return;
             event.preventDefault();
-            if (onBackToAdmin) {
-              onBackToAdmin();
-              return;
-            }
-            document
-              .getElementById('admin-screen-title')
-              ?.scrollIntoView?.({ block: 'start' });
+            onBackToAdmin();
           }}
           className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
         >

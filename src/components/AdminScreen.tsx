@@ -26,13 +26,16 @@
  * `src/app/ModuleHider.ts`, which is what the release flow reviews. This screen must never write.
  */
 
-import { ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, FileCode2, Layers, LayoutGrid, LifeBuoy, Lightbulb, ScrollText, ShieldCheck, Workflow, X } from 'lucide-react';
+import { Activity, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, FileCode2, Layers, LayoutGrid, LifeBuoy, Lightbulb, ScrollText, ShieldCheck, Workflow, X } from 'lucide-react';
 import React, { useState } from 'react';
 // Both pages live under `src/app/adminDocs/` so they ride this Admin chunk. A root-level `docs/`
 // import is a layer violation (`verify:layers`), and a `.md` import outside a chunk would either
 // fail the build or move the prose into a shared chunk.
 import AGENT_EXPECTATIONS_MARKDOWN from '../app/adminDocs/AGENT_EXPECTATIONS.md?raw';
 import PRE_RELEASE_VERIFICATION_MARKDOWN from '../app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md?raw';
+import PROJECT_RULES_MARKDOWN from '../app/adminDocs/PROJECT_RULES.md?raw';
+import { ADMIN_PLAN_RUN_SUMMARY } from '../app/adminPlanRunSummary';
+import { HUMAN_REGISTER_OPEN_ITEMS } from '../domain/humanAttentionRegister';
 import { HumanAttentionRegisterPage } from './HumanAttentionRegisterPage';
 import { RunPage } from './RunPage';
 import { MarkdownLite } from './MarkdownLite';
@@ -135,7 +138,7 @@ export function AdminScreen({
   }
 
   return (
-    <section className="space-y-5" aria-labelledby="admin-screen-title">
+    <section className="space-y-5" aria-labelledby="page-title">
       <header className={`${CARD_CLASS} flex flex-wrap items-start justify-between gap-3`}>
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2">
@@ -144,7 +147,7 @@ export function AdminScreen({
               aria-hidden="true"
             />
             <h1
-              id="admin-screen-title"
+              id="page-title"
               className="font-display text-xl font-bold text-[var(--workspace-ink)]"
             >
               Admin
@@ -164,6 +167,99 @@ export function AdminScreen({
           <span>Back to Settings</span>
         </button>
       </header>
+
+      {/*
+        The project state card. Every number here is read from data the repo already generates —
+        the plan snapshot from `npm run plan-run-summary` (a test fails when it drifts) and the
+        owner register — so this page never holds a count of its own.
+      */}
+      <section className="space-y-3" aria-labelledby="admin-project-state-title">
+        <div className="flex items-center gap-2">
+          <Activity className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+          <h2
+            id="admin-project-state-title"
+            className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+          >
+            Project state
+          </h2>
+        </div>
+        <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
+          {[
+            {
+              label: 'Free',
+              value: ADMIN_PLAN_RUN_SUMMARY.freePlans,
+              detail: 'Open plans no chat holds right now.',
+            },
+            {
+              label: 'Claimed',
+              value: ADMIN_PLAN_RUN_SUMMARY.claimedNow,
+              detail: 'Held by a chat whose heartbeat is inside 8 hours.',
+            },
+            {
+              label: 'Gated',
+              value: ADMIN_PLAN_RUN_SUMMARY.gatedPlans,
+              detail: `Aimed past ${ADMIN_PLAN_RUN_SUMMARY.milestone}.`,
+            },
+            {
+              label: 'Done today',
+              value: ADMIN_PLAN_RUN_SUMMARY.finishedToday,
+              detail: 'Plan files deleted since midnight.',
+            },
+          ].map((tile) => (
+            <div key={tile.label} className={CARD_CLASS}>
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+                {tile.label}
+              </span>
+              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[var(--workspace-ink)]">
+                {tile.value}
+              </p>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+                {tile.detail}
+              </p>
+            </div>
+          ))}
+        </div>
+        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+          {Number(ADMIN_PLAN_RUN_SUMMARY.totalPlans)} open plan file
+          {Number(ADMIN_PLAN_RUN_SUMMARY.totalPlans) === 1 ? '' : 's'} in{' '}
+          <code className="font-mono">docs/plans/</code>. These counts are rebuilt from those files
+          and their claim files by <code className="font-mono">npm run plan-run-summary</code>, and a
+          test fails when they drift, so this page cannot describe a queue that moved. The Run page
+          holds the same numbers plus every plan row.
+        </p>
+        <div className="grid gap-3 lg:grid-cols-2">
+          <div className={CARD_CLASS}>
+            <h3 className="mb-2 font-display text-sm font-bold text-[var(--workspace-ink)]">
+              Rules an agent follows
+            </h3>
+            <MarkdownLite source={PROJECT_RULES_MARKDOWN} />
+          </div>
+          <div className={CARD_CLASS}>
+            <h3 className="font-display text-sm font-bold text-[var(--workspace-ink)]">
+              Needs the owner ({HUMAN_REGISTER_OPEN_ITEMS.length})
+            </h3>
+            <ul className="mt-2 space-y-2">
+              {[...HUMAN_REGISTER_OPEN_ITEMS]
+                .sort((a, b) => (a.tier === b.tier ? 0 : a.tier === 'hard' ? -1 : 1))
+                .slice(0, 3)
+                .map((item) => (
+                  <li key={item.id} className="text-[11px] leading-relaxed">
+                    <span className="font-semibold text-[var(--workspace-ink)]">{item.title}</span>{' '}
+                    <span className="text-[var(--workspace-muted)]">({item.tier})</span>
+                    <p className="text-[var(--workspace-muted)]">{item.action}</p>
+                  </li>
+                ))}
+            </ul>
+            <button
+              type="button"
+              onClick={() => setShowAttentionRegister(true)}
+              className="mt-3 min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold"
+            >
+              All owner rows
+            </button>
+          </div>
+        </div>
+      </section>
 
       <section className="space-y-3" aria-labelledby="admin-tools-title">
         <div className="flex items-center gap-2">

@@ -115,6 +115,24 @@ afterEach(() => {
 });
 
 describe('BreedingScreen residual pairing paths', () => {
+  it('explains an empty herd and still takes both parents by name', () => {
+    renderScreen({ activeData: makeActiveData({ animals: [], breedings: [] }) });
+
+    // No blank picker: the logger says the herd is empty and what typing a name does.
+    const guidance = screen.getByRole('note').textContent ?? '';
+    expect(guidance).toContain(`Nothing is registered in the ${profile.name} herd yet.`);
+    expect(guidance).toContain('marked Needs Attention');
+    expect(screen.queryByRole('combobox', { name: `Sire (${profile.maleLabel})` })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: `Dam (${profile.femaleLabel})` })).toBeNull();
+    // Both parents stay typeable, because this path is how the first two animals are created.
+    const sireInput = screen.getByLabelText(`Sire (${profile.maleLabel})`);
+    const damInput = screen.getByLabelText(`Dam (${profile.femaleLabel})`);
+    fireEvent.change(sireInput, { target: { value: 'First Buck' } });
+    fireEvent.change(damInput, { target: { value: 'First Doe' } });
+    expect((sireInput as HTMLInputElement).value).toBe('First Buck');
+    expect((damInput as HTMLInputElement).value).toBe('First Doe');
+  });
+
   it('quick-types a dam, logs her name, and hands the logger back to the herd picker', async () => {
     const onLogBreeding = vi.fn(async (_params: LogParams): Promise<boolean> => true);
     renderScreen({ onLogBreeding });

@@ -9,7 +9,7 @@
  * page. The lazy modals are never opened here; the assertions stay on the herd contract.
  */
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HerdScreen } from '../HerdScreen';
 import { buildHerdStoreStub } from './support/herdStoreStub';
@@ -312,7 +312,7 @@ describe('HerdScreen registry list', () => {
   it('filters by every indexed field and clears the search', () => {
     renderHerd();
     const search = screen.getByLabelText(
-      'Search Rabbit by name, ID, Ear Tattoo / ID, breed, variety, or cage'
+      'Search Rabbit by name, Ear Tattoo, breed, variety, or cage'
     );
 
     expect((screen.getByLabelText('Herd status') as HTMLSelectElement).value).toBe('Active');
@@ -340,7 +340,7 @@ describe('HerdScreen registry list', () => {
   it('shows the empty state with a clear-search affordance', () => {
     renderHerd();
     fireEvent.change(
-      screen.getByLabelText('Search Rabbit by name, ID, Ear Tattoo / ID, breed, variety, or cage'),
+      screen.getByLabelText('Search Rabbit by name, Ear Tattoo, breed, variety, or cage'),
       {
       target: { value: 'nobody' },
     });
@@ -670,14 +670,15 @@ describe('HerdScreen sample data', () => {
     birthDateIso: '2025-05-01',
   });
 
-  it('keeps the identifier label in the search placeholder as the app stores it', () => {
+  it('names each searched field once in the search phrase', () => {
     renderHerd();
-    // The visible hint is short enough for a 356 px phone field; the full sentence, with the
-    // species' own identifier label as the app stores it, stays on the input's aria-label.
+    // The visible hint is short enough for a 356 px phone field; the full sentence stays on the
+    // input's aria-label. The species' identifier appears once, as its first name — the old
+    // sentence led with a generic "ID" and then repeated the same field as "Ear Tattoo / ID".
     const search = screen.getByPlaceholderText('Name, ID, breed…') as HTMLInputElement;
     expect(search.placeholder).toBe('Name, ID, breed…');
     expect(search.getAttribute('aria-label')).toBe(
-      'Search Rabbit by name, ID, Ear Tattoo / ID, breed, variety, or cage'
+      'Search Rabbit by name, Ear Tattoo, breed, variety, or cage'
     );
   });
 
@@ -686,6 +687,34 @@ describe('HerdScreen sample data', () => {
     expect(screen.getAllByText('Sample').length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: 'Sample' }));
     expect(rowNames()).toEqual(['Sample Willow']);
+  });
+
+  it('names the grouped controls in the Add dialog once each', async () => {
+    renderHerd({ logs: [], roster: [ownDoe] });
+    fireEvent.click(screen.getByRole('button', { name: /Add Rabbit/ }));
+    const dialog = await screen.findByRole('dialog', { name: /Register Rabbit/ }, { timeout: 5_000 });
+    const sex = within(dialog).getByRole('group', { name: 'Sex' });
+    const ownership = within(dialog).getByRole('group', { name: 'Ownership Classification' });
+    // The visible label is the group's name; a second aria-label would say it twice.
+    expect(sex.hasAttribute('aria-label')).toBe(false);
+    expect(sex.getAttribute('aria-labelledby')).toBeTruthy();
+    expect(ownership.hasAttribute('aria-label')).toBe(false);
+    expect(ownership.getAttribute('aria-labelledby')).toBeTruthy();
+  });
+
+  it('stops calling an animal a sample once the keeper edits it', () => {
+    const editedSeed = makeAnimal('seed-rabbit-3', {
+      name: 'Sample Bramble',
+      sex: 'Female',
+      status: 'Active',
+      birthDateIso: '2025-03-01',
+      createdAt: '2024-01-01T00:00:00.000Z',
+      updatedAt: '2024-06-01T00:00:00.000Z',
+    });
+    renderHerd({ logs: [], roster: [editedSeed] });
+    expect(screen.queryByTitle('This animal belongs to the built-in sample herd')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Sample' }));
+    expect(rowNames()).toEqual([]);
   });
 
   it('opens the archived ancestors only after the active herd in a sample-only workspace', () => {

@@ -85,6 +85,7 @@ import {
   parseWeightInputToGrams,
   resolveCrossbreedSettings,
   SpeciesProfile,
+  WEIGHT_UNIT_OPTIONS,
   WeightUnit,
 } from '../domain/models';
 import {
@@ -219,7 +220,10 @@ export function AnimalEditorModal({
     preferredUnit,
   });
 
-  const weightMeta = getWeightInputMeta(preferredUnit);
+  // The form's own weight unit. It starts on the species' unit and the keeper can change it here,
+  // because a record typed from a scale that reads kilograms should not need a Settings trip first.
+  const [weightUnit, setWeightUnit] = useState<WeightUnit>(preferredUnit);
+  const weightMeta = getWeightInputMeta(weightUnit);
   const idLabels = getSpeciesIdentifierLabels(speciesProfile.name);
   const resolvedCurrency = normalizeCurrencyCode(currencyCode, 'USD');
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -744,7 +748,7 @@ export function AnimalEditorModal({
                 ? true
                 : undefined,
             birthDateIso,
-            weightGrams: parseWeightInputToGrams(weightInput, preferredUnit),
+            weightGrams: parseWeightInputToGrams(weightInput, weightUnit),
             genotype: parseGenotypeString(genotypeRaw, speciesProfile.name),
             genotypeRaw: genotypeRaw.trim(),
             rufusLevel,
@@ -1090,16 +1094,38 @@ export function AnimalEditorModal({
               >
                 Weight ({weightMeta.unitLabel})
               </label>
-              <input
-                id={`${baseId}-weight`}
-                type="number"
-                step="0.01"
-                min="0"
-                placeholder={weightMeta.placeholder}
-                value={weightInput}
-                onChange={(e) => setWeightInput(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
-              />
+              <div className="flex items-stretch gap-1.5">
+                <input
+                  id={`${baseId}-weight`}
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder={weightMeta.placeholder}
+                  value={weightInput}
+                  onChange={(e) => setWeightInput(e.target.value)}
+                  className="w-full min-w-0 min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                />
+                <select
+                  id={`${baseId}-weight-unit`}
+                  aria-label="Weight unit"
+                  value={weightUnit}
+                  onChange={(e) => {
+                    // Keep the weight the keeper typed: read it in the old unit, then write the same
+                    // weight in the new one, so changing the unit never changes the animal.
+                    const grams = parseWeightInputToGrams(weightInput, weightUnit);
+                    const nextUnit = e.target.value as WeightUnit;
+                    setWeightUnit(nextUnit);
+                    setWeightInput(formatWeightInputValue(grams, nextUnit));
+                  }}
+                  className="min-h-[42px] px-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs shrink-0"
+                >
+                  {WEIGHT_UNIT_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.shortLabel}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             <div>

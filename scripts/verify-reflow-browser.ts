@@ -108,6 +108,10 @@ type Viewport = { label: string; cssWidth: number; cssHeight: number; devicePixe
 
 const VIEWPORTS: readonly Viewport[] = [
   { label: '400 percent (320x512 @2x)', cssWidth: 320, cssHeight: 512, devicePixelRatio: 2 },
+  // The 360px–639px band is where a phone-width screen cuts content off, and 360 is its narrowest
+  // width: the smallest phone CSS width in circulation, and the width most budget Android screens
+  // report before the browser chrome takes its share. 320 was measured, 360 never was.
+  { label: '360 px phone (360x640 @2x)', cssWidth: 360, cssHeight: 640, devicePixelRatio: 2 },
   { label: '200 percent (640x512 @2x)', cssWidth: 640, cssHeight: 512, devicePixelRatio: 2 },
 ];
 
@@ -289,13 +293,14 @@ const SETUP_CONTINUE_STEPS = [1, 2] as const;
 /**
  * Finish Getting Started when this fresh profile is showing it; false when the route is already up.
  *
- * The heading is mounted by all three steps (`#getting-started-heading`), so its appearance is what
+ * The heading is mounted by all three steps (`[data-getting-started-heading]`, the page heading the
+ * setup screen marks), so its appearance is what
  * says "this profile has never finished setup" and its removal is what says the write landed and the
  * route beneath can be measured. A failure names the step it could not press, so a FAIL points at the
  * onboarding screen part that changed instead of reporting twenty-four bare timeouts.
  */
 const finishGettingStarted = async (page: Page): Promise<boolean> => {
-  const heading = page.locator('#getting-started-heading');
+  const heading = page.locator('#page-title[data-getting-started-heading], #getting-started-heading');
   const shown = await heading
     .waitFor({ state: 'visible', timeout: 8_000 })
     .then(() => true)

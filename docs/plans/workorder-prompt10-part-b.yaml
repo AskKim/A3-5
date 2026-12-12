@@ -1,0 +1,17 @@
+# Prompt 10 part B. Five owner-facing repairs, landed one row at a time so a short run still
+claimed_by: c8cceda
+# finishes something. Claim one row per landing; do not carry a half row forward.
+goal: A new empty workspace can log a pairing without a blank parent list, the calendar speaks one month heading and names each day in full, weather asks once and remembers a no, kindling fields carry the right units and agree with the due date, and a Junior Kit says what it is for.
+status:
+  - [DONE] src/components/breeding/PairingLoggerSection.tsx | Sire and Dam on an empty herd. With no animals registered both selects are blank and look broken. Show why: a named empty state in each select area saying no animals of that sex are registered yet, plus one line saying to add a Dam and a Sire in the Herd first; keep the quick-add path visible and enabled so the form still works. Acceptance: an empty herd shows the two lines and no empty select; the form still submits through quick add.
+  - [DONE] src/components/calendar/MonthGrid.tsx + src/components/BreedingCalendarPanel.tsx | Calendar headings and day names. The month view draws two h2s with the same words, and each day cell carries a bare ISO date in `aria-description` with no label. One month heading only, and each day cell gets an `aria-label` with the full date and its event count. Acceptance: one heading names the month, and every cell's accessible name is a full date.
+  - [TODO] src/components/BreedingCalendarPanel.tsx + src/domain/models/settingsAndSpecies.ts | Weather opt-in asked once. Remember a declined answer in the workspace settings and stop offering the drawer; only an explicit enable asks again. Acceptance: a stored decline keeps the drawer closed on reload with no prompt.
+  - [TODO] src/components/breeding/LitterOutcomeModal.tsx | Kindling units and dates. Live, stillborn, fostered and weaned fields take whole animals, kit birth weight follows the species unit, and the birth date cannot contradict the recorded due date. Acceptance: units are named on every field and a birth date far from the due date warns instead of silently disagreeing.
+  - [TODO] src/components/breeding/LitterOutcomeModal.tsx + src/domain/models/helpers.ts | Junior Kit context. The offspring draft says what a Junior Kit is, when it becomes Junior, and where it sits in the app. Acceptance: one short line under the offspring list, with the status the draft will carry.
+constraints:
+  - Two calendars exist on purpose: do not merge or retire either.
+  - Never edit `prompts/master_system_prompt.md`, `index.html`, `src/App.tsx`, the workflows or `src/sw.ts`; never touch AskKim/Pedigree.
+  - No ceiling moves; `scripts/chunk-budget.json` stays read-only.
+  - Land each row separately, on green gates, after looking at the page at 1280, 390 and 360.
+verified: "2026-12-12 row 1 — empty herd at 1280, 390 and 360: no select, both parents typeable, and one note reads 'Nothing is registered in the Rabbit herd yet. Type a Buck and a Doe below — each name is added to the herd marked Needs Attention, so you can fill in its details later. You can also add animals first in Herd.' No sideways overflow at any width. New screen test asserts the note, the absence of both comboboxes and that both names can be typed."
+next_action: Claim this file, then do row 1 (sire and dam on an empty herd) as its own landing.

@@ -429,7 +429,7 @@ export function JournalScreen({
               </button>
             )}
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">
+          <h1 id="page-title" className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">
             {speciesProfile.name} Personal Journal
           </h1>
           <p className="text-xs text-[var(--workspace-muted)]">
@@ -1111,7 +1111,15 @@ export function JournalScreen({
                     <button
                       type="button"
                       onClick={() => setEditorViewMode('preview')}
-                      className={`px-2.5 py-0.5 rounded-md text-[11px] font-semibold inline-flex items-center gap-1 ${
+                      // Nothing written yet means nothing to render, so the control says so
+                      // instead of switching to an empty preview pane.
+                      disabled={!editor.body.trim()}
+                      title={
+                        editor.body.trim()
+                          ? 'Show how this entry reads when formatted'
+                          : 'Write something first — there is nothing to preview.'
+                      }
+                      className={`px-2.5 py-0.5 rounded-md text-[11px] font-semibold inline-flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed ${
                         editorViewMode === 'preview'
                           ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                           : 'text-[var(--workspace-muted)]'

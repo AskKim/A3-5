@@ -293,6 +293,17 @@ describe('GrowthAndSurvivalLab residuals', () => {
     expect(screen.queryByRole('button', { name: /Save Goal Curve/ })).toBeNull();
   });
 
+  it('says a cohort has no data points instead of drawing an empty overlay', () => {
+    renderLab({ activeData: makeActiveData({ animals: [bella], careLogs: [] }) });
+
+    const cohort = screen.getByLabelText(/Cohort Benchmark \(7-day mean\)/) as HTMLInputElement;
+    expect(cohort.disabled).toBe(true);
+    expect(cohort.checked).toBe(false);
+    expect(
+      screen.getByText(/No cohort data points yet — the cohort average needs at least one/)
+    ).toBeTruthy();
+  });
+
   it('returns to the growth tab from the survival tab', () => {
     renderLab();
     fireEvent.click(screen.getByRole('tab', { name: /Litter Survival & Parent Curves/ }));
@@ -320,6 +331,29 @@ describe('GrowthAndSurvivalLab residuals', () => {
     fireEvent.click(bellaPoints[bellaPoints.length - 1]);
     expect(screen.getByText(/Day \d+ ·/)).toBeTruthy();
     expect(screen.getByText(/Segment ADG:/)).toBeTruthy();
+  });
+
+  it('announces which chart and parent-role chip is on', () => {
+    renderLab();
+    const weightChip = screen.getByRole('button', { name: /Weight at Age/ });
+    const adgChip = screen.getByRole('button', { name: /Rate of Gain \(ADG\)/ });
+
+    expect(weightChip.getAttribute('aria-pressed')).toBe('true');
+    expect(adgChip.getAttribute('aria-pressed')).toBe('false');
+
+    fireEvent.click(adgChip);
+    expect(adgChip.getAttribute('aria-pressed')).toBe('true');
+    expect(weightChip.getAttribute('aria-pressed')).toBe('false');
+
+    fireEvent.click(screen.getByRole('tab', { name: /Litter Survival & Parent Curves/ }));
+    const damChip = screen.getByRole('button', { name: /Maternal \(Doe\) Performance/ });
+    const sireChip = screen.getByRole('button', { name: /Sire \(Buck\) Performance/ });
+    expect(damChip.getAttribute('aria-pressed')).toBe('true');
+    expect(sireChip.getAttribute('aria-pressed')).toBe('false');
+
+    fireEvent.click(sireChip);
+    expect(sireChip.getAttribute('aria-pressed')).toBe('true');
+    expect(damChip.getAttribute('aria-pressed')).toBe('false');
   });
 
   it('switches back to the maternal ranking and clears the open drilldown', () => {

@@ -181,7 +181,10 @@ export function EconomicsHeaderBar({
         {speciesProfile.name} Only
       </span>
     </div>
-    <h1 className="font-display text-xl sm:text-2xl font-bold text-[var(--workspace-ink)]">
+    <h1
+      id="page-title"
+      className="font-display text-xl sm:text-2xl font-bold text-[var(--workspace-ink)]"
+    >
       {speciesProfile.name} Economics, Yields &amp; 4-H Books
     </h1>
     <p className="text-xs text-[var(--workspace-muted)]">

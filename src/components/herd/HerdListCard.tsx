@@ -51,7 +51,7 @@ export interface HerdListCardProps {
   visibleAnimals: Animal[];
   visibleCoiByAnimalId: ActiveSpeciesData['coiByAnimalId'];
   withdrawalByAnimalId: Map<string, AnimalWithdrawalEvaluation>;
-  isSampleAnimal: (animal: { id: string }) => boolean;
+  isSampleAnimal: (animal: { id: string; createdAt?: string; updatedAt?: string }) => boolean;
   setEditingAnimal: React.Dispatch<React.SetStateAction<Animal | null>>;
   setShowAnimalModal: React.Dispatch<React.SetStateAction<boolean>>;
 }
