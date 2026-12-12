@@ -394,13 +394,26 @@ export function BreedingScreen(props: BreedingScreenProps) {
             if (!current) return;
             const { buildAndDownloadCertificatePdf } = await import('../app/pedigreePdfActions');
             await buildAndDownloadCertificatePdf({
-              htmlContent: buildCertificateHtml(current),
+              breeding: current.breeding,
+              sire: herdById.get(current.breeding.sireId),
+              dam: herdById.get(current.breeding.damId),
+              speciesProfile,
+              settings: settings ?? {
+                id: 'default',
+                workspaceName: '',
+                breederName: '',
+                preferredUnit: 'lbs_oz',
+                defaultSpecies: speciesProfile.name,
+                pinnedLandingSpecies: '',
+                defaultGenerations: 3,
+                themeMode: 'light',
+                updatedAt: '',
+              },
+              options: { serviceNotes: current.customNotes },
               pdfFilename: buildBreedingCertificateFileName(current.breeding).replace(
                 /\.html?$/i,
                 '.pdf'
               ),
-              title: `Breeding Certificate — ${current.breeding.sireName} × ${current.breeding.damName}`,
-              pageOrientation: 'portrait',
             });
           }}
           extraToolbarContent={
