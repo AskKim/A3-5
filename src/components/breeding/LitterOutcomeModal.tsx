@@ -12,7 +12,12 @@
 
 import { useEffect, useState } from 'react';
 import { AlertTriangle, ChevronDown, FileText, Loader2, Plus, RefreshCw, Search, Trash2, UserPlus, X } from 'lucide-react';
-import { dueBeforeBredError, kindlingBeforeBreedingError } from '../../domain/models/breedingDateRules';
+import {
+  BREEDING_DATE_MISSING_MESSAGE,
+  breedingDateImpossibility,
+  isDueDatePossible,
+  kindlingBeforeBreedingError,
+} from '../../domain/models/breedingDateRules';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   addDaysIso,
@@ -122,7 +127,15 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
   const young = pluralizeSpeciesLabel(speciesProfile.offspringLabel).toLowerCase();
   // A birth far from the projected due date is usually a typo in one of the two dates. It is a
   // warning, never a block: a keeper with a genuinely early or late litter keeps their date.
-  const dueDateIso = editingRecord?.expectedDueDateIso ?? '';
+  const bredDateIso = editingRecord?.bredDateIso ?? '';
+  const storedDueIso = editingRecord?.expectedDueDateIso ?? '';
+  // A stored or computed due date the shared check rejects is not shown as a due date at all, so a
+  // nonsense date can never appear here as if it were real.
+  const dueDateIso =
+    storedDueIso &&
+    isDueDatePossible({ dueIso: storedDueIso, bredIso: bredDateIso, kindlingIso: outBirthIso })
+      ? storedDueIso
+      : '';
   const birthGapDays =
     dueDateIso && outBirthIso
       ? Math.round((Date.parse(outBirthIso) - Date.parse(dueDateIso)) / 86_400_000)
@@ -135,11 +148,21 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
         } the due date (${formatReadableDate(dueDateIso)}).`
       : null;
   const needsBirthDate = outStatus === 'Born' || outStatus === 'Weaned';
-  // The two dates that cannot be true, named next to the field they belong to rather than in a
-  // paragraph at the top of the form. `submitOutcome` refuses on the same two sentences.
-  const bredDateIso = editingRecord?.bredDateIso ?? '';
+  // The dates that cannot be true, named next to the field they belong to rather than in a paragraph
+  // at the top of the form. Every message comes from the one shared check, and `submitOutcome` refuses
+  // on the same sentences.
   const kindlingDateMessage = kindlingBeforeBreedingError(bredDateIso, outBirthIso);
-  const usDueDateMessage = dueBeforeBredError(bredDateIso, outUltrasoundProjectedDueIso);
+  const typedDueMessage = outUltrasoundProjectedDueIso
+    ? breedingDateImpossibility({
+        dueIso: outUltrasoundProjectedDueIso,
+        bredIso: bredDateIso,
+        kindlingIso: outBirthIso,
+      })
+    : null;
+  // A stored due date with no breeding date behind it is not a due date anyone can trust, so the
+  // field says what is missing instead of showing a date with nothing to measure it against.
+  const usDueDateMessage =
+    typedDueMessage ?? (!bredDateIso && storedDueIso ? BREEDING_DATE_MISSING_MESSAGE : null);
   const birthDateErrorId = `${baseId}-out-birth-error`;
   const usDueErrorId = `${baseId}-out-us-due-error`;
   const ultrasoundPanelId = `${baseId}-out-us-panel`;

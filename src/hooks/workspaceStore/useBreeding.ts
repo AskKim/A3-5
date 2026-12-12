@@ -16,6 +16,7 @@
  * slice owns the sequencing.
  */
 import { useCallback } from 'react';
+import { isDueDatePossible } from '../../domain/models/breedingDateRules';
 import type {
   Animal,
   WorkspaceSnapshot,
@@ -185,7 +186,18 @@ export async function logBreedingAction(
       sireName: resolvedSire.name,
       damName: resolvedDam.name,
       bredDateIso: params.bredDateIso,
-      expectedDueDateIso: addDaysIso(params.bredDateIso, effectiveSp.gestationDays),
+      // The estimate is bred date plus gestation. It is still run through the one shared check, so a
+      // nonsense estimate is never written into the record: a missing breeding date leaves the due
+      // date empty instead of storing a date no one can explain.
+      expectedDueDateIso: (() => {
+        const estimate = params.bredDateIso
+          ? addDaysIso(params.bredDateIso, effectiveSp.gestationDays)
+          : '';
+        return estimate &&
+          isDueDatePossible({ dueIso: estimate, bredIso: params.bredDateIso })
+          ? estimate
+          : '';
+      })(),
       actualBirthDateIso: '',
       projectedCoiPercent: Math.round(coi * 100) / 100,
       liveCount: 0,

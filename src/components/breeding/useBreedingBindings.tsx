@@ -19,7 +19,7 @@ import {
   LitterOffspringDraft,
 } from '../../domain/animalConflicts';
 
-import { dueBeforeBredError, kindlingBeforeBreedingError } from '../../domain/models/breedingDateRules';
+import { breedingDateImpossibility } from '../../domain/models/breedingDateRules';
 
 import { formatSystemTaskTitle } from '../../domain/calendarExport';
 
@@ -663,19 +663,16 @@ export function useBreedingBindings(props: BreedingScreenProps) {
       );
       return;
     }
-    // A litter cannot arrive before the pairing that made it, and a due date cannot land before the
-    // day of breeding. Neither can happen, so both refuse the save instead of warning.
-    const kindlingDateError = kindlingBeforeBreedingError(editingRecord.bredDateIso, outBirthIso);
-    if (kindlingDateError) {
-      setOutConflictError(kindlingDateError);
-      return;
-    }
-    const projectedDueError = dueBeforeBredError(
-      editingRecord.bredDateIso,
-      outUltrasoundProjectedDueIso
-    );
-    if (projectedDueError) {
-      setOutConflictError(projectedDueError);
+    // A litter cannot arrive before the pairing that made it, and a due date can land neither before
+    // the breeding nor before a kindling already on the record. None of those can happen, so the one
+    // shared check refuses the save instead of warning.
+    const dateError = breedingDateImpossibility({
+      bredIso: editingRecord.bredDateIso,
+      kindlingIso: outBirthIso,
+      dueIso: outUltrasoundProjectedDueIso,
+    });
+    if (dateError) {
+      setOutConflictError(dateError);
       return;
     }
     await outcomeSubmitLock.runLocked(async () => {
