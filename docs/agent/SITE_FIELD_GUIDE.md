@@ -396,7 +396,7 @@ panel is still mounted in the animal page). That is the switch working, not a bu
 | 1 | Every `?route=<name>` load shows a banner: "A link asked for **Herd**, which cannot be opened from a link alone, so the app opened its usual first screen." — while the Herd screen is what actually rendered. The same banner appears on Dashboard, Bench, Breeding, Growth, Pedigree, Memo, Import/Export and Settings. | **seen** (all 9 screens). Cause is in code: `useStartupHydration` calls `explainUnavailableRouteHint()` unconditionally and stores its answer as a notice, so a route that *was* accepted still gets the "cannot be opened" sentence. A link to a hidden module (`?route=economics`) correctly says "switched off on this device". **Owner answer 2026-12-12: not on the team board.** The likely first sighting is a teammate's report that "one of the links seemed to have no path" — the same defect seen from the link's side, so treat it as one item. Queued as `docs/plans/workorder-route-notice-and-address-bar.yaml`. |
 | 2 | The shell rewrites the address bar to `/<route>/` for **every** route, but only 12 ids are deep-linkable. Opening `/admin/` directly lands on Home with no message at all (not even the banner). Same exposure for `/tasks/`, `/shows/`, `/e-legs/`, `/development/`, `/prompts/`, `/workflows/`. | **seen** for `/admin/`; **guessed** for the rest (same `routeNameFromPathname` path). A reload of a working screen can therefore lose it. |
 | 3 | Installing on a phone: several screens a breeder might expect — Feed, Money, CRM, Reports, Journal, Judge, Genetics, Calendar — are absent from the build by default. A `?route=reports` link says "switched off on this device". | **seen** (nav, shortcuts, notices); matches `MODULE_STATUS`. |
-| 4 | The Rabbit animal page carries a "Wool / Fiber Harvests & IAGARB Scoring" panel, and the pedigree print styles include "IAGARB German Angora". | **seen**. Odd for a rabbit barn; `wool` is not a module id, so nothing hides it. Worth a decision, not a silent fix. |
+| 4 | The Rabbit animal page carries a "Wool / Fiber Harvests & IAGARB Scoring" panel, and the pedigree print styles include "IAGARB German Angora". | **seen. Settled 2026-12-12: wool stays on every breed for now.** Checked: no wool module exists today — no id in `FRAMEWORK_MODULE_IDS` / `CONTENT_MODULE_IDS` / `MODULE_STATUS` (`src/app/moduleHiderIds.ts:52`, `:77`, `:122`), zero `wool` matches anywhere in `src/app/`, `MODULES.md` lists only `src/domain/woolFiber.ts` (line 272) and `src/components/WoolHarvestPanel.tsx` (line 723) as files, and the panel is mounted unconditionally in `src/components/herd/AnimalProfileView.tsx:1249-1257`. The comment in `WoolHarvestPanel.tsx:10-11` naming `isWoolModuleEnabledForSpecies` is stale: no such function exists in the repo. Gating by species or breed is a later cleanup once wool has its own module id; the decision is `2026-12-12-wool-panel-stays-global-until-its-own-module` in `docs/decisions/decisions.json`. |
 | 5 | The Import/Export hub warns "Downloads can fail inside the dev preview frame." In this sandbox the browser runs in a managed frame, so a download test there proves nothing. | **seen** in copy; **guessed** as the reason no download was attempted. |
 | 6 | Vite refuses a second dev server for the same project (`vite:command-lock` in `configureServer`). | **seen** (error text). |
 | 7 | `npm run dev` printed the HMR/config-loader warnings about imports without file extensions in `scripts/prerender.ts`, `scripts/siteIdentity.ts` and `src/domain/routePaths.ts`. Harmless today; it is a future-major-Vite warning. | **seen** in the dev log. |
@@ -440,7 +440,25 @@ notice describes a link the app just refused, which reads as a link with no dest
 two files are to blame.
 2. Oddity #2, the address bar keeping routes no reload can restore: **still with the owner** — should only
    deep-linkable routes be written, or should every route get its own page? Not answered here.
-3. Oddity #4, the wool/IAGARB panel on a rabbit page: **still with the owner.** Not answered here.
+3. Oddity #4, the wool/IAGARB panel on a rabbit page — **answered 2026-12-12: leave it across all breeds
+for now, clean it up later.** The owner asked for the wool-module claim to be checked, not assumed, so it
+was checked: **no wool module exists today.** Evidence: no `wool` id in `FRAMEWORK_MODULE_IDS`,
+`CONTENT_MODULE_IDS` or `MODULE_STATUS` (`src/app/moduleHiderIds.ts:52`, `:77`, `:122`); zero `wool`
+matches in all of `src/app/` (so no switch, no registry row, no toggle); `MODULES.md` names only two wool
+files as files (`src/domain/woolFiber.ts`, line 272, and `src/components/WoolHarvestPanel.tsx`, line 723),
+never as a module; the store carries `saveWoolHarvest` / `deleteWoolHarvest` as plain collection actions
+(`src/hooks/workspaceStore/collectionLogActions.ts`); the schema has a `wool_harvests` table in the shared
+DDL (`src/storage/sqliteSchema.ts:439`, with `iagarb_score_json` at line 449) and no wool-specific
+migration in `src/storage/webSqliteSchema.ts`; and the panel is mounted unconditionally in
+`src/components/herd/AnimalProfileView.tsx:1249-1257`, passed down unconditionally from
+`src/components/HerdScreen.tsx:1072`. One dead comment claims a gate that is not built:
+`src/components/WoolHarvestPanel.tsx:10-11` says the panel mounts "ONLY when
+`isWoolModuleEnabledForSpecies(speciesProfile)` is true", and that function exists nowhere in the repo —
+the only match for its name is that comment. Because no module exists, the question is settled: wool and
+IAGARB stay across all breeds for now, and gating it is a later cleanup once wool has its own module.
+Recorded in `docs/decisions/decisions.json` as
+`2026-12-12-wool-panel-stays-global-until-its-own-module` (`soft`), with the cleanup line in
+`ROADMAP.md` under "Deferred past this version".
 
 This pass added the field guide, the index row for it, and the work order above. Nothing else changed.
 

@@ -84,6 +84,9 @@ repository or branch split (§3).
 
 Shelf work goes on when someone picks it up. Nothing here is a commitment.
 
+- **Wool gating (later cleanup):** the Wool / Fiber and IAGARB panel stays on every animal page of every
+  breed for now (`docs/decisions/decisions.json`, `2026-12-12-wool-panel-stays-global-until-its-own-module`).
+  Give wool its own module id in `src/app/moduleHiderIds.ts` before gating the panel by species or breed.
 - **V4 candidates (`v0.1.0-alpha.4`):** device-to-device QR exchange (Alpha 3 only prints QR deep
   links on certificates and cage cards; nothing scans one or receives a herd), structural chunk debt
   (the allowlisted circular chunk edges and the dead store-facade layer), the standalone `engine`

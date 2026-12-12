@@ -1114,6 +1114,15 @@
       "level": "soft",
       "status": "active",
       "where": "src/domain/animalConflicts.ts"
+    },
+    {
+      "id": "2026-12-12-wool-panel-stays-global-until-its-own-module",
+      "decidedOn": "2026-12-12",
+      "decision": "The Wool / Fiber and IAGARB panel stays on every animal page of every breed for now; gating it by species or breed waits until wool has its own module id in `src/app/moduleHiderIds.ts`.",
+      "why": "No wool module exists to hide — no id in `MODULE_STATUS` or either module list, and no wool row in `MODULES.md` — so the panel cannot be switched off today, and the owner is content for wool entries to show across all rabbit breeds until a cleanup pass gives wool its own switch.",
+      "level": "soft",
+      "status": "active",
+      "where": "src/components/herd/AnimalProfileView.tsx"
     }
   ]
 }
