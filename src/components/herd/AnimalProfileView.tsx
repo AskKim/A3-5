@@ -258,6 +258,8 @@ export function AnimalProfileView({
     </button>
 
     <div className="flex flex-wrap items-center gap-2">
+      {/* A finished hard cull is final: no restore control, and the line below says which archive it is. */}
+      {!(isAnimalArchived(activeAnimal) && cullKind === 'Hard') && (
       <button
         type="button"
         disabled={inlineAnimalLock.isKeyLocked(`archive-${activeAnimal.id}`)}
@@ -284,6 +286,16 @@ export function AnimalProfileView({
           </>
         )}
       </button>
+      )}
+      {isAnimalArchived(activeAnimal) && (
+        <p className="basis-full text-[11px] text-[var(--workspace-muted)]">
+          {cullKind === 'Hard'
+            ? 'This animal is archived after a hard cull. It is finished and cannot return to breeding.'
+            : cullKind === 'Soft'
+            ? 'This animal is archived after a soft cull. It was marked for sale, so its record can be restored.'
+            : 'This animal is archived. Its record can be restored to the herd.'}
+        </p>
+      )}
 
       <button
         type="button"
