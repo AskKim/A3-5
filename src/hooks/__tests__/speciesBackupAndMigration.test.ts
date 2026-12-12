@@ -202,7 +202,10 @@ describe('migrateAnimalsSpeciesAction', () => {
     expect(h.replaced[0].animals.map((a) => a.species)).toEqual(['Sheep', 'Sheep', 'Rabbit']);
     expect(h.recordOutboxOps).toHaveBeenCalledTimes(1);
     expect(h.reloadFromAdapter).toHaveBeenCalledTimes(1);
-    expect(h.notify).toHaveBeenCalledWith('Moved 2 animals to Sheep.');
+    expect(h.notify.mock.calls.map((c) => c[0])).toEqual([
+      'Moving 2 animals to Sheep…',
+      'Moved 2 animals to Sheep.',
+    ]);
   });
 
   it('clears only the selections that moved species', async () => {
@@ -235,6 +238,7 @@ describe('migrateAnimalsSpeciesAction', () => {
       'migrate stock to Sheep',
       expect.any(Error)
     );
-    expect(h.notify).not.toHaveBeenCalled();
+    // The busy note paints before the write, so a refused write still leaves it on screen.
+    expect(h.notify.mock.calls.map((c) => c[0])).toEqual(['Moving 1 animal to Sheep…']);
   });
 });

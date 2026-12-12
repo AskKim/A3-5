@@ -28,6 +28,7 @@ import { diffSnapshotsToSyncOperations, type SyncOperation } from '../../domain/
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import { downloadTempOpfsExport } from '../../utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
+import { nextPaint } from './paintBeforeWrite';
 
 /** The one persistence call migration needs; the store's full `StorageAdapter` satisfies it. */
 interface SpeciesBackupAndMigrationAdapterPort {
@@ -110,6 +111,15 @@ export async function migrateAnimalsSpeciesAction(
 
     try {
       await deps.saveSafetyRollingBackup(currentSnapshot);
+      const movingCount = options?.migrateEntireSpecies
+        ? animalIds.length || currentSnapshot.animals.length
+        : animalIds.length;
+      deps.notify(
+        `Moving ${movingCount} animal${movingCount === 1 ? '' : 's'} to ${targetSpeciesName}…`
+      );
+      // Paint the note before the migration takes the main thread. The species migration modal calls
+      // this action, not the settings-screen one, so this is the path a herd migration really runs.
+      await nextPaint();
       const { migrateAnimalsToSpecies } = await import('../../domain/speciesMigration');
       const result = migrateAnimalsToSpecies(
         currentSnapshot,
