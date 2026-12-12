@@ -9,7 +9,7 @@
  */
 import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { setSandboxModuleOverride } from '../../app/moduleHiderIds';
+import { resetSandboxModuleOverridesCache, setSandboxModuleOverride } from '../../app/moduleHiderIds';
 import { button, renderHub } from './support/hubFixture';
 
 describe('HubBackupPanel', () => {
@@ -45,6 +45,9 @@ describe('HubBackupPanel', () => {
   });
 
   it('shows the dev-preview download note while admin is on', () => {
+    // `admin` ships hidden, so the note needs the owner's toolkit switched on for this case.
+    setSandboxModuleOverride('admin', 'active');
+    resetSandboxModuleOverridesCache();
     renderHub({ section: 'backup' });
     expect(screen.getByRole('note').textContent).toContain(
       'Downloads can fail inside the dev preview frame'
