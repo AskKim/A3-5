@@ -23,7 +23,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 13,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 4,
+  claimedNow: 3,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
   freePlans: 9,
   /** Plans aimed past this milestone, gated until that release lands. */
@@ -96,8 +96,8 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 1,
-    claimedBy: "cb1bd82",
-    claimState: "claimed",
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "workorder-header-menu-and-hidden-docs",

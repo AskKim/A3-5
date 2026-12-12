@@ -70,7 +70,7 @@ export function omitHiddenScreensPlugin(): Plugin {
   let stubPaths = new Map<string, StubTarget>();
   let appliedStubs = new Set<string>();
   let omitted: readonly OmittedScreen[] = [];
-  /** The one bool: every omitted screen in this build resolves to a single placeholder module. */
+  /** One id for every omitted screen in this build, so the whole hide list costs one placeholder. */
   let screenStubId = '';
   let screenStubSource = '';
   let hiddenIds = hiddenModuleIdsForBuild(false);
