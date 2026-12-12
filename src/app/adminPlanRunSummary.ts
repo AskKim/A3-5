@@ -21,11 +21,11 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 11,
+  totalPlans: 10,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 0,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 4,
+  notBlocked: 3,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -90,15 +90,6 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 6,
-    claimedBy: null,
-    claimState: "free",
-  },
-  {
-    name: "workorder-hidden-module-sample-data",
-    title: "Settle whether a hidden module that is switched on gets sample rows, so no module opens blank for a keeper trying the app, and say so in the sample…",
-    targetRelease: "next",
-    blockedByMilestone: false,
-    openSteps: 2,
     claimedBy: null,
     claimState: "free",
   },
