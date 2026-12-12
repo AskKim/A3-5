@@ -100,7 +100,10 @@ export function useIdleMaintenance(deps: IdleMaintenanceDeps): void {
       backgroundMaintenanceInFlightRef.current = true;
       try {
         try {
-          if (currentSnapshot.animals.length > 0 && hasNonTestingWorkspaceData(currentSnapshot)) {
+          // `hasNonTestingWorkspaceData` already answers "is there anything worth backing up?".
+          // An animal count on top of it skipped a workspace that holds real clients, ledger rows
+          // or a journal but no animals yet.
+          if (hasNonTestingWorkspaceData(currentSnapshot)) {
             if (await shouldCreateMonthlyOpfsBackup()) {
               assertForegroundOrPause('Monthly OPFS Backup');
               const hydrated = await hydrateSnapshotForExport(currentSnapshot);

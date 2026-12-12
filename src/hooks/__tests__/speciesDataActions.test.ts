@@ -25,6 +25,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { isSampleTestingId, PREDEFINED_SPECIES_PRESETS, type WorkspaceSnapshot } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { createBudgetedPhotoCache } from '../workspaceStore/usePhotoCache';
 import {
   addSampleDataForSpeciesAction,
@@ -469,6 +470,29 @@ describe('the global sample-data pair', () => {
     expect(recorded.notifications).toEqual([
       'Removed 2 sample animals and 2 sample records across 1 species. Your own records were not touched.',
     ]);
+  });
+
+  it('says when the keeper’s own rows went with the sample animals', async () => {
+    const recorded = recordedState();
+    const sampleTask = buildFullPredefinedSampleSnapshot().tasks[0];
+    const withAttached: WorkspaceSnapshot = {
+      ...mixedRabbitSnapshot(),
+      tasks: [
+        {
+          ...sampleTask,
+          id: 'task-keeper-1',
+          species: 'Rabbit',
+          linkedAnimalId: 'seed-rabbit-1',
+        },
+      ],
+    };
+    const deps = makeDeps(withAttached, recorded);
+
+    await removeAllSampleDataAction(deps);
+
+    expect(recorded.notifications[0]).toContain(
+      '1 record you had attached to sample animals went with them.'
+    );
   });
 
   it('clears the selection when the selected animal was a sample row', async () => {

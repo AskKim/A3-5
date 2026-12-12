@@ -28,6 +28,7 @@ import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector'
 import type { ConflictSelectionMap } from '../../domain/importers/conflictResolver';
 import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
 import { applyImportConflictAttentionFlags } from '../../domain/animalConflicts';
+import { hasWorkspaceDataToProtect } from '../../domain/backupStatus';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
@@ -144,7 +145,7 @@ export async function importSqliteBytesAction(
     const currentSnapshot = deps.snapshotRef.current;
     try {
       invalidateSpeciesSelectorCache();
-      if (currentSnapshot && currentSnapshot.animals.length > 0) {
+      if (currentSnapshot && hasWorkspaceDataToProtect(currentSnapshot)) {
         await deps.saveSafetyRollingBackup(currentSnapshot, 'Pre-SQLite-import safety snapshot');
       }
       clearPhotoCache(deps.photoCacheRef);

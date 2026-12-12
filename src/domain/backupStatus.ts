@@ -132,16 +132,16 @@ export function getLatestSnapshotTimestamp(snapshot: WorkspaceSnapshot): string 
  * or a personalized workspace/breeder setup worth backing up proactively.
  */
 export function hasNonTestingWorkspaceData(snapshot: WorkspaceSnapshot): boolean {
-  const hasRealAnimals = snapshot.animals.some((a) => !isSampleTestingId(a.id));
+  const hasRealAnimals = (snapshot.animals ?? []).some((a) => !isSampleTestingId(a.id));
   // A seeded sample herd now ships its own photos, so a sample-only workspace has photos too. Only a
   // photo the keeper added (`seed-` is the sample id) proves real use here, the same rule every other
   // collection in this function follows.
   const hasPhotos = (snapshot.animalPhotos ?? []).some((p) => !isSampleTestingId(p.id));
-  const hasRealBreedings = snapshot.breedings.some((b) => !isSampleTestingId(b.id));
-  const hasRealCages = snapshot.cages.some((c) => !isSampleTestingId(c.id));
-  const hasRealTasks = snapshot.tasks.some((t) => !isSampleTestingId(t.id));
-  const hasRealLogs = snapshot.careLogs.some((l) => !isSampleTestingId(l.id));
-  const hasRealShows = snapshot.shows.some((s) => !isSampleTestingId(s.id));
+  const hasRealBreedings = (snapshot.breedings ?? []).some((b) => !isSampleTestingId(b.id));
+  const hasRealCages = (snapshot.cages ?? []).some((c) => !isSampleTestingId(c.id));
+  const hasRealTasks = (snapshot.tasks ?? []).some((t) => !isSampleTestingId(t.id));
+  const hasRealLogs = (snapshot.careLogs ?? []).some((l) => !isSampleTestingId(l.id));
+  const hasRealShows = (snapshot.shows ?? []).some((s) => !isSampleTestingId(s.id));
   const hasRealFeedBatches = (snapshot.feedBatches ?? []).some((f) => !isSampleTestingId(f.id));
   const hasRealFeedAllocs = (snapshot.feedAllocations ?? []).some((a) => !isSampleTestingId(a.id));
   const hasRealLedgerEntries = (snapshot.ledgerEntries ?? []).some((e) => !isSampleTestingId(e.id));
@@ -156,10 +156,10 @@ export function hasNonTestingWorkspaceData(snapshot: WorkspaceSnapshot): boolean
   const hasRealJudgeClubs = (snapshot.judgeClubs ?? []).some((c) => !isSampleTestingId(c.id));
   const hasRealJudgeAssignments = (snapshot.judgeAssignments ?? []).some((a) => !isSampleTestingId(a.id));
   const hasRealJudgeExpenses = (snapshot.judgeExpenses ?? []).some((e) => !isSampleTestingId(e.id));
-  const hasCustomSpecies = snapshot.speciesProfiles.some(
+  const hasCustomSpecies = (snapshot.speciesProfiles ?? []).some(
     (sp) => !PREDEFINED_SPECIES_LOWER.has(sp.name.trim().toLowerCase())
   );
-  const hasSpeciesMemo = snapshot.speciesProfiles.some(
+  const hasSpeciesMemo = (snapshot.speciesProfiles ?? []).some(
     (sp) => (sp.memoText || '').trim().length > 0
   );
 
@@ -188,6 +188,16 @@ export function hasNonTestingWorkspaceData(snapshot: WorkspaceSnapshot): boolean
     hasCustomSpecies ||
     hasSpeciesMemo
   );
+}
+
+/**
+ * True when a snapshot holds anything a destructive action should protect: real records, or any
+ * animal at all. A sample-only workspace still gets a safety copy, and a workspace with real
+ * clients, ledger rows or a journal but no animals is protected too — an animal count alone
+ * answered "nothing here" for that workspace.
+ */
+export function hasWorkspaceDataToProtect(snapshot: WorkspaceSnapshot): boolean {
+  return (snapshot.animals?.length ?? 0) > 0 || hasNonTestingWorkspaceData(snapshot);
 }
 
 /**
