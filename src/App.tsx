@@ -1488,14 +1488,18 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   ))}
                 </span>
                 <div className="flex items-center gap-3 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setShowHelpDocs(true)}
-                    className="inline-flex items-center gap-1 hover:text-[var(--workspace-ink)] underline underline-offset-2"
-                  >
-                    <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-                    Docs &amp; Species Guides
-                  </button>
+                  {/* The guides are a hideable module (`documentation`): a hidden one must have no door,
+                      including this footer button. */}
+                  {isAppRouteEnabled("documentation") && (
+                    <button
+                      type="button"
+                      onClick={() => setShowHelpDocs(true)}
+                      className="inline-flex items-center gap-1 hover:text-[var(--workspace-ink)] underline underline-offset-2"
+                    >
+                      <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                      Docs &amp; Species Guides
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setShowShortcutsHelp(true)}

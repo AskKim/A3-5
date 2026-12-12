@@ -111,7 +111,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
 
             <p className="text-xs sm:text-sm text-[var(--workspace-muted)] leading-relaxed">
               Manage your farm identity, species &amp; unit defaults, appearance, calendar alerts,
-              storage, and quick links to tools and guides.
+              storage, and quick links to the tools.
             </p>
           </div>
 
@@ -227,10 +227,6 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                       <BookOpen className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                       <span>Help Guides</span>
                     </button>
-                    {/* The temporary honest line. Its twin is `DOCS_SECTION_PLACEHOLDER` in
-                        `src/components/HelpDocumentationModal.tsx`; row 6 of
-                        `docs/plans/workorder-header-menu-and-hidden-docs.yaml` removes both. */}
-                    <span className="self-center text-[11px] text-[var(--workspace-muted)]">Not built yet</span>
                   </>
                 )}
 

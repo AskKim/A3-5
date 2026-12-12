@@ -21,17 +21,17 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 10,
+  totalPlans: 9,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 3,
+  claimedNow: 2,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
   freePlans: 7,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 4,
+  notBlocked: 3,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 21,
+  finishedToday: 22,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -77,7 +77,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Build the V4 framework package shell, exports map, standalone Vitest config, split architecture tests, recalibrated coverage floors, and repointed …",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 5,
+    openSteps: 3,
     claimedBy: "cb1bd82",
     claimState: "claimed",
   },
@@ -107,15 +107,6 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     openSteps: 1,
     claimedBy: null,
     claimState: "free",
-  },
-  {
-    name: "workorder-header-menu-and-hidden-docs",
-    title: "Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two already liv…",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 2,
-    claimedBy: "c963fb8",
-    claimState: "claimed",
   },
   {
     name: "workorder-unreachable-screens",
