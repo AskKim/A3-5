@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **8 open plan files, 44 open rows (3 `[DONE]`, 3 `[OWNER]`), 0 claimed, 0 quiet** of 8 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **9 open plan files, 45 open rows (3 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 9 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -73,15 +73,16 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 1. Holds
 
-No plan file carries a live `claimed_by:` on this tip. No claim is quiet either, so every open plan is free to claim.
+1 plan file is held by a live claim: `workorder-import-breed-spelling` by `c2c9eef`. No claim is quiet, so every other open plan is free to claim.
 
 ## 2. Open plans
 
-**8 plan files are open: 2 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 8 are free to claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**9 plan files are open: 3 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 8 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-header-menu-and-hidden-docs` | 6 | Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two… | free |
+| `workorder-import-breed-spelling` | 1 | A merge folds an incoming breed spelling into the spelling the barn already uses, so the breed list holds one row per breed, and the merge… | claimed by `c2c9eef` |
 | `workorder-unreachable-screens` | 1 (2 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, and hold the… | free |
 | `handoff-opfs-sahpool-hardening` | 6 | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |
