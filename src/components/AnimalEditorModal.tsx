@@ -22,6 +22,12 @@ import { AnimalEditorGeneticsSection } from './animalEditor/AnimalEditorGenetics
 import { AnimalEditorSpeciesFields } from './animalEditor/AnimalEditorSpeciesFields';
 import { ModuleOwned } from './ModuleOwned';
 import {
+  duplicateTattooMessage,
+  futureBirthDateMessage,
+  missingIdentityMessage,
+} from '../domain/models/animalEditorGuards';
+import { todayDateIso } from '../domain/models/helpers';
+import {
   AnimalConcurrentConflictField,
   AnimalSaveDraft,
   ConcurrentEditConflictError,
@@ -243,6 +249,10 @@ export function AnimalEditorModal({
     message: string;
   } | null>(null);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
+  // Field-level refusals, shown next to the field that is wrong (see `animalEditorGuards`).
+  const [nameFieldError, setNameFieldError] = useState<string | null>(null);
+  const [birthFieldError, setBirthFieldError] = useState<string | null>(null);
+  const [pendingDuplicateTattoo, setPendingDuplicateTattoo] = useState<string | null>(null);
 
   const openedAnimalBaseRef = useRef<Animal | null>(initialAnimal);
   const prevInitialAnimalIdRef = useRef<string | undefined>(initialAnimal?.id);
@@ -870,10 +880,32 @@ export function AnimalEditorModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
-      // `required` passes for whitespace, so name it here instead of a silent no-op.
-      setSubmitGuardError('Enter a name for this animal before saving.');
+    const identityError = missingIdentityMessage(name, tattoo);
+    setNameFieldError(identityError);
+    if (identityError) {
+      // `required` passes for whitespace, so name the blank field instead of a silent no-op.
+      setSubmitGuardError(null);
       nameInputRef.current?.focus();
+      return;
+    }
+    const futureError = futureBirthDateMessage(birthDateIso, todayDateIso());
+    setBirthFieldError(futureError);
+    if (futureError) {
+      setSubmitGuardError(null);
+      document.getElementById(`${baseId}-birth-date`)?.focus();
+      return;
+    }
+    // A reused number is a warning, never a wall: the first press asks, the second saves. An ear
+    // number the species rules already flag keeps its own dialog, so it is asked first.
+    if (
+      allSameSpeciesTattooPeers.length > 0 &&
+      pendingDuplicateTattoo === null &&
+      earNumberCollisions.length === 0
+    ) {
+      setPendingDuplicateTattoo(
+        duplicateTattooMessage(tattoo.trim(), allSameSpeciesTattooPeers[0]?.name || '')
+      );
+      setSubmitGuardError(null);
       return;
     }
     if (sexChangeMismatchError) {
@@ -938,7 +970,11 @@ export function AnimalEditorModal({
             onClose={onClose}
           />
         ) : (
-        <form onSubmit={(e) => void handleSubmit(e)} className="flex-1 overflow-y-auto p-6 space-y-5 scrollbar-themed">
+        <form
+          noValidate
+          onSubmit={(e) => void handleSubmit(e)}
+          className="flex-1 overflow-y-auto p-6 space-y-5 scrollbar-themed"
+        >
           {remoteUpdatedWhileOpen && initialAnimal && !concurrentConflict && (
 <AnimalEditorRemoteUpdateBanner
               initialAnimal={initialAnimal}
@@ -954,6 +990,11 @@ export function AnimalEditorModal({
               tattoo={tattoo}
               setTattoo={setTattoo}
               setSubmitGuardError={setSubmitGuardError}
+              nameError={nameFieldError}
+              onTattooChange={() => {
+                setPendingDuplicateTattoo(null);
+                setNameFieldError(null);
+              }}
             />
 
           {allSameSpeciesTattooPeers.length > 0 && (
@@ -962,6 +1003,22 @@ export function AnimalEditorModal({
               allSameSpeciesTattooPeers={allSameSpeciesTattooPeers}
               speciesProfile={speciesProfile}
             />
+          )}
+
+          {pendingDuplicateTattoo && (
+            <div
+              role="alert"
+              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)] flex flex-wrap items-center gap-2"
+            >
+              <span>{pendingDuplicateTattoo}</span>
+              <button
+                type="button"
+                onClick={() => void checkCapacityThenSave()}
+                className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)]"
+              >
+                Save anyway
+              </button>
+            </div>
           )}
 
 <AnimalEditorSexAndStatusFields
@@ -1099,9 +1156,23 @@ export function AnimalEditorModal({
                 id={`${baseId}-birth-date`}
                 type="date"
                 value={birthDateIso}
-                onChange={(e) => setBirthDateIso(e.target.value)}
+                onChange={(e) => {
+                  setBirthDateIso(e.target.value);
+                  setBirthFieldError(null);
+                }}
+                aria-invalid={birthFieldError ? true : undefined}
+                aria-describedby={birthFieldError ? `${baseId}-birth-date-error` : undefined}
                 className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />
+              {birthFieldError && (
+                <p
+                  id={`${baseId}-birth-date-error`}
+                  role="alert"
+                  className="mt-1 text-[11px] font-medium text-[var(--workspace-terracotta)]"
+                >
+                  {birthFieldError}
+                </p>
+              )}
             </div>
 
             <div>
