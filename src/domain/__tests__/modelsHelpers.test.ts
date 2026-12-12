@@ -1,3 +1,15 @@
+import { cleanWorkspacePersonName } from '../models';
+
+describe('cleanWorkspacePersonName', () => {
+  it('drops the onboarding placeholder and keeps a real name', () => {
+    expect(cleanWorkspacePersonName('My Workspace')).toBe('');
+    expect(cleanWorkspacePersonName('  my workspace  ')).toBe('');
+    expect(cleanWorkspacePersonName('Bramble Hollow')).toBe('Bramble Hollow');
+    expect(cleanWorkspacePersonName('')).toBe('');
+    expect(cleanWorkspacePersonName(undefined)).toBe('');
+  });
+});
+
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later

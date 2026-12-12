@@ -868,6 +868,19 @@ export default defineConfig(() => {
                 priority: 30,
               },
               {
+                // The `.ics` engine: it reads task, breeding and show rows and emits a whole file,
+                // and only the export actions call it. It keeps a chunk of its own in every build,
+                // with its two text helpers, because left to the default chunking it landed in the
+                // entry chunk whenever the screens that import it were hidden — that pushed `index`
+                // over its ceiling in `verify:hidden-builds` (the all-content scenario) while the
+                // shipped build stayed under it. A hidden build must not be the one that decides
+                // where shared code lives, and textFormats rides along so the split costs no chunk.
+                name: 'calendarExport',
+                test: /[\\/]src[\\/]domain[\\/]calendarExport\.ts$|[\\/]src[\\/]engine[\\/]codecs[\\/]textFormats\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 28,
+              },
+              {
                 name: 'vendor-icons',
                 test: /[\\/]node_modules[\\/]lucide-react[\\/]/,
                 priority: 25,
