@@ -9,7 +9,7 @@
  * page. The lazy modals are never opened here; the assertions stay on the herd contract.
  */
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HerdScreen } from '../HerdScreen';
 import { buildHerdStoreStub } from './support/herdStoreStub';
@@ -687,6 +687,19 @@ describe('HerdScreen sample data', () => {
     expect(screen.getAllByText('Sample').length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: 'Sample' }));
     expect(rowNames()).toEqual(['Sample Willow']);
+  });
+
+  it('names the grouped controls in the Add dialog once each', async () => {
+    renderHerd({ logs: [], roster: [ownDoe] });
+    fireEvent.click(screen.getByRole('button', { name: /Add Rabbit/ }));
+    const dialog = await screen.findByRole('dialog', { name: /Register Rabbit/ }, { timeout: 5_000 });
+    const sex = within(dialog).getByRole('group', { name: 'Sex' });
+    const ownership = within(dialog).getByRole('group', { name: 'Ownership Classification' });
+    // The visible label is the group's name; a second aria-label would say it twice.
+    expect(sex.hasAttribute('aria-label')).toBe(false);
+    expect(sex.getAttribute('aria-labelledby')).toBeTruthy();
+    expect(ownership.hasAttribute('aria-label')).toBe(false);
+    expect(ownership.getAttribute('aria-labelledby')).toBeTruthy();
   });
 
   it('stops calling an animal a sample once the keeper edits it', () => {

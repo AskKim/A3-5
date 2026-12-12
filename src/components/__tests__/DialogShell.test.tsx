@@ -52,6 +52,19 @@ describe('DialogShell', () => {
     expect(labelled.hasAttribute('aria-label')).toBe(false);
   });
 
+  it('keeps one name when a call site passes both a label and a heading id', () => {
+    render(
+      <DialogShell className="overlay" ariaLabel="Register Rabbit" ariaLabelledBy="dialog-heading">
+        <span id="dialog-heading">Register Rabbit</span>
+      </DialogShell>
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Register Rabbit' });
+    // Two names on one element is the bug: the heading id wins in some browsers and the label in
+    // others, and a missing heading id leaves the dialog with no name at all.
+    expect(dialog.getAttribute('aria-labelledby')).toBe('dialog-heading');
+    expect(dialog.hasAttribute('aria-label')).toBe(false);
+  });
+
   it('omits tabIndex when a call site never set it', () => {
     render(
       <DialogShell className="overlay" tabIndex={null} ariaLabel="Inner dialog">

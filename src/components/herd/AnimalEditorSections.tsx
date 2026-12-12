@@ -290,12 +290,17 @@ export function AnimalEditorSexAndStatusFields({
   return (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <span className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
+              {/* The visible label is the group's name, not a second copy of it: a group with its own
+                  aria-label and a label above it says "Sex" twice to a screen reader. */}
+              <span
+                id={`${baseId}-sex-label`}
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+              >
                 Sex{forcedSex ? ` (Locked to ${forcedSex} for pedigree slot)` : ''}
               </span>
               <div
                 role="group"
-                aria-label="Sex"
+                aria-labelledby={`${baseId}-sex-label`}
                 className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
               >
                 {(
@@ -393,12 +398,15 @@ export function AnimalEditorOwnershipFields({
   return (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
             <div className="sm:col-span-2">
-              <span className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
+              <span
+                id={`${baseId}-ownership-label`}
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+              >
                 Ownership Classification
               </span>
               <div
                 role="group"
-                aria-label="Ownership Classification"
+                aria-labelledby={`${baseId}-ownership-label`}
                 className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
               >
                 {OWNERSHIP_TYPES.map((opt) => (
