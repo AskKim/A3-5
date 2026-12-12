@@ -114,9 +114,12 @@ and compare again before you measure.
   `page.getByRole('button', { name: /Copper Creek Firestorm/ })`, not `tbody tr`.
 - On a phone width the row is below the fold: `isVisible()` is false until the click scrolls to it.
   Scroll first, then click, then read `isVisible()` again.
-- The dev banner sits at the bottom of the page as a fixed element with the button
-  `Reload app preview`. A row under it gets the click. Dismiss the banner by that button, by role, and
-  only when it is present.
+- Two fixed banners sit over the page bottom and eat the click: the dev build's `Reload app preview`,
+  and the shipped build's install offer, dismissed by `Dismiss install offer`. Dismiss by role, only
+  when present.
+- A dialog can refuse to save and say why in its own text. Read the dialog body before calling it a
+  hang: "Update Kindling" needs `Actual Kindling Date` (`input[id$="-out-birth"]`) or
+  `Save Outcome` silently does nothing.
 - In the edit dialog, some fields live in a collapsed section: the element is in the DOM, is not
   visible, and `fill()` waits until it times out — this is the "fill hangs" report. Press the section
   heading first, then fill `input[id$="-cage"]`, `input[id$="-gc"]`, `input[id$="-name"]`.
