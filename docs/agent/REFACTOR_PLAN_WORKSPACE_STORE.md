@@ -67,6 +67,27 @@ Order 1 → 2 → 4 → 3. Each step is one commit, and each must leave `storeSl
 Three cuts would bring the body from 1,436 to roughly **1,130 lines** and leave five named wiring modules
 instead of one long assembly. That is a readability gain for the next agent, not a fix.
 
+## Cut 1, done: backups, restores and wipe
+
+`src/hooks/workspaceStore/useBackupRestoreSlice.ts` now wires `useSyncActions` and
+`useBackupFileTransfers` once, and the store calls it one time. One effect moved with them, the
+`scheduleBackgroundCloudSync` ref hand-off, and it keeps the same deps, so behaviour is unchanged and
+`storeContract.keys.json` did not move.
+
+| | Lines |
+| --- | --- |
+| Body before | 1,436 |
+| Body after | **1,419** |
+| Bought | **17** |
+
+**The plan predicted about 100 and the cut bought 17.** The section was 118 lines, but most of it was two
+dependency literals listing about 30 store values each; merging them into one literal removed only the
+shared keys. The remaining keys are plain names a reviewer can read in one place, and shrinking them
+further would need adapter functions or casts for the five keys the two hooks type differently, which is
+exactly the kind of change that alters behaviour by accident. So the next three cuts should be judged on
+what they buy, not on the estimate above: routing looks the better first cut now, because its wiring reads
+`routeHistoryRef`, `skippedHistoryRouteRef` and the notice setters, not a 30-key object.
+
 ## The 13 files over 2,000 lines: measured today, the list is stale
 
 The finding comes from `spaghetti-audit` and named 10 screens and 3 domain files. Measured on
