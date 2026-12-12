@@ -77,6 +77,8 @@ export function SampleDataNotice({
     };
   }, [menuOpen]);
   const [busy, setBusy] = useState(false);
+  /** Names what a load is writing, so a phone never shows a dimmed button and a frozen screen. */
+  const [loadingNote, setLoadingNote] = useState<string | null>(null);
   const setup = useMemo(() => evaluateSetupState(snapshot), [snapshot]);
 
   /**
@@ -109,16 +111,22 @@ export function SampleDataNotice({
 
   const canRemove = Boolean(onRemoveAllSampleData || onRemoveSpeciesSampleData);
 
-  const run = async (action: () => void | Promise<void>) => {
+  const run = async (action: () => void | Promise<void>, loadingText?: string) => {
     if (busy) return;
     setBusy(true);
+    setLoadingNote(loadingText ?? null);
     try {
       await action();
     } finally {
       setBusy(false);
+      setLoadingNote(null);
       setConfirming(null);
     }
   };
+
+  /** The load buttons say what they are doing, and the strip says the wait is expected. */
+  const loadNote = (speciesCount: number) =>
+    `Loading sample ${speciesCount === 1 ? 'herd' : 'herds'} for ${speciesCount} species. This can take a few seconds on a phone — keep this screen open.`;
 
   if (setup.sampleRecordCount > 0) {
     const speciesCount = setup.sampleSpeciesNames.length;
@@ -146,10 +154,15 @@ export function SampleDataNotice({
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => void run(() => onLoadSampleData(missingSampleSpecies))}
+                onClick={() =>
+                  void run(
+                    () => onLoadSampleData(missingSampleSpecies),
+                    loadNote(missingSampleSpecies.length)
+                  )
+                }
                 className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
               >
-                Explore more
+                {loadingNote ? 'Loading…' : 'Explore more'}
               </button>
             )}
             {canRemove && (
@@ -173,6 +186,12 @@ export function SampleDataNotice({
             )}
           </div>
         </div>
+
+        {loadingNote && (
+          <p role="status" aria-live="polite" className="text-[11px] text-[var(--workspace-muted)]">
+            {loadingNote}
+          </p>
+        )}
 
         {canRemove && menuOpen && (
           <div
@@ -279,13 +298,23 @@ export function SampleDataNotice({
       <button
         type="button"
         disabled={busy}
-        onClick={() =>
-          void run(() => onLoadSampleData(snapshot.speciesProfiles.map((sp) => sp.name)))
-        }
+        onClick={() => {
+          const names = snapshot.speciesProfiles.map((sp) => sp.name);
+          void run(() => onLoadSampleData(names), loadNote(names.length));
+        }}
         className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
       >
-        Load a sample herd
+        {loadingNote ? 'Loading…' : 'Load a sample herd'}
       </button>
+      {loadingNote && (
+        <p
+          role="status"
+          aria-live="polite"
+          className="w-full text-[11px] text-[var(--workspace-muted)]"
+        >
+          {loadingNote}
+        </p>
+      )}
     </section>
   );
 }

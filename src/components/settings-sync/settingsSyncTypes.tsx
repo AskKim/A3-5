@@ -190,7 +190,7 @@ export interface SettingsAndSyncScreenProps {
   onOpenHelpDocs?: () => void;
   onRemoveAllSampleData?: () => void;
   onRemoveSpeciesSampleData?: (speciesName: string) => void;
-  onLoadSampleData?: (speciesNames: string[]) => void;
+  onLoadSampleData?: (speciesNames: string[]) => void | Promise<void>;
   /**
    * Deliberately absent: the Prompts Directory moved under Admin (IMP-296) and Settings no longer
    * launches it. The About modal keeps a read-only reference view, gated on that module.
