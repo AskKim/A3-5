@@ -131,7 +131,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "A finished setup survives a reload, and Continue on step 1 of 3 moves to step 2 with an empty workspace and with typed names.",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 3,
+    openSteps: 1,
     claimedBy: "c80cd5d",
     claimState: "claimed",
   },
