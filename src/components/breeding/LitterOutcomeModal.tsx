@@ -660,6 +660,9 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 onChange={(e) => syncOffspringDraftCount(e.target.value)}
                 className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
               />
+              <p className="mt-1 text-[11px] text-[var(--workspace-muted)]">
+                Type how many live kits to add to the herd as animals. 0 keeps the counts only, with no animal records.
+              </p>
             </div>
 
             {outOffspringDrafts.length > 0 && (

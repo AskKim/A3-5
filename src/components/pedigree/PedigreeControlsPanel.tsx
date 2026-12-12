@@ -415,6 +415,10 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                   ARBA Registration Blockers Detected ({treeAnalysis.blockingNodeCount} 3-gen{' '}
                   {treeAnalysis.blockingNodeCount === 1 ? 'node' : 'nodes'})
                 </div>
+                {/* The heading names ARBA; this sentence says what to do about it. */}
+                <div className="text-[11px] text-[var(--workspace-muted)]">
+                  A blank or incomplete ancestor stops an ARBA-registered litter. Fill the red boxes to clear it.
+                </div>
                 {treeAnalysis.subjectRegistration?.isBlocking && (
                   <div className="text-[11px] text-[var(--workspace-danger)] font-medium">
                     Subject ({subject.name}):{' '}
