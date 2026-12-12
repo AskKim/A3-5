@@ -139,6 +139,14 @@ open /herd/ → click the "Copper Creek Firestorm" row → press "Edit" → fill
 
 Result: `saved: true` at all three widths, `[role="dialog"]` count back to 0.
 
+### 7a. Run it as one command
+
+`npm run screens:walk -- --origin https://pv-<chat>.freebuff.site [--port 3008]` serves a fresh copy of
+`dist/`, checks the bundle hash, clears the worker and its caches, dismisses the two offers, then prints
+`PASS` or `FAIL` for `herd-edit`, `kindling-save` and `certificate-download` with the words it saw.
+It needs `npm run build`, Playwright's Chromium and a running preview hostname; it is not a gate, and it
+does not cover a hidden module, a print layout or every screen.
+
 ### 8. What this proves, and what it does not
 
 A screen check is a click path with a visible result, with the console open. A passing unit test is not a

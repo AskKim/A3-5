@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **11 open plan files, 38 open rows (21 `[DONE]`, 3 `[OWNER]`), 5 claimed, 0 quiet** of 11 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **12 open plan files, 39 open rows (24 `[DONE]`, 3 `[OWNER]`), 5 claimed, 0 quiet** of 12 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -77,11 +77,12 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 2. Open plans
 
-**11 plan files are open: 5 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 6 are free to claim and 5 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**12 plan files are open: 6 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 7 are free to claim and 5 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-browser-libs-audit-size-and-c4` | 1 (2 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | free |
+| `workorder-browser-screen-checks` | 1 (3 `[DONE]`) | Keep one written and one runnable path for driving a real screen, so a screen check is cheap and a builder proof never stands in for one. | free |
 | `workorder-header-menu-and-hidden-docs` | 2 (4 `[DONE]`) | Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two… | claimed by `c963fb8` |
 | `workorder-onboarding-persistence` | 1 | A finished setup survives a reload, and Continue on step 1 of 3 moves to step 2 with an empty workspace and with typed names. | claimed by `c80cd5d` |
 | `workorder-prompt11-part-a` | 2 (5 `[DONE]`) | Keep an edited sample animal when sample data is removed and say how many are kept, remember the chosen weight unit per species, and fix… | claimed by `c80cd5d` |

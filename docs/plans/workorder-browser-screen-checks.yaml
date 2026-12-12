@@ -1,0 +1,16 @@
+# Screen checks failed for every chat on 2026-12-12 and agents fell back to builder proofs. This order
+# owns the recipe that fixed that, the two defects the recipe found, and the one command that runs it.
+target_release: v0.1.0-alpha.3
+goal: Keep one written and one runnable path for driving a real screen, so a screen check is cheap and a builder proof never stands in for one.
+status:
+  - [DONE] docs/agent/BROWSER_SCREEN_CHECKS.md | R1 — the recipe: one seeded tab, a fresh copy of `dist/`, a 200 before a screen counts as empty, a worker reset that keeps IndexedDB, the bundle-hash compare, the install offer and the wiped-recovery modal by their own controls, rows and dialog fields by role, and the ticketed tab rule. Linked from `FREEBUFF.md` and `docs/README.md`.
+  - [DONE] src/components/pedigree/PedigreeControlsPanel.tsx, src/components/herd/AnimalProfileView.tsx | R2 — the doubled `GC #GC-NZR-201` honour line, found by a screen check, fixed on both surfaces through `buildShowHonorParts`, and seen at 1280, 390 and 360 with the screenshots kept in `docs/agent/proof/2026-12-12-gc-honour/`.
+  - [DONE] src/domain/models/helpers.ts | R3 — a kit saved as `Kit` came back as `Active` because `normalizeAnimalStatus` had no `Kit` case; the Kits chip read 0 while the animals existed. Fixed, with a 3-live/2-stillborn test, and seen as `Kits (3)` at 1280, 390 and 360.
+  - [TODO] scripts/screens-walk.mjs | R4 — `npm run screens:walk` serves a fresh copy of the build, proves the origin answers 200, checks the bundle hash, resets the worker only, dismisses both offers and runs `herd-edit`, `kindling-save` and `certificate-download`. Written and syntax-checked on 2026-12-12, but NOT RUN: this host has no Playwright Chromium. Run it where a browser exists, fix what it reports, and record the pass line here.
+constraints:
+  - "Never make this a blocking gate: it needs a browser, so it must never be able to fail a merge."
+  - "Never clear IndexedDB in a check; that is the seeded herd."
+  - "No new dependency; Playwright is already a dev dependency."
+decisions: "One script, three named checks, because the recipe was rebuilt by hand three times in one day."
+verified: tsc=pass | gates=pass | preflight=pass | budget=pass (precache 4487 of 4488 KiB) | script=not run (no browser on this host)
+next_action: "Run `npm run screens:walk -- --origin https://pv-<chat>.freebuff.site` on a host with Chromium and record its pass line."
