@@ -1132,6 +1132,24 @@
       "level": "soft",
       "status": "active",
       "where": "src/domain/deepLinkRoutes.ts"
+    },
+    {
+      "id": "2026-12-11-pedigree-and-certificate-pdfs-are-core-mvp",
+      "decidedOn": "2026-12-11",
+      "decision": "Pedigree and certificate PDF output is core MVP and stays. Most other features may be thinned or parked in a hidden module; the printed pedigree and certificate are not candidates for parking.",
+      "why": "The site was overbuilt with half-finished features, so scope is being cut to just below MVP for dogfooding by two teammates, and the importers and exporters then bring it back to full MVP. The printed pedigree and certificate are the product a breeder hands to a buyer, so the cut stops before them.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/domain/pdfExporter.ts"
+    },
+    {
+      "id": "2026-12-11-live-deploy-manual-dev-deploy-cannot-reach-live",
+      "decidedOn": "2026-12-11",
+      "decision": "Both deploy scripts stay, and they stay apart: the live deploy is pressed by hand in `AskKim/Pedigree`, and the dev deploy must never be able to reach the live repo. Every work order that touches a deploy workflow must state this rule in plain words.",
+      "why": "The two deploy paths are the most breakable thing in the repo — the dev site broke on a duplicate publish path and was fixed to one path on 2026-12-11. `deploy-pages.yml` carries only the manual `workflow_dispatch` press in the live repo while the dev repo additionally dispatches it from `scripts/merge-train.ts`, and `scripts/assert-dev-pages-repo.ts` refuses a run in `AskKim/Pedigree` before any build, checked by `verify:pages-publication`. Saying the rule in each deploy work order is how no agent quietly makes the dev path able to publish live.",
+      "level": "rule",
+      "status": "active",
+      "where": ".github/workflows/deploy-pages.yml"
     }
   ]
 }
