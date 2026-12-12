@@ -60,10 +60,39 @@ threshold or a test was loosened.
 Closed this turn: the export-door high (fixed, proven by 18 passing tests) and the stale
 `agent-optimization-audit` row (false, corrected to its own report).
 
+### The two red tests, named exactly
+
+Both fail on a clean worktree of `main` at `0008da54`, no local changes:
+
+1. `src/hooks/__tests__/careAndBreedingWritesResiduals.test.ts` > `chore save and calendar export
+   residuals` > **`registers junior offspring through the animals-batch facade`**, line 656:
+   `AssertionError: expected { …(26) } to match object { status: 'Junior', damId: 'dam-1' }` — `damId`
+   matches, `status` came back `'Kit'`.
+2. `src/hooks/__tests__/useBreedingResiduals.test.ts` > `updateBreedingOutcomeAction — drafts and
+   fees` > **`registers juniors from named drafts and floors a negative service fee at zero`**, line 258:
+   `AssertionError: expected 'D1-K2' to be ''` — the second kit now carries the tattoo `D1-K2`.
+
+Owner: the chat that landed the kit model on 2026-12-12 — `2bfc310e` "Call a newborn a Kit and make it
+Junior at the ARBA age", `51170d9b` "Promote an aged kit on load and give Kits a Herd chip",
+`919d6d71` "Save one animal per live kit, never a stillborn one". That chat updated
+`src/hooks/__tests__/breeding.test.ts` for the new rule and left these two files on the old one. Both
+assert a shape the model no longer has: a newborn is a `Kit`, and a kit now gets its own dam-scoped
+tattoo. Fixing it here would encode a guess at the new rule in someone else's active code, so this run
+stops at the report.
+
+Deploy effect: the Pages run fails at **Run domain unit tests**, so every later step — build, upload,
+deploy — is skipped. Nothing publishes from `main` until these two pass.
+
+### The sweep stays stale, on purpose
+
+A fresh sweep is 17 steps at this tree. That is a day, and stamping the timestamp without running them
+would be a lie. The record stays `224 hours old, phase_a_stale, phase_a_scope_delta`, and
+`release-check-p2` keeps reporting it. The tag conversation should treat it as a known, named gap.
+
 ### What is left, in order
 
-1. Fix the two breeding tests (finding 10) — `main`'s red, another chat's recent kit work.
-2. Run the 17-step sweep at this tree so p2 can certify (finding 11).
+1. Update the two stale tests in the kit chat (finding 10) — it is their model and their active code.
+2. The sweep stays stale by decision, above (finding 11).
 3. Your five items: findings 1 and 2 (one row), 6, 7, 8, 9.
 4. Dispatch: Actions → **Release PWA & Android Bundle** on `main`, `release_version
    v0.1.0-alpha.3`, `publish_github_release` true, `mark_prerelease` true, `allow_warts` false. Check the

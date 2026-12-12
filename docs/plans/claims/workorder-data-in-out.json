@@ -1,9 +1,9 @@
 {
   "plan": "workorder-data-in-out",
   "label": "c8cceda",
-  "kind": "chat",
   "claimedAt": "2026-12-12T20:59:41Z",
-  "heartbeatAt": "2026-12-12T20:59:41Z",
+  "heartbeatAt": "2026-12-12T21:59:32Z",
   "branch": "freebuff/8cceda3c4e9ac06fbb7d44ff",
-  "baseSha": "fb93a1c8af66995a2db95795c4273754f6c91603"
+  "baseSha": "fb93a1c8af66995a2db95795c4273754f6c91603",
+  "kind": "chat"
 }

@@ -104,7 +104,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     description:
       'RFC-4180 UTF-8 BOM spreadsheet with human-readable sire/dam names, tattoos, weights, COI, genotypes, and carrier disclosures.',
     compatibilityNote:
-      'Sanitizes spreadsheet formula prefixes (=, +, -, @) while preserving numeric signs and photo filenames.',
+      'Escapes spreadsheet formula prefixes; numeric signs and photo names survive.',
     schemaFields: [
       'Species',
       'Tattoo / ID',
@@ -446,7 +446,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     description:
       'Clean flat JSON projection resolving formatted weights, Wright COI %, carrier disclosures, sire/dam summaries, and disposition dates.',
     compatibilityNote:
-      'Built for external reporting scripts or downstream print pipelines—distinct from native system restore backups.',
+      'For reporting scripts and print pipelines, not for restore.',
     schemaFields: [
       'workspaceName / breederName',
       'openTasksCount / activeBreedingsCount',
