@@ -31,7 +31,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 8,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 15,
+  finishedToday: 16,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
