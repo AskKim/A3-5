@@ -86,8 +86,20 @@ export interface PlanRunSummary {
   readonly totalPlans: number;
   /** Plans whose claim is live inside `PLAN_CLAIM_QUIET_HOURS`. */
   readonly claimedNow: number;
+  /**
+   * Plans a chat can take now: no claim, or a claim whose heartbeat lapsed. A quiet claim is free
+   * to the gate, so the Admin page counts it here rather than inventing a fifth number.
+   */
+  readonly freePlans: number;
+  /** Plans aimed past the milestone, i.e. gated until that release lands. */
+  readonly gatedPlans: number;
   /** Plans whose `target_release` is the milestone or absent. */
   readonly notBlocked: number;
+  /**
+   * Plan files deleted since local midnight, counted from git history: a finished plan is deleted in
+   * the run that finishes it, so a deletion is the repo's own record of work done that day.
+   */
+  readonly finishedToday: number;
   /** Every plan, sorted by name. */
   readonly rows: readonly PlanSummaryRow[];
   /** Claim files that failed to parse, as `file: reason`, so the page never hides bad data. */
@@ -128,13 +140,16 @@ function releaseVersion(value: string): string | null {
  * @param claims Claim files, in any order; a claim with no plan is reported, not counted
  * @param now Milliseconds since the epoch, injected so the quiet window is testable
  * @param milestone Release being counted against, defaulting to `NEXT_RELEASE_MILESTONE`
+ * @param finishedToday Plans deleted from `docs/plans/` today, read from git by the generator; `0`
+ *   when the caller has no history to read (a test, or a tarball with no `.git`)
  * @returns Counts plus one row per plan, sorted by name
  */
 export function summarisePlans(
   plans: readonly PlanSummaryInput[],
   claims: readonly PlanSummaryClaimInput[],
   now: number,
-  milestone: string = NEXT_RELEASE_MILESTONE
+  milestone: string = NEXT_RELEASE_MILESTONE,
+  finishedToday = 0
 ): PlanRunSummary {
   const claimProblems: string[] = [];
   const claimByName = new Map<string, PlanClaim>();
@@ -181,7 +196,11 @@ export function summarisePlans(
     milestone,
     totalPlans: rows.length,
     claimedNow: rows.filter((row) => row.claimState === 'claimed').length,
+    freePlans: rows.filter((row) => row.claimState === 'free' || row.claimState === 'quiet')
+      .length,
+    gatedPlans: rows.filter((row) => row.blockedByMilestone).length,
     notBlocked: rows.filter((row) => !row.blockedByMilestone).length,
+    finishedToday: Math.max(0, Math.trunc(finishedToday)),
     rows,
     claimProblems: claimProblems.sort(),
   };
