@@ -79,25 +79,25 @@ export const LOST_AND_FOUND_ITEMS: readonly LostAndFoundItem[] = Object.freeze([
     id: 'first-run',
     title: 'First-run setup',
     summary:
-      'The three steps a new install shows before any screen opens: workspace name, species, records.',
+      'The three steps a new install shows before any screen opens: workspace name, species, records. Open Home to see what setup ends on.',
     when: 'A new browser, or one whose data was cleared.',
-    door: { kind: 'demo', demo: 'first-run' },
+    door: { kind: 'route', route: 'home' },
   },
   {
     id: 'sample-strip',
     title: 'Sample data strip',
     summary:
-      'How much sample data is left, and the menu that loads or removes it. Shared by Home and Settings.',
+      'How much sample data is left, and the menu that loads or removes it. It sits on Home, above the herd.',
     when: 'Right after someone explores the sample herd.',
-    door: { kind: 'demo', demo: 'sample-strip' },
+    door: { kind: 'route', route: 'home' },
   },
   {
     id: 'crash-app',
     title: 'Crash recovery, whole app',
     summary:
-      'The screen after an unexpected render crash: reload, recover, and send a support file with the records.',
+      'The screen after an unexpected render crash: reload, recover, and send a support file with the records. The Development console shows the crash log it writes.',
     when: 'A bug no one can predict, so almost never.',
-    door: { kind: 'demo', demo: 'crash-app' },
+    door: { kind: 'route', route: 'development' },
   },
   {
     id: 'crash-route',
@@ -105,23 +105,23 @@ export const LOST_AND_FOUND_ITEMS: readonly LostAndFoundItem[] = Object.freeze([
     summary:
       'The same kind of fault held inside one screen, with a way back to Settings and Home.',
     when: 'A fault inside a developer or diagnostics screen.',
-    door: { kind: 'demo', demo: 'crash-route' },
+    door: { kind: 'route', route: 'development' },
   },
   {
     id: 'wiped-storage',
     title: 'Browser data wiped',
     summary:
-      'Shown at startup when the records are empty but the app remembers earlier use: restore, import, or start over.',
+      'Shown at startup when the records are empty but the app remembers earlier use: restore, import, or start over. Recovery and backups live in Settings.',
     when: 'The browser clears site data on its own.',
-    door: { kind: 'demo', demo: 'wiped-storage' },
+    door: { kind: 'route', route: 'settings' },
   },
   {
     id: 'restore-failure',
     title: 'A restore that fails',
     summary:
-      'The same recovery dialog after a restore is refused: the message names which backup could not be read.',
+      'The same recovery dialog after a restore is refused: the message names which backup could not be read. The restore buttons are in Settings.',
     when: 'A corrupt, truncated or unreadable backup.',
-    door: { kind: 'demo', demo: 'restore-failure' },
+    door: { kind: 'route', route: 'settings' },
   },
   {
     id: 'import-refusals',
@@ -129,7 +129,7 @@ export const LOST_AND_FOUND_ITEMS: readonly LostAndFoundItem[] = Object.freeze([
     summary:
       'The warnings the real importers write for an empty file, a chart dropped on the wrong importer, and a file they do not read.',
     when: 'A wrong file dropped on the Files hub.',
-    door: { kind: 'demo', demo: 'import-refusals' },
+    door: { kind: 'route', route: 'importExport' },
   },
   {
     id: 'offline',

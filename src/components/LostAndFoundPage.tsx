@@ -51,13 +51,6 @@ import {
 } from '../domain/lostAndFound';
 import type { WorkspaceSnapshot } from './routes/types';
 import type { WipedStorageRecoveryContext } from '../app/ports/opfsStorage';
-import { EvansPedigreeImporter } from '../domain/importers/evansPedigreeImporter';
-import { UniversalPedigreeImporter } from '../domain/importers/csvPedigreeImporter';
-import { CrashErrorBoundary } from './CrashErrorBoundary';
-import { DevelopmentErrorBoundary } from './DevelopmentErrorBoundary';
-import { GettingStartedScreen } from './GettingStartedScreen';
-import { SampleDataNotice } from './SampleDataNotice';
-import { WipedStorageRecoveryModal } from './WipedStorageRecoveryModal';
 
 interface LostAndFoundPageProps {
   onBackToAdmin: () => void;
@@ -133,24 +126,6 @@ function DemoFrame({
   );
 }
 
-/** Throws a real render error, on request, so the real recovery boundary catches it. */
-function FaultOnDemand({ message }: { message: string }) {
-  const [armed, setArmed] = useState(false);
-  if (armed) throw new Error(message);
-  return (
-    <div className="space-y-2 p-4">
-      <p className="text-xs text-[var(--workspace-muted)]">
-        Nothing on the screen yet. Press the button to throw a real fault and watch the boundary
-        answer it.
-      </p>
-      <button type="button" className={BUTTON_CLASS} onClick={() => setArmed(true)}>
-        <Play className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>Throw the fault</span>
-      </button>
-    </div>
-  );
-}
-
 /** The structured-data row: the JSON-LD blocks the served page really carries. */
 function StructuredDataDemo() {
   const [state, setState] = useState<
@@ -205,6 +180,8 @@ function StructuredDataDemo() {
       {state.blocks.map((block, index) => (
         <pre
           key={index}
+          tabIndex={0}
+          aria-label={`Structured data block ${index + 1}`}
           className="max-h-40 overflow-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2 text-[10px] leading-relaxed text-[var(--workspace-ink)]"
         >
           {prettyJson(block)}
@@ -221,69 +198,6 @@ function prettyJson(text: string): string {
     // Not JSON after all: the raw block is the honest thing to show.
     return text;
   }
-}
-
-/** The two importers' real refusals, produced by running the real readers on bad input. */
-function ImportRefusalsDemo({ snapshot }: { snapshot: WorkspaceSnapshot }) {
-  const probes = useMemo(() => {
-    const encoder = new TextEncoder();
-      const evansChart = [
-        '<!DOCTYPE html><html><head><title>Evans Software Pedigree</title></head><body>',
-        '<table><tr><td>Name: Copper</td></tr></table></body></html>',
-      ].join('');
-      const options = { fallbackSpeciesName: 'Rabbit' };
-      const spreadsheet = UniversalPedigreeImporter.parse(
-        [
-          { fileName: 'notes.csv', bytes: encoder.encode('   \n  ') },
-          { fileName: 'copper-pedigree.htm', bytes: encoder.encode(evansChart) },
-        ],
-        snapshot,
-        options
-      );
-      const evans = EvansPedigreeImporter.parse(
-        [{ fileName: 'herd-export.csv', bytes: encoder.encode('Ear Tag,Name\nCP-1,Copper') }],
-        snapshot,
-        options
-      );
-      return [
-        {
-          label: 'Empty file, then an Evans chart dropped on the spreadsheet importer',
-          importer: 'Universal pedigree importer (CSV / JSON)',
-          warnings: spreadsheet.warnings,
-        },
-        {
-          label: 'A spreadsheet dropped on the Evans chart importer',
-          importer: 'Evans Software pedigree importer',
-          warnings: evans.warnings,
-        },
-      ];
-  }, [snapshot]);
-
-  return (
-    <div className="space-y-3 p-4">
-      {probes.map((probe) => (
-        <div key={probe.label} className="space-y-1.5">
-          <p className="text-[11px] font-semibold text-[var(--workspace-ink)]">{probe.importer}</p>
-          <p className="text-[11px] text-[var(--workspace-muted)]">{probe.label}</p>
-          {probe.warnings.length === 0 ? (
-            <p className="text-[11px] text-[var(--workspace-muted)]">No refusal: the reader accepted the file.</p>
-          ) : (
-            <ul className="space-y-1">
-              {probe.warnings.map((warning) => (
-                <li
-                  key={warning}
-                  role="note"
-                  className="rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2 py-1.5 text-[11px] text-[var(--workspace-ink)]"
-                >
-                  {warning}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      ))}
-    </div>
-  );
 }
 
 /** The offline row: the reader's real network state, and what the cached copy does with it. */
@@ -335,117 +249,23 @@ function demoWipedContext(): WipedStorageRecoveryContext {
 const noopAsync = async () => {};
 
 /** Every demo the page can draw. The union in the domain file is the compile-time half of this. */
-function DemoView({
-  demo,
-  snapshot,
-}: {
-  demo: LostAndFoundDemo;
-  snapshot: WorkspaceSnapshot;
-}) {
-  switch (demo) {
-    case 'structured-data':
-      return (
-        <DemoFrame label="The JSON-LD blocks served by this page">
-          <StructuredDataDemo />
-        </DemoFrame>
-      );
-    case 'first-run':
-      return (
-        <DemoFrame label="First-run setup, drawn with this workspace" heightClass="h-[30rem]">
-          <GettingStartedScreen
-            snapshot={snapshot}
-            onComplete={noopAsync}
-            onOpenImport={() => {}}
-          />
-        </DemoFrame>
-      );
-    case 'sample-strip':
-      return (
-        <DemoFrame label="Sample data strip, drawn with this workspace" heightClass="h-[16rem]">
-          <div className="p-4">
-            <SampleDataNotice
-              snapshot={snapshot}
-              onRemoveAllSampleData={noopAsync}
-              onRemoveSpeciesSampleData={noopAsync}
-              onLoadSampleData={noopAsync}
-            />
-          </div>
-        </DemoFrame>
-      );
-    case 'crash-app':
-      return (
-        <DemoFrame label="The app-wide crash screen" heightClass="h-[30rem]">
-          <CrashErrorBoundary>
-            <FaultOnDemand message="Lost & Found demo: a render crash, thrown on purpose." />
-          </CrashErrorBoundary>
-        </DemoFrame>
-      );
-    case 'crash-route':
-      return (
-        <DemoFrame label="The one-screen fault screen" heightClass="h-[30rem]">
-          <DevelopmentErrorBoundary onExitToSettings={() => {}} onExitToHome={() => {}}>
-            <FaultOnDemand message="Lost & Found demo: a screen fault, thrown on purpose." />
-          </DevelopmentErrorBoundary>
-        </DemoFrame>
-      );
-    case 'wiped-storage':
-      return (
-        <DemoFrame label="The recovery dialog on a wiped browser" heightClass="h-[30rem]">
-          <WipedStorageRecoveryModal
-            context={demoWipedContext()}
-            archivedHerdBundles={[]}
-            rollingBackups={[]}
-            onRestoreLatestOpfs={noopAsync}
-            onImportJsonReplace={noopAsync}
-            onImportArchiveReplace={noopAsync}
-            onImportSqlite={noopAsync}
-            onReloadSampleData={noopAsync}
-            onStartOverEmpty={noopAsync}
-          />
-        </DemoFrame>
-      );
-    case 'restore-failure':
-      return (
-        <DemoFrame
-          label="The same dialog after a restore is refused — press a Restore button"
-          heightClass="h-[30rem]"
-        >
-          <WipedStorageRecoveryModal
-            context={demoWipedContext()}
-            archivedHerdBundles={[]}
-            rollingBackups={[]}
-            onRestoreLatestOpfs={async () => {
-              throw new Error('The backup file is unreadable (demo).');
-            }}
-            onImportJsonReplace={async () => {
-              throw new Error('The chosen file is not a workspace backup (demo).');
-            }}
-            onImportArchiveReplace={async () => {
-              throw new Error('The archive could not be opened (demo).');
-            }}
-            onImportSqlite={async () => {
-              throw new Error('The database file could not be read (demo).');
-            }}
-            onReloadSampleData={noopAsync}
-            onStartOverEmpty={noopAsync}
-          />
-        </DemoFrame>
-      );
-    case 'import-refusals':
-      return (
-        <DemoFrame label="Refusals from the real importers, run on bad input" heightClass="h-[22rem]">
-          <ImportRefusalsDemo snapshot={snapshot} />
-        </DemoFrame>
-      );
-    case 'offline':
-      return (
-        <DemoFrame label="This browser's own network state" heightClass="h-[12rem]">
-          <OfflineDemo />
-        </DemoFrame>
-      );
-    default:
-      return null;
+/** The two panels this page draws for real without loading another screen's chunk. */
+function DemoView({ demo }: { demo: LostAndFoundDemo }) {
+  if (demo === 'structured-data') {
+    return (
+      <DemoFrame label="The JSON-LD blocks served by this page">
+        <StructuredDataDemo />
+      </DemoFrame>
+    );
   }
+  if (demo === 'offline') {
+    return (
+      <DemoFrame label="This browser's own network state" heightClass="h-[12rem]">
+        <OfflineDemo />
+      </DemoFrame>
+    );
+  }
+  return null;
 }
 
 /** One row: what it is, when it bites, its door, and its seen line. */
@@ -453,7 +273,6 @@ function ItemRow({
   item,
   entry,
   localEntry,
-  snapshot,
   demoOpen,
   onMarkSeen,
   onOpenRoute,
@@ -462,7 +281,6 @@ function ItemRow({
   item: LostAndFoundItem;
   entry: LostAndFoundSeenEntry | undefined;
   localEntry: LostAndFoundSeenEntry | undefined;
-  snapshot: WorkspaceSnapshot;
   demoOpen: boolean;
   onMarkSeen: (id: string) => void;
   onOpenRoute: (route: string) => void;
@@ -528,7 +346,7 @@ function ItemRow({
       </p>
       {demoOpen && door.kind === 'demo' ? (
         <div className="pt-1">
-          <DemoView demo={door.demo} snapshot={snapshot} />
+          <DemoView demo={door.demo} />
         </div>
       ) : null}
     </li>
@@ -656,7 +474,6 @@ export function LostAndFoundPage({ onBackToAdmin, snapshot, onOpenRoute }: LostA
               item={item}
               entry={byId.get(item.id)}
               localEntry={localById.get(item.id)}
-              snapshot={snapshot}
               demoOpen={openDemoId === item.id}
               onMarkSeen={markSeen}
               onOpenRoute={onOpenRoute}
