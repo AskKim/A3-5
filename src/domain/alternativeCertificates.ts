@@ -59,6 +59,18 @@ export function resolveCertificateWorkspaceName(
   );
 }
 
+/**
+ * The record's own id for a certificate. A built-in sample row carries an internal `seed-…` key, and
+ * printing that key tells the reader nothing, so the sample case says what it is in words.
+ */
+export function formatCertificateRecordId(rawId?: string | null): string {
+  const id = (rawId ?? '').trim();
+  if (!id) return 'Unknown';
+  // The sample herd's own rows; keeping the test local keeps this pure document module free of
+  // the model graph, which is what the print chunk's size depends on.
+  return id.startsWith('seed-') ? 'Sample record' : id;
+}
+
 export type CertificateNumberKind = 'registration' | 'grandChampion';
 
 /**
@@ -371,7 +383,7 @@ export function generateBreedingCertificateHtml(
           <div class="subtitle">${escapeSafeHtml(workspaceDisplayName)} &middot; ${escapeSafeHtml(speciesProfile.name)} Service Record</div>
         </div>
       </div>
-      <div class="subtitle cert-record-id">Record ID: ${escapeSafeHtml((breeding.id ?? '').trim() || 'Unknown')}</div>
+      <div class="subtitle cert-record-id">Record ID: ${escapeSafeHtml(formatCertificateRecordId(breeding.id))}</div>
     </div>
 
     <div class="animals-grid">

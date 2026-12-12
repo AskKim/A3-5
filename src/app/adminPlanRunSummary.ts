@@ -109,6 +109,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     claimState: "claimed",
   },
   {
+    name: "workorder-prompt11-part-a",
+    title: "Keep an edited sample animal when sample data is removed and say how many are kept, remember the chosen weight unit per species, and fix the front-…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 3,
+    claimedBy: "c80cd5d",
+    claimState: "claimed",
+  },
+  {
     name: "workorder-prompt11-part-b",
     title: ">-",
     targetRelease: "v0.1.0-alpha.3",

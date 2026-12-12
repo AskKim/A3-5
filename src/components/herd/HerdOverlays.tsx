@@ -283,6 +283,13 @@ export function HerdOverlays({
           : undefined
       }
       onDelete={onDeleteAnimal}
+      onRememberWeightUnit={
+        store.saveSpeciesProfile
+          ? async (unit) => {
+              await store.saveSpeciesProfile!({ ...speciesProfile, preferredUnit: unit });
+            }
+          : undefined
+      }
       onOpenSpeciesSettings={() => {
         setShowAnimalModal(false);
         setShowSpeciesSettings(true);

@@ -1001,6 +1001,19 @@ export function isSampleRecordAnimal(animal: {
 }
 
 /**
+ * How many sample animals of `speciesName` the keeper has saved, so a removal prompt can say how
+ * many it keeps. Same rule as the Sample chip and the purge: `createdAt` no longer equals `updatedAt`.
+ */
+export function countEditedSampleAnimals(
+  snapshot: WorkspaceSnapshot,
+  speciesName: string
+): number {
+  return snapshot.animals.filter(
+    (a) => isSameSpecies(a.species, speciesName) && isSampleTestingId(a.id) && !isSampleRecordAnimal(a)
+  ).length;
+}
+
+/**
  * Counts how many seeded sample/testing records currently exist for `speciesName`
  * (including any photos, care logs, or chores attached to seeded animals/breedings).
  */
@@ -1008,9 +1021,11 @@ export function countSpeciesTestingRecords(
   snapshot: WorkspaceSnapshot,
   speciesName: string
 ): number {
+  // Only the sample animals the purge will actually remove: an animal the keeper has saved is
+  // theirs, so it is not counted here and the "Remove N sample records" number stays true.
   const seedAnimalIds = new Set(
     snapshot.animals
-      .filter((a) => isSameSpecies(a.species, speciesName) && isSampleTestingId(a.id))
+      .filter((a) => isSameSpecies(a.species, speciesName) && isSampleRecordAnimal(a))
       .map((a) => a.id)
   );
   const seedBreedingIds = new Set(
