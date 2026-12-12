@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 646
-- **Reusable Framework (non-content-specific):** 74 (11.5%)
+- **Total Non-Test Source Modules:** 647
+- **Reusable Framework (non-content-specific):** 74 (11.4%)
   - Engine Foundation (`src/engine/`): 40
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 572 (88.5%)
-  - Domain Engines (`src/domain/`): 141
+- **Content-Specific Modules:** 573 (88.6%)
+  - Domain Engines (`src/domain/`): 142
   - App Composition & Configs (`src/app/`): 45
   - Storage Adapters & Workers (`src/storage/`): 41
   - Native Bridge (`src/native/`): 1
@@ -125,9 +125,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (572)
+## 2. Content-Specific Modules (573)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (141)
+### Domain Engines & Compatibility Facades (`src/domain/`) (142)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -214,6 +214,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/namingPolicy.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/onboarding.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/p2pSyncProtocol.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/pairingLabel.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pairingMatrix.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pdf/pdfDocument.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pdf/pdfPrimitives.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

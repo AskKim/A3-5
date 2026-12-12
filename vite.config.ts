@@ -895,6 +895,18 @@ export default defineConfig(() => {
                 priority: 12,
               },
               {
+                // The sample herd, its purge tool and the database health analyzer: lazy-only code.
+                // Every door to them is an `await import()` (Getting Started, Reload Sample Data,
+                // Diagnostics, the pre-restore inspector), so this chunk loads only when a keeper
+                // opens one of those screens. Before this split the three modules rode in the booted
+                // `domain-foundations` chunk, which left the boot ceiling with no room for new sample
+                // content; after it boot pays nothing for them.
+                name: 'sample-tools',
+                test: /[\\/]src[\\/]domain[\\/](sampleData|sampleDataPurge|dataHealthCheck)\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 12,
+              },
+              {
                 // `engine/render/htmlDocument` is the shared page shell for the 21 export builders.
                 // It is grouped here on purpose: two boot-resident exporters import it, so a
                 // standalone shared module would become a 32nd boot chunk (+1 KiB) for ~700 bytes
@@ -907,6 +919,13 @@ export default defineConfig(() => {
                 // and count it as a 32nd boot chunk for bytes boot already loads. Grouping puts the
                 // registry in a chunk boot pays for anyway; hiding a module still costs nothing.
                 name: 'domain-foundations',
+                //
+                // `sampleData`, `sampleDataPurge` and `dataHealthCheck` are deliberately NOT here.
+                // They are the sample herd, the purge tool and the health analyzer: none of them is
+                // needed to open the app, and every one of them is reached through an
+                // `await import()` already. Grouping them into this boot chunk made a keeper who
+                // never opens sample data or Developer pay for them, and the boot ceiling has no
+                // room for new sample content. They build as their own `sample-tools` chunk below.
                 //
                 // `domain/animalConflicts` is here too (IMP-307): `dataHealthCheck` (in this group)
                 // imports it and it imports `domain/models`, so leaving its placement to the
@@ -935,7 +954,7 @@ export default defineConfig(() => {
                 // `domain/cloudAppFolderSync` is the pure half of the cloud-sync transport. It is a
                 // domain module, so it belongs here rather than being moved up into `app/`; grouping
                 // it stops `storage/cloudAppFolderSync` (storage-sync) reaching into the entry chunk.
-                test: /(?:^|[\\/])src[\\/]domain[\\/](models|sampleData|sampleDataPurge|geneticsEngine|pedigreeCalculator|dataHealthCheck|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|cloudAppFolderSync)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|appConfig\.interface)\.ts$/,
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|geneticsEngine|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|cloudAppFolderSync)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|appConfig\.interface)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
               },

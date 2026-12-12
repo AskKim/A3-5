@@ -437,7 +437,7 @@ function renderPanel(
   const utils = render(
     <DiagnosticsAndSupportPanel
       snapshot={snapshot}
-      onScanDatabaseHealth={() => healthyReport}
+      onScanDatabaseHealth={async () => healthyReport}
       onRepairDatabaseHealth={vi.fn(async () => null)}
       onResetDatabaseConnection={vi.fn(async () => undefined)}
       onPurgeCorruptedCaches={vi.fn(async () => ({
@@ -849,7 +849,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     }));
     const onLocateConflicts = vi.fn();
     renderPanel({
-      onScanDatabaseHealth: () => unhealthyReport,
+      onScanDatabaseHealth: async () => unhealthyReport,
       onRepairDatabaseHealth,
       onLocateConflicts,
     });
@@ -960,7 +960,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     rerender(
       <DiagnosticsAndSupportPanel
         snapshot={snapshotWith()}
-        onScanDatabaseHealth={() => healthyReport}
+        onScanDatabaseHealth={async () => healthyReport}
         onRepairDatabaseHealth={vi.fn(async () => null)}
         onResetDatabaseConnection={vi.fn(async () => undefined)}
         onPurgeCorruptedCaches={vi.fn(async () => ({

@@ -28,14 +28,10 @@ import {
 import type { AppDeepLinkTarget } from '../../domain/qrCode';
 import { parseAppDeepLinkParams } from '../../domain/qrCode';
 import { resolveDeepLinkableRouteName } from '../../domain/deepLinkRoutes';
-import { explainUnavailableRouteHint } from './deepLinkRouteNotice';
+import { explainUnavailableRouteHint, routeHintFromPathname } from './deepLinkRouteNotice';
 import { routeHrefFor, routeNameFromPathname } from '../../domain/routePaths';
 import { readRememberedRoute, shouldRestoreRememberedRoute } from '../useLastRouteMemory';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
-import {
-  analyzeWorkspaceDataHealth,
-  repairWorkspaceDataHealth,
-} from '../../domain/dataHealthCheck';
 import { planSyncConflictRetention } from '../../domain/syncConflictExpiry';
 import type { SyncConflictEntry } from '../../domain/syncOutbox';
 import { isMemoryLikeError, logDiagnosticEvent } from '../../storage/crashLogger';
@@ -344,16 +340,22 @@ async function runDeferredStartupProbes(
 
   void deps.ensureMaxRevIndexInitialized();
 
-  // Non-destructive deferred startup health check & auto-repair serialized through write queue
-  try {
-    const healthCandidate = deps.snapshotRef.current;
-    if (!healthCandidate) return;
-    const healthReport = analyzeWorkspaceDataHealth(healthCandidate);
-    if (healthReport.autoRepairableCount === 0) return;
-    void deps.enqueueStoreMutation(async () => {
-      const latestSnap = deps.snapshotRef.current;
-      if (!isMounted() || !latestSnap) return;
-      const repaired = repairWorkspaceDataHealth(latestSnap);
+  // Non-destructive deferred startup health check & auto-repair serialized through write queue.
+  // The analyzer is a large pure module and the scan is already deferred, so it loads on demand:
+  // that keeps it out of the boot chunk without changing when the scan runs.
+  void (async () => {
+    try {
+      const healthCandidate = deps.snapshotRef.current;
+      if (!healthCandidate) return;
+      const { analyzeWorkspaceDataHealth, repairWorkspaceDataHealth } = await import(
+        '../../domain/dataHealthCheck'
+      );
+      const healthReport = analyzeWorkspaceDataHealth(healthCandidate);
+      if (healthReport.autoRepairableCount === 0) return;
+      void deps.enqueueStoreMutation(async () => {
+        const latestSnap = deps.snapshotRef.current;
+        if (!isMounted() || !latestSnap) return;
+        const repaired = repairWorkspaceDataHealth(latestSnap);
       if (repaired.repairsApplied.length === 0) return;
       try {
         await adapter.replaceSnapshot(repaired.nextSnapshot);
@@ -366,26 +368,27 @@ async function runDeferredStartupProbes(
           details: repaired.repairsApplied,
         });
       }
-      if (isMounted()) {
-        deps.snapshotRef.current = repaired.nextSnapshot;
-        deps.setSnapshot(repaired.nextSnapshot);
-      }
+        if (isMounted()) {
+          deps.snapshotRef.current = repaired.nextSnapshot;
+          deps.setSnapshot(repaired.nextSnapshot);
+        }
+        logDiagnosticEvent({
+          level: 'warn',
+          category: 'storage',
+          message: `Corrective action: Startup health auto-repair fixed ${repaired.repairsApplied.length} database issue(s): ${repaired.repairsApplied.join(' | ')}`,
+          details: repaired.repairsApplied,
+        });
+      });
+    } catch (healthErr) {
       logDiagnosticEvent({
         level: 'warn',
         category: 'storage',
-        message: `Corrective action: Startup health auto-repair fixed ${repaired.repairsApplied.length} database issue(s): ${repaired.repairsApplied.join(' | ')}`,
-        details: repaired.repairsApplied,
+        message:
+          'Corrective action: Startup health scan skipped due to unexpected error — kept loaded snapshot intact',
+        error: healthErr,
       });
-    });
-  } catch (healthErr) {
-    logDiagnosticEvent({
-      level: 'warn',
-      category: 'storage',
-      message:
-        'Corrective action: Startup health scan skipped due to unexpected error — kept loaded snapshot intact',
-      error: healthErr,
-    });
-  }
+    }
+  })();
 }
 
 export function useStartupHydration(deps: StartupHydrationDeps): void {
@@ -463,10 +466,20 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
           ? routeNameFromPathname(window.location.pathname, import.meta.env.BASE_URL)
           : null;
       const aliasRouteName = resolveDeepLinkableRouteName(deepTarget.route, isAppRouteEnabled);
-      // A refused `?route=` hint used to open the first screen silently, which reads as a broken
-      // link. Name the screen the link asked for when the vocabulary knows it and this build will
-      // not open it; an unknown or foreign parameter stays quiet.
-      const unavailableRouteNotice = explainUnavailableRouteHint(deepTarget.route);
+      // A notice explains a link that opened nothing, so only a refused request earns one. Computing
+      // it on every boot is what told a keeper that `?route=herd` "cannot be opened" while Herd was
+      // already on screen: an accepted address has answered the question.
+      const refusedPathName =
+        pathRouteName === null && typeof window !== 'undefined'
+          ? routeHintFromPathname(window.location.pathname, import.meta.env.BASE_URL)
+          : null;
+      // The path is the canonical address, so it explains itself before the `?route=` alias does. A
+      // foreign path segment leaves the alias to answer, and an unknown alias stays quiet.
+      const refusedRouteName =
+        pathRouteName === null && aliasRouteName === null
+          ? (refusedPathName ?? deepTarget.route?.trim() ?? null)
+          : null;
+      const unavailableRouteNotice = explainUnavailableRouteHint(refusedRouteName);
       const requestedRoute: WorkspaceRoute | null =
         pathRouteName ??
         aliasRouteName ??
@@ -488,7 +501,9 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       setRoute(landing.route);
       if (landing.statusMessage) {
         setStatusMessage(landing.statusMessage);
-      } else if (unavailableRouteNotice) {
+      } else if (unavailableRouteNotice && landing.route !== refusedRouteName) {
+        // Never contradict the screen on display: `?route=home` and `/home/` both name the landing
+        // screen that opens anyway, so the sentence would be about a refusal that did not happen.
         setStatusMessage(unavailableRouteNotice);
       }
 

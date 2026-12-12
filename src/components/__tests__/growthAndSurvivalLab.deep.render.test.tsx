@@ -360,6 +360,46 @@ describe('GrowthAndSurvivalLab growth tab', () => {
     ).toBe(false);
   });
 
+  it('does not pad the opening pick with an old once-weighed animal', () => {
+    // The sample herd's shape: a junior carrying only the weight on its card, a junior with one
+    // weigh-in, and a much older doe with a single weigh-in. The old doe must not take the fourth
+    // slot, because her age alone would end the X axis at 416 days.
+    const today = todayDateIso();
+    const weightOnlyJunior = makeAnimal('weight-only-junior', {
+      name: 'Weight Only Kit',
+      birthDateIso: addDaysIso(today, -80),
+      weightGrams: 1800,
+    });
+    const loggedJunior = makeAnimal('logged-junior', {
+      name: 'Logged Kit',
+      birthDateIso: addDaysIso(today, -70),
+      weightGrams: 0,
+    });
+    const oldDoe = makeAnimal('old-doe', {
+      name: 'Old Doe',
+      birthDateIso: addDaysIso(today, -416),
+      weightGrams: 0,
+    });
+
+    renderLab({
+      activeData: makeActiveData({
+        animals: [weightOnlyJunior, loggedJunior, oldDoe],
+        careLogs: [
+          makeCareLog('logged-junior-log', loggedJunior.id, addDaysIso(today, -12), 1400),
+          makeCareLog('old-doe-log', oldDoe.id, addDaysIso(today, -300), 4400),
+        ],
+      }),
+    });
+
+    expect(screen.getByText('Select Rabbits to Compare (2/8)')).toBeTruthy();
+    expect(
+      (screen.getByRole('checkbox', { name: /Weight Only Kit/ }) as HTMLInputElement).checked
+    ).toBe(true);
+    expect((screen.getByRole('checkbox', { name: /Old Doe/ }) as HTMLInputElement).checked).toBe(
+      false
+    );
+  });
+
   it('starts with an empty goal curve and an empty cohort unchecked', () => {
     renderLab({
       activeData: makeActiveData({

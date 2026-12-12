@@ -36,20 +36,20 @@ table is generated too, so its byte figures cannot drift.
 <!-- BEGIN:AGENT_SIZES -->
 | File | Read by | Bytes |
 | --- | --- | --- |
-| [`AGENTS.md`](../../AGENTS.md) | Canonical rules; auto-loaded (cap 24,000 B) | 20,620 |
+| [`AGENTS.md`](../../AGENTS.md) | Canonical rules; auto-loaded (cap 24,000 B) | 21,380 |
 | [`prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md) | Binding on every platform | 13,659 |
 | [`GEMINI.md`](../../GEMINI.md) | Generated delta: work-order-protocol pointer and Gemini notes | 3,869 |
-| `FREEBUFF.md` | Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded); generated delta only | 7,347 |
+| `FREEBUFF.md` | Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded); generated delta only | 7,553 |
 | `.cursor/rules/project.mdc` | Cursor; generated delta only | 932 |
-| `CLAUDE.md` | Claude Code; generated digest + delta | 2,996 |
-| `.github/copilot-instructions.md` | GitHub Copilot; generated digest + delta | 3,231 |
-| `.windsurfrules` | Windsurf; generated digest + delta | 2,877 |
-| `.clinerules` | Cline; generated digest + delta | 2,790 |
-| `.roorules` | Roo Code (older releases); generated digest + delta | 2,915 |
-| `.roo/rules/project.md` | Roo Code (current releases; byte-identical twin); generated digest + delta | 2,915 |
-| Aider `read:` list | Both rule files together | 24,489 |
+| `CLAUDE.md` | Claude Code; generated digest + delta | 2,983 |
+| `.github/copilot-instructions.md` | GitHub Copilot; generated digest + delta | 3,218 |
+| `.windsurfrules` | Windsurf; generated digest + delta | 2,864 |
+| `.clinerules` | Cline; generated digest + delta | 2,777 |
+| `.roorules` | Roo Code (older releases); generated digest + delta | 2,902 |
+| `.roo/rules/project.md` | Roo Code (current releases; byte-identical twin); generated digest + delta | 2,902 |
+| Aider `read:` list | Both rule files together | 25,249 |
 
-The per-request cost of the three-file route (`AGENTS.md` + `GEMINI.md` + `prompts/master_system_prompt.md`) is **38,148 B**; `AGENTS.md` alone must stay under 24,000 B.
+The per-request cost of the three-file route (`AGENTS.md` + `GEMINI.md` + `prompts/master_system_prompt.md`) is **38,908 B**; `AGENTS.md` alone must stay under 24,000 B.
 <!-- END:AGENT_SIZES -->
 
 Every copy names `AGENTS.md` as its canonical source. When a copy and `AGENTS.md` disagree,
@@ -62,9 +62,9 @@ than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 109,458 | grep the file path you care about |
-| `MODULES.md` | 75,762 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 140,863 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `EXTRACTION_INVENTORY.md` | 109,982 | grep the file path you care about |
+| `MODULES.md` | 75,871 | `npm run list:modules` |
+| `KNOWLEDGE_BASE.md` | 140,685 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
 `docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the
@@ -82,6 +82,7 @@ bundle.
 | Live branches, Pages plumbing, blocked checks | [`AGENTS.md` §8](../../AGENTS.md#8-turn-end-handoff-line-required), [`LIVE_HOSTING_AND_TOPOLOGY.md` § *Live hosting is off-limits*](./LIVE_HOSTING_AND_TOPOLOGY.md#live-hosting-is-off-limits-unless-the-request-says-otherwise-owner-decision) |
 | Generated files, ids and merges | [`AGENT_RULES_GENERATED_FILES.md`](../AGENT_RULES_GENERATED_FILES.md) |
 | Full-sweep procedure | [`FULL_SWEEP_RUNBOOK.md`](./FULL_SWEEP_RUNBOOK.md), mirror [`FULL_SWEEP_SKILL.md`](../FULL_SWEEP_SKILL.md) |
+| Architecture pass over several rounds | [`ARCHITECTURE_PASS_TEMPLATE.md`](./ARCHITECTURE_PASS_TEMPLATE.md) — layer order, finding bar, record, proof, round close |
 | Receipts report (non-blocking) | [`RECEIPTS_SKILL.md`](../RECEIPTS_SKILL.md) (trigger in `AGENTS.md` "Receipts") |
 | Writing a new module: how its code leaves the build when hidden | `src/app/moduleHiderIds.ts` header (route, payload, stub or `MODULE_SHARED_CODE` — `verify:module-hidability` fails an id with none) |
 | UI work: look at the changed screen before landing | [`AGENTS.md` §5.3](../../AGENTS.md#53-strict-typescript-verification-and-drift-invariants) |

@@ -81,8 +81,9 @@ interface HomeSpeciesScreenProps {
   onApplyLowMemorySettings?: (patch: Partial<WorkspaceSettings>) => void;
   onOpenSettings?: () => void;
   onOpenImportExportHub?: (section?: ImportExportHubSection) => void;
-  onRemoveAllSampleData?: () => void;
-  onRemoveSpeciesSampleData?: (speciesName: string) => void;
+  /** Returned so the sample-data strip can hold its busy state for the whole write. */
+  onRemoveAllSampleData?: () => void | Promise<void>;
+  onRemoveSpeciesSampleData?: (speciesName: string) => void | Promise<void>;
   /** Returned so the sample-data strip can hold its busy state for the whole write. */
   onLoadSampleData?: (speciesNames: string[]) => void | Promise<void>;
 }

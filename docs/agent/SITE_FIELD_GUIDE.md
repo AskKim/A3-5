@@ -94,7 +94,7 @@ stale chunk hash, route-level error boundary) and by a `ModuleBadge` wrapper tha
 | Keyboard shortcuts | `h` home, `d` dashboard, `r` herd, `k` bench, `b` breeding, `p` pedigree, `f` feed, `e` economics, `c` crm, `j` journal, `g` judge, `o` reports, `i` import/export, `s` settings, `?` help | Ignored while typing, in a dialog or when a picker is open. A shortcut for a hidden module does nothing (no toast). |
 | Global banners | Offline mode, PWA update (notify/auto/pinned), install prompt, backup canary, cloud-quota circuit breaker, unbacked-edits reminder, vet-docs reminder | Each has its own dismiss/snooze action. |
 | Back handling | Native bridge `registerBackHandler` priorities 10 (app modals) / 5 (route dialogs); browser history entries are pushed per open modal | — |
-| Admin room | Reached from **Settings → Admin** (a button, not a nav item) | Cards: Prompts directory, Suggestion backlog, Workflows, Human attention, Hide Module Helper, Docs (Pre-release verification, Agent expectations). |
+| Admin room | Reached from **Settings → Admin** (a button, not a nav item) | Cards: Prompts directory, Suggestion backlog, Workflows, Human attention, Hide Module Helper, Run (read-only plan counts, rules and sources), Docs (Pre-release verification, Agent expectations). |
 | Hidden module gate | `isAppRouteEnabled(route)` guards the route render, nav, shortcuts, deep links, hub cards and stub-mounted panels | One switch in `src/app/moduleHiderIds.ts` (`MODULE_STATUS`). |
 
 ---
@@ -345,7 +345,7 @@ Run these from the repo root on Node 22 (`npm ci` first).
 | `npm run verify:fast` | The inner loop: typecheck + changed tests + `verify:gates`. |
 | `npm run verify:gates` | The gate runner (`scripts/gates.json`): naming, layers, engine, extraction, inventory, structure, readmes, modules, module-hidability, decisions, plans, remaining-work, knowledge base, contract, changelog-modules, versions, licence, android, dual-audience, a11y, contrast, reflow, silent catches, memory, facades, human register, merge integrity, sweep parity, agent config, rule duplication, agent doc links, site identity, indexability, pages publication. This is the required check for a docs-only change. |
 | `npm run verify:coverage` | Full suite with coverage floors + `verify-zero-coverage`. CI-owned. |
-| `npm run verify:build` | `build` + `verify:chunks` + `verify:hidden-omission` + `verify:reflow-browser` (the last needs Chromium). |
+| `npm run verify:build` | `build` + `verify:chunks` + `verify:hidden-omission` + `verify:reflow-browser` (the last needs Chromium: run `npx playwright install chromium` first and follow [`BROWSER_GATES_ROOTLESS.md`](./BROWSER_GATES_ROOTLESS.md); a `BLOCKED` line is not a pass). |
 | `npm run verify:chunks` / `verify:bundle-budget` | Boot chunk count, largest chunk, precache size, data-chunk ceilings, no duplicate precache URL, no new chunk cycle (`scripts/chunk-budget.json`). |
 | `npm run verify:hidden-omission` / `verify:hidden-builds` | A hidden module's screen chunk and payload really left `dist/`. |
 | `npm run verify:layers` / `verify:engine` / `verify:extraction` | Import direction and layer purity; `src/engine`+`features`+`utils` compile with the app layers absent. |
@@ -393,8 +393,8 @@ panel is still mounted in the animal page). That is the switch working, not a bu
 
 | # | What happened | Status |
 | --- | --- | --- |
-| 1 | Every `?route=<name>` load shows a banner: "A link asked for **Herd**, which cannot be opened from a link alone, so the app opened its usual first screen." — while the Herd screen is what actually rendered. The same banner appears on Dashboard, Bench, Breeding, Growth, Pedigree, Memo, Import/Export and Settings. | **seen** (all 9 screens). Cause is in code: `useStartupHydration` calls `explainUnavailableRouteHint()` unconditionally and stores its answer as a notice, so a route that *was* accepted still gets the "cannot be opened" sentence. A link to a hidden module (`?route=economics`) correctly says "switched off on this device". **Owner answer 2026-12-12: not on the team board.** The likely first sighting is a teammate's report that "one of the links seemed to have no path" — the same defect seen from the link's side, so treat it as one item. Queued as `docs/plans/workorder-route-notice-and-address-bar.yaml`. |
-| 2 | The shell rewrites the address bar to `/<route>/` for **every** route, but only 12 ids are deep-linkable. Opening `/admin/` directly lands on Home with no message at all (not even the banner). Same exposure for `/tasks/`, `/shows/`, `/e-legs/`, `/development/`, `/prompts/`, `/workflows/`. | **seen** for `/admin/`; **guessed** for the rest (same `routeNameFromPathname` path). A reload of a working screen can therefore lose it. |
+| 1 | Every `?route=<name>` load shows a banner: "A link asked for **Herd**, which cannot be opened from a link alone, so the app opened its usual first screen." — while the Herd screen is what actually rendered. The same banner appears on Dashboard, Bench, Breeding, Growth, Pedigree, Memo, Import/Export and Settings. | **fixed at `b05342aa`** (2026-12-12); was **seen** on all 9 screens. Cause was in code: `useStartupHydration` ran `explainUnavailableRouteHint()` on every boot and stored its answer as a notice, so a route that *was* accepted still got the "cannot be opened" sentence. It is now computed only when nothing resolved, and a link to a hidden module still says "switched off on this device". Seen after the fix, at 1440 px and 390 px with the console open: `?route=herd` renders Herd with no banner; `?route=crm` still says "A link asked for Client CRM, which is switched off on this device, so the app opened its usual first screen." |
+| 2 | The shell rewrites the address bar to `/<route>/` for **every** route, but only 12 ids are deep-linkable. Opening `/admin/` directly lands on Home with no message at all (not even the banner). Same exposure for `/tasks/`, `/shows/`, `/e-legs/`, `/development/`, `/prompts/`, `/workflows/`. | **fixed at `b05342aa`** for the address bar; was **seen** for `/admin/`, **guessed** for the rest. The history rewrite no longer writes `/tasks/`, `/admin/`, `/shows/`, `/e-legs/`, `/development/`, `/prompts/`, `/suggestions/`, `/workflows/`, `/hider-helper/`, `/genetics/` or `/calendar/`; a screen with no published page keeps the address already in the bar, so a reload returns to that page. Seen: Dashboard → Open Chores shows Tasks with `/dashboard/` in the bar, and a reload returns to the Dashboard; `/admin/` reloaded says "A link asked for Admin, which cannot be opened from a link alone, so the app opened its usual first screen." Every route still does not get its own page (owner answer 2). |
 | 3 | Installing on a phone: several screens a breeder might expect — Feed, Money, CRM, Reports, Journal, Judge, Genetics, Calendar — are absent from the build by default. A `?route=reports` link says "switched off on this device". | **seen** (nav, shortcuts, notices); matches `MODULE_STATUS`. |
 | 4 | The Rabbit animal page carries a "Wool / Fiber Harvests & IAGARB Scoring" panel, and the pedigree print styles include "IAGARB German Angora". | **seen. Settled 2026-12-12: wool stays on every breed for now.** Checked: no wool module exists today — no id in `FRAMEWORK_MODULE_IDS` / `CONTENT_MODULE_IDS` / `MODULE_STATUS` (`src/app/moduleHiderIds.ts:52`, `:77`, `:122`), zero `wool` matches anywhere in `src/app/`, `MODULES.md` lists only `src/domain/woolFiber.ts` (line 272) and `src/components/WoolHarvestPanel.tsx` (line 723) as files, and the panel is mounted unconditionally in `src/components/herd/AnimalProfileView.tsx:1249-1257`. The comment in `WoolHarvestPanel.tsx:10-11` naming `isWoolModuleEnabledForSpecies` is stale: no such function exists in the repo. Gating by species or breed is a later cleanup once wool has its own module id; the decision is `2026-12-12-wool-panel-stays-global-until-its-own-module` in `docs/decisions/decisions.json`. |
 | 5 | The Import/Export hub warns "Downloads can fail inside the dev preview frame." In this sandbox the browser runs in a managed frame, so a download test there proves nothing. | **seen** in copy; **guessed** as the reason no download was attempted. |
@@ -433,11 +433,11 @@ panel is still mounted in the animal page). That is the switch working, not a bu
 ## 12. Owner answers and open questions
 
 1. Oddity #1, the wrong "cannot be opened from a link alone" banner — **answered 2026-12-12: not on the
-team board.** It is a real bug and goes in the queue. A teammate's report from the day before, that
-"one of the links seemed to have no path", is taken as the likely first sighting of the same defect (the
-notice describes a link the app just refused, which reads as a link with no destination). Work order:
-`docs/plans/workorder-route-notice-and-address-bar.yaml`, which also carries oddity #2 where the same
-two files are to blame.
+team board.** It was a real bug and is now fixed at `b05342aa` (see oddity #1). A teammate's report from
+the day before, that "one of the links seemed to have no path", is taken as the likely first sighting of
+the same defect (the notice describes a link the app just refused, which reads as a link with no
+destination). The work order `workorder-route-notice-and-address-bar` carried both this and the
+address-bar half of oddity #2, and was deleted when it landed.
 2. Oddity #2, the address bar keeping routes no reload can restore — **answered 2026-12-12: no, not every
 route gets its own URL.** Only the routes in `DEEP_LINKABLE_ROUTE_NAMES` get an address and a prerendered
 page; the rest stay in-app only. It is the current soft choice, not a permanent one, and the reason is
@@ -448,8 +448,7 @@ one list plus its compile-checked rows, not a rewrite — add the route name to
 gains one `<url>`, and `verify:reflow`'s `SWEPT_ROUTES` pin fails until the new screen is measured. No
 bundle, memory or precache budget moves either way, because the prerendered pages are kept out of the
 precache. Recorded as `2026-12-12-only-deep-linkable-routes-get-a-page` in `docs/decisions/decisions.json`.
-The address-bar half of oddity #2 is separate and still queued in
-`docs/plans/workorder-route-notice-and-address-bar.yaml` (row R3).
+The address-bar half of oddity #2 is separate and fixed at `b05342aa` (row R3 of the same order).
 3. Oddity #4, the wool/IAGARB panel on a rabbit page — **answered 2026-12-12: leave it across all breeds
 for now, clean it up later.** The owner asked for the wool-module claim to be checked, not assumed, so it
 was checked: **no wool module exists today.** Evidence: no `wool` id in `FRAMEWORK_MODULE_IDS`,

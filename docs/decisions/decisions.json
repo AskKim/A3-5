@@ -1168,6 +1168,51 @@
       "level": "rule",
       "status": "active",
       "where": "src/app/adminDocs/SOURCES_AND_TRAPS.md"
+    },
+    {
+      "id": "2026-12-12-sample-breed-names-extend-the-presets",
+      "decidedOn": "2026-12-12",
+      "decision": "Keep the sample herd's `Standard Chinchilla` and `Domestic Ferret` breed names as they are and add those names to the species breed presets, instead of renaming the sample animals to match today's shorter preset lists.",
+      "why": "The owner's deputy chose this on 2026-12-12 with the owner away, so it is a guess she can flip in one edit: either rename the two seeded animals or delete the two preset entries. The reasoning is that both names are real and used by keepers and breed standards, and the sample herd should teach correct names rather than inherit a short preset list — the presets exist to help a novice, so widening them is the honest direction. The herd row shows `breed` then `variety`, so the old pair also read as \"Standard Chinchilla Standard Gray\" and \"Domestic Ferret Sable\".",
+      "level": "soft",
+      "status": "active",
+      "where": "src/domain/models/speciesPresets.ts"
+    },
+    {
+      "id": "2026-12-11-a-plan-closes-on-its-goal-in-the-app",
+      "decidedOn": "2026-12-11",
+      "decision": "A work order or plan closes only after its goal is checked in the running app, never because its rows are ticked. When the rows are done and the goal still does not hold, the order is not done: reopen it and fix it, or say in the report exactly what is left, and the closing report names what was seen that proves the goal holds.",
+      "why": "On 2026-12-11 a growth lab order was ticked, its file deleted and its rows called done while the screen it named still opened on a 416-day doe and squeezed the real curves into the left fifth of the plot. Nobody noticed for a day, until an unrelated pass opened the page and saw it. The rows were true and the goal was not, so a row-by-row check passes exactly the case that shipped broken.",
+      "level": "rule",
+      "status": "active",
+      "where": "AGENTS.md"
+    },
+    {
+      "id": "2026-12-11-architecture-passes-run-from-one-template",
+      "decidedOn": "2026-12-11",
+      "decision": "A multi-round architecture pass follows `docs/agent/ARCHITECTURE_PASS_TEMPLATE.md`: one layer per round, the finding bar, the four-line record, the four-part proof and a five-line hand-off. The template adds no gate, schema, score or tool, and points at the existing runbook for everything else.",
+      "why": "The owner is about to audit the core architecture over several rounds and asked for guidance that makes the next pass cheaper without becoming a new system or a race to the top. The repo already has the gates, the sweep runbook and the plan schema, so the template fixes only the order, the bar, the record and the close; a round that needs more says so in its report instead of growing a second system.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/ARCHITECTURE_PASS_TEMPLATE.md"
+    },
+    {
+      "id": "2026-12-12-sample-tools-chunk-not-a-budget-raise",
+      "decidedOn": "2026-12-12",
+      "decision": "`domain/sampleData`, `domain/sampleDataPurge` and `domain/dataHealthCheck` build in their own `sample-tools` chunk and load only behind the `await import()` doors that already reach them; the boot ceiling stays at 1272 KiB.",
+      "why": "The owner's answer on 2026-12-12 to the S6 blocker, given as a declared guess she can reverse in one edit: move the three modules back into `domain-foundations` and re-record the boot ceiling by 2-3 KiB instead. The reasoning is that a keeper who never opens Getting Started, Reload Sample Data or Developer should not download the sample herd, the purge tool or the health analyzer, and 2 KiB of sample content does not belong on the boot path. Measured after the split: boot 1227 KiB (was 1272), precache 145 entries / 4456 KiB (was 144 / 4453), both under budget with no ceiling raised. If the split ever costs more than it saves, that is a measured finding to report, not a reason to raise the budget.",
+      "level": "soft",
+      "status": "active",
+      "where": "vite.config.ts"
+    },
+    {
+      "id": "2026-12-12-sample-feed-follows-the-module-switch",
+      "decidedOn": "2026-12-12",
+      "decision": "Sample data seeds one feed batch and one feed allocation per species when `feed` is on, and none when it is off; `purgeSpeciesTestingDataPure` clears them either way.",
+      "why": "The owner's answer on 2026-12-12 to S1, given as a declared guess she can reverse in one edit: always seed them (drop the option) or never seed them (return to empty arrays). The reasoning is that the sample set is meant to be a full workspace, and a feed screen with no records is the half-finished state she is removing; but a hidden module must still get no rows, so the module check stays in the callers (`useSpeciesDataActions`, the Getting Started preview) where the registry can be read, and the domain builder only takes `includeFeed`. Counts: 3,777 records with `feed` off, 3,799 with it on.",
+      "level": "soft",
+      "status": "active",
+      "where": "src/domain/sampleData.ts"
     }
   ]
 }

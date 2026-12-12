@@ -1,0 +1,21 @@
+# The reflow sweep measures 7 screens that a ?route= link cannot open. It cannot measure 5 more, and
+# the 2026-12-12 check found that they are not half-built screens: each one's module is switched
+# `hidden` in src/app/moduleHiderIds.ts, so the module hider removes its screen, its card and its
+# shortcut together, and the release build never emits it. That is a working switch, not a missing
+# door. What is left is an owner decision plus a way to measure a hidden screen without turning it on.
+# Every row is [TODO].
+target_release: v0.1.0-alpha.3
+goal: Decide which hidden modules come back, then give the reflow sweep a supported way to measure a hidden screen (the audit build), so every screen in the codebase can be measured at 320x512, 640x512 and 390x844 without switching a module on for keepers.
+status:
+  - [TODO] src/app/moduleHiderIds.ts | U1 — owner decision on five screens. `feed`, `crm`, `judge`, `genetics` and `calendar` are `hidden` in `MODULE_STATUS`, which is the one switch that removes a screen, its card and its shortcut at once (see `MODULE_HIDER_BEHAVIOUR`). That is why the sweep finds no card and why F/C/G do nothing on the species hub: the app is obeying the switch, not missing a door. Nothing here may be changed until the owner says which of the five should ship again. One word per module; land the changelog line with it (`npm run changelog:modules -- --write`). Verify: `npm run verify:modules && npm run verify:module-hidability`.
+  - [TODO] scripts/verify-reflow-browser.ts, scripts/reflow-app-routes.ts, package.json | U2 — measure a hidden screen without turning its module on. `npm run build:audit` already ships every hidden module on purpose (`PEDIGREE_HIDDEN_AUDIT=1`); point the sweep at that build behind an explicit flag (for example `npm run build:audit && REFLOW_AUDIT=1 npm run verify:reflow-browser`), set the browser-local module override (`pedigree.dev.moduleStatusOverrides.v1`, see `setSandboxModuleOverride`) before load, and import the seed fixture as the in-app half already does. Keep the release-build pass line as it is: a hidden screen is named with its switch, never counted as measured. Verify: `npm run build:audit && REFLOW_AUDIT=1 npm run verify:reflow-browser`, then `npm run build` before landing so `dist/` is the release build again.
+  - [TODO] src/components/ShowsScreen.tsx, src/components/routes/shows.tsx | U3 — a Calendar door, only if U1 turns `calendar` on. No `navigate('calendar')` or `setRoute('calendar')` call exists anywhere in `src/`, so even with its module on the screen has no way in. Add a Calendar button to Shows & Events, read the id from the `ROUTES` table in `src/components/routes/index.tsx`, and remove the `limit` note on `calendar` in `scripts/reflow-app-routes.ts` only after the sweep prints it as measured. Verify: `npm run verify:reflow-browser && npm run verify:a11y-targets`.
+constraints:
+  - "DO NOT TOUCH: `src/main.tsx`, `src/App.tsx`, `index.html`, `prompts/master_system_prompt.md`, `release`, `.github/workflows/deploy-pages.yml`."
+  - "Do not add a door to a hidden screen. A door on a screen the hider removed cannot be seen, and it would fight `MODULE_HIDER_BEHAVIOUR` and the omission gates."
+  - "No budget raise and no new dependency; the audit build already exists and ships no release."
+  - "The sweep must keep its seed fixture at `scripts/fixtures/reflow-seed.json` and never rely on the sample herd."
+  - "A module is turned on only by the owner's word, one word in `MODULE_STATUS` per module."
+decisions: "Three rows: a product decision that is the owner's alone, the measurement path that does not need that decision, and the one real missing door (Calendar) that still waits for it. Saying 'missing door' about a switched-off module would have led to code that fights the hider, which is why the rows were rewritten after the check."
+verified: tsc=pending | test=pending | build=pending
+next_action: "Read `src/app/moduleHiderIds.ts` first: `MODULE_STATUS` is the whole answer for the five screens. U2 can start without the owner; U1 and U3 cannot."

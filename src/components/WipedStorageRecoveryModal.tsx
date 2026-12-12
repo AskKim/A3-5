@@ -33,6 +33,13 @@ import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 import { readBlobAsArrayBuffer, readBlobAsText } from '../utils/es2018Shims';
 
+/** One paint before a heavy write: a phone must see the busy note, not a frozen dialog. */
+const afterPaint = () =>
+  new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+const RESTORE_NOTE =
+  'Restoring this device\u2019s backup. This can take a few seconds on a phone \u2014 keep this screen open.';
+
 interface WipedStorageRecoveryModalProps {
   context: WipedStorageRecoveryContext | null;
   archivedHerdBundles?: ArchivedHerdIndexEntry[];
@@ -65,6 +72,8 @@ export function WipedStorageRecoveryModal({
   const isOpen = Boolean(context?.detected);
   const [busyAction, setBusyAction] = useState<'opfs' | 'rolling' | 'upload' | 'fresh' | null>(null);
   const [confirmReset, setConfirmReset] = useState<'sample' | 'empty' | null>(null);
+  /** Shown while a rebuild runs, so the dialog reads as busy instead of frozen. */
+  const [wipedNote, setWipedNote] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -92,7 +101,9 @@ export function WipedStorageRecoveryModal({
 
   const handleRestoreOpfs = async () => {
     setErrorMsg(null);
+    setWipedNote(RESTORE_NOTE);
     setBusyAction('opfs');
+    await afterPaint();
     try {
       await onRestoreLatestOpfs();
     } catch (err: unknown) {
@@ -100,13 +111,16 @@ export function WipedStorageRecoveryModal({
       setErrorMsg(err instanceof Error ? err.message : 'Could not restore OPFS backup.');
     } finally {
       setBusyAction(null);
+      setWipedNote(null);
     }
   };
 
   const handleRestoreRolling = async (key: string) => {
     if (!onRestoreRollingBackup) return;
     setErrorMsg(null);
+    setWipedNote(RESTORE_NOTE);
     setBusyAction('rolling');
+    await afterPaint();
     try {
       await onRestoreRollingBackup(key);
     } catch (err: unknown) {
@@ -116,13 +130,16 @@ export function WipedStorageRecoveryModal({
       );
     } finally {
       setBusyAction(null);
+      setWipedNote(null);
     }
   };
 
   const handleRestoreArchive = async (archiveKey: string) => {
     if (!onRestoreArchivedBundle) return;
     setErrorMsg(null);
+    setWipedNote(RESTORE_NOTE);
     setBusyAction('opfs');
+    await afterPaint();
     try {
       await onRestoreArchivedBundle(archiveKey);
     } catch (err: unknown) {
@@ -130,13 +147,16 @@ export function WipedStorageRecoveryModal({
       setErrorMsg(err instanceof Error ? err.message : 'Could not restore archived herd bundle.');
     } finally {
       setBusyAction(null);
+      setWipedNote(null);
     }
   };
 
   const handleFileUpload = async (file: File | undefined) => {
     if (!file) return;
     setErrorMsg(null);
+    setWipedNote(RESTORE_NOTE);
     setBusyAction('upload');
+    await afterPaint();
     try {
       const lower = file.name.toLowerCase();
       if (lower.endsWith('.json')) {
@@ -170,12 +190,20 @@ export function WipedStorageRecoveryModal({
       setErrorMsg(err instanceof Error ? err.message : 'Could not restore selected backup file.');
     } finally {
       setBusyAction(null);
+      setWipedNote(null);
     }
   };
 
   const handleReset = async (mode: 'sample' | 'empty') => {
     setErrorMsg(null);
+    setWipedNote(
+      mode === 'sample'
+        ? 'Rebuilding the local database and loading the sample herds. This can take a few seconds on a phone — keep this screen open.'
+        : 'Rebuilding the empty local database. This can take a few seconds on a phone — keep this screen open.'
+    );
     setBusyAction('fresh');
+    // One paint before the rebuild: it is a single long task, and a phone must see this note first.
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
     try {
       await (mode === 'sample' ? onReloadSampleData() : onStartOverEmpty());
       setConfirmReset(null);
@@ -190,6 +218,7 @@ export function WipedStorageRecoveryModal({
       );
     } finally {
       setBusyAction(null);
+      setWipedNote(null);
     }
   };
 
@@ -267,6 +296,12 @@ export function WipedStorageRecoveryModal({
             </div>
           )}
         </div>
+
+        {busyAction !== null && wipedNote && (
+          <p role="status" aria-live="polite" className="text-[11px] text-[var(--workspace-muted)]">
+            {wipedNote}
+          </p>
+        )}
 
         {errorMsg && (
           <div
@@ -381,6 +416,7 @@ export function WipedStorageRecoveryModal({
                       ? 'Confirm Reload Sample Data'
                       : 'Confirm Start Over Empty'}
                 </button>
+
                 <button
                   type="button"
                   disabled={busyAction !== null}

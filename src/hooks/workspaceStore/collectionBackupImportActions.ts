@@ -56,6 +56,7 @@ import {
   normalizeYouthProjectFeedLogs,
   todayDateIso,
   WorkspaceSnapshot,
+  buildEmptyFallbackSettings,
 } from '../../domain/models';
 import {
   createOutboxOperation,
@@ -132,7 +133,13 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
         try {
           invalidateSpeciesSelectorCache();
           const { parseWorkspaceBackupJson } = await import('../../domain/syncAndExports');
-          const incoming = parseWorkspaceBackupJson(jsonText, currentSnapshot.settings);
+          // A replace owns the whole workspace, so an empty field in the backup must stay empty.
+          // Passing the current settings as the fallback lent the old barn's breeder name to the
+          // restored one, and the next pedigree or certificate printed a name the backup never held.
+          const incoming = parseWorkspaceBackupJson(
+            jsonText,
+            mode === 'replace' ? buildEmptyFallbackSettings() : currentSnapshot.settings
+          );
           const installed = await installImportedSnapshot(backupImportPorts, {
             mode,
             incoming,
@@ -171,7 +178,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
           const parsed = await parseBackupArchiveOffThread(
             bytes,
             fileName,
-            currentSnapshot.settings
+            mode === 'replace' ? buildEmptyFallbackSettings() : currentSnapshot.settings
           );
 
           if (parsed.kind === 'photos_only') {

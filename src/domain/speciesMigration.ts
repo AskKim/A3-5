@@ -34,7 +34,7 @@ import {
   ShowEvent,
   SpeciesProfile,
 } from './models';
-import { countAllSpeciesRecords } from './sampleData';
+import { countAllSpeciesRecords } from './models';
 import { bumpRecordRevision } from './syncOutbox';
 
 export interface SpeciesMigrationResult {

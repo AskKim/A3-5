@@ -125,7 +125,7 @@ import {
   ShowEntryDivision,
 } from '../domain/showDocuments';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
-import { countSpeciesNonTestingRecords } from '../domain/sampleData';
+import { countSpeciesNonTestingRecords } from '../domain/models';
 import {
   BinderOptions,
   buildBinderFileName,
