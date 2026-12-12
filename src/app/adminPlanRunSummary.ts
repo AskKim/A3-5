@@ -25,7 +25,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 3,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 5,
+  freePlans: 6,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -96,8 +96,8 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 1,
-    claimedBy: "c963fb8",
-    claimState: "claimed",
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "workorder-data-in-out",

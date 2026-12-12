@@ -248,7 +248,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `development` | Development | no | active | `src/components/routes/development.tsx` | 31 |
 | `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 33 |
 | `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 32 |
-| `admin` | Admin | no | active | `src/components/routes/admin.tsx` | 40 |
+| `admin` | Admin | no | hidden | `src/components/routes/admin.tsx` | 40 |
 | `workflows` | Workflows | no | active | `src/components/routes/workflows.tsx` | 33 |
 
 Adding a screen is one module in `src/components/routes/` (file name = route id) plus one row in each of

@@ -57,3 +57,8 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - QR codes & scannable cards is not in this build (`qr-codes` is switched off for now).
 - The calendar is not in this build (`calendar` is switched off for now).
 - Documentation & species guides is not in this build (`documentation` is switched off for now).
+- Admin tools is not in this build (`admin` is switched off for now).
+- Prompts Directory is not in this build (`prompts` is switched off for now).
+- Suggestion Backlog is not in this build (`suggestions` is switched off for now).
+- Hide Module Helper is not in this build (`hider-helper` is switched off for now).
+- Admin workflows is not in this build (`workflows` is switched off for now).
