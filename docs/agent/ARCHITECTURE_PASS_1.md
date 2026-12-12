@@ -54,6 +54,24 @@ counted by some and dropped by others.
 header and the agenda. A grep gate ("`!.*completed` outside `src/domain/scheduler.ts`") would stop the
 next copy.
 
+**Fixed 2026-12-12.** The hand-count found **eleven** copies, not five: the five above plus
+`src/domain/alerts.ts:99`, `src/domain/supportBundle.ts:133`, `src/domain/facilityBoard.ts:401`,
+`src/components/HomeSpeciesScreen.tsx:158`, `src/components/TasksScreen.tsx:81` and `:83`, and
+`src/components/SpeciesDashboardScreen.tsx:603`. One rule now lives in `src/domain/models/helpers.ts` —
+the shared model helpers every site already imports, so the fix adds no chunk and no boot weight:
+`isTaskOpen` (the yes/no), `selectOpenTasks(tasks, { speciesName?, requireRealDueDate? })` and
+`countOpenTasks`. `src/domain/scheduler.ts` imports and re-exports all four, so the rule keeps the
+address pass 1 gave it. All eleven sites call it; the dashboard tile, the "Open (n)" tab on the species hub,
+the task screen, the PDF-ready report DTO (`buildPdfReadyWorkspaceSnapshot`, in the same file as the
+cage card but a separate document — the cage card itself prints no chore count), the ICS feed, the
+due-task alert and the support bundle all ask the same function. Checked on screen with the sample
+herd: the dashboard tile read `Open Chores 5`, the hub tab read `Open (5)`, and the exported Rabbit
+report DTO carried `openTasksCount: 5`. Two
+behaviours became stricter on purpose: the ICS feed and the due-task alert now ignore `2026-13-01`
+(a string that is not a day), which is what the ruled-out entry IMP-591 asked for.
+`src/domain/__tests__/openTaskRule.test.ts` holds the fixture and reads the source tree, so a twelfth
+hand-written filter fails the suite.
+
 #### 2. Pound and gram conversion is rewritten in six modules, with three rounding rules — cost: large
 
 The canonical pair lives in `src/domain/models/helpers.ts` (`parseWeightInputToGrams:678`,
@@ -71,6 +89,31 @@ the constant, or to when "unweighed" replaces a zero, is a six-file edit nobody 
 **How I would check:** one 4,535 g animal read on the herd row, the growth chart tooltip, a printed
 report and a CSV round trip. The engine copy needs a decision row (either the engine owns the constant
 and the domain imports it, or the engine takes a converter), not a silent third copy.
+
+**Fixed 2026-12-12, and here is what was picked.** One module, `src/engine/primitives/weightUnits.ts`,
+holds `GRAMS_PER_POUND = 453.59237` and `GRAMS_PER_OUNCE = 28.349523125` plus the conversions. It sits
+in the engine because the engine's own codec needs it and the engine may not import the app's domain;
+the domain imports it, so the app and the engine share one constant.
+
+- **Rounding rule: a stored weight is whole grams (`Math.round`).** 10 lb stores 4,536 g and 10 lb 4 oz
+  stores 4,649 g. Every pound figure is computed back from those grams, so a round trip returns the
+  number it started with.
+- **Pounds show one decimal place** (`10.0 lbs`), the form the app already used for decimal pounds. The
+  ARBA `lbs.oz` dot form is not a decimal — its digits are ounces — so it keeps its own shape, and
+  pound-per-day rates keep three decimals, because 0.1 lb/day is not a weight.
+- The engine's stray `28.3495231` (seven decimals, beside the app's nine) is gone; ounce maths agrees.
+
+Routed through it: `src/domain/models/helpers.ts` (all five formatters and the parser),
+`src/domain/importers/pedigreeOcrParser.ts:329` and `:340`, `src/domain/growthAnalytics.ts:1025`,
+`:1036` and `:1046`, `src/domain/reportGenerators/reportHelpers.ts:86`, and
+`src/engine/codecs/archiveAndCsvUtils.ts:681`, `:709` and `:710`. **No stored value changes meaning:**
+every copy already used 453.59237, so this is the same arithmetic from one place. A 10 lb animal still
+reads `10.0 lbs` on the herd row, `10.00` in the ARBA dot form, `10.0lb` on the growth axis and
+`4,536 g` in storage. Checked on screen: a rabbit entered as 10 lb read `10 lb 0 oz` on the herd row,
+`Wt: 10 lb 0 oz` on its printed cage card and `weightFormatted: "10 lb 0 oz"` in the exported report,
+while a sample rabbit stored at 4,790 g read `10 lb 9 oz` in both the CSV file and that report.
+`src/domain/__tests__/weightUnitSingleSource.test.ts` holds those readings and
+fails if a conversion constant appears outside the engine module.
 
 #### 3. Adding one screen means editing about ten fixed lists — cost: large
 
@@ -248,7 +291,7 @@ migrations and quota paths, the prerender and chunk graph, and the screens' empt
 ### Next round, at most five lines
 
 1. Layer 1, boot and entry — cold boot, deep link, empty storage; `src/main.tsx`, `src/App.tsx`, `src/domain/bootEntryLocks.ts` (report only, never edit).
-2. Chore count — one scheduler answer, five call sites, one fixture; `src/domain/scheduler.ts:385` vs `src/components/SpeciesDashboardScreen.tsx:490`.
-3. Weight format — pick 1/2/3 dp per surface and one conversion owner across `src/domain` and `src/engine`.
-4. Route list — count the ten edits again once a fix lands on any one of them.
-5. Nothing from this round was fixed or opened as a work order, by the owner's instruction.
+2. Findings 1 and 2 are fixed in this round (see the dated blocks above); nothing else was touched.
+3. Finding 3 (ten lists per screen) is parked behind the alpha.3 tag as row `E7` of `docs/plans/workorder-v4-engine-shape-survey.yaml`.
+4. Storage's three React imports (finding 4) stay open; they are the first cut before an engine package can load alone.
+5. `isValidYmdIso` is still written twice (`src/domain/scheduler.ts:104`, `src/domain/breedingCalendar.ts:28`) — small, not fixed here.

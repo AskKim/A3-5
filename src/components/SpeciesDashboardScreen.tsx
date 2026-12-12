@@ -109,6 +109,8 @@ import {
   TaskCategory,
   TaskPriority,
   todayDateIso,
+  countOpenTasks,
+  isTaskOpen,
 } from '../domain/models';
 import {
   MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT,
@@ -487,7 +489,7 @@ export function SpeciesDashboardScreen({
     return counts;
   }, [activeGestations, herdById, speciesProfile, tasks]);
 
-  const openTasksCount = tasks.filter((t) => !t.completed).length;
+  const openTasksCount = countOpenTasks(tasks);
   const upcomingShows = shows.filter((s) => !s.eventDateIso || s.eventDateIso >= today);
   const attentionAlert = evaluateSpeciesNeedsAttentionAlert(animals, speciesProfile.name);
   const cagesOccupancySummary = useMemo(
@@ -600,7 +602,7 @@ export function SpeciesDashboardScreen({
     photoDataUrlByAnimalId,
   ]);
 
-  const visibleTasks = tasks.filter((t) => (taskFilter === 'open' ? !t.completed : t.completed));
+  const visibleTasks = tasks.filter((t) => (taskFilter === 'open' ? isTaskOpen(t) : !isTaskOpen(t)));
 
   const submitTask = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -28,6 +28,7 @@ import {
   nowIsoUtc,
   resolveSpeciesProfile,
   resolveSpeciesWeightUnit,
+  countOpenTasks,
 } from '../models';
 import { formatGenotypeArray } from '../geneticsEngine';
 import { formatCompactCarrierDisclosure } from '../carrierGenetics';
@@ -227,7 +228,7 @@ export function buildPdfReadyWorkspaceSnapshot(
     exportedAtIsoUtc: nowIsoUtc(),
     filterSpecies: filterSpecies || null,
     totalAnimals: scopedAnimals.length,
-    openTasksCount: scopedTasks.filter((t) => !t.completed).length,
+    openTasksCount: countOpenTasks(scopedTasks),
     activeBreedingsCount: scopedBreedings.filter((b) =>
       ['Planned', 'Bred', 'Palpated Positive', 'Born'].includes(b.status)
     ).length,

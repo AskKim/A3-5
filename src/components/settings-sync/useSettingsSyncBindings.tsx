@@ -87,6 +87,7 @@ import {
   normalizeCurrencyCode,
   SpeciesProfile,
   WeightUnit,
+  selectOpenTasks,
 } from '../../domain/models';
 import {
   CustomThemeColors,
@@ -343,7 +344,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setCalendarImportOpen(true);
   };
 
-  const openDatedTasks = snapshot.tasks.filter((t) => !t.completed && Boolean(t.dueDateIso));
+  const openDatedTasks = selectOpenTasks(snapshot.tasks, { requireRealDueDate: true });
 
   // Collapsible subunit state: only top_overview is open by default
   const [subunitOpen, setSubunitOpen] = useState<Record<SettingsSubunitId, boolean>>(

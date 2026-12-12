@@ -128,6 +128,19 @@ export function getLatestSnapshotTimestamp(snapshot: WorkspaceSnapshot): string 
 }
 
 /**
+ * A species memo the sample builder wrote, so the Memo Pad opens with something to read.
+ *
+ * `domain/sampleData` starts every seeded memo with `Sample <species> notes.`. That text is sample
+ * content the same way a `seed-` id is: it must not make a sample-only workspace look like the
+ * keeper's own, or the Getting Started question re-prompts a workspace that already has a herd.
+ */
+function isSeededSampleMemo(profile: { name: string; memoText?: string }): boolean {
+  const memo = (profile.memoText || '').trim().toLowerCase();
+  if (!memo) return false;
+  return memo.startsWith(`sample ${profile.name.trim().toLowerCase()} notes.`);
+}
+
+/**
  * Returns `true` when the user has non-sample livestock records, photos, custom species,
  * or a personalized workspace/breeder setup worth backing up proactively.
  */
@@ -160,7 +173,7 @@ export function hasNonTestingWorkspaceData(snapshot: WorkspaceSnapshot): boolean
     (sp) => !PREDEFINED_SPECIES_LOWER.has(sp.name.trim().toLowerCase())
   );
   const hasSpeciesMemo = snapshot.speciesProfiles.some(
-    (sp) => (sp.memoText || '').trim().length > 0
+    (sp) => (sp.memoText || '').trim().length > 0 && !isSeededSampleMemo(sp)
   );
 
   return (

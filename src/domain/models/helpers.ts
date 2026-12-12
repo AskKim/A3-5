@@ -8,6 +8,7 @@
  * Pure TypeScript domain helpers (zero DOM dependencies).
  */
 
+import { gramsFromKilograms, gramsFromPounds, gramsFromPoundsOunces, ouncesFromGrams, poundsFromGrams } from '../../engine/primitives/weightUnits';
 import { randomHexToken } from '../../engine/primitives/randomToken';
 import {
   type AnimalStatus,
@@ -30,7 +31,7 @@ import {
   type SpeciesProfile,
   type WorkspaceSettings,
 } from './settingsAndSpecies';
-import type { Animal } from './herdRecords';
+import type { Animal, WorkspaceTask } from './herdRecords';
 import type { WorkspaceSnapshot } from './ledgerAndModules';
 import { PREDEFINED_SPECIES_PRESETS } from './speciesPresets';
 
@@ -544,14 +545,14 @@ export function formatWeightInputValue(weightGrams: number, unit: WeightUnit): s
   if (unit === 'grams') return String(Math.round(weightGrams));
   if (unit === 'kg') return (weightGrams / 1000).toFixed(2);
   if (unit === 'lbs_oz_hash') {
-    const totalOunces = weightGrams / 28.349523125;
+    const totalOunces = ouncesFromGrams(weightGrams);
     const rawLbs = Math.floor(totalOunces / 16);
     const rawOz = Math.round(totalOunces - rawLbs * 16);
     const lbs = rawOz === 16 ? rawLbs + 1 : rawLbs;
     const oz = rawOz === 16 ? 0 : rawOz;
     return `${lbs}#${oz}`;
   }
-  return (weightGrams / 453.59237).toFixed(2);
+  return poundsFromGrams(weightGrams).toFixed(2);
 }
 
 /**
@@ -629,7 +630,7 @@ export function formatWeight(weightGrams: number, unit: WeightUnit): string {
   if (unit === 'kg') {
     return `${(weightGrams / 1000).toFixed(2)} kg`;
   }
-  const totalOunces = weightGrams / 28.349523125;
+  const totalOunces = ouncesFromGrams(weightGrams);
   if (unit === 'lbs') {
     return `${(totalOunces / 16).toFixed(1)} lbs`;
   }
@@ -650,7 +651,7 @@ export function formatWeightArbaLbsOzDot(weightGrams: number): string {
   if (!weightGrams || !Number.isFinite(weightGrams) || weightGrams <= 0) {
     return 'Unweighed';
   }
-  const totalOunces = weightGrams / 28.349523125;
+  const totalOunces = ouncesFromGrams(weightGrams);
   const rawLbs = Math.floor(totalOunces / 16);
   const rawOz = Math.round(totalOunces - rawLbs * 16);
   const lbs = rawOz === 16 ? rawLbs + 1 : rawLbs;
@@ -685,7 +686,7 @@ export function parseWeightInputToGrams(input: string, unit: WeightUnit): number
     const lbs = Number(lbOzMatch[1]);
     const oz = Number(lbOzMatch[2]);
     if (Number.isFinite(lbs) && Number.isFinite(oz) && (lbs > 0 || oz > 0)) {
-      return Math.round((lbs + oz / 16) * 453.59237);
+      return gramsFromPoundsOunces(lbs, oz);
     }
     return 0;
   }
@@ -696,8 +697,8 @@ export function parseWeightInputToGrams(input: string, unit: WeightUnit): number
   // unreadable input, not reach the CSV/JSON writers as `Infinity`.
   if (!Number.isFinite(numeric) || numeric <= 0) return 0;
   if (unit === 'grams') return Math.round(numeric);
-  if (unit === 'kg') return Math.round(numeric * 1000);
-  return Math.round(numeric * 453.59237);
+  if (unit === 'kg') return gramsFromKilograms(numeric);
+  return gramsFromPounds(numeric);
 }
 
 /**
@@ -1302,4 +1303,63 @@ export function reconcileCarrierTraitLists(
   );
 
   return { suspectedCarrierOf, confirmedCarrierOf, clearedCarrierOf };
+}
+
+/** True for a string that is a real calendar day in `YYYY-MM-DD` form (`2026-13-01` is not). */
+export function isValidYmdIso(iso: string | undefined): iso is string {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso.trim())) return false;
+  const [y, m, d] = iso.trim().split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+/**
+ * What a caller means when it asks for open chores.
+ *
+ * `speciesName` scopes to one species (blank or absent means every species).
+ * `requireRealDueDate` keeps only tasks whose due date is a real calendar day — the calendar feed and
+ * the due-task alert need that; a count on a dashboard does not.
+ */
+export interface OpenTaskQuery {
+  readonly speciesName?: string;
+  readonly requireRealDueDate?: boolean;
+}
+
+/**
+ * The one answer to "is this chore still open".
+ *
+ * Every count, list, alert, calendar feed and printed card in the app asks this function or the two
+ * below it. It used to be written by hand in eleven places with four different answers — some counted
+ * every open chore, some only the ones with a due date, one accepted `2026-13-01` as a date — so one
+ * workspace could show four different chore totals.
+ *
+ * @param task Any record that carries the `completed` flag
+ * @returns `true` while the chore is open
+ */
+export function isTaskOpen(task: Pick<WorkspaceTask, 'completed'>): boolean {
+  return !task.completed;
+}
+
+/**
+ * The open chores for a query, in the order they were given.
+ *
+ * The only place a task filter over `completed` may be written. A sixth definition is a defect: the
+ * test `src/domain/__tests__/openTaskRule.test.ts` reads the source tree and fails when one appears.
+ */
+export function selectOpenTasks<T extends WorkspaceTask>(
+  tasks: readonly T[],
+  query: OpenTaskQuery = {}
+): T[] {
+  const species = (query.speciesName ?? '').trim();
+  return tasks.filter(
+    (task) =>
+      isTaskOpen(task) &&
+      (species === '' || isSameSpecies(task.species, species)) &&
+      (query.requireRealDueDate !== true || isValidYmdIso(task.dueDateIso))
+  );
+}
+
+/** How many chores in `tasks` are open under this query. */
+export function countOpenTasks(tasks: readonly WorkspaceTask[], query: OpenTaskQuery = {}): number {
+  return selectOpenTasks(tasks, query).length;
 }

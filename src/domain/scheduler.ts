@@ -22,6 +22,10 @@ import {
   todayDateIso,
 } from './models';
 import { bumpRecordRevision } from './syncOutbox';
+import { isTaskOpen, isValidYmdIso, selectOpenTasks } from './models';
+
+export { countOpenTasks, isTaskOpen, isValidYmdIso, selectOpenTasks } from './models';
+export type { OpenTaskQuery } from './models';
 
 export type GanttGroupingMode = 'breeding_or_animal' | 'category';
 export type GanttWindowDays = 14 | 21 | 30;
@@ -100,13 +104,6 @@ const PRIORITY_RANK: Record<TaskPriority, number> = {
 
 const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
-
-export function isValidYmdIso(iso: string | undefined): iso is string {
-  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso.trim())) return false;
-  const [y, m, d] = iso.trim().split('-').map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d));
-  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
-}
 
 /**
  * Computes exact signed calendar days (`toIso - fromIso`) using `Date.UTC`.
@@ -365,7 +362,7 @@ export function buildGanttTimeline(params: {
   for (const task of params.tasks) {
     const ev = evaluateTaskPriorityEscalation(task, todayIso);
     evaluations.set(task.id, ev);
-    if (!task.completed) {
+    if (isTaskOpen(task)) {
       totalOpenCount += 1;
       if (ev.isOverdue) overdueCount += 1;
       if (ev.isEscalated) escalatedCount += 1;
@@ -381,9 +378,7 @@ export function buildGanttTimeline(params: {
     }
   }
 
-  const filteredTasks = params.tasks.filter(
-    (t) => params.includeCompleted || !t.completed
-  );
+  const filteredTasks = params.includeCompleted ? [...params.tasks] : selectOpenTasks(params.tasks);
 
   const unscheduledTasks: Array<{ task: WorkspaceTask; escalation: TaskEscalationEvaluation }> = [];
   const laneMap = new Map<string, GanttLane>();

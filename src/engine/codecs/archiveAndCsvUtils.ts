@@ -25,6 +25,7 @@ import {
   sanitizeSingleLineText,
   validateUploadFileSize,
 } from '@engine/primitives/sanitization';
+import { gramsFromKilograms, gramsFromOunces, gramsFromPounds, gramsFromPoundsOunces } from '../primitives/weightUnits';
 import type { RawArchiveInput, VirtualArchiveEntry } from '@engine/primitives/genericRegistries';
 
 const TEXT_EXTENSIONS = new Set([
@@ -678,7 +679,7 @@ export function parseFlexibleWeightToGrams(
     const lbs = Number(lbOz[1]);
     const oz = Number(lbOz[2] ?? lbOz[3]);
     if (Number.isFinite(lbs) && Number.isFinite(oz) && lbs >= 0 && oz >= 0) {
-      return Math.round((lbs + oz / 16) * 453.59237);
+      return gramsFromPoundsOunces(lbs, oz);
     }
   }
 
@@ -698,16 +699,16 @@ export function parseFlexibleWeightToGrams(
 
   const unitHint = `${s} ${(rawUnit || '').toLowerCase()}`;
   if (/\bkg\b|kilogram/.test(unitHint)) {
-    return Math.round(val * 1000);
+    return gramsFromKilograms(val);
   }
   if (/\b(?:g|gm|gram|grams|gramme|grammes)\b/.test(unitHint) && !/\bkg/.test(unitHint)) {
     return Math.round(val);
   }
   if (/\b(?:oz|ounce|ounces)\b/.test(unitHint) && !/\b(?:lb|lbs)\b/.test(unitHint)) {
-    return Math.round(val * 28.3495231);
+    return gramsFromOunces(val);
   }
   // Default US imperial convention is pounds (`lbs` / `#`) unless explicitly metric
-  return Math.round(val * 453.59237);
+  return gramsFromPounds(val);
 }
 
 /**

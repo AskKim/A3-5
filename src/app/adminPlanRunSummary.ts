@@ -107,7 +107,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "V4 pre-split survey — cannot run before 0.1.0-alpha.3 is tagged and released: measure and record where the code already holds the engine shape and …",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 6,
+    openSteps: 7,
     claimedBy: null,
     claimState: "free",
   },

@@ -13,6 +13,7 @@
  * multi-animal Rate of Gain (ADG) age-in-days series, and cohort/goal curve comparisons.
  */
 
+import { ouncesFromGrams, poundsFromGrams } from '@engine/primitives/weightUnits';
 import {
   Animal,
   BreedingRecord,
@@ -1022,8 +1023,8 @@ export function formatRateOfGain(
   const abs = Math.abs(gramsPerDay);
   if (unit === 'grams') return `${sign}${abs.toFixed(1)} g/d`;
   if (unit === 'kg') return `${sign}${(abs / 1000).toFixed(3)} kg/d`;
-  if (unit === 'lbs') return `${sign}${(abs / 453.59237).toFixed(3)} lb/d`;
-  const ozPerDay = abs / 28.349523125;
+  if (unit === 'lbs') return `${sign}${(poundsFromGrams(abs)).toFixed(3)} lb/d`;
+  const ozPerDay = ouncesFromGrams(abs);
   return `${sign}${ozPerDay.toFixed(2)} oz/d (${sign}${abs.toFixed(1)} g/d)`;
 }
 
@@ -1033,7 +1034,7 @@ export function formatRateOfGain(
 export function gramsToAxisNumeric(grams: number, unit: WeightUnit): number {
   if (unit === 'grams') return Math.round(grams);
   if (unit === 'kg') return Math.round((grams / 1000) * 100) / 100;
-  return Math.round((grams / 453.59237) * 100) / 100;
+  return Math.round(poundsFromGrams(grams) * 100) / 100;
 }
 
 /**
@@ -1043,6 +1044,6 @@ export function formatCompactWeightAxisTick(grams: number, unit: WeightUnit): st
   if (grams <= 0) return '0';
   if (unit === 'grams') return `${Math.round(grams)}g`;
   if (unit === 'kg') return `${(grams / 1000).toFixed(1)}kg`;
-  if (unit === 'lbs') return `${(grams / 453.59237).toFixed(1)}lb`;
+  if (unit === 'lbs') return `${poundsFromGrams(grams).toFixed(1)}lb`;
   return formatWeight(grams, 'lbs_oz').replace(' lb ', '.').replace(' oz', '');
 }

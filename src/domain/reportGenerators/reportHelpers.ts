@@ -11,6 +11,7 @@
 
 import { Animal, formatWeight, isAnimalNonAdult, parseIsoUtcMs, SpeciesProfile, WeightUnit } from '../models';
 import type { ReportAudienceFilter, GeneratedReport } from './reportTypes';
+import { poundsFromGrams } from '@engine/primitives/weightUnits';
 import type { ReportBody, ReportContext } from './reportContext';
 
 export function diffDaysIso(fromIso: string | undefined, toIso: string | undefined): number | null {
@@ -83,7 +84,7 @@ export function formatWeightRatePerDay(gramsPerDay: number, unit: WeightUnit): s
   const abs = Math.abs(gramsPerDay);
   if (unit === 'grams') return `${sign}${abs.toFixed(1)} g/day`;
   if (unit === 'kg') return `${sign}${(abs / 1000).toFixed(3)} kg/day`;
-  return `${sign}${(abs / 453.59237).toFixed(3)} lb/day (${sign}${abs.toFixed(1)} g/day)`;
+  return `${sign}${(poundsFromGrams(abs)).toFixed(3)} lb/day (${sign}${abs.toFixed(1)} g/day)`;
 }
 
 export function formatSignedWeightDelta(deltaGrams: number, unit: WeightUnit): string {

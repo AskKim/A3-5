@@ -22,7 +22,7 @@
 import { ArrowLeft, CheckCircle2, Circle, ListChecks, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
-import { formatReadableDate, todayDateIso, type TaskCategory, type TaskPriority, type WorkspaceTask } from '../domain/models';
+import { countOpenTasks, formatReadableDate, isTaskOpen, todayDateIso, type TaskCategory, type TaskPriority, type WorkspaceTask } from '../domain/models';
 import { NewTaskForm } from './speciesDashboard/NewTaskForm';
 
 type TaskFilter = 'open' | 'done' | 'all';
@@ -78,10 +78,10 @@ export function TasksScreen({
       }),
     [tasks]
   );
-  const openCount = sorted.filter((task) => !task.completed).length;
+  const openCount = countOpenTasks(sorted);
   const doneCount = sorted.length - openCount;
   const visible = sorted.filter((task) =>
-    filter === 'all' ? true : filter === 'done' ? task.completed : !task.completed
+    filter === 'all' ? true : filter === 'done' ? !isTaskOpen(task) : isTaskOpen(task)
   );
 
   const submitTask = async (event: React.FormEvent) => {

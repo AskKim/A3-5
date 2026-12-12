@@ -18,7 +18,7 @@
 import { strToU8, zipSync, Zippable } from 'fflate';
 import { buildCompleteBackupZipFiles } from './backupArchive';
 import { formatByteSizePure } from './imageOptimizationSpec';
-import { WorkspaceSnapshot, nowIsoUtc } from './models';
+import { countOpenTasks, WorkspaceSnapshot, nowIsoUtc } from './models';
 import { exportWorkspaceBackupJson, formatTimestampedBackupSlug } from './syncAndExports';
 
 export type DiagnosticLogLevel = 'debug' | 'info' | 'warn' | 'error' | 'fatal';
@@ -130,7 +130,7 @@ function buildCompactAppStateSummary(
     photoCount: photos.length,
     totalPhotoStoredBytes: photos.reduce((sum, p) => sum + (p.storedBytes || 0), 0),
     breedingCount: snapshot.breedings.length,
-    openTaskCount: snapshot.tasks.filter((t) => !t.completed).length,
+    openTaskCount: countOpenTasks(snapshot.tasks),
     cageCount: snapshot.cages.length,
     careLogCount: snapshot.careLogs.length,
     showCount: snapshot.shows.length,
