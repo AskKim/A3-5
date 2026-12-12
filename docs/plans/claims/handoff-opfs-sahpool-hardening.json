@@ -1,0 +1,9 @@
+{
+  "plan": "handoff-opfs-sahpool-hardening",
+  "label": "c8cceda",
+  "kind": "chat",
+  "claimedAt": "2026-12-12T18:58:41Z",
+  "heartbeatAt": "2026-12-12T18:58:41Z",
+  "branch": "freebuff/8cceda3c4e9ac06fbb7d44ff",
+  "baseSha": "28a2d1f7d85ec8d65bf1cb9fa3dd14431390a66d"
+}

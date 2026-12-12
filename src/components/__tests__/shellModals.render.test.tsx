@@ -16,6 +16,11 @@ import {
   type AppShellModalDeps,
 } from '../ShellModals';
 import { makeEmptySnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
 vi.mock('../CalendarIntegrationModals', () => ({
   CalendarSyncConfirmModal: ({
@@ -89,6 +94,9 @@ vi.mock('../HealthReferencePanel', () => ({
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  // A sandbox override is browser-local state: clear it so one test cannot switch a module on for the next.
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
 });
 
 function makeShellDeps(overrides: Partial<AppShellModalDeps> = {}): AppShellModalDeps {
@@ -222,7 +230,7 @@ describe('AppShellModals', () => {
     expect(deps.setShowHerdSpeciesPicker).toHaveBeenCalledTimes(2);
   });
 
-  it('lists the shortcuts and opens the documentation from them', async () => {
+  it('lists the shortcuts and offers no documentation door while the guides are hidden', async () => {
     const deps = makeShellDeps({ showShortcutsHelp: true });
 
     render(<AppShellModals deps={deps} />);
@@ -234,12 +242,23 @@ describe('AppShellModals', () => {
     expect(screen.getByText('Herd Registry')).toBeTruthy();
     expect(screen.getByText('R')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: /Open Full Documentation/ }));
-    expect(deps.setShowShortcutsHelp).toHaveBeenCalledWith(false);
-    expect(deps.setShowHelpDocs).toHaveBeenCalledWith(true);
+    // `documentation` ships hidden, so its own dialog carries no way into it.
+    expect(screen.queryByRole('button', { name: /Open Full Documentation/ })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Close keyboard shortcuts help' }));
-    expect(deps.setShowShortcutsHelp).toHaveBeenCalledTimes(2);
+    expect(deps.setShowShortcutsHelp).toHaveBeenCalledWith(false);
+  });
+
+  it('opens the documentation from the shortcuts dialog once the guides are switched on', async () => {
+    setSandboxModuleOverride('documentation', 'active');
+    resetSandboxModuleOverridesCache();
+    const deps = makeShellDeps({ showShortcutsHelp: true });
+
+    render(<AppShellModals deps={deps} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: /Open Full Documentation/ }));
+    expect(deps.setShowShortcutsHelp).toHaveBeenCalledWith(false);
+    expect(deps.setShowHelpDocs).toHaveBeenCalledWith(true);
   });
 
   it('opens the health reference for the active species and closes it', async () => {

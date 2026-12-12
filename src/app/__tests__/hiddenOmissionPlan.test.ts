@@ -186,6 +186,7 @@ describe('hidden module stubs', () => {
       'EvansPedigreeImporter',
       'HealthReferenceModal',
       'BinderOptionsPanel',
+      'HelpDocumentationModal',
       'HubSyncPanel',
       'CoatExplorerSandbox',
       'PairingComparisonMatrix',

@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 661
+- **Total Non-Test Source Modules:** 662
 - **Reusable Framework (non-content-specific):** 76 (11.5%)
   - Engine Foundation (`src/engine/`): 42
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 585 (88.5%)
+- **Content-Specific Modules:** 586 (88.5%)
   - Domain Engines (`src/domain/`): 144
   - App Composition & Configs (`src/app/`): 46
   - Storage Adapters & Workers (`src/storage/`): 41
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 66
-  - UI Screens & Modals (`src/components/`): 283
+  - UI Screens & Modals (`src/components/`): 284
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -127,7 +127,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (585)
+## 2. Content-Specific Modules (586)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (144)
 
@@ -452,7 +452,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (283)
+### Content-Specific UI Screens & Modals (`src/components/`) (284)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -704,6 +704,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/SettingsAndSyncScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settingsScreenStoreProps.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/ShellModals.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/ShortcutsHelpDialog.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ShowsScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/CageOccupantChips.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/CagesNewCageForm.tsx` | Content-specific React screen, panel, or modal component. |

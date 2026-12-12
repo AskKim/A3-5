@@ -98,7 +98,8 @@
     "verify:facades": "tsx scripts/verify-facades.ts",
     "owner:queue": "tsx scripts/print-owner-queue.ts",
     "verify:human-register": "tsx scripts/verify-human-register.ts",
-    "verify:merge-integrity": "tsx scripts/verify-merge-integrity.ts"
+    "verify:merge-integrity": "tsx scripts/verify-merge-integrity.ts",
+    "verify:audit-budget": "tsx scripts/verify-audit-budget.ts"
   },
   "dependencies": {
     "fflate": "^0.8.4",
