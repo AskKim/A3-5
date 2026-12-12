@@ -95,7 +95,7 @@ export interface BreedingScreenProps {
     notes: string;
     autoScheduleChores: boolean;
   }) => Promise<boolean | void> | void;
-  onImportKindlingCsv?: (raw: string) => Promise<import('../../hooks/workspaceStore/useBreeding').KindlingImportResult>;
+  onSaveImportedBreedings?: (records: import('../../domain/models').BreedingRecord[]) => Promise<void>;
   onUpdateOutcome: (
     existing: BreedingRecord,
     patch: {
@@ -145,7 +145,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     onDeleteBreeding,
     preselectedGrowthAnimalIds,
     onConsumePreselectedGrowthAnimalIds,
-    onImportKindlingCsv,
+    onSaveImportedBreedings,
     onSaveTargetWeightCurve,
     onUpdateSettings,
   } = props;
@@ -800,7 +800,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     onDeleteBreeding,
     onLogBreeding,
     onRecalculatePostBirthTasks,
-    onImportKindlingCsv,
+    onSaveImportedBreedings,
     onSaveTargetWeightCurve,
     onUpdateOutcome,
     onUpdateSettings,

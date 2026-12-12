@@ -4,12 +4,20 @@
  *
  * PART 1 — FOR HUMANS: Brings a kindling spreadsheet back in, and says in words what happened:
  * how many rows came in, how many were already here, and which rows were refused and why.
- * PART 2 — FOR AI / DEVELOPERS: One file input over `importKindlingCsv`; the sentence and the skip
- * list are pure, so the same words are tested without a screen.
+ * PART 2 — FOR AI / DEVELOPERS: The reader and the planning live here, in the Breeding route's own
+ * chunk, so boot keeps its 1213 KiB. The store only saves the records it is handed.
  */
 
 import { useRef, useState } from 'react';
-import type { KindlingImportResult } from '../../hooks/workspaceStore/useBreeding';
+import type { Animal, BreedingRecord } from '../../domain/models';
+import { planKindlingImport } from '../../domain/importers/kindlingCsvImport';
+import type { KindlingImportSkip } from '../../domain/importers/kindlingCsvImport';
+
+export interface KindlingImportResult {
+  imported: number;
+  existing: number;
+  skipped: KindlingImportSkip[];
+}
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
@@ -26,9 +34,13 @@ export function describeKindlingImport(result: KindlingImportResult): string {
 }
 
 export function KindlingCsvImportCard({
-  onImport,
+  animals,
+  breedings,
+  onSave,
 }: {
-  onImport: (raw: string) => Promise<KindlingImportResult>;
+  animals: Animal[];
+  breedings: BreedingRecord[];
+  onSave: (records: BreedingRecord[]) => Promise<void>;
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [result, setResult] = useState<KindlingImportResult | null>(null);
@@ -38,7 +50,12 @@ export function KindlingCsvImportCard({
     if (!file) return;
     setBusy(true);
     try {
-      setResult(await onImport(await file.text()));
+      const plan = planKindlingImport(await file.text(), animals, breedings, {
+        nowIso: new Date().toISOString(),
+        newId: () => crypto.randomUUID(),
+      });
+      await onSave(plan.records);
+      setResult({ imported: plan.records.length, existing: plan.existing, skipped: plan.skipped });
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = '';
@@ -67,7 +84,7 @@ export function KindlingCsvImportCard({
         </label>
       </div>
       {result && (
-        <div role="status" className="space-y-1 text-xs">
+        <div role="status" className="space-y-1 pt-2 text-xs">
           <p>{describeKindlingImport(result)}</p>
           {result.skipped.length > 0 && (
             <ul className="list-disc pl-4 text-[11px] text-[var(--workspace-muted)]">

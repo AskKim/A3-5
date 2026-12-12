@@ -52,7 +52,6 @@ import {
 } from '../../domain/syncOutbox';
 import { downloadTextFile } from '../../utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
-import { isSameLitter, parseKindlingCsv, type KindlingImportSkip } from '../../domain/importers/kindlingCsvImport';
 
 export type BreedingTaskCheckoffAction =
   | { kind: 'palpated_positive' }
@@ -919,7 +918,7 @@ export interface Breeding {
     existing: BreedingRecord,
     patch: BreedingOutcomePatch
   ) => Promise<boolean>;
-  importKindlingCsv: (raw: string) => Promise<KindlingImportResult>;
+  saveImportedBreedings: (records: BreedingRecord[]) => Promise<void>;
   recalculateBreedingPostBirthTasks: (breedingId: string) => Promise<boolean>;
   completeBreedingTaskWithOutcome: (
     task: WorkspaceTask,
@@ -965,74 +964,19 @@ export function useBreeding(deps: BreedingDeps): Breeding {
     deps.allocateNextLogicalCounter,
   ]);
 
-  const importKindlingCsv = useCallback((raw: string) => importKindlingCsvAction(deps, raw), [deps]);
-
   return {
     logBreedingWithCascade,
     updateBreedingOutcome,
-    importKindlingCsv,
+    // The Breeding route reads the file; this only writes the litters it planned.
+    saveImportedBreedings: async (records: BreedingRecord[]) => {
+      if (!records.length) return;
+      await deps.enqueueStoreMutation(async () => {
+        for (const record of records) await deps.adapter.saveBreeding(record);
+        void deps.reloadFromAdapter();
+      });
+    },
     recalculateBreedingPostBirthTasks,
     completeBreedingTaskWithOutcome,
     deleteBreeding,
   };
-}
-
-/** What a kindling CSV import did, in numbers the screen can say out loud. */
-export interface KindlingImportResult {
-  imported: number;
-  existing: number;
-  skipped: KindlingImportSkip[];
-}
-
-/**
- * Reads a kindling CSV back in. A row whose dam or sire is not in the herd is refused with its line
- * number, never skipped quietly; a row already on record counts as existing, so a second import of
- * the same file says so instead of doubling the history.
- */
-export async function importKindlingCsvAction(
-  deps: BreedingDeps,
-  raw: string
-): Promise<KindlingImportResult> {
-  return deps.enqueueStoreMutation(async () => {
-    const snapshot = deps.snapshotRef.current ?? deps.snapshot;
-    if (!snapshot) return { imported: 0, existing: 0, skipped: [] };
-    const ts = deps.nowIsoUtc();
-    const { rows, skipped } = parseKindlingCsv(raw, snapshot.animals);
-    const known = [...snapshot.breedings];
-    let imported = 0;
-    let existing = 0;
-    for (const row of rows) {
-      if (known.some((b) => isSameLitter(row, b))) {
-        existing++;
-        continue;
-      }
-      const record: BreedingRecord = {
-        id: generateUuid(),
-        species: row.species,
-        sireId: row.sireId,
-        damId: row.damId,
-        sireName: row.sireName,
-        damName: row.damName,
-        bredDateIso: row.bredDateIso,
-        expectedDueDateIso: row.expectedDueDateIso,
-        actualBirthDateIso: row.actualBirthDateIso,
-        status: row.status,
-        notes: row.notes,
-        liveCount: row.liveCount,
-        stillbornCount: row.stillbornCount,
-        fosteredCount: row.fosteredCount,
-        weanedCount: row.weanedCount,
-        offspringCreated: false,
-        projectedCoiPercent: 0,
-        _rev: 1,
-        createdAt: ts,
-        updatedAt: ts,
-      };
-      await deps.adapter.saveBreeding(record);
-      known.push(record);
-      imported++;
-    }
-    if (imported > 0) void deps.reloadFromAdapter();
-    return { imported, existing, skipped };
-  });
 }

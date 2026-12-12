@@ -185,3 +185,47 @@ export function isSameLitter(
     (existing.bredDateIso || '') === (row.bredDateIso || '')
   );
 }
+
+/** What one file would add: the records to save, the rows already here, and the refusals. */
+export function planKindlingImport(
+  raw: string,
+  animals: Animal[],
+  breedings: Pick<BreedingRecord, 'damId' | 'sireId' | 'bredDateIso'>[],
+  stamp: { nowIso: string; newId: () => string }
+): { records: BreedingRecord[]; existing: number; skipped: KindlingImportSkip[] } {
+  const { rows, skipped } = parseKindlingCsv(raw, animals);
+  const known = [...breedings];
+  const records: BreedingRecord[] = [];
+  let existing = 0;
+  for (const row of rows) {
+    if (known.some((b) => isSameLitter(row, b))) {
+      existing++;
+      continue;
+    }
+    const record: BreedingRecord = {
+      id: stamp.newId(),
+      species: row.species,
+      sireId: row.sireId,
+      damId: row.damId,
+      sireName: row.sireName,
+      damName: row.damName,
+      bredDateIso: row.bredDateIso,
+      expectedDueDateIso: row.expectedDueDateIso,
+      actualBirthDateIso: row.actualBirthDateIso,
+      status: row.status,
+      notes: row.notes,
+      liveCount: row.liveCount,
+      stillbornCount: row.stillbornCount,
+      fosteredCount: row.fosteredCount,
+      weanedCount: row.weanedCount,
+      offspringCreated: false,
+      projectedCoiPercent: 0,
+      _rev: 1,
+      createdAt: stamp.nowIso,
+      updatedAt: stamp.nowIso,
+    };
+    known.push(record);
+    records.push(record);
+  }
+  return { records, existing, skipped };
+}

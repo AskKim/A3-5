@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Animal, WorkspaceSnapshot, WorkspaceTask, BreedingRecord } from '../../domain/models';
 import type { BreedingDeps } from '../workspaceStore/useBreeding';
+import { planKindlingImport } from '../../domain/importers/kindlingCsvImport';
 import {
   countHerdFilterTabCounts,
   filterAndSortHerdAnimals,
@@ -12,7 +13,6 @@ import {
   logBreedingAction,
   recalculateBreedingPostBirthTasksAction,
   updateBreedingOutcomeAction,
-  importKindlingCsvAction,
 } from '../workspaceStore/useBreeding';
 
 const sire = { id: 's1', name: 'Buck', species: 'Rabbit', sex: 'Male', tattoo: 'B1' } as Animal;
@@ -582,41 +582,45 @@ describe('deleteBreedingAction', () => {
   });
 });
 
-describe('importKindlingCsvAction', () => {
+describe('kindling CSV import', () => {
   const HEADER =
     'Species,Sire,Dam,Bred_Date,Due_Date,Kindled_Date,Status,Live_Born,Stillborn,Fostered,Weaned,Notes';
+  const stamp = { nowIso: '2026-12-12T00:00:00.000Z', newId: () => `rec-${Math.random().toString(36).slice(2)}` };
 
   it('imports a two-row file once, and says the same rows are already here the second time', async () => {
     const deps = makeDeps();
+    const snap = deps.snapshotRef.current!;
     const file = [
       HEADER,
       'Rabbit,Buck,Doe,2025-03-01,2025-04-01,,Bred,0,0,0,0,',
       'Rabbit,Buck,Doe,2025-08-01,2025-09-01,2025-09-03,Born,5,1,0,4,',
     ].join('\r\n');
 
-    const first = await importKindlingCsvAction(deps, file);
-    expect(first).toMatchObject({ imported: 2, existing: 0, skipped: [] });
+    const plan = planKindlingImport(file, snap.animals, snap.breedings, stamp);
+    expect(plan).toMatchObject({ existing: 0, skipped: [] });
+    expect(plan.records).toHaveLength(2);
+    for (const record of plan.records) await deps.adapter.saveBreeding(record);
 
-    // A reload after a save is what the store does; mirror it so the second import sees the rows.
+    expect(deps.adapter.saveBreeding).toHaveBeenCalledTimes(2);
     const saved = (deps.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>).mock.calls.map(
       (call) => call[0]
     );
-    const snap = deps.snapshotRef.current!;
-    deps.snapshotRef.current = { ...snap, breedings: [...snap.breedings, ...saved] } as never;
-
-    const second = await importKindlingCsvAction(deps, file);
-    expect(second).toMatchObject({ imported: 0, existing: 2, skipped: [] });
-    expect((deps.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(2);
+    const again = planKindlingImport(file, snap.animals, [...snap.breedings, ...saved], stamp);
+    expect(again.records).toHaveLength(0);
+    expect(again.existing).toBe(2);
+    expect(deps.adapter.saveBreeding).toHaveBeenCalledTimes(2);
   });
 
   it('refuses a row whose sire is not in the herd and names the parent and the row', async () => {
     const deps = makeDeps();
+    const snap = deps.snapshotRef.current!;
     const file = [HEADER, 'Rabbit,Rocket,Doe,2025-10-01,2025-11-01,,Bred,0,0,0,0,'].join('\r\n');
 
-    const result = await importKindlingCsvAction(deps, file);
+    const plan = planKindlingImport(file, snap.animals, snap.breedings, stamp);
+    for (const record of plan.records) await deps.adapter.saveBreeding(record);
 
-    expect(result.imported).toBe(0);
-    expect(result.skipped).toEqual([{ line: 2, reason: 'sire "Rocket" is not in the herd' }]);
+    expect(plan.records).toHaveLength(0);
+    expect(plan.skipped).toEqual([{ line: 2, reason: 'sire "Rocket" is not in the herd' }]);
     expect(deps.adapter.saveBreeding).not.toHaveBeenCalled();
   });
 });
