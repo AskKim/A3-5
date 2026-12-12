@@ -216,7 +216,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                   </button>
                 )}
 
-                {onOpenHelpDocs && (
+                {isAppRouteEnabled('documentation') && onOpenHelpDocs && (
                   <>
                     <button
                       type="button"

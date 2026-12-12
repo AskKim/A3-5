@@ -27,6 +27,7 @@ import { CURRENT_APP_VERSION } from '../domain/upgradeGate';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 
 const RELEASES_URL = 'https://github.com/AskKim/Pedigree/releases';
 
@@ -159,7 +160,7 @@ export function AboutModal({
             Direct System Pages &amp; Tooling
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {onOpenHelpDocs && (
+            {isAppRouteEnabled('documentation') && onOpenHelpDocs && (
               <button
                 type="button"
                 onClick={() => {
