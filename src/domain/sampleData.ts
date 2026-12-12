@@ -1416,7 +1416,8 @@ export function buildSampleDataForSpecies(
  */
 export function buildFullPredefinedSampleSnapshot(
   existingSettings?: Partial<WorkspaceSettings>,
-  referenceTodayIso?: string
+  referenceTodayIso?: string,
+  options?: { includeFeed?: boolean }
 ): WorkspaceSnapshot {
   const ts = nowIsoUtc();
   const settings: WorkspaceSettings = {
@@ -1465,10 +1466,13 @@ export function buildFullPredefinedSampleSnapshot(
       shows.push(...bundle.shows);
       animalPhotos.push(...bundle.animalPhotos);
       woolHarvests.push(...bundle.woolHarvests);
-      // No feed records in the aggregate: `feed` is a hidden module, so a seeded batch would be
-      // counted by Home and showable nowhere. The Getting Started door already drops them
-      // (`useSpeciesDataActions`); this door must agree with it. The builder still returns them for a
-      // future release that turns the module on.
+      // Feed records follow the module switch: the caller passes `includeFeed` from
+      // `isAppRouteEnabled('feed')`, so a hidden feed screen never gets rows Home counts but nobody
+      // can open. The domain layer does not read the module registry itself.
+      if (options?.includeFeed) {
+        feedBatches.push(...bundle.feedBatches);
+        feedAllocations.push(...bundle.feedAllocations);
+      }
     }
   });
 

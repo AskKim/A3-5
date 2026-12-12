@@ -34,8 +34,8 @@ boot). Eleven species, every one with the same shape:
 | Photos | 11 | One cover photo per species, on the retained junior female |
 | Wool harvests | 1 | One 90-day clip on the Alpaca herd dam, prime and grade weighed apart |
 | Shows | 11 | One per species, 18 days out, 3 entered, 2 results with legs |
-| Feed | 0 | Deliberately not seeded: `feed` is a hidden module (see fix 2) |
-| Records the UI counts | 3,777 | Animals, photos, pens, breedings, tasks, logs, shows and wool together |
+| Feed | 0, or 22 when `feed` is on | Follows the module switch (soft decision `2026-12-12-sample-feed-follows-the-module-switch`) |
+| Records the UI counts | 3,777, or 3,799 with `feed` on | Animals, photos, pens, breedings, tasks, logs, shows and wool, plus feed when it is seeded |
 
 Covered features: breeding and its task cascade, born and weaned litters, fostering, kindling and birth
 dates, growth and daily gain (three dated weights on one junior, two on the other), 6-generation
@@ -43,9 +43,11 @@ pedigrees, linebreeding and COI, crossbred and back-cross rows, animal photos an
 wool harvests, show entry and results, legs and Grand Champion numbering, pens, chores and calendar
 dates.
 
-Not covered: feed (see below), journal, ledgers, CRM, mileage and judge records. The last group is
-correct: those modules are hidden, so the set keeps no records there. Photos and wool are on animal
-records inside Herd, never inside a hidden screen, so a hidden module is never the only home for one.
+Not covered while their modules are off: journal, ledgers, CRM, mileage and judge records. That is
+correct: those modules are hidden, so the set keeps no records there. Feed is the one module the set
+follows: it seeds a batch and an allocation per species when `feed` is on and nothing when it is off,
+and the purge clears both. Photos and wool are on animal records inside Herd, never inside a hidden
+screen, so a hidden module is never the only home for one.
 
 Two doors load the set. **Start with a sample herd** on Getting Started seeds the species you picked;
 **Reload Sample Data** on the storage-recovery gate seeds all eleven. The two doors agree: the
@@ -125,23 +127,27 @@ Checked with a throwaway script over the built snapshot, then with the app's own
 | Culled animal in the breeding pool | The sire and dam pickers exclude archived and Retired animals. A cull *flag* alone stays in the pool by design (a breeder may still use an animal flagged for sale); an open pairing that still names an archived parent is reported as `BREEDING_PARENT_ARCHIVED`. |
 | Female recorded as sire | The picker lists males only, so the form cannot do it. `PARENT_SEX_MISMATCH` reports a row that arrives by import. |
 
-## Landing blocker (2026-12-12)
+## The chunk split that made it land (2026-12-12)
 
-The five fixes above are written and tested in the chat that made them, but the tree does not land yet:
-`npm run verify:bundle-budget` measures a boot closure of **1274 KiB against the 1272 KiB ceiling**, and
-`main` already sits on that ceiling exactly, so the ceiling has no slack. The cause is structural:
-`vite.config.ts` pins `sampleData`, `sampleDataPurge` and `dataHealthCheck` into the `domain-foundations`
-chunk, and boot loads it, so every byte of sample content and every health code is boot weight. The two
-ways out are recorded as row S6 in the work order: re-record the ceiling with its reason, or move those
-three modules into their own chunk behind the `await import()` the seeding action already uses.
+The first attempt was 2 KiB over the boot ceiling, because `vite.config.ts` pinned `sampleData`,
+`sampleDataPurge` and `dataHealthCheck` into the booted `domain-foundations` chunk. They now build as
+their own `sample-tools` chunk and load only behind the `await import()` doors that already reach them
+(Getting Started, Reload Sample Data, Diagnostics, the pre-restore inspector). The two static importers
+of the analyzer became dynamic (`useStartupHydration`, `useDiagnosticsMaintenance`), and two screens
+that imported the counters from `sampleData` now import them from `domain/models`. Measured before and
+after on the tree the deploy builds:
+
+| Measure | Before | After | Ceiling |
+| --- | --- | --- | --- |
+| Boot closure | 1272 KiB | **1227 KiB** | 1272 KiB |
+| Precache | 144 entries / 4453 KiB | 145 entries / 4456 KiB | 154 / 4768 KiB |
+| Chunks | 126 | 127 | 127 |
+
+The extra precache entry is the new `sample-tools` chunk itself (+3 KiB), which is what the split
+explains; no ceiling moved. Decision: `2026-12-12-sample-tools-chunk-not-a-budget-raise`.
 
 ## What is left
 
-Two rows, in `docs/plans/workorder-sample-data-gaps.yaml`:
-
-1. **Feed records.** They are gone from both doors until someone decides how sample data should follow
-   a module switch. The builder still produces one batch and one allocation per species, so turning
-   `feed` on can restore them in one change — but whether to seed a hidden module is a product
-   decision, and the owner has not made it.
-2. **The boot ceiling (S6).** The fixes above cannot land until the boot closure has 2–3 KiB of room
-   or those three modules get their own chunk.
+Nothing on the sample set itself. Two soft choices can be reversed in one edit each:
+`2026-12-12-sample-feed-follows-the-module-switch` (feed rows follow the module) and
+`2026-12-12-sample-breed-names-extend-the-presets` (both breed names stay and the presets widen).

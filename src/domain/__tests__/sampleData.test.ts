@@ -238,6 +238,17 @@ describe('sampleData 6-generation pedigree seeding', () => {
       expect(weighIns[1].weightGrams).toBe(jrMale.weightGrams);
     }
 
+    // Feed rows follow the module switch, and the purge clears them like the rest of the set.
+    expect(snapshot.feedBatches).toHaveLength(0);
+    expect(snapshot.feedAllocations).toHaveLength(0);
+    const withFeed = buildFullPredefinedSampleSnapshot(undefined, undefined, { includeFeed: true });
+    expect(withFeed.feedBatches).toHaveLength(PREDEFINED_SPECIES_PRESETS.length);
+    expect(withFeed.feedAllocations).toHaveLength(PREDEFINED_SPECIES_PRESETS.length);
+    expect(isSampleTestingId(withFeed.feedBatches[0].id)).toBe(true);
+    const purgedFeed = purgeSpeciesTestingDataPure(withFeed, 'Rabbit');
+    expect(purgedFeed.nextSnapshot.feedBatches.some((f) => f.species === 'Rabbit')).toBe(false);
+    expect(purgedFeed.nextSnapshot.feedAllocations.some((a) => a.species === 'Rabbit')).toBe(false);
+
     // Shelving the set takes the photo and the fleece with it, so a re-import starts clean.
     const purged = purgeSpeciesTestingDataPure(snapshot, 'Alpaca');
     expect(purged.nextSnapshot.animalPhotos.some((p) => p.species === 'Alpaca')).toBe(false);

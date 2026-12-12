@@ -33,6 +33,7 @@ import type { SpeciesMigrationOptions, SpeciesMigrationResult } from '../../doma
 import { diffSnapshotsToSyncOperations } from '../../domain/syncOutbox';
 import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
 import { downloadTempOpfsExport } from '../../utils/webFileActions';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { BackupExportFormat } from './useBackupReminderActions';
 import type { SliceCorePorts } from './slicePorts';
 import { clearPhotoCache, forgetPhoto } from './usePhotoCache';
@@ -221,8 +222,9 @@ async function seedSpeciesSampleDataAction(
           tasks: bundle.tasks,
           careLogs: bundle.careLogs,
           shows: bundle.shows,
-          feedBatches: [],
-          feedAllocations: [],
+          // Feed rows follow the module switch: a hidden feed screen gets no sample rows.
+          feedBatches: isAppRouteEnabled('feed') ? bundle.feedBatches : [],
+          feedAllocations: isAppRouteEnabled('feed') ? bundle.feedAllocations : [],
           ledgerEntries: [],
           processingLogs: [],
           youthProjectBooks: [],
@@ -261,7 +263,9 @@ export async function seedAllPredefinedSpeciesAction(deps: SpeciesDataActionsDep
           }
         : undefined;
       const { buildFullPredefinedSampleSnapshot } = await import('../../domain/sampleData');
-      const full = buildFullPredefinedSampleSnapshot(cleanedSettings);
+      const full = buildFullPredefinedSampleSnapshot(cleanedSettings, undefined, {
+        includeFeed: isAppRouteEnabled('feed'),
+      });
       const memoBySpeciesKey = new Map(
         (currentSnapshot?.speciesProfiles || []).map((sp) => [
           sp.name.trim().toLowerCase(),

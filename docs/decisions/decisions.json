@@ -1195,6 +1195,24 @@
       "level": "rule",
       "status": "active",
       "where": "docs/agent/ARCHITECTURE_PASS_TEMPLATE.md"
+    },
+    {
+      "id": "2026-12-12-sample-tools-chunk-not-a-budget-raise",
+      "decidedOn": "2026-12-12",
+      "decision": "`domain/sampleData`, `domain/sampleDataPurge` and `domain/dataHealthCheck` build in their own `sample-tools` chunk and load only behind the `await import()` doors that already reach them; the boot ceiling stays at 1272 KiB.",
+      "why": "The owner's answer on 2026-12-12 to the S6 blocker, given as a declared guess she can reverse in one edit: move the three modules back into `domain-foundations` and re-record the boot ceiling by 2-3 KiB instead. The reasoning is that a keeper who never opens Getting Started, Reload Sample Data or Developer should not download the sample herd, the purge tool or the health analyzer, and 2 KiB of sample content does not belong on the boot path. Measured after the split: boot 1227 KiB (was 1272), precache 145 entries / 4456 KiB (was 144 / 4453), both under budget with no ceiling raised. If the split ever costs more than it saves, that is a measured finding to report, not a reason to raise the budget.",
+      "level": "soft",
+      "status": "active",
+      "where": "vite.config.ts"
+    },
+    {
+      "id": "2026-12-12-sample-feed-follows-the-module-switch",
+      "decidedOn": "2026-12-12",
+      "decision": "Sample data seeds one feed batch and one feed allocation per species when `feed` is on, and none when it is off; `purgeSpeciesTestingDataPure` clears them either way.",
+      "why": "The owner's answer on 2026-12-12 to S1, given as a declared guess she can reverse in one edit: always seed them (drop the option) or never seed them (return to empty arrays). The reasoning is that the sample set is meant to be a full workspace, and a feed screen with no records is the half-finished state she is removing; but a hidden module must still get no rows, so the module check stays in the callers (`useSpeciesDataActions`, the Getting Started preview) where the registry can be read, and the domain builder only takes `includeFeed`. Counts: 3,777 records with `feed` off, 3,799 with it on.",
+      "level": "soft",
+      "status": "active",
+      "where": "src/domain/sampleData.ts"
     }
   ]
 }

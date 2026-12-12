@@ -36,6 +36,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { PREDEFINED_SPECIES_PRESETS, type WorkspaceSettings, type WorkspaceSnapshot } from '../domain/models';
 import { DEFAULT_WORKSPACE_NAME, evaluateSampleSizeBudget } from '../domain/onboarding';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
+import { isAppRouteEnabled } from '../app/ModuleHider';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 
 export interface GettingStartedChoice {
@@ -141,7 +142,11 @@ export function GettingStartedScreen({
                   bundle.tasks.length +
                   bundle.careLogs.length +
                   bundle.shows.length +
-                  bundle.woolHarvests.length,
+                  bundle.woolHarvests.length +
+                  // Feed rows are only saved when the module is on, so the preview counts them then.
+                  (isAppRouteEnabled('feed')
+                    ? bundle.feedBatches.length + bundle.feedAllocations.length
+                    : 0),
               }
             : { speciesName: name, animals: 0, records: 0 };
           // Publish the partial map, then hand the thread back so the rows can paint.
