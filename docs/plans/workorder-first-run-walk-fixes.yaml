@@ -1,0 +1,15 @@
+# Three dead ends the breeder's first-run walk found on 2026-12-12, worst first. Written from
+# `docs/agent/FIRST_RUN_WALK.md`, which holds the steps to repeat each one.
+target_release: v0.1.0-alpha.3
+goal: A first-run breeder can trust the Kits count, cannot bring a finished hard cull back to breeding by accident, and reads honest sample numbers on every species row.
+status:
+  - [TODO] src/components/herd/HerdScreen.tsx, src/components/breeding/LitterOutcomeModal.tsx | W1 the Kits chip counts 0 with kits in the herd — three kits were added by a kindling and all three sit in the herd under the dam, but the chip above the list reads `Kits (0)`. Another chat is already fixing the status defect behind it, so check that work first and do not duplicate it: if their fix lands, close this row as covered and say which commit. Do not change the kit records. Acceptance: after the steps in `docs/agent/FIRST_RUN_WALK.md` fail 1, the chip reads the number of kit-status animals in the herd, at 1280, 390 and 360.
+  - [TODO] src/components/herd/AnimalEditorModal.tsx, the archived animal page | W2 a finished hard cull comes back too easily — an archived animal offers `Restore to Active Herd`, and its editor still lists `Kit / Active / Junior` in the status select, so the same act is possible two ways and neither asks why. The owner's rule is that a finished hard cull must be impossible to reverse. Ask her one question before coding: is the restore button meant to exist for a mistake made that day, or should archive be final? Then make one path, and say in the row which was kept. Acceptance: the steps in `docs/agent/FIRST_RUN_WALK.md` fail 2 either cannot be done, or plainly say what restoring means.
+  - [TODO] src/components/GettingStartedScreen.tsx, the species sample counts | W3 every species row shows the same sample numbers — `Rabbit 293 animals · 327 records`, then the same numbers beside `Goat` and `Sheep`. Either the counts are copied from the first species or the seed really does carry the same totals, and a breeder cannot tell which. Acceptance: each row's `Sample herd:` line is that species' own count, and a species with no sample rows says so in one line.
+constraints:
+  - "DO NOT TOUCH: `prompts/master_system_prompt.md`, `AskKim/Pedigree`, `release`, the workflows, `index.html`, `src/main.tsx`, `src/App.tsx`."
+  - "No ceiling raise: `scripts/chunk-budget.json` records `precacheKiB` 4488 against a tree of 4487, so any added bytes are paid for by trimming in the same screen."
+  - "One landing per row, looked at 1280, 390 and 360 before it lands; the recipe is `docs/agent/BROWSER_SCREEN_CHECKS.md`."
+  - "W1 may already be fixed by another chat: read `docs/agent/REMAINING_WORK.md` and the kindling commits before editing."
+decisions: "W2 is a question for the owner before it is code, because both a restore button and a permissive status list can be deliberate; the walk cannot say which one is the mistake."
+next_action: "Read `docs/agent/FIRST_RUN_WALK.md`, then check whether W1 is already fixed before starting W2's owner question."
