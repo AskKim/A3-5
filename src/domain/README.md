@@ -35,6 +35,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `geneticsEngine.ts` | Coat-colour gene maths facade re-exporting `genetics/` (`speciesSpecs.ts`, `genotypeParsing.ts`, `alleleInference.ts`, `pairingSimulation.ts`; still marked under development). |
 | `pairingMatrix.ts` | One candidate compared against several partners. |
 | `breedingCalendar.ts` | Breeding dates, moon phases, holidays and seasonal markers. |
+| `pairingLabel.ts` | One "Dam × Sire" name for every screen that prints a pairing, with "Unknown Sire" when the father was never recorded. |
 | `calendarExport.ts` | RFC 5545 calendar export of tasks and breeding dates. |
 | `calendarImportSettings.ts` | Species calendar codes (2–3 characters, case-insensitive, one species each), the identifier field and the pair order the importer reads. |
 | `calendarImportMatching.ts` | Reads `RAB - bred Buck x Dam` titles against the herd, suggesting the closest animal and never dropping an entry. |
@@ -92,6 +93,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | File | Owns |
 | --- | --- |
 | `pdfExporter.ts` | A direct PDF writer — searchable pedigrees with no library. |
+| `pdfPrintability.ts` | Which fields of a pedigree or certificate the built-in font cannot print, named in plain words before the file is made. |
 | `grandChampionLabel.ts` | One Grand Champion string — the stored number normalised once, for both the HTML sheet and the PDF. |
 | `pedigreePrintStyles.ts` | Print colours, borders and layout presets. |
 | `batchPrint.ts` | Many documents (pedigrees, cage cards) in one pass. |
@@ -123,6 +125,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | --- | --- |
 | `planClaims.ts` | Handoff hold classification: a claim's heartbeat, the 8-hour quiet window, and the unclaimed / orphan / mismatch states `verify:plans` refuses. |
 | `releaseCopyAudit.ts` | The rule the rendered Admin page and prompt corpus are checked against: a line that tells a reader to push, pin or tag the release is a finding, and a line that forbids it is not. |
+| `planSummary.ts` | Turns `docs/plans/*.yaml` and its claim files into the Admin Run page's counts: total plans, claimed now (reusing `planClaims.ts` so the page cannot show a claim the gate scores free), and not blocked by the next release from `target_release`. Pure — the generator and its staleness test call it. |
 | `promptsCatalog.ts` | Reads `prompts/` and lists what each prompt is for. |
 | `developmentGuardrails.ts` | The safety rules the developer screens must follow. |
 | `suggestionsBacklog.ts` | Reading, tidying and exporting the idea backlog. |

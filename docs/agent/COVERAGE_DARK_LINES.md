@@ -190,6 +190,17 @@ statements outside the boot-locked files as ordinary backlog; these are the ones
 | `src/storage/localSyncFolderHandles.ts` | the 50 MB delta and 100,000-operation ceilings | Reached only with a fixture of that size, which costs more memory than a unit suite should hold; the under-ceiling path is covered. |
 | `src/components/routes/*.tsx` | every `render` arm outside the three mounted routes (e.g. `herd.tsx` 23-44, `pedigree.tsx` 23-53) | Each arm only calls `lazyNamedRoute(() => import('../Screen'))`, so entering it in jsdom pulls that screen's chunk and its store. `routeTable.test.tsx` mounts three routes and checks the three maps for all twenty-seven; C3 (2026-12-11) left the rest as loaders rather than mounting every screen. |
 
+### Residual arms in the second repo-wide child's storage and engine rows
+
+Found by the C4 and C5 rows of `workorder-coverage-importer-and-tail-1` (2026-12-12). Both suites
+were measured against a whole-suite run on the tip they landed on; these two arms stayed dark because
+no honest caller can take them.
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/engine/primitives/qrCodec.ts` | 109-134, the hand-written UTF-8 encoder inside `encodeUtf8Bytes` | It runs only on a runtime with no `TextEncoder`. Every browser this app supports, and Node in the suite, has one, so a test that removed it would be testing the removal, not the encoder. |
+| `src/storage/crashLogStore.ts` | 704-712, the diagnostics IndexedDB `blocked` and 6 s timeout answers | They need a second tab holding the upgrade open, or a browser that never answers; a stub IndexedDB would prove the stub, not the crash log. The open-error and transaction-abort paths are covered. |
+
 ### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call

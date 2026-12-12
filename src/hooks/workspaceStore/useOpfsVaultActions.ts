@@ -132,7 +132,7 @@ export async function saveManualOpfsVaultBackupAction(
     if (meta) {
       await deps.recordBackupExport('json', meta.fileName);
       deps.notify(
-        `Saved snapshot to OPFS Backup Vault (${meta.animalCount} animals, ${meta.photoCount} photos · ${formatByteSizePure(meta.byteSize)}).`
+        `Saved snapshot to OPFS Backup Vault (${meta.animalCount} animal${meta.animalCount === 1 ? '' : 's'}, ${meta.photoCount} photo${meta.photoCount === 1 ? '' : 's'} · ${formatByteSizePure(meta.byteSize)}).`
       );
       return meta;
     }
@@ -179,9 +179,16 @@ export async function restoreOpfsVaultBackupUnqueued(
       verifyChecksum: true,
       afterReplace: (payload) =>
         deps.setActiveSpeciesName(payload.migrated.snapshot.settings.defaultSpecies || 'Rabbit'),
+      busyLoadingMessage: 'Restoring from the OPFS Backup Vault…',
+      busyMessage: (payload) => {
+        const n = payload.migrated.snapshot.animals.length;
+        return `Restoring ${n} animal${n === 1 ? '' : 's'} from OPFS Vault…`;
+      },
       successMessage: (payload) => {
         const migrated = payload.migrated;
-        return `Restored ${migrated.snapshot.animals.length} animals & ${(migrated.snapshot.animalPhotos ?? []).length} photos from OPFS Vault${formatRestoreMigrationNote(
+        const animals = migrated.snapshot.animals.length;
+        const photos = (migrated.snapshot.animalPhotos ?? []).length;
+        return `Restored ${animals} animal${animals === 1 ? '' : 's'} & ${photos} photo${photos === 1 ? '' : 's'} from OPFS Vault${formatRestoreMigrationNote(
           migrated.migratedFromVersion,
           migrated.schemaVersion
         )}.`;

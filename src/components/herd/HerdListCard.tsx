@@ -87,7 +87,10 @@ export function HerdListCard({
     {filteredAnimals.length === 0 ? (
       <div className="p-8 text-center space-y-3">
         <p className="text-sm text-[var(--workspace-muted)]">
-          No {speciesProfile.name.toLowerCase()} records match this filter.
+          {/* An empty herd is not a filter result: the sentence should say what to do first. */}
+          {animals.length === 0
+            ? `No ${speciesProfile.name.toLowerCase()} in your herd yet. Add the first one to start.`
+            : `No ${speciesProfile.name.toLowerCase()} records match this filter.`}
         </p>
         {animals.length > 0 && query.trim() && (
           <button

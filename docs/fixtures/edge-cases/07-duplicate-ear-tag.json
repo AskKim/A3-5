@@ -1,0 +1,183 @@
+{
+  "format": "pedigree-backup",
+  "package": "Pedigree",
+  "version": 5,
+  "_schemaVersion": 6,
+  "exportedAtIsoUtc": "2026-12-12T05:09:47.537Z",
+  "exportedAtLocal": "12/12/2026, 5:09:47 AM",
+  "backupScope": "workspace",
+  "backupReason": "manual",
+  "workspaceSummary": {
+    "workspaceName": "Edge Duplicate Tag",
+    "breederName": "Breeder",
+    "counts": {
+      "animals": 2,
+      "activeAnimals": 2,
+      "archivedAnimals": 0,
+      "speciesProfiles": 1,
+      "animalPhotos": 0,
+      "breedings": 0,
+      "tasks": 0,
+      "feedBatches": 0,
+      "feedAllocations": 0,
+      "ledgerEntries": 0,
+      "processingLogs": 0,
+      "youthProjectBooks": 0,
+      "clientContacts": 0,
+      "waitlistEntries": 0,
+      "animalReservations": 0,
+      "woolHarvests": 0,
+      "mileageLogs": 0,
+      "journalEntries": 0,
+      "judgeClubs": 0,
+      "judgeAssignments": 0,
+      "judgeExpenses": 0
+    },
+    "bySpecies": [
+      {
+        "species": "Rabbit",
+        "totalAnimals": 2,
+        "activeAnimals": 2,
+        "archivedAnimals": 0
+      }
+    ]
+  },
+  "settings": {
+    "id": "workspace_settings",
+    "workspaceName": "Edge Duplicate Tag",
+    "breederName": "Breeder",
+    "preferredUnit": "lbs_oz",
+    "defaultSpecies": "Rabbit",
+    "pinnedLandingSpecies": "",
+    "defaultGenerations": 3,
+    "themeMode": "light",
+    "updatedAt": "2026-01-15T12:00:00.000Z"
+  },
+  "speciesProfiles": [
+    {
+      "id": "species-rabbit",
+      "name": "Rabbit",
+      "gestationDays": 31,
+      "rebreedDaysAfterBirth": 28,
+      "weanDaysAfterBirth": 42,
+      "birthEventLabel": "Kindling",
+      "maleLabel": "Buck",
+      "femaleLabel": "Doe",
+      "offspringLabel": "Kit",
+      "exampleBreeds": [
+        "New Zealand Red",
+        "New Zealand White",
+        "Californian",
+        "Rex",
+        "Holland Lop",
+        "Flemish Giant"
+      ],
+      "milestones": [
+        {
+          "label": "Palpation Check",
+          "relativeTo": "AFTER_BRED",
+          "daysOffset": 14,
+          "category": "Palpation",
+          "priority": "High"
+        },
+        {
+          "label": "Place Nestbox",
+          "relativeTo": "BEFORE_BIRTH",
+          "daysOffset": 3,
+          "category": "Nestbox",
+          "priority": "High"
+        },
+        {
+          "label": "Expected Kindling Check & Kit Count",
+          "relativeTo": "BEFORE_BIRTH",
+          "daysOffset": 0,
+          "category": "Birth Check",
+          "priority": "High"
+        },
+        {
+          "label": "Remove & Clean Nestbox",
+          "relativeTo": "AFTER_BIRTH",
+          "daysOffset": 21,
+          "category": "Nestbox",
+          "priority": "Normal"
+        }
+      ],
+      "createdAt": "2026-01-15T12:00:00.000Z",
+      "updatedAt": "2026-01-15T12:00:00.000Z",
+      "memoText": "",
+      "memoUpdatedAt": ""
+    }
+  ],
+  "animals": [
+    {
+      "id": "dup-1",
+      "tattoo": "EDGE-DUP",
+      "name": "Duplicate One",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Female",
+      "status": "Active",
+      "birthDateIso": "2025-01-01",
+      "weightGrams": 4000,
+      "genotype": [],
+      "genotypeRaw": "",
+      "registrationNumber": "",
+      "grandChampionNumber": "",
+      "legsCount": 0,
+      "cageLocation": "R-1",
+      "breederName": "Breeder",
+      "ownerName": "Owner",
+      "sireId": "",
+      "damId": "",
+      "notes": "",
+      "createdAt": "2026-01-15T12:00:00.000Z",
+      "updatedAt": "2026-01-15T12:00:00.000Z"
+    },
+    {
+      "id": "dup-2",
+      "tattoo": "EDGE-DUP",
+      "name": "Duplicate Two",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Male",
+      "status": "Active",
+      "birthDateIso": "2025-01-01",
+      "weightGrams": 4000,
+      "genotype": [],
+      "genotypeRaw": "",
+      "registrationNumber": "",
+      "grandChampionNumber": "",
+      "legsCount": 0,
+      "cageLocation": "R-1",
+      "breederName": "Breeder",
+      "ownerName": "Owner",
+      "sireId": "",
+      "damId": "",
+      "notes": "",
+      "createdAt": "2026-01-15T12:00:00.000Z",
+      "updatedAt": "2026-01-15T12:00:00.000Z"
+    }
+  ],
+  "animalPhotos": [],
+  "cages": [],
+  "breedings": [],
+  "tasks": [],
+  "careLogs": [],
+  "shows": [],
+  "feedBatches": [],
+  "feedAllocations": [],
+  "ledgerEntries": [],
+  "processingLogs": [],
+  "youthProjectBooks": [],
+  "clientContacts": [],
+  "waitlistEntries": [],
+  "animalReservations": [],
+  "woolHarvests": [],
+  "mileageLogs": [],
+  "journalEntries": [],
+  "judgeClubs": [],
+  "judgeAssignments": [],
+  "judgeExpenses": []
+}

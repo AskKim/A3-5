@@ -38,6 +38,7 @@ import {
   ClientContact,
   FeedAllocation,
   FeedBatch,
+  isAnimalArchived,
   isSameSpecies,
   JudgeAssignment,
   JudgeClubContact,
@@ -67,8 +68,14 @@ type HealthIssueCode =
   | 'DUPLICATE_SPECIES_TATTOO'
   | 'PHOTO_PRIMARY_MISMATCH'
   | 'ORPHANED_PHOTO'
+  | 'ORPHANED_CARE_LOG'
+  | 'ORPHANED_WOOL_HARVEST'
+  | 'PARENT_BORN_AFTER_CHILD'
   | 'INVALID_SETTINGS_SPECIES'
-  | 'NEGATIVE_NUMERIC_FIELD';
+  | 'NEGATIVE_NUMERIC_FIELD'
+  | 'BREEDING_MISSING_PARENT'
+  | 'BREEDING_PARENT_ARCHIVED'
+  | 'CARE_LOG_BEFORE_BIRTH';
 
 interface HealthIssue {
   code: HealthIssueCode;
@@ -102,6 +109,31 @@ function safeStr(v: unknown, fallback = ''): string {
   return typeof v === 'string' ? v : v === null || v === undefined ? fallback : String(v);
 }
 
+/** Collections that carry a `species` field; one loop keeps this list complete and cheap. */
+const SPECIES_BEARING_COLLECTIONS = [
+  'animals',
+  'breedings',
+  'cages',
+  'tasks',
+  'careLogs',
+  'shows',
+  'animalPhotos',
+  'feedBatches',
+  'feedAllocations',
+  'ledgerEntries',
+  'processingLogs',
+  'youthProjectBooks',
+  'clientContacts',
+  'waitlistEntries',
+  'animalReservations',
+  'woolHarvests',
+  'mileageLogs',
+  'journalEntries',
+  'judgeClubs',
+  'judgeAssignments',
+  'judgeExpenses',
+] as const;
+
 function collectUsedSpeciesNames(snapshot: WorkspaceSnapshot): string[] {
   const seen = new Map<string, string>();
   const add = (raw?: unknown) => {
@@ -111,68 +143,13 @@ function collectUsedSpeciesNames(snapshot: WorkspaceSnapshot): string[] {
     if (!seen.has(key)) seen.set(key, clean);
   };
 
-  for (const a of Array.isArray(snapshot.animals) ? snapshot.animals : []) {
-    if (isPlainObject(a)) add(a.species);
-  }
-  for (const b of Array.isArray(snapshot.breedings) ? snapshot.breedings : []) {
-    if (isPlainObject(b)) add(b.species);
-  }
-  for (const c of Array.isArray(snapshot.cages) ? snapshot.cages : []) {
-    if (isPlainObject(c)) add(c.species);
-  }
-  for (const t of Array.isArray(snapshot.tasks) ? snapshot.tasks : []) {
-    if (isPlainObject(t)) add(t.species);
-  }
-  for (const l of Array.isArray(snapshot.careLogs) ? snapshot.careLogs : []) {
-    if (isPlainObject(l)) add(l.species);
-  }
-  for (const s of Array.isArray(snapshot.shows) ? snapshot.shows : []) {
-    if (isPlainObject(s)) add(s.species);
-  }
-  for (const p of Array.isArray(snapshot.animalPhotos) ? snapshot.animalPhotos : []) {
-    if (isPlainObject(p)) add(p.species);
-  }
-  for (const f of Array.isArray(snapshot.feedBatches) ? snapshot.feedBatches : []) {
-    if (isPlainObject(f)) add(f.species);
-  }
-  for (const fa of Array.isArray(snapshot.feedAllocations) ? snapshot.feedAllocations : []) {
-    if (isPlainObject(fa)) add(fa.species);
-  }
-  for (const le of Array.isArray(snapshot.ledgerEntries) ? snapshot.ledgerEntries : []) {
-    if (isPlainObject(le)) add(le.species);
-  }
-  for (const pl of Array.isArray(snapshot.processingLogs) ? snapshot.processingLogs : []) {
-    if (isPlainObject(pl)) add(pl.species);
-  }
-  for (const yp of Array.isArray(snapshot.youthProjectBooks) ? snapshot.youthProjectBooks : []) {
-    if (isPlainObject(yp)) add(yp.species);
-  }
-  for (const cc of Array.isArray(snapshot.clientContacts) ? snapshot.clientContacts : []) {
-    if (isPlainObject(cc)) add(cc.species);
-  }
-  for (const wl of Array.isArray(snapshot.waitlistEntries) ? snapshot.waitlistEntries : []) {
-    if (isPlainObject(wl)) add(wl.species);
-  }
-  for (const ar of Array.isArray(snapshot.animalReservations) ? snapshot.animalReservations : []) {
-    if (isPlainObject(ar)) add(ar.species);
-  }
-  for (const wh of Array.isArray(snapshot.woolHarvests) ? snapshot.woolHarvests : []) {
-    if (isPlainObject(wh)) add(wh.species);
-  }
-  for (const ml of Array.isArray(snapshot.mileageLogs) ? snapshot.mileageLogs : []) {
-    if (isPlainObject(ml)) add(ml.species);
-  }
-  for (const je of Array.isArray(snapshot.journalEntries) ? snapshot.journalEntries : []) {
-    if (isPlainObject(je)) add(je.species);
-  }
-  for (const jc of Array.isArray(snapshot.judgeClubs) ? snapshot.judgeClubs : []) {
-    if (isPlainObject(jc)) add(jc.species);
-  }
-  for (const ja of Array.isArray(snapshot.judgeAssignments) ? snapshot.judgeAssignments : []) {
-    if (isPlainObject(ja)) add(ja.species);
-  }
-  for (const jx of Array.isArray(snapshot.judgeExpenses) ? snapshot.judgeExpenses : []) {
-    if (isPlainObject(jx)) add(jx.species);
+  const collections = snapshot as unknown as Record<string, unknown>;
+  for (const name of SPECIES_BEARING_COLLECTIONS) {
+    const rows = collections[name];
+    if (!Array.isArray(rows)) continue;
+    for (const row of rows) {
+      if (isPlainObject(row)) add(row.species);
+    }
   }
 
   return Array.from(seen.values());
@@ -399,6 +376,57 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
     });
   }
 
+  // 3c. A pairing with no parent, an open pairing whose parent was archived, and a care log dated
+  // before its animal was born. Reported only: the row stays and the breeder corrects it.
+  let noParent = 0;
+  let archivedParent = 0;
+  for (const b of Array.isArray(snapshot.breedings) ? snapshot.breedings : []) {
+    if (!isPlainObject(b)) continue;
+    const sire = allById.get(safeStr(b.sireId));
+    const dam = allById.get(safeStr(b.damId));
+    // A finished pairing keeps its history when a parent is later archived.
+    if (!sire || !dam) noParent++;
+    else if (
+      ['Born', 'Weaned', 'Missed'].indexOf(safeStr(b.status)) < 0 &&
+      (isAnimalArchived(sire) || isAnimalArchived(dam))
+    )
+      archivedParent++;
+  }
+  let earlyLog = 0;
+  for (const l of Array.isArray(snapshot.careLogs) ? snapshot.careLogs : []) {
+    if (!isPlainObject(l)) continue;
+    const born = safeStr(allById.get(safeStr(l.animalId))?.birthDateIso).slice(0, 10);
+    const on = safeStr(l.dateIso).slice(0, 10);
+    if (born && on && on < born) earlyLog++;
+  }
+  if (noParent > 0)
+    issues.push({
+      code: 'BREEDING_MISSING_PARENT',
+      severity: 'warn',
+      autoRepairable: false,
+      count: noParent,
+      title: `${noParent} breeding record(s) with no sire or no dam`,
+      detail: 'Kept so the pairing history survives. Pick both parents, or mark the pairing Missed.',
+    });
+  if (archivedParent > 0)
+    issues.push({
+      code: 'BREEDING_PARENT_ARCHIVED',
+      severity: 'warn',
+      autoRepairable: false,
+      count: archivedParent,
+      title: `${archivedParent} open breeding(s) whose sire or dam is archived`,
+      detail: 'An archived parent has left the herd. Pair an active animal, or mark the pairing Missed.',
+    });
+  if (earlyLog > 0)
+    issues.push({
+      code: 'CARE_LOG_BEFORE_BIRTH',
+      severity: 'warn',
+      autoRepairable: false,
+      count: earlyLog,
+      title: `${earlyLog} care log(s) dated before the animal was born`,
+      detail: 'Kept because the note may still be right. Correct the date on the animal profile.',
+    });
+
   // 4. Photos primary flag & orphaned photos
   const photosByAnimal = new Map<string, AnimalPhoto[]>();
   let orphanedPhotoCount = 0;
@@ -438,6 +466,63 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       count: orphanedPhotoCount,
       title: `${orphanedPhotoCount} photo(s) whose parent animal record no longer exists`,
       detail: 'Kept untouched to guarantee zero data loss; export a Complete Archive (.ZIP) if you want raw files.',
+    });
+  }
+
+  // 4b. Rows the keeper wrote on a sample animal: the sample row is gone, the keeper's record is not.
+  let orphanedCareLogs = 0;
+  for (const l of Array.isArray(snapshot.careLogs) ? snapshot.careLogs : []) {
+    if (!isPlainObject(l)) continue;
+    if (!allById.has(safeStr(l.animalId))) orphanedCareLogs++;
+  }
+  let orphanedWoolHarvests = 0;
+  for (const wh of Array.isArray(snapshot.woolHarvests) ? snapshot.woolHarvests : []) {
+    if (!isPlainObject(wh)) continue;
+    if (!allById.has(safeStr(wh.animalId))) orphanedWoolHarvests++;
+  }
+  // 4c. A parent born after its own kit means one of the two dates was typed the wrong way round.
+  const bornOn = (value: unknown): string => {
+    const text = typeof value === 'string' ? value.trim() : '';
+    return /^\d{4}-\d{2}-\d{2}$/.test(text) && text >= '1800-01-01' ? text : '';
+  };
+  const parentBirth = (id: string): string => bornOn(allById.get(id)?.birthDateIso);
+  let parentBornAfterChild = 0;
+  for (const animal of rawAnimals) {
+    const born = bornOn(animal.birthDateIso);
+    if (!born) continue;
+    if ([parentBirth(safeStr(animal.damId)), parentBirth(safeStr(animal.sireId))].some((d) => d && d > born)) {
+      parentBornAfterChild++;
+    }
+  }
+  if (parentBornAfterChild > 0) {
+    issues.push({
+      code: 'PARENT_BORN_AFTER_CHILD',
+      severity: 'warn',
+      autoRepairable: false,
+      count: parentBornAfterChild,
+      title: `${parentBornAfterChild} animal(s) born before a parent was born`,
+      detail: 'Kept as written. One of the two birth dates is wrong.',
+    });
+  }
+
+  if (orphanedCareLogs > 0) {
+    issues.push({
+      code: 'ORPHANED_CARE_LOG',
+      severity: 'warn',
+      autoRepairable: false,
+      count: orphanedCareLogs,
+      title: `${orphanedCareLogs} care log(s) whose animal record no longer exists`,
+      detail: 'Kept untouched to guarantee zero data loss. The sample animal\u2019s name is in the note.',
+    });
+  }
+  if (orphanedWoolHarvests > 0) {
+    issues.push({
+      code: 'ORPHANED_WOOL_HARVEST',
+      severity: 'warn',
+      autoRepairable: false,
+      count: orphanedWoolHarvests,
+      title: `${orphanedWoolHarvests} wool harvest(s) whose animal record no longer exists`,
+      detail: 'Kept untouched to guarantee zero data loss. The sample animal\u2019s name is in the note.',
     });
   }
 

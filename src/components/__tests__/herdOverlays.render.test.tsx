@@ -30,8 +30,9 @@ vi.mock('../AnimalEditorModal', () => ({
     onOffloadRetiredAnimal?: (animalId: string) => Promise<void>;
     onSetAutoOffloadRetired?: (enabled: boolean) => void;
     onOpenSpeciesSettings?: () => void;
+    opfsSupported?: boolean;
   }) => (
-    <div role="dialog" aria-label="Animal Editor Stub">
+    <div role="dialog" aria-label="Animal Editor Stub" data-opfs={String(props.opfsSupported)}>
       <button type="button" onClick={() => void props.onSave({} as never)}>
         save-animal
       </button>
@@ -81,8 +82,15 @@ vi.mock('../ArchivedHerdsModal', () => ({
     onRestoreArchive: (archiveKey: string) => Promise<void>;
     onDownloadArchive: (archiveKey: string) => Promise<void>;
     onDeleteArchive: (archiveKey: string) => Promise<void>;
+    opfsSupported: boolean;
+    archives: { archiveKey: string }[];
   }) => (
-    <div role="dialog" aria-label="Archived Herds Stub">
+    <div
+      role="dialog"
+      aria-label="Archived Herds Stub"
+      data-opfs={String(props.opfsSupported)}
+      data-archives={String(props.archives.length)}
+    >
       <button type="button" onClick={() => void props.onRestoreArchive('bundle-1')}>
         restore-archive
       </button>
@@ -401,6 +409,27 @@ describe('HerdOverlays — the lazy dialogs it opens', () => {
     expect(props.setShowAnimalModal).toHaveBeenCalledWith(false);
   });
 
+  it('hands the herd dialogs the real OPFS support and the loaded archive bundles', async () => {
+    // The editor prompt and the archived-herds list are dead when the overlay hardcodes
+    // `opfsSupported={false}`, so the offload and restore paths could never paint anything.
+    const store = buildHerdStoreStub(snapshot, {
+      opfsSupported: true,
+      archivedHerdBundles: [{ archiveKey: 'bundle-1' } as never],
+    });
+    const props = herdOverlayProps({ showAnimalModal: true, store });
+    render(<HerdOverlays {...props} />);
+
+    expect(
+      (await screen.findByRole('dialog', { name: 'Animal Editor Stub' })).getAttribute('data-opfs')
+    ).toBe('true');
+    cleanup();
+
+    render(<HerdOverlays {...herdOverlayProps({ showArchivedHerdsModal: true, store })} />);
+    const archived = await screen.findByRole('dialog', { name: 'Archived Herds Stub' });
+    expect(archived.getAttribute('data-opfs')).toBe('true');
+    expect(archived.getAttribute('data-archives')).toBe('1');
+  });
+
   it('opens archived herds and forwards restore, download, delete and the auto-offload switch', async () => {
     const props = herdOverlayProps({ showArchivedHerdsModal: true });
     render(<HerdOverlays {...props} />);
@@ -628,6 +657,8 @@ describe('HerdOverlays — print preview document choice', () => {
     await screen.findByRole('dialog', { name: 'Print Preview Stub' });
     expect(screen.getByTestId('preview-html').textContent).toBe('<html>certificate</html>');
     expect(screen.getByTestId('preview-photo').textContent).toBe('false');
+    // The keepsake now saves a real .PDF: the stub renders that button only when the prop is passed.
+    expect(screen.getByRole('button', { name: 'download-pdf' })).toBeTruthy();
 
     // The two text fields pass an updater that reads the event later, so this asserts the wiring;
     // the photo toggle's updater closes over its argument and is checked by value below.

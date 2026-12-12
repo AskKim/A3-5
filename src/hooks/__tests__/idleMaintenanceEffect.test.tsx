@@ -261,4 +261,19 @@ describe('the idle maintenance effect', () => {
     });
     expect(monthlyBackupMock).not.toHaveBeenCalled();
   });
+
+  it('backs up a workspace that holds real records but no animals yet', async () => {
+    const base = makeCompactSampleSnapshot();
+    const memoOnly: WorkspaceSnapshot = {
+      ...base,
+      animals: [],
+      speciesProfiles: [{ ...base.speciesProfiles[0], memoText: 'Spring weigh-in notes' }],
+    };
+    const { callbacks } = mountIdle({ snapshotRef: { current: memoOnly } });
+
+    await act(async () => {
+      await callbacks.run();
+    });
+    expect(monthlyBackupMock).toHaveBeenCalled();
+  });
 });

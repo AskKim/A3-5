@@ -39,7 +39,7 @@ describe('GettingStartedScreen', () => {
     expect(screen.queryByDisplayValue('Copper Creek')).toBeNull();
   });
 
-  it('walks identity → species → records and finishes with the default sample herd', async () => {
+  it('walks identity → species → records and finishes with the default empty workspace', async () => {
     const { onComplete } = renderScreen();
 
     fireEvent.change(screen.getByLabelText(/Workspace Name/i), {
@@ -61,7 +61,7 @@ describe('GettingStartedScreen', () => {
       expect(onComplete).toHaveBeenCalledWith({
         workspaceName: 'Copper Creek',
         speciesNames: ['Rabbit'],
-        mode: 'sample',
+        mode: 'empty',
       })
     );
   });
@@ -74,14 +74,69 @@ describe('GettingStartedScreen', () => {
     expect(rabbit.checked).toBe(true);
   });
 
-  it('keeps the sample herd as the recommended default', () => {
+  it('recommends adding your first animal and keeps the sample herd second', () => {
     renderScreen();
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     expect(
-      (screen.getByRole('radio', { name: /Start with a sample herd/i }) as HTMLInputElement).checked
+      (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
     ).toBe(true);
-    expect(screen.getByText(/Recommended/i)).toBeTruthy();
+    expect(
+      (screen.getByRole('radio', { name: /Explore with a sample herd/i }) as HTMLInputElement).checked
+    ).toBe(false);
+    const cards = Array.from(document.querySelectorAll('fieldset label')).map((node) =>
+      (node.textContent ?? '').replace(/\s+/g, ' ').trim()
+    );
+    expect(cards[0]).toContain('Add your first animal');
+    expect(cards[0]).toContain('Recommended');
+    expect(cards[1]).toContain('Explore the app with demo records. You can remove them any time.');
+    expect(cards[1]).not.toContain('Recommended');
+  });
+
+  it('counts every selected species and finishes before the records step offers the sample', async () => {
+    renderScreen();
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Goat/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+
+    // The count is built one species per turn of the event loop, so it is not ready on first paint.
+    await waitFor(() =>
+      expect(screen.queryByText(/Calculating sample herd size/i)).toBeNull()
+    );
+    const description = screen.getByText(/demo animals · .* demo records across 2 species/i);
+    const animals = Number(description.textContent?.match(/([\d,]+) demo animals/)?.[1].replace(/,/g, ''));
+    const records = Number(description.textContent?.match(/([\d,]+) demo records/)?.[1].replace(/,/g, ''));
+    expect(animals).toBeGreaterThan(500);
+    expect(records).toBeGreaterThan(animals);
+    expect((screen.getByRole('radio', { name: /Explore with a sample herd/i }) as HTMLInputElement).disabled).toBe(
+      false
+    );
+  });
+
+  it('says what is being saved while the finish write is in flight', async () => {
+    let release: () => void = () => undefined;
+    const onComplete = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        })
+    );
+    renderScreen({ onComplete });
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    await waitFor(() =>
+      expect(screen.queryByText(/Calculating sample herd size/i)).toBeNull()
+    );
+    // The empty workspace is the default now, so the sample herd is picked on purpose here.
+    fireEvent.click(screen.getByRole('radio', { name: /Explore with a sample herd/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Finish setup/i }));
+
+    expect(screen.getByRole('button', { name: /Saving/i })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toMatch(
+      /Saving 293 animals and 327 records\. This can take a few seconds on a phone/
+    );
+    release();
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
   });
 
   it('hands off to Import / Export when the keeper chooses to import', async () => {

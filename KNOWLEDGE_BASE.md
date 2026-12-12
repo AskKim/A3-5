@@ -121,22 +121,22 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 645 TypeScript/TSX/CSS files, 229,900 lines.
-- **Tests:** 582 test files, 168,283 lines, run by Vitest.
-- **Module split:** 645 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 571 content-specific modules.
-- **npm scripts:** 90 declared in `package.json`.
+- **Source files:** 658 TypeScript/TSX/CSS files, 232,989 lines.
+- **Tests:** 595 test files, 172,003 lines, run by Vitest.
+- **Module split:** 658 non-test modules — 75 reusable framework modules (engine, features, reusable utils) and 583 content-specific modules.
+- **npm scripts:** 91 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 275 | 97,231 |
-| `src/domain/` | 141 | 66,703 |
-| `src/storage/` | 41 | 20,267 |
-| `src/hooks/` | 65 | 17,849 |
-| `src/engine/` | 40 | 12,245 |
-| `src/app/` | 44 | 5,714 |
+| `src/components/` | 281 | 97,761 |
+| `src/domain/` | 144 | 68,631 |
+| `src/storage/` | 41 | 20,298 |
+| `src/hooks/` | 66 | 18,099 |
+| `src/engine/` | 41 | 12,318 |
+| `src/app/` | 46 | 5,985 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
-| `src/App.tsx/` | 1 | 1,411 |
+| `src/App.tsx/` | 1 | 1,417 |
 | `src/native/` | 1 | 1,300 |
 | `src/index.css/` | 1 | 648 |
 | `src/sw.ts/` | 1 | 333 |
@@ -148,17 +148,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 40 | 6.2% |
-| Non-content features (`src/features/`) | 22 | 3.4% |
-| Reusable utilities (`src/utils/`) | 12 | 1.9% |
-| Domain engines (`src/domain/`) | 141 | 21.9% |
-| App composition (`src/app/`) | 44 | 6.8% |
-| Storage adapters (`src/storage/`) | 41 | 6.4% |
+| Engine foundation (`src/engine/`) | 41 | 6.2% |
+| Non-content features (`src/features/`) | 22 | 3.3% |
+| Reusable utilities (`src/utils/`) | 12 | 1.8% |
+| Domain engines (`src/domain/`) | 144 | 21.9% |
+| App composition (`src/app/`) | 46 | 7.0% |
+| Storage adapters (`src/storage/`) | 41 | 6.2% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
-| State hooks (`src/hooks/`) | 65 | 10.1% |
-| UI screens (`src/components/`) | 275 | 42.6% |
+| State hooks (`src/hooks/`) | 66 | 10.0% |
+| UI screens (`src/components/`) | 281 | 42.7% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 645 | 100% |
+| **Total** | 658 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -225,7 +225,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 
 | Route id | Page title | Deep link | Module | Route module | Lines |
 | --- | --- | --- | --- | --- | --- |
-| `home` | All Species | no | shell | `src/components/routes/home.tsx` | 113 |
+| `home` | All Species | no | shell | `src/components/routes/home.tsx` | 107 |
 | `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
 | `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 51 |
 | `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 41 |
@@ -288,7 +288,7 @@ directly instead of going through a facade.
 **The store.** `src/hooks/useWorkspaceStore.ts` is the one public state surface — a flat object of
 state plus actions with **205 frozen keys**, checked by `verify:contract` against
 `src/hooks/__tests__/storeContract.keys.json` and documented in `docs/contracts/store-contract.md`.
-Its internals are 61 modules under `src/hooks/workspaceStore/`, split by concern rather
+Its internals are 62 modules under `src/hooks/workspaceStore/`, split by concern rather
 than by feature: pure policy (`backupReminder`, `photoCacheBudget`, `speciesSelectors`), controllers
 (`entityCrudController`, `backupImportController`, `restoreOrchestrator`), ports and slice plumbing
 (`slicePorts`, `storePorts`, `collectionActionDeps`), context slices (`syncStateSlice`,
@@ -402,6 +402,12 @@ internal snapshot) runs before import.
 your local network (two devices on the same Wi-Fi, no server) or through a cloud folder you already own.
 Conflicts are shown to you rather than silently overwritten, and a clock that is wrong on one device
 does not let an old edit win.
+
+**The backup reminder compares content, not the clock.** Each export stamps a fingerprint of the
+records it carried (`backupStatus.ts`, `computeBackupContentFingerprint`). The banner appears only
+when the current records hash differently, so a save that changed nothing, or a clock tick in the
+same minute, stays quiet; any changed field, new photo or deleted record always changes the hash. A
+backup stored before the field existed still falls back to the updatedAt plus 60-second grace rule.
 
 **Photos.** Full-size photos are not held in the app's memory all the time: the database keeps a
 thumbnail, and the full image is loaded only when opened. Photos that belong to sold or deceased
@@ -621,6 +627,14 @@ parent-sex mismatch). `bench.ts` is the fast sequential entry engine.
 reconciles `Animal.legsCount` as a delta rather than an overwrite, sanitises E-Leg certificate photos
 (no script survives), and feeds the honour summaries used by pedigrees, reports and the binder.
 `binder.ts` / `binderSections.ts` assemble the printable show binder.
+
+**Pedigree sheets — one landscape page at 3 generations.** `syncExportBuilders.ts`
+(`generateFormalPedigreeHtml`) draws the printable sheet; `pdfExporter.ts` draws the direct PDF, which
+is one page at 3-6 generations by construction. The sheet now fits 3 generations on a Letter
+landscape page: `sheetFit` tightens paddings, margins and type below 7 generations while keeping every
+fact, and the print block lets table cells break so a 4- or 6-generation chart takes 2-3 pages
+instead of 4-5. Do not re-add `break-inside: avoid` to a row-spanning cell: that one rule made the
+whole chart an unbreakable box.
 
 **Other record families.** `feedInventory.ts` + `feedManufacturerDirectory.ts` (stock, lots, expiry,
 biosecurity purge window, recall lookup), `economicsLedger.ts` (income/expense, category totals, 4-H
@@ -1129,7 +1143,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-90 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+91 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1239,7 +1253,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
-**Other (9)**
+**Other (10)**
 
 | Script | Command |
 | --- | --- |
@@ -1247,6 +1261,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run preview:restart` | `tsx scripts/preview-restart.ts` |
 | `npm run test:changed` | `vitest related --run` |
 | `npm run workflows:write` | `tsx scripts/workflow-catalog.ts --write` |
+| `npm run plan-run-summary` | `tsx scripts/plan-run-summary.ts` |
 | `npm run payloads:write` | `tsx scripts/hidden-payload-manifest.ts --write` |
 | `npm run changelog:modules` | `tsx scripts/changelog-modules.ts --write` |
 | `npm run lint:code` | `oxlint --config .oxlintrc.json src scripts` |
@@ -1262,8 +1277,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 10 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.89.0` | 191 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 268 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.89.0` | 193 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 271 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 11 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1286,7 +1301,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `fake-indexeddb` | `^6.2.8` | 1 | An in-memory IndexedDB implementation so adapter and restore tests run in Node. |
 | `jsdom` | `^31.0.1` | 0 | The DOM environment the component and hook suites run in. |
 | `oxlint` | `^1.97.0` | 0 | Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API. |
-| `playwright` | `^1.65.1` | 3 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
+| `playwright` | `^1.65.1` | 6 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 2 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
@@ -1462,22 +1477,22 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 63 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 77 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
-| 2026-12-11 | Each species stores an ear-number uniqueness level (Species, Breed, Variety, Sex, Always Allowed) that defaults to Sex. A collision is never a refused save: the animal editor opens a dialog with Edit, a link to the species settings and Add anyway, and Add anyway saves the animal with `needsFixLater` set until the number is edited. |
-| 2026-12-11 | A crossbred animal is named as a cross only while its outcross ancestor is inside the species' pedigree window (three generations, 1/8). One generation further on (1/16) the ancestor has left the pedigree and the animal registers as its breed again. Both parents may be 1/8 of the same outside line, but every partial parent must carry its highest share of the breed the offspring is listed as, and two different outside breeds are refused with a warning, never a block. |
-| 2026-12-10 | A parent claim that has gone quiet while a child claim is live is a report, not a gate failure: `verify:plans` prints a `QUIET-PARENT` line for it, and `plans:claim reconcile` repairs it by copying the live child's heartbeat onto the quiet parent. `childClaimProblem` still fails an unclaimed parent, another label's parent, and a parent with no open steps. |
-| 2026-12-10 | `scripts/post-git-merge.sh` reloads the binding rules with `npm run -s rules:load` as its last step, after `knowledge:write` and `regen:agent-config`, and `verify:agent-config` fails if that call is deleted from the hook. |
-| 2026-12-10 | New plan files are docs/plans/workorder-<topic>.yaml; existing handoff-*.yaml and plan-*.yaml files stay valid, are read, claimed and deleted the same way, and no new handoff-* file is created. |
-| 2026-12-09 | No action is pinned to a 40-character commit SHA: every `uses:` entry keeps a moving major version tag, and the weekly health digest no longer reports unpinned actions. |
-| 2026-12-09 | Repo-owned steps (`./...`) and trusted first-party actions (`actions/*`, `github/*`, `oven-sh/*`, `AskKim/*`) keep moving major version tags on purpose; the weekly health digest checks a full 40-character commit SHA only for third-party `uses:` entries. |
-| 2026-12-09 | A rotating development repository, such as AskKim/A3-5, keeps deletion and force-push protection only; the pull-request rule, required status checks and the strict Main ruleset belong to the permanent home repo AskKim/Pedigree alone. |
-| 2026-12-09 | `verify:agent-config` enforces `AGENTS_HEADROOM_BYTES = 1_000` below the 24,000 B `AGENTS.md` cap, failing above 23,000 B so `AGENTS.md` always retains at least 1,000 B of headroom (landed in `75e018b8`). |
-| 2026-12-09 | `vitest.config.ts` keeps its `Math.min(8, Math.max(4, availableParallelism()))` worker floor and keeps `vi.stubGlobal\|vi.stubEnv` as isolation triggers; neither quick win is adopted, and a worker-count or isolation-trigger change is re-measured on the host before it is tried again. |
-| 2026-12-08 | `regen:agent-config` re-measures every current file size on `docs/agent/PLATFORM_RULES_FINDINGS.md` — both size tables, the ten-primer and path-scoped totals, the master-prompt and route sentences, and the sentences that quote `AGENTS.md`'s size — while the restructure record and the platform measurements stay the dated evidence they are. A sentence whose wording no longer holds its figure makes the render fail instead of leaving a stale number. |
-| 2026-12-08 | `regen:agent-config` re-measures every reading map skip-table figure it can resolve — `MODULES.md`, `EXTRACTION_INVENTORY.md` and `KNOWLEDGE_BASE.md` today, and any ledger added or page re-pointed later — from the render it holds or the file on disk, in the same pass that rewrites its byte table, so a landing merge that rebuilds those renders cannot leave the map stale; `verify:agent-config` measures the same rows and fails any figure that disagrees with its file, wherever in the table it sits, not only the three ledgers named today. |
+| 2026-12-12 | A module that is switched on but hidden by the MVP cut stays empty of sample rows, and its empty state says in one line that this module has no sample data. |
+| 2026-12-12 | Archived foundation animals keep their `legsCount` with no show result behind it; the sample set does not invent past shows to justify legs already earned. |
+| 2026-12-12 | Sample data seeds one feed batch and one feed allocation per species when `feed` is on, and none when it is off; `purgeSpeciesTestingDataPure` clears them either way. |
+| 2026-12-12 | `domain/sampleData`, `domain/sampleDataPurge` and `domain/dataHealthCheck` build in their own `sample-tools` chunk and load only behind the `await import()` doors that already reach them; the boot ceiling stays at 1272 KiB. |
+| 2026-12-12 | Feed, Client CRM, Judge's Notebook, Genetics Lab and Calendar stay `hidden` in `MODULE_STATUS` for now, and come back as a group when the importers and exporters restore full MVP. They are not turned on one at a time. |
+| 2026-12-12 | Keep the sample herd's `Standard Chinchilla` and `Domestic Ferret` breed names as they are and add those names to the species breed presets, instead of renaming the sample animals to match today's shorter preset lists. |
+| 2026-12-12 | Facts follow one ladder, first step first: the master prompt; then `AGENTS.md` and its core file; then the knowledge base; then general industry best practice; then ARBA, the breed association pages and the species association pages. Every species carries its own traps, learned by discovery. The one known today: the House Rabbit Society is never a source for rabbits. |
+| 2026-12-12 | Memory and bundle budgets are mission critical. No gate, chunk weight, precache count or first-load budget may be raised quietly: a raise must buy a real feature and must carry its reason in the same commit. |
+| 2026-12-12 | Only the routes in `DEEP_LINKABLE_ROUTE_NAMES` get an address and a prerendered page of their own; every other route stays in-app only. This is the current soft choice at dogfood scope, not a permanent one, and it flips in one place if the owner changes her mind. |
+| 2026-12-12 | The Wool / Fiber and IAGARB panel stays on every animal page of every breed for now; gating it by species or breed waits until wool has its own module id in `src/app/moduleHiderIds.ts`. |
+| 2026-12-11 | A multi-round architecture pass follows `docs/agent/ARCHITECTURE_PASS_TEMPLATE.md`: one layer per round, the finding bar, the four-line record, the four-part proof and a five-line hand-off. The template adds no gate, schema, score or tool, and points at the existing runbook for everything else. |
+| 2026-12-11 | A work order or plan closes only after its goal is checked in the running app, never because its rows are ticked. When the rows are done and the goal still does not hold, the order is not done: reopen it and fix it, or say in the report exactly what is left, and the closing report names what was seen that proves the goal holds. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

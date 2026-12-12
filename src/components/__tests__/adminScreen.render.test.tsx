@@ -35,6 +35,7 @@ describe('AdminScreen', () => {
     expect(screen.getByRole('button', { name: /Suggestion backlog/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Workflows/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Human attention/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Run page/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Hide Module Helper/i })).toBeTruthy();
   });
 
@@ -49,6 +50,18 @@ describe('AdminScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Workflows/i }));
     expect(props.onOpenWorkflows).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens the run page in place and comes back', () => {
+    renderAdmin();
+
+    fireEvent.click(screen.getByRole('button', { name: /Run page/i }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Run page' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /The queue, plan by plan/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Back to Admin/i })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Back to Admin/i }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Admin' })).toBeTruthy();
   });
 
   it('returns to Settings from the back button', () => {

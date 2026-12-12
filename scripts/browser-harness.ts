@@ -123,7 +123,7 @@ export const fontFailureHint = (reason: string): string =>
 
 /** The install that fixes a browser which will not start, for a BLOCKED line. */
 export const BROWSER_INSTALL_HINT =
-  "install the browser's OS dependencies with `npx playwright install --with-deps chromium` (needs root, or an image that ships them); the binary alone is `npx playwright install chromium`";
+  'install the browser first with `npx playwright install chromium` (no root needed), then its OS libraries with `npx playwright install --with-deps chromium` (needs root, or an image that ships them); on a rootless host `docs/agent/BROWSER_GATES_ROOTLESS.md` has the recipe that made this sweep run, and a browser that is not installed is not a pass';
 
 /** Why Chromium would not start, with the missing library named when there is one. */
 export const browserLaunchProblem = (error: unknown): string => {

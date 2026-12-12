@@ -22,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { FormEvent, useCallback, useId, useMemo, useState } from 'react';
+import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import {
   computeMileageLogDeductionCents,
   createMileageLogDraft,
@@ -618,7 +619,7 @@ export function MileageTaxPanel({
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 shrink-0">
                     <span className="text-sm font-bold font-mono tabular-nums text-[var(--workspace-sage)]">
                       {formatCurrencyCents(bd.deductibleCents, currencyCode)}
                     </span>
@@ -638,28 +639,17 @@ export function MileageTaxPanel({
                     </button>
 
                     {confirmDeleteId === log.id ? (
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          disabled={deleting}
-                          onClick={() =>
-                            void deleteLock.runKeyLocked(`mile:${log.id}`, async () => {
-                              await onDeleteMileageLog(log.id);
-                              setConfirmDeleteId(null);
-                            })
-                          }
-                          className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white text-xs font-semibold disabled:opacity-60"
-                        >
-                          {deleting ? 'Deleting...' : 'Confirm'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(null)}
-                          className="min-h-[34px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] text-xs"
-                        >
-                          Cancel
-                        </button>
-                      </div>
+                      <ConfirmDeletePrompt
+                        message={`Delete the trip to ${log.destination} on ${formatReadableDate(log.dateIso)}? Only this trip is removed. This cannot be undone.`}
+                        busy={deleting}
+                        onConfirm={() =>
+                          void deleteLock.runKeyLocked(`mile:${log.id}`, async () => {
+                            await onDeleteMileageLog(log.id);
+                            setConfirmDeleteId(null);
+                          })
+                        }
+                        onCancel={() => setConfirmDeleteId(null)}
+                      />
                     ) : (
                       <button
                         type="button"

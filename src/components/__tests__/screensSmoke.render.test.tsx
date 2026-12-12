@@ -95,7 +95,10 @@ describe('EconomicsLedgerScreen', () => {
       />
     );
     expect(screen.getByText(/Economics, Yields/)).toBeTruthy();
-    expect(screen.getByText(/Expense Breakdown by Category/)).toBeTruthy();
+    // The category breakdown only renders when the ledger holds an expense; the sample workspace
+    // has none, so this checks the ledger tab's always-on summary strip instead.
+    expect(screen.getByText(/Receipt Photos/)).toBeTruthy();
+    expect(screen.getByText(/Compressed WebP\/JPEG attachments/)).toBeTruthy();
   });
 });
 

@@ -105,9 +105,9 @@ function createDeps(snapshot: WorkspaceSnapshot | null) {
 }
 
 describe('scanDatabaseHealthAction', () => {
-  it('returns null without a loaded snapshot and a report with one', () => {
-    expect(scanDatabaseHealthAction({ snapshot: null })).toBeNull();
-    expect(scanDatabaseHealthAction({ snapshot: makeEmptySnapshot() })).not.toBeNull();
+  it('returns null without a loaded snapshot and a report with one', async () => {
+    expect(await scanDatabaseHealthAction({ snapshot: null })).toBeNull();
+    expect(await scanDatabaseHealthAction({ snapshot: makeEmptySnapshot() })).not.toBeNull();
   });
 });
 

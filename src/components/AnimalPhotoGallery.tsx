@@ -41,6 +41,7 @@ import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { revokeBlobUrlIfNeeded } from '../app/ports/photoHydration';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { DialogShell } from './DialogShell';
 
 interface AnimalPhotoGalleryProps {
@@ -67,6 +68,9 @@ export function AnimalPhotoGallery({
   onDeletePhoto,
 }: AnimalPhotoGalleryProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  // Ref lock, not state: two picker events in one frame both run before React re-renders, so a state
+  // flag would let the second batch through and add every photo twice.
+  const uploadLock = useAsyncSubmitLock();
   const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null);
   const [isOptimizing, setIsOptimizing] = useState<boolean>(false);
   const [optimizeStatus, setOptimizeStatus] = useState<string>('');
@@ -250,6 +254,7 @@ export function AnimalPhotoGallery({
   const totalSavingsPct = calculateSavingsPercent(totalOrigBytes, totalStoredBytes);
 
   const processFiles = async (fileList: FileList | File[]) => {
+    await uploadLock.runLocked(async () => {
     const files = Array.from(fileList).filter(
       (f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp|avif|gif|bmp|heic|heif)$/i.test(f.name)
     );
@@ -309,6 +314,7 @@ export function AnimalPhotoGallery({
       setIsOptimizing(false);
       setOptimizeStatus('');
     }
+    });
   };
 
   const commitCaptionIfChanged = async () => {
@@ -598,13 +604,16 @@ export function AnimalPhotoGallery({
                   </span>
 
                   {confirmDeleteId === activePhoto.id ? (
-                    <div className="flex items-center gap-1">
+                    <div className="flex flex-wrap items-center justify-end gap-1">
+                      <span role="alert" className="text-[11px] text-[var(--workspace-danger)] w-full text-right">
+                        Delete this photo? This cannot be undone.
+                      </span>
                       <button
                         type="button"
                         onClick={() => void handleDeletePhoto(activePhoto.id)}
                         className="min-h-[28px] px-2 py-0.5 rounded-md bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
                       >
-                        Remove
+                        Yes, delete
                       </button>
                       <button
                         type="button"

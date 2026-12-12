@@ -47,6 +47,20 @@ function dateOn(day: number): string {
   return `${YEAR}-${String(MONTH).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
+/**
+ * The month-grid cell for one day, found by its `aria-description` date.
+ *
+ * A bare `screen.getByText` also matches the selected-day panel, which repeats today's events, so a
+ * fixture that lands on today's day number would fail on the calendar alone.
+ */
+function dayCell(day: number): HTMLElement {
+  const cell = [...document.querySelectorAll<HTMLElement>('button[aria-description]')].find(
+    (button) => button.getAttribute('aria-description') === dateOn(day)
+  );
+  if (!cell) throw new Error(`No month-grid cell for ${dateOn(day)}`);
+  return cell;
+}
+
 const species: SpeciesProfile = makeSpeciesProfile('Rabbit');
 
 const dam: Animal = {
@@ -259,10 +273,10 @@ describe('BreedingCalendarPanel month grid', () => {
   it('prints the bred, due, chore and show events on their days', () => {
     renderPanel();
 
-    expect(screen.getByText('Bred: Daisy × Buck')).toBeTruthy();
-    expect(screen.getByText('Due (Kindling): Daisy × Buck')).toBeTruthy();
-    expect(screen.getByText('Nestbox check')).toBeTruthy();
-    expect(screen.getByText('Show: Spring Classic')).toBeTruthy();
+    expect(within(dayCell(2)).getByText('Bred: Daisy × Buck')).toBeTruthy();
+    expect(within(dayCell(24)).getByText('Due (Kindling): Daisy × Buck')).toBeTruthy();
+    expect(within(dayCell(12)).getByText('Nestbox check')).toBeTruthy();
+    expect(within(dayCell(15)).getByText('Show: Spring Classic')).toBeTruthy();
   });
 
   it('collapses a busy day to two events and a more-count', () => {
@@ -278,6 +292,22 @@ describe('BreedingCalendarPanel month grid', () => {
     });
 
     expect(screen.getByText('+2 more')).toBeTruthy();
+
+    // The pill names the same four items the grid accounts for: two chips and the +2 marker.
+    const drawnChips = [...document.querySelectorAll('button[aria-description] [title]')].filter(
+      (el) => (el.getAttribute('title') || '').includes(' — ')
+    ).length;
+    expect(screen.getByText(/Month Events:/).closest('span')?.textContent).toContain('4');
+    expect(screen.getByText(/^Chores:/).textContent).toContain('4');
+    expect(drawnChips + 2).toBe(4);
+  });
+
+  it('hides the show pills when the workspace stores no show at all', () => {
+    renderPanel({ shows: [], tasks: [], breedings: [] });
+
+    expect(screen.queryByText(/^Shows:/)).toBeNull();
+    expect(screen.queryByText(/^Entry deadlines:/)).toBeNull();
+    expect(screen.getByText(/Month Events:/).closest('span')?.textContent).toContain('0');
   });
 
   it('moves a month at a time and returns to today', () => {

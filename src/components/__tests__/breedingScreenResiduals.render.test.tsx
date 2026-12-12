@@ -321,7 +321,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     renderScreen();
     openOutcome();
 
-    fireEvent.change(screen.getByLabelText(/Auto-Create Junior/), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText('Live Born'), { target: { value: '2' } });
     fireEvent.change(screen.getByLabelText(`${profile.offspringLabel} #1 name`), {
       target: { value: 'Acorn' },
     });

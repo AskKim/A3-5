@@ -10,6 +10,7 @@
  */
 
 import { AlertTriangle, FileText, Loader2, Plus, RefreshCw, Search, Trash2, UserPlus, X } from 'lucide-react';
+import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   addDaysIso,
   Animal,
@@ -173,7 +174,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                   >
                     <div className="space-y-1">
                       <div className="text-sm font-semibold">
-                        {b.damName} × {b.sireName}{' '}
+                        {formatPairingLabel(b.damName, b.sireName)}{' '}
                         <span className="text-xs font-normal text-[var(--workspace-muted)]">
                           · {formatBreedingStatusForSpecies(b.status, speciesProfile)} · COI{' '}
                           {b.projectedCoiPercent.toFixed(2)}%
@@ -202,6 +203,16 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 max-w-full">
+                      {pendingDeleteBreedingId === b.id && (
+                        <p
+                          role="alert"
+                          className="basis-full sm:basis-auto sm:max-w-[280px] text-[11px] text-[var(--workspace-danger)] font-medium leading-snug"
+                        >
+                          Delete the pairing of {b.damName} and {b.sireName} bred{' '}
+                          {formatReadableDate(b.bredDateIso)}? Its linked post-birth chores are removed
+                          too. This cannot be undone.
+                        </p>
+                      )}
                       {onRecalculatePostBirthTasks &&
                         (stalePostBirthByBreedingId.get(b.id) ?? 0) > 0 && (
                           <button

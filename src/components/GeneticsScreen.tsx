@@ -27,6 +27,7 @@ import { isAnimalArchived } from '../domain/models';
 import { analyzeAnimalCarrierLineage } from '../domain/carrierGenetics';
 import { PairingComparisonMatrix } from './PairingComparisonMatrix';
 import { CoatExplorerSandbox } from './CoatExplorerSandbox';
+import { SampleDataModuleNote } from './SampleDataModuleNote';
 
 export interface GeneticsScreenProps {
   activeData: ActiveSpeciesData;
@@ -93,10 +94,13 @@ export function GeneticsScreen({ activeData, onBackToHub, onOpenBreeding }: Gene
       >
         <h2 className="font-display text-lg font-semibold">Carrier status &amp; genotypes</h2>
         {carrierRows.length === 0 ? (
-          <p className="text-sm text-[var(--workspace-muted)]">
-            No carrier disclosures, cleared proofs or genotype records yet — add them on an animal
-            record and they appear here.
-          </p>
+          <>
+            <p className="text-sm text-[var(--workspace-muted)]">
+              No carrier disclosures, cleared proofs or genotype records yet — add them on an animal
+              record and they appear here.
+            </p>
+            <SampleDataModuleNote />
+          </>
         ) : (
           <ul className="divide-y divide-[var(--workspace-border)]">
             {carrierRows.map(({ animal, analysis }) => (

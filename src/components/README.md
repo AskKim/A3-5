@@ -53,12 +53,14 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | --- | --- |
 | `HomeSpeciesScreen.tsx` | The landing screen: name the barn on first use, then pick a species. |
 | `GettingStartedScreen.tsx` | The three-step first run: workspace name, species kept, then empty workspace, sample herd or import. |
-| `SampleDataNotice.tsx` | The sample-data strip shared by Home and Settings: counts, Explore more, and one "Remove sample data — choose a species or all" drop-down with an option per added species plus Remove all. |
+| `SampleDataNotice.tsx` | The sample-data strip shared by Home and Settings: counts, Explore more, and one "Remove sample data — choose a species or all" drop-down with an option per added species plus Remove all. While a load or removal runs it says what it is doing and how long it may take, and the buttons read Loading… / Removing… until it settles. |
 | `SampleDataNudges.tsx` | The gentle sample-data reminder: names species with real records beside samples on Home, and warns before an export that sample animals are included — dismissible, never a block. |
+| `SampleDataModuleNote.tsx` | The one line a module hidden by the MVP cut shows in its empty state: this module has no sample data, because the herd fills Herd, Breeding, Tasks and Shows only. Shared so ten screens cannot drift into ten wordings (decision `2026-12-12-hidden-modules-stay-empty-with-a-note`). |
 | `RouteHeading.tsx` | Renders the single page `<h1>` for the routes whose screens have no heading of their own, and drives the route title/focus chrome. |
 | `SpeciesDashboardScreen.tsx` | The at-a-glance hub for one species: pregnancies, today's chores, what needs attention. |
 | `GeneticsScreen.tsx` | The Genetics Lab: carrier status across the herd, the coat sandbox and predicted pairing outcomes. |
 | `TasksScreen.tsx` | The task list: open chores first, add, tick off, delete, and open the animal a chore belongs to. |
+| `ConfirmDeletePrompt.tsx` | The one inline delete row shared by Journal, Mileage, Economics, Feed ledger, the Judge notebook, Archived Herds and the Vault: a sentence that names the record and says whether it can be undone, then Yes, delete / Keep. Each caller keeps its own delete lock. |
 | `ShowsScreen.tsx` | The show ledger for one species: show strings and entry deadlines, entered animals, placements, awards, judge notes, E-Leg certificates, and the entry-form and remark-card previews. |
 | `CalendarScreen.tsx` | The Calendar screen: a read-only month of shows and entry deadlines, open chores and breedings, in Month and Agenda views, with a day panel and a show name that opens the Shows screen while that module is on. |
 | `ELegsScreen.tsx` | The E-Legs screen: each animal's effective legs toward the 3-leg Grand Championship target (the highest of imported, show and logged legs), the judges and certificate numbers, the certificate vault with viewing and adding, and one log-a-leg write. |
@@ -79,7 +81,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `PwaInstallBanner.tsx` | The shell's install offer: one line on a phone, the full sentence at `sm` and up, and the one persisted dismissal flag. |
 | `WipedStorageRecoveryModal.tsx` | Detecting browser-cleared storage and offering recovery instead of an empty barn. |
 | `AboutModal.tsx` | What the app is, and the statement that records stay on the device. |
-| `HelpDocumentationModal.tsx` | In-app help: the basic workflow plus per-species guides. Also exports `ShortcutsHelpDialog`, the keyboard quick reference, so its sixteen-row table rides this lazy chunk instead of the boot shell. |
+| `HelpDocumentationModal.tsx` | In-app help: one honest "not built yet" line and no guide content until the docs and species guides are written (temporary `DOCS_SECTION_PLACEHOLDER`). Also exports `ShortcutsHelpDialog`, the keyboard quick reference, so its sixteen-row table rides this lazy chunk instead of the boot shell. |
 
 ## Herd, animals and species
 
@@ -131,7 +133,8 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | File | Owns |
 | --- | --- |
 | `PedigreeScreen.tsx` | The pedigree explorer (three to six generations). |
-| `PrintPreviewModal.tsx` | Sandboxed print preview of pedigrees and cage cards. |
+| `PrintPreviewModal.tsx` | Sandboxed print preview of pedigrees and cage cards, and the one place a PDF download asks about characters the font cannot print. |
+| `PdfPrintWarningDialog.tsx` | Names the field, the value and the characters a PDF would lose, and offers go back or print with the marks. |
 | `print-preview/PreviewToolbar.tsx` | Print-preview title row: close, per-export toggles, zoom, share/download/PDF, copy summary, e-mail and print. |
 | `print-preview/PedigreeStylePanel.tsx` | Pedigree export bar: format switch, orientation, colour/border/layout presets, quick styles, genotype/weight switches and the breeder logo. |
 | `print-preview/BinderOptionsPanel.tsx` | Binder bar: cover/signature, species overview, health/litters, shows/kinship, photos, colour mode and archived switch. |
@@ -204,6 +207,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `AdminWorkflowsScreen.tsx` | The Admin -> Workflows page: every GitHub workflow grouped by the work it does, each row opening that file's own `PART 1 — FOR HUMANS` summary and saying plainly when a workflow has none. Read-only, owned by `admin` through the `workflows` module. |
 | `ModuleReferenceScreen.tsx` | The module chart: a read-only table of every registered module in four groups — framework, framework modules that travel with Admin, content, and the modules that cannot be hidden — each with what hiding it really does, plus a quick jump to any group. Owned by `admin`. |
 | `HumanAttentionRegisterPage.tsx` | The owner's tick-list page, opened in place from Admin: release checks, owner-only decisions, accounts and secrets, repository settings, device proofs, and a read-only note of the agent queue. Ticks are local convenience only. Rendered inside the `admin` chunk; `verify:human-register` keeps its rows current. |
+| `RunPage.tsx` | The Admin run page, opened in place: the four plan counts from the committed `adminPlanRunSummary` snapshot, the queue plan by plan, and two short Markdown blocks that point at `docs/decisions/decisions.json` and state whose permissions the page talks about. Read-only — no store, no writes; the admin module hides it in the live build. |
 | `ModuleBadgeInspector.tsx` | The off-by-default Module Badge inspector: a locally remembered switch plus the pill every route screen and every route-less panel (health reference, calendar modals, OCR, binder, backup vault) renders, printing its exact `AppModuleId` so an unfinished screen can be found before a release; a panel whose header corner already holds a control takes the pill inline instead of over it. Shell routes that are not modules render no badge, and the shared print modal prints one only for the preview that names its module. |
 | `ModuleOwned.tsx` | Zero-layout `display: contents` ownership wrapper that gates a mounted panel on `isModulePanelOn(moduleId)` and tags active DOM with `data-module-owner` / `data-module-label` for the inspector and screen inventory. |
 | `ModuleOwnershipInventory.tsx` | Read-only "This screen's module ownership" card mounted beside the badges toggle in `ModuleMaintenanceSection`: scans `document.body` on open/refresh (no polling) and groups elements by nearest `[data-module-owner]`. |
@@ -357,3 +361,6 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `economics/ProcessingTab.tsx` | The meat and pelt section: butcher-schedule alerts, yield KPIs, the status filter and the harvest log list. |
 | `economics/ProjectsTab.tsx` | The 4-H / FFA section: project book cards with their financial strip and inline feed-log drawer. |
 | `economics/EconomicsModals.tsx` | The economics overlay stack: ledger editor, receipt lightbox, harvest editor, project editor and the completion report preview. |
+
+- `SyncConflictHarnessPanel.tsx` — development-only panel that runs the sync conflict harness; renders only with `?devHarness=1`.
+- `dev/syncConflictHarness.ts` — development-only harness: fabricates a second device that edits the same `weightGrams` field on up to 2,500 animals and calls the real `mergeDeltaOperations`. It exercises op validation, field-level replay and the conflict rule; it does not exercise transport, the resolution UI or persisting the merged copy.

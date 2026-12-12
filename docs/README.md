@@ -30,6 +30,11 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`WIRING_GUIDE.md`](./WIRING_GUIDE.md) | The joints: how boot, storage, the native bridge, routes, the registry, the service worker, prompts and the importer registry are plugged into each other, and the gate each seam answers to. |
 | [`../AGENTS.md`](../AGENTS.md) | Binding rules for every assistant, including the full-sweep routine and the receipts report. |
 | [`AGENT_READING_MAP.md`](./agent/AGENT_READING_MAP.md) | What an assistant should read on a coding task, in what order, what to skip, and where each rule lives. |
+| [`TEAMMATE_DAY_REPORT.md`](./agent/TEAMMATE_DAY_REPORT.md) | The 2026-12-12 dogfooding day: a first-time keeper set up a workspace, added animals, bred and kindled a litter, weighed the kits, printed a pedigree and a certificate, did the chores, and restored a backup — with the four things recorded at every step and the five wording fixes it produced. |
+| [`SITE_FIELD_GUIDE.md`](./agent/SITE_FIELD_GUIDE.md) | A dated snapshot of the shipped app for a team assistant: every route, what each screen reads and writes, the data layer and domain modules, the module switches, the gates, and the oddities seen in a real click-through. Re-check it against `main` before quoting it. |
+| [`fixtures/edge-cases/README.md`](./fixtures/edge-cases/README.md) | Nine small, deliberate workspaces for edge-case testing — empty herd, litter with no sire, a weigh-in before birth, a duplicate ear tag, a file one field short — and how to import each one. |
+| [`EDGE_CASE_SWEEP.md`](./agent/EDGE_CASE_SWEEP.md) | The first destructive-action, double-tap and offline sweep: the four vague or missing delete confirms it fixed, the chore double-submit lock, and what it could not reach. |
+| [`SAMPLE_DATA_AUDIT.md`](./agent/SAMPLE_DATA_AUDIT.md) | What the built-in sample herd seeds for all 11 species, the validity checks it passes, the two defects fixed on 2026-12-12, and the gaps that wait on an owner decision. |
 | [`LANDING_WINDOW.md`](./agent/LANDING_WINDOW.md) | How a landing works now: `npm run land` enqueues a `queue-*` branch, the single-writer Merge Train merges it, runs the gates and fast-forwards `main`, and what a quarantine means. |
 | [`PLAN_LIFECYCLE.md`](./agent/PLAN_LIFECYCLE.md) | Plan-claim lifetimes, parent/child claims, labels and reconcile. |
 | [`WORK_ORDER_PROTOCOL.md`](./agent/WORK_ORDER_PROTOCOL.md) | The startup `PLANS:` check, handoff YAML schema, decision-ledger milestone, resume and clear rules. |
@@ -37,6 +42,7 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./agent/LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting lock and how to report a blocked check. |
 | [`BROWSER_GATES_ROOTLESS.md`](./agent/BROWSER_GATES_ROOTLESS.md) | The per-session workaround that lets `verify:reflow-browser` run on a host without root: apt fetches the browser's libraries into a scratch folder instead of installing them system-wide. |
 | [`MERGE_INTEGRITY.md`](./agent/MERGE_INTEGRITY.md) | Why a landing merge dropped files that had already landed, why `git log` hid it, how to repair one, and what `verify:merge-integrity` catches. |
+| [`agent/V4_ENGINE_SHAPE_SURVEY.md`](./agent/V4_ENGINE_SHAPE_SURVEY.md) | Where the code already holds the V4 engine shape and where it drifts, measured 2026-12-12; the records the survey work order writes and the stale V4 counts it corrects. |
 | [`../ROADMAP.md`](../ROADMAP.md) | Milestones, the current release scope, and the extraction strategy. |
 | [`../EXTRACTION_INVENTORY.md`](../EXTRACTION_INVENTORY.md) | File-by-file classification of what is content-agnostic and what is pedigree domain. |
 | [`../MODULES.md`](../MODULES.md) | Generated module split: every non-test source file, classified. |
@@ -76,6 +82,8 @@ render is stale.
 - [`agent/PLATFORM_RULES_FINDINGS.md`](./agent/PLATFORM_RULES_FINDINGS.md) — what each assistant platform loads and the cap it enforces, the ten rule primers and their sizes, the Freebuff mechanics, and what is left to fix.
 - [`agent/REMAINING_WORK.md`](./agent/REMAINING_WORK.md) — the queue index: every open plan item grouped by claim state, with the next action, files, commands, acceptance and blocker for each, the ledger corrections, and the owner-only decisions.
 - [`agent/FULL_SWEEP_RUNBOOK.md`](./agent/FULL_SWEEP_RUNBOOK.md) — the full-sweep routine moved out of `AGENTS.md`: Phase 1 gate table, guardrails, launcher steps, report contract and the live-hosting hard stop.
+- [`agent/ARCHITECTURE_PASS_TEMPLATE.md`](./agent/ARCHITECTURE_PASS_TEMPLATE.md) — the multi-round architecture pass: the layer order, what counts as a finding and what does not, the four-line record, the four-part proof and the round close.
+- [`agent/ARCHITECTURE_PASS_1.md`](./agent/ARCHITECTURE_PASS_1.md) — the first round of that pass, read-only: the five findings that will cost the most, where the seams already are, what blocks a React-free engine and a plugin system, and which rules are written twice.
 - [`agent/AI_STUDIO_FAST_BOOT.md`](./agent/AI_STUDIO_FAST_BOOT.md) — the AI Studio import fast-boot facts and the three-line boot reply, moved out of `AGENTS.md` §0.
 - [`agent/RULE_DETAILS.md`](./agent/RULE_DETAILS.md) — late-biting rule detail moved out of `AGENTS.md`: coverage timing, baseline builds, budget re-records, skill publishing, landing follow-through.
 - [`agent/CORE_DIGEST.md`](./agent/CORE_DIGEST.md) — the 2,500 B digest of non-negotiables that every generated primer for a platform without `AGENTS.md` auto-load embeds.
@@ -161,6 +169,7 @@ render is stale.
 | File | Regenerate with |
 | --- | --- |
 | `../MODULES.md` | `npx tsx scripts/list-modules.ts --write` |
+| `../src/app/adminPlanRunSummary.ts` | `npm run plan-run-summary` (its staleness test re-runs it on every gate run) |
 | `../dist/robots.txt`, `../dist/sitemap.xml` | `npm run build` (values come from `package.json#homepage`) |
 
 `npm run verify` re-renders the generated documents from their sources and reports every line that
@@ -173,6 +182,13 @@ in [`decisions/decisions.json`](./decisions/decisions.json), gated by `npm run v
 device sweep: the external test tools, the legacy engine matrix, the offline and storage round-trip
 checks, and the sign-off gate before merging to `release`. It is the owner's process document and is
 shown at **Admin → Pre-release verification**, bundled with the Admin chunk only.
+
+The Admin **Run** page (`src/components/RunPage.tsx`) reads three short pages from the same folder:
+[`RUN_RULES.md`](../src/app/adminDocs/RUN_RULES.md) (what one run does, and the two facts the decision
+table does not hold), [`SOURCES_AND_TRAPS.md`](../src/app/adminDocs/SOURCES_AND_TRAPS.md) (the source
+ladder and the traps), and [`RUN_PERMISSIONS.md`](../src/app/adminDocs/RUN_PERMISSIONS.md) (whose
+permissions the page talks about, and where each list lives). They point at
+`decisions/decisions.json` instead of copying it.
 
 ## Agent expectations
 

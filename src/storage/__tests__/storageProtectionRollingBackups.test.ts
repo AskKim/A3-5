@@ -184,7 +184,8 @@ describe('rolling snapshot backups', () => {
     });
 
     it('skips an empty workspace unless a caller explicitly allows one', async () => {
-      const empty: WorkspaceSnapshot = { ...baseSnapshot(), animals: [] };
+      // A photo is real data even with no animal left, so an empty workspace clears both.
+      const empty: WorkspaceSnapshot = { ...baseSnapshot(), animals: [], animalPhotos: [] };
 
       await saveRollingSnapshotBackup(empty, { dehydratePhotos: false });
       expect(await listRollingSnapshotBackups()).toHaveLength(0);

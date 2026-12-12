@@ -265,7 +265,8 @@ describe('JudgeShowsTab', () => {
     const props = judgeProps({ confirmDeleteAssignmentId: 'j1' });
     render(<JudgeShowsTab {...props} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm Delete' }));
+    expect(screen.getByRole('alert').textContent).toContain('This cannot be undone.');
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     expect(props.onDeleteJudgeAssignment).toHaveBeenCalledWith('j1');
   });
 });

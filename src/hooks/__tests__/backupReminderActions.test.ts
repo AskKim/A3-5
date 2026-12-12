@@ -43,6 +43,16 @@ describe('recordBackupExportAction', () => {
     );
   });
 
+  it("stamps the exported records' fingerprint so the banner can compare content", async () => {
+    const { deps, setLastMeta } = makeDeps({ withSnapshot: true });
+
+    await recordBackupExportAction(deps, 'json', 'workspace.json');
+
+    const meta = setLastMeta.mock.calls[0][0];
+    expect(typeof meta.contentFingerprint).toBe('string');
+    expect(meta.contentFingerprint.length).toBeGreaterThan(8);
+  });
+
   it('still records the export when no snapshot is loaded yet', async () => {
     const { deps, setLastMeta, updateSettingsInternal } = makeDeps({ withSnapshot: false });
 

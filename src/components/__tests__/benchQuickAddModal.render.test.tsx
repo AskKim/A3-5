@@ -134,6 +134,18 @@ describe('BenchQuickAddModal', () => {
     });
   });
 
+  it('adds one animal when the save is fired twice in the same frame', async () => {
+    const { onSaveAnimal, onCreated } = renderModal();
+
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Double tap kit' } });
+    const form = screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!;
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+
+    await waitFor(() => expect(onCreated).toHaveBeenCalled());
+    expect(onSaveAnimal).toHaveBeenCalledTimes(1);
+  });
+
   it('falls back to the tattoo when the name is blank', async () => {
     const { onSaveAnimal, onCreated } = renderModal();
     fireEvent.change(screen.getByLabelText('Ear Tattoo / ID'), { target: { value: 'NZR-301' } });

@@ -34,6 +34,15 @@ describe('useLastRouteMemory — a reload returns to the last screen', () => {
     expect(readRememberedRoute(storage)).toBe('herd');
   });
 
+  it('remembers All Species, so a reload of Home does not jump to another screen', () => {
+    // Home has no published path, but it is still the screen the keeper was on: leaving it out of
+    // the memory sent a reload of `/` to the last other screen and rewrote the address bar.
+    const storage = createStorage();
+    rememberRoute('home', storage);
+    expect(storage.values.get(LAST_ROUTE_STORAGE_KEY)).toBe('home');
+    expect(readRememberedRoute(storage)).toBe('home');
+  });
+
   it('ignores a value this build does not ship, instead of routing somewhere odd', () => {
     expect(readRememberedRoute(createStorage({ [LAST_ROUTE_STORAGE_KEY]: 'not-a-route' }))).toBeNull();
     expect(readRememberedRoute(createStorage({ [LAST_ROUTE_STORAGE_KEY]: '  ' }))).toBeNull();

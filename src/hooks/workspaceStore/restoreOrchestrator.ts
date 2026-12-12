@@ -17,9 +17,12 @@
  * Callers stay responsible for: serialising the restore through `enqueueStoreMutation`, decoding
  * their own file format, and anything specific to their source (the OPFS path switches species).
  */
+import { hasWorkspaceDataToProtect } from '../../domain/backupStatus';
 import { appPerfTimings } from '../../utils/perfTiming';
 import type { WorkspaceSnapshot } from '../../domain/models';
-import { computeSnapshotChecksum } from '../../domain/snapshotChecksum';
+import { nextPaint } from './paintBeforeWrite';
+import {
+  computeSnapshotChecksum, snapshotStatedValuesSurvived } from '../../domain/snapshotChecksum';
 import { invalidateSpeciesSelectorCache } from './speciesSelectors';
 
 /** Settings that must never ride along with a restored snapshot. */
@@ -71,6 +74,10 @@ interface DestructiveRestorePlan<P extends RestorePayload> {
   /** Source-specific work that must happen before the reload (OPFS switches species here). */
   afterReplace?: (payload: P) => void;
   successMessage: (payload: P) => string;
+  /** Busy note painted before the synchronous replace; without it the screen freezes silently. */
+  busyMessage?: (payload: P) => string;
+  /** Busy note painted before the backup is read, which is where the vault decompress happens. */
+  busyLoadingMessage?: string;
   /** Compare committed row counts with the loaded file and roll back on mismatch. */
   verifyRowCounts?: boolean;
   /**
@@ -107,6 +114,11 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
 ): Promise<P | null> {
   const currentSnapshot = deps.snapshotRef.current;
   try {
+    if (plan.busyLoadingMessage) {
+      deps.notify(plan.busyLoadingMessage);
+      // Paint the note before the read and its decompress take the main thread.
+      await nextPaint();
+    }
     const payload = await load();
     if (!payload) {
       deps.notify(plan.missingMessage);
@@ -115,7 +127,7 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
     const expected = rowCounts(payload.snapshot);
 
     const safetySnapshot =
-      currentSnapshot && !deps.wipedRecoveryDetected && currentSnapshot.animals.length > 0
+      currentSnapshot && !deps.wipedRecoveryDetected && hasWorkspaceDataToProtect(currentSnapshot)
         ? currentSnapshot
         : null;
     if (safetySnapshot) {
@@ -125,6 +137,11 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
     deps.clearPhotoCache();
     const replacedSnapshot = stripRestoredBackupBookkeeping(payload.snapshot);
     const expectedChecksum = plan.verifyChecksum ? computeSnapshotChecksum(replacedSnapshot) : null;
+    if (plan.busyMessage) {
+      deps.notify(plan.busyMessage(payload));
+      // Paint the note before the write takes the main thread.
+      await nextPaint();
+    }
     await deps.replaceSnapshot(replacedSnapshot);
     // The restored rows may carry the same ids and revisions as the dataset they replace.
     invalidateSpeciesSelectorCache();
@@ -138,9 +155,10 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
       const countsOk =
         !plan.verifyRowCounts ||
         (Boolean(actual) && actual!.animals === expected.animals && actual!.photos === expected.photos);
-      const checksumOk =
-        !expectedChecksum ||
-        (committed !== null && computeSnapshotChecksum(committed) === expectedChecksum);
+      // Compare on the values the loaded backup states: the SQLite reader fills writer defaults
+      // (`ownershipType: 'Owned'`, `0`, `''`, `[]`) that the file never carried, and hashing those
+      // as differences rejected every OPFS vault restore.
+      const checksumOk = !expectedChecksum || snapshotStatedValuesSurvived(replacedSnapshot, committed);
       if (!countsOk || !checksumOk) {
         if (safetySnapshot) {
           await deps.replaceSnapshot(safetySnapshot);
@@ -155,8 +173,13 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
             ? `Restore verification failed (expected ${expected.animals} animals / ${expected.photos} photos, found ${detail}). Your previous workspace was put back.`
             : `Restore verification failed (expected ${expected.animals} animals / ${expected.photos} photos, found ${detail}).`
         );
+        // The banner quotes this message, and the safety rollback above already ran: say that the
+        // keeper's own workspace is still here, not just that the restore failed.
+        const failure = checksumOk
+          ? 'Restore verification failed'
+          : 'Restore checksum verification failed';
         throw new Error(
-          checksumOk ? 'Restore verification failed' : 'Restore checksum verification failed'
+          safetySnapshot ? `${failure}; your previous workspace was put back` : failure
         );
       }
     }

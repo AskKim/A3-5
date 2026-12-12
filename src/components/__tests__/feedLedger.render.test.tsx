@@ -328,16 +328,25 @@ describe('FeedLedgerScreen inventory', () => {
     );
   });
 
-  it('deletes a batch only after the inline confirmation', async () => {
+  it('deletes a batch only after the inline confirmation names it', async () => {
     const spies = renderFeed();
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete feed batch Purina' }));
-    expect(screen.getByRole('button', { name: 'Confirm' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull();
+    expect(
+      screen
+        .getAllByRole('alert')
+        .some((node) =>
+          /Delete the feed batch “Purina[^”]*”.*This cannot be undone\./.test(
+            node.textContent || ''
+          )
+        )
+    ).toBe(true);
+    expect(spies.onDeleteFeedBatch).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
+    expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete feed batch Purina' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
 
     await waitFor(() => expect(spies.onDeleteFeedBatch).toHaveBeenCalledWith('b1'));
   });
@@ -503,7 +512,7 @@ describe('FeedLedgerScreen allocations', () => {
     expect(spies.onOpenAnimal).toHaveBeenCalledWith('a-doe');
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Remove' })[0]);
-    fireEvent.click(screen.getByRole('button', { name: /Restore & Delete/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Restore & delete/ }));
 
     await waitFor(() => expect(spies.onDeleteFeedAllocation).toHaveBeenCalledWith('al1'));
   });

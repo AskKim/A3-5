@@ -183,6 +183,43 @@ describe('WipedStorageRecoveryModal', () => {
     await waitFor(() => expect(onReloadSampleData).toHaveBeenCalledTimes(1));
   });
 
+  it('says what the reload is rebuilding while it runs', async () => {
+    let release: () => void = () => undefined;
+    const onReloadSampleData = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        })
+    );
+    render(
+      <WipedStorageRecoveryModal
+        context={{
+          detected: true,
+          reason: 'sentinel',
+          sentinel: null,
+          latestOpfsBackup: null,
+          opfsBackupsCount: 0,
+          opfsArchivesCount: 0,
+          rollingBackupsCount: 0,
+        }}
+        {...baseProps}
+        onReloadSampleData={onReloadSampleData}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Reload Sample Data/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Confirm Reload Sample Data/i }));
+
+    expect(screen.getByRole('button', { name: /Initializing/ })).toBeTruthy();
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toMatch(
+        /Rebuilding the local database and loading the sample herds\. This can take a few seconds on a phone/
+      )
+    );
+    release();
+    await waitFor(() => expect(onReloadSampleData).toHaveBeenCalledTimes(1));
+  });
+
   it('offers an empty-workspace reset as its own plainly named action', async () => {
     const onStartOverEmpty = vi.fn(async () => undefined);
     render(
@@ -461,7 +498,8 @@ describe('ArchivedHerdsModal', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Delete archive/i }));
     expect(handlers.onDeleteArchive).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: /Confirm Delete/i }));
+    expect(screen.getByRole('alert').textContent).toContain('This cannot be undone.');
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(handlers.onDeleteArchive).toHaveBeenCalledWith('archive-1'));
   });
 
@@ -556,7 +594,7 @@ describe('UnifiedBackupVaultPanel', () => {
     renderPanel({ rollingBackups: [makeRollingBackup()], onDeleteRollingBackup });
 
     fireEvent.click(screen.getByRole('button', { name: /Delete IndexedDB rolling backup/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Confirm Delete/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(onDeleteRollingBackup).toHaveBeenCalledWith('rolling-1'));
   });
 });

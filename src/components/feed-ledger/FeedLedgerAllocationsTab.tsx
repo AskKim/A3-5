@@ -25,6 +25,8 @@ import {
 } from '../../domain/models';
 
 import type { FeedLedgerBindings } from './useFeedLedgerBindings';
+import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
+import { SampleDataModuleNote } from '../SampleDataModuleNote';
 
 export type FeedLedgerAllocationsTabProps = Pick<
   FeedLedgerBindings,
@@ -361,10 +363,13 @@ export function FeedLedgerAllocationsTab({
             </h2>
 
             {feedAllocations.length === 0 ? (
-              <p className="text-xs text-[var(--workspace-muted)] py-4">
-                No intake allocations logged for {speciesProfile.name} yet. Every bag or scoop
-                allocated here automatically tracks lot exposure by pen or litter.
-              </p>
+              <div className="py-4 space-y-1">
+                <p className="text-xs text-[var(--workspace-muted)]">
+                  No intake allocations logged for {speciesProfile.name} yet. Every bag or scoop
+                  allocated here automatically tracks lot exposure by pen or litter.
+                </p>
+                <SampleDataModuleNote />
+              </div>
             ) : (
               <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)]">
                 {feedAllocations.map((al) => {
@@ -421,28 +426,18 @@ export function FeedLedgerAllocationsTab({
                           Remove
                         </button>
                       ) : (
-                        <div className="inline-flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            disabled={rowActionLock.isKeyLocked(`delAlloc:${al.id}`)}
-                            onClick={() =>
-                              void rowActionLock.runKeyLocked(`delAlloc:${al.id}`, async () => {
-                                await onDeleteFeedAllocation(al.id);
-                                setConfirmDeleteAllocId(null);
-                              })
-                            }
-                            className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-danger)] text-white text-[11px] font-semibold"
-                          >
-                            Restore &amp; Delete
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteAllocId(null)}
-                            className="min-h-[34px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px]"
-                          >
-                            Cancel
-                          </button>
-                        </div>
+                        <ConfirmDeletePrompt
+                          message={`Remove ${al.quantity} ${al.unit} of feed from ${al.targetLabel}? The stock goes back to the batch. This cannot be undone.`}
+                          confirmLabel="Restore & delete"
+                          busy={rowActionLock.isKeyLocked(`delAlloc:${al.id}`)}
+                          onConfirm={() =>
+                            void rowActionLock.runKeyLocked(`delAlloc:${al.id}`, async () => {
+                              await onDeleteFeedAllocation(al.id);
+                              setConfirmDeleteAllocId(null);
+                            })
+                          }
+                          onCancel={() => setConfirmDeleteAllocId(null)}
+                        />
                       )}
                     </div>
                   );

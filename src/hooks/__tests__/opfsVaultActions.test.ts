@@ -215,8 +215,17 @@ describe('restoreOpfsVaultBackupAction', () => {
 
     expect(deps.enqueueStoreMutation).toHaveBeenCalledTimes(1);
     expect(port.loadOpfsVaultBackup).toHaveBeenCalledWith('vault-key-1', deps.snapshotRef.current!.settings);
-    expect(calls.slice(0, 6)).toEqual(['enqueue', 'safety', 'cache', 'replace', 'syncState', 'reload']);
-    expect(notify.mock.calls[0][0]).toBe('Restored 3 animals & 1 photos from OPFS Vault.');
+    expect(calls.slice(0, 8)).toEqual([
+      'enqueue',
+      'notify:Restoring from the OPFS Backup Vault…',
+      'safety',
+      'cache',
+      'notify:Restoring 3 animals from OPFS Vault…',
+      'replace',
+      'syncState',
+      'reload',
+    ]);
+    expect(notify.mock.calls.at(-1)![0]).toBe('Restored 3 animals & 1 photo from OPFS Vault.');
   });
 
   it('replaces with cleaned settings and points the app at the restored species', async () => {
@@ -244,8 +253,8 @@ describe('restoreOpfsVaultBackupAction', () => {
 
     await restoreOpfsVaultBackupAction(deps, 'k');
 
-    expect(notify.mock.calls[0][0]).toBe(
-      'Restored 1 animals & 1 photos from OPFS Vault (migrated v1 → v4).'
+    expect(notify.mock.calls.at(-1)![0]).toBe(
+      'Restored 1 animal & 1 photo from OPFS Vault (migrated v1 → v4).'
     );
   });
 
@@ -256,7 +265,8 @@ describe('restoreOpfsVaultBackupAction', () => {
   });
 
   it('skips the safety snapshot when there is nothing to lose', async () => {
-    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf(0) } });
+    // A photo is real data even with no animal left, so an empty workspace clears both.
+    const { deps } = makeDeps({ snapshotRef: { current: { ...snapshotOf(0), animalPhotos: [] } } });
     await restoreOpfsVaultBackupAction(deps, 'k');
     expect(deps.saveSafetyRollingBackup).not.toHaveBeenCalled();
   });
@@ -267,7 +277,7 @@ describe('restoreOpfsVaultBackupAction', () => {
 
     await restoreOpfsVaultBackupAction(deps, 'k');
 
-    expect(notify.mock.calls[0][0]).toBe('Could not read or verify that OPFS backup file.');
+    expect(notify.mock.calls.at(-1)![0]).toBe('Could not read or verify that OPFS backup file.');
     expect(deps.replaceSnapshot).not.toHaveBeenCalled();
     expect(deps.reloadFromAdapter).not.toHaveBeenCalled();
   });

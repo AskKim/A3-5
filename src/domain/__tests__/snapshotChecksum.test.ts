@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Animal, AnimalPhoto, WorkspaceSettings, WorkspaceSnapshot } from '../models';
-import { computeSnapshotChecksum } from '../snapshotChecksum';
+import { computeSnapshotChecksum, snapshotStatedValuesSurvived } from '../snapshotChecksum';
 
 const animal = (id: string, name: string, rev = 1): Animal =>
   ({ id, name, species: 'Sheep', _rev: rev, status: 'Active' }) as Animal;
@@ -64,6 +64,20 @@ describe('computeSnapshotChecksum', () => {
       }),
     });
     expect(computeSnapshotChecksum(older)).toBe(computeSnapshotChecksum(withDefaults));
+  });
+
+  it('passes a restore whose photo came back with a thumbnail instead of the stored bytes', () => {
+    const loaded = snapshot();
+    const committed = snapshot({
+      animalPhotos: [{ ...photo('p1', ''), dataUrl: undefined, thumbnailDataUrl: 'thumb' } as unknown as AnimalPhoto],
+    });
+    expect(snapshotStatedValuesSurvived(loaded, committed)).toBe(true);
+  });
+
+  it('still catches a photo row the restore dropped', () => {
+    const loaded = snapshot();
+    const committed = snapshot({ animalPhotos: [] });
+    expect(snapshotStatedValuesSurvived(loaded, committed)).toBe(false);
   });
 
   it('still catches a settings value a restore changed', () => {

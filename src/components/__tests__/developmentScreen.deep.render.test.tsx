@@ -243,7 +243,7 @@ function renderConsole(overrides: Partial<React.ComponentProps<typeof Developmen
     onPurgeOpfsTmp: vi.fn(async () => ({ filesRemoved: 0, bytesFreed: 0 })),
     onClearLocalSyncAndReminderState: vi.fn(async () => undefined),
     recordBackupExport: vi.fn(),
-    onScanDatabaseHealth: vi.fn(() => null),
+    onScanDatabaseHealth: vi.fn(async () => null),
     onRepairDatabaseHealth: vi.fn(async () => null),
     onResetDatabaseConnection: vi.fn(async () => undefined),
     onPurgeCorruptedCaches: vi.fn(async () => ({
@@ -595,6 +595,76 @@ describe('DevelopmentScreen maintenance resets', () => {
     expect(
       screen.getByText('App restored to factory defaults and sample herds reloaded.')
     ).toBeTruthy();
+  });
+
+  it('names the sample-herd seed while it is in flight', async () => {
+    let release: () => void = () => undefined;
+    const onSeedAllSpecies = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        })
+    );
+    renderConsole({ onSeedAllSpecies });
+    openEverything();
+
+    fireEvent.click(screen.getByRole('button', { name: /Seed Sample Testing Data/i }));
+
+    expect(
+      await screen.findByText(/Seeding sample herds for every predefined species\. This can take/)
+    ).toBeTruthy();
+    release();
+    await waitFor(() =>
+      expect(
+        screen.getByText('Seeded sample testing animals across predefined species.')
+      ).toBeTruthy()
+    );
+  });
+
+  it('names the wipe and the factory reset while each write is in flight', async () => {
+    let releaseWipe: () => void = () => undefined;
+    let releaseFactory: () => void = () => undefined;
+    const onClearAllRecords = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          releaseWipe = resolve;
+        })
+    );
+    const onRestoreFactoryDefaults = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          releaseFactory = resolve;
+        })
+    );
+    renderConsole({ onClearAllRecords, onRestoreFactoryDefaults });
+    openEverything();
+    fireEvent.click(screen.getByRole('button', { name: /Arm Destructive Controls/i }));
+
+    fireEvent.change(screen.getByPlaceholderText('WIPE RECORDS'), {
+      target: { value: 'WIPE RECORDS' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Wipe All Records' }));
+    expect(await screen.findByText(/Clearing [\d,]+ records\. This can take a few seconds/)).toBeTruthy();
+    releaseWipe();
+    await waitFor(() =>
+      expect(
+        screen.getByText('All animal, breeding, cage, task, care log, and show records cleared.')
+      ).toBeTruthy()
+    );
+
+    fireEvent.change(screen.getByPlaceholderText('FACTORY RESET'), {
+      target: { value: 'FACTORY RESET' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Factory Reset App' }));
+    expect(
+      await screen.findByText(/Resetting the workspace and loading the sample herds\. This can take/)
+    ).toBeTruthy();
+    releaseFactory();
+    await waitFor(() =>
+      expect(
+        screen.getByText('App restored to factory defaults and sample herds reloaded.')
+      ).toBeTruthy()
+    );
   });
 
   it('shows the thrown message when a reset fails and leaves the phrase gate closed', async () => {

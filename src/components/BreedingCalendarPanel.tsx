@@ -28,6 +28,7 @@ import {
   buildBreedingCalendarMonth,
   formatTemperatureForUnit,
   shiftMonthKey,
+  summarizeCalendarMonth,
   WeatherForecastBundle,
 } from '../domain/breedingCalendar';
 import {
@@ -171,6 +172,9 @@ export function BreedingCalendarPanel({
   // entry-deadline events and counts none, while the stored shows stay untouched for the Shows
   // screen and the export builders.
   const showsVisible = isAppRouteEnabled('shows');
+  // A pill that can only ever say zero is noise: with the module off, or with no show stored in
+  // this workspace, the calendar has no shows to offer and says nothing about them.
+  const showsOnCalendar = showsVisible && shows.length > 0;
 
   const calendarModel = useMemo(
     () =>
@@ -202,6 +206,10 @@ export function BreedingCalendarPanel({
       showsVisible,
     ]
   );
+
+  // The pill numbers are counted from the very array `MonthGrid` renders, not from a parallel
+  // query, so a chip on the grid and its pill cannot disagree.
+  const counts = useMemo(() => summarizeCalendarMonth(calendarModel.weeks), [calendarModel.weeks]);
 
   const selectedCell: BreedingCalendarDayCell | null = useMemo(() => {
     for (const week of calendarModel.weeks) {
@@ -441,31 +449,31 @@ export function BreedingCalendarPanel({
       {/* Month KPI Strip */}
       <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums">
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          Month Events: <strong>{calendarModel.eventCount}</strong>
+          Month Events: <strong>{counts.eventCount}</strong>
         </span>
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)]/40 text-[var(--workspace-terracotta)]">
-          Due: <strong>{calendarModel.dueCount}</strong>
+          Due: <strong>{counts.dueCount}</strong>
         </span>
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[var(--workspace-sage)]">
-          {speciesProfile.birthEventLabel}s: <strong>{calendarModel.birthCount}</strong>
+          {speciesProfile.birthEventLabel}s: <strong>{counts.birthCount}</strong>
         </span>
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          Chores: <strong>{calendarModel.taskCount}</strong>
+          Chores: <strong>{counts.taskCount}</strong>
         </span>
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          Wean targets: <strong>{calendarModel.weanCount}</strong>
+          Wean targets: <strong>{counts.weanCount}</strong>
         </span>
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          Bred: <strong>{calendarModel.bredCount}</strong>
+          Bred: <strong>{counts.bredCount}</strong>
         </span>
-        {showsVisible && (
+        {showsOnCalendar && (
           <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-            Shows: <strong>{calendarModel.showCount}</strong>
+            Shows: <strong>{counts.showCount}</strong>
           </span>
         )}
-        {showsVisible && (
+        {showsOnCalendar && (
           <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]">
-            Entry deadlines: <strong>{calendarModel.deadlineCount}</strong>
+            Entry deadlines: <strong>{counts.deadlineCount}</strong>
           </span>
         )}
       </div>

@@ -47,6 +47,7 @@ import {
   nowIsoUtc,
   resolveSpeciesProfile,
   resolveSpeciesWeightUnit,
+  selectOpenTasks,
 } from '../models';
 import { buildSpeciesHerdMap } from '../pedigreeCalculator';
 import {
@@ -456,11 +457,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
       const { snapshot, speciesName, appBaseUrl } = context;
       const scopedSpecies = speciesName?.trim() || undefined;
-      const openTasks = snapshot.tasks.filter(
-        (t) =>
-          !t.completed &&
-          (!scopedSpecies || isSameSpecies(t.species, scopedSpecies))
-      );
+      const openTasks = selectOpenTasks(snapshot.tasks, { speciesName: scopedSpecies });
 
       const generated = buildIcsCalendarForTasks(
         openTasks,

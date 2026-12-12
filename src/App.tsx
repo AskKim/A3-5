@@ -692,18 +692,24 @@ return (
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={() => {
-              markCleanSessionExit();
-              window.location.reload();
-            }}
-            title="Reload app preview (stays in full screen)"
-            aria-label="Reload app preview"
-            className="hidden sm:flex min-h-[44px] min-w-[44px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] items-center justify-center transition-colors text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
-          >
-            <RefreshCw className="w-4 h-4" aria-hidden="true" />
-          </button>
+          {/* A development preview control, not a keeper's tool: it needs the dev server (a reload
+              that stays in the installed app) and rides the admin module the rest of the toolkit
+              follows. A production build has no such button at all — `import.meta.env.DEV` is a
+              compile-time false there, so the branch and its label leave the bundle. */}
+          {import.meta.env.DEV && isAppRouteEnabled('admin') && (
+            <button
+              type="button"
+              onClick={() => {
+                markCleanSessionExit();
+                window.location.reload();
+              }}
+              title="Reload app preview (stays in full screen)"
+              aria-label="Reload app preview"
+              className="hidden sm:flex min-h-[44px] min-w-[44px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] items-center justify-center transition-colors text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
+            >
+              <RefreshCw className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
 
           <button
             type="button"
@@ -711,7 +717,7 @@ return (
             title="Keyboard shortcuts help (?)"
             aria-label="Keyboard shortcuts help"
             aria-keyshortcuts="?"
-            className="hidden sm:inline-flex min-h-[36px] min-w-[36px] sm:min-h-[38px] sm:min-w-[38px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] items-center justify-center transition-colors text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
+            className="hidden sm:inline-flex min-h-[44px] min-w-[44px] sm:min-h-[44px] sm:min-w-[44px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] items-center justify-center transition-colors text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
           >
             <HelpCircle className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -752,7 +758,7 @@ return (
             aria-controls="header-more-menu"
             aria-label="More actions"
             title="More actions"
-            className="flex min-[360px]:hidden min-h-[44px] min-w-[44px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] items-center justify-center transition-colors text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
+            className="flex sm:hidden min-h-[44px] min-w-[44px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] items-center justify-center transition-colors text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
           >
             <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
           </button>

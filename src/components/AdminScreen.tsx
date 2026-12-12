@@ -20,11 +20,13 @@
  *   chart and the live switch list together. Nothing module-related stays behind as a second
  *   entry point on this page, so there is one heading and one place to edit a module.
  *
+ * - The run page (`RunPage`) opens in place for the same reason: it reports the plan queue from
+ *   committed, test-checked data, and it is read-only, so it earns no route of its own.
  * It is deliberately not a control panel: the Module Hider stays a one-word edit in
  * `src/app/ModuleHider.ts`, which is what the release flow reviews. This screen must never write.
  */
 
-import { ArrowLeft, BookOpen, ClipboardCheck, FileCode2, Layers, LayoutGrid, LifeBuoy, Lightbulb, ScrollText, ShieldCheck, Workflow, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, FileCode2, Layers, LayoutGrid, LifeBuoy, Lightbulb, ScrollText, ShieldCheck, Workflow, X } from 'lucide-react';
 import React, { useState } from 'react';
 // Both pages live under `src/app/adminDocs/` so they ride this Admin chunk. A root-level `docs/`
 // import is a layer violation (`verify:layers`), and a `.md` import outside a chunk would either
@@ -32,6 +34,7 @@ import React, { useState } from 'react';
 import AGENT_EXPECTATIONS_MARKDOWN from '../app/adminDocs/AGENT_EXPECTATIONS.md?raw';
 import PRE_RELEASE_VERIFICATION_MARKDOWN from '../app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md?raw';
 import { HumanAttentionRegisterPage } from './HumanAttentionRegisterPage';
+import { RunPage } from './RunPage';
 import { MarkdownLite } from './MarkdownLite';
 import { DialogShell } from './DialogShell';
 import type { WorkspaceSnapshot } from './routes/types';
@@ -110,7 +113,12 @@ export function AdminScreen({
   const [openDoc, setOpenDoc] = useState<OperatorDocId | null>(null);
   const [showAttentionRegister, setShowAttentionRegister] = useState(false);
   const [showLostAndFound, setShowLostAndFound] = useState(false);
+  const [showRunPage, setShowRunPage] = useState(false);
   const openDocContent = OPERATOR_DOCS.find((doc) => doc.id === openDoc) ?? null;
+
+  if (showRunPage) {
+    return <RunPage onBackToAdmin={() => setShowRunPage(false)} />;
+  }
 
   if (showAttentionRegister) {
     return <HumanAttentionRegisterPage onBackToAdmin={() => setShowAttentionRegister(false)} />;
@@ -249,6 +257,23 @@ export function AdminScreen({
             <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
               The rare screens, dialogs and error states in one list: open each one for real, mark it
               seen, and a stale row shows by its date.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowRunPage(true)}
+            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
+          >
+            <div className="flex items-center gap-2">
+              <ClipboardList className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
+                Run page
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+              How many plans wait, how many are claimed right now, and how many are not waiting on
+              the next release — with a pointer to the decision table.
             </p>
           </button>
         </div>

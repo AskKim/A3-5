@@ -43,6 +43,8 @@ export function LogsSupportWorkspace({ snapshot, storageStatus, deviceCapability
   const [triggerLevel, setTriggerLevel] = useState<DiagnosticEventLevelOverride>('info');
   const [triggerMessage, setTriggerMessage] = useState('');
   const [triggerNote, setTriggerNote] = useState('');
+  /** Shown beside the seed button while the herds are built, so the wait is named where it happens. */
+  const [seedNote, setSeedNote] = useState<string | null>(null);
 
   const handleInjectDiagnosticTrigger = (e: FormEvent) => {
     e.preventDefault();
@@ -249,10 +251,21 @@ export function LogsSupportWorkspace({ snapshot, storageStatus, deviceCapability
                       disabled={destructiveLabLock.isSubmitting}
                       onClick={() =>
                         void destructiveLabLock.runLocked(async () => {
-                          await onSeedAllSpecies();
-                          setTriggerFeedback(
-                            'Seeded sample testing animals across predefined species.'
+                          setSeedNote(
+                            'Seeding sample herds for every predefined species. This can take a few seconds on a phone — keep this screen open.'
                           );
+                          // One paint before the rebuild, so the note is on screen while it runs.
+                          await new Promise<void>((resolve) =>
+                            requestAnimationFrame(() => resolve())
+                          );
+                          try {
+                            await onSeedAllSpecies();
+                            setTriggerFeedback(
+                              'Seeded sample testing animals across predefined species.'
+                            );
+                          } finally {
+                            setSeedNote(null);
+                          }
                         })
                       }
                       className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
@@ -260,6 +273,15 @@ export function LogsSupportWorkspace({ snapshot, storageStatus, deviceCapability
                       <Database className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                       Seed Sample Testing Data
                     </button>
+                    {seedNote && (
+                      <p
+                        role="status"
+                        aria-live="polite"
+                        className="text-[11px] text-[var(--workspace-muted)]"
+                      >
+                        {seedNote}
+                      </p>
+                    )}
                   </div>
                 )}
               </section>

@@ -53,6 +53,7 @@ import {
   isAnimalArchived,
   pluralizeSpeciesLabel,
   todayDateIso,
+  countOpenTasks,
 } from '../domain/models';
 import { SampleDataNotice } from './SampleDataNotice';
 import { SampleDataNudges } from './SampleDataNudges';
@@ -81,9 +82,11 @@ interface HomeSpeciesScreenProps {
   onApplyLowMemorySettings?: (patch: Partial<WorkspaceSettings>) => void;
   onOpenSettings?: () => void;
   onOpenImportExportHub?: (section?: ImportExportHubSection) => void;
-  onRemoveAllSampleData?: () => void;
-  onRemoveSpeciesSampleData?: (speciesName: string) => void;
-  onLoadSampleData?: (speciesNames: string[]) => void;
+  /** Returned so the sample-data strip can hold its busy state for the whole write. */
+  onRemoveAllSampleData?: () => void | Promise<void>;
+  onRemoveSpeciesSampleData?: (speciesName: string) => void | Promise<void>;
+  /** Returned so the sample-data strip can hold its busy state for the whole write. */
+  onLoadSampleData?: (speciesNames: string[]) => void | Promise<void>;
 }
 
 export function HomeSpeciesScreen({
@@ -155,7 +158,7 @@ export function HomeSpeciesScreen({
     [snapshot.breedings]
   );
   const openTasks = useMemo(
-    () => activeTasks.filter((t) => !t.completed).length,
+    () => countOpenTasks(activeTasks),
     [activeTasks]
   );
   // Chores are the `tasks` module's records, and every home control below opens that screen. With

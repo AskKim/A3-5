@@ -425,6 +425,32 @@ describe('restore preview and commit', () => {
     expect((await screen.findByRole('status')).textContent).toMatch(/Merged JSON backup/);
   });
 
+  it('names the restore while the write is in flight', async () => {
+    let release: () => void = () => undefined;
+    const onImportJson = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        })
+    );
+    renderHub({ initialSection: 'imports', onImportJson });
+
+    const file = new File(['{"animals":[],"settings":{}}'], 'pedigree-backup.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(firstFileInput(), { target: { files: [file] } });
+
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into Workspace/i }));
+
+    // The note must be committed while the write is still pending: this assertion runs before the
+    // import promise resolves, so a note that only appears afterwards would fail it.
+    const note = await screen.findByRole('status');
+    expect(note.textContent).toMatch(/Restoring [\d,]+ animals from "pedigree-backup\.json"/);
+    release();
+    await waitFor(() => expect(onImportJson).toHaveBeenCalledTimes(1));
+  });
+
   it('previews a ZIP archive and replaces the workspace on confirm', async () => {
     const onImportBackupArchive = vi.fn(async () => undefined);
     renderHub({ initialSection: 'imports', onImportBackupArchive });

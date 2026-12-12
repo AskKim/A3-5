@@ -185,11 +185,11 @@ describe('diagnostics maintenance without a loaded workspace', () => {
     expect(backups).toHaveLength(0);
   });
 
-  it('exposes the maintenance actions through the hook', () => {
+  it('exposes the maintenance actions through the hook', async () => {
     const { deps } = createDeps(null);
     const { result } = renderHook(() => useDiagnosticsMaintenance(deps));
 
-    expect(result.current.scanDatabaseHealth()).toBeNull();
+    expect(await result.current.scanDatabaseHealth()).toBeNull();
     expect(typeof result.current.purgeCorruptedCachesAndRecover).toBe('function');
   });
 });

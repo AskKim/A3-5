@@ -243,7 +243,16 @@ export const PREDEFINED_SPECIES_PRESETS: Omit<SpeciesProfile, 'createdAt' | 'upd
     maleLabel: 'Buck',
     femaleLabel: 'Doe',
     offspringLabel: 'Kit',
-    exampleBreeds: ['Standard Gray', 'Violet', 'Beige', 'Black Velvet', 'White Mosaic'],
+    // `Standard Chinchilla` is the name the shipped sample herd uses; it leads the list so the
+    // suggestion matches what a keeper sees when the sample data is loaded (soft choice, 2026-12-11).
+    exampleBreeds: [
+      'Standard Chinchilla',
+      'Standard Gray',
+      'Violet',
+      'Beige',
+      'Black Velvet',
+      'White Mosaic',
+    ],
     milestones: [
       {
         label: 'Weight Gain Check',
@@ -271,7 +280,9 @@ export const PREDEFINED_SPECIES_PRESETS: Omit<SpeciesProfile, 'createdAt' | 'upd
     maleLabel: 'Hob',
     femaleLabel: 'Jill',
     offspringLabel: 'Kit',
-    exampleBreeds: ['Sable', 'Cinnamon', 'Silver', 'Blaze', 'Albino'],
+    // `Domestic Ferret` is the name the shipped sample herd uses, kept as a breed beside its colour
+    // varieties (soft choice, 2026-12-11).
+    exampleBreeds: ['Domestic Ferret', 'Sable', 'Cinnamon', 'Silver', 'Blaze', 'Albino'],
     milestones: [
       {
         label: 'Abdominal Palpation Check',

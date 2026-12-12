@@ -86,11 +86,23 @@ export function shouldRestoreRememberedRoute(): boolean {
   return restoreRememberedRouteFor(readLaunchContext());
 }
 
+/**
+ * The screens a reload may restore: the published pages, plus All Species, which has no path of its
+ * own but is still where a keeper was. Leaving Home out sent a reload of `/` to the last other
+ * screen, so All Species could never survive a refresh and the address bar changed under the user.
+ */
+function restorableRouteName(value: string | null | undefined): WorkspaceRoute | null {
+  const name = (value ?? '').trim();
+  if (!name) return null;
+  if (name === 'home') return 'home';
+  return resolveDeepLinkableRouteName(name);
+}
+
 /** Reads the remembered route, ignoring anything this build does not ship. */
 export function readRememberedRoute(storage: RouteStorage | null = resolveStorage()): WorkspaceRoute | null {
   if (!storage) return null;
   try {
-    return resolveDeepLinkableRouteName(storage.getItem(LAST_ROUTE_STORAGE_KEY));
+    return restorableRouteName(storage.getItem(LAST_ROUTE_STORAGE_KEY));
   } catch {
     // Silent by decision: route memory is a convenience, so an unreadable value simply means
     // "start on the landing screen". Nothing is lost, so logging it would only be noise.
@@ -104,7 +116,7 @@ export function rememberRoute(
   storage: RouteStorage | null = resolveStorage()
 ): void {
   if (!storage) return;
-  const restorable = resolveDeepLinkableRouteName(route);
+  const restorable = restorableRouteName(route);
   if (!restorable) return;
   try {
     storage.setItem(LAST_ROUTE_STORAGE_KEY, restorable);

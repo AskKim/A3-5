@@ -243,7 +243,7 @@ function renderConsole(overrides: Partial<React.ComponentProps<typeof Developmen
     onPurgeOpfsTmp: vi.fn(async () => ({ filesRemoved: 0, bytesFreed: 0 })),
     onClearLocalSyncAndReminderState: vi.fn(async () => undefined),
     recordBackupExport: vi.fn(),
-    onScanDatabaseHealth: vi.fn(() => null),
+    onScanDatabaseHealth: vi.fn(async () => null),
     onRepairDatabaseHealth: vi.fn(async () => null),
     onResetDatabaseConnection: vi.fn(async () => undefined),
     onPurgeCorruptedCaches: vi.fn(async () => ({

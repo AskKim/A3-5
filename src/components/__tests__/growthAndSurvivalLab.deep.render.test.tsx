@@ -12,7 +12,7 @@
  */
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { ComponentProps } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GrowthAndSurvivalLab } from '../GrowthAndSurvivalLab';
 import { addDaysIso, todayDateIso } from '../../domain/models';
@@ -360,6 +360,46 @@ describe('GrowthAndSurvivalLab growth tab', () => {
     ).toBe(false);
   });
 
+  it('does not pad the opening pick with an old once-weighed animal', () => {
+    // The sample herd's shape: a junior carrying only the weight on its card, a junior with one
+    // weigh-in, and a much older doe with a single weigh-in. The old doe must not take the fourth
+    // slot, because her age alone would end the X axis at 416 days.
+    const today = todayDateIso();
+    const weightOnlyJunior = makeAnimal('weight-only-junior', {
+      name: 'Weight Only Kit',
+      birthDateIso: addDaysIso(today, -80),
+      weightGrams: 1800,
+    });
+    const loggedJunior = makeAnimal('logged-junior', {
+      name: 'Logged Kit',
+      birthDateIso: addDaysIso(today, -70),
+      weightGrams: 0,
+    });
+    const oldDoe = makeAnimal('old-doe', {
+      name: 'Old Doe',
+      birthDateIso: addDaysIso(today, -416),
+      weightGrams: 0,
+    });
+
+    renderLab({
+      activeData: makeActiveData({
+        animals: [weightOnlyJunior, loggedJunior, oldDoe],
+        careLogs: [
+          makeCareLog('logged-junior-log', loggedJunior.id, addDaysIso(today, -12), 1400),
+          makeCareLog('old-doe-log', oldDoe.id, addDaysIso(today, -300), 4400),
+        ],
+      }),
+    });
+
+    expect(screen.getByText('Select Rabbits to Compare (2/8)')).toBeTruthy();
+    expect(
+      (screen.getByRole('checkbox', { name: /Weight Only Kit/ }) as HTMLInputElement).checked
+    ).toBe(true);
+    expect((screen.getByRole('checkbox', { name: /Old Doe/ }) as HTMLInputElement).checked).toBe(
+      false
+    );
+  });
+
   it('starts with an empty goal curve and an empty cohort unchecked', () => {
     renderLab({
       activeData: makeActiveData({
@@ -372,10 +412,51 @@ describe('GrowthAndSurvivalLab growth tab', () => {
     expect(
       (screen.getByRole('checkbox', { name: /Cohort Benchmark/ }) as HTMLInputElement).checked
     ).toBe(false);
-    expect(
-      (screen.getByRole('checkbox', { name: /Rabbit Target \/ Goal Curve/ }) as HTMLInputElement)
-        .checked
-    ).toBe(false);
+    const goalCurve = screen.getByRole('checkbox', {
+      name: /Rabbit Target \/ Goal Curve/,
+    }) as HTMLInputElement;
+    expect(goalCurve.checked).toBe(false);
+    // A curve with no points is off and cannot be switched on: the control says so and says why.
+    expect(goalCurve.disabled).toBe(true);
+    expect(screen.getByText(/Target \/ Goal Curve \(0 pts, off\)/)).toBeTruthy();
+    expect(screen.getByText(/No goal points yet, so no goal curve is drawn/)).toBeTruthy();
+  });
+
+  it('turns the goal curve on by itself once the first point is saved', async () => {
+    function LabWithCurve() {
+      const [curve, setCurve] = useState<TargetWeightPoint[]>([]);
+      return (
+        <GrowthAndSurvivalLab
+          activeData={makeActiveData({
+            speciesProfile: makeProfile(curve.length > 0 ? curve : undefined),
+          })}
+          onSaveTargetWeightCurve={async (_speciesId, points) => {
+            setCurve(points);
+            return true;
+          }}
+          onOpenBreedingOutcome={vi.fn()}
+          onConsumePreselectedAnimalIds={vi.fn()}
+        />
+      );
+    }
+    render(<LabWithCurve />);
+
+    const goalCurve = () =>
+      screen.getByRole('checkbox', { name: /Rabbit Target \/ Goal Curve/ }) as HTMLInputElement;
+    expect(goalCurve().disabled).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: /Edit Goal Curve/ }));
+    fireEvent.change(screen.getByLabelText('Goal checkpoint 1 age in days'), {
+      target: { value: '21' },
+    });
+    fireEvent.change(screen.getByLabelText(/Goal checkpoint 1 weight in/), {
+      target: { value: '2' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Save Goal Curve/ }));
+
+    await waitFor(() => expect(goalCurve().disabled).toBe(false));
+    expect(goalCurve().checked).toBe(true);
+    expect(screen.queryByText(/No goal points yet/)).toBeNull();
   });
 
   it('shows the ADG dash for a single-weigh animal in the muted tone', () => {

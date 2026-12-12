@@ -7,7 +7,7 @@
  * removal calls the action the screen passed in.
  */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SampleDataNudges } from '../SampleDataNudges';
 import { SampleDataNotice } from '../SampleDataNotice';
@@ -221,6 +221,54 @@ describe('SampleDataNotice removal menu', () => {
     fireEvent.mouseDown(screen.getByRole('menu'));
 
     expect(screen.queryByRole('menu')).toBeTruthy();
+  });
+
+  it('names the removal in progress and clears it when the removal ends', async () => {
+    let release: () => void = () => undefined;
+    const onRemoveAllSampleData = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        })
+    );
+    render(<SampleDataNotice snapshot={snapshot} onRemoveAllSampleData={onRemoveAllSampleData} />);
+    fireEvent.click(screen.getByRole('button', { name: /Remove sample data — choose a species or all/i }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Remove all sample data/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Remove sample data$/ }));
+
+    expect(screen.getByRole('button', { name: 'Removing…' })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toMatch(
+      /Removing [\d,]+ sample records\. This can take a few seconds on a phone/
+    );
+    release();
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+  });
+
+  it('names the load in progress and clears it when the load ends', async () => {
+    let release: () => void = () => undefined;
+    const onLoadSampleData = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        })
+    );
+    render(
+      <SampleDataNotice
+        snapshot={makeEmptySnapshot({
+          speciesProfiles: [makeSpeciesProfile('Rabbit'), makeSpeciesProfile('Goat')],
+        })}
+        onLoadSampleData={onLoadSampleData}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Load a sample herd' }));
+
+    expect(screen.getByRole('button', { name: 'Loading…' })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toMatch(
+      /Loading sample herds for 2 species\. This can take a few seconds on a phone/
+    );
+    release();
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+    expect(screen.getByRole('button', { name: 'Load a sample herd' })).toBeTruthy();
   });
 
   it('keeps the drop-down button alone when no removal action is passed in', () => {

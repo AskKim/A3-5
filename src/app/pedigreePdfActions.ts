@@ -13,13 +13,23 @@
 
 import {
   BlankPedigreePdfExportParams,
+  BreedingCertificatePdfParams,
   buildBlankPedigreePdfBytes,
-  buildHtmlDocumentPdfBytes,
+  buildBreedingCertificatePdfBytes,
   buildPedigreePdfBytes,
-  HtmlDocumentPdfOptions,
+  buildPetBirthCertificatePdfBytes,
   PedigreePdfExportParams,
+  PetBirthCertificatePdfOptions,
+  PetBirthCertificatePdfParams,
 } from '../domain/pdfExporter';
 import { buildAndDownloadPdfDocument, rasterDataUrlToPdfJpeg } from '../utils/webPdfActions';
+import {
+  collectCertificatePrintIssues,
+  collectPedigreePrintIssues,
+  collectPetBirthCertificatePrintIssues,
+} from '../domain/pdfExporter';
+import { resolveSpeciesProfile } from '../domain/models';
+import { requestPdfPrintConfirmation } from './pdfPrintWarningStore';
 
 export async function buildAndDownloadPedigreePdf(
   params: Omit<PedigreePdfExportParams, 'subjectPhotoJpeg' | 'breederLogoJpeg'> & {
@@ -27,6 +37,16 @@ export async function buildAndDownloadPedigreePdf(
     primaryPhotoDataUrl?: string;
   }
 ): Promise<void> {
+  // Ask before building: a name in a script Helvetica cannot print must not reach paper as a gap.
+  const issues = collectPedigreePrintIssues({
+    subject: params.subject,
+    allAnimals: params.allAnimals,
+    generations: params.generations ?? 3,
+    workspaceName: params.settings?.workspaceName,
+    breederName: params.settings?.breederName,
+  });
+  if (!(await requestPdfPrintConfirmation(issues))) return;
+
   const showLogo = params.printOptions?.showBreederLogo ?? true;
   const rawLogoUrl = showLogo
     ? params.printOptions?.breederLogoDataUrl !== undefined
@@ -58,13 +78,77 @@ export async function buildAndDownloadPedigreePdf(
 }
 
 /**
- * Downloads any printable HTML document as a real offline PDF (the Breeding Certificate uses this).
- * The domain builder is content-agnostic: HTML text in, PDF bytes out.
+ * Downloads the Breeding Certificate as a real offline PDF, printed from its own fields so the page
+ * carries the same two boxes, labels and order the preview shows.
  */
 export async function buildAndDownloadCertificatePdf(
-  params: HtmlDocumentPdfOptions & { pdfFilename: string }
+  params: BreedingCertificatePdfParams & { pdfFilename: string }
 ): Promise<void> {
-  await buildAndDownloadPdfDocument(params.pdfFilename, params, buildHtmlDocumentPdfBytes);
+  const issues = collectCertificatePrintIssues({
+    breeding: params.breeding,
+    sire: params.sire,
+    dam: params.dam,
+    workspaceName: params.settings?.workspaceName,
+    breederName: params.settings?.breederName,
+    serviceNotes: params.options?.serviceNotes ?? params.breeding.notes,
+  });
+  if (!(await requestPdfPrintConfirmation(issues))) return;
+
+  const showLogo = params.options?.showBreederLogo ?? true;
+  const rawLogoUrl = showLogo
+    ? params.options?.breederLogoDataUrl !== undefined
+      ? params.options.breederLogoDataUrl
+      : params.settings.breederLogoDataUrl
+    : undefined;
+  const breederLogoJpeg = rawLogoUrl
+    ? await rasterDataUrlToPdfJpeg(rawLogoUrl, 360)
+    : undefined;
+
+  await buildAndDownloadPdfDocument(
+    params.pdfFilename,
+    { ...params, breederLogoJpeg },
+    buildBreedingCertificatePdfBytes
+  );
+}
+
+/**
+ * Saves the pet Birth Certificate keepsake as a real offline PDF, printed from the same fields and in
+ * the same two nested boxes the preview shows, so the file a keeper keeps matches the page they saw.
+ */
+export async function buildAndDownloadPetBirthCertificatePdf(
+  params: Omit<PetBirthCertificatePdfParams, 'options'> & {
+    options?: Omit<PetBirthCertificatePdfOptions, 'portraitJpeg'>;
+    primaryPhotoDataUrl?: string;
+    pdfFilename: string;
+  }
+): Promise<void> {
+  const { animal } = params;
+  const animalById = new Map(params.allAnimals.map((entry) => [entry.id, entry]));
+  const issues = collectPetBirthCertificatePrintIssues({
+    animal,
+    sire: animal.sireId ? animalById.get(animal.sireId) : undefined,
+    dam: animal.damId ? animalById.get(animal.damId) : undefined,
+    speciesName: resolveSpeciesProfile(animal.species, params.speciesProfiles).name,
+    companionFamilyName: params.options?.companionFamilyName || animal.buyerName,
+    keepsakeMessage: params.options?.keepsakeMessage,
+  });
+  if (!(await requestPdfPrintConfirmation(issues))) return;
+
+  const portraitJpeg = params.primaryPhotoDataUrl
+    ? await rasterDataUrlToPdfJpeg(params.primaryPhotoDataUrl, 360)
+    : undefined;
+
+  await buildAndDownloadPdfDocument(
+    params.pdfFilename,
+    {
+      animal: params.animal,
+      allAnimals: params.allAnimals,
+      speciesProfiles: params.speciesProfiles,
+      settings: params.settings,
+      options: { ...params.options, portraitJpeg },
+    },
+    buildPetBirthCertificatePdfBytes
+  );
 }
 
 export async function buildAndDownloadBlankPedigreePdf(

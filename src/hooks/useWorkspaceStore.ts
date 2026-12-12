@@ -108,6 +108,7 @@ import { useStartupHydration } from './workspaceStore/useStartupHydration';
 import { usePedigreeLookup } from './workspaceStore/usePedigreeLookup';
 import type { WorkspaceRoute } from './workspaceStore/workspaceRoutes';
 import { routeHrefFor } from '../domain/routePaths';
+import { resolveDeepLinkableRouteName } from '../domain/deepLinkRoutes';
 import { useCollectionActions } from './workspaceStore/useCollectionActions';
 import { useSyncActions } from './workspaceStore/useSyncActions';
 import { useSpeciesProfileWrites } from './workspaceStore/useSpeciesProfileWrites';
@@ -455,6 +456,20 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     loadSyncOperationsFromIdbAndIndex,
   });
 
+  // The address bar may only name a screen a reload can read back. `routeNameFromPathname` reads
+  // `DEEP_LINKABLE_ROUTE_NAMES`, so a path written for Tasks or Admin (`/tasks/`, `/admin/`) was a
+  // page the build never emits: a reload of it landed on Home with no message. A screen without a
+  // published address therefore keeps the address already in the bar (`/`, or the `?route=` alias an
+  // installed app opened at); its history entry still carries `pedigreeRoute`, so Back and Forward
+  // and `stepBack` keep working exactly as before.
+  const addressBarHrefFor = useCallback((target: WorkspaceRoute): string => {
+    if (target === 'home' || resolveDeepLinkableRouteName(target)) {
+      return routeHrefFor(target, import.meta.env.BASE_URL);
+    }
+    if (typeof window === 'undefined') return routeHrefFor('home', import.meta.env.BASE_URL);
+    return `${window.location.pathname}${window.location.search}`;
+  }, []);
+
   // Sync WorkspaceRoute steps with browser history (without interfering with ?emergency_reset=true)
   useEffect(() => {
     if (isLoading || typeof window === 'undefined') return;
@@ -480,7 +495,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
             // `?route=`) before startup hydration has read it.
             window.location.search
               ? window.location.href
-              : routeHrefFor(route, import.meta.env.BASE_URL)
+              : addressBarHrefFor(route)
           );
         } catch {
           // Ignore history restriction
@@ -497,7 +512,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
           window.history.pushState(
             { pedigreeRoute: 'home' },
             '',
-            routeHrefFor('home', import.meta.env.BASE_URL)
+            addressBarHrefFor('home')
           );
         } catch {
           // Ignore history restriction
@@ -516,14 +531,14 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
           window.history.pushState(
           { pedigreeRoute: route },
           '',
-          routeHrefFor(route, import.meta.env.BASE_URL)
+          addressBarHrefFor(route)
         );
         } catch {
           // Ignore history restriction
         }
       }
     }
-  }, [activeBridge, route, isLoading]);
+  }, [activeBridge, route, isLoading, addressBarHrefFor]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || activeBridge.getCapabilities().hasNativeBridge) return;
@@ -570,7 +585,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
         window.history.replaceState(
           { pedigreeRoute: prevRoute },
           '',
-          routeHrefFor(prevRoute, import.meta.env.BASE_URL)
+          addressBarHrefFor(prevRoute)
         );
       } catch {
         // Ignore history restriction
@@ -584,13 +599,13 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       window.history.replaceState(
         { pedigreeRoute: 'home' },
         '',
-        routeHrefFor('home', import.meta.env.BASE_URL)
+        addressBarHrefFor('home')
       );
     } catch {
       // Ignore history restriction
     }
     return true;
-  }, [route]);
+  }, [route, addressBarHrefFor]);
 
   useEffect(() => {
     return activeBridge.registerBackHandler(stepBack, 0);

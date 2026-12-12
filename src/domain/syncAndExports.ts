@@ -83,7 +83,7 @@ import { renderHtmlDocument } from '@engine/render/htmlDocument';
 function mergeByIdAndTimestamp<T extends { id: string; updatedAt: string }>(
   localList: T[],
   incomingList: T[]
-): { merged: T[]; added: number; updated: number } {
+): { merged: T[]; added: number; updated: number; kept: number } {
   const map = new Map<string, T>();
   for (const item of localList) {
     map.set(item.id, item);
@@ -91,6 +91,7 @@ function mergeByIdAndTimestamp<T extends { id: string; updatedAt: string }>(
 
   let added = 0;
   let updated = 0;
+  let kept = 0;
 
   for (const inc of incomingList) {
     if (!inc.id) continue;
@@ -101,10 +102,14 @@ function mergeByIdAndTimestamp<T extends { id: string; updatedAt: string }>(
     } else if ((inc.updatedAt || '') > (existing.updatedAt || '')) {
       map.set(inc.id, inc);
       updated++;
+    } else {
+      // The local copy is newer or the same age, so the file's copy was dropped. Saying nothing
+      // here made an older import look like a no-op instead of a decision the keeper should see.
+      kept++;
     }
   }
 
-  return { merged: Array.from(map.values()), added, updated };
+  return { merged: Array.from(map.values()), added, updated, kept };
 }
 
 function mergeAnimalPhotosWithBlobPreservation(
@@ -166,6 +171,10 @@ interface SyncMergeReport {
   snapshot: WorkspaceSnapshot;
   animalsAdded: number;
   animalsUpdated: number;
+  /** Rows the file held that the local copy beat, so the merge can say it kept them. */
+  animalsKeptNewer: number;
+  /** Rows whose breed spelling was folded into the barn's own spelling. */
+  breedsFolded: number;
   photosMerged: number;
   breedingsMerged: number;
   tasksMerged: number;
@@ -248,7 +257,28 @@ export function mergeWorkspaceSnapshots(
     }
   }
 
-  const animalsRes = mergeByIdAndTimestamp(local.animals, incoming.animals);
+  // One breed spelled two ways ("New Zealand Red" and "new zealand RED") grew a second row in the
+  // breed list, and nothing said why. A merge adopts the spelling the barn already uses for that
+  // species; a replace keeps the file's words, because the file is the whole workspace.
+  const breedSpellings = new Map<string, string>();
+  for (const a of local.animals) {
+    const breed = a.breed.trim();
+    const key = `${a.species.trim().toLowerCase()}|${breed.toLowerCase()}`;
+    if (breed && !breedSpellings.has(key)) breedSpellings.set(key, breed);
+  }
+  // The toast says "N breed spelling(s) folded", so count spellings, not the animals that carried
+  // one: ten rabbits spelled "new zealand RED" fold one spelling between them, not ten.
+  const foldedSpellings = new Set<string>();
+  const incomingAnimals = incoming.animals.map((a) => {
+    const breedKey = `${a.species.trim().toLowerCase()}|${a.breed.trim().toLowerCase()}`;
+    const localBreed = breedSpellings.get(breedKey);
+    if (!localBreed || localBreed === a.breed) return a;
+    foldedSpellings.add(breedKey);
+    return { ...a, breed: localBreed };
+  });
+  const breedsFolded = foldedSpellings.size;
+
+  const animalsRes = mergeByIdAndTimestamp(local.animals, incomingAnimals);
   const animalPhotosRes = mergeAnimalPhotosWithBlobPreservation(
     local.animalPhotos ?? [],
     incoming.animalPhotos ?? []
@@ -347,6 +377,8 @@ export function mergeWorkspaceSnapshots(
     },
     animalsAdded: animalsRes.added,
     animalsUpdated: animalsRes.updated,
+    animalsKeptNewer: animalsRes.kept,
+    breedsFolded,
     photosMerged: animalPhotosRes.added + animalPhotosRes.updated,
     breedingsMerged: breedingsRes.added + breedingsRes.updated,
     tasksMerged: tasksRes.added + tasksRes.updated,
@@ -680,7 +712,12 @@ export function parseWorkspaceBackupJson(
 export function parseWorkspaceBackupJsonWithStamp(
   jsonText: string,
   fallbackSettings: WorkspaceSettings
-): { snapshot: WorkspaceSnapshot; declaredSchemaVersion: number | null } {
+): {
+  snapshot: WorkspaceSnapshot;
+  declaredSchemaVersion: number | null;
+  /** Things the file held that could not be read as written, in keeper-facing words. */
+  readWarnings: string[];
+} {
   // A backup re-saved by a Windows editor starts with a UTF-8 BOM, which `JSON.parse` rejects: the
   // user only sees "not valid JSON" for a file that is otherwise perfectly intact.
   const { raw, declaredSchemaVersion } = parseWorkspaceBackupHeader(jsonText);
@@ -688,7 +725,8 @@ export function parseWorkspaceBackupJsonWithStamp(
 
   const settings = parseWorkspaceBackupSettings(raw, fallbackSettings, ts);
   const speciesProfiles = parseWorkspaceBackupSpeciesProfiles(raw, ts);
-  const animals = parseWorkspaceBackupAnimals(raw, ts);
+  const readWarnings: string[] = [];
+  const animals = parseWorkspaceBackupAnimals(raw, ts, readWarnings);
   const animalById = new Map(animals.map((a) => [a.id, a]));
 
   const { cages, breedings, tasks, careLogs, shows, animalPhotos } =
@@ -733,7 +771,7 @@ export function parseWorkspaceBackupJsonWithStamp(
     judgeAssignments,
     judgeExpenses,
   };
-  return { snapshot, declaredSchemaVersion };
+  return { snapshot, declaredSchemaVersion, readWarnings };
 }
 
 export {

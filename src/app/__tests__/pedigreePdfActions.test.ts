@@ -19,11 +19,20 @@ vi.mock('../../utils/webPdfActions', () => webPdf);
 const pdfExporter = vi.hoisted(() => ({
   buildPedigreePdfBytes: vi.fn(() => new Uint8Array([1, 2, 3])),
   buildBlankPedigreePdfBytes: vi.fn(() => new Uint8Array([4, 5, 6])),
+  buildPetBirthCertificatePdfBytes: vi.fn(() => new Uint8Array([7, 8, 9])),
+  // The printability scan is asked before every build; an empty answer means "print it" (default).
+  collectPedigreePrintIssues: vi.fn((): unknown[] => []),
+  collectCertificatePrintIssues: vi.fn((): unknown[] => []),
+  collectPetBirthCertificatePrintIssues: vi.fn((): unknown[] => []),
 }));
 
 vi.mock('../../domain/pdfExporter', () => pdfExporter);
 
-import { buildAndDownloadBlankPedigreePdf, buildAndDownloadPedigreePdf } from '../pedigreePdfActions';
+import {
+  buildAndDownloadBlankPedigreePdf,
+  buildAndDownloadPedigreePdf,
+  buildAndDownloadPetBirthCertificatePdf,
+} from '../pedigreePdfActions';
 import {
   makeAnimal,
   makeSettings,
@@ -61,6 +70,23 @@ describe('buildAndDownloadPedigreePdf', () => {
       }),
       pdfExporter.buildPedigreePdfBytes
     );
+  });
+
+  it('does not build a file for a name the font cannot print when nobody answers the warning', async () => {
+    pdfExporter.collectPedigreePrintIssues.mockReturnValueOnce([
+      { field: 'Subject name', value: 'Иван Петров', characters: ['И'], kind: 'unsupported' },
+    ]);
+    const subject = makeAnimal('a-unicode', { name: 'Иван Петров' });
+    await buildAndDownloadPedigreePdf({
+      subject,
+      allAnimals: [subject],
+      speciesProfiles: [makeSpeciesProfile('Rabbit')],
+      settings: makeSettings(),
+      pdfFilename: 'ivan.pdf',
+    });
+    // No dialog is mounted in a unit test, so the request answers no and nothing is downloaded.
+    expect(webPdf.buildAndDownloadPdfDocument).not.toHaveBeenCalled();
+    expect(webPdf.rasterDataUrlToPdfJpeg).not.toHaveBeenCalled();
   });
 
   it('prefers the explicit print-option logo and skips the subject photo raster', async () => {
@@ -147,5 +173,50 @@ describe('buildAndDownloadBlankPedigreePdf', () => {
     });
 
     expect(webPdf.rasterDataUrlToPdfJpeg).toHaveBeenCalledWith(OPTION_LOGO, 360);
+  });
+});
+
+describe('buildAndDownloadPetBirthCertificatePdf', () => {
+  const kit = makeAnimal('bc-kit', { name: 'Willow', sireId: 'bc-sire', damId: 'bc-dam' });
+  const sire = makeAnimal('bc-sire', { name: 'Clover' });
+  const dam = makeAnimal('bc-dam', { name: 'Hazel', sex: 'Female' });
+  const base = {
+    animal: kit,
+    allAnimals: [kit, sire, dam],
+    speciesProfiles: [makeSpeciesProfile('Rabbit')],
+    settings: makeSettings(),
+    pdfFilename: 'birth-certificate-willow.pdf',
+  };
+
+  it('rasterises the photo and passes the keepsake generator through', async () => {
+    await buildAndDownloadPetBirthCertificatePdf({
+      ...base,
+      options: { companionFamilyName: 'Iwona Nowak', keepsakeMessage: 'Enjoy the years together.' },
+      primaryPhotoDataUrl: PHOTO,
+    });
+
+    expect(webPdf.rasterDataUrlToPdfJpeg).toHaveBeenCalledWith(PHOTO, 360);
+    expect(webPdf.buildAndDownloadPdfDocument).toHaveBeenCalledWith(
+      'birth-certificate-willow.pdf',
+      expect.objectContaining({
+        animal: kit,
+        options: expect.objectContaining({
+          companionFamilyName: 'Iwona Nowak',
+          portraitJpeg: { bytes: 'jpeg', width: 1, height: 1 },
+        }),
+      }),
+      pdfExporter.buildPetBirthCertificatePdfBytes
+    );
+  });
+
+  it('writes no file when a character cannot print and nobody answers', async () => {
+    pdfExporter.collectPetBirthCertificatePrintIssues.mockReturnValueOnce([
+      { field: 'Companion name', value: 'Иван', characters: ['И'], kind: 'unsupported' },
+    ]);
+
+    await buildAndDownloadPetBirthCertificatePdf({ ...base, primaryPhotoDataUrl: PHOTO });
+
+    expect(webPdf.rasterDataUrlToPdfJpeg).not.toHaveBeenCalled();
+    expect(webPdf.buildAndDownloadPdfDocument).not.toHaveBeenCalled();
   });
 });

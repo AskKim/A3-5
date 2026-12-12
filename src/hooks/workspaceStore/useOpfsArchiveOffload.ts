@@ -19,6 +19,7 @@
 import { useCallback } from 'react';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { isOpfsSupported, saveOpfsHerdArchive } from '../../storage/opfsStorage';
+import { nextPaint } from './paintBeforeWrite';
 
 type BackupVaultModule = typeof import('../../domain/backupVault');
 type ArchivedBundle = ReturnType<BackupVaultModule['buildArchivedAnimalsBundle']>;
@@ -85,6 +86,11 @@ export async function offloadAnimalsToOpfsArchiveUnqueued(
     return null;
   }
   try {
+    deps.notify(
+      `Offloading ${animalIds.length} animal${animalIds.length === 1 ? '' : 's'} to OPFS /archives…`
+    );
+    // Paint the note before hydration and the ZIP write take the main thread.
+    await nextPaint();
     const freshBase = await deps.loadFreshSnapshot();
     if (!freshBase) return null;
     const [hydrated, buildArchivedAnimalsBundle] = await Promise.all([

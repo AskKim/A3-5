@@ -33,11 +33,23 @@ describe('sampleData 6-generation pedigree seeding', () => {
       // without hand-editing a row.
       const breeds = new Set(activeAnimals.map((a) => a.breed));
       expect(breeds.size).toBeGreaterThanOrEqual(3);
-      const crossbred = activeAnimals.find((a) => a.breed.includes('×'));
-      expect(crossbred).toBeDefined();
-      expect(crossbred!.breed.split('×').map((part) => part.trim())).toHaveLength(2);
-      expect(crossbred!.sireId).not.toBe('');
-      expect(crossbred!.damId).not.toBe('');
+      // Two crossbred animals, and two different labels: the first cross names both breeds once,
+      // the back-cross to the second breed keeps its pairing order in brackets so it can never be
+      // read as the same cross the doe already carries.
+      const crossFemale = activeAnimals.find((a) => a.id.endsWith('-cross-female'));
+      const crossMale = activeAnimals.find((a) => a.id.endsWith('-cross-male'));
+      expect(crossFemale).toBeDefined();
+      expect(crossMale).toBeDefined();
+      const firstCrossParts = crossFemale!.breed.split('×').map((part) => part.trim());
+      expect(firstCrossParts).toHaveLength(2);
+      expect(crossMale!.breed).toBe(
+        `${firstCrossParts[1]} × (${firstCrossParts[0]} × ${firstCrossParts[1]})`
+      );
+      expect(crossMale!.breed).not.toBe(crossFemale!.breed);
+      expect(crossMale!.sireId).not.toBe('');
+      expect(crossMale!.damId).not.toBe('');
+      expect(crossFemale!.sireId).not.toBe('');
+      expect(crossFemale!.damId).not.toBe('');
 
       // The linebred prospect carries the same ancestors twice.
       const linebred = activeAnimals.find((a) => a.name.endsWith('Onyx'));
@@ -61,6 +73,22 @@ describe('sampleData 6-generation pedigree seeding', () => {
 
       // Every generated animal must carry a seed- ID so Delete Testing Data removes it cleanly
       expect(speciesAnimals.every((a) => isSampleTestingId(a.id))).toBe(true);
+    }
+  });
+
+  it('puts every penned animal in a pen the sample data also creates', () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+
+    // A pen label with no CageLocation leaves the herd, bench and feed screens pointing at a pen
+    // that does not exist, which is exactly what the second-breed and crossbred rows used to do.
+    for (const animal of snapshot.animals) {
+      if (!animal.cageLocation) continue;
+      expect(
+        snapshot.cages.some(
+          (cage) => cage.species === animal.species && cage.label === animal.cageLocation
+        ),
+        `${animal.id} sits in ${animal.cageLocation}, which no cage record has`
+      ).toBe(true);
     }
   });
 
@@ -166,4 +194,181 @@ describe('sampleData 6-generation pedigree seeding', () => {
     expect(customArrival.shouldShow).toBe(true);
     expect(customArrival.items.length).toBeGreaterThanOrEqual(1);
   });
+
+  it('seeds a photo, a wool harvest, a fostered kit and a second growth line on the records that own them', () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+
+    // One photo per species, on a real seeded animal, as a raster the archive export can write.
+    expect(snapshot.animalPhotos).toHaveLength(PREDEFINED_SPECIES_PRESETS.length);
+    for (const photo of snapshot.animalPhotos) {
+      const owner = snapshot.animals.find((a) => a.id === photo.animalId);
+      expect(owner, `${photo.id} points at ${photo.animalId}`).toBeDefined();
+      expect(owner!.species).toBe(photo.species);
+      expect(photo.isPrimary).toBe(true);
+      expect(photo.dataUrl.startsWith('data:image/png;base64,')).toBe(true);
+      expect(isSampleTestingId(photo.id)).toBe(true);
+    }
+
+    // A fleece only where a fleece is real, clipped from an animal of that species.
+    expect(snapshot.woolHarvests).toHaveLength(1);
+    const wool = snapshot.woolHarvests![0];
+    expect(wool.species).toBe('Alpaca');
+    const fleeceOwner = snapshot.animals.find((a) => a.id === wool.animalId)!;
+    expect(fleeceOwner.species).toBe('Alpaca');
+    expect(wool.harvestDateIso > fleeceOwner.birthDateIso).toBe(true);
+    expect(wool.primeWeightGrams).toBeGreaterThan(wool.gradeWeightGrams);
+    expect(isSampleTestingId(wool.id)).toBe(true);
+
+    for (const preset of PREDEFINED_SPECIES_PRESETS) {
+      const bundle = buildSampleDataForSpecies(preset.name)!;
+
+      // The born litter records the one kit fostered out, so the count on the row is not a guess.
+      const born = bundle.breedings.find((b) => b.status === 'Born')!;
+      expect(born.fosteredCount).toBe(1);
+      expect(born.notes).toContain('fostered');
+
+      // A second growth line on the junior male, dated after his birth and in order.
+      const jrMale = bundle.animals.find((a) => a.id.endsWith('-jr-male'))!;
+      const weighIns = bundle.careLogs
+        .filter((log) => log.animalId === jrMale.id)
+        .sort((a, b) => a.dateIso.localeCompare(b.dateIso));
+      expect(weighIns).toHaveLength(2);
+      expect(weighIns[0].dateIso > jrMale.birthDateIso).toBe(true);
+      expect(weighIns[1].dateIso > weighIns[0].dateIso).toBe(true);
+      expect(weighIns[1].weightGrams).toBe(jrMale.weightGrams);
+    }
+
+    // Feed rows follow the module switch, and the purge clears them like the rest of the set.
+    expect(snapshot.feedBatches).toHaveLength(0);
+    expect(snapshot.feedAllocations).toHaveLength(0);
+    const withFeed = buildFullPredefinedSampleSnapshot(undefined, undefined, { includeFeed: true });
+    expect(withFeed.feedBatches).toHaveLength(PREDEFINED_SPECIES_PRESETS.length);
+    expect(withFeed.feedAllocations).toHaveLength(PREDEFINED_SPECIES_PRESETS.length);
+    expect(isSampleTestingId(withFeed.feedBatches[0].id)).toBe(true);
+    const purgedFeed = purgeSpeciesTestingDataPure(withFeed, 'Rabbit');
+    expect(purgedFeed.nextSnapshot.feedBatches.some((f) => f.species === 'Rabbit')).toBe(false);
+    expect(purgedFeed.nextSnapshot.feedAllocations.some((a) => a.species === 'Rabbit')).toBe(false);
+
+    // Shelving the set takes the photo and the fleece with it, so a re-import starts clean.
+    const purged = purgeSpeciesTestingDataPure(snapshot, 'Alpaca');
+    expect(purged.nextSnapshot.animalPhotos.some((p) => p.species === 'Alpaca')).toBe(false);
+    expect(purged.nextSnapshot.woolHarvests).toEqual([]);
+  });
 });
+
+/**
+ * A breeder reads the set as a real herd, so the dates have to survive arithmetic: a dam cannot be
+ * bred before her first heat, a judged show cannot sit in the future, and a weight check titled
+ * "6-Week" cannot be dated in week seven. These checks fail on a contradiction, not on style.
+ */
+describe('sampleData breeder-truth checks', () => {
+  /** Age a breeder would accept at first conception, in days. Stated here independently of the seeder. */
+  const FIRST_BREEDING_DAYS: Record<string, number> = {
+    Rabbit: 150,
+    Goat: 210,
+    Sheep: 210,
+    'Swine / Pig': 180,
+    Cattle: 420,
+    'Guinea Pig': 90,
+    Chinchilla: 210,
+    Ferret: 240,
+    Alpaca: 640,
+    Dog: 365,
+    Cat: 300,
+  };
+  const daySpan = (fromIso: string, toIso: string) =>
+    Math.round((Date.parse(toIso) - Date.parse(fromIso)) / 86400000);
+
+  it('never breeds a dam or sire before the species first-breeding age, on any litter', () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const byId = new Map(snapshot.animals.map((a) => [a.id, a]));
+    expect(snapshot.breedings.length).toBeGreaterThan(0);
+
+    for (const breeding of snapshot.breedings) {
+      const minimum = FIRST_BREEDING_DAYS[breeding.species];
+      expect(minimum, `no first-breeding age for ${breeding.species}`).toBeDefined();
+      const dam = byId.get(breeding.damId)!;
+      const sire = byId.get(breeding.sireId)!;
+      expect(daySpan(dam.birthDateIso, breeding.bredDateIso)).toBeGreaterThanOrEqual(minimum);
+      expect(daySpan(sire.birthDateIso, breeding.bredDateIso)).toBeGreaterThanOrEqual(minimum);
+      // The due window is the bred date plus this species' own gestation, and the litter is not
+      // claimed to arrive before it was conceived or after today.
+      const profile = snapshot.speciesProfiles.find((p) => p.name === breeding.species)!;
+      expect(breeding.expectedDueDateIso).toBe(
+        addDays(breeding.bredDateIso, profile.gestationDays!)
+      );
+      if (breeding.actualBirthDateIso) {
+        expect(breeding.actualBirthDateIso >= breeding.bredDateIso).toBe(true);
+        expect(breeding.actualBirthDateIso <= todayDateIso()).toBe(true);
+      }
+    }
+  });
+
+  it('dates every judged result on a show that has already happened, and enters only real animals', () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const today = todayDateIso();
+    const animalIds = new Set(snapshot.animals.map((a) => a.id));
+    const withResults = snapshot.shows.filter((s) => (s.results?.length ?? 0) > 0);
+    const upcoming = snapshot.shows.filter((s) => (s.results?.length ?? 0) === 0);
+
+    expect(withResults.length).toBe(PREDEFINED_SPECIES_PRESETS.length);
+    expect(upcoming.length).toBe(PREDEFINED_SPECIES_PRESETS.length);
+    for (const show of [...withResults, ...upcoming]) {
+      expect(show.entryDeadlineIso <= show.eventDateIso).toBe(true);
+      for (const id of show.enteredAnimalIds) expect(animalIds.has(id)).toBe(true);
+      for (const result of show.results ?? []) expect(show.enteredAnimalIds).toContain(result.animalId);
+    }
+    // The results belong to a show in the past; the entries belong to one still to come. One row
+    // cannot honestly be both.
+    for (const show of withResults) expect(show.eventDateIso < today).toBe(true);
+    for (const show of upcoming) expect(show.eventDateIso > today).toBe(true);
+  });
+
+  it('keeps care-log titles, feed amounts and litter counts arithmetically true', () => {
+    const snapshot = buildFullPredefinedSampleSnapshot(undefined, undefined, { includeFeed: true });
+    const byId = new Map(snapshot.animals.map((a) => [a.id, a]));
+
+    for (const log of snapshot.careLogs) {
+      const animal = byId.get(log.animalId)!;
+      const ageAtLog = daySpan(animal.birthDateIso, log.dateIso);
+      expect(ageAtLog).toBeGreaterThan(0);
+      const weeks = /(\d+)-Week/.exec(log.title);
+      if (weeks) expect(Math.abs(ageAtLog - Number(weeks[1]) * 7)).toBeLessThanOrEqual(3);
+    }
+
+    const cageById = new Map(snapshot.cages.map((c) => [c.id, c]));
+    for (const batch of snapshot.feedBatches) {
+      const allocated = snapshot.feedAllocations
+        .filter((a) => a.feedBatchId === batch.id)
+        .reduce((total, a) => total + a.quantity, 0);
+      expect(allocated).toBeLessThanOrEqual(batch.totalQuantity);
+      expect(batch.totalQuantity - allocated).toBeCloseTo(batch.remainingQuantity, 3);
+      expect(batch.manufactureDateIso <= batch.purchaseDateIso).toBe(true);
+    }
+    for (const allocation of snapshot.feedAllocations) {
+      const cage = cageById.get(allocation.targetId);
+      expect(cage, `feed allocation points at a missing pen`).toBeDefined();
+      const holder = snapshot.animals.find((a) => a.cageLocation === cage!.label);
+      expect(holder?.status, 'feed goes to a pen with no active animal').toBe('Active');
+    }
+
+    // A litter may hold more kits than the herd has rows, but then the note has to say where they
+    // went: an unexplained gap is the difference between a herd and a lost record.
+    const bredLitters = snapshot.breedings.filter((b) => b.offspringCreated);
+    expect(bredLitters.length).toBeGreaterThan(0);
+    for (const litter of bredLitters) {
+      const rows = snapshot.animals.filter(
+        (a) => a.sireId === litter.sireId && a.damId === litter.damId && a.birthDateIso === litter.actualBirthDateIso
+      );
+      if (rows.length !== litter.weanedCount) {
+        expect(litter.notes.toLowerCase()).toContain('pet homes');
+      }
+    }
+  });
+});
+
+function addDays(iso: string, days: number): string {
+  const date = new Date(`${iso}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}

@@ -78,9 +78,9 @@ export function SpeciesPulseStrip({
     <>
       {/* Compact 4-Metric Species Pulse Strip + Memo Pad Link */}
       {showSummaryGrid ? (
-        <div className="flex flex-col lg:flex-row lg:items-stretch gap-2">
-          <div className="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <section className="flex-1 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1">
+        <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-stretch gap-2">
+          <div className="flex-1 min-w-0 lg:min-w-[20rem] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <section className="flex-1 min-w-0 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1">
               {isAppRouteEnabled('herd') && (
               <button
                 type="button"
@@ -149,7 +149,7 @@ export function SpeciesPulseStrip({
             )}
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-col xl:flex-row items-stretch gap-2 max-w-full">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-col xl:flex-row lg:flex-1 lg:min-w-0 items-stretch gap-2 max-w-full">
             {isAppRouteEnabled('bench') && (
             <button
               type="button"

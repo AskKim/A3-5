@@ -15,9 +15,12 @@
  * chosen sample species.
  *
  * Counts are computed, never hard-coded: the sample-herd sizes come from the same
- * `buildSampleDataForSpecies` builder the seed action uses, loaded lazily on mount so the boot chunk
- * stays lean. The tier budget comes from the device-capability controller, so a Tier 1–2 device is
- * told the sample herd is over its recommended record count instead of being handed a tab crash.
+ * `buildSampleDataForSpecies` builder the seed action uses, loaded lazily when the keeper reaches
+ * the species step so the boot chunk stays lean and the first screen paints at once. Each species is
+ * built in its own turn of the event loop (one species is ~15 ms on a desktop, several times that on
+ * a phone), so the rows fill in one at a time and the screen never freezes while all 11 are built.
+ * The tier budget comes from the device-capability controller, so a Tier 1–2 device is told the
+ * sample herd is over its recommended record count instead of being handed a tab crash.
  */
 
 import {
@@ -33,6 +36,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { PREDEFINED_SPECIES_PRESETS, type WorkspaceSettings, type WorkspaceSnapshot } from '../domain/models';
 import { DEFAULT_WORKSPACE_NAME, evaluateSampleSizeBudget } from '../domain/onboarding';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
+import { isAppRouteEnabled } from '../app/ModuleHider';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 
 export interface GettingStartedChoice {
@@ -76,8 +80,14 @@ export function GettingStartedScreen({
     const rabbit = snapshot.speciesProfiles.find((sp) => speciesKey(sp.name) === 'rabbit');
     return [rabbit?.name ?? snapshot.speciesProfiles[0]?.name ?? 'Rabbit'];
   });
-  const [mode, setMode] = useState<'sample' | 'empty' | 'import'>('sample');
+  // A keeper with real animals starts with their own herd: the first card is "Add your first animal".
+  const [mode, setMode] = useState<'sample' | 'empty' | 'import'>('empty');
   const [estimates, setEstimates] = useState<Record<string, SampleEstimate> | null>(null);
+  const [estimatesComplete, setEstimatesComplete] = useState(false);
+  // The keeper can untick a species while the counts are still being built, so the run reads this
+  // ref instead of a captured array.
+  const selectedRef = useRef(selected);
+  selectedRef.current = selected;
   const [busy, setBusy] = useState(false);
   const nameInputId = useId();
   const headingRef = useRef<HTMLHeadingElement | null>(null);
@@ -86,16 +96,40 @@ export function GettingStartedScreen({
 
   // Sample-herd sizes come from the builder that actually seeds them. It is a heavy module, so it
   // is imported lazily and only for the species list this workspace has. The signature keeps the
-  // effect keyed to the names, not the array identity.
+  // effect keyed to the names, not the array identity. Nothing is built while the keeper is still on
+  // step 1, and the work is spread over the event loop from step 2 on, so a phone paints the species
+  // rows first and fills their counts in as each species finishes.
   const speciesSignature = profiles.map((sp) => sp.name).join('|');
+  const estimatesStartedRef = useRef(false);
+  // Warm the lazy sample builder while the keeper types the workspace name: the fetch and parse then
+  // cost nothing on the species step, where every millisecond lands on a phone. Nothing is built here.
   useEffect(() => {
-    let cancelled = false;
+    void import('../domain/sampleData').catch(() => undefined);
+  }, []);
+  // Only unmount stops the run: moving between steps must not cut it short, or the totals never land.
+  const unmountedRef = useRef(false);
+  useEffect(() => {
+    unmountedRef.current = false;
+    return () => {
+      unmountedRef.current = true;
+    };
+  }, []);
+  useEffect(() => {
+    if (step < 2 || estimatesStartedRef.current) return;
+    estimatesStartedRef.current = true;
     const speciesNames = speciesSignature.split('|').filter(Boolean);
+    // The ticked species come first, so the total the records step needs is ready after one build.
+    const chosen = new Set(selectedRef.current.map(speciesKey));
+    const ordered = [
+      ...speciesNames.filter((name) => chosen.has(speciesKey(name))),
+      ...speciesNames.filter((name) => !chosen.has(speciesKey(name))),
+    ];
     void (async () => {
       try {
         const { buildSampleDataForSpecies } = await import('../domain/sampleData');
         const next: Record<string, SampleEstimate> = {};
-        for (const name of speciesNames) {
+        for (const name of ordered) {
+          if (unmountedRef.current) return;
           const bundle = buildSampleDataForSpecies(name);
           next[speciesKey(name)] = bundle
             ? {
@@ -103,24 +137,33 @@ export function GettingStartedScreen({
                 animals: bundle.animals.length,
                 records:
                   bundle.animals.length +
+                  bundle.animalPhotos.length +
                   bundle.cages.length +
                   bundle.breedings.length +
                   bundle.tasks.length +
                   bundle.careLogs.length +
-                  bundle.shows.length,
+                  bundle.shows.length +
+                  bundle.woolHarvests.length +
+                  // Feed rows are only saved when the module is on, so the preview counts them then.
+                  (isAppRouteEnabled('feed')
+                    ? bundle.feedBatches.length + bundle.feedAllocations.length
+                    : 0),
               }
             : { speciesName: name, animals: 0, records: 0 };
+          // Publish the partial map, then hand the thread back so the rows can paint.
+          setEstimates({ ...next });
+          await new Promise((resolve) => setTimeout(resolve, 0));
         }
-        if (!cancelled) setEstimates(next);
+        if (!unmountedRef.current) setEstimatesComplete(true);
       } catch {
         // Absence is the answer: unreadable storage estimates show empty counts.
-        if (!cancelled) setEstimates({});
+        if (!unmountedRef.current) {
+          setEstimates({});
+          setEstimatesComplete(true);
+        }
       }
     })();
-    return () => {
-      cancelled = true;
-    };
-  }, [speciesSignature]);
+  }, [speciesSignature, step]);
 
   useEffect(() => {
     headingRef.current?.focus();
@@ -131,7 +174,10 @@ export function GettingStartedScreen({
     .filter((estimate): estimate is SampleEstimate => Boolean(estimate));
   const sampleRecords = selectedEstimates.reduce((sum, estimate) => sum + estimate.records, 0);
   const sampleAnimals = selectedEstimates.reduce((sum, estimate) => sum + estimate.animals, 0);
-  const estimatesPending = estimates === null;
+  // Pending until every ticked species has a count, so the records step never shows a part total.
+  const estimatesPending =
+    estimates === null ||
+    (!estimatesComplete && selected.some((name) => !estimates[speciesKey(name)]));
   const maxRecommendedRecords =
     deviceCapability?.assessment.definition.maxRecommendedRecords ?? null;
   const tier = deviceCapability?.assessment.tier;
@@ -159,12 +205,23 @@ export function GettingStartedScreen({
   };
 
   const keepOnlySmallSample = () => {
+    // A species with no count yet sorts last, so the trim never picks an unknown over a measured herd.
     const sorted = [...selected].sort((a, b) => {
-      const left = estimates?.[speciesKey(a)]?.records ?? 0;
-      const right = estimates?.[speciesKey(b)]?.records ?? 0;
+      const left = estimates?.[speciesKey(a)]?.records ?? Number.POSITIVE_INFINITY;
+      const right = estimates?.[speciesKey(b)]?.records ?? Number.POSITIVE_INFINITY;
       return left - right;
     });
-    if (sorted[0]) setSelected([sorted[0]]);
+    const smallest = sorted[0];
+    if (!smallest) return;
+    setSelected([smallest]);
+    // Trimming is offered as the way to keep the sample, so return to it when the smaller herd fits.
+    const smallestRecords = estimates?.[speciesKey(smallest)]?.records;
+    if (
+      smallestRecords !== undefined &&
+      !evaluateSampleSizeBudget(smallestRecords, maxRecommendedRecords).overBudget
+    ) {
+      setMode('sample');
+    }
   };
 
   const finish = async (chosenMode: 'sample' | 'empty' | 'import') => {
@@ -299,6 +356,35 @@ export function GettingStartedScreen({
               <legend className="sr-only">How should this workspace start?</legend>
 
               <label
+                className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer min-h-[44px] ${
+                  mode === 'empty'
+                    ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]'
+                    : 'border-[var(--workspace-border)]'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="getting-started-mode"
+                  value="empty"
+                  checked={mode === 'empty'}
+                  onChange={() => setMode('empty')}
+                  className="mt-0.5 h-4 w-4"
+                />
+                <span className="min-w-0">
+                  <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                    <Sprout className="w-4 h-4" aria-hidden="true" /> Add your first animal
+                    <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
+                      Recommended
+                    </span>
+                  </span>
+                  <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                    Your chosen species and nothing else. Add the animals you keep, one at a time.
+                    Nothing is preloaded.
+                  </span>
+                </span>
+              </label>
+
+              <label
                 className={`flex items-start gap-3 p-3 rounded-xl border min-h-[44px] ${
                   sampleOverBudget
                     ? 'border-[var(--workspace-border)] opacity-60 cursor-not-allowed'
@@ -318,60 +404,32 @@ export function GettingStartedScreen({
                 />
                 <span className="min-w-0">
                   <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-                    <Database className="w-4 h-4" aria-hidden="true" /> Start with a sample herd
-                    {!sampleOverBudget && (
-                      <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
-                        Recommended
-                      </span>
-                    )}
+                    <Database className="w-4 h-4" aria-hidden="true" /> Explore with a sample herd
+                  </span>
+                  <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                    {`Explore the app with demo records. You can remove them any time.${snapshot.animals.length > 0 ? ' Your own herd is untouched.' : ''}`}
                   </span>
                   <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
                     {estimatesPending
                       ? 'Calculating sample herd size…'
-                      : `${sampleAnimals.toLocaleString()} sample animals · ${sampleRecords.toLocaleString()} sample records across ${selected.length} species. The fastest way to see how the app works, clearly labelled, and removable in one click.`}
+                      : `${sampleAnimals.toLocaleString()} demo animals · ${sampleRecords.toLocaleString()} demo records across ${selected.length} species.`}
                   </span>
                   {sampleOverBudget && (
                     <span className="block text-[11px] text-[var(--workspace-danger)] mt-1">
-                      {sampleBudget.message} Tier {tier}. Keep fewer species, or start empty and add
-                      records as you go.
+                      {sampleBudget.message} This device is Tier {tier}. Keep fewer species, or start
+                      empty and add records as you go.
                       <button
                         type="button"
                         onClick={(event) => {
                           event.preventDefault();
                           keepOnlySmallSample();
                         }}
-                        className="ml-1 underline font-semibold min-h-[24px]"
+                        className="block mt-0.5 underline font-semibold min-h-[24px] text-left"
                       >
                         Keep only the smallest sample herd
                       </button>
                     </span>
                   )}
-                </span>
-              </label>
-
-              <label
-                className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer min-h-[44px] ${
-                  mode === 'empty'
-                    ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]'
-                    : 'border-[var(--workspace-border)]'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="getting-started-mode"
-                  value="empty"
-                  checked={mode === 'empty'}
-                  onChange={() => setMode('empty')}
-                  className="mt-0.5 h-4 w-4"
-                />
-                <span className="min-w-0">
-                  <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-                    <Sprout className="w-4 h-4" aria-hidden="true" /> Start with an empty workspace
-                  </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                    Your chosen species and nothing else. Register your first animal whenever you
-                    are ready.
-                  </span>
                 </span>
               </label>
 
@@ -448,6 +506,18 @@ export function GettingStartedScreen({
             </button>
           )}
         </div>
+
+        {busy && (
+          <p
+            role="status"
+            aria-live="polite"
+            className="text-[11px] text-[var(--workspace-muted)]"
+          >
+            {mode === 'sample'
+              ? `Saving ${sampleAnimals.toLocaleString()} animals and ${sampleRecords.toLocaleString()} records. This can take a few seconds on a phone — keep this screen open.`
+              : 'Saving your workspace. This can take a few seconds on a phone — keep this screen open.'}
+          </p>
+        )}
       </div>
 
       {deviceCapability && (

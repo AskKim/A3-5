@@ -351,11 +351,14 @@ describe('JudgeNotebookScreen activation and overview', () => {
     const harness = renderJudge();
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Tri-County Spring' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('button', { name: 'Confirm Delete' })).toBeNull();
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Delete the show assignment “Tri-County Spring”?'
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
+    expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Tri-County Spring' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm Delete' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(harness.onDeleteJudgeAssignment).toHaveBeenCalledWith('a1'));
   });
 });
@@ -399,7 +402,7 @@ describe('JudgeNotebookScreen expenses tab', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Judging coat' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(harness.onDeleteJudgeExpense).toHaveBeenCalledWith('e2'));
   });
 
@@ -494,7 +497,10 @@ describe('JudgeNotebookScreen clubs tab', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Tri-County Club' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Delete the club contact “Tri-County Club”?'
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(harness.onDeleteJudgeClub).toHaveBeenCalledWith('club-1'));
   });
 });

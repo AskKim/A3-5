@@ -40,6 +40,7 @@ import {
   X,
 } from 'lucide-react';
 import React, { FormEvent, useCallback, useId, useMemo, useRef, useState } from 'react';
+import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import {
   createJournalEntryDraft,
   exportJournalCsv,
@@ -77,6 +78,7 @@ import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLo
 import { downloadTextFile } from '../utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { DialogShell } from './DialogShell';
+import { SampleDataModuleNote } from './SampleDataModuleNote';
 
 export interface JournalScreenProps {
   activeData: ActiveSpeciesData;
@@ -640,6 +642,7 @@ export function JournalScreen({
               ? `No ${speciesProfile.name.toLowerCase()} personal journal entries yet. Start a date-organized log of herd observations, show reflections, or breeding notes.`
               : 'No journal entries matched your search or filter criteria.'}
           </p>
+          {journalEntries.length === 0 ? <SampleDataModuleNote /> : null}
           {journalEntries.length === 0 ? (
             <button
               type="button"
@@ -797,31 +800,20 @@ export function JournalScreen({
                                 </button>
 
                                 {confirmDeleteId === entry.id ? (
-                                  <div className="flex items-center gap-1">
-                                    <button
-                                      type="button"
-                                      disabled={entryActionLock.isKeyLocked(`del:${entry.id}`)}
-                                      onClick={() =>
-                                        void entryActionLock.runKeyLocked(
-                                          `del:${entry.id}`,
-                                          async () => {
-                                            await onDeleteJournalEntry(entry.id);
-                                            setConfirmDeleteId(null);
-                                          }
-                                        )
-                                      }
-                                      className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white text-xs font-semibold"
-                                    >
-                                      Confirm
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => setConfirmDeleteId(null)}
-                                      className="min-h-[32px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] text-xs"
-                                    >
-                                      Cancel
-                                    </button>
-                                  </div>
+                                  <ConfirmDeletePrompt
+                                    message={`Delete the journal entry “${entry.title}”? Only this entry is removed. This cannot be undone.`}
+                                    busy={entryActionLock.isKeyLocked(`del:${entry.id}`)}
+                                    onConfirm={() =>
+                                      void entryActionLock.runKeyLocked(
+                                        `del:${entry.id}`,
+                                        async () => {
+                                          await onDeleteJournalEntry(entry.id);
+                                          setConfirmDeleteId(null);
+                                        }
+                                      )
+                                    }
+                                    onCancel={() => setConfirmDeleteId(null)}
+                                  />
                                 ) : (
                                   <button
                                     type="button"

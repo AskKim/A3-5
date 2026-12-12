@@ -158,6 +158,9 @@ export function IdentitySection(props: IdentitySectionProps) {
                         placeholder="e.g. Jane &amp; John Doe"
                         className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:border-[var(--workspace-sage)] transition-colors"
                       />
+                      <p className="text-[11px] text-[var(--workspace-muted)] mt-1">
+                        Your name or kennel name, as it should print on the certificate.
+                      </p>
                     </div>
                   </div>
 

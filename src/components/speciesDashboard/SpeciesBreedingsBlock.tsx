@@ -17,6 +17,7 @@ import {
   type BreedingRecord,
   type SpeciesProfile,
 } from '../../domain/models';
+import { formatPairingLabel } from '../../domain/pairingLabel';
 
 export interface SpeciesBreedingsBlockProps {
   blockKey: string;
@@ -97,7 +98,7 @@ export function SpeciesBreedingsBlock({
               <div key={b.id} className="py-3.5 first:pt-1 last:pb-1 space-y-1.5">
                 <div className="flex items-center justify-between gap-3">
                   <div className="font-medium text-sm">
-                    {b.damName} × {b.sireName}
+                    {formatPairingLabel(b.damName, b.sireName)}
                   </div>
                   <span className="text-xs font-mono tabular-nums text-[var(--workspace-sage)] font-medium">
                     {formatBreedingStatusForSpecies(b.status, speciesProfile)} · COI{' '}

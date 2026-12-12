@@ -525,7 +525,7 @@ describe('HerdScreen animal-page show honors', () => {
     renderHerd({ animals: [] });
 
     expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
-    expect(screen.getByText('No rabbit records match this filter.')).toBeTruthy();
+    expect(screen.getByText('No rabbit in your herd yet. Add the first one to start.')).toBeTruthy();
   });
 });
 

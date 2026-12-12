@@ -87,6 +87,7 @@ import {
   normalizeCurrencyCode,
   SpeciesProfile,
   WeightUnit,
+  selectOpenTasks,
 } from '../../domain/models';
 import {
   CustomThemeColors,
@@ -343,7 +344,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setCalendarImportOpen(true);
   };
 
-  const openDatedTasks = snapshot.tasks.filter((t) => !t.completed && Boolean(t.dueDateIso));
+  const openDatedTasks = selectOpenTasks(snapshot.tasks, { requireRealDueDate: true });
 
   // Collapsible subunit state: only top_overview is open by default
   const [subunitOpen, setSubunitOpen] = useState<Record<SettingsSubunitId, boolean>>(
@@ -415,6 +416,9 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   const [includePhotoOnPedigree, setIncludePhotoOnPedigree] = useState<boolean>(
     Boolean(settings.includePhotoOnPedigree)
   );
+  const [showShowBreederTerms, setShowShowBreederTerms] = useState<boolean>(
+    settings.showShowBreederTerms !== false
+  );
   const [breederLogoDataUrl, setBreederLogoDataUrl] = useState<string>(
     sanitizeSafeRasterImageDataUrl(settings.breederLogoDataUrl)
   );
@@ -474,6 +478,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setImageOptimizationPreset(settings.imageOptimizationPreset || 'balanced');
     setShowHomeSummaryGrid(settings.showHomeSummaryGrid !== false);
     setIncludePhotoOnPedigree(Boolean(settings.includePhotoOnPedigree));
+    setShowShowBreederTerms(settings.showShowBreederTerms !== false);
     setBreederLogoDataUrl(sanitizeSafeRasterImageDataUrl(settings.breederLogoDataUrl));
     setAutoOffloadRetiredToOpfs(Boolean(settings.autoOffloadRetiredToOpfs));
     setEnableJudgeNotebook(Boolean(settings.enableJudgeNotebook));
@@ -562,6 +567,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
       imageOptimizationPreset,
       showHomeSummaryGrid,
       includePhotoOnPedigree,
+      showShowBreederTerms,
       breederLogoDataUrl: breederLogoDataUrl || undefined,
       autoOffloadRetiredToOpfs,
       enableJudgeNotebook,
@@ -835,6 +841,8 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     setShowHomeSummaryGrid,
     includePhotoOnPedigree,
     setIncludePhotoOnPedigree,
+    showShowBreederTerms,
+    setShowShowBreederTerms,
     breederLogoDataUrl,
     setBreederLogoDataUrl,
     logoUploading,

@@ -20,7 +20,7 @@ export interface DiagnosticsAndSupportPanelProps {
   deviceCapability?: DeviceCapabilityController;
   storageStatus?: StorageProtectionStatus | null;
   onRefreshStorageStatus?: () => Promise<unknown> | void;
-  onScanDatabaseHealth: () => HealthReport | null;
+  onScanDatabaseHealth: () => Promise<HealthReport | null>;
   onRepairDatabaseHealth: () => Promise<HealthRepairResult | null>;
   onResetDatabaseConnection: () => Promise<void>;
   onPurgeCorruptedCaches: (options: {

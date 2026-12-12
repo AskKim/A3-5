@@ -1,12 +1,23 @@
+// @vitest-environment jsdom
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * A rejected `?route=` used to be silent. These pin the three answers: switched off, not linkable on
- * its own, and not a screen at all (no notice).
+ * its own, and not a screen at all (no notice). They also pin the other side: a link the app does
+ * open must not be told it "cannot be opened", which was the banner every `?route=herd` load showed
+ * over the Herd screen it had just rendered, and a pasted `/admin/` path must say why it landed on
+ * Home instead of moving there silently.
  */
-import { describe, expect, it } from 'vitest';
-import { explainUnavailableRouteHint } from '../workspaceStore/deepLinkRouteNotice';
+import { renderHook, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import type { StorageAdapter } from '../../storage/storageAdapter';
+import {
+  explainUnavailableRouteHint,
+  routeHintFromPathname,
+} from '../workspaceStore/deepLinkRouteNotice';
+import { useStartupHydration } from '../workspaceStore/useStartupHydration';
 
 describe('explainUnavailableRouteHint', () => {
   it('names a switched-off module and says the first screen opened instead', () => {
@@ -30,5 +41,112 @@ describe('explainUnavailableRouteHint', () => {
 
   it('trims the hint the way the allowlist does', () => {
     expect(explainUnavailableRouteHint('  herd  ', () => false)).toContain('Herd');
+  });
+});
+
+describe('routeHintFromPathname', () => {
+  it('names a real screen that has no published page of its own', () => {
+    expect(routeHintFromPathname('/admin/', '/')).toBe('admin');
+    expect(routeHintFromPathname('/tasks', '/')).toBe('tasks');
+    expect(routeHintFromPathname('/A3-5/shows/', '/A3-5/')).toBe('shows');
+  });
+
+  it('stays quiet for the landing page, a foreign segment and a nested path', () => {
+    expect(routeHintFromPathname('/', '/')).toBeNull();
+    expect(routeHintFromPathname('/not-a-screen/', '/')).toBeNull();
+    expect(routeHintFromPathname('/herd/animal-1', '/')).toBeNull();
+    expect(routeHintFromPathname('/outside/', '/A3-5/')).toBeNull();
+  });
+});
+
+/** Mounts the real hydration hook against an in-memory adapter and a given address. */
+function mountBootAt(url: string) {
+  window.history.replaceState({}, '', url);
+  const snapshot = makeEmptySnapshot();
+  const adapter = {
+    engineName: 'sqlite-wasm',
+    initialize: vi.fn(async () => snapshot),
+    replaceSnapshot: vi.fn(async () => {}),
+  } as unknown as StorageAdapter;
+  const setStatusMessage = vi.fn();
+  const setRoute = vi.fn();
+  const deps = {
+    adapterRef: { current: adapter },
+    snapshotRef: { current: null as typeof snapshot | null },
+    setSnapshot: vi.fn(),
+    setIsLoading: vi.fn(),
+    setWipedRecoveryContext: vi.fn(),
+    setErrorMessage: vi.fn(),
+    setStartupSchemaNotice: vi.fn(),
+    setStatusMessage,
+    setPedigreeGenerations: vi.fn(),
+    setActiveSpeciesName: vi.fn(),
+    setSelectedAnimalId: vi.fn(),
+    setHighlightedCageId: vi.fn(),
+    setHighlightedTaskId: vi.fn(),
+    setRoute,
+    setStorageStatus: vi.fn(),
+    setSyncConflicts: vi.fn(),
+    syncConflictsRef: { current: [] },
+    refreshVaultAndArchives: vi.fn(async () => {}),
+    ensureMaxRevIndexInitialized: vi.fn(async () => {}),
+    enqueueStoreMutation: vi.fn(async (task: () => Promise<unknown>) => task()),
+  } as unknown as Parameters<typeof useStartupHydration>[0];
+  renderHook(() => useStartupHydration(deps));
+  return { setStatusMessage, setRoute };
+}
+
+afterEach(() => {
+  window.history.replaceState({}, '', '/');
+});
+
+describe('the startup notice follows the screen that opened', () => {
+  it('opens ?route=herd without a refused-link banner', async () => {
+    const { setRoute, setStatusMessage } = mountBootAt('/?route=herd');
+
+    await waitFor(() => expect(setRoute).toHaveBeenCalledWith('herd'));
+    // The bug: Herd rendered and the banner said Herd could not be opened. An accepted address
+    // answers the question, so there is nothing to explain.
+    expect(setStatusMessage).not.toHaveBeenCalled();
+  });
+
+  it('explains a shipped `?route=tasks` link that cannot be opened on its own', async () => {
+    // `Tasks` is switched on but outside the deep-link allowlist, so it takes the refusal sentence.
+    // `crm` covers the other sentence below, because this build ships it switched off.
+    const { setStatusMessage } = mountBootAt('/?route=tasks');
+
+    await waitFor(() => expect(setStatusMessage).toHaveBeenCalled());
+    expect(setStatusMessage.mock.calls[0][0]).toContain('Tasks');
+    expect(setStatusMessage.mock.calls[0][0]).toContain('cannot be opened from a link alone');
+  });
+
+  it('says a hidden module is switched off', async () => {
+    const { setStatusMessage } = mountBootAt('/?route=reports');
+
+    await waitFor(() => expect(setStatusMessage).toHaveBeenCalled());
+    expect(setStatusMessage.mock.calls[0][0]).toContain('switched off on this device');
+  });
+
+  it('says nothing on a bare landing load', async () => {
+    const { setRoute, setStatusMessage } = mountBootAt('/');
+
+    await waitFor(() => expect(setRoute).toHaveBeenCalledWith('home'));
+    expect(setStatusMessage).not.toHaveBeenCalled();
+  });
+
+  it('explains a pasted /admin/ path instead of landing silently', async () => {
+    const { setRoute, setStatusMessage } = mountBootAt('/admin/');
+
+    await waitFor(() => expect(setStatusMessage).toHaveBeenCalled());
+    expect(setStatusMessage.mock.calls[0][0]).toContain('Admin');
+    expect(setStatusMessage.mock.calls[0][0]).toContain('cannot be opened from a link alone');
+    expect(setRoute).toHaveBeenCalledWith('home');
+  });
+
+  it('stays quiet for a path segment that names no screen', async () => {
+    const { setRoute, setStatusMessage } = mountBootAt('/not-a-screen/');
+
+    await waitFor(() => expect(setRoute).toHaveBeenCalledWith('home'));
+    expect(setStatusMessage).not.toHaveBeenCalled();
   });
 });

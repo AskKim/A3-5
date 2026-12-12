@@ -12,15 +12,22 @@
 
 import {
   WorkspaceSnapshot,
+  isSampleSpeciesMemo,
   isSampleTestingId,
   nowEpochMs,
   PREDEFINED_SPECIES_PRESETS,
 } from './models';
 
+
 export interface LastBackupMeta {
   exportedAtIso: string;
   format: 'zip' | 'sqlite' | 'json';
   fileName?: string;
+  /**
+   * Fingerprint of the records the export carried (`computeBackupContentFingerprint`). Absent on
+   * backups made before this field existed; those fall back to the timestamp rule.
+   */
+  contentFingerprint?: string;
 }
 
 type BackupHealthLevel =
@@ -127,13 +134,16 @@ export function getLatestSnapshotTimestamp(snapshot: WorkspaceSnapshot): string 
  * or a personalized workspace/breeder setup worth backing up proactively.
  */
 export function hasNonTestingWorkspaceData(snapshot: WorkspaceSnapshot): boolean {
-  const hasRealAnimals = snapshot.animals.some((a) => !isSampleTestingId(a.id));
-  const hasPhotos = (snapshot.animalPhotos ?? []).length > 0;
-  const hasRealBreedings = snapshot.breedings.some((b) => !isSampleTestingId(b.id));
-  const hasRealCages = snapshot.cages.some((c) => !isSampleTestingId(c.id));
-  const hasRealTasks = snapshot.tasks.some((t) => !isSampleTestingId(t.id));
-  const hasRealLogs = snapshot.careLogs.some((l) => !isSampleTestingId(l.id));
-  const hasRealShows = snapshot.shows.some((s) => !isSampleTestingId(s.id));
+  const hasRealAnimals = (snapshot.animals ?? []).some((a) => !isSampleTestingId(a.id));
+  // A seeded sample herd now ships its own photos, so a sample-only workspace has photos too. Only a
+  // photo the keeper added (`seed-` is the sample id) proves real use here, the same rule every other
+  // collection in this function follows.
+  const hasPhotos = (snapshot.animalPhotos ?? []).some((p) => !isSampleTestingId(p.id));
+  const hasRealBreedings = (snapshot.breedings ?? []).some((b) => !isSampleTestingId(b.id));
+  const hasRealCages = (snapshot.cages ?? []).some((c) => !isSampleTestingId(c.id));
+  const hasRealTasks = (snapshot.tasks ?? []).some((t) => !isSampleTestingId(t.id));
+  const hasRealLogs = (snapshot.careLogs ?? []).some((l) => !isSampleTestingId(l.id));
+  const hasRealShows = (snapshot.shows ?? []).some((s) => !isSampleTestingId(s.id));
   const hasRealFeedBatches = (snapshot.feedBatches ?? []).some((f) => !isSampleTestingId(f.id));
   const hasRealFeedAllocs = (snapshot.feedAllocations ?? []).some((a) => !isSampleTestingId(a.id));
   const hasRealLedgerEntries = (snapshot.ledgerEntries ?? []).some((e) => !isSampleTestingId(e.id));
@@ -148,11 +158,12 @@ export function hasNonTestingWorkspaceData(snapshot: WorkspaceSnapshot): boolean
   const hasRealJudgeClubs = (snapshot.judgeClubs ?? []).some((c) => !isSampleTestingId(c.id));
   const hasRealJudgeAssignments = (snapshot.judgeAssignments ?? []).some((a) => !isSampleTestingId(a.id));
   const hasRealJudgeExpenses = (snapshot.judgeExpenses ?? []).some((e) => !isSampleTestingId(e.id));
-  const hasCustomSpecies = snapshot.speciesProfiles.some(
+  const hasCustomSpecies = (snapshot.speciesProfiles ?? []).some(
     (sp) => !PREDEFINED_SPECIES_LOWER.has(sp.name.trim().toLowerCase())
   );
-  const hasSpeciesMemo = snapshot.speciesProfiles.some(
-    (sp) => (sp.memoText || '').trim().length > 0
+  // A seeded sample species carries a sample memo; only a memo the keeper wrote proves real use.
+  const hasSpeciesMemo = (snapshot.speciesProfiles ?? []).some(
+    (sp) => (sp.memoText || '').trim().length > 0 && !isSampleSpeciesMemo(sp.name, sp.memoText)
   );
 
   return (
@@ -183,6 +194,16 @@ export function hasNonTestingWorkspaceData(snapshot: WorkspaceSnapshot): boolean
 }
 
 /**
+ * True when a snapshot holds anything a destructive action should protect: real records, or any
+ * animal at all. A sample-only workspace still gets a safety copy, and a workspace with real
+ * clients, ledger rows or a journal but no animals is protected too — an animal count alone
+ * answered "nothing here" for that workspace.
+ */
+export function hasWorkspaceDataToProtect(snapshot: WorkspaceSnapshot): boolean {
+  return (snapshot.animals?.length ?? 0) > 0 || hasNonTestingWorkspaceData(snapshot);
+}
+
+/**
  * The window after an export in which a newer record instant belongs to the export itself.
  *
  * `recordBackupExport` stamps `exportedAtIso` and then writes the settings row that carries it, so
@@ -191,6 +212,109 @@ export function hasNonTestingWorkspaceData(snapshot: WorkspaceSnapshot): boolean
  * same minute. A real edit made later than the window still counts.
  */
 export const BACKUP_EXPORT_GRACE_MS = 60_000;
+
+/** Keys that record *when* a row was written, not what it holds. */
+const BOOKKEEPING_KEYS = new Set(['updatedAt', 'createdAt', '_rev']);
+/** Settings fields that move on their own (the reminder bookkeeping) and must not count as data. */
+const SETTINGS_BOOKKEEPING_KEYS = new Set([
+  'lastBackupMeta',
+  'backupReminderSnoozedUntilMs',
+  'updatedAt',
+]);
+/** Image payload fields; hashed once per revision instead of re-read on every render. */
+const PHOTO_PAYLOAD_KEYS = new Set(['dataUrl', 'thumbnailDataUrl']);
+
+const photoPayloadHashCache = new Map<string, string>();
+
+/** 32-bit FNV-1a over UTF-16 code units. Two seeds make a 64-bit hex fingerprint. */
+function hash32(text: string, seed: number): string {
+  let h = seed >>> 0;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, '0');
+}
+
+function hashText(text: string): string {
+  return hash32(text, 0x811c9dc5) + hash32(text, 0x9e3779b9);
+}
+
+function photoPayloadFingerprint(id: string, payload: string): string {
+  const key = `${id}|${payload.length}|${payload.slice(0, 24)}|${payload.slice(-24)}`;
+  const cached = photoPayloadHashCache.get(key);
+  if (cached) return cached;
+  const value = hashText(payload);
+  if (photoPayloadHashCache.size > 4_000) photoPayloadHashCache.clear();
+  photoPayloadHashCache.set(key, value);
+  return value;
+}
+
+/** Canonical JSON: keys sorted, bookkeeping fields dropped, so equal data always reads equal. */
+function canonicalize(value: unknown, key: string): unknown {
+  if (Array.isArray(value)) return value.map((item) => canonicalize(item, key));
+  if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>;
+    const out: Record<string, unknown> = {};
+    const id = typeof record.id === 'string' ? record.id : key;
+    for (const childKey of Object.keys(record).sort()) {
+      if (BOOKKEEPING_KEYS.has(childKey)) continue;
+      if (SETTINGS_BOOKKEEPING_KEYS.has(childKey)) continue;
+      const child = record[childKey];
+      out[childKey] =
+        PHOTO_PAYLOAD_KEYS.has(childKey) && typeof child === 'string'
+          ? `sha:${photoPayloadFingerprint(id, child)}`
+          : canonicalize(child, childKey);
+    }
+    return out;
+  }
+  return value;
+}
+
+/**
+ * Fingerprint of everything a backup is meant to protect: every record and settings field, with
+ * write clocks and the reminder's own bookkeeping left out. Collections are sorted by id first, so a
+ * reordered array reads the same. Any real edit — a changed field, a renamed animal, a new photo,
+ * a deleted record — changes the canonical text and so the fingerprint.
+ */
+export function canonicalBackupContent(snapshot: WorkspaceSnapshot): string {
+  const collections: Array<[string, Array<{ id?: string }>]> = [
+    ['animals', snapshot.animals ?? []],
+    ['animalPhotos', snapshot.animalPhotos ?? []],
+    ['speciesProfiles', snapshot.speciesProfiles ?? []],
+    ['cages', snapshot.cages ?? []],
+    ['breedings', snapshot.breedings ?? []],
+    ['tasks', snapshot.tasks ?? []],
+    ['careLogs', snapshot.careLogs ?? []],
+    ['shows', snapshot.shows ?? []],
+    ['feedBatches', snapshot.feedBatches ?? []],
+    ['feedAllocations', snapshot.feedAllocations ?? []],
+    ['ledgerEntries', snapshot.ledgerEntries ?? []],
+    ['processingLogs', snapshot.processingLogs ?? []],
+    ['youthProjectBooks', snapshot.youthProjectBooks ?? []],
+    ['clientContacts', snapshot.clientContacts ?? []],
+    ['waitlistEntries', snapshot.waitlistEntries ?? []],
+    ['animalReservations', snapshot.animalReservations ?? []],
+    ['woolHarvests', snapshot.woolHarvests ?? []],
+    ['mileageLogs', snapshot.mileageLogs ?? []],
+    ['journalEntries', snapshot.journalEntries ?? []],
+    ['judgeClubs', snapshot.judgeClubs ?? []],
+    ['judgeAssignments', snapshot.judgeAssignments ?? []],
+    ['judgeExpenses', snapshot.judgeExpenses ?? []],
+  ];
+  const ordered = collections.map(([name, rows]) => [
+    name,
+    [...rows]
+      .sort((a, b) => String(a.id ?? '').localeCompare(String(b.id ?? '')))
+      .map((row) => canonicalize(row, name)),
+  ]);
+  return JSON.stringify([ordered, canonicalize(snapshot.settings ?? {}, 'settings')]);
+}
+
+/** Hashes `canonicalBackupContent`; see that function for what a fingerprint covers. */
+export function computeBackupContentFingerprint(snapshot: WorkspaceSnapshot): string {
+  return hashText(canonicalBackupContent(snapshot));
+}
 
 /**
  * Returns `true` when a record instant is a genuine edit made after the export, not the export's
@@ -239,10 +363,13 @@ export function evaluateBackupStatus(
     : null;
 
   // The export's own settings write lands seconds after `exportedAtIso`, so only a record newer
-  // than the export plus `BACKUP_EXPORT_GRACE_MS` counts as a pending change.
+  // than the export plus `BACKUP_EXPORT_GRACE_MS` counts as a pending change. When the backup
+  // carries a content fingerprint, that wins: equal data means no banner, whatever the clock says.
   const hasChangesSinceBackup = Boolean(
     hasValidLastBackup &&
-      recordIsNewerThanExport(latestRecordUpdatedAt, lastBackup!.exportedAtIso, nowMs)
+      (lastBackup!.contentFingerprint
+        ? lastBackup!.contentFingerprint !== computeBackupContentFingerprint(snapshot)
+        : recordIsNewerThanExport(latestRecordUpdatedAt, lastBackup!.exportedAtIso, nowMs))
   );
 
   const lastExportLabel = hasValidLastBackup

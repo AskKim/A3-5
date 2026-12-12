@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  computeBackupContentFingerprint,
   evaluateBackupStatus,
   formatLocalDateTimeReadable,
   formatRelativeBackupAge,
@@ -194,6 +195,54 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     const status = evaluateBackupStatus(snap, backup, nowMs, 0);
     expect(status.hasChangesSinceBackup).toBe(false);
     expect(status.level).toBe('up_to_date');
+  });
+
+  it('raises no banner when only the clock moved since a fingerprinted backup', () => {
+    const nowMs = new Date('2026-06-15T12:30:00.000Z').getTime();
+    const backedUp = makeEmptySnapshot({
+      settings: makeSettings({ updatedAt: '2026-06-15T12:00:00.000Z' }),
+      animals: [makeAnimal('real-1', { name: 'Willow', updatedAt: '2026-06-15T12:00:00.000Z' })],
+    });
+    const backup: LastBackupMeta = {
+      exportedAtIso: '2026-06-15T12:00:00.000Z',
+      format: 'json',
+      contentFingerprint: computeBackupContentFingerprint(backedUp),
+    };
+
+    // Half an hour later the app rewrites settings and an animal with the same values.
+    const noOpSave = makeEmptySnapshot({
+      settings: makeSettings({ updatedAt: '2026-06-15T12:30:00.000Z' }),
+      animals: [makeAnimal('real-1', { name: 'Willow', updatedAt: '2026-06-15T12:30:00.000Z' })],
+    });
+    const status = evaluateBackupStatus(noOpSave, backup, nowMs, 0);
+    expect(status.latestRecordUpdatedAt).toBe('2026-06-15T12:30:00.000Z');
+    expect(status.hasChangesSinceBackup).toBe(false);
+    expect(status.showDismissibleBanner).toBe(false);
+
+    // One real edit to a stored field raises it, even inside the old grace window.
+    const edited = makeEmptySnapshot({
+      settings: makeSettings({ updatedAt: '2026-06-15T12:00:10.000Z' }),
+      animals: [makeAnimal('real-1', { name: 'Willow II', updatedAt: '2026-06-15T12:00:10.000Z' })],
+    });
+    const pending = evaluateBackupStatus(edited, backup, nowMs, 0);
+    expect(pending.hasChangesSinceBackup).toBe(true);
+    expect(pending.showDismissibleBanner).toBe(true);
+  });
+
+  it('fingerprints content, not order or write clocks', () => {
+    const a = makeAnimal('real-1', { name: 'Willow', updatedAt: '2026-06-15T12:00:00.000Z' });
+    const b = makeAnimal('real-2', { name: 'Cedar', updatedAt: '2026-06-15T12:00:00.000Z' });
+    const first = makeEmptySnapshot({ animals: [a, b] });
+    const reordered = makeEmptySnapshot({
+      animals: [{ ...b, updatedAt: '2026-07-01T00:00:00.000Z' }, { ...a }],
+    });
+    expect(computeBackupContentFingerprint(reordered)).toBe(computeBackupContentFingerprint(first));
+
+    const renamed = makeEmptySnapshot({ animals: [a, { ...b, name: 'Cedar Two' }] });
+    expect(computeBackupContentFingerprint(renamed)).not.toBe(computeBackupContentFingerprint(first));
+
+    const deleted = makeEmptySnapshot({ animals: [a] });
+    expect(computeBackupContentFingerprint(deleted)).not.toBe(computeBackupContentFingerprint(first));
   });
 
   it('formats readable relative and local timestamps safely', () => {

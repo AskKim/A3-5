@@ -191,6 +191,10 @@ export function generateFormalPedigreeHtml(
   const isIagarbAngora = theme.layoutPreset === 'iagarb_angora';
   const ultraCompactMode = depth >= 7;
   const compactMode = depth >= 5 || theme.layoutPreset === 'compact_ledger';
+  // The landscape sheet has one Letter page to work with. Below 7 generations it keeps every fact
+  // and tightens the type instead: the owner's 3-generation sheet spilled onto a second page with
+  // the old paddings, and 4-6 needed 4-5 pages. These are print sizes, not screen sizes.
+  const sheetFit = !isPortrait && depth <= 6;
   const tightMode = compactMode || (isPortrait && depth >= 4);
   const isShowCert = theme.layoutPreset === 'show_certificate';
   const preserveColorInk =
@@ -429,18 +433,18 @@ export function generateFormalPedigreeHtml(
   return renderHtmlDocument({
     title: `Pedigree - ${escapeHtml(subject.name)} (${escapeHtml(subject.tattoo || subject.id)})`,
     styles: `
-  @page { size: letter ${orientation}; margin: ${ultraCompactMode ? '6mm' : compactMode ? '8mm' : isPortrait ? '10mm' : '12mm'}; }
+  @page { size: letter ${orientation}; margin: ${ultraCompactMode ? '6mm' : compactMode ? '8mm' : isPortrait ? '10mm' : '10mm'}; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: ${theme.inkHex}; }
-  body { font-family: Georgia, "Times New Roman", serif; margin: ${ultraCompactMode ? '6px' : compactMode ? '8px' : '16px'}; max-width: ${pageWidthCss}; }
+  body { font-family: Georgia, "Times New Roman", serif; margin: ${ultraCompactMode ? '6px' : compactMode ? '8px' : sheetFit ? '8px' : '16px'}; max-width: ${pageWidthCss}; }
   .pedigree-frame { ${frameCss} }
-  .header { display: flex; ${isShowCert ? 'flex-direction: column; align-items: center; text-align: center;' : 'justify-content: space-between; align-items: flex-end;'} gap: ${isShowCert ? '4px' : '12px'}; border-bottom: ${theme.borderStyle === 'minimal_lines' ? '1px' : '2px'} solid ${theme.borderHex}; padding-bottom: ${theme.layoutPreset === 'compact_ledger' ? '5px' : '8px'}; margin-bottom: ${theme.layoutPreset === 'compact_ledger' ? '6px' : '10px'}; }
+  .header { display: flex; ${isShowCert ? 'flex-direction: column; align-items: center; text-align: center;' : 'justify-content: space-between; align-items: flex-end;'} gap: ${isShowCert ? '4px' : '12px'}; border-bottom: ${theme.borderStyle === 'minimal_lines' ? '1px' : '2px'} solid ${theme.borderHex}; padding-bottom: ${theme.layoutPreset === 'compact_ledger' ? '5px' : sheetFit ? '6px' : '8px'}; margin-bottom: ${theme.layoutPreset === 'compact_ledger' ? '6px' : sheetFit ? '7px' : '10px'}; }
   .header-brand { display: flex; align-items: center; gap: 10px; min-width: 0; ${isShowCert ? 'justify-content: center;' : ''} }
   .workspace-logo { max-height: ${compactMode ? '36px' : '52px'}; max-width: ${compactMode ? '96px' : '140px'}; width: auto; height: auto; object-fit: contain; border-radius: 4px; flex-shrink: 0; }
   .workspace-title { font-size: ${isShowCert ? (isPortrait ? '20px' : '22px') : theme.layoutPreset === 'compact_ledger' ? '16px' : isPortrait ? '18px' : '20px'}; font-weight: bold; color: ${theme.primaryHex}; letter-spacing: ${isShowCert ? '0.02em' : 'normal'}; }
   .sub-title { font-size: ${ultraCompactMode || theme.layoutPreset === 'compact_ledger' ? '10px' : isPortrait ? '10.5px' : '11.5px'}; color: ${theme.mutedInkHex}; }
-  .subject-wrap { ${subjectBorderCss} padding: ${theme.layoutPreset === 'compact_ledger' ? '5px 9px' : isPortrait ? '8px 11px' : '10px 14px'}; margin-bottom: ${theme.layoutPreset === 'compact_ledger' ? '6px' : '10px'}; background: #ffffff; display: flex; align-items: center; gap: ${isPortrait ? '12px' : '16px'}; }
+  .subject-wrap { ${subjectBorderCss} padding: ${theme.layoutPreset === 'compact_ledger' ? '5px 9px' : isPortrait ? '8px 11px' : sheetFit ? '6px 10px' : '10px 14px'}; margin-bottom: ${theme.layoutPreset === 'compact_ledger' ? '6px' : sheetFit ? '6px' : '10px'}; background: #ffffff; display: flex; align-items: center; gap: ${isPortrait ? '12px' : sheetFit ? '10px' : '16px'}; }
   .subject-photo { width: ${theme.layoutPreset === 'compact_ledger' ? '58px' : isPortrait ? '72px' : '84px'}; height: ${theme.layoutPreset === 'compact_ledger' ? '58px' : isPortrait ? '72px' : '84px'}; object-fit: cover; border-radius: 6px; border: 1px solid ${theme.cellBorderHex}; flex-shrink: 0; }
-  .subject-box { display: flex; flex-wrap: wrap; gap: ${theme.layoutPreset === 'compact_ledger' ? '4px 12px' : isPortrait ? '6px 14px' : '8px 18px'}; font-size: ${theme.layoutPreset === 'compact_ledger' ? '10.5px' : isPortrait ? '11.5px' : '12.5px'}; flex: 1; }
+  .subject-box { display: flex; flex-wrap: wrap; gap: ${theme.layoutPreset === 'compact_ledger' ? '4px 12px' : isPortrait ? '6px 14px' : sheetFit ? '3px 12px' : '8px 18px'}; font-size: ${theme.layoutPreset === 'compact_ledger' ? '10.5px' : isPortrait ? '11.5px' : sheetFit ? '11px' : '12.5px'}; flex: 1; }
   .family-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; margin-bottom: 10px; }
   .fp-card { border: 1px solid ${theme.cellBorderHex}; border-radius: 6px; padding: 6px; text-align: center; background: #ffffff; }
   .fp-card.fp-subj { border-top: 3px solid ${theme.primaryHex}; }
@@ -466,21 +470,24 @@ export function generateFormalPedigreeHtml(
   table.pedigree thead { display: table-header-group; }
   table.pedigree tr { break-inside: avoid; page-break-inside: avoid; }
   table.pedigree th { background: #ffffff; color: ${theme.primaryHex}; font-size: ${ultraCompactMode ? '8px' : tightMode ? '9.5px' : '12px'}; padding: ${ultraCompactMode ? '3px' : tightMode ? '4px' : '6px'}; text-align: left; border: ${cellBorderCss}; border-bottom: ${theme.borderStyle === 'minimal_lines' ? '1.5px' : '2px'} solid ${theme.borderHex}; }
-  td.cell { border: ${cellBorderCss}; padding: ${ultraCompactMode ? '1px 3px' : compactMode ? '2px 4px' : tightMode ? '4px 5px' : '6px 8px'}; vertical-align: middle; font-size: ${ultraCompactMode ? '7.2px' : compactMode ? '8.5px' : tightMode ? '10px' : '11.5px'}; line-height: ${ultraCompactMode ? '1.08' : compactMode ? '1.15' : '1.3'}; word-break: break-word; background: #ffffff; break-inside: avoid; page-break-inside: avoid; }
+  td.cell { border: ${cellBorderCss}; padding: ${ultraCompactMode ? '1px 3px' : compactMode ? '2px 4px' : sheetFit && depth >= 4 ? '2px 4px' : sheetFit ? '3px 6px' : tightMode ? '4px 5px' : '6px 8px'}; vertical-align: middle; font-size: ${ultraCompactMode ? '7.2px' : compactMode ? '8.5px' : sheetFit && depth >= 4 ? '8.6px' : sheetFit ? '10px' : tightMode ? '10px' : '11.5px'}; line-height: ${ultraCompactMode ? '1.08' : compactMode ? '1.15' : sheetFit ? '1.2' : '1.3'}; word-break: break-word; background: #ffffff; break-inside: avoid; page-break-inside: avoid; }
   td.cell.leaf { padding: 1px 3px; font-size: 6.8px; line-height: 1.05; }
   td.sire { background: #ffffff; border-left: ${ultraCompactMode ? '2px' : '3px'} solid ${theme.sireHex}; }
   td.dam { background: #ffffff; border-left: ${ultraCompactMode ? '2px' : '3px'} solid ${theme.damHex}; }
   td.empty { color: #555555; font-style: italic; background: #ffffff; }
-  .name { font-weight: bold; font-size: ${ultraCompactMode ? '7.5px' : compactMode ? '9px' : tightMode ? '11px' : '12.5px'}; color: #111; }
+  .name { font-weight: bold; font-size: ${ultraCompactMode ? '7.5px' : compactMode ? '9px' : sheetFit && depth >= 4 ? '9.8px' : sheetFit ? '11.5px' : tightMode ? '11px' : '12.5px'}; color: #111; }
   td.cell.leaf .name { font-size: 7px; }
-  .meta { color: #333; font-family: "Courier New", monospace; font-size: ${ultraCompactMode ? '6.8px' : compactMode ? '8px' : tightMode ? '9.5px' : '10.5px'}; }
-  .geno { color: ${theme.primaryHex}; font-family: "Courier New", monospace; font-size: ${tightMode ? '9px' : '10px'}; margin-top: 2px; }
-  .carrier { color: ${theme.accentHex}; font-family: Arial, Helvetica, sans-serif; font-size: ${compactMode ? '8px' : '9.5px'}; font-weight: 600; margin-top: 2px; line-height: 1.2; }
+  .meta { color: #333; font-family: "Courier New", monospace; font-size: ${ultraCompactMode ? '6.8px' : compactMode ? '8px' : sheetFit && depth >= 4 ? '8.2px' : sheetFit ? '9.4px' : tightMode ? '9.5px' : '10.5px'}; }
+  .geno { color: ${theme.primaryHex}; font-family: "Courier New", monospace; font-size: ${sheetFit ? (depth >= 4 ? '7.8px' : '9px') : tightMode ? '9px' : '10px'}; margin-top: ${sheetFit ? '1px' : '2px'}; }
+  .carrier { color: ${theme.accentHex}; font-family: Arial, Helvetica, sans-serif; font-size: ${compactMode ? '8px' : sheetFit ? (depth >= 4 ? '7.8px' : '9px') : '9.5px'}; font-weight: 600; margin-top: ${sheetFit ? '1px' : '2px'}; line-height: 1.2; }
   .genetics-notice { margin-top: 8px; font-size: 10px; color: ${theme.mutedInkHex}; font-family: Arial, Helvetica, sans-serif; background: #ffffff; }
-  .footer { margin-top: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: 11px; color: #333; border-top: 1px solid ${theme.cellBorderHex}; padding-top: 8px; background: #ffffff; }
+  .footer { margin-top: ${sheetFit ? '7px' : '10px'}; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; font-size: ${sheetFit ? '10px' : '11px'}; color: #333; border-top: 1px solid ${theme.cellBorderHex}; padding-top: ${sheetFit ? '6px' : '8px'}; background: #ffffff; }
   .footer-contact { width: 100%; font-size: 10.5px; color: ${theme.primaryHex}; font-weight: bold; }
   @media print {
     body { max-width: none; margin: 0; }
+    /* A rowspan cell covers many table rows, so an avoid rule on the cell makes the whole chart one
+       unbreakable box. Letting the cells break keeps a 4- or 6-generation chart to a few pages. */
+    table.pedigree tr, table.pedigree td.cell, table.pedigree td.empty { break-inside: auto; page-break-inside: auto; }
     :root, html, body, .pedigree-frame, .header, .subject-wrap, .family-strip, .fp-card, .iagarb-panel, .iag-pos, table.pedigree, table.pedigree th, td.cell, td.sire, td.dam, td.empty, .genetics-notice, .footer {
       color-scheme: light only !important;
       background: #ffffff !important;

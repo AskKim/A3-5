@@ -104,7 +104,8 @@ describe('runDestructiveRestore', () => {
   });
 
   it('skips the safety snapshot when the current workspace is empty', async () => {
-    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf(0) } });
+    // No animals and no photos: a photo is real data even with no animal left.
+    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf(0, 0) } });
     await runDestructiveRestore(deps, plan, async () => ({ snapshot: snapshotOf(3) }));
     expect(deps.saveSafetyRollingBackup).not.toHaveBeenCalled();
   });
@@ -137,7 +138,8 @@ describe('runDestructiveRestore', () => {
       runDestructiveRestore(deps, { ...plan, verifyRowCounts: true }, async () => ({
         snapshot: snapshotOf(3),
       }))
-    ).rejects.toThrow('Restore verification failed');
+      // The banner quotes the thrown message, so it must say the keeper's data is still here.
+    ).rejects.toThrow(/Restore verification failed.*your previous workspace was put back/);
 
     const replacedValues = (deps.replaceSnapshot as unknown as ReturnType<typeof vi.fn>).mock.calls.map(
       (c) => (c[0] as WorkspaceSnapshot).animals.length
@@ -175,6 +177,28 @@ describe('runDestructiveRestore', () => {
     expect(deps.notify).toHaveBeenCalledWith('Restored 3 animals.');
   });
 
+  it('paints the busy note before the synchronous replace', async () => {
+    const order: string[] = [];
+    const { deps } = makeDeps({
+      notify: vi.fn((m: string) => order.push(`notify:${m}`)),
+      replaceSnapshot: vi.fn(async () => {
+        order.push('replace');
+      }),
+    });
+
+    await runDestructiveRestore(
+      deps,
+      {
+        ...plan,
+        busyMessage: (p: { snapshot: WorkspaceSnapshot }) =>
+          `Restoring ${p.snapshot.animals.length} animals…`,
+      },
+      async () => ({ snapshot: snapshotOf(3) })
+    );
+
+    expect(order).toEqual(['notify:Restoring 3 animals…', 'replace', 'notify:Restored 3 animals.']);
+  });
+
   it('rolls back when the row counts match but the records do not', async () => {
     const previous = snapshotOf(2);
     const tampered = {
@@ -192,7 +216,9 @@ describe('runDestructiveRestore', () => {
         { ...plan, verifyRowCounts: true, verifyChecksum: true },
         async () => ({ snapshot: snapshotOf(3) })
       )
-    ).rejects.toThrow('Restore checksum verification failed');
+    ).rejects.toThrow(
+      /Restore checksum verification failed.*your previous workspace was put back/
+    );
 
     const replacedValues = (deps.replaceSnapshot as unknown as ReturnType<typeof vi.fn>).mock.calls.map(
       (c) => (c[0] as WorkspaceSnapshot).animals.length

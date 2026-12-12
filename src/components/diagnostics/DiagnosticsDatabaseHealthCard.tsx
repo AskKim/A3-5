@@ -123,8 +123,7 @@ export function DiagnosticsDatabaseHealthCard(props: DiagnosticsDatabaseHealthCa
             disabled={busyAction}
             onClick={() => {
               setHealthRepairsList(null);
-              const report = onScanDatabaseHealth();
-              setHealthReport(report);
+              void onScanDatabaseHealth().then((report) => setHealthReport(report));
             }}
             className="min-h-[36px] max-w-full px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
           >

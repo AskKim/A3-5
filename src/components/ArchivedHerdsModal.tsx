@@ -25,6 +25,7 @@ import React, { useMemo, useState } from 'react';
 import { ArchivedHerdIndexEntry } from '../domain/backupVault';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import { DialogShell } from './DialogShell';
 
 interface ArchivedHerdsModalProps {
@@ -244,26 +245,15 @@ export function ArchivedHerdsModal({
 
                       <div className="flex flex-wrap items-center gap-1.5 max-w-full">
                         {isConfirmDelete ? (
-                          <>
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() => {
-                                setConfirmDeleteKey(null);
-                                void onDeleteArchive(bundle.archiveKey);
-                              }}
-                              className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold whitespace-nowrap"
-                            >
-                              Confirm Delete
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteKey(null)}
-                              className="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]"
-                            >
-                              Cancel
-                            </button>
-                          </>
+                          <ConfirmDeletePrompt
+                            message={`Delete the archive of ${bundle.animalCount} animal${bundle.animalCount === 1 ? '' : 's'} from ${new Date(bundle.createdAtIso).toLocaleDateString('en-US')}? Its ${bundle.photoCount} photo${bundle.photoCount === 1 ? '' : 's'} and ${bundle.careLogCount} care log${bundle.careLogCount === 1 ? '' : 's'} go with it. This cannot be undone.`}
+                            busy={isBusy}
+                            onConfirm={() => {
+                              setConfirmDeleteKey(null);
+                              void onDeleteArchive(bundle.archiveKey);
+                            }}
+                            onCancel={() => setConfirmDeleteKey(null)}
+                          />
                         ) : (
                           <>
                             <button

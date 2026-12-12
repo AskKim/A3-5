@@ -19,6 +19,8 @@
 import type { ImportConflictFlagResult } from '../../domain/animalConflicts';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { applyImportConflictAttentionFlags } from '../../domain/animalConflicts';
+import { hasWorkspaceDataToProtect } from '../../domain/backupStatus';
+import { resolveSpeciesProfile } from '../../domain/models/helpers';
 import { stripRestoredBackupBookkeeping } from './restoreOrchestrator';
 
 type BackupImportMode = 'merge' | 'replace';
@@ -36,7 +38,7 @@ export interface BackupImportPorts {
     message: string;
     speciesNames: string[];
     conflictedCount: number;
-  }) => void;
+  } | null) => void;
   logDiagnosticEvent: (params: {
     level: 'warn';
     category: 'storage';
@@ -50,8 +52,16 @@ interface ImportedSnapshotResult {
   snapshot: WorkspaceSnapshot;
   /** Warning surfaced about duplicate/mismatched animals, when the import produced one. */
   alertMessage?: string | null;
+  /** The sentences a merge toast adds about folded rows, already worded. */
+  mergeSuffix?: string;
   /** Row counts folded in; only present for `mode: 'merge'`. */
-  merged?: { animalsAdded: number; animalsUpdated: number; photosMerged: number };
+  merged?: {
+    animalsAdded: number;
+    animalsUpdated: number;
+    animalsKeptNewer: number;
+    breedsFolded: number;
+    photosMerged: number;
+  };
 }
 
 /**
@@ -63,13 +73,29 @@ interface ImportedSnapshotResult {
  */
 export async function installImportedSnapshot(
   ports: BackupImportPorts,
-  params: { mode: BackupImportMode; incoming: WorkspaceSnapshot; safetyNote: string }
+  params: {
+    mode: BackupImportMode;
+    incoming: WorkspaceSnapshot;
+    safetyNote: string;
+    /** What the file held that could not be read as written, already worded for the keeper. */
+    warnings?: readonly string[];
+  }
 ): Promise<ImportedSnapshotResult | null> {
   const currentSnapshot = ports.snapshotRef.current;
   if (!currentSnapshot) return null;
 
-  const surfaceConflictAlert = (flagRes: ImportConflictFlagResult) => {
-    if (!flagRes.alertMessage) return;
+  // A new file must never inherit the previous file's sentence: the card describes one import, and
+  // the keeper reads it as the warning about the file they just chose.
+  ports.setImportConflictAlert(null);
+
+  /** One alert card for either mode; `extraCount` lets a merge count its skipped rows too. */
+  const surfaceConflictAlert = (
+    flagRes: ImportConflictFlagResult,
+    extraNote?: string | null,
+    extraCount = 0
+  ) => {
+    const message = [flagRes.alertMessage, extraNote].filter(Boolean).join(' ');
+    if (!message) return;
     const speciesNames = Array.from(
       new Set(
         flagRes.animals
@@ -78,39 +104,69 @@ export async function installImportedSnapshot(
       )
     );
     ports.setImportConflictAlert({
-      message: flagRes.alertMessage,
+      message,
       speciesNames,
-      conflictedCount: flagRes.conflictedAnimalIds.length,
+      conflictedCount: flagRes.conflictedAnimalIds.length + extraCount,
     });
     ports.logDiagnosticEvent({
       level: 'warn',
       category: 'storage',
-      message: flagRes.alertMessage,
+      message,
     });
   };
 
+  const warningNote =
+    params.warnings && params.warnings.length > 0 ? params.warnings.join(' ') : '';
+
+  /**
+   * A record for a species the barn does not list is invisible on every screen until a hub exists,
+   * which is a record that landed half-way. Import creates the hub so the animal is reachable.
+   */
+  const withSpeciesHubs = (snapshot: WorkspaceSnapshot): WorkspaceSnapshot => {
+    const profiles = snapshot.speciesProfiles;
+    const names = new Set(profiles.map((sp) => sp.name.trim().toLowerCase()));
+    const ts = new Date().toISOString();
+    const hubs = [...new Set(snapshot.animals.map((a) => a.species.trim()))]
+      .filter((name) => name && !names.has(name.toLowerCase()))
+      .map((name, index) => ({
+        ...resolveSpeciesProfile(name, profiles),
+        sortOrder: profiles.length + index,
+        createdAt: ts,
+        updatedAt: ts,
+      }));
+    return hubs.length ? { ...snapshot, speciesProfiles: [...profiles, ...hubs] } : snapshot;
+  };
+  const joinNotes = (...notes: Array<string | null | undefined>): string | null =>
+    notes.filter(Boolean).join(' ') || null;
+  const { partitionIdentifiableImportedAnimals, describeSkippedImportedAnimals } = await import(
+    '../../domain/importedAnimalCompleteness'
+  );
+
   if (params.mode === 'replace') {
-    if (currentSnapshot.animals.length > 0) {
+    if (hasWorkspaceDataToProtect(currentSnapshot)) {
       await ports.saveSafetyRollingBackup(currentSnapshot, params.safetyNote);
     }
     ports.clearPhotoCache();
-    const flagRes = applyImportConflictAttentionFlags(params.incoming.animals);
-    const nextSnapshot: WorkspaceSnapshot = {
+    // A record that names no animal cannot be restored as itself, so it is skipped with a sentence
+    // rather than installed as an anonymous row the keeper can never match to a real animal.
+    const { kept: identifiableReplace, skipped: skippedReplace } =
+      partitionIdentifiableImportedAnimals(params.incoming.animals);
+    const skippedNote = describeSkippedImportedAnimals(skippedReplace.length);
+    const flagRes = applyImportConflictAttentionFlags(identifiableReplace);
+    const nextSnapshot: WorkspaceSnapshot = withSpeciesHubs({
       ...stripRestoredBackupBookkeeping(params.incoming),
       animals: flagRes.animals,
-    };
+    });
     await ports.replaceSnapshot(nextSnapshot);
     await ports.clearLocalSyncAndBackupReminderState();
     ports.clearWipedRecoveryContext();
     await ports.reloadFromAdapter();
-    surfaceConflictAlert(flagRes);
-    return { snapshot: nextSnapshot, alertMessage: flagRes.alertMessage };
+    const replaceNotes = joinNotes(flagRes.alertMessage, skippedNote, warningNote);
+    surfaceConflictAlert(flagRes, joinNotes(skippedNote, warningNote));
+    return { snapshot: nextSnapshot, alertMessage: replaceNotes };
   }
 
   const { mergeWorkspaceSnapshots } = await import('../../domain/syncAndExports');
-  const { partitionIdentifiableImportedAnimals, describeSkippedImportedAnimals } = await import(
-    '../../domain/importedAnimalCompleteness'
-  );
   const { kept: identifiableAnimals, skipped } = partitionIdentifiableImportedAnimals(
     params.incoming.animals
   );
@@ -119,35 +175,26 @@ export async function installImportedSnapshot(
   const merged = mergeWorkspaceSnapshots(currentSnapshot, incomingForMerge);
   const importedIds = new Set(identifiableAnimals.map((animal) => animal.id));
   const flagRes = applyImportConflictAttentionFlags(merged.snapshot.animals, importedIds);
-  const nextSnapshot: WorkspaceSnapshot = { ...merged.snapshot, animals: flagRes.animals };
+  const nextSnapshot: WorkspaceSnapshot = withSpeciesHubs({ ...merged.snapshot, animals: flagRes.animals });
   await ports.replaceSnapshot(nextSnapshot);
   await ports.reloadFromAdapter();
   const skippedMessage = describeSkippedImportedAnimals(skipped.length);
-  if (skippedMessage) {
-    const message = flagRes.alertMessage
-      ? `${flagRes.alertMessage} ${skippedMessage}`
-      : skippedMessage;
-    ports.setImportConflictAlert({
-      message,
-      speciesNames: Array.from(
-        new Set(
-          flagRes.animals
-            .filter((animal) => flagRes.conflictedAnimalIds.includes(animal.id))
-            .map((animal) => animal.species)
-        )
-      ),
-      conflictedCount: flagRes.conflictedAnimalIds.length + skipped.length,
-    });
-    ports.logDiagnosticEvent({ level: 'warn', category: 'storage', message });
-  } else {
-    surfaceConflictAlert(flagRes);
-  }
+  const notes = joinNotes(skippedMessage, warningNote);
+  surfaceConflictAlert(flagRes, notes, skipped.length);
   return {
     snapshot: nextSnapshot,
-    alertMessage: flagRes.alertMessage,
+    alertMessage: joinNotes(flagRes.alertMessage, notes),
+    mergeSuffix:
+      // The count also holds rows whose stamp matched the barn's, so the words cannot say "newer".
+      (merged.animalsKeptNewer ? `, ${merged.animalsKeptNewer} kept the copy already here` : '') +
+      (merged.breedsFolded
+        ? `, ${merged.breedsFolded} breed spelling${merged.breedsFolded === 1 ? '' : 's'} folded`
+        : ''),
     merged: {
       animalsAdded: merged.animalsAdded,
       animalsUpdated: merged.animalsUpdated,
+      animalsKeptNewer: merged.animalsKeptNewer,
+      breedsFolded: merged.breedsFolded,
       photosMerged: merged.photosMerged,
     },
   };

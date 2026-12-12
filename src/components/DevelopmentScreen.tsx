@@ -20,6 +20,10 @@
  *   and armed multi-step phrase-gated destructive operations (`destructiveArmed`).
  */
 
+/** One paint before a heavy write, so a phone shows the busy note instead of a frozen screen. */
+const afterPaint = () =>
+  new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
 import { Clock } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { evaluateWorkloadForTier, getTierStoragePolicy } from '../domain/deviceCapability';
@@ -500,7 +504,11 @@ export function DevelopmentScreen({
     }
     await destructiveLabLock.runLocked(async () => {
       setLabError(null);
-      setLabFeedback(null);
+      setLabFeedback(
+        `Clearing ${totalWorkspaceRecords.toLocaleString()} records. This can take a few seconds on a phone — keep this screen open.`
+      );
+      // One paint before the wipe: it is a heavy write, and a phone must see this note first.
+      await afterPaint();
       try {
         await onClearAllRecords();
         setWipePhrase('');
@@ -522,7 +530,11 @@ export function DevelopmentScreen({
     }
     await destructiveLabLock.runLocked(async () => {
       setLabError(null);
-      setLabFeedback(null);
+      setLabFeedback(
+        'Resetting the workspace and loading the sample herds. This can take a few seconds on a phone — keep this screen open.'
+      );
+      // One paint before the rebuild: it is one long write, and a phone must see this note first.
+      await afterPaint();
       try {
         await onRestoreFactoryDefaults();
         setFactoryResetPhrase('');

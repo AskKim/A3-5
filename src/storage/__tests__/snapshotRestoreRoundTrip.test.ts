@@ -1,0 +1,133 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Regression for the OPFS vault restore: a snapshot saved by this build and written back through
+ * `upsert*Row` + `readSnapshotFromDatabase` must pass the check `restoreOrchestrator` makes.
+ *
+ * The SQLite reader fills a writer default for every column the file left out
+ * (`ownershipType: 'Owned'`, `askingPriceCents: 0`, `earNumberUniqueness: 'Sex'`, `[]`, `''`), and
+ * an animal or species row in a saved snapshot leaves most of those out. Comparing two checksums
+ * therefore rejected every restore with "Restore checksum verification failed" and rolled it back
+ * to 2,999 animals. `snapshotStatedValuesSurvived` compares on the values the file states instead,
+ * and this test fails on the old checksum-equality comparison.
+ */
+import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import type { WorkspaceSnapshot } from '../../domain/models';
+import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { computeSnapshotChecksum, snapshotStatedValuesSurvived } from '../../domain/snapshotChecksum';
+import type { SafeParseSqliteJsonFn } from '../sqliteRowMappers';
+import {
+  upsertAnimalPhotoRow,
+  upsertAnimalReservationRow,
+  upsertAnimalRow,
+  upsertBreedingRow,
+  upsertCageRow,
+  upsertCareLogRow,
+  upsertClientContactRow,
+  upsertFeedAllocationRow,
+  upsertFeedBatchRow,
+  upsertJournalEntryRow,
+  upsertJudgeAssignmentRow,
+  upsertJudgeClubRow,
+  upsertJudgeExpenseRow,
+  upsertLedgerEntryRow,
+  upsertMileageLogRow,
+  upsertProcessingLogRow,
+  upsertSettingsRow,
+  upsertShowRow,
+  upsertSpeciesRow,
+  upsertTaskRow,
+  upsertWaitlistEntryRow,
+  upsertWoolHarvestRow,
+  upsertYouthProjectBookRow,
+} from '../sqliteRowWriters';
+import { readSnapshotFromDatabase } from '../sqliteSnapshotReaders';
+import { PEDIGREE_SQLITE_SCHEMA } from '../sqliteSchema';
+
+const safeParseJson: SafeParseSqliteJsonFn = <T,>(raw: unknown, fallback: T): T => {
+  if (raw === null || raw === undefined || raw === '') return fallback;
+  try {
+    const parsed = JSON.parse(String(raw));
+    return parsed === null || parsed === undefined ? fallback : (parsed as T);
+  } catch {
+    return fallback;
+  }
+};
+
+describe('snapshot round trip through the restore check', () => {
+  let SQL: SqlJsStatic;
+  let db: Database | null = null;
+
+  beforeAll(async () => {
+    SQL = await initSqlJs();
+  });
+
+  afterEach(() => {
+    db?.close();
+    db = null;
+  });
+
+  const writeAndReadBack = (): { loaded: WorkspaceSnapshot; committed: WorkspaceSnapshot } => {
+    db = new SQL.Database();
+    db.run(PEDIGREE_SQLITE_SCHEMA);
+    const loaded = buildFullPredefinedSampleSnapshot() as WorkspaceSnapshot;
+    upsertSettingsRow(db, loaded.settings);
+    for (const row of loaded.speciesProfiles) upsertSpeciesRow(db, row);
+    for (const row of loaded.animals) upsertAnimalRow(db, row);
+    for (const row of loaded.animalPhotos ?? []) upsertAnimalPhotoRow(db, row);
+    for (const row of loaded.cages) upsertCageRow(db, row);
+    for (const row of loaded.breedings) upsertBreedingRow(db, row);
+    for (const row of loaded.tasks) upsertTaskRow(db, row);
+    for (const row of loaded.careLogs) upsertCareLogRow(db, row);
+    for (const row of loaded.shows) upsertShowRow(db, row);
+    for (const row of loaded.feedBatches ?? []) upsertFeedBatchRow(db, row);
+    for (const row of loaded.feedAllocations ?? []) upsertFeedAllocationRow(db, row);
+    for (const row of loaded.ledgerEntries ?? []) upsertLedgerEntryRow(db, row);
+    for (const row of loaded.processingLogs ?? []) upsertProcessingLogRow(db, row);
+    for (const row of loaded.youthProjectBooks ?? []) upsertYouthProjectBookRow(db, row);
+    for (const row of loaded.clientContacts ?? []) upsertClientContactRow(db, row);
+    for (const row of loaded.waitlistEntries ?? []) upsertWaitlistEntryRow(db, row);
+    for (const row of loaded.animalReservations ?? []) upsertAnimalReservationRow(db, row);
+    for (const row of loaded.woolHarvests ?? []) upsertWoolHarvestRow(db, row);
+    for (const row of loaded.mileageLogs ?? []) upsertMileageLogRow(db, row);
+    for (const row of loaded.journalEntries ?? []) upsertJournalEntryRow(db, row);
+    for (const row of loaded.judgeClubs ?? []) upsertJudgeClubRow(db, row);
+    for (const row of loaded.judgeAssignments ?? []) upsertJudgeAssignmentRow(db, row);
+    for (const row of loaded.judgeExpenses ?? []) upsertJudgeExpenseRow(db, row);
+    const committed = readSnapshotFromDatabase(db, undefined, { safeParseJson });
+    return { loaded, committed };
+  };
+
+  it('keeps every stated value, so the restore check passes', () => {
+    const { loaded, committed } = writeAndReadBack();
+    expect(committed.animals).toHaveLength(loaded.animals.length);
+    expect(snapshotStatedValuesSurvived(loaded, committed)).toBe(true);
+    // Documents the defect: the hashes differ only by writer defaults, which is why the
+    // equality comparison used before this fix rolled every OPFS restore back.
+    expect(computeSnapshotChecksum(committed)).not.toBe(computeSnapshotChecksum(loaded));
+  });
+
+  it('still fails when the committed read landed a different value', () => {
+    const { loaded, committed } = writeAndReadBack();
+    const target = committed.animals[0];
+    const tampered: WorkspaceSnapshot = {
+      ...committed,
+      animals: committed.animals.map((animal) =>
+        animal.id === target.id ? { ...animal, name: `${animal.name} (wrong)` } : animal
+      ),
+    };
+    expect(snapshotStatedValuesSurvived(loaded, tampered)).toBe(false);
+  });
+
+  it('fails when a row is missing from the committed read', () => {
+    const { loaded, committed } = writeAndReadBack();
+    expect(
+      snapshotStatedValuesSurvived(loaded, {
+        ...committed,
+        animals: committed.animals.slice(1),
+      })
+    ).toBe(false);
+  });
+});

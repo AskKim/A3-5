@@ -65,7 +65,7 @@ export interface DevelopmentScreenProps {
     presetId?: ImageOptimizationPresetId
   ) => Promise<{ updatedCount: number; oversizedFound: number; reclaimedBytes: number }>;
   onPruneFullResPhotoPayloads?: () => Promise<{ prunedCount: number; reclaimedBytes: number }>;
-  onScanDatabaseHealth: () => HealthReport | null;
+  onScanDatabaseHealth: () => Promise<HealthReport | null>;
   onRepairDatabaseHealth: () => Promise<HealthRepairResult | null>;
   onResetDatabaseConnection: () => Promise<void>;
   onPurgeCorruptedCaches: (options: {

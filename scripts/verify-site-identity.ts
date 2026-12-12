@@ -28,6 +28,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { HIDDEN_MODULE_IDS, isRouteVisibleWithHidden } from '../src/app/moduleHiderIds';
 import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
+import { legacyRouteSegments, routeSlugFor } from '../src/domain/routePaths';
 import { resolveBuiltBase, resolveSiteIdentity, robotsPolicy } from './siteIdentity';
 
 interface Failure {
@@ -186,15 +187,29 @@ function main(): void {
   const visibleRouteNames = DEEP_LINKABLE_ROUTE_NAMES.filter((name) =>
     isRouteVisibleWithHidden(HIDDEN_MODULE_IDS, name)
   );
+  // The address is the published slug, not the route name: `prerender.ts` writes the page under the
+  // slug and points its canonical there, so this list reads the same mapping instead of its own.
   const pages: Array<{ file: string; url: string }> = [
     { file: 'index.html', url: siteUrl },
     ...visibleRouteNames.map((name) => ({
-      file: `${name}/index.html`,
-      url: `${siteUrl}${name}/`,
+      file: `${routeSlugFor(name)}/index.html`,
+      url: `${siteUrl}${routeSlugFor(name)}/`,
     })),
   ];
 
-  for (const page of pages) {
+  /**
+   * A screen whose address was renamed keeps its old segment as a page, so an old shared link still
+   * opens on GitHub Pages. Its canonical names the published address, so it is checked like any
+   * page, but it is deliberately absent from the sitemap and does not change that count.
+   */
+  const legacyPages: Array<{ file: string; url: string }> = legacyRouteSegments()
+    .filter((entry) => visibleRouteNames.includes(entry.name))
+    .map((entry) => ({
+      file: `${entry.legacy}/index.html`,
+      url: `${siteUrl}${routeSlugFor(entry.name)}/`,
+    }));
+
+  for (const page of [...pages, ...legacyPages]) {
     const html = readArtifact(distDir, page.file);
     if (html === null) {
       failures.push({ artifact: page.file, detail: `missing from ${distDir}/` });

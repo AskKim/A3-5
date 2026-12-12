@@ -34,6 +34,7 @@ import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import { BackupSyncStatus } from '../app/ports/localSyncChannels';
 import type { OpfsPruneSyncWarning } from '../app/ports/opfsStorage';
 import type { RollingBackupMeta } from '../app/ports/storageProtection';
+import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import { ModuleBadge } from './ModuleBadgeInspector';
 
 interface UnifiedBackupVaultPanelProps {
@@ -386,8 +387,10 @@ export function UnifiedBackupVaultPanel({
                     </span>
                   </div>
                   <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)] truncate">
-                    OPFS /backups · v{item.schemaVersion} · {item.animalCount} animals ·{' '}
-                    {item.photoCount} photos · {formatByteSizePure(item.byteSize)}
+                    OPFS /backups · v{item.schemaVersion} · {item.animalCount} animal
+                    {item.animalCount === 1 ? '' : 's'} ·{' '}
+                    {item.photoCount} photo{item.photoCount === 1 ? '' : 's'} ·{' '}
+                    {formatByteSizePure(item.byteSize)}
                     {item.note ? ` · ${item.note}` : ''}
                   </div>
                 </div>
@@ -412,26 +415,15 @@ export function UnifiedBackupVaultPanel({
                       </button>
                     </>
                   ) : isConfirmDelete ? (
-                    <>
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => {
-                          setConfirmDeleteKey(null);
-                          void onDeleteOpfsBackup(item.key);
-                        }}
-                        className="min-h-[44px] sm:min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold whitespace-nowrap"
-                      >
-                        Confirm Delete
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteKey(null)}
-                        className="min-h-[44px] sm:min-h-[40px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]"
-                      >
-                        Cancel
-                      </button>
-                    </>
+                    <ConfirmDeletePrompt
+                      message={`Delete the backup “${item.fileName}”? Your live workspace stays. This cannot be undone.`}
+                      busy={isBusy}
+                      onConfirm={() => {
+                        setConfirmDeleteKey(null);
+                        void onDeleteOpfsBackup(item.key);
+                      }}
+                      onCancel={() => setConfirmDeleteKey(null)}
+                    />
                   ) : (
                     <>
                       <button
@@ -491,7 +483,9 @@ export function UnifiedBackupVaultPanel({
                     </span>
                   </div>
                   <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
-                    IndexedDB Fallback · {rb.animalCount} animals · {rb.photoCount ?? 0} photos ·{' '}
+                    IndexedDB Fallback · {rb.animalCount} animal
+                    {rb.animalCount === 1 ? '' : 's'} · {rb.photoCount ?? 0} photo
+                    {(rb.photoCount ?? 0) === 1 ? '' : 's'} ·{' '}
                     {rb.speciesCount} species · {formatByteSizePure(rb.byteSize)}
                   </div>
                 </div>
@@ -516,26 +510,15 @@ export function UnifiedBackupVaultPanel({
                       </button>
                     </>
                   ) : isConfirmDelete ? (
-                    <>
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => {
-                          setConfirmDeleteKey(null);
-                          void onDeleteRollingBackup(rb.key);
-                        }}
-                        className="min-h-[44px] sm:min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold whitespace-nowrap"
-                      >
-                        Confirm Delete
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteKey(null)}
-                        className="min-h-[44px] sm:min-h-[40px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]"
-                      >
-                        Cancel
-                      </button>
-                    </>
+                    <ConfirmDeletePrompt
+                      message={`Delete the rolling backup from ${new Date(rb.savedAtIso).toLocaleString('en-US')}? Your live workspace stays. This cannot be undone.`}
+                      busy={isBusy}
+                      onConfirm={() => {
+                        setConfirmDeleteKey(null);
+                        void onDeleteRollingBackup(rb.key);
+                      }}
+                      onCancel={() => setConfirmDeleteKey(null)}
+                    />
                   ) : (
                     <>
                       <button

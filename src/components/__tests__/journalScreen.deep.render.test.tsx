@@ -359,11 +359,14 @@ describe('JournalScreen', () => {
 
     const coat = card('Coat Check');
     fireEvent.click(within(coat).getByLabelText('Delete Coat Check'));
-    fireEvent.click(within(coat).getByRole('button', { name: 'Cancel' }));
+    expect(within(coat).getByRole('alert').textContent).toContain(
+      'Delete the journal entry “Coat Check”? Only this entry is removed. This cannot be undone.'
+    );
+    fireEvent.click(within(coat).getByRole('button', { name: 'Keep' }));
     expect(within(coat).getByLabelText('Delete Coat Check')).toBeTruthy();
 
     fireEvent.click(within(coat).getByLabelText('Delete Coat Check'));
-    fireEvent.click(within(coat).getByRole('button', { name: 'Confirm' }));
+    fireEvent.click(within(coat).getByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(onDeleteJournalEntry).toHaveBeenCalledWith('je-2'));
   });
 

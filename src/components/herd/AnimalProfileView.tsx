@@ -241,6 +241,8 @@ export function AnimalProfileView({
   // Two-press arm for the terminal cull: the first press asks, the second archives for good.
   const [confirmFinishHardCull, setConfirmFinishHardCull] = useState(false);
   const cullKind = getCullKind(activeAnimal);
+  // On unless a keeper turns it off in Settings; off keeps the plain inbreeding sentence only.
+  const showShowBreederTerms = settings.showShowBreederTerms !== false;
   return (
     <>
 <div className="space-y-4">
@@ -737,22 +739,32 @@ export function AnimalProfileView({
         </div>
       </div>
       <div>
-        <div className="text-[var(--workspace-muted)]">Wright COI</div>
+        <div className="text-[var(--workspace-muted)]">
+          {showShowBreederTerms ? 'Wright COI' : 'Inbreeding'}
+        </div>
         {(() => {
           const activeCoi = visibleCoiByAnimalId.get(activeAnimal.id);
           const comp = activeCoi ? getPedigreeCompletenessSummary(activeCoi) : null;
           return (
             <div className="mt-0.5">
-              <div className="font-mono text-sm font-semibold tabular-nums">
-                {(activeCoi?.coiPercent ?? 0).toFixed(2)}% (
-                {activeCoi?.risk.label || 'Outcross'})
-              </div>
-              {comp && (
-                <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
-                  {comp.known3Gen}/{comp.max3Gen} 3-gen ({comp.percent3Gen}%)
-                  {comp.isIncompleteZeroOutcross ? ' · incomplete pedigree' : ''}
-                </div>
+              {showShowBreederTerms && (
+                <>
+                  <div className="font-mono text-sm font-semibold tabular-nums">
+                    {(activeCoi?.coiPercent ?? 0).toFixed(2)}% (
+                    {activeCoi?.risk.label || 'Outcross'})
+                  </div>
+                  {comp && (
+                    <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
+                      {comp.known3Gen}/{comp.max3Gen} 3-gen ({comp.percent3Gen}%)
+                      {comp.isIncompleteZeroOutcross ? ' · incomplete pedigree' : ''}
+                    </div>
+                  )}
+                </>
               )}
+              {/* A number with no sentence beside it reads as jargon to a first-time keeper. */}
+              <div className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                Inbreeding: 0% means the parents are unrelated. A higher number means shared ancestors.
+              </div>
             </div>
           );
         })()}

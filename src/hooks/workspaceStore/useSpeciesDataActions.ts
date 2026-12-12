@@ -28,11 +28,13 @@ import {
   type WorkspaceSettings,
   type WorkspaceSnapshot,
 } from '../../domain/models';
+import { nextPaint } from './paintBeforeWrite';
 import type { SpeciesBackupReason } from '../../domain/syncAndExports';
 import type { SpeciesMigrationOptions, SpeciesMigrationResult } from '../../domain/speciesMigration';
 import { diffSnapshotsToSyncOperations } from '../../domain/syncOutbox';
 import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
 import { downloadTempOpfsExport } from '../../utils/webFileActions';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { BackupExportFormat } from './useBackupReminderActions';
 import type { SliceCorePorts } from './slicePorts';
 import { clearPhotoCache, forgetPhoto } from './usePhotoCache';
@@ -136,6 +138,14 @@ export async function migrateAnimalsSpeciesAction(
 
     try {
       await deps.saveSafetyRollingBackup(currentSnapshot);
+      const movingCount = options?.migrateEntireSpecies
+        ? animalIds.length || currentSnapshot.animals.length
+        : animalIds.length;
+      deps.notify(
+        `Moving ${movingCount} animal${movingCount === 1 ? '' : 's'} to ${targetSpeciesName}…`
+      );
+      // Paint the note before the migration takes the main thread.
+      await nextPaint();
       const { migrateAnimalsToSpecies } = await import('../../domain/speciesMigration');
       const result = migrateAnimalsToSpecies(
         currentSnapshot,
@@ -215,21 +225,22 @@ async function seedSpeciesSampleDataAction(
           settings: refreshedSettings,
           speciesProfiles: [bundle.speciesProfile],
           animals: bundle.animals,
-          animalPhotos: [],
+          animalPhotos: bundle.animalPhotos,
           cages: bundle.cages,
           breedings: bundle.breedings,
           tasks: bundle.tasks,
           careLogs: bundle.careLogs,
           shows: bundle.shows,
-          feedBatches: [],
-          feedAllocations: [],
+          // Feed rows follow the module switch: a hidden feed screen gets no sample rows.
+          feedBatches: isAppRouteEnabled('feed') ? bundle.feedBatches : [],
+          feedAllocations: isAppRouteEnabled('feed') ? bundle.feedAllocations : [],
           ledgerEntries: [],
           processingLogs: [],
           youthProjectBooks: [],
           clientContacts: [],
           waitlistEntries: [],
           animalReservations: [],
-          woolHarvests: [],
+          woolHarvests: bundle.woolHarvests,
           mileageLogs: [],
           journalEntries: [],
           judgeClubs: [],
@@ -261,7 +272,9 @@ export async function seedAllPredefinedSpeciesAction(deps: SpeciesDataActionsDep
           }
         : undefined;
       const { buildFullPredefinedSampleSnapshot } = await import('../../domain/sampleData');
-      const full = buildFullPredefinedSampleSnapshot(cleanedSettings);
+      const full = buildFullPredefinedSampleSnapshot(cleanedSettings, undefined, {
+        includeFeed: isAppRouteEnabled('feed'),
+      });
       const memoBySpeciesKey = new Map(
         (currentSnapshot?.speciesProfiles || []).map((sp) => [
           sp.name.trim().toLowerCase(),
@@ -477,14 +490,15 @@ export async function addSampleDataForSpeciesAction(
       return;
     }
     const { buildSampleDataForSpecies } = await import('../../domain/sampleData');
-    const bundles = names
-      .map((name) => {
-        const profile = currentSnapshot.speciesProfiles.find((sp) =>
-          isSameSpecies(sp.name, name)
-        );
-        return buildSampleDataForSpecies(name, profile);
-      })
-      .filter((bundle): bundle is NonNullable<typeof bundle> => Boolean(bundle));
+    // One species per turn of the event loop: loading all eleven in a single task freezes a
+    // throttled phone for most of a second, and the busy state would never paint.
+    const bundles: NonNullable<ReturnType<typeof buildSampleDataForSpecies>>[] = [];
+    for (const name of names) {
+      const profile = currentSnapshot.speciesProfiles.find((sp) => isSameSpecies(sp.name, name));
+      const bundle = buildSampleDataForSpecies(name, profile);
+      if (bundle) bundles.push(bundle);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
     if (bundles.length === 0) {
       deps.notify(`No predefined sample dataset found for ${names.join(', ')}.`);
       return;
@@ -564,14 +578,19 @@ export async function removeAllSampleDataAction(deps: SpeciesDataActionsDeps): P
     const removedSpecies: string[] = [];
     let removedAnimals = 0;
     let removedRecords = 0;
+    let keptAttachedRecords = 0;
     let clearedParentLinks = 0;
     for (const name of speciesNames) {
       const result = purgeSpeciesTestingDataPure(nextSnapshot, name);
+      // One species per turn of the event loop, so a throttled phone paints the "Removing…" state
+      // instead of freezing for the whole purge.
+      await new Promise((resolve) => setTimeout(resolve, 0));
       if (result.removedTotalRecords === 0) continue;
       nextSnapshot = result.nextSnapshot;
       removedSpecies.push(name);
       removedAnimals += result.removedAnimals;
       removedRecords += result.removedTotalRecords;
+      keptAttachedRecords += result.keptAttachedRecords;
       clearedParentLinks += result.clearedParentLinks;
       for (const id of result.removedAnimalIds) removedAnimalIds.add(id);
     }
@@ -586,7 +605,10 @@ export async function removeAllSampleDataAction(deps: SpeciesDataActionsDeps): P
       clearSelectionForRemovedAnimals(deps, removedAnimalIds);
       await deps.reloadFromAdapter();
       deps.notify(
-        `Removed ${removedAnimals} sample animals and ${removedRecords} sample records across ${removedSpecies.length} species. Your own records were not touched.` +
+        `Removed ${removedAnimals} sample animals and ${removedRecords} sample records across ${removedSpecies.length} species.` +
+          (keptAttachedRecords > 0
+            ? ` ${keptAttachedRecords} record${keptAttachedRecords === 1 ? ' you had' : 's you had'} attached to sample animals ${keptAttachedRecords === 1 ? 'was' : 'were'} kept, with the link cleared.`
+            : ' Your own records were not touched.') +
           (clearedParentLinks > 0
             ? ` Cleared ${clearedParentLinks} sample parent link${clearedParentLinks === 1 ? '' : 's'} on real animals.`
             : '')
@@ -641,30 +663,43 @@ export async function completeGettingStartedAction(
 
       if (choice.mode === 'sample') {
         const { buildSampleDataForSpecies } = await import('../../domain/sampleData');
-        const bundles = speciesProfiles
-          .map((profile) => buildSampleDataForSpecies(profile.name, profile))
-          .filter((bundle): bundle is NonNullable<typeof bundle> => Boolean(bundle));
+        // One species per turn of the event loop: all eleven in a single task is a several-hundred
+        // millisecond freeze on a throttled phone, and the "Saving…" state would never paint.
+        const bundles: NonNullable<ReturnType<typeof buildSampleDataForSpecies>>[] = [];
+        for (const profile of speciesProfiles) {
+          const bundle = buildSampleDataForSpecies(profile.name, profile);
+          if (bundle) bundles.push(bundle);
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
         if (bundles.length > 0) {
           const { mergeWorkspaceSnapshots } = await import('../../domain/syncAndExports');
           nextSnapshot = mergeWorkspaceSnapshots(nextSnapshot, {
             settings,
             speciesProfiles: bundles.map((bundle) => bundle.speciesProfile),
             animals: bundles.flatMap((bundle) => bundle.animals),
-            animalPhotos: [],
+            // The photo and the fleece belong to this door too: the Getting Started preview counts
+            // them, so seeding without them left the guide promising a record it never wrote and the
+            // animal gallery empty on the recommended path.
+            animalPhotos: bundles.flatMap((bundle) => bundle.animalPhotos),
             cages: bundles.flatMap((bundle) => bundle.cages),
             breedings: bundles.flatMap((bundle) => bundle.breedings),
             tasks: bundles.flatMap((bundle) => bundle.tasks),
             careLogs: bundles.flatMap((bundle) => bundle.careLogs),
             shows: bundles.flatMap((bundle) => bundle.shows),
-            feedBatches: [],
-            feedAllocations: [],
+            // Feed rows follow the module switch here as they do on both other doors.
+            feedBatches: isAppRouteEnabled('feed')
+              ? bundles.flatMap((bundle) => bundle.feedBatches)
+              : [],
+            feedAllocations: isAppRouteEnabled('feed')
+              ? bundles.flatMap((bundle) => bundle.feedAllocations)
+              : [],
             ledgerEntries: [],
             processingLogs: [],
             youthProjectBooks: [],
             clientContacts: [],
             waitlistEntries: [],
             animalReservations: [],
-            woolHarvests: [],
+            woolHarvests: bundles.flatMap((bundle) => bundle.woolHarvests),
             mileageLogs: [],
             journalEntries: [],
             judgeClubs: [],
