@@ -46,6 +46,7 @@ import { getDefaultPedigreeBridge } from "@app/pedigreeAppWiring";
 import { PlatformBridgeProvider } from "@app/PlatformBridgeContext";
 import type { IPlatformBridge } from "@engine/bridge";
 import { AsyncErrorToastHost } from "./components/AsyncErrorToastHost";
+import { DevBuildBanner } from "./components/DevBuildBanner";
 import { PrimaryNav } from "./components/PrimaryNav";
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { PwaInstallBanner } from "./components/PwaInstallBanner";
@@ -755,6 +756,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         >
           Skip to main content
         </a>
+
+      {/* Dev only: a build behind the working tree says so. Vite folds this to `false` in a
+          production build, so the strip and its text leave the bundle. */}
+      {import.meta.env.DEV && <DevBuildBanner />}
 
         {/* 3-Zone Top Navigation Bar */}
         <header className="sticky top-0 z-30 min-h-14 safe-area-top safe-area-header w-full bg-[var(--workspace-surface)]/95 backdrop-blur-md border-b border-[var(--workspace-border)] flex items-center justify-between gap-2 md:gap-3 lg:gap-6 overflow-x-clip">
