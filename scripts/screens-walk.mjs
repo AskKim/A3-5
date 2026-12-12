@@ -224,11 +224,11 @@ async function finishSetup(page, origin, mode) {
   const heading = page.locator('#page-title[data-getting-started-heading], #getting-started-heading');
   if (!(await heading.count())) return 'already';
   const radio = page.locator(`input[name="getting-started-mode"][value="${mode}"]`);
-  if (!(await radio.count())) return 'absent';
-  const btn = (n) => page.getByRole('button', { name: new RegExp(`^${n}$`) }).first();
   await advance(page, 2);
   await page.locator('input[type="checkbox"]').first().check({ timeout: 20000 });
   await advance(page, 3);
+  // The mode radios only exist on step 3, so the presence test belongs here, not before step 1.
+  if (!(await radio.count())) return 'absent';
   if (mode === 'sample') {
     // The radio is disabled until the estimate replaces "Calculating sample herd size…".
     await page
@@ -242,8 +242,27 @@ async function finishSetup(page, origin, mode) {
   await radio.check({ timeout: 20000 });
   const over = page.getByRole('button', { name: 'Keep only the smallest sample herd' });
   if ((await over.count()) > 0) await over.first().click({ timeout: 10000 }).catch(() => {});
-  await btn(mode === 'import' ? 'Finish and open Import' : 'Finish setup').click({ timeout: 30000 });
-  await heading.waitFor({ state: 'detached', timeout: 45000 }).catch(() => {});
+  const finishName = mode === 'import' ? 'Finish and open Import' : 'Finish setup';
+  const finish = page.getByRole('button', { name: new RegExp(`^${finishName}$`) });
+  const finishBtn = finish.first();
+  const disabled = await finishBtn.evaluate((b) => b.disabled).catch(() => 'missing');
+  const enabledCount = await finish.evaluateAll((bs) => bs.filter((b) => !b.disabled).length).catch(() => -1);
+  const stepText = await page.evaluate(() => (document.body.innerText.match(/Step \d of 3[^\n]*/) ?? ['no step text'])[0]);
+  const animals = await page.evaluate(() => (document.body.innerText.match(/\d+ of \d+ selected/) ?? ['no species count'])[0]);
+  console.log(
+    `PRESS ${finishName} — disabled=${disabled}, enabled controls=${enabledCount}, step "${stepText}", ${animals}, console: ${consoleLines.slice(-2).join(' | ') || 'quiet'}`
+  );
+  let gone = false;
+  for (let attempt = 0; attempt < 20 && !gone; attempt += 1) {
+    gone = await heading.waitFor({ state: 'detached', timeout: 3000 }).then(() => true).catch(() => false);
+    if (gone) break;
+    if (attempt === 2) console.log(`STILL ${mode} — the wizard did not close in 9s; waiting up to 60s`);
+    await page.waitForTimeout(3000);
+  }
+  if (!gone) {
+    const now = await page.evaluate(() => (document.body.innerText.match(/Step \d of 3[^\n]*/) ?? ['no step text'])[0]).catch(() => 'unreadable');
+    console.log(`STUCK ${mode} — after 60s: "${now}", console: ${consoleLines.slice(-3).join(' | ') || 'quiet'}`);
+  }
   return mode;
 }
 
