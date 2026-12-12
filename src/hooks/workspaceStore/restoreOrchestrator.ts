@@ -20,7 +20,7 @@
 import { hasWorkspaceDataToProtect } from '../../domain/backupStatus';
 import { appPerfTimings } from '../../utils/perfTiming';
 import type { WorkspaceSnapshot } from '../../domain/models';
-import { computeSnapshotChecksum } from '../../domain/snapshotChecksum';
+import { computeSnapshotChecksum, snapshotStatedValuesSurvived } from '../../domain/snapshotChecksum';
 import { invalidateSpeciesSelectorCache } from './speciesSelectors';
 
 /** Settings that must never ride along with a restored snapshot. */
@@ -139,9 +139,10 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
       const countsOk =
         !plan.verifyRowCounts ||
         (Boolean(actual) && actual!.animals === expected.animals && actual!.photos === expected.photos);
-      const checksumOk =
-        !expectedChecksum ||
-        (committed !== null && computeSnapshotChecksum(committed) === expectedChecksum);
+      // Compare on the values the loaded backup states: the SQLite reader fills writer defaults
+      // (`ownershipType: 'Owned'`, `0`, `''`, `[]`) that the file never carried, and hashing those
+      // as differences rejected every OPFS vault restore.
+      const checksumOk = !expectedChecksum || snapshotStatedValuesSurvived(replacedSnapshot, committed);
       if (!countsOk || !checksumOk) {
         if (safetySnapshot) {
           await deps.replaceSnapshot(safetySnapshot);
