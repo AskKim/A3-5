@@ -17,13 +17,18 @@ import {
   buildBlankPedigreePdfBytes,
   buildBreedingCertificatePdfBytes,
   buildPedigreePdfBytes,
+  buildPetBirthCertificatePdfBytes,
   PedigreePdfExportParams,
+  PetBirthCertificatePdfOptions,
+  PetBirthCertificatePdfParams,
 } from '../domain/pdfExporter';
 import { buildAndDownloadPdfDocument, rasterDataUrlToPdfJpeg } from '../utils/webPdfActions';
 import {
   collectCertificatePrintIssues,
   collectPedigreePrintIssues,
+  collectPetBirthCertificatePrintIssues,
 } from '../domain/pdfExporter';
+import { resolveSpeciesProfile } from '../domain/models';
 import { requestPdfPrintConfirmation } from './pdfPrintWarningStore';
 
 export async function buildAndDownloadPedigreePdf(
@@ -103,6 +108,46 @@ export async function buildAndDownloadCertificatePdf(
     params.pdfFilename,
     { ...params, breederLogoJpeg },
     buildBreedingCertificatePdfBytes
+  );
+}
+
+/**
+ * Saves the pet Birth Certificate keepsake as a real offline PDF, printed from the same fields and in
+ * the same two nested boxes the preview shows, so the file a keeper keeps matches the page they saw.
+ */
+export async function buildAndDownloadPetBirthCertificatePdf(
+  params: Omit<PetBirthCertificatePdfParams, 'options'> & {
+    options?: Omit<PetBirthCertificatePdfOptions, 'portraitJpeg'>;
+    primaryPhotoDataUrl?: string;
+    pdfFilename: string;
+  }
+): Promise<void> {
+  const { animal } = params;
+  const animalById = new Map(params.allAnimals.map((entry) => [entry.id, entry]));
+  const issues = collectPetBirthCertificatePrintIssues({
+    animal,
+    sire: animal.sireId ? animalById.get(animal.sireId) : undefined,
+    dam: animal.damId ? animalById.get(animal.damId) : undefined,
+    speciesName: resolveSpeciesProfile(animal.species, params.speciesProfiles).name,
+    companionFamilyName: params.options?.companionFamilyName || animal.buyerName,
+    keepsakeMessage: params.options?.keepsakeMessage,
+  });
+  if (!(await requestPdfPrintConfirmation(issues))) return;
+
+  const portraitJpeg = params.primaryPhotoDataUrl
+    ? await rasterDataUrlToPdfJpeg(params.primaryPhotoDataUrl, 360)
+    : undefined;
+
+  await buildAndDownloadPdfDocument(
+    params.pdfFilename,
+    {
+      animal: params.animal,
+      allAnimals: params.allAnimals,
+      speciesProfiles: params.speciesProfiles,
+      settings: params.settings,
+      options: { ...params.options, portraitJpeg },
+    },
+    buildPetBirthCertificatePdfBytes
   );
 }
 

@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest';
 import {
   collectCertificatePrintIssues,
   collectPedigreePrintIssues,
+  collectPetBirthCertificatePrintIssues,
   describePdfPrintCharacters,
   describePdfPrintLoss,
 } from '../pdfPrintability';
@@ -29,6 +30,38 @@ function pedigree(subjectName: string, sireName: string, damName: string, gen2Na
     allAnimals: [subject, sire, dam, ...(gen2 ? [gen2] : [])],
   };
 }
+
+describe('collectPetBirthCertificatePrintIssues', () => {
+  it('reports the parents, the adopter and the note, and stays quiet on accented Latin', () => {
+    const kit = makeAnimal('bc-kit', { name: 'Élodie d’Orléans', tattoo: 'BC-1', breed: 'Mini Rex' });
+    const sire = makeAnimal('bc-sire', { name: 'Иван Петров' });
+
+    const issues = collectPetBirthCertificatePrintIssues({
+      animal: kit,
+      sire,
+      speciesName: 'Rabbit',
+      companionFamilyName: 'Ольга',
+      keepsakeMessage: 'Ładny rok',
+    });
+
+    expect(issues).toHaveLength(3);
+    expect(issues[0]).toMatchObject({ field: 'Sire name', value: 'Иван Петров', kind: 'unsupported' });
+    expect(issues[1]).toMatchObject({ field: 'Companion family name', value: 'Ольга', kind: 'unsupported' });
+    expect(issues[2]).toMatchObject({ field: 'Keepsake message', value: 'Ładny rok', kind: 'folded' });
+  });
+
+  it('has nothing to say about a plain certificate', () => {
+    const kit = makeAnimal('bc-kit', { name: 'Willow', tattoo: 'BC-2' });
+    expect(
+      collectPetBirthCertificatePrintIssues({
+        animal: kit,
+        speciesName: 'Rabbit',
+        companionFamilyName: 'Kim Nowak',
+        keepsakeMessage: 'Enjoy the years together.',
+      })
+    ).toEqual([]);
+  });
+});
 
 describe('collectPedigreePrintIssues', () => {
   it('reports a Cyrillic ancestor with its field, value and characters', () => {
