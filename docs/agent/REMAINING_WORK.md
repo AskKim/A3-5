@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **10 open plan files, 53 open rows (5 `[DONE]`, 3 `[OWNER]`), 2 claimed, 0 quiet** of 10 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **10 open plan files, 52 open rows (5 `[DONE]`, 3 `[OWNER]`), 2 claimed, 0 quiet** of 10 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -83,7 +83,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | --- | --- | --- | --- |
 | `workorder-header-menu-and-hidden-docs` | 6 | Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two… | free |
 | `workorder-prompt10-part-b` | 3 (2 `[DONE]`) | A new empty workspace can log a pairing without a blank parent list, the calendar speaks one month heading and names each day in full,… | claimed by `c8cceda` |
-| `workorder-prompt11-part-b` | 5 | Let a dev build say when it is stale, give Settings a back button with a gear, mark the current jump-navigation item for a screen reader,… | claimed by `c9b0b86` |
+| `workorder-prompt11-part-b` | 4 | Let a dev build say when it is stale, give Settings a back button with a gear, mark the current jump-navigation item for a screen reader,… | claimed by `c9b0b86` |
 | `workorder-unreachable-screens` | 1 (2 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, and hold the… | free |
 | `handoff-opfs-sahpool-hardening` | 6 | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |

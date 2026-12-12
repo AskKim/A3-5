@@ -8,6 +8,7 @@
 
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -495,6 +496,15 @@ function buildManifestPlugin(): Plugin {
  * unresolved mismatch next to a deployed copy. This names the same identity a deployment does and
  * flags `dev: true`, so the stamp can label the surface instead of guessing.
  */
+/** Git's answer, or '' when git is unavailable (a packed bundle, a CI image without git). */
+function readGit(...args: string[]): string {
+  try {
+    return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return '';
+  }
+}
+
 function devBuildManifestPlugin(identity: BuildIdentity): Plugin {
   return {
     name: 'serve-dev-build-manifest',
@@ -532,6 +542,11 @@ function devBuildManifestPlugin(identity: BuildIdentity): Plugin {
                 appVersion,
                 builtAt: new Date().toISOString(),
                 commit: buildIdentityLabel(identity),
+                // The repo as it stands right now, asked of git at request time. The banner in the
+                // shell compares this with the commit compiled into the page, so a working tree
+                // that moved on since the page was built shows "+dirty" instead of looking current.
+                repoHead: readGit('rev-parse', '--short', 'HEAD'),
+                repoDirty: readGit('status', '--porcelain').trim() !== '',
               },
               null,
               2

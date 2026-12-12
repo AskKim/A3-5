@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 656
+- **Total Non-Test Source Modules:** 657
 - **Reusable Framework (non-content-specific):** 75 (11.4%)
   - Engine Foundation (`src/engine/`): 41
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 581 (88.6%)
+- **Content-Specific Modules:** 582 (88.6%)
   - Domain Engines (`src/domain/`): 143
   - App Composition & Configs (`src/app/`): 46
   - Storage Adapters & Workers (`src/storage/`): 41
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 66
-  - UI Screens & Modals (`src/components/`): 280
+  - UI Screens & Modals (`src/components/`): 281
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -126,7 +126,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (581)
+## 2. Content-Specific Modules (582)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (143)
 
@@ -450,7 +450,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (280)
+### Content-Specific UI Screens & Modals (`src/components/`) (281)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -506,6 +506,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/ConfirmDeletePrompt.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CrashErrorBoundary.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/dev/syncConflictHarness.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/DevBuildBanner.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/development/CapabilityMatrix.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/development/ConsoleWorkspaceTabs.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/development/DestructiveResetLab.tsx` | Content-specific React screen, panel, or modal component. |
