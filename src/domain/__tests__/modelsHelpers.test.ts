@@ -17,6 +17,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   addDaysIso,
+  isSampleRecordAnimal,
   applyAnimalNamePrefix,
   formatBreedingStatusForSpecies,
   formatIsoDateForDisplay,
@@ -214,5 +215,25 @@ describe('models helpers — status and weight', () => {
         { ...makeSpeciesProfile('Goat'), preferredUnit: 'kg' },
       ])
     ).toBe('kg');
+  });
+});
+
+describe('isSampleRecordAnimal — a demo row stops being a demo when the keeper edits it', () => {
+  const seeded = { id: 'seed-rabbit-1', createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' };
+
+  it('calls an untouched seed row a sample', () => {
+    expect(isSampleRecordAnimal(seeded)).toBe(true);
+  });
+
+  it('stops once the owner save moved updatedAt', () => {
+    expect(isSampleRecordAnimal({ ...seeded, updatedAt: '2026-02-01T00:00:00.000Z' })).toBe(false);
+  });
+
+  it('never calls the owner\'s own animal a sample, whatever its timestamps', () => {
+    expect(isSampleRecordAnimal({ id: 'own-1', createdAt: 'x', updatedAt: 'x' })).toBe(false);
+  });
+
+  it('treats a seed row with no updatedAt as untouched', () => {
+    expect(isSampleRecordAnimal({ id: 'seed-rabbit-2', createdAt: '2026-01-01T00:00:00.000Z' })).toBe(true);
   });
 });

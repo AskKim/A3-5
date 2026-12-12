@@ -983,6 +983,24 @@ export function isSampleTestingId(id: string | undefined | null): boolean {
 }
 
 /**
+ * True while a row is a built-in sample record the keeper has not edited.
+ *
+ * Sample rows are seeded with `createdAt === updatedAt`. Every owner write of an animal moves
+ * `updatedAt` in `saveAnimalAction`, so the first edit ends the claim by itself: there is no second
+ * marker to keep in step, and a record the keeper has made their own stops being called a demo.
+ */
+export function isSampleRecordAnimal(animal: {
+  id: string;
+  createdAt?: string;
+  updatedAt?: string;
+}): boolean {
+  if (!isSampleTestingId(animal.id)) return false;
+  const updated = (animal.updatedAt ?? '').trim();
+  if (!updated) return true;
+  return updated === (animal.createdAt ?? '').trim();
+}
+
+/**
  * Counts how many seeded sample/testing records currently exist for `speciesName`
  * (including any photos, care logs, or chores attached to seeded animals/breedings).
  */

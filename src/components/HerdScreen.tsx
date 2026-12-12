@@ -114,7 +114,7 @@ import {
   getWeightInputMeta,
   countSpeciesTestingRecords,
   isAnimalArchived,
-  isSampleTestingId,
+  isSampleRecordAnimal,
   isAnimalAvailableForSale,
   normalizeOwnershipType,
   parseWeightInputToGrams,
@@ -261,7 +261,10 @@ export function HerdScreen({
     () => countSpeciesTestingRecords(snapshot, speciesProfile.name),
     [snapshot, speciesProfile.name]
   );
-  const isSampleAnimal = (animal: { id: string }) => isSampleTestingId(animal.id);
+  // A Sample chip is a claim about provenance, so it lasts only while the record is untouched: the
+  // first owner edit moves `updatedAt` past `createdAt` and the chip stops.
+  const isSampleAnimal = (animal: { id: string; createdAt?: string; updatedAt?: string }) =>
+    isSampleRecordAnimal(animal);
   const {
     query,
     setQuery,
