@@ -753,6 +753,10 @@ export function AnimalProfileView({
                   {comp.isIncompleteZeroOutcross ? ' · incomplete pedigree' : ''}
                 </div>
               )}
+              {/* A number with no sentence beside it reads as jargon to a first-time keeper. */}
+              <div className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                Inbreeding: 0% means the parents are unrelated. A higher number means shared ancestors.
+              </div>
             </div>
           );
         })()}

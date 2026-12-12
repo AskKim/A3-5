@@ -1,0 +1,17 @@
+# A teammate with rabbits got through a full day in the app on 2026-12-12, but stopped to think at
+# three places that a sentence could not fix. The day itself is
+# `docs/agent/TEAMMATE_DAY_REPORT.md`; this order holds what is too big for that run.
+target_release: v0.1.0-alpha.3
+goal: Remove the three places where a first-time keeper stops on a real day — kit records that are not created, a weight box whose unit is unclear, and ARBA jargon on the animal and pedigree screens — without changing what a working breeder already sees.
+status:
+  - [TODO] src/components/breeding/useBreedingBindings.tsx, src/components/breeding/LitterOutcomeModal.tsx | T1 — kit records default to none. The kindling dialog starts "Auto-Create Junior Kit Records in Herd (0 – 16)" at 0, so a keeper who types "3 live" finishes kindling and finds an empty herd. A hint line was added on 2026-12-12, which is not a fix. Options: prefill the box from Live Born (minus stillborn) until the keeper edits it, or turn the box into a checkbox "Add these kits to the herd" that is on by default. Prefer the checkbox: it says what will happen without a number to read. Prove it by kindling 3 live with no other input and seeing 3 juniors in the herd.
+  - [TODO] src/components/herd/HerdCareJournal.tsx, src/domain/weightUnits.ts | T2 — a kit is weighed in ounces, but the care form takes decimal pounds only. A keeper types 7 meaning 7 oz and records 7 lb. Options: a lb/oz pair of boxes while the species is under 1 lb, or a small "lb / oz" switch beside the field. Keep `formatWeight` as the one display path. Prove it by entering 7 oz and reading "0 lb 7 oz" on the journal row and in the pedigree header.
+  - [TODO] src/components/herd/AnimalProfileView.tsx, src/components/pedigree/PedigreeControlsPanel.tsx, src/components/print/* | T3 — show-registration language reaches every keeper. "Wright COI", "Outcross" and "ARBA Registration Blockers Detected (15 3-gen nodes)" are correct words for an ARBA exhibitor and noise for someone selling pets. Options: a workspace setting "I register litters with ARBA" that hides the blocker banner and the ARBA print style when off, or plain-language headings with the ARBA term as the detail line. The 2026-12-12 run added one explaining sentence to each; that is a patch, not the fix. Prove it by opening a kit with unknown grandparents with the setting off and seeing no red banner.
+constraints:
+  - "DO NOT TOUCH: `src/main.tsx`, `src/App.tsx`, `index.html`, `prompts/master_system_prompt.md`, `release`, `.github/workflows/deploy-pages.yml`."
+  - "Do not turn a hidden module on, and do not add a door to one."
+  - "No budget raise and no new dependency; reflow the screens you change."
+  - "The wool / fibre panel stays on every breed until it has its own module id (`2026-12-12-wool-panel-stays-global-until-its-own-module`)."
+decisions: "No decision is owed yet; T1 and T2 are product choices for the owner because they change a default, and T3 asks whether a show-breeder setting should exist. Until then the 2026-12-12 wording stays in place."
+verified: report only | the day ran end to end on 2026-12-12 (setup, 4 animals, breeding, kindling 3 live / 1 stillborn, 3 weigh-ins, pedigree PDF, certificate preview, chore, note, health flag, ZIP backup, restore into a clean profile) and the five wording fixes were seen in screenshots.
+next_action: "Read `docs/agent/TEAMMATE_DAY_REPORT.md` first. Ask the owner which of T1's two shapes she wants, because a prefill changes what a working breeder sees after kindling."

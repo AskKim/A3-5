@@ -207,7 +207,8 @@ export function HerdCareJournal({
               aria-label={`Weight (${weightMeta.shortUnit})`}
               step="0.01"
               min="0"
-              placeholder={`Weight (${weightMeta.shortUnit})`}
+              title={`Type the weight in ${weightMeta.shortUnit}. A kit under 1 lb is a decimal, e.g. 0.42.`}
+              placeholder={`Weight (${weightMeta.shortUnit}, e.g. 0.42)`}
               value={logWeightInput}
               onChange={(e) => setLogWeightInput(e.target.value)}
               className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
