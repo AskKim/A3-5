@@ -12,28 +12,49 @@ import {
   fmtPt,
   formatAncestorLabel,
   isValidJpegImage,
-  toPdfAscii,
+  toWinAnsi,
+  winAnsiByte,
   wrapPdfLines,
 } from '../pdf/pdfPrimitives';
 import { makeAnimal } from './testFixtures';
 
 describe('pdf primitives', () => {
-  it('folds typographic punctuation and non-ASCII into PDF-safe ASCII', () => {
-    expect(toPdfAscii('Clover — “Ruby” – 4×2 · Café → ok')).toBe('Clover - "Ruby" - 4x2 | Cafe -> ok');
-    expect(toPdfAscii('   spaced\t\ntext  ')).toBe('spaced text');
-    expect(toPdfAscii('')).toBe('');
+  it('keeps typographic punctuation and accented Latin letters that WinAnsi prints', () => {
+    expect(toWinAnsi('Clover — “Ruby” – 4×2 · Café')).toBe('Clover — “Ruby” – 4×2 · Café');
+    expect(toWinAnsi('   spaced\t\ntext  ')).toBe('spaced text');
+    expect(toWinAnsi('')).toBe('');
   });
 
-  it('folds an accented Latin name to letters instead of dropping them', () => {
-    expect(toPdfAscii('Sébastien O’Cuivré du Clos')).toBe("Sebastien O'Cuivre du Clos");
-    expect(toPdfAscii('Élodie d’Orléans')).toBe("Elodie d'Orleans");
-    expect(toPdfAscii('Ñandú Rojo del Sur')).toBe('Nandu Rojo del Sur');
-    expect(toPdfAscii('Grace Ålborg · Øyvind Þór')).toBe('Grace Alborg | Oyvind Thor');
-    expect(toPdfAscii('Łukasz Żółć')).toBe('Lukasz Zolc');
+  it('keeps an accented name whole instead of folding the letters away', () => {
+    expect(toWinAnsi('Sébastien O’Cuivré du Clos')).toBe('Sébastien O’Cuivré du Clos');
+    expect(toWinAnsi('Élodie d’Orléans')).toBe('Élodie d’Orléans');
+    expect(toWinAnsi('Ñandú Rojo del Sur')).toBe('Ñandú Rojo del Sur');
+    expect(toWinAnsi('Grace Ålborg · Øyvind Þór')).toBe('Grace Ålborg · Øyvind Þór');
   });
 
-  it('escapes backslashes and parentheses in literals', () => {
+  it('folds only the Latin Extended-A letters WinAnsi has no glyph for', () => {
+    expect(toWinAnsi('Łukasz Żółć')).toBe('Lukasz Zólc');
+    // Greek, Cyrillic and CJK have no base-14 glyph, so they become a space rather than a wrong letter.
+    expect(toWinAnsi('Иван Петров')).toBe('');
+    expect(toWinAnsi('尾形 太郎')).toBe('');
+    expect(toWinAnsi('Café → ok')).toBe('Café ok');
+  });
+
+  it('maps every kept character to its WinAnsi byte', () => {
+    expect(winAnsiByte('é')).toBe(0xe9);
+    expect(winAnsiByte('ñ')).toBe(0xf1);
+    expect(winAnsiByte('·')).toBe(0xb7);
+    expect(winAnsiByte('—')).toBe(0x97);
+    expect(winAnsiByte('’')).toBe(0x92);
+    expect(winAnsiByte('Œ')).toBe(0x8c);
+    expect(winAnsiByte('A')).toBe(0x41);
+  });
+
+  it('escapes backslashes, parentheses and every byte past ASCII', () => {
     expect(escapePdfLiteral('A (B) C\\D')).toBe('A \\(B\\) C\\\\D');
+    // é is 0xE9 = octal 351, ’ is 0x92 = octal 222, — is 0x97 = octal 227; the stream stays ASCII.
+    expect(escapePdfLiteral('Sébastien O’Cuivré — 4')).toBe('S\\351bastien O\\222Cuivr\\351 \\227 4');
+    expect(escapePdfLiteral('Sebastien O\'Cuivre du Clos')).toBe("Sebastien O'Cuivre du Clos");
   });
 
   it('measures bold text wider than regular at the same size', () => {
@@ -49,6 +70,8 @@ describe('pdf primitives', () => {
     const lines = wrapPdfLines('one two three four five six seven', 40, 8, 3);
     expect(lines.length).toBeLessThanOrEqual(3);
     expect(lines.join(' ')).toMatch(/^one two/);
+    // An accented name is measured by its characters, not by a folded copy of them.
+    expect(wrapPdfLines('Élodie d’Orléans', 200, 8, 1)).toEqual(['Élodie d’Orléans']);
   });
 
   it('encodes one byte per char, concatenates in order and formats points', () => {

@@ -425,9 +425,11 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
     expect(pdfText.startsWith('%PDF-1.4')).toBe(true);
     expect(pdfText).toContain('/MediaBox [0 0 612 792]');
     expect(pdfText).toContain('Official Breeding Certificate');
-    expect(pdfText).toContain('Reg # / GC #: REG-778 | GC-12');
+    // &middot; prints as · (WinAnsi 0xB7, octal 267) instead of the old "|" stand-in.
+    expect(pdfText).toContain('Reg # / GC #: REG-778 \\267 GC-12');
     expect(pdfText).toContain('Breeder Signature: ____________');
-    expect(pdfText).toContain('Breeding Certificate - Aster x Briar');
+    // The em dash (0x97, octal 227) and the multiplication sign (0xD7, octal 327) print as themselves.
+    expect(pdfText).toContain('Breeding Certificate \\227 Aster \\327 Briar');
     expect(pdfText).not.toContain('color: red');
     expect(pdfText).toContain('/Count 1');
 
@@ -573,8 +575,10 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
     expect(pdfText).toContain('BUCK');
     expect(pdfText).toContain('DAM');
     expect(pdfText).toContain('DOE');
-    expect(pdfText).toContain('Sebastien O\'Cuivre du Clos');
-    expect(pdfText).toContain('Elodie d\'Orleans');
+    // WinAnsi bytes as octal escapes: é = \351, É = \311, ’ = \222. The accents survive to the page.
+    expect(pdfText).toContain('S\\351bastien O\\222Cuivr\\351 du Clos');
+    expect(pdfText).toContain('\\311lodie d\\222Orl\\351ans');
+    expect(pdfText).toContain('/Encoding /WinAnsiEncoding');
     expect(pdfText).toContain('SERVICE / BRED DATE');
     expect(pdfText).toContain('WEAN TARGET');
     expect(pdfText).toContain('None / On-Site Pairing');
@@ -601,7 +605,7 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
       })
     );
     expect(longText).not.toContain('...');
-    for (const word of "Bramblewood's Etoile de la Nuit du Grand Chene aux Trois Collines".split(' ')) {
+    for (const word of 'Bramblewood\\222s \\311toile de la Nuit du Grand Ch\\352ne aux Trois Collines'.split(' ')) {
       expect(longText).toContain(word);
     }
   });

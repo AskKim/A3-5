@@ -31,7 +31,7 @@ import {
   fmtPt,
   formatAncestorLabel,
   isValidJpegImage,
-  toPdfAscii,
+  toWinAnsi,
   wrapPdfLines,
 } from './pdf/pdfPrimitives';
 import type { PdfRasterImage } from './pdf/pdfPrimitives';
@@ -535,11 +535,11 @@ function renderPedigreePageHeader(
 
   if (isShowCert && !hasLogo) {
     const titleSize = isPortrait ? 15 : 16.5;
-    const titleW = estimateTextWidthPt(toPdfAscii(workspaceTitle), titleSize, true);
+    const titleW = estimateTextWidthPt(toWinAnsi(workspaceTitle), titleSize, true);
     drawText(innerLeft + Math.max(0, (innerWidth - titleW) / 2), cursorY + 13, workspaceTitle, 'F2', titleSize, primaryRgb);
     const centeredSub = `${subLeft}  |  ${rightMeta}`;
     const subSize = isPortrait ? 7.5 : 8.2;
-    const subW = estimateTextWidthPt(toPdfAscii(centeredSub), subSize, false);
+    const subW = estimateTextWidthPt(toWinAnsi(centeredSub), subSize, false);
     drawText(innerLeft + Math.max(0, (innerWidth - subW) / 2), cursorY + 26, centeredSub, 'F1', subSize, mutedInkRgb);
   } else {
     let titleOffsetX = innerLeft;
@@ -570,7 +570,7 @@ function renderPedigreePageHeader(
       mutedInkRgb
     );
     const rightSize = isCompactLedger ? 7.2 : isPortrait ? 7.5 : 8.5;
-    const rightW = estimateTextWidthPt(toPdfAscii(rightMeta), rightSize, false);
+    const rightW = estimateTextWidthPt(toWinAnsi(rightMeta), rightSize, false);
     drawText(
       Math.max(titleOffsetX + 180, innerLeft + innerWidth - rightW),
       cursorY + (isCompactLedger ? 23 : 27),
@@ -1225,7 +1225,7 @@ export function buildBreedingCertificatePdfBytes(
   );
   const recordId = `Record ID: ${(breeding.id ?? '').trim() || 'Unknown'}`;
   drawText(
-    right - estimateTextWidthPt(toPdfAscii(recordId), 7.5, false),
+    right - estimateTextWidthPt(toWinAnsi(recordId), 7.5, false),
     68,
     recordId,
     'F1',
@@ -1364,7 +1364,7 @@ export function buildBreedingCertificatePdfBytes(
   drawLine(left, 726, right, 726, cellBorderRgb, 0.6);
   drawText(left, 738, contactLine || workspaceName, 'F1', 8, mutedInkRgb);
   const issued = `Issued ${formatReadableDate(nowIsoUtc().slice(0, 10))}`;
-  drawText(right - estimateTextWidthPt(toPdfAscii(issued), 8, false), 738, issued, 'F1', 8, mutedInkRgb);
+  drawText(right - estimateTextWidthPt(toWinAnsi(issued), 8, false), 738, issued, 'F1', 8, mutedInkRgb);
 
   const stream = encodeAsciiBytes(draw.ops.join('\n'));
   const xObjects: string[] = [];
@@ -1460,8 +1460,8 @@ const HTML_BLOCK_END =
 
 /**
  * The readable text of an HTML document, one entry per block. Styles, scripts and tags are removed,
- * entities are decoded and the text is narrowed to the PDF font's ASCII range, so the page stays
- * selectable vector text instead of a screenshot.
+ * entities are decoded and the text is narrowed to the PDF font's WinAnsi range, so the page stays
+ * selectable vector text instead of a screenshot and accented names keep their letters.
  */
 export function extractHtmlDocumentTextLines(htmlContent: string): string[] {
   const text = (htmlContent ?? '')
@@ -1473,7 +1473,7 @@ export function extractHtmlDocumentTextLines(htmlContent: string): string[] {
   // A tag boundary leaves a space before its following punctuation (`2026 , and`).
   return decodeHtmlEntities(text)
     .split('\n')
-    .map((line) => toPdfAscii(line).replace(/\s+([,.;:])/g, '$1'))
+    .map((line) => toWinAnsi(line).replace(/\s+([,.;:])/g, '$1'))
     .filter((line) => line.length > 0);
 }
 
@@ -1500,7 +1500,7 @@ export function buildHtmlDocumentPdfBytes(options: HtmlDocumentPdfOptions): Uint
   const bodySize = 10;
   const leading = 13;
   const contentWidth = pageWidth - margin * 2;
-  const title = toPdfAscii(options.title ?? '');
+  const title = toWinAnsi(options.title ?? '');
   const titleLines = title ? wrapPdfLines(title, contentWidth, 16, 2, true) : [];
   const wrappedLines = lines.flatMap((line) => wrapPdfLines(line, contentWidth, bodySize, 10_000));
   const firstLineTop = margin + (titleLines.length ? titleLines.length * 20 + 12 : 10);
