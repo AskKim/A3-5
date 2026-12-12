@@ -121,22 +121,22 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 656 TypeScript/TSX/CSS files, 232,052 lines.
-- **Tests:** 593 test files, 171,809 lines, run by Vitest.
+- **Source files:** 656 TypeScript/TSX/CSS files, 232,289 lines.
+- **Tests:** 593 test files, 171,875 lines, run by Vitest.
 - **Module split:** 656 non-test modules — 75 reusable framework modules (engine, features, reusable utils) and 581 content-specific modules.
 - **npm scripts:** 91 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 280 | 97,175 |
+| `src/components/` | 280 | 97,216 |
 | `src/domain/` | 143 | 68,269 |
 | `src/storage/` | 41 | 20,298 |
 | `src/hooks/` | 66 | 18,099 |
 | `src/engine/` | 41 | 12,318 |
-| `src/app/` | 46 | 5,994 |
+| `src/app/` | 46 | 6,021 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
-| `src/App.tsx/` | 1 | 1,419 |
+| `src/App.tsx/` | 1 | 1,588 |
 | `src/native/` | 1 | 1,300 |
 | `src/index.css/` | 1 | 648 |
 | `src/sw.ts/` | 1 | 333 |
@@ -319,8 +319,23 @@ backdrop dismissal) and uses `useAccessibleDialog` for focus trap/restore and Es
 `useAsyncSubmitLock` (and `useAsyncKeyedLock` for per-row actions) so a double tap cannot submit twice.
 `ComboboxNav` supplies WAI-ARIA arrow/Home/End maths. `verify:a11y-targets` fails a control smaller
 than the 24px WCAG 2.5.8 floor or an icon-only control with no accessible name. `verify:reflow` and
-`verify:reflow-browser` measure every deep-linkable route at 320×512 and 640×512 for horizontal
-overflow or an empty render.
+`verify:reflow-browser` measure every deep-linkable route at 320×512, 360×640 (the narrowest phone width
+in the 360px–639px band) and 640×512 for horizontal overflow or an empty render.
+
+**One page heading, and the footer stays on every page (owner's decision, 2026-12-12).** Every page
+carries exactly one `<h1>` and that heading has `id="page-title"`. `RouteHeading` renders it for the
+five routes whose screen has no heading of its own (`home`, `dashboard`, `herd`, `breeding`,
+`pedigree`); every other screen names itself, and an in-place view of the Admin screen — `RunPage`,
+`HumanAttentionRegisterPage` — uses the same id. The first-run setup page marks its heading with
+`data-getting-started-heading`, because the browser sweep finds it while Getting Started covers the
+app. `src/components/__tests__/routeTable.test.tsx` mounts the shell heading beside every one of the
+27 route views and fails on a second `<h1>`, on none, or on one without the id. The rule exists because
+`useRouteChrome` moves focus to `main h1, #page-title` after a navigation: two headings give a
+screen-reader user two page titles, and none drops focus on `<main>`. The keyboard-shortcut footer
+stays, and it now renders on every route. It is shell chrome, not page content, and the six route
+exceptions it used to carry (`settings`, `importExport`, `development`, `prompts`, `suggestions`,
+`hider-helper`) made the frame change shape between screens for no gain. It keeps `hidden md:flex`, so
+no phone and nothing in the 360px–639px band shows it. Do not reopen either rule without the owner.
 
 **Mobile mechanics.** `viewport-fit=cover` plus `env(safe-area-inset-*)` handles the notch;
 `interactive-widget=resizes-content` asks the browser to shrink the layout for the keyboard, and

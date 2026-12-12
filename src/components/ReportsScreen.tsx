@@ -311,7 +311,10 @@ export function ReportsScreen({
       <header className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
           <div className="space-y-1">
-            <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-balance">
+            <h1
+              id="page-title"
+              className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-balance"
+            >
               Reports
             </h1>
             <p className="text-xs sm:text-sm text-[var(--workspace-muted)]">

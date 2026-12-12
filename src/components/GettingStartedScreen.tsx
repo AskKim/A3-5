@@ -243,14 +243,18 @@ export function GettingStartedScreen({
 
   return (
     <section
-      aria-labelledby="getting-started-heading"
+      aria-labelledby="page-title"
       className="max-w-3xl mx-auto space-y-5 pb-10"
     >
       <header className="space-y-2">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
           Getting Started · Step {step} of 3
         </p>
-        <h1 id="getting-started-heading" className="font-display text-2xl sm:text-3xl font-semibold">
+        <h1
+          id="page-title"
+          data-getting-started-heading
+          className="font-display text-2xl sm:text-3xl font-semibold"
+        >
           Welcome to The Free Pedigree Project
         </h1>
         <p className="text-xs text-[var(--workspace-muted)] max-w-2xl">

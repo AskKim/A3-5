@@ -429,7 +429,7 @@ export function JournalScreen({
               </button>
             )}
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">
+          <h1 id="page-title" className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">
             {speciesProfile.name} Personal Journal
           </h1>
           <p className="text-xs text-[var(--workspace-muted)]">
