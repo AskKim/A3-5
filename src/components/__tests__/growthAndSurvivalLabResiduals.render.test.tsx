@@ -293,6 +293,17 @@ describe('GrowthAndSurvivalLab residuals', () => {
     expect(screen.queryByRole('button', { name: /Save Goal Curve/ })).toBeNull();
   });
 
+  it('says a cohort has no data points instead of drawing an empty overlay', () => {
+    renderLab({ activeData: makeActiveData({ animals: [bella], careLogs: [] }) });
+
+    const cohort = screen.getByLabelText(/Cohort Benchmark \(7-day mean\)/) as HTMLInputElement;
+    expect(cohort.disabled).toBe(true);
+    expect(cohort.checked).toBe(false);
+    expect(
+      screen.getByText(/No cohort data points yet — the cohort average needs at least one/)
+    ).toBeTruthy();
+  });
+
   it('returns to the growth tab from the survival tab', () => {
     renderLab();
     fireEvent.click(screen.getByRole('tab', { name: /Litter Survival & Parent Curves/ }));
