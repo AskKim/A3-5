@@ -323,3 +323,43 @@ describe('printed identifiers keep their digits', () => {
     expect(html).not.toContain('3f2504e0-4f89-41d3-9a0c-Q305e82c3301');
   });
 });
+
+describe('placeholder owners never reach paper', () => {
+  it('leaves the Owner line out when the stored owner is the workspace placeholder', () => {
+    const sire = makeAnimal('ph-sire', { name: 'Aster', sex: 'Male', ownerName: 'My Workspace' });
+    const dam = makeAnimal('ph-dam', { name: 'Briar', sex: 'Female', ownerName: 'My Workspace' });
+    const record: BreedingRecord = {
+      id: 'rec-0601',
+      species: 'Rabbit',
+      sireId: sire.id,
+      damId: dam.id,
+      sireName: 'Aster',
+      damName: 'Briar',
+      bredDateIso: '2026-03-01',
+      expectedDueDateIso: '2026-04-01',
+      actualBirthDateIso: '',
+      projectedCoiPercent: 0,
+      liveCount: 0,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 0,
+      offspringCreated: false,
+      status: 'Bred',
+      serviceFeeCents: 0,
+      serviceFeeDirection: 'paid',
+      notes: '',
+      createdAt: '2026-03-01T10:00:00.000Z',
+      updatedAt: '2026-03-01T10:00:00.000Z',
+    };
+    const html = generateBreedingCertificateHtml(
+      record,
+      sire,
+      dam,
+      makeSpeciesProfile('Rabbit'),
+      makeSettings({ workspaceName: 'My Workspace', breederName: 'Oak Hollow' })
+    );
+
+    expect(html).not.toContain('My Workspace');
+    expect(html).toContain('Owner:</strong> Oak Hollow');
+  });
+});

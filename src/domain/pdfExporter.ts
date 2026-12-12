@@ -66,6 +66,7 @@ import {
   formatCertificateNumber,
   formatCertificateRecordId,
   resolveCertificateWorkspaceName,
+  cleanCertificateName,
 } from './alternativeCertificates';
 import { buildShowHonorParts, formatGrandChampionNumber } from './grandChampionLabel';
 import { computeAnimalShowSummary } from './showResults';
@@ -1280,8 +1281,8 @@ export function buildBreedingCertificatePdfBytes(
           .join(' | ') || 'Unregistered'
       }`,
       `Breeder: ${animal?.breederName || '-'}`,
-      `Owner: ${ownerLabel || animal?.ownerName || '-'}`,
-    ];
+      (() => { const n = ownerLabel || cleanCertificateName(animal?.ownerName); return n ? `Owner: ${n}` : ''; })(),
+    ].filter(Boolean);
     meta.forEach((line, idx) => {
       const wrapped = wrapPdfLines(line, cardW - 24, 8, 1)[0] ?? '';
       drawText(x + 12, metaTop + idx * 13, wrapped, 'F1', 8, inkRgb);

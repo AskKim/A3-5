@@ -38,7 +38,7 @@ import { PedigreeColorPresetId, resolvePedigreePrintTheme } from './pedigreePrin
 import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
 /** One rule for the placeholder, shared with every screen that prefills a name. */
-const cleanCertificateName = cleanWorkspacePersonName;
+export const cleanCertificateName = cleanWorkspacePersonName;
 
 /**
  * One display name for a certificate: the workspace name, else the breeder name, else the project
@@ -324,7 +324,7 @@ export function generateBreedingCertificateHtml(
     <div class="card-meta"><strong>Breed &amp; Variety:</strong> ${escapeSafeHtml([animal?.breed, animal?.variety].filter(Boolean).join(' · ') || '—')}</div>
     <div class="card-meta"><strong>Reg # / GC #:</strong> ${escapeSafeHtml([formatCertificateNumber(animal?.registrationNumber || '', 'registration'), formatCertificateNumber(animal?.grandChampionNumber || '', 'grandChampion')].filter(Boolean).join(' · ') || 'Unregistered')}</div>
     <div class="card-meta"><strong>Breeder:</strong> ${escapeSafeHtml(animal?.breederName || 'not set')}</div>
-    <div class="card-meta"><strong>Owner:</strong> ${escapeSafeHtml(ownerLabel || animal?.ownerName || '—')}</div>
+    ${(() => { const n = ownerLabel || cleanCertificateName(animal?.ownerName); return n ? `<div class="card-meta"><strong>Owner:</strong> ${escapeSafeHtml(n)}</div>` : ''; })()}
   </div>`;
 
   return renderHtmlDocument({
