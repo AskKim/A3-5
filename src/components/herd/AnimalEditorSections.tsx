@@ -83,6 +83,8 @@ export function AnimalEditorIdentityFields({
   tattoo,
   setTattoo,
   setSubmitGuardError,
+  nameError,
+  onTattooChange,
 }: {
   baseId: string;
   name: string;
@@ -92,6 +94,10 @@ export function AnimalEditorIdentityFields({
   tattoo: string;
   setTattoo: (value: string) => void;
   setSubmitGuardError: (value: string | null) => void;
+  /** Refusal for the identity fields, rendered under the Name field and read by a screen reader. */
+  nameError?: string | null;
+  /** Re-arms the duplicate-tattoo warning when the number changes. */
+  onTattooChange?: () => void;
 }) {
   return (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -110,8 +116,19 @@ export function AnimalEditorIdentityFields({
                 placeholder="e.g. Copper Creek Ruby Rose"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                aria-invalid={nameError ? true : undefined}
+                aria-describedby={nameError ? `${baseId}-name-error` : undefined}
                 className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               />
+              {nameError && (
+                <p
+                  id={`${baseId}-name-error`}
+                  role="alert"
+                  className="mt-1 text-[11px] font-medium text-[var(--workspace-terracotta)]"
+                >
+                  {nameError}
+                </p>
+              )}
             </div>
 
             <div>
@@ -129,6 +146,7 @@ export function AnimalEditorIdentityFields({
                 onChange={(e) => {
                   setTattoo(e.target.value);
                   setSubmitGuardError(null);
+                  onTattooChange?.();
                 }}
                 className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />

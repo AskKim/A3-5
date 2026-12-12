@@ -67,6 +67,53 @@ Order 1 → 2 → 4 → 3. Each step is one commit, and each must leave `storeSl
 Three cuts would bring the body from 1,436 to roughly **1,130 lines** and leave five named wiring modules
 instead of one long assembly. That is a readability gain for the next agent, not a fix.
 
+## Cut 1, done: backups, restores and wipe
+
+`src/hooks/workspaceStore/useBackupRestoreSlice.ts` now wires `useSyncActions` and
+`useBackupFileTransfers` once, and the store calls it one time. One effect moved with them, the
+`scheduleBackgroundCloudSync` ref hand-off, and it keeps the same deps, so behaviour is unchanged and
+`storeContract.keys.json` did not move.
+
+| | Lines |
+| --- | --- |
+| Body before | 1,436 |
+| Body after | **1,419** |
+| Bought | **17** |
+
+**The plan predicted about 100 and the cut bought 17.** The section was 118 lines, but most of it was two
+dependency literals listing about 30 store values each; merging them into one literal removed only the
+shared keys. The remaining keys are plain names a reviewer can read in one place, and shrinking them
+further would need adapter functions or casts for the five keys the two hooks type differently, which is
+exactly the kind of change that alters behaviour by accident. So the next three cuts should be judged on
+what they buy, not on the estimate above: routing looks the better first cut now, because its wiring reads
+`routeHistoryRef`, `skippedHistoryRouteRef` and the notice setters, not a 30-key object.
+
+## `pdfExporter.ts`, split and proven byte for byte
+
+`src/domain/pdfExporter.ts` was 2,098 lines and is now a **56-line entry** that re-exports the same names
+and signatures, so no caller moved. The printed work sits in five files under `src/domain/pdf/`:
+
+| File | Lines | What it prints |
+| --- | --- | --- |
+| `pdf/pedigreePdf.ts` | 1,121 | The pedigree chart: page ops, header, ancestor table, footer, assembled objects, and the cell layout that feeds them |
+| `pdf/breedingCertificatePdf.ts` | 339 | The Official Breeding Certificate |
+| `pdf/petBirthCertificatePdf.ts` | 265 | The companion Birth Certificate keepsake |
+| `pdf/htmlDocumentPdf.ts` | 209 | A printable HTML document, such as the herd roster sheet |
+| `pdf/blankPedigreePdf.ts` | 298 | The blank pedigree sheet filled in by hand |
+
+The only shared code that had to travel is `createPedigreePageOps`, exported from `pedigreePdf.ts` and
+imported by the two certificate printers.
+
+**Byte comparison.** `src/domain/__tests__/pdfExporterByteIdentity.test.ts` builds a pedigree, a breeding
+certificate and a roster sheet from fixed data with the clock frozen by `vi.setSystemTime` — the
+pedigree prints `Generated <date>` and the certificate prints `Issued <date>`, and the writer takes no
+random source, so no other value varies. The three SHA-256 digests were captured **before** the split and
+the same three passed **after** it: `4ca5e3c5…` pedigree, `9fed222c…` certificate, `e3fe88f7…` roster. The
+test stays in the tree, so a future change that moves any printed byte fails and names the document.
+
+`npm run verify` exit 0 with **604 of 604 test files**, build exit 0, every chunk budget held, ceiling
+4,488 unmoved.
+
 ## The 13 files over 2,000 lines: measured today, the list is stale
 
 The finding comes from `spaghetti-audit` and named 10 screens and 3 domain files. Measured on

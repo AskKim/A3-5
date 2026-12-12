@@ -120,6 +120,7 @@ store may gain a wiring call and a key, never a body.
 | `useCloudOAuthCallbackEffect.ts` | The OAuth return trip: consumes the PKCE callback once per mount, refreshes the cloud-sync panel, names the connected app folder (or shows the provider's refusal) through `cloudSyncProviderLabel`, and clears the background sync timer on unmount. |
 | `useSyncOutbox.ts` | The outbox's own books: the retention bound applied on every full rewrite, the per-entity revision index (rebuild, merge, one-time hydration from IDB) and `nextEntityRev`. Called first, before any slice, so the index is ready when a write asks for the next revision. |
 | `useSyncActions.ts` | Everything that moves a workspace between devices or brings one back: the delta import and P2P outbox reconcile, cloud app-folder sync and its manual/retry controls, pre-upgrade backup, backup-folder connect, the archived herd bundles and the wiped-storage recovery. |
+| `useBackupRestoreSlice.ts` | The backup, restore and wipe seam: one call that wires `useSyncActions` and `useBackupFileTransfers` with their dependency objects and keeps the `scheduleBackgroundCloudSync` ref current. Same returned names, so the store contract does not move. |
 
 ## What stays in the store
 

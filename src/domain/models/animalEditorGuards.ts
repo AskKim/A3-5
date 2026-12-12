@@ -1,0 +1,45 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Refusals and one warning for the add/edit rabbit form: a future birth date, a blank identity, and a duplicate tattoo that must be asked about, not blocked.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Pure TypeScript guards for the animal editor. Each returns the one sentence the screen shows next to the field that is wrong, or null when the value is fine. Zero DOM dependencies, so the screen and its tests read the same strings.
+ */
+
+/**
+ * Plain-words guards for the Add/Edit animal form.
+ *
+ * The form used to accept a birth date in the future without a word, and to refuse an empty save
+ * with silence. These are pure so the words are testable without a browser: each one returns the
+ * sentence to show next to the field, or `null` when the field is fine.
+ */
+
+/** Longest a date field may run: a YMD ISO string, so a string compare is a date compare. */
+const YMD = /^\d{4}-\d{2}-\d{2}$/;
+
+/** A rabbit cannot be born after today. Returns the sentence for the birth-date field. */
+export function futureBirthDateMessage(birthDateIso: string, todayIso: string): string | null {
+  if (!YMD.test(birthDateIso) || !YMD.test(todayIso)) return null;
+  return birthDateIso > todayIso ? 'Birth date cannot be in the future.' : null;
+}
+
+/**
+ * Why an empty identity pair cannot save. Only the name is a wall; naming the tattoo too is what
+ * the owner asked for when both are blank, so a breeder sees both fields named at once.
+ */
+export function missingIdentityMessage(name: string, tattoo: string): string | null {
+  const hasName = name.trim().length > 0;
+  if (hasName) return null;
+  return tattoo.trim().length > 0
+    ? 'Enter a name for this animal before saving.'
+    : 'Enter a name for this animal before saving. Name and tattoo are required.';
+}
+
+/** The duplicate-tattoo warning: allowed, but the breeder confirms and sees whose number it is. */
+export function duplicateTattooMessage(tattoo: string, peerName: string): string {
+  const id = tattoo.trim();
+  const peer = peerName.trim() || 'another animal';
+  return `Tattoo ${id} is already used by ${peer}. Save anyway?`.replace(/\s+/g, ' ');
+}
