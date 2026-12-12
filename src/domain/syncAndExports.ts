@@ -28,6 +28,7 @@ import {
   formatReadableDate,
   formatSexForSpecies,
   isAnimalArchived,
+  isAnimalInHerd,
   isSameSpecies,
   normalizeBreedScheduleOverrides,
   normalizePedigreeGenerationDepth,
@@ -472,7 +473,7 @@ function buildWorkspaceBackupEnvelopeContext(
     return (a.name || '').localeCompare(b.name || '');
   });
 
-  const activeAnimalsCount = sortedAnimals.filter((a) => !isAnimalArchived(a)).length;
+  const activeAnimalsCount = sortedAnimals.filter((a) => isAnimalInHerd(a)).length;
   const archivedAnimalsCount = sortedAnimals.length - activeAnimalsCount;
 
   const bySpeciesMap = new Map<

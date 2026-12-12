@@ -104,7 +104,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Every count in the app uses one rule — in the herd means not archived, in breeding means not archived and not retired — so a soft or hard cull that…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 5,
+    openSteps: 4,
     claimedBy: "c9b0b86",
     claimState: "claimed",
   },

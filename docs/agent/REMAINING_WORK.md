@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **13 open plan files, 49 open rows (18 `[DONE]`, 3 `[OWNER]`), 6 claimed, 0 quiet** of 13 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **13 open plan files, 48 open rows (18 `[DONE]`, 3 `[OWNER]`), 6 claimed, 0 quiet** of 13 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -82,7 +82,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-browser-libs-audit-size-and-c4` | 1 (2 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | free |
-| `workorder-cull-counts` | 5 | Every count in the app uses one rule — in the herd means not archived, in breeding means not archived and not retired — so a soft or hard… | claimed by `c9b0b86` |
+| `workorder-cull-counts` | 4 | Every count in the app uses one rule — in the herd means not archived, in breeding means not archived and not retired — so a soft or hard… | claimed by `c9b0b86` |
 | `workorder-dogfood-next-three` | 1 (2 `[DONE]`) | Land the three free work orders that matter most to the owner's dogfood test — the phone header drop-down that covers every screen, the… | claimed by `c8cceda` |
 | `workorder-header-menu-and-hidden-docs` | 4 (2 `[DONE]`) | Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two… | free |
 | `workorder-onboarding-persistence` | 1 | A finished setup survives a reload, and Continue on step 1 of 3 moves to step 2 with an empty workspace and with typed names. | claimed by `c80cd5d` |

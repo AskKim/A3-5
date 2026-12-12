@@ -27,6 +27,7 @@ import {
   formatReadableDate,
   getSpeciesIdentifierLabels,
   isAnimalArchived,
+  isAnimalInHerd,
   isSameSpecies,
   nowIsoUtc,
   resolveSpeciesProfile,
@@ -444,7 +445,7 @@ export function generateSpeciesBinderHtml(
     .filter((c) => isSameSpecies(c.species, sp.name))
     .sort((a, b) => a.label.localeCompare(b.label));
 
-  const activeAnimals = allSpeciesAnimals.filter((a) => !isAnimalArchived(a));
+  const activeAnimals = allSpeciesAnimals.filter((a) => isAnimalInHerd(a));
   const archivedAnimals = allSpeciesAnimals.filter((a) => isAnimalArchived(a));
 
   const includedAnimals = (
