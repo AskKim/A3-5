@@ -13,7 +13,12 @@
  * or download.
  */
 
-import React, { ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { PdfPrintWarningDialog } from './PdfPrintWarningDialog';
+import {
+  getPendingPdfPrintWarning,
+  subscribePdfPrintWarning,
+} from '../app/pdfPrintWarningStore';
 import { sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import {
@@ -126,6 +131,12 @@ export async function runPrintPreviewFileAction(params: {
   }
 }
 
+
+function PdfPrintWarningHost() {
+  const pending = useSyncExternalStore(subscribePdfPrintWarning, getPendingPdfPrintWarning);
+  if (!pending) return null;
+  return <PdfPrintWarningDialog />;
+}
 
 export function PrintPreviewModal(props: PrintPreviewModalProps) {
   const {
@@ -780,6 +791,8 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         <PreviewNotices {...props} {...controller} />
         <PreviewStage {...props} {...controller} />
       </div>
+      {/* The printability question rides with the preview, because every PDF download starts here. */}
+      <PdfPrintWarningHost />
     </DialogShell>
   );
 }

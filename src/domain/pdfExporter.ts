@@ -1421,6 +1421,17 @@ export interface HtmlDocumentPdfOptions {
 }
 
 /** A document the PDF writer cannot print, with a code the caller can show. */
+// Printed-text limits travel with the exporter that enforces them, so a caller that can build a PDF
+// can also ask what that PDF would lose, without a second module in the bundle graph.
+export {
+  collectCertificatePrintIssues,
+  collectPedigreePrintIssues,
+  describePdfPrintCharacters,
+  describePdfPrintLoss,
+  type PdfPrintIssue,
+  type PdfPrintIssueKind,
+} from './pdfPrintability';
+
 export class PdfDocumentError extends Error {
   readonly code: 'empty-html' | 'no-readable-text';
 

@@ -65,33 +65,57 @@ const PDF_ASCII_FOLDS: Record<string, string> = {
 };
 
 /**
+ * How the base-14 font treats one character: printed as itself, printed with its mark lost (Latin
+ * Extended-A folds to a plain letter), or not printable at all (Greek, Cyrillic, CJK, emoji).
+ */
+export type PdfCharClass = 'printable' | 'folded' | 'unsupported';
+
+export function classifyPdfChar(ch: string): PdfCharClass {
+  const code = ch.codePointAt(0) ?? 0x20;
+  if (code === 0x20 || code === 0x09 || code === 0x0a || code === 0x0d || code === 0xa0) return 'printable';
+  // ASCII, Latin-1 letters (À–ÿ) and Latin-1 punctuation (¡–¿) print as they are.
+  if (code >= 0x21 && code <= 0x7e) return 'printable';
+  if (code >= 0xa1 && code <= 0xff) return 'printable';
+  if (WIN_ANSI_SPECIALS[ch] !== undefined) return 'printable';
+  if (PDF_ASCII_FOLDS[ch] !== undefined) return 'folded';
+  return 'unsupported';
+}
+
+/** The characters in one string that the built-in font cannot print as written, in reading order. */
+export interface PdfTextLimits {
+  unsupported: string[];
+  folded: string[];
+}
+
+export function scanPdfTextLimits(raw: string): PdfTextLimits {
+  const unsupported = new Set<string>();
+  const folded = new Set<string>();
+  for (const ch of raw || '') {
+    const kind = classifyPdfChar(ch);
+    if (kind === 'unsupported') unsupported.add(ch);
+    else if (kind === 'folded') folded.add(ch);
+  }
+  return { unsupported: [...unsupported], folded: [...folded] };
+}
+
+/**
  * Narrows text to what WinAnsiEncoding prints: ASCII, Latin-1 letters and punctuation, the CP1252
- * punctuation block, and the Latin Extended-A letters that fold to a plain letter. Everything else
- * (Greek, Cyrillic, CJK, emoji) becomes a space, because the base-14 font has no glyph for it.
+ * punctuation block, and the Latin Extended-A letters that fold to a plain letter. A character the
+ * font cannot print becomes `?`, and a folded letter keeps its letter plus a `?` (`Ł` prints
+ * `L?`), so the page always shows that something was lost instead of leaving a silent gap.
  */
 export function toWinAnsi(raw: string): string {
   let out = '';
   for (const ch of raw || '') {
-    const code = ch.codePointAt(0) ?? 0x20;
-    if (code === 0x20 || code === 0x09 || code === 0x0a || code === 0x0d || code === 0xa0) {
-      out += ' ';
-      continue;
+    const kind = classifyPdfChar(ch);
+    if (kind === 'printable') {
+      const code = ch.codePointAt(0) ?? 0x20;
+      out += code === 0x09 || code === 0x0a || code === 0x0d || code === 0xa0 ? ' ' : ch;
+    } else if (kind === 'folded') {
+      out += `${PDF_ASCII_FOLDS[ch]}?`;
+    } else {
+      out += '?';
     }
-    // ASCII, Latin-1 letters (À–ÿ) and Latin-1 punctuation (¡–¿) print as they are.
-    if (code >= 0x21 && code <= 0x7e) {
-      out += ch;
-      continue;
-    }
-    if (code >= 0xa1 && code <= 0xff) {
-      out += ch;
-      continue;
-    }
-    if (WIN_ANSI_SPECIALS[ch] !== undefined) {
-      out += ch;
-      continue;
-    }
-    // Latin Extended-A: keep the letter, drop the mark that WinAnsi cannot carry.
-    out += PDF_ASCII_FOLDS[ch] ?? ' ';
   }
   return out.replace(/\s+/g, ' ').trim();
 }
