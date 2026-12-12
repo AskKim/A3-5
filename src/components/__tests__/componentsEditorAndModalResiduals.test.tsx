@@ -557,10 +557,12 @@ describe('AnimalEditorModal residual arms', () => {
   it('asks before deleting and cancels the confirmation', () => {
     renderEditor(editorDoe);
     fireEvent.click(screen.getByRole('button', { name: 'Delete Animal' }));
-    expect(screen.getByText('Confirm delete?')).toBeTruthy();
-    const confirmRow = screen.getByText('Confirm delete?').closest('div') as HTMLElement;
+    const confirm = screen.getByRole('alert');
+    expect(confirm.textContent).toContain('Delete Willow? Any offspring lose this parent link.');
+    expect(confirm.textContent).toContain('safety backup');
+    const confirmRow = confirm.closest('div') as HTMLElement;
     fireEvent.click(within(confirmRow).getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByText('Confirm delete?')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.getByRole('button', { name: 'Delete Animal' })).toBeTruthy();
   });
 

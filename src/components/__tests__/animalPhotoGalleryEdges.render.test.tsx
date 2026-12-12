@@ -320,15 +320,18 @@ describe('AnimalPhotoGallery — delete confirmation', () => {
 
     fireEvent.click(screen.getByLabelText('Delete photo'));
     expect(onDeletePhoto).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Delete this photo? This cannot be undone.'
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull();
 
     fireEvent.click(screen.getByLabelText('Delete photo'));
-    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
 
     await waitFor(() => expect(onDeletePhoto).toHaveBeenCalledWith('p1'));
-    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull();
   });
 
   it('surfaces a refused delete instead of hiding it', async () => {
@@ -338,8 +341,12 @@ describe('AnimalPhotoGallery — delete confirmation', () => {
     renderGallery({ onDeletePhoto });
 
     fireEvent.click(screen.getByLabelText('Delete photo'));
-    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Delete this photo? This cannot be undone.'
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
 
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull());
     expect((await screen.findByRole('alert')).textContent).toContain('Delete refused');
   });
 });
