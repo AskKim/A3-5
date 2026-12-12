@@ -18,6 +18,7 @@ import {
   ParentSurvivalPerformanceSummary,
 } from '../../domain/growthAnalytics';
 import { formatReadableDate, formatWeight } from '../../domain/models';
+import { formatPairingLabel } from '../../domain/pairingLabel';
 
 type GrowthSeries = ReturnType<
   typeof import('../../domain/growthAnalytics').buildComparativeGrowthChartModel
@@ -434,7 +435,7 @@ export function SurvivalParentPerformancePanel({
             >
               <div className="space-y-0.5">
                 <div className="font-medium">
-                  {litter.breeding.damName} × {litter.breeding.sireName}{' '}
+                  {formatPairingLabel(litter.breeding.damName, litter.breeding.sireName)}{' '}
                   <span className="text-[var(--workspace-muted)] font-normal">
                     · {formatReadableDate(litter.birthDateIso)}
                     {litter.season ? ` (${litter.season.seasonKey})` : ''}
