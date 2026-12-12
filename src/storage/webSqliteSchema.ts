@@ -39,6 +39,7 @@ const ALTER_STATEMENTS: readonly string[] = [
     "ALTER TABLE species_profiles ADD COLUMN memo_text TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE species_profiles ADD COLUMN memo_updated_at TEXT NOT NULL DEFAULT '';",
     'ALTER TABLE species_profiles ADD COLUMN maturity_days INTEGER NOT NULL DEFAULT 0;',
+    'ALTER TABLE species_profiles ADD COLUMN junior_age_months INTEGER NOT NULL DEFAULT 0;',
     "ALTER TABLE species_profiles ADD COLUMN breed_overrides_json TEXT NOT NULL DEFAULT '[]';",
     "ALTER TABLE species_profiles ADD COLUMN target_weight_curve_json TEXT NOT NULL DEFAULT '[]';",
     "ALTER TABLE species_profiles ADD COLUMN crossbreed_json TEXT NOT NULL DEFAULT '{}';",

@@ -340,8 +340,10 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
   });
 
   it('routes each quick launcher to its own destination', () => {
-    // The Help Guides launcher follows the `documentation` module, which ships hidden.
+    // The Help Guides launcher follows the `documentation` module and the Admin launcher follows
+    // `admin`, and both ship hidden. Switching them on here exercises the routing, not the cut.
     setSandboxModuleOverride('documentation', 'active');
+    setSandboxModuleOverride('admin', 'active');
     resetSandboxModuleOverridesCache();
     const onOpenImportExportHub = vi.fn();
     const onOpenHealthReference = vi.fn();

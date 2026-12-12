@@ -362,6 +362,7 @@ export function mapSpeciesProfileRow(
   ctx: SqliteRowMapperContext
 ): SpeciesProfile {
   const maturity = ctx.finiteNonNeg(r.maturity_days, 0);
+  const juniorAgeMonths = ctx.finiteNonNeg(r.junior_age_months, 0);
   return {
     id: String(r.id),
     name: String(r.name),
@@ -380,6 +381,7 @@ export function mapSpeciesProfileRow(
     rebreedDaysAfterBirth: ctx.finiteNonNeg(r.rebreed_days_after_birth, 28),
     weanDaysAfterBirth: ctx.finiteNonNeg(r.wean_days_after_birth, 42),
     maturityDays: maturity > 0 ? maturity : undefined,
+    juniorAgeMonths: juniorAgeMonths > 0 ? juniorAgeMonths : undefined,
     birthEventLabel: String(r.birth_event_label),
     maleLabel: String(r.male_label),
     femaleLabel: String(r.female_label),

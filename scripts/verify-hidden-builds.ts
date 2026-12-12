@@ -50,10 +50,14 @@ interface Scenario {
 }
 
 const SCENARIOS: readonly Scenario[] = [
+  // The ids here must be `active` at rest, or the scenario flips nothing and this script refuses it.
+  // `breeding` owns `growth` in `MODULE_OWNERS`, so hiding the owner must take the child out with it;
+  // `memo` is an independent live screen that keeps the graph the shape the old three-screen cascade
+  // had. When the hidden set moves again, re-point this list at modules the release still ships.
   {
-    id: 'admin-cascade',
-    label: 'journal, judge, genetics and admin (admin owns prompts/suggestions/modules)',
-    hide: ['journal', 'judge', 'genetics', 'admin'],
+    id: 'owner-cascade',
+    label: 'breeding and growth (breeding owns growth), with memo as an independent live screen',
+    hide: ['breeding', 'growth', 'memo'],
   },
   {
     id: 'all-content',

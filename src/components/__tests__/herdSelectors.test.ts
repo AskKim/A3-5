@@ -121,6 +121,7 @@ describe('countHerdFilterTabCounts', () => {
     expect(countHerdFilterTabCounts(roster, withdrawals, 'Active')).toEqual({
       maleCount: 2,
       femaleCount: 2,
+      kitCount: 0,
       juniorCount: 1,
       activeCount: 4,
       cullCount: 0,
@@ -139,6 +140,7 @@ describe('countHerdFilterTabCounts', () => {
     expect(countHerdFilterTabCounts(roster, withdrawals, 'Archived')).toEqual({
       maleCount: 0,
       femaleCount: 1,
+      kitCount: 0,
       juniorCount: 0,
       activeCount: 4,
       cullCount: 0,
@@ -157,6 +159,7 @@ describe('countHerdFilterTabCounts', () => {
     expect(countHerdFilterTabCounts([], new Map(), 'Active')).toEqual({
       maleCount: 0,
       femaleCount: 0,
+      kitCount: 0,
       juniorCount: 0,
       activeCount: 0,
       cullCount: 0,
