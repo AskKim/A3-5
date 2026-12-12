@@ -33,6 +33,7 @@ import React, { ComponentProps, Suspense, useCallback, useEffect, useMemo, useRe
 import { AnimalSaveDraft } from '../../domain/animalConflicts';
 import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';
+import { buildShowHonorParts } from '../../domain/grandChampionLabel';
 import {
   analyzeAlleleProvenance,
   AnimalAlleleProvenanceResult,
@@ -212,7 +213,15 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                         subjectShowSummary.totalPoints > 0 ||
                         subjectShowSummary.eLegAttachments.length > 0) && (
                         <div className="text-[11px] font-mono text-[var(--workspace-sage)] font-medium">
-                          Show Honors: {subjectShowSummary.gcProgress.shortLabel}
+                          Show Honors:{' '}
+                          {
+                            // One GC token per line: a stored `GC-NZR-201` prints as `GC #NZR-201`,
+                            // never as `GC #GC-NZR-201`.
+                            buildShowHonorParts({
+                              grandChampionNumber: subject.grandChampionNumber,
+                              shortLabel: subjectShowSummary.gcProgress.shortLabel,
+                            }).legsLabel
+                          }
                           {subjectShowSummary.awardsSummaryText
                             ? ` · ${subjectShowSummary.awardsSummaryText}`
                             : ''}
