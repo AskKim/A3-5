@@ -88,12 +88,8 @@ export const homeRoute = {
             }
           : undefined
       }
-      onRemoveAllSampleData={() => {
-        void store.removeAllSampleData();
-      }}
-      onRemoveSpeciesSampleData={(speciesName) => {
-        void store.deleteSpeciesTestingData(speciesName);
-      }}
+      onRemoveAllSampleData={() => store.removeAllSampleData()}
+      onRemoveSpeciesSampleData={(speciesName) => store.deleteSpeciesTestingData(speciesName)}
       onLoadSampleData={(speciesNames) => store.addSampleData(speciesNames)}
       onNavigateToAddSpecies={() => {
         store.setOpenAddSpeciesInSettings(true);

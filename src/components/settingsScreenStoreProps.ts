@@ -117,12 +117,8 @@ export function buildSettingsScreenProps(
     onOpenAdmin: openAdmin,
     onOpenHealthReference: openHealthReference,
     onOpenHelpDocs: openHelpDocs,
-    onRemoveAllSampleData: () => {
-      void store.removeAllSampleData();
-    },
-    onRemoveSpeciesSampleData: (speciesName: string) => {
-      void store.deleteSpeciesTestingData(speciesName);
-    },
+    onRemoveAllSampleData: () => store.removeAllSampleData(),
+    onRemoveSpeciesSampleData: (speciesName: string) => store.deleteSpeciesTestingData(speciesName),
     onLoadSampleData: (speciesNames) => store.addSampleData(speciesNames),
     cloudSyncState: store.cloudSyncState,
     cloudSyncBusy: store.cloudSyncBusy,
