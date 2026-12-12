@@ -5,68 +5,63 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-A tag would still be refused today, but for a shorter list than before. The release checklist now has
-3 steps left to run instead of 6, and the open "high" findings are 10: 4 are decisions only you can make,
-3 are real code refactors, 2 are the same Search Console row counted twice, and 1 is a new finding I
-found and did not paper over.
+Every release step has now run at least once; none is "never run" any more. The tag is still refused,
+because 11 high findings are open. 5 of them are yours to decide or do, 3 are real code refactors nobody
+has started, 1 is a false row now corrected, 1 is a failing test found today, and the last is the sweep
+being three days old.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-Read of `main` and a run of the release checklist on 2026-12-12. Nothing in the repository version, no
-tag, no workflow and no setting was changed.
+Read of `main` and a full pass over the release checklist on 2026-12-12. No version, tag, workflow or
+setting changed; the precache ceiling on `main` is **4490 KiB** and was not touched.
 
 ### The gate, before and after this turn
 
 ```
-before: WART_TOTAL crit=0 high=9 med=33 low=20 info=28
-        WARTS_NOT_RUN=6   WART_GATE: FAIL — critical or high findings are open.
-after:  WART_TOTAL crit=0 high=10 med=33 low=20 info=30
-        WARTS_NOT_RUN=3   WART_GATE: FAIL — critical or high findings are open.
+before: WART_TOTAL crit=0 high=10 med=33 low=20 info=30  WARTS_NOT_RUN=3  WART_GATE: FAIL
+after:  WART_TOTAL crit=0 high=11 med=28 low=20 info=38  WARTS_NOT_RUN=0  WART_GATE: FAIL
 ```
 
-The count went up because one more journey ran and found a real mismatch. That is the honest direction:
-a step that never ran hides what it would have found.
+`WARTS_NOT_RUN` reaching 0 is the real gain: `release-check-p1`, `release-check-p2` and `release-plan`
+all have reports and records now. The high count rose by one because `release-check-p2` ran the full
+gate for the first time and found a failing test nobody had seen.
 
-### What `main` says now
+### The 11 open high findings
 
-| Check | Value | Verdict |
-| --- | --- | --- |
-| `package.json` version | `0.1.0-alpha.3` | Ready to tag `v0.1.0-alpha.3` |
-| Four version files | `package.json`, `public/version.json`, `upgradeGate.ts`, `build.gradle.kts` all `0.1.0-alpha.3` | `verify:versions` PASS, 9 checks |
-| Android pair | `versionCode` 2 ↔ `changelogs/2.txt`, 223 characters | Agrees |
-| Precache | 4488 KiB over 146 entries | At the recorded ceiling; no raise |
+| # | Finding | Label | Who closes it |
+| --- | --- | --- | --- |
+| 1 | Search Console and Bing verification plus sitemap submission is unevidenced (crawl audit, `crawl-setup`) | OWNER | You |
+| 2 | The same row, counted again by `crawl-guide` | OWNER | You |
+| 3 | 13 files over 2,000 lines | open refactor | nobody yet |
+| 4 | 90 top-level functions over 250 lines | open refactor | nobody yet |
+| 5 | `useWorkspaceStore` body is 1,375 lines | open refactor | nobody yet |
+| 6 | Installed-client upgrade unverified — no tagged build in this tree | OWNER | You |
+| 7 | `lightningcss` family, 12 MPL-2.0 build-time packages | OWNER | You |
+| 8 | `ci.yml` failing step never read; no completed `main` run seen since the fix | OWNER | You |
+| 9 | A new user lands on All Species after setup, the journey expects the Dashboard | OWNER | You |
+| 10 | **New:** `backupExportSurfaces.render.test.tsx` fails 2 of 17 — a native JSON/ZIP/SQLite export door renders while every export format module is off | FIX | a code fix, no decision |
+| 11 | Sweep is 224 hours old against a 24-hour limit, with a full-tree scope delta | FIX | a fresh sweep on the release branch |
 
-### Steps that ran this turn
+One row was closed as false, with the finding's own note as the evidence:
+`agent-optimization-audit` was carried at `high=1, med=7` in the ledger while its own report has said
+`high=0, med=2, info=5` since run 12. The record was corrected to the report, and a dated note says so in
+that report. Nothing was deleted and no threshold moved.
 
-- **`click-through`** — ran for real: `npm run verify:click-through` against `dist/` in headless Chromium,
-  3 of 3 journeys driven. `add-record` and `edit-record` PASS. `first-run` FAILS: see the new high below.
-- **`ver-update`** — PASS, nothing to change: every version file already agrees and the changelog and
-  roadmap sections for alpha.3 exist.
-- **`release-recovery`** — written: anchors measured, three routes back named, rollback-ready yes.
+### What this turn ran
 
-### The 10 open high findings, and who closes each
+- `release-check-p1`: PASS. Six version sites agree; `verify:versions` passes its 9 checks; release notes
+  are 244 characters and describe Alpha 3; `preflight:lint` and `verify:contract` pass.
+- `release-check-p2`: FLAG. Build exit 0, `dist/` 7.2 MB, `verify:chunks` PASS, `verify:hidden-omission`
+  exit 0, precache 4490 KiB over 146 entries. `npm run verify` exits 1 on the two failing tests above.
+  Sweep freshness BLOCKED.
+- `release-plan`: FLAG. An ordered cut plan exists; sign-off is not given, and cannot be, while p2 is red.
 
-| Finding | Who | What closes it |
-| --- | --- | --- |
-| Search Console / Bing verification and sitemap submission (crawl audit, counted as `crawl-setup` and `crawl-guide`) | **You** | Verify both properties, submit the 12-URL sitemap, record the URL count |
-| `lightningcss` family, 12 MPL-2.0 build-time packages | **You** | Accept MPL-2.0 for build tooling on the record, or replace the minifier |
-| Installed-client upgrade unverified — no tagged build in this tree | **You** | Fetch a tagged release and re-run that row, or run it on a device holding the last build |
-| `ci.yml` failing step never read; no completed `main` run seen since the fix | **You** | Open the Actions run with a logged-in session and name the failing job |
-| 13 files over 2,000 lines; 90 functions over 250 lines; `useWorkspaceStore` body 1,375 lines | **Nobody yet** | Real refactor work, 3 findings, not a decision and not a one-line fix |
-| **New:** after setup a new user lands on All Species, the journey expects the Dashboard | **You** | Say which is right. The app's `resolveStartupLanding` starts at `home` and only opens the Dashboard for a deep link or a pinned species, so the code and the journey disagree. Then either the landing changes (with its unit tests) or the journey's expectation does |
+### What is left, in order
 
-### Steps still never run
-
-`release-check-p1`, `release-check-p2`, `release-plan`. The last one aggregates the other two, so the
-order is p1 → p2 → plan. None of them needs your account; they were not reached in this turn's time.
-
-### The commands you would type, once the list above is closed
-
-1. Run the three steps above and land their reports (an agent can do this).
-2. Actions → **Release PWA & Android Bundle** → *Run workflow*, on `main`:
-   `release_version` `v0.1.0-alpha.3`, `publish_github_release` **true**, `mark_prerelease` **true**,
-   `allow_warts` **false**.
-3. Check, in order: the summary shows `WART_GATE` passed and not overridden; the version check printed
-   one version for all four files; the PWA archive and its SHA-256 exist; the GitHub Release is marked
-   *pre-release*; the Android APK artifact exists; then press **Deploy Pages** in `AskKim/Pedigree` and
-   smoke the live site in a fresh window, once in airplane mode.
+1. Fix the export-door tests (finding 10). One file, no decision needed.
+2. Run a fresh sweep on the release branch so p2 can certify (finding 11).
+3. Your five decisions and actions (findings 1, 2, 6, 7, 8, 9 — 1 and 2 are the same row).
+4. Then dispatch: Actions → **Release PWA & Android Bundle** on `main`, `release_version
+   v0.1.0-alpha.3`, `publish_github_release` true, `mark_prerelease` true, `allow_warts` false. Check the
+   summary, the archive and its SHA-256, the pre-release flag, the APK artifact, then Deploy Pages in
+   `AskKim/Pedigree` and smoke the live site once in airplane mode.
