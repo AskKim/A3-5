@@ -1,0 +1,15 @@
+# Two loose ends from the route-door survey of 2026-12-12. The survey's table is now the door table in
+# `src/domain/__tests__/routeDoors.test.ts`; this order proves the two doors that were pinned in code
+# but never opened, and records the owner's call on the hidden Journal module.
+target_release: v0.1.0-alpha.3
+goal: Prove the tasks and shows doors on the real screens at 1280, 390 and 360, fix the door or the table if either is wrong, and record in one line that the Journal module stays hidden by the owner's choice and what turning it on would take.
+status:
+  - [TODO] src/components/speciesDashboard/SpeciesPulseStrip.tsx | P1 prove the tasks and shows doors on screen — open the species dashboard on a workspace with a sample herd, find the Tasks control and the shows control, and press each at 1280, 390 and 360. Record where each sits, its size and the screen it opens. If a button is not where the door table says, fix whichever is wrong: the button, or the row in `src/domain/__tests__/routeDoors.test.ts`. Do not change a hidden module and do not touch either calendar.
+  - [TODO] src/app/moduleHiderIds.ts | P2 record the owner's call on the Journal — one line beside the `journal` switch saying it is `hidden` by choice for the lean V3 release, and what turning it on would take: flip the word to `active`, give it a door, and land that as its own change. Do not switch the module on and do not add a door.
+constraints:
+  - DO NOT TOUCH `AskKim/Pedigree`, `release`, the Pages workflows, or `prompts/master_system_prompt.md`.
+  - No ceiling raise in `scripts/chunk-budget.json`; pay for any bytes with a trim in the same screen.
+  - Each row is its own landing, with `npm run verify:gates`, `npm run preflight:lint`, `npm run preflight:gen` and `npm run verify:bundle-budget` green on it.
+  - `journal` stays hidden; the plan says why and how to turn it on later, and nothing more.
+verified: tsc=pending | test=pending | build=pending
+next_action: Claim this plan, then do P1 on the species dashboard and record what was seen before landing it.

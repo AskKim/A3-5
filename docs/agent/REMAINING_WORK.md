@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **13 open plan files, 48 open rows (19 `[DONE]`, 3 `[OWNER]`), 5 claimed, 0 quiet** of 13 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **14 open plan files, 50 open rows (19 `[DONE]`, 3 `[OWNER]`), 5 claimed, 0 quiet** of 14 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -77,7 +77,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 2. Open plans
 
-**13 plan files are open: 7 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 8 are free to claim and 5 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**14 plan files are open: 8 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 9 are free to claim and 5 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
@@ -87,6 +87,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-onboarding-persistence` | 1 | A finished setup survives a reload, and Continue on step 1 of 3 moves to step 2 with an empty workspace and with typed names. | claimed by `c80cd5d` |
 | `workorder-prompt10-part-b` | 1 (4 `[DONE]`) | A new empty workspace can log a pairing without a blank parent list, the calendar speaks one month heading and names each day in full,… | claimed by `c8cceda` |
 | `workorder-prompt11-part-a` | 2 (5 `[DONE]`) | Keep an edited sample animal when sample data is removed and say how many are kept, remember the chosen weight unit per species, and fix… | claimed by `c80cd5d` |
+| `workorder-route-door-proof` | 2 | Prove the tasks and shows doors on the real screens at 1280, 390 and 360, fix the door or the table if either is wrong, and record in one… | free |
 | `workorder-unreachable-screens` | 1 (2 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, and hold the… | free |
 | `handoff-opfs-sahpool-hardening` | 6 | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |
