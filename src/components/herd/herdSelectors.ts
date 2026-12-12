@@ -26,7 +26,7 @@ import {
   isAnimalArchived,
   isAnimalAvailableForSale,
   isAnimalCullPending,
-  isSampleTestingId,
+  isSampleRecordAnimal,
 } from '../../domain/models';
 
 /**
@@ -196,7 +196,8 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
     if (filterKey === 'Withdrawal' && !withdrawalByAnimalId.get(a.id)?.isActive) return false;
     if (filterKey === 'NeedsAttention' && !doesAnimalNeedAttention(a)) return false;
     if (filterKey === 'NeedsFix' && !a.needsFixLater) return false;
-    if (filterKey === 'Sample' && !isSampleTestingId(a.id)) return false;
+    // The filter matches the chip: an animal the keeper has edited is theirs, not a sample row.
+    if (filterKey === 'Sample' && !isSampleRecordAnimal(a)) return false;
     if (filterKey === 'Conflicts' && !conflictsByAnimalId.get(a.id)?.hasAnyConflict) {
       return false;
     }

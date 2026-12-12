@@ -689,6 +689,21 @@ describe('HerdScreen sample data', () => {
     expect(rowNames()).toEqual(['Sample Willow']);
   });
 
+  it('stops calling an animal a sample once the keeper edits it', () => {
+    const editedSeed = makeAnimal('seed-rabbit-3', {
+      name: 'Sample Bramble',
+      sex: 'Female',
+      status: 'Active',
+      birthDateIso: '2025-03-01',
+      createdAt: '2024-01-01T00:00:00.000Z',
+      updatedAt: '2024-06-01T00:00:00.000Z',
+    });
+    renderHerd({ logs: [], roster: [editedSeed] });
+    expect(screen.queryByTitle('This animal belongs to the built-in sample herd')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Sample' }));
+    expect(rowNames()).toEqual([]);
+  });
+
   it('opens the archived ancestors only after the active herd in a sample-only workspace', () => {
     renderHerd({ logs: [], roster: [seedDoe, seedAncestor] });
     expect(rowNames()).toEqual(['Sample Willow']);
