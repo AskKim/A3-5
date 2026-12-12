@@ -47,6 +47,10 @@ export function ConsoleWorkspaceTabs({ baseId, activeTab, setActiveTab, setLastS
                 role="tab"
                 type="button"
                 aria-selected={isActive}
+                // The panel names its tab through `aria-labelledby`; the tab names its panel here, so
+                // assistive tech can pair them. The `all` view is every panel at once, not one, and
+                // has nothing to point at.
+                aria-controls={tab.id === 'all' ? undefined : `${baseId}-panel-${tab.id}`}
                 onClick={() => {
                   if (tab.id !== 'all') {
                     setLastSingleTab(tab.id);
