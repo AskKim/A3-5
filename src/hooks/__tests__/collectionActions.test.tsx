@@ -1127,12 +1127,13 @@ describe('collection backup imports', () => {
       animalsAdded: number;
       animalsUpdated: number;
       animalsKeptNewer?: number;
+      breedsFolded?: number;
       photosMerged: number;
     },
     landed: WorkspaceSnapshot = current
   ) => ({
     snapshot: landed,
-    merged: merged && { animalsKeptNewer: 0, ...merged },
+    merged: merged && { animalsKeptNewer: 0, breedsFolded: 0, ...merged },
     alertMessage: '',
   });
 

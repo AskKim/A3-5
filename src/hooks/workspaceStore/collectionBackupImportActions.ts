@@ -157,7 +157,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
             notify(
               `UUID/Timestamp sync complete: +${installed.merged?.animalsAdded ?? 0} added, ${
                 installed.merged?.animalsUpdated ?? 0
-              } updated${installed.keptNote ?? ''}, ${installed.merged?.photosMerged ?? 0} photos merged.${alertSuffix}`
+              } updated${installed.mergeSuffix ?? ''}, ${installed.merged?.photosMerged ?? 0} photos merged.${alertSuffix}`
             );
           }
         } catch (err) {
@@ -241,7 +241,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
             notify(
               `Merge complete: +${installed.merged?.animalsAdded ?? 0} added, ${
                 installed.merged?.animalsUpdated ?? 0
-              } updated${installed.keptNote ?? ''}, ${installed.merged?.photosMerged ?? 0} photos merged.${alertSuffix}`
+              } updated${installed.mergeSuffix ?? ''}, ${installed.merged?.photosMerged ?? 0} photos merged.${alertSuffix}`
             );
           }
 

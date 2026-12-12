@@ -173,6 +173,8 @@ interface SyncMergeReport {
   animalsUpdated: number;
   /** Rows the file held that the local copy beat, so the merge can say it kept them. */
   animalsKeptNewer: number;
+  /** Rows whose breed spelling was folded into the barn's own spelling. */
+  breedsFolded: number;
   photosMerged: number;
   breedingsMerged: number;
   tasksMerged: number;
@@ -255,7 +257,26 @@ export function mergeWorkspaceSnapshots(
     }
   }
 
-  const animalsRes = mergeByIdAndTimestamp(local.animals, incoming.animals);
+  // One breed spelled two ways ("New Zealand Red" and "new zealand RED") grew a second row in the
+  // breed list, and nothing said why. A merge adopts the spelling the barn already uses for that
+  // species; a replace keeps the file's words, because the file is the whole workspace.
+  const breedSpellings = new Map<string, string>();
+  for (const a of local.animals) {
+    const breed = a.breed.trim();
+    const key = `${a.species.trim().toLowerCase()}|${breed.toLowerCase()}`;
+    if (breed && !breedSpellings.has(key)) breedSpellings.set(key, breed);
+  }
+  let breedsFolded = 0;
+  const incomingAnimals = incoming.animals.map((a) => {
+    const localBreed = breedSpellings.get(
+      `${a.species.trim().toLowerCase()}|${a.breed.trim().toLowerCase()}`
+    );
+    if (!localBreed || localBreed === a.breed) return a;
+    breedsFolded++;
+    return { ...a, breed: localBreed };
+  });
+
+  const animalsRes = mergeByIdAndTimestamp(local.animals, incomingAnimals);
   const animalPhotosRes = mergeAnimalPhotosWithBlobPreservation(
     local.animalPhotos ?? [],
     incoming.animalPhotos ?? []
@@ -355,6 +376,7 @@ export function mergeWorkspaceSnapshots(
     animalsAdded: animalsRes.added,
     animalsUpdated: animalsRes.updated,
     animalsKeptNewer: animalsRes.kept,
+    breedsFolded,
     photosMerged: animalPhotosRes.added + animalPhotosRes.updated,
     breedingsMerged: breedingsRes.added + breedingsRes.updated,
     tasksMerged: tasksRes.added + tasksRes.updated,

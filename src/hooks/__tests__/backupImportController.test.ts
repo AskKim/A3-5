@@ -123,6 +123,7 @@ describe('installImportedSnapshot', () => {
       animalsAdded: 1,
       animalsUpdated: 0,
       animalsKeptNewer: 1,
+      breedsFolded: 0,
       photosMerged: 0,
     });
   });
