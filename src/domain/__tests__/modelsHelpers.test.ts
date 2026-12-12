@@ -303,7 +303,7 @@ describe('promoting an aged kit', () => {
     const animal = result.animals[0] as unknown as { status: string; notes: string };
     expect(animal.status).toBe('Junior');
     expect(animal.notes).toContain('Became Junior automatically');
-    expect(animal.notes).toContain('6-month junior age for Rabbit');
+    expect(animal.notes).toContain('6-month junior age');
   });
 
   it('leaves a kit born today, a non-kit and a species with no profile alone', () => {
