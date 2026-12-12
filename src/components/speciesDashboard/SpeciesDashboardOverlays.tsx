@@ -400,12 +400,12 @@ export function SpeciesDashboardSettingsSection({
           </div>
           <p className="text-[var(--workspace-muted)]">
             {hubDeleteConfirm === 'testing'
-              ? `Real and imported ${speciesProfile.name} animals, breedings, and photos stay intact.`
+              ? `Real and imported ${speciesProfile.name} animals, breedings, and photos stay intact. This cannot be undone.`
               : hubDeleteConfirm === 'non-testing'
-              ? `Removes your real/imported ${speciesProfile.name} animals, breedings, chores, and photos while keeping starter sample data intact. Download a timestamped safety backup first so prior daily backups are never overwritten.`
+              ? `Removes your real/imported ${speciesProfile.name} animals, breedings, chores, and photos while keeping starter sample data intact. Download a timestamped safety backup first so prior daily backups are never overwritten — after that, this cannot be undone.`
               : hubDeleteConfirm === 'remove-species'
-              ? `${speciesProfile.name} has 0 records left. Removing it deletes this empty species hub and its schedule settings from your workspace list.`
-              : `Download a timestamped safety backup first so prior backups are not overwritten if something needs recovery later. Other species stay untouched.`}
+              ? `${speciesProfile.name} has 0 records left. Removing it deletes this empty species hub and its schedule settings from your workspace list. This cannot be undone.`
+              : `Download a timestamped safety backup first so prior backups are not overwritten if something needs recovery later. After that, this cannot be undone. Other species stay untouched.`}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             {(hubDeleteConfirm === 'all' || hubDeleteConfirm === 'non-testing') && (

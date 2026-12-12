@@ -245,8 +245,8 @@ export function SampleDataNotice({
           >
             <p className="text-xs text-[var(--workspace-ink)]">
               {confirming === 'all'
-                ? `Remove ${setup.sampleRecordCount.toLocaleString()} sample records (${setup.sampleAnimalCount.toLocaleString()} sample animals) across ${speciesCount} species? Only sample data is removed — your own and imported records are not touched.`
-                : `Remove ${(perSpecies.find((row) => row.name === confirming)?.count ?? 0).toLocaleString()} sample records in ${confirming}? Only sample data is removed — your own and imported records are not touched.`}
+                ? `Remove ${setup.sampleRecordCount.toLocaleString()} sample records (${setup.sampleAnimalCount.toLocaleString()} sample animals) across ${speciesCount} species? Only sample data is removed — your own and imported records are not touched. You can load the sample herd again later if you want it back.`
+                : `Remove ${(perSpecies.find((row) => row.name === confirming)?.count ?? 0).toLocaleString()} sample records in ${confirming}? Only sample data is removed — your own and imported records are not touched. You can load the sample herd again later if you want it back.`}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <button
