@@ -40,7 +40,7 @@ import {
   ShieldCheck,
   Upload,
 } from 'lucide-react';
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { PreRestoreArchiveInspection } from '../domain/archiveInspector';
 import {
   getHeavyZipExportGate,
@@ -67,6 +67,11 @@ import {
   detectCurrentBrowserCompatibility,
   DeviceCapabilityController,
 } from '../app/ports/deviceCapabilityDetector';
+// Development only: the panel reads `?devHarness=1`, so it stays in its own chunk and a normal
+// Production visit never downloads it.
+const SyncConflictHarnessPanel = lazy(() =>
+  import('./SyncConflictHarnessPanel').then((mod) => ({ default: mod.SyncConflictHarnessPanel }))
+);
 import { supportsDirectoryPicker } from '../app/ports/localSyncChannels';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import { supportsPassphraseCrypto } from '../app/ports/passphraseCrypto';
@@ -567,6 +572,11 @@ export function ImportExportHubScreen({
         variant="export"
         onRemoveSampleAnimals={onRemoveAllSampleData}
       />
+      {new URLSearchParams(window.location.search).get('devHarness') === '1' && (
+        <Suspense fallback={null}>
+          <SyncConflictHarnessPanel snapshot={snapshot} />
+        </Suspense>
+      )}
       {/* =================================================================== */}
       <HubSyncPanel
         {...{
