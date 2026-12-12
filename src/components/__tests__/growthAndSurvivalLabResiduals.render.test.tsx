@@ -322,6 +322,29 @@ describe('GrowthAndSurvivalLab residuals', () => {
     expect(screen.getByText(/Segment ADG:/)).toBeTruthy();
   });
 
+  it('announces which chart and parent-role chip is on', () => {
+    renderLab();
+    const weightChip = screen.getByRole('button', { name: /Weight at Age/ });
+    const adgChip = screen.getByRole('button', { name: /Rate of Gain \(ADG\)/ });
+
+    expect(weightChip.getAttribute('aria-pressed')).toBe('true');
+    expect(adgChip.getAttribute('aria-pressed')).toBe('false');
+
+    fireEvent.click(adgChip);
+    expect(adgChip.getAttribute('aria-pressed')).toBe('true');
+    expect(weightChip.getAttribute('aria-pressed')).toBe('false');
+
+    fireEvent.click(screen.getByRole('tab', { name: /Litter Survival & Parent Curves/ }));
+    const damChip = screen.getByRole('button', { name: /Maternal \(Doe\) Performance/ });
+    const sireChip = screen.getByRole('button', { name: /Sire \(Buck\) Performance/ });
+    expect(damChip.getAttribute('aria-pressed')).toBe('true');
+    expect(sireChip.getAttribute('aria-pressed')).toBe('false');
+
+    fireEvent.click(sireChip);
+    expect(sireChip.getAttribute('aria-pressed')).toBe('true');
+    expect(damChip.getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('switches back to the maternal ranking and clears the open drilldown', () => {
     renderLab();
     fireEvent.click(screen.getByRole('tab', { name: /Litter Survival & Parent Curves/ }));
