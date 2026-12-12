@@ -1985,6 +1985,25 @@
         "low": 0,
         "info": 5
       }
+    },
+    {
+      "step_id": "release-check-p2",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "aecd8cce076945ca596dacb5b6e44869ce8719bf",
+      "platform": "freebuff",
+      "status": "awaiting_human",
+      "completed_at": "2026-12-12T21:43:54Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/release-check-p2.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 2,
+        "med": 0,
+        "low": 0,
+        "info": 1
+      }
     }
   ],
   "last_error": null
