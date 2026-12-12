@@ -23,7 +23,7 @@
  */
 
 import { parseGenotypeString } from './geneticsEngine';
-import { buildSampleSpeciesMemo } from './sampleSpeciesMemo';
+
 import {
   addDaysIso,
   Animal,
@@ -37,6 +37,7 @@ import {
   CareLog,
   countAllSpeciesRecords,
   countSpeciesNonTestingRecords,
+  buildSampleSpeciesMemo,
   countSpeciesTestingRecords,
   FeedAllocation,
   FeedBatch,
@@ -55,6 +56,7 @@ import { generateCascadedTasksForBreeding } from './taskMaster';
 export {
   countAllSpeciesRecords,
   countSpeciesNonTestingRecords,
+  buildSampleSpeciesMemo,
   countSpeciesTestingRecords,
   isSampleTestingId,
 };

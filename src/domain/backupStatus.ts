@@ -12,11 +12,12 @@
 
 import {
   WorkspaceSnapshot,
+  isSampleSpeciesMemo,
   isSampleTestingId,
   nowEpochMs,
   PREDEFINED_SPECIES_PRESETS,
 } from './models';
-import { isSampleSpeciesMemo } from './sampleSpeciesMemo';
+
 
 export interface LastBackupMeta {
   exportedAtIso: string;

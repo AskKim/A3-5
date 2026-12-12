@@ -584,3 +584,27 @@ export interface SpeciesProfile {
  * Multi-photo attachments live in the dedicated `AnimalPhoto` table (`animal_photos`) so core
  * pedigree and COI queries remain lightweight.
  */
+
+/**
+ * The memo a seeded sample species profile carries.
+ *
+ * `buildFullPredefinedSampleSnapshot()` writes this memo into every seeded species profile, and
+ * `hasNonTestingWorkspaceData()` / `realRecordCount` must not read that text as the keeper's own
+ * data — otherwise a sample-only install looks used and the sample strip and setup prompt stop.
+ * Both sides call this builder, so the text has exactly one definition and the two cannot drift.
+ */
+export function buildSampleSpeciesMemo(speciesName: string): string {
+  return (
+    `Sample ${speciesName} notes.\n` +
+    `- Feed order: check the bin level before the weekend.\n` +
+    `- Breeding: watch the dam on the due list and have the birthing kit ready.\n` +
+    `- Show: confirm entries and tattoo legibility the week before the deadline.`
+  );
+}
+
+/** True when this memo text is the seeded sample memo for that species, not the keeper's own. */
+export function isSampleSpeciesMemo(speciesName: string, memoText: string | undefined): boolean {
+  const text = (memoText ?? '').trim();
+  if (!text) return false;
+  return text === buildSampleSpeciesMemo(speciesName).trim();
+}

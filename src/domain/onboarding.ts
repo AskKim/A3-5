@@ -26,9 +26,10 @@
  * Nothing here writes; the caller persists `setupCompletedAt` and `initialWorkspaceMode`.
  */
 import { hasNonTestingWorkspaceData } from './backupStatus';
-import { isSampleSpeciesMemo } from './sampleSpeciesMemo';
+
 import {
   countSpeciesTestingRecords,
+  isSampleSpeciesMemo,
   isSameSpecies,
   isSampleTestingId,
   PREDEFINED_SPECIES_PRESETS,

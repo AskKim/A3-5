@@ -44,7 +44,6 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `taskMaster.ts` | The master task list and chore chaining when a chore completes. |
 | `bench.ts` | The fast-entry queue behind the bench screen. |
 | `animalConflicts.ts` | Import clashes — duplicate tattoos, contradictory records — flagged instead of overwritten. |
-| `sampleSpeciesMemo.ts` | The memo a seeded sample species carries, and the check that keeps it from reading as the keeper's own note. |
 | `crossbreedFractions.ts` | The crossbreed split and the pedigree window — how much of an animal is one breed, when the outside ancestor drops off the three-generation pedigree, and which parent pairs the crossbreed rule refuses with a warning. |
 | `speciesMigration.ts` | Moving animals and linked records between species. |
 | `speciesMemo.ts` | Per-species scratch-pad tidying and formatting. |
