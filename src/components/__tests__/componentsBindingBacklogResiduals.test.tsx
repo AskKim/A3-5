@@ -936,6 +936,7 @@ describe('litter outcome modal finished arms', () => {
     render(<LitterOutcomeModal {...harness.result.current} />);
 
     const line = screen.getByText(/joins the Herd as/i);
+    expect(line.textContent).toContain('Kit');
     expect(line.textContent).toContain('Junior');
     expect(line.textContent).toContain('birth date');
     expect(line.textContent).toContain('dam');

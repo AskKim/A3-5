@@ -298,7 +298,8 @@ export async function archiveAnimalsAction(
           animal.status === 'Sold' ||
           animal.status === 'Retired')
           ? 'Active'
-          : archived && (animal.status === 'Active' || animal.status === 'Junior')
+          : archived &&
+              (animal.status === 'Active' || animal.status === 'Junior' || animal.status === 'Kit')
           ? 'Archived'
           : animal.status;
       const updated: Animal = {
