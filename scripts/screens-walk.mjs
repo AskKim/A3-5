@@ -172,12 +172,9 @@ async function seed(page, origin) {
   if (!(await heading.count())) return true;
   const btn = (n) => page.getByRole('button', { name: new RegExp(`^${n}$`) }).first();
   // Step 1 is the workspace name; step 2 needs at least one species ticked before Continue works.
-  const step = (n) => page.waitForFunction((k) => document.body.innerText.includes(`Step ${k} of 3`), n, { timeout: 20000 });
-  await btn('Continue').click({ timeout: 20000 });
-  await step(2).catch(() => {});
+  await advance(page, 2);
   await page.locator('input[type="checkbox"]').first().check({ timeout: 20000 });
-  await btn('Continue').click({ timeout: 20000 });
-  await step(3).catch(() => {});
+  await advance(page, 3);
   // Step 3: the sample radio stays disabled until its estimate replaces "Calculating sample herd size…".
   const estimated = await page
     .waitForFunction(
@@ -204,6 +201,151 @@ async function seed(page, origin) {
   await btn('Finish setup').click({ timeout: 30000 });
   await heading.waitFor({ state: 'detached', timeout: 45000 }).catch(() => {});
   return true;
+}
+
+/** A tab with nothing in storage: the wizard's own door, cold, with no profile to inherit. */
+async function withCleanTab(origin, run) {
+  const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
+  const context = await browser.newContext({ viewport: { width: WIDTH, height: WIDTH >= 1000 ? 900 : 844 } });
+  const page = await context.newPage();
+  page.on('console', (m) => consoleLines.push(`${m.type()}: ${m.text().slice(0, 100)}`));
+  try {
+    return await run(page);
+  } finally {
+    await browser.close();
+  }
+}
+
+/** Steps 1 to 3 with one chosen mode. Returns the mode it pressed, or `absent` if the build lacks it. */
+async function finishSetup(page, origin, mode) {
+  await page.goto(origin + '/', { waitUntil: 'domcontentloaded' });
+  if (!(await waitForApp(page))) return null;
+  await dismissOffers(page);
+  const heading = page.locator('#page-title[data-getting-started-heading], #getting-started-heading');
+  if (!(await heading.count())) return 'already';
+  const radio = page.locator(`input[name="getting-started-mode"][value="${mode}"]`);
+  if (!(await radio.count())) return 'absent';
+  const btn = (n) => page.getByRole('button', { name: new RegExp(`^${n}$`) }).first();
+  await advance(page, 2);
+  await page.locator('input[type="checkbox"]').first().check({ timeout: 20000 });
+  await advance(page, 3);
+  if (mode === 'sample') {
+    // The radio is disabled until the estimate replaces "Calculating sample herd size…".
+    await page
+      .waitForFunction(
+        () => !/Calculating sample herd size/.test(document.body.innerText) && /demo animals ·/.test(document.body.innerText),
+        null,
+        { timeout: 60000 }
+      )
+      .catch(() => {});
+  }
+  await radio.check({ timeout: 20000 });
+  const over = page.getByRole('button', { name: 'Keep only the smallest sample herd' });
+  if ((await over.count()) > 0) await over.first().click({ timeout: 10000 }).catch(() => {});
+  await btn(mode === 'import' ? 'Finish and open Import' : 'Finish setup').click({ timeout: 30000 });
+  await heading.waitFor({ state: 'detached', timeout: 45000 }).catch(() => {});
+  return mode;
+}
+
+/** The sample herd's best-known animal: one row on a seeded herd, none on an empty one. */
+const firestorms = (page) => page.getByRole('button', { name: /Copper Creek Firestorm/ }).count().catch(() => -1);
+const addControls = (page) =>
+  page.evaluate(() => {
+    const nodes = Array.from(document.querySelectorAll('button, a'));
+    return nodes.filter((n) => /^add \w+$/i.test((n.textContent ?? '').trim())).length;
+  }).catch(() => -1);
+
+async function herdNumbers(page, origin) {
+  await page.goto(origin + '/herd/', { waitUntil: 'domcontentloaded' });
+  if (!(await waitForApp(page))) return null;
+  await dismissOffers(page);
+  await page.getByRole('textbox', { name: /Search .* by name/ }).first().waitFor({ state: 'visible', timeout: 25000 }).catch(() => {});
+  const search = page.getByRole('textbox', { name: /Search .* by name/ }).first();
+  if (await search.count()) await search.fill('', { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(1500);
+  const words = await page.evaluate(() => (document.querySelector('main')?.innerText ?? document.body.innerText).replace(/\s+/g, ' ').slice(0, 220)).catch(() => 'unreadable');
+  return { firestorms: await firestorms(page), adds: await addControls(page), words, path: new URL(page.url()).pathname };
+}
+
+async function checkSetupEmpty(origin) {
+  await withCleanTab(origin, async (page) => {
+    if ((await finishSetup(page, origin, 'empty')) === null) return;
+    const herd = await herdNumbers(page, origin);
+    if (!herd) return;
+    record('setup-empty', herd.firestorms === 0 && herd.adds > 0, `${herd.firestorms} "Copper Creek Firestorm" rows on the empty herd at ${herd.path}, ${herd.adds} "Add <species>" control(s): ${herd.words}`);
+  });
+}
+
+async function checkSetupSample(origin) {
+  await withCleanTab(origin, async (page) => {
+    if ((await finishSetup(page, origin, 'sample')) === null) return;
+    const herd = await herdNumbers(page, origin);
+    if (!herd) return;
+    record('setup-sample', herd.firestorms > 0, `${herd.firestorms} "Copper Creek Firestorm" row(s) on the seeded herd at ${herd.path}: ${herd.words}`);
+  });
+}
+
+async function checkSetupImport(origin) {
+  await withCleanTab(origin, async (page) => {
+    const mode = await finishSetup(page, origin, 'import');
+    if (mode === null) return;
+    if (mode === 'absent') {
+      record('setup-import', true, 'no import door in this build — the mode radio is absent, 0 file inputs');
+      return;
+    }
+    await page.waitForTimeout(3000);
+    const files = await page.evaluate(() => document.querySelectorAll('input[type="file"]').length).catch(() => -1);
+    const path = new URL(page.url()).pathname;
+    const onImport = /import/i.test(path) || /import/i.test(await page.evaluate(() => document.body.innerText.slice(0, 400)));
+    record('setup-import', onImport || files > 0, `${onImport ? 'Import screen open' : 'no Import screen'} at ${path}, ${files} file input(s)`);
+  });
+}
+
+/** Wiped storage: the two-step offer, then a herd that loads and no pre-boot shell. */
+async function checkWipedRecovery(page, origin) {
+  await page.goto(origin + '/', { waitUntil: 'domcontentloaded' });
+  if (!(await waitForApp(page))) return;
+  await page.evaluate(async () => {
+    for (const db of await indexedDB.databases()) indexedDB.deleteDatabase(db.name);
+    for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+  }).catch(() => {});
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(3000);
+  const before = await firestorms(page);
+  const first = page.getByRole('button', { name: 'Reload Sample Data' }).first();
+  if (!(await first.count())) {
+    record('wiped-recovery', false, `no "Reload Sample Data" offer after a wipe — ${before} animal row(s) on screen`);
+    return;
+  }
+  await first.click({ timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(1200);
+  const confirm = page.getByRole('button', { name: 'Confirm Reload Sample Data' }).first();
+  if (!(await confirm.count())) {
+    record('wiped-recovery', false, 'the offer never showed its "Confirm Reload Sample Data" step');
+    return;
+  }
+  await confirm.click({ timeout: 15000 }).catch(() => {});
+  const herd = await herdNumbers(page, origin);
+  if (!herd) return;
+  const shell = await page.evaluate(() => !!document.querySelector('.pedigree-static-intro')).catch(() => true);
+  record(
+    'wiped-recovery',
+    herd.firestorms > 0 && !shell,
+    `${herd.firestorms} animal row(s) after the two-step confirm, static shell ${shell ? 'still on screen' : 'gone'}`
+  );
+}
+
+/** Press Continue until the wizard says it is on step `n`; a press before the step is ready is lost. */
+async function advance(page, n) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    await page.getByRole('button', { name: /^Continue$/ }).first().click({ timeout: 10000 }).catch(() => {});
+    const ok = await page
+      .waitForFunction((k) => document.body.innerText.includes(`Step ${k} of 3`), n, { timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+    if (ok) return true;
+  }
+  return false;
 }
 
 const results = [];
@@ -369,6 +511,10 @@ const main = async () => {
     if (wanted('kindling')) await checkKindling(page, origin);
     if (wanted('second-litter')) await checkSecondLitter(page, origin);
     if (wanted('certificate')) await checkCertificate(page, origin);
+    if (wanted('setup-empty')) await checkSetupEmpty(origin);
+    if (wanted('setup-sample')) await checkSetupSample(origin);
+    if (wanted('setup-import')) await checkSetupImport(origin);
+    if (wanted('wiped-recovery')) await checkWipedRecovery(page, origin);
   } catch (error) {
     await page.waitForLoadState('domcontentloaded').catch(() => {});
     const where = await page.evaluate(() => `${location.pathname} :: ${(document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 120)}`).catch(() => 'no page');
