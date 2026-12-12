@@ -21,11 +21,11 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 11,
+  totalPlans: 10,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 0,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 4,
+  notBlocked: 3,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -83,15 +83,6 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     openSteps: 7,
     claimedBy: null,
     claimState: "free",
-  },
-  {
-    name: "workorder-coverage-importer-and-tail-1",
-    title: "Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as backlog, by…",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 2,
-    claimedBy: "c80cd5d",
-    claimState: "quiet",
   },
   {
     name: "workorder-header-menu-and-hidden-docs",

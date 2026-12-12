@@ -97,7 +97,12 @@ describe('ADMIN_PLAN_RUN_SUMMARY', () => {
   });
 
   it('keeps its claimed count consistent with its own rows', () => {
-    const claimedRows = ADMIN_PLAN_RUN_SUMMARY.rows.filter((row) => row.claimState === 'claimed');
+    // `String()` keeps the comparison honest when the generated rows are all one literal state:
+    // a queue with no live claim narrows `claimState` to `"free"`, and a direct comparison with
+    // `"claimed"` then fails to typecheck on a tree that has nothing wrong with it.
+    const claimedRows = ADMIN_PLAN_RUN_SUMMARY.rows.filter(
+      (row) => String(row.claimState) === 'claimed'
+    );
     expect(ADMIN_PLAN_RUN_SUMMARY.claimedNow).toBe(claimedRows.length);
     expect(ADMIN_PLAN_RUN_SUMMARY.claimedNow).toBeLessThanOrEqual(ADMIN_PLAN_RUN_SUMMARY.totalPlans);
     // Every committed state is one the rule can produce, so the page cannot print a word no parser
