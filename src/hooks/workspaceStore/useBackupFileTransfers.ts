@@ -276,20 +276,14 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
             animals: flagRes.animals,
           };
           // Importing a species' records removes that species' sample rows in the same single
-          // write: merge mode must never leave the sample herd standing beside the real one.
+          // write: merge mode must never leave the sample herd standing beside the real one. The
+          // loop lives in the sample-data module, so it loads with the purge it runs, not at boot.
           const removedSampleNote = await (async (): Promise<string> => {
             if (preview.speciesDetected.length === 0) return '';
-            const { purgeSpeciesTestingDataPure } = await import('../../domain/sampleData');
-            const parts: string[] = [];
-            for (const speciesName of preview.speciesDetected) {
-              const result = purgeSpeciesTestingDataPure(finalSnapshot, speciesName);
-              if (result.removedTotalRecords === 0) continue;
-              finalSnapshot = result.nextSnapshot;
-              parts.push(
-                `${result.removedTotalRecords} sample ${speciesName} record${result.removedTotalRecords === 1 ? '' : 's'}`
-              );
-            }
-            return parts.length > 0 ? ` Removed ${parts.join(', ')}.` : '';
+            const { purgeImportedSpeciesSamplesPure } = await import('../../domain/sampleData');
+            const purge = purgeImportedSpeciesSamplesPure(finalSnapshot, preview.speciesDetected);
+            finalSnapshot = purge.snapshot;
+            return purge.note;
           })();
           notify(`Merging ${resolvedAnimals.length} ${preview.platformName} animals into the local database…`);
           // Paint the note before the write takes the main thread.

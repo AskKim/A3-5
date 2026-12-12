@@ -206,23 +206,6 @@ describe('a merge over a barn that is already newer', () => {
     expect(result?.keptNote).toBe(', 1 kept your newer copy');
     expect(landed?.animals[0].name).toBe('Newer');
   });
-
-  it('adopts the breed spelling the barn already uses', async () => {
-    const local = {
-      ...makeEmptySnapshot(),
-      animals: [makeAnimal('a1', { breed: 'New Zealand Red' })],
-    };
-    const incoming = {
-      ...makeEmptySnapshot(),
-      animals: [
-        makeAnimal('a2', { breed: 'new zealand RED', updatedAt: '2030-01-01T00:00:00.000Z' }),
-      ],
-    };
-
-    const { landed } = await mergeInto(local, incoming);
-
-    expect(landed?.animals.find((a) => a.id === 'a2')?.breed).toBe('New Zealand Red');
-  });
 });
 
 describe('a photo comes back whole', () => {

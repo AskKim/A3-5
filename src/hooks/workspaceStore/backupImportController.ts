@@ -87,7 +87,12 @@ export async function installImportedSnapshot(
   // the keeper reads it as the warning about the file they just chose.
   ports.setImportConflictAlert(null);
 
-  const surfaceConflictAlert = (flagRes: ImportConflictFlagResult, extraNote?: string | null) => {
+  /** One alert card for either mode; `extraCount` lets a merge count its skipped rows too. */
+  const surfaceConflictAlert = (
+    flagRes: ImportConflictFlagResult,
+    extraNote?: string | null,
+    extraCount = 0
+  ) => {
     const message = [flagRes.alertMessage, extraNote].filter(Boolean).join(' ');
     if (!message) return;
     const speciesNames = Array.from(
@@ -100,7 +105,7 @@ export async function installImportedSnapshot(
     ports.setImportConflictAlert({
       message,
       speciesNames,
-      conflictedCount: flagRes.conflictedAnimalIds.length,
+      conflictedCount: flagRes.conflictedAnimalIds.length + extraCount,
     });
     ports.logDiagnosticEvent({
       level: 'warn',
@@ -174,23 +179,7 @@ export async function installImportedSnapshot(
   await ports.reloadFromAdapter();
   const skippedMessage = describeSkippedImportedAnimals(skipped.length);
   const notes = joinNotes(skippedMessage, warningNote);
-  if (notes) {
-    const message = joinNotes(flagRes.alertMessage, notes) ?? notes;
-    ports.setImportConflictAlert({
-      message,
-      speciesNames: Array.from(
-        new Set(
-          flagRes.animals
-            .filter((animal) => flagRes.conflictedAnimalIds.includes(animal.id))
-            .map((animal) => animal.species)
-        )
-      ),
-      conflictedCount: flagRes.conflictedAnimalIds.length + skipped.length,
-    });
-    ports.logDiagnosticEvent({ level: 'warn', category: 'storage', message });
-  } else {
-    surfaceConflictAlert(flagRes);
-  }
+  surfaceConflictAlert(flagRes, notes, skipped.length);
   return {
     snapshot: nextSnapshot,
     alertMessage: joinNotes(flagRes.alertMessage, notes),

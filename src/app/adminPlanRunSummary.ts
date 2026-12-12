@@ -21,7 +21,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 9,
+  totalPlans: 8,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 0,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -99,15 +99,6 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 1,
-    claimedBy: null,
-    claimState: "free",
-  },
-  {
-    name: "workorder-v4-engine-shape-survey",
-    title: "V4 pre-split survey — cannot run before 0.1.0-alpha.3 is tagged and released: measure and record where the code already holds the engine shape and …",
-    targetRelease: "v0.1.0-alpha.4 or later",
-    blockedByMilestone: true,
-    openSteps: 6,
     claimedBy: null,
     claimState: "free",
   },

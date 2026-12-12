@@ -255,22 +255,7 @@ export function mergeWorkspaceSnapshots(
     }
   }
 
-  // One breed spelled two ways ("New Zealand Red" and "new zealand RED") grew a duplicate row in
-  // the breed list. A merge adopts the spelling the barn already uses; a replace keeps the file's.
-  const breedSpellings = new Map<string, string>();
-  for (const a of local.animals) {
-    const breed = a.breed.trim();
-    const key = `${a.species.trim().toLowerCase()}|${breed.toLowerCase()}`;
-    if (breed && !breedSpellings.has(key)) breedSpellings.set(key, breed);
-  }
-  const incomingAnimals = incoming.animals.map((a) => {
-    const localBreed = breedSpellings.get(
-      `${a.species.trim().toLowerCase()}|${a.breed.trim().toLowerCase()}`
-    );
-    return localBreed && localBreed !== a.breed ? { ...a, breed: localBreed } : a;
-  });
-
-  const animalsRes = mergeByIdAndTimestamp(local.animals, incomingAnimals);
+  const animalsRes = mergeByIdAndTimestamp(local.animals, incoming.animals);
   const animalPhotosRes = mergeAnimalPhotosWithBlobPreservation(
     local.animalPhotos ?? [],
     incoming.animalPhotos ?? []
