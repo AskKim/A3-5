@@ -119,10 +119,10 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   },
   {
     name: "workorder-first-run-walk-fixes",
-    title: "A first-run breeder can trust the Kits count, cannot bring a finished hard cull back to breeding by accident, and reads honest sample numbers on ev…",
+    title: "A first-run breeder can trust the Kits count, cannot bring a finished hard cull back to breeding, and is told what an import did.",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 2,
+    openSteps: 1,
     claimedBy: "c80cd5d",
     claimState: "claimed",
   },
