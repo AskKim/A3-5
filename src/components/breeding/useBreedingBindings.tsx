@@ -19,6 +19,8 @@ import {
   LitterOffspringDraft,
 } from '../../domain/animalConflicts';
 
+import { dueBeforeBredError, kindlingBeforeBreedingError } from '../../domain/models/breedingDateRules';
+
 import { formatSystemTaskTitle } from '../../domain/calendarExport';
 
 import { analyzePairingCarrierRisks } from '../../domain/carrierGenetics';
@@ -659,6 +661,21 @@ export function useBreedingBindings(props: BreedingScreenProps) {
       setOutConflictError(
         `Pick the actual ${speciesProfile.birthEventLabel.toLowerCase()} date before saving.`
       );
+      return;
+    }
+    // A litter cannot arrive before the pairing that made it, and a due date cannot land before the
+    // day of breeding. Neither can happen, so both refuse the save instead of warning.
+    const kindlingDateError = kindlingBeforeBreedingError(editingRecord.bredDateIso, outBirthIso);
+    if (kindlingDateError) {
+      setOutConflictError(kindlingDateError);
+      return;
+    }
+    const projectedDueError = dueBeforeBredError(
+      editingRecord.bredDateIso,
+      outUltrasoundProjectedDueIso
+    );
+    if (projectedDueError) {
+      setOutConflictError(projectedDueError);
       return;
     }
     await outcomeSubmitLock.runLocked(async () => {
