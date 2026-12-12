@@ -958,7 +958,9 @@ export function buildSampleDataForSpecies(
       cage: `${spec.cagePrefix}-12`,
       legs: 0,
       regSuffix: '',
-      breed: crossBreed,
+      // He is a back-cross, not a first cross: his sire is pure second breed and his dam is the
+      // `A × B` cross, so naming him `A × B` would overstate his first-breed share.
+      breed: `${secondBreed} × (${crossBreed})`,
       sireId: altSireId,
       damId: crossFemaleId,
       notes: `Second-generation cross (back to ${secondBreed}) grown out from the crossbred litter.`,
