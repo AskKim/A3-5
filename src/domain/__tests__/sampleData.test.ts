@@ -64,6 +64,22 @@ describe('sampleData 6-generation pedigree seeding', () => {
     }
   });
 
+  it('puts every penned animal in a pen the sample data also creates', () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+
+    // A pen label with no CageLocation leaves the herd, bench and feed screens pointing at a pen
+    // that does not exist, which is exactly what the second-breed and crossbred rows used to do.
+    for (const animal of snapshot.animals) {
+      if (!animal.cageLocation) continue;
+      expect(
+        snapshot.cages.some(
+          (cage) => cage.species === animal.species && cage.label === animal.cageLocation
+        ),
+        `${animal.id} sits in ${animal.cageLocation}, which no cage record has`
+      ).toBe(true);
+    }
+  });
+
   it('keeps Rabbit 12.5% COI and produces zero genetic conflicts on seeded animals', () => {
     const bundle = buildSampleDataForSpecies('Rabbit');
     expect(bundle).not.toBeNull();

@@ -31,6 +31,7 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`../AGENTS.md`](../AGENTS.md) | Binding rules for every assistant, including the full-sweep routine and the receipts report. |
 | [`AGENT_READING_MAP.md`](./agent/AGENT_READING_MAP.md) | What an assistant should read on a coding task, in what order, what to skip, and where each rule lives. |
 | [`SITE_FIELD_GUIDE.md`](./agent/SITE_FIELD_GUIDE.md) | A dated snapshot of the shipped app for a team assistant: every route, what each screen reads and writes, the data layer and domain modules, the module switches, the gates, and the oddities seen in a real click-through. Re-check it against `main` before quoting it. |
+| [`SAMPLE_DATA_AUDIT.md`](./agent/SAMPLE_DATA_AUDIT.md) | What the built-in sample herd seeds for all 11 species, the validity checks it passes, the two defects fixed on 2026-12-12, and the gaps that wait on an owner decision. |
 | [`LANDING_WINDOW.md`](./agent/LANDING_WINDOW.md) | How a landing works now: `npm run land` enqueues a `queue-*` branch, the single-writer Merge Train merges it, runs the gates and fast-forwards `main`, and what a quarantine means. |
 | [`PLAN_LIFECYCLE.md`](./agent/PLAN_LIFECYCLE.md) | Plan-claim lifetimes, parent/child claims, labels and reconcile. |
 | [`WORK_ORDER_PROTOCOL.md`](./agent/WORK_ORDER_PROTOCOL.md) | The startup `PLANS:` check, handoff YAML schema, decision-ledger milestone, resume and clear rules. |

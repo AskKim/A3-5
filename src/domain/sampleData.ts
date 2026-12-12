@@ -1009,7 +1009,9 @@ export function buildSampleDataForSpecies(
     linebredProspectId,
   ];
   extraAnimalIds.forEach((id, offset) => {
-    const animal = animalById.get(id);
+    // `animalById` was built before these six were pushed, so it cannot see them: read the herd list
+    // instead, or every second-breed, crossbred and linebred animal keeps a pen it never gets.
+    const animal = animals.find((a) => a.id === id);
     if (!animal) return;
     cages.push({
       id: seedId(slug, `cage-extra-${offset + 1}`),
@@ -1365,8 +1367,10 @@ export function buildFullPredefinedSampleSnapshot(
       tasks.push(...bundle.tasks);
       careLogs.push(...bundle.careLogs);
       shows.push(...bundle.shows);
-      feedBatches.push(...bundle.feedBatches);
-      feedAllocations.push(...bundle.feedAllocations);
+      // No feed records in the aggregate: `feed` is a hidden module, so a seeded batch would be
+      // counted by Home and showable nowhere. The Getting Started door already drops them
+      // (`useSpeciesDataActions`); this door must agree with it. The builder still returns them for a
+      // future release that turns the module on.
     }
   });
 

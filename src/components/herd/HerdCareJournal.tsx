@@ -190,9 +190,12 @@ export function HerdCareJournal({
                 </option>
               ))}
             </select>
+            {/* A weight or care note cannot predate the animal: the browser blocks a date before
+                birth instead of storing a weigh-in the growth chart can never place. */}
             <input
               type="date"
               aria-label="Entry date"
+              min={activeAnimal.birthDateIso || undefined}
               value={logDateIso}
               onChange={(e) => setLogDateIso(e.target.value)}
               className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
