@@ -917,6 +917,8 @@ export function GrowthAndSurvivalLab({
                 <button
                   type="button"
                   onClick={() => setChartMode('weight')}
+                  // A filter chip: it says which chart is showing, so a screen reader hears the state.
+                  aria-pressed={chartMode === 'weight'}
                   className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
                     chartMode === 'weight'
                       ? 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border border-[var(--workspace-border)]'
@@ -928,6 +930,7 @@ export function GrowthAndSurvivalLab({
                 <button
                   type="button"
                   onClick={() => setChartMode('adg')}
+                  aria-pressed={chartMode === 'adg'}
                   className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
                     chartMode === 'adg'
                       ? 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border border-[var(--workspace-border)]'
@@ -1308,6 +1311,8 @@ export function GrowthAndSurvivalLab({
                   setSurvivalRole('dam');
                   setExpandedParentKey(null);
                 }}
+                // Same chip rule on the survival tab: the chosen parent role is announced.
+                aria-pressed={survivalRole === 'dam'}
                 className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
                   survivalRole === 'dam'
                     ? 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border border-[var(--workspace-border)]'
@@ -1322,6 +1327,7 @@ export function GrowthAndSurvivalLab({
                   setSurvivalRole('sire');
                   setExpandedParentKey(null);
                 }}
+                aria-pressed={survivalRole === 'sire'}
                 className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-medium whitespace-nowrap ${
                   survivalRole === 'sire'
                     ? 'bg-[var(--workspace-surface)] text-[var(--workspace-ink)] border border-[var(--workspace-border)]'

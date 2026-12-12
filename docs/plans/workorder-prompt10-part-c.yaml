@@ -10,7 +10,7 @@ goal: >-
   the dashboard has one h2 with pen buttons at least 24 px.
 status:
   - [TODO] src/components/growth | C2 — growth cohort with 0 data points must say so plainly, instead of an empty chart or a flat zero line. Find the cohort chart and add a plain empty state; verify in the browser at 1280, 390 and 360.
-  - [TODO] src/components/GrowthAndSurvivalLab.tsx | C3 — growth filter chips must carry aria-pressed so a screen reader knows which one is on. Verify with the rendered button attributes in a test.
+  - [DONE 2026-12-12] src/components/GrowthAndSurvivalLab.tsx | C3 — growth filter chips carry aria-pressed: the chart-mode pair (Weight at Age / Rate of Gain) and the survival parent-role pair (Maternal / Sire). Seen in the browser at 1280 on /growth/: the attribute flips to "true" on the chosen chip and "false" on the other, on both tabs. At 390 (133x34 and 130x34) and 360 the pair does not overlap and the page does not scroll sideways. Test in `growthAndSurvivalLabResiduals.render.test.tsx`.
   - [TODO] src/components/BenchScreen.tsx | C4 — the "Hutch " label has a stray trailing space (the literal is built, not written: search the label field and its template), and Save & Next at BenchScreen.tsx:1239 must save the row and move to the next one. Verify both in the browser and in the existing bench tests.
   - [TODO] src/components/SpeciesMemoScreen.tsx | C5 — the emoji toolbar must work, or be removed. Test the button in the browser; remove it if it cannot insert.
   - [TODO] src/components/SpeciesHubBlocks.tsx | C6 — one species switcher only; the screen must not show two ways to change species. Count the switchers in the browser at 1280, 390 and 360.
