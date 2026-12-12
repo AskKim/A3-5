@@ -497,6 +497,18 @@ export function GettingStartedScreen({
             </button>
           )}
         </div>
+
+        {busy && (
+          <p
+            role="status"
+            aria-live="polite"
+            className="text-[11px] text-[var(--workspace-muted)]"
+          >
+            {mode === 'sample'
+              ? `Saving ${sampleAnimals.toLocaleString()} animals and ${sampleRecords.toLocaleString()} records. This can take a few seconds on a phone — keep this screen open.`
+              : 'Saving your workspace. This can take a few seconds on a phone — keep this screen open.'}
+          </p>
+        )}
       </div>
 
       {deviceCapability && (
