@@ -579,6 +579,20 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
             ...(salvagedSnapshot ? { salvagedSnapshot } : {}),
             ...(salvagedSnapshot ? {} : { storeBatches: this.streamSalvageStoreBatches() }),
           }).catch(() => {});
+          // A failed migration must never leave the keeper on an empty workspace: rebuild a healthy
+          // database and continue on the newest good backup. Only an empty shelf rethrows.
+          const rescued = await this.findRecoveredBackupSnapshot().catch(() => null);
+          if (rescued) {
+            this.db = new this.SQL.Database();
+            applySchemaMigrations(this.db);
+            await this.replaceSnapshotLocked(rescued.snapshot, 'initializeRecoverFailedMigration');
+            logDiagnosticEvent({
+              level: 'warn',
+              category: 'storage',
+              message: `Corrective action: Restored ${rescued.snapshot.animals.length} animals from ${rescued.source} after a SQLite schema migration failure`,
+            });
+            return finalizeSnapshot(rescued.snapshot);
+          }
           throw migErr;
         }
 
