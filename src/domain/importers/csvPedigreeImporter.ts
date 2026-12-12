@@ -126,6 +126,26 @@ function importJsonPedigreeEntry(
     const parsed = JSON.parse(trimmed);
     const sp = ensureSpecies(undefined, trimmed, entry.baseName);
 
+      // The two sentences the native restore printed for a value it could not read. This reader
+      // used to reset the same value in silence, so one door explained the loss and this one did not.
+      let badWeights = 0;
+      let badDates = 0;
+      const readWeightGrams = (obj: Record<string, unknown>): number => {
+        const raw = obj.weightGrams ?? obj.weight;
+        const text = raw === undefined || raw === null ? '' : String(raw).trim();
+        if (text && !/\d/.test(text)) badWeights++;
+        return parseFlexibleWeightToGrams(
+          text || undefined,
+          typeof obj.weightUnit === 'string' ? obj.weightUnit : undefined
+        );
+      };
+      const readBirthDate = (obj: Record<string, unknown>): string => {
+        const text = String(obj.birthDateIso ?? obj.birthDate ?? obj.dob ?? '').trim();
+        const iso = normalizeFlexibleDateIso(text);
+        if (text && !iso) badDates++;
+        return iso;
+      };
+
       const ingestTreeNode = (
         node: unknown,
         fallbackSex: BiologicalSex,
@@ -155,13 +175,8 @@ function importJsonPedigreeEntry(
             tattoo: rawTag,
             variety: sanitizeSingleLineText(obj.variety ?? obj.color ?? '', 100),
             breed: sanitizeSingleLineText(obj.breed ?? '', 100),
-            weightGrams: parseFlexibleWeightToGrams(
-              obj.weight !== undefined ? String(obj.weight) : undefined,
-              typeof obj.weightUnit === 'string' ? obj.weightUnit : undefined
-            ),
-            birthDateIso: normalizeFlexibleDateIso(
-              String(obj.birthDateIso ?? obj.birthDate ?? obj.dob ?? '')
-            ),
+            weightGrams: readWeightGrams(obj),
+            birthDateIso: readBirthDate(obj),
             registrationNumber: sanitizeSingleLineText(
               obj.registrationNumber ?? obj.regNumber ?? obj.reg ?? '',
               60
@@ -216,6 +231,14 @@ function importJsonPedigreeEntry(
       if (jsonCount === 0) {
         warnings.push(
           `JSON file "${entry.baseName}" contained no recognizable animal or pedigree objects.`
+        );
+      }
+      if (badWeights > 0) {
+        warnings.push(`${badWeights} weight value(s) were not numbers and were set to 0.`);
+      }
+      if (badDates > 0) {
+        warnings.push(
+          `${badDates} birth date(s) could not be read (for example 0000-00-00) and were left blank.`
         );
       }
       void sp;

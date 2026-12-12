@@ -795,11 +795,11 @@ export function filterAllowedHealthWikiReferences(
 }
 
 export const HEALTH_WIKI_REFERENCES: ReadonlyArray<HealthWikiReference> =
-  RAW_HEALTH_WIKI_REFERENCES.map((entry) => ({
+  /*#__PURE__*/ RAW_HEALTH_WIKI_REFERENCES.map((entry) => ({
     ...entry,
     language: normalizeBcp47LanguageTag(entry.language) || APP_LOCALE,
     url: sanitizeSafeExternalHttpUrl(entry.url),
-  })).filter(
+  }))./*#__PURE__*/ filter(
     (entry) =>
       entry.url.startsWith('https://') &&
       !isHealthWikiSourceRestricted(entry, DEFAULT_RESTRICTED_WIKI_SOURCES) &&

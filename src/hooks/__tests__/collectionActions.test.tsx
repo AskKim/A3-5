@@ -1123,11 +1123,17 @@ describe('CRM reminder tasks', () => {
 describe('collection backup imports', () => {
   const installed = (
     current: WorkspaceSnapshot,
-    merged?: { animalsAdded: number; animalsUpdated: number; photosMerged: number },
+    merged?: {
+      animalsAdded: number;
+      animalsUpdated: number;
+      animalsKeptNewer?: number;
+      breedsFolded?: number;
+      photosMerged: number;
+    },
     landed: WorkspaceSnapshot = current
   ) => ({
     snapshot: landed,
-    merged,
+    merged: merged && { animalsKeptNewer: 0, breedsFolded: 0, ...merged },
     alertMessage: '',
   });
 

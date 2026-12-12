@@ -108,6 +108,32 @@ export function collectCertificatePrintIssues(params: {
   return issues;
 }
 
+/**
+ * The fields the pet Birth Certificate keepsake draws: the companion's own record, its parents, the
+ * adopter's name and the welcome note. The page carries no breeder contact line by design.
+ */
+export function collectPetBirthCertificatePrintIssues(params: {
+  animal: Animal;
+  sire?: Animal;
+  dam?: Animal;
+  speciesName?: string;
+  companionFamilyName?: string;
+  keepsakeMessage?: string;
+}): PdfPrintIssue[] {
+  const issues: PdfPrintIssue[] = [];
+  const { animal, sire, dam } = params;
+  collect(issues, 'Companion name', animal.name);
+  collect(issues, 'Companion breed & variety', [animal.breed, animal.variety].filter(Boolean).join(' '));
+  collect(issues, 'Companion tattoo / ID', animal.tattoo);
+  collect(issues, 'Companion registration #', animal.registrationNumber);
+  collect(issues, 'Species name', params.speciesName);
+  collect(issues, 'Sire name', sire?.name);
+  collect(issues, 'Dam name', dam?.name);
+  collect(issues, 'Companion family name', params.companionFamilyName);
+  collect(issues, 'Keepsake message', params.keepsakeMessage);
+  return issues;
+}
+
 /** Plain words for one issue's characters: `“И”, “в”, “а”`. */
 export function describePdfPrintCharacters(characters: string[]): string {
   return characters.map((ch) => `“${ch}”`).join(', ');

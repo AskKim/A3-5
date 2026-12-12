@@ -179,6 +179,9 @@ export async function restoreOpfsVaultBackupUnqueued(
       verifyChecksum: true,
       afterReplace: (payload) =>
         deps.setActiveSpeciesName(payload.migrated.snapshot.settings.defaultSpecies || 'Rabbit'),
+      busyLoadingMessage: 'Restoring from the OPFS Backup Vault…',
+      busyMessage: (payload) =>
+        `Restoring ${payload.migrated.snapshot.animals.length} animals from OPFS Vault…`,
       successMessage: (payload) => {
         const migrated = payload.migrated;
         return `Restored ${migrated.snapshot.animals.length} animals & ${(migrated.snapshot.animalPhotos ?? []).length} photos from OPFS Vault${formatRestoreMigrationNote(

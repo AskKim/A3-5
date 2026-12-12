@@ -423,6 +423,7 @@ export {
   purgeSpeciesTestingDataPure,
   purgeSpeciesNonTestingDataPure,
   purgeAllSpeciesRecordsPure,
+  purgeImportedSpeciesSamplesPure,
 } from './sampleDataPurge';
 
 /**

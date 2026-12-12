@@ -176,6 +176,28 @@ describe('runDestructiveRestore', () => {
     expect(deps.notify).toHaveBeenCalledWith('Restored 3 animals.');
   });
 
+  it('paints the busy note before the synchronous replace', async () => {
+    const order: string[] = [];
+    const { deps } = makeDeps({
+      notify: vi.fn((m: string) => order.push(`notify:${m}`)),
+      replaceSnapshot: vi.fn(async () => {
+        order.push('replace');
+      }),
+    });
+
+    await runDestructiveRestore(
+      deps,
+      {
+        ...plan,
+        busyMessage: (p: { snapshot: WorkspaceSnapshot }) =>
+          `Restoring ${p.snapshot.animals.length} animals…`,
+      },
+      async () => ({ snapshot: snapshotOf(3) })
+    );
+
+    expect(order).toEqual(['notify:Restoring 3 animals…', 'replace', 'notify:Restored 3 animals.']);
+  });
+
   it('rolls back when the row counts match but the records do not', async () => {
     const previous = snapshotOf(2);
     const tampered = {
