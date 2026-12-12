@@ -5,96 +5,74 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-One bug is fixed: the Exporters tab no longer opens when every exporter module is off. The rest is the
-same shape as before. Nothing that needs your decision was decided for you.
+The code is green. Nothing in the app stops a release now. What stops it is your four decisions, three
+refactors nobody has started, and an old sweep.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-State of `main` at `aecd8cce`, after a fix pass and a second run of the release checklist.
+Measured on `main` at `f90aff6c`, 2026-12-12.
 
-### The gate, before and after this turn
+### Passes today
+
+- `npm run verify` **exit 0**: `verify:gates` PASS, **603 of 603 test files**, coverage floor green.
+- `npm run build` exit 0; `verify:chunks` PASS, every bundle budget held. Ceiling **4488** in
+  `scripts/chunk-budget.json`, not moved.
+- `verify:versions` PASS (9 checks, `0.1.0-alpha.3`, schema 6, versionCode 2).
+- `preflight:lint` OK; `audit:docs` 0 findings.
+- Preflight CI and Repo Guardrails passed on `f90aff6c`. CI #2594 was still queued when this was read.
+
+### The wart gate still stands
 
 ```
-before: WART_TOTAL crit=0 high=11 med=28 low=20 info=38  WARTS_NOT_RUN=0  WART_GATE: FAIL
-after:  WART_TOTAL crit=0 high=12 med=28 low=20 info=38  WARTS_NOT_RUN=0  WART_GATE: FAIL
+WART_TOTAL crit=0 high=12 med=28 low=20 info=38   WARTS_NOT_RUN=0
+WART_GATE: FAIL — critical or high findings are open.
 ```
 
-The count rose by one and the reason is plain: one high closed, one appeared, and one row is a second
-step carrying a row another step already carries. Three of the 12 rows are that kind of duplicate —
-`crawl-guide` repeats `crawl-setup`, `release-plan` repeats `release-check-p2`'s red, and both name the
-same defect as the step they repeat. Counted once each, the gate holds **9 distinct high findings**: 6
-yours, 3 unowned refactors, 2 code fixes. The export-door high is gone; a breeding bug on `main`
-replaced it, and it is not this branch's doing — it fails the same way on a clean worktree of
-`aecd8cce`.
+12 rows, **9 distinct findings**: 4 yours, 3 unowned refactors, 1 stale sweep, 1 CI row awaiting a
+run's step list (`CI #2592` did pass on `1ed4120`). Two rows are one step repeating another step's row.
 
-### Finding 10, fixed
+### Closed this session
 
-`kindling-records-csv` was added to `BUILTIN_NON_NATIVE_EXPORTERS` with no entry in
-`EXPORTER_MODULE_IDS`. The hub falls back to the generic `importExport` module for an unmapped id, so that
-one card stayed visible with every format module off — and it kept the whole `03 · Exporters` tab alive.
-That is the breeder's dead door: click the tab, get a grid that cannot export.
+| Finding | How it closed | Evidence |
+| --- | --- | --- |
+| Exporters tab opened with every exporter module off | Fixed: `kindling-records-csv` mapped to `csv-exporter`, plus a guard test | 18 tests pass |
+| Two breeding tests asserted the old `Junior` newborn | Fixed to the model: `Kit`, and tattoo `D1-K2` | 43 tests pass |
+| Nine tests asserted doors the hidden-module cut removed | Fixed to `MODULE_STATUS` and the Kits chip | 90 tests pass |
+| `agent-optimization-audit` ledger row read high=1 | False: its own report says high=0 since run 12 | row corrected, dated note |
 
-Fixed in `src/components/ImportExportHubScreen.tsx`: `'kindling-records-csv': 'csv-exporter'`, the same
-module as its sibling sheets. `EXPORTER_MODULE_IDS` is now exported, and a new guard test
-`src/components/__tests__/exporterModuleMap.test.ts` fails when a registry exporter has no mapping, so the
-next exporter cannot repeat this. The test asserted the right behaviour; the code was wrong. Nothing in a
-threshold or a test was loosened.
+**Data-loss fault, its own row.** `SpeciesProfile.juniorAgeMonths` was never stored, so a restore reset a
+custom junior age (a cavy at 5 months) to the 6-month rabbit default, and the restore check failed.
+Fixed in four named places: the column in `species_profiles` (`src/storage/sqliteSchema.ts`), the
+forward-only `ALTER TABLE species_profiles ADD COLUMN junior_age_months` (`src/storage/webSqliteSchema.ts`),
+the write in `upsertSpeciesRow` (`src/storage/sqliteRowWriters.ts`), the read in `mapSpeciesProfileRow`
+(`src/storage/sqliteRowMappers.ts`). Proven by `snapshotRestoreRoundTrip`, which failed before and passes now.
 
-### The 11 open high findings
+### Red, and yours
 
-| # | Finding | Label | Who closes it |
-| --- | --- | --- | --- |
-| 1 | Search Console and Bing verification plus sitemap submission is unevidenced (`crawl-setup`) | OWNER | You |
-| 2 | The same row, counted again by `crawl-guide` | OWNER | You |
-| 3 | 13 files over 2,000 lines | open refactor | nobody yet |
-| 4 | 90 top-level functions over 250 lines | open refactor | nobody yet |
-| 5 | `useWorkspaceStore` body is 1,375 lines | open refactor | nobody yet |
-| 6 | Installed-client upgrade unverified — no tagged build in this tree | OWNER | You |
-| 7 | `lightningcss` family, 12 MPL-2.0 build-time packages | OWNER | You |
-| 8 | `ci.yml` failing step never read; no completed `main` run seen since the fix | OWNER | You |
-| 9 | A new user lands on All Species after setup, the journey expects the Dashboard | OWNER | You |
-| 10 | **New:** two breeding tests fail on `main` — a junior comes back without `status: 'Junior'` and a dam/tattoo link reads `D1-K2` where `''` is expected | FIX | a code fix, no decision |
-| 11 | Sweep is 224 hours old against a 24-hour limit, with a full-tree scope delta | FIX | a 17-step sweep at this tree |
-| 12 | Duplicate: `release-plan`'s record carries the same p2 red as rows 10 and 11 | duplicate | nothing — no second defect |
+1. **Tag and release** — the tag `v0.1.0-alpha.3` and the dispatch are yours (`release-dispatch`,
+   `release-final-go-no-go`).
+2. **Search Console plus sitemap** — verify the property and submit the sitemap (`account-search-console`,
+   `account-bing`).
+3. **`lightningcss` licence** — 12 MPL-2.0 build-time packages: accept on the record or replace it.
+4. **Installed-client upgrade** — needs a tagged build or a device holding the last build
+   (`device-apk-upgrade`).
 
-Closed this turn: the export-door high (fixed, proven by 18 passing tests) and the stale
-`agent-optimization-audit` row (false, corrected to its own report).
+Also still open, and still yours: the two OAuth device proofs (`account-oauth-two-device-proofs`) — a real
+account pushing a delta from one device and reading it on another — and the AI Studio key rotation
+(`settings-rotate-leaked-key`).
 
-### The two red tests, named exactly
+Not yours, not started: 13 files over 2,000 lines, 90 functions over 250 lines, the 1,375-line
+`useWorkspaceStore` body. The sweep stays stale (17 steps, a day); stamping it without running it would
+be a lie.
 
-Both fail on a clean worktree of `main` at `0008da54`, no local changes:
+### The deploy, read rather than repeated
 
-1. `src/hooks/__tests__/careAndBreedingWritesResiduals.test.ts` > `chore save and calendar export
-   residuals` > **`registers junior offspring through the animals-batch facade`**, line 656:
-   `AssertionError: expected { …(26) } to match object { status: 'Junior', damId: 'dam-1' }` — `damId`
-   matches, `status` came back `'Kit'`.
-2. `src/hooks/__tests__/useBreedingResiduals.test.ts` > `updateBreedingOutcomeAction — drafts and
-   fees` > **`registers juniors from named drafts and floors a negative service fee at zero`**, line 258:
-   `AssertionError: expected 'D1-K2' to be ''` — the second kit now carries the tattoo `D1-K2`.
+The last Pages run, **#399, failed**, and it ran on `29a1528` — before the fix landed. No Pages run exists
+yet on `f90aff6c`, so a pass there is **not yet confirmed**.
 
-Owner: the chat that landed the kit model on 2026-12-12 — `2bfc310e` "Call a newborn a Kit and make it
-Junior at the ARBA age", `51170d9b` "Promote an aged kit on load and give Kits a Herd chip",
-`919d6d71` "Save one animal per live kit, never a stillborn one". That chat updated
-`src/hooks/__tests__/breeding.test.ts` for the new rule and left these two files on the old one. Both
-assert a shape the model no longer has: a newborn is a `Kit`, and a kit now gets its own dam-scoped
-tattoo. Fixing it here would encode a guess at the new rule in someone else's active code, so this run
-stops at the report.
+### Her order
 
-Deploy effect: the Pages run fails at **Run domain unit tests**, so every later step — build, upload,
-deploy — is skipped. Nothing publishes from `main` until these two pass.
-
-### The sweep stays stale, on purpose
-
-A fresh sweep is 17 steps at this tree. That is a day, and stamping the timestamp without running them
-would be a lie. The record stays `224 hours old, phase_a_stale, phase_a_scope_delta`, and
-`release-check-p2` keeps reporting it. The tag conversation should treat it as a known, named gap.
-
-### What is left, in order
-
-1. Update the two stale tests in the kit chat (finding 10) — it is their model and their active code.
-2. The sweep stays stale by decision, above (finding 11).
-3. Your five items: findings 1 and 2 (one row), 6, 7, 8, 9.
-4. Dispatch: Actions → **Release PWA & Android Bundle** on `main`, `release_version
-   v0.1.0-alpha.3`, `publish_github_release` true, `mark_prerelease` true, `allow_warts` false. Check the
-   summary, the archive and its SHA-256, the pre-release flag, the APK artifact, then Deploy Pages in
-   `AskKim/Pedigree` and smoke the live site once in airplane mode.
+1. Accept or reject `lightningcss`, then run the release dispatch on `main` — that unblocks the site, the
+   APK and the installed-upgrade proof in one move.
+2. Verify Search Console and submit the sitemap, and do the two OAuth device proofs on the same devices.
+   Without these the release ships, but the crawl evidence and the sync proof stay missing.
