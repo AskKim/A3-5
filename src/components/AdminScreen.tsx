@@ -117,7 +117,12 @@ export function AdminScreen({
 
   return (
     <section className="space-y-5" aria-labelledby="page-title">
-      <header className={`${CARD_CLASS} flex flex-wrap items-start justify-between gap-3`}>
+      {/* This header is the page's anchor target: a link to `#admin-screen-title` lands on the
+          Admin title instead of a dead fragment. */}
+      <header
+        id="admin-screen-title"
+        className={`${CARD_CLASS} flex flex-wrap items-start justify-between gap-3`}
+      >
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2">
             <LayoutGrid
