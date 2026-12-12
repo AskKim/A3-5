@@ -23,4 +23,6 @@ constraints:
   - "Land one row at a time."
 decisions: "Seven rows, landed one at a time. B1 and B2 are the owner's two answers; B3 to B7 are her front-end findings, each with its own proof."
 verified: ""
+screen_check_server: "One build, served once per turn and reused for every screen and print check: `npx vite build --base=/` then `PREVIEW_ALLOWED_HOSTS=<preview host> __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=<preview host> npx vite preview --port 3005 --host 0.0.0.0 --strictPort`. Verified: 200 on / and /pedigree/ with the preview Host header. Faster than the dev server and it is the build that ships."
+open_question: "An empty workspace appeared twice in the dev browser after a server restart. Ruled out: the audit probe in the adapter (needs a session flag), the corrupted-header path, and the migration-failure branch (the new test passes without any change there). Still open: whether the browser gave the app a fresh storage area in that session. Do not chase it again unless a screen check shows it; if it does, keep that session's console output and storage log here."
 next_action: "B5 first (smallest and fully located), then B3, then B6, B4, B7. Every one of them needs a byte trim somewhere else in the same commit: the precache ceiling sits at 4495 KiB with about 20 bytes of room, and the owner has ruled out raising it."
