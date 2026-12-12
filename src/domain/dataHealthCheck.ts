@@ -70,6 +70,7 @@ type HealthIssueCode =
   | 'ORPHANED_PHOTO'
   | 'ORPHANED_CARE_LOG'
   | 'ORPHANED_WOOL_HARVEST'
+  | 'PARENT_BORN_AFTER_CHILD'
   | 'INVALID_SETTINGS_SPECIES'
   | 'NEGATIVE_NUMERIC_FIELD'
   | 'BREEDING_MISSING_PARENT'
@@ -479,6 +480,31 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
     if (!isPlainObject(wh)) continue;
     if (!allById.has(safeStr(wh.animalId))) orphanedWoolHarvests++;
   }
+  // 4c. A parent born after its own kit means one of the two dates was typed the wrong way round.
+  const bornOn = (value: unknown): string => {
+    const text = typeof value === 'string' ? value.trim() : '';
+    return /^\d{4}-\d{2}-\d{2}$/.test(text) && text >= '1800-01-01' ? text : '';
+  };
+  const parentBirth = (id: string): string => bornOn(allById.get(id)?.birthDateIso);
+  let parentBornAfterChild = 0;
+  for (const animal of rawAnimals) {
+    const born = bornOn(animal.birthDateIso);
+    if (!born) continue;
+    if ([parentBirth(safeStr(animal.damId)), parentBirth(safeStr(animal.sireId))].some((d) => d && d > born)) {
+      parentBornAfterChild++;
+    }
+  }
+  if (parentBornAfterChild > 0) {
+    issues.push({
+      code: 'PARENT_BORN_AFTER_CHILD',
+      severity: 'warn',
+      autoRepairable: false,
+      count: parentBornAfterChild,
+      title: `${parentBornAfterChild} animal(s) born before a parent was born`,
+      detail: 'Kept as written. One of the two birth dates is wrong.',
+    });
+  }
+
   if (orphanedCareLogs > 0) {
     issues.push({
       code: 'ORPHANED_CARE_LOG',
