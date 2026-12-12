@@ -1,9 +1,0 @@
-{
-  "plan": "workorder-prompt11-part-a",
-  "label": "c80cd5d",
-  "kind": "chat",
-  "claimedAt": "2026-12-12T17:03:07Z",
-  "heartbeatAt": "2026-12-12T17:03:11Z",
-  "branch": "freebuff/80cd5dbe2c4d09391aa966e5",
-  "baseSha": "14483b59119bd4508fe12fc279af56bb5b18db24"
-}
