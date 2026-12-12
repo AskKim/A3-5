@@ -101,8 +101,8 @@ export function scanPdfTextLimits(raw: string): PdfTextLimits {
 /**
  * Narrows text to what WinAnsiEncoding prints: ASCII, Latin-1 letters and punctuation, the CP1252
  * punctuation block, and the Latin Extended-A letters that fold to a plain letter. A character the
- * font cannot print becomes `?`, and a folded letter keeps its letter plus a `?` (`Ł` prints
- * `L?`), so the page always shows that something was lost instead of leaving a silent gap.
+ * font cannot print becomes `?`; a folded letter prints as the plain letter (`Ł` prints `L`), because
+ * a `?` inside a word reads as damage — the warning, not the page, reports the lost mark.
  */
 export function toWinAnsi(raw: string): string {
   let out = '';
@@ -112,7 +112,8 @@ export function toWinAnsi(raw: string): string {
       const code = ch.codePointAt(0) ?? 0x20;
       out += code === 0x09 || code === 0x0a || code === 0x0d || code === 0xa0 ? ' ' : ch;
     } else if (kind === 'folded') {
-      out += `${PDF_ASCII_FOLDS[ch]}?`;
+      // The letter reads whole and the mark is gone; the warning, not the page, says the mark was lost.
+      out += PDF_ASCII_FOLDS[ch];
     } else {
       out += '?';
     }

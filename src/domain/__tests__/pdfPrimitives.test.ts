@@ -35,8 +35,9 @@ describe('pdf primitives', () => {
   });
 
   it('marks what the font cannot print instead of leaving a silent gap', () => {
-    // Latin Extended-A keeps its letter and shows that the mark was lost: Ł prints L?.
-    expect(toWinAnsi('Łukasz Żółć')).toBe('L?ukasz Z?ól?c?');
+    // A Latin Extended-A letter prints clean: the letter stays, the mark is gone, the warning says so.
+    expect(toWinAnsi('Łukasz Żółć')).toBe('Lukasz Zólc');
+    expect(toWinAnsi('Đorđe Ādolfs Ńina Ţepeş Ūs')).toBe('Dorde Adolfs Nina Tepes Us');
     // Greek, Cyrillic and CJK have no base-14 glyph at all, so each character prints as ?.
     expect(toWinAnsi('Иван Петров')).toBe('???? ??????');
     expect(toWinAnsi('尾形 太郎')).toBe('?? ??');
