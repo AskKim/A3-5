@@ -162,26 +162,40 @@ async function seed(page, origin) {
   const heading = page.locator('#page-title[data-getting-started-heading], #getting-started-heading');
   if (!(await heading.count())) return true;
   const btn = (n) => page.getByRole('button', { name: new RegExp(`^${n}$`) }).first();
-  await btn('Continue').click({ timeout: 15000 });
-  await page.waitForTimeout(700);
-  await btn('Continue').click({ timeout: 15000 });
-  await page.waitForTimeout(700);
-  // The sample option stays disabled until the size estimate is ready; wait for it, do not poll-click it.
-  await page.waitForFunction(
-    () => {
-      const el = document.querySelector('input[name="getting-started-mode"][value="sample"]');
-      return el instanceof HTMLInputElement && !el.disabled;
-    },
-    null,
-    { timeout: 45000 }
-  );
-  await page.locator('input[name="getting-started-mode"][value="sample"]').check({ timeout: 15000 });
-  await btn('Finish setup').click({ timeout: 15000 });
-  await heading.waitFor({ state: 'detached', timeout: 30000 }).catch(() => {});
+  // Step 1 is the workspace name; step 2 needs at least one species ticked before Continue works.
+  await btn('Continue').click({ timeout: 20000 });
+  await page.locator('input[type="checkbox"]').first().check({ timeout: 20000 });
+  await btn('Continue').click({ timeout: 20000 });
+  // Step 3: the sample radio stays disabled until its estimate replaces "Calculating sample herd size…".
+  const estimated = await page
+    .waitForFunction(
+      () => {
+        const text = document.body.innerText;
+        return !/Calculating sample herd size/.test(text) && /demo animals ·/.test(text);
+      },
+      null,
+      { timeout: 60000 }
+    )
+    .then(() => true)
+    .catch(() => false);
+  if (!estimated) {
+    const row = await page
+      .evaluate(() => (document.body.innerText.match(/Calculating sample herd size…[^\n]*/) ?? ['no row text'])[0])
+      .catch(() => 'no page');
+    record('sample-estimate', false, `still pending after 60s (${row}); seeding empty instead; console: ${consoleLines.slice(-3).join(' | ') || 'quiet'}`);
+    await page.locator('input[name="getting-started-mode"][value="empty"]').check({ timeout: 10000 }).catch(() => {});
+  } else {
+    await page.locator('input[name="getting-started-mode"][value="sample"]').check({ timeout: 20000 });
+    const over = page.getByRole('button', { name: 'Keep only the smallest sample herd' });
+    if (await over.count()) await over.first().click({ timeout: 10000 }).catch(() => {});
+  }
+  await btn('Finish setup').click({ timeout: 30000 });
+  await heading.waitFor({ state: 'detached', timeout: 45000 }).catch(() => {});
   return true;
 }
 
 const results = [];
+const consoleLines = [];
 function record(name, ok, words) {
   results.push({ name, ok, words });
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name} — ${words}`);
@@ -317,6 +331,7 @@ const main = async () => {
     args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
   });
   const page = context.pages()[0] ?? (await context.newPage());
+  page.on('console', (m) => consoleLines.push(`${m.type()}: ${m.text().slice(0, 100)}`));
   await page.setViewportSize({ width: WIDTH, height: WIDTH >= 1000 ? 900 : 844 });
 
   let reset = { workers: -1, caches: -1 };
