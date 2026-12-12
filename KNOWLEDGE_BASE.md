@@ -121,22 +121,22 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 662 TypeScript/TSX/CSS files, 234,045 lines.
-- **Tests:** 600 test files, 173,458 lines, run by Vitest.
+- **Source files:** 662 TypeScript/TSX/CSS files, 234,056 lines.
+- **Tests:** 601 test files, 173,711 lines, run by Vitest.
 - **Module split:** 662 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 586 content-specific modules.
-- **npm scripts:** 94 declared in `package.json`.
+- **npm scripts:** 95 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 284 | 98,240 |
+| `src/components/` | 284 | 98,248 |
 | `src/domain/` | 144 | 68,821 |
 | `src/storage/` | 41 | 20,301 |
-| `src/hooks/` | 66 | 18,132 |
+| `src/hooks/` | 66 | 18,158 |
 | `src/engine/` | 42 | 12,451 |
-| `src/app/` | 46 | 6,073 |
+| `src/app/` | 46 | 6,046 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
-| `src/App.tsx/` | 1 | 1,547 |
+| `src/App.tsx/` | 1 | 1,551 |
 | `src/native/` | 1 | 1,300 |
 | `src/index.css/` | 1 | 648 |
 | `src/sw.ts/` | 1 | 333 |
@@ -877,6 +877,13 @@ names its modules) and `npm run verify:dual-audience` (every module header has b
   `src/engine/index.ts` omits `./render` and full `./codecs`; `src/features/ics-calendar/index.ts`
   omits `icsReader.ts`; `src/features/viewport/` has no `index.ts` barrel; and `src/features/index.ts`
   omits `reminders` and `viewport`.
+- **Decision invariants that move with the framework: none, audited 2026-12-12.** Of the 77 rows in
+  `docs/decisions/decisions.json`, 24 carry `invariants[].filePath` entries, and not one of them names a
+  file under `src/engine/` or `src/features/`. So the repository move needs no decision edit before it
+  happens: every gated invariant points at `scripts/`, `docs/` or a Pedigree-layer file, and those stay
+  where they are. Re-run this audit before the move — a new `[gated]` decision that pins an engine file
+  would have to move its `filePath`, and `verify:decisions` is the gate that would notice a path that is
+  gone.
 - **Protocol versus meaning (`2026-12-07-split-by-protocol-not-by-read-write`):** Stateless format
   writers and protocol transports belong in the framework even when they write. The dependency-free PDF
   1.4 writer (`src/domain/pdf/pdfDocument.ts` plus the pure ASCII/width/wrap/byte/JPEG helpers in
@@ -1112,7 +1119,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 40 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 41 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1126,6 +1133,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:layers`
 - `npm run verify:engine`
 - `npm run verify:boot-shims`
+- `npm run verify:framework-manifest`
 - `npm run verify:extraction`
 - `npm run verify:android`
 - `npm run verify:versions`
@@ -1159,16 +1167,17 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-94 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+95 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (52)**
+**Verification gates (53)**
 
 | Script | Command |
 | --- | --- |
 | `npm run verify:engine` | `tsc -p tsconfig.engine.json --noEmit` |
 | `npm run verify:boot-shims` | `tsx scripts/verify-boot-shims.ts` |
+| `npm run verify:framework-manifest` | `tsx scripts/verify-framework-manifest.ts` |
 | `npm run verify:knowledge-base` | `tsx scripts/knowledge-base.ts --check` |
 | `npm run verify:modules` | `tsx scripts/list-modules.ts --check` |
 | `npm run verify:module-hidability` | `tsx scripts/verify-module-hidability.ts` |
@@ -1295,11 +1304,11 @@ Every package in `package.json` is listed below with the reason it is there and 
 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
-| `fflate` | `^0.8.4` | 10 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
+| `fflate` | `^0.8.4` | 11 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `^1.89.0` | 195 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
 | `react` | `^19.3.1` | 274 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
-| `sql.js` | `^1.17.0` | 11 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
+| `sql.js` | `^1.17.0` | 12 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
 | `workbox-precaching` | `^7.4.1` | 2 | Precache of the built shell from `self.__WB_MANIFEST`, plus outdated-cache cleanup. |
 | `workbox-routing` | `^7.4.1` | 2 | Runtime route registration for the navigation fallback and the two cache-first routes. |
@@ -1496,10 +1505,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 77 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 78 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-12 | `handoff-opfs-sahpool-hardening` waits for the alpha.3 tag; nobody works its rows before the owner tags it. |
 | 2026-12-12 | A module that is switched on but hidden by the MVP cut stays empty of sample rows, and its empty state says in one line that this module has no sample data. |
 | 2026-12-12 | Archived foundation animals keep their `legsCount` with no show result behind it; the sample set does not invent past shows to justify legs already earned. |
 | 2026-12-12 | Sample data seeds one feed batch and one feed allocation per species when `feed` is on, and none when it is off; `purgeSpeciesTestingDataPure` clears them either way. |
@@ -1511,7 +1521,6 @@ usually a scar.
 | 2026-12-12 | Only the routes in `DEEP_LINKABLE_ROUTE_NAMES` get an address and a prerendered page of their own; every other route stays in-app only. This is the current soft choice at dogfood scope, not a permanent one, and it flips in one place if the owner changes her mind. |
 | 2026-12-12 | The Wool / Fiber and IAGARB panel stays on every animal page of every breed for now; gating it by species or breed waits until wool has its own module id in `src/app/moduleHiderIds.ts`. |
 | 2026-12-11 | A multi-round architecture pass follows `docs/agent/ARCHITECTURE_PASS_TEMPLATE.md`: one layer per round, the finding bar, the four-line record, the four-part proof and a five-line hand-off. The template adds no gate, schema, score or tool, and points at the existing runbook for everything else. |
-| 2026-12-11 | A work order or plan closes only after its goal is checked in the running app, never because its rows are ticked. When the rows are done and the goal still does not hold, the order is not done: reopen it and fix it, or say in the report exactly what is left, and the closing report names what was seen that proves the goal holds. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

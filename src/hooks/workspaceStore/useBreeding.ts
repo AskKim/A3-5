@@ -346,11 +346,30 @@ export async function updateBreedingOutcomeAction(
     try {
       let createdAny = existing.offspringCreated;
       const requestedDrafts = patch.offspringDrafts;
-      const effectiveCount = requestedDrafts
-        ? Math.min(16, requestedDrafts.length)
-        : Math.min(16, Math.max(0, patch.registerJuniorCount));
+      // The live kit count is the ceiling: a stillborn kit never becomes an animal, and a count
+      // field that drifted must not invent one or drop the whole litter.
+      const liveCeiling = Math.max(0, Math.round(Number(patch.liveCount) || 0));
+      const askedFor = requestedDrafts
+        ? requestedDrafts.length
+        : Math.max(0, patch.registerJuniorCount);
+      const effectiveCount = Math.min(16, liveCeiling, askedFor);
       if (effectiveCount > 0) {
         const createdJuniors: Animal[] = [];
+        const takenNames = new Set(currentSnapshot.animals.map((a) => a.name.trim().toLowerCase()));
+        const takenTattoos = new Set(
+          currentSnapshot.animals.map((a) => a.tattoo.trim().toLowerCase())
+        );
+        // A second litter from the same dam would otherwise repeat "Doe Kit #1" and "D1-K1".
+        const freeValue = (base: string, taken: Set<string>): string => {
+          let value = base;
+          for (let n = 2; taken.has(value.trim().toLowerCase()); n++) value = `${base}-${n}`;
+          taken.add(value.trim().toLowerCase());
+          return value;
+        };
+        const keepValue = (value: string, taken: Set<string>): string => {
+          taken.add(value.toLowerCase());
+          return value;
+        };
         for (let i = 1; i <= effectiveCount; i++) {
           const draftItem = requestedDrafts?.[i - 1];
           const fallbackTattoo = `${(dam?.tattoo || sp.name.slice(0, 3).toUpperCase()).slice(0, 6)}-K${i}`;
@@ -358,8 +377,15 @@ export async function updateBreedingOutcomeAction(
             `${existing.damName} ${sp.offspringLabel} #${i}`,
             sp.defaultAnimalPrefix
           );
-          const resolvedName = draftItem?.name?.trim() || fallbackName;
-          const resolvedTattoo = draftItem !== undefined ? draftItem.tattoo.trim() : fallbackTattoo;
+          const typedName = draftItem?.name?.trim() || '';
+          const typedTattoo = draftItem?.tattoo?.trim() || '';
+          // A typed name or number is the keeper's own; a blank one falls back to a free default.
+          const resolvedName = typedName
+            ? keepValue(typedName, takenNames)
+            : freeValue(fallbackName, takenNames);
+          const resolvedTattoo = typedTattoo
+            ? keepValue(typedTattoo, takenTattoos)
+            : freeValue(fallbackTattoo, takenTattoos);
           const resolvedSex = draftItem?.sex || (i % 2 === 0 ? 'Male' : 'Female');
 
           const jr: Animal = {

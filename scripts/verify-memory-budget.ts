@@ -34,7 +34,7 @@ import { getPhotoCacheBudgetForTier } from '../src/hooks/workspaceStore/photoCac
 import {
   GENERIC_TIER_STORAGE_POLICIES,
   type DeviceCapabilityTierNumber,
-} from '../src/engine/primitives/deviceCapabilityProfile';
+} from '@engine/primitives/deviceCapabilityProfile';
 import {
   DEFAULT_SNAPSHOT_THUMBNAIL_BUDGET_CHARS,
   MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS,

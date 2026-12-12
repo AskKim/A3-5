@@ -662,7 +662,10 @@ export function useBreedingBindings(props: BreedingScreenProps) {
       return;
     }
     await outcomeSubmitLock.runLocked(async () => {
-      const regCount = Math.min(16, Math.max(0, Math.round(Number(outRegisterCount) || 0)));
+      // The ticked box means one animal per live kit. The register field is a display of that
+      // count, so it can no longer say 0 while the box is on and leave a saved litter empty.
+      const liveKits = Math.min(16, Math.max(0, Math.round(Number(outLive) || 0)));
+      const regCount = outAddKitsToHerd ? liveKits : 0;
       const normalizedOutMilestones: LitterWeightMilestone[] = outMilestones
         .map((row): LitterWeightMilestone | null => {
           const ageDays = Number(row.ageDaysInput);
@@ -710,7 +713,9 @@ export function useBreedingBindings(props: BreedingScreenProps) {
         registerJuniorCount: regCount,
         offspringDrafts:
           regCount > 0 && outOffspringDrafts.length > 0
-            ? outOffspringDrafts.map(({ name, tattoo, sex }) => ({ name, tattoo, sex }))
+            ? outOffspringDrafts
+                .slice(0, regCount)
+                .map(({ name, tattoo, sex }) => ({ name, tattoo, sex }))
             : undefined,
         shiftPostBirthTasksToActualDate:
           outShiftPostBirthTasks && outcomeStalePostBirth.staleEntries.length > 0,

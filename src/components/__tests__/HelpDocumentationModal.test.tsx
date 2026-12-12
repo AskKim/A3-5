@@ -3,14 +3,14 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * The documentation screen shows no guide content until the guides are written, so this pins the
- * honest state: the dialog opens under its name, says it is not built yet, shows no species guide, and
- * closes from its button or its backdrop.
+ * The documentation screen shows no guide content while the guides are unwritten, so this pins the
+ * honest state: the dialog opens under its name, says the guides are still being written, shows no
+ * species guide, and closes from its button or its backdrop.
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
-import { DOCS_SECTION_PLACEHOLDER, HelpDocumentationModal } from '../HelpDocumentationModal';
+import { DOCS_SECTION_NOTICE, HelpDocumentationModal } from '../HelpDocumentationModal';
 
 afterEach(cleanup);
 
@@ -29,13 +29,13 @@ function renderModal(activeSpeciesName?: string) {
 }
 
 describe('HelpDocumentationModal', () => {
-  it('says the section is not built yet and shows no species guide', () => {
+  it('says the guides are unwritten and shows no species guide', () => {
     renderModal();
 
     expect(
       screen.getByRole('dialog', { name: 'Documentation & Species Guides' }),
     ).toBeTruthy();
-    expect(screen.getByText(DOCS_SECTION_PLACEHOLDER)).toBeTruthy();
+    expect(screen.getByText(DOCS_SECTION_NOTICE)).toBeTruthy();
     expect(
       screen.queryByText('Per-Species Breeding & Management Guides'),
     ).toBeNull();
@@ -54,7 +54,7 @@ describe('HelpDocumentationModal', () => {
   it('closes when the backdrop is clicked, but not when the panel is', () => {
     const { container, onClose } = renderModal();
 
-    fireEvent.click(screen.getByText(DOCS_SECTION_PLACEHOLDER));
+    fireEvent.click(screen.getByText(DOCS_SECTION_NOTICE));
     expect(onClose).not.toHaveBeenCalled();
 
     const backdrop = container.firstElementChild;

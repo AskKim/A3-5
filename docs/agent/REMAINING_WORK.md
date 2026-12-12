@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **12 open plan files, 39 open rows (24 `[DONE]`, 3 `[OWNER]`), 5 claimed, 0 quiet** of 12 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **9 open plan files, 30 open rows (19 `[DONE]`, 3 `[OWNER]`), 2 claimed, 0 quiet** of 9 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -73,25 +73,22 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 1. Holds
 
-5 plan files are held by a live claim: `workorder-header-menu-and-hidden-docs` by `c963fb8`, `workorder-onboarding-persistence` by `c80cd5d`, `workorder-prompt11-part-a` by `c80cd5d`, `handoff-v4-boot-lock-shims-and-cutover` by `cb1bd82`, `handoff-v4-package-shell-and-gate-split` by `cb1bd82`. No claim is quiet, so every other open plan is free to claim.
+2 plan files are held by a live claim: `handoff-v4-boot-lock-shims-and-cutover` by `cb1bd82`, `handoff-v4-package-shell-and-gate-split` by `cb1bd82`. No claim is quiet, so every other open plan is free to claim.
 
 ## 2. Open plans
 
-**12 plan files are open: 6 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 7 are free to claim and 5 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**9 plan files are open: 3 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 7 are free to claim and 2 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-browser-libs-audit-size-and-c4` | 1 (2 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | free |
 | `workorder-browser-screen-checks` | 1 (3 `[DONE]`) | Keep one written and one runnable path for driving a real screen, so a screen check is cheap and a builder proof never stands in for one. | free |
-| `workorder-header-menu-and-hidden-docs` | 2 (4 `[DONE]`) | Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two… | claimed by `c963fb8` |
-| `workorder-onboarding-persistence` | 1 | A finished setup survives a reload, and Continue on step 1 of 3 moves to step 2 with an empty workspace and with typed names. | claimed by `c80cd5d` |
-| `workorder-prompt11-part-a` | 2 (5 `[DONE]`) | Keep an edited sample animal when sample data is removed and say how many are kept, remember the chosen weight unit per species, and fix… | claimed by `c80cd5d` |
 | `workorder-unreachable-screens` | 1 (2 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, and hold the… | free |
 | `handoff-opfs-sahpool-hardening` | 3 (3 `[DONE]`) | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |
 | `handoff-v4-boot-lock-shims-and-cutover` | 1 (3 `[DONE]`, 2 `[OWNER]`) | Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims… | claimed by `cb1bd82` |
 | `handoff-v4-engine-extraction` | 8 (1 `[DONE]`) | V4 — Survey the engine shape the code already grew into, run pre-split prep sets 1–5, extract the content-agnostic framework into its own… | free |
-| `handoff-v4-package-shell-and-gate-split` | 5 (1 `[DONE]`) | Build the V4 framework package shell, exports map, standalone Vitest config, split architecture tests, recalibrated coverage floors, and… | claimed by `cb1bd82` |
+| `handoff-v4-package-shell-and-gate-split` | 1 (5 `[DONE]`) | Build the V4 framework package shell, exports map, standalone Vitest config, split architecture tests, recalibrated coverage floors, and… | claimed by `cb1bd82` |
 | `handoff-v4-post-extraction-launch-readiness` | 7 (1 `[OWNER]`) | Post-extraction public-launch readiness — prove zero domain leakage, an opt-in plugin surface, one documented Android bridge config, a… | free, 1 `[OWNER]` row(s) |
 
 Two rules decide where a row belongs. Owner-only work is never a `[TODO]`: it is

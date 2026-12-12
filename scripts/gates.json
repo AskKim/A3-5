@@ -11,6 +11,7 @@
   "verify:layers",
   "verify:engine",
   "verify:boot-shims",
+  "verify:framework-manifest",
   "verify:extraction",
   "verify:android",
   "verify:versions",

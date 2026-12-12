@@ -28,6 +28,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { EXTRACTION_TREES } from './lib/extraction-packages';
+import { ENGINE_DIR, FEATURES_DIR, UTILS_DIR } from './lib/framework-paths';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const FILES_TO_COPY = ['tsconfig.json', 'tsconfig.engine.json', 'vitest.setup.jsdom.ts'];
@@ -62,9 +63,9 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(ROOT, './src'),
-      '@engine': path.resolve(ROOT, './src/engine'),
-      '@features': path.resolve(ROOT, './src/features'),
-      '@utils': path.resolve(ROOT, './src/utils'),
+      '@engine': path.resolve(ROOT, '${ENGINE_DIR}'),
+      '@features': path.resolve(ROOT, '${FEATURES_DIR}'),
+      '@utils': path.resolve(ROOT, '${UTILS_DIR}'),
     },
   },
   test: {

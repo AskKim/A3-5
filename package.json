@@ -18,6 +18,7 @@
     "lint": "tsc --noEmit",
     "verify:engine": "tsc -p tsconfig.engine.json --noEmit",
     "verify:boot-shims": "tsx scripts/verify-boot-shims.ts",
+    "verify:framework-manifest": "tsx scripts/verify-framework-manifest.ts",
     "test": "vitest run",
     "test:changed": "vitest related --run",
     "relock:boot": "tsx scripts/relock-boot.ts",
