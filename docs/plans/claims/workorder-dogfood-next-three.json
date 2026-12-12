@@ -1,0 +1,9 @@
+{
+  "plan": "workorder-dogfood-next-three",
+  "label": "c8cceda",
+  "kind": "chat",
+  "claimedAt": "2026-12-12T17:59:08Z",
+  "heartbeatAt": "2026-12-12T17:59:08Z",
+  "branch": "freebuff/8cceda3c4e9ac06fbb7d44ff",
+  "baseSha": "5f36ae33b552d6f7687229a2bcfca8c207a0ccb0"
+}

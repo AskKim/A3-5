@@ -1,0 +1,19 @@
+# The owner's follow-up after the Admin Lost & Found landing (2026-12-12), three jobs in order.
+claimed_by: c963fb8
+# J1 answers the byte ceiling that moved four times in one day: the page itself costs no precache,
+# because the Admin chunk is already outside it, so the reclaim had to come from somewhere real.
+# J2 is the claim label that was refused twice, so the next chat does not lose its claim the same way.
+# J3 is the narrowest screen the owner reads the page on.
+target_release: v0.1.0-alpha.3
+goal: Give back at least 2 KiB of precache and lower the ceiling with the numbers, make the claim label rule usable, and check the Lost & Found page at 360 — each landed on its own.
+status:
+  - [DONE] scripts/vite-plugin-minify-boot-assets.ts, vite.config.ts, scripts/chunk-budget.json | J1 — reclaim precache bytes. `boot/guard.js` and `boot/first-paint.css` shipped as written, comments and all, and both were precached on every install; a build-only plugin now minifies them into `dist` in `writeBundle`, before `vite-plugin-pwa` injects the manifest, so the manifest records the minified size. Measured: guard.js 17.4 KiB → 9.0 KiB, first-paint.css 4.8 KiB → 3.0 KiB, precache 4497 KiB → 4487 KiB, and `precacheKiB` lowered 4497 → 4487. The Lost & Found page costs 0 KiB of precache: `globIgnores` already keeps `assets/AdminScreen-*` out of it. Verify: `npm run build && npm run verify:chunks && npm run verify:bundle-budget`.
+  - [DONE] docs/plans/claims/README.md | J2 — make the claim label rule usable. `claim` refuses a label that is not `c` + the first six hex of the chat id, and the README never showed one, so a chat typed its own and lost the claim. The README now shows the worked example (`freebuff/963fb8a34d7452e95f5fe6d1` claims as `c963fb8`), and this plan was claimed with it: `docs/plans/claims/workorder-lost-and-found-followups.json` exists with label `c963fb8`.
+  - [TODO] the Admin Lost & Found page at 360 | J3 — check the page at 360 wide: all 15 rows, buttons that wrap, no sideways scroll, the summary line readable. Verify: the dev server at 360 with the console open, plus a screenshot.
+constraints:
+  - "DO NOT TOUCH: `prompts/master_system_prompt.md`, `AskKim/Pedigree`, `src/App.tsx`, `src/sw.ts`, `index.html`, `src/main.tsx`."
+  - "No feature dropped to buy bytes: the two Show me panels stay, and their cost is reported to the owner, not cut."
+  - "Each item lands on its own with `verify:gates`, `preflight:lint`, `verify:bundle-budget`."
+decisions: "Three landings, because the owner asked for that order and each answers a different question: a byte reclaim, a claim-format fix, and a narrow-screen check."
+verified: tsc=pending | test=pending | build=pending
+next_action: "J2: add the worked `--mine` example to the claims README and claim this plan."

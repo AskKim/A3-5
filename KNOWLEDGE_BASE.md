@@ -121,22 +121,22 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 659 TypeScript/TSX/CSS files, 233,668 lines.
-- **Tests:** 596 test files, 172,773 lines, run by Vitest.
+- **Source files:** 659 TypeScript/TSX/CSS files, 233,763 lines.
+- **Tests:** 596 test files, 172,798 lines, run by Vitest.
 - **Module split:** 659 non-test modules — 75 reusable framework modules (engine, features, reusable utils) and 584 content-specific modules.
-- **npm scripts:** 91 declared in `package.json`.
+- **npm scripts:** 92 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 282 | 98,101 |
+| `src/components/` | 282 | 98,187 |
 | `src/domain/` | 144 | 68,709 |
 | `src/storage/` | 41 | 20,301 |
-| `src/hooks/` | 66 | 18,113 |
+| `src/hooks/` | 66 | 18,116 |
 | `src/engine/` | 41 | 12,318 |
-| `src/app/` | 46 | 6,053 |
+| `src/app/` | 46 | 6,060 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
-| `src/App.tsx/` | 1 | 1,593 |
+| `src/App.tsx/` | 1 | 1,592 |
 | `src/native/` | 1 | 1,300 |
 | `src/index.css/` | 1 | 648 |
 | `src/sw.ts/` | 1 | 333 |
@@ -227,7 +227,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | --- | --- | --- | --- | --- | --- |
 | `home` | All Species | no | shell | `src/components/routes/home.tsx` | 107 |
 | `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
-| `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 51 |
+| `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 52 |
 | `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 41 |
 | `breeding` | Breeding Lab | yes | active | `src/components/routes/breeding.tsx` | 44 |
 | `growth` | Growth & Survival Lab | yes | active | `src/components/routes/growth.tsx` | 34 |
@@ -1112,7 +1112,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 39 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 40 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1125,6 +1125,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:structure`
 - `npm run verify:layers`
 - `npm run verify:engine`
+- `npm run verify:boot-shims`
 - `npm run verify:extraction`
 - `npm run verify:android`
 - `npm run verify:versions`
@@ -1158,15 +1159,16 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-91 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+92 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (50)**
+**Verification gates (51)**
 
 | Script | Command |
 | --- | --- |
 | `npm run verify:engine` | `tsc -p tsconfig.engine.json --noEmit` |
+| `npm run verify:boot-shims` | `tsx scripts/verify-boot-shims.ts` |
 | `npm run verify:knowledge-base` | `tsx scripts/knowledge-base.ts --check` |
 | `npm run verify:modules` | `tsx scripts/list-modules.ts --check` |
 | `npm run verify:module-hidability` | `tsx scripts/verify-module-hidability.ts` |
@@ -1320,7 +1322,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 2 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
-| `vite` | `^8.4.2` | 8 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `vite` | `^8.4.2` | 9 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 4 | The test runner for the 336 suites under `src/**/__tests__`. |
 

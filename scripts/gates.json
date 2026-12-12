@@ -10,6 +10,7 @@
   "verify:structure",
   "verify:layers",
   "verify:engine",
+  "verify:boot-shims",
   "verify:extraction",
   "verify:android",
   "verify:versions",

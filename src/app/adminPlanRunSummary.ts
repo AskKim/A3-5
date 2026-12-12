@@ -21,13 +21,13 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 14,
+  totalPlans: 15,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 4,
+  claimedNow: 6,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 10,
+  freePlans: 9,
   /** Plans aimed past this milestone, gated until that release lands. */
-  gatedPlans: 6,
+  gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 8,
   /** Plan files deleted since local midnight when this file was generated. */
@@ -59,9 +59,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims (`BOOT_ENTRY_LOCK_CHECKSUMS` untou…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 4,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 3,
+    claimedBy: "cb1bd82",
+    claimState: "claimed",
   },
   {
     name: "handoff-v4-engine-extraction",
@@ -95,9 +95,18 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and finish the C…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 2,
+    openSteps: 1,
     claimedBy: null,
     claimState: "free",
+  },
+  {
+    name: "workorder-dogfood-next-three",
+    title: "Land the three free work orders that matter most to the owner's dogfood test — the phone header drop-down that covers every screen, the storage dri…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 3,
+    claimedBy: "c8cceda",
+    claimState: "claimed",
   },
   {
     name: "workorder-header-menu-and-hidden-docs",
@@ -107,6 +116,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     openSteps: 6,
     claimedBy: null,
     claimState: "free",
+  },
+  {
+    name: "workorder-lost-and-found-followups",
+    title: "Give back at least 2 KiB of precache and lower the ceiling with the numbers, make the claim label rule usable, and check the Lost & Found page at 3…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 1,
+    claimedBy: "c963fb8",
+    claimState: "claimed",
   },
   {
     name: "workorder-onboarding-persistence",
@@ -136,21 +154,12 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     claimState: "claimed",
   },
   {
-    name: "workorder-prompt11-part-b",
-    title: ">-",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 1,
+    name: "workorder-route-doors",
+    title: "Every shipped screen is reachable from a control in the app, nothing ships without a door, and a gate turns red when a new route arrives with no do…",
+    targetRelease: "v0.1.0-alpha.4 or later",
+    blockedByMilestone: true,
+    openSteps: 2,
     claimedBy: "c9b0b86",
-    claimState: "claimed",
-  },
-  {
-    name: "workorder-prompt11-part-c",
-    title: ">-",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 3,
-    claimedBy: "c8cceda",
     claimState: "claimed",
   },
   {
