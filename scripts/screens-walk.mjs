@@ -107,11 +107,20 @@ async function proveServer(host, base = '') {
 
 /** Worker and caches only: IndexedDB is the seeded herd and must survive. */
 async function resetWorker(page) {
-  return page.evaluate(async () => {
-    for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
-    for (const k of await caches.keys()) await caches.delete(k);
-    return { workers: (await navigator.serviceWorker.getRegistrations()).length, caches: (await caches.keys()).length };
-  });
+  // A first load can still be navigating (the worker claims the page and reloads it); try again there.
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      return await page.evaluate(async () => {
+        for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+        for (const k of await caches.keys()) await caches.delete(k);
+        return { workers: (await navigator.serviceWorker.getRegistrations()).length, caches: (await caches.keys()).length };
+      });
+    } catch {
+      await page.waitForLoadState('domcontentloaded').catch(() => {});
+      await page.waitForTimeout(1500);
+    }
+  }
+  return { workers: -1, caches: -1 };
 }
 
 async function dismissOffers(page) {
@@ -163,9 +172,12 @@ async function seed(page, origin) {
   if (!(await heading.count())) return true;
   const btn = (n) => page.getByRole('button', { name: new RegExp(`^${n}$`) }).first();
   // Step 1 is the workspace name; step 2 needs at least one species ticked before Continue works.
+  const step = (n) => page.waitForFunction((k) => document.body.innerText.includes(`Step ${k} of 3`), n, { timeout: 20000 });
   await btn('Continue').click({ timeout: 20000 });
+  await step(2).catch(() => {});
   await page.locator('input[type="checkbox"]').first().check({ timeout: 20000 });
   await btn('Continue').click({ timeout: 20000 });
+  await step(3).catch(() => {});
   // Step 3: the sample radio stays disabled until its estimate replaces "Calculating sample herd size…".
   const estimated = await page
     .waitForFunction(
@@ -339,7 +351,12 @@ const main = async () => {
     if (!(await seed(page, origin))) throw new Error('the app did not boot');
     await dismissOffers(page);
     reset = await resetWorker(page);
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    // Unregistering the worker can detach the page handle; a fresh load re-attaches it.
+    try {
+      await page.reload({ waitUntil: 'domcontentloaded' });
+    } catch {
+      await page.goto(origin + '/', { waitUntil: 'domcontentloaded' }).catch(() => {});
+    }
     await page.waitForTimeout(3000);
     await dismissOffers(page);
     const scripts = await page.evaluate(() => Array.from(document.scripts).map((s) => s.src).filter((s) => /assets\/index-/.test(s)));
@@ -353,6 +370,7 @@ const main = async () => {
     if (wanted('second-litter')) await checkSecondLitter(page, origin);
     if (wanted('certificate')) await checkCertificate(page, origin);
   } catch (error) {
+    await page.waitForLoadState('domcontentloaded').catch(() => {});
     const where = await page.evaluate(() => `${location.pathname} :: ${(document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 120)}`).catch(() => 'no page');
     record('run', false, `${String(error).split('\n')[0].slice(0, 120)} @ ${where}`);
   } finally {
