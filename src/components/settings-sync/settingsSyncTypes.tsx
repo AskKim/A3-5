@@ -184,6 +184,8 @@ export interface SettingsAndSyncScreenProps {
   opfsVaultBackups?: VaultBackupMetadata[];
   rollingBackups?: RollingBackupMeta[];
   onOpenImportExportHub?: (section?: ImportExportHubSection) => void;
+  /** Back to the workspace home; Settings is a page, not a room, so it offers a way out. */
+  onBackToWorkspace?: () => void;
   onOpenDevelopment?: () => void;
   onOpenAdmin?: () => void;
   onOpenHealthReference?: (section?: 'all' | 'wikis' | 'pdfs') => void;

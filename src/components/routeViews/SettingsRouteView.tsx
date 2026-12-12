@@ -36,6 +36,7 @@ export function SettingsRouteView({ context }: SettingsRouteViewProps) {
         deviceCapability: context.deviceCapability,
         calendarModuleEnabled: context.calendarModuleEnabled,
         openImportExportHub: context.openHubDoor,
+        openBackToWorkspace: () => context.navigate('home'),
         openDevelopment: () => context.navigate('development'),
         openAdmin: () => context.navigate('admin'),
         openHealthReference: context.openHealthReference,
