@@ -47,7 +47,6 @@ export function ConsoleWorkspaceTabs({ baseId, activeTab, setActiveTab, setLastS
                 role="tab"
                 type="button"
                 aria-selected={isActive}
-                tabIndex={isActive ? 0 : -1}
                 onClick={() => {
                   if (tab.id !== 'all') {
                     setLastSingleTab(tab.id);
