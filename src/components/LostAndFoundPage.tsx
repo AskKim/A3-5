@@ -184,20 +184,11 @@ function StructuredDataDemo() {
           aria-label={`Structured data block ${index + 1}`}
           className="max-h-40 overflow-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2 text-[10px] leading-relaxed text-[var(--workspace-ink)]"
         >
-          {prettyJson(block)}
+          {block}
         </pre>
       ))}
     </div>
   );
-}
-
-function prettyJson(text: string): string {
-  try {
-    return JSON.stringify(JSON.parse(text), null, 2);
-  } catch {
-    // Not JSON after all: the raw block is the honest thing to show.
-    return text;
-  }
 }
 
 /** The offline row: the reader's real network state, and what the cached copy does with it. */
@@ -294,7 +285,7 @@ function ItemRow({
           <h3 className="text-sm font-semibold text-[var(--workspace-ink)]">{item.title}</h3>
           <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">{item.summary}</p>
           <p className="text-[11px] italic leading-relaxed text-[var(--workspace-muted)]">
-            You meet it when: {item.when}
+            {item.when}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -415,16 +406,14 @@ export function LostAndFoundPage({ onBackToAdmin, snapshot, onOpenRoute }: LostA
             </h1>
           </div>
           <p className="max-w-2xl text-xs leading-relaxed text-[var(--workspace-muted)]">
-            The screens, dialogs and error states you almost never see. Look at each one, mark it
-            seen, and a row that has gone stale shows by its date.
+            The screens and error states you almost never see. Look, then mark seen.
           </p>
           <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
             {seenInWindow} of {total} seen in the last {LOST_AND_FOUND_WINDOW_DAYS} days.
           </p>
           <p className="max-w-2xl text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-            The dates you mark here stay in this browser. The permanent log is{' '}
-            <span className="font-mono">src/domain/adminSeenLog.json</span>, which an agent updates
-            and commits; this page reads it and shows the newer of the two.
+            Marks stay in this browser; the newer of them and{' '}
+            <span className="font-mono">src/domain/adminSeenLog.json</span> shows.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
