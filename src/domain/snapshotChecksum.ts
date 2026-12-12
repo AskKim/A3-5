@@ -27,10 +27,15 @@ import { sha256HexPure } from '../engine/primitives/crypto';
 import { normalizeCalendarImportSettings } from './calendarImportSettings';
 import {
   normalizeCalendarSyncSettings,
+  normalizeBreedScheduleOverrides,
+  normalizeCrossbreedSettings,
   normalizeCurrencyCode,
+  normalizeEarNumberUniqueness,
   normalizeFeedPurgeWindowDays,
+  normalizeTargetWeightCurve,
   normalizeWeatherForecastSettings,
   normalizeWeightUnit,
+  type SpeciesProfile,
   type WorkspaceSettings,
   type WorkspaceSnapshot,
 } from './models';
@@ -92,7 +97,7 @@ const VOLATILE_KEYS = new Set([
   'checksumSha256',
 ]);
 
-function canonicalize(value: unknown): unknown {
+export function canonicalize(value: unknown): unknown {
   if (Array.isArray(value)) {
     const items = value.map(canonicalize);
     const allRowsHaveIds =
@@ -110,11 +115,102 @@ function canonicalize(value: unknown): unknown {
     const out: Record<string, unknown> = {};
     for (const key of Object.keys(source).sort()) {
       if (VOLATILE_KEYS.has(key)) continue;
-      out[key] = canonicalize(source[key]);
+      const item = canonicalize(source[key]);
+      // A row written by an older build can leave a field out, and the committed read fills its
+      // writer default (`false`, `''`, `[]`, `{}`). A missing value and its blank default mean the
+      // same thing, so both are dropped. A stated value is always kept, so a restore that lands a
+      // different value still changes the hash.
+      if (isBlankDefault(item)) continue;
+      out[key] = item;
     }
     return out;
   }
   return value;
+}
+
+/** A value that a writer default can supply: absent, empty or false. */
+function isBlankDefault(value: unknown): boolean {
+  if (value === undefined || value === null || value === '' || value === false || value === 0) {
+    return true;
+  }
+  if (Array.isArray(value)) return value.length === 0;
+  if (typeof value === 'object') return Object.keys(value as Record<string, unknown>).length === 0;
+  return false;
+}
+
+/**
+ * A species profile as `upsertSpeciesRow` + `mapSpeciesRow` hand it back.
+ *
+ * A profile loaded from an OPFS vault or a backup file can lack the fields the writer stores with a
+ * default (`defaultAnimalPrefix`, `breedOverrides`, `targetWeightCurve`, `crossbreed`,
+ * `earNumberUniqueness`), while the committed read always carries them. Hashing both as-is rejected
+ * every vault restore with "Restore checksum verification failed", so both sides go through this
+ * before hashing. It only fills absent values, so a restore that lands a different value still fails.
+ */
+export function speciesProfilesAsStorageReadsThem(
+  profiles: readonly SpeciesProfile[] | undefined
+): SpeciesProfile[] {
+  return (profiles ?? []).map((profile) => ({
+    ...profile,
+    defaultAnimalPrefix: String(profile.defaultAnimalPrefix ?? ''),
+    breedOverrides: normalizeBreedScheduleOverrides(
+      Array.isArray(profile.breedOverrides) ? profile.breedOverrides : []
+    ),
+    targetWeightCurve: normalizeTargetWeightCurve(
+      Array.isArray(profile.targetWeightCurve) ? profile.targetWeightCurve : []
+    ),
+    crossbreed: normalizeCrossbreedSettings(profile.crossbreed),
+    earNumberUniqueness: normalizeEarNumberUniqueness(profile.earNumberUniqueness),
+  }));
+}
+
+/** Blank as a writer default can supply it: absent, empty, false or zero. */
+function isBlank(value: unknown): boolean {
+  if (value === undefined || value === null || value === '' || value === false || value === 0) {
+    return true;
+  }
+  if (Array.isArray(value)) return value.length === 0;
+  if (typeof value === 'object') return Object.keys(value as Record<string, unknown>).length === 0;
+  return false;
+}
+
+/**
+ * True when every value `loaded` states survives into `committed`.
+ *
+ * Row counts alone miss a restore that lands the right number of rows with the wrong values, but a
+ * plain equality check rejects a good restore: `upsertSettingsRow` / `upsert*Row` store a default
+ * for every column the file left out, and `readSnapshotFromDatabase` fills it back (`ownershipType:
+ * 'Owned'`, `askingPriceCents: 0`, `litterWeightMilestones: []`). Those defaults are not data the
+ * backup carried. So this walks the loaded snapshot and requires each stated value to match the
+ * committed read; extra committed fields are ignored, and a blank on either side matches a blank.
+ */
+export function snapshotStatedValuesSurvived(
+  loaded: WorkspaceSnapshot,
+  committed: WorkspaceSnapshot | null | undefined
+): boolean {
+  if (!committed) return false;
+  const stated = loaded as unknown as Record<string, unknown>;
+  const agree = (a: unknown, b: unknown): boolean => {
+    if (isBlank(a) || isBlank(b)) return isBlank(a) && isBlank(b);
+    if (Array.isArray(a) && Array.isArray(b)) {
+      if (a.length !== b.length) return false;
+      const byId = new Map<string, unknown>(
+        (b as Array<{ id?: unknown }>).filter((r) => r?.id !== undefined).map((r) => [String(r.id), r])
+      );
+      if (byId.size === a.length) {
+        return (a as Array<{ id?: unknown }>).every((row) => agree(row, byId.get(String(row?.id))));
+      }
+      return a.every((row, index) => agree(row, (b as unknown[])[index]));
+    }
+    if (a && typeof a === 'object' && b && typeof b === 'object') {
+      return Object.keys(a as object).every((key) =>
+        agree((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key])
+      );
+    }
+    return a === b;
+  };
+  const right = committed as unknown as Record<string, unknown>;
+  return Object.keys(stated).every((key) => agree(stated[key], right[key]));
 }
 
 /**
@@ -126,5 +222,13 @@ export function computeSnapshotChecksum(snapshot: WorkspaceSnapshot): string {
   // Restores deliberately strip these; the committed read can carry them back.
   delete settings.lastBackupMeta;
   delete settings.backupReminderSnoozedUntilMs;
-  return sha256HexPure(JSON.stringify(canonicalize({ ...snapshot, settings })));
+  return sha256HexPure(
+    JSON.stringify(
+      canonicalize({
+        ...snapshot,
+        settings,
+        speciesProfiles: speciesProfilesAsStorageReadsThem(snapshot.speciesProfiles),
+      })
+    )
+  );
 }
