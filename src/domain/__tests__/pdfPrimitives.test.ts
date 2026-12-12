@@ -12,6 +12,8 @@ import {
   fmtPt,
   formatAncestorLabel,
   isValidJpegImage,
+  classifyPdfChar,
+  scanPdfTextLimits,
   toWinAnsi,
   winAnsiByte,
   wrapPdfLines,
@@ -32,12 +34,26 @@ describe('pdf primitives', () => {
     expect(toWinAnsi('Grace Ålborg · Øyvind Þór')).toBe('Grace Ålborg · Øyvind Þór');
   });
 
-  it('folds only the Latin Extended-A letters WinAnsi has no glyph for', () => {
-    expect(toWinAnsi('Łukasz Żółć')).toBe('Lukasz Zólc');
-    // Greek, Cyrillic and CJK have no base-14 glyph, so they become a space rather than a wrong letter.
-    expect(toWinAnsi('Иван Петров')).toBe('');
-    expect(toWinAnsi('尾形 太郎')).toBe('');
-    expect(toWinAnsi('Café → ok')).toBe('Café ok');
+  it('marks what the font cannot print instead of leaving a silent gap', () => {
+    // Latin Extended-A keeps its letter and shows that the mark was lost: Ł prints L?.
+    expect(toWinAnsi('Łukasz Żółć')).toBe('L?ukasz Z?ól?c?');
+    // Greek, Cyrillic and CJK have no base-14 glyph at all, so each character prints as ?.
+    expect(toWinAnsi('Иван Петров')).toBe('???? ??????');
+    expect(toWinAnsi('尾形 太郎')).toBe('?? ??');
+    expect(toWinAnsi('Café → ok')).toBe('Café ? ok');
+    // A name WinAnsi prints keeps every character, so a plain Latin page does not move.
+    expect(toWinAnsi('Bramblewood’s Étoile — 4')).toBe('Bramblewood’s Étoile — 4');
+  });
+
+  it('classifies every character and reports the ones a document would lose', () => {
+    expect(classifyPdfChar('é')).toBe('printable');
+    expect(classifyPdfChar('—')).toBe('printable');
+    expect(classifyPdfChar('Ł')).toBe('folded');
+    expect(classifyPdfChar('И')).toBe('unsupported');
+    expect(classifyPdfChar('太')).toBe('unsupported');
+    expect(scanPdfTextLimits('Sébastien')).toEqual({ unsupported: [], folded: [] });
+    expect(scanPdfTextLimits('Łukasz Żółć')).toEqual({ unsupported: [], folded: ['Ł', 'Ż', 'ł', 'ć'] });
+    expect(scanPdfTextLimits('Иван Иванов')).toEqual({ unsupported: ['И', 'в', 'а', 'н', 'о'], folded: [] });
   });
 
   it('maps every kept character to its WinAnsi byte', () => {

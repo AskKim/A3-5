@@ -20,6 +20,11 @@ import {
   PedigreePdfExportParams,
 } from '../domain/pdfExporter';
 import { buildAndDownloadPdfDocument, rasterDataUrlToPdfJpeg } from '../utils/webPdfActions';
+import {
+  collectCertificatePrintIssues,
+  collectPedigreePrintIssues,
+} from '../domain/pdfExporter';
+import { requestPdfPrintConfirmation } from './pdfPrintWarningStore';
 
 export async function buildAndDownloadPedigreePdf(
   params: Omit<PedigreePdfExportParams, 'subjectPhotoJpeg' | 'breederLogoJpeg'> & {
@@ -27,6 +32,16 @@ export async function buildAndDownloadPedigreePdf(
     primaryPhotoDataUrl?: string;
   }
 ): Promise<void> {
+  // Ask before building: a name in a script Helvetica cannot print must not reach paper as a gap.
+  const issues = collectPedigreePrintIssues({
+    subject: params.subject,
+    allAnimals: params.allAnimals,
+    generations: params.generations ?? 3,
+    workspaceName: params.settings?.workspaceName,
+    breederName: params.settings?.breederName,
+  });
+  if (!(await requestPdfPrintConfirmation(issues))) return;
+
   const showLogo = params.printOptions?.showBreederLogo ?? true;
   const rawLogoUrl = showLogo
     ? params.printOptions?.breederLogoDataUrl !== undefined
@@ -64,6 +79,16 @@ export async function buildAndDownloadPedigreePdf(
 export async function buildAndDownloadCertificatePdf(
   params: BreedingCertificatePdfParams & { pdfFilename: string }
 ): Promise<void> {
+  const issues = collectCertificatePrintIssues({
+    breeding: params.breeding,
+    sire: params.sire,
+    dam: params.dam,
+    workspaceName: params.settings?.workspaceName,
+    breederName: params.settings?.breederName,
+    serviceNotes: params.options?.serviceNotes ?? params.breeding.notes,
+  });
+  if (!(await requestPdfPrintConfirmation(issues))) return;
+
   const showLogo = params.options?.showBreederLogo ?? true;
   const rawLogoUrl = showLogo
     ? params.options?.breederLogoDataUrl !== undefined
