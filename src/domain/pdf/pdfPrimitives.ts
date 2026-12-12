@@ -6,10 +6,15 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * `pdfPrimitives.ts` holds the byte and text helpers `pdfExporter.ts` used to define inline: the
- * WinAnsi-safe ASCII folding, literal escaping, width estimate and word wrap, the ASCII and uint8
+ * WinAnsi text narrowing, literal escaping, width estimate and word wrap, the ASCII and uint8
  * encoders, the fixed-2-decimal point formatter, the JPEG guard used before embedding an image, the
- * generation column titles and the ancestor label. They were moved verbatim — same replacements, same
- * factors, same truncation — and re-exported through `pdfExporter.ts`, so no call site moved.
+ * generation column titles and the ancestor label. They are re-exported through `pdfExporter.ts`.
+ *
+ * The text helpers target WinAnsiEncoding, which every font dict in the writer already declares: the
+ * base-14 Helvetica prints é, ñ, ü, the em dash, curly quotes and · as themselves, so a registered
+ * name keeps its accents and the punctuation stays true. Only what WinAnsi does not hold (Greek,
+ * Cyrillic, CJK) is dropped, and Latin Extended-A letters WinAnsi lacks (Ł, Đ, Ā) fold to the letter
+ * they read as.
  */
 import type { Animal } from '../models';
 
@@ -24,9 +29,20 @@ export const PT_LETTER_SHORT = 612; // 8.5 in * 72 pt/in
 export const PT_LETTER_LONG = 792; // 11.0 in * 72 pt/in
 
 /**
- * Latin letters the PDF's built-in Helvetica cannot print, folded to the letter they read as.
- * Without this an accented name lost the letter outright: "Sébastien" printed "S bastien" and
- * "Élodie" printed " lodie", so a French or Nordic stud name reached the paper broken.
+ * WinAnsi code points for the characters Latin-1 (0xC0–0xFF) does not hold: the CP1252 punctuation
+ * block 0x80–0x9F. These print as themselves; without them an em dash became a hyphen and a curly
+ * apostrophe became a straight one on the printed page.
+ */
+const WIN_ANSI_SPECIALS: Record<string, number> = {
+  '€': 0x80, '‚': 0x82, 'ƒ': 0x83, '„': 0x84, '…': 0x85, '†': 0x86, '‡': 0x87,
+  'ˆ': 0x88, '‰': 0x89, 'Š': 0x8a, '‹': 0x8b, 'Œ': 0x8c, 'Ž': 0x8e,
+  '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97,
+  '˜': 0x98, '™': 0x99, 'š': 0x9a, '›': 0x9b, 'œ': 0x9c, 'ž': 0x9e, 'Ÿ': 0x9f,
+};
+
+/**
+ * Latin letters WinAnsiEncoding cannot print, folded to the letter they read as. These are the
+ * Latin Extended-A letters (Ł, Đ, Ā …) a stud name may carry.
  */
 const PDF_ASCII_FOLDS: Record<string, string> = {
   'À': 'A', 'Á': 'A', 'Â': 'A', 'Ã': 'A', 'Ä': 'A', 'Å': 'A', 'Æ': 'AE', 'Ç': 'C',
@@ -48,25 +64,58 @@ const PDF_ASCII_FOLDS: Record<string, string> = {
   'Ų': 'U', 'ų': 'u', 'Ÿ': 'Y', 'Ź': 'Z', 'ź': 'z', 'Ż': 'Z', 'ż': 'z', 'Ž': 'Z', 'ž': 'z',
 };
 
-export function toPdfAscii(raw: string): string {
-  return (raw || '')
-    .replace(/[\u2014\u2013]/g, '-')
-    .replace(/[\u2018\u2019]/g, "'")
-    .replace(/[\u201C\u201D]/g, '"')
-    .replace(/\u00B7|\u2022/g, '|')
-    .replace(/\u2192/g, '->')
-    .replace(/\u00D7/g, 'x')
-    .replace(/[\u00C0-\u024F]/g, (ch) => PDF_ASCII_FOLDS[ch] ?? ch)
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+/**
+ * Narrows text to what WinAnsiEncoding prints: ASCII, Latin-1 letters and punctuation, the CP1252
+ * punctuation block, and the Latin Extended-A letters that fold to a plain letter. Everything else
+ * (Greek, Cyrillic, CJK, emoji) becomes a space, because the base-14 font has no glyph for it.
+ */
+export function toWinAnsi(raw: string): string {
+  let out = '';
+  for (const ch of raw || '') {
+    const code = ch.codePointAt(0) ?? 0x20;
+    if (code === 0x20 || code === 0x09 || code === 0x0a || code === 0x0d || code === 0xa0) {
+      out += ' ';
+      continue;
+    }
+    // ASCII, Latin-1 letters (À–ÿ) and Latin-1 punctuation (¡–¿) print as they are.
+    if (code >= 0x21 && code <= 0x7e) {
+      out += ch;
+      continue;
+    }
+    if (code >= 0xa1 && code <= 0xff) {
+      out += ch;
+      continue;
+    }
+    if (WIN_ANSI_SPECIALS[ch] !== undefined) {
+      out += ch;
+      continue;
+    }
+    // Latin Extended-A: keep the letter, drop the mark that WinAnsi cannot carry.
+    out += PDF_ASCII_FOLDS[ch] ?? ' ';
+  }
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+/** The WinAnsi byte for one narrowed character; `?` for anything the narrowing let through by mistake. */
+export function winAnsiByte(ch: string): number {
+  const code = ch.codePointAt(0) ?? 0x3f;
+  const special = WIN_ANSI_SPECIALS[ch];
+  if (special !== undefined) return special;
+  return code >= 0x20 && code <= 0xff ? code : 0x3f;
 }
 
 export function escapePdfLiteral(raw: string): string {
-  return toPdfAscii(raw)
-    .replace(/\\/g, '\\\\')
-    .replace(/\(/g, '\\(')
-    .replace(/\)/g, '\\)');
+  let out = '';
+  for (const ch of toWinAnsi(raw)) {
+    const code = ch.charCodeAt(0);
+    if (ch === '\\') out += '\\\\';
+    else if (ch === '(') out += '\\(';
+    else if (ch === ')') out += '\\)';
+    // Bytes past ASCII are written as octal escapes so the content stream stays plain ASCII.
+    else if (code < 0x20 || code > 0x7e) out += `\\${winAnsiByte(ch).toString(8).padStart(3, '0')}`;
+    else out += ch;
+  }
+  return out;
 }
 
 export function estimateTextWidthPt(text: string, fontSize: number, isBold = false): number {
@@ -81,7 +130,7 @@ export function wrapPdfLines(
   maxLines: number,
   isBold = false
 ): string[] {
-  const clean = toPdfAscii(rawText);
+  const clean = toWinAnsi(rawText);
   if (!clean || maxLines <= 0 || maxWidthPt <= 8) return [];
   const maxCharsPerLine = Math.max(4, Math.floor(maxWidthPt / (fontSize * (isBold ? 0.56 : 0.52))));
   const words = clean.split(' ');
