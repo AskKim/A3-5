@@ -113,6 +113,15 @@ open /herd/ → click the "Copper Creek Firestorm" row → press "Edit" → fill
 
 Result: `saved: true` at all three widths, `[role="dialog"]` count back to 0.
 
+A second check, for a printed document rather than a screen (2026-12-12): `/breeding/` → `Breeding Cert` →
+`Download .HTM`, then read the file. With the workspace name left at the `My Workspace` placeholder
+the sire card printed `Owner: The Free Pedigree Project` and the dam card printed the same — the
+placeholder never appeared (`grep -c 'My Workspace'` = 0). After setting the sire's own owner name to
+`Riverside Rabbitry` in the animal editor (open it with the `More details (optional)` summary, then
+fill `input[id$="-owner"]`) and downloading again, the sire card printed `Owner: Riverside Rabbitry`.
+The certificate's owner line is the one to watch: it is built per card, so a change to the fallback
+shows up twice.
+
 ### 8. What this proves, and what it does not
 
 A screen check is a click path with a visible result, with the console open. A passing unit test is not a
