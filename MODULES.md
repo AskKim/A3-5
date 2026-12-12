@@ -5,19 +5,19 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 651
-- **Reusable Framework (non-content-specific):** 74 (11.4%)
+- **Total Non-Test Source Modules:** 654
+- **Reusable Framework (non-content-specific):** 74 (11.3%)
   - Engine Foundation (`src/engine/`): 40
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 577 (88.6%)
+- **Content-Specific Modules:** 580 (88.7%)
   - Domain Engines (`src/domain/`): 143
   - App Composition & Configs (`src/app/`): 46
   - Storage Adapters & Workers (`src/storage/`): 41
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 65
-  - UI Screens & Modals (`src/components/`): 277
-  - Root Entry & Styles (`src/`): 4
+  - State Store Hook (`src/hooks/`): 66
+  - UI Screens & Modals (`src/components/`): 278
+  - Root Entry & Styles (`src/`): 5
 
 ```bash
 # Print live split module listing
@@ -125,7 +125,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (577)
+## 2. Content-Specific Modules (580)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (143)
 
@@ -378,7 +378,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (65)
+### Content-Specific State Controller Hook (`src/hooks/`) (66)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -397,6 +397,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/collectionLogActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/deepLinkRouteNotice.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/entityCrudController.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/paintBeforeWrite.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/photoCacheBudget.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/restoreOrchestrator.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/slicePorts.ts` | Content-specific application state hook. |
@@ -448,7 +449,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (277)
+### Content-Specific UI Screens & Modals (`src/components/`) (278)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -724,17 +725,19 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/SpeciesMemoScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SpeciesMigrationModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SuggestionsBacklogScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/SyncConflictHarnessPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/TasksScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/UiItemSwitchesSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/UnifiedBackupVaultPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WipedStorageRecoveryModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WoolHarvestPanel.tsx` | Content-specific React screen, panel, or modal component. |
 
-### Application Entry & Root Styles (`src/*`) (4)
+### Application Entry & Root Styles (`src/*`) (5)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
 | `src/App.tsx` | Application root entry point or global stylesheet. |
+| `src/dev/syncConflictHarness.ts` | Application root entry point or global stylesheet. |
 | `src/index.css` | Application root entry point or global stylesheet. |
 | `src/main.tsx` | Application root entry point or global stylesheet. |
 | `src/sw.ts` | Application root entry point or global stylesheet. |

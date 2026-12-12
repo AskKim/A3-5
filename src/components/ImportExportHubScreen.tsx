@@ -67,6 +67,7 @@ import {
   detectCurrentBrowserCompatibility,
   DeviceCapabilityController,
 } from '../app/ports/deviceCapabilityDetector';
+import { SyncConflictHarnessPanel } from './SyncConflictHarnessPanel';
 import { supportsDirectoryPicker } from '../app/ports/localSyncChannels';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import { supportsPassphraseCrypto } from '../app/ports/passphraseCrypto';
@@ -567,6 +568,7 @@ export function ImportExportHubScreen({
         variant="export"
         onRemoveSampleAnimals={onRemoveAllSampleData}
       />
+      <SyncConflictHarnessPanel snapshot={snapshot} />
       {/* =================================================================== */}
       <HubSyncPanel
         {...{
