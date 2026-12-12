@@ -34,7 +34,11 @@ Then, only when the page shows Getting Started:
   Project".
 - Keep the tab. Closing it or opening a second context loses the herd and the service worker state.
 
-### 2. Serve the build you just measured, from a fresh folder
+#### The build's base path is not `/`
+
+`dist/index.html` loads the entry script and `/boot/guard.js` under a base path (`/A3-5/assets/index-x.js` for this repo). Read that base from `index.html`, serve the copy under it and open `<base>/herd/`. A wrong base looks exactly like a dead app: every asset answers 404, `div.pedigree-static-intro` stays on screen and `#page-title` never appears — which is also why other chats saw `Not found` pages.
+
+## 2. Serve the build you just measured, from a fresh folder
 
 A dev server is not the build: it answers hundreds of separate module requests, so a measurement can
 race a chunk still loading. Serve `dist/` instead, and copy it before you start so a later rebuild
