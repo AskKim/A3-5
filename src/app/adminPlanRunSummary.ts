@@ -122,7 +122,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Give back at least 2 KiB of precache and lower the ceiling with the numbers, make the claim label rule usable, and check the Lost & Found page at 3…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 1,
+    openSteps: 0,
     claimedBy: "c963fb8",
     claimState: "claimed",
   },
