@@ -64,6 +64,7 @@ import {
   writeTempOpfsFile,
 } from '../opfsStorage';
 import type { OpfsFileHandle } from '../opfsStorage';
+import { saveRollingSnapshotBackup } from '../storageProtection';
 
 function installLocalStorageShim() {
   const store = new Map<string, string>();
@@ -310,6 +311,30 @@ describe('opfsStorage wiped-storage evidence and the export canary schedule', ()
 
     clearPriorUseSentinel();
     expect(readPriorUseSentinel()).toBeNull();
+  });
+
+  it('does not treat a rolling backup of sample rows as lost keeper data', async () => {
+    installLocalStorageShim();
+    const mock = createInMemoryOpfsMock();
+    setOpfsRootResolverForTest(async () => mock.rootHandle);
+
+    await saveRollingSnapshotBackup(SAMPLE_SNAPSHOT, { dehydratePhotos: false });
+    const sampleOnly = await detectReturningUserWipedStorage();
+    expect(sampleOnly.detected).toBe(false);
+    expect(sampleOnly.reason).toBe('none');
+
+    const realSnapshot: WorkspaceSnapshot = {
+      ...SAMPLE_SNAPSHOT,
+      animals: [
+        ...SAMPLE_SNAPSHOT.animals,
+        { ...SAMPLE_SNAPSHOT.animals[0], id: 'keeper-animal-rolling', name: 'Keeper Doe' },
+      ],
+    };
+    await saveRollingSnapshotBackup(realSnapshot, { dehydratePhotos: false, maxRollingBackups: 1 });
+    const realUse = await detectReturningUserWipedStorage();
+    expect(realUse.detected).toBe(true);
+    expect(realUse.reason).toBe('rolling_backups');
+    expect(realUse.rollingBackupsCount).toBe(1);
   });
 
   it('skips the canary while the document is hidden, after a run and during the failure cooldown', async () => {

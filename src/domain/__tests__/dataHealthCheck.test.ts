@@ -372,6 +372,29 @@ describe('workspace data health — what the analysis reports', () => {
     expect(orphan?.detail).toContain('zero data loss');
   });
 
+  it('reports a care log and a wool harvest kept after a sample purge, and repair keeps them', () => {
+    const snapshot = makeEmptySnapshot({
+      animals: [makeAnimal('a1')],
+      careLogs: [
+        careLog({ id: 'kept-care', animalId: '', notes: 'Sample animal: Demo Doe (removed)' }),
+      ],
+      woolHarvests: [woolHarvest({ id: 'kept-wool', animalId: '' })],
+    });
+
+    const report = analyzeWorkspaceDataHealth(snapshot);
+    const care = report.issues.find((i) => i.code === 'ORPHANED_CARE_LOG');
+    const wool = report.issues.find((i) => i.code === 'ORPHANED_WOOL_HARVEST');
+    expect(care?.count).toBe(1);
+    expect(care?.autoRepairable).toBe(false);
+    expect(wool?.count).toBe(1);
+    expect(wool?.autoRepairable).toBe(false);
+
+    const repaired = repairWorkspaceDataHealth(snapshot);
+    expect(repaired.nextSnapshot.careLogs).toHaveLength(1);
+    expect(repaired.nextSnapshot.careLogs[0].notes).toContain('Demo Doe');
+    expect(repaired.nextSnapshot.woolHarvests).toHaveLength(1);
+  });
+
   it('flags a default or pinned species that does not exist, counting each setting', () => {
     const snapshot = makeEmptySnapshot({
       settings: {

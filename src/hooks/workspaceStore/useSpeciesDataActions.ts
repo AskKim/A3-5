@@ -569,7 +569,7 @@ export async function removeAllSampleDataAction(deps: SpeciesDataActionsDeps): P
     const removedSpecies: string[] = [];
     let removedAnimals = 0;
     let removedRecords = 0;
-    let removedAttachedRecords = 0;
+    let keptAttachedRecords = 0;
     let clearedParentLinks = 0;
     for (const name of speciesNames) {
       const result = purgeSpeciesTestingDataPure(nextSnapshot, name);
@@ -581,7 +581,7 @@ export async function removeAllSampleDataAction(deps: SpeciesDataActionsDeps): P
       removedSpecies.push(name);
       removedAnimals += result.removedAnimals;
       removedRecords += result.removedTotalRecords;
-      removedAttachedRecords += result.removedAttachedRecords;
+      keptAttachedRecords += result.keptAttachedRecords;
       clearedParentLinks += result.clearedParentLinks;
       for (const id of result.removedAnimalIds) removedAnimalIds.add(id);
     }
@@ -597,8 +597,8 @@ export async function removeAllSampleDataAction(deps: SpeciesDataActionsDeps): P
       await deps.reloadFromAdapter();
       deps.notify(
         `Removed ${removedAnimals} sample animals and ${removedRecords} sample records across ${removedSpecies.length} species.` +
-          (removedAttachedRecords > 0
-            ? ` ${removedAttachedRecords} record${removedAttachedRecords === 1 ? '' : 's'} you had attached to sample animals went with them.`
+          (keptAttachedRecords > 0
+            ? ` ${keptAttachedRecords} record${keptAttachedRecords === 1 ? ' you had' : 's you had'} attached to sample animals ${keptAttachedRecords === 1 ? 'was' : 'were'} kept, with the link cleared.`
             : ' Your own records were not touched.') +
           (clearedParentLinks > 0
             ? ` Cleared ${clearedParentLinks} sample parent link${clearedParentLinks === 1 ? '' : 's'} on real animals.`

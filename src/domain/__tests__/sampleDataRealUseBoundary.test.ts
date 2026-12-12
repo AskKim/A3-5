@@ -54,7 +54,7 @@ describe('the sample herd never reads as real use', () => {
     expect(state.needsGettingStarted).toBe(false);
   });
 
-  it('reports the keeper’s own rows that a sample purge removes with the sample animals', () => {
+  it('keeps the keeper’s own rows and clears the link to the sample animal', () => {
     const sampleHerd = buildFullPredefinedSampleSnapshot();
     const seedRabbit = sampleHerd.animals.find(
       (animal) =>
@@ -64,6 +64,7 @@ describe('the sample herd never reads as real use', () => {
     )!;
     const seedPhoto = sampleHerd.animalPhotos!.find((photo) => photo.animalId === seedRabbit.id)!;
     const seedTask = sampleHerd.tasks[0];
+    const seedCareLog = sampleHerd.careLogs[0];
     const withKeeperRows = {
       ...sampleHerd,
       animalPhotos: [...sampleHerd.animalPhotos!, { ...seedPhoto, id: 'photo-keeper-1' }],
@@ -74,19 +75,42 @@ describe('the sample herd never reads as real use', () => {
           id: 'task-keeper-1',
           species: 'Rabbit',
           linkedAnimalId: seedRabbit.id,
+          linkedAnimalName: seedRabbit.name,
+        },
+      ],
+      careLogs: [
+        ...sampleHerd.careLogs,
+        {
+          ...seedCareLog,
+          id: 'care-keeper-1',
+          species: 'Rabbit',
+          animalId: seedRabbit.id,
+          notes: 'Weighed after kindling',
         },
       ],
     };
 
     const result = purgeSpeciesTestingDataPure(withKeeperRows, 'Rabbit');
-    expect(result.removedAttachedRecords).toBe(2);
-    expect(result.nextSnapshot.animalPhotos!.some((photo) => photo.id === 'photo-keeper-1')).toBe(
-      false
-    );
-    expect(result.nextSnapshot.tasks.some((task) => task.id === 'task-keeper-1')).toBe(false);
+    expect(result.keptAttachedRecords).toBe(3);
 
-    // A herd with nothing but seed rows reports no attached rows, so the notice keeps its old line.
-    expect(purgeSpeciesTestingDataPure(sampleHerd, 'Rabbit').removedAttachedRecords).toBe(0);
+    // The photo is kept as an orphan, with its caption and bytes intact.
+    const keptPhoto = result.nextSnapshot.animalPhotos!.find((photo) => photo.id === 'photo-keeper-1');
+    expect(keptPhoto?.animalId).toBe('');
+
+    // The chore is kept, unlinked, with the sample animal's name still on it.
+    const keptTask = result.nextSnapshot.tasks.find((task) => task.id === 'task-keeper-1');
+    expect(keptTask?.linkedAnimalId).toBe('');
+    expect(keptTask?.linkedBreedingId).toBe('');
+    expect(keptTask?.linkedAnimalName).toBe(seedRabbit.name);
+
+    // The care log is kept, unlinked, with the name in its note.
+    const keptLog = result.nextSnapshot.careLogs.find((log) => log.id === 'care-keeper-1');
+    expect(keptLog?.animalId).toBe('');
+    expect(keptLog?.notes).toContain('Weighed after kindling');
+    expect(keptLog?.notes).toContain(`Sample animal: ${seedRabbit.name} (removed)`);
+
+    // A herd with nothing but seed rows keeps nothing extra.
+    expect(purgeSpeciesTestingDataPure(sampleHerd, 'Rabbit').keptAttachedRecords).toBe(0);
   });
 
   it('protects a workspace that holds real records but no animals yet', () => {

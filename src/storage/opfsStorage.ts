@@ -76,7 +76,11 @@ import {
   writeTempOpfsFileStreamed,
 } from './opfsTempStream';
 import { getSafeLocalStorage } from './storageProbes';
-import { listRollingSnapshotBackups } from './storageProtection';
+import {
+  listRollingSnapshotBackups,
+  loadRollingSnapshotBackup,
+  type RollingBackupMeta,
+} from './storageProtection';
 import { scopeStorageKey } from './storageNamespace';
 
 import {
@@ -583,9 +587,17 @@ export async function detectReturningUserWipedStorage(): Promise<WipedStorageRec
     listOpfsHerdArchives().catch(() => [] as ArchivedHerdIndexEntry[]),
     listRollingSnapshotBackups().catch(() => []),
   ]);
-  const nonEmptyRolling = rollingBackups.filter(
-    (item) => item.animalCount > 0 || item.speciesCount > 0
-  );
+  // A rolling backup that holds only sample rows is not evidence that the keeper lost data, so the
+  // `seed-` marker decides. The candidates are loaded only when the cheaper sources found nothing,
+  // so the common boot path pays nothing for this check.
+  const nonEmptyRolling: RollingBackupMeta[] = [];
+  if (backups.length === 0 && archives.length === 0) {
+    for (const item of rollingBackups) {
+      if (item.animalCount === 0 && item.speciesCount === 0) continue;
+      const snapshot = await loadRollingSnapshotBackup(item.key).catch(() => null);
+      if (snapshot && hasNonTestingWorkspaceData(snapshot)) nonEmptyRolling.push(item);
+    }
+  }
 
   const latestOpfsBackup = backups.length > 0 ? backups[0] : null;
   if (backups.length > 0) {
@@ -621,7 +633,9 @@ export async function detectReturningUserWipedStorage(): Promise<WipedStorageRec
       rollingBackupsCount: nonEmptyRolling.length,
     };
   }
-  if (sentinel && (sentinel.nonTestingCount > 0 || sentinel.animalCount > 0)) {
+  // Only a sentinel that recorded a real (non-`seed-`) animal proves lost keeper data. An onboarded
+  // keeper who chose the sample herd writes a sentinel too, and must not raise a recovery prompt.
+  if (sentinel && sentinel.nonTestingCount > 0) {
     return {
       detected: true,
       reason: 'sentinel',
