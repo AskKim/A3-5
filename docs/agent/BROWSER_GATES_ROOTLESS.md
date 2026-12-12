@@ -128,8 +128,23 @@ link-openable routes at both zoom widths, plus 7 screens that a link cannot open
 its own control on the small workspace in `scripts/fixtures/reflow-seed.json` and measured at 320,
 640 and 390 CSS pixels. Five more screens stay unmeasured and the pass line names each one: their
 modules are `hidden` in `src/app/moduleHiderIds.ts`, so this build ships no screen, card or shortcut
-to measure. That is the module switch working, not a missing door. See
-`docs/plans/workorder-unreachable-screens.yaml` for the decision and the audit-build path. The earlier run with the extracted config printed the same PASS but crashed its
+to measure. That is the module switch working, not a missing door.
+
+To measure a hidden screen without shipping it, run the same gate against the audit build and turn the
+module on only inside the test browser:
+
+```bash
+npm run build:audit
+REFLOW_AUDIT=1 npm run verify:reflow-browser   # with the same library and font variables
+npm run build                                  # put the release dist back before landing
+```
+
+The flag is off by default and refuses a release `dist/`: it reads `hidden-omitted.json` and stops
+unless it says `auditBuild: true`. A run with it opens with `PASS (AUDIT BUILD — hidden modules on,
+not the shipping build)` and adds one `AUDIT BUILD ONLY:` sentence naming the screens it measured that
+way, so it can never be read as a pass of the shipped app. On 2026-12-12 it measured feed, crm and
+judge; `tasks` timed out on its own door in that build, and `calendar` and `genetics` have no door
+even with the module on. Those limits are `docs/plans/workorder-unreachable-screens.yaml`. The earlier run with the extracted config printed the same PASS but crashed its
 browser three times and passed those routes on the retry, which is a fragile pass: treat any fatal in
 the log as unfinished setup, not as a flaky host.
 

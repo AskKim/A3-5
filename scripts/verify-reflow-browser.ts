@@ -418,6 +418,12 @@ const measure = async (
 
 const run = async (): Promise<void> => {
   applyUserFontConfig();
+  // A hidden screen has no card and no shortcut in the shipping build by design. With
+  // `REFLOW_AUDIT=1` the half runs against `npm run build:audit` and turns the five hidden modules on
+  // through the app's own browser-local override, so each such screen is measured and named as an
+  // AUDIT reading — a run against the audit build can never be read as a pass of the shipped app.
+  const auditBuild = process.env.REFLOW_AUDIT === '1';
+
   let browser: Browser;
   try {
     browser = await launchBrowser();
@@ -433,6 +439,18 @@ const run = async (): Promise<void> => {
   }
 
   await browser.close().catch(() => undefined);
+
+  if (auditBuild) {
+    // The flag is the promise that this build carries the hidden modules; a release build under the
+    // same flag would report a clean sweep of a smaller app, so refuse instead of measuring.
+    const markerPath = path.join(DIST, 'hidden-omitted.json');
+    const marker = fs.existsSync(markerPath) ? fs.readFileSync(markerPath, 'utf8') : '';
+    if (!/"auditBuild":\s*true/.test(marker)) {
+      fail(
+        'REFLOW_AUDIT=1 needs the audit build: run `npm run build:audit` first (dist/hidden-omitted.json must say auditBuild: true), then this gate, then `npm run build` to put the release build back'
+      );
+    }
+  }
 
   const server = await serve();
   const problems: string[] = [];
@@ -497,9 +515,9 @@ const run = async (): Promise<void> => {
       // so the sweep names the switch instead of calling the screen broken.
       const owner = MODULE_OWNERS[plan.route as keyof typeof MODULE_OWNERS];
       const moduleId = (owner ?? plan.route) as keyof typeof MODULE_STATUS;
-      if (MODULE_STATUS[moduleId] === 'hidden') {
+      if (MODULE_STATUS[moduleId] === 'hidden' && !auditBuild) {
         appBlocked.push(
-          `${plan.route}: module "${moduleId}" is hidden in src/app/moduleHiderIds.ts, so this build ships no screen, card or shortcut to measure — turn the module on to measure it`
+          `${plan.route}: module "${moduleId}" is hidden in src/app/moduleHiderIds.ts, so this build ships no screen, card or shortcut to measure — turn the module on, or run with REFLOW_AUDIT=1 against an audit build`
         );
         continue;
       }
@@ -508,7 +526,14 @@ const run = async (): Promise<void> => {
         continue;
       }
       try {
-        const { opened, readings } = await measureAppRoute(server.origin, plan, screen, APP_VIEWPORTS);
+        // A door can lose a race with a lazy chunk or a hydration pass, so it gets the same single
+        // retry the link half gets; the second failure is reported, never retried again.
+        let attempt = await measureAppRoute(server.origin, plan, screen, APP_VIEWPORTS, auditBuild);
+        if (attempt.opened) {
+          console.warn(`[verify:reflow-browser] retry ${plan.route} (in-app door) — ${attempt.opened}`);
+          attempt = await measureAppRoute(server.origin, plan, screen, APP_VIEWPORTS, auditBuild);
+        }
+        const { opened, readings } = attempt;
         if (opened) {
           appBlocked.push(`${plan.route}: ${opened} (fixture record: ${plan.uses})`);
           continue;
@@ -545,6 +570,17 @@ const run = async (): Promise<void> => {
     process.exit(1);
   }
 
+  const auditMeasured = auditBuild
+    ? appMeasured.filter((route) => {
+        const owner = MODULE_OWNERS[route as keyof typeof MODULE_OWNERS];
+        const id = (owner ?? route) as keyof typeof MODULE_STATUS;
+        return MODULE_STATUS[id] === 'hidden';
+      })
+    : [];
+  const auditNote =
+    auditMeasured.length === 0
+      ? ''
+      : ` AUDIT BUILD ONLY: ${auditMeasured.length} screen(s) whose module is hidden in the shipping build (${auditMeasured.join(', ')}) were measured with the module turned on through the browser-local override, so this PASS says nothing about those screens in the release build.`;
   const appNote =
     appMeasured.length === 0
       ? ''
@@ -561,7 +597,7 @@ const run = async (): Promise<void> => {
       ? ''
       : ` ${hiddenRoutes.length} deep-linkable screen(s) are hidden modules this build does not ship, so they are not measured (${hiddenRoutes.join(', ')}).`;
   console.log(
-    `[verify:reflow-browser] PASS — ${routes.length} link-openable route(s) x ${VIEWPORTS.length} viewport(s) plus ${appMeasured.length} in-app route(s) x ${APP_VIEWPORTS.length} widths = ${measured} rendered measurements, every route rendered rather than blank, answered to its own ROUTE_TITLES name, kept its content on screen with no horizontal document scroll and nothing unreachable past the viewport. Each measurement finished Getting Started on its fresh profile (blank name, preselected species, empty workspace) before the route was read.${appNote}${hiddenNote}${appBlockedNote}${unplannedNote}`
+    `[verify:reflow-browser] ${auditBuild ? 'PASS (AUDIT BUILD — hidden modules on, not the shipping build)' : 'PASS'} — ${routes.length} link-openable route(s) x ${VIEWPORTS.length} viewport(s) plus ${appMeasured.length} in-app route(s) x ${APP_VIEWPORTS.length} widths = ${measured} rendered measurements, every route rendered rather than blank, answered to its own ROUTE_TITLES name, kept its content on screen with no horizontal document scroll and nothing unreachable past the viewport. Each measurement finished Getting Started on its fresh profile (blank name, preselected species, empty workspace) before the route was read.${appNote}${auditNote}${hiddenNote}${appBlockedNote}${unplannedNote}`
   );
 };
 

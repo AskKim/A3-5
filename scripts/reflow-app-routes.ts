@@ -30,6 +30,24 @@ import { finishGettingStarted, firstReadableLine, launchBrowser } from './browse
 
 export const SEED_FIXTURE = path.join(process.cwd(), 'scripts/fixtures/reflow-seed.json');
 
+/**
+ * The browser-local module overrides the audit half turns on.
+ *
+ * `npm run build:audit` ships these five screens, but runtime gating still reads `MODULE_STATUS`, so
+ * the audit build answers `?route=` with the dashboard and mounts no card until the app's own sandbox
+ * override (`pedigree.dev.moduleStatusOverrides.v1`) says `active`. The key and the `active` word are
+ * the app's, not the gate's: `setSandboxModuleOverride` writes exactly this shape.
+ */
+export const AUDIT_MODULE_OVERRIDES: Readonly<Record<string, 'active'>> = Object.freeze({
+  feed: 'active',
+  crm: 'active',
+  judge: 'active',
+  genetics: 'active',
+  calendar: 'active',
+});
+
+export const MODULE_OVERRIDE_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';
+
 /** One press in a route's door: a key, or a control found by its visible name. */
 export type DoorStep = { key: string } | { text: RegExp };
 
@@ -56,7 +74,6 @@ export type AppRoutePlan = {
 export const APP_ROUTE_PLANS: readonly AppRoutePlan[] = [
   { route: 'tasks', steps: [{ text: /^Open Chores/ }], uses: 'one open chore' },
   { route: 'shows', steps: [{ text: /^Cages \/ Shows/ }], uses: 'one show with one entry' },
-  { route: 'genetics', steps: [{ text: /^Genetics Lab$/ }], uses: 'the animal pair' },
   { route: 'feed', steps: [{ text: /^Feed & Lot Ledger/ }], uses: 'one feed batch and one allocation' },
   { route: 'crm', steps: [{ text: /^Client CRM & Deposits/ }], uses: 'one client and one waitlist entry' },
   { route: 'judge', steps: [{ text: /^Judge's Notebook/ }], uses: 'one judging assignment' },
@@ -82,7 +99,14 @@ export const APP_ROUTE_PLANS: readonly AppRoutePlan[] = [
     steps: [{ text: /^Cages \/ Shows/ }, { text: /Calendar/i }],
     uses: 'one dated chore',
     limit:
-      'no control in the app sets the calendar route (no navigate("calendar")/setRoute call exists) even when the module is on, so a door must be built before this screen can be measured',
+      'no control in the app sets the calendar route (no navigate("calendar")/setRoute call exists) even with the module on, so a door must be built before this screen can be measured',
+  },
+  {
+    route: 'genetics',
+    steps: [{ text: /^Genetics Lab$/ }],
+    uses: 'the animal pair',
+    limit:
+      'the Genetics Lab button exists only in the empty-species panel, so a seeded species has no door to it even with the module on',
   },
 ];
 
@@ -219,7 +243,8 @@ export const measureAppRoute = async (
   origin: string,
   plan: AppRoutePlan,
   screen: string,
-  viewports: readonly { label: string; cssWidth: number; cssHeight: number; devicePixelRatio: number }[]
+  viewports: readonly { label: string; cssWidth: number; cssHeight: number; devicePixelRatio: number }[],
+  audit = false
 ): Promise<{ opened: string | null; readings: AppRouteReading[] }> => {
   const browser = await launchBrowser();
   const readings: AppRouteReading[] = [];
@@ -231,6 +256,14 @@ export const measureAppRoute = async (
     });
     const page = await context.newPage();
     await page.addInitScript('globalThis.__name = globalThis.__name || ((fn) => fn);');
+    if (audit) {
+      await page.addInitScript(
+        (payload) => {
+          window.localStorage.setItem(payload.key, JSON.stringify(payload.overrides));
+        },
+        { key: MODULE_OVERRIDE_STORAGE_KEY, overrides: AUDIT_MODULE_OVERRIDES }
+      );
+    }
     const routeErrors: string[] = [];
     page.on('pageerror', (error) => routeErrors.push(String(error).split('\n')[0].slice(0, 160)));
     await seedWorkspace(page, origin);
