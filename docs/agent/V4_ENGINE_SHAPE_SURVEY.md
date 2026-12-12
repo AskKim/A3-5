@@ -6,12 +6,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 The team knew the engine split was coming, so much of the code already sits in the right shape. This
-page records how much of that shape holds today, and where it drifts, before V4 moves any file. It is
-the place where `docs/plans/workorder-v4-engine-shape-survey.yaml` writes its findings, one row at a
-time. The survey only measures and records. It changes no product code.
+page records how much of that shape holds today, and where it drifts, before V4 moves any file. The six
+survey rows that wrote it closed on 2026-12-12 and their order file was deleted. The survey only
+measures and records. It changes no product code.
 
-**It cannot run before `0.1.0-alpha.3` is tagged and released.** Until then V4 has not started, and a
-measurement taken now would describe a tree the tag has not frozen.
+**Measured before the tag, not after it.** This page was measured on `80db5194` on 2026-12-12, before
+`0.1.0-alpha.3` was tagged, and the tag still gates any extraction work.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -20,8 +20,8 @@ printed nothing, so `0.1.0-alpha.3` was **not tagged** at this measurement. That
 dev copy, not about the live repository.
 
 Each line below says how it was learned: **measured** (a command in this run), **read** (a file in this
-run), or **not re-measured** (quoted from an older doc, unverified today). Rows `E1`–`E6` re-run every
-number and correct this page; a later row that contradicts an earlier line wins.
+run), or **not re-measured** (quoted from an older doc, unverified today). The six survey rows closed
+against this page on 2026-12-12; a later measurement that contradicts a line here wins.
 
 ### 1. Where the shape holds
 
@@ -97,12 +97,13 @@ half-done.
 | Same line | chunk budget 115 chunks / 631 static edges / 1,252 KiB boot | not re-measured |
 | `docs/plans/handoff-v4-barrel-and-import-cleanup.yaml` | 213 `../utils/` imports, 34 `vi.mock` sites | not re-measured |
 
-`MODULES.md` agrees with today's engine and feature counts. The master plan's `verified:` line is the
-stale one, and `M1` already owns re-baselining it; this page records the gap and does not rewrite that
-line.
+`MODULES.md` agrees with today's engine and feature counts. The master plan's `verified:` line was the
+stale one and was re-counted on 2026-12-12 to 652 modules (74 framework: 40 engine, 22 features, 12
+utils; 578 content) and 9 relative cross-boundary imports, so the module and import rows above now
+agree with it; `M1` still re-baselines the rest.
 
 ### 4. What this page is not
 
-- Not a plan: the rows live in `docs/plans/workorder-v4-engine-shape-survey.yaml`.
+- Not a plan: its six survey rows closed on 2026-12-12 and their order file was deleted.
 - Not a refactor list: it records drift with a file and a line; M2 owns the fixes.
 - Not a gate: nothing here blocks a landing. It is the written record the V4 extractor starts from.
