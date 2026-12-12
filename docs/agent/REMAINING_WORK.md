@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **15 open plan files, 56 open rows (19 `[DONE]`, 3 `[OWNER]`), 6 claimed, 0 quiet** of 15 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **15 open plan files, 54 open rows (21 `[DONE]`, 3 `[OWNER]`), 6 claimed, 0 quiet** of 15 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -82,7 +82,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-browser-libs-audit-size-and-c4` | 1 (2 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | free |
-| `workorder-dogfood-free-orders` | 3 | Take the three free work orders that most affect a breeder using the app, in the order named here. | free |
+| `workorder-dogfood-free-orders` | 1 (2 `[DONE]`) | Take the three free work orders that most affect a breeder using the app, in the order named here. | free |
 | `workorder-dogfood-next-three` | 3 | Land the three free work orders that matter most to the owner's dogfood test — the phone header drop-down that covers every screen, the… | claimed by `c8cceda` |
 | `workorder-header-menu-and-hidden-docs` | 6 | Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two… | free |
 | `workorder-lost-and-found-followups` | 1 (2 `[DONE]`) | Give back at least 2 KiB of precache and lower the ceiling with the numbers, make the claim label rule usable, and check the Lost & Found… | claimed by `c963fb8` |

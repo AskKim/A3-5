@@ -104,7 +104,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Take the three free work orders that most affect a breeder using the app, in the order named here.",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 3,
+    openSteps: 1,
     claimedBy: null,
     claimState: "free",
   },
