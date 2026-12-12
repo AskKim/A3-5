@@ -182,19 +182,6 @@ export function todayDateIso(): string {
  * non-finite offset used to reach `Date.UTC(..., NaN)` and answer the literal `NaN-NaN-NaN`, which
  * callers stored as a real due date (IMP-588). The empty answer is what every caller already drops.
  */
-/**
- * Signed whole calendar days from one `YYYY-MM-DD` date to another.
- *
- * Positive means `toIso` is later. `NaN` when either date is malformed, so a caller can fall back
- * instead of printing a nonsense gap. UTC math, so a daylight-saving change cannot add or drop a day.
- */
-export function calendarDaysBetween(fromIso: string, toIso: string): number {
-  const [fy, fm, fd] = fromIso.split('-').map(Number);
-  const [ty, tm, td] = toIso.split('-').map(Number);
-  if (!fy || !fm || !fd || !ty || !tm || !td) return Number.NaN;
-  return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000);
-}
-
 export function addDaysIso(baseDateIso: string, daysOffset: number): string {
   if (!baseDateIso) return '';
   if (!Number.isFinite(daysOffset)) return '';

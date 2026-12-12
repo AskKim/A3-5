@@ -390,7 +390,7 @@ describe('BreedingCalendarPanel weather drawer', () => {
     const onUpdateSettings = vi.fn();
     renderPanel({ onUpdateSettings });
 
-    expect(screen.getByText('Add a 7-day forecast?')).toBeTruthy();
+    expect(screen.getByText(/Add a 7-day forecast\?/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'No thanks' }));
     expect(onUpdateSettings).toHaveBeenCalledWith(
       { weatherForecast: expect.objectContaining({ promptAnswered: true, enabled: false }) },
@@ -404,7 +404,7 @@ describe('BreedingCalendarPanel weather drawer', () => {
         weatherForecast: { ...DEFAULT_WEATHER_FORECAST_SETTINGS, promptAnswered: true },
       }),
     });
-    expect(screen.queryByText('Add a 7-day forecast?')).toBeNull();
+    expect(screen.queryByText(/Add a 7-day forecast\?/)).toBeNull();
     expect(screen.queryByText(/Optional Online 7-Day Weather Strip/)).toBeNull();
   });
 
@@ -420,7 +420,7 @@ describe('BreedingCalendarPanel weather drawer', () => {
       }),
     });
 
-    expect(screen.queryByText('Add a 7-day forecast?')).toBeNull();
+    expect(screen.queryByText(/Add a 7-day forecast\?/)).toBeNull();
   });
 
   it('opens the opt-in drawer and enables weather through the settings writer', async () => {

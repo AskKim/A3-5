@@ -16,7 +16,6 @@ import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   addDaysIso,
   Animal,
-  calendarDaysBetween,
   applyAnimalNamePrefix,
   WorkspaceSettings,
   BiologicalSex,
@@ -118,19 +117,20 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
   const { outAddKitsToHerd, setAddKitsToHerd, baseId, closeOutcomeModal, editingRecord, effectiveWeightUnit, hasLitterTattooConflict, idLabels, litterTattooConflicts, notes, outBirthIso, outConflictError, outFeeDirection, outFeeInput, outFostered, outLive, outMilestones, outNotes, outOffspringDrafts, outOverrideInput, outRegisterCount, outShiftPostBirthTasks, outStatus, outStillborn, outUltrasoundDateIso, outUltrasoundFetalCount, outUltrasoundProjectedDueIso, outUltrasoundResult, outWeaned, outcomeDialogRef, outcomeMissedCleanupCount, outcomeStalePostBirth, outcomeSubmitLock, resolvedCurrency, setBreedingCertPreview, setOutBirthIso, setOutConflictError, setOutFeeDirection, setOutFeeInput, setOutFostered, setOutLive, setOutMilestones, setOutNotes, setOutOffspringDrafts, setOutOverrideInput, setOutShiftPostBirthTasks, setOutStatus, setOutStillborn, setOutUltrasoundDateIso, setOutUltrasoundFetalCount, setOutUltrasoundProjectedDueIso, setOutUltrasoundResult, setOutWeaned, speciesProfile, status, submitOutcome, syncOffspringDraftCount, weightInputMeta } = props;
   // The counts are animals, not grams: each label names the species' own word for its young
   // (Kit for a rabbit), so no field can be read as a weight.
-  const offspringWord = pluralizeSpeciesLabel(speciesProfile.offspringLabel).toLowerCase();
+  const young = pluralizeSpeciesLabel(speciesProfile.offspringLabel).toLowerCase();
   // A birth far from the projected due date is usually a typo in one of the two dates. It is a
   // warning, never a block: a keeper with a genuinely early or late litter keeps their date.
   const dueDateIso = editingRecord?.expectedDueDateIso ?? '';
   const birthGapDays =
-    dueDateIso && outBirthIso ? calendarDaysBetween(dueDateIso, outBirthIso) : Number.NaN;
+    dueDateIso && outBirthIso
+      ? Math.round((Date.parse(outBirthIso) - Date.parse(dueDateIso)) / 86_400_000)
+      : Number.NaN;
+  const gapDays = Math.abs(birthGapDays);
   const birthGapWarning =
-    Number.isFinite(birthGapDays) && Math.abs(birthGapDays) > 7
-      ? `${formatReadableDate(outBirthIso)} is ${Math.abs(birthGapDays)} day${
-          Math.abs(birthGapDays) === 1 ? '' : 's'
-        } ${birthGapDays > 0 ? 'after' : 'before'} the due date of ${formatReadableDate(
-          dueDateIso
-        )}. Check the date if that is not what happened.`
+    gapDays > 7
+      ? `${formatReadableDate(outBirthIso)} is ${gapDays} days ${
+          birthGapDays > 0 ? 'after' : 'before'
+        } the due date (${formatReadableDate(dueDateIso)}).`
       : null;
   const needsBirthDate = outStatus === 'Born' || outStatus === 'Weaned';
   const ultrasoundPanelId = `${baseId}-out-us-panel`;
@@ -288,7 +288,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 htmlFor={`${baseId}-out-live`}
                 className="block text-[var(--workspace-muted)] mb-1"
               >
-                Live Born ({offspringWord})
+                Live Born ({young})
               </label>
               <input
                 id={`${baseId}-out-live`}
@@ -304,7 +304,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 htmlFor={`${baseId}-out-stillborn`}
                 className="block text-[var(--workspace-muted)] mb-1"
               >
-                Stillborn ({offspringWord})
+                Stillborn ({young})
               </label>
               <input
                 id={`${baseId}-out-stillborn`}
@@ -320,7 +320,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 htmlFor={`${baseId}-out-fostered`}
                 className="block text-[var(--workspace-muted)] mb-1"
               >
-                Fostered ({offspringWord}, +in / −out)
+                Fostered ({young}, +in/−out)
               </label>
               <input
                 id={`${baseId}-out-fostered`}
@@ -336,7 +336,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 htmlFor={`${baseId}-out-weaned`}
                 className="block text-[var(--workspace-muted)] mb-1"
               >
-                Weaned ({offspringWord})
+                Weaned ({young})
               </label>
               <input
                 id={`${baseId}-out-weaned`}

@@ -476,18 +476,13 @@ export function BreedingCalendarPanel({
       {weatherPromptPending && (
         <p
           role="note"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-3 py-2 text-[11px] leading-relaxed text-[var(--workspace-muted)]"
+          className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--workspace-muted)]"
         >
-          <span>
-            <span className="font-semibold text-[var(--workspace-ink)]">
-              Add a 7-day forecast?
-            </span>{' '}
-            It is optional, and this question is asked once. Use the Weather button to turn it on.
-          </span>
+          Add a 7-day forecast? Optional, asked once; the Weather button turns it on.{' '}
           <button
             type="button"
             onClick={() => void answerWeatherPrompt()}
-            className="min-h-[32px] px-2.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-ink)]"
+            className="min-h-[32px] px-2.5 rounded-lg border border-[var(--workspace-border)] text-[11px] font-semibold text-[var(--workspace-ink)]"
           >
             No thanks
           </button>
