@@ -5,8 +5,11 @@ edit source. Several commands write, each behind an explicit flag; the most used
 `list-modules.ts --write`, `verify-dual-audience.ts --write-allowlist` and
 `verify-chunk-graph.ts --write-budget`, and the rest are marked in the table below.
 
-`sites-stage.mjs` is the one non-gate script here: it stages `dist/` for the hosted copy, described in
-[`sites/README.md`](../sites/README.md).
+Two scripts here are not gates. `sites-stage.mjs` stages `dist/` for the hosted copy, described in
+[`sites/README.md`](../sites/README.md). `setup-browser-libs.sh` gives a rootless machine the system
+libraries the browser gates drive, unpacked under `~/.local/pw-libs` and found by `browser-harness.ts` on
+its own; the recipe and its measured result are
+[`docs/agent/BROWSER_GATES_ROOTLESS.md`](../docs/agent/BROWSER_GATES_ROOTLESS.md).
 
 Run the whole set with `npm run verify`, which is two steps: `npm run verify:gates` runs the gates
 below (about twenty seconds, in parallel) and `npm run verify:coverage` runs the whole suite under the
