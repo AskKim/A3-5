@@ -23,7 +23,7 @@ import {
   partitionIdentifiableImportedAnimals,
 } from '../importedAnimalCompleteness';
 import { parseWorkspaceBackupJsonWithStamp } from '../syncAndExports';
-import { makeAnimal, makeEmptySnapshot, makeSettings } from './testFixtures';
+import { makeEmptySnapshot, makeSettings } from './testFixtures';
 
 const fixtureDir = path.join(process.cwd(), 'docs/fixtures/edge-cases');
 const readFixture = (name: string): string => fs.readFileSync(path.join(fixtureDir, name), 'utf8');
@@ -137,41 +137,6 @@ describe('a file from another direction', () => {
         (issue) => issue.code === 'ORPHANED_SPECIES'
       )
     ).toBe(false);
-  });
-
-  it('gives an imported breed the spelling the barn already uses on merge', async () => {
-    const local = makeEmptySnapshot({
-      animals: [{ ...makeAnimal('local-1'), name: 'Local Doe', breed: 'New Zealand Red' }],
-    });
-    let landed: WorkspaceSnapshot | null = null;
-    const ports = {
-      snapshotRef: { current: local },
-      saveSafetyRollingBackup: async () => undefined,
-      clearPhotoCache: () => {},
-      replaceSnapshot: async (next: WorkspaceSnapshot) => { landed = next; },
-      clearLocalSyncAndBackupReminderState: async () => undefined,
-      clearWipedRecoveryContext: () => {},
-      reloadFromAdapter: async () => undefined,
-      setImportConflictAlert: () => {},
-      logDiagnosticEvent: () => {},
-    };
-    const incoming = parseFixture('18-unknown-species-and-breed.json').snapshot;
-    const rabbitWithOddSpelling = {
-      ...incoming.animals[0],
-      id: 'odd-breed-1',
-      name: 'Odd Breed Doe',
-      species: 'Rabbit',
-      breed: 'new zealand RED',
-    };
-
-    await installImportedSnapshot(ports, {
-      mode: 'merge',
-      incoming: { ...incoming, animals: [rabbitWithOddSpelling] },
-      safetyNote: 'test',
-    });
-
-    const merged = (landed as unknown as WorkspaceSnapshot).animals.find((a) => a.id === 'odd-breed-1');
-    expect(merged?.breed).toBe('New Zealand Red');
   });
 
   it('stores a breed spelled in another case exactly as the file spells it', () => {

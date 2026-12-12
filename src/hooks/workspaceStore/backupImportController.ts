@@ -107,41 +107,17 @@ export async function installImportedSnapshot(
    */
   const withSpeciesHubs = (snapshot: WorkspaceSnapshot): WorkspaceSnapshot => {
     const profiles = snapshot.speciesProfiles;
-    const known = new Set(profiles.map((profile) => profile.name.trim().toLowerCase()));
+    const names = new Set(profiles.map((sp) => sp.name.trim().toLowerCase()));
     const ts = new Date().toISOString();
-    const added = [...new Set(snapshot.animals.map((animal) => animal.species.trim()))]
-      .filter((name) => name && !known.has(name.toLowerCase()))
+    const hubs = [...new Set(snapshot.animals.map((a) => a.species.trim()))]
+      .filter((name) => name && !names.has(name.toLowerCase()))
       .map((name, index) => ({
         ...resolveSpeciesProfile(name, profiles),
         sortOrder: profiles.length + index,
         createdAt: ts,
         updatedAt: ts,
       }));
-    return { ...snapshot, speciesProfiles: [...profiles, ...added] };
-  };
-
-  /**
-   * One breed, one spelling. Merge mode is where two spellings meet, so an incoming "new zealand
-   * RED" takes the spelling the keeper's own herd already uses instead of starting a second breed.
-   */
-  const withCanonicalBreeds = (
-    snapshot: WorkspaceSnapshot,
-    local: WorkspaceSnapshot
-  ): WorkspaceSnapshot => {
-    const key = (species: string, breed: string) =>
-      `${species.trim().toLowerCase()}|${breed.trim().toLowerCase()}`;
-    const spelling = new Map<string, string>();
-    for (const animal of local.animals) {
-      if (animal.breed?.trim()) spelling.set(key(animal.species, animal.breed), animal.breed.trim());
-    }
-    if (spelling.size === 0) return snapshot;
-    return {
-      ...snapshot,
-      animals: snapshot.animals.map((animal) => {
-        const canonical = spelling.get(key(animal.species, animal.breed ?? ''));
-        return canonical && canonical !== animal.breed ? { ...animal, breed: canonical } : animal;
-      }),
-    };
+    return hubs.length ? { ...snapshot, speciesProfiles: [...profiles, ...hubs] } : snapshot;
   };
   const joinNotes = (...notes: Array<string | null | undefined>): string | null =>
     notes.filter(Boolean).join(' ') || null;
@@ -182,9 +158,7 @@ export async function installImportedSnapshot(
   const merged = mergeWorkspaceSnapshots(currentSnapshot, incomingForMerge);
   const importedIds = new Set(identifiableAnimals.map((animal) => animal.id));
   const flagRes = applyImportConflictAttentionFlags(merged.snapshot.animals, importedIds);
-  const nextSnapshot: WorkspaceSnapshot = withSpeciesHubs(
-    withCanonicalBreeds({ ...merged.snapshot, animals: flagRes.animals }, currentSnapshot)
-  );
+  const nextSnapshot: WorkspaceSnapshot = withSpeciesHubs({ ...merged.snapshot, animals: flagRes.animals });
   await ports.replaceSnapshot(nextSnapshot);
   await ports.reloadFromAdapter();
   const skippedMessage = describeSkippedImportedAnimals(skipped.length);

@@ -107,7 +107,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Close the import gaps the 2026-12-12 messy-file hunt left open, so every door a keeper brings a file through either lands the record whole or refus…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 5,
+    openSteps: 6,
     claimedBy: null,
     claimState: "free",
   },
