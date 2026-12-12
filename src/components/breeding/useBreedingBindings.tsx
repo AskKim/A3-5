@@ -138,12 +138,12 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     activeData,
     settings,
     onLogBreeding,
-    onImportKindlingCsv,
     onUpdateOutcome,
     onRecalculatePostBirthTasks,
     onDeleteBreeding,
     preselectedGrowthAnimalIds,
     onConsumePreselectedGrowthAnimalIds,
+    onImportKindlingCsv,
     onSaveTargetWeightCurve,
     onUpdateSettings,
   } = props;

@@ -965,10 +965,7 @@ export function useBreeding(deps: BreedingDeps): Breeding {
     deps.allocateNextLogicalCounter,
   ]);
 
-  const importKindlingCsv = useCallback(
-    (raw: string) => importKindlingCsvAction(deps, raw),
-    [deps]
-  );
+  const importKindlingCsv = useCallback((raw: string) => importKindlingCsvAction(deps, raw), [deps]);
 
   return {
     logBreedingWithCascade,
