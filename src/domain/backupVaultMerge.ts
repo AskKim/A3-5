@@ -488,7 +488,10 @@ export function buildArchivedAnimalsBundle(
         breed: animal.breed,
         variety: animal.variety,
         sex: animal.sex,
-        status: animal.status === 'Active' || animal.status === 'Junior' ? 'Archived' : animal.status,
+        status:
+          animal.status === 'Active' || animal.status === 'Junior' || animal.status === 'Kit'
+            ? 'Archived'
+            : animal.status,
         archived: true,
         needsAttention: false,
         ignoredConflicts: [],

@@ -580,6 +580,8 @@ export interface SpeciesProfile {
   rebreedDaysAfterBirth: number;
   weanDaysAfterBirth: number;
   maturityDays?: number;
+  /** Months at which a newborn becomes a Junior; absent means the species default (rabbit 6, cavy 4). */
+  juniorAgeMonths?: number;
   birthEventLabel: string;
   maleLabel: string;
   femaleLabel: string;
