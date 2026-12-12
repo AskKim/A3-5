@@ -122,7 +122,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: ">-",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 5,
+    openSteps: 4,
     claimedBy: "c8cceda",
     claimState: "claimed",
   },
