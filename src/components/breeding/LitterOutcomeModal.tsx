@@ -12,6 +12,7 @@
 
 import { useEffect, useState } from 'react';
 import { AlertTriangle, ChevronDown, FileText, Loader2, Plus, RefreshCw, Search, Trash2, UserPlus, X } from 'lucide-react';
+import { dueBeforeBredError, kindlingBeforeBreedingError } from '../../domain/models/breedingDateRules';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   addDaysIso,
@@ -134,6 +135,13 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
         } the due date (${formatReadableDate(dueDateIso)}).`
       : null;
   const needsBirthDate = outStatus === 'Born' || outStatus === 'Weaned';
+  // The two dates that cannot be true, named next to the field they belong to rather than in a
+  // paragraph at the top of the form. `submitOutcome` refuses on the same two sentences.
+  const bredDateIso = editingRecord?.bredDateIso ?? '';
+  const kindlingDateMessage = kindlingBeforeBreedingError(bredDateIso, outBirthIso);
+  const usDueDateMessage = dueBeforeBredError(bredDateIso, outUltrasoundProjectedDueIso);
+  const birthDateErrorId = `${baseId}-out-birth-error`;
+  const usDueErrorId = `${baseId}-out-us-due-error`;
   const ultrasoundPanelId = `${baseId}-out-us-panel`;
   // Folded closed for a rabbit workspace, open for every other species, and always open when the
   // record already carries a scan so a saved ultrasound is never hidden. Keyed on the record id so
@@ -229,8 +237,19 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                   setOutBirthIso(e.target.value);
                   setOutConflictError(null);
                 }}
+                aria-invalid={kindlingDateMessage ? true : undefined}
+                aria-describedby={kindlingDateMessage ? birthDateErrorId : undefined}
                 className="w-full min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
               />
+              {kindlingDateMessage && (
+                <p
+                  id={birthDateErrorId}
+                  role="alert"
+                  className="mt-1 text-[11px] font-semibold text-[var(--workspace-danger)]"
+                >
+                  {kindlingDateMessage}
+                </p>
+              )}
               {birthGapWarning && (
                 <p role="status" className="mt-1 text-[11px] text-[var(--workspace-terracotta)]">
                   {birthGapWarning}
@@ -432,8 +451,19 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                   type="date"
                   value={outUltrasoundProjectedDueIso}
                   onChange={(e) => setOutUltrasoundProjectedDueIso(e.target.value)}
+                  aria-invalid={usDueDateMessage ? true : undefined}
+                  aria-describedby={usDueDateMessage ? usDueErrorId : undefined}
                   className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
                 />
+                {usDueDateMessage && (
+                  <p
+                    id={usDueErrorId}
+                    role="alert"
+                    className="mt-1 text-[11px] font-semibold text-[var(--workspace-danger)]"
+                  >
+                    {usDueDateMessage}
+                  </p>
+                )}
               </div>
             </div>
           </div>
