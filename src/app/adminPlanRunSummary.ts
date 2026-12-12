@@ -21,11 +21,11 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 10,
+  totalPlans: 11,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 0,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 3,
+  notBlocked: 4,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -99,6 +99,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "next",
     blockedByMilestone: false,
     openSteps: 2,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
+    name: "workorder-teammate-day-friction",
+    title: "Remove the three places where a first-time keeper stops on a real day — kit records that are not created, a weight box whose unit is unclear, and A…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 3,
     claimedBy: null,
     claimState: "free",
   },
