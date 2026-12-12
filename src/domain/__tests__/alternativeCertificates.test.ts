@@ -3,6 +3,7 @@ import {
   buildBreedingCertificateFileName,
   buildPetBirthCertificateFileName,
   formatCertificateNumber,
+  formatCertificateRecordId,
   generateBreedingCertificateHtml,
   generatePetBirthCertificateHtml,
   resolveCertificateWorkspaceName,
@@ -260,5 +261,65 @@ describe('alternativeCertificates — Pet-Sale Birth Cert & Breeding Certificate
     expect(formatCertificateNumber('GCH 12', 'grandChampion')).toBe('GC GCH 12');
     expect(formatCertificateNumber('12', 'grandChampion')).toBe('GC 12');
     expect(formatCertificateNumber('', 'registration')).toBe('');
+  });
+});
+
+/**
+ * Guard against a phantom: a report claimed printed identifiers turn a zero into a letter Q.
+ * No code path should rewrite digits, so these pin the exact characters that reach paper.
+ */
+describe('printed identifiers keep their digits', () => {
+  const zeros = ['0000', '0307', '0O0'];
+
+  it('prints a record id unchanged and ends it Q-free', () => {
+    for (const value of zeros) {
+      expect(formatCertificateRecordId(value)).toBe(value);
+      expect(formatCertificateRecordId(`rec-${value}`)).toBe(`rec-${value}`);
+    }
+  });
+
+  it('keeps zeros in a number and only ever adds a word', () => {
+    expect(formatCertificateNumber('NZR-0307', 'registration')).toBe('Reg NZR-0307');
+    expect(formatCertificateNumber('REG-0307', 'registration')).toBe('REG-0307');
+    expect(formatCertificateNumber('GC-0307', 'grandChampion')).toBe('GC-0307');
+    expect(formatCertificateNumber('0307', 'registration')).toBe('Reg 0307');
+  });
+
+  it('writes both identifiers into the printed card character for character', () => {
+    const sire = makeAnimal('sire-q', { name: 'Thunderbolt', tattoo: 'NZR-0307', sex: 'Male' });
+    const dam = makeAnimal('dam-q', { name: 'Snowflake', tattoo: 'NZR-0040', sex: 'Female' });
+    const record: BreedingRecord = {
+      id: '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
+      species: 'Rabbit',
+      sireId: sire.id,
+      damId: dam.id,
+      sireName: 'Thunderbolt',
+      damName: 'Snowflake',
+      bredDateIso: '2026-03-01',
+      expectedDueDateIso: '2026-03-31',
+      actualBirthDateIso: '',
+      projectedCoiPercent: 0,
+      liveCount: 0,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 0,
+      offspringCreated: false,
+      status: 'Bred',
+      serviceFeeCents: 0,
+      serviceFeeDirection: 'paid',
+      notes: '',
+      createdAt: '2026-03-01T10:00:00.000Z',
+      updatedAt: '2026-03-01T10:00:00.000Z',
+    };
+    const html = generateBreedingCertificateHtml(
+      record,
+      sire,
+      dam,
+      makeSpeciesProfile('Rabbit'),
+      makeSettings({ workspaceName: 'Meadowbrook Rabbitry' })
+    );
+
+    expect(html).toContain('3f2504e0-4f89-41d3-9a0c-0305e82c3301');
+    expect(html).not.toContain('3f2504e0-4f89-41d3-9a0c-Q305e82c3301');
   });
 });
