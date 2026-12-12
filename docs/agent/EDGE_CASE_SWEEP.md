@@ -45,4 +45,68 @@ headless walk and are in the work order.
   a safety backup first.
 - Offline evidence: service worker controlled the page before the first offline reload; no page errors;
   the added animal persisted through an offline reload. Backups do not touch the network.
-- Residual work: `docs/plans/workorder-edge-case-sweep-2.yaml`.
+- Probe: `scripts/edge-case-probe.ts` (`--discover`, `--walk`, `--vault` modes) drives the built app with the service worker on and the network cut.
+
+## Second pass, same day: every remaining confirm, every double tap, both offline gaps
+
+**One confirm row, one rule.** Every remaining delete now renders `src/components/ConfirmDeletePrompt.tsx`: a
+sentence, then `Yes, delete` / `Keep`. The sentence names the record, says what else goes with it, and says
+whether it can be undone. The delete lock stays where it was, in the screen that owns the write.
+
+| Screen | Sentence now shown |
+| --- | --- |
+| Journal | Delete the journal entry “<title>”? Only this entry is removed. This cannot be undone. |
+| Mileage | Delete the trip to <destination> on <date>? Only this trip is removed. This cannot be undone. |
+| Economics → ledger | Delete “<title>”? This cannot be undone. |
+| Economics → processing | Delete this <kind> log from <date>? This cannot be undone. |
+| Economics → 4-H / FFA projects | Delete the project book “<name>”? This cannot be undone. |
+| Feed ledger → batch | Delete the feed batch “<brand · product>” (Lot <lot>)? This cannot be undone. |
+| Feed ledger → allocation | Remove <qty> <unit> of feed from <target>? The stock goes back to the batch. This cannot be undone. |
+| Judge notebook → show | Delete the show assignment “<show>”? Its contract and payment record go with it. This cannot be undone. |
+| Judge notebook → club | Delete the club contact “<club>”? Its show assignments stay in the notebook. This cannot be undone. |
+| Judge notebook → expense | Delete the expense “<description>”? It stays out of the judging totals. This cannot be undone. |
+| Archived Herds → bundle | Delete the archive of N animals from <date>? Its N photos and N care logs go with it. This cannot be undone. |
+| Vault → OPFS backup | Delete the backup “<file>”? Your live workspace stays. This cannot be undone. |
+| Vault → rolling backup | Delete the rolling backup from <date>? Your live workspace stays. This cannot be undone. |
+
+Journal, Mileage, Economics, Feed and Judge are `hidden` in `MODULE_STATUS`
+(`src/app/moduleHiderIds.ts`), so the shipped build has no route to them; their rows above are
+proved by the rendered-DOM tests named below, not by a click in the browser. The Vault and Archived
+Herds panels are reachable, and their rows are covered by the same tests plus the walk probe.
+
+**The same action twice, five forms.** All five saves now use the ref lock (`useAsyncSubmitLock`), so a
+second fire in the same frame is dropped before React re-renders. Each has a same-frame test:
+
+| Form | Lock | Test |
+| --- | --- | --- |
+| Bench quick add | `submitLock` | `benchQuickAddModal.render.test.tsx` |
+| Litter outcome kit counts | `outcomeSubmitLock` | `componentsBindingBacklogResiduals.test.tsx` |
+| Feed batch | `batchSubmitLock` | `feedLedger.render.test.tsx` (save fired twice) |
+| Photo upload | new `uploadLock` in `AnimalPhotoGallery` (was unguarded: two picker events added both batches) | `animalPhotoGalleryEdges.render.test.tsx` |
+| Weigh-in save | `careLogSubmitLock` | `herdScreenResiduals.render.test.tsx` |
+
+**Offline weigh-in and certificate.** With the service worker in control, the network was cut, the app
+reloaded offline and showed "Offline Ready". The animal page opened from the herd card, `Log Weight / Care`
+saved "Offline weigh-in probe", the form closed and the entry appeared in the care journal on the page.
+`Birth Cert` then opened the certificate preview offline, the preview named the animal and showed its
+heading, and `Print / Save PDF` ran `window.print()`. The `.PDF` is made by the browser print dialog over
+that local preview, not by a file download, so the keeper sees the print sheet rather than a saved file.
+No silent failure and no page errors.
+
+Probe transcript (built `dist/`, Chromium, base `/`):
+
+```
+service worker controls the page: true
+offline reload says "Offline Ready": true
+weigh-in form opened offline: true
+offline weigh-in visible on the page: true
+form still open after save: false
+certificate preview opened offline: true
+preview names the animal: true
+print/save-as-PDF clicked: Print / Save PDF | print() ran: true
+page errors: []
+```
+
+What is left: the hidden modules have no in-app walk until their flags flip, and the certificate gives a
+print sheet, not a downloaded PDF file. Neither loses work; both are written down here so the next pass
+starts from evidence.

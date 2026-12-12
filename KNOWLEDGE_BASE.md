@@ -121,19 +121,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 651 TypeScript/TSX/CSS files, 231,196 lines.
-- **Tests:** 589 test files, 171,008 lines, run by Vitest.
-- **Module split:** 651 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 577 content-specific modules.
+- **Source files:** 652 TypeScript/TSX/CSS files, 231,125 lines.
+- **Tests:** 589 test files, 171,070 lines, run by Vitest.
+- **Module split:** 652 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 578 content-specific modules.
 - **npm scripts:** 91 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 277 | 96,929 |
+| `src/components/` | 278 | 96,867 |
 | `src/domain/` | 143 | 67,856 |
 | `src/storage/` | 41 | 20,298 |
 | `src/hooks/` | 65 | 18,003 |
 | `src/engine/` | 40 | 12,245 |
-| `src/app/` | 46 | 5,968 |
+| `src/app/` | 46 | 5,959 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,417 |
@@ -151,14 +151,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 40 | 6.1% |
 | Non-content features (`src/features/`) | 22 | 3.4% |
 | Reusable utilities (`src/utils/`) | 12 | 1.8% |
-| Domain engines (`src/domain/`) | 143 | 22.0% |
+| Domain engines (`src/domain/`) | 143 | 21.9% |
 | App composition (`src/app/`) | 46 | 7.1% |
 | Storage adapters (`src/storage/`) | 41 | 6.3% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
 | State hooks (`src/hooks/`) | 65 | 10.0% |
-| UI screens (`src/components/`) | 277 | 42.5% |
+| UI screens (`src/components/`) | 278 | 42.6% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 651 | 100% |
+| **Total** | 652 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1301,7 +1301,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `fake-indexeddb` | `^6.2.8` | 1 | An in-memory IndexedDB implementation so adapter and restore tests run in Node. |
 | `jsdom` | `^31.0.1` | 0 | The DOM environment the component and hook suites run in. |
 | `oxlint` | `^1.97.0` | 0 | Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API. |
-| `playwright` | `^1.65.1` | 4 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
+| `playwright` | `^1.65.1` | 5 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 2 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |

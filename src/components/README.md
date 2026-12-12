@@ -60,6 +60,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `SpeciesDashboardScreen.tsx` | The at-a-glance hub for one species: pregnancies, today's chores, what needs attention. |
 | `GeneticsScreen.tsx` | The Genetics Lab: carrier status across the herd, the coat sandbox and predicted pairing outcomes. |
 | `TasksScreen.tsx` | The task list: open chores first, add, tick off, delete, and open the animal a chore belongs to. |
+| `ConfirmDeletePrompt.tsx` | The one inline delete row shared by Journal, Mileage, Economics, Feed ledger, the Judge notebook, Archived Herds and the Vault: a sentence that names the record and says whether it can be undone, then Yes, delete / Keep. Each caller keeps its own delete lock. |
 | `ShowsScreen.tsx` | The show ledger for one species: show strings and entry deadlines, entered animals, placements, awards, judge notes, E-Leg certificates, and the entry-form and remark-card previews. |
 | `CalendarScreen.tsx` | The Calendar screen: a read-only month of shows and entry deadlines, open chores and breedings, in Month and Agenda views, with a day panel and a show name that opens the Shows screen while that module is on. |
 | `ELegsScreen.tsx` | The E-Legs screen: each animal's effective legs toward the 3-leg Grand Championship target (the highest of imported, show and logged legs), the judges and certificate numbers, the certificate vault with viewing and adding, and one log-a-leg write. |

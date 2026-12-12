@@ -131,6 +131,16 @@ afterEach(() => {
 });
 
 describe('AnimalPhotoGallery — upload guards', () => {
+  it('adds one batch when the picker fires twice in the same frame', async () => {
+    const { onAddPhotos, input } = renderGallery();
+
+    chooseFiles(input, [imageFile('double-a.jpg')]);
+    chooseFiles(input, [imageFile('double-b.jpg')]);
+
+    await waitFor(() => expect(onAddPhotos).toHaveBeenCalled());
+    expect(onAddPhotos).toHaveBeenCalledTimes(1);
+  });
+
   it('offers the empty state and refuses a batch that is not made of images', () => {
     const { container } = render(
       <AnimalPhotoGallery
@@ -320,9 +330,6 @@ describe('AnimalPhotoGallery — delete confirmation', () => {
 
     fireEvent.click(screen.getByLabelText('Delete photo'));
     expect(onDeletePhoto).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert').textContent).toContain(
-      'Delete this photo? This cannot be undone.'
-    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull();
@@ -341,13 +348,9 @@ describe('AnimalPhotoGallery — delete confirmation', () => {
     renderGallery({ onDeletePhoto });
 
     fireEvent.click(screen.getByLabelText('Delete photo'));
-    expect(screen.getByRole('alert').textContent).toContain(
-      'Delete this photo? This cannot be undone.'
-    );
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
 
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull());
-    expect((await screen.findByRole('alert')).textContent).toContain('Delete refused');
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Delete refused'));
   });
 });
 

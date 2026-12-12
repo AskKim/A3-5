@@ -10,6 +10,7 @@
  * same order and keeps the same guards and formatting.
  */
 import { isAppRouteEnabled } from '@app/ModuleHider';
+import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -283,28 +284,17 @@ export function ProjectsTab({
                 </button>
 
                 {confirmDeleteProjectId === project.id ? (
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      disabled={deleting}
-                      onClick={() =>
-                        void deleteLock.runKeyLocked(`project:${project.id}`, async () => {
-                          await onDeleteYouthProjectBook(project.id);
-                          setConfirmDeleteProjectId(null);
-                        })
-                      }
-                      className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white text-xs font-semibold disabled:opacity-60"
-                    >
-                      {deleting ? 'Deleting...' : 'Confirm'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDeleteProjectId(null)}
-                      className="min-h-[36px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] text-xs"
-                    >
-                      Cancel
-                    </button>
-                  </div>
+                  <ConfirmDeletePrompt
+                    message={`Delete the ${project.organization} project book “${project.projectTitle}” (${project.projectYear})? Its feed log entries stay. This cannot be undone.`}
+                    busy={deleting}
+                    onConfirm={() =>
+                      void deleteLock.runKeyLocked(`project:${project.id}`, async () => {
+                        await onDeleteYouthProjectBook(project.id);
+                        setConfirmDeleteProjectId(null);
+                      })
+                    }
+                    onCancel={() => setConfirmDeleteProjectId(null)}
+                  />
                 ) : (
                   <button
                     type="button"

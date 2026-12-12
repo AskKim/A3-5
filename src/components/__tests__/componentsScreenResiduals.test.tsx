@@ -256,9 +256,15 @@ describe('GettingStartedScreen residuals', () => {
     expect(screen.getByText(/Name your workspace/i)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    // Step 2 refuses to continue until a species is ticked; pick one if the default has not landed.
+    const toModes = screen.getByRole('button', { name: /Continue/i });
+    if ((toModes as HTMLButtonElement).disabled) {
+      fireEvent.click(screen.getByRole('checkbox', { name: /Rabbit/i }));
+      await waitFor(() => expect((toModes as HTMLButtonElement).disabled).toBe(false));
+    }
+    fireEvent.click(toModes);
 
-    fireEvent.click(screen.getByRole('radio', { name: /Add your first animal/i }));
+    fireEvent.click(await screen.findByRole('radio', { name: /Add your first animal/i }));
     fireEvent.click(screen.getByRole('radio', { name: /Explore with a sample herd/i }));
     fireEvent.click(screen.getByRole('radio', { name: /Import my records/i }));
     fireEvent.click(screen.getByRole('button', { name: /Finish and open Import/i }));
@@ -274,11 +280,15 @@ describe('GettingStartedScreen residuals', () => {
     renderScreen({ deviceCapability: capabilityWithBudget(500) });
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     fireEvent.click(screen.getByRole('checkbox', { name: /Goat/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    const toModes = screen.getByRole('button', { name: /Continue/i });
+    await waitFor(() => expect((toModes as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(toModes);
 
     await waitFor(() => expect(screen.getByText(/sample herd is about/i)).toBeTruthy());
     expect(
-      (screen.getByRole('radio', { name: /Explore with a sample herd/i }) as HTMLInputElement).disabled
+      ((await screen.findByRole('radio', {
+        name: /Explore with a sample herd/i,
+      })) as HTMLInputElement).disabled
     ).toBe(true);
 
     const keep = screen.getByRole('button', { name: /Keep only the smallest sample herd/i });

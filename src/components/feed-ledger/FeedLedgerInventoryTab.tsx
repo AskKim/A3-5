@@ -40,6 +40,7 @@ import {
 } from 'lucide-react';
 
 import type { FeedLedgerBindings } from './useFeedLedgerBindings';
+import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import { SampleDataModuleNote } from '../SampleDataModuleNote';
 
 export type FeedLedgerInventoryTabProps = Pick<
@@ -431,28 +432,17 @@ export function FeedLedgerInventoryTab({
                             Delete
                           </button>
                         ) : (
-                          <div className="inline-flex items-center gap-1">
-                            <button
-                              type="button"
-                              disabled={rowActionLock.isKeyLocked(`delBatch:${batch.id}`)}
-                              onClick={() =>
-                                void rowActionLock.runKeyLocked(`delBatch:${batch.id}`, async () => {
-                                  await onDeleteFeedBatch(batch.id);
-                                  setConfirmDeleteBatchId(null);
-                                })
-                              }
-                              className="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-white text-xs font-semibold disabled:opacity-50"
-                            >
-                              Confirm
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteBatchId(null)}
-                              className="min-h-[36px] px-2 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs"
-                            >
-                              Cancel
-                            </button>
-                          </div>
+                          <ConfirmDeletePrompt
+                            message={`Delete the feed batch “${[batch.brand, batch.productName].filter(Boolean).join(' · ') || 'Feed Batch'}”${batch.lotNumber ? ` (Lot ${batch.lotNumber})` : ''}? This cannot be undone.`}
+                            busy={rowActionLock.isKeyLocked(`delBatch:${batch.id}`)}
+                            onConfirm={() =>
+                              void rowActionLock.runKeyLocked(`delBatch:${batch.id}`, async () => {
+                                await onDeleteFeedBatch(batch.id);
+                                setConfirmDeleteBatchId(null);
+                              })
+                            }
+                            onCancel={() => setConfirmDeleteBatchId(null)}
+                          />
                         )}
                       </div>
                     </div>

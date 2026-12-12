@@ -45,7 +45,9 @@ describe('LedgerTab', () => {
     const spy = renderEconomics();
     fireEvent.click(screen.getByRole('button', { name: 'Delete Pine shavings' }));
     expect(spy.onDeleteLedgerEntry).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Confirm' })).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toMatch(/Delete “Pine shavings”/);
+    expect(screen.getByRole('alert').textContent).toMatch(/This cannot be undone\./);
+    expect(screen.getByRole('button', { name: 'Yes, delete' })).toBeTruthy();
   });
 
   it('renders the profit-margin sections for animals and litters', () => {

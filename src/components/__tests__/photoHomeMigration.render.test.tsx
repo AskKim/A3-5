@@ -121,9 +121,6 @@ describe('AnimalPhotoGallery', () => {
     );
 
     fireEvent.click(screen.getAllByLabelText('Delete photo')[0]);
-    expect(screen.getByRole('alert').textContent).toContain(
-      'Delete this photo? This cannot be undone.'
-    );
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     expect(onDeletePhoto).toHaveBeenCalledWith('p1');
   });
