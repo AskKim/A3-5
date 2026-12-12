@@ -13,6 +13,11 @@
 import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js';
 import { bytesToUtf8String, utf8StringToBytes } from '../binaryEncoding';
 import { hasStorageOperation } from './storageAdapter.interface';
+import {
+  STORAGE_WARNING_TEXT,
+  isStorageFullError,
+  reportStorageWarning,
+} from './storageWatch';
 import type {
   IStorageAdapter,
   StorageBatchOperation,
@@ -174,7 +179,16 @@ export class SqliteWasmStorageAdapter implements IStorageAdapter {
 
   private async persistDatabase(db: Database): Promise<void> {
     const exported = db.export();
-    await this.backingAdapter.setItem(this.backingKey, exported);
+    try {
+      await this.backingAdapter.setItem(this.backingKey, exported);
+    } catch (err) {
+      // A save the device will not take is the moment to tell the keeper to export: the rows are
+      // in memory only, and a reload loses them.
+      if (isStorageFullError(err)) {
+        reportStorageWarning('write-refused', STORAGE_WARNING_TEXT['write-refused']);
+      }
+      throw err;
+    }
   }
 
   public async getItem(key: string): Promise<Uint8Array | string | null> {
