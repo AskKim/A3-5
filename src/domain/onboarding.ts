@@ -234,9 +234,9 @@ export interface SampleSizeBudget {
 
 /**
  * Compares the sample herd about to be seeded with the device tier's `maxRecommendedRecords`
- * (1,000 / 3,000 / 10,000 / 25,000 / none for Tiers 1–5). The 11-species sample is over Tier 1 and
- * most of Tier 2, so a phone that would crash is told before it loads. `null` or `undefined` means
- * the tier sets no limit.
+ * (1,000 / 3,000 / 10,000 / 25,000 / none for Tiers 1–5). The 11-species sample is about 3,700
+ * records (3,440 animals), so it is over Tier 1 and Tier 2 and fits Tier 3 up; a phone that would
+ * crash is told before it loads. `null` or `undefined` means the tier sets no limit.
  */
 export function evaluateSampleSizeBudget(
   sampleRecords: number,

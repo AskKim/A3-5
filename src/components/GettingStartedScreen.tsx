@@ -15,9 +15,12 @@
  * chosen sample species.
  *
  * Counts are computed, never hard-coded: the sample-herd sizes come from the same
- * `buildSampleDataForSpecies` builder the seed action uses, loaded lazily on mount so the boot chunk
- * stays lean. The tier budget comes from the device-capability controller, so a Tier 1–2 device is
- * told the sample herd is over its recommended record count instead of being handed a tab crash.
+ * `buildSampleDataForSpecies` builder the seed action uses, loaded lazily when the keeper reaches
+ * the species step so the boot chunk stays lean and the first screen paints at once. Each species is
+ * built in its own turn of the event loop (one species is ~15 ms on a desktop, several times that on
+ * a phone), so the rows fill in one at a time and the screen never freezes while all 11 are built.
+ * The tier budget comes from the device-capability controller, so a Tier 1–2 device is told the
+ * sample herd is over its recommended record count instead of being handed a tab crash.
  */
 
 import {
@@ -78,6 +81,11 @@ export function GettingStartedScreen({
   });
   const [mode, setMode] = useState<'sample' | 'empty' | 'import'>('sample');
   const [estimates, setEstimates] = useState<Record<string, SampleEstimate> | null>(null);
+  const [estimatesComplete, setEstimatesComplete] = useState(false);
+  // The keeper can untick a species while the counts are still being built, so the run reads this
+  // ref instead of a captured array.
+  const selectedRef = useRef(selected);
+  selectedRef.current = selected;
   const [busy, setBusy] = useState(false);
   const nameInputId = useId();
   const headingRef = useRef<HTMLHeadingElement | null>(null);
@@ -86,16 +94,35 @@ export function GettingStartedScreen({
 
   // Sample-herd sizes come from the builder that actually seeds them. It is a heavy module, so it
   // is imported lazily and only for the species list this workspace has. The signature keeps the
-  // effect keyed to the names, not the array identity.
+  // effect keyed to the names, not the array identity. Nothing is built while the keeper is still on
+  // step 1, and the work is spread over the event loop from step 2 on, so a phone paints the species
+  // rows first and fills their counts in as each species finishes.
   const speciesSignature = profiles.map((sp) => sp.name).join('|');
+  const estimatesStartedRef = useRef(false);
+  // Only unmount stops the run: moving between steps must not cut it short, or the totals never land.
+  const unmountedRef = useRef(false);
   useEffect(() => {
-    let cancelled = false;
+    unmountedRef.current = false;
+    return () => {
+      unmountedRef.current = true;
+    };
+  }, []);
+  useEffect(() => {
+    if (step < 2 || estimatesStartedRef.current) return;
+    estimatesStartedRef.current = true;
     const speciesNames = speciesSignature.split('|').filter(Boolean);
+    // The ticked species come first, so the total the records step needs is ready after one build.
+    const chosen = new Set(selectedRef.current.map(speciesKey));
+    const ordered = [
+      ...speciesNames.filter((name) => chosen.has(speciesKey(name))),
+      ...speciesNames.filter((name) => !chosen.has(speciesKey(name))),
+    ];
     void (async () => {
       try {
         const { buildSampleDataForSpecies } = await import('../domain/sampleData');
         const next: Record<string, SampleEstimate> = {};
-        for (const name of speciesNames) {
+        for (const name of ordered) {
+          if (unmountedRef.current) return;
           const bundle = buildSampleDataForSpecies(name);
           next[speciesKey(name)] = bundle
             ? {
@@ -110,17 +137,20 @@ export function GettingStartedScreen({
                   bundle.shows.length,
               }
             : { speciesName: name, animals: 0, records: 0 };
+          // Publish the partial map, then hand the thread back so the rows can paint.
+          setEstimates({ ...next });
+          await new Promise((resolve) => setTimeout(resolve, 0));
         }
-        if (!cancelled) setEstimates(next);
+        if (!unmountedRef.current) setEstimatesComplete(true);
       } catch {
         // Absence is the answer: unreadable storage estimates show empty counts.
-        if (!cancelled) setEstimates({});
+        if (!unmountedRef.current) {
+          setEstimates({});
+          setEstimatesComplete(true);
+        }
       }
     })();
-    return () => {
-      cancelled = true;
-    };
-  }, [speciesSignature]);
+  }, [speciesSignature, step]);
 
   useEffect(() => {
     headingRef.current?.focus();
@@ -131,7 +161,10 @@ export function GettingStartedScreen({
     .filter((estimate): estimate is SampleEstimate => Boolean(estimate));
   const sampleRecords = selectedEstimates.reduce((sum, estimate) => sum + estimate.records, 0);
   const sampleAnimals = selectedEstimates.reduce((sum, estimate) => sum + estimate.animals, 0);
-  const estimatesPending = estimates === null;
+  // Pending until every ticked species has a count, so the records step never shows a part total.
+  const estimatesPending =
+    estimates === null ||
+    (!estimatesComplete && selected.some((name) => !estimates[speciesKey(name)]));
   const maxRecommendedRecords =
     deviceCapability?.assessment.definition.maxRecommendedRecords ?? null;
   const tier = deviceCapability?.assessment.tier;
@@ -159,12 +192,23 @@ export function GettingStartedScreen({
   };
 
   const keepOnlySmallSample = () => {
+    // A species with no count yet sorts last, so the trim never picks an unknown over a measured herd.
     const sorted = [...selected].sort((a, b) => {
-      const left = estimates?.[speciesKey(a)]?.records ?? 0;
-      const right = estimates?.[speciesKey(b)]?.records ?? 0;
+      const left = estimates?.[speciesKey(a)]?.records ?? Number.POSITIVE_INFINITY;
+      const right = estimates?.[speciesKey(b)]?.records ?? Number.POSITIVE_INFINITY;
       return left - right;
     });
-    if (sorted[0]) setSelected([sorted[0]]);
+    const smallest = sorted[0];
+    if (!smallest) return;
+    setSelected([smallest]);
+    // Trimming is offered as the way to keep the sample, so return to it when the smaller herd fits.
+    const smallestRecords = estimates?.[speciesKey(smallest)]?.records;
+    if (
+      smallestRecords !== undefined &&
+      !evaluateSampleSizeBudget(smallestRecords, maxRecommendedRecords).overBudget
+    ) {
+      setMode('sample');
+    }
   };
 
   const finish = async (chosenMode: 'sample' | 'empty' | 'import') => {

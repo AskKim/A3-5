@@ -84,6 +84,26 @@ describe('GettingStartedScreen', () => {
     expect(screen.getByText(/Recommended/i)).toBeTruthy();
   });
 
+  it('counts every selected species and finishes before the records step offers the sample', async () => {
+    renderScreen();
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Goat/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+
+    // The count is built one species per turn of the event loop, so it is not ready on first paint.
+    await waitFor(() =>
+      expect(screen.queryByText(/Calculating sample herd size/i)).toBeNull()
+    );
+    const description = screen.getByText(/sample animals · .* sample records across 2 species/i);
+    const animals = Number(description.textContent?.match(/([\d,]+) sample animals/)?.[1].replace(/,/g, ''));
+    const records = Number(description.textContent?.match(/([\d,]+) sample records/)?.[1].replace(/,/g, ''));
+    expect(animals).toBeGreaterThan(500);
+    expect(records).toBeGreaterThan(animals);
+    expect((screen.getByRole('radio', { name: /Start with a sample herd/i }) as HTMLInputElement).disabled).toBe(
+      false
+    );
+  });
+
   it('hands off to Import / Export when the keeper chooses to import', async () => {
     const onOpenImport = vi.fn();
     const { onComplete } = renderScreen({ onOpenImport });
