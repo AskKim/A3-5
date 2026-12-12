@@ -72,6 +72,7 @@ export const FRAMEWORK_MODULE_IDS = [
   'hide-module',
   'workflows',
   'development',
+  'documentation',
 ] as const;
 
 /** Screens and feature packs the owner can switch off; each screen id matches its route id. */
@@ -143,6 +144,7 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   'hide-module': 'active',
   workflows: 'active',
   development: 'active',
+  documentation: 'hidden',
   dashboard: 'active',
   herd: 'active',
   bench: 'active',
@@ -154,6 +156,8 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   crm: 'hidden',
   reports: 'hidden',
   memo: 'active',
+  // Off by choice for the lean V3 release (owner, 2026-12-12). Turning it on later means flipping
+  // this word to `active` and giving the screen a real door in the same change.
   journal: 'hidden',
   judge: 'hidden',
   genetics: 'hidden',
@@ -288,6 +292,15 @@ export const MODULE_BUILD_STUBS: Readonly<
     {
       modulePath: 'src/components/print-preview/BinderOptionsPanel',
       exportName: 'BinderOptionsPanel',
+    },
+  ],
+  // The documentation and species guides are not written yet, so the section is a route-less module
+  // that ships hidden: its modal file is stubbed out of the release, and the three doors that open it
+  // check the id. The keyboard-shortcut dialog is a separate file on purpose — it stays.
+  documentation: [
+    {
+      modulePath: 'src/components/HelpDocumentationModal',
+      exportName: 'HelpDocumentationModal',
     },
   ],
   // The sync workspace is one panel for both transports, so it leaves only once peer delta and

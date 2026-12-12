@@ -3,7 +3,7 @@
   "staticEdges": 700,
   "largestChunkKiB": 379,
   "precacheEntries": 146,
-  "precacheKiB": 4490,
+  "precacheKiB": 4500,
   "dataChunks": [
     "prompts-prose"
   ],
@@ -47,5 +47,11 @@
       "webFileActions",
       "woolFiber"
     ]
+  },
+  "auditBuild": {
+    "reason": "The all-modules build (`npm run build:audit`) ships every hidden module, and the hidden-build scenarios and `REFLOW_AUDIT=1` read it, so its own size is recorded here and checked by `npm run verify:audit-budget`.",
+    "chunkCount": 139,
+    "largestChunkKiB": 387,
+    "totalJsKiB": 5427
   }
 }

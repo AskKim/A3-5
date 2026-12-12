@@ -422,7 +422,10 @@ export function parseHerdBossAnimalStatus(
   if (/\b(?:archived|inactive|not active|non-active)\b/.test(s)) {
     return 'Archived';
   }
-  if (/\b(?:junior|weanling|nursing|kid|calf|lamb|kit|cria|foal|puppy|chick|feeder)\b/.test(s)) {
+  if (/\b(?:kit|pup|puppy|chick)\b/.test(s)) {
+    return 'Kit';
+  }
+  if (/\b(?:junior|weanling|nursing|kid|calf|lamb|cria|foal|feeder)\b/.test(s)) {
     return 'Junior';
   }
   return 'Active';

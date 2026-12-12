@@ -704,7 +704,12 @@ export function isCageOccupyingAnimal(
 ): boolean {
   if (!animal) return false;
   if (animal.archived || animal.offloadedArchiveKey) return false;
-  return animal.status === 'Active' || animal.status === 'Junior' || animal.status === 'Retired';
+  return (
+    animal.status === 'Active' ||
+    animal.status === 'Junior' ||
+    animal.status === 'Kit' ||
+    animal.status === 'Retired'
+  );
 }
 
 function buildCageOccupancyEvaluation(

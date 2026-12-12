@@ -663,6 +663,7 @@ export function HerdScreen({
   const {
     maleCount,
     femaleCount,
+    kitCount,
     juniorCount,
     activeCount,
     cullCount,
@@ -1218,6 +1219,7 @@ export function HerdScreen({
                   [
                     ['Male', `${speciesProfile.maleLabel}s (${maleCount})`],
                     ['Female', `${speciesProfile.femaleLabel}s (${femaleCount})`],
+                    ['Kit', `Kits (${kitCount})`],
                     ['Junior', `Juniors (${juniorCount})`],
                     ...(forSaleCount > 0 || filterKey === 'ForSale'
                       ? ([['ForSale', `For Sale (${forSaleCount})`]] as const)

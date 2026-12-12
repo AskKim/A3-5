@@ -121,22 +121,22 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 659 TypeScript/TSX/CSS files, 233,783 lines.
-- **Tests:** 596 test files, 172,905 lines, run by Vitest.
-- **Module split:** 659 non-test modules — 75 reusable framework modules (engine, features, reusable utils) and 584 content-specific modules.
-- **npm scripts:** 92 declared in `package.json`.
+- **Source files:** 662 TypeScript/TSX/CSS files, 234,028 lines.
+- **Tests:** 600 test files, 173,543 lines, run by Vitest.
+- **Module split:** 662 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 586 content-specific modules.
+- **npm scripts:** 93 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 282 | 98,198 |
-| `src/domain/` | 144 | 68,709 |
+| `src/components/` | 284 | 98,237 |
+| `src/domain/` | 144 | 68,816 |
 | `src/storage/` | 41 | 20,301 |
-| `src/hooks/` | 66 | 18,116 |
-| `src/engine/` | 41 | 12,318 |
-| `src/app/` | 46 | 6,069 |
+| `src/hooks/` | 66 | 18,132 |
+| `src/engine/` | 42 | 12,451 |
+| `src/app/` | 46 | 6,064 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
-| `src/App.tsx/` | 1 | 1,592 |
+| `src/App.tsx/` | 1 | 1,547 |
 | `src/native/` | 1 | 1,300 |
 | `src/index.css/` | 1 | 648 |
 | `src/sw.ts/` | 1 | 333 |
@@ -148,17 +148,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 41 | 6.2% |
+| Engine foundation (`src/engine/`) | 42 | 6.3% |
 | Non-content features (`src/features/`) | 22 | 3.3% |
 | Reusable utilities (`src/utils/`) | 12 | 1.8% |
-| Domain engines (`src/domain/`) | 144 | 21.9% |
-| App composition (`src/app/`) | 46 | 7.0% |
+| Domain engines (`src/domain/`) | 144 | 21.8% |
+| App composition (`src/app/`) | 46 | 6.9% |
 | Storage adapters (`src/storage/`) | 41 | 6.2% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
 | State hooks (`src/hooks/`) | 66 | 10.0% |
-| UI screens (`src/components/`) | 282 | 42.8% |
+| UI screens (`src/components/`) | 284 | 42.9% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 659 | 100% |
+| **Total** | 662 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1159,11 +1159,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-92 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+93 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (51)**
+**Verification gates (52)**
 
 | Script | Command |
 | --- | --- |
@@ -1218,6 +1218,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:facades` | `tsx scripts/verify-facades.ts` |
 | `npm run verify:human-register` | `tsx scripts/verify-human-register.ts` |
 | `npm run verify:merge-integrity` | `tsx scripts/verify-merge-integrity.ts` |
+| `npm run verify:audit-budget` | `tsx scripts/verify-audit-budget.ts` |
 
 **Generators and registries (5)**
 
@@ -1294,8 +1295,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 10 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.89.0` | 193 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 272 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.89.0` | 195 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 274 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 11 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1316,7 +1317,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@vitejs/plugin-react` | `^6.3.0` | 2 | JSX transform and the React refresh runtime for `npm run dev`; production builds use the same transform. |
 | `@vitest/coverage-v8` | `^5.1.2` | 1 | V8 coverage provider behind `verify:coverage` and the coverage floors. |
 | `fake-indexeddb` | `^6.2.8` | 1 | An in-memory IndexedDB implementation so adapter and restore tests run in Node. |
-| `jsdom` | `^31.0.1` | 0 | The DOM environment the component and hook suites run in. |
+| `jsdom` | `^31.0.1` | 1 | The DOM environment the component and hook suites run in. |
 | `oxlint` | `^1.97.0` | 0 | Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API. |
 | `playwright` | `^1.65.1` | 6 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
@@ -1324,7 +1325,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite` | `^8.4.2` | 9 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
-| `vitest` | `^5.1.0` | 4 | The test runner for the 336 suites under `src/**/__tests__`. |
+| `vitest` | `^5.1.0` | 5 | The test runner for the 336 suites under `src/**/__tests__`. |
 
 `tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.
 

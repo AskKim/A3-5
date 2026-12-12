@@ -75,6 +75,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `DevBuildBanner.tsx` | A dev-only strip in the shell that says when the working tree is ahead of the page you are looking at; a production build shows nothing. |
 | `AsyncErrorToastHost.tsx` | The non-blocking notice when a background job fails or pauses. |
 | `ShellModals.tsx` | The four app-level lazy dialogs the shell opens: calendar sync, storage recovery, health library and documentation. |
+| `StorageWarningBanner.tsx` | The strip that says storage refused a save or lost a database, and to export a backup. |
 | `DialogShell.tsx` | The one overlay element every dialog renders: `role="dialog"`, `aria-modal`, the accessible name and backdrop dismissal, with focus trapping left to `useAccessibleDialog`. |
 | `PrimaryNav.tsx` | The desktop primary navigation: real anchors, filtered once, and the parent route lit for a nested screen. |
 | `MobileBottomNav.tsx` | The phone bottom bar: one grid track per rendered button, safe-area and 44px targets from the shell CSS, parent lit for a nested screen. |
@@ -82,7 +83,8 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `PwaInstallBanner.tsx` | The shell's install offer: one line on a phone, the full sentence at `sm` and up, and the one persisted dismissal flag. |
 | `WipedStorageRecoveryModal.tsx` | Detecting browser-cleared storage and offering recovery instead of an empty barn. |
 | `AboutModal.tsx` | What the app is, and the statement that records stay on the device. |
-| `HelpDocumentationModal.tsx` | In-app help: one honest "not built yet" line and no guide content until the docs and species guides are written (temporary `DOCS_SECTION_PLACEHOLDER`). Also exports `ShortcutsHelpDialog`, the keyboard quick reference, so its sixteen-row table rides this lazy chunk instead of the boot shell. |
+| `HelpDocumentationModal.tsx` | In-app help: one honest "not built yet" line and no guide content until the docs and species guides are written (temporary `DOCS_SECTION_PLACEHOLDER`). The `documentation` module owns this file and ships hidden, so a release build stubs it out and no door opens it. |
+| `ShortcutsHelpDialog.tsx` | The keyboard quick reference: sixteen rows, each route row dropped while its screen is hidden, and the way into the guides only while the `documentation` module is on. Its own lazy chunk, so hiding the guides cannot take it out of the release. |
 
 ## Herd, animals and species
 

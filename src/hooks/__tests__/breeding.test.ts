@@ -204,7 +204,7 @@ describe('logBreedingAction', () => {
 });
 
 describe('updateBreedingOutcomeAction', () => {
-  it('registers juniors and reports the created count', async () => {
+  it('registers newborn kits as Kit and reports the created count', async () => {
     const deps = makeDeps();
     const ok = await updateBreedingOutcomeAction(deps, breeding(), {
       status: 'Born',
@@ -220,7 +220,7 @@ describe('updateBreedingOutcomeAction', () => {
     const juniors = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
       .calls[0][0] as Animal[];
     expect(juniors).toHaveLength(2);
-    expect(juniors.every((j) => j.status === 'Junior')).toBe(true);
+    expect(juniors.every((j) => j.status === 'Kit')).toBe(true);
     const saved = (deps.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>).mock
       .calls[0][0] as BreedingRecord;
     expect(saved.offspringCreated).toBe(true);

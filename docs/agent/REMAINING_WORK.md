@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **15 open plan files, 54 open rows (21 `[DONE]`, 3 `[OWNER]`), 6 claimed, 0 quiet** of 15 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **11 open plan files, 37 open rows (25 `[DONE]`, 3 `[OWNER]`), 4 claimed, 0 quiet** of 11 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -73,28 +73,24 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 1. Holds
 
-6 plan files are held by a live claim: `workorder-dogfood-next-three` by `c8cceda`, `workorder-lost-and-found-followups` by `c963fb8`, `workorder-prompt10-part-b` by `c8cceda`, `workorder-prompt11-part-a` by `c80cd5d`, `workorder-route-doors` by `c9b0b86`, `handoff-v4-boot-lock-shims-and-cutover` by `cb1bd82`. No claim is quiet, so every other open plan is free to claim.
+4 plan files are held by a live claim: `workorder-header-menu-and-hidden-docs` by `c963fb8`, `workorder-prompt11-part-a` by `c80cd5d`, `handoff-v4-boot-lock-shims-and-cutover` by `cb1bd82`, `handoff-v4-package-shell-and-gate-split` by `cb1bd82`. No claim is quiet, so every other open plan is free to claim.
 
 ## 2. Open plans
 
-**15 plan files are open: 9 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 9 are free to claim and 6 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**11 plan files are open: 5 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 7 are free to claim and 4 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-browser-libs-audit-size-and-c4` | 1 (2 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | free |
 | `workorder-dogfood-free-orders` | 1 (2 `[DONE]`) | Take the three free work orders that most affect a breeder using the app, in the order named here. | free |
-| `workorder-dogfood-next-three` | 3 | Land the three free work orders that matter most to the owner's dogfood test — the phone header drop-down that covers every screen, the… | claimed by `c8cceda` |
-| `workorder-header-menu-and-hidden-docs` | 6 | Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two… | free |
-| `workorder-lost-and-found-followups` | 1 (2 `[DONE]`) | Give back at least 2 KiB of precache and lower the ceiling with the numbers, make the claim label rule usable, and check the Lost & Found… | claimed by `c963fb8` |
-| `workorder-prompt10-part-b` | 1 (4 `[DONE]`) | A new empty workspace can log a pairing without a blank parent list, the calendar speaks one month heading and names each day in full,… | claimed by `c8cceda` |
+| `workorder-header-menu-and-hidden-docs` | 2 (4 `[DONE]`) | Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two… | claimed by `c963fb8` |
 | `workorder-prompt11-part-a` | 1 (7 `[DONE]`) | Keep an edited sample animal when sample data is removed and say how many are kept, remember the chosen weight unit per species, and fix… | claimed by `c80cd5d` |
-| `workorder-route-doors` | 2 | Every shipped screen is reachable from a control in the app, nothing ships without a door, and a gate turns red when a new route arrives… | claimed by `c9b0b86` |
 | `workorder-unreachable-screens` | 1 (2 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, and hold the… | free |
-| `handoff-opfs-sahpool-hardening` | 6 | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
+| `handoff-opfs-sahpool-hardening` | 3 (3 `[DONE]`) | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |
-| `handoff-v4-boot-lock-shims-and-cutover` | 3 (1 `[DONE]`, 2 `[OWNER]`) | Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims… | claimed by `cb1bd82` |
+| `handoff-v4-boot-lock-shims-and-cutover` | 1 (3 `[DONE]`, 2 `[OWNER]`) | Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims… | claimed by `cb1bd82` |
 | `handoff-v4-engine-extraction` | 8 (1 `[DONE]`) | V4 — Survey the engine shape the code already grew into, run pre-split prep sets 1–5, extract the content-agnostic framework into its own… | free |
-| `handoff-v4-package-shell-and-gate-split` | 6 | Build the V4 framework package shell, exports map, standalone Vitest config, split architecture tests, recalibrated coverage floors, and… | free |
+| `handoff-v4-package-shell-and-gate-split` | 5 (1 `[DONE]`) | Build the V4 framework package shell, exports map, standalone Vitest config, split architecture tests, recalibrated coverage floors, and… | claimed by `cb1bd82` |
 | `handoff-v4-post-extraction-launch-readiness` | 7 (1 `[OWNER]`) | Post-extraction public-launch readiness — prove zero domain leakage, an opt-in plugin surface, one documented Android bridge config, a… | free, 1 `[OWNER]` row(s) |
 
 Two rules decide where a row belongs. Owner-only work is never a `[TODO]`: it is

@@ -44,6 +44,9 @@ import {
   getSpeciesIdentifierLabels,
   getWeightInputMeta,
   isAnimalActive,
+  juniorAgeMonthsForSpecies,
+  promoteAgedKits,
+  resolveAgeStatus,
   isAnimalArchived,
   isAnimalAvailableForBreeding,
   isAnimalAvailableForSale,
@@ -247,5 +250,71 @@ describe('isSampleRecordAnimal — a demo row stops being a demo when the keeper
 
   it('treats a seed row with no updatedAt as untouched', () => {
     expect(isSampleRecordAnimal({ id: 'seed-rabbit-2', createdAt: '2026-01-01T00:00:00.000Z' })).toBe(true);
+  });
+});
+
+describe('the Kit to Junior line', () => {
+  it('calls a kit born today a Kit, and a kit past the junior age a Junior', () => {
+    const rabbit = { name: 'Rabbit', juniorAgeMonths: 6 };
+
+    expect(resolveAgeStatus('2026-12-12', rabbit, '2026-12-12')).toBe('Kit');
+    expect(resolveAgeStatus('2026-09-12', rabbit, '2026-12-12')).toBe('Kit');
+    expect(resolveAgeStatus('2026-06-01', rabbit, '2026-12-12')).toBe('Junior');
+    expect(resolveAgeStatus('2026-01-01', rabbit, '2026-12-12')).toBe('Junior');
+  });
+
+  it('uses 6 months for a rabbit and 4 for a cavy unless the profile says otherwise', () => {
+    expect(juniorAgeMonthsForSpecies({ name: 'Rabbit' })).toBe(6);
+    expect(juniorAgeMonthsForSpecies({ name: 'Guinea Pig' })).toBe(4);
+    expect(juniorAgeMonthsForSpecies({ name: 'Cavy' })).toBe(4);
+    expect(juniorAgeMonthsForSpecies({ name: 'Rabbit', juniorAgeMonths: 5 })).toBe(5);
+    expect(resolveAgeStatus('2026-08-12', { name: 'Guinea Pig' }, '2026-12-12')).toBe('Junior');
+    expect(resolveAgeStatus('2026-10-12', { name: 'Guinea Pig' }, '2026-12-12')).toBe('Kit');
+  });
+
+  it('says nothing when there is no usable birth date', () => {
+    expect(resolveAgeStatus(undefined, { name: 'Rabbit' }, '2026-12-12')).toBeNull();
+    expect(resolveAgeStatus('not-a-date', { name: 'Rabbit' }, '2026-12-12')).toBeNull();
+    expect(resolveAgeStatus('2027-01-01', { name: 'Rabbit' }, '2026-12-12')).toBeNull();
+  });
+});
+
+describe('promoting an aged kit', () => {
+  const rabbit = {
+    id: 'sp-rabbit',
+    name: 'Rabbit',
+    juniorAgeMonths: 6,
+  } as never;
+  const kit = (over: Record<string, unknown> = {}) =>
+    ({
+      id: 'a1',
+      name: 'Clover',
+      species: 'Rabbit',
+      status: 'Kit',
+      birthDateIso: '2026-04-01',
+      notes: '',
+      ...over,
+    }) as never;
+
+  it('turns a kit past the junior age into a Junior and writes why', () => {
+    const result = promoteAgedKits([kit()], [rabbit], '2026-12-12');
+
+    expect(result.promoted).toEqual(['Clover']);
+    const animal = result.animals[0] as unknown as { status: string; notes: string };
+    expect(animal.status).toBe('Junior');
+    expect(animal.notes).toContain('Became Junior automatically');
+    expect(animal.notes).toContain('6-month junior age for Rabbit');
+  });
+
+  it('leaves a kit born today, a non-kit and a species with no profile alone', () => {
+    const today = promoteAgedKits([kit({ birthDateIso: '2026-12-12' })], [rabbit], '2026-12-12');
+    expect(today.promoted).toEqual([]);
+    expect(today.animals[0]).toBe(today.animals[0]);
+
+    const adult = promoteAgedKits([kit({ status: 'Active' })], [rabbit], '2026-12-12');
+    expect(adult.promoted).toEqual([]);
+
+    const unknown = promoteAgedKits([kit({ species: 'Alpaca' })], [rabbit], '2026-12-12');
+    expect(unknown.promoted).toEqual([]);
   });
 });
