@@ -1,0 +1,15 @@
+# Owner's prompt 11, part B: build-honesty and small truth fixes found in her own front-end test.
+# One landing per row. The cage-label guard that rides with this order landed first: a pen label is
+# trimmed on the one storage path every save takes, and read trimmed in the pen card and bench.
+claimed_by: c9b0b86
+target_release: v0.1.0-alpha.3
+goal: >-
+  Let a dev build say when it is stale, give Settings a back button with a gear, mark the current
+  jump-navigation item for a screen reader, make the Android APK button honest, and show wizard
+  step states with the right announcements.
+status:
+  - [TODO] src/components | B1 — a dev build must show a "+dirty" banner when the code is ahead of the build, so nobody reads a stale build as current. Find the dev-only banner spot (a production build must not show it) and verify in the browser.
+  - [TODO] src/components/settings | B2 — Settings needs a back button with a gear icon on it. Look at it at 1280, 390 and 360.
+  - [TODO] src/components/navigation | B3 — the current item in jump navigation needs `aria-current` so a screen reader knows where you are. Check every jump list, not only the first.
+  - [TODO] src/components/android | B4 — the Android APK button must point at a real file or say plainly that it is not ready. Find the button, confirm whether a file ships, and make the copy match.
+  - [TODO] src/components/wizard | B5 — wizard step list must show the current step, done steps and steps still to come, with the right announcements (a list with the current step announced once, not three times).

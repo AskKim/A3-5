@@ -278,6 +278,15 @@ describe('breeding, tasks and care logs', () => {
 });
 
 describe('cages, shows and feed inventory', () => {
+  it('trims a trailing space off a cage label before it is stored', async () => {
+    const adapter = await bootAdapter();
+
+    await adapter.saveCage({ ...makeCage('cage-trim'), label: 'Hutch R-06   ' });
+
+    const saved = await adapter.loadSnapshot({ lightweightPhotos: true });
+    expect(saved.cages.find((c) => c.id === 'cage-trim')?.label).toBe('Hutch R-06');
+  });
+
   it('round-trips cages, shows, feed lots, allocations and tag photos', async () => {
     const adapter = await bootAdapter();
 

@@ -31,7 +31,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 4,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 12,
+  finishedToday: 13,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -104,16 +104,16 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "A new empty workspace can log a pairing without a blank parent list, the calendar speaks one month heading and names each day in full, weather asks…",
     targetRelease: null,
     blockedByMilestone: false,
-    openSteps: 3,
+    openSteps: 1,
     claimedBy: "c8cceda",
     claimState: "claimed",
   },
   {
-    name: "workorder-prompt10-part-c",
+    name: "workorder-prompt11-part-b",
     title: ">-",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 3,
+    openSteps: 5,
     claimedBy: "c9b0b86",
     claimState: "claimed",
   },
