@@ -779,6 +779,8 @@ export {
   buildCleanCsvExportFileName,
   escapeCsvCell,
   exportAnimalsCsv,
+  exportBreedingsCsv,
+  BREEDING_CSV_HEADERS,
   formatParentReferenceForCsv,
   UTF8_BOM,
 } from './csvExport';
