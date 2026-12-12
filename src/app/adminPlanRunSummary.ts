@@ -21,15 +21,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 14,
+  totalPlans: 15,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 5,
+  claimedNow: 7,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 9,
+  freePlans: 8,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 7,
+  notBlocked: 8,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 15,
   /** Claim files that did not parse, as `file: reason`. */
@@ -59,9 +59,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims (`BOOT_ENTRY_LOCK_CHECKSUMS` untou…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 4,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 3,
+    claimedBy: "cb1bd82",
+    claimState: "claimed",
   },
   {
     name: "handoff-v4-engine-extraction",
@@ -127,6 +127,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     claimState: "claimed",
   },
   {
+    name: "workorder-onboarding-persistence",
+    title: "A finished setup survives a reload, and Continue on step 1 of 3 moves to step 2 with an empty workspace and with typed names.",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 3,
+    claimedBy: "c80cd5d",
+    claimState: "claimed",
+  },
+  {
     name: "workorder-prompt10-part-b",
     title: "A new empty workspace can log a pairing without a blank parent list, the calendar speaks one month heading and names each day in full, weather asks…",
     targetRelease: null,
@@ -149,7 +158,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Every shipped screen is reachable from a control in the app, nothing ships without a door, and a gate turns red when a new route arrives with no do…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 2,
+    openSteps: 1,
     claimedBy: "c9b0b86",
     claimState: "claimed",
   },

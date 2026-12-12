@@ -1,0 +1,9 @@
+{
+  "plan": "handoff-v4-boot-lock-shims-and-cutover",
+  "label": "cb1bd82",
+  "kind": "chat",
+  "claimedAt": "2026-12-12T17:55:51Z",
+  "heartbeatAt": "2026-12-12T17:55:51Z",
+  "branch": "freebuff/b1bd829b6220b459481c6e0f",
+  "baseSha": "9d86337802f2021275cf0d7411d6bd8be3219cf4"
+}
