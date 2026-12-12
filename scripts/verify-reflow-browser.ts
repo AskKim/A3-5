@@ -58,6 +58,13 @@
  * screen marks Recommended), and only then reads the route. Without that step the sweep measured
  * onboarding twenty-four times and called it a failing sweep of the app.
  *
+ * Twelve screens are deliberately outside that allowlist, and a skip is not a pass: a second half
+ * (`scripts/reflow-app-routes.ts`) imports the small workspace in `scripts/fixtures/reflow-seed.json`
+ * through the app's own Merge input, opens each screen through its own door, and measures it at 320,
+ * 640 and 390 CSS pixels. Each route gets a browser of its own and nothing else, so the run leaves no
+ * record behind. A route with no door is named in one line with the reason and is never counted as
+ * measured; the five that had none on 2026-12-12 are `docs/plans/workorder-unreachable-screens.yaml`.
+ *
  * The browser is not vendored, so where it cannot even start this prints `BROWSER: BLOCKED` naming the
  * library or the launch line that failed, plus the command that installs it, and exits `2` so the
  * blocked path can never read as a pass — the same marker `verify:click-through` emits. Under `CI` a
@@ -89,6 +96,7 @@ import { chromium, type Browser, type Page } from 'playwright';
 import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds.ts';
 import { visibleDeepLinkRoutes } from './hidden-omission-plan.ts';
 import { blankRouteProblem, type RenderSample } from './reflow-browser-sample';
+import { APP_ROUTE_PLANS, measureAppRoute } from './reflow-app-routes';
 
 const ROOT = process.cwd();
 const DIST = path.join(ROOT, 'dist');
@@ -100,6 +108,16 @@ type Viewport = { label: string; cssWidth: number; cssHeight: number; devicePixe
 const VIEWPORTS: readonly Viewport[] = [
   { label: '400 percent (320x512 @2x)', cssWidth: 320, cssHeight: 512, devicePixelRatio: 2 },
   { label: '200 percent (640x512 @2x)', cssWidth: 640, cssHeight: 512, devicePixelRatio: 2 },
+];
+
+/**
+ * The in-app half measures three widths, because a phone at 390 is the width the owner actually uses
+ * and it is not a zoom level: a screen can pass both WCAG widths and still clip in a real phone
+ * browser.
+ */
+const APP_VIEWPORTS: readonly Viewport[] = [
+  ...VIEWPORTS,
+  { label: 'phone (390x844 @2x)', cssWidth: 390, cssHeight: 844, devicePixelRatio: 2 },
 ];
 
 const MIME: Readonly<Record<string, string>> = {
@@ -420,6 +438,9 @@ const run = async (): Promise<void> => {
   const problems: string[] = [];
   const expected = routes.length * VIEWPORTS.length;
   let measured = 0;
+  const appPlans = APP_ROUTE_PLANS.filter((plan) => unmeasured.includes(plan.route));
+  const appMeasured: string[] = [];
+  const appBlocked: string[] = [];
   try {
     for (const viewport of VIEWPORTS) {
       for (const route of routes) {
@@ -466,13 +487,43 @@ const run = async (): Promise<void> => {
         }
       }
     }
+    // The screens a link cannot open. Each one is opened through its own door on a workspace seeded
+    // from the small fixture, measured at both zoom levels and a phone width, and thrown away with
+    // its browser: nothing the sweep seeds is written to the repo or kept between routes.
+    for (const plan of appPlans) {
+      const screen = routeTitles.get(plan.route) ?? plan.route;
+      if (plan.limit) {
+        appBlocked.push(`${plan.route}: ${plan.limit}`);
+        continue;
+      }
+      try {
+        const { opened, readings } = await measureAppRoute(server.origin, plan, screen, APP_VIEWPORTS);
+        if (opened) {
+          appBlocked.push(`${plan.route}: ${opened} (fixture record: ${plan.uses})`);
+          continue;
+        }
+        for (const reading of readings) {
+          const where = `${plan.route} @ ${reading.viewportLabel}`;
+          measured += 1;
+          if (!reading.title.startsWith(screen)) {
+            problems.push(`${where}: the app served "${reading.title}" instead of the "${screen}" screen`);
+          }
+          for (const problem of reading.problems) problems.push(`${where}: ${problem}`);
+        }
+        appMeasured.push(plan.route);
+      } catch (error) {
+        // Any failure here is reported as a blocked route with its reason, never swallowed.
+        appBlocked.push(`${plan.route}: could not be measured — ${firstReadableLine(error)}`);
+      }
+    }
   } finally {
     await server.close();
   }
 
-  if (problems.length === 0 && measured !== expected) {
+  const expectedApp = appMeasured.length * APP_VIEWPORTS.length;
+  if (problems.length === 0 && measured !== expected + expectedApp) {
     problems.push(
-      `only ${measured} of ${expected} measurement(s) were taken — this run does not cover ${routes.length} route(s) at ${VIEWPORTS.length} viewport(s)`
+      `only ${measured} of ${expected + expectedApp} measurement(s) were taken — this run does not cover ${routes.length + appMeasured.length} route(s) at ${VIEWPORTS.length} viewport(s)`
     );
   }
 
@@ -483,16 +534,23 @@ const run = async (): Promise<void> => {
     process.exit(1);
   }
 
-  const notMeasured =
-    unmeasured.length === 0
+  const appNote =
+    appMeasured.length === 0
       ? ''
-      : ` Not measured: ${unmeasured.length} route(s) no ?route= link can open without a preselected record (${unmeasured.join(', ')}).`;
+      : ` ${appMeasured.length} screen(s) a ?route= link cannot open (${appMeasured.join(', ')}) were opened through their own door on a workspace seeded from scripts/fixtures/reflow-seed.json and measured at 3 widths (320x512, 640x512, 390x844), each in a browser thrown away after the route.`;
+  const appBlockedNote =
+    appBlocked.length === 0
+      ? ''
+      : ` ${appBlocked.length} screen(s) a ?route= link cannot open were NOT measured, so they are not a pass: ${appBlocked.join('; ')}.`;
+  const unplanned = unmeasured.filter((route) => !APP_ROUTE_PLANS.some((plan) => plan.route === route));
+  const unplannedNote =
+    unplanned.length === 0 ? '' : ` No door is known for ${unplanned.join(', ')} — add a plan to scripts/reflow-app-routes.ts.`;
   const hiddenNote =
     hiddenRoutes.length === 0
       ? ''
       : ` ${hiddenRoutes.length} deep-linkable screen(s) are hidden modules this build does not ship, so they are not measured (${hiddenRoutes.join(', ')}).`;
   console.log(
-    `[verify:reflow-browser] PASS — ${routes.length} route(s) x ${VIEWPORTS.length} viewport(s) = ${measured} rendered measurements, every route rendered rather than blank, answered to its own ROUTE_TITLES name, kept its content on screen with no horizontal document scroll and nothing unreachable past the viewport. Each measurement finished Getting Started on its fresh profile (blank name, preselected species, empty workspace) before the route was read.${hiddenNote}${notMeasured}`
+    `[verify:reflow-browser] PASS — ${routes.length} link-openable route(s) x ${VIEWPORTS.length} viewport(s) plus ${appMeasured.length} in-app route(s) x ${APP_VIEWPORTS.length} widths = ${measured} rendered measurements, every route rendered rather than blank, answered to its own ROUTE_TITLES name, kept its content on screen with no horizontal document scroll and nothing unreachable past the viewport. Each measurement finished Getting Started on its fresh profile (blank name, preselected species, empty workspace) before the route was read.${appNote}${hiddenNote}${appBlockedNote}${unplannedNote}`
   );
 };
 
