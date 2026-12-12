@@ -95,7 +95,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   },
   {
     name: "workorder-teammate-day-friction",
-    title: "Remove the three places where a first-time keeper stops on a real day — kit records that are not created, a weight box whose unit is unclear, and A…",
+    title: "Let a first-time keeper finish a day without stopping to think at the kindling, the weight box or the pedigree terms, then close the last three sma…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 3,

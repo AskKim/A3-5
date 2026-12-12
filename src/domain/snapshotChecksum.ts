@@ -76,6 +76,10 @@ export function settingsAsStorageReadsThem(settings: WorkspaceSettings): Workspa
     autoOffloadRetiredToOpfs: Boolean(s.autoOffloadRetiredToOpfs),
     feedTagPurgeWindowDays: normalizeFeedPurgeWindowDays(s.feedTagPurgeWindowDays, 60),
     enableJudgeNotebook: Boolean(s.enableJudgeNotebook),
+    // The settings adapter reads a missing value back as `true`, so an older settings object must
+    // hash the same way or every restore of an older backup fails its checksum.
+    showShowBreederTerms:
+      typeof s.showShowBreederTerms === 'boolean' ? s.showShowBreederTerms : true,
   };
 }
 
