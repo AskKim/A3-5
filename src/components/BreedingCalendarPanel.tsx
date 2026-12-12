@@ -254,6 +254,16 @@ export function BreedingCalendarPanel({
     await persistWeatherConfig({ temperatureUnit }, true);
   };
 
+  /**
+   * The one question about weather. It is offered only until it is answered, and a decline is an
+   * answer: the choice is written to the workspace, so a reload cannot ask again. Turning weather
+   * on later stays a separate, explicit act through the Weather button.
+   */
+  const weatherPromptPending = !weatherConfig.enabled && !weatherConfig.promptAnswered;
+  const answerWeatherPrompt = async () => {
+    await persistWeatherConfig({ promptAnswered: true }, true);
+  };
+
   const handleLocationSearch = async (e: FormEvent) => {
     e.preventDefault();
     setLocationError(null);
@@ -460,6 +470,29 @@ export function BreedingCalendarPanel({
           </button>
         </div>
       </div>
+
+      {/* Asked once. A keeper who says no is never asked again; the Weather button is the only way
+          back in, and it is an explicit act. */}
+      {weatherPromptPending && (
+        <p
+          role="note"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-3 py-2 text-[11px] leading-relaxed text-[var(--workspace-muted)]"
+        >
+          <span>
+            <span className="font-semibold text-[var(--workspace-ink)]">
+              Add a 7-day forecast?
+            </span>{' '}
+            It is optional, and this question is asked once. Use the Weather button to turn it on.
+          </span>
+          <button
+            type="button"
+            onClick={() => void answerWeatherPrompt()}
+            className="min-h-[32px] px-2.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-ink)]"
+          >
+            No thanks
+          </button>
+        </p>
+      )}
 
       {/* Month KPI Strip */}
       <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums">

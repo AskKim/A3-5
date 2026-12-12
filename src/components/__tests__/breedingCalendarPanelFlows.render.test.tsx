@@ -386,6 +386,43 @@ describe('BreedingCalendarPanel month grid', () => {
 });
 
 describe('BreedingCalendarPanel weather drawer', () => {
+  it('asks about weather once and records a no so it never asks again', () => {
+    const onUpdateSettings = vi.fn();
+    renderPanel({ onUpdateSettings });
+
+    expect(screen.getByText('Add a 7-day forecast?')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'No thanks' }));
+    expect(onUpdateSettings).toHaveBeenCalledWith(
+      { weatherForecast: expect.objectContaining({ promptAnswered: true, enabled: false }) },
+      { silent: true }
+    );
+
+    // The stored answer survives a reload: the question is gone and the drawer stays closed.
+    cleanup();
+    renderPanel({
+      settings: weatherSettings({
+        weatherForecast: { ...DEFAULT_WEATHER_FORECAST_SETTINGS, promptAnswered: true },
+      }),
+    });
+    expect(screen.queryByText('Add a 7-day forecast?')).toBeNull();
+    expect(screen.queryByText(/Optional Online 7-Day Weather Strip/)).toBeNull();
+  });
+
+  it('never asks a keeper who already turned weather on', () => {
+    renderPanel({
+      settings: weatherSettings({
+        weatherForecast: {
+          ...DEFAULT_WEATHER_FORECAST_SETTINGS,
+          enabled: true,
+          latitude: 44.5,
+          longitude: -72.9,
+        },
+      }),
+    });
+
+    expect(screen.queryByText('Add a 7-day forecast?')).toBeNull();
+  });
+
   it('opens the opt-in drawer and enables weather through the settings writer', async () => {
     const { onUpdateSettings } = renderPanel();
 

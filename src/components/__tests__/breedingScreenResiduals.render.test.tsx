@@ -115,6 +115,30 @@ afterEach(() => {
 });
 
 describe('BreedingScreen residual pairing paths', () => {
+  it('names the kindling counts in kits and warns when the birth date is far from the due date', () => {
+    renderScreen();
+    const dialog = openOutcome();
+
+    // Units: each count is animals of this species, never a weight.
+    expect(within(dialog).getByLabelText('Live Born (kits)')).toBeTruthy();
+    expect(within(dialog).getByLabelText('Stillborn (kits)')).toBeTruthy();
+    expect(within(dialog).getByLabelText(/^Fostered \(kits/)).toBeTruthy();
+    expect(within(dialog).getByLabelText('Weaned (kits)')).toBeTruthy();
+
+    fireEvent.change(within(dialog).getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
+      target: { value: '2026-04-15' },
+    });
+    const warning = within(dialog).getByRole('status').textContent ?? '';
+    // 2026-04-01 is the recorded due date; the 15th is 14 days later and is named as such.
+    expect(warning).toContain('14 days after the due date');
+
+    // A date near the due date says nothing at all.
+    fireEvent.change(within(dialog).getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
+      target: { value: '2026-04-02' },
+    });
+    expect(within(dialog).queryByRole('status')).toBeNull();
+  });
+
   it('explains an empty herd and still takes both parents by name', () => {
     renderScreen({ activeData: makeActiveData({ animals: [], breedings: [] }) });
 
@@ -339,7 +363,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     renderScreen();
     openOutcome();
 
-    fireEvent.change(screen.getByLabelText('Live Born'), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '2' } });
     fireEvent.change(screen.getByLabelText(`${profile.offspringLabel} #1 name`), {
       target: { value: 'Acorn' },
     });
