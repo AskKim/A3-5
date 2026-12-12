@@ -121,7 +121,12 @@ function DemoFrame({
   return (
     <div className="space-y-1.5">
       <p className="text-[11px] font-semibold text-[var(--workspace-muted)]">{label}</p>
-              <div className={`relative overflow-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] ${heightClass} [transform:translateZ(0)]`}>
+                    <div
+        tabIndex={0}
+        role="group"
+        aria-label={label}
+        className={`relative overflow-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] ${heightClass} [transform:translateZ(0)]`}
+      >
         {children}
       </div>
     </div>
@@ -164,6 +169,7 @@ function StructuredDataDemo() {
         );
         if (live) setState({ status: 'ready', blocks });
       } catch (error) {
+        // The panel shows the reason to the reader, so nothing is logged twice here.
         if (live) {
           setState({
             status: 'error',
@@ -212,6 +218,7 @@ function prettyJson(text: string): string {
   try {
     return JSON.stringify(JSON.parse(text), null, 2);
   } catch {
+    // Not JSON after all: the raw block is the honest thing to show.
     return text;
   }
 }

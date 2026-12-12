@@ -121,19 +121,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 644 TypeScript/TSX/CSS files, 229,724 lines.
-- **Tests:** 581 test files, 168,017 lines, run by Vitest.
-- **Module split:** 644 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 570 content-specific modules.
+- **Source files:** 645 TypeScript/TSX/CSS files, 229,900 lines.
+- **Tests:** 582 test files, 168,283 lines, run by Vitest.
+- **Module split:** 645 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 571 content-specific modules.
 - **npm scripts:** 90 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 275 | 97,224 |
-| `src/domain/` | 141 | 66,702 |
+| `src/components/` | 275 | 97,231 |
+| `src/domain/` | 141 | 66,703 |
 | `src/storage/` | 41 | 20,267 |
-| `src/hooks/` | 65 | 17,778 |
+| `src/hooks/` | 65 | 17,849 |
 | `src/engine/` | 40 | 12,245 |
-| `src/app/` | 43 | 5,617 |
+| `src/app/` | 44 | 5,714 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,411 |
@@ -152,13 +152,13 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Non-content features (`src/features/`) | 22 | 3.4% |
 | Reusable utilities (`src/utils/`) | 12 | 1.9% |
 | Domain engines (`src/domain/`) | 141 | 21.9% |
-| App composition (`src/app/`) | 43 | 6.7% |
+| App composition (`src/app/`) | 44 | 6.8% |
 | Storage adapters (`src/storage/`) | 41 | 6.4% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
 | State hooks (`src/hooks/`) | 65 | 10.1% |
-| UI screens (`src/components/`) | 275 | 42.7% |
+| UI screens (`src/components/`) | 275 | 42.6% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 644 | 100% |
+| **Total** | 645 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1310,12 +1310,14 @@ Every package in `package.json` is listed below with the reason it is there and 
 commands (`coverage:domain|components|storage|hooks|engine|native`) measure one area and enforce no floor, so
 they are a diagnostic, never a substitute.
 
-**The floor measured on main (2026-12-11).** A full `verify:coverage` on `main` at `2d1b046c` took **256 s** over **577 files** and passed: global **93.76% statements / 82.51% branches / 90.97% functions / 95.21% lines** against floors of 87/75/82/89, every per-area floor held with 3 to 9 points to spare (domain 95.55/82.48/96.46/97.28 of 92/78/93/94, components 91.97/83.27/87.10/93.20 of 84/75/77/84, storage 92.87/78.68/92.08/94.62 of 90/76/90/91, hooks 98.40/87.44/97.32/98.93 of 89/76/84/89, engine 93.41/84.91/94.47/95.41 of 85/75/90/88), and `verify:zero-coverage` found no `src/` file of 50 or more statements at 0%. "CI owns it" means exactly this: the `verify` job in `.github/workflows/ci.yml` (step "Run domain unit tests and enforce the coverage floor") runs `npm run verify:coverage` on every push and pull request, with these same `vitest.config.ts` floors and no stricter rule of its own — CI owns the schedule, not a different check. The global floors now sit about 7 points under main, but their replacement belongs to P4 of `handoff-v4-package-shell-and-gate-split.yaml`, which is post-release and still `[TODO]`; the raise this file's own rule implies (floor = measured − 1) is 92/81/89/94.
+**The floor measured on main (2026-12-11).** A full `verify:coverage` on `main` at `2d1b046c` took **256 s** over **577 files** and passed: global **93.76% statements / 82.51% branches / 90.97% functions / 95.21% lines** against floors of 87/75/82/89, every per-area floor held with 3 to 9 points to spare (domain 95.55/82.48/96.46/97.28 of 92/78/93/94, components 91.97/83.27/87.10/93.20 of 84/75/77/84, storage 92.87/78.68/92.08/94.62 of 90/76/90/91, hooks 98.40/87.44/97.32/98.93 of 89/76/84/89, engine 93.41/84.91/94.47/95.41 of 85/75/90/88), and `verify:zero-coverage` found no `src/` file of 50 or more statements at 0%. CI still owns the schedule, not a different check: `npm run verify:coverage` is the same command with the same `vitest.config.ts` floors, and since 2026-12-11 CI runs it in its own `coverage` job that reports and does not block (see below). The global floors now sit about 7 points under main, but their replacement belongs to P4 of `handoff-v4-package-shell-and-gate-split.yaml`, which is post-release and still `[TODO]`; the raise this file's own rule implies (floor = measured − 1) is 92/81/89/94.
+
+**Coverage is measured, not gating (owner's decision, 2026-12-11).** The full run takes more than eight minutes even on the largest machine the owner has. It was moved to CI to get it off the merge bottleneck, and then no one watched it there. While agents land in parallel it also fails for reasons that have nothing to do with the change under test. So it now runs in its own `coverage` job in `.github/workflows/ci.yml` with `continue-on-error: true`: the job reports a pass or a fail, and its failure cannot fail the workflow, so it can never block a push or a pull request. The command is the same `npm run verify:coverage` and the floors are the same `vitest.config.ts` floors; no check was deleted and nothing moved out of the repo. The blocking job keeps the fast checks it had: type check, lint, the gates and the bundle budget. The `coverage` job must not be a required check in branch protection, and the twice-daily agent run is the real watch now. To start it by hand, open the Actions tab on `ci.yml`, choose **Run workflow**, and leave the `coverage` input on; it also runs by itself on every push and pull request.
 
 **Measured baseline (2026-12-08).** A full `verify:coverage` run took **275.0 s wall clock** while its
 per-file durations summed to **259.0 s** across **491 files** and **4,653 tests** — an effective
 parallelism of about **0.94**, so the run is near-serial and the wall time is set by the slowest
-worker, not by the suite size (subsequent 2026-12-08/09 runs with `maxWorkers` floor 4 and fake-timer isolation removed measured 109–236 s on Freebuff and 365.56 s on a loaded 2-core VM across 503 files / 4,766 tests). Git hooks (`.githooks/pre-commit`, `.githooks/pre-push`) and the Merge Train (`.github/workflows/land-queue.yml`) intentionally skip `verify:coverage`, while post-merge `.github/workflows/ci.yml` and release workflows enforce it on 4-core runners. Remaining pre-V3 runtime hotspots uncovered by the 2026-12-08 audit are: uncached `initSqlJs(config)` WASM compilation on every adapter open in `src/storage/webSqliteRuntime.ts` (`createSqlJsStatic`) and `src/engine/storage/sqliteWasmStorageAdapter.ts` (`initialize`); unnecessary `@vitest-environment jsdom` pragmas on 6 zero-DOM worker/props suites and 6 `localStorage`-only storage suites; 16 child Node process spawns (`spawnSync`) in `sweepParity.test.ts` and `mergeTrain.test.ts`; 100k-iteration PBKDF2 fixtures in UI backup/restore and clock-skew suites; and unstubbed `window.scrollTo` stderr stack allocation in `vitest.setup.jsdom.ts`. That baseline is what a pool, worker-count or isolation-heuristic
+worker, not by the suite size (subsequent 2026-12-08/09 runs with `maxWorkers` floor 4 and fake-timer isolation removed measured 109–236 s on Freebuff and 365.56 s on a loaded 2-core VM across 503 files / 4,766 tests). Git hooks (`.githooks/pre-commit`, `.githooks/pre-push`) and the Merge Train (`.github/workflows/land-queue.yml`) intentionally skip `verify:coverage`, while post-merge `.github/workflows/ci.yml` and release workflows run it on 4-core runners. Remaining pre-V3 runtime hotspots uncovered by the 2026-12-08 audit are: uncached `initSqlJs(config)` WASM compilation on every adapter open in `src/storage/webSqliteRuntime.ts` (`createSqlJsStatic`) and `src/engine/storage/sqliteWasmStorageAdapter.ts` (`initialize`); unnecessary `@vitest-environment jsdom` pragmas on 6 zero-DOM worker/props suites and 6 `localStorage`-only storage suites; 16 child Node process spawns (`spawnSync`) in `sweepParity.test.ts` and `mergeTrain.test.ts`; 100k-iteration PBKDF2 fixtures in UI backup/restore and clock-skew suites; and unstubbed `window.scrollTo` stderr stack allocation in `vitest.setup.jsdom.ts`. That baseline is what a pool, worker-count or isolation-heuristic
 change is measured against, before and after; it is a measurement, not a target. A change to the SQLite split, a restore path, the store
 contract or an engine should add or update a test in the matching folder; the component suites render
 real components with only ports mocked. For the V4 framework split, note five gate couplings: (1)

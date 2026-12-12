@@ -282,6 +282,7 @@ export function parseSeenLog(raw: string): readonly LostAndFoundSeenEntry[] {
   try {
     parsed = JSON.parse(raw);
   } catch {
+    // Absence is the answer: text that is not JSON reads as an empty log, never as a crash.
     return [];
   }
   const list = Array.isArray(parsed)
