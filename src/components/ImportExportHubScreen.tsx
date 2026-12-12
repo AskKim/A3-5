@@ -99,9 +99,10 @@ const BULK_RESOLVE_LOCK_KEY = '__bulk_conflict_resolve__';
  * The module that owns each external exporter. One module per logical format family, so hiding a
  * half-finished format drops only its card instead of the whole document group.
  */
-const EXPORTER_MODULE_IDS: Readonly<Record<string, string>> = Object.freeze({
+export const EXPORTER_MODULE_IDS: Readonly<Record<string, string>> = Object.freeze({
   'clean-csv': 'csv-exporter',
   'registry-worksheet-csv': 'csv-exporter',
+  'kindling-records-csv': 'csv-exporter',
   'herdboss-transfer-bundle': 'herdboss',
   'formal-pedigree-htm': 'pedigree-print',
   'shareable-pedigree-card': 'pedigree-cards',
