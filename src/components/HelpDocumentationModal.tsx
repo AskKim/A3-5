@@ -13,9 +13,9 @@
  * so that hiding the `documentation` module stubs this file alone and leaves the shortcuts dialog in
  * the release.
  *
- * TEMPORARY: `DOCS_SECTION_PLACEHOLDER` is the honest "not built yet" line added on 2026-12-12. Row 6
- * of `docs/plans/workorder-header-menu-and-hidden-docs.yaml` deletes this constant and every line that
- * renders it, once the route-less `documentation` module is hidden. Do not ship it in a release.
+ * The section is a route-less module (`documentation`) that ships hidden, so a release build replaces
+ * this file with an empty stand-in. The sentence below is the honest state of the guides, not a
+ * placeholder: it stays true until the guides are written.
  */
 
 import { BookOpen, X } from 'lucide-react';
@@ -30,12 +30,9 @@ interface HelpDocumentationModalProps {
   onClose: () => void;
 }
 
-/**
- * The temporary honest line. Row 6 of `docs/plans/workorder-header-menu-and-hidden-docs.yaml` removes
- * it; until then it is the only content the documentation screen shows.
- */
-export const DOCS_SECTION_PLACEHOLDER =
-  'Not built yet. The documentation and species guides are still being written, so this screen shows no guide content today.';
+/** The one sentence the screen shows while the guides are unwritten. */
+export const DOCS_SECTION_NOTICE =
+  'The documentation and species guides are still being written, so this screen shows no guide content yet.';
 
 export function HelpDocumentationModal({ onClose }: HelpDocumentationModalProps) {
   const modalRef = useAccessibleDialog({
@@ -76,7 +73,7 @@ export function HelpDocumentationModal({ onClose }: HelpDocumentationModalProps)
 
         {/* The honest state: no guide content until the guides are written. */}
         <div className="p-5 space-y-2">
-          <p className="text-sm font-medium text-[var(--workspace-ink)]">{DOCS_SECTION_PLACEHOLDER}</p>
+          <p className="text-sm font-medium text-[var(--workspace-ink)]">{DOCS_SECTION_NOTICE}</p>
           <p className="text-xs text-[var(--workspace-muted)]">
             Nothing here is a care or breeding reference yet. Use your breed club or veterinarian
             material for those decisions.
