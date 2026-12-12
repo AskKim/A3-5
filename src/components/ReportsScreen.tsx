@@ -41,7 +41,7 @@ import type { LucideIcon } from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
   WorkspaceSnapshot,
-  isAnimalActive,
+  isAnimalAvailableForBreeding,
   isSameSpecies,
   SpeciesProfile,
 } from '../domain/models';
@@ -173,8 +173,7 @@ export function ReportsScreen({
       .filter(
         (a) =>
           isSameSpecies(a.species, selectedSpeciesProfile.name) &&
-          isAnimalActive(a) &&
-          !a.culled &&
+          isAnimalAvailableForBreeding(a) &&
           (a.sex === 'Male' || a.sex === 'Female')
       )
       .sort((a, b) => a.name.localeCompare(b.name));

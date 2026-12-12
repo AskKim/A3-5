@@ -21,7 +21,7 @@ import {
   Animal,
   BreedingRecord,
   CareLog,
-  isAnimalArchived,
+  isAnimalInHerd,
   isSameSpecies,
   parseIsoUtcMs,
 } from './models';
@@ -139,10 +139,7 @@ function isFounderInHerd(animal: Animal, herdById: Map<string, Animal>): boolean
 
 function isBreedingActiveAnimal(animal: Animal): boolean {
   return (
-    !isAnimalArchived(animal) &&
-    animal.status !== 'Sold' &&
-    animal.status !== 'Deceased' &&
-    !animal.culled
+    isAnimalInHerd(animal)
   );
 }
 
