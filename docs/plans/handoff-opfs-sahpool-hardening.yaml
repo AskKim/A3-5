@@ -1,5 +1,4 @@
 # Post-Alpha-3, V4 working line. This file is the run order for V4 M3: the M3 row keeps the summary and
-claimed_by: c8cceda
 # the acceptance list, and these slices are what actually build it. Do not execute both.
 target_release: v0.1.0-alpha.4 or later
 goal: Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot every build can still open, an init that can neither wipe the pool nor block boot, and a syntax gate that keeps the driver off every browser below the floor — so the performance win never costs a device its data or its boot.
