@@ -1,0 +1,15 @@
+# Owner prompt 10: a breeder who finishes setup and reloads lands back at step 1 of 3. Fix the
+# state, then the Continue button, then re-check the certificate id that could not be measured
+# while the wizard kept taking over the page.
+target_release: v0.1.0-alpha.3
+goal: A finished setup survives a reload, and Continue on step 1 of 3 moves to step 2 with an empty workspace and with typed names.
+status:
+  - [TODO] setup state survives a reload | O1 whatever marks setup as done is written to the storage the app reads on boot and read back before the setup screen is chosen. Test: finish setup, reload, the app opens and the wizard does not. Seen: `/shows/` returned to "GETTING STARTED · STEP 1 OF 3" after `Reload Sample Data` had filled the herd on the home page.
+  - [TODO] Continue advances | O2 a real click on Continue on step 1 moves to step 2, both with an empty workspace and with typed names. Test both.
+  - [TODO] certificate id measured | O3 reload, `/shows/`, open the certificate, measure `.cert-record-id` at 1280, 390 and 360, and print-preview the drawn id (11.5 px on screen, 9.5 pt drawn).
+constraints:
+  - "DO NOT TOUCH: prompts/master_system_prompt.md, index.html, src/App.tsx, src/sw.ts, the workflows, and AskKim/Pedigree."
+  - "No ceiling may move. The precache ceiling is 4500 KiB and the tree measures 4499 KiB."
+  - "Land one row at a time."
+decisions: "One work order for one defect: onboarding state that is not read back makes every later screen check unreliable, and a wizard whose first button does nothing is the first thing a new breeder touches."
+verified: ""
