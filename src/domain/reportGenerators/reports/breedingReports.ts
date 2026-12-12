@@ -12,7 +12,7 @@
  */
 import { ReportRow } from '../reportTypes';
 import { AnimalCarrierLineageAnalysis, analyzeAnimalCarrierLineage, analyzePairingCarrierRisksFromAnalyses } from '../../carrierGenetics';
-import { Animal, formatBreedingStatusForSpecies, formatCurrencyCents, formatReadableDate, formatWeight, isAnimalActive } from '../../models';
+import { Animal, formatBreedingStatusForSpecies, formatCurrencyCents, formatReadableDate, formatWeight, isAnimalAvailableForBreeding } from '../../models';
 import { evaluateLitterSurvivalAndMilestones } from '../../growthAnalytics';
 import { createSpeciesCoiEvaluator } from '../../pedigreeCalculator';
 import { isIsoWithinRange, formatAnimalRef, formatWeightRatePerDay } from '../reportHelpers';
@@ -227,7 +227,7 @@ export function litterSurvivalPerformanceReport(ctx: ReportContext, helpers: Rep
 export function breedWithReport(ctx: ReportContext, helpers: ReportBodyHelpers): ReportBody {
   const { filter, subjectAnimalId, idShortLabel, speciesAnimals, animalById, herdMap } = ctx;
   const { matchesFilter } = helpers;
-  const eligible = speciesAnimals.filter((a) => isAnimalActive(a) && !a.culled);
+  const eligible = speciesAnimals.filter((a) => isAnimalAvailableForBreeding(a));
   const subject = subjectAnimalId ? animalById.get(subjectAnimalId) : undefined;
 
   let candidateSires = eligible.filter((a) => a.sex === 'Male');

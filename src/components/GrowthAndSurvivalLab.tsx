@@ -47,6 +47,7 @@ import {
   formatWeightInputValue,
   getWeightInputMeta,
   isAnimalArchived,
+  isAnimalInHerd,
   normalizeTargetWeightCurve,
   parseWeightInputToGrams,
   resolveSpeciesWeightUnit,
@@ -176,7 +177,7 @@ export function GrowthAndSurvivalLab({
     }
 
     const ranked = animals
-      .filter((a) => !isAnimalArchived(a) && Boolean(a.birthDateIso))
+      .filter((a) => isAnimalInHerd(a) && Boolean(a.birthDateIso))
       .map((a) => ({
         animal: a,
         logsCount: weightLogCountByAnimalId.get(a.id) || 0,
