@@ -5,17 +5,17 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 664
+- **Total Non-Test Source Modules:** 665
 - **Reusable Framework (non-content-specific):** 76 (11.4%)
   - Engine Foundation (`src/engine/`): 42
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 588 (88.6%)
+- **Content-Specific Modules:** 589 (88.6%)
   - Domain Engines (`src/domain/`): 145
   - App Composition & Configs (`src/app/`): 46
   - Storage Adapters & Workers (`src/storage/`): 41
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 66
+  - State Store Hook (`src/hooks/`): 67
   - UI Screens & Modals (`src/components/`): 285
   - Root Entry & Styles (`src/`): 4
 
@@ -127,7 +127,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (588)
+## 2. Content-Specific Modules (589)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (145)
 
@@ -382,7 +382,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (66)
+### Content-Specific State Controller Hook (`src/hooks/`) (67)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -417,6 +417,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/useBackupExports.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useBackupFileTransfers.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useBackupReminderActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useBackupRestoreSlice.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useBreeding.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useBreedingAndTasks.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useCareLogActions.ts` | Content-specific application state hook. |
