@@ -12,6 +12,7 @@
  * The unreadable-field cases must leave a sentence in `readWarnings`, because a value that is
  * silently reset is a value the keeper cannot find again.
  */
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -22,8 +23,8 @@ import {
   describeSkippedImportedAnimals,
   partitionIdentifiableImportedAnimals,
 } from '../importedAnimalCompleteness';
-import { parseWorkspaceBackupJsonWithStamp } from '../syncAndExports';
-import { makeEmptySnapshot, makeSettings } from './testFixtures';
+import { exportWorkspaceBackupJson, parseWorkspaceBackupJsonWithStamp } from '../syncAndExports';
+import { makeAnimal, makeEmptySnapshot, makeSettings } from './testFixtures';
 
 const fixtureDir = path.join(process.cwd(), 'docs/fixtures/edge-cases');
 const readFixture = (name: string): string => fs.readFileSync(path.join(fixtureDir, name), 'utf8');
@@ -164,5 +165,88 @@ describe('a file whose dates contradict each other', () => {
     const report = analyzeWorkspaceDataHealth(snapshot);
 
     expect(report.issues.some((issue) => issue.code === 'CARE_LOG_BEFORE_BIRTH')).toBe(true);
+  });
+});
+
+describe('a merge over a barn that is already newer', () => {
+  const mergeInto = async (local: WorkspaceSnapshot, incoming: WorkspaceSnapshot) => {
+    let landed: WorkspaceSnapshot | null = null;
+    const result = await installImportedSnapshot(
+      {
+        snapshotRef: { current: local },
+        saveSafetyRollingBackup: async () => undefined,
+        clearPhotoCache: () => {},
+        replaceSnapshot: async (next: WorkspaceSnapshot) => {
+          landed = next;
+        },
+        clearLocalSyncAndBackupReminderState: async () => undefined,
+        clearWipedRecoveryContext: () => {},
+        reloadFromAdapter: async () => undefined,
+        setImportConflictAlert: () => {},
+        logDiagnosticEvent: () => {},
+      },
+      { mode: 'merge', incoming, safetyNote: 'test' }
+    );
+    return { result, landed: landed as WorkspaceSnapshot | null };
+  };
+
+  it('says how many rows it kept because the barn copy was newer', async () => {
+    const local = {
+      ...makeEmptySnapshot(),
+      animals: [makeAnimal('a1', { name: 'Newer', updatedAt: '2026-05-02T00:00:00.000Z' })],
+    };
+    const incoming = {
+      ...makeEmptySnapshot(),
+      animals: [makeAnimal('a1', { name: 'Older', updatedAt: '2026-05-01T00:00:00.000Z' })],
+    };
+
+    const { result, landed } = await mergeInto(local, incoming);
+
+    expect(result?.merged?.animalsKeptNewer).toBe(1);
+    expect(result?.keptNote).toBe(', 1 kept your newer copy');
+    expect(landed?.animals[0].name).toBe('Newer');
+  });
+
+  it('adopts the breed spelling the barn already uses', async () => {
+    const local = {
+      ...makeEmptySnapshot(),
+      animals: [makeAnimal('a1', { breed: 'New Zealand Red' })],
+    };
+    const incoming = {
+      ...makeEmptySnapshot(),
+      animals: [
+        makeAnimal('a2', { breed: 'new zealand RED', updatedAt: '2030-01-01T00:00:00.000Z' }),
+      ],
+    };
+
+    const { landed } = await mergeInto(local, incoming);
+
+    expect(landed?.animals.find((a) => a.id === 'a2')?.breed).toBe('New Zealand Red');
+  });
+});
+
+describe('a photo comes back whole', () => {
+  const digest = (dataUrl: string): string =>
+    createHash('sha256').update(Buffer.from(dataUrl.split(',')[1], 'base64')).digest('hex');
+
+  it('restores the same photo bytes it exported, with the same checksum', () => {
+    const { snapshot } = parseFixture('21-one-photo.json');
+    const photo = snapshot.animalPhotos[0];
+
+    expect(photo.animalId).toBe('photo-1');
+    expect(photo.isPrimary).toBe(true);
+    expect(digest(photo.dataUrl)).toBe(
+      'a8e642df8e5643baf1005baf15cc25ad63037a67f4bc52537bc1c72bdbc31e98'
+    );
+
+    const restored = parseWorkspaceBackupJsonWithStamp(
+      exportWorkspaceBackupJson(snapshot),
+      makeSettings()
+    ).snapshot;
+
+    expect(restored.animalPhotos).toHaveLength(1);
+    expect(restored.animalPhotos[0].dataUrl).toBe(photo.dataUrl);
+    expect(restored.animalPhotos[0].isPrimary).toBe(true);
+    expect(digest(restored.animalPhotos[0].dataUrl)).toBe(digest(photo.dataUrl));
   });
 });

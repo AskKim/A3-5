@@ -111,6 +111,8 @@ export type ParsedBackupArchive =
       sourceFormat: 'json' | 'zip';
       /** The schema the file declared, so the pre-restore screen can name the file, not this build. */
       declaredSchemaVersion: number | null;
+      /** What the file held that could not be read as written, for the same toast the JSON door uses. */
+      readWarnings?: string[];
     }
   | {
       kind: 'photos_only';
@@ -1116,7 +1118,7 @@ export function parseBackupArchiveInput(
 
   if (!isZip) {
     const jsonText = strFromU8(bytes);
-    const { snapshot, declaredSchemaVersion } = parseWorkspaceBackupJsonWithStamp(
+    const { snapshot, declaredSchemaVersion, readWarnings } = parseWorkspaceBackupJsonWithStamp(
       jsonText,
       fallbackSettings
     );
@@ -1126,6 +1128,7 @@ export function parseBackupArchiveInput(
       photosReconstructed: snapshot.animalPhotos.length,
       sourceFormat: 'json',
       declaredSchemaVersion,
+      readWarnings,
     };
   }
 
@@ -1216,10 +1219,8 @@ export function parseBackupArchiveInput(
     if (mainBackupBytes.byteLength > MAX_JSON_BACKUP_BYTES) {
       throw new Error('Backup JSON inside ZIP archive exceeds the rational 150 MB size limit.');
     }
-    const { snapshot: parsedSnap, declaredSchemaVersion } = parseWorkspaceBackupJsonWithStamp(
-      strFromU8(mainBackupBytes),
-      fallbackSettings
-    );
+    const { snapshot: parsedSnap, declaredSchemaVersion, readWarnings } =
+      parseWorkspaceBackupJsonWithStamp(strFromU8(mainBackupBytes), fallbackSettings);
     const mergedPhotos =
       reconstructedPhotos.length > 0 ? reconstructedPhotos : parsedSnap.animalPhotos;
     return {
@@ -1231,6 +1232,7 @@ export function parseBackupArchiveInput(
       photosReconstructed: mergedPhotos.length,
       sourceFormat: 'zip',
       declaredSchemaVersion,
+      readWarnings,
     };
   }
 

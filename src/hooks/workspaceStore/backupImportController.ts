@@ -38,7 +38,7 @@ export interface BackupImportPorts {
     message: string;
     speciesNames: string[];
     conflictedCount: number;
-  }) => void;
+  } | null) => void;
   logDiagnosticEvent: (params: {
     level: 'warn';
     category: 'storage';
@@ -52,8 +52,15 @@ interface ImportedSnapshotResult {
   snapshot: WorkspaceSnapshot;
   /** Warning surfaced about duplicate/mismatched animals, when the import produced one. */
   alertMessage?: string | null;
+  /** The one sentence a merge toast adds when the local copy won, already worded. */
+  keptNote?: string;
   /** Row counts folded in; only present for `mode: 'merge'`. */
-  merged?: { animalsAdded: number; animalsUpdated: number; photosMerged: number };
+  merged?: {
+    animalsAdded: number;
+    animalsUpdated: number;
+    animalsKeptNewer: number;
+    photosMerged: number;
+  };
 }
 
 /**
@@ -75,6 +82,10 @@ export async function installImportedSnapshot(
 ): Promise<ImportedSnapshotResult | null> {
   const currentSnapshot = ports.snapshotRef.current;
   if (!currentSnapshot) return null;
+
+  // A new file must never inherit the previous file's sentence: the card describes one import, and
+  // the keeper reads it as the warning about the file they just chose.
+  ports.setImportConflictAlert(null);
 
   const surfaceConflictAlert = (flagRes: ImportConflictFlagResult, extraNote?: string | null) => {
     const message = [flagRes.alertMessage, extraNote].filter(Boolean).join(' ');
@@ -183,9 +194,13 @@ export async function installImportedSnapshot(
   return {
     snapshot: nextSnapshot,
     alertMessage: joinNotes(flagRes.alertMessage, notes),
+    keptNote: merged.animalsKeptNewer
+      ? `, ${merged.animalsKeptNewer} kept your newer copy`
+      : '',
     merged: {
       animalsAdded: merged.animalsAdded,
       animalsUpdated: merged.animalsUpdated,
+      animalsKeptNewer: merged.animalsKeptNewer,
       photosMerged: merged.photosMerged,
     },
   };

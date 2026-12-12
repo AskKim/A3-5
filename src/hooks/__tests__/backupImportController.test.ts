@@ -34,7 +34,8 @@ function makePorts(
     reloadFromAdapter: async () => {
       calls.push('reload');
     },
-    setImportConflictAlert: (alert) => calls.push(`alert:${alert.conflictedCount}`),
+    setImportConflictAlert: (alert) =>
+      calls.push(alert ? `alert:${alert.conflictedCount}` : 'alert:clear'),
     logDiagnosticEvent: () => calls.push('diagnostic'),
     ...over,
   };
@@ -52,6 +53,7 @@ describe('installImportedSnapshot', () => {
     });
 
     expect(calls).toEqual([
+      'alert:clear',
       'safety:Pre-test safety snapshot',
       'cache',
       'replace:2',
@@ -77,7 +79,7 @@ describe('installImportedSnapshot', () => {
       safetyNote: 'Pre-test safety snapshot',
     });
 
-    expect(calls[0]).toBe('safety:Pre-test safety snapshot');
+    expect(calls[1]).toBe('safety:Pre-test safety snapshot');
   });
 
   it('strips backup bookkeeping from the installed settings', async () => {
@@ -115,8 +117,26 @@ describe('installImportedSnapshot', () => {
       safetyNote: 'note',
     });
 
-    expect(calls).toEqual(['replace:2', 'reload']);
-    expect(result?.merged).toEqual({ animalsAdded: 1, animalsUpdated: 0, photosMerged: 0 });
+    expect(calls).toEqual(['alert:clear', 'replace:2', 'reload']);
+    // `a1` arrived with the same stamp the barn holds, so the merge kept the local copy and said so.
+    expect(result?.merged).toEqual({
+      animalsAdded: 1,
+      animalsUpdated: 0,
+      animalsKeptNewer: 1,
+      photosMerged: 0,
+    });
+  });
+
+  it('clears the previous file\'s alert before it installs the next one', async () => {
+    const { ports, calls } = makePorts();
+
+    await installImportedSnapshot(ports, {
+      mode: 'merge',
+      incoming: snapshotWith([makeAnimal('a1')]),
+      safetyNote: 'note',
+    });
+
+    expect(calls[0]).toBe('alert:clear');
   });
 
   it('surfaces duplicate-tattoo conflicts for the imported rows', async () => {

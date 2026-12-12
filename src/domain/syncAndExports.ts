@@ -83,7 +83,7 @@ import { renderHtmlDocument } from '@engine/render/htmlDocument';
 function mergeByIdAndTimestamp<T extends { id: string; updatedAt: string }>(
   localList: T[],
   incomingList: T[]
-): { merged: T[]; added: number; updated: number } {
+): { merged: T[]; added: number; updated: number; kept: number } {
   const map = new Map<string, T>();
   for (const item of localList) {
     map.set(item.id, item);
@@ -91,6 +91,7 @@ function mergeByIdAndTimestamp<T extends { id: string; updatedAt: string }>(
 
   let added = 0;
   let updated = 0;
+  let kept = 0;
 
   for (const inc of incomingList) {
     if (!inc.id) continue;
@@ -101,10 +102,14 @@ function mergeByIdAndTimestamp<T extends { id: string; updatedAt: string }>(
     } else if ((inc.updatedAt || '') > (existing.updatedAt || '')) {
       map.set(inc.id, inc);
       updated++;
+    } else {
+      // The local copy is newer or the same age, so the file's copy was dropped. Saying nothing
+      // here made an older import look like a no-op instead of a decision the keeper should see.
+      kept++;
     }
   }
 
-  return { merged: Array.from(map.values()), added, updated };
+  return { merged: Array.from(map.values()), added, updated, kept };
 }
 
 function mergeAnimalPhotosWithBlobPreservation(
@@ -166,6 +171,8 @@ interface SyncMergeReport {
   snapshot: WorkspaceSnapshot;
   animalsAdded: number;
   animalsUpdated: number;
+  /** Rows the file held that the local copy beat, so the merge can say it kept them. */
+  animalsKeptNewer: number;
   photosMerged: number;
   breedingsMerged: number;
   tasksMerged: number;
@@ -248,7 +255,22 @@ export function mergeWorkspaceSnapshots(
     }
   }
 
-  const animalsRes = mergeByIdAndTimestamp(local.animals, incoming.animals);
+  // One breed spelled two ways ("New Zealand Red" and "new zealand RED") grew a duplicate row in
+  // the breed list. A merge adopts the spelling the barn already uses; a replace keeps the file's.
+  const breedSpellings = new Map<string, string>();
+  for (const a of local.animals) {
+    const breed = a.breed.trim();
+    const key = `${a.species.trim().toLowerCase()}|${breed.toLowerCase()}`;
+    if (breed && !breedSpellings.has(key)) breedSpellings.set(key, breed);
+  }
+  const incomingAnimals = incoming.animals.map((a) => {
+    const localBreed = breedSpellings.get(
+      `${a.species.trim().toLowerCase()}|${a.breed.trim().toLowerCase()}`
+    );
+    return localBreed && localBreed !== a.breed ? { ...a, breed: localBreed } : a;
+  });
+
+  const animalsRes = mergeByIdAndTimestamp(local.animals, incomingAnimals);
   const animalPhotosRes = mergeAnimalPhotosWithBlobPreservation(
     local.animalPhotos ?? [],
     incoming.animalPhotos ?? []
@@ -347,6 +369,7 @@ export function mergeWorkspaceSnapshots(
     },
     animalsAdded: animalsRes.added,
     animalsUpdated: animalsRes.updated,
+    animalsKeptNewer: animalsRes.kept,
     photosMerged: animalPhotosRes.added + animalPhotosRes.updated,
     breedingsMerged: breedingsRes.added + breedingsRes.updated,
     tasksMerged: tasksRes.added + tasksRes.updated,

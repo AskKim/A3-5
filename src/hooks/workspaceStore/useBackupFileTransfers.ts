@@ -212,6 +212,8 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
 
         try {
           invalidateSpeciesSelectorCache();
+          // This door has no shared installer, so it clears the previous file's sentence itself.
+          setImportConflictAlert(null);
           const { resolveAnimalsWithConflictChoices } =
             await import('../../domain/importers/conflictResolver');
           const resolvedAnimals = resolveAnimalsWithConflictChoices(
@@ -328,8 +330,12 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
                   .map((s) => s.name)
                   .join(', ')})`
               : '';
+          // The same sentences the native restore prints, so neither door loses a value in silence.
+          const warningNote = preview.warnings.join(' ');
           notify(
             `${preview.platformName} import complete: ${resolvedAnimals.length} animals (${preview.parentLinksResolved} parent links), ${preview.breedings.length} breedings, ${preview.careLogs.length} logs${photoSummary}${newSpSummary}.${removedSampleNote}${
+              warningNote && ` ${warningNote}`
+            }${
               flagRes.alertMessage ? ` ${flagRes.alertMessage}` : ''
             }`
           );
