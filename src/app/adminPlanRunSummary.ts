@@ -59,9 +59,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims (`BOOT_ENTRY_LOCK_CHECKSUMS` untou…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 4,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 3,
+    claimedBy: "cb1bd82",
+    claimState: "claimed",
   },
   {
     name: "handoff-v4-engine-extraction",
