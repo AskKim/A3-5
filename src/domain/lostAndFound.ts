@@ -28,16 +28,7 @@
  */
 
 /** A panel the Lost & Found page can draw in place, for an item that has no address of its own. */
-export type LostAndFoundDemo =
-  | 'structured-data'
-  | 'first-run'
-  | 'sample-strip'
-  | 'crash-app'
-  | 'crash-route'
-  | 'wiped-storage'
-  | 'restore-failure'
-  | 'import-refusals'
-  | 'offline';
+export type LostAndFoundDemo = 'structured-data' | 'offline';
 
 /** How a row is opened: a route, a real document, or a panel on the page. */
 export type LostAndFoundDoor =
@@ -70,120 +61,106 @@ export const LOST_AND_FOUND_ITEMS: readonly LostAndFoundItem[] = Object.freeze([
   {
     id: 'structured-data',
     title: 'Page structured data',
-    summary:
-      'The JSON-LD blocks the built page serves to search engines, read straight from the page that answers.',
-    when: 'Only a crawler reads it; nobody opens it in a normal day.',
+    summary: 'The JSON-LD blocks the served page carries, read from the page itself.',
+    when: 'Only a crawler reads it.',
     door: { kind: 'demo', demo: 'structured-data' },
   },
   {
     id: 'first-run',
     title: 'First-run setup',
-    summary:
-      'The three steps a new install shows before any screen opens: workspace name, species, records. Open Home to see what setup ends on.',
-    when: 'A new browser, or one whose data was cleared.',
+    summary: 'The three setup steps a new install shows: name, species, records.',
+    when: 'A new browser, or cleared data.',
     door: { kind: 'route', route: 'home' },
   },
   {
     id: 'sample-strip',
     title: 'Sample data strip',
-    summary:
-      'How much sample data is left, and the menu that loads or removes it. It sits on Home, above the herd.',
-    when: 'Right after someone explores the sample herd.',
+    summary: 'How much sample data is left, and the menu that loads or removes it.',
+    when: 'After someone explores the sample herd.',
     door: { kind: 'route', route: 'home' },
   },
   {
     id: 'crash-app',
     title: 'Crash recovery, whole app',
-    summary:
-      'The screen after an unexpected render crash: reload, recover, and send a support file with the records. The Development console shows the crash log it writes.',
-    when: 'A bug no one can predict, so almost never.',
+    summary: 'The screen after a render crash: reload, recover, send a support file.',
+    when: 'A bug no one can predict.',
     door: { kind: 'route', route: 'development' },
   },
   {
     id: 'crash-route',
     title: 'Crash recovery, one screen',
-    summary:
-      'The same kind of fault held inside one screen, with a way back to Settings and Home.',
-    when: 'A fault inside a developer or diagnostics screen.',
+    summary: 'The same fault held inside one screen, with a way back.',
+    when: 'A fault inside a tools screen.',
     door: { kind: 'route', route: 'development' },
   },
   {
     id: 'wiped-storage',
     title: 'Browser data wiped',
-    summary:
-      'Shown at startup when the records are empty but the app remembers earlier use: restore, import, or start over. Recovery and backups live in Settings.',
-    when: 'The browser clears site data on its own.',
+    summary: 'Shown at startup when records are empty but the app remembers earlier use.',
+    when: 'The browser clears site data.',
     door: { kind: 'route', route: 'settings' },
   },
   {
     id: 'restore-failure',
     title: 'A restore that fails',
-    summary:
-      'The same recovery dialog after a restore is refused: the message names which backup could not be read. The restore buttons are in Settings.',
-    when: 'A corrupt, truncated or unreadable backup.',
+    summary: 'The recovery dialog after a refused restore, naming the backup it could not read.',
+    when: 'A corrupt or unreadable backup.',
     door: { kind: 'route', route: 'settings' },
   },
   {
     id: 'import-refusals',
     title: 'Import refusals',
-    summary:
-      'The warnings the real importers write for an empty file, a chart dropped on the wrong importer, and a file they do not read.',
-    when: 'A wrong file dropped on the Files hub.',
+    summary: 'The warnings importers write for an empty file, a wrong chart, an unread file.',
+    when: 'A wrong file at the Files hub.',
     door: { kind: 'route', route: 'importExport' },
   },
   {
     id: 'offline',
     title: 'Offline',
-    summary:
-      'The app\u2019s own online and offline state, and why an installed copy keeps working with the network off.',
-    when: 'A phone with no signal, which is the normal day for some keepers.',
+    summary: 'The app\u2019s own network state, and why an installed copy keeps working offline.',
+    when: 'A phone with no signal.',
     door: { kind: 'demo', demo: 'offline' },
   },
   {
     id: 'not-found',
     title: 'The 404 page',
-    summary:
-      'The document an unknown address gets, answered from the cache when the device is offline.',
-    when: 'A mistyped link, or an old bookmark to a screen that moved.',
+    summary: 'The document an unknown address gets, answered from the cache offline.',
+    when: 'A mistyped link or an old bookmark.',
     door: { kind: 'document', href: '/404.html' },
   },
   {
     id: 'files-hub',
     title: 'Files hub',
-    summary:
-      'Every import and export door in one place: backups, spreadsheets, Evans charts and archives.',
+    summary: 'Every import and export door: backups, spreadsheets, Evans charts, archives.',
     when: 'Now and then, at backup time.',
     door: { kind: 'route', route: 'importExport' },
   },
   {
     id: 'backups',
     title: 'Recovery and backups',
-    summary:
-      'The backup and restore cards in Settings \u2014 the place a full disk tells the keeper to go.',
-    when: 'Storage is full, or a restore is needed.',
+    summary: 'The backup and restore cards in Settings, where a full disk sends the keeper.',
+    when: 'Storage is full, or a restore is due.',
     door: { kind: 'route', route: 'settings' },
   },
   {
     id: 'development',
     title: 'Development console',
-    summary:
-      'Diagnostics, live storage and quota numbers, crash and support logs, and the reset tools.',
+    summary: 'Diagnostics, live storage and quota numbers, crash logs, and reset tools.',
     when: 'Only when something looks wrong.',
     door: { kind: 'route', route: 'development' },
   },
   {
     id: 'hider-helper',
     title: 'Hide Module Helper',
-    summary:
-      'The module chart and the copyable switch list: every module, what hiding it removes, and the block to paste.',
+    summary: 'The module chart and the copyable switch list for a release build.',
     when: 'Before a release build.',
     door: { kind: 'route', route: 'hider-helper' },
   },
   {
     id: 'prompts',
     title: 'Prompts directory',
-    summary: 'The system prompts and instructions this project keeps, with their status and purpose.',
-    when: 'Rarely; when a prompt changes.',
+    summary: 'The system prompts and instructions this project keeps, with status.',
+    when: 'When a prompt changes.',
     door: { kind: 'route', route: 'prompts' },
   },
 ]);
