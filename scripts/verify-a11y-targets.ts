@@ -35,6 +35,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { FEATURES_DIR, UTILS_DIR } from './lib/framework-paths';
 
 const ROOT = process.cwd();
 const MIN_TARGET = 24;
@@ -43,9 +44,9 @@ const SCAN_ROOTS = [
   'src/main.tsx',
   'src/app',
   'src/components',
-  'src/features',
+  FEATURES_DIR,
   'src/hooks',
-  'src/utils',
+  UTILS_DIR,
 ];
 
 const problems: string[] = [];
