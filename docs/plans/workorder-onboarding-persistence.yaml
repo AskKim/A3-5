@@ -1,4 +1,5 @@
 # Owner prompt 10: a breeder who finishes setup and reloads lands back at step 1 of 3. Fix the
+claimed_by: c80cd5d
 # state, then the Continue button, then re-check the certificate id that could not be measured
 # while the wizard kept taking over the page.
 target_release: v0.1.0-alpha.3
