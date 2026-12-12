@@ -205,14 +205,21 @@ async function seed(page, origin) {
 
 /** A tab with nothing in storage: the wizard's own door, cold, with no profile to inherit. */
 async function withCleanTab(origin, run) {
-  const browser = await chromium.launch({ args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'] });
-  const context = await browser.newContext({ viewport: { width: WIDTH, height: WIDTH >= 1000 ? 900 : 844 } });
-  const page = await context.newPage();
+  // A fresh *persistent* profile, not an incognito context: the app keeps its workspace in OPFS,
+  // and an ephemeral context loses that file on reload, which reads exactly like a broken save.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'screens-setup-'));
+  const context = await chromium.launchPersistentContext(dir, {
+    headless: true,
+    viewport: { width: WIDTH, height: WIDTH >= 1000 ? 900 : 844 },
+    args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
+  });
+  const page = context.pages()[0] ?? (await context.newPage());
   page.on('console', (m) => consoleLines.push(`${m.type()}: ${m.text().slice(0, 100)}`));
   try {
     return await run(page);
   } finally {
-    await browser.close();
+    await context.close();
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 }
 
@@ -262,7 +269,16 @@ async function finishSetup(page, origin, mode) {
   if (!gone) {
     const now = await page.evaluate(() => (document.body.innerText.match(/Step \d of 3[^\n]*/) ?? ['no step text'])[0]).catch(() => 'unreadable');
     console.log(`STUCK ${mode} — after 60s: "${now}", console: ${consoleLines.slice(-3).join(' | ') || 'quiet'}`);
+    return mode;
   }
+  // The stamp question: the wizard closed in this tab; does it stay closed after a reload?
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(4000);
+  const backWizard = (await page.locator('#page-title[data-getting-started-heading]').count()) > 0;
+  console.log(
+    `STAMP ${mode} — wizard closed in the session, after a reload it is ${backWizard ? 'BACK (the stamp did not reach storage)' : 'gone (the stamp reached storage)'}`
+  );
+  if (backWizard) record(`stamp-${mode}`, false, 'the finished setup is back at step 1 after a reload');
   return mode;
 }
 
