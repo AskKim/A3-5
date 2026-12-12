@@ -966,6 +966,7 @@ export function AnimalEditorModal({
 
 <AnimalEditorSexAndStatusFields
               baseId={baseId}
+              breedingStatusesLocked={Boolean(archived) && cullKind === 'Hard'}
               sex={sex}
               setSex={setSex}
               forcedSex={forcedSex}
