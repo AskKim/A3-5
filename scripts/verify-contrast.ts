@@ -35,7 +35,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { computeRelativeLuminance } from '../src/engine/primitives/themeColor';
+import { computeRelativeLuminance } from '@engine/primitives/themeColor';
 
 const CSS_FILE = 'src/index.css';
 const TEXT_MIN = 4.5;
