@@ -90,6 +90,8 @@ export function BreedingScreen(props: BreedingScreenProps) {
     outNotes,
     outOffspringDrafts,
     outOverrideInput,
+    outAddKitsToHerd,
+    setAddKitsToHerd,
     outRegisterCount,
     outShiftPostBirthTasks,
     outStatus,
@@ -345,6 +347,8 @@ export function BreedingScreen(props: BreedingScreenProps) {
         outNotes={outNotes}
         outOffspringDrafts={outOffspringDrafts}
         outOverrideInput={outOverrideInput}
+        outAddKitsToHerd={outAddKitsToHerd}
+        setAddKitsToHerd={setAddKitsToHerd}
         outRegisterCount={outRegisterCount}
         outShiftPostBirthTasks={outShiftPostBirthTasks}
         outStatus={outStatus}

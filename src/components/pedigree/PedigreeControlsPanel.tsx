@@ -163,8 +163,10 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
             <div className="space-y-1">
               {(() => {
                 const comp = coi ? getPedigreeCompletenessSummary(coi) : null;
+                const showShowTerms = settings.showShowBreederTerms !== false;
                 return (
                   <>
+                    {showShowTerms && (
                     <div className="text-xs font-mono tabular-nums text-[var(--workspace-muted)]">
                       Wright COI:{' '}
                       <strong className="text-[var(--workspace-ink)]">
@@ -176,6 +178,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                       · Known 3-Gen: {coi?.knownAncestorsIn3Gen ?? 0}/14
                       {comp ? ` (${comp.percent3Gen}%)` : ''}
                     </div>
+                    )}
                     {coi?.hasPedigreeCycle && (
                       <div role="alert" className="text-[11px] font-medium text-[var(--workspace-danger)]">
                         {coi.risk.guidance}
@@ -400,7 +403,10 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
         })()}
 
         {/* ARBA Registration Readiness Summary Banner */}
-        {isArbaFlagOverlayActive && treeAnalysis && treeAnalysis.blockingNodeCount > 0 && (
+        {settings.showShowBreederTerms !== false &&
+          isArbaFlagOverlayActive &&
+          treeAnalysis &&
+          treeAnalysis.blockingNodeCount > 0 && (
           <div
             role="status"
             className="rounded-xl border border-[var(--workspace-danger)]/75 bg-[var(--workspace-danger)]/8 px-3.5 py-2.5 text-xs flex flex-wrap items-start justify-between gap-2.5"
