@@ -86,6 +86,13 @@
         "docs/knowledge/06-platform-build-release.md"
       ],
       "reason": "Both sides edited these two files for the same subject: main added the DevelopmentRouteView route and its tests, this branch removed Admin from that route and wrote the Admin online-only rule. The merge keeps main's developer-console coverage and this branch's Admin removal, so the result matches neither parent copy; no landed edit was lost."
+    },
+    {
+      "merge": "a582eb1b564de993633f144c70da8b45cea49d4d",
+      "paths": [
+        "docs/agent/ARCHITECTURE_PASS_1.md"
+      ],
+      "reason": "Same branch, same pass: the merge carries this branch's dated Fixed blocks unchanged and differs from 135da999 by one line only - the finding-3 row moved from docs/plans/workorder-v4-engine-shape-survey.yaml (which main deleted when it closed the survey) to the successor order docs/plans/handoff-v4-engine-extraction.yaml. No landed edit was lost; main never changed this page after 10eb930f."
     }
   ]
 }
