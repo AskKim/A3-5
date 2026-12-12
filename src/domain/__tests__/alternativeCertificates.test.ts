@@ -188,6 +188,11 @@ describe('alternativeCertificates — Pet-Sale Birth Cert & Breeding Certificate
     expect(uuidHtml).toContain('word-break: break-all');
     expect(uuidHtml).not.toContain(`Record ID: ${uuid.slice(0, 12)}<`);
 
+    // A sample breeding carries an internal `seed-…` key; printing it tells the reader nothing.
+    const sampleHtml = render({ ...base, id: 'seed-rabbit-breeding-7' });
+    expect(sampleHtml).toContain('Record ID: Sample record');
+    expect(sampleHtml).not.toContain('seed-rabbit-');
+
     const legacyHtml = render({ ...base, id: legacy });
     expect(legacyHtml).toContain(`Record ID: ${legacy}`);
     expect(legacyHtml).not.toContain(`Record ID: ${legacy.slice(0, 12)}<`);
