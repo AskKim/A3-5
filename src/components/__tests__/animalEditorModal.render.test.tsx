@@ -133,6 +133,31 @@ function fileOf(name: string, bytes: number): File {
   return file;
 }
 
+describe('AnimalEditorModal weight unit', () => {
+  it('saves the weight in the unit the keeper picks', async () => {
+    const { onSave } = renderEditor();
+    fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Unit Doe' } });
+    // The unit is chosen before the number, so the typed 2 is two kilograms, not two pounds.
+    fireEvent.change(screen.getByLabelText('Weight unit'), { target: { value: 'kg' } });
+    fireEvent.change(screen.getByLabelText(/^Weight \(/), { target: { value: '2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0].weightGrams).toBe(2000);
+  });
+
+  it('keeps the weight when the unit changes after the number is typed', async () => {
+    const { onSave } = renderEditor();
+    fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Unit Doe' } });
+    fireEvent.change(screen.getByLabelText(/^Weight \(/), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText('Weight unit'), { target: { value: 'kg' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    // Two pounds is about 907 g, and the field now reads it in kilograms.
+    expect(onSave.mock.calls[0][0].weightGrams).toBeGreaterThan(900);
+    expect(onSave.mock.calls[0][0].weightGrams).toBeLessThan(915);
+  });
+});
+
 describe('AnimalEditorModal photos', () => {
   it('stages the optimized photos, reports the savings and removes one again', async () => {
     optimizer.optimizeImageFile.mockImplementation(async (file: File) => optimizedPhoto(file.name));
