@@ -8,6 +8,10 @@
  * Resilient Storage Orchestrator & Portable Bundle Export/Restore (`@engine/storage/resilientStorageAdapter.ts`).
  */
 
+import {
+  STORAGE_WARNING_TEXT,
+  reportStorageWarning,
+} from './storageWatch';
 import { base64ToBytesPure, bytesToBase64Pure, utf8StringToBytes } from '../binaryEncoding';
 import { createPlatformBridge } from '../bridge/platformBridge';
 import type { IPlatformBridge } from '../bridge/platformBridge.interface';
@@ -194,6 +198,11 @@ export async function createResilientStorageAdapter(
         return adapter;
       }
     } catch (err) {
+      // A driver that will not start means the app opens on a store that holds none of the
+      // keeper's rows. Say so before they add more.
+      if (adapter instanceof SqliteWasmStorageAdapter) {
+        reportStorageWarning('driver-unavailable', STORAGE_WARNING_TEXT['driver-unavailable']);
+      }
       bridge.logDiagnostic(
         'warn',
         'STORAGE_ADAPTER_FALLBACK',

@@ -41,7 +41,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot every build…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 5,
+    openSteps: 3,
     claimedBy: null,
     claimState: "free",
   },
