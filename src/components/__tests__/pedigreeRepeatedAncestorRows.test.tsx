@@ -131,3 +131,48 @@ describe('pedigree rows for a repeated ancestor', () => {
     expect(count(text, 'GC-NZR-307')).toBeLessThanOrEqual(1);
   });
 });
+
+describe('the subject line carries the animal\'s own GC number', () => {
+  const withGc = makeAnimal('ped-subject', 'Bramble Hollow Kit', 'Female', {
+    sireId: 'ped-sire',
+    damId: 'ped-dam',
+    grandChampionNumber: 'GC-NZR-307',
+  });
+  const gcSnapshot: WorkspaceSnapshot = {
+    ...snapshot,
+    animals: snapshot.animals.map((animal) => (animal.id === 'ped-subject' ? withGc : animal)),
+  };
+
+  it('shows the number once, in the form the printed pedigree uses', () => {
+    const data = activeDataFrom(gcSnapshot, speciesProfile.name);
+    const view = render(
+      <PedigreeScreen
+        activeData={data}
+        allAnimals={gcSnapshot.animals}
+        speciesProfiles={gcSnapshot.speciesProfiles}
+        settings={gcSnapshot.settings}
+        selectedSubjectId={withGc.id}
+        generations={4}
+        onSelectSubject={vi.fn()}
+        onChangeGenerations={vi.fn()}
+        onOpenAnimalInHerd={vi.fn()}
+        onToggleIncludePhotoOnPedigree={vi.fn()}
+        onSaveAnimal={vi.fn()}
+        onIgnoreConflicts={vi.fn()}
+        onRestoreConflictAlert={vi.fn()}
+        onLoadPedigreeNeighborhood={vi.fn(async () => [] as Animal[])}
+        onCheckPedigreeBranchesHaveAncestors={vi.fn(async () => ({}))}
+        onUpdateBreederLogo={vi.fn()}
+      />
+    );
+    const line = view.container.querySelector('.text-\\[11px\\].font-mono')?.textContent ?? '';
+    expect(line).toBe('GC: NZR-307');
+    cleanup();
+  });
+
+  it('adds no row at all when the animal has no GC number', () => {
+    const plain = renderScreen();
+    expect(plain.container.textContent ?? '').not.toContain('GC: ');
+    cleanup();
+  });
+});
