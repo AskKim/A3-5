@@ -121,14 +121,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 650 TypeScript/TSX/CSS files, 230,600 lines.
+- **Source files:** 651 TypeScript/TSX/CSS files, 230,647 lines.
 - **Tests:** 587 test files, 170,559 lines, run by Vitest.
-- **Module split:** 650 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 576 content-specific modules.
+- **Module split:** 651 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 577 content-specific modules.
 - **npm scripts:** 91 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 276 | 96,688 |
+| `src/components/` | 277 | 96,735 |
 | `src/domain/` | 143 | 67,580 |
 | `src/storage/` | 41 | 20,268 |
 | `src/hooks/` | 65 | 17,963 |
@@ -148,7 +148,7 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 40 | 6.2% |
+| Engine foundation (`src/engine/`) | 40 | 6.1% |
 | Non-content features (`src/features/`) | 22 | 3.4% |
 | Reusable utilities (`src/utils/`) | 12 | 1.8% |
 | Domain engines (`src/domain/`) | 143 | 22.0% |
@@ -156,9 +156,9 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Storage adapters (`src/storage/`) | 41 | 6.3% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
 | State hooks (`src/hooks/`) | 65 | 10.0% |
-| UI screens (`src/components/`) | 276 | 42.5% |
+| UI screens (`src/components/`) | 277 | 42.5% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 650 | 100% |
+| **Total** | 651 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1477,10 +1477,12 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 75 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 77 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-12 | A module that is switched on but hidden by the MVP cut stays empty of sample rows, and its empty state says in one line that this module has no sample data. |
+| 2026-12-12 | Archived foundation animals keep their `legsCount` with no show result behind it; the sample set does not invent past shows to justify legs already earned. |
 | 2026-12-12 | Sample data seeds one feed batch and one feed allocation per species when `feed` is on, and none when it is off; `purgeSpeciesTestingDataPure` clears them either way. |
 | 2026-12-12 | `domain/sampleData`, `domain/sampleDataPurge` and `domain/dataHealthCheck` build in their own `sample-tools` chunk and load only behind the `await import()` doors that already reach them; the boot ceiling stays at 1272 KiB. |
 | 2026-12-12 | Feed, Client CRM, Judge's Notebook, Genetics Lab and Calendar stay `hidden` in `MODULE_STATUS` for now, and come back as a group when the importers and exporters restore full MVP. They are not turned on one at a time. |
@@ -1491,8 +1493,6 @@ usually a scar.
 | 2026-12-12 | The Wool / Fiber and IAGARB panel stays on every animal page of every breed for now; gating it by species or breed waits until wool has its own module id in `src/app/moduleHiderIds.ts`. |
 | 2026-12-11 | A multi-round architecture pass follows `docs/agent/ARCHITECTURE_PASS_TEMPLATE.md`: one layer per round, the finding bar, the four-line record, the four-part proof and a five-line hand-off. The template adds no gate, schema, score or tool, and points at the existing runbook for everything else. |
 | 2026-12-11 | A work order or plan closes only after its goal is checked in the running app, never because its rows are ticked. When the rows are done and the goal still does not hold, the order is not done: reopen it and fix it, or say in the report exactly what is left, and the closing report names what was seen that proves the goal holds. |
-| 2026-12-11 | Both deploy scripts stay, and they stay apart: the live deploy is pressed by hand in `AskKim/Pedigree`, and the dev deploy must never be able to reach the live repo. Every work order that touches a deploy workflow must state this rule in plain words. |
-| 2026-12-11 | Pedigree and certificate PDF output is core MVP and stays. Most other features may be thinned or parked in a hidden module; the printed pedigree and certificate are not candidates for parking. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 
