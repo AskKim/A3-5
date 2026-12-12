@@ -21,13 +21,13 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 12,
+  totalPlans: 13,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 3,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 9,
+  freePlans: 10,
   /** Plans aimed past this milestone, gated until that release lands. */
-  gatedPlans: 6,
+  gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 6,
   /** Plan files deleted since local midnight when this file was generated. */
@@ -134,6 +134,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     openSteps: 1,
     claimedBy: "c8cceda",
     claimState: "claimed",
+  },
+  {
+    name: "workorder-route-doors",
+    title: "Every shipped screen is reachable from a control in the app, nothing ships without a door, and a gate turns red when a new route arrives with no do…",
+    targetRelease: "v0.1.0-alpha.4 or later",
+    blockedByMilestone: true,
+    openSteps: 3,
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "workorder-unreachable-screens",

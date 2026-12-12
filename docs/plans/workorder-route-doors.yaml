@@ -1,0 +1,57 @@
+# Root complaint: the owner keeps meeting screens he cannot reach. This order surveys the route table
+# once, fixes the screens with no door, and then holds the line with a test so the gap cannot return.
+target_release: v0.1.0-alpha.4 or later
+goal: Every shipped screen is reachable from a control in the app, nothing ships without a door, and a gate turns red when a new route arrives with no door and no `hidden` word.
+status:
+  - [TODO] src/components/routes | R1 survey every route and its door, and write the table into this file — REPORT ONLY, no screen changes. The route list is the file list in `src/components/routes/` (the folder is the route table), and each route id's switch word is in `src/app/moduleHiderIds.ts` (`MODULE_STATUS`). A door counts only when a visible control navigates to the route: check the code (`onNavigate('<id>')`, `navigate('<id>')`, `routeHrefFor('<id>')`) and the real screen in the browser at 1280, 390 and 360. Record "none" plainly for a route whose only affordance is a panel or lightbox on another screen. Do not change any screen, any module status or either calendar in this row. Acceptance: one row per file in the route folder, each with its status and its door or "none"; the table below is that result.
+  - [TODO] src/components/herd/AnimalProfileView.tsx | R2 give every shipped screen with no door a real door, or hide it — one landing per route that needs work, decided by the R1 table. A door goes where the keeper already stands when he needs the screen, is a real 44px control with a name, and is gated by the same `isAppRouteEnabled` check as the rest of the app. Where no honest door exists, flip that module id to `hidden` in `src/app/moduleHiderIds.ts` with one line in the commit saying which route and why. Keep `calendar` and `ics-calendar` exactly as they are, in status and in code. Acceptance: each changed screen is opened at 1280, 390 and 360, the route is reached by pressing the door on the screen that owns it, and the R3 test passes.
+  - [TODO] src/app/__tests__/moduleHider.test.ts | R3 test that fails when a shipped route has no door and is not hidden — add `src/domain/__tests__/routeDoors.test.ts` beside this suite: read the route folder, read `MODULE_STATUS`, and compare both against one door table so a route that is `active` without a door, or a door list that names a route the folder no longer has, fails the gate. Keep the door table importable by app code only if a screen needs it; otherwise keep it in the test file. Do NOT make the test read the DOM of every screen. Acceptance: the new test passes on the fixed tree, fails when an active route row is removed from the door table (try it in a scratch copy), and `verify:gates` is green.
+constraints:
+  - REPORT FIRST: R1 changes no screen. The survey lands as its own commit before any fix.
+  - ONE LANDING PER ROUTE: a fix is never bundled with another route's fix, so a report can name the screen that changed.
+  - THE TWO CALENDARS STAY: `calendar` and `ics-calendar` keep their status and their code untouched.
+  - NEVER EDIT `prompts/master_system_prompt.md`, never touch `AskKim/Pedigree`, and never change boot-locked `src/main.tsx`, `src/App.tsx` or `index.html`.
+  - NO CEILING RAISE: the precache ceiling in `scripts/chunk-budget.json` stays where it is; pay for any added bytes by trimming in the same screen.
+  - A hidden route needs no door, because the build drops its screen module; an active route with no door is the defect.
+  - Verify with `npm run verify:gates`, `npm run preflight:lint`, `npm run preflight:gen` and `npm run verify:bundle-budget` on every landing.
+decisions: TBD after the owner answers the one open choice in R2 (door or hide for `e-legs`).
+verified: tsc=pending | test=pending | build=pending
+next_action: Land R1 as a report-only commit, then claim again for R2 and fix the routes the table marks "none".
+# ── R1 result: every route in `src/components/routes/`, its switch word and its door ───────────────
+#
+# Method: the route folder list is the route list; `MODULE_STATUS` gives the switch word; a door is a
+# visible control that navigates to the route, checked in code and on the real screen at 1280/390/360.
+# `home` and `settings` are shell pages (`SHELL_ROUTE_IDS`), not modules, so they are always on.
+#
+# | Route (routes/<file>.tsx) | Module status | Door |
+# | --- | --- | --- |
+# | home | shell | Header wordmark, and the "All Species" nav item in the top bar and the phone bar |
+# | dashboard | active | "Dashboard" nav item, top bar and phone bar |
+# | herd | active | "Herd" nav item, top bar and phone bar |
+# | breeding | active | "Breeding" nav item, top bar and phone bar |
+# | pedigree | active | "Pedigree" nav item, top bar and phone bar |
+# | settings | shell | "Settings" button in the header, on every screen |
+# | bench | active | "Bench" button on the Herd page; "Bench Mode" card on the species hub |
+# | growth | active | Growth action in the Herd bulk-action bar, and on an animal profile (`openGrowthCompareForAnimals`) |
+# | memo | active | "Rabbit Memo Pad" card on the species hub, one per species |
+# | tasks | active | "Tasks" button in the species dashboard quick actions |
+# | shows | active | "Open Shows & Events" on the species hub shows block; shows tile in the species pulse strip |
+# | e-legs | active | NONE. The animal profile opens the certificate vault as a lightbox; nothing opens the screen |
+# | importExport | active | "Open Backup Hub" button in Settings |
+# | admin | active | "Admin" button in Settings |
+# | development | active | "Developer" button in Settings |
+# | prompts | active | "Prompts directory" card on the Admin page |
+# | suggestions | active | "Suggestion backlog" card on the Admin page |
+# | workflows | active | "Workflows" card on the Admin page |
+# | hider-helper | active | "Hide Module Helper" card on the Admin page |
+# | calendar | hidden | none needed: the build drops the screen |
+# | crm | hidden | none needed |
+# | economics | hidden | none needed |
+# | feed | hidden | none needed |
+# | genetics | hidden | none needed |
+# | journal | hidden | none needed (the report about a Journal door from Home is a hidden module) |
+# | judge | hidden | none needed |
+# | reports | hidden | none needed |
+#
+# Result: one shipped screen has no door — `e-legs`. Everything else has one. No module status changed
+# in R1, and neither calendar was touched.
