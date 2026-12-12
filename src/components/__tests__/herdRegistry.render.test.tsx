@@ -312,7 +312,7 @@ describe('HerdScreen registry list', () => {
   it('filters by every indexed field and clears the search', () => {
     renderHerd();
     const search = screen.getByLabelText(
-      'Search Rabbit by name, ID, Ear Tattoo / ID, breed, variety, or cage'
+      'Search Rabbit by name, Ear Tattoo, breed, variety, or cage'
     );
 
     expect((screen.getByLabelText('Herd status') as HTMLSelectElement).value).toBe('Active');
@@ -340,7 +340,7 @@ describe('HerdScreen registry list', () => {
   it('shows the empty state with a clear-search affordance', () => {
     renderHerd();
     fireEvent.change(
-      screen.getByLabelText('Search Rabbit by name, ID, Ear Tattoo / ID, breed, variety, or cage'),
+      screen.getByLabelText('Search Rabbit by name, Ear Tattoo, breed, variety, or cage'),
       {
       target: { value: 'nobody' },
     });
@@ -670,14 +670,15 @@ describe('HerdScreen sample data', () => {
     birthDateIso: '2025-05-01',
   });
 
-  it('keeps the identifier label in the search placeholder as the app stores it', () => {
+  it('names each searched field once in the search phrase', () => {
     renderHerd();
-    // The visible hint is short enough for a 356 px phone field; the full sentence, with the
-    // species' own identifier label as the app stores it, stays on the input's aria-label.
+    // The visible hint is short enough for a 356 px phone field; the full sentence stays on the
+    // input's aria-label. The species' identifier appears once, as its first name — the old
+    // sentence led with a generic "ID" and then repeated the same field as "Ear Tattoo / ID".
     const search = screen.getByPlaceholderText('Name, ID, breed…') as HTMLInputElement;
     expect(search.placeholder).toBe('Name, ID, breed…');
     expect(search.getAttribute('aria-label')).toBe(
-      'Search Rabbit by name, ID, Ear Tattoo / ID, breed, variety, or cage'
+      'Search Rabbit by name, Ear Tattoo, breed, variety, or cage'
     );
   });
 
