@@ -100,6 +100,9 @@ The application must execute reliably across diverse host environments, and reac
   - **Outer gate (CI & milestone sign-off):** full `npm run verify:coverage` runs on GitHub Actions (`.github/workflows/ci.yml` on `push`, `pull_request`, and `workflow_dispatch`) and locally only when explicitly requested at milestone sign-off (`npm run verify` chains both halves, and each half names the half it did not run); report `verify:coverage` as CI-owned (or `skipped (docs-only)`) in the local verdict. Timings and shards: [`docs/agent/RULE_DETAILS.md`](docs/agent/RULE_DETAILS.md).
 - **Look At The Changed UI Before Landing (Required):** work that changes what the end user sees ends with the agent loading the app in a browser and looking at the changed route with its own eyes — at a phone width and a desktop width, console open — before the work lands. Tests miss what a page looks like. Record what was seen and what was fixed or left. The look comes before the landing, never after it.
 
+### 5.4 Close An Order On Its Goal, Not On Its Rows
+- **Sign-off is the goal in the app:** a work order or plan is finished only after its goal is checked in the running app, never because its rows are ticked. When every row is done and the goal still does not hold, the order is not done: reopen it and fix it, or say in the report exactly what is left. The closing report names what was seen that proves the goal holds — the look is §5.3 above, and the file, its claim and the queue line are §1 with [`PLAN_LIFECYCLE.md`](docs/agent/PLAN_LIFECYCLE.md).
+
 ---
 
 ## 6. Token-Sparing Edit Discipline (Required)
