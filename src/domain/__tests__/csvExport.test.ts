@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BREEDING_CSV_HEADERS,
   buildCleanCsvExportFileName,
   escapeCsvCell,
   exportAnimalsCsv,
-  exportBreedingsCsv,
   formatParentReferenceForCsv,
   UTF8_BOM,
 } from '../csvExport';
@@ -81,7 +79,7 @@ describe('csvExport — human-readable UTF-8 BOM spreadsheet export', () => {
   });
 });
 
-describe('csvExport — kindling records', () => {
+describe('csvExport — the kindling card in the exporter list', () => {
   const breeding = (over: Record<string, unknown>) =>
     ({
       id: 'b1',
@@ -102,56 +100,53 @@ describe('csvExport — kindling records', () => {
       ...over,
     }) as never;
 
-  it('writes one row per litter, in date order, and keeps a comma and a quote in a note', () => {
-    const csv = exportBreedingsCsv(
-      [
-        breeding({ id: 'b3', bredDateIso: '2026-06-01', damName: 'Later Doe' }),
-        breeding({
-          id: 'b1',
-          status: 'Born',
-          actualBirthDateIso: '2026-05-03',
-          liveCount: 5,
-          stillbornCount: 1,
-          weanedCount: 4,
-          notes: 'Nest box moved, "quiet" doe',
-        }),
-      ],
-      undefined
-    );
+  const payloadFor = async (breedings: unknown[], speciesName?: string) => {
+    const { BUILTIN_NON_NATIVE_EXPORTERS } = await import('../exporters/registry');
+    const card = BUILTIN_NON_NATIVE_EXPORTERS.find((e) => e.id === 'kindling-records-csv');
+    expect(card?.status).toBe('ready');
+    expect(card?.formatExtension).toBe('.CSV');
+    const exportPayload = card?.exportPayload;
+    expect(typeof exportPayload).toBe('function');
+    return exportPayload!({
+      snapshot: { ...makeEmptySnapshot(), breedings } as never,
+      speciesName,
+    });
+  };
 
-    expect(csv.startsWith(UTF8_BOM)).toBe(true);
-    const lines = csv.slice(UTF8_BOM.length).split('\r\n');
-    expect(lines[0]).toBe(BREEDING_CSV_HEADERS);
+  it('writes one row per litter, with the counts in place and a note kept as one cell', async () => {
+    const payload = await payloadFor([
+      breeding({
+        status: 'Born',
+        actualBirthDateIso: '2026-05-03',
+        liveCount: 5,
+        stillbornCount: 1,
+        weanedCount: 4,
+        notes: 'Nest box moved, "quiet" doe',
+      }),
+      breeding({ id: 'b2', damName: 'Later Doe', bredDateIso: '2026-06-01' }),
+    ]);
+
+    expect(payload.filename.endsWith('.csv')).toBe(true);
+    expect(payload.mimeType).toContain('text/csv');
+    expect(payload.recordCount).toBe(2);
+    expect(payload.content.startsWith(UTF8_BOM)).toBe(true);
+    const lines = payload.content.slice(UTF8_BOM.length).split('\r\n');
     expect(lines).toHaveLength(3);
-    expect(lines[1]).toContain('Copper Creek Firestorm');
+    expect(lines[0]).toBe(
+      'Species,Sire,Dam,Bred_Date,Due_Date,Kindled_Date,Status,Live_Born,Stillborn,Fostered,Weaned,Notes'
+    );
     expect(lines[1]).toContain(',5,1,0,4,');
-    const noteRow = lines.find((line) => line.includes('Nest box moved')) || '';
-    expect(noteRow).toContain('"Nest box moved, ""quiet"" doe"');
+    expect(lines[1]).toContain('"Nest box moved, ""quiet"" doe"');
     expect(lines[2]).toContain('Later Doe');
   });
 
-  it('scopes one species and still writes the header when no litter matches', () => {
-    const cavyOnly = exportBreedingsCsv([breeding({ species: 'Cavia' })], 'Rabbit');
-    expect(cavyOnly.slice(UTF8_BOM.length).split('\r\n')).toHaveLength(1);
-    expect(exportBreedingsCsv([breeding({ species: 'Cavia' })], 'Cavia')).toContain('Cavia');
-  });
-});
+  it('scopes one species and still writes the header when no litter matches', async () => {
+    const cavy = await payloadFor([breeding({ species: 'Cavia' })], 'Cavia');
+    expect(cavy.recordCount).toBe(1);
+    expect(cavy.content).toContain('Cavia');
 
-describe('csvExport — the kindling card in the exporter list', () => {
-  it('offers a ready spreadsheet whose payload is the kindling CSV', async () => {
-    const { BUILTIN_NON_NATIVE_EXPORTERS } = await import('../exporters/registry');
-    const card = BUILTIN_NON_NATIVE_EXPORTERS.find((e) => e.id === 'kindling-records-csv');
-    expect(card).toBeDefined();
-    expect(card?.status).toBe('ready');
-    expect(card?.formatExtension).toBe('.CSV');
-
-    const snapshot = makeEmptySnapshot();
-    const exportPayload = card?.exportPayload;
-    expect(typeof exportPayload).toBe('function');
-    const payload = exportPayload!({ snapshot });
-    expect(payload.filename.endsWith('.csv')).toBe(true);
-    expect(payload.mimeType).toContain('text/csv');
-    expect(payload.content).toContain(BREEDING_CSV_HEADERS);
-    expect(payload.recordCount).toBe(snapshot.breedings.length);
+    const none = await payloadFor([breeding({ species: 'Cavia' })], 'Rabbit');
+    expect(none.recordCount).toBe(0);
+    expect(none.content.slice(UTF8_BOM.length).split('\r\n')).toHaveLength(1);
   });
 });

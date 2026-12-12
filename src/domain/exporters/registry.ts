@@ -33,7 +33,6 @@ import {
   buildCleanCsvExportFileName,
   escapeCsvCell,
   exportAnimalsCsv,
-  exportBreedingsCsv,
   UTF8_BOM,
 } from '../csvExport';
 import { formatGenotypeArray } from '../geneticsEngine';
@@ -153,27 +152,42 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     name: 'Kindling & Litter Records Spreadsheet',
     formatExtension: '.CSV',
     category: 'spreadsheet',
-    targetPlatform: 'Excel / Google Sheets / LibreOffice',
+    targetPlatform: 'Excel / Google Sheets',
     scopeMode: 'all_or_species',
     supportsSpeciesFilter: true,
     status: 'ready',
-    description: 'One row per pairing: dam, sire, dates, kit counts, status and notes.',
-    compatibilityNote: 'Same RFC-4180 quoting and UTF-8 BOM as the herd roster.',
-    schemaFields: ['Species', 'Sire / Dam', 'Dates', 'Kit counts', 'Status & Notes'],
+    description: 'One row per pairing: dam, sire, dates, kit counts, notes.',
+    compatibilityNote: 'Same CSV rules as the herd roster.',
+    schemaFields: ['Species', 'Sire / Dam', 'Dates', 'Counts'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
       const { snapshot, speciesName } = context;
-      const scopedSpecies = speciesName?.trim() || undefined;
-      const content = exportBreedingsCsv(snapshot.breedings, scopedSpecies);
-      const filename = `${sanitizeFileSlug(
-        snapshot.settings.workspaceName,
-        'workspace'
-      )}-kindling-${getLocalDateSlug()}.csv`;
+      const scopedSpecies = speciesName?.trim();
+      const rows = snapshot.breedings
+        .filter((b) => !scopedSpecies || isSameSpecies(b.species, scopedSpecies))
+        .map((b) => [
+          b.species,
+          b.sireName,
+          b.damName,
+          b.bredDateIso,
+          b.expectedDueDateIso,
+          b.actualBirthDateIso,
+          b.status,
+          b.liveCount,
+          b.stillbornCount,
+          b.fosteredCount,
+          b.weanedCount,
+          b.notes,
+        ]);
+      const filename = `${sanitizeFileSlug(snapshot.settings.workspaceName, 'workspace')}-kindling-${getLocalDateSlug()}.csv`;
       return {
         exporterId: 'kindling-records-csv',
         filename,
         mimeType: 'text/csv;charset=utf-8',
-        content,
-        recordCount: content.split('\r\n').length - 1,
+        content: buildCsvDocument(
+          'Species,Sire,Dam,Bred_Date,Due_Date,Kindled_Date,Status,Live_Born,Stillborn,Fostered,Weaned,Notes'.split(','),
+          rows
+        ),
+        recordCount: rows.length,
         summary: `Exported the kindling history to ${filename}.`,
         warnings: [],
       };
