@@ -82,6 +82,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-coverage-importer-and-tail-1` | 2 | Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as… | claimed by `c80cd5d` |
+| `workorder-header-menu-and-hidden-docs` | 6 | Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two… | free |
 | `workorder-route-notice-and-address-bar` | 6 | Stop the app telling a keeper that a link could not be opened when it just opened that screen, and stop the address bar naming a screen no… | free |
 | `workorder-v4-engine-shape-survey` | 6 | V4 pre-split survey — cannot run before 0.1.0-alpha.3 is tagged and released: measure and record where the code already holds the engine… | free |
 | `handoff-opfs-sahpool-hardening` | 6 | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
