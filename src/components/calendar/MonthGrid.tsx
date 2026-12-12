@@ -22,6 +22,28 @@ import { formatTemperatureForUnit, type BreedingCalendarDayCell, type BreedingCa
 
 const WEEKDAY_HEADERS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 
+/** Long, unambiguous date for a day cell's accessible name, never a bare day number. */
+const DAY_LABEL = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+/**
+ * What a screen reader hears for one day cell: the full date and how many events it holds.
+ *
+ * The visible cell shows a day number and two chips, which is enough beside the month heading and
+ * useless on its own — a grid of buttons all named `12` tells a listener nothing. Noon avoids a
+ * timezone edge flipping the date to the day before.
+ */
+export function monthGridDayLabel(cell: BreedingCalendarDayCell): string {
+  const date = new Date(`${cell.dateIso}T12:00:00`);
+  const count = cell.events.length;
+  const events = count === 0 ? 'no events' : `${count} ${count === 1 ? 'event' : 'events'}`;
+  return `${DAY_LABEL.format(date)}, ${events}`;
+}
+
 /**
  * One word per event kind, at most eight characters: the widest label a 42 px phone cell holds at
  * 9 px. `Entry` rather than `Deadline` because the pill must not clip its own word.
@@ -128,9 +150,10 @@ export function MonthGrid({
                   key={cell.dateIso}
                   type="button"
                   onClick={() => onSelectDate(cell.dateIso)}
-                  // The day number is the cell's accessible name, as it was before the grid moved;
-                  // the full date rides along in its description so a screen reader still has it.
+                  // The accessible name is the full date and its event count; the ISO date rides
+                  // along in the description so a script or a test can still find one exact day.
                   aria-pressed={isSelected}
+                  aria-label={monthGridDayLabel(cell)}
                   aria-description={cell.dateIso}
                   className={`min-h-[68px] p-0.5 sm:min-h-[92px] sm:p-1.5 text-left flex flex-col justify-between gap-0.5 sm:gap-1 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[var(--workspace-sage)] ${
                     isSelected

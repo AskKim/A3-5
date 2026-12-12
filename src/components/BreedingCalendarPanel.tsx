@@ -68,6 +68,12 @@ interface BreedingCalendarPanelProps {
     patch: Partial<WorkspaceSettings>,
     options?: { silent?: boolean }
   ) => Promise<void> | void;
+  /**
+   * Whether the panel draws its own `<h2>`. The modal that hosts it already names the view, and two
+   * headings with the same words made the month view announce itself twice; the words stay visible
+   * as a plain line there. Defaults to true for a standalone panel.
+   */
+  showHeading?: boolean;
 }
 
 export function BreedingCalendarPanel({
@@ -78,6 +84,7 @@ export function BreedingCalendarPanel({
   animals,
   settings,
   onUpdateSettings,
+  showHeading = true,
 }: BreedingCalendarPanelProps) {
   const todayIso = todayDateIso();
   const baseId = useId();
@@ -353,9 +360,17 @@ export function BreedingCalendarPanel({
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <CalendarDays className="w-5 h-5 text-[var(--workspace-sage)]" aria-hidden="true" />
-            <h2 className="font-display text-lg sm:text-xl font-semibold text-[var(--workspace-ink)]">
-              {speciesProfile.name} Breeding &amp; Moon Calendar
-            </h2>
+            {showHeading ? (
+              <h2 className="font-display text-lg sm:text-xl font-semibold text-[var(--workspace-ink)]">
+                {speciesProfile.name} Breeding &amp; Moon Calendar
+              </h2>
+            ) : (
+              // Inside the modal the dialog title already names this view; a second heading with
+              // the same words made the month view announce its name twice.
+              <span className="font-display text-lg sm:text-xl font-semibold text-[var(--workspace-ink)]">
+                {speciesProfile.name} Breeding &amp; Moon Calendar
+              </span>
+            )}
           </div>
           <p className="text-xs text-[var(--workspace-muted)]">
             Track bred dates, due dates, {speciesProfile.birthEventLabel.toLowerCase()}s, weaning
