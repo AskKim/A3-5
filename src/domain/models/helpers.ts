@@ -869,7 +869,7 @@ export function promoteAgedKits(
       return animal;
     }
     promoted.push(animal.name);
-    const line = `[${referenceDateIso}] Became Junior automatically, past the ${juniorAgeMonthsForSpecies(profile)}-month junior age for ${profile.name}.`;
+    const line = `[${referenceDateIso}] Became Junior automatically (past the ${juniorAgeMonthsForSpecies(profile)}-month junior age).`;
     const notes = (animal.notes || '').trim();
     return { ...animal, status: 'Junior' as const, notes: notes ? `${notes}\n${line}` : line };
   });
