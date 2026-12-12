@@ -2,6 +2,11 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: PART 1 — FOR HUMANS: The development-only button that runs the fake second-device merge.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * renders only when the URL carries `?devHarness=1`; linked from no screen.
+ *
  * Development-only panel for the sync conflict harness. It renders only when the URL carries
  * `?devHarness=1`; no screen links to it, so a normal Production visit never mounts it. See
  * `src/dev/syncConflictHarness.ts` for what the harness does and does not exercise.
