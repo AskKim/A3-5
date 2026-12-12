@@ -831,6 +831,32 @@ export function juniorAgeMonthsForSpecies(
 }
 
 /**
+ * Promotes every `Kit` past its species' junior age to `Junior`, and writes why on the record.
+ * Returns the same array when nothing changed, so a caller can skip a save. The note is the record:
+ * a status that changes by itself must say so on the animal, not only in a log.
+ */
+export function promoteAgedKits(
+  animals: Animal[],
+  profiles: SpeciesProfile[],
+  referenceDateIso: string = todayDateIso()
+): { animals: Animal[]; promoted: string[] } {
+  const byName = new Map(profiles.map((p) => [p.name.trim().toLowerCase(), p]));
+  const promoted: string[] = [];
+  const next = animals.map((animal) => {
+    if (animal.status !== 'Kit') return animal;
+    const profile = byName.get((animal.species || '').trim().toLowerCase());
+    if (!profile || resolveAgeStatus(animal.birthDateIso, profile, referenceDateIso) !== 'Junior') {
+      return animal;
+    }
+    promoted.push(animal.name);
+    const line = `[${referenceDateIso}] Became Junior automatically, past the ${juniorAgeMonthsForSpecies(profile)}-month junior age for ${profile.name}.`;
+    const notes = (animal.notes || '').trim();
+    return { ...animal, status: 'Junior' as const, notes: notes ? `${notes}\n${line}` : line };
+  });
+  return { animals: promoted.length > 0 ? next : animals, promoted };
+}
+
+/**
  * The status a newborn carries today: `Kit` until it reaches the species' junior age, then
  * `Junior`. Returns null when the birth date is missing or not a date.
  */
