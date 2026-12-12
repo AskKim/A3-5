@@ -215,7 +215,8 @@ describe('installImportedSnapshot merge with unreadable rows', () => {
       reloadFromAdapter: async () => {
         calls.push('reload');
       },
-      setImportConflictAlert: (alert) => calls.push(`alert:${alert.conflictedCount}:${alert.message}`),
+      setImportConflictAlert: (alert) =>
+        calls.push(alert ? `alert:${alert.conflictedCount}:${alert.message}` : 'alert:clear'),
       logDiagnosticEvent: () => calls.push('diagnostic'),
     };
     return { ports, calls };
@@ -250,7 +251,7 @@ describe('installImportedSnapshot merge with unreadable rows', () => {
       safetyNote: 'note',
     });
 
-    const alertCall = calls.find((call) => call.startsWith('alert:'));
+    const alertCall = calls.find((call) => call.startsWith('alert:3:'));
     expect(alertCall).toContain('needing review');
     expect(alertCall).toContain('1 imported record skipped');
     expect(alertCall).toContain('alert:3:');
