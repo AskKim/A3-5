@@ -21,15 +21,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 9,
+  totalPlans: 10,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 1,
+  claimedNow: 2,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
   freePlans: 8,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 3,
+  notBlocked: 4,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 13,
   /** Claim files that did not parse, as `file: reason`. */
@@ -106,6 +106,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     blockedByMilestone: false,
     openSteps: 3,
     claimedBy: "c8cceda",
+    claimState: "claimed",
+  },
+  {
+    name: "workorder-prompt11-part-b",
+    title: ">-",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 5,
+    claimedBy: "c9b0b86",
     claimState: "claimed",
   },
   {
