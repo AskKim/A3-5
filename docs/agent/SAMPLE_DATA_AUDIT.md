@@ -125,11 +125,23 @@ Checked with a throwaway script over the built snapshot, then with the app's own
 | Culled animal in the breeding pool | The sire and dam pickers exclude archived and Retired animals. A cull *flag* alone stays in the pool by design (a breeder may still use an animal flagged for sale); an open pairing that still names an archived parent is reported as `BREEDING_PARENT_ARCHIVED`. |
 | Female recorded as sire | The picker lists males only, so the form cannot do it. `PARENT_SEX_MISMATCH` reports a row that arrives by import. |
 
+## Landing blocker (2026-12-12)
+
+The five fixes above are written and tested in the chat that made them, but the tree does not land yet:
+`npm run verify:bundle-budget` measures a boot closure of **1274 KiB against the 1272 KiB ceiling**, and
+`main` already sits on that ceiling exactly, so the ceiling has no slack. The cause is structural:
+`vite.config.ts` pins `sampleData`, `sampleDataPurge` and `dataHealthCheck` into the `domain-foundations`
+chunk, and boot loads it, so every byte of sample content and every health code is boot weight. The two
+ways out are recorded as row S6 in the work order: re-record the ceiling with its reason, or move those
+three modules into their own chunk behind the `await import()` the seeding action already uses.
+
 ## What is left
 
-One row, in `docs/plans/workorder-sample-data-gaps.yaml`:
+Two rows, in `docs/plans/workorder-sample-data-gaps.yaml`:
 
 1. **Feed records.** They are gone from both doors until someone decides how sample data should follow
    a module switch. The builder still produces one batch and one allocation per species, so turning
    `feed` on can restore them in one change — but whether to seed a hidden module is a product
    decision, and the owner has not made it.
+2. **The boot ceiling (S6).** The fixes above cannot land until the boot closure has 2–3 KiB of room
+   or those three modules get their own chunk.
