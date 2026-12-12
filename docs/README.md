@@ -81,6 +81,7 @@ render is stale.
 - [`agent/CLICK_THROUGH_EVIDENCE.md`](./agent/CLICK_THROUGH_EVIDENCE.md) — the observed click-through run, the throwaway library prefix and the blocked-browser contract.
 - [`agent/SILENT_CATCH_REASONS.md`](./agent/SILENT_CATCH_REASONS.md) — the durable classification of silent `catch` clauses.
 - [`agent/COVERAGE_DARK_LINES.md`](./agent/COVERAGE_DARK_LINES.md) — which coverage dark lines are closed by tests and which are unreachable by design, with the reason.
+- [`agent/FIRST_RUN_WALK.md`](./agent/FIRST_RUN_WALK.md) — the breeder's first-run walk on a real build: what passed, the three dead ends with the steps to repeat them, and what was not walked.
 - [`agent/COVERAGE_POST_SPLIT_BASELINE.md`](./agent/COVERAGE_POST_SPLIT_BASELINE.md) — the measured 2026-12-10 coverage on both sides of the engine split, the per-layer tables, the zero-statement non-targets and the re-measurement scripts.
 - [`agent/SWEEP_ALREADY_RULED_OUT.md`](./agent/SWEEP_ALREADY_RULED_OUT.md) — the sweep campaign's handoff: the project and the state it was verified in, every fix and rule-out with its evidence, what is retired, and the next entry points.
 - [`agent/PLATFORM_RULES_FINDINGS.md`](./agent/PLATFORM_RULES_FINDINGS.md) — what each assistant platform loads and the cap it enforces, the ten rule primers and their sizes, the Freebuff mechanics, and what is left to fix.
