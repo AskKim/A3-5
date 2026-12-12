@@ -30,11 +30,11 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (183 Non-Test Files: 40 in `src/engine/`, 143 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (184 Non-Test Files: 41 in `src/engine/`, 143 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
-### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 40 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
+### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 41 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/binaryEncoding.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/bridge/desktopBridgeAdapter.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/bridge/index.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
@@ -60,6 +60,7 @@ Entry and prose modules are one group bullet per family in §1.3, so adding an i
 - `src/engine/primitives/randomToken.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/primitives/sanitization.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/primitives/themeColor.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
+- `src/engine/primitives/weightUnits.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/render/htmlDocument.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/storage/browserProbes.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
 - `src/engine/storage/browserStorageAdapters.ts` — `extractable-engine` — Content-agnostic engine primitive, codec, bridge, or storage foundation module.
@@ -642,8 +643,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/app/animalCsvConfig.ts` — `pedigree-domain` — Pedigree animal CSV import/export schemas.
 - `src/app/pedigreeAppWiring.ts` — `pedigree-domain` — Sole composition layer connecting `@engine/*` primitives/storage/bridges and `@features/*` to The Free Pedigree Project domain workflows.
 - `src/app/PlatformBridgeContext.tsx` — `pedigree-domain` — React Context provider and `usePlatformBridge()` hook for `IPlatformBridge` dependency injection across UI components.
+- `src/app/pdfPrintWarningStore.ts` — `pedigree-domain` — Remembers that the PDF print path showed its one-time warning, so the app can ask once per device instead of on every print.
 - `src/app/pedigreePdfActions.ts` — `pedigree-domain` — Domain PDF certificate export actions binding `src/domain/pdfExporter.ts` to content-agnostic `src/utils/webPdfActions.ts`.
-- `src/app/pdfPrintWarningStore.ts` — `pedigree-domain` — The awaited question a PDF download asks before it builds (go back and fix the name, or print with `?` marks), plus the tiny subscription the preview modal uses to answer it. A request with no dialog mounted answers no, so no character is ever dropped in silence.
 - `src/app/pedigreeCalendarClient.ts` — `pedigree-domain` — Domain Google Calendar push wrapper binding `WorkspaceTask`/`CalendarSyncSettings` to content-agnostic `src/utils/googleCalendarClient.ts`.
 - `src/app/ports/installPrompt.tsx` — `pedigree-domain` — Install/offline capability port: owns the `src/storage/storageProtection` import so `PWAInstallButton`/`OfflineIndicator` render from an injected `InstallPromptPort` (IMP-145).
 - `src/app/ports/ideasBacklog.tsx` — `pedigree-domain` — Offline captured-ideas capability port: owns the `src/storage/capturedIdeasStore` import so `SuggestionsBacklogScreen` loads, saves, removes and clears ideas through an injected `IdeasBacklogPort` (IMP-147).

@@ -25,6 +25,7 @@
 
 import { sanitizePlainText, sanitizeSingleLineText } from '../inputSanitization';
 import { Animal, BiologicalSex, formatWeight, WeightUnit } from '../models';
+import { gramsFromPoundsOunces } from '@engine/primitives/weightUnits';
 import { normalizeFlexibleDateIso, parseFlexibleWeightToGrams } from '@engine/codecs/archiveAndCsvUtils';
 
 export type PedigreeOcrSlotKey =
@@ -326,7 +327,7 @@ export function parseOcrWeightSegment(
     const lbs = Number(lbOzBare[1]);
     const oz = Number(lbOzBare[2]);
     if (Number.isFinite(lbs) && Number.isFinite(oz) && lbs >= 0 && oz >= 0 && oz < 16) {
-      const grams = Math.round((lbs + oz / 16) * 453.59237);
+      const grams = gramsFromPoundsOunces(lbs, oz);
       return { weightGrams: grams, weightText: formatWeight(grams, preferredUnit) };
     }
   }
@@ -337,7 +338,7 @@ export function parseOcrWeightSegment(
     const lbs = Number(dotPound[1]);
     const oz = Number(dotPound[2]);
     if (Number.isFinite(lbs) && Number.isFinite(oz) && oz >= 0 && oz < 16) {
-      const grams = Math.round((lbs + oz / 16) * 453.59237);
+      const grams = gramsFromPoundsOunces(lbs, oz);
       return { weightGrams: grams, weightText: formatWeight(grams, preferredUnit) };
     }
   }

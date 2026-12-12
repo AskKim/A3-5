@@ -28,6 +28,7 @@ import {
 } from '../../domain/models';
 import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import { WeightTrendSvg } from './WeightTrendSvg';
+import { poundsFromGrams } from '@engine/primitives/weightUnits';
 
 export interface HerdCareJournalProps {
   activeAnimal: Animal;
@@ -223,7 +224,7 @@ export function HerdCareJournal({
             if (!(/oz/i.test(logWeightInput) && grams > 0)) return null;
             return (
               <p className="text-[11px] text-[var(--workspace-muted)]">
-                {logWeightInput.trim()} = {(grams / 453.59237).toFixed(2)} {weightMeta.shortUnit}
+                {logWeightInput.trim()} = {poundsFromGrams(grams).toFixed(2)} {weightMeta.shortUnit}
               </p>
             );
           })()}
