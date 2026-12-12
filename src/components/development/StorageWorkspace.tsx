@@ -54,7 +54,12 @@ export interface StorageWorkspaceProps extends Pick<DevelopmentScreenProps, 'sna
 
 export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsVaultBackups, rollingBackups, onRefreshStorageStatus, onRequestPersistentStorage, onSaveManualOpfsVaultBackup, onCreateVerifiedPreUpgradeBackup, baseId, pwaUpdate, subunitOpen, toggleSubunit, collectionFootprint, persistStorageSupported, handleRunQuotaProbe, quotaProbeReport, preUpgradeBackupLock, opfsActionLock, setPreUpgradeFeedback, preUpgradeFeedback, refreshOpfsInspector, opfsReport, expandedOpfsNs, setExpandedOpfsNs, priorSentinel, pruneWarning, setPruneWarning, handleRunExportCanary, handleSweepOrphanTmp, handleFlushVaultToSyncFolder, opfsToolFeedback, rollingTotalBytes }: StorageWorkspaceProps) {
   return (
-        <div role="tabpanel" aria-label="Storage & OPFS" className="space-y-5">
+        <div
+          role="tabpanel"
+          id={`${baseId}-panel-storage`}
+          aria-labelledby={`${baseId}-tab-storage`}
+          className="space-y-5"
+        >
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
             {/* Storage Protection & OPFS / IDB Quota Pre-Flight */}
             <section

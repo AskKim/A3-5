@@ -51,7 +51,12 @@ export interface RuntimeSyncWorkspaceProps extends Pick<DevelopmentScreenProps, 
 
 export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncState, onOpenImportExportHub, baseId, connectivity, pwaUpdate, platformBridge, subunitOpen, toggleSubunit, liveResourceSnapshot, pendingOutboxCount, unresolvedConflictCount, updateCheckLock, handleUpdatePolicySelect, updateCheckFeedback, setUpdateCheckFeedback, browserMatrixEntries, handleTerminateIdleWorker, activeBrowserCompat, workerActionFeedback, pausedJobs, setResourceTick, nativeEvents, refreshSyncCounters }: RuntimeSyncWorkspaceProps) {
   return (
-        <div role="tabpanel" aria-label="Runtime & Sync" className="space-y-5">
+        <div
+          role="tabpanel"
+          id={`${baseId}-panel-runtime`}
+          aria-labelledby={`${baseId}-tab-runtime`}
+          className="space-y-5"
+        >
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
             {/* Connectivity Governor & Clock Skew Causality Inspector */}
             <section
