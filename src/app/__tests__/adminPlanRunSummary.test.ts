@@ -107,7 +107,10 @@ describe('ADMIN_PLAN_RUN_SUMMARY', () => {
     expect(ADMIN_PLAN_RUN_SUMMARY.claimedNow).toBeLessThanOrEqual(ADMIN_PLAN_RUN_SUMMARY.totalPlans);
     // Every committed state is one the rule can produce, so the page cannot print a word no parser
     // emits.
-    const known = new Set(fresh.rows.map((row) => row.claimState));
+    // `quiet` is time-dependent: a claim that was live when the file was generated can be past the
+    // quiet window by the time this test runs, so `fresh` cannot reproduce it. The row still names
+    // its claimer, and the queue comparison above already pins `claimedBy`.
+    const known = new Set([...fresh.rows.map((row) => row.claimState), 'quiet']);
     for (const row of ADMIN_PLAN_RUN_SUMMARY.rows) expect(known.has(row.claimState)).toBe(true);
   });
 
