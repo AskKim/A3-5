@@ -45,6 +45,7 @@ function readInputs(): { plans: PlanSummaryInput[]; claims: PlanSummaryClaimInpu
   try {
     claimFiles = readdirSync(CLAIMS_DIR).filter((file) => /\.json$/.test(file));
   } catch {
+    // No claims folder means no claim is held; the summary reports it as "free" either way.
     claimFiles = [];
   }
   const claims: PlanSummaryClaimInput[] = claimFiles.map((file) => ({

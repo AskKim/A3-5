@@ -139,6 +139,7 @@ const current = (() => {
   try {
     return readFileSync(TARGET, 'utf8');
   } catch {
+    // A missing target is the stale case, not an error: it is written below like any other drift.
     return '';
   }
 })();
