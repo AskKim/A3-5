@@ -21,17 +21,17 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 11,
+  totalPlans: 10,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 4,
+  claimedNow: 3,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
   freePlans: 7,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 5,
+  notBlocked: 4,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 20,
+  finishedToday: 21,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -98,15 +98,6 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     openSteps: 1,
     claimedBy: null,
     claimState: "free",
-  },
-  {
-    name: "workorder-header-menu-and-hidden-docs",
-    title: "Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two already liv…",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 2,
-    claimedBy: "c963fb8",
-    claimState: "claimed",
   },
   {
     name: "workorder-onboarding-persistence",
