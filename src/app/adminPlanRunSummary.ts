@@ -23,7 +23,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 10,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 1,
+  claimedNow: 0,
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 3,
   /** Claim files that did not parse, as `file: reason`. */
@@ -85,15 +85,6 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     claimState: "free",
   },
   {
-    name: "workorder-coverage-importer-and-tail-1",
-    title: "Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as backlog, by…",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 2,
-    claimedBy: "c80cd5d",
-    claimState: "claimed",
-  },
-  {
     name: "workorder-header-menu-and-hidden-docs",
     title: "Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two already liv…",
     targetRelease: "v0.1.0-alpha.3",
@@ -103,11 +94,20 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     claimState: "free",
   },
   {
-    name: "workorder-sample-data-gaps",
-    title: "Close the sample-data gaps the 2026-12-12 audit found — records seeded into a hidden module, two seeded breed names that are not in the app's prese…",
+    name: "workorder-pdf-output-gaps",
+    title: "Make the certificate PDF look like the certificate the app previews, and stop a long ancestor name from being cut with an ellipsis at six generatio…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 4,
+    openSteps: 2,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
+    name: "workorder-unreachable-screens",
+    title: "Decide which hidden modules come back, then give the reflow sweep a supported way to measure a hidden screen (the audit build), so every screen in …",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 3,
     claimedBy: null,
     claimState: "free",
   },
