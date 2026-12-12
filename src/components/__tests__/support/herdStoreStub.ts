@@ -19,6 +19,8 @@ export function buildHerdStoreStub(
     addCareLog: vi.fn(async () => true),
     addOptimizedAnimalPhotos: vi.fn(async () => 0),
     archiveAnimals: vi.fn(async () => undefined),
+    archivedHerdBundles: [],
+    opfsSupported: false,
     deleteAnimal: vi.fn(async () => undefined),
     deleteAnimalPhoto: vi.fn(async () => undefined),
     deleteAnimalsBatch: vi.fn(async () => undefined),
