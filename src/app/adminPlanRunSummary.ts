@@ -78,8 +78,8 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
     openSteps: 6,
-    claimedBy: null,
-    claimState: "free",
+    claimedBy: "cb1bd82",
+    claimState: "claimed",
   },
   {
     name: "handoff-v4-post-extraction-launch-readiness",
