@@ -54,9 +54,29 @@ port the sandbox reports. It refuses `http://localhost:<port>`.
 A screen counts as empty only after the server answers 200 and the app's own heading is on screen.
 A blank page, a 403, a 502 or a spinner is not "no data".
 
+Test with the preview hostname, not `127.0.0.1`: the tunnel sends that `Host`, and the dev server
+refuses a host it was not told about with a 403, which the tunnel turns into a plain `Not found` page.
+
 ```bash
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3008/herd/     # must print 200
+HOST=pv-<chat>.freebuff.site
+curl -s -H "Host: $HOST" -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3008/herd/   # 200
 ```
+
+Start the dev server with both variables, or the 403 returns:
+
+```bash
+PREVIEW_ALLOWED_HOSTS="*" __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS="$HOST" \
+  npx vite --host 0.0.0.0 --port 3008
+```
+
+`PREVIEW_ALLOWED_HOSTS` alone is enough for `vite preview`, not for `vite dev`.
+
+### 3a. Drive the tab the panel opened, never a fresh URL
+
+`preview {action:"open", mode:"browser"}` gives the chat's tab a one-time ticket. A new tab at the
+same origin without that ticket answers `Not found`, and a screenshot of it looks like a broken app.
+Reload the ticketed tab (`preview {action:"navigate", to:"reload"}`) and drive that one; after a
+reload, click the row again, because the tab returns to the herd list.
 
 ### 4. Reset the service worker, keep the data
 
@@ -94,9 +114,12 @@ and compare again before you measure.
   `page.getByRole('button', { name: /Copper Creek Firestorm/ })`, not `tbody tr`.
 - On a phone width the row is below the fold: `isVisible()` is false until the click scrolls to it.
   Scroll first, then click, then read `isVisible()` again.
-- The dev banner sits at the bottom of the page as a fixed element with the button
-  `Reload app preview`. A row under it gets the click. Dismiss the banner by that button, by role, and
-  only when it is present.
+- Two fixed banners sit over the page bottom and eat the click: the dev build's `Reload app preview`,
+  and the shipped build's install offer, dismissed by `Dismiss install offer`. Dismiss by role, only
+  when present.
+- A dialog can refuse to save and say why in its own text. Read the dialog body before calling it a
+  hang: "Update Kindling" needs `Actual Kindling Date` (`input[id$="-out-birth"]`) or
+  `Save Outcome` silently does nothing.
 - In the edit dialog, some fields live in a collapsed section: the element is in the DOM, is not
   visible, and `fill()` waits until it times out — this is the "fill hangs" report. Press the section
   heading first, then fill `input[id$="-cage"]`, `input[id$="-gc"]`, `input[id$="-name"]`.

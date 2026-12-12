@@ -42,6 +42,7 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./agent/LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting lock and how to report a blocked check. |
 | [`BROWSER_GATES_ROOTLESS.md`](./agent/BROWSER_GATES_ROOTLESS.md) | The per-session workaround that lets `verify:reflow-browser` run on a host without root: apt fetches the browser's libraries into a scratch folder instead of installing them system-wide. |
 | [`BROWSER_SCREEN_CHECKS.md`](./agent/BROWSER_SCREEN_CHECKS.md) | How to drive a real screen in the chat browser and trust the result: one seeded tab, a fresh copy of the build, a worker reset that keeps the data, a bundle-hash compare, and rows clicked by role. |
+| [`proof/2026-12-12-gc-honour/note.md`](./agent/proof/2026-12-12-gc-honour/note.md) | The GC honour line seen on screen at 1280, 390 and 360 after the doubled prefix was fixed, with the three screenshots. |
 | [`MERGE_INTEGRITY.md`](./agent/MERGE_INTEGRITY.md) | Why a landing merge dropped files that had already landed, why `git log` hid it, how to repair one, and what `verify:merge-integrity` catches. |
 | [`agent/V4_ENGINE_SHAPE_SURVEY.md`](./agent/V4_ENGINE_SHAPE_SURVEY.md) | Where the code already holds the V4 engine shape and where it drifts, measured 2026-12-12; the records the survey work order writes and the stale V4 counts it corrects. |
 | [`../ROADMAP.md`](../ROADMAP.md) | Milestones, the current release scope, and the extraction strategy. |
@@ -74,6 +75,8 @@ render is stale.
 - [`agent/README.md`](./agent/README.md) — the index of the pages that hold the detail behind the always-loaded rules.
 - [`agent/FULL_SWEEP_PHASES.md`](./agent/FULL_SWEEP_PHASES.md) — the repo-inventory and live-environment tables behind the full sweep.
 - [`agent/IOS_STORAGE_ROUTING.md`](./agent/IOS_STORAGE_ROUTING.md) — WebKit eviction, the native-SQLite bridge route and desktop parity.
+- [`agent/ENGINE_REPO_SETUP.md`](./agent/ENGINE_REPO_SETUP.md) — the owner's steps to create the `engine` repository, the settings that matter, what lands first and the command that proves the switch.
+- [`agent/ALPHA_3_RELEASE_READINESS.md`](./agent/ALPHA_3_RELEASE_READINESS.md) — what `main` says about alpha.3, what the release gate still refuses, the dispatch commands and the after-checks.
 - [`agent/PLATFORM_SHELLS.md`](./agent/PLATFORM_SHELLS.md) — the browser, Android WebView, Apple and desktop shells and the `@engine/bridge/*` contract each one implements.
 - [`agent/CLICK_THROUGH_EVIDENCE.md`](./agent/CLICK_THROUGH_EVIDENCE.md) — the observed click-through run, the throwaway library prefix and the blocked-browser contract.
 - [`agent/SILENT_CATCH_REASONS.md`](./agent/SILENT_CATCH_REASONS.md) — the durable classification of silent `catch` clauses.

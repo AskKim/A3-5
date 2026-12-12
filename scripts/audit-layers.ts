@@ -25,6 +25,8 @@ const ALLOWLIST_PATH = path.join(ROOT, 'scripts', 'layer-allowlist.json');
  * runtime. Unlike the layer allowlist this is not a permanent exemption list — the set may only
  * shrink. A new edge fails the audit; a cleared edge must be pruned in the same change.
  */
+import { FRAMEWORK_ALIAS_DIRS } from './lib/framework-paths';
+
 const UI_COUPLING_BUDGET_PATH = path.join(ROOT, 'scripts', 'ui-storage-coupling-budget.json');
 
 type Layer =
@@ -40,8 +42,7 @@ type Layer =
   | 'root';
 
 const ALIASES: Record<string, string> = {
-  '@engine': 'src/engine',
-  '@features': 'src/features',
+  ...FRAMEWORK_ALIAS_DIRS,
   '@domain': 'src/domain',
   '@app': 'src/app',
 };

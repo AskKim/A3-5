@@ -121,17 +121,17 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 662 TypeScript/TSX/CSS files, 234,047 lines.
-- **Tests:** 601 test files, 173,691 lines, run by Vitest.
+- **Source files:** 662 TypeScript/TSX/CSS files, 234,117 lines.
+- **Tests:** 601 test files, 173,768 lines, run by Vitest.
 - **Module split:** 662 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 586 content-specific modules.
 - **npm scripts:** 94 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 284 | 98,244 |
-| `src/domain/` | 144 | 68,816 |
+| `src/components/` | 284 | 98,248 |
+| `src/domain/` | 144 | 68,883 |
 | `src/storage/` | 41 | 20,301 |
-| `src/hooks/` | 66 | 18,158 |
+| `src/hooks/` | 66 | 18,157 |
 | `src/engine/` | 42 | 12,451 |
 | `src/app/` | 46 | 6,046 |
 | `src/utils/` | 12 | 3,480 |
@@ -877,6 +877,13 @@ names its modules) and `npm run verify:dual-audience` (every module header has b
   `src/engine/index.ts` omits `./render` and full `./codecs`; `src/features/ics-calendar/index.ts`
   omits `icsReader.ts`; `src/features/viewport/` has no `index.ts` barrel; and `src/features/index.ts`
   omits `reminders` and `viewport`.
+- **Decision invariants that move with the framework: none, audited 2026-12-12.** Of the 77 rows in
+  `docs/decisions/decisions.json`, 24 carry `invariants[].filePath` entries, and not one of them names a
+  file under `src/engine/` or `src/features/`. So the repository move needs no decision edit before it
+  happens: every gated invariant points at `scripts/`, `docs/` or a Pedigree-layer file, and those stay
+  where they are. Re-run this audit before the move — a new `[gated]` decision that pins an engine file
+  would have to move its `filePath`, and `verify:decisions` is the gate that would notice a path that is
+  gone.
 - **Protocol versus meaning (`2026-12-07-split-by-protocol-not-by-read-write`):** Stateless format
   writers and protocol transports belong in the framework even when they write. The dependency-free PDF
   1.4 writer (`src/domain/pdf/pdfDocument.ts` plus the pure ASCII/width/wrap/byte/JPEG helpers in

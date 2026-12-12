@@ -55,6 +55,7 @@ import { buildBreederShowcaseFileName } from '../../domain/breederShowcase';
 import { generateThermalCageCardHtml } from '../../domain/syncAndExports/thermalCageCard';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
+import { buildShowHonorParts } from '../../domain/grandChampionLabel';
 import { AnimalPhotoGallery } from '../AnimalPhotoGallery';
 import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
 import { ColoredGenotypeDisplay } from '../ColoredGenotypeDisplay';
@@ -785,7 +786,11 @@ export function AnimalProfileView({
         </div>
         {activeAnimalShowSummary && (
           <div className="text-[11px] font-mono text-[var(--workspace-sage)] truncate">
-            {activeAnimalShowSummary.gcProgress.shortLabel}
+            {/* One GC token per line: a stored `GC-NZR-201` prints as `GC #NZR-201`. */}
+            {buildShowHonorParts({
+              grandChampionNumber: activeAnimal.grandChampionNumber,
+              shortLabel: activeAnimalShowSummary.gcProgress.shortLabel,
+            }).legsLabel}
           </div>
         )}
       </div>

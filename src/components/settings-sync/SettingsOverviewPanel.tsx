@@ -217,17 +217,15 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                 )}
 
                 {isAppRouteEnabled('documentation') && onOpenHelpDocs && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={onOpenHelpDocs}
-                      className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] hover:bg-[var(--workspace-sage-tint)]/80 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
-                      title="Open In-App Help & Species Guides (not built yet)"
-                    >
-                      <BookOpen className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-                      <span>Help Guides</span>
-                    </button>
-                  </>
+                  <button
+                    type="button"
+                    onClick={onOpenHelpDocs}
+                    className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] hover:bg-[var(--workspace-sage-tint)]/80 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
+                    title="Open In-App Help & Species Guides"
+                  >
+                    <BookOpen className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                    <span>Help Guides</span>
+                  </button>
                 )}
 
                 {onOpenDevelopment && (

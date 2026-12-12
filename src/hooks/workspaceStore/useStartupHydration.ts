@@ -440,8 +440,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
         return;
       }
 
-      // A Kit past its species' junior age is a Junior now. The promotion runs here, on the one
-      // snapshot every boot passes through, and writes its reason on the animal's own record.
+      // A Kit past its species' junior age is a Junior now, with the reason on its own record.
       const loaded = result.snapshot;
       const promotion = promoteAgedKits(loaded.animals, loaded.speciesProfiles || []);
       const initial = promotion.promoted.length

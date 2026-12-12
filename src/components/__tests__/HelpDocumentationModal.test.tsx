@@ -3,9 +3,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * The documentation screen shows no guide content until the guides are written, so this pins the
- * honest state: the dialog opens under its name, says it is not built yet, shows no species guide, and
- * closes from its button or its backdrop.
+ * The documentation screen shows no guide content while the guides are unwritten, so this pins the
+ * honest state: the dialog opens under its name, says the guides are still being written, shows no
+ * species guide, and closes from its button or its backdrop.
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
