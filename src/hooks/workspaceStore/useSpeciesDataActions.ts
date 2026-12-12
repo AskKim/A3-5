@@ -477,14 +477,15 @@ export async function addSampleDataForSpeciesAction(
       return;
     }
     const { buildSampleDataForSpecies } = await import('../../domain/sampleData');
-    const bundles = names
-      .map((name) => {
-        const profile = currentSnapshot.speciesProfiles.find((sp) =>
-          isSameSpecies(sp.name, name)
-        );
-        return buildSampleDataForSpecies(name, profile);
-      })
-      .filter((bundle): bundle is NonNullable<typeof bundle> => Boolean(bundle));
+    // One species per turn of the event loop: loading all eleven in a single task freezes a
+    // throttled phone for most of a second, and the busy state would never paint.
+    const bundles: NonNullable<ReturnType<typeof buildSampleDataForSpecies>>[] = [];
+    for (const name of names) {
+      const profile = currentSnapshot.speciesProfiles.find((sp) => isSameSpecies(sp.name, name));
+      const bundle = buildSampleDataForSpecies(name, profile);
+      if (bundle) bundles.push(bundle);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
     if (bundles.length === 0) {
       deps.notify(`No predefined sample dataset found for ${names.join(', ')}.`);
       return;
@@ -567,6 +568,9 @@ export async function removeAllSampleDataAction(deps: SpeciesDataActionsDeps): P
     let clearedParentLinks = 0;
     for (const name of speciesNames) {
       const result = purgeSpeciesTestingDataPure(nextSnapshot, name);
+      // One species per turn of the event loop, so a throttled phone paints the "Removing…" state
+      // instead of freezing for the whole purge.
+      await new Promise((resolve) => setTimeout(resolve, 0));
       if (result.removedTotalRecords === 0) continue;
       nextSnapshot = result.nextSnapshot;
       removedSpecies.push(name);
@@ -641,9 +645,14 @@ export async function completeGettingStartedAction(
 
       if (choice.mode === 'sample') {
         const { buildSampleDataForSpecies } = await import('../../domain/sampleData');
-        const bundles = speciesProfiles
-          .map((profile) => buildSampleDataForSpecies(profile.name, profile))
-          .filter((bundle): bundle is NonNullable<typeof bundle> => Boolean(bundle));
+        // One species per turn of the event loop: all eleven in a single task is a several-hundred
+        // millisecond freeze on a throttled phone, and the "Saving…" state would never paint.
+        const bundles: NonNullable<ReturnType<typeof buildSampleDataForSpecies>>[] = [];
+        for (const profile of speciesProfiles) {
+          const bundle = buildSampleDataForSpecies(profile.name, profile);
+          if (bundle) bundles.push(bundle);
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
         if (bundles.length > 0) {
           const { mergeWorkspaceSnapshots } = await import('../../domain/syncAndExports');
           nextSnapshot = mergeWorkspaceSnapshots(nextSnapshot, {

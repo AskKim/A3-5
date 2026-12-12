@@ -104,6 +104,30 @@ describe('GettingStartedScreen', () => {
     );
   });
 
+  it('says what is being saved while the finish write is in flight', async () => {
+    let release: () => void = () => undefined;
+    const onComplete = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        })
+    );
+    renderScreen({ onComplete });
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    await waitFor(() =>
+      expect(screen.queryByText(/Calculating sample herd size/i)).toBeNull()
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Finish setup/i }));
+
+    expect(screen.getByRole('button', { name: /Saving/i })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toMatch(
+      /Saving 293 animals and 315 records\. This can take a few seconds on a phone/
+    );
+    release();
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+  });
+
   it('hands off to Import / Export when the keeper chooses to import', async () => {
     const onOpenImport = vi.fn();
     const { onComplete } = renderScreen({ onOpenImport });
