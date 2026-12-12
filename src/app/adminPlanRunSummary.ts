@@ -23,9 +23,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 11,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 3,
+  claimedNow: 4,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 8,
+  freePlans: 7,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -104,9 +104,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two already liv…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 4,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 3,
+    claimedBy: "c963fb8",
+    claimState: "claimed",
   },
   {
     name: "workorder-onboarding-persistence",
