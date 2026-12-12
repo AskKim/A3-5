@@ -121,19 +121,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 662 TypeScript/TSX/CSS files, 234,066 lines.
-- **Tests:** 603 test files, 173,749 lines, run by Vitest.
+- **Source files:** 662 TypeScript/TSX/CSS files, 234,080 lines.
+- **Tests:** 603 test files, 173,769 lines, run by Vitest.
 - **Module split:** 662 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 586 content-specific modules.
-- **npm scripts:** 94 declared in `package.json`.
+- **npm scripts:** 95 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 284 | 98,262 |
-| `src/domain/` | 144 | 68,812 |
+| `src/domain/` | 144 | 68,817 |
 | `src/storage/` | 41 | 20,301 |
 | `src/hooks/` | 66 | 18,157 |
 | `src/engine/` | 42 | 12,448 |
-| `src/app/` | 46 | 6,055 |
+| `src/app/` | 46 | 6,064 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,551 |
@@ -1167,7 +1167,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-94 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+95 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1280,7 +1280,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
-**Other (10)**
+**Other (11)**
 
 | Script | Command |
 | --- | --- |
@@ -1294,6 +1294,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run lint:code` | `oxlint --config .oxlintrc.json src scripts` |
 | `npm run verify` | `npm run verify:gates && npm run verify:coverage` |
 | `npm run land` | `tsx scripts/land.ts` |
+| `npm run screens:walk` | `node scripts/screens-walk.mjs` |
 
 **Dependencies (generated).**
 
@@ -1328,7 +1329,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `fake-indexeddb` | `^6.2.8` | 1 | An in-memory IndexedDB implementation so adapter and restore tests run in Node. |
 | `jsdom` | `^31.0.1` | 1 | The DOM environment the component and hook suites run in. |
 | `oxlint` | `^1.97.0` | 0 | Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API. |
-| `playwright` | `^1.65.1` | 6 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
+| `playwright` | `^1.65.1` | 7 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 2 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
