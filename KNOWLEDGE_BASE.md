@@ -1476,10 +1476,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 63 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 64 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-12 | The Wool / Fiber and IAGARB panel stays on every animal page of every breed for now; gating it by species or breed waits until wool has its own module id in `src/app/moduleHiderIds.ts`. |
 | 2026-12-11 | Each species stores an ear-number uniqueness level (Species, Breed, Variety, Sex, Always Allowed) that defaults to Sex. A collision is never a refused save: the animal editor opens a dialog with Edit, a link to the species settings and Add anyway, and Add anyway saves the animal with `needsFixLater` set until the number is edited. |
 | 2026-12-11 | A crossbred animal is named as a cross only while its outcross ancestor is inside the species' pedigree window (three generations, 1/8). One generation further on (1/16) the ancestor has left the pedigree and the animal registers as its breed again. Both parents may be 1/8 of the same outside line, but every partial parent must carry its highest share of the breed the offspring is listed as, and two different outside breeds are refused with a warning, never a block. |
 | 2026-12-10 | A parent claim that has gone quiet while a child claim is live is a report, not a gate failure: `verify:plans` prints a `QUIET-PARENT` line for it, and `plans:claim reconcile` repairs it by copying the live child's heartbeat onto the quiet parent. `childClaimProblem` still fails an unclaimed parent, another label's parent, and a parent with no open steps. |
@@ -1491,7 +1492,6 @@ usually a scar.
 | 2026-12-09 | `verify:agent-config` enforces `AGENTS_HEADROOM_BYTES = 1_000` below the 24,000 B `AGENTS.md` cap, failing above 23,000 B so `AGENTS.md` always retains at least 1,000 B of headroom (landed in `75e018b8`). |
 | 2026-12-09 | `vitest.config.ts` keeps its `Math.min(8, Math.max(4, availableParallelism()))` worker floor and keeps `vi.stubGlobal\|vi.stubEnv` as isolation triggers; neither quick win is adopted, and a worker-count or isolation-trigger change is re-measured on the host before it is tried again. |
 | 2026-12-08 | `regen:agent-config` re-measures every current file size on `docs/agent/PLATFORM_RULES_FINDINGS.md` — both size tables, the ten-primer and path-scoped totals, the master-prompt and route sentences, and the sentences that quote `AGENTS.md`'s size — while the restructure record and the platform measurements stay the dated evidence they are. A sentence whose wording no longer holds its figure makes the render fail instead of leaving a stale number. |
-| 2026-12-08 | `regen:agent-config` re-measures every reading map skip-table figure it can resolve — `MODULES.md`, `EXTRACTION_INVENTORY.md` and `KNOWLEDGE_BASE.md` today, and any ledger added or page re-pointed later — from the render it holds or the file on disk, in the same pass that rewrites its byte table, so a landing merge that rebuilds those renders cannot leave the map stale; `verify:agent-config` measures the same rows and fails any figure that disagrees with its file, wherever in the table it sits, not only the three ledgers named today. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 
