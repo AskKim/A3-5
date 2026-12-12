@@ -20,7 +20,6 @@ import {
   Copy,
   Download,
   FolderTree,
-  Info,
   Lightbulb,
   Plus,
   Search,
@@ -797,24 +796,19 @@ export function SuggestionsBacklogScreen({ onBackToAdmin }: SuggestionsBacklogSc
         searchQuery={searchQuery}
       />
 
-      {/* The history note runs to thousands of words, so it is folded shut: one line says what it
+      {/* The history note runs to hundreds of words, so it is folded shut: one line says what it
           is, and the raw text waits behind it instead of pushing the page down. */}
       {parsedBacklog.auditNote && (
         <section
           aria-label="Backlog Audit History Note"
-          className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5"
+          className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 text-xs"
         >
-          <details className="group">
-            <summary className="cursor-pointer text-xs font-semibold text-[var(--workspace-ink)] min-h-[32px] flex items-center gap-1.5">
-              <Info className="w-3.5 h-3.5 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
-              <span>Backlog audit note — the history of this file</span>
-              <span className="text-[var(--workspace-muted)] font-normal">
-                ({parsedBacklog.auditNote.split(/\s+/).length.toLocaleString('en-US')} words, read
-                only)
-              </span>
+          <details>
+            <summary className="cursor-pointer min-h-[32px] flex items-center font-semibold text-[var(--workspace-ink)]">
+              Backlog audit note — this file&apos;s history
             </summary>
-            <p className="mt-2 max-w-3xl break-words text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-              {parsedBacklog.auditNote.replace(/^\*+|\*+$/g, '')}
+            <p className="mt-2 max-w-3xl break-words leading-relaxed text-[var(--workspace-muted)]">
+              {parsedBacklog.auditNote}
             </p>
           </details>
         </section>

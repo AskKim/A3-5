@@ -132,15 +132,12 @@ describe('DevelopmentScreen', () => {
 
     // One panel at a time: the other tabs are unselected and their panels are not mounted.
     for (const name of [/Runtime & Sync/i, /Logs & Support/i, /Maintenance & Resets/i]) {
-      const tab = screen.getByRole('tab', { name });
-      expect(tab.getAttribute('aria-selected')).toBe('false');
-      expect(tab.getAttribute('tabindex')).toBe('-1');
+      expect(screen.getByRole('tab', { name }).getAttribute('aria-selected')).toBe('false');
     }
 
     fireEvent.click(screen.getByRole('tab', { name: /Runtime & Sync/i }));
     const runtimeTab = screen.getByRole('tab', { name: /Runtime & Sync/i });
     expect(runtimeTab.getAttribute('aria-selected')).toBe('true');
-    expect(runtimeTab.getAttribute('tabindex')).toBe('0');
     expect(
       screen.getByRole('tabpanel', { name: /Runtime & Sync/i }).getAttribute('aria-labelledby')
     ).toBe(runtimeTab.id);

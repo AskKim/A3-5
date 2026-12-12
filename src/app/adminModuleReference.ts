@@ -120,13 +120,11 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
   development: {
     id: 'development',
     title: 'Development console',
-    summary:
-      'The developer and troubleshooting console: storage, runtime and sync, logs and support, and the armed maintenance resets. A shell screen until now, so it could not be switched off; it follows this switch like every other screen.',
+    summary: 'Storage, runtime, logs and the armed maintenance resets.',
     suite: 'src/components/__tests__/developmentConsole.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
-    hideNote:
-      'Hiding it removes the console route, so a direct link to /development/ no longer opens it and the app says the screen is switched off. The change lands at the next build.',
+    hideNote: 'Removes the console route, so a link to /development/ says it is switched off.',
   },
   workflows: {
     id: 'workflows',
