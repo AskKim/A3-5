@@ -16,6 +16,7 @@
  * 100% pure TypeScript with zero browser DOM (`window`, `document`, `File`, `Blob`) dependencies.
  */
 
+import { buildHandoverPackZip } from '../handoverPack';
 import { strToU8, zipSync } from 'fflate';
 import {
   buildBinderFileName,
@@ -175,6 +176,36 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         content,
         recordCount: content.split('\r\n').length - 1,
         summary: `Exported the kindling history to ${filename}.`,
+        warnings: [],
+      };
+    },
+  },
+  {
+    id: 'handover-pack',
+    name: 'Handover Pack',
+    formatExtension: '.ZIP',
+    category: 'spreadsheet',
+    targetPlatform: 'Any device / email / archive',
+    scopeMode: 'all_or_species',
+    supportsSpeciesFilter: true,
+    status: 'ready',
+    description: 'One download a breeder can keep or send: the herd spreadsheet, the kindling spreadsheet and a README naming each one.',
+    compatibilityNote: 'Same two CSVs as the single cards, zipped; the README is plain text.',
+    schemaFields: ['herd.csv', 'kindling.csv', 'README.txt'],
+    exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
+      const { snapshot, speciesName } = context;
+      const { bytes, animalCount, litterCount } = buildHandoverPackZip(snapshot, speciesName);
+      const workspaceSlug = sanitizeFileSlug(snapshot.settings.workspaceName, 'workspace');
+      const scopeSlug = speciesName?.trim() ? `-${sanitizeFileSlug(speciesName, 'species')}` : '';
+      const filename = `${workspaceSlug}${scopeSlug}-handover-${getLocalDateSlug()}.zip`;
+      return {
+        exporterId: 'handover-pack',
+        filename,
+        mimeType: 'application/zip',
+        content: '',
+        binaryContent: bytes,
+        recordCount: animalCount + litterCount,
+        summary: `Handover pack (${filename}): ${animalCount} animals, ${litterCount} litters and a README.`,
         warnings: [],
       };
     },
