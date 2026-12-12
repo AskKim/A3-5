@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **10 open plan files, 49 open rows (4 `[DONE]`, 3 `[OWNER]`), 2 claimed, 0 quiet** of 10 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **10 open plan files, 54 open rows (4 `[DONE]`, 3 `[OWNER]`), 2 claimed, 0 quiet** of 10 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -73,7 +73,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 1. Holds
 
-2 plan files are held by a live claim: `workorder-herd-screen-polish` by `c80cd5d`, `workorder-route-preview-header-touch` by `c9b0b86`. No claim is quiet, so every other open plan is free to claim.
+2 plan files are held by a live claim: `workorder-herd-screen-polish` by `c80cd5d`, `workorder-prompt10-part-c` by `c9b0b86`. No claim is quiet, so every other open plan is free to claim.
 
 ## 2. Open plans
 
@@ -83,7 +83,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | --- | --- | --- | --- |
 | `workorder-header-menu-and-hidden-docs` | 6 | Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two… | free |
 | `workorder-herd-screen-polish` | 3 (1 `[DONE]`) | Make the Herd screen honest and usable — one clean search phrase, a Sample badge that appears only for animals that still hold sample data… | claimed by `c80cd5d` |
-| `workorder-route-preview-header-touch` | 1 | Keep one address vocabulary for the import/export hub, disable the preview control with a stated reason when there is nothing to preview,… | claimed by `c9b0b86` |
+| `workorder-prompt10-part-c` | 6 | Make each surface say the truth: an empty growth cohort says it has no data points, filter chips announce which one is on, the bench label… | claimed by `c9b0b86` |
 | `workorder-unreachable-screens` | 1 (2 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, and hold the… | free |
 | `handoff-opfs-sahpool-hardening` | 6 | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |
