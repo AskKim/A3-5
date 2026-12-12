@@ -1,0 +1,9 @@
+{
+  "plan": "workorder-lost-and-found-followups",
+  "label": "c963fb8",
+  "kind": "chat",
+  "claimedAt": "2026-12-12T18:01:47Z",
+  "heartbeatAt": "2026-12-12T18:01:47Z",
+  "branch": "freebuff/963fb8a34d7452e95f5fe6d1",
+  "baseSha": "ae8d6f03da5343070453f6ae016b0304e725caec"
+}
