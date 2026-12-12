@@ -41,6 +41,10 @@ function estimateValueBytes(value: Uint8Array | string): number {
 }
 
 const isQuotaError = isQuotaExceededError;
+import {
+  STORAGE_WARNING_TEXT,
+  reportStorageWarning,
+} from './storageWatch';
 
 export class MemoryStorageAdapter implements IStorageAdapter {
   public readonly name = 'memory-storage';
@@ -624,7 +628,12 @@ export class OpfsStorageAdapter implements IStorageAdapter {
       // Quota-exceeded temp purge triggers one retry; other errors rethrow.
       if (isQuotaError(err)) {
         await this.purgeTempDirectory();
-        await writeOnce();
+        try {
+          await writeOnce();
+        } catch (retryErr) {
+          reportStorageWarning('write-refused', STORAGE_WARNING_TEXT['write-refused']);
+          throw retryErr;
+        }
         return;
       }
       throw err;
