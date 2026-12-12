@@ -11,6 +11,7 @@
  */
 import { Building2, Calendar, Check, Edit3, MapPin, Plus, Printer, Receipt, Search, Trash2 } from 'lucide-react';
 import { evaluateJudgeAssignmentFinancials } from '../../domain/judgeNotebook';
+import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import { formatCurrencyCents, formatReadableDate, JUDGE_BID_STATUSES, JUDGE_CONTRACT_STATUSES, JudgeAssignment, JudgeBidStatus, JudgeClubContact, JudgeContractStatus, JudgeExpense, todayDateIso } from '../../domain/models';
 import type { JudgeTabId } from './judgeNotebookTypes';
 import type { MileageLog } from '../../domain/models';
@@ -257,28 +258,17 @@ export function JudgeShowsTab({
                     <span>Edit</span>
                   </button>
                   {confirmDeleteAssignmentId === a.id ? (
-                    <div className="inline-flex items-center gap-1">
-                      <button
-                        type="button"
-                        disabled={actionLock.isKeyLocked(`del-assign:${a.id}`)}
-                        onClick={() =>
-                          void actionLock.runKeyLocked(`del-assign:${a.id}`, async () => {
-                            await onDeleteJudgeAssignment(a.id);
-                            setConfirmDeleteAssignmentId(null);
-                          })
-                        }
-                        className="min-h-[36px] px-2.5 py-1 rounded-xl bg-[var(--workspace-terracotta)] text-white text-xs font-semibold"
-                      >
-                        Confirm Delete
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteAssignmentId(null)}
-                        className="min-h-[36px] px-2 py-1 rounded-xl border border-[var(--workspace-border)] text-xs"
-                      >
-                        Cancel
-                      </button>
-                    </div>
+                    <ConfirmDeletePrompt
+                      message={`Delete the show assignment “${a.showName}”? Its contract and payment record go with it. This cannot be undone.`}
+                      busy={actionLock.isKeyLocked(`del-assign:${a.id}`)}
+                      onConfirm={() =>
+                        void actionLock.runKeyLocked(`del-assign:${a.id}`, async () => {
+                          await onDeleteJudgeAssignment(a.id);
+                          setConfirmDeleteAssignmentId(null);
+                        })
+                      }
+                      onCancel={() => setConfirmDeleteAssignmentId(null)}
+                    />
                   ) : (
                     <button
                       type="button"

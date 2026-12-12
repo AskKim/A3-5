@@ -24,6 +24,7 @@ import { useMemo, useState } from 'react';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { formatReadableDate, todayDateIso, type TaskCategory, type TaskPriority, type WorkspaceTask } from '../domain/models';
 import { NewTaskForm } from './speciesDashboard/NewTaskForm';
+import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 
 type TaskFilter = 'open' | 'done' | 'all';
 
@@ -62,8 +63,11 @@ export function TasksScreen({
 }: TasksScreenProps) {
   const { speciesProfile, tasks, activeAnimals } = activeData;
   const [filter, setFilter] = useState<TaskFilter>('open');
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  // A ref-based lock, so a same-frame double tap cannot add the same chore twice.
+  const submitLock = useAsyncSubmitLock();
+  const isSubmitting = submitLock.isSubmitting;
   const [taskTitle, setTaskTitle] = useState('');
   const [taskCategory, setTaskCategory] = useState<TaskCategory>('Care');
   const [taskPriority, setTaskPriority] = useState<TaskPriority>('Normal');
@@ -84,15 +88,15 @@ export function TasksScreen({
     filter === 'all' ? true : filter === 'done' ? task.completed : !task.completed
   );
 
-  const submitTask = async (event: React.FormEvent) => {
+  const submitTask = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!taskTitle.trim() || isSubmitting) return;
-    setIsSubmitting(true);
-    try {
+    const title = taskTitle.trim();
+    if (!title) return;
+    void submitLock.runLocked(async () => {
       const linked = taskAnimalId ? activeAnimals.find((animal) => animal.id === taskAnimalId) : undefined;
       const saved = await onSaveTask({
         species: speciesProfile.name,
-        title: taskTitle.trim(),
+        title,
         category: taskCategory,
         priority: taskPriority,
         dueDateIso: taskDueIso,
@@ -105,9 +109,7 @@ export function TasksScreen({
         setTaskTitle('');
         setShowForm(false);
       }
-    } finally {
-      setIsSubmitting(false);
-    }
+    });
   };
 
   return (
@@ -249,14 +251,42 @@ export function TasksScreen({
                   )}
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => onDeleteTask(task.id)}
-                aria-label={`Delete ${task.title}`}
-                className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
-              >
-                <Trash2 className="w-4 h-4" aria-hidden="true" />
-              </button>
+              {pendingDeleteId === task.id ? (
+                <div className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2">
+                  <span
+                    role="alert"
+                    className="flex-1 min-w-[180px] text-[11px] font-medium text-[var(--workspace-danger)]"
+                  >
+                    Delete “{task.title}”? This cannot be undone.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPendingDeleteId(null);
+                      onDeleteTask(task.id);
+                    }}
+                    className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
+                  >
+                    Yes, delete
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPendingDeleteId(null)}
+                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px]"
+                  >
+                    Keep
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setPendingDeleteId(task.id)}
+                  aria-label={`Delete ${task.title}`}
+                  className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
+                >
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
+                </button>
+              )}
             </div>
           ))
         )}

@@ -498,7 +498,8 @@ describe('ArchivedHerdsModal', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Delete archive/i }));
     expect(handlers.onDeleteArchive).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: /Confirm Delete/i }));
+    expect(screen.getByRole('alert').textContent).toContain('This cannot be undone.');
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(handlers.onDeleteArchive).toHaveBeenCalledWith('archive-1'));
   });
 
@@ -593,7 +594,7 @@ describe('UnifiedBackupVaultPanel', () => {
     renderPanel({ rollingBackups: [makeRollingBackup()], onDeleteRollingBackup });
 
     fireEvent.click(screen.getByRole('button', { name: /Delete IndexedDB rolling backup/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Confirm Delete/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(onDeleteRollingBackup).toHaveBeenCalledWith('rolling-1'));
   });
 });
