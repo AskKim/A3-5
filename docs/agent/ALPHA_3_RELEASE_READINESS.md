@@ -65,10 +65,20 @@ Not yours, not started: 13 files over 2,000 lines, 90 functions over 250 lines, 
 `useWorkspaceStore` body. The sweep stays stale (17 steps, a day); stamping it without running it would
 be a lie.
 
-### The deploy, read rather than repeated
+### The deploy
 
-The last Pages run, **#399, failed**, and it ran on `29a1528` — before the fix landed. No Pages run exists
-yet on `f90aff6c`, so a pass there is **not yet confirmed**.
+**Green.** Pages run **49034192224** on **`952ddae17`** completed success, and the site answers 200 with
+the fresh bundle `assets/index-BXI_gtXb.js` where the failed run served `index-BKSDFeJS.js`. It was the
+first green deploy after the ten reds.
+
+### The three refactor highs, judged
+
+None of them can break the release if left alone: she ships a data registry, and a long store body is
+ugly, not lethal. Details and the measured plan are in
+[`REFACTOR_PLAN_WORKSPACE_STORE.md`](REFACTOR_PLAN_WORKSPACE_STORE.md). Two corrections come from that
+plan: the store body is 1,436 lines (not 1,375) and **no block in it is over 80 lines**, because
+`storeSliceBoundary` pins that; and the "13 files over 2,000 lines" list is stale — every named file is
+now 24–897 lines, leaving two files over the line.
 
 ### Her order
 
