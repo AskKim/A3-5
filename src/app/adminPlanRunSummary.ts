@@ -21,11 +21,11 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 10,
+  totalPlans: 9,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 1,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 3,
+  notBlocked: 2,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -96,15 +96,6 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   {
     name: "workorder-header-menu-and-hidden-docs",
     title: "Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two already liv…",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 6,
-    claimedBy: null,
-    claimState: "free",
-  },
-  {
-    name: "workorder-route-notice-and-address-bar",
-    title: "Stop the app telling a keeper that a link could not be opened when it just opened that screen, and stop the address bar naming a screen no reload c…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 6,
