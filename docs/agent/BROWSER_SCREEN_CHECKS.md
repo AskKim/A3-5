@@ -117,6 +117,9 @@ and compare again before you measure.
 - Two fixed banners sit over the page bottom and eat the click: the dev build's `Reload app preview`,
   and the shipped build's install offer, dismissed by `Dismiss install offer`. Dismiss by role, only
   when present.
+- After a rebuild the app can open **"Browser Storage Cleared — Restore Your Herd?"** over everything.
+  It blocks every click until it is answered. Press **"Confirm Reload Sample Data"** (or "Start Over
+  with an Empty Workspace") before measuring.
 - A dialog can refuse to save and say why in its own text. Read the dialog body before calling it a
   hang: "Update Kindling" needs `Actual Kindling Date` (`input[id$="-out-birth"]`) or
   `Save Outcome` silently does nothing.
@@ -135,6 +138,18 @@ open /herd/ → click the "Copper Creek Firestorm" row → press "Edit" → fill
 ```
 
 Result: `saved: true` at all three widths, `[role="dialog"]` count back to 0.
+
+### 7a. Run it as one command
+
+`npm run screens:walk -- [--port 3008] [--checks herd-edit,kindling,second-litter,certificate]` serves a fresh copy of
+`dist/`, checks the bundle hash, clears the worker and its caches, dismisses the two offers, then prints
+`PASS` or `FAIL` for `herd-edit`, `kindling-save` and `certificate-download` with the words it saw.
+It needs `npm run build`, Playwright's Chromium (`npx playwright install chromium`, then
+`sh scripts/setup-browser-libs.sh` on a rootless host) and a free port; it drives `127.0.0.1:<port>`
+itself, so the tunnel and its ticket are not in the path. It is not a gate, and it does not cover a
+hidden module, a print layout or every screen.
+
+### 7b. A printed document
 
 A second check, for a printed document rather than a screen (2026-12-12): `/breeding/` → `Breeding Cert` →
 `Download .HTM`, then read the file. With the workspace name left at the `My Workspace` placeholder

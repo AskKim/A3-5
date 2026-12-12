@@ -480,6 +480,11 @@ export function normalizeAnimalStatus(
     if (/\b(?:junior|weanling|nursing|jr)\b/.test(s)) {
       return 'Junior';
     }
+    // `Kit` was never recognised here, so every kit read back from the database fell through to the
+    // `Active` default and the Kits chip counted zero.
+    if (/\bkit\b/.test(s)) {
+      return 'Kit';
+    }
     if (s === 'active') {
       return 'Active';
     }
