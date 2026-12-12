@@ -122,6 +122,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | --- | --- |
 | `planClaims.ts` | Handoff hold classification: a claim's heartbeat, the 8-hour quiet window, and the unclaimed / orphan / mismatch states `verify:plans` refuses. |
 | `releaseCopyAudit.ts` | The rule the rendered Admin page and prompt corpus are checked against: a line that tells a reader to push, pin or tag the release is a finding, and a line that forbids it is not. |
+| `planSummary.ts` | Turns `docs/plans/*.yaml` and its claim files into the Admin Run page's counts: total plans, claimed now (reusing `planClaims.ts` so the page cannot show a claim the gate scores free), and not blocked by the next release from `target_release`. Pure — the generator and its staleness test call it. |
 | `promptsCatalog.ts` | Reads `prompts/` and lists what each prompt is for. |
 | `developmentGuardrails.ts` | The safety rules the developer screens must follow. |
 | `suggestionsBacklog.ts` | Reading, tidying and exporting the idea backlog. |

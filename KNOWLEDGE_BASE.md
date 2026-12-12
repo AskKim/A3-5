@@ -121,19 +121,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 643 TypeScript/TSX/CSS files, 229,075 lines.
-- **Tests:** 580 test files, 168,196 lines, run by Vitest.
-- **Module split:** 643 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 569 content-specific modules.
-- **npm scripts:** 90 declared in `package.json`.
+- **Source files:** 646 TypeScript/TSX/CSS files, 229,639 lines.
+- **Tests:** 581 test files, 168,323 lines, run by Vitest.
+- **Module split:** 646 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 572 content-specific modules.
+- **npm scripts:** 91 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 274 | 96,614 |
-| `src/domain/` | 140 | 66,485 |
+| `src/components/` | 275 | 96,845 |
+| `src/domain/` | 141 | 66,701 |
 | `src/storage/` | 41 | 20,267 |
 | `src/hooks/` | 65 | 17,853 |
 | `src/engine/` | 40 | 12,245 |
-| `src/app/` | 44 | 5,714 |
+| `src/app/` | 45 | 5,831 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,417 |
@@ -151,14 +151,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 40 | 6.2% |
 | Non-content features (`src/features/`) | 22 | 3.4% |
 | Reusable utilities (`src/utils/`) | 12 | 1.9% |
-| Domain engines (`src/domain/`) | 140 | 21.8% |
-| App composition (`src/app/`) | 44 | 6.8% |
-| Storage adapters (`src/storage/`) | 41 | 6.4% |
+| Domain engines (`src/domain/`) | 141 | 21.8% |
+| App composition (`src/app/`) | 45 | 7.0% |
+| Storage adapters (`src/storage/`) | 41 | 6.3% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
 | State hooks (`src/hooks/`) | 65 | 10.1% |
-| UI screens (`src/components/`) | 274 | 42.6% |
+| UI screens (`src/components/`) | 275 | 42.6% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 643 | 100% |
+| **Total** | 646 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1143,7 +1143,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-90 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+91 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1253,7 +1253,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
-**Other (9)**
+**Other (10)**
 
 | Script | Command |
 | --- | --- |
@@ -1261,6 +1261,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run preview:restart` | `tsx scripts/preview-restart.ts` |
 | `npm run test:changed` | `vitest related --run` |
 | `npm run workflows:write` | `tsx scripts/workflow-catalog.ts --write` |
+| `npm run plan-run-summary` | `tsx scripts/plan-run-summary.ts` |
 | `npm run payloads:write` | `tsx scripts/hidden-payload-manifest.ts --write` |
 | `npm run changelog:modules` | `tsx scripts/changelog-modules.ts --write` |
 | `npm run lint:code` | `oxlint --config .oxlintrc.json src scripts` |
@@ -1276,8 +1277,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 10 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.89.0` | 190 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 267 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.89.0` | 191 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 268 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 11 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1476,10 +1477,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 67 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 68 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-12 | Memory and bundle budgets are mission critical. No gate, chunk weight, precache count or first-load budget may be raised quietly: a raise must buy a real feature and must carry its reason in the same commit. |
 | 2026-12-12 | Only the routes in `DEEP_LINKABLE_ROUTE_NAMES` get an address and a prerendered page of their own; every other route stays in-app only. This is the current soft choice at dogfood scope, not a permanent one, and it flips in one place if the owner changes her mind. |
 | 2026-12-12 | The Wool / Fiber and IAGARB panel stays on every animal page of every breed for now; gating it by species or breed waits until wool has its own module id in `src/app/moduleHiderIds.ts`. |
 | 2026-12-11 | Both deploy scripts stay, and they stay apart: the live deploy is pressed by hand in `AskKim/Pedigree`, and the dev deploy must never be able to reach the live repo. Every work order that touches a deploy workflow must state this rule in plain words. |
@@ -1491,7 +1493,6 @@ usually a scar.
 | 2026-12-10 | New plan files are docs/plans/workorder-<topic>.yaml; existing handoff-*.yaml and plan-*.yaml files stay valid, are read, claimed and deleted the same way, and no new handoff-* file is created. |
 | 2026-12-09 | No action is pinned to a 40-character commit SHA: every `uses:` entry keeps a moving major version tag, and the weekly health digest no longer reports unpinned actions. |
 | 2026-12-09 | Repo-owned steps (`./...`) and trusted first-party actions (`actions/*`, `github/*`, `oven-sh/*`, `AskKim/*`) keep moving major version tags on purpose; the weekly health digest checks a full 40-character commit SHA only for third-party `uses:` entries. |
-| 2026-12-09 | A rotating development repository, such as AskKim/A3-5, keeps deletion and force-push protection only; the pull-request rule, required status checks and the strict Main ruleset belong to the permanent home repo AskKim/Pedigree alone. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 
