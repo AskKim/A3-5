@@ -32,13 +32,11 @@ export const HealthReferenceModal = lazyNamedRoute<
   ComponentProps<typeof import('./HealthReferencePanel')['HealthReferenceModal']>
 >(() => import('./HealthReferencePanel'), 'HealthReferenceModal', 'Health Reference Library');
 
-// One loader for the docs chunk: the shortcuts dialog lives in it too, and a second import
-// expression would add a second graph edge for the same file.
-const loadHelpDocsModule = () => import('./HelpDocumentationModal');
-
+// Two loaders, one file each: the guides are a hideable module (`documentation`) and a build stub
+// replaces a whole module file, so the shortcuts dialog keeps its own chunk and stays in the release.
 export const HelpDocumentationModal = lazyNamedRoute<
   ComponentProps<typeof import('./HelpDocumentationModal')['HelpDocumentationModal']>
->(loadHelpDocsModule, 'HelpDocumentationModal', 'Documentation & Species Guides');
+>(() => import('./HelpDocumentationModal'), 'HelpDocumentationModal', 'Documentation & Species Guides');
 
 import { ROUTES } from './routes';
 import { normalizeCalendarSyncSettings } from '../domain/models';
@@ -60,7 +58,7 @@ const ShortcutsHelpDialog = lazyNamedRoute<{
   onClose: () => void;
   onOpenHelpDocs: () => void;
   isRouteEnabled: (route: string) => boolean;
-}>(loadHelpDocsModule, 'ShortcutsHelpDialog', 'Keyboard Shortcuts');
+}>(() => import('./ShortcutsHelpDialog'), 'ShortcutsHelpDialog', 'Keyboard Shortcuts');
 
 /** The App bindings the shell modals read: their visibility state, refs and handlers. */
 export interface AppShellModalDeps {
