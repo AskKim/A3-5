@@ -56,34 +56,10 @@ export type AppRoutePlan = {
 export const APP_ROUTE_PLANS: readonly AppRoutePlan[] = [
   { route: 'tasks', steps: [{ text: /^Open Chores/ }], uses: 'one open chore' },
   { route: 'shows', steps: [{ text: /^Cages \/ Shows/ }], uses: 'one show with one entry' },
-  {
-    route: 'genetics',
-    steps: [{ text: /^Genetics Lab$/ }],
-    uses: 'the animal pair',
-    limit:
-      'the only Genetics Lab button is in the empty-species panel of SpeciesDashboardScreen, so a species with records has no door to it and an empty one has no animal to study — the screen was not measured (work order: workorder-unreachable-screens)',
-  },
-  {
-    route: 'feed',
-    steps: [{ text: /^Feed & Lot Ledger/ }],
-    uses: 'one feed batch and one allocation',
-    limit:
-      'on a seeded workspace the species hub mounts no Feed card and the F shortcut leaves the screen unchanged, so the sweep found no door — the screen was not measured (work order: workorder-unreachable-screens)',
-  },
-  {
-    route: 'crm',
-    steps: [{ text: /^Client CRM & Deposits/ }],
-    uses: 'one client and one waitlist entry',
-    limit:
-      'on a seeded workspace the species hub mounts no Client CRM card and the C shortcut leaves the screen unchanged, so the sweep found no door — the screen was not measured (work order: workorder-unreachable-screens)',
-  },
-  {
-    route: 'judge',
-    steps: [{ text: /^Judge's Notebook/ }],
-    uses: 'one judging assignment',
-    limit:
-      'on a seeded workspace the species hub mounts no Judge card and the G shortcut leaves the screen unchanged, so the sweep found no door — the screen was not measured (work order: workorder-unreachable-screens)',
-  },
+  { route: 'genetics', steps: [{ text: /^Genetics Lab$/ }], uses: 'the animal pair' },
+  { route: 'feed', steps: [{ text: /^Feed & Lot Ledger/ }], uses: 'one feed batch and one allocation' },
+  { route: 'crm', steps: [{ text: /^Client CRM & Deposits/ }], uses: 'one client and one waitlist entry' },
+  { route: 'judge', steps: [{ text: /^Judge's Notebook/ }], uses: 'one judging assignment' },
   { route: 'development', steps: [{ key: 's' }, { text: /^Developer$/ }], uses: 'no record — a tool screen' },
   { route: 'admin', steps: [{ key: 's' }, { text: /^Admin$/ }], uses: 'no record — a tool screen' },
   {
@@ -106,7 +82,7 @@ export const APP_ROUTE_PLANS: readonly AppRoutePlan[] = [
     steps: [{ text: /^Cages \/ Shows/ }, { text: /Calendar/i }],
     uses: 'one dated chore',
     limit:
-      'no control in the app sets the calendar route (no navigate("calendar")/setRoute call exists), and the Shows screen has no Calendar button — the screen is built but no door opens it, so it was not measured',
+      'no control in the app sets the calendar route (no navigate("calendar")/setRoute call exists) even when the module is on, so a door must be built before this screen can be measured',
   },
 ];
 
