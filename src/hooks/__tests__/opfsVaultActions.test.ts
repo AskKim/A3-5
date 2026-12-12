@@ -225,7 +225,7 @@ describe('restoreOpfsVaultBackupAction', () => {
       'syncState',
       'reload',
     ]);
-    expect(notify.mock.calls.at(-1)![0]).toBe('Restored 3 animals & 1 photos from OPFS Vault.');
+    expect(notify.mock.calls.at(-1)![0]).toBe('Restored 3 animals & 1 photo from OPFS Vault.');
   });
 
   it('replaces with cleaned settings and points the app at the restored species', async () => {
@@ -254,7 +254,7 @@ describe('restoreOpfsVaultBackupAction', () => {
     await restoreOpfsVaultBackupAction(deps, 'k');
 
     expect(notify.mock.calls.at(-1)![0]).toBe(
-      'Restored 1 animals & 1 photos from OPFS Vault (migrated v1 → v4).'
+      'Restored 1 animal & 1 photo from OPFS Vault (migrated v1 → v4).'
     );
   });
 

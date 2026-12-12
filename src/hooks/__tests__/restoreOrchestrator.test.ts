@@ -138,7 +138,8 @@ describe('runDestructiveRestore', () => {
       runDestructiveRestore(deps, { ...plan, verifyRowCounts: true }, async () => ({
         snapshot: snapshotOf(3),
       }))
-    ).rejects.toThrow('Restore verification failed');
+      // The banner quotes the thrown message, so it must say the keeper's data is still here.
+    ).rejects.toThrow(/Restore verification failed.*your previous workspace was put back/);
 
     const replacedValues = (deps.replaceSnapshot as unknown as ReturnType<typeof vi.fn>).mock.calls.map(
       (c) => (c[0] as WorkspaceSnapshot).animals.length
@@ -215,7 +216,9 @@ describe('runDestructiveRestore', () => {
         { ...plan, verifyRowCounts: true, verifyChecksum: true },
         async () => ({ snapshot: snapshotOf(3) })
       )
-    ).rejects.toThrow('Restore checksum verification failed');
+    ).rejects.toThrow(
+      /Restore checksum verification failed.*your previous workspace was put back/
+    );
 
     const replacedValues = (deps.replaceSnapshot as unknown as ReturnType<typeof vi.fn>).mock.calls.map(
       (c) => (c[0] as WorkspaceSnapshot).animals.length

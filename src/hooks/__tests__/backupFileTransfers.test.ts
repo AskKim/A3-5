@@ -109,7 +109,7 @@ describe('importSqliteBytesAction', () => {
         backupReminderSnoozedUntilMs: undefined,
       })
     );
-    expect(deps.notify).toHaveBeenCalledWith('Loaded SQLite database (1 animals, 0 photos).');
+    expect(deps.notify).toHaveBeenCalledWith('Loaded SQLite database (1 animal, 0 photos).');
   });
 
   it('reports the failure and keeps it visible to the caller', async () => {
