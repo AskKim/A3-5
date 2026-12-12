@@ -21,15 +21,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 12,
+  totalPlans: 13,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 4,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 8,
+  freePlans: 9,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 6,
+  notBlocked: 7,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 13,
   /** Claim files that did not parse, as `file: reason`. */
@@ -87,6 +87,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
     openSteps: 7,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
+    name: "workorder-browser-libs-audit-size-and-c4",
+    title: "Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and finish the C…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 2,
     claimedBy: null,
     claimState: "free",
   },
