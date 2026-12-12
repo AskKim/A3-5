@@ -1,9 +1,0 @@
-{
-  "plan": "workorder-cull-counts",
-  "label": "c9b0b86",
-  "claimedAt": "2026-12-12T18:44:34Z",
-  "heartbeatAt": "2026-12-12T19:15:37Z",
-  "branch": "freebuff/9b0b86ddaadae3c36cf4ca98",
-  "baseSha": "8b94b370547652b6d5d72481e246d41141070861",
-  "kind": "chat"
-}
