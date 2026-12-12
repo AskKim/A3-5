@@ -82,12 +82,12 @@ No plan file carries a live `claimed_by:` on this tip. No claim is quiet either,
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-header-menu-and-hidden-docs` | 6 | Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two… | free |
+| `workorder-import-messy-files` | 6 | Close the import gaps the 2026-12-12 messy-file hunt left open, so every door a keeper brings a file through either lands the record whole… | free |
 | `workorder-unreachable-screens` | 1 (2 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, and hold the… | free |
-| `workorder-v4-engine-shape-survey` | 7 | V4 pre-split survey — cannot run before 0.1.0-alpha.3 is tagged and released: measure and record where the code already holds the engine… | free |
 | `handoff-opfs-sahpool-hardening` | 6 | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |
 | `handoff-v4-boot-lock-shims-and-cutover` | 4 (2 `[OWNER]`) | Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims… | free, 2 `[OWNER]` row(s) |
-| `handoff-v4-engine-extraction` | 7 (1 `[DONE]`) | V4 — Survey the engine shape the code already grew into, run pre-split prep sets 1–5, extract the content-agnostic framework into its own… | free |
+| `handoff-v4-engine-extraction` | 8 (1 `[DONE]`) | V4 — Survey the engine shape the code already grew into, run pre-split prep sets 1–5, extract the content-agnostic framework into its own… | free |
 | `handoff-v4-package-shell-and-gate-split` | 6 | Build the V4 framework package shell, exports map, standalone Vitest config, split architecture tests, recalibrated coverage floors, and… | free |
 | `handoff-v4-post-extraction-launch-readiness` | 7 (1 `[OWNER]`) | Post-extraction public-launch readiness — prove zero domain leakage, an opt-in plugin surface, one documented Android bridge config, a… | free, 1 `[OWNER]` row(s) |
 

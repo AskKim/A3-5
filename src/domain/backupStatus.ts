@@ -12,10 +12,12 @@
 
 import {
   WorkspaceSnapshot,
+  isSampleSpeciesMemo,
   isSampleTestingId,
   nowEpochMs,
   PREDEFINED_SPECIES_PRESETS,
 } from './models';
+
 
 export interface LastBackupMeta {
   exportedAtIso: string;
@@ -128,33 +130,20 @@ export function getLatestSnapshotTimestamp(snapshot: WorkspaceSnapshot): string 
 }
 
 /**
- * A species memo the sample builder wrote, so the Memo Pad opens with something to read.
- *
- * `domain/sampleData` starts every seeded memo with `Sample <species> notes.`. That text is sample
- * content the same way a `seed-` id is: it must not make a sample-only workspace look like the
- * keeper's own, or the Getting Started question re-prompts a workspace that already has a herd.
- */
-function isSeededSampleMemo(profile: { name: string; memoText?: string }): boolean {
-  const memo = (profile.memoText || '').trim().toLowerCase();
-  if (!memo) return false;
-  return memo.startsWith(`sample ${profile.name.trim().toLowerCase()} notes.`);
-}
-
-/**
  * Returns `true` when the user has non-sample livestock records, photos, custom species,
  * or a personalized workspace/breeder setup worth backing up proactively.
  */
 export function hasNonTestingWorkspaceData(snapshot: WorkspaceSnapshot): boolean {
-  const hasRealAnimals = snapshot.animals.some((a) => !isSampleTestingId(a.id));
+  const hasRealAnimals = (snapshot.animals ?? []).some((a) => !isSampleTestingId(a.id));
   // A seeded sample herd now ships its own photos, so a sample-only workspace has photos too. Only a
   // photo the keeper added (`seed-` is the sample id) proves real use here, the same rule every other
   // collection in this function follows.
   const hasPhotos = (snapshot.animalPhotos ?? []).some((p) => !isSampleTestingId(p.id));
-  const hasRealBreedings = snapshot.breedings.some((b) => !isSampleTestingId(b.id));
-  const hasRealCages = snapshot.cages.some((c) => !isSampleTestingId(c.id));
-  const hasRealTasks = snapshot.tasks.some((t) => !isSampleTestingId(t.id));
-  const hasRealLogs = snapshot.careLogs.some((l) => !isSampleTestingId(l.id));
-  const hasRealShows = snapshot.shows.some((s) => !isSampleTestingId(s.id));
+  const hasRealBreedings = (snapshot.breedings ?? []).some((b) => !isSampleTestingId(b.id));
+  const hasRealCages = (snapshot.cages ?? []).some((c) => !isSampleTestingId(c.id));
+  const hasRealTasks = (snapshot.tasks ?? []).some((t) => !isSampleTestingId(t.id));
+  const hasRealLogs = (snapshot.careLogs ?? []).some((l) => !isSampleTestingId(l.id));
+  const hasRealShows = (snapshot.shows ?? []).some((s) => !isSampleTestingId(s.id));
   const hasRealFeedBatches = (snapshot.feedBatches ?? []).some((f) => !isSampleTestingId(f.id));
   const hasRealFeedAllocs = (snapshot.feedAllocations ?? []).some((a) => !isSampleTestingId(a.id));
   const hasRealLedgerEntries = (snapshot.ledgerEntries ?? []).some((e) => !isSampleTestingId(e.id));
@@ -169,11 +158,12 @@ export function hasNonTestingWorkspaceData(snapshot: WorkspaceSnapshot): boolean
   const hasRealJudgeClubs = (snapshot.judgeClubs ?? []).some((c) => !isSampleTestingId(c.id));
   const hasRealJudgeAssignments = (snapshot.judgeAssignments ?? []).some((a) => !isSampleTestingId(a.id));
   const hasRealJudgeExpenses = (snapshot.judgeExpenses ?? []).some((e) => !isSampleTestingId(e.id));
-  const hasCustomSpecies = snapshot.speciesProfiles.some(
+  const hasCustomSpecies = (snapshot.speciesProfiles ?? []).some(
     (sp) => !PREDEFINED_SPECIES_LOWER.has(sp.name.trim().toLowerCase())
   );
-  const hasSpeciesMemo = snapshot.speciesProfiles.some(
-    (sp) => (sp.memoText || '').trim().length > 0 && !isSeededSampleMemo(sp)
+  // A seeded sample species carries a sample memo; only a memo the keeper wrote proves real use.
+  const hasSpeciesMemo = (snapshot.speciesProfiles ?? []).some(
+    (sp) => (sp.memoText || '').trim().length > 0 && !isSampleSpeciesMemo(sp.name, sp.memoText)
   );
 
   return (
@@ -201,6 +191,16 @@ export function hasNonTestingWorkspaceData(snapshot: WorkspaceSnapshot): boolean
     hasCustomSpecies ||
     hasSpeciesMemo
   );
+}
+
+/**
+ * True when a snapshot holds anything a destructive action should protect: real records, or any
+ * animal at all. A sample-only workspace still gets a safety copy, and a workspace with real
+ * clients, ledger rows or a journal but no animals is protected too — an animal count alone
+ * answered "nothing here" for that workspace.
+ */
+export function hasWorkspaceDataToProtect(snapshot: WorkspaceSnapshot): boolean {
+  return (snapshot.animals?.length ?? 0) > 0 || hasNonTestingWorkspaceData(snapshot);
 }
 
 /**

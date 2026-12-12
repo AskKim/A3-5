@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 649
-- **Reusable Framework (non-content-specific):** 75 (11.6%)
+- **Total Non-Test Source Modules:** 653
+- **Reusable Framework (non-content-specific):** 75 (11.5%)
   - Engine Foundation (`src/engine/`): 41
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 574 (88.4%)
-  - Domain Engines (`src/domain/`): 142
-  - App Composition & Configs (`src/app/`): 45
+- **Content-Specific Modules:** 578 (88.5%)
+  - Domain Engines (`src/domain/`): 143
+  - App Composition & Configs (`src/app/`): 46
   - Storage Adapters & Workers (`src/storage/`): 41
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 65
-  - UI Screens & Modals (`src/components/`): 276
+  - UI Screens & Modals (`src/components/`): 278
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -126,9 +126,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (574)
+## 2. Content-Specific Modules (578)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (142)
+### Domain Engines & Compatibility Facades (`src/domain/`) (143)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -220,6 +220,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/pdf/pdfDocument.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pdf/pdfPrimitives.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pdfExporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/pdfPrintability.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreeAnalysis.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreeAnalytics.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreeCalculator.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -275,7 +276,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (45)
+### Application Composition & Configs (`src/app/`, `@app/*`) (46)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -295,6 +296,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/ModuleHider.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/moduleHiderIds.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/moduleSharedCode.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/pdfPrintWarningStore.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/pedigreeAppWiring.ts` | Sole composition root wiring content-agnostic `@engine/*` + `@features/*` to The Free Pedigree Project domain modules. |
 | `src/app/pedigreeCalendarClient.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/pedigreePdfActions.ts` | Application-level species/domain configuration or dependency-injection wiring. |
@@ -447,7 +449,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (276)
+### Content-Specific UI Screens & Modals (`src/components/`) (278)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -500,6 +502,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/CoatExplorerSandbox.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ColoredGenotypeDisplay.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ColorGeneticsNotice.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/ConfirmDeletePrompt.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CrashErrorBoundary.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/development/CapabilityMatrix.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/development/ConsoleWorkspaceTabs.tsx` | Content-specific React screen, panel, or modal component. |
@@ -617,6 +620,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/ModuleOwnershipInventory.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ModuleReferenceScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PairingComparisonMatrix.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/PdfPrintWarningDialog.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/pedigree/BlankTemplatePrintPreview.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/pedigree/PedigreeBreadcrumb.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/pedigree/PedigreeCanvas.tsx` | Content-specific React screen, panel, or modal component. |

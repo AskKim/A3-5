@@ -613,7 +613,8 @@ describe('HerdScreen animal page care log', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByLabelText('Entry date')).toBeNull();
 
-    fireEvent.click(screen.getAllByLabelText('Delete care log')[0]);
+    fireEvent.click(screen.getAllByLabelText(/^Delete .* entry from /)[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     expect(harness.onDeleteCareLog).toHaveBeenCalledWith('log-w-weight-1');
   });
 

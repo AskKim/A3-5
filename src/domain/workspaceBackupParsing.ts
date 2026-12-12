@@ -49,6 +49,32 @@ export interface ParsedWorkspaceBackupHeader {
     return clean && isSafeRecordKey(clean) ? clean : generateUuid();
   };
 
+/**
+ * A `YYYY-MM-DD` date that really exists. `0000-00-00` and month 13 pass the shape test but not
+ * this one, and an impossible date must not land as if the keeper had typed it.
+ */
+const validIsoDateOrBlank = (v: unknown): string => {
+  if (typeof v !== 'string') return '';
+  const text = v.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return '';
+  const [year, month, day] = text.split('-').map((part) => Number(part));
+  if (year < 1800) return '';
+  const probe = new Date(Date.UTC(year, month - 1, day));
+  return probe.getUTCFullYear() === year &&
+    probe.getUTCMonth() === month - 1 &&
+    probe.getUTCDate() === day
+    ? text
+    : '';
+};
+
+/**
+ * A row with no stamp of its own is dated by the file's export time, never by "now". Stamping an
+ * old file with the current clock made it beat a newer local row in the merge, which silently
+ * replaced the keeper's later edit with an older one.
+ */
+const stampOrFileStamp = (v: unknown, fileStamp: string): string =>
+  typeof v === 'string' && v.trim() ? v.trim() : fileStamp;
+
 
 /**
  * Validates the document envelope — BOM, size, JSON, format tag, schema version and a known
@@ -372,8 +398,19 @@ export function parseWorkspaceBackupSpeciesProfiles(
 /** Normalizes every animal record, upgrading legacy `earTag`, epoch dates and `Buck`/`Doe`. */
 export function parseWorkspaceBackupAnimals(
   raw: Record<string, unknown>,
-  ts: string
+  ts: string,
+  warnings: string[] = []
 ): Animal[] {
+  const fileStamp = stampOrFileStamp(raw.exportedAtIsoUtc, ts);
+  let unreadableWeights = 0;
+  let invalidDates = 0;
+  const readWeight = (v: unknown): number => {
+    if (v === null || v === undefined || v === '') return 0;
+    const n = Number(v);
+    if (Number.isFinite(n) && n >= 0) return n;
+    unreadableWeights++;
+    return 0;
+  };
   const animals: Animal[] = (Array.isArray(raw.animals) ? raw.animals : [])
     .filter(isObj)
     .map((a: Record<string, unknown>) => {
@@ -406,7 +443,9 @@ export function parseWorkspaceBackupAnimals(
       return {
         id: safeId(a.id),
         tattoo: sanitizeSingleLineText(a.tattoo ?? a.earTag ?? '', 80),
-        name: sanitizeSingleLineText(a.name, 140) || 'Unnamed',
+        // A missing name stays empty on purpose: the import gate needs to see that the record
+        // names no animal, and "Unnamed" hid exactly that from it.
+        name: sanitizeSingleLineText(a.name, 140),
         species: speciesName,
         breed: sanitizeSingleLineText(a.breed || '', 120),
         variety: sanitizeSingleLineText(a.variety || '', 120),
@@ -416,11 +455,13 @@ export function parseWorkspaceBackupAnimals(
           typeof a.archived === 'boolean' ? a.archived : isAnimalArchived({ status }),
         needsAttention: Boolean(a.needsAttention),
         ignoredConflicts: normalizeIgnoredConflicts(a.ignoredConflicts),
-        birthDateIso:
-          typeof a.birthDateIso === 'string' && a.birthDateIso
-            ? a.birthDateIso
-            : millisToDateIso(birthMillis),
-        weightGrams: finiteNonNeg(a.weightGrams, 0),
+        birthDateIso: (() => {
+          const declared = validIsoDateOrBlank(a.birthDateIso);
+          if (declared) return declared;
+          if (typeof a.birthDateIso === 'string' && a.birthDateIso.trim()) invalidDates++;
+          return validIsoDateOrBlank(millisToDateIso(birthMillis));
+        })(),
+        weightGrams: readWeight(a.weightGrams),
         genotype: genoArray,
         genotypeRaw: genoStr,
         rufusLevel: normalizeRufusLevel(a.rufusLevel),
@@ -460,12 +501,31 @@ export function parseWorkspaceBackupAnimals(
         notes: sanitizePlainText(a.notes || '', 20_000),
         offloadedArchiveKey: sanitizeSingleLineText(a.offloadedArchiveKey || '', 160) || undefined,
         offloadedAtIso: sanitizeSingleLineText(a.offloadedAtIso || '', 64) || undefined,
-        createdAt: typeof a.createdAt === 'string' && a.createdAt ? a.createdAt : ts,
-        updatedAt: typeof a.updatedAt === 'string' && a.updatedAt ? a.updatedAt : ts,
+        createdAt: stampOrFileStamp(a.createdAt, fileStamp),
+        updatedAt: stampOrFileStamp(a.updatedAt, fileStamp),
       };
     });
 
-  return animals;
+  // Two rows with the same id inside one file: the database keeps the last one, so the import
+  // must count one record and say so, not report two and store one.
+  const byId = new Map<string, Animal>();
+  for (const animal of animals) byId.set(animal.id, animal);
+  const duplicateIds = animals.length - byId.size;
+  if (duplicateIds > 0) {
+    warnings.push(
+      `${duplicateIds} record id(s) appeared more than once inside the file; the last copy of each was kept.`
+    );
+  }
+  if (invalidDates > 0) {
+    warnings.push(
+      `${invalidDates} birth date(s) could not be read (for example 0000-00-00) and were left blank.`
+    );
+  }
+  if (unreadableWeights > 0) {
+    warnings.push(`${unreadableWeights} weight value(s) were not numbers and were set to 0.`);
+  }
+
+  return Array.from(byId.values());
 }
 
 /** Housing, breeding, task, care, show and photo records, linked through `animalById`. */

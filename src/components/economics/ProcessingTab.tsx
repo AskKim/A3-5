@@ -9,6 +9,7 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
+import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -363,7 +364,7 @@ export function ProcessingTab({
                   )}
                 </div>
 
-                <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 shrink-0">
                   <div className="text-right font-mono text-xs tabular-nums">
                     {((log.meatValueCents || 0) > 0 || (log.peltValueCents || 0) > 0) && (
                       <div className="font-bold text-[var(--workspace-sage)]">
@@ -395,28 +396,17 @@ export function ProcessingTab({
                   </button>
 
                   {confirmDeleteProcId === log.id ? (
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        disabled={deleting}
-                        onClick={() =>
-                          void deleteLock.runKeyLocked(`proc:${log.id}`, async () => {
-                            await onDeleteProcessingLog(log.id);
-                            setConfirmDeleteProcId(null);
-                          })
-                        }
-                        className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white text-xs font-semibold disabled:opacity-60"
-                      >
-                        {deleting ? 'Deleting...' : 'Confirm'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteProcId(null)}
-                        className="min-h-[34px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] text-xs"
-                      >
-                        Cancel
-                      </button>
-                    </div>
+                    <ConfirmDeletePrompt
+                      message={`Delete the processing log “${log.title}”? The linked animal and its records stay. This cannot be undone.`}
+                      busy={deleting}
+                      onConfirm={() =>
+                        void deleteLock.runKeyLocked(`proc:${log.id}`, async () => {
+                          await onDeleteProcessingLog(log.id);
+                          setConfirmDeleteProcId(null);
+                        })
+                      }
+                      onCancel={() => setConfirmDeleteProcId(null)}
+                    />
                   ) : (
                     <button
                       type="button"

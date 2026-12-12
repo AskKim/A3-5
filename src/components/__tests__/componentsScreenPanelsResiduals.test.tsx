@@ -657,7 +657,7 @@ describe('AnimalPhotoGallery residuals', () => {
     expect(props.onDeletePhoto).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete photo' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     expect(props.onDeletePhoto).toHaveBeenCalledWith('photo-1');
   });
 });

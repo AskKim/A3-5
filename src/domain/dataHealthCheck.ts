@@ -68,6 +68,9 @@ type HealthIssueCode =
   | 'DUPLICATE_SPECIES_TATTOO'
   | 'PHOTO_PRIMARY_MISMATCH'
   | 'ORPHANED_PHOTO'
+  | 'ORPHANED_CARE_LOG'
+  | 'ORPHANED_WOOL_HARVEST'
+  | 'PARENT_BORN_AFTER_CHILD'
   | 'INVALID_SETTINGS_SPECIES'
   | 'NEGATIVE_NUMERIC_FIELD'
   | 'BREEDING_MISSING_PARENT'
@@ -463,6 +466,63 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       count: orphanedPhotoCount,
       title: `${orphanedPhotoCount} photo(s) whose parent animal record no longer exists`,
       detail: 'Kept untouched to guarantee zero data loss; export a Complete Archive (.ZIP) if you want raw files.',
+    });
+  }
+
+  // 4b. Rows the keeper wrote on a sample animal: the sample row is gone, the keeper's record is not.
+  let orphanedCareLogs = 0;
+  for (const l of Array.isArray(snapshot.careLogs) ? snapshot.careLogs : []) {
+    if (!isPlainObject(l)) continue;
+    if (!allById.has(safeStr(l.animalId))) orphanedCareLogs++;
+  }
+  let orphanedWoolHarvests = 0;
+  for (const wh of Array.isArray(snapshot.woolHarvests) ? snapshot.woolHarvests : []) {
+    if (!isPlainObject(wh)) continue;
+    if (!allById.has(safeStr(wh.animalId))) orphanedWoolHarvests++;
+  }
+  // 4c. A parent born after its own kit means one of the two dates was typed the wrong way round.
+  const bornOn = (value: unknown): string => {
+    const text = typeof value === 'string' ? value.trim() : '';
+    return /^\d{4}-\d{2}-\d{2}$/.test(text) && text >= '1800-01-01' ? text : '';
+  };
+  const parentBirth = (id: string): string => bornOn(allById.get(id)?.birthDateIso);
+  let parentBornAfterChild = 0;
+  for (const animal of rawAnimals) {
+    const born = bornOn(animal.birthDateIso);
+    if (!born) continue;
+    if ([parentBirth(safeStr(animal.damId)), parentBirth(safeStr(animal.sireId))].some((d) => d && d > born)) {
+      parentBornAfterChild++;
+    }
+  }
+  if (parentBornAfterChild > 0) {
+    issues.push({
+      code: 'PARENT_BORN_AFTER_CHILD',
+      severity: 'warn',
+      autoRepairable: false,
+      count: parentBornAfterChild,
+      title: `${parentBornAfterChild} animal(s) born before a parent was born`,
+      detail: 'Kept as written. One of the two birth dates is wrong.',
+    });
+  }
+
+  if (orphanedCareLogs > 0) {
+    issues.push({
+      code: 'ORPHANED_CARE_LOG',
+      severity: 'warn',
+      autoRepairable: false,
+      count: orphanedCareLogs,
+      title: `${orphanedCareLogs} care log(s) whose animal record no longer exists`,
+      detail: 'Kept untouched to guarantee zero data loss. The sample animal\u2019s name is in the note.',
+    });
+  }
+  if (orphanedWoolHarvests > 0) {
+    issues.push({
+      code: 'ORPHANED_WOOL_HARVEST',
+      severity: 'warn',
+      autoRepairable: false,
+      count: orphanedWoolHarvests,
+      title: `${orphanedWoolHarvests} wool harvest(s) whose animal record no longer exists`,
+      detail: 'Kept untouched to guarantee zero data loss. The sample animal\u2019s name is in the note.',
     });
   }
 

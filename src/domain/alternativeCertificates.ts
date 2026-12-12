@@ -316,7 +316,7 @@ export function generateBreedingCertificateHtml(
     <div class="card-meta"><strong>Tattoo / ID:</strong> ${escapeSafeHtml(animal?.tattoo || 'Unmarked')}</div>
     <div class="card-meta"><strong>Breed &amp; Variety:</strong> ${escapeSafeHtml([animal?.breed, animal?.variety].filter(Boolean).join(' · ') || '—')}</div>
     <div class="card-meta"><strong>Reg # / GC #:</strong> ${escapeSafeHtml([formatCertificateNumber(animal?.registrationNumber || '', 'registration'), formatCertificateNumber(animal?.grandChampionNumber || '', 'grandChampion')].filter(Boolean).join(' · ') || 'Unregistered')}</div>
-    <div class="card-meta"><strong>Breeder:</strong> ${escapeSafeHtml(animal?.breederName || '—')}</div>
+    <div class="card-meta"><strong>Breeder:</strong> ${escapeSafeHtml(animal?.breederName || 'not set')}</div>
     <div class="card-meta"><strong>Owner:</strong> ${escapeSafeHtml(ownerLabel || animal?.ownerName || '—')}</div>
   </div>`;
 
@@ -343,7 +343,15 @@ export function generateBreedingCertificateHtml(
   .fact-label { font-family: Arial, Helvetica, sans-serif; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: ${theme.mutedInkHex}; margin-bottom: 2px; }
   .fact-val { font-size: 13px; font-weight: bold; color: ${theme.inkHex}; }
   .notes-box { border: 1px solid ${theme.cellBorderHex}; border-radius: 6px; padding: 10px 14px; margin-bottom: 18px; font-size: 12px; line-height: 1.45; }
-  .cert-clause { font-size: 12px; line-height: 1.5; color: ${theme.inkHex}; margin-bottom: 20px; }
+      .cert-warning {
+      margin: 10px 0 0;
+      padding: 6px 10px;
+      border-left: 3px solid ${theme.borderHex};
+      font-size: 9.5px;
+      color: #6b5a3e;
+      background: #faf6ee;
+    }
+    .cert-clause { font-size: 12px; line-height: 1.5; color: ${theme.inkHex}; margin-bottom: 20px; }
   .sigs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 22px; }
   .sig-block { border-top: 1px solid ${theme.inkHex}; padding-top: 6px; font-size: 11px; color: ${theme.mutedInkHex}; }
   .cert-record-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9.5px; max-width: 3.4in; text-align: right; word-break: break-all; }
@@ -431,6 +439,10 @@ export function generateBreedingCertificateHtml(
         ? `<div class="notes-box"><strong>Service &amp; Pairing Notes:</strong> ${escapeSafeHtml(notesDisplay)}</div>`
         : ''
     }
+
+    ${!cleanCertificateName(sire?.breederName) || !cleanCertificateName(dam?.breederName)
+      ? `<div class="cert-warning">Breeder name is not set. Add it in Settings → Farm &amp; Identity → Breeder Name so it prints on this certificate.</div>`
+      : ''}
 
     <div class="cert-clause">
       I hereby certify that the ${escapeSafeHtml(speciesProfile.femaleLabel.toLowerCase())} identified above was bred to the

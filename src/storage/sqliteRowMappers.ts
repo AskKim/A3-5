@@ -350,6 +350,8 @@ export function mapSettingsRow(
       60
     ),
     enableJudgeNotebook: Boolean(extraSettings.enableJudgeNotebook),
+    // Absent on an older workspace, which keeps the terms on: the breeder sees no change.
+    showShowBreederTerms: extraSettings.showShowBreederTerms !== false,
     updatedAt: String(sRow.updated_at || getAdjustedNowIsoUtc()),
   };
 }

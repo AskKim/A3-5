@@ -9,6 +9,7 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
+import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -448,7 +449,7 @@ export function LedgerTab({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+                <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 shrink-0">
                   <span
                     className={`text-sm font-bold font-mono tabular-nums ${
                       entry.entryType === 'income'
@@ -475,28 +476,17 @@ export function LedgerTab({
                   </button>
 
                   {confirmDeleteLedgerId === entry.id ? (
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        disabled={deleting}
-                        onClick={() =>
-                          void deleteLock.runKeyLocked(`ledger:${entry.id}`, async () => {
-                            await onDeleteLedgerEntry(entry.id);
-                            setConfirmDeleteLedgerId(null);
-                          })
-                        }
-                        className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white text-xs font-semibold disabled:opacity-60"
-                      >
-                        {deleting ? 'Deleting...' : 'Confirm'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteLedgerId(null)}
-                        className="min-h-[34px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] text-xs"
-                      >
-                        Cancel
-                      </button>
-                    </div>
+                    <ConfirmDeletePrompt
+                      message={`Delete “${entry.title}” (${formatReadableDate(entry.dateIso)})? Its linked animal and litter stay. This cannot be undone.`}
+                      busy={deleting}
+                      onConfirm={() =>
+                        void deleteLock.runKeyLocked(`ledger:${entry.id}`, async () => {
+                          await onDeleteLedgerEntry(entry.id);
+                          setConfirmDeleteLedgerId(null);
+                        })
+                      }
+                      onCancel={() => setConfirmDeleteLedgerId(null)}
+                    />
                   ) : (
                     <button
                       type="button"

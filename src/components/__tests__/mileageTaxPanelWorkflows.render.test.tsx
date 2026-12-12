@@ -399,11 +399,13 @@ describe('MileageTaxPanel delete and exports', () => {
     const harness = renderPanel({ mileageLogs: defaultLogs() });
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete trip to County Fairgrounds' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull();
+    expect(screen.getByRole('alert').textContent).toMatch(/Delete the trip to County Fairgrounds on/);
+    expect(screen.getByRole('alert').textContent).toMatch(/This cannot be undone\./);
+    fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
+    expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete trip to County Fairgrounds' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(harness.onDeleteMileageLog).toHaveBeenCalledWith('log-a'));
   });
 

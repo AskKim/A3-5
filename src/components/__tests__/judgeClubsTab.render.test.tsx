@@ -34,6 +34,7 @@ describe('JudgeClubsTab', () => {
     renderJudge();
     fireEvent.click(screen.getByRole('tab', { name: 'Club Contacts (1)' }));
     fireEvent.click(screen.getByRole('button', { name: 'Delete Tri-County Club' }));
-    expect(screen.getByRole('button', { name: 'Delete' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Yes, delete' })).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain('This cannot be undone.');
   });
 });

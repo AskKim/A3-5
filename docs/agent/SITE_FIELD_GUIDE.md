@@ -155,6 +155,9 @@ stale chunk hash, route-level error boundary) and by a `ModuleBadge` wrapper tha
   Pairings with COI; Cages & Pens board (Board/List/Expand, sections, occupancy, unregistered pen labels,
   assign); per-species actions at the bottom (Pin as Startup, Edit Schedule, Delete Testing Data,
   Backup .ZIP, Migrate All Stock, Delete All Records).
+- **Empty herd**: with no animals at all, the list says "No rabbit in your herd yet. Add the first one
+  to start." and offers Register First Rabbit. Since 2026-12-12 a filtered result keeps the old
+  "No rabbit records match this filter." sentence, so the two cases no longer share one line.
 - **Herd**: status filter counts (Active 11, Archived 282, Bucks 5, Does 6, Juniors 4, Sample), six sort
   modes, breed view, Bench, Add Rabbit, batch select, rows carrying tattoo, sex, breed, status, pen,
   weight, COI and 3-gen completeness.

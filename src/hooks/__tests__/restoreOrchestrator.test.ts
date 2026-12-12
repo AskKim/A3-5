@@ -104,7 +104,8 @@ describe('runDestructiveRestore', () => {
   });
 
   it('skips the safety snapshot when the current workspace is empty', async () => {
-    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf(0) } });
+    // No animals and no photos: a photo is real data even with no animal left.
+    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf(0, 0) } });
     await runDestructiveRestore(deps, plan, async () => ({ snapshot: snapshotOf(3) }));
     expect(deps.saveSafetyRollingBackup).not.toHaveBeenCalled();
   });

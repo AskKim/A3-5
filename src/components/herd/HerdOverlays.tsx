@@ -267,7 +267,7 @@ export function HerdOverlays({
       optimizationPresetId={settings.imageOptimizationPreset}
       defaultBreederName={settings.breederName}
       defaultOwnerName={settings.workspaceName}
-      opfsSupported={false}
+      opfsSupported={Boolean(store.opfsSupported)}
       autoOffloadRetiredToOpfs={Boolean(settings.autoOffloadRetiredToOpfs)}
       onSave={onSaveAnimal}
       onOffloadRetiredAnimal={
@@ -317,8 +317,8 @@ export function HerdOverlays({
   >
     <ArchivedHerdsModal
       isOpen={showArchivedHerdsModal}
-      opfsSupported={false}
-      archives={[]}
+      opfsSupported={Boolean(store.opfsSupported)}
+      archives={store.archivedHerdBundles ?? []}
       autoOffloadEnabled={Boolean(settings.autoOffloadRetiredToOpfs)}
       onToggleAutoOffload={(enabled) =>
         onUpdateSettings?.({ autoOffloadRetiredToOpfs: enabled }, { silent: true })

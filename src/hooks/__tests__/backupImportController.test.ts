@@ -63,6 +63,23 @@ describe('installImportedSnapshot', () => {
     expect(result?.alertMessage).toBeNull();
   });
 
+  it('takes a safety snapshot for real records even when no animal exists yet', async () => {
+    const current = makeEmptySnapshot({
+      speciesProfiles: [
+        { ...makeEmptySnapshot().speciesProfiles[0], memoText: 'Spring weigh-in notes' },
+      ],
+    });
+    const { ports, calls } = makePorts({}, current);
+
+    await installImportedSnapshot(ports, {
+      mode: 'replace',
+      incoming: snapshotWith([makeAnimal('b1')]),
+      safetyNote: 'Pre-test safety snapshot',
+    });
+
+    expect(calls[0]).toBe('safety:Pre-test safety snapshot');
+  });
+
   it('strips backup bookkeeping from the installed settings', async () => {
     const incoming = snapshotWith([makeAnimal('b1')]);
     incoming.settings.lastBackupMeta = { exportedAt: 'x' } as never;

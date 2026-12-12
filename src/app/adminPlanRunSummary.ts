@@ -25,7 +25,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 0,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 2,
+  notBlocked: 3,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -62,7 +62,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "V4 — Survey the engine shape the code already grew into, run pre-split prep sets 1–5, extract the content-agnostic framework into its own repo + st…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 7,
+    openSteps: 8,
     claimedBy: null,
     claimState: "free",
   },
@@ -94,20 +94,20 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     claimState: "free",
   },
   {
+    name: "workorder-import-messy-files",
+    title: "Close the import gaps the 2026-12-12 messy-file hunt left open, so every door a keeper brings a file through either lands the record whole or refus…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 6,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
     name: "workorder-unreachable-screens",
     title: "Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, and hold the Calendar do…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 1,
-    claimedBy: null,
-    claimState: "free",
-  },
-  {
-    name: "workorder-v4-engine-shape-survey",
-    title: "V4 pre-split survey — cannot run before 0.1.0-alpha.3 is tagged and released: measure and record where the code already holds the engine shape and …",
-    targetRelease: "v0.1.0-alpha.4 or later",
-    blockedByMilestone: true,
-    openSteps: 7,
     claimedBy: null,
     claimState: "free",
   },

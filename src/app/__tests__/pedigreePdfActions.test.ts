@@ -19,6 +19,9 @@ vi.mock('../../utils/webPdfActions', () => webPdf);
 const pdfExporter = vi.hoisted(() => ({
   buildPedigreePdfBytes: vi.fn(() => new Uint8Array([1, 2, 3])),
   buildBlankPedigreePdfBytes: vi.fn(() => new Uint8Array([4, 5, 6])),
+  // The printability scan is asked before every build; an empty answer means "print it" (default).
+  collectPedigreePrintIssues: vi.fn((): unknown[] => []),
+  collectCertificatePrintIssues: vi.fn((): unknown[] => []),
 }));
 
 vi.mock('../../domain/pdfExporter', () => pdfExporter);
@@ -61,6 +64,23 @@ describe('buildAndDownloadPedigreePdf', () => {
       }),
       pdfExporter.buildPedigreePdfBytes
     );
+  });
+
+  it('does not build a file for a name the font cannot print when nobody answers the warning', async () => {
+    pdfExporter.collectPedigreePrintIssues.mockReturnValueOnce([
+      { field: 'Subject name', value: 'Иван Петров', characters: ['И'], kind: 'unsupported' },
+    ]);
+    const subject = makeAnimal('a-unicode', { name: 'Иван Петров' });
+    await buildAndDownloadPedigreePdf({
+      subject,
+      allAnimals: [subject],
+      speciesProfiles: [makeSpeciesProfile('Rabbit')],
+      settings: makeSettings(),
+      pdfFilename: 'ivan.pdf',
+    });
+    // No dialog is mounted in a unit test, so the request answers no and nothing is downloaded.
+    expect(webPdf.buildAndDownloadPdfDocument).not.toHaveBeenCalled();
+    expect(webPdf.rasterDataUrlToPdfJpeg).not.toHaveBeenCalled();
   });
 
   it('prefers the explicit print-option logo and skips the subject photo raster', async () => {

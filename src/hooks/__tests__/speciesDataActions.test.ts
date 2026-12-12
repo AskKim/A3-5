@@ -31,6 +31,7 @@ import {
 } from '../../domain/models';
 import { buildSampleDataForSpecies } from '../../domain/sampleData';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { createBudgetedPhotoCache } from '../workspaceStore/usePhotoCache';
 import {
   addSampleDataForSpeciesAction,
@@ -475,6 +476,34 @@ describe('the global sample-data pair', () => {
     expect(recorded.notifications).toEqual([
       'Removed 2 sample animals and 2 sample records across 1 species. Your own records were not touched.',
     ]);
+  });
+
+  it('keeps the keeper’s own chore and says the link was cleared', async () => {
+    const recorded = recordedState();
+    const sampleTask = buildFullPredefinedSampleSnapshot().tasks[0];
+    const withAttached: WorkspaceSnapshot = {
+      ...mixedRabbitSnapshot(),
+      tasks: [
+        {
+          ...sampleTask,
+          id: 'task-keeper-1',
+          species: 'Rabbit',
+          linkedAnimalId: 'seed-rabbit-1',
+          linkedAnimalName: 'Seed One',
+        },
+      ],
+    };
+    const deps = makeDeps(withAttached, recorded);
+
+    await removeAllSampleDataAction(deps);
+
+    const next = recorded.replaced.at(-1)!;
+    const keptTask = next.tasks.find((task) => task.id === 'task-keeper-1');
+    expect(keptTask?.linkedAnimalId).toBe('');
+    expect(keptTask?.linkedAnimalName).toBe('Seed One');
+    expect(recorded.notifications[0]).toContain(
+      '1 record you had attached to sample animals was kept, with the link cleared.'
+    );
   });
 
   it('clears the selection when the selected animal was a sample row', async () => {

@@ -534,9 +534,7 @@ describe('BreedingScreen litter outcome modal', () => {
     fireEvent.change(screen.getByLabelText('Litter outcome notes'), {
       target: { value: 'Litter of 7, one stillborn' },
     });
-    fireEvent.change(screen.getByLabelText(/Auto-Create Junior/), {
-      target: { value: '2' },
-    });
+    // The kit records now follow the live count while "Add these kits to the herd" stays on.
     expect(screen.getByLabelText(`${profile.offspringLabel} #1 name`)).toBeTruthy();
     expect(
       (screen.getByLabelText(`${profile.offspringLabel} #2 sex`) as HTMLSelectElement).value
@@ -565,8 +563,8 @@ describe('BreedingScreen litter outcome modal', () => {
     expect(patch.ultrasoundProjectedDueIso).toBe('2026-04-10');
     expect(patch.serviceFeeDirection).toBe('paid');
     expect(patch.serviceFeeCents).toBe(6050);
-    expect(patch.registerJuniorCount).toBe(2);
-    expect(patch.offspringDrafts).toHaveLength(2);
+    expect(patch.registerJuniorCount).toBe(7);
+    expect(patch.offspringDrafts).toHaveLength(7);
     expect(patch.offspringDrafts?.[0].sex).toBe('Female');
     const grams = parseWeightInputToGrams('1.50', resolveSpeciesWeightUnit(profile, settings));
     expect(patch.litterWeightMilestones?.[0].ageDays).toBe(21);
@@ -587,7 +585,7 @@ describe('BreedingScreen litter outcome modal', () => {
     fireEvent.change(screen.getByLabelText('Actual Kindling Date'), {
       target: { value: '2026-04-02' },
     });
-    fireEvent.change(screen.getByLabelText(/Auto-Create Junior/), {
+    fireEvent.change(screen.getByLabelText('Live Born'), {
       target: { value: '2' },
     });
     fireEvent.change(
