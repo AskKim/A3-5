@@ -77,7 +77,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Build the V4 framework package shell, exports map, standalone Vitest config, split architecture tests, recalibrated coverage floors, and repointed …",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 5,
+    openSteps: 4,
     claimedBy: "cb1bd82",
     claimState: "claimed",
   },
