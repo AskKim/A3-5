@@ -1222,6 +1222,24 @@
       "level": "soft",
       "status": "active",
       "where": "src/domain/sampleData.ts"
+    },
+    {
+      "id": "2026-12-12-sample-legs-predate-the-show-record",
+      "decidedOn": "2026-12-12",
+      "decision": "Archived foundation animals keep their `legsCount` with no show result behind it; the sample set does not invent past shows to justify legs already earned.",
+      "why": "The owner's answer on 2026-12-12, given as a declared guess she can reverse in one edit: seed one past show per animal that holds a leg. The reason to leave it is that ~130 fabricated shows would be fiction in a record a breeder might print, and a pedigree app that invents show results is worse than one that shows a leg with no ceremony behind it. The audit says the legs read as earned before records began and that this is deliberate.",
+      "level": "soft",
+      "status": "active",
+      "where": "docs/agent/SAMPLE_DATA_AUDIT.md"
+    },
+    {
+      "id": "2026-12-12-hidden-modules-stay-empty-with-a-note",
+      "decidedOn": "2026-12-12",
+      "decision": "A module that is switched on but hidden by the MVP cut stays empty of sample rows, and its empty state says in one line that this module has no sample data.",
+      "why": "The owner's answer on 2026-12-12 to the three-option order, given as a declared guess she can reverse in one edit: seed each module behind the registry gate, or fill only the ones that follow from existing records. The reason to leave them empty is that seeding rows into parked modules would rebuild the half-finished screens the MVP cut removed, and the empty-state line is what stops a blank screen reading as a broken app. The line lives once in `SampleDataModuleNote` so ten screens cannot drift into ten wordings.",
+      "level": "soft",
+      "status": "active",
+      "where": "src/components/SampleDataModuleNote.tsx"
     }
   ]
 }

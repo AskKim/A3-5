@@ -77,6 +77,7 @@ import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLo
 import { downloadTextFile } from '../utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { DialogShell } from './DialogShell';
+import { SampleDataModuleNote } from './SampleDataModuleNote';
 
 export interface JournalScreenProps {
   activeData: ActiveSpeciesData;
@@ -640,6 +641,7 @@ export function JournalScreen({
               ? `No ${speciesProfile.name.toLowerCase()} personal journal entries yet. Start a date-organized log of herd observations, show reflections, or breeding notes.`
               : 'No journal entries matched your search or filter criteria.'}
           </p>
+          {journalEntries.length === 0 ? <SampleDataModuleNote /> : null}
           {journalEntries.length === 0 ? (
             <button
               type="button"

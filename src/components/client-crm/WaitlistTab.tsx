@@ -13,6 +13,7 @@
  */
 
 import type { CrmBindings } from './crmTypes';
+import { SampleDataModuleNote } from '../SampleDataModuleNote';
 import { findWaitlistMatches } from '../../domain/clientCrm';
 import { formatCurrencyCents, formatReadableDate } from '../../domain/models';
 import { Edit3, Plus, Sparkles, Trash2 } from 'lucide-react';
@@ -46,6 +47,7 @@ export function WaitlistTab({ bindings }: { bindings: Pick<
                   <p className="text-xs text-[var(--workspace-muted)]">
                     Track ranked buyer requests by breed, variety, sex, and target pairing — then match available stock in one click.
                   </p>
+                  <SampleDataModuleNote />
                   <button
                     type="button"
                     onClick={() => openNewWaitlistModal()}

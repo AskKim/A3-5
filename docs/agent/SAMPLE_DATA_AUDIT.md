@@ -208,14 +208,25 @@ adult weight log; the Memo Pad reads 225 characters; the Getting Started door st
 Rabbit with `Animal Photos (1)`; the all-species door stores 3,810 across 11 species; no console error
 and no horizontal overflow on the screens measured.
 
-## What is left
+## What is settled, and what is left
 
-- **Legs without a show record.** Archived foundation animals carry `legsCount` 1–4 and only the
-  animals in the judged show have a result row. That reads as legs earned before the herd was recorded,
-  which is what it is; seeding ~130 past shows to justify every leg would be fiction of a different kind.
-- **Hidden modules other than feed still have no rows**, by the recorded choice
-  `2026-12-12-sample-feed-follows-the-module-switch`. Switching Journal, Economics, CRM, Reports or Judge
-  on still opens an empty screen; changing that is a product choice for the owner, not a fix to the set.
-- Two soft choices can be reversed in one edit each:
+Both open items were answered on 2026-12-12 as declared guesses the owner can reverse in one edit. They
+are recorded in `docs/decisions/decisions.json`; the three-option work order they came from is closed and
+deleted.
+
+- **Legs without a show record stand: deliberate, not missing.** Archived foundation animals carry
+  `legsCount` 1–4 and only the animals in the judged show have a result row. Those legs read as earned
+  before the herd was recorded, which is exactly what they are, and the set does not invent past shows to
+  justify them, because fabricated results in a pedigree app are worse than a gap. Decision
+  `2026-12-12-sample-legs-predate-the-show-record`.
+- **Hidden modules stay empty, and now say so.** A module the MVP cut parked has no sample rows when a
+  keeper switches it on, by decision `2026-12-12-hidden-modules-stay-empty-with-a-note`; every empty state
+  in those screens carries one plain line (`SampleDataModuleNote`) saying the module has no sample data and
+  that the herd fills Herd, Breeding, Tasks and Shows only, so a blank screen never reads as a broken app.
+  Seeding them instead would rebuild the screens the cut parked.
+
+Still open, outside the set: nothing.
+
+Soft choices that can be reversed in one edit each:
 `2026-12-12-sample-feed-follows-the-module-switch` (feed rows follow the module) and
 `2026-12-12-sample-breed-names-extend-the-presets` (both breed names stay and the presets widen).

@@ -25,6 +25,7 @@ import {
 } from '../../domain/models';
 
 import type { FeedLedgerBindings } from './useFeedLedgerBindings';
+import { SampleDataModuleNote } from '../SampleDataModuleNote';
 
 export type FeedLedgerAllocationsTabProps = Pick<
   FeedLedgerBindings,
@@ -361,10 +362,13 @@ export function FeedLedgerAllocationsTab({
             </h2>
 
             {feedAllocations.length === 0 ? (
-              <p className="text-xs text-[var(--workspace-muted)] py-4">
-                No intake allocations logged for {speciesProfile.name} yet. Every bag or scoop
-                allocated here automatically tracks lot exposure by pen or litter.
-              </p>
+              <div className="py-4 space-y-1">
+                <p className="text-xs text-[var(--workspace-muted)]">
+                  No intake allocations logged for {speciesProfile.name} yet. Every bag or scoop
+                  allocated here automatically tracks lot exposure by pen or litter.
+                </p>
+                <SampleDataModuleNote />
+              </div>
             ) : (
               <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)]">
                 {feedAllocations.map((al) => {

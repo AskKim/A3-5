@@ -13,6 +13,7 @@
  */
 
 import type { CrmBindings } from './crmTypes';
+import { SampleDataModuleNote } from '../SampleDataModuleNote';
 import { evaluateReservationFinancials } from '../../domain/clientCrm';
 import { formatCurrencyCents, formatReadableDate } from '../../domain/models';
 import { CheckCircle2, DollarSign, Edit3, ExternalLink, Plus, Printer, Trash2 } from 'lucide-react';
@@ -45,6 +46,7 @@ export function ReservationsTab({ bindings }: { bindings: Pick<
                   <p className="text-xs text-[var(--workspace-muted)]">
                     Create a reservation for an animal or upcoming litter pick to track deposits, pickup dates, and printable sales agreements.
                   </p>
+                  <SampleDataModuleNote />
                   <button
                     type="button"
                     onClick={() => openNewReservationModal()}

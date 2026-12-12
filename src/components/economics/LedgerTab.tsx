@@ -102,6 +102,7 @@ type AnimalProfitMarginRow = ReturnType<typeof computeAnimalProfitMargins>[numbe
 type LitterProfitMarginRow = ReturnType<typeof computeLitterProfitMargins>[number];
 type SpeciesEconomicsSummary = ReturnType<typeof evaluateSpeciesEconomicsSummary>;
 import type { Animal, SpeciesProfile } from '../../domain/models';
+import { SampleDataModuleNote } from '../SampleDataModuleNote';
 type EconomicsTab = 'ledger' | 'processing' | 'youth' | 'mileage';
 type LedgerTypeFilter = 'all' | 'expense' | 'income';
 
@@ -353,6 +354,7 @@ export function LedgerTab({
             No ledger entries match the current filter. Record bedding, vet bills, equipment,
             show entries, or sales with compressed receipt photos.
           </p>
+          <SampleDataModuleNote />
           <button
             type="button"
             onClick={() => {
