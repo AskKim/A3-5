@@ -1,5 +1,4 @@
 # Root complaint: the owner keeps meeting screens he cannot reach. This order surveys the route table
-claimed_by: c9b0b86
 # once, fixes the screens with no door, and then holds the line with a test so the gap cannot return.
 target_release: v0.1.0-alpha.4 or later
 goal: Every shipped screen is reachable from a control in the app, nothing ships without a door, and a gate turns red when a new route arrives with no door and no `hidden` word.

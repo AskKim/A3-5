@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **14 open plan files, 53 open rows (17 `[DONE]`, 3 `[OWNER]`), 6 claimed, 0 quiet** of 14 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **14 open plan files, 53 open rows (17 `[DONE]`, 3 `[OWNER]`), 5 claimed, 0 quiet** of 14 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -73,11 +73,11 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 1. Holds
 
-6 plan files are held by a live claim: `workorder-dogfood-next-three` by `c8cceda`, `workorder-lost-and-found-followups` by `c963fb8`, `workorder-prompt10-part-b` by `c8cceda`, `workorder-prompt11-part-a` by `c80cd5d`, `workorder-route-doors` by `c9b0b86`, `handoff-v4-boot-lock-shims-and-cutover` by `cb1bd82`. No claim is quiet, so every other open plan is free to claim.
+5 plan files are held by a live claim: `workorder-dogfood-next-three` by `c8cceda`, `workorder-lost-and-found-followups` by `c963fb8`, `workorder-prompt10-part-b` by `c8cceda`, `workorder-prompt11-part-a` by `c80cd5d`, `handoff-v4-boot-lock-shims-and-cutover` by `cb1bd82`. No claim is quiet, so every other open plan is free to claim.
 
 ## 2. Open plans
 
-**14 plan files are open: 8 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 8 are free to claim and 6 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**14 plan files are open: 8 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 9 are free to claim and 5 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
@@ -87,7 +87,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-lost-and-found-followups` | 1 (2 `[DONE]`) | Give back at least 2 KiB of precache and lower the ceiling with the numbers, make the claim label rule usable, and check the Lost & Found… | claimed by `c963fb8` |
 | `workorder-prompt10-part-b` | 1 (4 `[DONE]`) | A new empty workspace can log a pairing without a blank parent list, the calendar speaks one month heading and names each day in full,… | claimed by `c8cceda` |
 | `workorder-prompt11-part-a` | 2 (5 `[DONE]`) | Keep an edited sample animal when sample data is removed and say how many are kept, remember the chosen weight unit per species, and fix… | claimed by `c80cd5d` |
-| `workorder-route-doors` | 1 | Every shipped screen is reachable from a control in the app, nothing ships without a door, and a gate turns red when a new route arrives… | claimed by `c9b0b86` |
+| `workorder-route-doors` | 1 | Every shipped screen is reachable from a control in the app, nothing ships without a door, and a gate turns red when a new route arrives… | free |
 | `workorder-unreachable-screens` | 1 (2 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, and hold the… | free |
 | `handoff-opfs-sahpool-hardening` | 6 | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |
