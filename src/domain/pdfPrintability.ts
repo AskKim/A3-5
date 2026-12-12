@@ -9,8 +9,8 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * The writer prints with the base-14 Helvetica and WinAnsiEncoding. Latin-1 letters and the CP1252
- * punctuation print as themselves; Latin Extended-A letters fold to a plain letter plus a `?`; every
- * other character prints as `?`. This module decides which of those apply to a document's real text.
+ * punctuation print as themselves; Latin Extended-A letters fold to a plain letter; every other
+ * character prints as `?`. This module decides which of those apply to a document's real text.
  * It walks the same records the exporter walks (the subject and the ancestors inside the requested
  * depth, or the certificate's own fields), and it never edits the text — the caller decides whether
  * to warn, cancel, or print with the marks.
@@ -116,6 +116,6 @@ export function describePdfPrintCharacters(characters: string[]): string {
 /** Plain words for what happens to one issue in the printed file. */
 export function describePdfPrintLoss(kind: PdfPrintIssueKind): string {
   return kind === 'folded'
-    ? 'the accent mark cannot print; the letter prints with a “?” after it'
+    ? 'the accent mark cannot print; the letter prints without it'
     : 'cannot print; each one prints as “?”';
 }

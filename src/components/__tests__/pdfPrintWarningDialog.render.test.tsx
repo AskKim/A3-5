@@ -45,6 +45,7 @@ describe('PdfPrintWarningDialog', () => {
     expect(screen.getByText(/Dam name “Иван Петров”/)).toBeTruthy();
     expect(screen.getByText(/Ancestor name \(Gen 6\) “Łukasz Żółć”/)).toBeTruthy();
     expect(screen.getByText(/each one prints as “\?”/)).toBeTruthy();
+    expect(screen.getByText(/the letter prints without it/)).toBeTruthy();
     expect(screen.getByText(/2 fields need a change/)).toBeTruthy();
     expect(getPendingPdfPrintWarning()).not.toBeNull();
 
