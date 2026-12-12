@@ -11,6 +11,7 @@
  */
 import { Car, Plus, Search, Trash2 } from 'lucide-react';
 import { formatCurrencyCents, JUDGE_EXPENSE_CATEGORIES, JudgeAssignment, JudgeExpense, JudgeExpenseCategory } from '../../domain/models';
+import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import type { JudgeTabId } from './judgeNotebookTypes';
 import type { JudgeNotebookSummary } from '../../domain/judgeNotebook';
 import type { Dispatch, SetStateAction } from 'react';
@@ -226,28 +227,17 @@ export function JudgeExpensesTab({
                   Edit
                 </button>
                 {confirmDeleteExpenseId === exp.id ? (
-                  <div className="inline-flex items-center gap-1">
-                    <button
-                      type="button"
-                      disabled={actionLock.isKeyLocked(`del-exp:${exp.id}`)}
-                      onClick={() =>
-                        void actionLock.runKeyLocked(`del-exp:${exp.id}`, async () => {
-                          await onDeleteJudgeExpense(exp.id);
-                          setConfirmDeleteExpenseId(null);
-                        })
-                      }
-                      className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white font-semibold"
-                    >
-                      Confirm
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDeleteExpenseId(null)}
-                      className="min-h-[34px] px-2 py-1 rounded-lg border border-[var(--workspace-border)]"
-                    >
-                      Cancel
-                    </button>
-                  </div>
+                  <ConfirmDeletePrompt
+                    message={`Delete the expense “${exp.description}”? It stays out of the judging totals. This cannot be undone.`}
+                    busy={actionLock.isKeyLocked(`del-exp:${exp.id}`)}
+                    onConfirm={() =>
+                      void actionLock.runKeyLocked(`del-exp:${exp.id}`, async () => {
+                        await onDeleteJudgeExpense(exp.id);
+                        setConfirmDeleteExpenseId(null);
+                      })
+                    }
+                    onCancel={() => setConfirmDeleteExpenseId(null)}
+                  />
                 ) : (
                   <button
                     type="button"

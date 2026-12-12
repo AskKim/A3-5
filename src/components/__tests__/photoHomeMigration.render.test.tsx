@@ -121,7 +121,7 @@ describe('AnimalPhotoGallery', () => {
     );
 
     fireEvent.click(screen.getAllByLabelText('Delete photo')[0]);
-    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     expect(onDeletePhoto).toHaveBeenCalledWith('p1');
   });
 });

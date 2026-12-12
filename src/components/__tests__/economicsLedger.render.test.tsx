@@ -324,11 +324,11 @@ describe('EconomicsLedgerScreen ledger tab', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Pine shavings' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
+    expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Pine shavings' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(harness.onDeleteLedgerEntry).toHaveBeenCalledWith('led-1'));
   });
 
@@ -401,7 +401,7 @@ describe('EconomicsLedgerScreen processing tab', () => {
     expect(screen.queryByText('December Fryers')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete November Fryers' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(harness.onDeleteProcessingLog).toHaveBeenCalledWith('proc-1'));
   });
 
@@ -553,7 +553,7 @@ describe('EconomicsLedgerScreen youth project tab', () => {
     fireEvent.click(screen.getByRole('tab', { name: /4-H \/ FFA Project Books/ }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Rabbit SAE' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(harness.onDeleteYouthProjectBook).toHaveBeenCalledWith('proj-1'));
 
     const mileageTab = screen.getByRole('tab', { name: /Mileage & Tax Log/ });

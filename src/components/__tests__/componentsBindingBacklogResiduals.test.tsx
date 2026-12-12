@@ -756,6 +756,17 @@ describe('breeding outcome finished arms', () => {
     expect(props.onUpdateOutcome).not.toHaveBeenCalled();
   });
 
+  it('saves one litter when the outcome submit is fired twice in the same frame', async () => {
+    const { props, result, record } = mountBreedingFull();
+    act(() => result.current.openOutcomeModal(record!));
+    act(() => result.current.setOutBirthIso('2026-01-15'));
+    await act(async () => {
+      void result.current.submitOutcome({ preventDefault: vi.fn() } as never);
+      void result.current.submitOutcome({ preventDefault: vi.fn() } as never);
+    });
+    expect(props.onUpdateOutcome).toHaveBeenCalledTimes(1);
+  });
+
   it('drops a weigh-in row whose weight is blank', async () => {
     const { props, result, record } = mountBreedingFull();
     act(() => result.current.openOutcomeModal(record!));

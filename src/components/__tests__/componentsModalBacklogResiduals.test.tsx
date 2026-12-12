@@ -498,9 +498,10 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     await waitFor(() => expect(handlers.onRestoreOpfsBackup).toHaveBeenCalledWith('opfs-1'));
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete backup manual-1.zip' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('alert').textContent).toContain('Your live workspace stays');
+    fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
     fireEvent.click(screen.getByRole('button', { name: 'Delete backup manual-1.zip' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm Delete' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(handlers.onDeleteOpfsBackup).toHaveBeenCalledWith('opfs-1'));
   });
 

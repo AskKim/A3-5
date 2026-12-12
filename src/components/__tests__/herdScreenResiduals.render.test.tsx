@@ -244,6 +244,20 @@ describe('HerdScreen — cage-side care log', () => {
     );
   });
 
+  it('saves one weigh-in when the save is fired twice in the same frame', async () => {
+    const harness = renderHerd({ selectedAnimalId: willow.id });
+
+    fireEvent.click(screen.getByRole('button', { name: /Log Weight \/ Care/ }));
+    fireEvent.change(screen.getByLabelText('Weight (g)'), { target: { value: '1300' } });
+    fireEvent.change(screen.getByLabelText('Short summary'), { target: { value: 'Double tap weigh-in' } });
+    const form = screen.getByLabelText('Short summary').closest('form')!;
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+
+    await waitFor(() => expect(harness.addCareLog).toHaveBeenCalled());
+    expect(harness.addCareLog).toHaveBeenCalledTimes(1);
+  });
+
   it('closes the form untouched when the breeder cancels', () => {
     const harness = renderHerd({ selectedAnimalId: willow.id });
 

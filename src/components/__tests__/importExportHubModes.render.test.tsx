@@ -666,7 +666,7 @@ describe('backup vault actions', () => {
     await waitFor(() => expect(onDownloadOpfsVaultBackup).toHaveBeenCalledWith('vault-2'));
 
     fireEvent.click(screen.getByRole('button', { name: /Delete backup vault-2\.json/i }));
-    fireEvent.click(await screen.findByRole('button', { name: /Confirm Delete/i }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(onDeleteOpfsVaultBackup).toHaveBeenCalledWith('vault-2'));
   });
 
@@ -713,7 +713,7 @@ describe('archived herds dialog', () => {
     await waitFor(() => expect(onDownloadArchivedHerdBundle).toHaveBeenCalledWith('archive-1'));
 
     fireEvent.click(screen.getByRole('button', { name: /Delete archive archive-1\.archive\.zip/i }));
-    fireEvent.click(await screen.findByRole('button', { name: /Confirm Delete/i }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(onDeleteArchivedHerdBundle).toHaveBeenCalledWith('archive-1'));
   });
 });
