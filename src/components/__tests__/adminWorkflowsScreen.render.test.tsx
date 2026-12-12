@@ -63,6 +63,29 @@ describe('AdminWorkflowsScreen', () => {
     expect(dialog.textContent).toContain(withoutSummary!.file);
   });
 
+  it('opens the workflow an address hash names, and names an unknown one', () => {
+    const withSummary = ADMIN_WORKFLOWS.find((entry) => entry.humans.length > 0)!;
+    const bareName = withSummary.file.split('/').pop()!;
+    window.history.replaceState(null, '', `#${bareName}`);
+    const { unmount } = render(<AdminWorkflowsScreen onBackToAdmin={vi.fn()} />);
+
+    expect(
+      within(screen.getByRole('dialog')).getByRole('heading', { level: 2, name: withSummary.name })
+    ).toBeTruthy();
+    unmount();
+
+    window.history.replaceState(null, '', '#not-a-real-workflow');
+    render(<AdminWorkflowsScreen onBackToAdmin={vi.fn()} />);
+    const notice = screen.getByRole('status');
+    expect(notice.textContent).toContain('No workflow named');
+    expect(notice.textContent).toContain('not-a-real-workflow');
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    fireEvent.click(within(notice).getByRole('button', { name: /Show all workflows/i }));
+    expect(screen.queryByRole('status')).toBeNull();
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
   it('returns to Admin from the back button', () => {
     const onBackToAdmin = vi.fn();
     render(<AdminWorkflowsScreen onBackToAdmin={onBackToAdmin} />);
