@@ -21,17 +21,17 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 11,
+  totalPlans: 10,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 4,
+  claimedNow: 3,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
   freePlans: 7,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 5,
+  notBlocked: 4,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 16,
+  finishedToday: 21,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -115,15 +115,6 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     blockedByMilestone: false,
     openSteps: 2,
     claimedBy: "c963fb8",
-    claimState: "claimed",
-  },
-  {
-    name: "workorder-prompt11-part-a",
-    title: "Keep an edited sample animal when sample data is removed and say how many are kept, remember the chosen weight unit per species, and fix the front-…",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 1,
-    claimedBy: "c80cd5d",
     claimState: "claimed",
   },
   {
