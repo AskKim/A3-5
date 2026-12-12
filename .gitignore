@@ -37,3 +37,6 @@ node_modules
 # Local preview restart (scripts/preview-restart.ts): per-sandbox host allowlist and its log
 /.preview-hosts
 /.preview-*.log
+
+# Scratch screenshots taken while looking at the app in a browser; never part of a commit.
+shots/
