@@ -23,9 +23,13 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 10,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
+<<<<<<< HEAD
   claimedNow: 3,
+=======
+  claimedNow: 5,
+>>>>>>> 1db839fd1c0a6ddd9d8037151e569ab5dbfb34b8
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 7,
+  freePlans: 6,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -77,9 +81,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Build the V4 framework package shell, exports map, standalone Vitest config, split architecture tests, recalibrated coverage floors, and repointed …",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 6,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 5,
+    claimedBy: "cb1bd82",
+    claimState: "claimed",
   },
   {
     name: "handoff-v4-post-extraction-launch-readiness",
