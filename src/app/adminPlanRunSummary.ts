@@ -23,7 +23,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 13,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 6,
+  claimedNow: 5,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
   freePlans: 7,
   /** Plans aimed past this milestone, gated until that release lands. */
@@ -133,15 +133,6 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     blockedByMilestone: false,
     openSteps: 2,
     claimedBy: "c80cd5d",
-    claimState: "claimed",
-  },
-  {
-    name: "workorder-route-door-proof",
-    title: "Prove the tasks and shows doors on the real screens at 1280, 390 and 360, fix the door or the table if either is wrong, and record in one line that…",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 1,
-    claimedBy: "c9b0b86",
     claimState: "claimed",
   },
   {
