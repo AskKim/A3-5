@@ -52,13 +52,14 @@ interface ImportedSnapshotResult {
   snapshot: WorkspaceSnapshot;
   /** Warning surfaced about duplicate/mismatched animals, when the import produced one. */
   alertMessage?: string | null;
-  /** The one sentence a merge toast adds when the local copy won, already worded. */
-  keptNote?: string;
+  /** The sentences a merge toast adds about folded rows, already worded. */
+  mergeSuffix?: string;
   /** Row counts folded in; only present for `mode: 'merge'`. */
   merged?: {
     animalsAdded: number;
     animalsUpdated: number;
     animalsKeptNewer: number;
+    breedsFolded: number;
     photosMerged: number;
   };
 }
@@ -183,13 +184,16 @@ export async function installImportedSnapshot(
   return {
     snapshot: nextSnapshot,
     alertMessage: joinNotes(flagRes.alertMessage, notes),
-    keptNote: merged.animalsKeptNewer
-      ? `, ${merged.animalsKeptNewer} kept your newer copy`
-      : '',
+    mergeSuffix:
+      (merged.animalsKeptNewer ? `, ${merged.animalsKeptNewer} kept your newer copy` : '') +
+      (merged.breedsFolded
+        ? `, ${merged.breedsFolded} breed spelling${merged.breedsFolded === 1 ? '' : 's'} folded`
+        : ''),
     merged: {
       animalsAdded: merged.animalsAdded,
       animalsUpdated: merged.animalsUpdated,
       animalsKeptNewer: merged.animalsKeptNewer,
+      breedsFolded: merged.breedsFolded,
       photosMerged: merged.photosMerged,
     },
   };
