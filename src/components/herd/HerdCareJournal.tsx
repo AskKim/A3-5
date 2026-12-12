@@ -11,6 +11,7 @@
  * the exact names the JSX already used and the markup is unchanged apart from its indentation.
  */
 import type React from 'react';
+import { useState } from 'react';
 import { HeartPulse, Loader2, Plus, Trash2, TrendingUp } from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { Animal, CareLog, CareLogType, UltrasoundResult } from '../../domain/models';
@@ -123,6 +124,7 @@ export function HerdCareJournal({
   onCompareGrowthForAnimals,
   onOpenHealthReference,
 }: HerdCareJournalProps) {
+  const [pendingDeleteLogId, setPendingDeleteLogId] = useState<string | null>(null);
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
@@ -467,14 +469,40 @@ export function HerdCareJournal({
                     {extraDetails ? ` · ${extraDetails}` : ''}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onDeleteCareLog(log.id)}
-                  aria-label="Delete care log"
-                  className="min-h-[34px] min-w-[34px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
+                {pendingDeleteLogId === log.id ? (
+                  <div className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2">
+                    <span role="alert" className="flex-1 min-w-[160px] text-[11px] font-medium text-[var(--workspace-danger)]">
+                      Delete this {log.type.toLowerCase()} entry from {formatReadableDate(log.dateIso)}?
+                      This cannot be undone.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPendingDeleteLogId(null);
+                        onDeleteCareLog(log.id);
+                      }}
+                      className="min-h-[30px] px-2.5 py-1 rounded-md bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
+                    >
+                      Yes, delete
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPendingDeleteLogId(null)}
+                      className="min-h-[30px] px-2.5 py-1 rounded-md border border-[var(--workspace-border)] text-[11px]"
+                    >
+                      Keep
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setPendingDeleteLogId(log.id)}
+                    aria-label={`Delete ${log.type} entry from ${formatReadableDate(log.dateIso)}`}
+                    className="min-h-[34px] min-w-[34px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
             );
           })}

@@ -1433,10 +1433,15 @@ export function AnimalEditorModal({
           <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--workspace-border)]">
             {isEditing && onDelete ? (
               confirmDelete ? (
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-[var(--workspace-danger)] font-medium">
-                    Confirm delete?
-                  </span>
+                <div className="flex-1 min-w-0 space-y-1.5">
+                  <p
+                    role="alert"
+                    className="text-xs text-[var(--workspace-danger)] font-medium leading-relaxed"
+                  >
+                    Delete {initialAnimal?.name ?? 'this animal'}? Any offspring lose this parent link. A
+                    safety backup is saved first, so the herd can be recovered from Hub → Backups.
+                  </p>
+                  <div className="flex items-center gap-2">
                   <button
                     type="button"
                     disabled={submitLock.isSubmitting}
@@ -1458,6 +1463,7 @@ export function AnimalEditorModal({
                   >
                     Cancel
                   </button>
+                  </div>
                 </div>
               ) : (
                 <button
