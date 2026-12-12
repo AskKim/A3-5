@@ -21,17 +21,17 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 11,
+  totalPlans: 10,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 3,
+  claimedNow: 2,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
   freePlans: 8,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 5,
+  notBlocked: 4,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 10,
+  finishedToday: 12,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -100,29 +100,20 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     claimState: "free",
   },
   {
-    name: "workorder-herd-screen-polish",
-    title: "Make the Herd screen honest and usable — one clean search phrase, a Sample badge that appears only for animals that still hold sample data and stop…",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 3,
-    claimedBy: "c80cd5d",
-    claimState: "claimed",
-  },
-  {
     name: "workorder-prompt10-part-b",
     title: "A new empty workspace can log a pairing without a blank parent list, the calendar speaks one month heading and names each day in full, weather asks…",
     targetRelease: null,
     blockedByMilestone: false,
-    openSteps: 4,
+    openSteps: 3,
     claimedBy: "c8cceda",
     claimState: "claimed",
   },
   {
-    name: "workorder-route-preview-header-touch",
+    name: "workorder-prompt10-part-c",
     title: ">-",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 1,
+    openSteps: 4,
     claimedBy: "c9b0b86",
     claimState: "claimed",
   },
