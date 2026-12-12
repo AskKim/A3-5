@@ -117,6 +117,9 @@ and compare again before you measure.
 - Two fixed banners sit over the page bottom and eat the click: the dev build's `Reload app preview`,
   and the shipped build's install offer, dismissed by `Dismiss install offer`. Dismiss by role, only
   when present.
+- After a rebuild the app can open **"Browser Storage Cleared — Restore Your Herd?"** over everything.
+  It blocks every click until it is answered. Press **"Confirm Reload Sample Data"** (or "Start Over
+  with an Empty Workspace") before measuring.
 - A dialog can refuse to save and say why in its own text. Read the dialog body before calling it a
   hang: "Update Kindling" needs `Actual Kindling Date` (`input[id$="-out-birth"]`) or
   `Save Outcome` silently does nothing.

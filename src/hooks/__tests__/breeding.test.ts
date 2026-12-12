@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Animal, WorkspaceSnapshot, WorkspaceTask, BreedingRecord } from '../../domain/models';
 import type { BreedingDeps } from '../workspaceStore/useBreeding';
+import { normalizeAnimalStatus } from '../../domain/models/helpers';
+import { countHerdFilterTabCounts } from '../../components/herd/herdSelectors';
 import {
   completeBreedingTaskWithOutcomeAction,
   deleteBreedingAction,
@@ -225,6 +227,26 @@ describe('updateBreedingOutcomeAction', () => {
       .calls[0][0] as BreedingRecord;
     expect(saved.offspringCreated).toBe(true);
     expect(saved._rev).toBe(2);
+  });
+
+  it('keeps a saved kit a Kit when the row is read back, so the Kits chip counts it', async () => {
+    const deps = makeDeps();
+    await updateBreedingOutcomeAction(deps, breeding(), {
+      status: 'Born',
+      actualBirthDateIso: '2026-01-30',
+      liveCount: 3,
+      stillbornCount: 2,
+      fosteredCount: 0,
+      weanedCount: 0,
+      notes: '',
+      registerJuniorCount: 3,
+    });
+    const created = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as Animal[];
+    // The store writes `Kit`; the row mapper decides what the app reads back, so read it the same way.
+    const readBack: Animal[] = created.map((a) => ({ ...a, status: normalizeAnimalStatus(a.status) }));
+    expect(readBack.map((a) => a.status)).toEqual(['Kit', 'Kit', 'Kit']);
+    expect(countHerdFilterTabCounts(readBack, new Map(), 'Active').kitCount).toBe(3);
   });
 
   it('clears pending chores when the breeding is marked missed', async () => {
