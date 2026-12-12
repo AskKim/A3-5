@@ -84,7 +84,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-coverage-importer-and-tail-1` | 2 | Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as… | claimed by `c80cd5d` |
 | `workorder-header-menu-and-hidden-docs` | 6 | Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two… | free |
 | `workorder-pdf-output-gaps` | 2 | Make the certificate PDF look like the certificate the app previews, and stop a long ancestor name from being cut with an ellipsis at six… | free |
-| `workorder-unreachable-screens` | 3 | Give the five screens the reflow sweep could not open — Calendar, Genetics Lab, Feed Ledger, Client CRM and Judge's Notebook — a reachable… | free |
+| `workorder-unreachable-screens` | 3 | Decide which hidden modules come back, then give the reflow sweep a supported way to measure a hidden screen (the audit build), so every… | free |
 | `workorder-v4-engine-shape-survey` | 6 | V4 pre-split survey — cannot run before 0.1.0-alpha.3 is tagged and released: measure and record where the code already holds the engine… | free |
 | `handoff-opfs-sahpool-hardening` | 6 | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |
