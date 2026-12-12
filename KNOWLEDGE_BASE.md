@@ -121,7 +121,7 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 662 TypeScript/TSX/CSS files, 234,045 lines.
+- **Source files:** 662 TypeScript/TSX/CSS files, 234,036 lines.
 - **Tests:** 601 test files, 173,691 lines, run by Vitest.
 - **Module split:** 662 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 586 content-specific modules.
 - **npm scripts:** 94 declared in `package.json`.
@@ -133,7 +133,7 @@ claim to be current.
 | `src/storage/` | 41 | 20,301 |
 | `src/hooks/` | 66 | 18,158 |
 | `src/engine/` | 42 | 12,451 |
-| `src/app/` | 46 | 6,046 |
+| `src/app/` | 46 | 6,037 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,551 |
@@ -1497,10 +1497,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 77 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 78 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-12 | `handoff-opfs-sahpool-hardening` waits for the alpha.3 tag; nobody works its rows before the owner tags it. |
 | 2026-12-12 | A module that is switched on but hidden by the MVP cut stays empty of sample rows, and its empty state says in one line that this module has no sample data. |
 | 2026-12-12 | Archived foundation animals keep their `legsCount` with no show result behind it; the sample set does not invent past shows to justify legs already earned. |
 | 2026-12-12 | Sample data seeds one feed batch and one feed allocation per species when `feed` is on, and none when it is off; `purgeSpeciesTestingDataPure` clears them either way. |
@@ -1512,7 +1513,6 @@ usually a scar.
 | 2026-12-12 | Only the routes in `DEEP_LINKABLE_ROUTE_NAMES` get an address and a prerendered page of their own; every other route stays in-app only. This is the current soft choice at dogfood scope, not a permanent one, and it flips in one place if the owner changes her mind. |
 | 2026-12-12 | The Wool / Fiber and IAGARB panel stays on every animal page of every breed for now; gating it by species or breed waits until wool has its own module id in `src/app/moduleHiderIds.ts`. |
 | 2026-12-11 | A multi-round architecture pass follows `docs/agent/ARCHITECTURE_PASS_TEMPLATE.md`: one layer per round, the finding bar, the four-line record, the four-part proof and a five-line hand-off. The template adds no gate, schema, score or tool, and points at the existing runbook for everything else. |
-| 2026-12-11 | A work order or plan closes only after its goal is checked in the running app, never because its rows are ticked. When the rows are done and the goal still does not hold, the order is not done: reopen it and fix it, or say in the report exactly what is left, and the closing report names what was seen that proves the goal holds. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 
