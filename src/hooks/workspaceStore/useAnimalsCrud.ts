@@ -27,6 +27,7 @@ import type {
   WorkspaceSnapshot,
 } from '../../domain/models';
 import {
+  canRestoreToHerd,
   generateUuid,
   isSameSpecies,
   normalizeIgnoredConflicts,
@@ -290,6 +291,9 @@ export async function archiveAnimalsAction(
 
     for (const animal of currentSnapshot.animals) {
       if (!idSet.has(animal.id)) continue;
+      // A finished hard cull never comes back to breeding stock. Its record stays archived with the
+      // hard cull on it; restoring is only correct for a sale, which is the soft kind.
+      if (!archived && !canRestoreToHerd(animal)) continue;
       const rev = deps.nextEntityRev(animal.id, animal._rev);
       const nextStatus =
         !archived &&

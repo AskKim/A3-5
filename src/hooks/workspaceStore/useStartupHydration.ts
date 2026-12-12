@@ -53,6 +53,7 @@ import {
 } from '../../storage/storageProtection';
 import type { StorageAdapter } from '../../storage/storageAdapter';
 import type { WorkspaceRoute } from './workspaceRoutes';
+import { promoteAgedKits } from '../../domain/models/helpers';
 
 /** The screen the first render opens on, and the selection it starts with. */
 interface StartupLanding {
@@ -439,10 +440,19 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
         return;
       }
 
-      const initial = result.snapshot;
+      // A Kit past its species' junior age is a Junior now. The promotion runs here, on the one
+      // snapshot every boot passes through, and writes its reason on the animal's own record.
+      const loaded = result.snapshot;
+      const promotion = promoteAgedKits(loaded.animals, loaded.speciesProfiles || []);
+      const initial = promotion.promoted.length
+        ? { ...loaded, animals: promotion.animals }
+        : loaded;
       if (!mounted) return;
       snapshotRef.current = initial;
       setSnapshot(initial);
+      if (promotion.promoted.length > 0) {
+        void enqueueStoreMutation(() => adapter.replaceSnapshot(initial));
+      }
       setWipedRecoveryContext(result.wiped);
       // Two channels, not one sentence: the newer-database warning has its own dismissal, and a real
       // recovery error must not overwrite it out of existence.

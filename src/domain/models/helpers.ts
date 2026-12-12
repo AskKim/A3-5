@@ -365,6 +365,19 @@ export function isAnimalCullPending(
 }
 
 /**
+ * The one rule for "in the herd": the record has not been archived, sold, marked deceased or
+ * retired. A cull flag alone never removes an animal, because a soft cull is still breeding stock
+ * until it is sold and a hard cull is still there until it is finished. Every count and every
+ * breeding list reads this; `isAnimalActive` is narrower on purpose and is only the Herd screen's
+ * Active tab, which must not overlap the Cull tab beside it.
+ */
+export function isAnimalInHerd(
+  animal: Partial<Pick<Animal, 'archived' | 'status'>> | undefined | null
+): boolean {
+  return !isAnimalArchived(animal);
+}
+
+/**
  * Returns true when an animal is considered active: in the working herd, not archived, sold,
  * deceased, retired, or waiting on a cull.
  */
@@ -376,6 +389,17 @@ export function isAnimalActive(
 ): boolean {
   if (!animal) return false;
   return !isAnimalArchived(animal) && !isAnimalCullPending(animal);
+}
+
+/**
+ * Whether an archived record may come back to the herd. A finished sale can, because the record is
+ * the animal's own history and a buyer may return it; a finished hard cull cannot, because the
+ * animal was terminated and must never re-enter breeding stock.
+ */
+export function canRestoreToHerd(
+  animal: Partial<Pick<Animal, 'culled' | 'cullKind'>> | undefined | null
+): boolean {
+  return getCullKind(animal) !== 'Hard';
 }
 
 /**
@@ -828,6 +852,32 @@ export function juniorAgeMonthsForSpecies(
 ): number {
   if (profile?.juniorAgeMonths && profile.juniorAgeMonths > 0) return profile.juniorAgeMonths;
   return /cavy|guinea/i.test(profile?.name ?? '') ? 4 : 6;
+}
+
+/**
+ * Promotes every `Kit` past its species' junior age to `Junior`, and writes why on the record.
+ * Returns the same array when nothing changed, so a caller can skip a save. The note is the record:
+ * a status that changes by itself must say so on the animal, not only in a log.
+ */
+export function promoteAgedKits(
+  animals: Animal[],
+  profiles: SpeciesProfile[],
+  referenceDateIso: string = todayDateIso()
+): { animals: Animal[]; promoted: string[] } {
+  const byName = new Map(profiles.map((p) => [p.name.trim().toLowerCase(), p]));
+  const promoted: string[] = [];
+  const next = animals.map((animal) => {
+    if (animal.status !== 'Kit') return animal;
+    const profile = byName.get((animal.species || '').trim().toLowerCase());
+    if (!profile || resolveAgeStatus(animal.birthDateIso, profile, referenceDateIso) !== 'Junior') {
+      return animal;
+    }
+    promoted.push(animal.name);
+    const line = `[${referenceDateIso}] Became Junior automatically, past the ${juniorAgeMonthsForSpecies(profile)}-month junior age for ${profile.name}.`;
+    const notes = (animal.notes || '').trim();
+    return { ...animal, status: 'Junior' as const, notes: notes ? `${notes}\n${line}` : line };
+  });
+  return { animals: promoted.length > 0 ? next : animals, promoted };
 }
 
 /**
