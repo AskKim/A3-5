@@ -21,6 +21,7 @@ import {
   formatReadableDate,
   formatWeight,
   getWeightInputMeta,
+  parseWeightInputToGrams,
   resolveSpeciesWeightUnit,
   todayDateIso,
 } from '../../domain/models';
@@ -203,17 +204,27 @@ export function HerdCareJournal({
               className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
             />
             <input
-              type="number"
+              type="text"
+              inputMode="decimal"
               aria-label={`Weight (${weightMeta.shortUnit})`}
-              step="0.01"
-              min="0"
-              title={`Type the weight in ${weightMeta.shortUnit}. A kit under 1 lb is a decimal, e.g. 0.42.`}
-              placeholder={`Weight (${weightMeta.shortUnit}, e.g. 0.42)`}
+              title={`Type the weight in ${weightMeta.shortUnit}, or in ounces as "7 oz". A kit under 1 lb is a decimal, e.g. 0.42.`}
+              placeholder={`Weight (${weightMeta.shortUnit}, e.g. 0.42 or 7 oz)`}
               value={logWeightInput}
               onChange={(e) => setLogWeightInput(e.target.value)}
               className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
             />
           </div>
+          {(() => {
+            // The stored value stays in pounds, so nothing in the database changes; this line only
+            // answers "what did I just type" before the save.
+            const grams = parseWeightInputToGrams(logWeightInput, effectiveWeightUnit);
+            if (!(/oz/i.test(logWeightInput) && grams > 0)) return null;
+            return (
+              <p className="text-[11px] text-[var(--workspace-muted)]">
+                {logWeightInput.trim()} = {(grams / 453.59237).toFixed(2)} {weightMeta.shortUnit}
+              </p>
+            );
+          })()}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <input
               type="text"

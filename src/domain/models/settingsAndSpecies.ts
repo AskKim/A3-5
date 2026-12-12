@@ -316,6 +316,12 @@ export interface WorkspaceSettings {
   autoOffloadRetiredToOpfs?: boolean;
   feedTagPurgeWindowDays?: FeedPurgeWindowDays;
   enableJudgeNotebook?: boolean;
+  /**
+   * Show show-breeder terms: Wright COI, the outcross band and the ARBA registration-blocker banner.
+   * On unless a keeper turns it off, so nothing changes for an exhibitor; off leaves the plain
+   * inbreeding sentence and the records themselves in place.
+   */
+  showShowBreederTerms?: boolean;
   lastBackupMeta?: {
     exportedAtIso: string;
     format: 'zip' | 'sqlite' | 'json';

@@ -9,11 +9,18 @@ work unaided.
 **Question this run answers:** can a person who keeps rabbits, and has never seen this app, get
 through a full day alone?
 
-**Verdict: no, not yet.** Every step was reachable, and nothing in the app crashed. But three places
-make a first-time keeper stop and read like a programmer (the kindling kit records, the weight box,
-and the jargon on the animal and pedigree screens). Four wording fixes and one empty-state fix went
-in. Three more need a product decision, not a sentence, and are written up in
-`docs/plans/workorder-teammate-day-friction.yaml`.
+**Verdict after the 2026-12-12 second round: yes, with three small notes.** The first walk answered
+no: every step was reachable, but a keeper stopped to think in three places. The owner then chose a
+shape for each fix, and all three went in and were walked again in a fresh browser:
+
+| First stop | What the app does now | Still a stop? |
+| --- | --- | --- |
+| Kindling made no kit records | "Add these kits to the herd as animals", on by default, under the live count, with "6 kit records will be added to your herd." in words. | No. 6 live + 1 stillborn gave 8 active animals and 6 juniors, with no number to read. |
+| The weight box did not say the unit | It takes "7 oz" or "7oz" and shows "7 oz = 0.44 lbs" live under the field. The stored value stays in pounds. | No. Saved as 0 lb 7 oz, and the page header and the journal row agree. |
+| Show-breeder words reached every keeper | Settings → Species & Pedigree Standards → Developer → "Show show-breeder terms (ARBA)", on by default. Off hides the COI, the outcross band and the ARBA blocker banner; the plain inbreeding sentence stays. | No. On showed both; off showed the sentence only. |
+
+The first-round notes (four things per step) are kept below as they were written, with a line at each
+of the three stops saying what closed it. What still stands in their way is named at the end.
 
 ## How the test ran
 
@@ -59,7 +66,7 @@ in. Three more need a product decision, not a sentence, and are written up in
 | Expected | Enter live and stillborn counts, get the kits in the herd. |
 | What the app did | "Update Kindling" dialog with Status, Actual Kindling Date, Live Born, Stillborn, Fostered +/-, Weaned, milestones, and "Auto-Create Junior Kit Records in Herd (0 – 16)" at **0**. Saved the counts, but the herd stayed at two animals until that number was typed. |
 | Where I guessed | That "0 – 16" is a count of animal records to create, not a range label. First run: three kits, zero kits in the herd. |
-| Where I stopped | Here, the first time. Nothing on the dialog says the kits will not exist unless you type a number. **Fixed:** a line under the box now says "Type how many live kits to add to the herd as animals. 0 keeps the counts only, with no animal records." |
+| Where I stopped | Here, the first time. Nothing on the dialog says the kits will not exist unless you type a number. **Closed in round two:** the number box is gone. A checkbox "Add these kits to the herd as animals" sits under the live count, on by default, and the line under it reads "6 kit records will be added to your herd." A walk of 6 live + 1 stillborn left 8 active animals and 6 juniors. |
 
 ### 5. Weigh the kits and read the chart
 
@@ -68,7 +75,7 @@ in. Three more need a product decision, not a sentence, and are written up in
 | Expected | Log a weight a week, open a chart. |
 | What the app did | "Log Weight / Care" opens a small form: Weight Check, Entry date, Weight (lbs), summary. Three past-dated entries saved (0.20, 0.42, 0.68 lb) and show as "0 lb 3 oz / 0 lb 7 oz / 0 lb 11 oz". Growth Chart opens the Rabbit Rate of Gain & Litter Survival lab with the kit plotted. |
 | Where I guessed | That "Weight (lbs)" wants a decimal pound, not ounces. A kit is 7 oz, not 7 lb, and the box does not say so. |
-| Where I stopped | Twice. Typing 0.42 to mean 7 oz is not obvious. Two entries were also refused without a visible reason because their dates were before the kit's birth date — correct, but silent in a headless run. **Fixed:** the box now reads "Weight (lbs, e.g. 0.42)" and carries a tooltip about the decimal. |
+| Where I stopped | Twice. Typing 0.42 to mean 7 oz is not obvious. Two entries were also refused without a visible reason because their dates were before the kit's birth date — correct, but silent in a headless run. **Closed in round two:** the box also takes "7 oz" or "7oz", and a line under it shows "7 oz = 0.44 lbs" before the save. The stored value stays in pounds: the saved entry read "0 lb 7 oz" on the journal row and in the page header. |
 
 ### 6. Print a pedigree and a certificate
 
@@ -77,7 +84,7 @@ in. Three more need a product decision, not a sentence, and are written up in
 | Expected | Two documents I would hand a buyer. |
 | What the app did | Pedigree Tree opens the tree, with an "ARBA Registration Blockers Detected (15 3-gen nodes)" banner and the same jargon above it ("Wright COI 0.00% (Outcross) · Known 3-Gen 2/14 (14%)"). "Export .HTM / Print PDF" opens a print preview: 3-generation table, known parents filled, unknown ancestors marked Unknown, signature line, page in landscape or portrait, several styles. Download .PDF produced a 5.3 KB file. The breeding certificate preview is the stronger of the two: sire and dam cards with tattoo, breed, breeder, owner; service, due and kindling dates; outcome "6 Live · 1 Stillborn"; COI; signature lines; issue date. |
 | Where I guessed | What "Wright COI", "Outcross" and "3-gen" mean, and whether "IAGARB German Angora" in the style list applies to a New Zealand rabbit. |
-| Where I stopped | On the pedigree banner: a red warning on a three-week-old kit with no ancestors is correct for show registration, but it reads as "you did something wrong". **Fixed:** a line under the heading now says "A blank or incomplete ancestor stops an ARBA-registered litter. Fill the red boxes to clear it." The animal page now explains COI in one line. On the certificate, "Breeder: —" is left blank if the field was never filled; a keeper will not know what to type there. |
+| Where I stopped | On the pedigree banner: a red warning on a three-week-old kit with no ancestors is correct for show registration, but it reads as "you did something wrong". **Closed in round two:** a sentence under the heading says "A blank or incomplete ancestor stops an ARBA-registered litter. Fill the red boxes to clear it.", and Settings now has "Show show-breeder terms (ARBA)", on by default. With it off, the COI number and the banner are hidden and the page keeps the plain "0% means the parents are unrelated" line. On the certificate, "Breeder: —" is still blank if the field was never filled. |
 
 ### 7. Everyday jobs
 
@@ -108,7 +115,21 @@ in. Three more need a product decision, not a sentence, and are written up in
   `2026-12-12-wool-panel-stays-global-until-its-own-module`.
 - The five hidden modules stayed hidden throughout. No Developer view was needed at any step.
 
-## What was fixed in this run
+## What still stands in their way
+
+Nothing blocks a day. Three things are still slightly fuzzy, in the order a keeper meets them:
+
+1. **The add-animal form asks for paperwork before the basics.** Ownership, acquisition cost and a
+   cull section sit on the same first form. Nothing is required, but a beginner reads it all.
+2. **Getting Started marks the sample herd RECOMMENDED.** A keeper with real animals can load 293
+   demo records by taking the first card.
+3. **The breeding certificate prints "Breeder: —"** when the Breeder field was never filled, with no
+   hint on the certificate about what to type there.
+
+The wool / fibre (IAGARB) panel on every rabbit is known and settled for now:
+`2026-12-12-wool-panel-stays-global-until-its-own-module`.
+
+## What was fixed in the first round
 
 | Change | Where |
 | --- | --- |
@@ -118,18 +139,32 @@ in. Three more need a product decision, not a sentence, and are written up in
 | Pedigree banner says what a blocked ancestor means and what to do | `src/components/pedigree/PedigreeControlsPanel.tsx` |
 | Empty herd says what to do instead of "no records match this filter" | `src/components/herd/HerdListCard.tsx` |
 
+## What was fixed in the second round
+
+| Change | Where |
+| --- | --- |
+| Kits are created by a checkbox, on by default, equal to the live count, with the outcome in words | `src/components/breeding/LitterOutcomeModal.tsx`, `src/components/breeding/useBreedingBindings.tsx` |
+| The weight box takes "7 oz" and shows the pound value live; storage stays in pounds | `src/components/herd/HerdCareJournal.tsx`, `src/domain/models/helpers.ts` |
+| "Show show-breeder terms (ARBA)" setting, on by default; off hides the COI, its band and the blocker banner | `src/components/settings-sync/SpeciesStandardsSection.tsx`, `src/components/settings-sync/useSettingsSyncBindings.tsx`, `src/components/herd/AnimalProfileView.tsx`, `src/components/pedigree/PedigreeControlsPanel.tsx`, `src/domain/models/settingsAndSpecies.ts`, `src/storage/sqliteRowWriters.ts`, `src/storage/sqliteRowMappers.ts` |
+
 ## What was not verified
 
 - The certificate PDF was judged from its on-screen print preview; only the pedigree was downloaded
   to a file. The two use the same preview component, but the certificate PDF itself was not opened.
 - Printed paper was not tested. `window.print()` is a no-op in this headless browser.
+- The second round re-walked setup, two animals, a breeding, a kindling of 6 live and 1 stillborn, a
+  "7 oz" weigh-in, and the toggle on and off, in a fresh browser. The full eight-step day was not
+  repeated end to end after the fixes; each closed stop was exercised on its own.
 - Phone widths were not re-run for this report; the reflow sweep covers 320 and 390 px on every
   route it measures.
 - One workspace on one machine. No sample herd, no import from another registry, no photos.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-Every claim above comes from a Playwright day run against `dist/` in a clean browser profile: setup
+Round two (2026-12-12, after the three owner-chosen fixes) re-ran setup, two animals, a breeding, a
+kindling of 6 live and 1 stillborn (herd 8 active, 6 juniors), a "7 oz" weigh-in (saved 0 lb 7 oz)
+and the Settings toggle on and off (COI 1/0, banner 1/0, sentence 1/1), each in a fresh profile.
+The first-round claims below come from a Playwright day run against `dist/` in a clean browser profile: setup
 with the empty-workspace option, four animals, one breeding, one kindling (3 live, 1 stillborn, 3 kit
 records), three weigh-ins, a pedigree PDF download, a certificate preview, a chore answer, a care
 note, a Needs Attention save, a ZIP export and a replace-restore into a second clean profile

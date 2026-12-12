@@ -41,6 +41,8 @@ export type SpeciesStandardsSectionProps = Pick<
   | 'defaultSpecies'
   | 'enableJudgeNotebook'
   | 'includePhotoOnPedigree'
+  | 'setShowShowBreederTerms'
+  | 'showShowBreederTerms'
   | 'pinnedLandingSpecies'
   | 'preferredUnit'
   | 'setCurrencyCode'
@@ -59,7 +61,7 @@ export type SpeciesStandardsSectionProps = Pick<
 >;
 
 export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
-  const { baseId, currencyCode, defaultGenerations, defaultSpecies, enableJudgeNotebook, includePhotoOnPedigree, pinnedLandingSpecies, preferredUnit, setCurrencyCode, setDefaultGenerations, setDefaultSpecies, setEnableJudgeNotebook, setIncludePhotoOnPedigree, setPinnedLandingSpecies, setPreferredUnit, setShowCustomSpeciesModal, setShowHomeSummaryGrid, showHomeSummaryGrid, speciesProfiles, subunitOpen, toggleSubunit } = props;
+  const { baseId, currencyCode, defaultGenerations, defaultSpecies, enableJudgeNotebook, includePhotoOnPedigree, pinnedLandingSpecies, preferredUnit, setCurrencyCode, setDefaultGenerations, setDefaultSpecies, setEnableJudgeNotebook, setIncludePhotoOnPedigree, setPinnedLandingSpecies, setPreferredUnit, setShowCustomSpeciesModal, setShowHomeSummaryGrid, setShowShowBreederTerms, showHomeSummaryGrid, showShowBreederTerms, speciesProfiles, subunitOpen, toggleSubunit } = props;
 
   return (
     <>
@@ -312,6 +314,28 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                           Include animal&apos;s primary photo on printed .HTM / PDF pedigrees
                         </span>
                       </label>
+                    </div>
+
+                    {/* Developer: hide the show-breeder words a pet keeper does not use. */}
+                    <div className="pt-2 border-t border-[var(--workspace-border)] text-xs space-y-1">
+                      <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+                        Developer
+                      </div>
+                      <label className="flex items-center gap-2.5 cursor-pointer flex-wrap">
+                        <input
+                          type="checkbox"
+                          checked={showShowBreederTerms !== false}
+                          onChange={(e) => setShowShowBreederTerms(e.target.checked)}
+                          className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
+                        />
+                        <span className="text-[var(--workspace-ink)]">
+                          Show show-breeder terms (ARBA)
+                        </span>
+                      </label>
+                      <p className="text-[11px] text-[var(--workspace-muted)]">
+                        Off hides the inbreeding percentage, its band and the registration-blocker banner.
+                        The animal page still explains inbreeding in plain words.
+                      </p>
                     </div>
                   </div>
                 </div>

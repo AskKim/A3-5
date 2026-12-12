@@ -305,6 +305,8 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   const [outFostered, setOutFostered] = useState('0');
   const [outWeaned, setOutWeaned] = useState('0');
   const [outRegisterCount, setOutRegisterCount] = useState('0');
+  // On by default: a kindling of live kits should leave kits in the herd without a second number.
+  const [outAddKitsToHerd, setOutAddKitsToHerd] = useState(true);
   const [outFeeDirection, setOutFeeDirection] = useState<ServiceFeeDirection>('none');
   const [outFeeInput, setOutFeeInput] = useState('');
   const [outUltrasoundDateIso, setOutUltrasoundDateIso] = useState('');
@@ -590,10 +592,23 @@ export function useBreedingBindings(props: BreedingScreenProps) {
       }))
     );
     setOutNotes(rec.notes || '');
+    setOutAddKitsToHerd(true);
     setOutOffspringDrafts([]);
     setOutOverrideInput('');
     setOutConflictError(null);
     setOutShiftPostBirthTasks(true);
+  };
+
+  /** Live-born input that also keeps the kit records in step with the count while the box is on. */
+  const syncOutLiveAndDrafts = (rawValue: string) => {
+    setOutLive(rawValue);
+    if (outAddKitsToHerd) syncOffspringDraftCount(rawValue);
+  };
+
+  /** The checkbox: on means as many kit records as live kits; off keeps the counts only. */
+  const setAddKitsToHerd = (next: boolean) => {
+    setOutAddKitsToHerd(next);
+    syncOffspringDraftCount(next ? outLive : '0');
   };
 
   const syncOffspringDraftCount = (rawValue: string) => {
@@ -765,6 +780,8 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     onUpdateOutcome,
     onUpdateSettings,
     openOutcomeModal,
+    outAddKitsToHerd,
+    setAddKitsToHerd,
     outBirthIso,
     outConflictError,
     outFeeDirection,
@@ -814,7 +831,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setOutFeeDirection,
     setOutFeeInput,
     setOutFostered,
-    setOutLive,
+    setOutLive: syncOutLiveAndDrafts,
     setOutMilestones,
     setOutNotes,
     setOutOffspringDrafts,

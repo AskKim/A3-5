@@ -137,6 +137,7 @@ export function upsertSettingsRow(db: Database, s: WorkspaceSettings): void {
     autoOffloadRetiredToOpfs: Boolean(s.autoOffloadRetiredToOpfs),
     feedTagPurgeWindowDays: normalizeFeedPurgeWindowDays(s.feedTagPurgeWindowDays, 60),
     enableJudgeNotebook: Boolean(s.enableJudgeNotebook),
+    showShowBreederTerms: s.showShowBreederTerms !== false,
   });
   db.run(
     `INSERT OR REPLACE INTO workspace_settings
