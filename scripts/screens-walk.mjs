@@ -36,10 +36,25 @@ const arg = (name, fallback) => {
 
 const DIST = path.resolve(arg('dist', 'dist'));
 const PORT = Number(arg('port', '3008'));
-const ORIGIN = arg('origin', '');
+const ORIGIN = arg('origin', `http://127.0.0.1:${PORT}`);
 const ONLY = arg('checks', 'all').split(',');
 const PROFILE = arg('profile', path.join(os.homedir(), '.local', 'share', 'pedigree-screens', 'default'));
 const todayIso = new Date().toISOString().slice(0, 10);
+
+/**
+ * The private library folder `scripts/setup-browser-libs.sh` unpacks under `$HOME`. Chromium is a
+ * child process, so its loader reads `LD_LIBRARY_PATH` from this environment; without it a rootless
+ * host dies on `libglib-2.0.so.0`.
+ */
+function applyPrivateLibs() {
+  if (process.platform !== 'linux' || !process.env.HOME) return null;
+  const triplet = process.arch === 'arm64' ? 'aarch64-linux-gnu' : 'x86_64-linux-gnu';
+  const dir = path.join(process.env.HOME, '.local', 'pw-libs', 'usr', 'lib', triplet);
+  if (!fs.existsSync(dir)) return null;
+  const current = process.env.LD_LIBRARY_PATH ?? '';
+  if (!current.split(':').includes(dir)) process.env.LD_LIBRARY_PATH = current ? `${dir}:${current}` : dir;
+  return dir;
+}
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.wasm': 'application/wasm', '.txt': 'text/plain', '.ico': 'image/x-icon' };
 
@@ -122,13 +137,26 @@ function record(name, ok, words) {
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name} — ${words}`);
 }
 
+/**
+ * Open one animal from the herd list. The list remembers the last filter between runs, so the name is
+ * typed into the herd search box first; a row that is filtered out is not a missing animal.
+ */
+async function openAnimal(page, origin, name) {
+  await page.goto(origin + '/herd/', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(2500);
+  await dismissOffers(page);
+  const search = page.getByRole('textbox', { name: /Search .* by name/ }).first();
+  if (await search.count()) await search.fill(name, { timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(1200);
+  const row = page.getByRole('button', { name: new RegExp(name) }).first();
+  await row.waitFor({ state: 'visible', timeout: 25000 });
+  await row.click({ timeout: 25000 });
+  await page.waitForTimeout(2000);
+}
+
 /** Herd row → Edit → one field → Save → the change is on the page. */
 async function checkHerdEdit(page, origin) {
-  await page.goto(origin + '/herd/', { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(2000);
-  const row = page.getByRole('button', { name: /Copper Creek Firestorm/ }).first();
-  await row.click({ timeout: 20000 });
-  await page.waitForTimeout(1500);
+  await openAnimal(page, origin, 'Copper Creek Firestorm');
   await page.getByRole('button', { name: 'Edit', exact: true }).first().click({ timeout: 15000 });
   await page.waitForTimeout(1200);
   const cage = page.locator('[role="dialog"] input[id$="-cage"]').first();
@@ -142,10 +170,14 @@ async function checkHerdEdit(page, origin) {
 
 /** Kindling: 3 live, 2 stillborn, box ticked, date set, then the Kits chip reads 3. */
 async function checkKindling(page, origin) {
-  await page.goto(origin + '/breeding/', { waitUntil: 'domcontentloaded' });
+  await page.goto(origin + '/herd/', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(2000);
-  const before = await page.evaluate(() => (document.body.innerText.match(/Kits \((\d+)\)/) ?? [])[1] ?? '0');
-  await page.getByRole('button', { name: /Log Kindling \/ Counts/ }).first().click({ timeout: 20000 });
+  const chip = async () => page.evaluate(() => (document.body.innerText.match(/Kits \((\d+)\)/) ?? [])[1] ?? '0');
+  const before = await chip();
+  await page.goto(origin + '/breeding/', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(2500);
+  await dismissOffers(page);
+  await page.getByRole('button', { name: /Log Kindling \/ Counts/ }).first().click({ timeout: 25000 });
   await page.waitForTimeout(1500);
   const d = page.locator('[role="dialog"]').first();
   await d.locator('input[id$="-out-birth"]').fill(todayIso, { timeout: 15000 });
@@ -157,36 +189,78 @@ async function checkKindling(page, origin) {
   await d.getByRole('button', { name: /Save Outcome/ }).click({ timeout: 20000 });
   await page.waitForTimeout(3000);
   const closed = (await page.locator('[role="dialog"]').count()) === 0;
-  const after = await page.evaluate(() => (document.body.innerText.match(/Kits \((\d+)\)/) ?? [])[1] ?? '0');
+  await page.goto(origin + '/herd/', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(2500);
+  const after = await chip();
   const want = String(Number(before) + 3);
   const ok = ticked && closed && after === want;
   record('kindling-save', ok, `box ${ticked}, dialog ${closed ? 'closed' : 'open'}, Kits ${before}→${after} (want ${want})`);
 }
 
+/**
+ * A second litter from the same dam: the Kits count rises by three and no tattoo repeats on the page.
+ * The herd list pages at eleven rows, so the rows on screen are checked for repeats, not every row.
+ */
+async function checkSecondLitter(page, origin) {
+  const kitCount = async () => {
+    await page.goto(origin + '/herd/', { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(2500);
+    await dismissOffers(page);
+    return page.evaluate(() => (document.body.innerText.match(/Kits \((\d+)\)/) ?? [])[1] ?? '0');
+  };
+  const tattoosOnPage = async () =>
+    page.evaluate(() =>
+      Array.from(document.querySelectorAll('button, [role="link"]'))
+        .map((b) => (b.getAttribute('aria-label') || b.innerText || '').replace(/\s+/g, ' '))
+        .filter((t) => /Kit #\d/.test(t))
+        .map((t) => (t.match(/\b[A-Z0-9]+-K\d+\b/) ?? [''])[0])
+        .filter(Boolean)
+    );
+  const before = await kitCount();
+  await page.goto(origin + '/breeding/', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(2500);
+  await dismissOffers(page);
+  await page.getByRole('button', { name: /Log Kindling \/ Counts/ }).first().click({ timeout: 25000 });
+  await page.waitForTimeout(1500);
+  const d = page.locator('[role="dialog"]').first();
+  await d.locator('input[id$="-out-birth"]').fill(todayIso, { timeout: 15000 });
+  await d.locator('input[id$="-out-live"]').fill('3', { timeout: 15000 });
+  await d.locator('input[id$="-out-stillborn"]').fill('2', { timeout: 15000 });
+  const cb = d.locator('input[type="checkbox"]').first();
+  if (!(await cb.isChecked())) await cb.check({ timeout: 8000 });
+  await d.getByRole('button', { name: /Save Outcome/ }).click({ timeout: 20000 });
+  await page.waitForTimeout(3000);
+  const after = await kitCount();
+  const seen = await tattoosOnPage();
+  const repeats = seen.filter((t, i) => seen.indexOf(t) !== i);
+  const ok = Number(after) === Number(before) + 3 && repeats.length === 0 && seen.length > 0;
+  record('second-litter', ok, `Kits ${before}→${after} (want +3), ${seen.length} tattoos on the page, repeated ${repeats.length}${seen[0] ? `, e.g. ${seen[0]}` : ''}`);
+}
+
 /** A certificate download: the file arrives and is not empty. */
 async function checkCertificate(page, origin) {
-  await page.goto(origin + '/herd/', { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(2000);
-  await page.getByRole('button', { name: /Copper Creek Firestorm/ }).first().click({ timeout: 20000 });
-  await page.waitForTimeout(1500);
-  const [download] = await Promise.all([
-    page.waitForEvent('download', { timeout: 30000 }).catch(() => null),
-    page.getByRole('button', { name: /Birth Cert|\.HTM \/ PDF/ }).first().click({ timeout: 15000 }).catch(() => {}),
-  ]);
+  await openAnimal(page, origin, 'Copper Creek Firestorm');
+  const downloadPromise = page.waitForEvent('download', { timeout: 25000 }).catch(() => null);
+  await page.getByRole('button', { name: /\.HTM \/ PDF/ }).first().click({ timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(2500);
+  await page.getByRole('button', { name: /Download \.HTM|Download PDF|\.HTM/ }).last().click({ timeout: 10000 }).catch(() => {});
+  const download = await downloadPromise;
   const file = download ? await download.path() : null;
   const size = file && fs.existsSync(file) ? fs.statSync(file).size : 0;
   record('certificate-download', size > 0, download ? `${download.suggestedFilename()} arrived, ${size} bytes` : 'no download arrived');
 }
 
 const main = async () => {
-  if (!ORIGIN) fail('pass --origin https://pv-<chat>.freebuff.site; the tunnel sends that host');
   const dir = stageBuild();
   const { entry, digest } = entryDigest(dir);
   console.log(`build ${entry} sha256 ${digest} from ${dir}`);
   const server = await serve(dir);
-  await proveServer(new URL(ORIGIN).host);
+  // Same host, so the preview tunnel and its ticket are not in the path.
+  await proveServer('');
 
   fs.mkdirSync(PROFILE, { recursive: true });
+  const libs = applyPrivateLibs();
+  console.log(`libs ${libs ?? 'system'}`);
   const context = await chromium.launchPersistentContext(PROFILE, {
     headless: true,
     args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
@@ -210,6 +284,7 @@ const main = async () => {
     const wanted = (name) => ONLY.includes('all') || ONLY.includes(name);
     if (wanted('herd-edit')) await checkHerdEdit(page, ORIGIN);
     if (wanted('kindling')) await checkKindling(page, ORIGIN);
+    if (wanted('second-litter')) await checkSecondLitter(page, ORIGIN);
     if (wanted('certificate')) await checkCertificate(page, ORIGIN);
   } catch (error) {
     record('run', false, String(error).split('\n')[0].slice(0, 200));

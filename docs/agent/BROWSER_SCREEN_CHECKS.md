@@ -141,11 +141,13 @@ Result: `saved: true` at all three widths, `[role="dialog"]` count back to 0.
 
 ### 7a. Run it as one command
 
-`npm run screens:walk -- --origin https://pv-<chat>.freebuff.site [--port 3008]` serves a fresh copy of
+`npm run screens:walk -- [--port 3008] [--checks herd-edit,kindling,second-litter,certificate]` serves a fresh copy of
 `dist/`, checks the bundle hash, clears the worker and its caches, dismisses the two offers, then prints
 `PASS` or `FAIL` for `herd-edit`, `kindling-save` and `certificate-download` with the words it saw.
-It needs `npm run build`, Playwright's Chromium and a running preview hostname; it is not a gate, and it
-does not cover a hidden module, a print layout or every screen.
+It needs `npm run build`, Playwright's Chromium (`npx playwright install chromium`, then
+`sh scripts/setup-browser-libs.sh` on a rootless host) and a free port; it drives `127.0.0.1:<port>`
+itself, so the tunnel and its ticket are not in the path. It is not a gate, and it does not cover a
+hidden module, a print layout or every screen.
 
 ### 7b. A printed document
 
