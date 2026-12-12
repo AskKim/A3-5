@@ -190,9 +190,14 @@ export function HerdCareJournal({
                 </option>
               ))}
             </select>
+            {/* A log records what happened, so it cannot predate the animal or sit in the future.
+                Without this the form saved a weigh-in dated before the animal was born (a mistyped
+                year), and the weight chart then read a record that cannot exist. */}
             <input
               type="date"
               aria-label="Entry date"
+              min={activeAnimal.birthDateIso || undefined}
+              max={todayDateIso()}
               value={logDateIso}
               onChange={(e) => setLogDateIso(e.target.value)}
               className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"

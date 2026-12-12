@@ -10,6 +10,7 @@
  */
 
 import { AlertTriangle, FileText, Loader2, Plus, RefreshCw, Search, Trash2, UserPlus, X } from 'lucide-react';
+import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   addDaysIso,
   Animal,
@@ -173,7 +174,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                   >
                     <div className="space-y-1">
                       <div className="text-sm font-semibold">
-                        {b.damName} × {b.sireName}{' '}
+                        {formatPairingLabel(b.damName, b.sireName)}{' '}
                         <span className="text-xs font-normal text-[var(--workspace-muted)]">
                           · {formatBreedingStatusForSpecies(b.status, speciesProfile)} · COI{' '}
                           {b.projectedCoiPercent.toFixed(2)}%
