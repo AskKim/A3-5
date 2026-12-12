@@ -2,8 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The "Exporters" section of the import/export hub — the scope bar, the export
- * cards and the registry of formats that are planned but not built yet.
+ * PART 1 — FOR HUMANS: The "Exporters" section of the import/export hub — the scope bar and the export
+ * cards for every format the registry offers. Every format it lists today is ready; the reserved-schema
+ * slot only fills in when a future external schema is added.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Presentational half of hub section 03, moved verbatim out of `src/components/ImportExportHubScreen.tsx`.
