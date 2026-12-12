@@ -616,7 +616,7 @@ describe('chore save and calendar export residuals', () => {
     expect(savedTasks[0]).toMatchObject({ id: 'task-7', completed: true });
   });
 
-  it('registers junior offspring through the animals-batch facade', async () => {
+  it('registers newborn kits through the animals-batch facade', async () => {
     const savedAnimalBatches: Animal[][] = [];
     const breeding = breedingRow();
     const snapshot = withCalendar(
@@ -653,7 +653,9 @@ describe('chore save and calendar export residuals', () => {
     ).resolves.toBe(true);
 
     expect(savedAnimalBatches).toHaveLength(1);
-    expect(savedAnimalBatches[0][0]).toMatchObject({ status: 'Junior', damId: 'dam-1' });
+    // A newborn is a Kit; `promoteAgedKits` makes it a Junior at the species' junior age, which
+    // `src/domain/__tests__/modelsHelpers.test.ts` covers.
+    expect(savedAnimalBatches[0][0]).toMatchObject({ status: 'Kit', damId: 'dam-1' });
   });
 
   it('exposes the same chore and calendar actions from the hook', async () => {
