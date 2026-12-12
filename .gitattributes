@@ -16,6 +16,7 @@ EXTRACTION_INVENTORY.md                     merge=ours
 # and unions the chunk lists; `scripts/install-git-hooks.mjs` (npm prepare) defines the driver. A
 # hand edit here is how a ceiling gets loosened, so never resolve this file by hand.
 scripts/chunk-budget.json  merge=budget
+tsconfig.tsbuildinfo  merge=ours
 
 # Append-only audit log: a run appends one line, and two runs appending at the same offset is a
 # textual conflict whose only correct resolution keeps both lines. Union does exactly that, so a

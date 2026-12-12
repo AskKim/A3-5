@@ -26,7 +26,7 @@
  * `src/app/ModuleHider.ts`, which is what the release flow reviews. This screen must never write.
  */
 
-import { Activity, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, FileCode2, Layers, LayoutGrid, Lightbulb, ScrollText, ShieldCheck, Workflow, X } from 'lucide-react';
+import { Activity, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, FileCode2, Layers, LayoutGrid, LifeBuoy, Lightbulb, ScrollText, ShieldCheck, Workflow, X } from 'lucide-react';
 import React, { useState } from 'react';
 // Both pages live under `src/app/adminDocs/` so they ride this Admin chunk. A root-level `docs/`
 // import is a layer violation (`verify:layers`), and a `.md` import outside a chunk would either
@@ -40,6 +40,11 @@ import { HumanAttentionRegisterPage } from './HumanAttentionRegisterPage';
 import { RunPage } from './RunPage';
 import { MarkdownLite } from './MarkdownLite';
 import { DialogShell } from './DialogShell';
+import type { WorkspaceSnapshot } from './routes/types';
+// Imported, not lazily split: Lost & Found is a page inside Admin, and Admin is one chunk that a
+// release build drops whole. A lazy page here would buy a separate chunk, a route-shaped edge and a
+// boot-closure entry for a page nobody but the owner opens.
+import { LostAndFoundPage } from './LostAndFoundPage';
 
 interface AdminScreenProps {
   onBackToSettings: () => void;
@@ -47,6 +52,10 @@ interface AdminScreenProps {
   onOpenSuggestions: () => void;
   onOpenModules: () => void;
   onOpenWorkflows: () => void;
+  /** The live workspace, so a Lost & Found demo draws real counts. Absent only in a bare test. */
+  snapshot?: WorkspaceSnapshot;
+  /** Opens one of the routes a Lost & Found row links to. */
+  onOpenRoute?: (route: string) => void;
 }
 
 const CARD_CLASS =
@@ -101,9 +110,12 @@ export function AdminScreen({
   onOpenSuggestions,
   onOpenModules,
   onOpenWorkflows,
+  snapshot,
+  onOpenRoute,
 }: AdminScreenProps) {
   const [openDoc, setOpenDoc] = useState<OperatorDocId | null>(null);
   const [showAttentionRegister, setShowAttentionRegister] = useState(false);
+  const [showLostAndFound, setShowLostAndFound] = useState(false);
   const [showRunPage, setShowRunPage] = useState(false);
   const openDocContent = OPERATOR_DOCS.find((doc) => doc.id === openDoc) ?? null;
 
@@ -113,6 +125,16 @@ export function AdminScreen({
 
   if (showAttentionRegister) {
     return <HumanAttentionRegisterPage onBackToAdmin={() => setShowAttentionRegister(false)} />;
+  }
+
+  if (showLostAndFound) {
+    return (
+      <LostAndFoundPage
+        snapshot={snapshot as WorkspaceSnapshot}
+        onBackToAdmin={() => setShowLostAndFound(false)}
+        onOpenRoute={(route) => onOpenRoute?.(route)}
+      />
+    );
   }
 
   return (
@@ -314,6 +336,23 @@ export function AdminScreen({
             <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
               Everything that waits on a person — release checks, owner decisions, accounts and
               device proofs — with a tick list kept on this device.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowLostAndFound(true)}
+            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
+          >
+            <div className="flex items-center gap-2">
+              <LifeBuoy className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
+                Lost &amp; Found
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+              The rare screens, dialogs and error states in one list: open each one for real, mark it
+              seen, and a stale row shows by its date.
             </p>
           </button>
 
