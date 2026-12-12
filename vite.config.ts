@@ -21,6 +21,7 @@ import { cspMetaPlugin } from './scripts/vite-plugin-csp.ts';
 import { llmsAlternateLinkPlugin } from './scripts/vite-plugin-llms-alternate.ts';
 import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-screens.ts';
 import { omitHiddenPayloadsPlugin } from './scripts/vite-plugin-omit-hidden-payloads.ts';
+import { minifyBootAssetsPlugin } from './scripts/vite-plugin-minify-boot-assets.ts';
 import { VITE_HMR_CLIENT_STUB_SOURCE } from './src/app/devHmrClientStub.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
 import { DEEP_LINKABLE_ROUTE_NAMES } from './src/domain/deepLinkRoutes.ts';
@@ -655,6 +656,7 @@ export default defineConfig(() => {
       llmsAlternateLinkPlugin(),
       prerenderPlugin(),
       cspMetaPlugin(),
+      minifyBootAssetsPlugin(),
       VitePWA({
         registerType: 'prompt',
         // A `share_target` with `method: POST` cannot be answered by a generated Workbox worker, so
