@@ -1,0 +1,20 @@
+# Owner prompt 10, part A: the Herd screen. A search field whose accessible name says
+claimed_by: c80cd5d
+# "ID" twice, a Sample badge that never stops saying so, dialog groups with a name that is
+# empty or repeated, and an Add Animal form that cannot set breed, variety, weight units or
+# "Include Archived" where those belong. One row per change, landed one at a time.
+target_release: v0.1.0-alpha.3
+goal: Make the Herd screen honest and usable — one clean search phrase, a Sample badge that appears only for animals that still hold sample data and stops once the owner edits that animal, real accessible names on grouped dialogs, and an Add Animal form that sets breed, variety, weight units and "Include Archived" with the real behaviour behind each control.
+status:
+  - [DONE] src/components/HerdScreen.tsx | A1 search phrase — the herd search input's accessible name says "ID" twice ("name, ID, Ear Tattoo / ID, breed…"); make it one clean phrase that names each field once. Verify: the herd render suites find the input by its new name, and the field is seen at 1280 and 390. Measured: the input now reads `Search Rabbit by name, Ear Tattoo, breed, variety, or cage` (was `… name, ID, Ear Tattoo / ID, …`); `herdRegistry`, `herdPanels` and `herdScreenBulkAndFilters` pass (55 tests), seen at 1280 with the sample herd loaded.
+  - [TODO] src/components/herd/HerdListCard.tsx, src/domain/models | A2 Sample badge — the badge is decided by the animal's ID prefix, so it never stops saying Sample; give the record a provenance flag that the owner's edit clears, and show the badge from that flag. Verify: a unit test that edits a sample animal and expects no badge, plus the list seen at 1280 and 390.
+  - [TODO] src/components/herd/** | A3 dialog group names — a dialog that groups controls must carry a real accessible name, not an empty or duplicated one. Verify: a render test that reads the group's name.
+  - [TODO] src/components/herd/AnimalEditorSections.tsx, the Add Animal modal | A4 Add Animal fields — let the owner set breed, variety, weight units and "Include Archived" where those belong, with the real behaviour behind each control. Verify: render tests that set each field and read the saved animal/settings, plus the form seen at 1280 and 390.
+constraints:
+  - "UNATTENDED: run to completion without asking the owner. Stop only for a floor, threshold, include-list or allowlist change, a dependency addition, a boot-locked file, or an owner decision."
+  - "DO NOT TOUCH: prompts/master_system_prompt.md, index.html, src/App.tsx, src/sw.ts, the workflows, `scripts/chunk-budget.json`, and AskKim/Pedigree."
+  - "No ceiling may move and no floor may be lowered."
+  - "Land one row at a time so a short run still finishes something."
+decisions: "Four rows, landed one at a time: the search phrase and the dialog names are small and independent, the badge needs a stored flag, and the Add Animal fields touch the save path."
+verified: ""
+next_action: "Start A1: read the herd search input and its render tests, then make the accessible name one clean phrase."

@@ -247,6 +247,9 @@ export function HerdScreen({
   const effectiveWeightUnit = resolveSpeciesWeightUnit(speciesProfile, settings);
   const weightMeta = getWeightInputMeta(effectiveWeightUnit);
   const idLabels = getSpeciesIdentifierLabels(speciesProfile.name);
+  // The species' identifier has one name in speech: the first term of its short label. "Ear Tattoo
+  // / ID" is the header a printed table needs; a search sentence says "Ear Tattoo" once.
+  const identifierSearchTerm = (idLabels.shortLabel.split('/')[0] ?? '').trim() || 'ID';
 
   // A workspace that holds only sample records opens on the live herd: the sample data ships
   // archived ancestors and opening on `all` would show them before the keeper's own records.
@@ -1166,9 +1169,11 @@ export function HerdScreen({
                 />
                 <input
                   type="text"
-                  // The full sentence names every field the search covers, including the
-                  // species' own identifier label; the visible hint is what a 356 px field holds.
-                  aria-label={`Search ${speciesProfile.name} by name, ID, ${idLabels.shortLabel}, breed, variety, or cage`}
+                  // One clean phrase: each field the search covers is named once. The species'
+                  // identifier keeps its own first name ("Ear Tattoo", "Ear Tag", "ID") and the
+                  // generic "ID" that used to lead the sentence is gone, because it said the
+                  // same field twice. The visible hint is what a 356 px field holds.
+                  aria-label={`Search ${speciesProfile.name} by name, ${identifierSearchTerm}, breed, variety, or cage`}
                   placeholder="Name, ID, breed…"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
