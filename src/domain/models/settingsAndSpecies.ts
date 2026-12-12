@@ -165,6 +165,13 @@ export interface WeatherForecastSettings {
   latitude: number | null;
   longitude: number | null;
   temperatureUnit: TemperatureUnit;
+  /**
+   * Whether the calendar has already asked about weather once. A decline sets it too, so the
+   * question is never put twice: only turning weather on explicitly brings the drawer back.
+   * Optional because a record written before the question existed simply has not been asked yet;
+   * `normalizeWeatherForecastSettings` always returns a real boolean.
+   */
+  promptAnswered?: boolean;
 }
 
 /** Forecast settings in their disabled, unset state. */
@@ -174,6 +181,7 @@ export const DEFAULT_WEATHER_FORECAST_SETTINGS: WeatherForecastSettings = {
   latitude: null,
   longitude: null,
   temperatureUnit: 'F',
+  promptAnswered: false,
 };
 
 /** Validates coordinates, truncates the label and forces a known unit. */
@@ -202,6 +210,9 @@ export function normalizeWeatherForecastSettings(raw?: unknown): WeatherForecast
     latitude: hasValidCoords ? Number(latNum.toFixed(4)) : null,
     longitude: hasValidCoords ? Number(lonNum.toFixed(4)) : null,
     temperatureUnit,
+    // A settings record written before this field existed was never asked; an enabled forecast
+    // counts as answered, because a keeper who turned it on has already answered.
+    promptAnswered: obj.promptAnswered === true || Boolean(obj.enabled),
   };
 }
 

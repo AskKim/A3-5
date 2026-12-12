@@ -811,7 +811,7 @@ export function BenchScreen({
                   {(activeRow.hasAssignedCage || hasCagesInUse) && (
                     <>
                       <span className="px-2.5 py-0.5 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-xs font-mono font-bold text-[var(--workspace-sage)]">
-                        {activeRow.hasAssignedCage ? activeRow.cageLabel : 'Unassigned Cage'}
+                        {activeRow.hasAssignedCage ? activeRow.cageLabel.trim() : 'Unassigned Cage'}
                       </span>
                       <span className="text-[11px] text-[var(--workspace-muted)] font-medium">
                         {activeRow.sectionLabel}
@@ -1299,7 +1299,7 @@ export function BenchScreen({
                       <div className="flex flex-wrap items-center gap-1.5">
                         {(row.hasAssignedCage || hasCagesInUse) && (
                           <span className="font-mono text-xs font-bold text-[var(--workspace-sage)]">
-                            {row.hasAssignedCage ? row.cageLabel : 'Unassigned'}
+                            {row.hasAssignedCage ? row.cageLabel.trim() : 'Unassigned'}
                           </span>
                         )}
                         <span className="text-xs font-semibold truncate">{row.animal.name}</span>
