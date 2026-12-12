@@ -38,6 +38,7 @@ const DIST = path.resolve(arg('dist', 'dist'));
 const PORT = Number(arg('port', '3008'));
 const ORIGIN = arg('origin', `http://127.0.0.1:${PORT}`);
 const ONLY = arg('checks', 'all').split(',');
+const WIDTH = Number(arg('width', '1280'));
 const PROFILE = arg('profile', path.join(os.homedir(), '.local', 'share', 'pedigree-screens', 'default'));
 const todayIso = new Date().toISOString().slice(0, 10);
 
@@ -253,7 +254,7 @@ async function checkCertificate(page, origin) {
 const main = async () => {
   const dir = stageBuild();
   const { entry, digest } = entryDigest(dir);
-  console.log(`build ${entry} sha256 ${digest} from ${dir}`);
+  console.log(`build ${entry} sha256 ${digest} from ${dir} at ${WIDTH}px`);
   const server = await serve(dir);
   // Same host, so the preview tunnel and its ticket are not in the path.
   await proveServer('');
@@ -266,7 +267,7 @@ const main = async () => {
     args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
   });
   const page = context.pages()[0] ?? (await context.newPage());
-  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.setViewportSize({ width: WIDTH, height: WIDTH >= 1000 ? 900 : 844 });
 
   let reset = { workers: -1, caches: -1 };
   try {
