@@ -287,6 +287,20 @@ function openEverything() {
 function tab(name: RegExp) {
   fireEvent.click(screen.getByRole('tab', { name }));
 }
+
+/**
+ * The panel the named tab controls, found through the pair the markup declares: the tab's
+ * `aria-controls` names the panel's id and the panel's `aria-labelledby` names the tab's id. A panel
+ * that lost either link returns null here rather than matching on a label string.
+ */
+function panelFor(name: RegExp): HTMLElement | null {
+  const tabElement = screen.getByRole('tab', { name });
+  const panelId = tabElement.getAttribute('aria-controls');
+  if (!panelId) return null;
+  const panel = document.getElementById(panelId);
+  if (!panel || panel.getAttribute('role') !== 'tabpanel') return null;
+  return panel.getAttribute('aria-labelledby') === tabElement.id ? panel : null;
+}
 describe('the developer console panels', () => {
   it('renders the header with the engine badge, the hub links and the collapse toggle', () => {
     renderConsole();
@@ -324,7 +338,8 @@ describe('the developer console panels', () => {
       [/Storage & OPFS/i, 'Storage & OPFS'],
     ] as [RegExp, string][]) {
       tab(label);
-      expect(document.querySelector(`[role="tabpanel"][aria-label="${aria}"]`)).toBeTruthy();
+      const panel = panelFor(label);
+      expect(panel?.textContent, `the panel for ${aria} is linked to its tab`).toBeDefined();
     }
   });
 
@@ -342,7 +357,7 @@ describe('the developer console panels', () => {
     renderConsole();
     openEverything();
     tab(/Runtime & Sync/i);
-    const panel = document.querySelector('[role="tabpanel"][aria-label="Runtime & Sync"]')!;
+    const panel = panelFor(/Runtime & Sync/i)!;
     expect(panel).toBeTruthy();
     expect(panel.textContent).toMatch(/Connectivity Governor/i);
     expect(panel.textContent).toMatch(/Clock Skew|clock skew/i);
