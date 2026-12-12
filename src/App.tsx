@@ -660,7 +660,9 @@ return (
             event.preventDefault();
             setRoute(ROUTES.home);
           }}
-          className="block shrink-0 whitespace-nowrap font-display text-xs sm:text-sm font-semibold tracking-tight text-left"
+          // A 44 px tap area on a phone, without a second line: the header is already 56 px tall,
+          // so the link fills its height and the wordmark still fits one line at 320 px.
+          className="inline-flex items-center shrink-0 min-h-11 whitespace-nowrap font-display text-xs sm:text-sm font-semibold tracking-tight text-left"
         >
           The Free Pedigree Project
         </a>
