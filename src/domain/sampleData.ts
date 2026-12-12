@@ -23,6 +23,7 @@
  */
 
 import { parseGenotypeString } from './geneticsEngine';
+import { buildSampleSpeciesMemo } from './sampleSpeciesMemo';
 import {
   addDaysIso,
   Animal,
@@ -473,12 +474,9 @@ export function buildSampleDataForSpecies(
 
   // The Memo Pad is an active screen. A short sample memo means it opens with something real to
   // read instead of a blank pad, and the text is plainly a sample note, not a claim about the herd.
-  const sampleMemo =
-    `Sample ${speciesProfile.name} notes.\n` +
-    `- Feed order: check the bin level before the weekend.\n` +
-    `- Breeding: watch the dam on the due list and have the birthing kit ready.\n` +
-    `- Show: confirm entries and tattoo legibility the week before the deadline.`;
-  speciesProfile.memoText = sampleMemo;
+  // `buildSampleSpeciesMemo` is shared with `hasNonTestingWorkspaceData`, which must not read this
+  // seeded memo as the keeper's own data.
+  speciesProfile.memoText = buildSampleSpeciesMemo(speciesProfile.name);
   speciesProfile.memoUpdatedAt = ts;
 
   const codePrefix = (speciesProfile.name.replace(/[^a-zA-Z0-9]/g, '').slice(0, 3) || 'SP').toUpperCase();

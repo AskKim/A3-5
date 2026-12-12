@@ -14,8 +14,8 @@
  *   - `sampleRecordCount` / `sampleSpeciesNames` come from `countSpeciesTestingRecords()`, the same
  *     predicate the per-species sample badges already use, so the strip and the badge agree;
  *   - `realRecordCount` counts non-`seed-` rows across every record collection plus photos the
- *     keeper added (a `seed-` id is the sample herd's own photo), and custom or annotated species
- *     profiles;
+ *     keeper added (a `seed-` id is the sample herd's own photo), and custom species or species
+ *     carrying a memo the keeper wrote (the seeded sample memo does not count);
  *   - `isPristineWorkspace` is `!hasNonTestingWorkspaceData()` — the predicate `opfsStorage` already
  *     uses to tell sample-only from real use;
  *   - `needsGettingStarted` is true only for a workspace with no records at all, no completed setup
@@ -26,6 +26,7 @@
  * Nothing here writes; the caller persists `setupCompletedAt` and `initialWorkspaceMode`.
  */
 import { hasNonTestingWorkspaceData } from './backupStatus';
+import { isSampleSpeciesMemo } from './sampleSpeciesMemo';
 import {
   countSpeciesTestingRecords,
   isSameSpecies,
@@ -87,8 +88,11 @@ export function evaluateSetupState(snapshot: WorkspaceSnapshot): SetupState {
   const customSpecies = snapshot.speciesProfiles.filter(
     (profile) => !PREDEFINED_SPECIES_LOWER.has(profile.name.trim().toLowerCase())
   ).length;
+  // A seeded sample species carries a sample memo; only a memo the keeper wrote is their own record.
   const annotatedSpecies = snapshot.speciesProfiles.filter(
-    (profile) => (profile.memoText || '').trim().length > 0
+    (profile) =>
+      (profile.memoText || '').trim().length > 0 &&
+      !isSampleSpeciesMemo(profile.name, profile.memoText)
   ).length;
 
   const realRecordCount =
