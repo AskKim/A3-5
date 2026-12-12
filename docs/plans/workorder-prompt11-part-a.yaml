@@ -1,5 +1,4 @@
 # Owner prompt 11, part A, plus two answers from the last run. Sample removal must keep an
-claimed_by: c80cd5d
 # animal the owner has saved and say how many it keeps; the weight unit picked in the Add form
 # is remembered per species; then the front-end findings: one identifier rule, one GC row per
 # animal, a real record ID on the certificate, a real owner name, and a print that stays
@@ -7,6 +6,7 @@ claimed_by: c80cd5d
 target_release: v0.1.0-alpha.3
 goal: Keep an edited sample animal when sample data is removed and say how many are kept, remember the chosen weight unit per species, and fix the front-end findings — the pedigree identifier rule, duplicate Generation Count rows, the certificate's record ID, the placeholder owner name, and readability at 35% zoom.
 status:
+  # Landed this run: B1 (c5266378) and B2 (918f1566). B3 to B7 are open.
   - [DONE] src/domain/sampleDataPurge.ts, src/components/SampleDataNotice.tsx, src/components/herd/HerdOverlays.tsx | B1 keep edited sample animals — "Remove sample data" skips any animal the owner has saved, and the confirm step says how many it keeps ("2 edited animals are kept"). Measured: the purge keeps any sample animal whose `updatedAt` has moved past `createdAt` (the same rule as the Sample chip) and reports `keptEditedAnimals`; the sample counts exclude kept animals, so "Remove N sample records" is true; both removal prompts and both toasts say "N edited animals are kept, because you saved them". Tests: sampleDataPurge (kept animal survives, count 1, second run keeps it), herdRegistry, herdOverlays.
   - [DONE] src/components/AnimalEditorModal.tsx, src/components/herd/HerdOverlays.tsx, the species profile | B2 remember the weight unit — store the chosen unit per species in the workspace settings, use it as the form default, and let the owner change it any time. Measured: the unit picked in the Add form is written to that species' own `preferredUnit` in the workspace settings, once, after a save that used a different unit; the next animal of that species opens in it, and the species settings still change it at any time. The workspace-wide `preferredUnit` stays the fallback for a species with none. Tests: animalEditorModal (writes `kg` on save; writes nothing when the unit is unchanged). Seen at 1280, 390 and 360: the Add dialog's unit picker shows 5 units; typed 2, picked kg, saved, reopened — the next animal opened on kg, and the picker is inside the dialog at 360 with no clipping.
   - [TODO] pedigree identifier rule | B3 one identifier rule — the pedigree screen shows NZR-0307 and another screen shows NZR-Q307 for the same animal; find which is wrong and use one rule everywhere, including the printed pedigree. Verify: a test that pins the rule and the print.
@@ -21,4 +21,4 @@ constraints:
   - "Land one row at a time."
 decisions: "Seven rows, landed one at a time. B1 and B2 are the owner's two answers; B3 to B7 are her front-end findings, each with its own proof."
 verified: ""
-next_action: "Start B1: read the purge and the confirm copy, then keep an edited sample animal and count it."
+next_action: "B3 next. The sample herd builds every tattoo as `${tagPrefix}-${idx}` (e.g. NZR-307) and no code path produces a letter Q in an identifier, so the NZR-0307 / NZR-Q307 pair is most likely one tattoo read at 35% zoom in the printed face. Confirm against a printed pedigree before changing the rule; then B4 to B7."
