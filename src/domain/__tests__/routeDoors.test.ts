@@ -88,14 +88,14 @@ const ROUTE_DOORS: Readonly<Record<string, Door>> = {
     needle: "onNavigate('memo')",
   },
   tasks: {
-    control: 'Tasks button in the species dashboard',
+    control: 'Open Chores chip in the species pulse strip',
     file: 'src/components/speciesDashboard/SpeciesPulseStrip.tsx',
     needle: "onNavigate('tasks')",
   },
   shows: {
-    control: 'Open Shows & Events on the species hub',
-    file: 'src/components/SpeciesHubBlocks.tsx',
-    needle: 'onOpenShows',
+    control: 'Cages / Shows chip in the species pulse strip',
+    file: 'src/components/speciesDashboard/SpeciesPulseStrip.tsx',
+    needle: "onNavigate('shows')",
   },
   'e-legs': {
     control: 'E-Legs button on the Herd page',

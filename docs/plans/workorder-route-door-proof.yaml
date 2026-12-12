@@ -1,10 +1,11 @@
 # Two loose ends from the route-door survey of 2026-12-12. The survey's table is now the door table in
+claimed_by: c9b0b86
 # `src/domain/__tests__/routeDoors.test.ts`; this order proves the two doors that were pinned in code
 # but never opened, and records the owner's call on the hidden Journal module.
 target_release: v0.1.0-alpha.3
 goal: Prove the tasks and shows doors on the real screens at 1280, 390 and 360, fix the door or the table if either is wrong, and record in one line that the Journal module stays hidden by the owner's choice and what turning it on would take.
 status:
-  - [TODO] src/components/speciesDashboard/SpeciesPulseStrip.tsx | P1 prove the tasks and shows doors on screen — open the species dashboard on a workspace with a sample herd, find the Tasks control and the shows control, and press each at 1280, 390 and 360. Record where each sits, its size and the screen it opens. If a button is not where the door table says, fix whichever is wrong: the button, or the row in `src/domain/__tests__/routeDoors.test.ts`. Do not change a hidden module and do not touch either calendar.
+  - [DONE 2026-12-12] src/components/speciesDashboard/SpeciesPulseStrip.tsx | P1 prove the tasks and shows doors on screen — both doors are real and both were wrong in the door table, which named controls that are not the ones a keeper sees. The species dashboard (h1 “Species Workspace Hub”) carries them as chips in the species pulse strip: “Open Chores 5” opens “Tasks — Rabbit”, and “Cages / Shows 13 / 1” opens “Shows & Events”. Seen at 1280, 390 and 360 on a workspace with the sample herd; no sideways scroll, and the opened screens held at 390 and 360. At 390 both chips were 29 px tall, under the 44 px target, so both now carry `min-h-[44px]` and measure 126x44, 169x44 and 154x45. The door table in `src/domain/__tests__/routeDoors.test.ts` now names those two chips and the pulse strip as their file; 5 of 5 cases pass.
   - [TODO] src/app/moduleHiderIds.ts | P2 record the owner's call on the Journal — one line beside the `journal` switch saying it is `hidden` by choice for the lean V3 release, and what turning it on would take: flip the word to `active`, give it a door, and land that as its own change. Do not switch the module on and do not add a door.
 constraints:
   - DO NOT TOUCH `AskKim/Pedigree`, `release`, the Pages workflows, or `prompts/master_system_prompt.md`.
