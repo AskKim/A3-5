@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 643
+- **Total Non-Test Source Modules:** 646
 - **Reusable Framework (non-content-specific):** 74 (11.5%)
   - Engine Foundation (`src/engine/`): 40
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 569 (88.5%)
-  - Domain Engines (`src/domain/`): 140
-  - App Composition & Configs (`src/app/`): 44
+- **Content-Specific Modules:** 572 (88.5%)
+  - Domain Engines (`src/domain/`): 141
+  - App Composition & Configs (`src/app/`): 45
   - Storage Adapters & Workers (`src/storage/`): 41
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 65
-  - UI Screens & Modals (`src/components/`): 274
+  - UI Screens & Modals (`src/components/`): 275
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -125,9 +125,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (569)
+## 2. Content-Specific Modules (572)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (140)
+### Domain Engines & Compatibility Facades (`src/domain/`) (141)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -224,6 +224,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/pedigreePrintStyles.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/photoMaintenance.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/planClaims.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/planSummary.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/promptsCatalog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/qrCode.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/releaseCopyAudit.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -272,12 +273,13 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (44)
+### Application Composition & Configs (`src/app/`, `@app/*`) (45)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
 | `src/app/activeNavParent.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/adminModuleReference.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/adminPlanRunSummary.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/adminWorkflowCatalog.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/adminWorkflows.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/animalCsvConfig.ts` | Application-level species/domain configuration or dependency-injection wiring. |
@@ -443,7 +445,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (274)
+### Content-Specific UI Screens & Modals (`src/components/`) (275)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -671,6 +673,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/routes/workflows.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routeViews/DevelopmentRouteView.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routeViews/SettingsRouteView.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/RunPage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SampleDataNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SampleDataNudges.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SchedulerGantt.tsx` | Content-specific React screen, panel, or modal component. |

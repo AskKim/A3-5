@@ -1150,6 +1150,15 @@
       "level": "rule",
       "status": "active",
       "where": ".github/workflows/deploy-pages.yml"
+    },
+    {
+      "id": "2026-12-12-memory-and-bundle-budgets-are-mission-critical",
+      "decidedOn": "2026-12-12",
+      "decision": "Memory and bundle budgets are mission critical. No gate, chunk weight, precache count or first-load budget may be raised quietly: a raise must buy a real feature and must carry its reason in the same commit.",
+      "why": "The owner's words on 2026-12-12, given while the Admin run page was written: the budgets are not a number to negotiate at the end of a run. The app is cut to just below MVP for dogfooding, so every kilobyte of memory and every chunk weight is spent on something the owner asked for. A silent raise hides a regression inside a feature commit, and by the time the release is cut nobody can tell which change paid for it. Saying the rule here means a work order can point at one row instead of restating it.",
+      "level": "rule",
+      "status": "active",
+      "where": "scripts/chunk-budget.json"
     }
   ]
 }
