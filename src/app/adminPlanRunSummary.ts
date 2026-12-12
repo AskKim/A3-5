@@ -23,9 +23,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 14,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 4,
+  claimedNow: 5,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 10,
+  freePlans: 9,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -122,9 +122,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Give back at least 2 KiB of precache and lower the ceiling with the numbers, make the claim label rule usable, and check the Lost & Found page at 3…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 2,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 1,
+    claimedBy: "c963fb8",
+    claimState: "claimed",
   },
   {
     name: "workorder-prompt10-part-b",
