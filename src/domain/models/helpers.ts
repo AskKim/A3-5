@@ -8,7 +8,14 @@
  * Pure TypeScript domain helpers (zero DOM dependencies).
  */
 
-import { gramsFromKilograms, gramsFromPounds, gramsFromPoundsOunces, ouncesFromGrams, poundsFromGrams } from '../../engine/primitives/weightUnits';
+import {
+  gramsFromKilograms,
+  gramsFromOunces,
+  gramsFromPounds,
+  gramsFromPoundsOunces,
+  ouncesFromGrams,
+  poundsFromGrams,
+} from '../../engine/primitives/weightUnits';
 import { randomHexToken } from '../../engine/primitives/randomToken';
 import {
   type AnimalStatus,
@@ -696,7 +703,7 @@ export function parseWeightInputToGrams(input: string, unit: WeightUnit): number
   const ozMatch = /^(\d+(?:\.\d+)?)\s*oz$/i.exec(clean);
   if (ozMatch) {
     const oz = Number(ozMatch[1]);
-    return Number.isFinite(oz) && oz > 0 ? Math.round(oz * 28.349523125) : 0;
+    return Number.isFinite(oz) && oz > 0 ? gramsFromOunces(oz) : 0;
   }
 
   const numeric = Number(clean);

@@ -106,7 +106,9 @@ the domain imports it, so the app and the engine share one constant.
 Routed through it: `src/domain/models/helpers.ts` (all five formatters and the parser),
 `src/domain/importers/pedigreeOcrParser.ts:329` and `:340`, `src/domain/growthAnalytics.ts:1025`,
 `:1036` and `:1046`, `src/domain/reportGenerators/reportHelpers.ts:86`, and
-`src/engine/codecs/archiveAndCsvUtils.ts:681`, `:709` and `:710`. **No stored value changes meaning:**
+`src/engine/codecs/archiveAndCsvUtils.ts:681`, `:709` and `:710`, plus two sites that arrived on main
+in the same window: the ounce-only branch of `parseWeightInputToGrams` and the gram-to-pound hint in
+`src/components/herd/HerdCareJournal.tsx`. **No stored value changes meaning:**
 every copy already used 453.59237, so this is the same arithmetic from one place. A 10 lb animal still
 reads `10.0 lbs` on the herd row, `10.00` in the ARBA dot form, `10.0lb` on the growth axis and
 `4,536 g` in storage. Checked on screen: a rabbit entered as 10 lb read `10 lb 0 oz` on the herd row,
