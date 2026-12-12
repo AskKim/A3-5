@@ -1,5 +1,4 @@
 # Regression the owner reported on 2026-12-12: a three-dot "More actions" drop-down sits to the right of
-claimed_by: ce2d390
 # Settings on every phone-width screen, holding Import / Export Hub, Keyboard shortcuts and Documentation
 # & Species Guides. Cause: `bb541e99` (2026-12-11) changed that button's class from `flex
 # min-[360px]:hidden` to `flex sm:hidden`, so it shows below 640px instead of only below 360px. The button

@@ -1177,6 +1177,15 @@
       "level": "rule",
       "status": "active",
       "where": "AGENTS.md"
+    },
+    {
+      "id": "2026-12-11-architecture-passes-run-from-one-template",
+      "decidedOn": "2026-12-11",
+      "decision": "A multi-round architecture pass follows `docs/agent/ARCHITECTURE_PASS_TEMPLATE.md`: one layer per round, the finding bar, the four-line record, the four-part proof and a five-line hand-off. The template adds no gate, schema, score or tool, and points at the existing runbook for everything else.",
+      "why": "The owner is about to audit the core architecture over several rounds and asked for guidance that makes the next pass cheaper without becoming a new system or a race to the top. The repo already has the gates, the sweep runbook and the plan schema, so the template fixes only the order, the bar, the record and the close; a round that needs more says so in its report instead of growing a second system.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/ARCHITECTURE_PASS_TEMPLATE.md"
     }
   ]
 }

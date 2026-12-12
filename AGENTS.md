@@ -177,6 +177,12 @@ Trigger: full sweep — report only, never change source. The routine (gate tabl
 
 ---
 
+## Architecture pass
+
+Trigger: an architecture pass or a multi-round audit — "what is broken, what is not connected, what does not work as it should". Routine: [`docs/agent/ARCHITECTURE_PASS_TEMPLATE.md`](docs/agent/ARCHITECTURE_PASS_TEMPLATE.md) — one layer per round, the finding bar, the record and proof shape, the five-line hand-off; the gates it runs are the full-sweep runbook above.
+
+---
+
 ## Receipts
 
 Trigger: `receipts`, "use receipts", or "receipts on" in a prompt. Report the non-blocking 5-line block (`RECEIPTS:` / `Compaction:` / `Read:` / `Gaps:` / `Impact:`) right after `STATUS:`, once per reply, with `Need from you:` still last. Full spec: [`docs/RECEIPTS_SKILL.md`](docs/RECEIPTS_SKILL.md).
