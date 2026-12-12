@@ -92,12 +92,13 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { HIDDEN_MODULE_IDS, MODULE_OWNERS, MODULE_STATUS } from '../src/app/moduleHiderIds.ts';
 import { visibleDeepLinkRoutes } from './hidden-omission-plan.ts';
 import { resolveBuiltBase } from './siteIdentity.ts';
 import { blankRouteProblem, type RenderSample } from './reflow-browser-sample';
 import { APP_ROUTE_PLANS, measureAppRoute } from './reflow-app-routes';
+import { applyPrivateBrowserLibs, applyUserFontConfig, launchBrowser } from './browser-harness';
 
 const ROOT = process.cwd();
 const DIST = path.join(ROOT, 'dist');
@@ -250,35 +251,11 @@ const firstReadableLine = (error: unknown): string => {
   return (decisive ?? lines[0] ?? 'no message').slice(0, 240);
 };
 
-/**
- * Flags that keep this container from killing the browser mid-sweep: no sandbox for an unprivileged
- * runner, /dev/shm-backed memory as a file (a small shm makes the renderer die), and no GPU.
- */
-const LAUNCH_ARGS = ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'];
-
-/**
- * A container with no `/etc/fonts/fonts.conf` aborts Chromium in Skia's FontConfig interface on any
- * screen that needs a font fallback. CI ships the system config and fonts; a minimal runner may have
- * only a per-user one, so point fontconfig at that instead of reporting the browser as dead.
- */
-const applyUserFontConfig = (): void => {
-  if (process.platform !== 'linux' || process.env.FONTCONFIG_FILE) return;
-  if (fs.existsSync('/etc/fonts/fonts.conf')) return;
-  const candidates = [
-    process.env.XDG_CONFIG_HOME ? path.join(process.env.XDG_CONFIG_HOME, 'fontconfig', 'fonts.conf') : null,
-    process.env.HOME ? path.join(process.env.HOME, '.config', 'fontconfig', 'fonts.conf') : null,
-  ].filter((candidate): candidate is string => candidate !== null);
-  const found = candidates.find((candidate) => fs.existsSync(candidate));
-  if (found) process.env.FONTCONFIG_FILE = found;
-};
-
 /** The install, not the symptom, when Chromium died in Skia's font layer. */
 const fontFailureHint = (reason: string): string =>
   /SkFontMgr_FontConfigInterface|Skia[^\n]*Not implemented/i.test(reason)
     ? ' — the container has no usable fontconfig (/etc/fonts/fonts.conf is missing and no font directory was found); install fonts (fonts-dejavu-core) or set FONTCONFIG_FILE to a fonts.conf that points at a font directory, then re-run'
     : '';
-
-const launchBrowser = (): Promise<Browser> => chromium.launch({ args: LAUNCH_ARGS });
 
 /**
  * The three presses that leave Getting Started on its documented defaults, in order.
@@ -438,6 +415,9 @@ const measure = async (
 
 const run = async (): Promise<void> => {
   applyUserFontConfig();
+  // A rootless host that ran `scripts/setup-browser-libs.sh` keeps the browser's libraries under
+  // `~/.local/pw-libs`; this points Chromium's loader at them before the launch below.
+  applyPrivateBrowserLibs();
   // A hidden screen has no card and no shortcut in the shipping build by design. With
   // `REFLOW_AUDIT=1` the half runs against `npm run build:audit` and turns the five hidden modules on
   // through the app's own browser-local override, so each such screen is measured and named as an
