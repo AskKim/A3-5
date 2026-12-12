@@ -374,8 +374,15 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     // "not restorable" so the wiped-storage decision runs and its `seed-` rule can be observed in
     // the running app. `import.meta.env.DEV` is false in every release build, so the branch is dead
     // code there and no keeper can reach it.
-    const skipRollingRestore =
-      import.meta.env.DEV && String(this.auditProbeFlag()) === '1';
+    let skipRollingRestore = false;
+    if (import.meta.env.DEV) {
+      try {
+        skipRollingRestore =
+          globalThis.sessionStorage?.getItem('pedigree.audit.skipRollingRestore') === '1';
+      } catch {
+        // A browser that refuses sessionStorage has no probe set, which is the normal state.
+      }
+    }
     try {
       const rollingList = skipRollingRestore ? [] : await listRollingSnapshotBackups();
       for (const item of rollingList) {
@@ -399,16 +406,6 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       });
     }
     return null;
-  }
-
-  /** The development-only audit switch that forces the wiped-storage decision. */
-  private auditProbeFlag(): string | null {
-    try {
-      return globalThis.sessionStorage?.getItem('pedigree.audit.skipRollingRestore') ?? null;
-    } catch {
-      // A browser that refuses sessionStorage has no probe set, which is the normal state.
-      return null;
-    }
   }
 
   private async tryRestoreIntoFreshSqliteDbLocked(snapshot: WorkspaceSnapshot): Promise<boolean> {

@@ -481,30 +481,16 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
     if (!allById.has(safeStr(wh.animalId))) orphanedWoolHarvests++;
   }
   // 4c. A parent born after its own kit means one of the two dates was typed the wrong way round.
-  const validIsoDateOrBlank = (value: unknown): string => {
-    if (typeof value !== 'string') return '';
-    const text = value.trim();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return '';
-    const [year, month, day] = text.split('-').map((part) => Number(part));
-    if (year < 1800) return '';
-    const probe = new Date(Date.UTC(year, month - 1, day));
-    return probe.getUTCFullYear() === year &&
-      probe.getUTCMonth() === month - 1 &&
-      probe.getUTCDate() === day
-      ? text
-      : '';
+  const bornOn = (value: unknown): string => {
+    const text = typeof value === 'string' ? value.trim() : '';
+    return /^\d{4}-\d{2}-\d{2}$/.test(text) && text >= '1800-01-01' ? text : '';
   };
-  const birthOf = (id: string): string => {
-    const parent = allById.get(id);
-    return parent ? validIsoDateOrBlank(parent.birthDateIso) : '';
-  };
+  const parentBirth = (id: string): string => bornOn(allById.get(id)?.birthDateIso);
   let parentBornAfterChild = 0;
   for (const animal of rawAnimals) {
-    const childBirth = validIsoDateOrBlank(animal.birthDateIso);
-    if (!childBirth) continue;
-    const damBirth = birthOf(safeStr(animal.damId));
-    const sireBirth = birthOf(safeStr(animal.sireId));
-    if ((damBirth && damBirth > childBirth) || (sireBirth && sireBirth > childBirth)) {
+    const born = bornOn(animal.birthDateIso);
+    if (!born) continue;
+    if ([parentBirth(safeStr(animal.damId)), parentBirth(safeStr(animal.sireId))].some((d) => d && d > born)) {
       parentBornAfterChild++;
     }
   }
@@ -514,9 +500,8 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       severity: 'warn',
       autoRepairable: false,
       count: parentBornAfterChild,
-      title: `${parentBornAfterChild} animal(s) born before one of its parents was born`,
-      detail:
-        'Kept as written. Check the two birth dates: one of them is wrong, and a pedigree shows the impossible order until it is fixed.',
+      title: `${parentBornAfterChild} animal(s) born before a parent was born`,
+      detail: 'Kept as written. One of the two birth dates is wrong.',
     });
   }
 

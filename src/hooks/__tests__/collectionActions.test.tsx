@@ -1132,8 +1132,8 @@ describe('collection backup imports', () => {
   });
 
   // A parse result now carries the messages its readers produced beside the snapshot itself.
-  const parsedFile = (snapshot: Record<string, unknown>, importWarnings: string[] = []) =>
-    ({ snapshot, declaredSchemaVersion: null, importWarnings } as unknown as ReturnType<
+  const parsedFile = (snapshot: Record<string, unknown>, readWarnings: string[] = []) =>
+    ({ snapshot, declaredSchemaVersion: null, readWarnings } as unknown as ReturnType<
       typeof parseWorkspaceBackupJsonWithStamp
     >);
 

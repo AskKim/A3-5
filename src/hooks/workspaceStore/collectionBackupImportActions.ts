@@ -145,7 +145,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
             mode,
             incoming,
             safetyNote: 'Pre-JSON-replace safety snapshot',
-            warnings: parsed.importWarnings,
+            warnings: parsed.readWarnings,
           });
           if (!installed) return;
           const alertSuffix = installed.alertMessage ? ` ${installed.alertMessage}` : '';

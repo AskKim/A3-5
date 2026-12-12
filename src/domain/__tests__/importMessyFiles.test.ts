@@ -9,7 +9,7 @@
  *
  * `docs/fixtures/edge-cases/12..20` are the files; nothing here invents a second copy of them. Each
  * case asserts what the reader does with the mess, not what a fixture builder thinks it should do.
- * The unreadable-field cases must leave a sentence in `importWarnings`, because a value that is
+ * The unreadable-field cases must leave a sentence in `readWarnings`, because a value that is
  * silently reset is a value the keeper cannot find again.
  */
 import fs from 'node:fs';
@@ -32,28 +32,28 @@ const parseFixture = (name: string) =>
 
 describe('a keeper file with one wrong thing', () => {
   it('keeps the last copy of an id that appears twice and says how many it collapsed', () => {
-    const { snapshot, importWarnings } = parseFixture('17-same-id-twice.json');
+    const { snapshot, readWarnings } = parseFixture('17-same-id-twice.json');
 
     expect(snapshot.animals).toHaveLength(1);
     expect(snapshot.animals[0].id).toBe('twice-1');
     expect(snapshot.animals[0].name).toBe('Edge Twin B');
-    expect(importWarnings.join(' ')).toContain('1 record id(s) appeared more than once');
+    expect(readWarnings.join(' ')).toContain('1 record id(s) appeared more than once');
   });
 
   it('blanks a 0000-00-00 birth date instead of storing a date that never existed', () => {
-    const { snapshot, importWarnings } = parseFixture('14-zero-date.json');
+    const { snapshot, readWarnings } = parseFixture('14-zero-date.json');
     const animal = snapshot.animals.find((a) => a.id === 'zero-date');
 
     expect(animal?.birthDateIso).toBe('');
-    expect(importWarnings.join(' ')).toContain('birth date(s) could not be read');
+    expect(readWarnings.join(' ')).toContain('birth date(s) could not be read');
   });
 
   it('sets an unreadable weight to 0 and says so', () => {
-    const { snapshot, importWarnings } = parseFixture('13-text-where-number.json');
+    const { snapshot, readWarnings } = parseFixture('13-text-where-number.json');
     const animal = snapshot.animals.find((a) => a.id === 'text-weight');
 
     expect(animal?.weightGrams).toBe(0);
-    expect(importWarnings.join(' ')).toContain('weight value(s) were not numbers');
+    expect(readWarnings.join(' ')).toContain('weight value(s) were not numbers');
   });
 
   it('leaves a record that names no animal empty, so the gate can skip it with a sentence', () => {

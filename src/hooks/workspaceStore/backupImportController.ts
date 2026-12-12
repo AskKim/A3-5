@@ -20,6 +20,7 @@ import type { ImportConflictFlagResult } from '../../domain/animalConflicts';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { applyImportConflictAttentionFlags } from '../../domain/animalConflicts';
 import { hasWorkspaceDataToProtect } from '../../domain/backupStatus';
+import { resolveSpeciesProfile } from '../../domain/models/helpers';
 import { stripRestoredBackupBookkeeping } from './restoreOrchestrator';
 
 type BackupImportMode = 'merge' | 'replace';
@@ -104,24 +105,19 @@ export async function installImportedSnapshot(
    * A record for a species the barn does not list is invisible on every screen until a hub exists,
    * which is a record that landed half-way. Import creates the hub so the animal is reachable.
    */
-  const withSpeciesHubs = async (snapshot: WorkspaceSnapshot): Promise<WorkspaceSnapshot> => {
-    const { resolveSpeciesProfile } = await import('../../domain/models/helpers');
-    const profiles = [...snapshot.speciesProfiles];
+  const withSpeciesHubs = (snapshot: WorkspaceSnapshot): WorkspaceSnapshot => {
+    const profiles = snapshot.speciesProfiles;
     const known = new Set(profiles.map((profile) => profile.name.trim().toLowerCase()));
     const ts = new Date().toISOString();
-    let created = 0;
-    for (const name of new Set(snapshot.animals.map((animal) => animal.species.trim()))) {
-      if (!name || known.has(name.toLowerCase())) continue;
-      profiles.push({
+    const added = [...new Set(snapshot.animals.map((animal) => animal.species.trim()))]
+      .filter((name) => name && !known.has(name.toLowerCase()))
+      .map((name, index) => ({
         ...resolveSpeciesProfile(name, profiles),
-        sortOrder: profiles.length,
+        sortOrder: profiles.length + index,
         createdAt: ts,
         updatedAt: ts,
-      });
-      known.add(name.toLowerCase());
-      created++;
-    }
-    return created === 0 ? snapshot : { ...snapshot, speciesProfiles: profiles };
+      }));
+    return { ...snapshot, speciesProfiles: [...profiles, ...added] };
   };
 
   /**
@@ -132,24 +128,20 @@ export async function installImportedSnapshot(
     snapshot: WorkspaceSnapshot,
     local: WorkspaceSnapshot
   ): WorkspaceSnapshot => {
-    const canonical = new Map<string, Map<string, string>>();
+    const key = (species: string, breed: string) =>
+      `${species.trim().toLowerCase()}|${breed.trim().toLowerCase()}`;
+    const spelling = new Map<string, string>();
     for (const animal of local.animals) {
-      const breed = animal.breed?.trim();
-      if (!breed) continue;
-      const speciesKey = animal.species.trim().toLowerCase();
-      if (!canonical.has(speciesKey)) canonical.set(speciesKey, new Map());
-      const byBreed = canonical.get(speciesKey)!;
-      const breedKey = breed.toLowerCase();
-      if (!byBreed.has(breedKey)) byBreed.set(breedKey, breed);
+      if (animal.breed?.trim()) spelling.set(key(animal.species, animal.breed), animal.breed.trim());
     }
-    if (canonical.size === 0) return snapshot;
-    const animals = snapshot.animals.map((animal) => {
-      const breed = animal.breed?.trim();
-      if (!breed) return animal;
-      const spelling = canonical.get(animal.species.trim().toLowerCase())?.get(breed.toLowerCase());
-      return spelling && spelling !== animal.breed ? { ...animal, breed: spelling } : animal;
-    });
-    return { ...snapshot, animals };
+    if (spelling.size === 0) return snapshot;
+    return {
+      ...snapshot,
+      animals: snapshot.animals.map((animal) => {
+        const canonical = spelling.get(key(animal.species, animal.breed ?? ''));
+        return canonical && canonical !== animal.breed ? { ...animal, breed: canonical } : animal;
+      }),
+    };
   };
   const joinNotes = (...notes: Array<string | null | undefined>): string | null =>
     notes.filter(Boolean).join(' ') || null;
@@ -168,7 +160,7 @@ export async function installImportedSnapshot(
       partitionIdentifiableImportedAnimals(params.incoming.animals);
     const skippedNote = describeSkippedImportedAnimals(skippedReplace.length);
     const flagRes = applyImportConflictAttentionFlags(identifiableReplace);
-    const nextSnapshot: WorkspaceSnapshot = await withSpeciesHubs({
+    const nextSnapshot: WorkspaceSnapshot = withSpeciesHubs({
       ...stripRestoredBackupBookkeeping(params.incoming),
       animals: flagRes.animals,
     });
@@ -190,7 +182,7 @@ export async function installImportedSnapshot(
   const merged = mergeWorkspaceSnapshots(currentSnapshot, incomingForMerge);
   const importedIds = new Set(identifiableAnimals.map((animal) => animal.id));
   const flagRes = applyImportConflictAttentionFlags(merged.snapshot.animals, importedIds);
-  const nextSnapshot: WorkspaceSnapshot = await withSpeciesHubs(
+  const nextSnapshot: WorkspaceSnapshot = withSpeciesHubs(
     withCanonicalBreeds({ ...merged.snapshot, animals: flagRes.animals }, currentSnapshot)
   );
   await ports.replaceSnapshot(nextSnapshot);
