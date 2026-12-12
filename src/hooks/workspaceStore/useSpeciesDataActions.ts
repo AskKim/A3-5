@@ -641,9 +641,14 @@ export async function completeGettingStartedAction(
 
       if (choice.mode === 'sample') {
         const { buildSampleDataForSpecies } = await import('../../domain/sampleData');
-        const bundles = speciesProfiles
-          .map((profile) => buildSampleDataForSpecies(profile.name, profile))
-          .filter((bundle): bundle is NonNullable<typeof bundle> => Boolean(bundle));
+        // One species per turn of the event loop: all eleven in a single task is a several-hundred
+        // millisecond freeze on a throttled phone, and the "Saving…" state would never paint.
+        const bundles: NonNullable<ReturnType<typeof buildSampleDataForSpecies>>[] = [];
+        for (const profile of speciesProfiles) {
+          const bundle = buildSampleDataForSpecies(profile.name, profile);
+          if (bundle) bundles.push(bundle);
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
         if (bundles.length > 0) {
           const { mergeWorkspaceSnapshots } = await import('../../domain/syncAndExports');
           nextSnapshot = mergeWorkspaceSnapshots(nextSnapshot, {
