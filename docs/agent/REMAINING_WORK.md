@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **11 open plan files, 54 open rows (8 `[DONE]`, 3 `[OWNER]`), 3 claimed, 0 quiet** of 11 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **12 open plan files, 57 open rows (11 `[DONE]`, 3 `[OWNER]`), 4 claimed, 0 quiet** of 12 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -73,16 +73,17 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 1. Holds
 
-3 plan files are held by a live claim: `workorder-prompt10-part-b` by `c8cceda`, `workorder-prompt11-part-b` by `c9b0b86`, `workorder-prompt11-part-c` by `c8cceda`. No claim is quiet, so every other open plan is free to claim.
+4 plan files are held by a live claim: `workorder-prompt10-part-b` by `c8cceda`, `workorder-prompt11-part-a` by `c80cd5d`, `workorder-prompt11-part-b` by `c9b0b86`, `workorder-prompt11-part-c` by `c8cceda`. No claim is quiet, so every other open plan is free to claim.
 
 ## 2. Open plans
 
-**11 plan files are open: 5 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 8 are free to claim and 3 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**12 plan files are open: 6 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 8 are free to claim and 4 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-header-menu-and-hidden-docs` | 6 | Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two… | free |
 | `workorder-prompt10-part-b` | 1 (4 `[DONE]`) | A new empty workspace can log a pairing without a blank parent list, the calendar speaks one month heading and names each day in full,… | claimed by `c8cceda` |
+| `workorder-prompt11-part-a` | 3 (3 `[DONE]`) | Keep an edited sample animal when sample data is removed and say how many are kept, remember the chosen weight unit per species, and fix… | claimed by `c80cd5d` |
 | `workorder-prompt11-part-b` | 3 | Let a dev build say when it is stale, give Settings a back button with a gear, mark the current jump-navigation item for a screen reader,… | claimed by `c9b0b86` |
 | `workorder-prompt11-part-c` | 5 (1 `[DONE]`) | Make the developer console follow the module switch, give the workflows page a real not-found state, repair the dead admin anchor, tie each… | claimed by `c8cceda` |
 | `workorder-unreachable-screens` | 1 (2 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, and hold the… | free |
