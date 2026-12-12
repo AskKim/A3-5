@@ -291,7 +291,10 @@ export abstract class WebSqliteEntityWrites {
   }
 
   async saveCage(cage: CageLocation): Promise<void> {
-    await this.saveEntity('saveCage', cage, upsertCageRow, (snap, c) => {
+    // The pen label is a sign in the barn: a trailing space is invisible on screen and shows up
+    // when the label is read back or printed, so it is trimmed on the one path every save takes.
+    const trimmed: CageLocation = { ...cage, label: (cage.label ?? '').trim() };
+    await this.saveEntity('saveCage', trimmed, upsertCageRow, (snap, c) => {
       snap.cages = this.upsertFallbackList(snap.cages, [c]);
     });
   }
