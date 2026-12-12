@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **9 open plan files, 51 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 9 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **9 open plan files, 51 open rows (1 `[DONE]`, 3 `[OWNER]`), 2 claimed, 0 quiet** of 9 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -73,16 +73,16 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 1. Holds
 
-1 plan file is held by a live claim: `workorder-coverage-importer-and-tail-1` by `c80cd5d`. No claim is quiet, so every other open plan is free to claim.
+2 plan files are held by a live claim: `workorder-coverage-importer-and-tail-1` by `c80cd5d`, `workorder-route-notice-and-address-bar` by `c45f5c4`. No claim is quiet, so every other open plan is free to claim.
 
 ## 2. Open plans
 
-**9 plan files are open: 3 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 8 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**9 plan files are open: 3 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 7 are free to claim and 2 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-coverage-importer-and-tail-1` | 2 | Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as… | claimed by `c80cd5d` |
-| `workorder-route-notice-and-address-bar` | 6 | Stop the app telling a keeper that a link could not be opened when it just opened that screen, and stop the address bar naming a screen no… | free |
+| `workorder-route-notice-and-address-bar` | 6 | Stop the app telling a keeper that a link could not be opened when it just opened that screen, and stop the address bar naming a screen no… | claimed by `c45f5c4` |
 | `workorder-v4-engine-shape-survey` | 6 | V4 pre-split survey — cannot run before 0.1.0-alpha.3 is tagged and released: measure and record where the code already holds the engine… | free |
 | `handoff-opfs-sahpool-hardening` | 6 | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |
