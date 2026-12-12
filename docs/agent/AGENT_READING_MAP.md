@@ -39,7 +39,7 @@ table is generated too, so its byte figures cannot drift.
 | [`AGENTS.md`](../../AGENTS.md) | Canonical rules; auto-loaded (cap 24,000 B) | 20,620 |
 | [`prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md) | Binding on every platform | 13,659 |
 | [`GEMINI.md`](../../GEMINI.md) | Generated delta: work-order-protocol pointer and Gemini notes | 3,869 |
-| `FREEBUFF.md` | Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded); generated delta only | 7,347 |
+| `FREEBUFF.md` | Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded); generated delta only | 7,475 |
 | `.cursor/rules/project.mdc` | Cursor; generated delta only | 932 |
 | `CLAUDE.md` | Claude Code; generated digest + delta | 2,996 |
 | `.github/copilot-instructions.md` | GitHub Copilot; generated digest + delta | 3,231 |
@@ -64,7 +64,7 @@ than every source file in the project:
 | --- | --- | --- |
 | `EXTRACTION_INVENTORY.md` | 109,458 | grep the file path you care about |
 | `MODULES.md` | 75,762 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 140,863 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `KNOWLEDGE_BASE.md` | 140,913 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
 `docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the

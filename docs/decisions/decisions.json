@@ -1168,6 +1168,15 @@
       "level": "rule",
       "status": "active",
       "where": "src/app/adminDocs/SOURCES_AND_TRAPS.md"
+    },
+    {
+      "id": "2026-12-12-sample-breed-names-extend-the-presets",
+      "decidedOn": "2026-12-12",
+      "decision": "Keep the sample herd's `Standard Chinchilla` and `Domestic Ferret` breed names as they are and add those names to the species breed presets, instead of renaming the sample animals to match today's shorter preset lists.",
+      "why": "The owner's deputy chose this on 2026-12-12 with the owner away, so it is a guess she can flip in one edit: either rename the two seeded animals or delete the two preset entries. The reasoning is that both names are real and used by keepers and breed standards, and the sample herd should teach correct names rather than inherit a short preset list — the presets exist to help a novice, so widening them is the honest direction. The herd row shows `breed` then `variety`, so the old pair also read as \"Standard Chinchilla Standard Gray\" and \"Domestic Ferret Sable\".",
+      "level": "soft",
+      "status": "active",
+      "where": "src/domain/models/speciesPresets.ts"
     }
   ]
 }

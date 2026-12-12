@@ -59,14 +59,14 @@ its next-turn observation. Where a row below says *measured*, that page is the e
 
 ### The primers, measured
 
-Ten primers, **50,492 bytes** in total. Only the first row is hand-written; the rest carry a GENERATED
+Ten primers, **50,620 bytes** in total. Only the first row is hand-written; the rest carry a GENERATED
 marker and are rebuilt from the digest and their platform page:
 
 | Primer | Bytes | Read by |
 | --- | --- | --- |
 | `AGENTS.md` | 20,620 | Codex CLI, Freebuff, Devin/Windsurf, Cursor, Cline, Roo (setting), Copilot (cloud agent, CLI, VS Code Chat), Antigravity, Gemini CLI with `context.fileName` |
 | `GEMINI.md` | 3,869 | Gemini CLI, Antigravity, Copilot (cloud agent, CLI, VS Code Chat) — a delta on `AGENTS.md`, not a copy |
-| `FREEBUFF.md` | 7,347 | Freebuff, when `AGENTS.md` §1's pointer is followed |
+| `FREEBUFF.md` | 7,475 | Freebuff, when `AGENTS.md` §1's pointer is followed |
 | `CLAUDE.md` | 2,996 | Copilot surfaces that read agent files, Cursor, Devin CLI, Cline (version-dependent) |
 | `.github/copilot-instructions.md` | 3,231 | every Copilot surface |
 | `.roorules` | 2,915 | Roo Code, when `.roo/rules/` is empty |
@@ -76,7 +76,7 @@ marker and are rebuilt from the digest and their platform page:
 | `.windsurfrules` | 2,877 | Devin Desktop (ex-Windsurf), Cline auto-detect |
 
 Four more files are path-scoped: each carries one directory's rules rather than the whole set, so they
-are not copies and are counted apart. **6,438 bytes**, which makes **56,930 bytes across fourteen
+are not copies and are counted apart. **6,438 bytes**, which makes **57,058 bytes across fourteen
 instruction files** in the tree:
 
 | Path-scoped rule file | Bytes | Read by |
@@ -93,7 +93,7 @@ means fourteen.
 
 `prompts/master_system_prompt.md` (13,659 bytes) is binding but is not a primer: no platform loads it
 by itself. The standard three-file route is `AGENTS.md` + `GEMINI.md` + that prompt = **38,148 bytes**
-(≈10k tokens); a Freebuff session that also opens `FREEBUFF.md` spends **45,495 bytes**. There is still
+(≈10k tokens); a Freebuff session that also opens `FREEBUFF.md` spends **45,623 bytes**. There is still
 no `.agents/` directory in the repository and there has never been one, so neither platform's `.agents/`
 route finds anything here today — and the two would treat one very differently if it were added, because
 Antigravity reads it and AI Studio does not (measured, below). `.aider.conf.yml` already reads `AGENTS.md`

@@ -3,7 +3,7 @@
 ## PART 1 — FOR HUMANS
 
 A short report on the built-in sample herd the app loads when someone chooses "Reload Sample Data": what
-it fills in for each of the 11 species, the two things that were wrong and are now fixed, and the five
+it fills in for each of the 11 species, the five things that were wrong and are now fixed, and the four
 gaps still waiting on a decision.
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -81,6 +81,9 @@ Checked with a throwaway script over the built snapshot, then with the app's own
    the growth chart could never place cannot be saved.
 4. **No test guarded the pen link.** Added one to `src/domain/__tests__/sampleData.test.ts`: every
    animal with a pen label must have a pen record for its species.
+5. **The back-cross male was labelled like a first cross.** His sire is pure second breed and his dam
+   is the `A × B` cross, so he is ¾ B, yet his breed read `A × B`. Fixed in `src/domain/sampleData.ts`:
+   his breed is now `B × (A × B)`, which is the usual way a back-cross is written.
 
 ## Adversarial: what the app does with bad data
 
@@ -95,17 +98,18 @@ Checked with a throwaway script over the built snapshot, then with the app's own
 
 ## What is left
 
-Written up in `docs/plans/workorder-sample-data-gaps.yaml` (5 rows), because each needs a decision:
+Written up in `docs/plans/workorder-sample-data-gaps.yaml` (4 rows), because each needs a decision:
 
 1. Feed records are gone until someone decides how sample data should follow a module switch. The
    builder still produces them, so turning `feed` on can restore them in one line.
-2. Two stored breed names do not match the app's preset lists and read awkwardly, because the herd
-   row shows `breed` then `variety`: Chinchilla `Standard Chinchilla` + `Standard Gray` reads
-   "Standard Chinchilla Standard Gray" (preset breed: `Standard Gray`), and Ferret `Domestic Ferret` +
-   `Sable` reads "Domestic Ferret Sable" (preset breed: `Sable`). Rabbit `New Zealand` is fine: with the
-   `Red` variety it reads "New Zealand Red", the preset's own breed name.
-3. The back-cross male is labelled `A × B` like his first-cross sister, though he is ¾ B.
-4. No photos, no wool harvest, no fostering, and only one animal per species has enough weigh-ins to
+2. Two stored breed names are not in the app's preset lists: Chinchilla `Standard Chinchilla` (preset
+   breed: `Standard Gray`) and Ferret `Domestic Ferret` (preset breed: `Sable`). The owner's deputy
+   chose on 2026-12-12, with the owner away, to keep both names and widen the presets instead; the
+   decision is `2026-12-12-sample-breed-names-extend-the-presets`, marked soft so the owner can flip
+   it in one edit. The herd row shows `breed` then `variety`, so the pair also read "Standard
+   Chinchilla Standard Gray" and "Domestic Ferret Sable". Rabbit `New Zealand` is fine: with the `Red`
+   variety it reads "New Zealand Red", the preset's own breed name.
+3. No photos, no wool harvest, no fostering, and only one animal per species has enough weigh-ins to
    chart growth.
-5. The health check cannot see a breeding with no sire, an imported care log dated before birth, or a
+4. The health check cannot see a breeding with no sire, an imported care log dated before birth, or a
    breeding whose parent was archived.
