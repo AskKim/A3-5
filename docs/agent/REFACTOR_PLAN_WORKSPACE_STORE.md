@@ -88,6 +88,32 @@ exactly the kind of change that alters behaviour by accident. So the next three 
 what they buy, not on the estimate above: routing looks the better first cut now, because its wiring reads
 `routeHistoryRef`, `skippedHistoryRouteRef` and the notice setters, not a 30-key object.
 
+## `pdfExporter.ts`, split and proven byte for byte
+
+`src/domain/pdfExporter.ts` was 2,098 lines and is now a **56-line entry** that re-exports the same names
+and signatures, so no caller moved. The printed work sits in five files under `src/domain/pdf/`:
+
+| File | Lines | What it prints |
+| --- | --- | --- |
+| `pdf/pedigreePdf.ts` | 1,121 | The pedigree chart: page ops, header, ancestor table, footer, assembled objects, and the cell layout that feeds them |
+| `pdf/breedingCertificatePdf.ts` | 339 | The Official Breeding Certificate |
+| `pdf/petBirthCertificatePdf.ts` | 265 | The companion Birth Certificate keepsake |
+| `pdf/htmlDocumentPdf.ts` | 209 | A printable HTML document, such as the herd roster sheet |
+| `pdf/blankPedigreePdf.ts` | 298 | The blank pedigree sheet filled in by hand |
+
+The only shared code that had to travel is `createPedigreePageOps`, exported from `pedigreePdf.ts` and
+imported by the two certificate printers.
+
+**Byte comparison.** `src/domain/__tests__/pdfExporterByteIdentity.test.ts` builds a pedigree, a breeding
+certificate and a roster sheet from fixed data with the clock frozen by `vi.setSystemTime` — the
+pedigree prints `Generated <date>` and the certificate prints `Issued <date>`, and the writer takes no
+random source, so no other value varies. The three SHA-256 digests were captured **before** the split and
+the same three passed **after** it: `4ca5e3c5…` pedigree, `9fed222c…` certificate, `e3fe88f7…` roster. The
+test stays in the tree, so a future change that moves any printed byte fails and names the document.
+
+`npm run verify` exit 0 with **604 of 604 test files**, build exit 0, every chunk budget held, ceiling
+4,488 unmoved.
+
 ## The 13 files over 2,000 lines: measured today, the list is stale
 
 The finding comes from `spaghetti-audit` and named 10 screens and 3 domain files. Measured on
