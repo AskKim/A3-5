@@ -124,7 +124,7 @@ claim to be current.
 - **Source files:** 659 TypeScript/TSX/CSS files, 233,643 lines.
 - **Tests:** 597 test files, 172,991 lines, run by Vitest.
 - **Module split:** 659 non-test modules — 75 reusable framework modules (engine, features, reusable utils) and 584 content-specific modules.
-- **npm scripts:** 92 declared in `package.json`.
+- **npm scripts:** 93 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1159,11 +1159,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-92 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+93 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (51)**
+**Verification gates (52)**
 
 | Script | Command |
 | --- | --- |
@@ -1218,6 +1218,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:facades` | `tsx scripts/verify-facades.ts` |
 | `npm run verify:human-register` | `tsx scripts/verify-human-register.ts` |
 | `npm run verify:merge-integrity` | `tsx scripts/verify-merge-integrity.ts` |
+| `npm run verify:audit-budget` | `tsx scripts/verify-audit-budget.ts` |
 
 **Generators and registries (5)**
 
