@@ -117,6 +117,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Route id — hiding it removes the page, its Settings launcher, and the Prompts Directory and Suggestion Backlog it owns, plus the Module reference page it hosts. The change lands at the next build.',
   },
+  development: {
+    id: 'development',
+    title: 'Development console',
+    summary:
+      'The developer and troubleshooting console: storage, runtime and sync, logs and support, and the armed maintenance resets. A shell screen until now, so it could not be switched off; it follows this switch like every other screen.',
+    suite: 'src/components/__tests__/developmentConsole.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote:
+      'Hiding it removes the console route, so a direct link to /development/ no longer opens it and the app says the screen is switched off. The change lands at the next build.',
+  },
   workflows: {
     id: 'workflows',
     title: 'Admin workflows',
