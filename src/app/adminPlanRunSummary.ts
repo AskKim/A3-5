@@ -24,8 +24,14 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   totalPlans: 8,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 0,
+  /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
+  freePlans: 8,
+  /** Plans aimed past this milestone, gated until that release lands. */
+  gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 2,
+  /** Plan files deleted since local midnight when this file was generated. */
+  finishedToday: 10,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -107,7 +113,10 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   milestone: string;
   totalPlans: number;
   claimedNow: number;
+  freePlans: number;
+  gatedPlans: number;
   notBlocked: number;
+  finishedToday: number;
   claimProblems: readonly string[];
   rows: readonly (Pick<
     PlanSummaryRow,
