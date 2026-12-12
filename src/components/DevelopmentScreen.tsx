@@ -609,6 +609,7 @@ export function DevelopmentScreen({
 
       {/* Segmented Developer Workspace Switcher (4 Domain Tabs; Open All moved into Header) */}
       <ConsoleWorkspaceTabs
+        baseId={baseId}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         setLastSingleTab={setLastSingleTab}

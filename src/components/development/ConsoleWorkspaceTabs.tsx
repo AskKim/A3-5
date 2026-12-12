@@ -15,19 +15,25 @@ import type { Dispatch, SetStateAction } from 'react';
 import { DEVELOPER_CONSOLE_TABS, DeveloperConsoleTabId } from '../../domain/developmentGuardrails';
 
 export interface ConsoleWorkspaceTabsProps {
+  /** Prefix for the tab and panel ids, so each tab names the panel it opens. */
+  baseId: string;
   activeTab: DeveloperConsoleTabId;
   setActiveTab: Dispatch<SetStateAction<DeveloperConsoleTabId>>;
   setLastSingleTab: Dispatch<SetStateAction<Exclude<DeveloperConsoleTabId, 'all'>>>;
   unresolvedConflictCount: number | null;
 }
 
-export function ConsoleWorkspaceTabs({ activeTab, setActiveTab, setLastSingleTab, unresolvedConflictCount }: ConsoleWorkspaceTabsProps) {
+export function ConsoleWorkspaceTabs({ baseId, activeTab, setActiveTab, setLastSingleTab, unresolvedConflictCount }: ConsoleWorkspaceTabsProps) {
   return (
       <nav
         aria-label="Developer tool sections"
         className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-2"
       >
-        <div role="tablist" className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+        <div
+          role="tablist"
+          aria-label="Developer tool sections"
+          className="grid grid-cols-2 sm:grid-cols-4 gap-1.5"
+        >
           {DEVELOPER_CONSOLE_TABS.map((tab) => {
             const isActive = activeTab === tab.id;
             const showOutboxDot =
@@ -37,9 +43,11 @@ export function ConsoleWorkspaceTabs({ activeTab, setActiveTab, setLastSingleTab
             return (
               <button
                 key={tab.id}
+                id={`${baseId}-tab-${tab.id}`}
                 role="tab"
                 type="button"
                 aria-selected={isActive}
+                tabIndex={isActive ? 0 : -1}
                 onClick={() => {
                   if (tab.id !== 'all') {
                     setLastSingleTab(tab.id);
