@@ -121,19 +121,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 660 TypeScript/TSX/CSS files, 233,673 lines.
-- **Tests:** 597 test files, 173,015 lines, run by Vitest.
+- **Source files:** 660 TypeScript/TSX/CSS files, 233,777 lines.
+- **Tests:** 597 test files, 173,100 lines, run by Vitest.
 - **Module split:** 660 non-test modules — 75 reusable framework modules (engine, features, reusable utils) and 585 content-specific modules.
-- **npm scripts:** 92 declared in `package.json`.
+- **npm scripts:** 93 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 283 | 98,113 |
-| `src/domain/` | 144 | 68,709 |
+| `src/components/` | 283 | 98,153 |
+| `src/domain/` | 144 | 68,767 |
 | `src/storage/` | 41 | 20,301 |
-| `src/hooks/` | 66 | 18,116 |
-| `src/engine/` | 41 | 12,318 |
-| `src/app/` | 46 | 6,089 |
+| `src/hooks/` | 66 | 18,117 |
+| `src/engine/` | 41 | 12,348 |
+| `src/app/` | 46 | 6,064 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,547 |
@@ -1159,11 +1159,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-92 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+93 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (51)**
+**Verification gates (52)**
 
 | Script | Command |
 | --- | --- |
@@ -1218,6 +1218,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:facades` | `tsx scripts/verify-facades.ts` |
 | `npm run verify:human-register` | `tsx scripts/verify-human-register.ts` |
 | `npm run verify:merge-integrity` | `tsx scripts/verify-merge-integrity.ts` |
+| `npm run verify:audit-budget` | `tsx scripts/verify-audit-budget.ts` |
 
 **Generators and registries (5)**
 

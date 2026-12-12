@@ -370,7 +370,7 @@ export async function updateBreedingOutcomeAction(
             breed: dam?.breed || sire?.breed || '',
             variety: dam?.variety || sire?.variety || '',
             sex: resolvedSex,
-            status: 'Junior',
+            status: 'Kit',
             archived: false,
             birthDateIso: patch.actualBirthDateIso || existing.expectedDueDateIso,
             weightGrams: 0,

@@ -57,7 +57,7 @@ describe('opening a store', () => {
     await expect(adapter.keys()).resolves.toEqual([]);
   });
 
-  it('starts empty rather than failing when the stored image is not a database', async () => {
+  it('keeps a copy of an image it cannot read, before a save can overwrite it', async () => {
     const backing = new MemoryStorageAdapter();
     await backing.initialize();
     await backing.setItem(BACKING_KEY, 'this is not a sqlite file');
@@ -65,8 +65,42 @@ describe('opening a store', () => {
     const adapter = await openAdapter(backing);
 
     await expect(adapter.getItem('anything')).resolves.toBeNull();
+    expect(adapter.unreadableSnapshotKept).toBe(true);
+    const asText = async (key: string) => {
+      const raw = await backing.getItem(key);
+      return typeof raw === 'string' ? raw : new TextDecoder().decode(raw as Uint8Array);
+    };
+    await expect(asText(`${BACKING_KEY}.unreadable`)).resolves.toBe('this is not a sqlite file');
+
+    // The first save writes over the live key. The copy must outlive it, or the records are gone.
     await adapter.setItem('kept', 'value');
     await expect(adapter.getItem('kept')).resolves.toBe('value');
+    await expect(asText(BACKING_KEY)).resolves.not.toBe('this is not a sqlite file');
+    await expect(asText(`${BACKING_KEY}.unreadable`)).resolves.toBe('this is not a sqlite file');
+  });
+
+  it('keeps a copy of an image with a real header over a damaged body', async () => {
+    const backing = new MemoryStorageAdapter();
+    await backing.initialize();
+    const header = new TextEncoder().encode('SQLite format 3\u0000');
+    const damaged = new Uint8Array(120);
+    damaged.set(header);
+    await backing.setItem(BACKING_KEY, damaged);
+
+    const adapter = await openAdapter(backing);
+
+    expect(adapter.unreadableSnapshotKept).toBe(true);
+    await expect(backing.getItem(`${BACKING_KEY}.unreadable`)).resolves.toEqual(damaged);
+  });
+
+  it('keeps no copy when the store is simply empty', async () => {
+    const backing = new MemoryStorageAdapter();
+    await backing.initialize();
+
+    const adapter = await openAdapter(backing);
+
+    expect(adapter.unreadableSnapshotKept).toBe(false);
+    await expect(backing.getItem(`${BACKING_KEY}.unreadable`)).resolves.toBeNull();
   });
 
   it('reopens the rows a previous session saved', async () => {

@@ -43,6 +43,7 @@ import type { WorkspaceSnapshot } from './ledgerAndModules';
 import { PREDEFINED_SPECIES_PRESETS } from './speciesPresets';
 
 export const ANIMAL_STATUSES: AnimalStatus[] = [
+  'Kit',
   'Active',
   'Junior',
   'Retired',
@@ -814,6 +815,39 @@ export function doesAnimalNeedAttention(animal: Animal | null | undefined): bool
 }
 
 /**
+ * The age at which a newborn stops being a Kit and becomes a Junior, in months.
+ *
+ * ARBA show classes set the line by age: a rabbit is a Junior under 6 months (6–8 months is
+ * Intermediate, 8 months and over is Senior), and a cavy is a Junior from birth to 4 months.
+ * Source: ARBA show rules and the ARBA glossary of rabbit and cavy terms (arba.net), read
+ * 2026-12-12. A breed or variety can move an animal up on weight, so a profile may set its own
+ * figure; the default is 6 months for a rabbit and 4 for a cavy.
+ */
+export function juniorAgeMonthsForSpecies(
+  profile?: Pick<SpeciesProfile, 'name' | 'juniorAgeMonths'> | null
+): number {
+  if (profile?.juniorAgeMonths && profile.juniorAgeMonths > 0) return profile.juniorAgeMonths;
+  return /cavy|guinea/i.test(profile?.name ?? '') ? 4 : 6;
+}
+
+/**
+ * The status a newborn carries today: `Kit` until it reaches the species' junior age, then
+ * `Junior`. Returns null when the birth date is missing or not a date.
+ */
+export function resolveAgeStatus(
+  birthDateIso: string | undefined,
+  profile?: Pick<SpeciesProfile, 'name' | 'juniorAgeMonths'> | null,
+  referenceDateIso: string = todayDateIso()
+): 'Kit' | 'Junior' | null {
+  if (!birthDateIso) return null;
+  const birthMs = Date.parse(`${birthDateIso}T00:00:00Z`);
+  const refMs = Date.parse(`${referenceDateIso}T00:00:00Z`);
+  if (!Number.isFinite(birthMs) || !Number.isFinite(refMs) || refMs < birthMs) return null;
+  const months = (refMs - birthMs) / (86_400_000 * 30.4375);
+  return months < juniorAgeMonthsForSpecies(profile) ? 'Kit' : 'Junior';
+}
+
+/**
  * Classifies whether an animal is a non-adult (juvenile/pre-maturity) based on `status === 'Junior'`
  * or age against `speciesProfile.maturityDays` (falling back to `weanDaysAfterBirth * 2`).
  */
@@ -822,7 +856,7 @@ export function isAnimalNonAdult(
   speciesProfile?: Pick<SpeciesProfile, 'maturityDays' | 'weanDaysAfterBirth'>,
   referenceDateIso: string = todayDateIso()
 ): boolean {
-  if (animal.status === 'Junior') return true;
+  if (animal.status === 'Junior' || animal.status === 'Kit') return true;
   if (!animal.birthDateIso || !referenceDateIso) return false;
   const birthMs = Date.parse(`${animal.birthDateIso}T00:00:00Z`);
   const refMs = Date.parse(`${referenceDateIso}T00:00:00Z`);

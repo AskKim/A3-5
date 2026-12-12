@@ -21,17 +21,17 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 14,
+  totalPlans: 11,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 6,
+  claimedNow: 4,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 8,
+  freePlans: 7,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 8,
+  notBlocked: 5,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 17,
+  finishedToday: 20,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -41,7 +41,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot every build…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 6,
+    openSteps: 5,
     claimedBy: null,
     claimState: "free",
   },
@@ -59,7 +59,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims (`BOOT_ENTRY_LOCK_CHECKSUMS` untou…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 2,
+    openSteps: 1,
     claimedBy: "cb1bd82",
     claimState: "claimed",
   },
@@ -100,22 +100,13 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     claimState: "free",
   },
   {
-    name: "workorder-dogfood-next-three",
-    title: "Land the three free work orders that matter most to the owner's dogfood test — the phone header drop-down that covers every screen, the storage dri…",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 2,
-    claimedBy: "c8cceda",
-    claimState: "claimed",
-  },
-  {
     name: "workorder-header-menu-and-hidden-docs",
     title: "Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two already liv…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 4,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 3,
+    claimedBy: "c963fb8",
+    claimState: "claimed",
   },
   {
     name: "workorder-onboarding-persistence",
@@ -127,30 +118,12 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     claimState: "claimed",
   },
   {
-    name: "workorder-prompt10-part-b",
-    title: "A new empty workspace can log a pairing without a blank parent list, the calendar speaks one month heading and names each day in full, weather asks…",
-    targetRelease: null,
-    blockedByMilestone: false,
-    openSteps: 1,
-    claimedBy: "c8cceda",
-    claimState: "claimed",
-  },
-  {
     name: "workorder-prompt11-part-a",
     title: "Keep an edited sample animal when sample data is removed and say how many are kept, remember the chosen weight unit per species, and fix the front-…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 2,
     claimedBy: "c80cd5d",
-    claimState: "claimed",
-  },
-  {
-    name: "workorder-route-door-proof",
-    title: "Prove the tasks and shows doors on the real screens at 1280, 390 and 360, fix the door or the table if either is wrong, and record in one line that…",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 1,
-    claimedBy: "c9b0b86",
     claimState: "claimed",
   },
   {

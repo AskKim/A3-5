@@ -156,6 +156,8 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   crm: 'hidden',
   reports: 'hidden',
   memo: 'active',
+  // Off by choice for the lean V3 release (owner, 2026-12-12). Turning it on later means flipping
+  // this word to `active` and giving the screen a real door in the same change.
   journal: 'hidden',
   judge: 'hidden',
   genetics: 'hidden',

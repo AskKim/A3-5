@@ -155,6 +155,11 @@ export function SpeciesEditorModal({
       ? String(initialProfile.maturityDays)
       : ''
   );
+  const [juniorAgeMonths, setJuniorAgeMonths] = useState(
+    initialProfile?.juniorAgeMonths && initialProfile.juniorAgeMonths > 0
+      ? String(initialProfile.juniorAgeMonths)
+      : ''
+  );
   const [birthEventLabel, setBirthEventLabel] = useState(
     initialProfile?.birthEventLabel || 'Birth'
   );
@@ -263,6 +268,9 @@ export function SpeciesEditorModal({
     setWeanDays(String(preset.weanDaysAfterBirth));
     setMaturityDays(
       preset.maturityDays && preset.maturityDays > 0 ? String(preset.maturityDays) : ''
+    );
+    setJuniorAgeMonths(
+      preset.juniorAgeMonths && preset.juniorAgeMonths > 0 ? String(preset.juniorAgeMonths) : ''
     );
     setBirthEventLabel(preset.birthEventLabel);
     setMaleLabel(preset.maleLabel);
@@ -400,6 +408,10 @@ export function SpeciesEditorModal({
         weanDaysAfterBirth: Math.max(1, Number(weanDays) || 42),
         maturityDays:
           Number(maturityDays) > 0 ? Math.max(1, Math.round(Number(maturityDays))) : undefined,
+        juniorAgeMonths:
+          Number(juniorAgeMonths) > 0
+            ? Math.min(24, Math.max(1, Math.round(Number(juniorAgeMonths))))
+            : undefined,
         birthEventLabel: birthEventLabel.trim() || 'Birth',
         maleLabel: maleLabel.trim() || 'Male',
         femaleLabel: femaleLabel.trim() || 'Female',
@@ -669,7 +681,25 @@ export function SpeciesEditorModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label
+                htmlFor={`${baseId}-junior-age`}
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+              >
+                Junior Age (Months, opt.)
+              </label>
+              <input
+                id={`${baseId}-junior-age`}
+                type="number"
+                min={1}
+                max={24}
+                placeholder="Auto (rabbit 6, cavy 4)"
+                value={juniorAgeMonths}
+                onChange={(e) => setJuniorAgeMonths(e.target.value)}
+                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+              />
+            </div>
             <div>
               <label
                 htmlFor={`${baseId}-male`}

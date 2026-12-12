@@ -50,6 +50,7 @@ import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades'
 import { DialogShell } from '../DialogShell';
 
 import type { BreedingBindings } from './useBreedingBindings';
+import { juniorAgeMonthsForSpecies } from '../../domain/models/helpers';
 
 export type LitterOutcomeModalProps = Pick<
   BreedingBindings,
@@ -764,6 +765,15 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                     );
                   })}
                 </div>
+
+                <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+                  Each {speciesProfile.offspringLabel.toLowerCase()} joins the Herd as{' '}
+                  <strong className="font-semibold text-[var(--workspace-ink)]">Kit</strong> on the
+                  birth date, in the dam&apos;s hutch, and becomes{' '}
+                  <strong className="font-semibold text-[var(--workspace-ink)]">Junior</strong> at{' '}
+                  {juniorAgeMonthsForSpecies(speciesProfile)} months for{' '}
+                  {speciesProfile.name} (set per species in Settings).
+                </p>
 
                 {hasLitterTattooConflict && (
                   <div
