@@ -115,8 +115,10 @@ describe('CalendarScreen month view', () => {
     }
     expect(screen.getByText(/^Shows:/).textContent).toContain('1');
     expect(screen.getByText(/^Chores:/).textContent).toContain('1');
-    expect(screen.getByText('Show: Spring Classic')).toBeTruthy();
-    expect(screen.getByText('Nestbox check')).toBeTruthy();
+    // Scoped to the cells: the selected-day panel repeats today's events, so a bare query also
+    // matches it on the day the fixture happens to land on today.
+    expect(within(dayCell(12)).getByText('Show: Spring Classic')).toBeTruthy();
+    expect(within(dayCell(9)).getByText('Nestbox check')).toBeTruthy();
   });
 
   it('shows the selected day in the day panel', () => {
