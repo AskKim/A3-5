@@ -121,15 +121,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 647 TypeScript/TSX/CSS files, 229,402 lines.
-- **Tests:** 582 test files, 168,575 lines, run by Vitest.
+- **Source files:** 647 TypeScript/TSX/CSS files, 229,408 lines.
+- **Tests:** 582 test files, 168,591 lines, run by Vitest.
 - **Module split:** 647 non-test modules — 74 reusable framework modules (engine, features, reusable utils) and 573 content-specific modules.
 - **npm scripts:** 91 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 275 | 96,494 |
-| `src/domain/` | 142 | 66,729 |
+| `src/domain/` | 142 | 66,735 |
 | `src/storage/` | 41 | 20,267 |
 | `src/hooks/` | 65 | 17,930 |
 | `src/engine/` | 40 | 12,245 |
@@ -1477,22 +1477,22 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 69 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 72 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-12 | Keep the sample herd's `Standard Chinchilla` and `Domestic Ferret` breed names as they are and add those names to the species breed presets, instead of renaming the sample animals to match today's shorter preset lists. |
 | 2026-12-12 | Facts follow one ladder, first step first: the master prompt; then `AGENTS.md` and its core file; then the knowledge base; then general industry best practice; then ARBA, the breed association pages and the species association pages. Every species carries its own traps, learned by discovery. The one known today: the House Rabbit Society is never a source for rabbits. |
 | 2026-12-12 | Memory and bundle budgets are mission critical. No gate, chunk weight, precache count or first-load budget may be raised quietly: a raise must buy a real feature and must carry its reason in the same commit. |
 | 2026-12-12 | Only the routes in `DEEP_LINKABLE_ROUTE_NAMES` get an address and a prerendered page of their own; every other route stays in-app only. This is the current soft choice at dogfood scope, not a permanent one, and it flips in one place if the owner changes her mind. |
 | 2026-12-12 | The Wool / Fiber and IAGARB panel stays on every animal page of every breed for now; gating it by species or breed waits until wool has its own module id in `src/app/moduleHiderIds.ts`. |
+| 2026-12-11 | A multi-round architecture pass follows `docs/agent/ARCHITECTURE_PASS_TEMPLATE.md`: one layer per round, the finding bar, the four-line record, the four-part proof and a five-line hand-off. The template adds no gate, schema, score or tool, and points at the existing runbook for everything else. |
+| 2026-12-11 | A work order or plan closes only after its goal is checked in the running app, never because its rows are ticked. When the rows are done and the goal still does not hold, the order is not done: reopen it and fix it, or say in the report exactly what is left, and the closing report names what was seen that proves the goal holds. |
 | 2026-12-11 | Both deploy scripts stay, and they stay apart: the live deploy is pressed by hand in `AskKim/Pedigree`, and the dev deploy must never be able to reach the live repo. Every work order that touches a deploy workflow must state this rule in plain words. |
 | 2026-12-11 | Pedigree and certificate PDF output is core MVP and stays. Most other features may be thinned or parked in a hidden module; the printed pedigree and certificate are not candidates for parking. |
 | 2026-12-11 | Each species stores an ear-number uniqueness level (Species, Breed, Variety, Sex, Always Allowed) that defaults to Sex. A collision is never a refused save: the animal editor opens a dialog with Edit, a link to the species settings and Add anyway, and Add anyway saves the animal with `needsFixLater` set until the number is edited. |
 | 2026-12-11 | A crossbred animal is named as a cross only while its outcross ancestor is inside the species' pedigree window (three generations, 1/8). One generation further on (1/16) the ancestor has left the pedigree and the animal registers as its breed again. Both parents may be 1/8 of the same outside line, but every partial parent must carry its highest share of the breed the offspring is listed as, and two different outside breeds are refused with a warning, never a block. |
 | 2026-12-10 | A parent claim that has gone quiet while a child claim is live is a report, not a gate failure: `verify:plans` prints a `QUIET-PARENT` line for it, and `plans:claim reconcile` repairs it by copying the live child's heartbeat onto the quiet parent. `childClaimProblem` still fails an unclaimed parent, another label's parent, and a parent with no open steps. |
-| 2026-12-10 | `scripts/post-git-merge.sh` reloads the binding rules with `npm run -s rules:load` as its last step, after `knowledge:write` and `regen:agent-config`, and `verify:agent-config` fails if that call is deleted from the hook. |
-| 2026-12-10 | New plan files are docs/plans/workorder-<topic>.yaml; existing handoff-*.yaml and plan-*.yaml files stay valid, are read, claimed and deleted the same way, and no new handoff-* file is created. |
-| 2026-12-09 | No action is pinned to a 40-character commit SHA: every `uses:` entry keeps a moving major version tag, and the weekly health digest no longer reports unpinned actions. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

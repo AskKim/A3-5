@@ -94,7 +94,7 @@ stale chunk hash, route-level error boundary) and by a `ModuleBadge` wrapper tha
 | Keyboard shortcuts | `h` home, `d` dashboard, `r` herd, `k` bench, `b` breeding, `p` pedigree, `f` feed, `e` economics, `c` crm, `j` journal, `g` judge, `o` reports, `i` import/export, `s` settings, `?` help | Ignored while typing, in a dialog or when a picker is open. A shortcut for a hidden module does nothing (no toast). |
 | Global banners | Offline mode, PWA update (notify/auto/pinned), install prompt, backup canary, cloud-quota circuit breaker, unbacked-edits reminder, vet-docs reminder | Each has its own dismiss/snooze action. |
 | Back handling | Native bridge `registerBackHandler` priorities 10 (app modals) / 5 (route dialogs); browser history entries are pushed per open modal | — |
-| Admin room | Reached from **Settings → Admin** (a button, not a nav item) | Cards: Prompts directory, Suggestion backlog, Workflows, Human attention, Hide Module Helper, Docs (Pre-release verification, Agent expectations). |
+| Admin room | Reached from **Settings → Admin** (a button, not a nav item) | Cards: Prompts directory, Suggestion backlog, Workflows, Human attention, Hide Module Helper, Run (read-only plan counts, rules and sources), Docs (Pre-release verification, Agent expectations). |
 | Hidden module gate | `isAppRouteEnabled(route)` guards the route render, nav, shortcuts, deep links, hub cards and stub-mounted panels | One switch in `src/app/moduleHiderIds.ts` (`MODULE_STATUS`). |
 
 ---
@@ -345,7 +345,7 @@ Run these from the repo root on Node 22 (`npm ci` first).
 | `npm run verify:fast` | The inner loop: typecheck + changed tests + `verify:gates`. |
 | `npm run verify:gates` | The gate runner (`scripts/gates.json`): naming, layers, engine, extraction, inventory, structure, readmes, modules, module-hidability, decisions, plans, remaining-work, knowledge base, contract, changelog-modules, versions, licence, android, dual-audience, a11y, contrast, reflow, silent catches, memory, facades, human register, merge integrity, sweep parity, agent config, rule duplication, agent doc links, site identity, indexability, pages publication. This is the required check for a docs-only change. |
 | `npm run verify:coverage` | Full suite with coverage floors + `verify-zero-coverage`. CI-owned. |
-| `npm run verify:build` | `build` + `verify:chunks` + `verify:hidden-omission` + `verify:reflow-browser` (the last needs Chromium). |
+| `npm run verify:build` | `build` + `verify:chunks` + `verify:hidden-omission` + `verify:reflow-browser` (the last needs Chromium: run `npx playwright install chromium` first and follow [`BROWSER_GATES_ROOTLESS.md`](./BROWSER_GATES_ROOTLESS.md); a `BLOCKED` line is not a pass). |
 | `npm run verify:chunks` / `verify:bundle-budget` | Boot chunk count, largest chunk, precache size, data-chunk ceilings, no duplicate precache URL, no new chunk cycle (`scripts/chunk-budget.json`). |
 | `npm run verify:hidden-omission` / `verify:hidden-builds` | A hidden module's screen chunk and payload really left `dist/`. |
 | `npm run verify:layers` / `verify:engine` / `verify:extraction` | Import direction and layer purity; `src/engine`+`features`+`utils` compile with the app layers absent. |

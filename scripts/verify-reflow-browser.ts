@@ -407,7 +407,7 @@ const run = async (): Promise<void> => {
     const missing = /error while loading shared libraries: ([^:]+):/.exec(String(error))?.[1] ?? null;
     const reason = `${missing === null ? '' : `system library ${missing} is missing — `}${firstReadableLine(error)}`;
     const hint =
-      'install the browser\'s OS dependencies with `npx playwright install --with-deps chromium` (needs root, or an image that ships them)';
+      'install the browser first with `npx playwright install chromium` (no root needed), then its OS libraries with `npx playwright install --with-deps chromium` (needs root, or an image that ships them); on a rootless host `docs/agent/BROWSER_GATES_ROOTLESS.md` has the recipe that made this sweep run, and a browser that is not installed is not a pass';
     if (process.env.CI) fail(`headless Chromium will not start under CI: ${reason} — ${hint}`);
     console.error(`BROWSER: BLOCKED — ${reason}`);
     console.error(`[verify:reflow-browser] BLOCKED — no route was measured; ${hint}`);

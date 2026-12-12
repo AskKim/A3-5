@@ -94,8 +94,8 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     claimState: "claimed",
   },
   {
-    name: "workorder-route-notice-and-address-bar",
-    title: "Stop the app telling a keeper that a link could not be opened when it just opened that screen, and stop the address bar naming a screen no reload c…",
+    name: "workorder-header-menu-and-hidden-docs",
+    title: "Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two already liv…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 6,

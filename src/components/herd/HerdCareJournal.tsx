@@ -190,9 +190,9 @@ export function HerdCareJournal({
                 </option>
               ))}
             </select>
-            {/* A log records what happened, so it cannot predate the animal or sit in the future.
-                Without this the form saved a weigh-in dated before the animal was born (a mistyped
-                year), and the weight chart then read a record that cannot exist. */}
+            {/* A weight or care note cannot predate the animal: the browser blocks a date before
+                birth instead of storing a weigh-in the growth chart can never place. It cannot be
+                in the future either, because the form records what already happened. */}
             <input
               type="date"
               aria-label="Entry date"
