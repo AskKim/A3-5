@@ -93,7 +93,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
-import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds.ts';
+import { HIDDEN_MODULE_IDS, MODULE_OWNERS, MODULE_STATUS } from '../src/app/moduleHiderIds.ts';
 import { visibleDeepLinkRoutes } from './hidden-omission-plan.ts';
 import { blankRouteProblem, type RenderSample } from './reflow-browser-sample';
 import { APP_ROUTE_PLANS, measureAppRoute } from './reflow-app-routes';
@@ -492,6 +492,17 @@ const run = async (): Promise<void> => {
     // its browser: nothing the sweep seeds is written to the repo or kept between routes.
     for (const plan of appPlans) {
       const screen = routeTitles.get(plan.route) ?? plan.route;
+      // A screen whose module is switched off is not shipped and has no door on purpose: the module
+      // hider removes its route, card and shortcut together. Measuring it would need its module on,
+      // so the sweep names the switch instead of calling the screen broken.
+      const owner = MODULE_OWNERS[plan.route as keyof typeof MODULE_OWNERS];
+      const moduleId = (owner ?? plan.route) as keyof typeof MODULE_STATUS;
+      if (MODULE_STATUS[moduleId] === 'hidden') {
+        appBlocked.push(
+          `${plan.route}: module "${moduleId}" is hidden in src/app/moduleHiderIds.ts, so this build ships no screen, card or shortcut to measure — turn the module on to measure it`
+        );
+        continue;
+      }
       if (plan.limit) {
         appBlocked.push(`${plan.route}: ${plan.limit}`);
         continue;
