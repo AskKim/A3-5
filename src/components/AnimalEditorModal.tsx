@@ -964,6 +964,13 @@ export function AnimalEditorModal({
               setDeceasedDateIso={setDeceasedDateIso}
             />
 
+          {/* The basics come first; paperwork a keeper may never need is folded away and labelled
+              optional, so nothing is required that was not required before. */}
+          <details className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/40">
+            <summary className="cursor-pointer select-none px-4 py-3 text-xs font-semibold text-[var(--workspace-ink)]">
+              More details (optional) — ownership, cost, sale and cull
+            </summary>
+            <div className="px-4 pb-4 pt-1 space-y-5">
 <AnimalEditorOwnershipFields
               baseId={baseId}
               ownershipType={ownershipType}
@@ -1037,6 +1044,8 @@ export function AnimalEditorModal({
               cullReason={cullReason}
               setCullReason={setCullReason}
             />
+            </div>
+          </details>
 
           <AnimalEditorSpeciesFields
             speciesProfile={speciesProfile}
@@ -1112,6 +1121,11 @@ export function AnimalEditorModal({
             </div>
           </div>
 
+          <details className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/40">
+            <summary className="cursor-pointer select-none px-4 py-3 text-xs font-semibold text-[var(--workspace-ink)]">
+              More details (optional) — pedigree, registry numbers and notes
+            </summary>
+            <div className="px-4 pb-4 pt-1 space-y-5">
           <ModuleOwned moduleId="genetics" label="Animal Genetics & Carrier Records">
             <AnimalEditorGeneticsSection
               speciesProfile={speciesProfile}
@@ -1243,6 +1257,9 @@ export function AnimalEditorModal({
               className="w-full px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
             />
           </div>
+
+            </div>
+          </details>
 
           <AnimalEditorPhotoSection
             inputRef={photoInputRef}

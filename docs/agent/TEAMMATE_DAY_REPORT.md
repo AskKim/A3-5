@@ -20,7 +20,15 @@ shape for each fix, and all three went in and were walked again in a fresh brows
 | Show-breeder words reached every keeper | Settings → Species & Pedigree Standards → Developer → "Show show-breeder terms (ARBA)", on by default. Off hides the COI, the outcross band and the ARBA blocker banner; the plain inbreeding sentence stays. | No. On showed both; off showed the sentence only. |
 
 The first-round notes (four things per step) are kept below as they were written, with a line at each
-of the three stops saying what closed it. What still stands in their way is named at the end.
+of the three stops saying what closed it.
+
+**Round three (T4–T6) closed the three small frictions that remained.** Seen in a fresh browser:
+
+| Remaining friction | What the app does now | Still a stop? |
+| --- | --- | --- |
+| The add-animal form led with paperwork | The form opens on Animal Name, Ear Tattoo, Sex and Herd Status, then Breed, Variety, Cage and Birth Date. Ownership, cost, sale and cull sit in a closed "More details (optional)" box; pedigree, registry numbers and notes sit in a second one. | No. A rabbit saved with only name, sex, breed and birth date. Both boxes started closed. No field was removed or made required. |
+| Getting Started pushed the sample herd | "Add your first animal" is the first card, carries the Recommended tag and is the default. The sample herd is second: "Explore the app with demo records. You can remove them any time." | No. Fresh profile showed that order with the empty choice already selected. |
+| The certificate printed "Breeder: —" | Settings says "Your name or kennel name, as it should print on the certificate." The certificate prints "Breeder: not set" and a line above the clause says how to add it. | No. Seen on a workspace with no breeder name: both cards read "not set" and the note named the Settings path. |
 
 ## How the test ran
 
@@ -117,14 +125,10 @@ of the three stops saying what closed it. What still stands in their way is name
 
 ## What still stands in their way
 
-Nothing blocks a day. Three things are still slightly fuzzy, in the order a keeper meets them:
-
-1. **The add-animal form asks for paperwork before the basics.** Ownership, acquisition cost and a
-   cull section sit on the same first form. Nothing is required, but a beginner reads it all.
-2. **Getting Started marks the sample herd RECOMMENDED.** A keeper with real animals can load 293
-   demo records by taking the first card.
-3. **The breeding certificate prints "Breeder: —"** when the Breeder field was never filled, with no
-   hint on the certificate about what to type there.
+**Nothing.** The add-animal form now leads with the basics and folds the paperwork away, Getting
+Started puts the keeper's own animals first, and the certificate names an unset breeder instead of
+printing a dash. A keeper meets a form that asks for a name, a sex, a breed and a birth date, and
+nothing else unless they open the optional boxes.
 
 The wool / fibre (IAGARB) panel on every rabbit is known and settled for now:
 `2026-12-12-wool-panel-stays-global-until-its-own-module`.
@@ -161,7 +165,10 @@ The wool / fibre (IAGARB) panel on every rabbit is known and settled for now:
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-Round two (2026-12-12, after the three owner-chosen fixes) re-ran setup, two animals, a breeding, a
+Round three (2026-12-12, T4–T6) re-ran setup, opened the add-animal form and read its field order and
+closed boxes, added a rabbit with only the basics, logged a breeding and opened the certificate with
+no breeder name, and read the three Getting Started cards on a fresh profile. Round two (2026-12-12,
+after the three owner-chosen fixes) re-ran setup, two animals, a breeding, a
 kindling of 6 live and 1 stillborn (herd 8 active, 6 juniors), a "7 oz" weigh-in (saved 0 lb 7 oz)
 and the Settings toggle on and off (COI 1/0, banner 1/0, sentence 1/1), each in a fresh profile.
 The first-round claims below come from a Playwright day run against `dist/` in a clean browser profile: setup
