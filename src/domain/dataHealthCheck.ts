@@ -70,6 +70,7 @@ type HealthIssueCode =
   | 'ORPHANED_PHOTO'
   | 'ORPHANED_CARE_LOG'
   | 'ORPHANED_WOOL_HARVEST'
+  | 'PARENT_BORN_AFTER_CHILD'
   | 'INVALID_SETTINGS_SPECIES'
   | 'NEGATIVE_NUMERIC_FIELD'
   | 'BREEDING_MISSING_PARENT'
@@ -479,6 +480,46 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
     if (!isPlainObject(wh)) continue;
     if (!allById.has(safeStr(wh.animalId))) orphanedWoolHarvests++;
   }
+  // 4c. A parent born after its own kit means one of the two dates was typed the wrong way round.
+  const validIsoDateOrBlank = (value: unknown): string => {
+    if (typeof value !== 'string') return '';
+    const text = value.trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return '';
+    const [year, month, day] = text.split('-').map((part) => Number(part));
+    if (year < 1800) return '';
+    const probe = new Date(Date.UTC(year, month - 1, day));
+    return probe.getUTCFullYear() === year &&
+      probe.getUTCMonth() === month - 1 &&
+      probe.getUTCDate() === day
+      ? text
+      : '';
+  };
+  const birthOf = (id: string): string => {
+    const parent = allById.get(id);
+    return parent ? validIsoDateOrBlank(parent.birthDateIso) : '';
+  };
+  let parentBornAfterChild = 0;
+  for (const animal of rawAnimals) {
+    const childBirth = validIsoDateOrBlank(animal.birthDateIso);
+    if (!childBirth) continue;
+    const damBirth = birthOf(safeStr(animal.damId));
+    const sireBirth = birthOf(safeStr(animal.sireId));
+    if ((damBirth && damBirth > childBirth) || (sireBirth && sireBirth > childBirth)) {
+      parentBornAfterChild++;
+    }
+  }
+  if (parentBornAfterChild > 0) {
+    issues.push({
+      code: 'PARENT_BORN_AFTER_CHILD',
+      severity: 'warn',
+      autoRepairable: false,
+      count: parentBornAfterChild,
+      title: `${parentBornAfterChild} animal(s) born before one of its parents was born`,
+      detail:
+        'Kept as written. Check the two birth dates: one of them is wrong, and a pedigree shows the impossible order until it is fixed.',
+    });
+  }
+
   if (orphanedCareLogs > 0) {
     issues.push({
       code: 'ORPHANED_CARE_LOG',

@@ -9,8 +9,9 @@ Each file is a whole barn, ready to open. In the app, go to **Import / Export**,
 **Restore / Replace (.JSON / .ZIP)**, pick a file, read the Pre-Restore Inspector, then press
 **Confirm & Replace Workspace Data**. The app saves a safety backup of the current barn first.
 
-The files are small on purpose (3–100 KB each). Every one starts with `Edge` in the workspace name so
-a restored barn is easy to spot. Replace the current barn when you test; do not merge these, because
+The files are small on purpose (3–100 KB each), except `20-big-herd.json`, which is 279 KB because it
+tests a large import. Every one starts with `Edge` in the workspace name so a restored barn is easy to
+spot. Replace the current barn when you test; do not merge these, because
 two broken records that share an id would produce a confusing result.
 
 | File | What is in it |
@@ -26,6 +27,15 @@ two broken records that share an id would produce a confusing result.
 | `09-import-one-field-short.json` | An animal with no sex or breed, and a breeding with no status or dam name. |
 | `10-six-generation-tree.json` | 127 animals in a complete six-generation tree, with a 57-character name, an accented name (`Élodie d’Orléans`), a `Ñandú`, a `Grace Ålborg`, and a pen on every animal. |
 | `11-long-accented-names.json` | A pairing and two kits with accented names, a 68-character kit name, three pens, and a breeding record — the certificate and name-wrapping test. |
+| `12-missing-required-field.json` | An animal with no name and no tattoo (so it fails the completeness gate), beside one good animal. |
+| `13-text-where-number.json` | An animal whose `weightGrams` is the string `"heavy"` instead of a number. |
+| `14-zero-date.json` | An animal whose `birthDateIso` is `0000-00-00`. |
+| `15-weigh-in-before-birth.json` | An animal born 2026-06-01 with a Weight Check care log dated 2026-05-01. |
+| `16-dam-younger-than-litter.json` | A dam born 2026-06-01 and a kit born 2026-01-01 whose `damId` points at her. |
+| `17-same-id-twice.json` | The same animal id (`twice-1`) twice in one file, with different names and tattoos. |
+| `18-unknown-species-and-breed.json` | A `Goat` on a workspace whose only species profile is Rabbit, with the breed spelled `new zealand RED`. |
+| `19-accented-names.json` | Two accented names (`José "Peña" Núñez`, `Zoë Østergaard`) and an accented breed (`Nouvelle-Zélande Élite`). |
+| `20-big-herd.json` | 600 animals with unique ids, 20 of them linked to a dam in the same file — the large-import and cancel test. |
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -46,6 +56,14 @@ deep link straight at one:
   linked, so a pedigree at 6 generations must show all 126 ancestors on one page.
 - `11` is the name test: `acc-kit-long` carries a 68-character accented name, and `acc-breeding`
   is the pairing the Breeding Certificate prints.
+
+### What the 12–20 set is for
+
+These nine files are the messy-file set: each one carries exactly one wrong thing, so an import can be
+judged on one behaviour at a time. `12` to `16` are bad values, `17` is a duplicate id inside one file,
+`18` and `19` are names this workspace's species list and breed spellings do not expect, and `20` is the
+large file for the cancel test. They are read-only evidence — restore them, watch what the Pre-Restore
+Inspector says, and do not save a repaired copy back over them.
 
 ### What the 2026-12-12 round trip proved
 

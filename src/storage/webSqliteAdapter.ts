@@ -370,8 +370,14 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       };
     }
 
+    // Audit probe (development builds only): a session flag makes the rolling backups count as
+    // "not restorable" so the wiped-storage decision runs and its `seed-` rule can be observed in
+    // the running app. `import.meta.env.DEV` is false in every release build, so the branch is dead
+    // code there and no keeper can reach it.
+    const skipRollingRestore =
+      import.meta.env.DEV && String(this.auditProbeFlag()) === '1';
     try {
-      const rollingList = await listRollingSnapshotBackups();
+      const rollingList = skipRollingRestore ? [] : await listRollingSnapshotBackups();
       for (const item of rollingList) {
         const recovered = await loadRollingSnapshotBackup(item.key);
         if (
@@ -393,6 +399,16 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       });
     }
     return null;
+  }
+
+  /** The development-only audit switch that forces the wiped-storage decision. */
+  private auditProbeFlag(): string | null {
+    try {
+      return globalThis.sessionStorage?.getItem('pedigree.audit.skipRollingRestore') ?? null;
+    } catch {
+      // A browser that refuses sessionStorage has no probe set, which is the normal state.
+      return null;
+    }
   }
 
   private async tryRestoreIntoFreshSqliteDbLocked(snapshot: WorkspaceSnapshot): Promise<boolean> {
