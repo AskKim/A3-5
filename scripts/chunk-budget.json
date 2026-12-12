@@ -3,7 +3,7 @@
   "staticEdges": 700,
   "largestChunkKiB": 379,
   "precacheEntries": 146,
-  "precacheKiB": 4500,
+  "precacheKiB": 4490,
   "dataChunks": [
     "prompts-prose"
   ],
