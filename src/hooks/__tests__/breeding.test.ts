@@ -2,6 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Animal, WorkspaceSnapshot, WorkspaceTask, BreedingRecord } from '../../domain/models';
 import type { BreedingDeps } from '../workspaceStore/useBreeding';
 import {
+  countHerdFilterTabCounts,
+  filterAndSortHerdAnimals,
+} from '../../components/herd/herdSelectors';
+import { promoteAgedKits } from '../../domain/models/helpers';
+import {
   completeBreedingTaskWithOutcomeAction,
   deleteBreedingAction,
   logBreedingAction,
@@ -298,6 +303,100 @@ describe('an outcome that shifts the post-birth chores', () => {
     expect(ok).toBe(true);
     expect(deps.adapter.saveTasksBatch).toHaveBeenCalled();
     expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('shifted 1 post-birth chore'));
+  });
+
+  it('creates one animal per live kit, none for a stillborn, in the dam hutch with unique names', async () => {
+    // What a breeder does: tick "Add these kits to the herd", type 3 live and 2 stillborn, save.
+    const damWithHutch = { ...dam, cageLocation: 'Hutch R-07' } as Animal;
+    const deps = makeDeps({ animals: [sire, damWithHutch] });
+
+    const ok = await updateBreedingOutcomeAction(deps, breeding(), {
+      status: 'Born',
+      actualBirthDateIso: '2026-01-30',
+      liveCount: 3,
+      stillbornCount: 2,
+      fosteredCount: 0,
+      weanedCount: 0,
+      notes: '',
+      // A stale register field asks for 5; the live count is the ceiling.
+      registerJuniorCount: 5,
+    });
+
+    expect(ok).toBe(true);
+    const kits = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as Animal[];
+    expect(kits).toHaveLength(3);
+    expect(kits.every((k) => k.status === 'Kit')).toBe(true);
+    expect(kits.map((k) => k.birthDateIso)).toEqual(['2026-01-30', '2026-01-30', '2026-01-30']);
+    expect(kits.every((k) => k.damId === 'd1' && k.sireId === 's1')).toBe(true);
+    expect(kits.every((k) => k.cageLocation === 'Hutch R-07')).toBe(true);
+    expect(new Set(kits.map((k) => k.name)).size).toBe(3);
+    expect(new Set(kits.map((k) => k.tattoo)).size).toBe(3);
+
+    // The herd a breeder opens: the Kits chip counts the three new records.
+    const counts = countHerdFilterTabCounts(kits, new Map(), 'Active');
+    expect(counts.kitCount).toBe(3);
+    expect(
+      filterAndSortHerdAnimals({
+        animals: kits,
+        query: '',
+        statusFilter: 'Active',
+        filterKey: 'Kit',
+        sortBy: 'default',
+        hasCarrierFilter: false,
+        carrierFilterMode: 'all',
+        carrierTraitQuery: '',
+        fullCarrierAnalysisById: new Map(),
+        conflictsByAnimalId: new Map(),
+        withdrawalByAnimalId: new Map(),
+      })
+    ).toHaveLength(3);
+
+    // A second litter from the same dam must not reuse "Doe Kit #1" or "D1-K1".
+    const secondDeps = makeDeps({ animals: [sire, damWithHutch, ...kits] });
+    await updateBreedingOutcomeAction(secondDeps, breeding({ id: 'b2' }), {
+      status: 'Born',
+      actualBirthDateIso: '2026-06-30',
+      liveCount: 3,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 0,
+      notes: '',
+      registerJuniorCount: 3,
+    });
+    const secondLitter = (secondDeps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>)
+      .mock.calls[0][0] as Animal[];
+    const firstNames = new Set(kits.map((k) => k.name));
+    expect(secondLitter.every((k) => !firstNames.has(k.name))).toBe(true);
+    const firstTattoos = new Set(kits.map((k) => k.tattoo));
+    expect(secondLitter.every((k) => !firstTattoos.has(k.tattoo))).toBe(true);
+  });
+
+  it('lets a saved litter be promoted to Junior on the next boot, and the Kits chip follows', async () => {
+    // Save a litter born in May, then run the boot pass the app runs on every load, six months on.
+    const damWithHutch = { ...dam, cageLocation: 'Hutch R-07' } as Animal;
+    const deps = makeDeps({ animals: [sire, damWithHutch] });
+    await updateBreedingOutcomeAction(deps, breeding(), {
+      status: 'Born',
+      actualBirthDateIso: '2026-05-01',
+      liveCount: 2,
+      stillbornCount: 1,
+      fosteredCount: 0,
+      weanedCount: 0,
+      notes: '',
+      registerJuniorCount: 2,
+    });
+    const kits = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as Animal[];
+    expect(countHerdFilterTabCounts(kits, new Map(), 'Active').kitCount).toBe(2);
+
+    const promoted = promoteAgedKits(kits, [{ name: 'Rabbit', juniorAgeMonths: 6 } as never], '2026-12-12');
+    expect(promoted.promoted).toHaveLength(2);
+    const herd = promoted.animals;
+    const counts = countHerdFilterTabCounts(herd, new Map(), 'Active');
+    expect(counts.kitCount).toBe(0);
+    expect(counts.juniorCount).toBe(2);
+    expect(herd.every((a) => a.status === 'Junior' && a.notes.includes('Became Junior automatically'))).toBe(true);
   });
 
   it('registers juniors from named drafts instead of a bare count', async () => {
