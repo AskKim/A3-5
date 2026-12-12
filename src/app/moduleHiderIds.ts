@@ -137,7 +137,7 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   'p2p-sync': 'hidden',
   'cloud-sync': 'hidden',
   importExport: 'active',
-  admin: 'active',
+  'admin': 'hidden',
   prompts: 'active',
   suggestions: 'active',
   'hider-helper': 'active',
