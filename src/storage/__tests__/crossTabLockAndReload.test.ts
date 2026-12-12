@@ -12,6 +12,24 @@ vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
   default: path.resolve(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm'),
 }));
 
+const schemaMock = vi.hoisted(() => ({ failOnce: false }));
+
+// The real migrations run everywhere; one test flips this flag so the open path meets a failing
+// migration exactly once, the way a damaged upgrade does in the field.
+vi.mock('../webSqliteSchema', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../webSqliteSchema')>();
+  return {
+    ...actual,
+    applySchemaMigrations: (db: Parameters<typeof actual.applySchemaMigrations>[0]) => {
+      if (schemaMock.failOnce) {
+        schemaMock.failOnce = false;
+        throw new Error('Simulated schema migration failure');
+      }
+      return actual.applySchemaMigrations(db);
+    },
+  };
+});
+
 import {
   appendSyncConflictsToIdb,
   appendSyncOperationsToIdb,
@@ -596,5 +614,32 @@ describe('Cross-Tab Web Locks, Stale WASM Reload & Silent Commit Sync', () => {
     expect(recoveredSnap.animals).toHaveLength(1);
     expect(recoveredSnap.animals[0].name).toBe('Recovered Doe');
     expect(adapterWithRolling.getCorruptionRecoveryNotice()).toContain('recovered');
+  });
+
+  // Pins the recovery a failed migration must reach. Measured: this passes with and without a rescue
+  // added inside the migration branch, because the outer recovery path already restores the backup.
+  // So it guards the behaviour, and it does not prove that extra branch is needed.
+  it('opens the newest good backup instead of an empty workspace when a schema migration fails', async () => {
+    installSharedIdbAndWebLocks();
+    // A real database, written the way the app writes it, so the reopened bytes carry a valid header.
+    const firstOpen = new WebSqliteAdapter('tab-mig-first');
+    await firstOpen.initialize({ lightweightPhotos: true });
+
+    const goodSnap = makeEmptySnapshot({
+      speciesProfiles: [makeSpeciesProfile('Rabbit')],
+      animals: [makeAnimal('mig-1', { species: 'Rabbit', name: 'Recovered Doe' })],
+    });
+    await saveRollingSnapshotBackup(goodSnap);
+
+    schemaMock.failOnce = true;
+    const reopened = new WebSqliteAdapter('tab-mig-second');
+    const recovered = await reopened.initialize({ lightweightPhotos: true });
+    // 1. It opens the backup, not an empty workspace.
+    expect(recovered.animals).toHaveLength(1);
+    expect(recovered.animals[0].name).toBe('Recovered Doe');
+    // 2. The migration really did fail on this open, so those assertions are the rescue path.
+    expect(schemaMock.failOnce).toBe(false);
+    // 3. The species comes back too, so no screen reports a missing species.
+    expect(recovered.speciesProfiles.map((profile) => profile.name)).toContain('Rabbit');
   });
 });
