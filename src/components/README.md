@@ -347,6 +347,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `breeding/BreedingCalendarModal.tsx` | Accessible dialog wrapper around `BreedingCalendarPanel` opened from the Breeding screen. |
 | `breeding/BreedingLedgerSection.tsx` | The species breeding and litter history ledger with its search, status filter, virtual window and two-press delete. |
 | `breeding/LitterOutcomeModal.tsx` | The litter and birth outcome dialog: counts, ultrasound, milestones, offspring drafts, the tattoo-conflict override and chore shifting. |
+| `breeding/KindlingCsvImportCard.tsx` | The kindling import door: a file picker over the kindling CSV reader that says on screen how many rows came in, how many were already here, and each refused row with its line and reason. |
 | `breeding/useBreedingBindings.tsx` | Every hook, handler, lock and gate behind the breeding screen, returned as typed bindings the panels take a slice of. |
 | `external-importer/ExternalImporterHeader.tsx` | The importer header: title, platform badge and summary line. |
 | `external-importer/PlatformSpeciesSelector.tsx` | Source-platform picker plus the instant-open default-species combobox, its listbox and its hint line. |

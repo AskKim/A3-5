@@ -918,6 +918,7 @@ export interface Breeding {
     existing: BreedingRecord,
     patch: BreedingOutcomePatch
   ) => Promise<boolean>;
+  saveImportedBreedings: (records: BreedingRecord[]) => Promise<void>;
   recalculateBreedingPostBirthTasks: (breedingId: string) => Promise<boolean>;
   completeBreedingTaskWithOutcome: (
     task: WorkspaceTask,
@@ -966,6 +967,14 @@ export function useBreeding(deps: BreedingDeps): Breeding {
   return {
     logBreedingWithCascade,
     updateBreedingOutcome,
+    // The Breeding route reads the file; this only writes the litters it planned.
+    saveImportedBreedings: async (records: BreedingRecord[]) => {
+      if (!records.length) return;
+      await deps.enqueueStoreMutation(async () => {
+        for (const record of records) await deps.adapter.saveBreeding(record);
+        void deps.reloadFromAdapter();
+      });
+    },
     recalculateBreedingPostBirthTasks,
     completeBreedingTaskWithOutcome,
     deleteBreeding,
