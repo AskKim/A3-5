@@ -18,15 +18,16 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { ENGINE_DIR, FEATURES_DIR, UTILS_DIR } from './framework-paths';
 
 /** Directories whose modules are held to one direction; relative to the repository root. */
 export const MODULE_CYCLE_DIRS = [
-  'src/engine',
+  ENGINE_DIR,
   'src/domain',
-  'src/features',
+  FEATURES_DIR,
   'src/app',
   'src/hooks',
-  'src/utils',
+  UTILS_DIR,
   'src/storage',
 ] as const;
 
@@ -51,10 +52,10 @@ function walkNonTestSources(rootDir: string, relDir: string): string[] {
 }
 
 function resolveSpecifier(absFile: string, rootDir: string, spec: string): string | null {
-  if (spec.startsWith('@engine/')) return path.join(rootDir, 'src/engine', spec.slice(8));
-  if (spec === '@engine') return path.join(rootDir, 'src/engine/index');
-  if (spec.startsWith('@features/')) return path.join(rootDir, 'src/features', spec.slice(10));
-  if (spec === '@features') return path.join(rootDir, 'src/features/index');
+  if (spec.startsWith('@engine/')) return path.join(rootDir, ENGINE_DIR, spec.slice(8));
+  if (spec === '@engine') return path.join(rootDir, ENGINE_DIR, 'index');
+  if (spec.startsWith('@features/')) return path.join(rootDir, FEATURES_DIR, spec.slice(10));
+  if (spec === '@features') return path.join(rootDir, FEATURES_DIR, 'index');
   if (spec.startsWith('@app/')) return path.join(rootDir, 'src/app', spec.slice(5));
   if (spec === '@app') return path.join(rootDir, 'src/app/index');
   if (spec.startsWith('.')) return path.resolve(path.dirname(absFile), spec);
