@@ -96,7 +96,7 @@ export function omitHiddenScreensPlugin(): Plugin {
         // One placeholder for every omitted screen, not one per screen: each is a lazy route, so a
         // module per screen became a chunk per screen, and five hidden screens put five few-dozen-byte
         // chunks into the service-worker precache — one more file than the release build precaches,
-        // which `verify:hidden-builds` (admin-cascade) reported as a precache overage. The module
+        // which `verify:hidden-builds` reported as a precache overage under its owner/child scenario. The module
         // keeps every name a route imports, so the route table is untouched.
         const screenNames = [...new Set(omitted.map((screen) => screen.exportName))].sort();
         screenStubId = screenNames.length > 0 ? hiddenStubId('hiddenScreens') : '';
