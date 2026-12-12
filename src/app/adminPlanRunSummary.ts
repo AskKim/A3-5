@@ -104,7 +104,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "A breeder can take their kindling records out as a file they can keep and hand over, and bring a set of records in from a file they already have, w…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 3,
+    openSteps: 4,
     claimedBy: "c8cceda",
     claimState: "claimed",
   },
