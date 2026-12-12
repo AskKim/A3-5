@@ -107,11 +107,6 @@ const ROUTE_DOORS: Readonly<Record<string, Door>> = {
     file: 'src/components/settings-sync/SettingsOverviewPanel.tsx',
     needle: 'onOpenImportExportHub',
   },
-  admin: {
-    control: 'Admin button in Settings',
-    file: 'src/components/settings-sync/SettingsOverviewPanel.tsx',
-    needle: 'onOpenAdmin',
-  },
   development: {
     control: 'Developer button in Settings',
     file: 'src/components/settings-sync/SettingsOverviewPanel.tsx',

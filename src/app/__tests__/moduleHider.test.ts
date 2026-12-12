@@ -9,7 +9,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { AppModuleRegistration } from '@engine/primitives/appConfig';
-import { MODULE_OWNERS, isRouteVisibleIn, PEDIGREE_APP_CONFIG } from '../ModuleHider';
+import { MODULE_OWNERS, MODULE_STATUS, isRouteVisibleIn, PEDIGREE_APP_CONFIG } from '../ModuleHider';
 import { hiddenModuleIdsWithOwners } from '../moduleHiderIds';
 import type { IPedigreeAppConfiguration } from '../appConfig.interface';
 
@@ -20,8 +20,21 @@ function configWithHidden(...hiddenIds: readonly string[]): IPedigreeAppConfigur
   return { ...PEDIGREE_APP_CONFIG, modules };
 }
 
+/**
+ * The shipped registry hides `admin`, so a rule about an open owner needs a configuration that says
+ * so. Only the named modules change; every other word stays as it ships.
+ */
+function configWithStatus(
+  statuses: Readonly<Record<string, 'active' | 'hidden'>>
+): IPedigreeAppConfiguration {
+  const modules: AppModuleRegistration[] = PEDIGREE_APP_CONFIG.modules.map((module) =>
+    statuses[module.id] ? Object.freeze({ ...module, status: statuses[module.id] }) : module
+  );
+  return { ...PEDIGREE_APP_CONFIG, modules };
+}
+
 describe('Module Hider ownership', () => {
-  it('ships the owner toolkit open: admin, prompts, suggestions, hider-helper and workflows all reachable', () => {
+  it('ships the owner toolkit switched off, and opens all of it when admin is active', () => {
     expect(MODULE_OWNERS).toEqual({
       prompts: 'admin',
       suggestions: 'admin',
@@ -29,12 +42,22 @@ describe('Module Hider ownership', () => {
       workflows: 'admin',
       growth: 'breeding',
     });
-    expect(isRouteVisibleIn(PEDIGREE_APP_CONFIG, 'admin')).toBe(true);
-    expect(isRouteVisibleIn(PEDIGREE_APP_CONFIG, 'prompts')).toBe(true);
-    expect(isRouteVisibleIn(PEDIGREE_APP_CONFIG, 'suggestions')).toBe(true);
-    expect(isRouteVisibleIn(PEDIGREE_APP_CONFIG, 'hider-helper')).toBe(true);
-    expect(isRouteVisibleIn(PEDIGREE_APP_CONFIG, 'hide-module')).toBe(true);
-    expect(isRouteVisibleIn(PEDIGREE_APP_CONFIG, 'workflows')).toBe(true);
+    // The shipped word is `hidden` for admin, and the ownership rule takes its children with it.
+    // `MODULE_STATUS` in `src/app/moduleHiderIds.ts` is the one switch word per module.
+    expect(MODULE_STATUS.admin).toBe('hidden');
+    expect(isRouteVisibleIn(PEDIGREE_APP_CONFIG, 'admin')).toBe(false);
+    expect(isRouteVisibleIn(PEDIGREE_APP_CONFIG, 'prompts')).toBe(false);
+    expect(isRouteVisibleIn(PEDIGREE_APP_CONFIG, 'suggestions')).toBe(false);
+    expect(isRouteVisibleIn(PEDIGREE_APP_CONFIG, 'hider-helper')).toBe(false);
+    expect(isRouteVisibleIn(PEDIGREE_APP_CONFIG, 'workflows')).toBe(false);
+
+    const open = configWithStatus({ admin: 'active' });
+    expect(isRouteVisibleIn(open, 'admin')).toBe(true);
+    expect(isRouteVisibleIn(open, 'prompts')).toBe(true);
+    expect(isRouteVisibleIn(open, 'suggestions')).toBe(true);
+    expect(isRouteVisibleIn(open, 'hider-helper')).toBe(true);
+    expect(isRouteVisibleIn(open, 'hide-module')).toBe(true);
+    expect(isRouteVisibleIn(open, 'workflows')).toBe(true);
   });
 
   it('takes prompts, suggestions, hider-helper and workflows with admin, while hide-module stays active', () => {
@@ -49,12 +72,12 @@ describe('Module Hider ownership', () => {
   });
 
   it('still hides a child on its own, and never hides a sibling of the owner', () => {
-    const promptsHidden = configWithHidden('prompts');
+    const promptsHidden = configWithStatus({ admin: 'active', prompts: 'hidden' });
     expect(isRouteVisibleIn(promptsHidden, 'prompts')).toBe(false);
     expect(isRouteVisibleIn(promptsHidden, 'suggestions')).toBe(true);
     expect(isRouteVisibleIn(promptsHidden, 'admin')).toBe(true);
 
-    const herdHidden = configWithHidden('herd');
+    const herdHidden = configWithStatus({ admin: 'active', herd: 'hidden' });
     expect(isRouteVisibleIn(herdHidden, 'herd')).toBe(false);
     expect(isRouteVisibleIn(herdHidden, 'prompts')).toBe(true);
   });
