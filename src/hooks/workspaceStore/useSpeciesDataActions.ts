@@ -663,21 +663,29 @@ export async function completeGettingStartedAction(
             settings,
             speciesProfiles: bundles.map((bundle) => bundle.speciesProfile),
             animals: bundles.flatMap((bundle) => bundle.animals),
-            animalPhotos: [],
+            // The photo and the fleece belong to this door too: the Getting Started preview counts
+            // them, so seeding without them left the guide promising a record it never wrote and the
+            // animal gallery empty on the recommended path.
+            animalPhotos: bundles.flatMap((bundle) => bundle.animalPhotos),
             cages: bundles.flatMap((bundle) => bundle.cages),
             breedings: bundles.flatMap((bundle) => bundle.breedings),
             tasks: bundles.flatMap((bundle) => bundle.tasks),
             careLogs: bundles.flatMap((bundle) => bundle.careLogs),
             shows: bundles.flatMap((bundle) => bundle.shows),
-            feedBatches: [],
-            feedAllocations: [],
+            // Feed rows follow the module switch here as they do on both other doors.
+            feedBatches: isAppRouteEnabled('feed')
+              ? bundles.flatMap((bundle) => bundle.feedBatches)
+              : [],
+            feedAllocations: isAppRouteEnabled('feed')
+              ? bundles.flatMap((bundle) => bundle.feedAllocations)
+              : [],
             ledgerEntries: [],
             processingLogs: [],
             youthProjectBooks: [],
             clientContacts: [],
             waitlistEntries: [],
             animalReservations: [],
-            woolHarvests: [],
+            woolHarvests: bundles.flatMap((bundle) => bundle.woolHarvests),
             mileageLogs: [],
             journalEntries: [],
             judgeClubs: [],
