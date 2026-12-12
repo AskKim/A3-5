@@ -258,8 +258,8 @@ describe('GettingStartedScreen residuals', () => {
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
 
-    fireEvent.click(screen.getByRole('radio', { name: /Start with an empty workspace/i }));
-    fireEvent.click(screen.getByRole('radio', { name: /Start with a sample herd/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /Add your first animal/i }));
+    fireEvent.click(screen.getByRole('radio', { name: /Explore with a sample herd/i }));
     fireEvent.click(screen.getByRole('radio', { name: /Import my records/i }));
     fireEvent.click(screen.getByRole('button', { name: /Finish and open Import/i }));
 
@@ -278,7 +278,7 @@ describe('GettingStartedScreen residuals', () => {
 
     await waitFor(() => expect(screen.getByText(/sample herd is about/i)).toBeTruthy());
     expect(
-      (screen.getByRole('radio', { name: /Start with a sample herd/i }) as HTMLInputElement).disabled
+      (screen.getByRole('radio', { name: /Explore with a sample herd/i }) as HTMLInputElement).disabled
     ).toBe(true);
 
     const keep = screen.getByRole('button', { name: /Keep only the smallest sample herd/i });
@@ -286,7 +286,7 @@ describe('GettingStartedScreen residuals', () => {
     expect(document.body.textContent).toMatch(/1 species\./);
     // The trim exists to keep the sample, so the smaller herd must be chosen and offered again.
     const sample = screen.getByRole('radio', {
-      name: /Start with a sample herd/i,
+      name: /Explore with a sample herd/i,
     }) as HTMLInputElement;
     await waitFor(() => expect(sample.disabled).toBe(false));
     expect(sample.checked).toBe(true);

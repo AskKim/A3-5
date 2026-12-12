@@ -613,7 +613,12 @@ describe('HerdScreen animal page care log', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByLabelText('Entry date')).toBeNull();
 
-    fireEvent.click(screen.getAllByLabelText('Delete care log')[0]);
+    fireEvent.click(screen.getAllByLabelText(/^Delete Weight Check entry from /)[0]);
+    expect(harness.onDeleteCareLog).not.toHaveBeenCalled();
+    const confirm = screen.getByRole('alert');
+    expect(confirm.textContent).toContain('Delete this weight check entry from');
+    expect(confirm.textContent).toContain('This cannot be undone.');
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     expect(harness.onDeleteCareLog).toHaveBeenCalledWith('log-w-weight-1');
   });
 

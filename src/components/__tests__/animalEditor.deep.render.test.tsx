@@ -327,7 +327,9 @@ describe('AnimalEditorModal guards', () => {
     const spies = renderEditor({ animal: kit });
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Animal' }));
-    expect(screen.getByText('Confirm delete?')).toBeTruthy();
+    const confirm = screen.getByRole('alert');
+    expect(confirm.textContent).toContain('Delete Clover? Any offspring lose this parent link.');
+    expect(confirm.textContent).toContain('safety backup');
     fireEvent.click(screen.getByRole('button', { name: 'Yes, Delete' }));
 
     await waitFor(() => expect(spies.onDelete).toHaveBeenCalledWith(
