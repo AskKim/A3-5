@@ -1004,6 +1004,18 @@ export function isSampleRecordAnimal(animal: {
  * How many sample animals of `speciesName` the keeper has saved, so a removal prompt can say how
  * many it keeps. Same rule as the Sample chip and the purge: `createdAt` no longer equals `updatedAt`.
  */
+/**
+ * The literal name onboarding stores when the owner leaves the workspace name blank. It is a prompt,
+ * not a name, so a document never prints it as one.
+ */
+const PLACEHOLDER_WORKSPACE_NAME = 'my workspace';
+
+/** A trimmed person or workspace name, with the onboarding placeholder treated as unset. */
+export function cleanWorkspacePersonName(value?: string | null): string {
+  const trimmed = (value ?? '').trim();
+  return trimmed.toLowerCase() === PLACEHOLDER_WORKSPACE_NAME ? '' : trimmed;
+}
+
 export function countEditedSampleAnimals(
   snapshot: WorkspaceSnapshot,
   speciesName: string

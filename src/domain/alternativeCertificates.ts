@@ -27,6 +27,7 @@ import {
   formatReadableDate,
   formatSexForSpecies,
   formatWeight,
+  cleanWorkspacePersonName,
   normalizeCurrencyCode,
   nowIsoUtc,
   resolveSpeciesProfile,
@@ -36,14 +37,8 @@ import {
 import { PedigreeColorPresetId, resolvePedigreePrintTheme } from './pedigreePrintStyles';
 import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
-/** The literal onboarding stores when the owner leaves the workspace name blank. */
-const ONBOARDING_PLACEHOLDER_WORKSPACE_NAME = 'my workspace';
-
-/** A trimmed display name, with the onboarding placeholder treated as unset. */
-function cleanCertificateName(value?: string | null): string {
-  const trimmed = (value ?? '').trim();
-  return trimmed.toLowerCase() === ONBOARDING_PLACEHOLDER_WORKSPACE_NAME ? '' : trimmed;
-}
+/** One rule for the placeholder, shared with every screen that prefills a name. */
+const cleanCertificateName = cleanWorkspacePersonName;
 
 /**
  * One display name for a certificate: the workspace name, else the breeder name, else the project
