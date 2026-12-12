@@ -104,7 +104,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "A new empty workspace can log a pairing without a blank parent list, the calendar speaks one month heading and names each day in full, weather asks…",
     targetRelease: null,
     blockedByMilestone: false,
-    openSteps: 3,
+    openSteps: 1,
     claimedBy: "c8cceda",
     claimState: "claimed",
   },
