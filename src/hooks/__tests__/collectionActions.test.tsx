@@ -1143,6 +1143,35 @@ describe('collection backup imports', () => {
     expect(h.notify).toHaveBeenCalledWith('Restored 2 animals & 1 photos from JSON backup.');
   });
 
+  it('does not lend the current workspace settings to a replace restore', async () => {
+    const h = createHarness();
+    vi.mocked(parseWorkspaceBackupJson).mockReturnValue({
+      animals: [],
+      animalPhotos: [],
+    } as unknown as ReturnType<typeof parseWorkspaceBackupJson>);
+    vi.mocked(installImportedSnapshot).mockResolvedValue(installed(h.snapshot!));
+
+    await h.actions.importJsonBackup('{}', 'replace');
+
+    const fallback = vi.mocked(parseWorkspaceBackupJson).mock.calls.at(-1)![1];
+    expect(fallback.breederName).toBe('');
+    expect(fallback.workspaceName).toBe('My Workspace');
+  });
+
+  it('keeps the current settings as the fallback for a merge', async () => {
+    const h = createHarness();
+    vi.mocked(parseWorkspaceBackupJson).mockReturnValue({
+      animals: [],
+      animalPhotos: [],
+    } as unknown as ReturnType<typeof parseWorkspaceBackupJson>);
+    vi.mocked(installImportedSnapshot).mockResolvedValue(installed(h.snapshot!));
+
+    await h.actions.importJsonBackup('{}', 'merge');
+
+    const fallback = vi.mocked(parseWorkspaceBackupJson).mock.calls.at(-1)![1];
+    expect(fallback).toBe(h.snapshot!.settings);
+  });
+
   it('reports the merge counts for a JSON merge', async () => {
     const h = createHarness();
     vi.mocked(parseWorkspaceBackupJson).mockReturnValue({
