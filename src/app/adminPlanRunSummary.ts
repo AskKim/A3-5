@@ -21,11 +21,11 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 10,
+  totalPlans: 9,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 0,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 3,
+  notBlocked: 2,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -94,20 +94,11 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     claimState: "free",
   },
   {
-    name: "workorder-pdf-output-gaps",
-    title: "Make the certificate PDF look like the certificate the app previews, and stop a long ancestor name from being cut with an ellipsis at six generatio…",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 2,
-    claimedBy: null,
-    claimState: "free",
-  },
-  {
     name: "workorder-unreachable-screens",
-    title: "Decide which hidden modules come back, then give the reflow sweep a supported way to measure a hidden screen (the audit build), so every screen in …",
+    title: "Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, and hold the Calendar do…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 3,
+    openSteps: 1,
     claimedBy: null,
     claimState: "free",
   },
