@@ -110,16 +110,16 @@ export async function migrateAnimalsSpeciesAction(
     if (!currentSnapshot) return null;
 
     try {
-      await deps.saveSafetyRollingBackup(currentSnapshot);
       const movingCount = options?.migrateEntireSpecies
         ? animalIds.length || currentSnapshot.animals.length
         : animalIds.length;
       deps.notify(
         `Moving ${movingCount} animal${movingCount === 1 ? '' : 's'} to ${targetSpeciesName}…`
       );
-      // Paint the note before the migration takes the main thread. The species migration modal calls
-      // this action, not the settings-screen one, so this is the path a herd migration really runs.
+      // Paint the note before the first write. The safety snapshot is itself a full write, and the
+      // species migration modal calls this action, not the settings-screen one.
       await nextPaint();
+      await deps.saveSafetyRollingBackup(currentSnapshot);
       const { migrateAnimalsToSpecies } = await import('../../domain/speciesMigration');
       const result = migrateAnimalsToSpecies(
         currentSnapshot,
