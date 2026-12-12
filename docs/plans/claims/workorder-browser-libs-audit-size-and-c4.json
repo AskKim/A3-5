@@ -1,0 +1,9 @@
+{
+  "plan": "workorder-browser-libs-audit-size-and-c4",
+  "label": "c963fb8",
+  "kind": "chat",
+  "claimedAt": "2026-12-12T21:19:20Z",
+  "heartbeatAt": "2026-12-12T21:19:20Z",
+  "branch": "freebuff/963fb8a34d7452e95f5fe6d1",
+  "baseSha": "d526f8d8d84e4b58671092cbb774d470dd0316c5"
+}
