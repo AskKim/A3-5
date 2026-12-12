@@ -201,8 +201,13 @@ export function GrowthAndSurvivalLab({
       }
     };
     takeTier((entry) => entry.recentLogs >= 2);
-    takeTier((entry) => entry.isGrowingJunior && entry.logsCount > 0);
-    takeTier(() => true);
+    // A junior whose only growth data is the weight on its card still counts as growing stock: the
+    // chart plots that weight at its age from birth, so it belongs in the opening pick.
+    takeTier((entry) => entry.isGrowingJunior && (entry.logsCount > 0 || entry.hasWeight));
+    // Only a species with no weighed growing stock falls back to the whole ranked list. Padding the
+    // pick to four with an old once-weighed animal would stretch the axis to that animal's age and
+    // squeeze the real curves into a corner of the plot, so a short pick is the better opening.
+    if (picked.length === 0) takeTier(() => true);
 
     return picked.map((x) => x.animal.id);
   }, [animals, weightLogCountByAnimalId, careLogs]);
