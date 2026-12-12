@@ -555,7 +555,25 @@ export function HerdOverlays({
                   pdfFilename: `${previewDoc.filename.replace(/\.html?$/i, '')}.pdf`,
                 });
               }
-            : undefined
+            : resolvedBirthCertSubject
+              ? async () => {
+                  const { buildAndDownloadPetBirthCertificatePdf } =
+                    await import('../../app/pedigreePdfActions');
+                  await buildAndDownloadPetBirthCertificatePdf({
+                    animal: resolvedBirthCertSubject,
+                    allAnimals,
+                    speciesProfiles,
+                    settings,
+                    options: {
+                      companionFamilyName:
+                        resolvedBirthCertSubject.buyerName || birthCertOptions.companionFamilyName,
+                      keepsakeMessage: birthCertOptions.keepsakeMessage,
+                    },
+                    primaryPhotoDataUrl: resolvedSubjectPhoto,
+                    pdfFilename: `${previewDoc.filename.replace(/\.html?$/i, '')}.pdf`,
+                  });
+                }
+              : undefined
         }
         extraToolbarContent={
           resolvedBirthCertSubject ? (

@@ -657,6 +657,8 @@ describe('HerdOverlays — print preview document choice', () => {
     await screen.findByRole('dialog', { name: 'Print Preview Stub' });
     expect(screen.getByTestId('preview-html').textContent).toBe('<html>certificate</html>');
     expect(screen.getByTestId('preview-photo').textContent).toBe('false');
+    // The keepsake now saves a real .PDF: the stub renders that button only when the prop is passed.
+    expect(screen.getByRole('button', { name: 'download-pdf' })).toBeTruthy();
 
     // The two text fields pass an updater that reads the event later, so this asserts the wiring;
     // the photo toggle's updater closes over its argument and is checked by value below.

@@ -13,6 +13,7 @@ import {
   buildBreedingCertificatePdfBytes,
   buildHtmlDocumentPdfBytes,
   buildPedigreePdfBytes,
+  buildPetBirthCertificatePdfBytes,
   PdfDocumentError,
   fitPedigreeCellLines,
   layoutPedigreeCellBlock,
@@ -608,6 +609,61 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
     for (const word of 'Bramblewood\\222s \\311toile de la Nuit du Grand Ch\\352ne aux Trois Collines'.split(' ')) {
       expect(longText).toContain(word);
     }
+  });
+
+  it('prints the pet Birth Certificate as the two-box keepsake, not a flat list of labels', () => {
+    const profiles = [makeSpeciesProfile('Rabbit')];
+    const settings = makeSettings({ workspaceName: 'Edge Accents', breederName: 'Les Trois Collines' });
+    const sire = makeAnimal('birth-sire', { name: 'Sébastien O’Cuivré du Clos', sex: 'Male' });
+    const dam = makeAnimal('birth-dam', { name: 'Élodie d’Orléans', sex: 'Female' });
+    const kit = makeAnimal('birth-kit', {
+      name: 'Łukasz Żółć',
+      sex: 'Female',
+      breed: 'Mini Rex',
+      variety: 'Broken Castor',
+      tattoo: 'ACC-K1',
+      sireId: sire.id,
+      damId: dam.id,
+      birthDateIso: '2026-10-01',
+      weightGrams: 1500,
+      buyerName: 'Kim & Iwona',
+    });
+
+    const pdfText = bytesToLatin1(
+      buildPetBirthCertificatePdfBytes({
+        animal: kit,
+        allAnimals: [kit, sire, dam],
+        speciesProfiles: profiles,
+        settings,
+        options: {
+          companionFamilyName: 'Iwona Nowak',
+          keepsakeMessage: 'A very good year — enjoy it.',
+        },
+      })
+    );
+
+    expect(pdfText.startsWith('%PDF-1.4')).toBe(true);
+    // A landscape Letter keepsake sheet, one page, like the preview.
+    expect(pdfText).toContain('/MediaBox [0 0 792 612]');
+    expect(pdfText).toContain('/Count 1');
+    expect(pdfText).toContain('Certificate of Birth');
+    expect(pdfText).toContain('COMPANION LIVESTOCK KEEPSAKE');
+    // PDF literals escape the brackets: `FATHER \(BUCK\)`.
+    expect(pdfText).toContain('FATHER \\(BUCK\\)');
+    expect(pdfText).toContain('MOTHER \\(DOE\\)');
+    expect(pdfText).toContain('Companion Birth Record Issued');
+    expect(pdfText).toContain('BIRTH DATE');
+    expect(pdfText).toContain('RECORDED WEIGHT');
+    expect(pdfText).toContain('/Encoding /WinAnsiEncoding');
+    // Accents print true; the folded Polish letters print as the plain letter with no mark.
+    expect(pdfText).toContain('S\\351bastien O\\222Cuivr\\351 du Clos');
+    expect(pdfText).toContain('\\311lodie d\\222Orl\\351ans');
+    // `Ł`, `ż` and `ć` fold to a plain letter while `ó` keeps its accent: Z\363lc. The name wraps,
+    // so each part is checked separately.
+    expect(pdfText).toContain('Lukasz');
+    expect(pdfText).toContain('Z\\363lc');
+    expect(pdfText).not.toContain('?');
+    expect(pdfText).toContain('Welcomed Home By: Iwona Nowak');
   });
 
   it('builds a valid offline PDF 1.4 binary for blank write-in pedigree templates', () => {
