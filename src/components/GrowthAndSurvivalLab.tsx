@@ -218,15 +218,16 @@ export function GrowthAndSurvivalLab({
     () => normalizeTargetWeightCurve(speciesProfile.targetWeightCurve).length,
     [speciesProfile.targetWeightCurve]
   );
-  const hasCohortBenchmark = useMemo(
+  const cohortBenchmarkPointCount = useMemo(
     () =>
       buildWorkspaceCohortBenchmarkCurve({
         animals,
         careLogs,
         speciesName: speciesProfile.name,
-      }).length > 0,
+      }).length,
     [animals, careLogs, speciesProfile.name]
   );
+  const hasCohortBenchmark = cohortBenchmarkPointCount > 0;
   const [showTargetCurve, setShowTargetCurve] = useState<boolean>(() => targetCurvePointCount > 0);
   const [showCohortBenchmark, setShowCohortBenchmark] = useState<boolean>(() => hasCohortBenchmark);
 
@@ -235,6 +236,17 @@ export function GrowthAndSurvivalLab({
   // deliberate off stays off while points remain.
   const targetCurveAvailable = targetCurvePointCount > 0;
   const targetCurveOn = targetCurveAvailable && showTargetCurve;
+  // The same rule for the cohort: no points means the switch is off and says why, never a
+  // checked overlay that plots an empty (or flat zero) line.
+  const cohortBenchmarkAvailable = cohortBenchmarkPointCount > 0;
+  const cohortBenchmarkOn = cohortBenchmarkAvailable && showCohortBenchmark;
+  const previousCohortPointCount = useRef(cohortBenchmarkPointCount);
+  useEffect(() => {
+    if (previousCohortPointCount.current === 0 && cohortBenchmarkPointCount > 0) {
+      setShowCohortBenchmark(true);
+    }
+    previousCohortPointCount.current = cohortBenchmarkPointCount;
+  }, [cohortBenchmarkPointCount]);
   const previousTargetPointCount = useRef(targetCurvePointCount);
   useEffect(() => {
     if (previousTargetPointCount.current === 0 && targetCurvePointCount > 0) {
@@ -380,10 +392,10 @@ export function GrowthAndSurvivalLab({
         selectedAnimalIds,
         careLogs,
         speciesProfile,
-        includeCohortBenchmark: showCohortBenchmark,
+        includeCohortBenchmark: cohortBenchmarkOn,
         includeTargetCurve: targetCurveOn,
       }),
-    [animals, selectedAnimalIds, careLogs, speciesProfile, showCohortBenchmark, targetCurveOn]
+    [animals, selectedAnimalIds, careLogs, speciesProfile, cohortBenchmarkOn, targetCurveOn]
   );
 
   // Full survival evaluation (unfiltered first so seasonal dropdown has all seasons)
@@ -776,15 +788,32 @@ export function GrowthAndSurvivalLab({
                 )}
               </div>
 
-              <label className="flex items-center justify-between gap-2 cursor-pointer">
-                <span>Cohort Benchmark (7-day mean)</span>
-                <input
-                  type="checkbox"
-                  checked={showCohortBenchmark}
-                  onChange={(e) => setShowCohortBenchmark(e.target.checked)}
-                  className="accent-[var(--workspace-sage)]"
-                />
-              </label>
+              <div className="space-y-1">
+                <label
+                  className={`flex items-center justify-between gap-2 ${
+                    cohortBenchmarkAvailable ? 'cursor-pointer' : 'cursor-not-allowed'
+                  }`}
+                >
+                  <span>
+                    Cohort Benchmark (7-day mean) ({cohortBenchmarkPointCount}{' '}
+                    {cohortBenchmarkPointCount === 1 ? 'pt' : 'pts'}
+                    {cohortBenchmarkAvailable ? '' : ', off'})
+                  </span>
+                  <input
+                    type="checkbox"
+                    disabled={!cohortBenchmarkAvailable}
+                    checked={cohortBenchmarkOn}
+                    onChange={(e) => setShowCohortBenchmark(e.target.checked)}
+                    className="accent-[var(--workspace-sage)]"
+                  />
+                </label>
+                {!cohortBenchmarkAvailable && (
+                  <p className="text-[11px] text-[var(--workspace-muted)]">
+                    No cohort data points yet — the cohort average needs at least one weight check
+                    for {speciesProfile.name.toLowerCase()}s.
+                  </p>
+                )}
+              </div>
 
               <label
                 className={`flex items-center justify-between gap-2 ${
@@ -942,7 +971,7 @@ export function GrowthAndSurvivalLab({
               </div>
 
               <div className="flex flex-wrap items-center gap-3 text-[11px] text-[var(--workspace-muted)]">
-                {showCohortBenchmark && chartModel.cohortCurve.length > 0 && (
+                {cohortBenchmarkOn && chartModel.cohortCurve.length > 0 && (
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-4 border-t-2 border-dotted border-[var(--workspace-muted)]" />
                     Workspace Cohort Avg
@@ -961,7 +990,7 @@ export function GrowthAndSurvivalLab({
             <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2">
               {plottedSeries.every((s) => s.points.length === 0) &&
               !(showTargetCurve && chartModel.targetCurve.length > 0 && chartMode === 'weight') &&
-              !(showCohortBenchmark && chartModel.cohortCurve.length > 0 && chartMode === 'weight') ? (
+              !(cohortBenchmarkOn && chartModel.cohortCurve.length > 0 && chartMode === 'weight') ? (
                 <div className="py-14 px-4 text-center space-y-2">
                   <Scale
                     className="w-7 h-7 mx-auto text-[var(--workspace-muted)]/70"
@@ -1071,7 +1100,7 @@ export function GrowthAndSurvivalLab({
 
                   {/* Cohort Benchmark Overlay (Weight Mode) */}
                   {chartMode === 'weight' &&
-                    showCohortBenchmark &&
+                    cohortBenchmarkOn &&
                     chartModel.cohortCurve.length >= 1 && (
                       <g>
                         {chartModel.cohortCurve.length >= 2 && (
