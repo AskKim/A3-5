@@ -29,7 +29,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 8,
+  notBlocked: 7,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 16,
   /** Claim files that did not parse, as `file: reason`. */
@@ -116,15 +116,6 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     openSteps: 4,
     claimedBy: null,
     claimState: "free",
-  },
-  {
-    name: "workorder-lost-and-found-followups",
-    title: "Give back at least 2 KiB of precache and lower the ceiling with the numbers, make the claim label rule usable, and check the Lost & Found page at 3…",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 1,
-    claimedBy: "c963fb8",
-    claimState: "claimed",
   },
   {
     name: "workorder-onboarding-persistence",
