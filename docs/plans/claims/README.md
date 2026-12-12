@@ -28,6 +28,10 @@ npm run plans:claim -- list                                          # state and
 `--reason` takes `finished`, `abandoned` or `handed-off` and is printed with the release so the
 deletion commit can say why the handoff ended; the reason is not stored in a shared file.
 
+`--mine` is `c` plus the first six hex of the chat id — the six hex in the chat's `freebuff/<chat id>`
+branch, so `freebuff/963fb8a34d7452e95f5fe6d1` claims as `c963fb8`. A project-level holder passes
+`--project-holder` with a kebab slug instead.
+
 ## A quiet claim belongs to whoever claims it next
 
 `claim` refreshes `origin/main` first (`--no-fetch` skips it) and compares the base-branch claim
