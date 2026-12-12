@@ -36,6 +36,7 @@ two broken records that share an id would produce a confusing result.
 | `18-unknown-species-and-breed.json` | A `Goat` on a workspace whose only species profile is Rabbit, with the breed spelled `new zealand RED`. |
 | `19-accented-names.json` | Two accented names (`José "Peña" Núñez`, `Zoë Østergaard`) and an accented breed (`Nouvelle-Zélande Élite`). |
 | `20-big-herd.json` | 600 animals with unique ids, 20 of them linked to a dam in the same file — the large-import and cancel test. |
+| `21-one-photo.json` | One doe with one real 32×32 PNG photo (2,625 bytes, SHA-256 `a8e642df8e5643baf1005baf15cc25ad63037a67f4bc52537bc1c72bdbc31e98`), marked as the primary photo — the photo round-trip test. |
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -88,6 +89,13 @@ it: `URL.createObjectURL` was wrapped on the page, the app's own Blob was kept, 
 written to disk from the Playwright script. That is the exact file the app hands to the browser, not
 a re-serialisation. The same method saved the PDFs, which were then read back with PyMuPDF for page
 count, text and page images.
+
+### What the photo round trip proved
+
+`21-one-photo.json` carries one real PNG. Restored, exported through **Timestamped Full Backup (.JSON)**,
+the empty browser wiped, then the export restored again: the photo came back with the same bytes. The
+SHA-256 of the decoded photo was `a8e642df8e5643baf1005baf15cc25ad63037a67f4bc52537bc1c72bdbc31e98`
+before and after, the `isPrimary` flag stayed set, and the file stayed 2,625 bytes.
 
 ### What is still open
 

@@ -1,0 +1,177 @@
+{
+  "format": "pedigree-backup",
+  "package": "Pedigree",
+  "version": 5,
+  "_schemaVersion": 6,
+  "exportedAtIsoUtc": "2026-12-12T05:09:47.535Z",
+  "exportedAtLocal": "12/12/2026, 5:09:47 AM",
+  "backupScope": "workspace",
+  "backupReason": "manual",
+  "workspaceSummary": {
+    "workspaceName": "Edge One Photo",
+    "breederName": "Breeder",
+    "counts": {
+      "animals": 1,
+      "activeAnimals": 1,
+      "archivedAnimals": 0,
+      "speciesProfiles": 1,
+      "animalPhotos": 0,
+      "breedings": 0,
+      "tasks": 0,
+      "feedBatches": 0,
+      "feedAllocations": 0,
+      "ledgerEntries": 0,
+      "processingLogs": 0,
+      "youthProjectBooks": 0,
+      "clientContacts": 0,
+      "waitlistEntries": 0,
+      "animalReservations": 0,
+      "woolHarvests": 0,
+      "mileageLogs": 0,
+      "journalEntries": 0,
+      "judgeClubs": 0,
+      "judgeAssignments": 0,
+      "judgeExpenses": 0
+    },
+    "bySpecies": [
+      {
+        "species": "Rabbit",
+        "totalAnimals": 1,
+        "activeAnimals": 1,
+        "archivedAnimals": 0
+      }
+    ]
+  },
+  "settings": {
+    "id": "workspace_settings",
+    "workspaceName": "Edge One Photo",
+    "breederName": "Breeder",
+    "preferredUnit": "lbs_oz",
+    "defaultSpecies": "Rabbit",
+    "pinnedLandingSpecies": "",
+    "defaultGenerations": 3,
+    "themeMode": "light",
+    "updatedAt": "2026-01-15T12:00:00.000Z"
+  },
+  "speciesProfiles": [
+    {
+      "id": "species-rabbit",
+      "name": "Rabbit",
+      "gestationDays": 31,
+      "rebreedDaysAfterBirth": 28,
+      "weanDaysAfterBirth": 42,
+      "birthEventLabel": "Kindling",
+      "maleLabel": "Buck",
+      "femaleLabel": "Doe",
+      "offspringLabel": "Kit",
+      "exampleBreeds": [
+        "New Zealand Red",
+        "New Zealand White",
+        "Californian",
+        "Rex",
+        "Holland Lop",
+        "Flemish Giant"
+      ],
+      "milestones": [
+        {
+          "label": "Palpation Check",
+          "relativeTo": "AFTER_BRED",
+          "daysOffset": 14,
+          "category": "Palpation",
+          "priority": "High"
+        },
+        {
+          "label": "Place Nestbox",
+          "relativeTo": "BEFORE_BIRTH",
+          "daysOffset": 3,
+          "category": "Nestbox",
+          "priority": "High"
+        },
+        {
+          "label": "Expected Kindling Check & Kit Count",
+          "relativeTo": "BEFORE_BIRTH",
+          "daysOffset": 0,
+          "category": "Birth Check",
+          "priority": "High"
+        },
+        {
+          "label": "Remove & Clean Nestbox",
+          "relativeTo": "AFTER_BIRTH",
+          "daysOffset": 21,
+          "category": "Nestbox",
+          "priority": "Normal"
+        }
+      ],
+      "createdAt": "2026-01-15T12:00:00.000Z",
+      "updatedAt": "2026-01-15T12:00:00.000Z",
+      "memoText": "",
+      "memoUpdatedAt": ""
+    }
+  ],
+  "animals": [
+    {
+      "id": "photo-1",
+      "tattoo": "EDGE-PHOTO-1",
+      "name": "Edge Photo Doe",
+      "species": "Rabbit",
+      "breed": "New Zealand",
+      "variety": "Red",
+      "sex": "Female",
+      "status": "Active",
+      "birthDateIso": "2025-06-01",
+      "weightGrams": 4000,
+      "genotype": [],
+      "genotypeRaw": "",
+      "registrationNumber": "",
+      "grandChampionNumber": "",
+      "legsCount": 0,
+      "cageLocation": "R-1",
+      "breederName": "Breeder",
+      "ownerName": "Owner",
+      "sireId": "",
+      "damId": "",
+      "notes": "",
+      "createdAt": "2026-01-15T12:00:00.000Z",
+      "updatedAt": "2026-01-15T12:00:00.000Z"
+    }
+  ],
+  "animalPhotos": [
+    {
+      "id": "photo-1-a",
+      "species": "Rabbit",
+      "animalId": "photo-1",
+      "isPrimary": true,
+      "sortOrder": 0,
+      "caption": "Edge photo, 32 by 32 pixels",
+      "originalFileName": "edge-photo.png",
+      "mimeType": "image/png",
+      "width": 32,
+      "height": 32,
+      "originalBytes": 2625,
+      "storedBytes": 2625,
+      "thumbnailDataUrl": "data:image/png;base64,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",
+      "dataUrl": "data:image/png;base64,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",
+      "createdAt": "2026-01-15T12:00:00.000Z",
+      "updatedAt": "2026-01-15T12:00:00.000Z"
+    }
+  ],
+  "cages": [],
+  "breedings": [],
+  "tasks": [],
+  "careLogs": [],
+  "shows": [],
+  "feedBatches": [],
+  "feedAllocations": [],
+  "ledgerEntries": [],
+  "processingLogs": [],
+  "youthProjectBooks": [],
+  "clientContacts": [],
+  "waitlistEntries": [],
+  "animalReservations": [],
+  "woolHarvests": [],
+  "mileageLogs": [],
+  "journalEntries": [],
+  "judgeClubs": [],
+  "judgeAssignments": [],
+  "judgeExpenses": []
+}

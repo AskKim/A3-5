@@ -16,6 +16,27 @@ import {
 } from './models';
 
 /**
+ * Removes the sample rows of every species an import just brought in, and words the one sentence
+ * the import toast adds. It lives here, beside the purge, so the app's entry chunk carries the call
+ * and not the loop.
+ */
+export function purgeImportedSpeciesSamplesPure(
+  snapshot: WorkspaceSnapshot,
+  speciesNames: readonly string[]
+): { snapshot: WorkspaceSnapshot; note: string } {
+  const parts: string[] = [];
+  let next = snapshot;
+  for (const speciesName of speciesNames) {
+    const result = purgeSpeciesTestingDataPure(next, speciesName);
+    if (result.removedTotalRecords === 0) continue;
+    next = result.nextSnapshot;
+    const n = result.removedTotalRecords;
+    parts.push(`${n} sample ${speciesName} record${n === 1 ? '' : 's'}`);
+  }
+  return { snapshot: next, note: parts.length > 0 ? ` Removed ${parts.join(', ')}.` : '' };
+}
+
+/**
  * Pure helper: deletes ONLY seeded testing data (`seed-...`) inside `speciesName`,
  * keeping real/imported records in `speciesName` and leaving every other species untouched.
  *
