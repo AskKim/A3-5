@@ -1851,6 +1851,64 @@
         "low": 4,
         "info": 2
       }
+    },
+    {
+      "step_id": "click-through",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "d526f8d8d84e4b58671092cbb774d470dd0316c5",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-12T21:20:47Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/click-through.md",
+        "prompts/preflight/uni/reports/_triage.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 1,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "ver-update",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "d526f8d8d84e4b58671092cbb774d470dd0316c5",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-12T21:20:53Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/ver-update.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 1
+      }
+    },
+    {
+      "step_id": "release-recovery",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "d526f8d8d84e4b58671092cbb774d470dd0316c5",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-12T21:21:12Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/release-recovery.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 1
+      }
     }
   ],
   "last_error": null

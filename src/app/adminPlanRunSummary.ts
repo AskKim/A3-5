@@ -21,7 +21,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 8,
+  totalPlans: 9,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 3,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
@@ -29,7 +29,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 2,
+  notBlocked: 3,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 24,
   /** Claim files that did not parse, as `file: reason`. */
@@ -97,6 +97,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     blockedByMilestone: false,
     openSteps: 1,
     claimedBy: "c963fb8",
+    claimState: "claimed",
+  },
+  {
+    name: "workorder-data-in-out",
+    title: "A breeder can take their kindling records out as a file they can keep and hand over, and bring a set of records in from a file they already have, w…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 3,
+    claimedBy: "c8cceda",
     claimState: "claimed",
   },
   {
