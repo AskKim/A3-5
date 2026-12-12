@@ -12,7 +12,7 @@
 
 import type { AnimalReservation, ClientContact, ClientKind, WaitlistEntry } from '../../domain/models';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
-import { isAnimalArchived } from '../../domain/models';
+import { isAnimalInHerd } from '../../domain/models';
 import type { ReservationFilter, WaitlistFilter } from './crmTypes';
 
 export function buildClientMap(clients: ClientContact[]): Map<string, ClientContact> {
@@ -20,9 +20,7 @@ export function buildClientMap(clients: ClientContact[]): Map<string, ClientCont
 }
 
 export function buildAvailableAnimals(animals: ActiveSpeciesData['animals']) {
-  return animals.filter(
-    (a) => !isAnimalArchived(a) && a.status !== 'Sold' && a.status !== 'Deceased' && !a.culled
-  );
+  return animals.filter((a) => isAnimalInHerd(a));
 }
 
 export function buildActiveBreedings(breedings: ActiveSpeciesData['breedings']) {
