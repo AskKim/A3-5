@@ -881,6 +881,20 @@ export default defineConfig(() => {
                 priority: 28,
               },
               {
+                // The diagnostics port: a module-level injectable that the error boundaries and the
+                // async-error toast host call straight from the entry chunk. Left to the default
+                // chunking it stays inside `index` while content screens are live, but the moment
+                // every content module is hidden it splits into a chunk of its own — and the entry
+                // still imports it, so that chunk joins the boot closure and
+                // `verify:hidden-builds` (all-content) fails on a boot chunk nothing allowed. It
+                // rides in `offThreadWorkerClient`, which it already imports for the support
+                // bundle, so the split costs no chunk and boot gains nothing.
+                name: 'offThreadWorkerClient',
+                test: /[\\/]src[\\/]storage[\\/](offThreadWorkerClient|crashLogger|crashLogStore|backgroundFreezeCoordinator)\.ts$|[\\/]src[\\/]app[\\/]ports[\\/]diagnostics\.ts$/,
+                includeDependenciesRecursively: true,
+                priority: 26,
+              },
+              {
                 name: 'vendor-icons',
                 test: /[\\/]node_modules[\\/]lucide-react[\\/]/,
                 priority: 25,
