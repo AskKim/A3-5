@@ -30,6 +30,7 @@ import { CSV_UTF8_BOM, escapeCsvCell } from '@engine/codecs/textFormats';
 import {
   Animal,
   AnimalPhoto,
+  BreedingRecord,
   WorkspaceSettings,
   formatCurrencyCents,
   formatSexForSpecies,
@@ -249,5 +250,56 @@ export function exportAnimalsCsv(
     lines.push(cells.map(escapeCsvCell).join(','));
   }
 
+  return `${UTF8_BOM}${lines.join('\r\n')}`;
+}
+
+/** The kindling history's columns, in the order a breeder reads them. */
+export const BREEDING_CSV_HEADERS = [
+  'Species',
+  'Sire',
+  'Dam',
+  'Bred_Date',
+  'Due_Date',
+  'Kindled_Date',
+  'Status',
+  'Live_Born',
+  'Stillborn',
+  'Fostered',
+  'Weaned',
+  'Notes',
+] as const;
+
+/**
+ * Writes every pairing and litter as one spreadsheet row, so a breeder keeps the history that today
+ * lives only inside the machine backup. Same RFC-4180 quoting and UTF-8 BOM as the herd roster.
+ */
+export function exportBreedingsCsv(breedings: BreedingRecord[], speciesName?: string): string {
+  const scopedSpecies = speciesName?.trim();
+  const rows = breedings
+    .filter((b) => !scopedSpecies || isSameSpecies(b.species, scopedSpecies))
+    .slice()
+    .sort(
+      (a, b) =>
+        (a.bredDateIso || '').localeCompare(b.bredDateIso || '') ||
+        (a.damName || '').localeCompare(b.damName || '')
+    );
+  const lines = [BREEDING_CSV_HEADERS.join(',')];
+  for (const b of rows) {
+    const cells: Array<string | number> = [
+      b.species,
+      b.sireName,
+      b.damName,
+      b.bredDateIso || '',
+      b.expectedDueDateIso || '',
+      b.actualBirthDateIso || '',
+      b.status,
+      b.liveCount,
+      b.stillbornCount,
+      b.fosteredCount,
+      b.weanedCount,
+      b.notes || '',
+    ];
+    lines.push(cells.map(escapeCsvCell).join(','));
+  }
   return `${UTF8_BOM}${lines.join('\r\n')}`;
 }
