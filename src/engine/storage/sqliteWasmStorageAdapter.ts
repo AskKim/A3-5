@@ -85,10 +85,15 @@ export class SqliteWasmStorageAdapter implements IStorageAdapter {
   private readonly wasmUrl?: string;
   private sqlStatic: SqlJsStatic | null = null;
   private db: Database | null = null;
+  /** Where a stored image that could not be read is kept, verbatim, before any save overwrites it. */
+  public readonly unreadableCopyKey: string;
+  /** True when this open found an unreadable image and kept that copy. */
+  public unreadableSnapshotKept = false;
 
   constructor(options: SqliteWasmStorageOptions = {}) {
     this.backingAdapter = options.backingAdapter ?? new MemoryStorageAdapter();
     this.backingKey = options.backingKey || DEFAULT_BLOB_KEY;
+    this.unreadableCopyKey = `${this.backingKey}.unreadable`;
     this.loadSqlJs = options.loadSqlJs;
     this.wasmUrl = options.wasmUrl;
     this.name = `sqlite-wasm(${this.backingAdapter.name})`;
@@ -119,11 +124,29 @@ export class SqliteWasmStorageAdapter implements IStorageAdapter {
         : await loadDefaultSqlJsStatic();
 
     const persisted = await this.backingAdapter.getItem(this.backingKey);
-    if (persisted instanceof Uint8Array && isValidSqliteBinary(persisted)) {
-      this.db = new this.sqlStatic.Database(persisted);
-    } else {
-      this.db = new this.sqlStatic.Database();
+    let opened: Database | null = null;
+    if (persisted !== null) {
+      const bytes = typeof persisted === 'string' ? utf8StringToBytes(persisted) : persisted;
+      if (isValidSqliteBinary(bytes)) {
+        try {
+          // `new Database` is lazy: a damaged file only fails at the first statement, so ask the
+          // database one real question before trusting it or writing over it.
+          const candidate = new this.sqlStatic.Database(bytes);
+          candidate.exec('PRAGMA integrity_check');
+          opened = candidate;
+        } catch {
+          // A valid header over a damaged body is unreadable, never an empty store.
+          opened = null;
+        }
+      }
+      if (!opened) {
+        // Keep the image before the first save can write over it. A copy is the difference
+        // between "the app opened empty" and "the keeper's records are gone for good".
+        await this.backingAdapter.setItem(this.unreadableCopyKey, bytes);
+        this.unreadableSnapshotKept = true;
+      }
     }
+    this.db = opened ?? new this.sqlStatic.Database();
     this.ensureSchema(this.db);
   }
 

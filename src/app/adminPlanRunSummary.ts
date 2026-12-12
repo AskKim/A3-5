@@ -23,9 +23,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 14,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 6,
+  claimedNow: 7,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 8,
+  freePlans: 7,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -41,9 +41,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot every build…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 6,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 5,
+    claimedBy: "c8cceda",
+    claimState: "claimed",
   },
   {
     name: "handoff-v4-barrel-and-import-cleanup",
