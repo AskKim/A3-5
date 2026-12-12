@@ -1,0 +1,15 @@
+# Read-only survey of docs/plans on 2026-12-12: which free work orders help the owner's dogfood
+# test most. Free means no claimed_by, or a claim with no open row. Taken one at a time, in order.
+target_release: v0.1.0-alpha.3
+goal: Take the three free work orders that most affect a breeder using the app, in the order named here.
+status:
+  - [TODO] pick 1 | F1 `workorder-header-menu-and-hidden-docs` (free, 7 open rows) — it changes the phone header the owner looks at first: removes the drop-down that widened from under 360 px to under 640 px, keeps its three items in Settings, and moves the docs and species guides out of the header. Highest dogfood value because every phone visit meets it.
+  - [TODO] pick 2 | F2 `workorder-unreachable-screens` (free, 1 open row) — the parked Calendar door. One row, and "a screen with no door" is exactly what blocked the certificate walk: a screen that exists but cannot be reached costs the owner more than a missing one.
+  - [TODO] pick 3 | F3 `handoff-opfs-sahpool-hardening` (free, 6 open rows) — writer lease, snapshot every build can open, an init that cannot wipe. Lowest visibility, highest cost of failure: a lost herd ends the dogfood test.
+constraints:
+  - "Claim each order with npm run plans:claim before editing, and re-read origin/main for a recent claim first."
+  - "One order at a time. Look at each changed screen at 1280, 390 and 360 before landing."
+  - "The precache ceiling is 4490 KiB and the tree measures 4489 KiB: 1 KiB of slack, so run a reclaim pass before asking for room."
+  - "DO NOT TOUCH: prompts/master_system_prompt.md and AskKim/Pedigree."
+decisions: "Three of eight free orders, chosen for dogfood value: the phone header first (seen on every visit), then the missing doors (a screen nobody can reach), then storage hardening (a lost herd ends the test). The V4 extraction handoffs and the browser-libs audit were left alone: they are engine work with no visible change."
+verified: ""
