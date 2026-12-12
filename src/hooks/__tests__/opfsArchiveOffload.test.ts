@@ -78,6 +78,7 @@ describe('offloadAnimalsToOpfsArchiveUnqueued', () => {
     // The pedigree selection pointed at a stub animal, so it is kept.
     expect(deps.clearPedigreeAnimal).not.toHaveBeenCalled();
     expect(calls).toEqual([
+      'notify:Offloading 2 animals to OPFS /archives…',
       'replace',
       'cache',
       'clearSelected',
@@ -151,7 +152,10 @@ describe('offloadAnimalsToOpfsArchiveUnqueued', () => {
     await expect(offloadAnimalsToOpfsArchiveUnqueued(deps, ['a1'])).resolves.toBeNull();
 
     expect(deps.replaceSnapshot).not.toHaveBeenCalled();
-    expect(deps.notify).not.toHaveBeenCalled();
+    // Only the busy note paints; a refused write never claims success.
+    expect(deps.notify.mock.calls.map((c) => c[0])).toEqual([
+      'Offloading 1 animal to OPFS /archives…',
+    ]);
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
       'offload animals to OPFS /archives',
       quotaErr
