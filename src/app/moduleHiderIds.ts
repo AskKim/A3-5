@@ -71,6 +71,7 @@ export const FRAMEWORK_MODULE_IDS = [
   'hider-helper',
   'hide-module',
   'workflows',
+  'development',
 ] as const;
 
 /** Screens and feature packs the owner can switch off; each screen id matches its route id. */
@@ -141,6 +142,7 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   'hider-helper': 'active',
   'hide-module': 'active',
   workflows: 'active',
+  development: 'active',
   dashboard: 'active',
   herd: 'active',
   bench: 'active',
@@ -350,7 +352,7 @@ export const MODULE_MOUNTED_PANELS: Readonly<
 // `MODULE_SHARED_CODE` lives in `./moduleSharedCode.ts` so its prose stays out of the boot graph.
 
 /** Shell screens that are not optional modules: home plus the settings and developer surfaces. */
-export const SHELL_ROUTE_IDS: readonly string[] = Object.freeze(['home', 'settings', 'development']);
+export const SHELL_ROUTE_IDS: readonly string[] = Object.freeze(['home', 'settings']);
 
 /**
  * Modules that follow another module's switch.

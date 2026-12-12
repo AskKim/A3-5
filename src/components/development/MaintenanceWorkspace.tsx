@@ -46,7 +46,12 @@ export interface MaintenanceWorkspaceProps extends Pick<DevelopmentScreenProps, 
 
 export function MaintenanceWorkspace({ snapshot, storageStatus, deviceCapability, onRefreshStorageStatus, onAnalyzePhotoFootprint, onPruneOrphanPhotos, onReoptimizeOversizedPhotos, onPruneFullResPhotoPayloads, onScanDatabaseHealth, onRepairDatabaseHealth, onResetDatabaseConnection, onPurgeCorruptedCaches, onLocateConflicts, onHydrateSnapshotForExport, baseId, subunitOpen, toggleSubunit, archiveExportLock, destructiveLabLock, destructiveArmed, setDestructiveArmed, tmpPurgePhrase, setTmpPurgePhrase, syncResetPhrase, setSyncResetPhrase, wipePhrase, setWipePhrase, factoryResetPhrase, setFactoryResetPhrase, labError, setLabError, labFeedback, handleDownloadPreResetJson, handlePurgeTmpAction, handleClearSyncOutboxAction, handleWipeAllRecordsAction, handleFactoryRestoreAction }: MaintenanceWorkspaceProps) {
   return (
-        <div role="tabpanel" aria-label="Maintenance & Resets" className="space-y-5">
+        <div
+          role="tabpanel"
+          id={`${baseId}-panel-maintenance`}
+          aria-labelledby={`${baseId}-tab-maintenance`}
+          className="space-y-5"
+        >
           <DiagnosticsAndSupportPanel
             visibleSections="maintenance"
             collapsible

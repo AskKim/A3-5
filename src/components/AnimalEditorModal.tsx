@@ -140,6 +140,11 @@ interface AnimalEditorModalProps {
   onDelete?: (animal: Animal) => Promise<void> | void;
   /** Opens this species' settings, where the uniqueness level is changed. */
   onOpenSpeciesSettings?: () => void;
+  /**
+   * Saves the unit the keeper picked as this species' default, so the next animal opens in it.
+   * Called once, after a save that used a different unit from the species default.
+   */
+  onRememberWeightUnit?: (unit: WeightUnit) => void | Promise<void>;
   onClose: () => void;
 }
 
@@ -162,6 +167,7 @@ export function AnimalEditorModal({
   onSetAutoOffloadRetired,
   onDelete,
   onOpenSpeciesSettings,
+  onRememberWeightUnit,
   onClose,
 }: AnimalEditorModalProps) {
   const isEditing = Boolean(initialAnimal?.id);
@@ -813,6 +819,16 @@ export function AnimalEditorModal({
         );
         return;
       }
+
+      // The keeper picked a unit for this animal: keep it as the species default, so the next
+      // animal opens in the same unit. The species settings still change it at any time.
+      // A failed preference write never fails the save: the animal is already stored.
+      if (weightUnit !== preferredUnit)
+        try {
+          await onRememberWeightUnit?.(weightUnit);
+        } catch {
+          // Not worth the keeper's attention: the animal is saved and the unit is already stored.
+        }
 
       const savedId =
         typeof savedResult === 'string' && savedResult.trim()

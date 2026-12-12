@@ -53,6 +53,7 @@ export type SettingsOverviewPanelProps = Pick<
   SettingsSyncBindings,
   | 'activeSpeciesName'
   | 'backupStatus'
+  | 'activeJumpSection'
   | 'onBackToWorkspace'
   | 'baseId'
   | 'defaultSpecies'
@@ -79,7 +80,7 @@ export type SettingsOverviewPanelProps = Pick<
 >;
 
 export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
-  const { activeSpeciesName, backupStatus, baseId, defaultSpecies, handleOpenAboutTrigger, handleToggleOpenAll, isDark, isEverythingOpen, jumpToSection, onBackToWorkspace, onOpenAdmin, onOpenDevelopment, onOpenHealthReference, onOpenHelpDocs, onOpenImportExportHub, openSectionCount, opfsSupported, savedNotice, sectionJumpItems, setSavedNotice, snapshot, subunitOpen, toggleSubunit, totalVaultCount, workspaceName } = props;
+  const { activeSpeciesName, activeJumpSection, backupStatus, baseId, defaultSpecies, handleOpenAboutTrigger, handleToggleOpenAll, isDark, isEverythingOpen, jumpToSection, onBackToWorkspace, onOpenAdmin, onOpenDevelopment, onOpenHealthReference, onOpenHelpDocs, onOpenImportExportHub, openSectionCount, opfsSupported, savedNotice, sectionJumpItems, setSavedNotice, snapshot, subunitOpen, toggleSubunit, totalVaultCount, workspaceName } = props;
 
   return (
     <>
@@ -287,6 +288,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                       key={item.id}
                       type="button"
                       onClick={() => jumpToSection(item.id)}
+                      aria-current={activeJumpSection === item.id ? 'true' : undefined}
                       className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 text-left transition-colors ${
                         isOpen
                           ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]/45 text-[var(--workspace-ink)]'

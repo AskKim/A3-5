@@ -16,6 +16,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { countEditedSampleAnimals } from '../models';
 import type {
   AnimalPhoto,
   AnimalReservation,
@@ -36,6 +37,7 @@ import type {
 import {
   buildFullPredefinedSampleSnapshot,
   countAllSpeciesRecords,
+  countSpeciesTestingRecords,
   isSampleTestingId,
   purgeAllSpeciesRecordsPure,
   purgeSpeciesNonTestingDataPure,
@@ -516,6 +518,37 @@ describe('sample data purges', () => {
     const again = purgeSpeciesTestingDataPure(after, 'Rabbit');
     expect(again.removedAnimals).toBe(0);
     expect(again.removedTotalRecords).toBe(0);
+  });
+
+  it('keeps a sample animal the keeper has saved, and says how many it keeps', () => {
+    const base = populate(buildFullPredefinedSampleSnapshot());
+    const seedRabbit = base.animals.find(
+      (a) => a.species === 'Rabbit' && isSampleTestingId(a.id)
+    )!;
+    // The keeper opens that sample animal and saves it: `updatedAt` moves past `createdAt`.
+    const before: WorkspaceSnapshot = {
+      ...base,
+      animals: base.animals.map((a) =>
+        a.id === seedRabbit.id ? { ...a, name: 'My Kept Rabbit', updatedAt: '2026-02-02T00:00:00.000Z' } : a
+      ),
+    };
+    expect(countSpeciesTestingRecords(before, 'Rabbit')).toBe(
+      countSpeciesTestingRecords(base, 'Rabbit') - 1
+    );
+    expect(countEditedSampleAnimals(before, 'Rabbit')).toBe(1);
+
+    const result = purgeSpeciesTestingDataPure(before, 'Rabbit');
+    const after = result.nextSnapshot;
+
+    expect(result.keptEditedAnimals).toBe(1);
+    expect(after.animals.find((a) => a.id === seedRabbit.id)?.name).toBe('My Kept Rabbit');
+    expect(result.removedAnimals).toBe(
+      before.animals.filter(
+        (a) => a.species === 'Rabbit' && isSampleTestingId(a.id) && a.id !== seedRabbit.id
+      ).length
+    );
+    // Nothing is left to remove for that animal, so a second run keeps it too.
+    expect(purgeSpeciesTestingDataPure(after, 'Rabbit').keptEditedAnimals).toBe(1);
   });
 
   it('deletes only live Rabbit rows across every collection, keeping the sample herd and Goat rows', () => {

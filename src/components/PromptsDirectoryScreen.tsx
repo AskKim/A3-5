@@ -209,9 +209,11 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
                   <span>{entry.protectionFlag ?? 'DO_NOT_REMOVE_WITHOUT_CONFIRMATION'}</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-[var(--workspace-terracotta)] font-semibold">
+                // A file that never carried the guard flag is not a fault: only the protected
+                // files are meant to have one, so this reads as a fact, not a warning.
+                <span className="inline-flex items-center gap-1 text-[var(--workspace-muted)]">
                   <ShieldAlert className="w-3 h-3" aria-hidden="true" />
-                  <span>Missing confirmation-lock flag</span>
+                  <span>No guard flag</span>
                 </span>
               )}
               {entry.lastEdited && (

@@ -62,7 +62,11 @@ import {
 } from './pedigreeCalculator';
 import { hexToPdfRgb, resolvePedigreePrintTheme } from './pedigreePrintStyles';
 import type { PedigreeColorPresetId } from './pedigreePrintStyles';
-import { formatCertificateNumber, resolveCertificateWorkspaceName } from './alternativeCertificates';
+import {
+  formatCertificateNumber,
+  formatCertificateRecordId,
+  resolveCertificateWorkspaceName,
+} from './alternativeCertificates';
 import { buildShowHonorParts, formatGrandChampionNumber } from './grandChampionLabel';
 import { computeAnimalShowSummary } from './showResults';
 import type {
@@ -1223,7 +1227,7 @@ export function buildBreedingCertificatePdfBytes(
     8.5,
     mutedInkRgb
   );
-  const recordId = `Record ID: ${(breeding.id ?? '').trim() || 'Unknown'}`;
+  const recordId = `Record ID: ${formatCertificateRecordId(breeding.id)}`;
   drawText(
     right - estimateTextWidthPt(toWinAnsi(recordId), 7.5, false),
     68,
