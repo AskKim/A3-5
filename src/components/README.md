@@ -361,3 +361,4 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `economics/EconomicsModals.tsx` | The economics overlay stack: ledger editor, receipt lightbox, harvest editor, project editor and the completion report preview. |
 
 - `SyncConflictHarnessPanel.tsx` — development-only panel that runs the sync conflict harness; renders only with `?devHarness=1`.
+- `dev/syncConflictHarness.ts` — development-only harness: fabricates a second device that edits the same `weightGrams` field on up to 2,500 animals and calls the real `mergeDeltaOperations`. It exercises op validation, field-level replay and the conflict rule; it does not exercise transport, the resolution UI or persisting the merged copy.

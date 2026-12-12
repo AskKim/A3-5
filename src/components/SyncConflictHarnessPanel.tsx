@@ -13,7 +13,7 @@
  */
 import { useState } from 'react';
 import type { WorkspaceSnapshot } from '../domain/models';
-import { runSyncConflictMergeHarness } from '../dev/syncConflictHarness';
+import { runSyncConflictMergeHarness } from './dev/syncConflictHarness';
 
 export function isSyncConflictHarnessRequested(): boolean {
   if (typeof window === 'undefined') return false;

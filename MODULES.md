@@ -16,8 +16,8 @@ Excludes `*.test.ts*` and `__tests__/` files.
   - Storage Adapters & Workers (`src/storage/`): 41
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 66
-  - UI Screens & Modals (`src/components/`): 278
-  - Root Entry & Styles (`src/`): 5
+  - UI Screens & Modals (`src/components/`): 279
+  - Root Entry & Styles (`src/`): 4
 
 ```bash
 # Print live split module listing
@@ -449,7 +449,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (278)
+### Content-Specific UI Screens & Modals (`src/components/`) (279)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -503,6 +503,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/ColoredGenotypeDisplay.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ColorGeneticsNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CrashErrorBoundary.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/dev/syncConflictHarness.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/development/CapabilityMatrix.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/development/ConsoleWorkspaceTabs.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/development/DestructiveResetLab.tsx` | Content-specific React screen, panel, or modal component. |
@@ -732,12 +733,11 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/WipedStorageRecoveryModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WoolHarvestPanel.tsx` | Content-specific React screen, panel, or modal component. |
 
-### Application Entry & Root Styles (`src/*`) (5)
+### Application Entry & Root Styles (`src/*`) (4)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
 | `src/App.tsx` | Application root entry point or global stylesheet. |
-| `src/dev/syncConflictHarness.ts` | Application root entry point or global stylesheet. |
 | `src/index.css` | Application root entry point or global stylesheet. |
 | `src/main.tsx` | Application root entry point or global stylesheet. |
 | `src/sw.ts` | Application root entry point or global stylesheet. |

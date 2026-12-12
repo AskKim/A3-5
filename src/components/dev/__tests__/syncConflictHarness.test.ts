@@ -6,7 +6,7 @@
  * has to produce conflict entries, and an unchanged copy must produce none.
  */
 import { describe, expect, it, vi } from 'vitest';
-import type { WorkspaceSnapshot } from '../../domain/models';
+import type { WorkspaceSnapshot } from '../../../domain/models';
 import {
   buildConflictHarnessPayload,
   runSyncConflictMergeHarness,

@@ -23,11 +23,11 @@
  * The panel that calls it renders only when the URL carries `?devHarness=1` (see
  * `SyncConflictHarnessPanel.tsx`), and it is not linked from any screen.
  */
-import type { WorkspaceSnapshot } from '../domain/models';
-import type { SyncOperation } from '../domain/inputSanitization';
+import type { WorkspaceSnapshot } from '../../domain/models';
+import type { SyncOperation } from '../../domain/inputSanitization';
 
-import { mergeDeltaOperations } from '../domain/syncOutbox';
-import { nextPaint } from '../hooks/workspaceStore/paintBeforeWrite';
+import { mergeDeltaOperations } from '../../domain/syncOutbox';
+import { nextPaint } from '../../hooks/workspaceStore/paintBeforeWrite';
 
 const HARNESS_SECOND_DEVICE = 'dev-harness-b';
 const HARNESS_FIRST_DEVICE = 'dev-harness-a';

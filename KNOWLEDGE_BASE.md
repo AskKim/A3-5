@@ -128,7 +128,7 @@ claim to be current.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 278 | 96,908 |
+| `src/components/` | 279 | 96,999 |
 | `src/domain/` | 143 | 67,764 |
 | `src/storage/` | 41 | 20,285 |
 | `src/hooks/` | 66 | 18,014 |
@@ -140,7 +140,6 @@ claim to be current.
 | `src/native/` | 1 | 1,300 |
 | `src/index.css/` | 1 | 648 |
 | `src/sw.ts/` | 1 | 333 |
-| `src/dev/` | 1 | 91 |
 | `src/main.tsx/` | 1 | 88 |
 
 **Module split (generated).**
@@ -157,8 +156,8 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Storage adapters (`src/storage/`) | 41 | 6.3% |
 | Native bridge (`src/native/`) | 1 | 0.2% |
 | State hooks (`src/hooks/`) | 66 | 10.1% |
-| UI screens (`src/components/`) | 278 | 42.5% |
-| Root entry & styles (`src/`) | 5 | 0.8% |
+| UI screens (`src/components/`) | 279 | 42.7% |
+| Root entry & styles (`src/`) | 4 | 0.6% |
 | **Total** | 654 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**

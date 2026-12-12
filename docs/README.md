@@ -219,7 +219,6 @@ The layer and folder READMEs describe the code inside them:
 - [`../src/features/README.md`](../src/features/README.md) — reusable feature modules.
 - [`../src/hooks/README.md`](../src/hooks/README.md) — the workspace store and its actions.
 - [`../src/hooks/workspaceStore/README.md`](../src/hooks/workspaceStore/README.md) — the workspace-store slices.
-- [`../src/dev/README.md`](../src/dev/README.md) — development-only tools, such as the sync conflict harness.
 - [`../src/native/README.md`](../src/native/README.md) — the bridge surface the Android shell calls.
 - [`../src/storage/README.md`](../src/storage/README.md) — browser storage, SQLite split, workers.
 - [`../src/utils/README.md`](../src/utils/README.md) — the swappable browser-edge helpers.
