@@ -2,13 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: A red strip at the top of every screen when storage refused a save or lost a
- * database, with the one thing the keeper should do: export a backup.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Reads `engine/storage/storageWatch` through `useSyncExternalStore` and renders nothing when there
- * is no warning, so it costs one mounted component and no screen change. It is mounted once by
- * `AppShellModals`, which every screen already carries.
+ * PART 1 — FOR HUMANS: A red strip when storage refused a save or lost a database, saying to export a backup.
+ * PART 2 — FOR AI / DEVELOPERS: Reads `storageWatch` through `useSyncExternalStore`; mounted once by `AppShellModals`.
  */
 
 import { AlertTriangle, X } from 'lucide-react';
@@ -23,8 +18,7 @@ import {
 } from '../engine/storage/storageWatch';
 
 if (import.meta.env.DEV && typeof window !== 'undefined') {
-  // Dev only: `window.pedDemoStorageWarning('write-refused')` shows the strip so a person can look
-  // at it. Vite folds the whole block out of a release build.
+  // Dev only: `window.pedDemoStorageWarning('write-refused')` shows the strip. Folded out of a release build.
   (window as unknown as { pedDemoStorageWarning?: (kind: StorageWarningKind) => void })
     .pedDemoStorageWarning = (kind) =>
     reportStorageWarning(kind, STORAGE_WARNING_TEXT[kind]);
