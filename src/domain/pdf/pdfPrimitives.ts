@@ -23,6 +23,31 @@ export interface PdfRasterImage {
 export const PT_LETTER_SHORT = 612; // 8.5 in * 72 pt/in
 export const PT_LETTER_LONG = 792; // 11.0 in * 72 pt/in
 
+/**
+ * Latin letters the PDF's built-in Helvetica cannot print, folded to the letter they read as.
+ * Without this an accented name lost the letter outright: "Sébastien" printed "S bastien" and
+ * "Élodie" printed " lodie", so a French or Nordic stud name reached the paper broken.
+ */
+const PDF_ASCII_FOLDS: Record<string, string> = {
+  'À': 'A', 'Á': 'A', 'Â': 'A', 'Ã': 'A', 'Ä': 'A', 'Å': 'A', 'Æ': 'AE', 'Ç': 'C',
+  'È': 'E', 'É': 'E', 'Ê': 'E', 'Ë': 'E', 'Ì': 'I', 'Í': 'I', 'Î': 'I', 'Ï': 'I',
+  'Ð': 'D', 'Ñ': 'N', 'Ò': 'O', 'Ó': 'O', 'Ô': 'O', 'Õ': 'O', 'Ö': 'O', 'Ø': 'O',
+  'Œ': 'OE', 'Ù': 'U', 'Ú': 'U', 'Û': 'U', 'Ü': 'U', 'Ý': 'Y', 'Þ': 'Th', 'ß': 'ss',
+  'à': 'a', 'á': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a', 'å': 'a', 'æ': 'ae', 'ç': 'c',
+  'è': 'e', 'é': 'e', 'ê': 'e', 'ë': 'e', 'ì': 'i', 'í': 'i', 'î': 'i', 'ï': 'i',
+  'ð': 'd', 'ñ': 'n', 'ò': 'o', 'ó': 'o', 'ô': 'o', 'õ': 'o', 'ö': 'o', 'ø': 'o',
+  'œ': 'oe', 'ù': 'u', 'ú': 'u', 'û': 'u', 'ü': 'u', 'ý': 'y', 'þ': 'th', 'ÿ': 'y',
+  'Ā': 'A', 'ā': 'a', 'Ă': 'A', 'ă': 'a', 'Ą': 'A', 'ą': 'a', 'Ć': 'C', 'ć': 'c',
+  'Č': 'C', 'č': 'c', 'Ď': 'D', 'ď': 'd', 'Đ': 'D', 'đ': 'd', 'Ē': 'E', 'ē': 'e',
+  'Ė': 'E', 'ė': 'e', 'Ę': 'E', 'ę': 'e', 'Ě': 'E', 'ě': 'e', 'Ğ': 'G', 'ğ': 'g',
+  'Ģ': 'G', 'ģ': 'g', 'Ī': 'I', 'ī': 'i', 'Į': 'I', 'į': 'i', 'İ': 'I', 'ı': 'i',
+  'Ł': 'L', 'ł': 'l', 'Ń': 'N', 'ń': 'n', 'Ņ': 'N', 'ņ': 'n', 'Ň': 'N', 'ň': 'n',
+  'Ō': 'O', 'ō': 'o', 'Ő': 'O', 'ő': 'o', 'Ŕ': 'R', 'ŕ': 'r', 'Ř': 'R', 'ř': 'r',
+  'Ś': 'S', 'ś': 's', 'Ş': 'S', 'ş': 's', 'Š': 'S', 'š': 's', 'Ţ': 'T', 'ţ': 't',
+  'Ť': 'T', 'ť': 't', 'Ū': 'U', 'ū': 'u', 'Ů': 'U', 'ů': 'u', 'Ű': 'U', 'ű': 'u',
+  'Ų': 'U', 'ų': 'u', 'Ÿ': 'Y', 'Ź': 'Z', 'ź': 'z', 'Ż': 'Z', 'ż': 'z', 'Ž': 'Z', 'ž': 'z',
+};
+
 export function toPdfAscii(raw: string): string {
   return (raw || '')
     .replace(/[\u2014\u2013]/g, '-')
@@ -31,6 +56,7 @@ export function toPdfAscii(raw: string): string {
     .replace(/\u00B7|\u2022/g, '|')
     .replace(/\u2192/g, '->')
     .replace(/\u00D7/g, 'x')
+    .replace(/[\u00C0-\u024F]/g, (ch) => PDF_ASCII_FOLDS[ch] ?? ch)
     .replace(/[^\x20-\x7E]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();

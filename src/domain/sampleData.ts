@@ -26,6 +26,8 @@ import { parseGenotypeString } from './geneticsEngine';
 import {
   addDaysIso,
   Animal,
+  AnimalPhoto,
+  WoolHarvest,
   WorkspaceSnapshot,
   WorkspaceSettings,
   WorkspaceTask,
@@ -407,6 +409,16 @@ export {
   purgeAllSpeciesRecordsPure,
 } from './sampleDataPurge';
 
+/**
+ * The seeded photo file: a 96×128 PNG of an empty photo slot, generated once and kept inline so the
+ * sample set carries a real raster with no binary committed. `SAMPLE_PHOTO_BYTES` is its exact size.
+ */
+const SAMPLE_PHOTO_WIDTH = 96;
+const SAMPLE_PHOTO_HEIGHT = 128;
+const SAMPLE_PHOTO_BYTES = 313;
+const SAMPLE_PHOTO_DATA_URL =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAACACAIAAAB7vvvtAAABAElEQVR42u3dsQmAMBBAUffHwgnE0tpRHMAireAMDiBGRSWaPPgTvCLkrrkqTKMiVQgAAQIECBCg4oDqrikqQIBSAeX9xAACBAhQXkDLHH4dIECAAAECBAgQIECAAAECBAgQIECAAAECBCheP7TbAO3SvMf0M6BDnceNAGUEdFLnWSNAgAABAgQIkH8QILOYad4+CBAgQIAAAUoEdGmSuBkgQIAAAQIECBAgQIAAAQIEyLoDECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIECBA5QA5wAYIECBAXwJyyhgQoDeABAgQIECAAAHKvBVacYdFh4vDTQAAAABJRU5ErkJggg==';
+
 interface SpeciesSeedBundle {
   speciesProfile: SpeciesProfile;
   animals: Animal[];
@@ -417,6 +429,8 @@ interface SpeciesSeedBundle {
   shows: ShowEvent[];
   feedBatches: FeedBatch[];
   feedAllocations: FeedAllocation[];
+  animalPhotos: AnimalPhoto[];
+  woolHarvests: WoolHarvest[];
 }
 
 /**
@@ -831,6 +845,9 @@ export function buildSampleDataForSpecies(
   // across two breeds — all without the owner editing a row. The second-breed foundations get five
   // generations of archived ancestors, so every added animal keeps a complete 6-generation pedigree.
   const crossBreed = `${spec.breed} × ${secondBreed}`;
+  // A back-cross is not a first cross: the label keeps the pairing order in brackets, so
+  // `B × (A × B)` cannot be read as the same `A × B` the crossbred doe already carries.
+  const backCrossBreed = `${secondBreed} × (${spec.breed} × ${secondBreed})`;
   const crossGeno = slug === 'rabbit' ? 'Aa Bb CC Dd ee ww' : '';
   const altFoundationSireId = seedId(slug, 'alt-found-sire');
   const altFoundationDamId = seedId(slug, 'alt-found-dam');
@@ -960,7 +977,7 @@ export function buildSampleDataForSpecies(
       regSuffix: '',
       // He is a back-cross, not a first cross: his sire is pure second breed and his dam is the
       // `A × B` cross, so naming him `A × B` would overstate his first-breed share.
-      breed: `${secondBreed} × (${crossBreed})`,
+      breed: backCrossBreed,
       sireId: altSireId,
       damId: crossFemaleId,
       notes: `Second-generation cross (back to ${secondBreed}) grown out from the crossbred litter.`,
@@ -1115,7 +1132,7 @@ export function buildSampleDataForSpecies(
     projectedCoiPercent: Math.round(calculatePairingCoi(altSireId, crossFemaleId, herdMap).coiPercent * 100) / 100,
     liveCount: 5,
     stillbornCount: 1,
-    fosteredCount: 0,
+    fosteredCount: 1,
     weanedCount: 0,
     offspringCreated: false,
     status: 'Born',
@@ -1141,7 +1158,8 @@ export function buildSampleDataForSpecies(
         notes: 'Eyes open; kits starting to sample feed.',
       },
     ],
-    notes: 'Born litter with no animal rows yet — open it and use Add offspring to herd to test that flow.',
+    notes:
+      'Born litter with no animal rows yet — one live kit was fostered onto a co-op dam. Open it and use Add offspring to herd to test that flow.',
     createdAt: ts,
     updatedAt: ts,
   };
@@ -1221,6 +1239,32 @@ export function buildSampleDataForSpecies(
       weightGrams: Math.round(spec.avgAdultGrams * 0.97),
       showLegEarned: false,
       notes: `First-generation ${spec.breed} × ${secondBreed} doe; growth track starts here.`,
+      createdAt: ts,
+      updatedAt: ts,
+    },
+    {
+      id: seedId(slug, 'care-5'),
+      species: spec.species,
+      animalId: jrMaleId,
+      dateIso: addDaysIso(today, -60),
+      type: 'Weight Check',
+      title: '5-Week Weaning Weight',
+      weightGrams: Math.round(spec.juniorGrams * 0.58),
+      showLegEarned: false,
+      notes: 'Weaned early onto the same grower ration as his sister.',
+      createdAt: ts,
+      updatedAt: ts,
+    },
+    {
+      id: seedId(slug, 'care-6'),
+      species: spec.species,
+      animalId: jrMaleId,
+      dateIso: addDaysIso(today, -8),
+      type: 'Weight Check',
+      title: 'Current Cage-Side Weight',
+      weightGrams: Math.round(spec.juniorGrams * 0.98),
+      showLegEarned: false,
+      notes: 'Holding steady and a hair behind his sister; a second growth line for the chart.',
       createdAt: ts,
       updatedAt: ts,
     },
@@ -1305,6 +1349,52 @@ export function buildSampleDataForSpecies(
     },
   ];
 
+  // One photo per species, on the retained junior female, so the animal gallery, herd cards and
+  // the pedigree photo slot all have a picture to render. The file is a 96×128 PNG held inline as
+  // a data URL: no binary ships in the repo, and archive export still finds a real raster to write.
+  const animalPhotos: AnimalPhoto[] = [
+    {
+      id: seedId(slug, 'photo-1'),
+      species: spec.species,
+      animalId: jrFemaleId,
+      isPrimary: true,
+      sortOrder: 0,
+      caption: `${spec.names.juniorFemale} — sample photo (placeholder image)`,
+      originalFileName: `${slug}-sample-photo.png`,
+      mimeType: 'image/png',
+      width: SAMPLE_PHOTO_WIDTH,
+      height: SAMPLE_PHOTO_HEIGHT,
+      originalBytes: SAMPLE_PHOTO_BYTES,
+      storedBytes: SAMPLE_PHOTO_BYTES,
+      thumbnailDataUrl: SAMPLE_PHOTO_DATA_URL,
+      dataUrl: SAMPLE_PHOTO_DATA_URL,
+      createdAt: ts,
+      updatedAt: ts,
+    },
+  ];
+
+  // A clipped fleece on the herd dam for the one fibre species, dated inside the 90-day cycle so
+  // the interval and prime/grade yield read as a real second clip of the season.
+  const woolHarvests: WoolHarvest[] =
+    slug === 'alpaca'
+      ? [
+          {
+            id: seedId(slug, 'wool-1'),
+            species: spec.species,
+            animalId: damId,
+            harvestDateIso: addDaysIso(today, -30),
+            shearingIntervalDays: 90,
+            primeWeightGrams: 1420,
+            gradeWeightGrams: 310,
+            harvestMethod: 'Shear',
+            stapleLengthMm: 96,
+            notes: 'Second 90-day clip of the season; blanket and skirt weighed separately.',
+            createdAt: ts,
+            updatedAt: ts,
+          },
+        ]
+      : [];
+
   return {
     speciesProfile,
     animals,
@@ -1315,6 +1405,8 @@ export function buildSampleDataForSpecies(
     shows,
     feedBatches,
     feedAllocations,
+    animalPhotos,
+    woolHarvests,
   };
 }
 
@@ -1324,7 +1416,8 @@ export function buildSampleDataForSpecies(
  */
 export function buildFullPredefinedSampleSnapshot(
   existingSettings?: Partial<WorkspaceSettings>,
-  referenceTodayIso?: string
+  referenceTodayIso?: string,
+  options?: { includeFeed?: boolean }
 ): WorkspaceSnapshot {
   const ts = nowIsoUtc();
   const settings: WorkspaceSettings = {
@@ -1358,6 +1451,8 @@ export function buildFullPredefinedSampleSnapshot(
   const shows: ShowEvent[] = [];
   const feedBatches: FeedBatch[] = [];
   const feedAllocations: FeedAllocation[] = [];
+  const animalPhotos: AnimalPhoto[] = [];
+  const woolHarvests: WoolHarvest[] = [];
 
   PREDEFINED_SPECIES_PRESETS.forEach((preset, idx) => {
     const bundle = buildSampleDataForSpecies(preset.name, undefined, referenceTodayIso);
@@ -1369,10 +1464,15 @@ export function buildFullPredefinedSampleSnapshot(
       tasks.push(...bundle.tasks);
       careLogs.push(...bundle.careLogs);
       shows.push(...bundle.shows);
-      // No feed records in the aggregate: `feed` is a hidden module, so a seeded batch would be
-      // counted by Home and showable nowhere. The Getting Started door already drops them
-      // (`useSpeciesDataActions`); this door must agree with it. The builder still returns them for a
-      // future release that turns the module on.
+      animalPhotos.push(...bundle.animalPhotos);
+      woolHarvests.push(...bundle.woolHarvests);
+      // Feed records follow the module switch: the caller passes `includeFeed` from
+      // `isAppRouteEnabled('feed')`, so a hidden feed screen never gets rows Home counts but nobody
+      // can open. The domain layer does not read the module registry itself.
+      if (options?.includeFeed) {
+        feedBatches.push(...bundle.feedBatches);
+        feedAllocations.push(...bundle.feedAllocations);
+      }
     }
   });
 
@@ -1380,7 +1480,7 @@ export function buildFullPredefinedSampleSnapshot(
     settings,
     speciesProfiles,
     animals,
-    animalPhotos: [],
+    animalPhotos,
     cages,
     breedings,
     tasks,
@@ -1394,7 +1494,7 @@ export function buildFullPredefinedSampleSnapshot(
     clientContacts: [],
     waitlistEntries: [],
     animalReservations: [],
-    woolHarvests: [],
+    woolHarvests,
     mileageLogs: [],
     journalEntries: [],
     judgeClubs: [],

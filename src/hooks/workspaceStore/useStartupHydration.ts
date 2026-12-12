@@ -32,10 +32,6 @@ import { explainUnavailableRouteHint, routeHintFromPathname } from './deepLinkRo
 import { routeHrefFor, routeNameFromPathname } from '../../domain/routePaths';
 import { readRememberedRoute, shouldRestoreRememberedRoute } from '../useLastRouteMemory';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
-import {
-  analyzeWorkspaceDataHealth,
-  repairWorkspaceDataHealth,
-} from '../../domain/dataHealthCheck';
 import { planSyncConflictRetention } from '../../domain/syncConflictExpiry';
 import type { SyncConflictEntry } from '../../domain/syncOutbox';
 import { isMemoryLikeError, logDiagnosticEvent } from '../../storage/crashLogger';
@@ -344,16 +340,22 @@ async function runDeferredStartupProbes(
 
   void deps.ensureMaxRevIndexInitialized();
 
-  // Non-destructive deferred startup health check & auto-repair serialized through write queue
-  try {
-    const healthCandidate = deps.snapshotRef.current;
-    if (!healthCandidate) return;
-    const healthReport = analyzeWorkspaceDataHealth(healthCandidate);
-    if (healthReport.autoRepairableCount === 0) return;
-    void deps.enqueueStoreMutation(async () => {
-      const latestSnap = deps.snapshotRef.current;
-      if (!isMounted() || !latestSnap) return;
-      const repaired = repairWorkspaceDataHealth(latestSnap);
+  // Non-destructive deferred startup health check & auto-repair serialized through write queue.
+  // The analyzer is a large pure module and the scan is already deferred, so it loads on demand:
+  // that keeps it out of the boot chunk without changing when the scan runs.
+  void (async () => {
+    try {
+      const healthCandidate = deps.snapshotRef.current;
+      if (!healthCandidate) return;
+      const { analyzeWorkspaceDataHealth, repairWorkspaceDataHealth } = await import(
+        '../../domain/dataHealthCheck'
+      );
+      const healthReport = analyzeWorkspaceDataHealth(healthCandidate);
+      if (healthReport.autoRepairableCount === 0) return;
+      void deps.enqueueStoreMutation(async () => {
+        const latestSnap = deps.snapshotRef.current;
+        if (!isMounted() || !latestSnap) return;
+        const repaired = repairWorkspaceDataHealth(latestSnap);
       if (repaired.repairsApplied.length === 0) return;
       try {
         await adapter.replaceSnapshot(repaired.nextSnapshot);
@@ -366,26 +368,27 @@ async function runDeferredStartupProbes(
           details: repaired.repairsApplied,
         });
       }
-      if (isMounted()) {
-        deps.snapshotRef.current = repaired.nextSnapshot;
-        deps.setSnapshot(repaired.nextSnapshot);
-      }
+        if (isMounted()) {
+          deps.snapshotRef.current = repaired.nextSnapshot;
+          deps.setSnapshot(repaired.nextSnapshot);
+        }
+        logDiagnosticEvent({
+          level: 'warn',
+          category: 'storage',
+          message: `Corrective action: Startup health auto-repair fixed ${repaired.repairsApplied.length} database issue(s): ${repaired.repairsApplied.join(' | ')}`,
+          details: repaired.repairsApplied,
+        });
+      });
+    } catch (healthErr) {
       logDiagnosticEvent({
         level: 'warn',
         category: 'storage',
-        message: `Corrective action: Startup health auto-repair fixed ${repaired.repairsApplied.length} database issue(s): ${repaired.repairsApplied.join(' | ')}`,
-        details: repaired.repairsApplied,
+        message:
+          'Corrective action: Startup health scan skipped due to unexpected error — kept loaded snapshot intact',
+        error: healthErr,
       });
-    });
-  } catch (healthErr) {
-    logDiagnosticEvent({
-      level: 'warn',
-      category: 'storage',
-      message:
-        'Corrective action: Startup health scan skipped due to unexpected error — kept loaded snapshot intact',
-      error: healthErr,
-    });
-  }
+    }
+  })();
 }
 
 export function useStartupHydration(deps: StartupHydrationDeps): void {

@@ -33,6 +33,7 @@ import type { SpeciesMigrationOptions, SpeciesMigrationResult } from '../../doma
 import { diffSnapshotsToSyncOperations } from '../../domain/syncOutbox';
 import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
 import { downloadTempOpfsExport } from '../../utils/webFileActions';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { BackupExportFormat } from './useBackupReminderActions';
 import type { SliceCorePorts } from './slicePorts';
 import { clearPhotoCache, forgetPhoto } from './usePhotoCache';
@@ -215,21 +216,22 @@ async function seedSpeciesSampleDataAction(
           settings: refreshedSettings,
           speciesProfiles: [bundle.speciesProfile],
           animals: bundle.animals,
-          animalPhotos: [],
+          animalPhotos: bundle.animalPhotos,
           cages: bundle.cages,
           breedings: bundle.breedings,
           tasks: bundle.tasks,
           careLogs: bundle.careLogs,
           shows: bundle.shows,
-          feedBatches: [],
-          feedAllocations: [],
+          // Feed rows follow the module switch: a hidden feed screen gets no sample rows.
+          feedBatches: isAppRouteEnabled('feed') ? bundle.feedBatches : [],
+          feedAllocations: isAppRouteEnabled('feed') ? bundle.feedAllocations : [],
           ledgerEntries: [],
           processingLogs: [],
           youthProjectBooks: [],
           clientContacts: [],
           waitlistEntries: [],
           animalReservations: [],
-          woolHarvests: [],
+          woolHarvests: bundle.woolHarvests,
           mileageLogs: [],
           journalEntries: [],
           judgeClubs: [],
@@ -261,7 +263,9 @@ export async function seedAllPredefinedSpeciesAction(deps: SpeciesDataActionsDep
           }
         : undefined;
       const { buildFullPredefinedSampleSnapshot } = await import('../../domain/sampleData');
-      const full = buildFullPredefinedSampleSnapshot(cleanedSettings);
+      const full = buildFullPredefinedSampleSnapshot(cleanedSettings, undefined, {
+        includeFeed: isAppRouteEnabled('feed'),
+      });
       const memoBySpeciesKey = new Map(
         (currentSnapshot?.speciesProfiles || []).map((sp) => [
           sp.name.trim().toLowerCase(),

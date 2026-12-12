@@ -471,7 +471,7 @@ function renderDiagnostics(
   return render(
     <DiagnosticsAndSupportPanel
       snapshot={snapshot}
-      onScanDatabaseHealth={() => analyzeWorkspaceDataHealth(snapshot)}
+      onScanDatabaseHealth={async () => analyzeWorkspaceDataHealth(snapshot)}
       onRepairDatabaseHealth={vi.fn(async () => null)}
       onResetDatabaseConnection={vi.fn(async () => undefined)}
       onPurgeCorruptedCaches={vi.fn(async () => ({
@@ -488,7 +488,7 @@ function renderDiagnostics(
 describe('DiagnosticsAndSupportPanel export & repair entry points', () => {
   it('runs the database health scan and renders the all-clear verdict', async () => {
     const snapshot = makeCompactSampleSnapshot();
-    const onScanDatabaseHealth = vi.fn(() => analyzeWorkspaceDataHealth(snapshot));
+    const onScanDatabaseHealth = vi.fn(async () => analyzeWorkspaceDataHealth(snapshot));
     renderDiagnostics({ snapshot, onScanDatabaseHealth });
 
     fireEvent.click(screen.getByRole('button', { name: /Scan Herd & DB Health/i }));

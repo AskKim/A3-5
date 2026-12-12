@@ -33,11 +33,23 @@ describe('sampleData 6-generation pedigree seeding', () => {
       // without hand-editing a row.
       const breeds = new Set(activeAnimals.map((a) => a.breed));
       expect(breeds.size).toBeGreaterThanOrEqual(3);
-      const crossbred = activeAnimals.find((a) => a.breed.includes('×'));
-      expect(crossbred).toBeDefined();
-      expect(crossbred!.breed.split('×').map((part) => part.trim())).toHaveLength(2);
-      expect(crossbred!.sireId).not.toBe('');
-      expect(crossbred!.damId).not.toBe('');
+      // Two crossbred animals, and two different labels: the first cross names both breeds once,
+      // the back-cross to the second breed keeps its pairing order in brackets so it can never be
+      // read as the same cross the doe already carries.
+      const crossFemale = activeAnimals.find((a) => a.id.endsWith('-cross-female'));
+      const crossMale = activeAnimals.find((a) => a.id.endsWith('-cross-male'));
+      expect(crossFemale).toBeDefined();
+      expect(crossMale).toBeDefined();
+      const firstCrossParts = crossFemale!.breed.split('×').map((part) => part.trim());
+      expect(firstCrossParts).toHaveLength(2);
+      expect(crossMale!.breed).toBe(
+        `${firstCrossParts[1]} × (${firstCrossParts[0]} × ${firstCrossParts[1]})`
+      );
+      expect(crossMale!.breed).not.toBe(crossFemale!.breed);
+      expect(crossMale!.sireId).not.toBe('');
+      expect(crossMale!.damId).not.toBe('');
+      expect(crossFemale!.sireId).not.toBe('');
+      expect(crossFemale!.damId).not.toBe('');
 
       // The linebred prospect carries the same ancestors twice.
       const linebred = activeAnimals.find((a) => a.name.endsWith('Onyx'));
@@ -181,5 +193,65 @@ describe('sampleData 6-generation pedigree seeding', () => {
     expect(customDue.overdueCount).toBeGreaterThanOrEqual(1);
     expect(customArrival.shouldShow).toBe(true);
     expect(customArrival.items.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('seeds a photo, a wool harvest, a fostered kit and a second growth line on the records that own them', () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+
+    // One photo per species, on a real seeded animal, as a raster the archive export can write.
+    expect(snapshot.animalPhotos).toHaveLength(PREDEFINED_SPECIES_PRESETS.length);
+    for (const photo of snapshot.animalPhotos) {
+      const owner = snapshot.animals.find((a) => a.id === photo.animalId);
+      expect(owner, `${photo.id} points at ${photo.animalId}`).toBeDefined();
+      expect(owner!.species).toBe(photo.species);
+      expect(photo.isPrimary).toBe(true);
+      expect(photo.dataUrl.startsWith('data:image/png;base64,')).toBe(true);
+      expect(isSampleTestingId(photo.id)).toBe(true);
+    }
+
+    // A fleece only where a fleece is real, clipped from an animal of that species.
+    expect(snapshot.woolHarvests).toHaveLength(1);
+    const wool = snapshot.woolHarvests![0];
+    expect(wool.species).toBe('Alpaca');
+    const fleeceOwner = snapshot.animals.find((a) => a.id === wool.animalId)!;
+    expect(fleeceOwner.species).toBe('Alpaca');
+    expect(wool.harvestDateIso > fleeceOwner.birthDateIso).toBe(true);
+    expect(wool.primeWeightGrams).toBeGreaterThan(wool.gradeWeightGrams);
+    expect(isSampleTestingId(wool.id)).toBe(true);
+
+    for (const preset of PREDEFINED_SPECIES_PRESETS) {
+      const bundle = buildSampleDataForSpecies(preset.name)!;
+
+      // The born litter records the one kit fostered out, so the count on the row is not a guess.
+      const born = bundle.breedings.find((b) => b.status === 'Born')!;
+      expect(born.fosteredCount).toBe(1);
+      expect(born.notes).toContain('fostered');
+
+      // A second growth line on the junior male, dated after his birth and in order.
+      const jrMale = bundle.animals.find((a) => a.id.endsWith('-jr-male'))!;
+      const weighIns = bundle.careLogs
+        .filter((log) => log.animalId === jrMale.id)
+        .sort((a, b) => a.dateIso.localeCompare(b.dateIso));
+      expect(weighIns).toHaveLength(2);
+      expect(weighIns[0].dateIso > jrMale.birthDateIso).toBe(true);
+      expect(weighIns[1].dateIso > weighIns[0].dateIso).toBe(true);
+      expect(weighIns[1].weightGrams).toBe(jrMale.weightGrams);
+    }
+
+    // Feed rows follow the module switch, and the purge clears them like the rest of the set.
+    expect(snapshot.feedBatches).toHaveLength(0);
+    expect(snapshot.feedAllocations).toHaveLength(0);
+    const withFeed = buildFullPredefinedSampleSnapshot(undefined, undefined, { includeFeed: true });
+    expect(withFeed.feedBatches).toHaveLength(PREDEFINED_SPECIES_PRESETS.length);
+    expect(withFeed.feedAllocations).toHaveLength(PREDEFINED_SPECIES_PRESETS.length);
+    expect(isSampleTestingId(withFeed.feedBatches[0].id)).toBe(true);
+    const purgedFeed = purgeSpeciesTestingDataPure(withFeed, 'Rabbit');
+    expect(purgedFeed.nextSnapshot.feedBatches.some((f) => f.species === 'Rabbit')).toBe(false);
+    expect(purgedFeed.nextSnapshot.feedAllocations.some((a) => a.species === 'Rabbit')).toBe(false);
+
+    // Shelving the set takes the photo and the fleece with it, so a re-import starts clean.
+    const purged = purgeSpeciesTestingDataPure(snapshot, 'Alpaca');
+    expect(purged.nextSnapshot.animalPhotos.some((p) => p.species === 'Alpaca')).toBe(false);
+    expect(purged.nextSnapshot.woolHarvests).toEqual([]);
   });
 });
