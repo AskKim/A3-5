@@ -84,6 +84,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `p2pSyncProtocol.ts` | The rules two devices follow when exchanging changes on a LAN. |
 | `cloudAppFolderSync.ts` | The optional cloud app-folder transport, including a clean stop on quota refused. |
 | `csvExport.ts` | Writing the herd out as a readable spreadsheet. |
+| `handoverPack.ts` | The handover pack: the herd CSV, the kindling CSV and a short README in one zip, so a breeder has one thing to keep or send. |
 | `imageOptimizationSpec.ts` | Photo dimensions and quality per device budget. |
 | `photoMaintenance.ts` | Photo footprint measurement and orphan detection. |
 | `deviceCapability.ts` | How much this device can hold, from what it reports. |
