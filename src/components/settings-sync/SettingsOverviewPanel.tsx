@@ -100,7 +100,10 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
               </span>
             </div>
 
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--workspace-ink)]">
+            <h1
+              id="page-title"
+              className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--workspace-ink)]"
+            >
               Settings &amp; Preferences
             </h1>
 

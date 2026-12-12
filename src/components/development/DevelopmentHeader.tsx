@@ -38,7 +38,7 @@ export function DevelopmentHeader({ engineName, onBackToSettings, onOpenImportEx
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-display text-2xl font-bold text-[var(--workspace-ink)]">
+            <h1 id="page-title" className="font-display text-2xl font-bold text-[var(--workspace-ink)]">
               Development
             </h1>
             <button

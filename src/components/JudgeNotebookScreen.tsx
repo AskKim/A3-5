@@ -661,7 +661,7 @@ export function JudgeNotebookScreen({
               <Gavel className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="space-y-1">
-              <h1 className="font-display text-2xl font-semibold">
+              <h1 id="page-title" className="font-display text-2xl font-semibold">
                 The Judge&apos;s Notebook
               </h1>
               <p className="text-xs sm:text-sm text-[var(--workspace-muted)]">

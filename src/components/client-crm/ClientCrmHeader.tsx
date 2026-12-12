@@ -53,7 +53,10 @@ export function ClientCrmHeader({ bindings }: { bindings: Pick<
                 {speciesName} Buyer CRM
               </span>
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">
+            <h1
+              id="page-title"
+              className="font-display text-2xl sm:text-3xl font-semibold tracking-tight"
+            >
               Client CRM, Waitlist &amp; Deposits
             </h1>
             <p className="text-xs text-[var(--workspace-muted)]">
