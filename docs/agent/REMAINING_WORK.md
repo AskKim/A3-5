@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **9 open plan files, 52 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 9 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **10 open plan files, 58 open rows (1 `[DONE]`, 3 `[OWNER]`), 1 claimed, 0 quiet** of 10 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -77,17 +77,18 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 2. Open plans
 
-**9 plan files are open: 3 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 8 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**10 plan files are open: 4 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 9 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-admin-run-page` | 7 | Add a read-only Run page inside the existing Admin module that shows what the current run is and what it must not do, the total count of… | free |
 | `workorder-coverage-importer-and-tail-1` | 2 | Cut the remaining dark statements in the external-importer binding hook and the largest long-tail clusters the repo-wide sweep named as… | claimed by `c80cd5d` |
 | `workorder-route-notice-and-address-bar` | 6 | Stop the app telling a keeper that a link could not be opened when it just opened that screen, and stop the address bar naming a screen no… | free |
+| `workorder-v4-engine-shape-survey` | 6 | V4 pre-split survey — cannot run before 0.1.0-alpha.3 is tagged and released: measure and record where the code already holds the engine… | free |
 | `handoff-opfs-sahpool-hardening` | 6 | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |
 | `handoff-v4-boot-lock-shims-and-cutover` | 4 (2 `[OWNER]`) | Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims… | free, 2 `[OWNER]` row(s) |
-| `handoff-v4-engine-extraction` | 7 (1 `[DONE]`) | V4 — Run pre-split prep sets 1–5, extract the content-agnostic framework into its own repo + starter template, and hand off post-extraction… | free |
+| `handoff-v4-engine-extraction` | 7 (1 `[DONE]`) | V4 — Survey the engine shape the code already grew into, run pre-split prep sets 1–5, extract the content-agnostic framework into its own… | free |
 | `handoff-v4-package-shell-and-gate-split` | 6 | Build the V4 framework package shell, exports map, standalone Vitest config, split architecture tests, recalibrated coverage floors, and… | free |
 | `handoff-v4-post-extraction-launch-readiness` | 7 (1 `[OWNER]`) | Post-extraction public-launch readiness — prove zero domain leakage, an opt-in plugin surface, one documented Android bridge config, a… | free, 1 `[OWNER]` row(s) |
 
