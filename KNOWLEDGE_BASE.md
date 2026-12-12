@@ -121,19 +121,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 657 TypeScript/TSX/CSS files, 232,693 lines.
-- **Tests:** 594 test files, 172,299 lines, run by Vitest.
+- **Source files:** 657 TypeScript/TSX/CSS files, 232,771 lines.
+- **Tests:** 594 test files, 172,369 lines, run by Vitest.
 - **Module split:** 657 non-test modules — 75 reusable framework modules (engine, features, reusable utils) and 582 content-specific modules.
 - **npm scripts:** 91 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 281 | 97,511 |
+| `src/components/` | 281 | 97,571 |
 | `src/domain/` | 143 | 68,342 |
-| `src/storage/` | 41 | 20,315 |
+| `src/storage/` | 41 | 20,301 |
 | `src/hooks/` | 66 | 18,113 |
 | `src/engine/` | 41 | 12,318 |
-| `src/app/` | 46 | 6,021 |
+| `src/app/` | 46 | 6,053 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,593 |
@@ -245,7 +245,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `judge` | Judge's Notebook | no | hidden | `src/components/routes/judge.tsx` | 40 |
 | `importExport` | Import / Export Hub | yes | active | `src/components/routes/importExport.tsx` | 89 |
 | `settings` | Settings | yes | shell | `src/components/routes/settings.tsx` | 32 |
-| `development` | Development | no | shell | `src/components/routes/development.tsx` | 31 |
+| `development` | Development | no | active | `src/components/routes/development.tsx` | 31 |
 | `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 33 |
 | `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 32 |
 | `admin` | Admin | no | active | `src/components/routes/admin.tsx` | 38 |
