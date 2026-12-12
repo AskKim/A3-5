@@ -713,8 +713,8 @@ describe('HerdScreen sample data', () => {
     });
     renderHerd({ logs: [], roster: [editedSeed] });
     expect(screen.queryByTitle('This animal belongs to the built-in sample herd')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Sample' }));
-    expect(rowNames()).toEqual([]);
+    // No untouched sample animal is left, so the Sample filter has nothing to offer and is not shown.
+    expect(screen.queryByRole('button', { name: 'Sample' })).toBeNull();
   });
 
   it('opens the archived ancestors only after the active herd in a sample-only workspace', () => {

@@ -1,0 +1,24 @@
+# Owner prompt 11, part A, plus two answers from the last run. Sample removal must keep an
+claimed_by: c80cd5d
+# animal the owner has saved and say how many it keeps; the weight unit picked in the Add form
+# is remembered per species; then the front-end findings: one identifier rule, one GC row per
+# animal, a real record ID on the certificate, a real owner name, and a print that stays
+# readable at 35% zoom. One row per change, landed one at a time.
+target_release: v0.1.0-alpha.3
+goal: Keep an edited sample animal when sample data is removed and say how many are kept, remember the chosen weight unit per species, and fix the front-end findings — the pedigree identifier rule, duplicate Generation Count rows, the certificate's record ID, the placeholder owner name, and readability at 35% zoom.
+status:
+  - [DONE] src/domain/sampleDataPurge.ts, src/components/SampleDataNotice.tsx, src/components/herd/HerdOverlays.tsx | B1 keep edited sample animals — "Remove sample data" skips any animal the owner has saved, and the confirm step says how many it keeps ("2 edited animals are kept"). Measured: the purge keeps any sample animal whose `updatedAt` has moved past `createdAt` (the same rule as the Sample chip) and reports `keptEditedAnimals`; the sample counts exclude kept animals, so "Remove N sample records" is true; both removal prompts and both toasts say "N edited animals are kept, because you saved them". Tests: sampleDataPurge (kept animal survives, count 1, second run keeps it), herdRegistry, herdOverlays.
+  - [TODO] src/domain/models, src/components/AnimalEditorModal.tsx, settings persistence | B2 remember the weight unit — store the chosen unit per species in the workspace settings, use it as the form default, and let the owner change it any time. Verify: a settings round-trip test and the form default.
+  - [TODO] pedigree identifier rule | B3 one identifier rule — the pedigree screen shows NZR-0307 and another screen shows NZR-Q307 for the same animal; find which is wrong and use one rule everywhere, including the printed pedigree. Verify: a test that pins the rule and the print.
+  - [TODO] pedigree Generation Count rows | B4 one GC row per animal — the Generation Count rows repeat on the pedigree screen. Verify: a render test that counts the rows.
+  - [TODO] certificate record ID | B5 real record ID — the printed certificate says "Record ID: seed-rabbit-"; print the real record ID and word the sample case properly. Verify: a certificate test.
+  - [TODO] owner name | B6 real owner name — the owner name must be the workspace's own, not a placeholder. Verify: a test that reads the printed owner.
+  - [TODO] print layout at 35% zoom | B7 35% zoom — the certificate and pedigree stay readable at 35% zoom with no overlap and no clipped text. Verify: the print preview at 35% zoom.
+constraints:
+  - "UNATTENDED: run to completion without asking the owner. Stop only for a floor, threshold, include-list or allowlist change, a dependency addition, a boot-locked file, or an owner decision."
+  - "DO NOT TOUCH: prompts/master_system_prompt.md, index.html, src/App.tsx, src/sw.ts, the workflows, `scripts/chunk-budget.json`, and AskKim/Pedigree."
+  - "No ceiling may move and no floor may be lowered."
+  - "Land one row at a time."
+decisions: "Seven rows, landed one at a time. B1 and B2 are the owner's two answers; B3 to B7 are her front-end findings, each with its own proof."
+verified: ""
+next_action: "Start B1: read the purge and the confirm copy, then keep an edited sample animal and count it."

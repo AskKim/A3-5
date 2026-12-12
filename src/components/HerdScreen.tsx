@@ -113,6 +113,7 @@ import {
   getSpeciesIdentifierLabels,
   getWeightInputMeta,
   countSpeciesTestingRecords,
+  countEditedSampleAnimals,
   isAnimalArchived,
   isSampleRecordAnimal,
   isAnimalAvailableForSale,
@@ -259,6 +260,11 @@ export function HerdScreen({
   }, [snapshot]);
   const speciesSampleRecordCount = useMemo(
     () => countSpeciesTestingRecords(snapshot, speciesProfile.name),
+    [snapshot, speciesProfile.name]
+  );
+  // Sample animals the keeper has saved: the removal question says how many it keeps.
+  const speciesEditedSampleCount = useMemo(
+    () => countEditedSampleAnimals(snapshot, speciesProfile.name),
     [snapshot, speciesProfile.name]
   );
   // A Sample chip is a claim about provenance, so it lasts only while the record is untouched: the
@@ -1533,6 +1539,7 @@ export function HerdScreen({
             snapshot,
             speciesProfiles,
             speciesSampleRecordCount,
+            speciesEditedSampleCount,
             store,
         }}
       />
