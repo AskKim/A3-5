@@ -121,14 +121,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 662 TypeScript/TSX/CSS files, 234,127 lines.
-- **Tests:** 602 test files, 173,789 lines, run by Vitest.
+- **Source files:** 662 TypeScript/TSX/CSS files, 234,146 lines.
+- **Tests:** 603 test files, 173,826 lines, run by Vitest.
 - **Module split:** 662 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 586 content-specific modules.
 - **npm scripts:** 94 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 284 | 98,249 |
+| `src/components/` | 284 | 98,268 |
 | `src/domain/` | 144 | 68,883 |
 | `src/storage/` | 41 | 20,301 |
 | `src/hooks/` | 66 | 18,157 |
@@ -248,7 +248,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `development` | Development | no | active | `src/components/routes/development.tsx` | 31 |
 | `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 33 |
 | `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 32 |
-| `admin` | Admin | no | active | `src/components/routes/admin.tsx` | 40 |
+| `admin` | Admin | no | hidden | `src/components/routes/admin.tsx` | 40 |
 | `workflows` | Workflows | no | active | `src/components/routes/workflows.tsx` | 33 |
 
 Adding a screen is one module in `src/components/routes/` (file name = route id) plus one row in each of
