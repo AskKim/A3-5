@@ -859,11 +859,7 @@ export function juniorAgeMonthsForSpecies(
   return /cavy|guinea/i.test(profile?.name ?? '') ? 4 : 6;
 }
 
-/**
- * Promotes every `Kit` past its species' junior age to `Junior`, and writes why on the record.
- * Returns the same array when nothing changed, so a caller can skip a save. The note is the record:
- * a status that changes by itself must say so on the animal, not only in a log.
- */
+/** Promotes every `Kit` past its species' junior age to `Junior`, and writes why on the record. */
 export function promoteAgedKits(
   animals: Animal[],
   profiles: SpeciesProfile[],

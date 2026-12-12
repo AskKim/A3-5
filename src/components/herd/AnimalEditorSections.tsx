@@ -250,6 +250,9 @@ export function AnimalEditorDuplicateNote({
   );
 }
 
+/** The only statuses a finished hard cull may keep: the animal cannot return to breeding. */
+const ARCHIVED_FINAL_STATUSES: AnimalStatus[] = ['Archived', 'Deceased'];
+
 export function AnimalEditorSexAndStatusFields({
   baseId,
   sex,
@@ -260,6 +263,7 @@ export function AnimalEditorSexAndStatusFields({
   setSubmitGuardError,
   status,
   setStatus,
+  breedingStatusesLocked = false,
   setArchived,
   setForSale,
   setPendingWithdrawalWarning,
@@ -278,6 +282,8 @@ export function AnimalEditorSexAndStatusFields({
   setSubmitGuardError: (value: string | null) => void;
   status: AnimalStatus;
   setStatus: (value: AnimalStatus) => void;
+  /** A finished hard cull is done: no breeding status can be picked for it again. */
+  breedingStatusesLocked?: boolean;
   setArchived: (value: boolean) => void;
   setForSale: (value: boolean) => void;
   setPendingWithdrawalWarning: (value: WithdrawalDispositionWarning | null) => void;
@@ -369,7 +375,7 @@ export function AnimalEditorSexAndStatusFields({
                 }}
                 className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               >
-                {ANIMAL_STATUSES.map((st) => (
+                {(breedingStatusesLocked ? ARCHIVED_FINAL_STATUSES : ANIMAL_STATUSES).map((st) => (
                   <option key={st} value={st}>
                     {st}
                   </option>

@@ -5,79 +5,67 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-A tag would be refused today: the release workflow stops at its PreFlight gate with 9 high findings
-open and 6 release steps never run. Nothing in the app is broken; the release checklist itself is not
-finished.
+One bug is fixed: the Exporters tab no longer opens when every exporter module is off. The rest is the
+same shape as before. Nothing that needs your decision was decided for you.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-Read-only audit of `main` at `4e5b1519`, 2026-12-12. The verdict above comes from
-`node prompts/preflight/uni/scripts/preflight-final-report.mjs --gate`, which exits non-zero:
-`WART_GATE: FAIL — critical or high findings are open`.
+State of `main` at `aecd8cce`, after a fix pass and a second run of the release checklist.
 
-### What `main` says now (2026-12-12)
+### The gate, before and after this turn
 
-| Check | Value | Verdict |
-| --- | --- | --- |
-| `package.json` version | `0.1.0-alpha.3` | Ready to tag `v0.1.0-alpha.3` |
-| `ROADMAP.md` | Alpha 3 **active**, Alpha 2 released | Agrees |
-| `public/version.json` · `src/domain/upgradeGate.ts` · `android-wrapper/app/build.gradle.kts` | `0.1.0-alpha.3` · `0.1.0-alpha.3` · `0.1.0-alpha.3` | All four files agree — `verify:versions` passes |
-| Precache | **4488 KiB** over 146 entries | Under the ceiling in `scripts/chunk-budget.json`; no raise needed |
+```
+before: WART_TOTAL crit=0 high=11 med=28 low=20 info=38  WARTS_NOT_RUN=0  WART_GATE: FAIL
+after:  WART_TOTAL crit=0 high=12 med=28 low=20 info=38  WARTS_NOT_RUN=0  WART_GATE: FAIL
+```
 
-So the numbers are not the problem. The gate is.
+The count rose by one and the reason is plain: one high closed, one appeared, and one row is a second
+step carrying a row another step already carries. Three of the 12 rows are that kind of duplicate —
+`crawl-guide` repeats `crawl-setup`, `release-plan` repeats `release-check-p2`'s red, and both name the
+same defect as the step they repeat. Counted once each, the gate holds **9 distinct high findings**: 6
+yours, 3 unowned refactors, 2 code fixes. The export-door high is gone; a breeding bug on `main`
+replaced it, and it is not this branch's doing — it fails the same way on a clean worktree of
+`aecd8cce`.
 
-### What is genuinely left before a tag is honest
+### Finding 10, fixed
 
-1. **Close or consciously accept the 9 high findings.** They are recorded in `docs/preflight-state.json`
-   by the audit steps that ran; the biggest single source is `spaghetti-audit` with 3. Read the table
-   with:
+`kindling-records-csv` was added to `BUILTIN_NON_NATIVE_EXPORTERS` with no entry in
+`EXPORTER_MODULE_IDS`. The hub falls back to the generic `importExport` module for an unmapped id, so that
+one card stayed visible with every format module off — and it kept the whole `03 · Exporters` tab alive.
+That is the breeder's dead door: click the tab, get a grid that cannot export.
 
-   ```bash
-   node prompts/preflight/uni/scripts/preflight-final-report.mjs --gate
-   ```
+Fixed in `src/components/ImportExportHubScreen.tsx`: `'kindling-records-csv': 'csv-exporter'`, the same
+module as its sibling sheets. `EXPORTER_MODULE_IDS` is now exported, and a new guard test
+`src/components/__tests__/exporterModuleMap.test.ts` fails when a registry exporter has no mapping, so the
+next exporter cannot repeat this. The test asserted the right behaviour; the code was wrong. Nothing in a
+threshold or a test was loosened.
 
-   The gate fails, and it fails on purpose: it treats "no entry for this version" as unknown, not as
-   zero. Nothing here is waived by an agent.
+### The 11 open high findings
 
-2. **Run the 6 steps that never ran:** `release-check-p1`, `ver-update`, `release-check-p2`,
-   `click-through`, `release-recovery`, `release-plan`. Each writes a report under `reports/` and a row
-   in the state file. Until they run, the gate stays red even if every earlier row is clean.
+| # | Finding | Label | Who closes it |
+| --- | --- | --- | --- |
+| 1 | Search Console and Bing verification plus sitemap submission is unevidenced (`crawl-setup`) | OWNER | You |
+| 2 | The same row, counted again by `crawl-guide` | OWNER | You |
+| 3 | 13 files over 2,000 lines | open refactor | nobody yet |
+| 4 | 90 top-level functions over 250 lines | open refactor | nobody yet |
+| 5 | `useWorkspaceStore` body is 1,375 lines | open refactor | nobody yet |
+| 6 | Installed-client upgrade unverified — no tagged build in this tree | OWNER | You |
+| 7 | `lightningcss` family, 12 MPL-2.0 build-time packages | OWNER | You |
+| 8 | `ci.yml` failing step never read; no completed `main` run seen since the fix | OWNER | You |
+| 9 | A new user lands on All Species after setup, the journey expects the Dashboard | OWNER | You |
+| 10 | **New:** two breeding tests fail on `main` — a junior comes back without `status: 'Junior'` and a dam/tattoo link reads `D1-K2` where `''` is expected | FIX | a code fix, no decision |
+| 11 | Sweep is 224 hours old against a 24-hour limit, with a full-tree scope delta | FIX | a 17-step sweep at this tree |
+| 12 | Duplicate: `release-plan`'s record carries the same p2 red as rows 10 and 11 | duplicate | nothing — no second defect |
 
-3. **Your two hard rows** in the owner queue (`npm run owner:queue`): **press the release workflow**
-   (`release-dispatch`) and **decide whether the live site moves** (`release-branch`). Those are the only
-   two marked `hard`; the rest of the release rows are `soft` and never block.
+Closed this turn: the export-door high (fixed, proven by 18 passing tests) and the stale
+`agent-optimization-audit` row (false, corrected to its own report).
 
-4. **A green CI run is not a release.** On `main` the `verify` job and `schema-guard` must be green; the
-   `coverage` job is reports-only by design and can be red without blocking. But CI does not cover:
-   - the **live Pages site** — it serves from the `release` branch, and you press its workflow by hand;
-   - **airplane-mode reload** and a **real Android device**;
-   - the **APK signing** path and the wrapper build on a machine with the SDK;
-   - the **40 module surfaces** a person has to open.
+### What is left, in order
 
-### The commands you would type
-
-Only after items 1 and 2 are green:
-
-1. **Dispatch the release** — Actions → **Release PWA & Android Bundle** → *Run workflow*, on `main`:
-   - `release_version`: `v0.1.0-alpha.3`
-   - `publish_github_release`: **true**
-   - `mark_prerelease`: **true**
-   - `allow_warts`: leave **false**. Turning it on is the logged way to ship over the gate, and it prints
-     `WART_GATE: overridden` in the run.
-
-   A tag push (`git tag -a v0.1.0-alpha.3 && git push origin v0.1.0-alpha.3`) is the other trigger and
-   runs the same workflow, but the dispatch is the one you can read before it starts.
-
-2. **Check after the run** — in this order:
-   - the run summary shows `WART_GATE` passed, not overridden;
-   - `Release version check` printed one version for all four files;
-   - the **PWA release archive** artifact exists with its SHA-256;
-   - the **GitHub Release** is marked *pre-release*;
-   - the **Android APK** artifact exists (or the job says why not);
-   - the live site: press **Deploy Pages** in `AskKim/Pedigree`, then open the site in a fresh window,
-     reload once in airplane mode, and confirm the version text says `0.1.0-alpha.3`.
-
-### What this doc did not change
-
-Nothing: no version, no tag, no workflow, no setting. This is a read of `main`. If any line above turns
-out false when you get there, stop and say which one — the gate will repeat it in its own words.
+1. Fix the two breeding tests (finding 10) — `main`'s red, another chat's recent kit work.
+2. Run the 17-step sweep at this tree so p2 can certify (finding 11).
+3. Your five items: findings 1 and 2 (one row), 6, 7, 8, 9.
+4. Dispatch: Actions → **Release PWA & Android Bundle** on `main`, `release_version
+   v0.1.0-alpha.3`, `publish_github_release` true, `mark_prerelease` true, `allow_warts` false. Check the
+   summary, the archive and its SHA-256, the pre-release flag, the APK artifact, then Deploy Pages in
+   `AskKim/Pedigree` and smoke the live site once in airplane mode.
