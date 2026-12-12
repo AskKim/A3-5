@@ -21,15 +21,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 11,
+  totalPlans: 13,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 3,
+  claimedNow: 4,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 8,
+  freePlans: 9,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 5,
+  notBlocked: 7,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 13,
   /** Claim files that did not parse, as `file: reason`. */
@@ -91,6 +91,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     claimState: "free",
   },
   {
+    name: "workorder-browser-libs-audit-size-and-c4",
+    title: "Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and finish the C…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 2,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
     name: "workorder-header-menu-and-hidden-docs",
     title: "Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two already liv…",
     targetRelease: "v0.1.0-alpha.3",
@@ -122,8 +131,17 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: ">-",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 4,
+    openSteps: 2,
     claimedBy: "c9b0b86",
+    claimState: "claimed",
+  },
+  {
+    name: "workorder-prompt11-part-c",
+    title: ">-",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 3,
+    claimedBy: "c8cceda",
     claimState: "claimed",
   },
   {

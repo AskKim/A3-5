@@ -53,6 +53,8 @@ export type SettingsOverviewPanelProps = Pick<
   SettingsSyncBindings,
   | 'activeSpeciesName'
   | 'backupStatus'
+  | 'activeJumpSection'
+  | 'onBackToWorkspace'
   | 'baseId'
   | 'defaultSpecies'
   | 'handleOpenAboutTrigger'
@@ -78,7 +80,7 @@ export type SettingsOverviewPanelProps = Pick<
 >;
 
 export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
-  const { activeSpeciesName, backupStatus, baseId, defaultSpecies, handleOpenAboutTrigger, handleToggleOpenAll, isDark, isEverythingOpen, jumpToSection, onOpenAdmin, onOpenDevelopment, onOpenHealthReference, onOpenHelpDocs, onOpenImportExportHub, openSectionCount, opfsSupported, savedNotice, sectionJumpItems, setSavedNotice, snapshot, subunitOpen, toggleSubunit, totalVaultCount, workspaceName } = props;
+  const { activeSpeciesName, activeJumpSection, backupStatus, baseId, defaultSpecies, handleOpenAboutTrigger, handleToggleOpenAll, isDark, isEverythingOpen, jumpToSection, onBackToWorkspace, onOpenAdmin, onOpenDevelopment, onOpenHealthReference, onOpenHelpDocs, onOpenImportExportHub, openSectionCount, opfsSupported, savedNotice, sectionJumpItems, setSavedNotice, snapshot, subunitOpen, toggleSubunit, totalVaultCount, workspaceName } = props;
 
   return (
     <>
@@ -115,6 +117,17 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
 
           {/* Open All + Top Subunit Collapse Controls near Title */}
           <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {onBackToWorkspace && (
+              <button
+                type="button"
+                onClick={onBackToWorkspace}
+                aria-label="Back to your workspace home"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                <Settings className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+                Back
+              </button>
+            )}
             <button
               type="button"
               onClick={handleToggleOpenAll}
@@ -275,6 +288,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                       key={item.id}
                       type="button"
                       onClick={() => jumpToSection(item.id)}
+                      aria-current={activeJumpSection === item.id ? 'true' : undefined}
                       className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 text-left transition-colors ${
                         isOpen
                           ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]/45 text-[var(--workspace-ink)]'

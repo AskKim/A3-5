@@ -1,0 +1,19 @@
+# The owner's prompt 10 (2026-12-12), three jobs in order. J1 stops the habit of trusting CI for a
+# screen: the browser sweep could not start on this machine at all (no `libglib-2.0.so.0`, no root), so
+# every reflow reading so far came from CI or from the deployed preview at a width the sweep never
+# measures. J2 is the audit build's own size defect, pre-existing on clean `main` 20140e88. J3 is the C4
+# remainder already sitting in the plan queue.
+target_release: v0.1.0-alpha.3
+goal: Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and finish the C4 remainder — each landed on its own.
+status:
+  - [DONE] scripts/setup-browser-libs.sh, scripts/browser-harness.ts, docs/agent/BROWSER_GATES_ROOTLESS.md, scripts/README.md | J1 — make `verify:reflow-browser` runnable here. `scripts/setup-browser-libs.sh` resolves the browser's Ubuntu 24.04 dependencies with `apt-cache depends --recurse`, downloads them into `~/.local/pw-apt`, unpacks them into `~/.local/pw-libs` with `dpkg-deb -x`, and writes `~/.config/fontconfig/fonts.conf`; no root, nothing system-wide, no licence-gated package, and the home folder outlives a sandbox reset where `/tmp` does not. `applyPrivateBrowserLibs()` in `scripts/browser-harness.ts` prepends that library folder to `LD_LIBRARY_PATH` inside `launchBrowser()`, and the reflow gate now imports the harness's `launchBrowser`/`applyUserFontConfig` instead of its own copies, so the gate needs no exported variable. Seen here on 2026-12-12 with `LD_LIBRARY_PATH`, `FONTCONFIG_FILE` and `XDG_CACHE_HOME` all unset: `PASS — 10 link-openable route(s) x 3 viewport(s) plus 7 in-app route(s) x 4 widths = 58 rendered measurements`, no retry, 0 of Chromium's libraries missing. The 360x640 @2x viewport was measured in that run, and the pass line names the three hidden deep-linkable screens and the five unmeasured ones.
+  - [TODO] vite.config.ts or the audit-build entry, scripts/chunk-budget.json (read only) | J2 — cut about 3 KiB from the all-content audit build only. `verify:hidden-builds` fails there because the audit build's largest chunk stands over its 378 KiB ceiling, and the same failure is pre-existing on clean `main` 20140e88. The cut lands in the audit build, never in the shipped build, and no ceiling moves and no assertion is loosened. Verify: `npm run build:audit && npm run verify:hidden-builds`.
+  - [TODO] the C4 row of the plan queue | J3 — the C4 remainder, as the queue states it. Verify: the row's own commands.
+constraints:
+  - "DO NOT TOUCH: `prompts/master_system_prompt.md`, `AskKim/Pedigree`, `release`, `.github/workflows/deploy-pages.yml`, `index.html`, `src/main.tsx`."
+  - "No system install, no `sudo`, no `apt-get install`: the browser's libraries go under `$HOME`."
+  - "No ceiling raised and no check weakened for J2; the shipped build must not grow either."
+  - "Each item lands on its own with `verify:gates`, `preflight:lint`, `preflight:gen`, `verify:bundle-budget`."
+decisions: "Three landings rather than one, because each answers a different question and the owner asked for that order: first a measurement tool this machine can actually run, then a size defect in a build she does not ship, then a queued row."
+verified: tsc=pending | test=pending | build=pending
+next_action: "Start J1: download the packages into `~/.local/pw-libs`, then run the sweep."

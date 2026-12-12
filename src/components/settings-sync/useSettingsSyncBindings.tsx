@@ -174,6 +174,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   opfsVaultBackups = [],
   rollingBackups = [],
   onOpenImportExportHub,
+  onBackToWorkspace,
   onOpenDevelopment,
   onOpenAdmin,
   onOpenHealthReference,
@@ -375,8 +376,13 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     }
   }, [isEverythingOpen]);
 
+  // The section the reader last jumped to. Exactly one jump item can be the current one, so a
+  // screen reader hears `aria-current` on that item and on nothing else.
+  const [activeJumpSection, setActiveJumpSection] = useState<SettingsSectionId | null>(null);
+
   const jumpToSection = useCallback(
     (sectionId: SettingsSectionId) => {
+      setActiveJumpSection(sectionId);
       setSubunitOpen((prev) => ({ ...prev, [sectionId]: true }));
       if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         window.requestAnimationFrame(() => {
@@ -769,6 +775,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     opfsVaultBackups,
     rollingBackups,
     onOpenImportExportHub,
+    onBackToWorkspace,
     onOpenDevelopment,
     onOpenAdmin,
     onOpenHealthReference,
@@ -882,6 +889,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     isEverythingOpen,
     handleToggleOpenAll,
     jumpToSection,
+    activeJumpSection,
     logoInputRef,
     saveNoticeTimerRef,
     platformBridge,
