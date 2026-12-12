@@ -1,0 +1,17 @@
+# The 2026-12-12 reflow sweep measured 7 screens that no ?route= link can open. It could not reach 5
+# more from a seeded workspace, and each one is a door the app does not have rather than a layout gate
+# that failed. This order puts a door on each screen so the sweep can measure it. Every row is [TODO].
+target_release: v0.1.0-alpha.3
+goal: Give the five screens the reflow sweep could not open — Calendar, Genetics Lab, Feed Ledger, Client CRM and Judge's Notebook — a reachable door from a seeded workspace, so `npm run verify:reflow-browser` measures all twelve in-app screens instead of naming five as limits, without raising a budget or adding a dependency.
+status:
+  - [TODO] src/App.tsx, src/components/routes/calendar.tsx | C1 — put a door on Calendar. No `navigate('calendar')` or `setRoute('calendar')` call exists anywhere in `src/`: the screen is built, is in `ROUTE_TITLES`, and cannot be opened. Add the control the owner wants (a Shows-screen "Calendar" button is the nearest neighbour, since `calendar.tsx` already links back to Shows) and point it at the route. Then remove the `limit` note on `calendar` in `scripts/reflow-app-routes.ts` so the sweep opens it. Verify: `npx vitest run src/components/__tests__/showsScreen.render.test.tsx && npm run verify:reflow-browser`.
+  - [TODO] src/components/SpeciesDashboardScreen.tsx, src/components/speciesDashboard/SpeciesPulseStrip.tsx | C2 — put a door on Genetics Lab when the species has records. Its only button sits in the empty-species panel (`onNavigate('genetics')`, line ~859), so an empty species has nothing to study and a populated one cannot open the screen. Add it beside the Tasks button in the populated panel or as a pulse-strip card, then remove the `limit` note on `genetics` in `scripts/reflow-app-routes.ts`. Verify: `npx vitest run src/components/__tests__/speciesDashboardHub.render.test.tsx && npm run verify:reflow-browser`.
+  - [TODO] src/components/speciesDashboard/SpeciesPulseStrip.tsx, src/App.tsx | C3 — make Feed, Client CRM and Judge's Notebook openable from a seeded workspace. The sweep found no card for them on the species hub, and the F/C/G shortcuts leave the screen unchanged there. Find which panel mounts those cards (the hub block list decides), or make the shortcut work when the hub is on screen, then remove the three `limit` notes in `scripts/reflow-app-routes.ts`. Verify: `npx vitest run src/components/__tests__/moduleGating.render.test.tsx && npm run verify:reflow-browser`.
+constraints:
+  - "DO NOT TOUCH: `src/main.tsx`, `src/App.tsx`'s boot wiring beyond the one handler, `index.html`, `prompts/master_system_prompt.md`, `release`, `.github/workflows/deploy-pages.yml`."
+  - "No budget raise and no new dependency; a door is a button and a `setRoute` call."
+  - "The reflow sweep must keep its seed fixture at `scripts/fixtures/reflow-seed.json`; do not replace it with the sample herd."
+  - "Remove a `limit` note only after the sweep prints that route as measured in its pass line."
+decisions: "Three rows: one for a screen with no door at all, one for a door that only exists on an empty species, and one for three screens whose doors the sweep could not find. They are separate bugs with separate causes and separate proofs."
+verified: tsc=pending | test=pending | build=pending
+next_action: "Start with C1 — it is the smallest and it names the strongest evidence (no route setter exists). Read `scripts/reflow-app-routes.ts` first: its `limit` notes are the live list of what still does not measure."

@@ -123,8 +123,11 @@ PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright \
   npm run verify:reflow-browser
 ```
 
-With this config the gate printed `PASS — 10 route(s) x 2 viewport(s) = 20 rendered measurements` and
-needed no retry. The earlier run with the extracted config printed the same PASS but crashed its
+With this config the gate printed a `PASS` with 41 rendered measurements and needed no retry: 10
+link-openable routes at both zoom widths, plus 7 screens that a link cannot open, each opened through
+its own control on the small workspace in `scripts/fixtures/reflow-seed.json` and measured at 320,
+640 and 390 CSS pixels. Five more screens still have no door in the app; the pass line names each one
+with its reason and they are `docs/plans/workorder-unreachable-screens.yaml`. The earlier run with the extracted config printed the same PASS but crashed its
 browser three times and passed those routes on the retry, which is a fragile pass: treat any fatal in
 the log as unfinished setup, not as a flaky host.
 
