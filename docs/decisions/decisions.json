@@ -1159,6 +1159,15 @@
       "level": "rule",
       "status": "active",
       "where": "scripts/chunk-budget.json"
+    },
+    {
+      "id": "2026-12-12-source-ladder-and-no-house-rabbit-society",
+      "decidedOn": "2026-12-12",
+      "decision": "Facts follow one ladder, first step first: the master prompt; then `AGENTS.md` and its core file; then the knowledge base; then general industry best practice; then ARBA, the breed association pages and the species association pages. Every species carries its own traps, learned by discovery. The one known today: the House Rabbit Society is never a source for rabbits.",
+      "why": "The owner's words on 2026-12-12, given for the Admin run page: she finds the House Rabbit Society pushes pseudoscience and material the science on the animals does not back, so its guidance costs a rabbit keeper real harm. She called this a gap in knowledge, not a fault \u2014 an agent used it because nothing in the repo said not to, which is why the note has to exist where a run reads it. The ladder is written out because the order decides the answer when two sources disagree, and a novice cannot infer that order from the repo.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/app/adminDocs/SOURCES_AND_TRAPS.md"
     }
   ]
 }
