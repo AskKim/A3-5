@@ -20,7 +20,9 @@
 import { hasWorkspaceDataToProtect } from '../../domain/backupStatus';
 import { appPerfTimings } from '../../utils/perfTiming';
 import type { WorkspaceSnapshot } from '../../domain/models';
-import { computeSnapshotChecksum, snapshotStatedValuesSurvived } from '../../domain/snapshotChecksum';
+import { nextPaint } from './paintBeforeWrite';
+import {
+  computeSnapshotChecksum, snapshotStatedValuesSurvived } from '../../domain/snapshotChecksum';
 import { invalidateSpeciesSelectorCache } from './speciesSelectors';
 
 /** Settings that must never ride along with a restored snapshot. */
@@ -72,6 +74,10 @@ interface DestructiveRestorePlan<P extends RestorePayload> {
   /** Source-specific work that must happen before the reload (OPFS switches species here). */
   afterReplace?: (payload: P) => void;
   successMessage: (payload: P) => string;
+  /** Busy note painted before the synchronous replace; without it the screen freezes silently. */
+  busyMessage?: (payload: P) => string;
+  /** Busy note painted before the backup is read, which is where the vault decompress happens. */
+  busyLoadingMessage?: string;
   /** Compare committed row counts with the loaded file and roll back on mismatch. */
   verifyRowCounts?: boolean;
   /**
@@ -108,6 +114,11 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
 ): Promise<P | null> {
   const currentSnapshot = deps.snapshotRef.current;
   try {
+    if (plan.busyLoadingMessage) {
+      deps.notify(plan.busyLoadingMessage);
+      // Paint the note before the read and its decompress take the main thread.
+      await nextPaint();
+    }
     const payload = await load();
     if (!payload) {
       deps.notify(plan.missingMessage);
@@ -126,6 +137,11 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
     deps.clearPhotoCache();
     const replacedSnapshot = stripRestoredBackupBookkeeping(payload.snapshot);
     const expectedChecksum = plan.verifyChecksum ? computeSnapshotChecksum(replacedSnapshot) : null;
+    if (plan.busyMessage) {
+      deps.notify(plan.busyMessage(payload));
+      // Paint the note before the write takes the main thread.
+      await nextPaint();
+    }
     await deps.replaceSnapshot(replacedSnapshot);
     // The restored rows may carry the same ids and revisions as the dataset they replace.
     invalidateSpeciesSelectorCache();

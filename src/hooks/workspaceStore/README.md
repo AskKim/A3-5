@@ -182,3 +182,5 @@ npm run verify                     # full set, including layers and chunks
 4. Add a facade key to the owning `Pick` if it is a genuinely new key.
 5. Default the new behaviour on: add a test beside `src/hooks/__tests__/` covering the happy path and
    one rejected write (the queue must survive it).
+
+- `paintBeforeWrite.ts` — `nextPaint()`, the one-frame yield that lets a busy note paint before a synchronous write.

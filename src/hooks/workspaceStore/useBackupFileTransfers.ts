@@ -34,6 +34,7 @@ import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
 import { invalidateSpeciesSelectorCache } from './speciesSelectors';
 import { clearPhotoCache } from './usePhotoCache';
+import { nextPaint } from './paintBeforeWrite';
 
 /** The adapter reads and writes a backup file needs; the full `StorageAdapter` satisfies them. */
 export interface BackupFileTransferStoragePort {
@@ -290,6 +291,9 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
             }
             return parts.length > 0 ? ` Removed ${parts.join(', ')}.` : '';
           })();
+          notify(`Merging ${resolvedAnimals.length} ${preview.platformName} animals into the local database…`);
+          // Paint the note before the write takes the main thread.
+          await nextPaint();
           await adapterRef.current!.replaceSnapshot(finalSnapshot);
           await reloadFromAdapter();
           if (flagRes.alertMessage) {
