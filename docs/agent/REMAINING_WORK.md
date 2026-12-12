@@ -43,9 +43,18 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **10 open plan files, 56 open rows (3 `[DONE]`, 3 `[OWNER]`), 0 claimed, 0 quiet** of 10 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **9 open plan files, 50 open rows (3 `[DONE]`, 3 `[OWNER]`), 0 claimed, 0 quiet** of 9 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
+
+**Busy, not free (recorded 2026-12-12).** These open plans were edited inside the 8-hour claim window
+with no claim file, so do not claim one without reading its recent commits first:
+`workorder-header-menu-and-hidden-docs`, `workorder-import-messy-files` and
+`workorder-unreachable-screens` (all three print on the `WORKED-UNCLAIMED` line), plus
+`handoff-v4-engine-extraction`, which this chat edited when it re-counted the plan's `verified:` line. A
+fifth, `workorder-v4-engine-shape-survey`, closed against `docs/agent/V4_ENGINE_SHAPE_SURVEY.md` and its
+file was deleted the same day. The State column in §2 reports the claim folder only, so `free` there
+does not mean nobody is on it.
 
 **Re-derive this page's own ledger** (one command each, all cheap):
 
@@ -77,14 +86,13 @@ No plan file carries a live `claimed_by:` on this tip. No claim is quiet either,
 
 ## 2. Open plans
 
-**10 plan files are open: 4 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 10 are free to claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**9 plan files are open: 3 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 9 are free to claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-header-menu-and-hidden-docs` | 6 | Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two… | free |
 | `workorder-import-messy-files` | 6 | Close the import gaps the 2026-12-12 messy-file hunt left open, so every door a keeper brings a file through either lands the record whole… | free |
 | `workorder-unreachable-screens` | 1 (2 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, and hold the… | free |
-| `workorder-v4-engine-shape-survey` | 6 | V4 pre-split survey — cannot run before 0.1.0-alpha.3 is tagged and released: measure and record where the code already holds the engine… | free |
 | `handoff-opfs-sahpool-hardening` | 6 | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |
 | `handoff-v4-boot-lock-shims-and-cutover` | 4 (2 `[OWNER]`) | Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims… | free, 2 `[OWNER]` row(s) |
