@@ -99,6 +99,11 @@ export function GettingStartedScreen({
   // rows first and fills their counts in as each species finishes.
   const speciesSignature = profiles.map((sp) => sp.name).join('|');
   const estimatesStartedRef = useRef(false);
+  // Warm the lazy sample builder while the keeper types the workspace name: the fetch and parse then
+  // cost nothing on the species step, where every millisecond lands on a phone. Nothing is built here.
+  useEffect(() => {
+    void import('../domain/sampleData').catch(() => undefined);
+  }, []);
   // Only unmount stops the run: moving between steps must not cut it short, or the totals never land.
   const unmountedRef = useRef(false);
   useEffect(() => {
@@ -376,15 +381,15 @@ export function GettingStartedScreen({
                   </span>
                   {sampleOverBudget && (
                     <span className="block text-[11px] text-[var(--workspace-danger)] mt-1">
-                      {sampleBudget.message} Tier {tier}. Keep fewer species, or start empty and add
-                      records as you go.
+                      {sampleBudget.message} This device is Tier {tier}. Keep fewer species, or start
+                      empty and add records as you go.
                       <button
                         type="button"
                         onClick={(event) => {
                           event.preventDefault();
                           keepOnlySmallSample();
                         }}
-                        className="ml-1 underline font-semibold min-h-[24px]"
+                        className="block mt-0.5 underline font-semibold min-h-[24px] text-left"
                       >
                         Keep only the smallest sample herd
                       </button>
