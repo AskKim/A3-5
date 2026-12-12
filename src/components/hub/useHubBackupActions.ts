@@ -553,6 +553,11 @@ export function useHubBackupActions({
     await restoreCommitLock.runLocked(async () => {
       const pending = pendingRestoreInspection;
       setImportError(null);
+      setImportFeedback(
+        `Restoring "${pending.inspection.fileName}". This can take a few seconds on a phone — keep this screen open.`
+      );
+      // One paint before the restore write, so the note is on screen while it runs.
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       try {
         if (pending.sqliteBytes) {
           await onImportSqliteBytes(pending.sqliteBytes);

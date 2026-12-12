@@ -21,11 +21,11 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 9,
+  totalPlans: 10,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 1,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 2,
+  notBlocked: 3,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -99,6 +99,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 6,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
+    name: "workorder-sample-data-gaps",
+    title: "Close the sample-data gaps the 2026-12-12 audit found — records seeded into a hidden module, two seeded breed names that are not in the app's prese…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 4,
     claimedBy: null,
     claimState: "free",
   },

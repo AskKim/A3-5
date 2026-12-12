@@ -12,6 +12,7 @@
 
 import { useEffect, useState } from 'react';
 import { AlertTriangle, ChevronDown, FileText, Loader2, Plus, RefreshCw, Search, Trash2, UserPlus, X } from 'lucide-react';
+import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   addDaysIso,
   Animal,
@@ -147,8 +148,8 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
         >
           <div className="flex items-start justify-between gap-3 px-6 py-4 border-b border-[var(--workspace-border)] shrink-0">
             <h3 className="font-display text-lg font-semibold">
-              Update {speciesProfile.birthEventLabel}: {editingRecord.damName} ×{' '}
-              {editingRecord.sireName}
+              Update {speciesProfile.birthEventLabel}:{' '}
+              {formatPairingLabel(editingRecord.damName, editingRecord.sireName)}
             </h3>
             <button
               type="button"
