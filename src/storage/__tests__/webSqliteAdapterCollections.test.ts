@@ -482,6 +482,29 @@ describe('whole-snapshot replace and raw SQLite bytes', () => {
     expect(adapter.getWipedRecoveryContext()).toBeNull();
     expect(adapter.getCorruptionRecoveryNotice()).toBeNull();
   });
+
+  // The release question: does a finished setup survive a reload? Two adapters share one database
+  // here, the same way two page loads share one file on disk.
+  it('keeps the finished-setup stamp after the database is closed and opened again', async () => {
+    installInMemoryIdb();
+    const first = new WebSqliteAdapter('setup-stamp-write');
+    await first.initialize({ lightweightPhotos: true });
+    const base = await first.loadSnapshot({ lightweightPhotos: true });
+    const stamp = '2026-12-12T10:00:00.000Z';
+
+    await first.replaceSnapshot({
+      ...base,
+      settings: { ...base.settings, setupCompletedAt: stamp, workspaceName: 'Willow Bend' },
+    });
+
+    const second = new WebSqliteAdapter('setup-stamp-read');
+    await second.initialize({ lightweightPhotos: true });
+    const reread = await second.loadSnapshot({ lightweightPhotos: true });
+    console.log('setupCompletedAt stored as', JSON.stringify(reread.settings.setupCompletedAt));
+
+    expect(reread.settings.workspaceName).toBe('Willow Bend');
+    expect(reread.settings.setupCompletedAt).toBe(stamp);
+  });
 });
 
 describe('pedigree graph queries', () => {
