@@ -54,9 +54,29 @@ port the sandbox reports. It refuses `http://localhost:<port>`.
 A screen counts as empty only after the server answers 200 and the app's own heading is on screen.
 A blank page, a 403, a 502 or a spinner is not "no data".
 
+Test with the preview hostname, not `127.0.0.1`: the tunnel sends that `Host`, and the dev server
+refuses a host it was not told about with a 403, which the tunnel turns into a plain `Not found` page.
+
 ```bash
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3008/herd/     # must print 200
+HOST=pv-<chat>.freebuff.site
+curl -s -H "Host: $HOST" -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3008/herd/   # 200
 ```
+
+Start the dev server with both variables, or the 403 returns:
+
+```bash
+PREVIEW_ALLOWED_HOSTS="*" __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS="$HOST" \
+  npx vite --host 0.0.0.0 --port 3008
+```
+
+`PREVIEW_ALLOWED_HOSTS` alone is enough for `vite preview`, not for `vite dev`.
+
+### 3a. Drive the tab the panel opened, never a fresh URL
+
+`preview {action:"open", mode:"browser"}` gives the chat's tab a one-time ticket. A new tab at the
+same origin without that ticket answers `Not found`, and a screenshot of it looks like a broken app.
+Reload the ticketed tab (`preview {action:"navigate", to:"reload"}`) and drive that one; after a
+reload, click the row again, because the tab returns to the herd list.
 
 ### 4. Reset the service worker, keep the data
 
