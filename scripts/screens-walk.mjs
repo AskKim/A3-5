@@ -36,7 +36,7 @@ const arg = (name, fallback) => {
 
 const DIST = path.resolve(arg('dist', 'dist'));
 const PORT = Number(arg('port', '3008'));
-const ORIGIN = arg('origin', `http://127.0.0.1:${PORT}`);
+const ORIGIN = arg('origin', '');
 const ONLY = arg('checks', 'all').split(',');
 const WIDTH = Number(arg('width', '1280'));
 const PROFILE = arg('profile', path.join(os.homedir(), '.local', 'share', 'pedigree-screens', 'default'));
@@ -67,10 +67,13 @@ function fail(message) {
 /** The entry chunk and its digest, read from the build this run serves. */
 function entryDigest(dir) {
   const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
-  const entry = /assets\/index-[A-Za-z0-9_-]+\.js/.exec(html)?.[0];
-  if (!entry) fail(`${dir}/index.html has no assets/index-*.js; run npm run build first`);
+  // The entry script carries the build's base path (`/A3-5/assets/index-x.js`); `/` is a valid base.
+  const src = /src="([^"]*assets\/index-[A-Za-z0-9_-]+\.js)"/.exec(html)?.[1];
+  if (!src) fail(`${dir}/index.html has no assets/index-*.js; run npm run build first`);
+  const entry = src.slice(src.lastIndexOf('assets/'));
+  const base = src.slice(0, src.lastIndexOf('/assets/'));
   const body = fs.readFileSync(path.join(dir, entry));
-  return { entry, digest: createHash('sha256').update(body).digest('hex').slice(0, 12) };
+  return { entry, digest: createHash('sha256').update(body).digest('hex').slice(0, 12), base };
 }
 
 /** A fresh copy of the build, so a later rebuild cannot change what this run measures. */
@@ -80,11 +83,13 @@ function stageBuild() {
   return dir;
 }
 
-function serve(dir) {
+function serve(dir, base) {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       const url = new URL(req.url ?? '/', 'http://127.0.0.1');
-      let file = path.join(dir, decodeURIComponent(url.pathname));
+      const pathname = decodeURIComponent(url.pathname);
+      const rest = base && pathname.startsWith(base) ? pathname.slice(base.length) : pathname;
+      let file = path.join(dir, rest);
       if (!file.startsWith(dir)) return res.writeHead(403).end();
       if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(dir, 'index.html');
       res.writeHead(200, { 'content-type': MIME[path.extname(file)] ?? 'application/octet-stream' });
@@ -95,8 +100,8 @@ function serve(dir) {
 }
 
 /** A screen counts as empty only after the server answers 200. */
-async function proveServer(host) {
-  const res = await fetch(`http://127.0.0.1:${PORT}/herd/`, { headers: host ? { host } : {} });
+async function proveServer(host, base = '') {
+  const res = await fetch(`http://127.0.0.1:${PORT}${base}/herd/`, { headers: host ? { host } : {} });
   if (res.status !== 200) fail(`the server answered ${res.status} for /herd/; a screen is not empty until it answers 200`);
 }
 
@@ -110,26 +115,70 @@ async function resetWorker(page) {
 }
 
 async function dismissOffers(page) {
-  for (const name of ['Dismiss install offer', 'Confirm Reload Sample Data']) {
+  const dialogOpen = async () => (await page.locator('[role="dialog"]').count()) > 0;
+  if (!(await dialogOpen())) return;
+  // The wiped-storage offer confirms in two steps: "Reload Sample Data", then "Confirm ...".
+  for (const name of ['Dismiss install offer', 'Reload Sample Data']) {
     const b = page.getByRole('button', { name });
     if (await b.count()) await b.first().click({ timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(800);
   }
+  const confirm = page.getByRole('button', { name: 'Confirm Reload Sample Data' });
+  if (await confirm.count()) await confirm.first().click({ timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(1500);
+}
+
+/**
+ * Wait until React has mounted. Before it does, `index.html` shows a static shell
+ * (`div.pedigree-static-intro` with "Loading… please wait."), which is not a screen and has no control
+ * to press: this build loads a worker and a WASM driver first, so the wait is long. If the shell is
+ * still there at the end, the app did not boot and the guard's own words are printed instead.
+ */
+async function waitForApp(page, timeoutMs = 60000) {
+  const up = await page
+    .waitForFunction(
+      () => {
+        const intro = document.querySelector('.pedigree-static-intro');
+        const visible = intro !== null && getComputedStyle(intro).display !== 'none' && intro.textContent.trim() !== '';
+        return !visible && document.querySelector('#page-title') !== null;
+      },
+      null,
+      { timeout: timeoutMs }
+    )
+    .then(() => true)
+    .catch(() => false);
+  if (up) return true;
+  const guard = await page
+    .evaluate(() => (document.querySelector('#pedigree-preflight-guard')?.textContent ?? 'no guard text').replace(/\s+/g, ' ').trim().slice(0, 160))
+    .catch(() => 'unreadable');
+  record('app-boot', false, `static intro still on screen after ${timeoutMs}ms — the app did not boot; guard: ${guard}`);
+  return false;
 }
 
 async function seed(page, origin) {
   await page.goto(origin + '/', { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(2500);
+  if (!(await waitForApp(page))) return false;
   await dismissOffers(page);
   const heading = page.locator('#page-title[data-getting-started-heading], #getting-started-heading');
-  if (!(await heading.count())) return;
+  if (!(await heading.count())) return true;
   const btn = (n) => page.getByRole('button', { name: new RegExp(`^${n}$`) }).first();
   await btn('Continue').click({ timeout: 15000 });
   await page.waitForTimeout(700);
   await btn('Continue').click({ timeout: 15000 });
   await page.waitForTimeout(700);
+  // The sample option stays disabled until the size estimate is ready; wait for it, do not poll-click it.
+  await page.waitForFunction(
+    () => {
+      const el = document.querySelector('input[name="getting-started-mode"][value="sample"]');
+      return el instanceof HTMLInputElement && !el.disabled;
+    },
+    null,
+    { timeout: 45000 }
+  );
   await page.locator('input[name="getting-started-mode"][value="sample"]').check({ timeout: 15000 });
   await btn('Finish setup').click({ timeout: 15000 });
   await heading.waitFor({ state: 'detached', timeout: 30000 }).catch(() => {});
+  return true;
 }
 
 const results = [];
@@ -144,7 +193,7 @@ function record(name, ok, words) {
  */
 async function openAnimal(page, origin, name) {
   await page.goto(origin + '/herd/', { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(2500);
+  if (!(await waitForApp(page))) return;
   await dismissOffers(page);
   const search = page.getByRole('textbox', { name: /Search .* by name/ }).first();
   if (await search.count()) await search.fill(name, { timeout: 15000 }).catch(() => {});
@@ -214,7 +263,7 @@ async function checkSecondLitter(page, origin) {
       Array.from(document.querySelectorAll('button, [role="link"]'))
         .map((b) => (b.getAttribute('aria-label') || b.innerText || '').replace(/\s+/g, ' '))
         .filter((t) => /Kit #\d/.test(t))
-        .map((t) => (t.match(/\b[A-Z0-9]+-K\d+\b/) ?? [''])[0])
+        .map((t) => t.split(' ').find((w) => /-K\d+(?:-\d+)?$/.test(w)) ?? '')
         .filter(Boolean)
     );
   const before = await kitCount();
@@ -253,11 +302,12 @@ async function checkCertificate(page, origin) {
 
 const main = async () => {
   const dir = stageBuild();
-  const { entry, digest } = entryDigest(dir);
-  console.log(`build ${entry} sha256 ${digest} from ${dir} at ${WIDTH}px`);
-  const server = await serve(dir);
+  const { entry, digest, base } = entryDigest(dir);
+  const origin = ORIGIN || `http://127.0.0.1:${PORT}${base}`;
+  console.log(`build ${entry} sha256 ${digest} from ${dir} at ${WIDTH}px, base ${base || '/'}`);
+  const server = await serve(dir, base);
   // Same host, so the preview tunnel and its ticket are not in the path.
-  await proveServer('');
+  await proveServer('', base);
 
   fs.mkdirSync(PROFILE, { recursive: true });
   const libs = applyPrivateLibs();
@@ -271,7 +321,7 @@ const main = async () => {
 
   let reset = { workers: -1, caches: -1 };
   try {
-    await seed(page, ORIGIN);
+    if (!(await seed(page, origin))) throw new Error('the app did not boot');
     await dismissOffers(page);
     reset = await resetWorker(page);
     await page.reload({ waitUntil: 'domcontentloaded' });
@@ -283,12 +333,13 @@ const main = async () => {
     if (!same) fail('the tab is running another build; reload once and run again');
 
     const wanted = (name) => ONLY.includes('all') || ONLY.includes(name);
-    if (wanted('herd-edit')) await checkHerdEdit(page, ORIGIN);
-    if (wanted('kindling')) await checkKindling(page, ORIGIN);
-    if (wanted('second-litter')) await checkSecondLitter(page, ORIGIN);
-    if (wanted('certificate')) await checkCertificate(page, ORIGIN);
+    if (wanted('herd-edit')) await checkHerdEdit(page, origin);
+    if (wanted('kindling')) await checkKindling(page, origin);
+    if (wanted('second-litter')) await checkSecondLitter(page, origin);
+    if (wanted('certificate')) await checkCertificate(page, origin);
   } catch (error) {
-    record('run', false, String(error).split('\n')[0].slice(0, 200));
+    const where = await page.evaluate(() => `${location.pathname} :: ${(document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 120)}`).catch(() => 'no page');
+    record('run', false, `${String(error).split('\n')[0].slice(0, 120)} @ ${where}`);
   } finally {
     console.log(`worker ${reset.workers}, caches ${reset.caches}, profile ${PROFILE}`);
     await context.close().catch(() => {});
