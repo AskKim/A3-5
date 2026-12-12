@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 663
-- **Reusable Framework (non-content-specific):** 76 (11.5%)
+- **Total Non-Test Source Modules:** 665
+- **Reusable Framework (non-content-specific):** 76 (11.4%)
   - Engine Foundation (`src/engine/`): 42
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 587 (88.5%)
-  - Domain Engines (`src/domain/`): 144
+- **Content-Specific Modules:** 589 (88.6%)
+  - Domain Engines (`src/domain/`): 146
   - App Composition & Configs (`src/app/`): 46
   - Storage Adapters & Workers (`src/storage/`): 41
   - Native Bridge (`src/native/`): 1
@@ -127,9 +127,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (587)
+## 2. Content-Specific Modules (589)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (144)
+### Domain Engines & Compatibility Facades (`src/domain/`) (146)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -206,6 +206,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/mileageTaxLog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/milestones.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/animalEditorGuards.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/breedingDateRules.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/clientRecords.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/helpers.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/herdRecords.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
