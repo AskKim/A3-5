@@ -46,6 +46,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds';
+import { routeSlugFor } from '../src/domain/routePaths';
 import { visibleDeepLinkRoutes } from './hidden-omission-plan';
 import { resolveBuiltBase, resolveSiteIdentity } from './siteIdentity';
 import { LANDING_PAGE_COPY } from './prerender';
@@ -227,8 +228,8 @@ export function verifyIndexability(distDir: string, explicitBase?: string): Inde
   const pages: Array<{ file: string; url: string }> = [
     { file: 'index.html', url: siteUrl },
     ...visibleRoutes.map((name) => ({
-      file: `${name}/index.html`,
-      url: `${siteUrl}${name}/`,
+      file: `${routeSlugFor(name)}/index.html`,
+      url: `${siteUrl}${routeSlugFor(name)}/`,
     })),
   ];
 
