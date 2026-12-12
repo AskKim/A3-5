@@ -21,15 +21,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 14,
+  totalPlans: 15,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 5,
+  claimedNow: 6,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
   freePlans: 9,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 7,
+  notBlocked: 8,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 15,
   /** Claim files that did not parse, as `file: reason`. */
@@ -59,7 +59,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims (`BOOT_ENTRY_LOCK_CHECKSUMS` untou…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 3,
+    openSteps: 2,
     claimedBy: "cb1bd82",
     claimState: "claimed",
   },
@@ -104,7 +104,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Land the three free work orders that matter most to the owner's dogfood test — the phone header drop-down that covers every screen, the storage dri…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 3,
+    openSteps: 2,
     claimedBy: "c8cceda",
     claimState: "claimed",
   },
@@ -113,7 +113,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two already liv…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 6,
+    openSteps: 4,
     claimedBy: null,
     claimState: "free",
   },
@@ -124,6 +124,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     blockedByMilestone: false,
     openSteps: 1,
     claimedBy: "c963fb8",
+    claimState: "claimed",
+  },
+  {
+    name: "workorder-onboarding-persistence",
+    title: "A finished setup survives a reload, and Continue on step 1 of 3 moves to step 2 with an empty workspace and with typed names.",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 3,
+    claimedBy: "c80cd5d",
     claimState: "claimed",
   },
   {
