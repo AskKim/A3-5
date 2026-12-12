@@ -75,6 +75,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `DevBuildBanner.tsx` | A dev-only strip in the shell that says when the working tree is ahead of the page you are looking at; a production build shows nothing. |
 | `AsyncErrorToastHost.tsx` | The non-blocking notice when a background job fails or pauses. |
 | `ShellModals.tsx` | The four app-level lazy dialogs the shell opens: calendar sync, storage recovery, health library and documentation. |
+| `StorageWarningBanner.tsx` | The strip that says storage refused a save or lost a database, and to export a backup. |
 | `DialogShell.tsx` | The one overlay element every dialog renders: `role="dialog"`, `aria-modal`, the accessible name and backdrop dismissal, with focus trapping left to `useAccessibleDialog`. |
 | `PrimaryNav.tsx` | The desktop primary navigation: real anchors, filtered once, and the parent route lit for a nested screen. |
 | `MobileBottomNav.tsx` | The phone bottom bar: one grid track per rendered button, safe-area and 44px targets from the shell CSS, parent lit for a nested screen. |
