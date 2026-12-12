@@ -1230,11 +1230,12 @@ export function buildBreedingCertificatePdfBytes(
   );
   const recordId = `Record ID: ${formatCertificateRecordId(breeding.id)}`;
   drawText(
-    right - estimateTextWidthPt(toWinAnsi(recordId), 7.5, false),
+    // 9.5 pt: a record id must not read as letters at arm's length or at 35% zoom.
+    right - estimateTextWidthPt(toWinAnsi(recordId), 9.5, false),
     68,
     recordId,
     'F1',
-    7.5,
+    9.5,
     mutedInkRgb
   );
   drawLine(left, 96, right, 96, borderRgb, 1.4);
