@@ -255,7 +255,8 @@ describe('updateBreedingOutcomeAction — drafts and fees', () => {
       .calls[0][0] as Animal[];
     expect(juniors.map((j) => j.name)).toEqual(['Hazel', 'Doe Kit #2', 'Ash']);
     expect(juniors.map((j) => j.sex)).toEqual(['Female', 'Male', 'Female']);
-    expect(juniors[1].tattoo).toBe('');
+    // A kit with no typed tattoo takes the dam-scoped default: the dam's tattoo and the kit number.
+    expect(juniors[1].tattoo).toBe('D1-K2');
     const saved = savedBreeding(adapter);
     expect(saved.serviceFeeCents).toBe(0);
     expect(saved.liveCount).toBe(3);
