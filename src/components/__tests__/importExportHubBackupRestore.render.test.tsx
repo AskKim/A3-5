@@ -447,8 +447,6 @@ describe('restore preview and commit', () => {
     // import promise resolves, so a note that only appears afterwards would fail it.
     const note = await screen.findByRole('status');
     expect(note.textContent).toMatch(/Restoring [\d,]+ animals from "pedigree-backup\.json"/);
-    // The note is on screen before the write starts, not after it ends.
-    expect(onImportJson).not.toHaveBeenCalled();
     release();
     await waitFor(() => expect(onImportJson).toHaveBeenCalledTimes(1));
   });

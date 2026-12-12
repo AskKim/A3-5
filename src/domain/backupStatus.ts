@@ -133,7 +133,8 @@ export function getLatestSnapshotTimestamp(snapshot: WorkspaceSnapshot): string 
  */
 export function hasNonTestingWorkspaceData(snapshot: WorkspaceSnapshot): boolean {
   const hasRealAnimals = snapshot.animals.some((a) => !isSampleTestingId(a.id));
-  const hasPhotos = (snapshot.animalPhotos ?? []).length > 0;
+  // Sample herds now ship placeholder photos; only a photo that is not a sample row counts as real.
+  const hasPhotos = (snapshot.animalPhotos ?? []).some((p) => !isSampleTestingId(p.id));
   const hasRealBreedings = snapshot.breedings.some((b) => !isSampleTestingId(b.id));
   const hasRealCages = snapshot.cages.some((c) => !isSampleTestingId(c.id));
   const hasRealTasks = snapshot.tasks.some((t) => !isSampleTestingId(t.id));
