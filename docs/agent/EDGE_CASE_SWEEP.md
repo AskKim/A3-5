@@ -110,3 +110,65 @@ page errors: []
 What is left: the hidden modules have no in-app walk until their flags flip, and the certificate gives a
 print sheet, not a downloaded PDF file. Neither loses work; both are written down here so the next pass
 starts from evidence.
+
+## Third pass, same day: first day, restore honesty, the new `.PDF`, empty paths, count sentences
+
+Five angles the first two passes did not take, on the build main carried after `dd952160`.
+
+**1. The first day on a phone (390 × 844).** A fresh profile opened the app, took step 3 of onboarding
+("Explore with a sample herd", 293 demo animals · 327 demo records across 1 species), finished setup,
+read the hub, opened Herd → `Cinnamon Hollow Ember` (NZR-104), opened Pedigree, pressed
+`Export .HTM / Print PDF`, then `Print / Save PDF`. `window.print()` ran once, the preview carried the
+same 3-generation chart the screen showed, and the page logged no errors. Nothing said the wrong thing.
+The only cut text is the preview title, which is truncated on purpose at phone width.
+
+**2. Restore honesty, and the quieter cousin.** A vault snapshot of `21-one-photo.json` (1 animal,
+1 photo) was saved, a different workspace (`11-long-accented-names.json`, 4 animals) was restored over
+it, and then the vault snapshot was restored back. **The restore failed with "Restore checksum
+verification failed" and rolled the 4-animal workspace back.** The cause was in
+`snapshotStatedValuesSurvived`: it compared the file's `animalPhotos[].dataUrl` with the committed
+read's `thumbnailDataUrl` (or with no payload at all), so **every vault restore that carried a photo
+was rejected**. That is the quieter cousin of the old silent rollback: not silent, but wrong, and it
+said no to a good backup. `snapshotChecksum.ts` now skips the same volatile payload keys that
+`computeSnapshotChecksum` already skipped; the row counts and every other field still have to match.
+After the fix the same walk restored 1 animal and its photo, showed `Active (1)` / `Does (1)`, put the
+photo thumbnail back on the herd card, and left Breeding with no pairings — matching the file.
+The failure banner also quoted only "Restore checksum verification failed", so a keeper could not tell
+whether the herd was safe; the thrown message now ends "your previous workspace was put back" when a
+safety snapshot exists.
+
+**3. Birth Cert `Download .PDF` beside the print output.** Fixture `11-long-accented-names.json`,
+subject `Bramblewood’s Étoile de la Nuit du Grand Chêne aux Trois Collines` (68 characters, curly
+apostrophes, accented parents). The saved file was captured before the browser got it, and the same
+preview HTML was printed to PDF with the browser's own engine. Every field matched: eyebrow, title,
+"Official Companion Rabbit Birth Record", the name, the sentence, the six facts (Birth Date,
+Breed & Coat Variety, Sex, Identification / Ear ID, Species, Recorded Weight), `Father (Buck)
+Sébastien O’Cuivré du Clos (Red)`, `Mother (Doe) Élodie d’Orléans (Red)`, the keepsake note and the
+issue line. Accents printed as themselves. Two differences remain and are left as they were: the file
+sets its text in Helvetica where the preview uses Georgia, and it wraps the long name onto two lines
+where the preview fits it on one. Neither loses a field; both follow from the base-14 font the PDF
+writer uses and the measured wrap width.
+
+**4. A brand new workspace, every top-level screen, one action each.** All Species, Dashboard, Herd,
+Breeding, Pedigree, Settings and Import / Export Hub were opened and each showed a sentence that says
+what to do next ("No rabbit in your herd yet. Add the first one to start.", "Add a rabbit in the Herd
+tab to explore multi-generation pedigree charts.", "To preview the chores, pick a Buck and a Doe.").
+The first action on each screen worked: `Register First Rabbit` opened the editor, `Print / Export Blank
+Pedigree Template` rendered the blank chart, the empty breeding logger explained what to pick, and
+`Timestamped Full Backup (.JSON)` wrote `pedigree-full-backup-2026-12-12-115401.json` for a 0-animal
+workspace with no page errors. No broken empty state was found.
+
+**5. Sentences that name a count.** Two were wrong, both from the newest import work:
+
+| Sentence | What was counted | Now |
+| --- | --- | --- |
+| ", N breed spelling(s) folded" in the merge toast | animals that carried a folded spelling, so ten rabbits spelled one wrong way said 10 | distinct spellings folded (species + spelling, case-insensitive), so the same case says 1 |
+| ", N kept your newer copy" in the restore toasts | rows whose stamp matched or was older than the barn's, so an equal-age copy was called newer | ", N kept the copy already here" |
+| Vault rows and the vault save/restore toasts | `animalCount` and `photoCount` without a singular, so a one-photo backup read "1 animals · 1 photos" | "1 animal · 1 photo" |
+
+The same plural pattern still appears in the export toasts (`1 animals` in a download message); that is
+wording, not a wrong number, and it is left out of this sweep's smallest fix.
+
+Probe: `scripts/edge-case-probe-3.ts` (`--first-day`, `--empty`, `--empty-actions`, `--cert`, `--vault`).
+It drives the built `dist/` at 390 × 844 with a fresh profile per mode and writes to a private
+`mkdtemp` folder, so two runs never share a scratch file.

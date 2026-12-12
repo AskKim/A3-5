@@ -97,6 +97,15 @@ the empty browser wiped, then the export restored again: the photo came back wit
 SHA-256 of the decoded photo was `a8e642df8e5643baf1005baf15cc25ad63037a67f4bc52537bc1c72bdbc31e98`
 before and after, the `isPrimary` flag stayed set, and the file stayed 2,625 bytes.
 
+### What the 2026-12-12 vault restore proved
+
+`21-one-photo.json` also carries the one-photo case for a vault restore. Saved to the Vault, replaced by
+`11-long-accented-names.json`, then restored from the Vault, it came back as 1 active doe with the same
+photo thumbnail on the herd card and 0 pairings in Breeding. That walk found the defect it was written
+for: the post-restore check compared `dataUrl` with the committed read's `thumbnailDataUrl`, so any
+vault restore with a photo was rejected and rolled back. The check now ignores photo payload keys (the
+bytes are not identity), and the restore passes.
+
 ### What is still open
 
 `docs/plans/workorder-pdf-output-gaps.yaml` carries the two PDF gaps this round found: the
