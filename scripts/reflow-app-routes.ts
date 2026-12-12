@@ -210,6 +210,7 @@ export const openAppRoute = async (page: Page, plan: AppRoutePlan, screen: strin
         await page.getByRole('button', { name: step.text }).first().click({ timeout: 8_000 });
       }
     } catch (error) {
+      // Reported by name below with the screen and its buttons, so nothing is swallowed here.
       const seen = await page
         .evaluate(() =>
           Array.from(document.querySelectorAll('#main-content button'))
