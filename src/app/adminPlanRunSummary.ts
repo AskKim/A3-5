@@ -21,7 +21,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 8,
+  totalPlans: 9,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 1,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -59,7 +59,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   },
   {
     name: "handoff-v4-engine-extraction",
-    title: "V4 — Run pre-split prep sets 1–5, extract the content-agnostic framework into its own repo + starter template, and hand off post-extraction Engine …",
+    title: "V4 — Survey the engine shape the code already grew into, run pre-split prep sets 1–5, extract the content-agnostic framework into its own repo + st…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
     openSteps: 7,
@@ -98,6 +98,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Stop the app telling a keeper that a link could not be opened when it just opened that screen, and stop the address bar naming a screen no reload c…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
+    openSteps: 6,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
+    name: "workorder-v4-engine-shape-survey",
+    title: "V4 pre-split survey — cannot run before 0.1.0-alpha.3 is tagged and released: measure and record where the code already holds the engine shape and …",
+    targetRelease: "v0.1.0-alpha.4 or later",
+    blockedByMilestone: true,
     openSteps: 6,
     claimedBy: null,
     claimState: "free",
