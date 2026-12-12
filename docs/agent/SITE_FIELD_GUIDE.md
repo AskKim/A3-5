@@ -438,8 +438,18 @@ team board.** It is a real bug and goes in the queue. A teammate's report from t
 notice describes a link the app just refused, which reads as a link with no destination). Work order:
 `docs/plans/workorder-route-notice-and-address-bar.yaml`, which also carries oddity #2 where the same
 two files are to blame.
-2. Oddity #2, the address bar keeping routes no reload can restore: **still with the owner** — should only
-   deep-linkable routes be written, or should every route get its own page? Not answered here.
+2. Oddity #2, the address bar keeping routes no reload can restore — **answered 2026-12-12: no, not every
+route gets its own URL.** Only the routes in `DEEP_LINKABLE_ROUTE_NAMES` get an address and a prerendered
+page; the rest stay in-app only. It is the current soft choice, not a permanent one, and the reason is
+weight: the site stays small and light, which matters more than page count at dogfood scope. The flip is
+one list plus its compile-checked rows, not a rewrite — add the route name to
+`src/domain/deepLinkRoutes.ts`, and the typecheck demands a row in `PRERENDERED_PAGE_COPY`
+(`scripts/prerender.ts:56`) and `ROUTE_DESCRIPTIONS` (`src/app/routeHeadMetadata.ts`), `public/sitemap.xml`
+gains one `<url>`, and `verify:reflow`'s `SWEPT_ROUTES` pin fails until the new screen is measured. No
+bundle, memory or precache budget moves either way, because the prerendered pages are kept out of the
+precache. Recorded as `2026-12-12-only-deep-linkable-routes-get-a-page` in `docs/decisions/decisions.json`.
+The address-bar half of oddity #2 is separate and still queued in
+`docs/plans/workorder-route-notice-and-address-bar.yaml` (row R3).
 3. Oddity #4, the wool/IAGARB panel on a rabbit page — **answered 2026-12-12: leave it across all breeds
 for now, clean it up later.** The owner asked for the wool-module claim to be checked, not assumed, so it
 was checked: **no wool module exists today.** Evidence: no `wool` id in `FRAMEWORK_MODULE_IDS`,

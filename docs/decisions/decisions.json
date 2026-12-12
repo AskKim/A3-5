@@ -1123,6 +1123,15 @@
       "level": "soft",
       "status": "active",
       "where": "src/components/herd/AnimalProfileView.tsx"
+    },
+    {
+      "id": "2026-12-12-only-deep-linkable-routes-get-a-page",
+      "decidedOn": "2026-12-12",
+      "decision": "Only the routes in `DEEP_LINKABLE_ROUTE_NAMES` get an address and a prerendered page of their own; every other route stays in-app only. This is the current soft choice at dogfood scope, not a permanent one, and it flips in one place if the owner changes her mind.",
+      "why": "The site stays small and light, which matters more than page count while the app is at dogfood scope. Flipping later is small and visible, not a rewrite: the set is decided by one list, `DEEP_LINKABLE_ROUTE_NAMES` in `src/domain/deepLinkRoutes.ts`, which prerender (`scripts/prerender.ts:413`) and the sitemap prune (`scripts/hidden-omission-plan.ts:183-199`) both read, so adding a name there is the start; the typecheck then demands a row in `PRERENDERED_PAGE_COPY` (`scripts/prerender.ts:56`) and `ROUTE_DESCRIPTIONS` (`src/app/routeHeadMetadata.ts`), the hand-authored `public/sitemap.xml` gains one `<url>`, and `verify:reflow`'s `SWEPT_ROUTES` pin fails until the new screen is measured. No bundle, memory or precache budget moves either way, and none is raised: the prerendered pages are deliberately kept out of the offline precache (`vite.config.ts` `globIgnores`), so this is site and maintenance weight, not install size.",
+      "level": "soft",
+      "status": "active",
+      "where": "src/domain/deepLinkRoutes.ts"
     }
   ]
 }
