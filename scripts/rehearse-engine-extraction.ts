@@ -2,15 +2,22 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Rehearses splitting the generic engine out of this app, to prove it would compile on its own.
+ * PART 1 — FOR HUMANS: Rehearses splitting the generic engine out of this app, to prove it would
+ * compile on its own and that its own tests still pass when the rest of the app is not there. The
+ * tests are the half that `tsc` never sees, so a framework test that quietly reached back into a
+ * screen or a storage singleton would only fail after the package was actually split out.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Engine Extraction Rehearsal (`npm run verify:extraction`).
  *
- * Copies `EXTRACTION_TREES` (`src/engine`, `src/features`, `src/utils`), `tsconfig.json`, and
- * `tsconfig.engine.json` into an isolated temporary directory (without `src/domain`, `src/app`,
- * `src/storage`, `src/hooks`, or `src/components`) and runs `tsc -p tsconfig.engine.json --noEmit`
- * to prove the framework layers compile standalone before any future `/engine` repo extraction.
+ * Copies `EXTRACTION_TREES` (`src/engine`, `src/features`, `src/utils`), `tsconfig.json`,
+ * `tsconfig.engine.json` and `vitest.setup.jsdom.ts` into an isolated temporary directory (without
+ * `src/domain`, `src/app`, `src/storage`, `src/hooks`, or `src/components`), then runs two steps
+ * against that copy: `tsc -p tsconfig.engine.json --noEmit`, and the framework's own Vitest suite
+ * through a generated `vitest.rehearsal.config.ts` that splits `node` and `jsdom` files by the same
+ * `@vitest-environment jsdom` pragma the repo config reads. It is the in-repo half of the plan's
+ * "validate the standalone engine test suite" row: the other half runs inside the real `engine`
+ * repository once that repository exists.
  *
  * What leaves is defined once, in `scripts/lib/extraction-packages.ts`, beside the packages the
  * readiness panel charts; `tsconfig.engine.json` must mirror those trees, which is checked below.
@@ -23,7 +30,60 @@ import path from 'node:path';
 import { EXTRACTION_TREES } from './lib/extraction-packages';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const FILES_TO_COPY = ['tsconfig.json', 'tsconfig.engine.json'];
+const FILES_TO_COPY = ['tsconfig.json', 'tsconfig.engine.json', 'vitest.setup.jsdom.ts'];
+const REHEARSAL_VITEST_CONFIG = 'vitest.rehearsal.config.ts';
+
+/**
+ * The runner config written into the isolated copy: the repo's aliases, its `node`/`jsdom` split by
+ * the per-file pragma, and no coverage floors (the copy is three trees, not the app).
+ */
+const REHEARSAL_VITEST_SOURCE = `import fs from 'node:fs';
+import path from 'node:path';
+import { defineConfig } from 'vitest/config';
+
+const ROOT = import.meta.dirname;
+const JSDOM = /@vitest-environment\\s+jsdom/;
+
+function tests(dir: string, out: string[] = []): string[] {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) tests(full, out);
+    else if (/\.test\.tsx?$/.test(entry.name)) out.push(path.relative(ROOT, full).split(path.sep).join('/'));
+  }
+  return out;
+}
+
+const trees = ${JSON.stringify(EXTRACTION_TREES)};
+const all = trees.flatMap((tree) => tests(path.join(ROOT, tree)));
+const jsdom = all.filter((file) => JSDOM.test(fs.readFileSync(path.join(ROOT, file), 'utf8'))).sort();
+const node = all.filter((file) => !jsdom.includes(file)).sort();
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      '@': path.resolve(ROOT, './src'),
+      '@engine': path.resolve(ROOT, './src/engine'),
+      '@features': path.resolve(ROOT, './src/features'),
+      '@utils': path.resolve(ROOT, './src/utils'),
+    },
+  },
+  test: {
+    testTimeout: 15000,
+    projects: [
+      { extends: true, test: { name: 'node', environment: 'node', include: node } },
+      {
+        extends: true,
+        test: {
+          name: 'jsdom',
+          environment: 'jsdom',
+          include: jsdom,
+          setupFiles: [path.resolve(ROOT, './vitest.setup.jsdom.ts')],
+        },
+      },
+    ],
+  },
+});
+`;
 
 /**
  * The include list is the third copy of "what leaves": a tree added to `EXTRACTION_TREES` that the
@@ -130,8 +190,22 @@ try {
     stdio: 'inherit',
   });
 
+  // The suite half. Same aliases and same `@vitest-environment jsdom` split as `vitest.config.ts`,
+  // minus the coverage floors: this copy holds three trees, so a floor measured over the whole app
+  // would be meaningless here. The runner's exit code is the verdict.
+  fs.writeFileSync(path.join(tempRoot, REHEARSAL_VITEST_CONFIG), REHEARSAL_VITEST_SOURCE);
+  const vitestBin = path.join(ROOT, 'node_modules', '.bin', 'vitest');
+  const vitestOutput = execFileSync(
+    vitestBin,
+    ['run', '--config', REHEARSAL_VITEST_CONFIG, '--reporter=dot'],
+    { cwd: tempRoot, encoding: 'utf8', env: { ...process.env, CI: '1' } }
+  );
+  const plain = vitestOutput.replace(/\u001b\[[0-9;]*m/g, '');
+  const fileCount = plain.match(/Test Files\s+(\d+) passed/)?.[1] ?? '?';
+  const testCount = plain.match(/Tests\s+(\d+) passed/)?.[1] ?? '?';
+
   console.log(
-    `[verify:extraction] PASS — isolated ${EXTRACTION_TREES.join(' + ')} compiled with zero domain/app/storage files.`
+    `[verify:extraction] PASS — isolated ${EXTRACTION_TREES.join(' + ')} compiled with zero domain/app/storage files, and its ${fileCount} test file(s) / ${testCount} test(s) passed with no Pedigree layer present.`
   );
 } finally {
   fs.rmSync(tempRoot, { recursive: true, force: true });

@@ -26,7 +26,6 @@ import {
   Clock,
   HelpCircle,
   Home,
-  MoreHorizontal,
   RefreshCw,
   Settings,
   ShieldAlert,
@@ -89,10 +88,6 @@ import {
   AppShellModals,
   type AppShellModalDeps,
 } from "./components/ShellModals";
-import {
-  AppHeaderOverflowMenu,
-  type AppHeaderOverflowDeps,
-} from "./components/ShellModals";
 
 export interface AppProps {
   bridge?: IPlatformBridge;
@@ -122,10 +117,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   // `src/index.css` subtract it, because Safari ignores `interactive-widget=resizes-content`.
   useKeyboardInset();
   const [showHelpDocs, setShowHelpDocs] = useState(false);
-  // Narrow phones (< 360px) fold the secondary header actions into this disclosure so the
-  // wordmark keeps its space instead of being squeezed out of the toolbar.
-  const [showHeaderMenu, setShowHeaderMenu] = useState(false);
-  const headerMenuButtonRef = useRef<HTMLButtonElement | null>(null);
   const [dismissedCompatBanner, setDismissedCompatBanner] = useState(false);
   const [dismissedClockDriftBanner, setDismissedClockDriftBanner] =
     useState(false);
@@ -245,17 +236,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       return true;
     }, 10);
   }, [activeBridge, showHelpDocs]);
-
-  useEffect(() => {
-    if (!showHeaderMenu) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setShowHeaderMenu(false);
-      headerMenuButtonRef.current?.focus();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [showHeaderMenu]);
 
   useEffect(() => {
     if (!store.pendingCalendarSync) return;
@@ -737,15 +717,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     snapshot,
     store,
   };
-  const headerOverflowDeps: AppHeaderOverflowDeps = {
-    openImportExportHub,
-    route,
-    setRoute,
-    setShowHeaderMenu,
-    setShowHelpDocs,
-    setShowShortcutsHelp,
-    showHeaderMenu,
-  };
   return (
     <PlatformBridgeProvider bridge={activeBridge}>
       <div className="min-h-dvh overflow-x-clip bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] flex flex-col safe-area-content">
@@ -874,24 +845,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 {route === ROUTES.settings ? "Back" : "Settings"}
               </span>
             </button>
-
-            <button
-              ref={headerMenuButtonRef}
-              type="button"
-              onClick={() => setShowHeaderMenu((open) => !open)}
-              aria-expanded={showHeaderMenu}
-              aria-controls="header-more-menu"
-              aria-label="More actions"
-              title="More actions"
-              className="flex sm:hidden min-h-[44px] min-w-[44px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] items-center justify-center transition-colors text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
-            >
-              <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
-            </button>
           </div>
         </header>
-
-        {/* Narrow-phone overflow for the header actions that cannot fit beside the wordmark */}
-        {showHeaderMenu && <AppHeaderOverflowMenu deps={headerOverflowDeps} />}
 
         {/* Main Content Container */}
         <main

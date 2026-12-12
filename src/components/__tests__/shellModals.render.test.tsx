@@ -3,20 +3,17 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * The two shell overlay groups: `AppShellModals` (calendar sync, wiped-storage recovery, health
- * library, documentation, species picker and shortcuts help) and `AppHeaderOverflowMenu` (the
- * narrow-phone header menu). The app-level lazy dialogs are stubbed so the assertions are about the
- * shell's own decision — which overlay the flags open, and what its dismiss control does — and not
- * about the contents of a dialog that has its own suite.
+ * The shell overlay group: `AppShellModals` (calendar sync, wiped-storage recovery, health library,
+ * documentation, species picker and shortcuts help). The app-level lazy dialogs are stubbed so the
+ * assertions are about the shell's own decision — which overlay the flags open, and what its dismiss
+ * control does — and not about the contents of a dialog that has its own suite.
  */
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  AppHeaderOverflowMenu,
   AppShellModals,
   type AppShellModalDeps,
-  type AppHeaderOverflowDeps,
 } from '../ShellModals';
 import { makeEmptySnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 
@@ -141,19 +138,6 @@ function makeShellDeps(overrides: Partial<AppShellModalDeps> = {}): AppShellModa
   return { ...deps, ...overrides };
 }
 
-function makeHeaderDeps(overrides: Partial<AppHeaderOverflowDeps> = {}): AppHeaderOverflowDeps {
-  return {
-    setShowHelpDocs: vi.fn(),
-    setShowShortcutsHelp: vi.fn(),
-    openImportExportHub: vi.fn(),
-    route: 'herd',
-    setRoute: vi.fn(),
-    showHeaderMenu: true,
-    setShowHeaderMenu: vi.fn(),
-    ...overrides,
-  };
-}
-
 describe('AppShellModals', () => {
   it('opens no overlay when every flag is off', () => {
     render(<AppShellModals deps={makeShellDeps()} />);
@@ -269,48 +253,5 @@ describe('AppShellModals', () => {
     expect(await screen.findByText('Reference for Rabbits')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Close reference' }));
     expect(deps.setHealthReferenceSection).toHaveBeenCalledWith(null);
-  });
-});
-
-describe('AppHeaderOverflowMenu', () => {
-  it('opens the documentation and the shortcuts from the menu', () => {
-    const deps = makeHeaderDeps();
-
-    render(<AppHeaderOverflowMenu deps={deps} />);
-
-    fireEvent.click(screen.getByRole('button', { name: /Documentation & Species Guides/ }));
-    expect(deps.setShowHeaderMenu).toHaveBeenCalledWith(false);
-    expect(deps.setShowHelpDocs).toHaveBeenCalledWith(true);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Keyboard shortcuts' }));
-    expect(deps.setShowShortcutsHelp).toHaveBeenCalledWith(true);
-  });
-
-  it('opens the import/export hub, or returns to the species screen when already there', () => {
-    const openDeps = makeHeaderDeps();
-    const { unmount } = render(<AppHeaderOverflowMenu deps={openDeps} />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Import / Export Hub' }));
-    expect(openDeps.openImportExportHub).toHaveBeenCalledWith('all');
-    expect(openDeps.setRoute).not.toHaveBeenCalled();
-    unmount();
-
-    const backDeps = makeHeaderDeps({ route: 'importExport' });
-    render(<AppHeaderOverflowMenu deps={backDeps} />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Back to species' }));
-    expect(backDeps.setRoute).toHaveBeenCalledWith('dashboard');
-    expect(backDeps.openImportExportHub).not.toHaveBeenCalled();
-  });
-
-  it('closes from the backdrop', () => {
-    const deps = makeHeaderDeps();
-
-    const { container } = render(<AppHeaderOverflowMenu deps={deps} />);
-    const backdrop = container.querySelector('[aria-hidden="true"]');
-    expect(backdrop).not.toBeNull();
-    fireEvent.click(backdrop as Element);
-
-    expect(deps.setShowHeaderMenu).toHaveBeenCalledWith(false);
   });
 });
