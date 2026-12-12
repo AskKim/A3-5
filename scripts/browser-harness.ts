@@ -155,13 +155,14 @@ const SETUP_CONTINUE_STEPS = [1, 2] as const;
 /**
  * Finish Getting Started when this fresh profile is showing it; false when the route is already up.
  *
- * The heading is mounted by all three steps (`#getting-started-heading`), so its appearance is what
+ * The heading is mounted by all three steps (`[data-getting-started-heading]`, the page heading the
+ * setup screen marks), so its appearance is what
  * says "this profile has never finished setup" and its removal is what says the write landed and the
  * route beneath can be measured. A failure names the step it could not press, so a FAIL points at the
  * onboarding screen part that changed instead of reporting a bare timeout.
  */
 export const finishGettingStarted = async (page: Page): Promise<boolean> => {
-  const heading = page.locator('#getting-started-heading');
+  const heading = page.locator('#page-title[data-getting-started-heading], #getting-started-heading');
   const shown = await heading
     .waitFor({ state: 'visible', timeout: 8_000 })
     .then(() => true)

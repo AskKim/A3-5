@@ -295,7 +295,7 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
               <code className="text-[var(--workspace-sage)] font-semibold">**/*.md</code>
             </nav>
 
-            <h1 className="font-display text-2xl font-semibold text-[var(--workspace-ink)]">
+            <h1 id="page-title" className="font-display text-2xl font-semibold text-[var(--workspace-ink)]">
               Repository Prompts Directory
             </h1>
             <p className="text-xs text-[var(--workspace-muted)] max-w-3xl leading-relaxed">

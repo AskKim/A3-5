@@ -83,7 +83,7 @@ export function FeedLedgerHeader({
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             Back to {speciesProfile.name} Hub
           </button>
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">
+          <h1 id="page-title" className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">
             {speciesProfile.name} Feed Inventory &amp; Lot Ledger
           </h1>
           <p className="text-xs sm:text-sm text-[var(--workspace-muted)]">

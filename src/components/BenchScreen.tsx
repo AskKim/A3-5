@@ -464,7 +464,10 @@ export function BenchScreen({
                 Quick Updates
               </span>
             </div>
-            <h1 className="font-display text-xl sm:text-2xl font-semibold flex items-center gap-2">
+            <h1
+              id="page-title"
+              className="font-display text-xl sm:text-2xl font-semibold flex items-center gap-2"
+            >
               <ClipboardCheck className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span>Bench · {speciesProfile.name}</span>
             </h1>

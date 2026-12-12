@@ -116,7 +116,7 @@ export function AdminScreen({
   }
 
   return (
-    <section className="space-y-5" aria-labelledby="admin-screen-title">
+    <section className="space-y-5" aria-labelledby="page-title">
       <header className={`${CARD_CLASS} flex flex-wrap items-start justify-between gap-3`}>
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2">
@@ -125,7 +125,7 @@ export function AdminScreen({
               aria-hidden="true"
             />
             <h1
-              id="admin-screen-title"
+              id="page-title"
               className="font-display text-xl font-bold text-[var(--workspace-ink)]"
             >
               Admin
