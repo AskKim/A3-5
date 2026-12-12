@@ -1,9 +1,9 @@
 {
   "plan": "workorder-route-doors",
   "label": "c9b0b86",
-  "kind": "chat",
   "claimedAt": "2026-12-12T17:54:10Z",
-  "heartbeatAt": "2026-12-12T17:54:24Z",
+  "heartbeatAt": "2026-12-12T17:57:26Z",
   "branch": "freebuff/9b0b86ddaadae3c36cf4ca98",
-  "baseSha": "9e35e7700f865277d5deded6e5c11683e6a8e52d"
+  "baseSha": "9e35e7700f865277d5deded6e5c11683e6a8e52d",
+  "kind": "chat"
 }

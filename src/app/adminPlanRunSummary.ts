@@ -140,7 +140,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Every shipped screen is reachable from a control in the app, nothing ships without a door, and a gate turns red when a new route arrives with no do…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 3,
+    openSteps: 2,
     claimedBy: "c9b0b86",
     claimState: "claimed",
   },

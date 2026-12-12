@@ -191,6 +191,7 @@ interface HerdScreenProps {
   requestedWithdrawalFocusNonce?: number | undefined;
   onConsumeWithdrawalFocus?: (() => void) | undefined;
   onOpenBench: () => void;
+  onOpenELegs?: (() => void) | undefined;
   isConstrainedDevice?: boolean | undefined;
   onOpenHealthReference?: ((section?: 'all' | 'wikis' | 'pdfs') => void) | undefined;
 }
@@ -205,6 +206,7 @@ export function HerdScreen({
   requestedWithdrawalFocusNonce = 0,
   onConsumeWithdrawalFocus,
   onOpenBench,
+  onOpenELegs,
   isConstrainedDevice = false,
   onOpenHealthReference,
 }: HerdScreenProps) {
@@ -1336,6 +1338,18 @@ export function HerdScreen({
                 >
                   <ClipboardCheck className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   <span>Bench</span>
+                </button>
+              )}
+
+              {onOpenELegs && isAppRouteEnabled('e-legs') && (
+                <button
+                  type="button"
+                  onClick={onOpenELegs}
+                  title="Open the E-Leg certificate vault for every animal"
+                  className="min-h-[42px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center justify-center gap-1.5"
+                >
+                  <Award className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                  <span>E-Legs</span>
                 </button>
               )}
 
