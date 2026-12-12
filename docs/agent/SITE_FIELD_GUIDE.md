@@ -393,7 +393,7 @@ panel is still mounted in the animal page). That is the switch working, not a bu
 
 | # | What happened | Status |
 | --- | --- | --- |
-| 1 | Every `?route=<name>` load shows a banner: "A link asked for **Herd**, which cannot be opened from a link alone, so the app opened its usual first screen." — while the Herd screen is what actually rendered. The same banner appears on Dashboard, Bench, Breeding, Growth, Pedigree, Memo, Import/Export and Settings. | **seen** (all 9 screens). Cause is in code: `useStartupHydration` calls `explainUnavailableRouteHint()` unconditionally and stores its answer as a notice, so a route that *was* accepted still gets the "cannot be opened" sentence. A link to a hidden module (`?route=economics`) correctly says "switched off on this device". |
+| 1 | Every `?route=<name>` load shows a banner: "A link asked for **Herd**, which cannot be opened from a link alone, so the app opened its usual first screen." — while the Herd screen is what actually rendered. The same banner appears on Dashboard, Bench, Breeding, Growth, Pedigree, Memo, Import/Export and Settings. | **seen** (all 9 screens). Cause is in code: `useStartupHydration` calls `explainUnavailableRouteHint()` unconditionally and stores its answer as a notice, so a route that *was* accepted still gets the "cannot be opened" sentence. A link to a hidden module (`?route=economics`) correctly says "switched off on this device". **Owner answer 2026-12-12: not on the team board.** The likely first sighting is a teammate's report that "one of the links seemed to have no path" — the same defect seen from the link's side, so treat it as one item. Queued as `docs/plans/workorder-route-notice-and-address-bar.yaml`. |
 | 2 | The shell rewrites the address bar to `/<route>/` for **every** route, but only 12 ids are deep-linkable. Opening `/admin/` directly lands on Home with no message at all (not even the banner). Same exposure for `/tasks/`, `/shows/`, `/e-legs/`, `/development/`, `/prompts/`, `/workflows/`. | **seen** for `/admin/`; **guessed** for the rest (same `routeNameFromPathname` path). A reload of a working screen can therefore lose it. |
 | 3 | Installing on a phone: several screens a breeder might expect — Feed, Money, CRM, Reports, Journal, Judge, Genetics, Calendar — are absent from the build by default. A `?route=reports` link says "switched off on this device". | **seen** (nav, shortcuts, notices); matches `MODULE_STATUS`. |
 | 4 | The Rabbit animal page carries a "Wool / Fiber Harvests & IAGARB Scoring" panel, and the pedigree print styles include "IAGARB German Angora". | **seen**. Odd for a rabbit barn; `wool` is not a module id, so nothing hides it. Worth a decision, not a silent fix. |
@@ -430,17 +430,19 @@ panel is still mounted in the animal page). That is the switch working, not a bu
 
 ---
 
-## 12. Need from the owner (open questions from this pass)
+## 12. Owner answers and open questions
 
-1. Is oddity #1 (the wrong "cannot be opened from a link alone" banner) known? It is a one-line fix in
-   `useStartupHydration` — only attach the notice when the route was actually refused — but it is product
-   copy, so it was left alone here.
-2. Oddity #2: should the address bar only carry deep-linkable routes, or should every route get its own
-   page? Today a reload of Tasks/Shows/Admin silently returns to Home.
-3. Oddity #4: should the wool/IAGARB panel be gated by species (or by a module id) instead of showing on a
-   rabbit?
+1. Oddity #1, the wrong "cannot be opened from a link alone" banner — **answered 2026-12-12: not on the
+team board.** It is a real bug and goes in the queue. A teammate's report from the day before, that
+"one of the links seemed to have no path", is taken as the likely first sighting of the same defect (the
+notice describes a link the app just refused, which reads as a link with no destination). Work order:
+`docs/plans/workorder-route-notice-and-address-bar.yaml`, which also carries oddity #2 where the same
+two files are to blame.
+2. Oddity #2, the address bar keeping routes no reload can restore: **still with the owner** — should only
+   deep-linkable routes be written, or should every route get its own page? Not answered here.
+3. Oddity #4, the wool/IAGARB panel on a rabbit page: **still with the owner.** Not answered here.
 
-Nothing else is outstanding: this pass added only this file.
+This pass added the field guide, the index row for it, and the work order above. Nothing else changed.
 
 ---
 
