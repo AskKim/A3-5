@@ -568,6 +568,9 @@ export async function removeAllSampleDataAction(deps: SpeciesDataActionsDeps): P
     let clearedParentLinks = 0;
     for (const name of speciesNames) {
       const result = purgeSpeciesTestingDataPure(nextSnapshot, name);
+      // One species per turn of the event loop, so a throttled phone paints the "Removing…" state
+      // instead of freezing for the whole purge.
+      await new Promise((resolve) => setTimeout(resolve, 0));
       if (result.removedTotalRecords === 0) continue;
       nextSnapshot = result.nextSnapshot;
       removedSpecies.push(name);

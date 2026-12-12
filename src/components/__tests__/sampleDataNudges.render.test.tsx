@@ -223,6 +223,27 @@ describe('SampleDataNotice removal menu', () => {
     expect(screen.queryByRole('menu')).toBeTruthy();
   });
 
+  it('names the removal in progress and clears it when the removal ends', async () => {
+    let release: () => void = () => undefined;
+    const onRemoveAllSampleData = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        })
+    );
+    render(<SampleDataNotice snapshot={snapshot} onRemoveAllSampleData={onRemoveAllSampleData} />);
+    fireEvent.click(screen.getByRole('button', { name: /Remove sample data — choose a species or all/i }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Remove all sample data/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Remove sample data$/ }));
+
+    expect(screen.getByRole('button', { name: 'Removing…' })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toMatch(
+      /Removing [\d,]+ sample records\. This can take a few seconds on a phone/
+    );
+    release();
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+  });
+
   it('names the load in progress and clears it when the load ends', async () => {
     let release: () => void = () => undefined;
     const onLoadSampleData = vi.fn(

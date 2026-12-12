@@ -188,8 +188,8 @@ export interface SettingsAndSyncScreenProps {
   onOpenAdmin?: () => void;
   onOpenHealthReference?: (section?: 'all' | 'wikis' | 'pdfs') => void;
   onOpenHelpDocs?: () => void;
-  onRemoveAllSampleData?: () => void;
-  onRemoveSpeciesSampleData?: (speciesName: string) => void;
+  onRemoveAllSampleData?: () => void | Promise<void>;
+  onRemoveSpeciesSampleData?: (speciesName: string) => void | Promise<void>;
   onLoadSampleData?: (speciesNames: string[]) => void | Promise<void>;
   /**
    * Deliberately absent: the Prompts Directory moved under Admin (IMP-296) and Settings no longer

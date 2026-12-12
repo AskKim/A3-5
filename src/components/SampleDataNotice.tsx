@@ -77,8 +77,8 @@ export function SampleDataNotice({
     };
   }, [menuOpen]);
   const [busy, setBusy] = useState(false);
-  /** Names what a load is writing, so a phone never shows a dimmed button and a frozen screen. */
-  const [loadingNote, setLoadingNote] = useState<string | null>(null);
+  /** Names the write in flight, so a phone never shows a dimmed button and a frozen screen. */
+  const [busyNote, setBusyNote] = useState<string | null>(null);
   const setup = useMemo(() => evaluateSetupState(snapshot), [snapshot]);
 
   /**
@@ -111,22 +111,24 @@ export function SampleDataNotice({
 
   const canRemove = Boolean(onRemoveAllSampleData || onRemoveSpeciesSampleData);
 
-  const run = async (action: () => void | Promise<void>, loadingText?: string) => {
+  const run = async (action: () => void | Promise<void>, note?: string) => {
     if (busy) return;
     setBusy(true);
-    setLoadingNote(loadingText ?? null);
+    setBusyNote(note ?? null);
     try {
       await action();
     } finally {
       setBusy(false);
-      setLoadingNote(null);
+      setBusyNote(null);
       setConfirming(null);
     }
   };
 
-  /** The load buttons say what they are doing, and the strip says the wait is expected. */
+  /** Every busy button says what it is doing, and the strip says the wait is expected. */
   const loadNote = (speciesCount: number) =>
     `Loading sample ${speciesCount === 1 ? 'herd' : 'herds'} for ${speciesCount} species. This can take a few seconds on a phone — keep this screen open.`;
+  const removeNote = (recordCount: number) =>
+    `Removing ${recordCount.toLocaleString()} sample records. This can take a few seconds on a phone — keep this screen open.`;
 
   if (setup.sampleRecordCount > 0) {
     const speciesCount = setup.sampleSpeciesNames.length;
@@ -162,7 +164,7 @@ export function SampleDataNotice({
                 }
                 className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
               >
-                {loadingNote ? 'Loading…' : 'Explore more'}
+                {busy && busyNote ? 'Loading…' : 'Explore more'}
               </button>
             )}
             {canRemove && (
@@ -187,9 +189,9 @@ export function SampleDataNotice({
           </div>
         </div>
 
-        {loadingNote && (
+        {busyNote && (
           <p role="status" aria-live="polite" className="text-[11px] text-[var(--workspace-muted)]">
-            {loadingNote}
+            {busyNote}
           </p>
         )}
 
@@ -251,10 +253,16 @@ export function SampleDataNotice({
                 type="button"
                 disabled={busy}
                 onClick={() =>
-                  void run(() =>
-                    confirming === 'all'
-                      ? onRemoveAllSampleData?.()
-                      : onRemoveSpeciesSampleData?.(confirming)
+                  void run(
+                    () =>
+                      confirming === 'all'
+                        ? onRemoveAllSampleData?.()
+                        : onRemoveSpeciesSampleData?.(confirming),
+                    removeNote(
+                      confirming === 'all'
+                        ? setup.sampleRecordCount
+                        : (perSpecies.find((row) => row.name === confirming)?.count ?? 0)
+                    )
                   )
                 }
                 className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-terracotta)] text-white text-xs font-semibold disabled:opacity-50"
@@ -304,15 +312,15 @@ export function SampleDataNotice({
         }}
         className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
       >
-        {loadingNote ? 'Loading…' : 'Load a sample herd'}
+        {busy && busyNote ? 'Loading…' : 'Load a sample herd'}
       </button>
-      {loadingNote && (
+      {busyNote && (
         <p
           role="status"
           aria-live="polite"
           className="w-full text-[11px] text-[var(--workspace-muted)]"
         >
-          {loadingNote}
+          {busyNote}
         </p>
       )}
     </section>
