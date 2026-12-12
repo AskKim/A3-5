@@ -13,10 +13,10 @@
 
 import {
   BlankPedigreePdfExportParams,
+  BreedingCertificatePdfParams,
   buildBlankPedigreePdfBytes,
-  buildHtmlDocumentPdfBytes,
+  buildBreedingCertificatePdfBytes,
   buildPedigreePdfBytes,
-  HtmlDocumentPdfOptions,
   PedigreePdfExportParams,
 } from '../domain/pdfExporter';
 import { buildAndDownloadPdfDocument, rasterDataUrlToPdfJpeg } from '../utils/webPdfActions';
@@ -58,13 +58,27 @@ export async function buildAndDownloadPedigreePdf(
 }
 
 /**
- * Downloads any printable HTML document as a real offline PDF (the Breeding Certificate uses this).
- * The domain builder is content-agnostic: HTML text in, PDF bytes out.
+ * Downloads the Breeding Certificate as a real offline PDF, printed from its own fields so the page
+ * carries the same two boxes, labels and order the preview shows.
  */
 export async function buildAndDownloadCertificatePdf(
-  params: HtmlDocumentPdfOptions & { pdfFilename: string }
+  params: BreedingCertificatePdfParams & { pdfFilename: string }
 ): Promise<void> {
-  await buildAndDownloadPdfDocument(params.pdfFilename, params, buildHtmlDocumentPdfBytes);
+  const showLogo = params.options?.showBreederLogo ?? true;
+  const rawLogoUrl = showLogo
+    ? params.options?.breederLogoDataUrl !== undefined
+      ? params.options.breederLogoDataUrl
+      : params.settings.breederLogoDataUrl
+    : undefined;
+  const breederLogoJpeg = rawLogoUrl
+    ? await rasterDataUrlToPdfJpeg(rawLogoUrl, 360)
+    : undefined;
+
+  await buildAndDownloadPdfDocument(
+    params.pdfFilename,
+    { ...params, breederLogoJpeg },
+    buildBreedingCertificatePdfBytes
+  );
 }
 
 export async function buildAndDownloadBlankPedigreePdf(

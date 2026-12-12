@@ -10,6 +10,7 @@ import {
 } from '../models';
 import {
   buildBlankPedigreePdfBytes,
+  buildBreedingCertificatePdfBytes,
   buildHtmlDocumentPdfBytes,
   buildPedigreePdfBytes,
   PdfDocumentError,
@@ -453,6 +454,156 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
     }
     expect(thrown instanceof PdfDocumentError).toBe(true);
     expect((thrown as PdfDocumentError).code).toBe('no-readable-text');
+  });
+
+  it('prints a six-generation tree on two sheets so no ancestor name is cut', () => {
+    const profiles = [makeSpeciesProfile('Rabbit')];
+    const settings = makeSettings({ workspaceName: 'Six Gen', defaultGenerations: 6 });
+    const animals: ReturnType<typeof makeAnimal>[] = [];
+    const nameFor = (gen: number, idx: number) =>
+      gen === 6 && idx === 0
+        ? 'Whispering Pines Meadowlark Grandsire of the Seventh Hour'
+        : `Gen ${gen} Animal ${idx + 1}`;
+    const build = (gen: number, idx: number): string => {
+      const id = gen === 0 ? 'six-subject' : `six-g${gen}-${idx + 1}`;
+      const animal = makeAnimal(id, {
+        name: nameFor(gen, idx),
+        sex: idx % 2 === 0 ? 'Male' : 'Female',
+        sireId: gen < 6 ? `six-g${gen + 1}-${idx * 2 + 1}` : '',
+        damId: gen < 6 ? `six-g${gen + 1}-${idx * 2 + 2}` : '',
+      });
+      animals.push(animal);
+      if (gen < 6) {
+        build(gen + 1, idx * 2);
+        build(gen + 1, idx * 2 + 1);
+      }
+      return id;
+    };
+    build(0, 0);
+    const subject = animals[0];
+
+    const pdfText = bytesToLatin1(
+      buildPedigreePdfBytes({
+        subject,
+        allAnimals: animals,
+        speciesProfiles: profiles,
+        settings,
+        generations: 6,
+        printOptions: { orientation: 'landscape', showBreederFooter: true },
+      })
+    );
+
+    expect(pdfText).toContain('/Count 2');
+    expect(pdfText).toContain('Sheet 1 of 2');
+    expect(pdfText).toContain('Sheet 2 of 2');
+    expect(pdfText).not.toContain('...');
+    // The long name wraps onto a second line, so every word is present rather than one string.
+    for (const word of 'Whispering Pines Meadowlark Grandsire of the Seventh Hour'.split(' ')) {
+      expect(pdfText).toContain(word);
+    }
+    expect(pdfText).toContain('Breeder Signature:');
+    // 126 ancestors, each printed once across the two sheets.
+    const ancestorNames = animals.slice(1).map((a) => a.name);
+    expect(ancestorNames).toHaveLength(126);
+    expect(
+      ancestorNames.every(
+        (name) =>
+          pdfText.includes(name) ||
+          name.split(' ').every((word) => pdfText.includes(word))
+      )
+    ).toBe(true);
+  });
+
+  it('prints the breeding certificate as the two-box certificate, not a flat list of labels', () => {
+    const profiles = [makeSpeciesProfile('Rabbit')];
+    const settings = makeSettings({ workspaceName: 'Edge Accents', breederName: 'Les Trois Collines' });
+    const sire = makeAnimal('cert-sire', {
+      name: 'Sébastien O’Cuivré du Clos',
+      tattoo: 'ACC-S1',
+      sex: 'Male',
+      registrationNumber: 'LTC-2024-11',
+      breederName: 'Les Trois Collines',
+      ownerName: 'Les Trois Collines',
+    });
+    const dam = makeAnimal('cert-dam', {
+      name: 'Élodie d’Orléans',
+      tattoo: 'ACC-D1',
+      sex: 'Female',
+      registrationNumber: 'LTC-2024-12',
+      breederName: 'Les Trois Collines',
+      ownerName: 'Les Trois Collines',
+    });
+    const breeding = {
+      id: 'cert-breeding',
+      species: 'Rabbit',
+      sireId: sire.id,
+      damId: dam.id,
+      sireName: sire.name,
+      damName: dam.name,
+      bredDateIso: '2026-09-01',
+      expectedDueDateIso: '2026-10-02',
+      actualBirthDateIso: '2026-10-01',
+      projectedCoiPercent: 0,
+      liveCount: 2,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 0,
+      offspringCreated: true,
+      status: 'Born' as const,
+      notes: '',
+      createdAt: '2026-09-01T00:00:00.000Z',
+      updatedAt: '2026-10-01T00:00:00.000Z',
+    };
+
+    const pdfText = bytesToLatin1(
+      buildBreedingCertificatePdfBytes({
+        breeding,
+        sire,
+        dam,
+        speciesProfile: profiles[0],
+        settings,
+      })
+    );
+
+    expect(pdfText.startsWith('%PDF-1.4')).toBe(true);
+    expect(pdfText).toContain('/MediaBox [0 0 612 792]');
+    expect(pdfText).toContain('/Count 1');
+    expect(pdfText).toContain('Official Breeding Certificate');
+    expect(pdfText).toContain('SIRE');
+    expect(pdfText).toContain('BUCK');
+    expect(pdfText).toContain('DAM');
+    expect(pdfText).toContain('DOE');
+    expect(pdfText).toContain('Sebastien O\'Cuivre du Clos');
+    expect(pdfText).toContain('Elodie d\'Orleans');
+    expect(pdfText).toContain('SERVICE / BRED DATE');
+    expect(pdfText).toContain('WEAN TARGET');
+    expect(pdfText).toContain('None / On-Site Pairing');
+    expect(pdfText).toContain('I hereby certify');
+    expect(pdfText).toContain('Stud Owner Signature');
+    expect(pdfText).toContain('Issued ');
+    // The old HTML reflow printed one label per line; the card keeps the role and the name apart.
+    expect(pdfText).not.toContain('Sire (Buck)\n');
+    // Nine facts in a three-by-three grid: no value is cut, even the widest outcome line.
+    expect(pdfText).not.toContain('...');
+    expect(pdfText).toContain('2 Live');
+    expect(pdfText).toContain('Weaned');
+    expect(pdfText).toContain('Kindled');
+
+    // A 68-character registered name prints in full inside the dam box, not as an ellipsis.
+    const longDam = { ...dam, name: 'Bramblewood’s Étoile de la Nuit du Grand Chêne aux Trois Collines' };
+    const longText = bytesToLatin1(
+      buildBreedingCertificatePdfBytes({
+        breeding: { ...breeding, damName: longDam.name },
+        sire,
+        dam: longDam,
+        speciesProfile: profiles[0],
+        settings,
+      })
+    );
+    expect(longText).not.toContain('...');
+    for (const word of "Bramblewood's Etoile de la Nuit du Grand Chene aux Trois Collines".split(' ')) {
+      expect(longText).toContain(word);
+    }
   });
 
   it('builds a valid offline PDF 1.4 binary for blank write-in pedigree templates', () => {
