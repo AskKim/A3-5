@@ -1,8 +1,8 @@
 {
-  "chunkCount": 128,
+  "chunkCount": 115,
   "staticEdges": 700,
   "largestChunkKiB": 379,
-  "precacheEntries": 146,
+  "precacheEntries": 136,
   "precacheKiB": 4488,
   "dataChunks": [
     "prompts-prose"
@@ -10,12 +10,11 @@
   "dataChunkKiB": 690,
   "dataPrecacheKiB": 690,
   "boot": {
-    "maxChunks": 33,
-    "maxKiB": 1230,
+    "maxChunks": 32,
+    "maxKiB": 1213,
     "chunks": [
       "calendarExport",
       "calendarImportSettings",
-      "capturedIdeasStore",
       "crypto",
       "deviceCapability",
       "deviceCapabilityDetector",
@@ -50,8 +49,8 @@
   },
   "auditBuild": {
     "reason": "The all-modules build (`npm run build:audit`) ships every hidden module, and the hidden-build scenarios and `REFLOW_AUDIT=1` read it, so its own size is recorded here and checked by `npm run verify:audit-budget`.",
-    "chunkCount": 139,
-    "largestChunkKiB": 387,
-    "totalJsKiB": 5427
+    "chunkCount": 140,
+    "largestChunkKiB": 388,
+    "totalJsKiB": 5444
   }
 }

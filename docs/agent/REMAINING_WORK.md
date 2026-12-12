@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **11 open plan files, 34 open rows (23 `[DONE]`, 3 `[OWNER]`), 4 claimed, 0 quiet** of 11 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **11 open plan files, 34 open rows (24 `[DONE]`, 3 `[OWNER]`), 5 claimed, 0 quiet** of 11 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -73,15 +73,15 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 1. Holds
 
-4 plan files are held by a live claim: `workorder-data-in-out` by `c8cceda`, `workorder-first-run-walk-fixes` by `c80cd5d`, `handoff-v4-boot-lock-shims-and-cutover` by `cb1bd82`, `handoff-v4-package-shell-and-gate-split` by `cb1bd82`. No claim is quiet, so every other open plan is free to claim.
+5 plan files are held by a live claim: `workorder-browser-libs-audit-size-and-c4` by `c963fb8`, `workorder-data-in-out` by `c8cceda`, `workorder-first-run-walk-fixes` by `c80cd5d`, `handoff-v4-boot-lock-shims-and-cutover` by `cb1bd82`, `handoff-v4-package-shell-and-gate-split` by `cb1bd82`. No claim is quiet, so every other open plan is free to claim.
 
 ## 2. Open plans
 
-**11 plan files are open: 5 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 7 are free to claim and 4 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**11 plan files are open: 5 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 6 are free to claim and 5 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
-| `workorder-browser-libs-audit-size-and-c4` | 1 (3 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | free |
+| `workorder-browser-libs-audit-size-and-c4` | 1 (4 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | claimed by `c963fb8` |
 | `workorder-browser-screen-checks` | 1 (4 `[DONE]`) | Keep one written and one runnable path for driving a real screen, so a screen check is cheap and a builder proof never stands in for one. | free |
 | `workorder-data-in-out` | 2 (2 `[DONE]`) | A breeder can take their kindling records out as a file they can keep and hand over, and bring a set of records in from a file they already… | claimed by `c8cceda` |
 | `workorder-first-run-walk-fixes` | 2 | A first-run breeder can trust the Kits count, cannot bring a finished hard cull back to breeding by accident, and reads honest sample… | claimed by `c80cd5d` |
