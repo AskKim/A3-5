@@ -132,24 +132,26 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
         if (!currentSnapshot) return;
         try {
           invalidateSpeciesSelectorCache();
-          const { parseWorkspaceBackupJson } = await import('../../domain/syncAndExports');
+          const { parseWorkspaceBackupJsonWithStamp } = await import('../../domain/syncAndExports');
           // A replace owns the whole workspace, so an empty field in the backup must stay empty.
           // Passing the current settings as the fallback lent the old barn's breeder name to the
           // restored one, and the next pedigree or certificate printed a name the backup never held.
-          const incoming = parseWorkspaceBackupJson(
+          const parsed = parseWorkspaceBackupJsonWithStamp(
             jsonText,
             mode === 'replace' ? buildEmptyFallbackSettings() : currentSnapshot.settings
           );
+          const incoming = parsed.snapshot;
           const installed = await installImportedSnapshot(backupImportPorts, {
             mode,
             incoming,
             safetyNote: 'Pre-JSON-replace safety snapshot',
+            warnings: parsed.readWarnings,
           });
           if (!installed) return;
           const alertSuffix = installed.alertMessage ? ` ${installed.alertMessage}` : '';
           if (mode === 'replace') {
             notify(
-              `Restored ${incoming.animals.length} animals & ${incoming.animalPhotos.length} photos from JSON backup.${alertSuffix}`
+              `Restored ${installed.snapshot.animals.length} animals & ${installed.snapshot.animalPhotos.length} photos from JSON backup.${alertSuffix}`
             );
           } else {
             notify(

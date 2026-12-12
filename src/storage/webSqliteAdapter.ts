@@ -370,8 +370,21 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       };
     }
 
+    // Audit probe (development builds only): a session flag makes the rolling backups count as
+    // "not restorable" so the wiped-storage decision runs and its `seed-` rule can be observed in
+    // the running app. `import.meta.env.DEV` is false in every release build, so the branch is dead
+    // code there and no keeper can reach it.
+    let skipRollingRestore = false;
+    if (import.meta.env.DEV) {
+      try {
+        skipRollingRestore =
+          globalThis.sessionStorage?.getItem('pedigree.audit.skipRollingRestore') === '1';
+      } catch {
+        // A browser that refuses sessionStorage has no probe set, which is the normal state.
+      }
+    }
     try {
-      const rollingList = await listRollingSnapshotBackups();
+      const rollingList = skipRollingRestore ? [] : await listRollingSnapshotBackups();
       for (const item of rollingList) {
         const recovered = await loadRollingSnapshotBackup(item.key);
         if (

@@ -680,7 +680,12 @@ export function parseWorkspaceBackupJson(
 export function parseWorkspaceBackupJsonWithStamp(
   jsonText: string,
   fallbackSettings: WorkspaceSettings
-): { snapshot: WorkspaceSnapshot; declaredSchemaVersion: number | null } {
+): {
+  snapshot: WorkspaceSnapshot;
+  declaredSchemaVersion: number | null;
+  /** Things the file held that could not be read as written, in keeper-facing words. */
+  readWarnings: string[];
+} {
   // A backup re-saved by a Windows editor starts with a UTF-8 BOM, which `JSON.parse` rejects: the
   // user only sees "not valid JSON" for a file that is otherwise perfectly intact.
   const { raw, declaredSchemaVersion } = parseWorkspaceBackupHeader(jsonText);
@@ -688,7 +693,8 @@ export function parseWorkspaceBackupJsonWithStamp(
 
   const settings = parseWorkspaceBackupSettings(raw, fallbackSettings, ts);
   const speciesProfiles = parseWorkspaceBackupSpeciesProfiles(raw, ts);
-  const animals = parseWorkspaceBackupAnimals(raw, ts);
+  const readWarnings: string[] = [];
+  const animals = parseWorkspaceBackupAnimals(raw, ts, readWarnings);
   const animalById = new Map(animals.map((a) => [a.id, a]));
 
   const { cages, breedings, tasks, careLogs, shows, animalPhotos } =
@@ -733,7 +739,7 @@ export function parseWorkspaceBackupJsonWithStamp(
     judgeAssignments,
     judgeExpenses,
   };
-  return { snapshot, declaredSchemaVersion };
+  return { snapshot, declaredSchemaVersion, readWarnings };
 }
 
 export {

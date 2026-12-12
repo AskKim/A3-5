@@ -21,7 +21,7 @@
 import { renderHook } from '@testing-library/react';
 import { parseBackupArchiveOffThread } from '../../storage/offThreadWorkerClient';
 import { mergePhotosOnlyIntoSnapshot } from '../../domain/backupArchive';
-import { parseWorkspaceBackupJson } from '../../domain/syncAndExports';
+import { parseWorkspaceBackupJsonWithStamp } from '../../domain/syncAndExports';
 import { installImportedSnapshot } from '../workspaceStore/backupImportController';
 import { describe, expect, it, vi } from 'vitest';
 import type { CrmFollowUpReminder } from '../../domain/clientCrm';
@@ -55,7 +55,7 @@ import {
 // which rethrow) instead of re-testing the parsers and the controller they already own.
 vi.mock('../../domain/syncAndExports', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../domain/syncAndExports')>()),
-  parseWorkspaceBackupJson: vi.fn(),
+  parseWorkspaceBackupJsonWithStamp: vi.fn(),
 }));
 vi.mock('../../storage/offThreadWorkerClient', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../storage/offThreadWorkerClient')>()),
@@ -1123,20 +1123,27 @@ describe('CRM reminder tasks', () => {
 describe('collection backup imports', () => {
   const installed = (
     current: WorkspaceSnapshot,
-    merged?: { animalsAdded: number; animalsUpdated: number; photosMerged: number }
+    merged?: { animalsAdded: number; animalsUpdated: number; photosMerged: number },
+    landed: WorkspaceSnapshot = current
   ) => ({
-    snapshot: current,
+    snapshot: landed,
     merged,
     alertMessage: '',
   });
 
+  // A parse result now carries the messages its readers produced beside the snapshot itself.
+  const parsedFile = (snapshot: Record<string, unknown>, readWarnings: string[] = []) =>
+    ({ snapshot, declaredSchemaVersion: null, readWarnings } as unknown as ReturnType<
+      typeof parseWorkspaceBackupJsonWithStamp
+    >);
+
   it('restores a JSON replace and says what arrived', async () => {
     const h = createHarness();
-    vi.mocked(parseWorkspaceBackupJson).mockReturnValue({
-      animals: [{ id: 'a1' }, { id: 'a2' }],
-      animalPhotos: [{ id: 'p1' }],
-    } as unknown as ReturnType<typeof parseWorkspaceBackupJson>);
-    vi.mocked(installImportedSnapshot).mockResolvedValue(installed(h.snapshot!));
+    const landedFile = { animals: [{ id: 'a1' }, { id: 'a2' }], animalPhotos: [{ id: 'p1' }] };
+    vi.mocked(parseWorkspaceBackupJsonWithStamp).mockReturnValue(parsedFile(landedFile));
+    vi.mocked(installImportedSnapshot).mockResolvedValue(
+      installed(h.snapshot!, undefined, landedFile as unknown as WorkspaceSnapshot)
+    );
 
     await h.actions.importJsonBackup('{}', 'replace');
 
@@ -1145,40 +1152,36 @@ describe('collection backup imports', () => {
 
   it('does not lend the current workspace settings to a replace restore', async () => {
     const h = createHarness();
-    vi.mocked(parseWorkspaceBackupJson).mockReturnValue({
-      animals: [],
-      animalPhotos: [],
-    } as unknown as ReturnType<typeof parseWorkspaceBackupJson>);
+    vi.mocked(parseWorkspaceBackupJsonWithStamp).mockReturnValue(
+      parsedFile({ animals: [], animalPhotos: [] })
+    );
     vi.mocked(installImportedSnapshot).mockResolvedValue(installed(h.snapshot!));
 
     await h.actions.importJsonBackup('{}', 'replace');
 
-    const fallback = vi.mocked(parseWorkspaceBackupJson).mock.calls.at(-1)![1];
+    const fallback = vi.mocked(parseWorkspaceBackupJsonWithStamp).mock.calls.at(-1)![1];
     expect(fallback.breederName).toBe('');
     expect(fallback.workspaceName).toBe('My Workspace');
   });
 
   it('keeps the current settings as the fallback for a merge', async () => {
     const h = createHarness();
-    vi.mocked(parseWorkspaceBackupJson).mockReturnValue({
-      animals: [],
-      animalPhotos: [],
-    } as unknown as ReturnType<typeof parseWorkspaceBackupJson>);
+    vi.mocked(parseWorkspaceBackupJsonWithStamp).mockReturnValue(
+      parsedFile({ animals: [], animalPhotos: [] })
+    );
     vi.mocked(installImportedSnapshot).mockResolvedValue(installed(h.snapshot!));
 
     await h.actions.importJsonBackup('{}', 'merge');
 
-    const fallback = vi.mocked(parseWorkspaceBackupJson).mock.calls.at(-1)![1];
+    const fallback = vi.mocked(parseWorkspaceBackupJsonWithStamp).mock.calls.at(-1)![1];
     expect(fallback).toBe(h.snapshot!.settings);
   });
 
   it('reports the merge counts for a JSON merge', async () => {
     const h = createHarness();
-    vi.mocked(parseWorkspaceBackupJson).mockReturnValue({
-      animals: [],
-      animalPhotos: [],
-      animalWeights: [],
-    } as unknown as ReturnType<typeof parseWorkspaceBackupJson>);
+    vi.mocked(parseWorkspaceBackupJsonWithStamp).mockReturnValue(
+      parsedFile({ animals: [], animalPhotos: [], animalWeights: [] })
+    );
     vi.mocked(installImportedSnapshot).mockResolvedValue(
       installed(h.snapshot!, { animalsAdded: 1, animalsUpdated: 2, photosMerged: 0 })
     );
@@ -1192,10 +1195,9 @@ describe('collection backup imports', () => {
 
   it('stays quiet when the restore installs nothing', async () => {
     const h = createHarness();
-    vi.mocked(parseWorkspaceBackupJson).mockReturnValue({
-      animals: [],
-      animalPhotos: [],
-    } as unknown as ReturnType<typeof parseWorkspaceBackupJson>);
+    vi.mocked(parseWorkspaceBackupJsonWithStamp).mockReturnValue(
+      parsedFile({ animals: [], animalPhotos: [] })
+    );
     vi.mocked(installImportedSnapshot).mockResolvedValue(null);
 
     await h.actions.importJsonBackup('{}', 'replace');
@@ -1206,7 +1208,7 @@ describe('collection backup imports', () => {
   it('reports a JSON parse failure and rethrows it', async () => {
     const h = createHarness();
     const boom = new Error('not a backup');
-    vi.mocked(parseWorkspaceBackupJson).mockImplementation(() => {
+    vi.mocked(parseWorkspaceBackupJsonWithStamp).mockImplementation(() => {
       throw boom;
     });
 
@@ -1299,11 +1301,11 @@ describe('collection backup imports', () => {
   it('does nothing when the store has no snapshot yet', async () => {
     const h = createHarness();
     h.snapshotRef.current = null;
-    vi.mocked(parseWorkspaceBackupJson).mockClear();
+    vi.mocked(parseWorkspaceBackupJsonWithStamp).mockClear();
 
     await h.actions.importJsonBackup('{}', 'replace');
 
-    expect(parseWorkspaceBackupJson).not.toHaveBeenCalled();
+    expect(parseWorkspaceBackupJsonWithStamp).not.toHaveBeenCalled();
     expect(h.notify).not.toHaveBeenCalled();
   });
 });
