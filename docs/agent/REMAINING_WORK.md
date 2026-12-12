@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **11 open plan files, 33 open rows (23 `[DONE]`, 3 `[OWNER]`), 4 claimed, 0 quiet** of 11 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **11 open plan files, 32 open rows (24 `[DONE]`, 3 `[OWNER]`), 4 claimed, 0 quiet** of 11 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -83,7 +83,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | --- | --- | --- | --- |
 | `workorder-browser-libs-audit-size-and-c4` | 1 (3 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | free |
 | `workorder-browser-screen-checks` | 1 (4 `[DONE]`) | Keep one written and one runnable path for driving a real screen, so a screen check is cheap and a builder proof never stands in for one. | free |
-| `workorder-data-in-out` | 2 (2 `[DONE]`) | A breeder can take their kindling records out as a file they can keep and hand over, and bring a set of records in from a file they already… | claimed by `c8cceda` |
+| `workorder-data-in-out` | 1 (3 `[DONE]`) | A breeder can take their kindling records out as a file they can keep and hand over, and bring a set of records in from a file they already… | claimed by `c8cceda` |
 | `workorder-first-run-walk-fixes` | 1 | A first-run breeder can trust the Kits count, cannot bring a finished hard cull back to breeding, and is told what an import did. | claimed by `c80cd5d` |
 | `workorder-unreachable-screens` | 1 (2 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, and hold the… | free |
 | `handoff-opfs-sahpool-hardening` | 3 (3 `[DONE]`) | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |

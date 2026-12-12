@@ -12,6 +12,7 @@ import {
   logBreedingAction,
   recalculateBreedingPostBirthTasksAction,
   updateBreedingOutcomeAction,
+  importKindlingCsvAction,
 } from '../workspaceStore/useBreeding';
 
 const sire = { id: 's1', name: 'Buck', species: 'Rabbit', sex: 'Male', tattoo: 'B1' } as Animal;
@@ -578,5 +579,44 @@ describe('deleteBreedingAction', () => {
       expect.any(Error)
     );
     expect(deps.notify).not.toHaveBeenCalled();
+  });
+});
+
+describe('importKindlingCsvAction', () => {
+  const HEADER =
+    'Species,Sire,Dam,Bred_Date,Due_Date,Kindled_Date,Status,Live_Born,Stillborn,Fostered,Weaned,Notes';
+
+  it('imports a two-row file once, and says the same rows are already here the second time', async () => {
+    const deps = makeDeps();
+    const file = [
+      HEADER,
+      'Rabbit,Buck,Doe,2025-03-01,2025-04-01,,Bred,0,0,0,0,',
+      'Rabbit,Buck,Doe,2025-08-01,2025-09-01,2025-09-03,Born,5,1,0,4,',
+    ].join('\r\n');
+
+    const first = await importKindlingCsvAction(deps, file);
+    expect(first).toMatchObject({ imported: 2, existing: 0, skipped: [] });
+
+    // A reload after a save is what the store does; mirror it so the second import sees the rows.
+    const saved = (deps.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>).mock.calls.map(
+      (call) => call[0]
+    );
+    const snap = deps.snapshotRef.current!;
+    deps.snapshotRef.current = { ...snap, breedings: [...snap.breedings, ...saved] } as never;
+
+    const second = await importKindlingCsvAction(deps, file);
+    expect(second).toMatchObject({ imported: 0, existing: 2, skipped: [] });
+    expect((deps.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(2);
+  });
+
+  it('refuses a row whose sire is not in the herd and names the parent and the row', async () => {
+    const deps = makeDeps();
+    const file = [HEADER, 'Rabbit,Rocket,Doe,2025-10-01,2025-11-01,,Bred,0,0,0,0,'].join('\r\n');
+
+    const result = await importKindlingCsvAction(deps, file);
+
+    expect(result.imported).toBe(0);
+    expect(result.skipped).toEqual([{ line: 2, reason: 'sire "Rocket" is not in the herd' }]);
+    expect(deps.adapter.saveBreeding).not.toHaveBeenCalled();
   });
 });
