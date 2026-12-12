@@ -877,6 +877,13 @@ names its modules) and `npm run verify:dual-audience` (every module header has b
   `src/engine/index.ts` omits `./render` and full `./codecs`; `src/features/ics-calendar/index.ts`
   omits `icsReader.ts`; `src/features/viewport/` has no `index.ts` barrel; and `src/features/index.ts`
   omits `reminders` and `viewport`.
+- **Decision invariants that move with the framework: none, audited 2026-12-12.** Of the 77 rows in
+  `docs/decisions/decisions.json`, 24 carry `invariants[].filePath` entries, and not one of them names a
+  file under `src/engine/` or `src/features/`. So the repository move needs no decision edit before it
+  happens: every gated invariant points at `scripts/`, `docs/` or a Pedigree-layer file, and those stay
+  where they are. Re-run this audit before the move — a new `[gated]` decision that pins an engine file
+  would have to move its `filePath`, and `verify:decisions` is the gate that would notice a path that is
+  gone.
 - **Protocol versus meaning (`2026-12-07-split-by-protocol-not-by-read-write`):** Stateless format
   writers and protocol transports belong in the framework even when they write. The dependency-free PDF
   1.4 writer (`src/domain/pdf/pdfDocument.ts` plus the pure ASCII/width/wrap/byte/JPEG helpers in
