@@ -15,13 +15,10 @@ Moved verbatim from `AGENTS.md`. Where this page and `AGENTS.md` disagree, `AGEN
 
 ### Verification: per-slice landings versus closeouts (from §5.3)
 
-- **Per-slice landings versus closeouts:** `npm run test:changed` (`vitest related --run`) maps the
-  files a slice touched to the suites that import them, so a routine per-slice chat runs
-  `npm run verify:gates` + `npm run test:changed` (or the touched files by name) + `npm run build`
-  when imports changed, and reports `verify:coverage` as deferred to post-merge CI (`ci.yml`).
-  Full `npm run verify` (both halves) stays mandatory for coverage or Vitest-config edits, milestone
-  and release closeouts, and any change to the suite partition in `vitest.config.ts`. A green
-  `verify:gates` is never reported as the full pass.
+- **Which slice needs the full pass:** `npm run test:changed` (`vitest related --run`) covers the
+  files a slice touched; full `npm run verify` (both halves) stays mandatory for coverage or
+  Vitest-config edits, milestone and release closeouts, and any change to the suite partition in
+  `vitest.config.ts`. A green `verify:gates` is never reported as the full pass.
 
 ### Verification: coverage fits a five-minute shell (from §5.3)
 
@@ -69,6 +66,3 @@ Moved verbatim from `AGENTS.md`. Where this page and `AGENTS.md` disagree, `AGEN
 
 Launcher step lines are generated from `prompts/preflight/uni/manifest/preflight.manifest.json` (regenerate with `node prompts/preflight/uni/scripts/gen-preflight.mjs --write`); `preflight-reset.mjs --full` deletes `docs/preflight-state.json` after copying it to `/tmp/pf-preflight-state.<ts>.json`; use `--reopen-phase A|B` to arm one phase again without discarding `history[]`.
 
-### Handoff slice sizing (from §1)
-
-- **Handoff Slice Sizing:** a handoff/plan holds the fewest steps that still fit a single run on the smallest common agent platform (five-minute shell commands, one context window) — one checkpoint per slice, never sub-checkpoints. When a slice cannot finish in one run, record the remainder in its own row; this repo is worked from Freebuff, AI Studio and other runners, so a plan sized for one runner strands the rest.

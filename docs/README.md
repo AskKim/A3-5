@@ -163,6 +163,7 @@ render is stale.
 | File | Regenerate with |
 | --- | --- |
 | `../MODULES.md` | `npx tsx scripts/list-modules.ts --write` |
+| `../src/app/adminPlanRunSummary.ts` | `npm run plan-run-summary` (its staleness test re-runs it on every gate run) |
 | `../dist/robots.txt`, `../dist/sitemap.xml` | `npm run build` (values come from `package.json#homepage`) |
 
 `npm run verify` re-renders the generated documents from their sources and reports every line that
@@ -175,6 +176,13 @@ in [`decisions/decisions.json`](./decisions/decisions.json), gated by `npm run v
 device sweep: the external test tools, the legacy engine matrix, the offline and storage round-trip
 checks, and the sign-off gate before merging to `release`. It is the owner's process document and is
 shown at **Admin → Pre-release verification**, bundled with the Admin chunk only.
+
+The Admin **Run** page (`src/components/RunPage.tsx`) reads three short pages from the same folder:
+[`RUN_RULES.md`](../src/app/adminDocs/RUN_RULES.md) (what one run does, and the two facts the decision
+table does not hold), [`SOURCES_AND_TRAPS.md`](../src/app/adminDocs/SOURCES_AND_TRAPS.md) (the source
+ladder and the traps), and [`RUN_PERMISSIONS.md`](../src/app/adminDocs/RUN_PERMISSIONS.md) (whose
+permissions the page talks about, and where each list lives). They point at
+`decisions/decisions.json` instead of copying it.
 
 ## Agent expectations
 
