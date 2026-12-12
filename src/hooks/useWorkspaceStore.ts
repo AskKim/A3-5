@@ -544,6 +544,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     if (typeof window === 'undefined' || activeBridge.getCapabilities().hasNativeBridge) return;
     const onPopState = (event: PopStateEvent) => {
       if (isLoading) return;
+      // A fragment-only move (a `#id` link, or a typed hash) is not a route step: the screen stays
+      // put and reads the hash itself. Without this, every in-page anchor bounced the keeper back.
+      if (!event.state && window.location.hash) return;
       const state = event.state as { pedigreeRoute?: WorkspaceRoute; pedigreeModal?: boolean } | null;
       if (state && state.pedigreeModal) {
         return;

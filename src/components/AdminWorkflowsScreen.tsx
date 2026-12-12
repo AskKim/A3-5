@@ -19,7 +19,7 @@
  */
 
 import { ArrowLeft, Info, Workflow, X } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ADMIN_WORKFLOW_SECTIONS,
   ADMIN_WORKFLOWS,
@@ -34,10 +34,40 @@ interface AdminWorkflowsScreenProps {
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
 
+/** The id a `/workflows/#…` link names, or an empty string when the address has none. */
+function readWorkflowHash(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    return decodeURIComponent(window.location.hash.replace(/^#/, '')).trim();
+  } catch {
+    // A malformed escape is not worth a crash: the page opens with no id, as a plain visit would.
+    return '';
+  }
+}
+
+/** A workflow by its file path, its bare file name, or its title. */
+function findWorkflow(id: string): AdminWorkflowEntry | null {
+  if (!id) return null;
+  return (
+    ADMIN_WORKFLOWS.find(
+      (entry) => entry.file === id || entry.file.endsWith(`/${id}`) || entry.name === id
+    ) ?? null
+  );
+}
+
 export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProps) {
   const [openFile, setOpenFile] = useState<string | null>(null);
+  const [hashId, setHashId] = useState(readWorkflowHash);
+  useEffect(() => {
+    const onHashChange = () => setHashId(readWorkflowHash());
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+  const hashEntry = findWorkflow(hashId);
   const openEntry: AdminWorkflowEntry | null =
-    ADMIN_WORKFLOWS.find((entry) => entry.file === openFile) ?? null;
+    ADMIN_WORKFLOWS.find((entry) => entry.file === openFile) ?? hashEntry;
+  // An id that names nothing is said out loud, not left as a blank panel.
+  const missingId = hashId && !hashEntry ? hashId : null;
 
   return (
     <section className="space-y-5" aria-labelledby="page-title">
@@ -55,7 +85,7 @@ export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProp
           <p className="text-xs text-[var(--workspace-muted)] max-w-2xl leading-relaxed">
             {ADMIN_WORKFLOWS.length} GitHub workflows from{' '}
             <span className="font-mono">.github/workflows</span>, grouped by the work they do. Open
-            the info button on a row for that file&apos;s own human summary.
+            a row&apos;s info button for its own summary.
           </p>
         </div>
         <button
@@ -67,6 +97,25 @@ export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProp
           <span>Back to Admin</span>
         </button>
       </header>
+
+      {missingId && (
+        <p
+          role="status"
+          className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-3 py-2.5 text-xs text-[var(--workspace-ink)]"
+        >
+          No workflow named <span className="font-mono">{missingId}</span> is in this build.{' '}
+          <button
+            type="button"
+            onClick={() => {
+              window.history.replaceState(null, '', window.location.pathname);
+              setHashId('');
+            }}
+            className="font-semibold underline"
+          >
+            Show all workflows
+          </button>
+        </p>
+      )}
 
       {ADMIN_WORKFLOW_SECTIONS.map((section) => (
         <section key={section.group} className="space-y-3" aria-labelledby={`workflows-${section.group}`}>
@@ -97,7 +146,11 @@ export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProp
                 </div>
                 <button
                   type="button"
-                  onClick={() => setOpenFile(entry.file)}
+                  onClick={() => {
+                    setOpenFile(entry.file);
+                    window.history.replaceState(null, '', `#${entry.file.split('/').pop()}`);
+                    setHashId(entry.file.split('/').pop() ?? '');
+                  }}
                   aria-label={`Read the human summary for ${entry.name}`}
                   className="min-h-[32px] min-w-[32px] shrink-0 inline-flex items-center justify-center rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
                 >
@@ -134,7 +187,11 @@ export function AdminWorkflowsScreen({ onBackToAdmin }: AdminWorkflowsScreenProp
               </div>
               <button
                 type="button"
-                onClick={() => setOpenFile(null)}
+                onClick={() => {
+                  setOpenFile(null);
+                  window.history.replaceState(null, '', window.location.pathname);
+                  setHashId('');
+                }}
                 className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <X className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

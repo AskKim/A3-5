@@ -31,7 +31,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 7,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 14,
+  finishedToday: 15,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -100,6 +100,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     claimState: "free",
   },
   {
+    name: "workorder-dogfood-next-three",
+    title: "Land the three free work orders that matter most to the owner's dogfood test — the phone header drop-down that covers every screen, the storage dri…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 3,
+    claimedBy: "c8cceda",
+    claimState: "claimed",
+  },
+  {
     name: "workorder-header-menu-and-hidden-docs",
     title: "Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two already liv…",
     targetRelease: "v0.1.0-alpha.3",
@@ -133,15 +142,6 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     blockedByMilestone: false,
     openSteps: 2,
     claimedBy: "c80cd5d",
-    claimState: "claimed",
-  },
-  {
-    name: "workorder-prompt11-part-c",
-    title: ">-",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 1,
-    claimedBy: "c8cceda",
     claimState: "claimed",
   },
   {

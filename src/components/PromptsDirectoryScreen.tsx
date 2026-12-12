@@ -27,7 +27,6 @@ import {
   Lock,
   RefreshCw,
   Search,
-  ShieldAlert,
 } from 'lucide-react';
 import { useCallback, useId, useMemo, useState } from 'react';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
@@ -211,10 +210,7 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
               ) : (
                 // A file that never carried the guard flag is not a fault: only the protected
                 // files are meant to have one, so this reads as a fact, not a warning.
-                <span className="inline-flex items-center gap-1 text-[var(--workspace-muted)]">
-                  <ShieldAlert className="w-3 h-3" aria-hidden="true" />
-                  <span>No guard flag</span>
-                </span>
+                <span className="text-[var(--workspace-muted)]">No guard flag</span>
               )}
               {entry.lastEdited && (
                 <>
