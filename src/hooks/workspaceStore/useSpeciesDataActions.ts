@@ -302,6 +302,10 @@ export async function seedAllPredefinedSpeciesAction(deps: SpeciesDataActionsDep
 }
 
 /** Deletes only the sample/testing records for one species. */
+/** One sentence for both removal toasts: how many edited sample animals the purge kept. */
+const keptSampleNote = (n: number) =>
+  n > 0 ? ` ${n} edited sample animal${n === 1 ? '' : 's'} kept.` : '';
+
 export async function deleteSpeciesTestingDataAction(
   deps: SpeciesDataActionsDeps,
   speciesName: string
@@ -330,9 +334,7 @@ export async function deleteSpeciesTestingDataAction(
       await deps.reloadFromAdapter();
       deps.notify(
         `Deleted ${speciesName} testing data (${removedAnimals} sample animals, ${removedTotalRecords} total testing records).` +
-          (keptEditedAnimals > 0
-            ? ` ${keptEditedAnimals} edited sample animal${keptEditedAnimals === 1 ? '' : 's'} kept.`
-            : '') +
+          keptSampleNote(keptEditedAnimals) +
           (clearedParentLinks > 0
             ? ` Cleared ${clearedParentLinks} sample parent link${clearedParentLinks === 1 ? '' : 's'} on real animals.`
             : '')
@@ -620,9 +622,7 @@ export async function removeAllSampleDataAction(deps: SpeciesDataActionsDeps): P
           (keptAttachedRecords > 0
             ? ` ${keptAttachedRecords} record${keptAttachedRecords === 1 ? ' you had' : 's you had'} attached to sample animals ${keptAttachedRecords === 1 ? 'was' : 'were'} kept, with the link cleared.`
             : ' Your own records were not touched.') +
-          (keptEditedAnimals > 0
-            ? ` ${keptEditedAnimals} edited sample animal${keptEditedAnimals === 1 ? '' : 's'} kept.`
-            : '') +
+          keptSampleNote(keptEditedAnimals) +
           (clearedParentLinks > 0
             ? ` Cleared ${clearedParentLinks} sample parent link${clearedParentLinks === 1 ? '' : 's'} on real animals.`
             : '')

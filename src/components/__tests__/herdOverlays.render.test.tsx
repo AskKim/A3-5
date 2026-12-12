@@ -317,7 +317,6 @@ function herdOverlayProps(overrides: Partial<HerdOverlaysProps> = {}): HerdOverl
     snapshot,
     speciesProfiles: snapshot.speciesProfiles,
     speciesSampleRecordCount: 3,
-    speciesEditedSampleCount: 0,
     store: buildHerdStoreStub(snapshot),
     ...overrides,
   };

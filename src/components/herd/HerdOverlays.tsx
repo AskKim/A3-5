@@ -126,8 +126,6 @@ export interface HerdOverlaysProps {
   snapshot: WorkspaceSnapshot;
   speciesProfiles: SpeciesProfile[];
   speciesSampleRecordCount: number;
-  /** Sample animals of this species the keeper has saved; the question says they are kept. */
-  speciesEditedSampleCount: number;
   store: HerdScreenStore;
 }
 
@@ -201,7 +199,6 @@ export function HerdOverlays({
   snapshot,
   speciesProfiles,
   speciesSampleRecordCount,
-  speciesEditedSampleCount,
   store,
 }: HerdOverlaysProps) {
   // The sample question is a real dialog, so it takes the same trap, `inert` background, scroll lock
@@ -231,9 +228,6 @@ export function HerdOverlays({
         {speciesSampleRecordCount === 1 ? 'record' : 'records'}. Remove them before you add your
         own {speciesProfile.name.toLowerCase()}, or keep both? Only records that came with the
         sample herd are removed — your own are never touched.
-        {speciesEditedSampleCount > 0
-          ? ` ${speciesEditedSampleCount} edited animal${speciesEditedSampleCount === 1 ? '' : 's'} kept.`
-          : ''}
       </p>
       <div className="flex flex-col gap-2 pt-1">
         <button
@@ -289,6 +283,13 @@ export function HerdOverlays({
           : undefined
       }
       onDelete={onDeleteAnimal}
+      onRememberWeightUnit={
+        store.saveSpeciesProfile
+          ? async (unit) => {
+              await store.saveSpeciesProfile!({ ...speciesProfile, preferredUnit: unit });
+            }
+          : undefined
+      }
       onOpenSpeciesSettings={() => {
         setShowAnimalModal(false);
         setShowSpeciesSettings(true);
