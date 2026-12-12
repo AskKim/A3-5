@@ -122,7 +122,7 @@ describe('GettingStartedScreen', () => {
 
     expect(screen.getByRole('button', { name: /Saving/i })).toBeTruthy();
     expect(screen.getByRole('status').textContent).toMatch(
-      /Saving 293 animals and 321 records\. This can take a few seconds on a phone/
+      /Saving 293 animals and 324 records\. This can take a few seconds on a phone/
     );
     release();
     await waitFor(() => expect(screen.queryByRole('status')).toBeNull());

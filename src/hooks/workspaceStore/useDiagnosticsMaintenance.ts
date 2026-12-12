@@ -26,12 +26,7 @@ import {
   formatByteSizePure,
   type ImageOptimizationPresetId,
 } from '../../domain/imageOptimizationSpec';
-import {
-  analyzeWorkspaceDataHealth,
-  repairWorkspaceDataHealth,
-  type HealthRepairResult,
-  type HealthReport,
-} from '../../domain/dataHealthCheck';
+import type { HealthRepairResult, HealthReport } from '../../domain/dataHealthCheck';
 import { isMemoryLikeError, logDiagnosticEvent } from '../../storage/crashLogger';
 import { purgeStaleBrowserCaches } from '../../storage/webSqliteAdapter';
 import { downloadTempOpfsExport } from '../../utils/webFileActions';
@@ -228,11 +223,15 @@ async function pruneFullResPhotoPayloadsKeepingThumbnailsAction(
   });
 }
 
-/** Structural health scan; read-only, so it takes the rendered snapshot and never queues. */
-export function scanDatabaseHealthAction(
+/**
+ * Structural health scan; read-only, so it takes the rendered snapshot and never queues. The analyzer
+ * loads on demand: it is a large pure module and the scan runs only when a keeper asks for it.
+ */
+export async function scanDatabaseHealthAction(
   deps: Pick<DiagnosticsMaintenanceDeps, 'snapshot'>
-): HealthReport | null {
+): Promise<HealthReport | null> {
   if (!deps.snapshot) return null;
+  const { analyzeWorkspaceDataHealth } = await import('../../domain/dataHealthCheck');
   return analyzeWorkspaceDataHealth(deps.snapshot);
 }
 
@@ -245,6 +244,7 @@ export async function runHealthCheckAndRepairAction(
     if (!currentSnapshot) return null;
     try {
       await deps.saveSafetyRollingBackup(currentSnapshot);
+      const { repairWorkspaceDataHealth } = await import('../../domain/dataHealthCheck');
       const result = repairWorkspaceDataHealth(currentSnapshot);
       if (result.repairsApplied.length > 0) {
         await deps.adapterRef.current!.replaceSnapshot(result.nextSnapshot);
@@ -377,7 +377,7 @@ interface DiagnosticsMaintenance {
     prunedCount: number;
     reclaimedBytes: number;
   }>;
-  scanDatabaseHealth: () => HealthReport | null;
+  scanDatabaseHealth: () => Promise<HealthReport | null>;
   runHealthCheckAndRepair: () => Promise<HealthRepairResult | null>;
   resetDatabaseConnection: () => Promise<void>;
   purgeCorruptedCachesAndRecover: (options: {

@@ -25,6 +25,8 @@ import {
   repairWorkspaceDataHealth,
 } from '../dataHealthCheck';
 import {
+  BreedingRecord,
+  CareLog,
   FeedAllocation,
   FeedBatch,
   LedgerEntry,
@@ -56,6 +58,48 @@ function photo(id: string, animalId: string, overrides: { isPrimary?: boolean; s
     dataUrl: 'data:image/jpeg;base64,f',
     createdAt: TS,
     updatedAt: TS,
+  };
+}
+
+function breeding(overrides: Partial<BreedingRecord> = {}): BreedingRecord {
+  return {
+    id: 'breeding-1',
+    species: 'Rabbit',
+    sireId: 'sire',
+    damId: 'dam',
+    sireName: 'Animal sire',
+    damName: 'Animal dam',
+    bredDateIso: '2026-01-01',
+    expectedDueDateIso: '2026-02-01',
+    actualBirthDateIso: '',
+    projectedCoiPercent: 0,
+    liveCount: 0,
+    stillbornCount: 0,
+    fosteredCount: 0,
+    weanedCount: 0,
+    offspringCreated: false,
+    status: 'Bred',
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+    ...overrides,
+  };
+}
+
+function careLog(overrides: Partial<CareLog> = {}): CareLog {
+  return {
+    id: 'care-1',
+    species: 'Rabbit',
+    animalId: 'kit',
+    dateIso: '2026-02-01',
+    type: 'Weight Check',
+    title: 'Cage-side weight',
+    weightGrams: 1200,
+    showLegEarned: false,
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+    ...overrides,
   };
 }
 
@@ -568,5 +612,80 @@ describe('workspace data health — what repair changes and what it refuses to t
     expect(repaired.nextSnapshot.animals).toHaveLength(2);
     expect(repaired.nextSnapshot.animalPhotos).toHaveLength(1);
     expect(repaired.repairsApplied).toEqual([]);
+  });
+
+  it('reports a breeding row with no sire or dam and keeps the row for the breeder', () => {
+    const snapshot = makeEmptySnapshot({
+      animals: [makeAnimal('sire', { sex: 'Male' }), makeAnimal('dam', { sex: 'Female' })],
+      breedings: [breeding({ sireId: '', damId: 'dam' })],
+    });
+
+    expect(codes(snapshot)).toContain('BREEDING_MISSING_PARENT');
+    const issue = analyzeWorkspaceDataHealth(snapshot).issues.find(
+      (i) => i.code === 'BREEDING_MISSING_PARENT'
+    )!;
+    expect(issue.count).toBe(1);
+    expect(issue.severity).toBe('warn');
+    expect(issue.autoRepairable).toBe(false);
+
+    const repaired = repairWorkspaceDataHealth(snapshot);
+    expect(repaired.nextSnapshot.breedings).toHaveLength(1);
+    expect(repaired.repairsApplied).toEqual([]);
+
+    // Near miss: a pairing with both parents present stays silent.
+    expect(
+      codes(makeEmptySnapshot({ animals: snapshot.animals, breedings: [breeding()] }))
+    ).not.toContain('BREEDING_MISSING_PARENT');
+  });
+
+  it('reports an open breeding whose sire or dam is archived, not a finished one', () => {
+    const archivedSire = makeAnimal('old-sire', { sex: 'Male', status: 'Retired' });
+    const dam = makeAnimal('dam', { sex: 'Female' });
+    const snapshot = makeEmptySnapshot({
+      animals: [archivedSire, dam],
+      breedings: [breeding({ sireId: 'old-sire', status: 'Bred' })],
+    });
+
+    expect(codes(snapshot)).toContain('BREEDING_PARENT_ARCHIVED');
+    const issue = analyzeWorkspaceDataHealth(snapshot).issues.find(
+      (i) => i.code === 'BREEDING_PARENT_ARCHIVED'
+    )!;
+    expect(issue.count).toBe(1);
+    expect(issue.autoRepairable).toBe(false);
+
+    // Near miss: a finished litter keeps its history when a parent is later retired.
+    expect(
+      codes(
+        makeEmptySnapshot({
+          animals: [archivedSire, dam],
+          breedings: [breeding({ sireId: 'old-sire', status: 'Weaned', liveCount: 4 })],
+        })
+      )
+    ).not.toContain('BREEDING_PARENT_ARCHIVED');
+  });
+
+  it('reports a care log dated before the animal was born', () => {
+    const snapshot = makeEmptySnapshot({
+      animals: [makeAnimal('kit', { sex: 'Female', birthDateIso: '2026-01-20' })],
+      careLogs: [careLog({ dateIso: '2026-01-10' })],
+    });
+
+    expect(codes(snapshot)).toContain('CARE_LOG_BEFORE_BIRTH');
+    const issue = analyzeWorkspaceDataHealth(snapshot).issues.find(
+      (i) => i.code === 'CARE_LOG_BEFORE_BIRTH'
+    )!;
+    expect(issue.count).toBe(1);
+    expect(issue.autoRepairable).toBe(false);
+    expect(repairWorkspaceDataHealth(snapshot).nextSnapshot.careLogs).toHaveLength(1);
+
+    // Near miss: a birth-day weigh-in is not before the birth.
+    expect(
+      codes(
+        makeEmptySnapshot({
+          animals: snapshot.animals,
+          careLogs: [careLog({ dateIso: '2026-01-20' })],
+        })
+      )
+    ).not.toContain('CARE_LOG_BEFORE_BIRTH');
   });
 });
