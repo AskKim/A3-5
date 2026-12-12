@@ -366,6 +366,10 @@ export async function updateBreedingOutcomeAction(
           taken.add(value.trim().toLowerCase());
           return value;
         };
+        const keepValue = (value: string, taken: Set<string>): string => {
+          taken.add(value.toLowerCase());
+          return value;
+        };
         for (let i = 1; i <= effectiveCount; i++) {
           const draftItem = requestedDrafts?.[i - 1];
           const fallbackTattoo = `${(dam?.tattoo || sp.name.slice(0, 3).toUpperCase()).slice(0, 6)}-K${i}`;
@@ -374,13 +378,14 @@ export async function updateBreedingOutcomeAction(
             sp.defaultAnimalPrefix
           );
           const typedName = draftItem?.name?.trim() || '';
+          const typedTattoo = draftItem?.tattoo?.trim() || '';
+          // A typed name or number is the keeper's own; a blank one falls back to a free default.
           const resolvedName = typedName
-            ? (takenNames.add(typedName.toLowerCase()), typedName)
+            ? keepValue(typedName, takenNames)
             : freeValue(fallbackName, takenNames);
-          const resolvedTattoo =
-            draftItem !== undefined
-              ? (takenTattoos.add(draftItem.tattoo.trim().toLowerCase()), draftItem.tattoo.trim())
-              : freeValue(fallbackTattoo, takenTattoos);
+          const resolvedTattoo = typedTattoo
+            ? keepValue(typedTattoo, takenTattoos)
+            : freeValue(fallbackTattoo, takenTattoos);
           const resolvedSex = draftItem?.sex || (i % 2 === 0 ? 'Male' : 'Female');
 
           const jr: Animal = {
