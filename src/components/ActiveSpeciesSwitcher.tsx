@@ -45,6 +45,9 @@ interface ActiveSpeciesSwitcherProps {
   readonly onSwitchSpeciesHome: () => void;
 }
 
+/** The select's last entry: it opens the species hub instead of choosing a species in place. */
+const ALL_SPECIES_OPTION = '__all-species__';
+
 /** True when the bar belongs on this route: a species workspace that Admin does not own. */
 export function showsSpeciesSwitcher(route: WorkspaceRoute): boolean {
   if (SPECIES_FREE_ROUTES.has(route)) return false;
@@ -70,7 +73,15 @@ export function ActiveSpeciesSwitcher({
         <select
           id="active-species-switcher"
           value={activeSpeciesName}
-          onChange={(e) => onSelectSpecies(e.target.value)}
+          onChange={(e) => {
+            // One switcher: the hub is the last choice in this list, not a second control beside it.
+            // A phone hides the header "All Species" link, so this option is its way out.
+            if (e.target.value === ALL_SPECIES_OPTION) {
+              onSwitchSpeciesHome();
+              return;
+            }
+            onSelectSpecies(e.target.value);
+          }}
           className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-semibold"
         >
           {speciesProfiles.map((sp) => (
@@ -78,6 +89,7 @@ export function ActiveSpeciesSwitcher({
               {sp.name}
             </option>
           ))}
+          <option value={ALL_SPECIES_OPTION}>All Species — choose another…</option>
         </select>
 
         <span className="text-xs text-[var(--workspace-muted)] hidden md:inline">
@@ -86,13 +98,6 @@ export function ActiveSpeciesSwitcher({
         </span>
       </div>
 
-      <button
-        type="button"
-        onClick={onSwitchSpeciesHome}
-        className="text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap inline-flex items-center min-h-[24px] px-1 -mx-1"
-      >
-        Switch Species Home
-      </button>
     </div>
   );
 }
