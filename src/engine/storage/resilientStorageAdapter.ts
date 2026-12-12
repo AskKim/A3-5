@@ -184,6 +184,13 @@ export async function createResilientStorageAdapter(
     try {
       if (await adapter.isSupported()) {
         await adapter.initialize();
+        if (adapter instanceof SqliteWasmStorageAdapter && adapter.unreadableSnapshotKept) {
+          bridge.logDiagnostic(
+            'error',
+            'STORAGE_SNAPSHOT_UNREADABLE',
+            `The saved database could not be read; a copy is kept at ${adapter.unreadableCopyKey}`
+          );
+        }
         return adapter;
       }
     } catch (err) {
