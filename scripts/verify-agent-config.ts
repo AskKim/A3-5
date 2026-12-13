@@ -469,6 +469,37 @@ const hardStopBullet = (text: string): string | undefined =>
     .map(normalizeRuleText)
     .find((block) => block.includes('Hard stops for every edit here'));
 
+/**
+ * `AGENTS.md` §7 and §8 were slimmed on 2026-12-12: each section keeps one-line rules and
+ * `docs/agent/handoff-and-titles.md` carries the full shape. A move may put a requirement in either
+ * file, but never in neither — and nothing above would notice, because the invariants and the
+ * decision-ledger pins cover only some of these bullets. The landing bullet lost three sentences
+ * that way with every gate green, so each anchor below is one rule no other check pins; the check
+ * fails when it is in both files or in none.
+ */
+const HANDOFF_PAGE = 'docs/agent/handoff-and-titles.md';
+const HANDOFF_ANCHORS: readonly { phrase: string; label: string }[] = [
+  { phrase: 'The opener is an ordered block', label: 'the ordered opener block' },
+  { phrase: 'A rule states the block and its order, never a count.', label: 'the block-order rule' },
+  { phrase: 'no trailing period', label: 'the STATUS line rules' },
+  { phrase: 'never estimated or copied', label: 'the clock line rule' },
+  { phrase: 'Omit the whole block', label: 'the omit list' },
+  { phrase: 'no bullet list of chores', label: 'the one-line handoff rule' },
+  { phrase: 'Be actionable:', label: 'the actionable handoff rule' },
+  { phrase: 'Several items:', label: 'the several-items rule' },
+  { phrase: 'Fill the three jobs separately:', label: 'the three separate jobs' },
+  {
+    phrase: 'An open plan this chat still holds is the next request.',
+    label: 'the open-plan rule',
+  },
+  { phrase: 'Reserve `nothing` for a run that finished, released or deleted its plan.', label: 'the reserve-nothing rule' },
+  { phrase: 'only when its commits are on `main`', label: 'the landed-order rule' },
+  { phrase: 'so land it instead of asking', label: 'the land-it-yourself rule' },
+  { phrase: 'start another handoff while this run', label: 'the unlanded-handoff rule' },
+  { phrase: 'Check and clean up the landing:', label: 'the landing cleanup rule' },
+  { phrase: 'Omitted with the rest of the block', label: 'the omit-with-block rule' },
+];
+
 const problems: string[] = [];
 const readIfPresent = (relPath: string): string | undefined => {
   try {
@@ -867,6 +898,31 @@ if (agentsText !== undefined) {
     problems.push(
       `AGENTS.md is ${bytes.toLocaleString('en-US')} B, inside the last ${AGENTS_HEADROOM_BYTES.toLocaleString('en-US')} B of its ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B per-request budget (${left.toLocaleString('en-US')} B left) — trim redundant prose or move detail into docs/ behind a pointer before the next rule edit breaches the cap`
     );
+  }
+}
+
+// 4g. §7 / §8 anchors: every handoff rule lives in `AGENTS.md` §7–§8 or on the page that carries
+// their full shape, and a requirement may move between the two files but never out of both. The list
+// above is short on purpose: each anchor is a rule no invariant, `AGREED_BULLETS` entry or decision
+// row already pins, so this is where a silent drop shows up.
+{
+  const handoffPage = readIfPresent(HANDOFF_PAGE);
+  if (handoffPage === undefined) {
+    problems.push(
+      `${HANDOFF_PAGE} is missing — AGENTS.md §7 and §8 name it for the full shape of the status and handoff lines`
+    );
+  } else {
+    // Compare with wrapping collapsed, as `verify:rule-duplication` does: a re-wrapped bullet is the
+    // same rule, and a phrase that straddles a line break must not read as a missing one.
+    const collapse = (text: string): string => text.replace(/\s+/g, ' ');
+    const carriers = collapse(`${agentsText ?? ''}\n${handoffPage}`);
+    for (const anchor of HANDOFF_ANCHORS) {
+      if (!carriers.includes(collapse(anchor.phrase))) {
+        problems.push(
+          `AGENTS.md §7/§8 — ${anchor.label} is in neither AGENTS.md nor ${HANDOFF_PAGE} ("${anchor.phrase}"); keep the rule, move it, or drop it on purpose — never by accident`
+        );
+      }
+    }
   }
 }
 
