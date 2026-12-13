@@ -23,6 +23,19 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 10:13 CST — Buffy A
+
+- Did: wrote `docs/agent/FRIEND_READY_FLOOR.md` — the short list a dogfooder needs before the V3 tag:
+  7 rows marked must and 21 marked can wait, every row traced to a finding in
+  `docs/agent/KEEPER_WALK_2026-12-13.md` or one of the two proofs that walk did not take. Added its
+  `docs/README.md` row; `audit:docs` and `verify:gates` are green.
+- Ref: `docs/agent/FRIEND_READY_FLOOR.md`, `docs/README.md`; on top of `275a48a34`.
+- Do not repeat: do not re-derive a V3 must list from scratch — the floor is 7 must (M1–M7) and 21
+  can wait (C1–C21). Adding a must needs a record or an unproven proof behind it, and the three rows
+  that want a ruling already exist in the register (`decision-keeper-money-visibility`,
+  `decision-three-open-screens-without-a-page`, `decision-first-run-device-card`); this run added no
+  new row.
+
 ### 2026-12-13 10:00 CST — Buffy A
 
 - Did: made Kim's ARBA ruling a guard. `registrationNumber` and `grandChampionNumber` are identity, not
