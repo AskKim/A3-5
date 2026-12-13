@@ -40,7 +40,9 @@
  *    screens' icons and their five lazy route entries cost on the phone, and a keeper build never
  *    reads it: `verify:chunks` applies the keeper numbers to every keeper build and refuses to
  *    `--write-budget` from a dev preview build. The keeper boot chunk count is shared by both
- *    directions, so a 30th boot chunk still fails everywhere.
+ *    directions, so a 30th boot chunk still fails everywhere. The block is at its edge on purpose,
+ *    which `devPreview.margin` states in words; the five totals are re-recorded alone by
+ *    `verify:chunks -- --write-dev-preview-budget`, a command that refuses any other build.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -212,6 +214,7 @@ if (!fs.existsSync(budgetFile)) {
 } else {
   interface DevPreviewBudget {
     reason?: unknown;
+    margin?: unknown;
     bootAllowanceKiB?: unknown;
   }
   const parsed = JSON.parse(fs.readFileSync(budgetFile, 'utf8')) as {
@@ -237,6 +240,11 @@ if (!fs.existsSync(budgetFile)) {
     if (typeof devPreview.reason !== 'string' || devPreview.reason.trim().length < 40) {
       fail(
         `${CHUNK_BUDGET_PATH} must say WHY the dev preview takes an allowance, in \`devPreview.reason\`, so the next person does not read it as headroom.`
+      );
+    }
+    if (typeof devPreview.margin !== 'string' || devPreview.margin.trim().length < 80) {
+      fail(
+        `${CHUNK_BUDGET_PATH} must carry the deliberate position in \`devPreview.margin\`: that the allowance is spent to its edge, that the keeper build is unchanged, and that the next Admin change must find its own room instead of raising the number. Without it the next reader takes 4 KiB as headroom.`
       );
     }
   }

@@ -3,7 +3,7 @@
 Every script here is a gate or a generator. Gates read the repo and exit non-zero on drift; they never
 edit source. Several commands write, each behind an explicit flag; the most used are
 `list-modules.ts --write`, `verify-dual-audience.ts --write-allowlist` and
-`verify-chunk-graph.ts --write-budget`, and the rest are marked in the table below.
+`verify-chunk-graph.ts --write-budget` (keeper numbers) and `verify-chunk-graph.ts --write-dev-preview-budget` (the dev preview block alone, refused unless the build is the dev preview), and the rest are marked in the table below.
 
 Two scripts here are not gates. `sites-stage.mjs` stages `dist/` for the hosted copy, described in
 [`sites/README.md`](../sites/README.md). `setup-browser-libs.sh` gives a rootless machine the system
