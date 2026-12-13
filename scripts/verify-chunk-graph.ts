@@ -451,6 +451,17 @@ if (process.argv.includes('--write-budget')) {
 // The dev preview's five totals, on their own. The pure helper in `lib/chunk-budget-dev-preview.ts`
 // does the writing and every refusal: not the dev preview build, no block, no reason or allowance, a
 // measured value that is not a whole count, or a change outside `devPreview`.
+/** `<url>` entries in `dist/sitemap.xml`; `-1` when the file cannot be read. */
+function sitemapUrlCount(): number {
+  try {
+    const xml = fs.readFileSync(path.join(ROOT, 'dist', 'sitemap.xml'), 'utf8');
+    return (xml.match(/<url>/g) ?? []).length;
+  } catch {
+    // A dist with no sitemap cannot prove its direction; `-1` is the answer the recorder refuses on.
+    return -1;
+  }
+}
+
 if (process.argv.includes('--write-dev-preview-budget')) {
   try {
     const next = recordDevPreviewBudget(
@@ -467,6 +478,9 @@ if (process.argv.includes('--write-dev-preview-budget')) {
         // The base this dist was built for, from its own canonical, against the base the deploy uses.
         builtBase: resolveBuiltBase(path.join(ROOT, 'dist')) ?? '/',
         deployBase: previewBase(repositoryName()),
+        // The identity empties the sitemap, so the artifact proves which direction built it. The
+        // environment at record time cannot: `dist/` may be older than this shell.
+        distSitemapUrls: sitemapUrlCount(),
       }
     );
     fs.writeFileSync(BUDGET, `${JSON.stringify(next, null, 2)}\n`);

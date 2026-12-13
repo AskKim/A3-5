@@ -88,7 +88,7 @@ function mountBootAt(url: string) {
     setStorageStatus: vi.fn(),
     setSyncConflicts: vi.fn(),
     syncConflictsRef: { current: [] },
-    refreshVaultAndArchives: vi.fn(async () => {}),
+    refreshVaultAndColdStore: vi.fn(async () => {}),
     ensureMaxRevIndexInitialized: vi.fn(async () => {}),
     enqueueStoreMutation: vi.fn(async (task: () => Promise<unknown>) => task()),
   } as unknown as Parameters<typeof useStartupHydration>[0];

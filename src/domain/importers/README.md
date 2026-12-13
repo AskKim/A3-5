@@ -24,7 +24,7 @@ which column is a tattoo, how a sire link is resolved, what counts as a contradi
 | `herdBossSecondaryAndPhotos.ts` | The last two HerdBoss passes: care, breeding, weight, show and note records, then photo staging and the preview summary. |
 | `importerTypes.ts` | The rules every import format has to follow. |
 | `pdfScanExtractor.ts` | The older entry point for reading a scanned pedigree, kept so existing code still works. |
-| `pedigreeImportCore.ts` | What every pedigree reader shares: the import state, species resolution, parent links, the ancestor-cell parser and the preview builder. |
+| `pedigreeImportEngine.ts` | What every pedigree reader shares: the import state, species resolution, parent links, the ancestor-cell parser and the preview builder. |
 | `pedigreeImportRouting.ts` | Splits a mixed drop — including Evans `.HTM` charts inside a `.ZIP` — between the spreadsheet and Evans readers, and folds the two previews into one. |
 | `pedigreeOcrParser.ts` | Turns the text read from a paper pedigree into records, and places them in a queue for you to check. |
 | `pedigreeOcrLayoutAndPreview.ts` | Where each name sits on the scan: the 2D word-box columns, the line heuristics, and the review-queue preview built from the edited slots. |

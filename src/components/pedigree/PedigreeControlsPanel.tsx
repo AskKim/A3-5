@@ -53,11 +53,11 @@ import {
 
 import { lazyNamedRoute } from '../../utils/lazyRoute';
 import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
-import { AnimalEditorModal } from './../AnimalEditorModal';
+
 import { AlleleProvenanceLegend } from './../ColoredGenotypeDisplay';
 import { ColorGeneticsNotice } from './../ColorGeneticsNotice';
 import { PrintPreviewModal } from './../PrintPreviewModal';
-import { DialogShell } from './../DialogShell';
+
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { computeZoomAnchor, computeZoomScrollTargets } from '@features/viewport/zoomFocalPoint';
 

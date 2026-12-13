@@ -16,7 +16,7 @@
  * can run.
  *
  * Targets: `workspaceStore/useEntityAdapters.ts`, `usePhotoCache.ts`, `usePhotoMutations.ts`,
- * `useOpfsVaultActions.ts` and `useOpfsArchiveOffload.ts`. No hook source changes.
+ * `useOpfsVaultActions.ts` and `useOpfsColdOffload.ts`. No hook source changes.
  */
 
 import { act, renderHook } from '@testing-library/react';
@@ -63,11 +63,11 @@ import {
   type OpfsVaultStoragePort,
 } from '../workspaceStore/useOpfsVaultActions';
 import {
-  offloadAnimalsToOpfsArchiveAction,
-  useOpfsArchiveOffload,
-  type OpfsArchiveOffloadDeps,
-  type OpfsArchiveStoragePort,
-} from '../workspaceStore/useOpfsArchiveOffload';
+  offloadAnimalsToColdStoreAction,
+  useOpfsColdOffload,
+  type OpfsColdOffloadDeps,
+  type OpfsColdStorePort,
+} from '../workspaceStore/useOpfsColdOffload';
 
 const TS = '2026-01-15T12:00:00.000Z';
 
@@ -605,7 +605,7 @@ describe('entity adapters', () => {
 
     const offloaded = entityDeps({
       snapshotRef: {
-        current: snapshotWith({ animals: [makeAnimal('a1', { cageLocation: 'R-1', offloadedArchiveKey: 'arc-1' })] }),
+        current: snapshotWith({ animals: [makeAnimal('a1', { cageLocation: 'R-1', offloadedColdKey: 'arc-1' })] }),
       },
     });
     await expect(assignAnimalToCageAction(offloaded.deps, 'a1', 'Barn C')).resolves.toBe(false);
@@ -743,7 +743,7 @@ function vaultDeps(over: Partial<OpfsVaultDeps> = {}) {
     clearWipedRecoveryContext: vi.fn(),
     setActiveSpeciesName: vi.fn(),
     reloadFromAdapter: vi.fn(async () => undefined),
-    refreshVaultAndArchives: vi.fn(async () => undefined),
+    refreshVaultAndColdStore: vi.fn(async () => undefined),
     refreshStorageStatus: vi.fn(),
     recordBackupExport: vi.fn(async () => undefined),
     enqueueStoreMutation: (async <T,>(task: () => Promise<T>) => task()) as OpfsVaultDeps['enqueueStoreMutation'],
@@ -832,7 +832,7 @@ describe('opfs vault actions', () => {
     const { deps, storage } = vaultDeps();
     await deleteOpfsVaultBackupAction(deps, 'vault-1');
     expect(storage.deleteOpfsVaultBackup).toHaveBeenCalledWith('vault-1');
-    expect(deps.refreshVaultAndArchives).toHaveBeenCalledTimes(1);
+    expect(deps.refreshVaultAndColdStore).toHaveBeenCalledTimes(1);
     expect(deps.notify).toHaveBeenCalledWith('Removed backup from OPFS Vault.');
   });
 
@@ -853,17 +853,17 @@ describe('opfs vault actions', () => {
   });
 });
 
-function archivePort(over: Partial<OpfsArchiveStoragePort> = {}): OpfsArchiveStoragePort {
+function archivePort(over: Partial<OpfsColdStorePort> = {}): OpfsColdStorePort {
   return {
     isOpfsSupported: vi.fn(() => true),
-    saveOpfsHerdArchive: vi.fn(async () => undefined),
+    saveOpfsColdBundle: vi.fn(async () => undefined),
     ...over,
-  } as OpfsArchiveStoragePort;
+  } as OpfsColdStorePort;
 }
 
-function archiveDeps(over: Partial<OpfsArchiveOffloadDeps> = {}) {
+function archiveDeps(over: Partial<OpfsColdOffloadDeps> = {}) {
   const snapshot = snapshotWith({ animals: [makeAnimal('a1'), makeAnimal('a2')] });
-  const deps: OpfsArchiveOffloadDeps = {
+  const deps: OpfsColdOffloadDeps = {
     notify: vi.fn(),
     reportPersistenceFailure: vi.fn(),
     snapshotRef: { current: snapshot },
@@ -876,50 +876,50 @@ function archiveDeps(over: Partial<OpfsArchiveOffloadDeps> = {}) {
     clearSelectedAnimal: vi.fn(),
     clearPedigreeAnimal: vi.fn(),
     reloadFromAdapter: vi.fn(async () => undefined),
-    enqueueStoreMutation: (async <T,>(task: () => Promise<T>) => task()) as OpfsArchiveOffloadDeps['enqueueStoreMutation'],
-    buildArchivedBundle: vi.fn(() => ({
-      indexEntry: { animalCount: 1, archiveKey: 'arc-1' },
+    enqueueStoreMutation: (async <T,>(task: () => Promise<T>) => task()) as OpfsColdOffloadDeps['enqueueStoreMutation'],
+    buildColdBundle: vi.fn(() => ({
+      indexEntry: { animalCount: 1, coldKey: 'arc-1' },
       zipBytes: new Uint8Array([1]),
       nextActiveSnapshot: snapshotWith({ animals: [makeAnimal('a2')] }),
       removedAnimalIds: ['a1'],
       stubAnimalIds: [],
       fileName: 'archive-1.zip',
-    })) as unknown as OpfsArchiveOffloadDeps['buildArchivedBundle'],
+    })) as unknown as OpfsColdOffloadDeps['buildColdBundle'],
     storage: archivePort(),
     ...over,
   };
   return { deps, snapshot };
 }
 
-describe('opfs archive offload wrappers', () => {
+describe('opfs cold-store offload wrappers', () => {
   it('offloads through the queued and internal wrappers of the mounted hook', async () => {
     const { deps } = archiveDeps();
-    const { result } = renderHook(() => useOpfsArchiveOffload(deps));
+    const { result } = renderHook(() => useOpfsColdOffload(deps));
 
     await act(async () => {
-      const internal = await result.current.offloadAnimalsToOpfsArchiveInternal(['a1']);
+      const internal = await result.current.offloadAnimalsToColdStoreInternal(['a1']);
       expect(internal?.archivedCount).toBe(1);
       expect(deps.clearSelectedAnimal).toHaveBeenCalledTimes(1);
-      await result.current.offloadAnimalsToOpfsArchive(['a1']);
+      await result.current.offloadAnimalsToColdStore(['a1']);
     });
     expect(deps.replaceSnapshot).toHaveBeenCalledTimes(2);
   });
 
   it('returns null through the hook when the browser has no archive storage', async () => {
     const { deps } = archiveDeps({ storage: archivePort({ isOpfsSupported: vi.fn(() => false) }) });
-    const { result } = renderHook(() => useOpfsArchiveOffload(deps));
+    const { result } = renderHook(() => useOpfsColdOffload(deps));
 
     await act(async () => {
-      await expect(result.current.offloadAnimalsToOpfsArchive(['a1'])).resolves.toBeNull();
+      await expect(result.current.offloadAnimalsToColdStore(['a1'])).resolves.toBeNull();
     });
     expect(deps.notify).toHaveBeenCalledWith(
-      'OPFS /archives storage is not available in this browser. Animals remain in the local Archived tab.'
+      'The cold store is not available in this browser. Animals remain in the local Archived tab.'
     );
   });
 
   it('keeps the queue wrapper usable when the internal call finds nothing to read', async () => {
     const { deps } = archiveDeps({ loadFreshSnapshot: vi.fn(async () => null) });
-    await expect(offloadAnimalsToOpfsArchiveAction(deps, ['a1'])).resolves.toBeNull();
+    await expect(offloadAnimalsToColdStoreAction(deps, ['a1'])).resolves.toBeNull();
     expect(deps.replaceSnapshot).not.toHaveBeenCalled();
   });
 });

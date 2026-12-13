@@ -43,7 +43,7 @@ import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLo
 import { downloadTextFile } from '../utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { ClientCrmHeader } from './client-crm/ClientCrmHeader';
-import { ClientsTab } from './client-crm/ClientsTab';
+
 import { CompleteSaleDialog } from './client-crm/CompleteSaleDialog';
 import { CrmWorkspace } from './client-crm/CrmWorkspace';
 import { ClientFormDialog } from './client-crm/ClientFormDialog';

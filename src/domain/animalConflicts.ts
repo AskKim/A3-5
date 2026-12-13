@@ -664,7 +664,7 @@ export function mergeConcurrentAnimalEdit(params: {
   merged.createdAt = local.createdAt;
   merged.updatedAt = local.updatedAt;
   merged._rev = local._rev;
-  merged.offloadedArchiveKey = remote.offloadedArchiveKey || local.offloadedArchiveKey;
+  merged.offloadedColdKey = remote.offloadedColdKey || local.offloadedColdKey;
   merged.offloadedAtIso = remote.offloadedAtIso || local.offloadedAtIso;
 
   return {

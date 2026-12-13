@@ -29,7 +29,7 @@
 
 # 3\. Hygiene And Provenance
 
-- **Hygiene rules are not restated here.** Apply `prompts/preflight/uni/run/core-hygiene.md` Track B to tracked files, release notes and the notices file: it holds the identity exemption and the name, real-address, local-path and machine-name rules, plus the synthetic placeholders that are safe. This step names no rule of its own — a second copy is exactly how the lists drifted apart.
+- **Hygiene rules are not restated here.** Apply `prompts/preflight/uni/run/engine-hygiene.md` Track B to tracked files, release notes and the notices file: it holds the identity exemption and the name, real-address, local-path and machine-name rules, plus the synthetic placeholders that are safe. This step names no rule of its own — a second copy is exactly how the lists drifted apart.
 - New source files carry an SPDX header matching the repo convention; workflows keep `SPDX-FileCopyrightText` / `SPDX-License-Identifier` headers.
 - No vendored code of unknown origin, no minified blob checked in without a source pointer, no dependency added "just for the build" inside `src/`.
 

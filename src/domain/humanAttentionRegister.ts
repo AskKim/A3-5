@@ -388,7 +388,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         action: 'Read the listed tracked files against the hygiene rules and correct anything personal.',
         doneWhen: 'No personal or private machine detail appears in tracked files.',
         tier: 'soft',
-        evidence: [{ path: 'prompts/preflight/uni/run/core-hygiene.md', contains: 'Track B' }],
+        evidence: [{ path: 'prompts/preflight/uni/run/engine-hygiene.md', contains: 'Track B' }],
       },
       {
         id: 'settings-rotate-leaked-key',

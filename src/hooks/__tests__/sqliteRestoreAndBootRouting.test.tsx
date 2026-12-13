@@ -334,7 +334,7 @@ describe('cross-tab and recovery signals at boot', () => {
       sentinel: null,
       latestOpfsBackup: null,
       opfsBackupsCount: 2,
-      opfsArchivesCount: 0,
+      opfsColdCount: 0,
     };
     adapter.getWipedRecoveryContext = () => context;
     const { view } = mountStore({ adapter });

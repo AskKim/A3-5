@@ -37,7 +37,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { DialogShell } from '../DialogShell';
+
 import { BackupStatusEvaluation } from '../../domain/backupStatus';
 import { VaultBackupMetadata } from '../../domain/backupVault';
 import {
@@ -83,13 +83,6 @@ import { getImageOptimizerPort } from '../../app/ports/imageOptimizer';
 import {
   usePWAInstall,
 } from '../../app/ports/storageProtection';
-import { DeviceCapabilityCard } from '../DeviceCapabilityCard';
-import { SampleDataNotice } from '../SampleDataNotice';
-import { ImageCompressionNotice } from '../ImageCompressionNotice';
-
-import { SpeciesEditorModal } from '../SpeciesEditorModal';
-import { AboutModal } from '../AboutModal';
-import { PromptsDirectoryScreen } from '../PromptsDirectoryScreen';
 
 import type { SettingsAndSyncScreenProps, SettingsSectionId, SettingsSubunitId } from './settingsSyncTypes';
 import { buildCalendarImportSample } from '../../domain/calendarImportSample';

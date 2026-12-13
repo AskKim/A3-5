@@ -194,7 +194,7 @@ export async function assignAnimalToCageAction(
   return deps.enqueueStoreMutation(async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     const target = currentSnapshot?.animals.find((a) => a.id === animalId);
-    if (!target || target.offloadedArchiveKey) return false;
+    if (!target || target.offloadedColdKey) return false;
     const cleanLabel = nextCageLabel.trim();
     if (target.cageLocation.trim() === cleanLabel) return true;
     const ts = deps.nowIsoUtc();

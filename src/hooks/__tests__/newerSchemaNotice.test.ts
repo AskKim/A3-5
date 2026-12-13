@@ -65,7 +65,7 @@ function makeHydrationDeps(adapter: StorageAdapter | WebSqliteAdapter): {
       adapterRef: { current: adapter },
       snapshotRef: { current: null },
       syncConflictsRef: { current: [] },
-      refreshVaultAndArchives: async () => {},
+      refreshVaultAndColdStore: async () => {},
       ensureMaxRevIndexInitialized: async () => {},
       enqueueStoreMutation: <T>(task: () => Promise<T>) => task(),
       ...setters,
@@ -90,7 +90,7 @@ describe('newer-schema database — boot notice', () => {
     const adapter = await bootAdapter(NEWER_VERSION, 'newer-notice-load');
 
     const result = await loadStartupWorkspace(adapter, {
-      refreshVaultAndArchives: async () => {},
+      refreshVaultAndColdStore: async () => {},
     });
 
     expect(result.kind).toBe('loaded');
@@ -126,7 +126,7 @@ describe('newer-schema database — boot notice', () => {
     expect(adapter.getNewerSchemaNotice()).toBeNull();
 
     const result = await loadStartupWorkspace(adapter, {
-      refreshVaultAndArchives: async () => {},
+      refreshVaultAndColdStore: async () => {},
     });
     expect(result.kind).toBe('loaded');
     if (result.kind !== 'loaded') return;

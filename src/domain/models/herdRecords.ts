@@ -86,7 +86,7 @@ export interface Animal {
    */
   importShowName?: string;
   importShowAward?: string;
-  offloadedArchiveKey?: string;
+  offloadedColdKey?: string;
   offloadedAtIso?: string;
   _rev?: number;
   createdAt: string;

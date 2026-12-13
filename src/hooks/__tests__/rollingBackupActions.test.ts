@@ -44,7 +44,7 @@ function makeDeps(over: Partial<RollingBackupDeps> = {}) {
     reloadFromAdapter: vi.fn(async () => {
       calls.push('reload');
     }),
-    refreshVaultAndArchives: vi.fn(async () => undefined),
+    refreshVaultAndColdStore: vi.fn(async () => undefined),
     enqueueStoreMutation: (async (task: () => Promise<unknown>) => {
       calls.push('enqueue');
       return task();
@@ -122,7 +122,7 @@ describe('deleteRollingBackupAction', () => {
     await deleteRollingBackupAction(deps, 'rolling-1');
 
     expect(port.deleteRollingSnapshotBackup).toHaveBeenCalledWith('rolling-1');
-    expect(deps.refreshVaultAndArchives).toHaveBeenCalledTimes(1);
+    expect(deps.refreshVaultAndColdStore).toHaveBeenCalledTimes(1);
     expect(deps.notify).toHaveBeenCalledWith('Removed local IndexedDB rolling snapshot.');
   });
 });

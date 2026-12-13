@@ -437,7 +437,7 @@ describe('alerts — cage / pen occupancy & capacity welfare warnings', () => {
         name: 'Offloaded Stub',
         cageLocation: 'Hutch R-01',
         status: 'Retired',
-        offloadedArchiveKey: 'a8.archive.zip',
+        offloadedColdKey: 'a8.cold.zip',
       }),
       // Different species sharing label must not leak into Rabbit cage
       makeAnimal('g1-kid', { species: 'Goat', name: 'Kid', cageLocation: 'Hutch R-01', status: 'Active' }),

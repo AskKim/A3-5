@@ -105,7 +105,7 @@ afterEach(() => {
 });
 
 describe('AnimalEditorModal status transitions', () => {
-  it('records a sale and offers the OPFS archive of the retired record', async () => {
+  it('records a sale and offers the OPFS cold store of the retired record', async () => {
     const spies = renderEditor({ animal: kit, opfsSupported: true, saveResult: 'a-kit' });
 
     fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: 'Sold' } });
@@ -128,7 +128,7 @@ describe('AnimalEditorModal status transitions', () => {
     await waitFor(() =>
       expect(screen.getByText('Offload full photos & logs to OPFS', { exact: false })).toBeTruthy()
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Offload to OPFS /archives' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Offload to cold store' }));
     await waitFor(() => expect(spies.onOffloadRetiredAnimal).toHaveBeenCalledWith('a-kit'));
     expect(spies.onClose).toHaveBeenCalled();
   });
