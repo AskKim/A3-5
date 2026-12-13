@@ -23,6 +23,18 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 10:16 CST — Buffy B
+
+- Did: closed two field-home cases. `shows` is hidden, and its species-hub card — counts, heading and
+  door — leaves with it. The herd screen's E-Legs button is owned by the new hidden stub module
+  `leg-entry` (a mounted panel plus a build stub), so it returns only when that module does. Legs
+  check: a `ShowResult` already carries `legsEarned: number` against one show, so "two legs, from this
+  show" needs no new column and no migration; the gap is only a screen.
+- Ref: commit 05e4a3b15.
+- Do not repeat: do not add animal leg columns or a migration. Do not flip `e-legs` off, or move it,
+  without Kim's word. While `shows` is hidden, its hub card stays out too — a count of shows is show
+  content.
+
 ### 2026-12-13 09:52 CST — Buffy B
 
 - Did: wrote Kim's ruling — a field or a button belongs to the module that displays it — into
