@@ -14,21 +14,6 @@
  * - Optional primary animal photo embedding in exported formal `.HTM` / PDF pedigrees
  */
 
-import {
-
-  AlertTriangle,
-  ArrowLeft,
-  ChevronRight,
-  FileText,
-  Plus,
-  Printer,
-  RotateCcw,
-  Search,
-  Share2,
-  ShieldAlert,
-  ZoomIn,
-  ZoomOut,
-} from 'lucide-react';
 import { ComponentProps } from 'react';
 import { AnimalSaveDraft } from '../../domain/animalConflicts';
 import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';

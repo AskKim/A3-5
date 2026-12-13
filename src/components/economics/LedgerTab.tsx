@@ -20,7 +20,7 @@ import {
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
-import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+
 import {
   computeAnimalProfitMargins,
   computeLitterProfitMargins,

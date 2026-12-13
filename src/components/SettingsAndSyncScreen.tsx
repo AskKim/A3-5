@@ -20,7 +20,7 @@
  */
 
 import { Save } from 'lucide-react';
-import React from 'react';
+
 import { DialogShell } from './DialogShell';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { AdminBuildStamp } from './AdminBuildStamp';

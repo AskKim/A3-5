@@ -11,7 +11,6 @@
  * modal's open state and callbacks; this module only renders the same overlays, in the same order.
  */
 
-import { Suspense } from 'react';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { DialogShell } from '../DialogShell';
 import { lazyNamedRoute } from '../../utils/lazyRoute';

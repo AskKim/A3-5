@@ -8,26 +8,7 @@
  * PART 2 — FOR AI / DEVELOPERS: `DiagnosticsRetentionCard` moved verbatim out of `DiagnosticsAndSupportPanel`; it takes
  * a `Pick<DiagnosticsBindings, …>` slice of the panel's bindings and renders only.
  */
-import {
-  Activity,
-  Archive,
-  Bug,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Copy,
-  Download,
-  HardDrive,
-  Image as ImageIcon,
-  Mail,
-  RefreshCw,
-  RotateCcw,
-  Share2,
-  ShieldAlert,
-  Trash2,
-  Wrench,
-} from 'lucide-react';
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+
 import {
   HealthRepairResult,
   HealthReport,

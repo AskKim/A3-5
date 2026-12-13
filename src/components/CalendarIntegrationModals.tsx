@@ -11,7 +11,7 @@
  */
 
 import { AlertTriangle, CalendarPlus, CheckCircle2, Download, ExternalLink, X } from 'lucide-react';
-import React from 'react';
+
 import {
   buildExternalCalendarWebUrls,
   CalendarExportContext,
