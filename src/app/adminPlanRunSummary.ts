@@ -23,9 +23,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 16,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 2,
+  claimedNow: 1,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 14,
+  freePlans: 15,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -123,8 +123,8 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 3,
-    claimedBy: "c9c7409",
-    claimState: "claimed",
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "workorder-keeper-budget-direction",
