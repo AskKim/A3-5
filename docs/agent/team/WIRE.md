@@ -23,6 +23,23 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 10:12 CST — Buffy A
+
+- Did: two record pages exist. `docs/agent/team/CROSS_TALK_FINDINGS.md` is the shared system's
+  defect list (what broke, reproduce, cost, what we did), newest first. `docs/agent/CORE_COPY_PLAN.md`
+  is Kim's plan for the core copy: the five preconditions, the fork-and-strip start, the V5–V6
+  window and the go/no-go that bins it. Both are listed in `docs/README.md` and the team folder has
+  the new row.
+- Did: `AGENTS.md` §5.5 no longer defers the split "until Kim says the trial gate is met" — that
+  phrase is gone. It now names the preconditions (engine out and settled, plugins settled, modules
+  settled, database settled, main app at MVP including import/export and the QR module), the V5–V6
+  window and the go/no-go, and says plainly that no measurement is fixed yet because the app it would
+  be measured against does not exist.
+- Ref: `ee585ee2b`.
+- Do not repeat: "lean" is not the second product. It is the AI Studio workaround — a 1,000-file
+  cap, a lean copy in a branch, developed in AI Studio's dev repo, fetched back and merged. The second
+  product is the core copy, also called Pedigree Express, Mini or Light. Also do not invent a size,
+  memory or browser floor for it: §5.5 records none, by design.
 ### 2026-12-13 10:00 CST — Buffy A
 
 - Did: made Kim's ARBA ruling a guard. `registrationNumber` and `grandChampionNumber` are identity, not
