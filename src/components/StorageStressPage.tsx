@@ -253,6 +253,23 @@ function formatDuration(ms: number): string {
   return `${minutes} min ${Math.round(seconds - minutes * 60)} s`;
 }
 
+/** The figure the finished panel leads with: one decimal, so two phones compare honestly. */
+function formatSeconds(ms: number): string {
+  return `${(Math.max(0, ms) / 1000).toFixed(1)} seconds`;
+}
+
+/** Rows divided by the run's seconds, rounded. */
+function rowsPerSecond(rows: number, elapsedMs: number): number {
+  if (elapsedMs <= 0) return 0;
+  return Math.round(rows / (elapsedMs / 1000));
+}
+
+/** The image bytes a preset promises, or `null` for an id this build does not carry. */
+function presetPhotoBytes(presetId: StorageStressPresetId): number | null {
+  const preset = findStorageStressPreset(presetId);
+  return preset ? preset.counts.photos * preset.counts.photoBytes : null;
+}
+
 /** What one button writes, as the button prints it. */
 function describeCounts(counts: StorageStressCounts): string {
   return `${counts.animals.toLocaleString('en-US')} animals · ${counts.breedings.toLocaleString(
@@ -322,6 +339,8 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
   const [rowsPlanned, setRowsPlanned] = useState(0);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [report, setReport] = useState<RunReport | null>(null);
+  /** Only the keeper's own Dismiss removes the last numbers after a run. */
+  const [numbersDismissed, setNumbersDismissed] = useState(false);
   const [failure, setFailure] = useState<FailureReport | null>(null);
   const [refusal, setRefusal] = useState<{ count: number } | null>(null);
   const [backupAt, setBackupAt] = useState<string | null>(null);
@@ -339,6 +358,15 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
   } | null>(null);
 
   const busy = phase !== 'idle' && phase !== 'done' && phase !== 'failed';
+
+  /**
+   * The live counter and its time stay on screen after a run ends, so the keeper can write the
+   * figure down or compare it with another phone. A finished panel may scroll away; these numbers
+   * do not disappear on their own.
+   */
+  const showLastNumbers =
+    !busy && !numbersDismissed && rowsPlanned > 0 && (report !== null || failure !== null);
+  const promisedPhotoBytes = report ? presetPhotoBytes(report.presetId) : null;
 
   /**
    * The one open adapter, or a named refusal. Never a silent no-op. The handle comes from the page's
@@ -469,6 +497,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       setReport(null);
       setClearedReport(null);
       setBackupAt(null);
+      setNumbersDismissed(false);
       setActivePreset(presetId);
       setRowsWritten(0);
       setRowsPlanned(presetTotalRows(presetId));
@@ -571,6 +600,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     setReport(null);
     setClearedReport(null);
     setRefusal(null);
+    setNumbersDismissed(false);
     const fromSnapshot = rowsFromSnapshot(snapshot);
     const fromDataset = lastDatasetRef.current
       ? rowsFromDataset(lastDatasetRef.current)
@@ -870,6 +900,36 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         </section>
       ) : null}
 
+      {showLastNumbers ? (
+        <section
+          className={`${CARD_CLASS} space-y-2`}
+          aria-labelledby="storage-stress-numbers-title"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2
+              id="storage-stress-numbers-title"
+              className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+            >
+              Last numbers{activePreset ? `: ${PRESET_LABELS[activePreset]}` : ''}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setNumbersDismissed(true)}
+              className={`${BUTTON_CLASS} min-h-[40px]`}
+            >
+              <span>Dismiss</span>
+            </button>
+          </div>
+          <p className="font-mono text-xs tabular-nums text-[var(--workspace-ink)]">
+            {rowsWritten.toLocaleString('en-US')} of {rowsPlanned.toLocaleString('en-US')} rows ·{' '}
+            {formatDuration(elapsedMs)}
+          </p>
+          <p className="text-[10px] leading-relaxed text-[var(--workspace-muted)]">
+            Rows written and the time taken. These stay on screen until you press Dismiss.
+          </p>
+        </section>
+      ) : null}
+
       {clearedReport ? (
         <section
           className={`${CARD_CLASS} space-y-1`}
@@ -900,12 +960,37 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           >
             Finished: {PRESET_LABELS[report.presetId]}
           </h2>
+          <p className="text-sm font-semibold leading-relaxed text-[var(--workspace-ink)]">
+            {report.rows.toLocaleString('en-US')} rows in {formatSeconds(report.elapsedMs)}
+          </p>
           <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
-            {report.rows.toLocaleString('en-US')} rows written in {formatDuration(report.elapsedMs)}.
-            Bytes on disk from navigator.storage.estimate():{' '}
-            {report.estimateUnsupported ? 'not reported by this browser' : formatBytes(report.bytesOnDisk)}.
+            {rowsPerSecond(report.rows, report.elapsedMs).toLocaleString('en-US')} rows per second.
             Device: {deviceLine}.
           </p>
+          <ul className="list-disc space-y-1 pl-4 text-[10px] leading-relaxed text-[var(--workspace-muted)]">
+            <li>
+              <strong>Rows:</strong> the animals, litters, photos and the one species row this run
+              wrote. A litter counts once; its weigh-ins travel inside it, so this is not the number
+              of database records.
+            </li>
+            <li>
+              <strong>Seconds:</strong> from the local backup before the first write to the last
+              write, on this device. They say how long the run took, not how fast the storage is.
+            </li>
+            <li>
+              <strong>Rows per second:</strong> the rows above divided by those seconds, rounded.
+              This is the figure to compare across phones.
+            </li>
+            <li>
+              <strong>Disk:</strong>{' '}
+              {report.estimateUnsupported
+                ? 'not reported by this browser.'
+                : `${formatBytes(report.bytesOnDisk)} from navigator.storage.estimate(), the browser's estimate for this whole site, not this set alone. It is not a measurement of the rows above, and it can stay flat or go down between sizes.`}{' '}
+              {promisedPhotoBytes !== null
+                ? `The ${PRESET_LABELS[report.presetId]} set writes ${formatBytes(promisedPhotoBytes)} of photos as image data, so a lower disk figure is expected.`
+                : ''}
+            </li>
+          </ul>
           <p className="text-[10px] leading-relaxed text-[var(--workspace-muted)]">
             Reload the app to open the bloated workspace. On Apple devices the memory part of the
             device line is expected to be blank.
