@@ -13,7 +13,6 @@
  * photos per Phase 1 guardrails, and generates a privacy-safe QA column diagnostic report.
  */
 
-import { parseGenotypeString } from '../geneticsEngine';
 import { isSafeRecordKey, slugifySegment } from '../inputSanitization';
 import {
   Animal,

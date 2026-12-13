@@ -42,9 +42,9 @@ import {
 } from './ledgerDrafts';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
-import { getImageOptimizerPort } from '../../app/ports/imageOptimizer';
+
 import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
-import { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+
 import { downloadTextFile } from '../../utils/webFileActions';
 import { MileageTaxPanel } from '../MileageTaxPanel';
 import { PrintPreviewModal } from '../PrintPreviewModal';

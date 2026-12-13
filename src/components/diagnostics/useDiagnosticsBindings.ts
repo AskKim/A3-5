@@ -21,7 +21,7 @@ import {
   formatByteSizePure,
 } from '../../domain/imageOptimizationSpec';
 import type { PhotoStorageFootprintReport } from '../../domain/photoMaintenance';
-import { WorkspaceSnapshot } from '../../domain/models';
+
 import {
   buildErrorLogsJson,
   buildSupportMailtoHref,

@@ -20,11 +20,7 @@ import {
 import { ComponentProps } from 'react';
 import { AnimalSaveDraft } from '../../domain/animalConflicts';
 import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';
-import {
-  analyzeAlleleProvenance,
-  AnimalAlleleProvenanceResult,
-  formatGenotypeArray,
-} from '../../domain/geneticsEngine';
+
 import { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import {
   cleanWorkspacePersonName,

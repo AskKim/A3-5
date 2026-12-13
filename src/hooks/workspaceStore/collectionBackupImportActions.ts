@@ -29,10 +29,7 @@ import {
 import {
   buildEmptyFallbackSettings,
 } from '../../domain/models';
-import {
-  createOutboxOperation,
-  diffEntityFieldsToOperations,
-} from '../../domain/syncOutbox';
+
 import {
   normalizeWoolHarvest,
 } from '../../domain/woolFiber';
