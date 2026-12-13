@@ -157,6 +157,9 @@ function openOutcomeFor(index = 0) {
 
 function submitOutcome() {
   fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+  // A 0-live, 0-stillborn litter asks once before it saves; these tests keep that path moving.
+  const confirm = screen.queryByRole('button', { name: /Yes, no .* save it/ });
+  if (confirm) fireEvent.click(confirm);
 }
 
 afterEach(() => {

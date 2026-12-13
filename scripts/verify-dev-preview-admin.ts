@@ -125,7 +125,7 @@ for (const routeId of ADMIN_CLUSTER) {
 const dev = moduleStatusForBuild(true);
 if (dev.admin !== 'active') {
   fail(
-    '`moduleStatusForBuild(true)` still reads `admin` as hidden, so the dev preview build would ship without the build stamp, the queue and the Storage Stress page.'
+    '`moduleStatusForBuild(true)` still reads `admin` as hidden, so the dev preview build would ship without the build stamp and the queue.'
   );
 }
 const devHidden = hiddenModuleIdsForBuild(false, true);
@@ -278,5 +278,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  '[verify:dev-preview-admin] PASS — the dev preview build compiles `admin` as `active` (build stamp, queue, Storage Stress) and the keeper build keeps it `hidden`; both read one repository proof, and the dev deploy passes it into the build.'
+  '[verify:dev-preview-admin] PASS — the dev preview build compiles `admin` as `active` (build stamp, queue) and the keeper build keeps it `hidden`; both read one repository proof, and the dev deploy passes it into the build. The Storage Stress page this line used to name is not in the tree: it lives only in an unmerged pull request.'
 );
