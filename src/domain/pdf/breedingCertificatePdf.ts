@@ -28,6 +28,7 @@ import {
   Animal,
   BreedingRecord,
   WorkspaceSettings,
+  isDeletedAnimalStub,
   formatBreedingStatusForSpecies,
   formatCurrencyCents,
   formatReadableDate,
@@ -175,7 +176,10 @@ export function buildBreedingCertificatePdfBytes(
   ) => {
     drawRect(x, cardTop, cardW, cardH, { strokeRgb: cellBorderRgb, lineWidth: 0.8 });
     drawRect(x, cardTop, 4, cardH, { fillRgb: accentRgb });
-    drawText(x + 12, cardTop + 16, roleTitle.toUpperCase(), 'F2', 7, mutedInkRgb);
+    // A deleted parent still prints: its marker row keeps the name, the id and the numbers.
+    const roleLine =
+      animal && isDeletedAnimalStub(animal) ? `${roleTitle} — Deleted record` : roleTitle;
+    drawText(x + 12, cardTop + 16, roleLine.toUpperCase(), 'F2', 7, mutedInkRgb);
     // PRINT-SHRINK: a long registered name shrinks to fit the card instead of printing an
     // ellipsis, and an empty name is never replaced by an invented one.
     const rawName = animal?.name || fallbackName || 'Unknown';
@@ -187,20 +191,33 @@ export function buildBreedingCertificatePdfBytes(
       drawText(x + 12, cardTop + 34 + idx * nameStep, line, 'F2', nameSize, primaryRgb)
     );
     const metaTop = cardTop + 34 + nameLines.length * nameStep + 4;
-    const meta = [
-      `Tattoo / ID: ${animal?.tattoo || 'Unmarked'}`,
-      `Breed & Variety: ${[animal?.breed, animal?.variety].filter(Boolean).join(' | ') || '-'}`,
-      `Reg # / GC #: ${
-        [
-          formatCertificateNumber(animal?.registrationNumber || '', 'registration'),
-          formatCertificateNumber(animal?.grandChampionNumber || '', 'grandChampion'),
-        ]
-          .filter(Boolean)
-          .join(' | ') || 'Unregistered'
-      }`,
-      `Breeder: ${animal?.breederName || '-'}`,
-      (() => { const n = ownerLabel || cleanCertificateName(animal?.ownerName); return n ? `Owner: ${n}` : ''; })(),
-    ].filter(Boolean);
+    const deleted = Boolean(animal && isDeletedAnimalStub(animal));
+    const breedText = [animal?.breed, animal?.variety].filter(Boolean).join(' | ');
+    const numberText = [
+      formatCertificateNumber(animal?.registrationNumber || '', 'registration'),
+      formatCertificateNumber(animal?.grandChampionNumber || '', 'grandChampion'),
+    ]
+      .filter(Boolean)
+      .join(' | ');
+    const ownerText = ownerLabel || cleanCertificateName(animal?.ownerName);
+    // A deleted parent is finished, not incomplete: print the values the marker kept, and never a
+    // blank "Unmarked" or "-" line for a field the delete cleared.
+    const meta = deleted
+      ? [
+          animal?.tattoo ? `Tattoo / ID: ${animal.tattoo}` : '',
+          breedText ? `Breed & Variety: ${breedText}` : '',
+          numberText ? `Reg # / GC #: ${numberText}` : '',
+          animal?.breederName ? `Breeder: ${animal.breederName}` : '',
+          ownerText ? `Owner: ${ownerText}` : '',
+          `Record ID: ${formatCertificateRecordId(animal?.id ?? '')}`,
+        ].filter(Boolean)
+      : [
+          `Tattoo / ID: ${animal?.tattoo || 'Unmarked'}`,
+          `Breed & Variety: ${breedText || '-'}`,
+          `Reg # / GC #: ${numberText || 'Unregistered'}`,
+          `Breeder: ${animal?.breederName || '-'}`,
+          ownerText ? `Owner: ${ownerText}` : '',
+        ].filter(Boolean);
     meta.forEach((line, idx) => {
       const wrapped = wrapPdfLines(line, cardW - 24, 8, 1)[0] ?? '';
       drawText(x + 12, metaTop + idx * 13, wrapped, 'F1', 8, inkRgb);

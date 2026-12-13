@@ -14,7 +14,7 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `29c786150c9a99b9d95c11624724855a030dff17e29984a76205e9c29a5b0990`
+- `src/App.tsx` — SHA-256: `45e59b8291af4faa28211399344982b7ab3ce12c4fe6ae010311dee038651fa1`
 - `index.html` — SHA-256: `ad0d834cb2b4cc05c23554e939322a468e8d460613b459c817b7cd716e705b83`
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (196 Non-Test Files: 42 in `src/engine/`, 154 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (197 Non-Test Files: 42 in `src/engine/`, 155 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
@@ -103,10 +103,11 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 133 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 134 files)
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/animalUsage.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/arbaBreeds.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/backupStatus.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -241,6 +242,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/animalUsage.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/arbaBreeds.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/backupStatus.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -375,6 +377,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/animalUsage.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/arbaBreeds.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/backupStatus.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -509,6 +512,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/animalUsage.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/arbaBreeds.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/backupStatus.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -670,7 +674,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 - `src/app/index.ts` — `pedigree-domain` — Application layer barrel export.
 - `src/app/activeNavParent.ts` — `pedigree-domain` — `ACTIVE_NAV_PARENT` and `resolveActiveNavRoute`: the one nested-route → nav-button map both navigation bars read so a parent stays lit.
-- `src/app/routeHeadMetadata.ts` — `pedigree-domain` — The one description sentence each prerendered screen puts in the page head, kept identical to `PRERENDERED_PAGE_COPY` by a drift test, plus `canonicalRouteFor`: a screen with no page of its own names the landing address. The tab title is composed in `src/hooks/useRouteChrome.ts`, so the app layer keeps off `src/hooks/`.
 - `src/app/appConfig.interface.ts` — `pedigree-domain` — Re-exports the sterilized `IAppConfiguration` contract from `@engine/primitives/appConfig`, keeps `AppRuntimeServices`, and adds the `IPedigreeAppConfiguration` domain fields.
 - `src/app/moduleHiderIds.ts` — `pedigree-domain` — Dependency-free leaf: framework/content module ids, the `MODULE_STATUS` hide switch, `HIDDEN_MODULE_IDS` for the build plugin, the ownership map and the shared visibility rule.
 - `src/app/moduleCrosstalk.ts` — `pedigree-domain` — `MODULE_TALKS_TO`: for each registered module, the other modules it mounts, reads records from or hands data to, shown as the reference chart's "Talks to" column. Read only by the Admin chart, so the edges stay out of the boot graph.
@@ -681,7 +684,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/app/uiItemSwitches.ts` — `pedigree-domain` — Central registry (`UI_ITEM_SWITCHES`) for tracked one-off UI item switches, with `where`, `description` and `status`, so module-less controls stay visible on Hide Module Helper.
 - `src/app/adminWorkflowCatalog.ts` — `pedigree-domain` — Pure parse and grouping rules for the Admin Workflows catalog: a workflow's `name:`, its `PART 1 — FOR HUMANS` paragraph and its utility group. Shared by the generator and the drift test, so the parse has one home.
 - `src/app/adminWorkflows.ts` — `pedigree-domain` — GENERATED catalog: every `.github/workflows/*.yml` with its name, group and human summary, written by `npm run workflows:write` and checked against the YAML by `src/app/__tests__/adminWorkflowsCatalog.test.ts`. The app imports it because the browser cannot read the repo.
-- `src/app/adminPlanRunSummary.ts` — `pedigree-domain` — GENERATED plan queue snapshot for the Admin Run page (plans, claimed now, not blocked by the milestone, one row per plan), written by `npm run plan-run-summary` and checked against `docs/plans/` by `src/app/__tests__/adminPlanRunSummary.test.ts`.
 - `src/app/adminModuleReference.ts` — `pedigree-domain` — Human copy for the Admin module chart: per-module summary, hide effect, evidence class and driving suite, plus separate AI/person checks (checker name, date, what was exercised) and the chart/summary builders the Admin screen renders. Keyed by `AppModuleId` so registry drift is a typecheck failure.
 - `src/app/devHmrClientStub.ts` — `pedigree-domain` — The dev-only Vite HMR stand-in served as `/@vite/client`: the exact source string `vite.config.ts` answers with, real `updateStyle`/`removeStyle` (dev CSS injection is part of the module contract, IMP-566) and a socket-free hot context. Exported as a string so the tested text and the served text cannot drift.
 - `src/app/animalProfileSchema.ts` — `pedigree-domain` — Domain animal profile schema normalization and JSON serialization.
@@ -689,7 +691,9 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/app/pedigreeAppWiring.ts` — `pedigree-domain` — Sole composition layer connecting `@engine/*` primitives/storage/bridges and `@features/*` to The Free Pedigree Project domain workflows.
 - `src/app/PlatformBridgeContext.tsx` — `pedigree-domain` — React Context provider and `usePlatformBridge()` hook for `IPlatformBridge` dependency injection across UI components.
 - `src/app/pedigreePdfActions.ts` — `pedigree-domain` — Domain PDF certificate export actions binding `src/domain/pdfExporter.ts` to content-agnostic `src/utils/webPdfActions.ts`.
-- `src/app/pdfPrintWarningStore.ts` — `pedigree-domain` — The awaited question a PDF download asks before it builds (go back and fix the name, or print with `?` marks), plus the tiny subscription the preview modal uses to answer it. A request with no dialog mounted answers no, so no character is ever dropped in silence.
+- `src/app/adminPlanRunSummary.ts` — `pedigree-domain` — GENERATED: the plan counts the Admin Run page shows (total, claimed now, not blocked by the next release), written by `npm run plan-run-summary` from `docs/plans/` and re-checked by its test.
+- `src/app/pdfPrintWarningStore.ts` — `pedigree-domain` — The one question a PDF download asks before it builds ("these characters cannot print — go back, or print anyway?"): the request the `@app` PDF actions await and the answer the shell's dialog gives.
+- `src/app/routeHeadMetadata.ts` — `pedigree-domain` — The title and one description sentence `scripts/prerender.ts` writes into every `dist/<route>/` page, kept beside the route list so a new screen cannot ship without its head copy.
 - `src/app/pedigreeCalendarClient.ts` — `pedigree-domain` — Domain Google Calendar push wrapper binding `WorkspaceTask`/`CalendarSyncSettings` to content-agnostic `src/utils/googleCalendarClient.ts`.
 - `src/app/ports/installPrompt.tsx` — `pedigree-domain` — Install/offline capability port: owns the `src/storage/storageProtection` import so `PWAInstallButton`/`OfflineIndicator` render from an injected `InstallPromptPort` (IMP-145).
 - `src/app/ports/ideasBacklog.tsx` — `pedigree-domain` — Offline captured-ideas capability port: owns the `src/storage/capturedIdeasStore` import so `SuggestionsBacklogScreen` loads, saves, removes and clears ideas through an injected `IdeasBacklogPort` (IMP-147).

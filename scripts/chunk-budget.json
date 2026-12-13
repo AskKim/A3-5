@@ -12,6 +12,7 @@
   "boot": {
     "maxChunks": 29,
     "maxKiB": 1213,
+    "maxKiBReason": "Raised from 1212 to 1213 KiB in PR #33 to pay for the delete-animal-in-use feature, which needs about 361 B in the boot store; the delete path cannot leave that store before the tag, and 831 B is what is left, so the next change squeezes.",
     "chunks": [
       "calendarExport",
       "calendarImportSettings",

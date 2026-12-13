@@ -28,6 +28,7 @@ import {
   formatSexForSpecies,
   formatWeight,
   cleanWorkspacePersonName,
+  isDeletedAnimalStub,
   normalizeCurrencyCode,
   nowIsoUtc,
   resolveSpeciesProfile,
@@ -317,15 +318,57 @@ export function generateBreedingCertificateHtml(
     animal: Animal | undefined,
     fallbackName: string,
     ownerLabel: string
-  ): string => `<div class="animal-card ${roleClass}">
+  ): string => {
+    const deleted = Boolean(animal?.deletedAtIso);
+    const breedText = [animal?.breed, animal?.variety].filter(Boolean).join(' · ');
+    const numberText = [
+      formatCertificateNumber(animal?.registrationNumber || '', 'registration'),
+      formatCertificateNumber(animal?.grandChampionNumber || '', 'grandChampion'),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    const breederText = cleanCertificateName(animal?.breederName);
+    const ownerText = ownerLabel || cleanCertificateName(animal?.ownerName);
+    const row = (label: string, value: string): string =>
+      value ? `<div class="card-meta"><strong>${label}:</strong> ${escapeSafeHtml(value)}</div>` : '';
+    // A deleted parent is finished, not incomplete: print the values the marker kept, and never a
+    // blank "Unmarked" or "not set" line for a field the delete cleared.
+    const metaRows = deleted
+      ? [
+          row('Tattoo / ID', (animal?.tattoo || '').trim()),
+          row('Breed &amp; Variety', breedText),
+          row('Reg # / GC #', numberText),
+          row('Breeder', breederText),
+          row('Owner', ownerText),
+        ].join('')
+      : [
+          row('Tattoo / ID', (animal?.tattoo || '').trim() || 'Unmarked'),
+          row('Breed &amp; Variety', breedText || '—'),
+          row('Reg # / GC #', numberText || 'Unregistered'),
+          row('Breeder', breederText || 'not set'),
+          row('Owner', ownerText),
+        ].join('');
+
+    return `<div class="animal-card ${roleClass}">
     <div class="card-role">${escapeSafeHtml(roleTitle)}</div>
     <div class="card-name">${escapeSafeHtml(animal?.name || fallbackName || 'Unknown')}</div>
-    <div class="card-meta"><strong>Tattoo / ID:</strong> ${escapeSafeHtml(animal?.tattoo || 'Unmarked')}</div>
-    <div class="card-meta"><strong>Breed &amp; Variety:</strong> ${escapeSafeHtml([animal?.breed, animal?.variety].filter(Boolean).join(' · ') || '—')}</div>
-    <div class="card-meta"><strong>Reg # / GC #:</strong> ${escapeSafeHtml([formatCertificateNumber(animal?.registrationNumber || '', 'registration'), formatCertificateNumber(animal?.grandChampionNumber || '', 'grandChampion')].filter(Boolean).join(' · ') || 'Unregistered')}</div>
-    <div class="card-meta"><strong>Breeder:</strong> ${escapeSafeHtml(animal?.breederName || 'not set')}</div>
-    ${(() => { const n = ownerLabel || cleanCertificateName(animal?.ownerName); return n ? `<div class="card-meta"><strong>Owner:</strong> ${escapeSafeHtml(n)}</div>` : ''; })()}
+    ${
+      deleted
+        ? `<div class="card-meta"><strong>Record:</strong> Deleted — kept for the pedigree (ID: ${escapeSafeHtml(
+            formatCertificateRecordId(animal?.id ?? '')
+          )})</div>`
+        : ''
+    }
+    ${metaRows}
   </div>`;
+  };
+
+  // A deleted parent is finished, not incomplete: no "set a breeder name" prompt for a marker.
+  const breederNameWarning =
+    (!isDeletedAnimalStub(sire) && !cleanCertificateName(sire?.breederName)) ||
+    (!isDeletedAnimalStub(dam) && !cleanCertificateName(dam?.breederName))
+      ? `<div class="cert-warning">Breeder name is not set. Add it in Settings → Farm &amp; Identity → Breeder Name so it prints on this certificate.</div>`
+      : '';
 
   return renderHtmlDocument({
     title: `Breeding Certificate - ${escapeSafeHtml(breeding.sireName)} x ${escapeSafeHtml(breeding.damName)}`,
@@ -447,9 +490,7 @@ export function generateBreedingCertificateHtml(
         : ''
     }
 
-    ${!cleanCertificateName(sire?.breederName) || !cleanCertificateName(dam?.breederName)
-      ? `<div class="cert-warning">Breeder name is not set. Add it in Settings → Farm &amp; Identity → Breeder Name so it prints on this certificate.</div>`
-      : ''}
+    ${breederNameWarning}
 
     <div class="cert-clause">
       I hereby certify that the ${escapeSafeHtml(speciesProfile.femaleLabel.toLowerCase())} identified above was bred to the
