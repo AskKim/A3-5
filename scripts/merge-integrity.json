@@ -64,6 +64,15 @@
   ],
   "allowedDrops": [
     {
+      "merge": "94239a17ba41297066d20190a4f4cd39dda5fcca",
+      "paths": [
+        "public/404.html",
+        "src/domain/deepLinkRoutes.ts",
+        "src/domain/__tests__/appOnlyRoutePaths.test.ts"
+      ],
+      "reason": "Admin is hidden on main, so an app-only /admin/ opener is dead boot code: public/404.html loses the ?route= rewrite, src/domain/deepLinkRoutes.ts loses the app-only list and its resolver, and src/domain/__tests__/appOnlyRoutePaths.test.ts tests a function that no longer exists. Deleting them is the point of this merge, not a lost edit."
+    },
+    {
       "merge": "00262e9740372f088a40962398e57cbdc9455ec9",
       "paths": [
         "src/app/__tests__/engineExtractionReport.test.ts",
