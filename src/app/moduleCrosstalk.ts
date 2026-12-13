@@ -108,6 +108,8 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   tasks: ['breeding', 'ics-calendar', 'dashboard'],
   shows: ['dashboard', 'herd', 'ics-calendar'],
   'e-legs': ['shows', 'herd'],
+  // The stub module owns one button inside the herd screen; it reads nothing of its own yet.
+  'leg-entry': ['herd', 'e-legs'],
   calendar: ['shows', 'tasks', 'breeding'],
   pedigree: ['herd', 'pedigree-print'],
   feed: ['herd', 'economics'],

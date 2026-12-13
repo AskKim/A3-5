@@ -14,18 +14,21 @@ The four cases Kim ruled on today:
 
 - **Tasks** stays visible and is a real module. It has a route and a page, so nothing was built.
 - **Shows** gets its own module — past shows, upcoming shows, and the link that puts show work into the
-  task list. It stays hidden for now. Hiding it must not remove the legs field from the animal.
+  task list. It stays hidden for now. Hiding it must not remove the legs field from the animal. Done:
+  `shows` is hidden and the species hub card leaves with it, counts included.
 - **Legs** stays a field on the animal — how many legs were earned, and which show each leg came from.
   It is not a module of its own.
 - **The button that goes nowhere** becomes a stub module that owns that button. No button may sit in a
-  screen with no owning module.
+  screen with no owning module. Done: the herd screen's E-Legs control is owned by the hidden stub
+  module `leg-entry`, so it is gone while the module is off and returns with it.
 
 Kim's own example is money: the acquisition cost collects and saves, and no reachable screen shows it,
 because the Economics module is off. The answer is not to guess: because economics is hidden on purpose,
 that field must not collect yet. It is hidden now.
 
-What is still open, in plain terms: legs are not yet a field on the animal, and the button that goes
-nowhere has not been named. Both need a decision before work starts; see PART 2.
+What is still open, in plain terms: the legs count is already stored, once per show per animal, so no
+new field is needed — only a way to type and read it on the animal. That is a screen job, not a data
+change; see PART 2.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -47,25 +50,27 @@ tags the whole route DOM, and hiding the module removes the route.
 | Acquisition cost (`purchaseCostCents`) | `AnimalEditorOwnershipFields`, "More details" fold | `economics` (hidden) | **was floating**: collected and saved with no reachable screen showing it | hidden — wrapped in `ModuleOwned moduleId="economics"` |
 | Genetics and carrier records | `AnimalEditorModal` section | `genetics` (hidden) | homed | already `ModuleOwned moduleId="genetics"` |
 | Pedigree card print | `AnimalEditorModal` | `pedigree-cards` (hidden) | homed | already `isAppRouteEnabled('pedigree-cards')` |
-| Show list, show results, task link | `ShowsScreen` and the hub's shows block | `shows` (active) | homed while active | route screen; the hub block drops its door with the module |
-| Leg entry, leg certificates | `ELegsScreen`, route `e-legs` | `e-legs` (active) | **wrong shape by today's ruling** | not changed — see below |
+| Show list, show results, task link | `ShowsScreen` and the hub's shows block | `shows` (**hidden now**) | **was floating**: the hub card still printed show counts with the module off | the card leaves with the module; the route screen is stubbed by the build |
+| E-Legs button on the herd screen | `HerdScreen` | `leg-entry` (hidden stub module) | **was floating**: it opened a screen that has no address of its own | owned by the stub module, `ModuleOwned` + a build stub; gone while hidden, back when it returns |
+| Leg entry, leg certificates | `ELegsScreen`, route `e-legs` | `e-legs` (active) | unchanged | not part of today's ruling |
 
 ### Open, with the reason
 
-- **Shows hidden (case 2).** One line in `MODULE_STATUS`, and the code already supports it: the hub's
-  shows block keeps its counts and drops its door when `isAppRouteEnabled('shows')` is false. It is not
-  flipped yet because the block still renders show COUNT in an active screen; under the rule that block
-  is shows content and must go or become a stub at the same time. Do both in one change.
-- **Legs as a field on the animal (case 3).** Today a leg is not stored on the animal: it is a
-  `CareLog` of type `Show / Leg` with `showLegEarned`, plus `ShowResult.legsEarned`. A keeper-typed
-  count and a show link on the animal means new fields on `Animal`, plus storage columns, backup
-  import/export rows, the conflict resolver and a schema migration. That is a data-model change, not a
-  module toggle, so it is not done here.
-- **The button that goes nowhere (case 4).** Not identified on this tree: no control was found that
-  renders with no destination. Name the screen and the button, and the stub module gets built around it.
+- **Legs as a field on the animal (case 3), checked 2026-12-13.** The model is already right. A
+  `ShowResult` carries `legsEarned: number` (0–20, `finiteNonNegInt` in `src/domain/showResults.ts`)
+  and it belongs to one show, with a judge name and an optional certificate number. So an existing
+  result already says "two legs, from this show", and the total and the distinct judges are derived
+  from those results. No new column, no migration, no backup row. The gap is only entering and reading
+  it on the animal, which is a screen job and not done here.
+- **Still to decide:** whether the E-Legs screen (`e-legs`, still active) is itself the module that
+  should go once legs live on the animal. Kim's ruling keeps legs as a field, so that screen has no
+  home in the target shape; leave it alone until she says.
 
 ### Tests that hold this rule
 
-- `src/components/__tests__/hiddenModuleFieldHomes.render.test.tsx` — fails before the money fix and
-  passes after: the acquisition cost input is absent while `economics` is hidden, present when it is
-  active, and `tasks` keeps an active module with a page.
+- `src/components/__tests__/hiddenModuleFieldHomes.render.test.tsx` — the acquisition cost input is
+  absent while `economics` is hidden and present when it is active; `shows` is hidden with its hub
+  card; the herd leg button is absent while `leg-entry` is hidden and returns when it is turned on;
+  `tasks` keeps an active module with a page. The two money cases failed before the fix.
+- `src/components/__tests__/moduleGating.render.test.tsx` — `leg-entry` is declared as a module with no
+  screen of its own, so a new route-less module cannot slip in unnamed.

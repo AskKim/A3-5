@@ -121,19 +121,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 684 TypeScript/TSX/CSS files, 234,727 lines.
-- **Tests:** 658 test files, 185,459 lines, run by Vitest.
-- **Module split:** 684 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 608 content-specific modules.
+- **Source files:** 685 TypeScript/TSX/CSS files, 234,793 lines.
+- **Tests:** 658 test files, 185,648 lines, run by Vitest.
+- **Module split:** 685 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 609 content-specific modules.
 - **npm scripts:** 107 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 287 | 97,252 |
+| `src/components/` | 288 | 97,286 |
 | `src/domain/` | 160 | 70,273 |
 | `src/storage/` | 42 | 20,516 |
 | `src/hooks/` | 67 | 17,985 |
 | `src/engine/` | 42 | 12,448 |
-| `src/app/` | 47 | 6,189 |
+| `src/app/` | 47 | 6,221 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,564 |
@@ -156,9 +156,9 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Storage adapters (`src/storage/`) | 42 | 6.1% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 67 | 9.8% |
-| UI screens (`src/components/`) | 287 | 42.0% |
+| UI screens (`src/components/`) | 288 | 42.0% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 684 | 100% |
+| **Total** | 685 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -233,7 +233,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `growth` | Growth & Survival Lab | yes | active | `src/components/routes/growth.tsx` | 34 |
 | `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 34 |
 | `tasks` | Tasks | no | active | `src/components/routes/tasks.tsx` | 40 |
-| `shows` | Shows & Events | no | active | `src/components/routes/shows.tsx` | 48 |
+| `shows` | Shows & Events | no | hidden | `src/components/routes/shows.tsx` | 48 |
 | `calendar` | Calendar | no | hidden | `src/components/routes/calendar.tsx` | 46 |
 | `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 58 |
 | `feed` | Feed Ledger | no | hidden | `src/components/routes/feed.tsx` | 44 |
@@ -1327,7 +1327,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 12 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.89.0` | 187 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `lucide-react` | `^1.89.0` | 188 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
 | `react` | `^19.3.1` | 256 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 12 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |

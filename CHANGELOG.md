@@ -62,3 +62,5 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Suggestion Backlog is not in this build (`suggestions` is switched off for now).
 - Hide Module Helper is not in this build (`hider-helper` is switched off for now).
 - Admin workflows is not in this build (`workflows` is switched off for now).
+- Shows, legs & exhibitor entries is not in this build (`shows` is switched off for now).
+- The leg entry button is not in this build (`leg-entry` is switched off for now).

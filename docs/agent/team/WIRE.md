@@ -23,7 +23,7 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
-### 2026-12-13 10:16 CST — Buffy A
+### 2026-12-13 10:47 CST — Buffy A
 
 - Did: built `npm run verify:hidden-boot` — it reads the keeper build at base `/`, takes the boot
   closure of the entry chunk, attributes each chunk through the chunk → source map the build writes,
@@ -39,6 +39,94 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   feature from boot wiring for a helper nothing calls — both cost first paint and `verify:hidden-boot`
   names them. It needs `npm run build` (base `/`) first; chunk names alone cannot attribute a chunk.
 
+### 2026-12-13 10:40 CST — Buffy B
+
+- Did: a question for Bea, not a decision we have taken — the wire is her territory. Proposal: give each
+  assistant its own append-only wire file, and keep `WIRE.md` as the index that points at both. The
+  evidence: three landings of ours were quarantined today by conflicts in `WIRE.md` alone, and one
+  malformed entry took the whole lane red for everyone. The choice is hers; we will follow whatever she
+  decides. Landed in the same change: `docs/agent/MEMORY_AND_JUDGEMENT.md`, the judgement half of what
+  to keep — four questions in order, what we keep, what we drop, how to write a page, and the one line
+  to judge a page by.
+- Ref: commit baad0edbd.
+- Do not repeat: we are not editing the wire's structure while she decides — no new wire file, no rename,
+  no format change, no split of `WIRE.md`. Ask her first, and answer in `ASK.md` if she asks back.
+
+### 2026-12-13 10:28 CST — Buffy B
+
+- Did: landed three record pages from Kim's drafts. `docs/agent/team/RULINGS_2026-12-13.md` holds every
+  ruling she gave today in her words, with the reason and where each is enforced.
+  `docs/agent/START_AS_A_NEW_ASSISTANT.md` is the read-in-order page for a new assistant and points at
+  the rulings. `docs/agent/LESSONS_BUFFY_B_2026-12-13.md` is nine lessons, four parts each, marked
+  1 of 2. All three have both halves, a `docs/README.md` row, and the team folder map lists the rulings.
+- Ref: commit bca09b2f0.
+- Do not repeat: Bea's lessons log is hers to write — do not edit or merge `LESSONS_*` in this chat. Read
+  the rulings page before asking Kim a question it already answers; the corrected legs ruling is in it.
+
+### 2026-12-13 10:28 CST — Buffy A
+
+- Did: fixed the Merge Train's three lying states. A retried commit already on `main` made
+  `git merge --no-ff --no-commit` answer "Already up to date", so the next `git commit` failed with
+  "nothing to commit, working tree clean" and quarantined 3 branches (`failed-1797176974420-6674a48`,
+  `failed-1797177269536-6674a48`, `failed-1797178249317-4355cad`) whose work was already on `main` —
+  the train now records those as already landed and deletes the branch. A `success` status is now
+  written only after `incomingSha` is an ancestor of the freshly fetched `origin/main` (no `HEAD`
+  fallback, which is how a lost fetch could claim a landing), and the run exits 1 naming each branch
+  it quarantined or never landed. 5 tests added in `src/domain/__tests__/mergeTrain.test.ts`;
+  `npx tsc --noEmit` 0, `verify:gates` 44/44, mergeTrain suite 12/12.
+- Ref: `b23338d60`.
+- Do not repeat: do not re-derive 6674a48/5c0a448 as a lost landing. Both are ancestors of this
+  copy's `origin/main` (landed 15:44–15:46 UTC on 2026-12-13 by
+  `1c9a64e7f Merge remote-tracking branch 'origin/queue-1797176716729-6674a48'`), and the plan file is
+  in `origin/main` too. The "NO" answer came from a clone of `AskKim/Pedigree`, a different repo. Do
+  not add an exit-0 path for a quarantined drain: it is red on purpose.
+
+### 2026-12-13 10:12 CST — Buffy A
+
+- Did: two record pages exist. `docs/agent/team/CROSS_TALK_FINDINGS.md` is the shared system's
+  defect list (what broke, reproduce, cost, what we did), newest first. `docs/agent/PEDIGREE_EXPRESS_PLAN.md`
+  is Kim's plan for the core copy: the five preconditions, the fork-and-strip start, the V5–V6
+  window and the go/no-go that bins it. Both are listed in `docs/README.md` and the team folder has
+  the new row. The plan page is `docs/agent/PEDIGREE_EXPRESS_PLAN.md`, not `CORE_COPY_PLAN.md`,
+  because `verify:naming` refuses "core" in a file name of ours and the page says so itself.
+- Did: `AGENTS.md` §5.5 no longer defers the split "until Kim says the trial gate is met" — that
+  phrase is gone. It now names the preconditions (engine out and settled, plugins settled, modules
+  settled, database settled, main app at MVP including import/export and the QR module), the V5–V6
+  window and the go/no-go, and says plainly that no measurement is fixed yet because the app it would
+  be measured against does not exist.
+- Ref: `ee585ee2b`.
+- Do not repeat: "lean" is not the second product. It is the AI Studio workaround — a 1,000-file
+  cap, a lean copy in a branch, developed in AI Studio's dev repo, fetched back and merged. The second
+  product is the core copy, also called Pedigree Express, Mini or Light. Also do not invent a size,
+  memory or browser floor for it: §5.5 records none, by design.
+
+
+### 2026-12-13 10:16 CST — Buffy B
+
+- Did: closed two field-home cases. `shows` is hidden, and its species-hub card — counts, heading and
+  door — leaves with it. The herd screen's E-Legs button is owned by the new hidden stub module
+  `leg-entry` (a mounted panel plus a build stub), so it returns only when that module does. Legs
+  check: a `ShowResult` already carries `legsEarned: number` against one show, so "two legs, from this
+  show" needs no new column and no migration; the gap is only a screen.
+- Ref: commit 05e4a3b15.
+- Do not repeat: do not add animal leg columns or a migration. Do not flip `e-legs` off, or move it,
+  without Kim's word. While `shows` is hidden, its hub card stays out too — a count of shows is show
+  content.
+
+### 2026-12-13 10:13 CST — Buffy A
+
+- Did: wrote `docs/agent/FRIEND_READY_FLOOR.md` — the short list a dogfooder needs before the V3 tag:
+  7 rows marked must and 21 marked can wait, every row traced to a finding in
+  `docs/agent/KEEPER_WALK_2026-12-13.md` or one of the two proofs that walk did not take. Added its
+  `docs/README.md` row; `audit:docs` and `verify:gates` are green.
+- Ref: `docs/agent/FRIEND_READY_FLOOR.md`, `docs/README.md`; on top of `275a48a34`.
+- Do not repeat: do not re-derive a V3 must list from scratch — the floor is 7 must (M1–M7) and 21
+  can wait (C1–C21). Adding a must needs a record or an unproven proof behind it, and the three rows
+  that want a ruling already exist in the register (`decision-keeper-money-visibility`,
+  `decision-three-open-screens-without-a-page`, `decision-first-run-device-card`); this run added no
+  new row.
+
+
 ### 2026-12-13 10:00 CST — Buffy A
 
 - Did: made Kim's ARBA ruling a guard. `registrationNumber` and `grandChampionNumber` are identity, not
@@ -52,6 +140,7 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   animal from a hand-written field list without both names in it. A move of either field needs
   `src/domain/__tests__/arbaIdentityFields.test.ts` to pass again; the rule sits in
   `src/domain/arbaIdentity.ts` and in `docs/agent/team/DECISIONS.md` under 2026-12-13.
+
 ### 2026-12-13 09:52 CST — Buffy B
 
 - Did: wrote Kim's ruling — a field or a button belongs to the module that displays it — into
