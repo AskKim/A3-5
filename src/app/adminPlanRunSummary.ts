@@ -21,15 +21,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 14,
+  totalPlans: 15,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 3,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 11,
+  freePlans: 12,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 7,
+  notBlocked: 8,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 5,
   /** Claim files that did not parse, as `file: reason`. */
@@ -132,6 +132,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 3,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
+    name: "workorder-pedigree-parent-path-and-arba-wording",
+    title: "An empty pedigree says where a parent is set, and the ARBA blocker heading says what it blocks instead of reading as an error.",
+    targetRelease: null,
+    blockedByMilestone: false,
+    openSteps: 2,
     claimedBy: null,
     claimState: "free",
   },
