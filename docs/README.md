@@ -38,6 +38,7 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`LANDING_WINDOW.md`](./agent/LANDING_WINDOW.md) | How a landing works now: `npm run land` enqueues a `queue-*` branch, the single-writer Merge Train merges it, runs the gates and fast-forwards `main`, and what a quarantine means. |
 | [`PLAN_LIFECYCLE.md`](./agent/PLAN_LIFECYCLE.md) | Plan-claim lifetimes, parent/child claims, labels and reconcile. |
 | [`WORK_ORDER_PROTOCOL.md`](./agent/WORK_ORDER_PROTOCOL.md) | The startup `PLANS:` check, handoff YAML schema, decision-ledger milestone, resume and clear rules. |
+| [`handoff-and-titles.md`](./agent/handoff-and-titles.md) | The full chat-title status block and turn-end handoff line, moved out of `AGENTS.md` §7 and §8: the opener order, the 45-character `STATUS:` line, the clock line, the omit list and every handoff sub-rule. |
 | [`HIDE_MODULE.md`](./agent/HIDE_MODULE.md) | The 4-part `hide-module` system (runtime filter, Vite screen/panel stubber, payload pruner, changelog sync) vs `hider-helper`. |
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./agent/LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting lock and how to report a blocked check. |
 | [`BROWSER_GATES_ROOTLESS.md`](./agent/BROWSER_GATES_ROOTLESS.md) | The per-session workaround that lets `verify:reflow-browser` run on a host without root: apt fetches the browser's libraries into a scratch folder instead of installing them system-wide. |
