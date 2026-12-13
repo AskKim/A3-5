@@ -15,9 +15,11 @@ an agent should read before changing code. Follow the one link you need rather t
 
 | Document | What it answers |
 | --- | --- |
+| [`agent/BUDGET_DIRECTIONS.md`](./agent/BUDGET_DIRECTIONS.md) | Which build a bundle number came from: the train measures the dev preview (118 chunks, base `/A3-5/`, `devPreview.largestChunkKiB` 372) while a local build measures the keeper (112 chunks, base `/`, 371), why the same 372 KiB passes one and fails the other, and the hole that leaves. |
 | [`agent/WORKER_UPDATE.md`](./agent/WORKER_UPDATE.md) | `npm run check:worker-update`: builds two versions, serves the first, then the second at the same address, and says whether a reload picks the new build up, whether the old one stays in the cache, which build opens the deep links offline, and what a first visit does when the worker cannot install. Not in the gates, and why. |
 | [`agent/DOC_CLAIMS.md`](./agent/DOC_CLAIMS.md) | `npm run check:doc-claims`: reads the docs and the checks' own pass lines and lists every path, `npm run` name, `?route=` value or page they promise that the tree does not have. Not in the gates, and why. |
 | [`agent/OFFLINE_DEEP_LINKS.md`](./agent/OFFLINE_DEEP_LINKS.md) | `npm run check:offline-deep-links`: from a real build, opens every deep-linkable route with the network cut and checks the page rendered, the title, the `page-title` heading and that nothing reached the network. Not in the gates, and why. |
+| [`agent/NIGHT_RUN_2026-12-13.md`](./agent/NIGHT_RUN_2026-12-13.md) | The night's record: what landed and what it changed for a keeper, what is red at rest and why, the open owner rows with their ids, the tools that now exist, and the numbers with the command each came from. |
 | [`agent/START_HERE.md`](./agent/START_HERE.md) | **Start here.** `npm run start:here` prints this checkout's state — `main`, the tree, the queue, owner rows, gates, coverage and the install ceilings — then the reading order and the one file to read first. |
 | [`../README.md`](../README.md) | What the app is, how to run it, the verification commands, the workflow list. |
 | [`PRODUCT_CHARTER.md`](./PRODUCT_CHARTER.md) | Why the project exists, who it serves, non-negotiable data/privacy promises, and product roadmap. |

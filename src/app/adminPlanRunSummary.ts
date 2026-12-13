@@ -31,7 +31,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 8,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 4,
+  finishedToday: 5,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -96,15 +96,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 2,
-    claimedBy: "c963fb8",
-    claimState: "quiet",
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "workorder-coverage-repo-sweep-3",
     title: "Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain, storage, hook…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 44,
+    openSteps: 46,
     claimedBy: "c89169d",
     claimState: "claimed",
   },
@@ -116,6 +116,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     openSteps: 1,
     claimedBy: "c80cd5d",
     claimState: "quiet",
+  },
+  {
+    name: "workorder-keeper-budget-direction",
+    title: "A chat quoting a bundle number names the direction it came from, and the keeper ceilings are measured somewhere a landing cannot pass a red one.",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 2,
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "workorder-mvp-transfer-importers-and-photos",
@@ -132,15 +141,6 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: null,
     blockedByMilestone: false,
     openSteps: 2,
-    claimedBy: null,
-    claimState: "free",
-  },
-  {
-    name: "workorder-precache-route-page-leak",
-    title: "Exactly one precache is one page short of what the comment promises: the twelve prerendered screen pages are excluded by name, but one of the names…",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 1,
     claimedBy: null,
     claimState: "free",
   },
