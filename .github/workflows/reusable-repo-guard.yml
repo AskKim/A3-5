@@ -31,6 +31,8 @@ on:
           GitHub login that owns the owner-only labels; anyone else is refused. This dev copy
           authors every pull request through the owner's account, so there the check cannot
           separate an agent's label from hers; on the home repo it bites.
+        type: string
+        default: "AskKim"
       owner-only-labels:
         description: Labels only the owner may apply; refused on a pull request by anyone else
         type: string
