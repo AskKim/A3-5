@@ -1,0 +1,10 @@
+# The prerendered import-export page is in the precache
+target_release: v0.1.0-alpha.3
+goal: Exactly one precache is one page short of what the comment promises: the twelve prerendered screen pages are excluded by name, but one of the names is the route id rather than the address it is published at.
+status:
+  - [TODO] vite.config.ts | P1 — `injectManifest.globIgnores` builds the page paths from `DEEP_LINKABLE_ROUTE_NAMES` (`${name}/index.html`), but the build writes the slug, so `import-export/index.html` is the one prerendered page that reaches the worker: 18,885 B, and the manifest holds 133 entries where the comment says the twelve pages are out. Map the names through `routeSlugFor` from `src/domain/routePaths.ts` (the module imports only `deepLinkRoutes`, so `vite.config.ts` stays Node-safe) and say in the comment that the list is addresses, not ids. Acceptance: `dist/sw.js` names no `import-export/index.html`; a keeper build's precache holds one fewer entry and passes `verify:chunks` without any budget re-record; `npm run check:offline-deep-links` still opens all 9 deep links offline; `npm run check:worker-update` still answers every row as it does today. Do not raise `precacheEntries` to fit the page back.
+constraints:
+  - "The install cap never moves. A smaller precache stays under the recorded ceiling, so no budget line changes."
+  - "Do not touch `src/main.tsx`, `src/App.tsx`, `index.html`, `prompts/master_system_prompt.md`, `release` or the deploy files."
+  - "Re-measure after the change and name the build (keeper, base `/`) in the commit; a count without its build is not evidence."
+next_action: "Claim with `npm run plans:claim -- claim --plan workorder-precache-route-page-leak --mine c<hex6>`, run `npm run plans:sync`, then edit `globIgnores` in `vite.config.ts` and rebuild."
