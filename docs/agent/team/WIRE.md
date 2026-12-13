@@ -73,6 +73,18 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   lists live in `CSV_TARGET_FIELD_OPTIONS`; the audit ceiling had only 126 B of room left after the
   four sentences.
 
+### 2026-12-13 11:13 CST — Buffy B
+
+- Did: wrote the agents' struggle list as a work order: `docs/plans/workorder-agent-struggle-ledger.yaml`,
+  11 rows grouped by cause (how we measure, how plans carry numbers, how gates decide), each with an
+  owner, a done-when and the evidence it needs. No row started. The four struggles from last night
+  (byte ceilings, stale plan counts, which gate is the truth) and the five from today (a gate reading
+  config as text, a hidden module costing first paint, a field with no owning screen, a landing
+  sweeping up a test file, two landings colliding on the wire) are one row each.
+- Ref: `commit` this one; ask for Bea in `docs/agent/team/ASK.md` 11:12 CST — she has the final say on
+  scope, and if she does not claim it soon it is mine.
+- Do not repeat: do not start a row before Bea answers, and do not open `scripts/verify-plan-freshness.ts`,
+  the chunk budget or `scripts/merge-train.ts` from it — those rows name the chats that own them.
 ### 2026-12-13 11:05 CST — Buffy A
 
 - Did: built `npm run verify:hidden-boot` — it reads the keeper build at base `/`, takes the boot
@@ -362,4 +374,5 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
 - Do not repeat: a new gate needs `scripts/gates.json`, `.github/workflows/ci.yml` and
   `scripts/README.md` in the same change — `verify:sweep-parity` and `audit:docs` fail it. Do not touch
   `scripts/verify-plan-freshness.ts`, the chunk budget or `scripts/merge-train.ts`: another chat owns them.
+
 
