@@ -141,6 +141,20 @@ missing door.
 **What the four Admin screens look like.** Read in the hosted browser at 390 × 844 and at 1280 × 900,
 in the audit build with `admin` on:
 
+**Genetics Lab, measured.** Its door exists only on a species that holds no animals: the hub's
+empty-species panel carries the `Genetics Lab` button, and a species with animals has none. The sweep
+now seeds that state — it imports `scripts/fixtures/reflow-seed.json` with the animals lifted out
+(`emptySpeciesSeed()`, written to the temp folder, never into the repo) — and the run reaches it. Read
+at 390 and at 1280 with no animals: title `Genetics Lab`, heading `Genetics Lab — Rabbit`, sections
+`Carrier status & genotypes` and `Multi-Candidate Pairing Comparison Matrix`, `sideways 0` at both
+widths, no page error. A keeper reaches the same door by opening a species that has no animals yet.
+
+**Calendar still cannot be measured, and no audit switch can change that.** Unlike Admin, its blocker
+is not the module word: no control in the app sets the calendar route, so there is no button to press
+in any build, audit or release. It needs the door that plan row U3 describes, and until then the
+sweep names it `NOT measured` rather than calling it a pass. A keeper cannot open this screen at all
+today.
+
 | Screen | Its own heading | Sideways at 390 | Sideways at 1280 | Page errors |
 |---|---|---|---|---|
 | Admin | "Admin" · Project state | 0 | 0 | none |
@@ -150,6 +164,12 @@ in the audit build with `admin` on:
 
 No control was dead. The Suggestion backlog shows three disabled buttons — `Copy / Export Ideas`,
 `Export .MD`, `Export .JSON` — because its backlog is empty, which is the right state, not a bug. One
-real wording break came out of the look and is row U8: all four open under a shared `This workspace is
-empty` band that says "this page fills in once the workspace has records", and none of the four ever
-fills in from records.
+real wording break came out of the look and is fixed: all four open under a shared `This workspace is
+empty` band that said "this page fills in once the workspace has records", and none of the four ever
+fills in from records. The band's second sentence now reads "Pages that list your animals fill in once
+the workspace has records; the owner's tools read this repository. Getting Started names the
+workspace, picks the species and offers a sample herd." Seen rendering at 390 and at 1280 on a
+pre-setup deep link, and absent once setup is finished or the workspace has records, so it is not
+wrong in either state. The words cost no boot bytes beyond the old sentence: the release build stays
+at 29 boot chunks / 1,213 KiB with no budget raised, and the first, longer draft was trimmed back for
+exactly that reason.

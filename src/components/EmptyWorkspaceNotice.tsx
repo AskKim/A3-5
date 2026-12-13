@@ -24,8 +24,9 @@ export function EmptyWorkspaceNotice({ onOpenWizard }: { onOpenWizard: () => voi
         This workspace is empty
       </h2>
       <p className="text-xs text-[var(--workspace-muted)] max-w-2xl">
-        This page fills in once the workspace has records. Getting Started names the workspace,
-        picks the species you keep and offers a sample herd to explore.
+        Pages that list your animals fill in once the workspace has records; the owner&apos;s tools
+        read this repository. Getting Started names the workspace, picks the species and offers a
+        sample herd.
       </p>
       <button
         type="button"
