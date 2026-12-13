@@ -957,6 +957,16 @@ function renderPedigreeAncestorTable(
         }
       }
       const inlineTattoo = cellH < 13 && animal.tattoo ? `${animal.name} (${animal.tattoo})` : animal.name;
+      // PRINT-CELL-CLIP: a cell with room for more than two lines may use them for the name. The
+      // two-line cap made a 150-character registered name run out of room and fall back to "…",
+      // which Kim's ruling forbids; the cap is now what the cell can actually hold (max four
+      // lines), so the shrink always has somewhere to land.
+      const cellNameLines = compactMode
+        ? nameLineLimit
+        : Math.max(
+            pedigreeCellNameLineLimit(cellH, lineStep),
+            Math.min(4, Math.floor((cellH - 1) / Math.max(lineStep, 1)))
+          );
       // PRINT-SHRINK: a long ancestor name shrinks to fit its cell instead of printing an
       // ellipsis. The floor stays above the smallest generation's legible size.
       const nameFit = fitPdfTextToBox(
@@ -965,7 +975,7 @@ function renderPedigreeAncestorTable(
         nameSize,
         Math.min(nameSize, 5.2),
         true,
-        nameLineLimit
+        cellNameLines
       );
       const nameDrawSize = nameFit.size;
       const nameWrapped = nameFit.lines;
@@ -1110,17 +1120,26 @@ function renderPedigreePageFooter(
       drawText(innerLeft, footerY, breederContactLine, 'F2', 8, primaryRgb);
       footerY += 11;
     }
+    const clauseText =
+      'I hereby certify that this pedigree is correct to the best of my knowledge and belief.';
+    drawText(innerLeft, footerY, clauseText, 'F1', 8, inkRgb);
+    const sigText = 'Breeder Signature: ________________________   Date: ____________';
+    const sigW = estimateTextWidthPt(sigText, 8, false);
+    // PRINT-FOOTER-COLLIDE: the signature line used to be pinned to a 260 pt offset on the same
+    // baseline as the certification sentence, so the two printed into one run of text
+    // ("… beliefBreeder Signature: …"). It keeps the right-hand spot when it clears the sentence
+    // and drops to its own line under it when it does not.
+    const sigSideX = Math.max(innerLeft + 260, innerLeft + innerWidth - sigW);
+    const sigClearsClause =
+      sigSideX >= innerLeft + estimateTextWidthPt(clauseText, 8, false) + 10;
     drawText(
-      innerLeft,
-      footerY,
-      'I hereby certify that this pedigree is correct to the best of my knowledge and belief.',
+      sigClearsClause ? sigSideX : innerLeft,
+      sigClearsClause ? footerY : Math.min(footerY + 11, ctx.pageHeight - 16),
+      sigText,
       'F1',
       8,
       inkRgb
     );
-    const sigText = 'Breeder Signature: ________________________   Date: ____________';
-    const sigW = estimateTextWidthPt(sigText, 8, false);
-    drawText(Math.max(innerLeft + 260, innerLeft + innerWidth - sigW), footerY, sigText, 'F1', 8, inkRgb);
   }
 }
 
@@ -2177,17 +2196,24 @@ export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams)
     drawText(innerLeft, footerY, contactLine, 'F2', 8, primaryRgb);
     footerY += 11;
   }
+  const clauseText =
+    'I hereby certify that this pedigree is correct to the best of my knowledge and belief.';
+  drawText(innerLeft, footerY, clauseText, 'F1', 8, inkRgb);
+  const sigText = 'Breeder Signature: ________________________   Date: ____________';
+  const sigW = estimateTextWidthPt(sigText, 8, false);
+  // PRINT-FOOTER-COLLIDE: same rule as the populated sheet — the signature clears the sentence on
+  // the right, or takes its own line when the sentence underneath is too wide for it.
+  const sigSideX = Math.max(innerLeft + 260, innerLeft + innerWidth - sigW);
+  const sigClearsClause =
+    sigSideX >= innerLeft + estimateTextWidthPt(clauseText, 8, false) + 10;
   drawText(
-    innerLeft,
-    footerY,
-    'I hereby certify that this pedigree is correct to the best of my knowledge and belief.',
+    sigClearsClause ? sigSideX : innerLeft,
+    sigClearsClause ? footerY : Math.min(footerY + 11, innerBottom - 4),
+    sigText,
     'F1',
     8,
     inkRgb
   );
-  const sigText = 'Breeder Signature: ________________________   Date: ____________';
-  const sigW = estimateTextWidthPt(sigText, 8, false);
-  drawText(Math.max(innerLeft + 260, innerLeft + innerWidth - sigW), footerY, sigText, 'F1', 8, inkRgb);
 
   const streamBytes = encodeAsciiBytes(ops.join('\n'));
   const xObjEntries: string[] = [];
