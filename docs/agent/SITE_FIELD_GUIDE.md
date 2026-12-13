@@ -357,6 +357,8 @@ Run these from the repo root on Node 22 (`npm ci` first).
 | `npm run verify:decisions` | `docs/decisions/decisions.json` schema, ids, dates, `supersededBy`, `where` paths, gate names and on-disk invariants. |
 | `npm run verify:contract` | The store's frozen key set against `storeContract.keys.json`. |
 | `npm run build:audit` | Builds with every hidden module shipped (inspection path only). |
+
+On budgets: the cap stays, and the boot chunk list follows the build. A refactor that legitimately moves code out of boot needs a re-record of `scripts/chunk-budget.json`, not code bent to keep an old chunk name or count; a re-record carries a two-way proof and a note the owner can see. Any size quoted in a report names the build it came from — direction and base.
 | `npm run plans:index` / `-- --write` | Renders and checks `docs/agent/REMAINING_WORK.md` against `docs/plans/`. |
 | `npm run plans:sync`, `plans:claim`, `plans:list` | Merge `origin/main`, claim/touch/release a plan file. |
 | `npm run land` | The only landing path: pushes HEAD to `queue-<ts>-<sha>`; the Merge Train merges onto `main`, rebuilds renders, runs the gates. `--dry-run` to preview. |

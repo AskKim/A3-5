@@ -141,6 +141,23 @@ missing door.
 **What the four Admin screens look like.** Read in the hosted browser at 390 × 844 and at 1280 × 900,
 in the audit build with `admin` on:
 
+**Genetics Lab, measured.** Its door exists only on a species that holds no animals: the hub's
+empty-species panel carries the `Genetics Lab` button, and a species with animals has none. The sweep
+now seeds that state — it imports `scripts/fixtures/reflow-seed.json` with the animals lifted out
+(`emptySpeciesSeed()`, written to the temp folder, never into the repo) — and the run reaches it. Read
+at 390 and at 1280 with no animals: title `Genetics Lab`, heading `Genetics Lab — Rabbit`, sections
+`Carrier status & genotypes` and `Multi-Candidate Pairing Comparison Matrix`, `sideways 0` at both
+widths, no page error. A keeper reaches the same door by opening a species that has no animals yet.
+
+**Calendar is a cut screen, not a hole.** Unlike Admin, its blocker is not the module word: no control
+in the app sets the calendar route, so there is no button to press in any build. That is deliberate.
+The owner decided on 2026-12-12 that Feed, Client CRM, Judge's Notebook, Genetics Lab and Calendar stay
+`hidden` and come back as a group when the importers and exporters restore full MVP, recorded as
+`2026-12-12-five-hidden-modules-stay-off-as-a-group` in `docs/decisions/decisions.json`. Calendar has
+no door because the module is off, so the sweep's line now reads `not shipped, by decision` and names
+that row. The door is built in the same pass that turns the five modules back on — not before, because
+a button for a hidden screen cannot be seen and fights the omission gates.
+
 | Screen | Its own heading | Sideways at 390 | Sideways at 1280 | Page errors |
 |---|---|---|---|---|
 | Admin | "Admin" · Project state | 0 | 0 | none |
@@ -150,6 +167,11 @@ in the audit build with `admin` on:
 
 No control was dead. The Suggestion backlog shows three disabled buttons — `Copy / Export Ideas`,
 `Export .MD`, `Export .JSON` — because its backlog is empty, which is the right state, not a bug. One
-real wording break came out of the look and is row U8: all four open under a shared `This workspace is
-empty` band that says "this page fills in once the workspace has records", and none of the four ever
-fills in from records.
+real wording break came out of the look and is fixed: all four open under a shared `This workspace is
+empty` band that said "this page fills in once the workspace has records", and none of the four ever
+fills in from records. The band's second sentence now reads "Pages that list your animals fill in once
+the workspace has records; the owner's tools read this repository." Seen rendering at 390 and at
+1280 on a pre-setup deep link, and absent once setup is finished or the workspace has records, so it
+is not wrong in either state. The words cost no boot bytes: the release build measures 29 boot chunks
+and fits the boot closure budget with no raise, and two longer drafts were trimmed back for exactly
+that reason — the first read 1,214 KiB against a 1,213 KiB budget.

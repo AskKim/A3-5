@@ -12,8 +12,8 @@
 #   - The one cut that touched a module with a load-time call was checked in a real browser, not
 #     argued from the bundle. Two tabs, one publish, the other tab's subscriber and localStorage
 #     both hold the payload.
-#   - Bundle did not grow: 112 chunks, static edges 640 -> 639, boot 29 chunks / 1,213 KiB,
-#     precache 133 entries / 4,435 KiB, largest code chunk 371 KiB. No budget moved.
+#   - Bundle did not grow (keeper build, base `/`): 112 chunks, static edges 640 -> 639, boot 29
+#     chunks / 1,213 KiB, precache 133 entries / 4,435 KiB, largest code chunk 371 KiB. No budget moved.
 #   - Coverage on the landed tip: statements 93.88%, branches 82.85%, functions 91.45%,
 #     lines 95.28% (was 93.84 / 82.77 / 91.44 / 95.24 earlier the same night, before the merges
 #     that arrived while this ran).
