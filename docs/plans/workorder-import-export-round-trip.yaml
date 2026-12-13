@@ -1,5 +1,4 @@
 # Findings only. A keeper's export, imported back, must keep every animal. Each row below was proved
-claimed_by: ce68c97
 # by driving the shipped importers and the shipped backup writer with awkward real data; the repro
 # files are shelved as exports under `out/import-audit-*` so a fixing run can re-import them, and the
 # numbers in each row are the numbers that run printed. No app source was changed to find these.
