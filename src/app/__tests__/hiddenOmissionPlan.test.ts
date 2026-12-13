@@ -196,6 +196,7 @@ describe('hidden module stubs', () => {
       'ColorGeneticsNotice',
       'HerdCarrierFilter',
       'ColoredGenotypeDisplay',
+      'LegEntryButton',
     ]);
   });
 });

@@ -269,6 +269,8 @@ function importCsvPedigreeEntryPass1(
     // counts become one sentence per file naming the file.
     let blankedDates = 0;
     let guessedDates = 0;
+    /** Rows that carried a name or a tag, so the preview can say whether a review list exists. */
+    let animalsRead = 0;
 
     rows.forEach((row, rIdx) => {
       const spRaw = pickField(row, 'species');
@@ -277,6 +279,7 @@ function importCsvPedigreeEntryPass1(
       const name = pickField(row, 'name');
       const tattoo = pickField(row, 'tattoo');
       if (!name && !tattoo) return;
+      animalsRead++;
 
       const breed = pickField(row, 'breed');
       const variety = pickField(row, 'variety');
@@ -374,6 +377,7 @@ function importCsvPedigreeEntryPass1(
       entryPath: entry.entryPath,
       classification: 'animals',
       rowCount: rows.length,
+      animalsRead,
       headers,
       matchedColumns: resolution.matchedColumns,
       unmappedColumns: resolution.unmappedColumns,
@@ -388,10 +392,11 @@ function importCsvPedigreeEntryPass1(
         `In "${entry.baseName}", ${both ? `${blanked}, and ${order}` : blankedDates > 0 ? blanked : order}.`
       );
     }
-  } catch (tableErr) {
-    // Reported via warnings array for malformed table import entry.
+  } catch {
+    // Reported via warnings array for malformed table import entry. The sentence is ours, so no
+    // parser message, stack or code reaches a keeper.
     warnings.push(
-      `Could not parse "${entry.baseName}": ${tableErr instanceof Error ? tableErr.message : 'Invalid file format.'}`
+      `Could not read "${entry.baseName}" as a table. Check that it is a spreadsheet with a header row, then try again.`
     );
   }
 }
