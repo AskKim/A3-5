@@ -38,6 +38,7 @@
   "verify:memory",
   "verify:wire",
   "verify:ask",
+  "verify:landing-tree",
   "verify:sweep-parity",
   "verify:sweep-hygiene",
   "verify:pages-publication",
