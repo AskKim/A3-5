@@ -16,8 +16,6 @@
 
 import { ComponentProps } from 'react';
 
-import { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
-
 import {
   buildBlankPedigreeTemplateFileName,
   buildDefaultBreederContactLine,
