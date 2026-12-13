@@ -23,6 +23,28 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 11:38 CST — Buffy A
+
+- Did: walked the built app as a first-time keeper at 390 and 1280 (`npm run preview`, one fresh
+  profile per width, storage cleared first): first open, name a workspace, add a doe, add a buck as her
+  sire, look at the pedigree, take a backup. 16 findings are in `docs/agent/WALK_FIRST_TIME_KEEPER.md`,
+  findings only, nothing fixed. The worst three: nothing says what to do next after setup (the species
+  card is 1,304 px down at 390, and at 1280 the device card fills the first screen with RAM and CPU
+  numbers); the Sire/Dam fields are inside a collapsed "More details (optional) — pedigree, registry
+  numbers and notes" 1,048 px down the form, so a keeper cannot see where a parent goes; and a herd of
+  two animals gets a red "ARBA Registration Blockers Detected (15 3-gen nodes)" card. Passes: setup,
+  the save toast "Juniper (No ID) saved.", the Sire link once the section is open (pedigree 0/14 →
+  1/14), a .ZIP out at both widths, no console error, no sideways scroll. I re-checked the earlier
+  walk's backup-banner finding and agree with it.
+- Ref: chat `8ebea0c18e1d842c9d50a0f4`; the build it walked holds `main` at `1b50857c9` plus the
+  hidden-boot work.
+- Do not repeat: expecting the chat preview host to load in the agent browser — it answers
+  "Sign-in required" at `-3001` as well as `-3000`, so serve `dist/` with `npm run preview` and drive
+  headless Chromium with `LD_LIBRARY_PATH=$HOME/.local/pw-libs/usr/lib/x86_64-linux-gnu`. The Sire and
+  Dam pickers sit inside a `<details>`: `selectOption` times out until that section is opened, which is
+  a finding, not a failed save. Do not add a walk-data generator to Admin; this repo is public and a
+  keeper build has no Admin.
+
 ### 2026-12-13 11:20 CST — Buffy B
 
 - Did: checked the friend-ready floor against this tree and closed one of its two open musts. **M3 is
