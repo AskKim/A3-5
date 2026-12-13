@@ -374,22 +374,6 @@ function buildPageHtml(
     return `${head}${blocks}\n    `;
   });
 
-  // The landing page answers a `?route=` alias for a screen this build switched off. A printed QR
-  // label still carries those names, and the alias used to land on the first screen with no word
-  // about it; the page sends it to the screen's own address, where the not-found page names it and
-  // lists the screens that exist. Inline, so the app chunk grows by nothing.
-  if (!routeName) {
-    const offScreens = DEEP_LINKABLE_ROUTE_NAMES.filter((name) => !visibleRoutes.includes(name));
-    if (offScreens.length > 0) {
-      const names = ` ${offScreens.join(' ')} `;
-      const handler =
-        `<script>var r=new URLSearchParams(location.search).get('route');` +
-        `if(${JSON.stringify(names)}.includes(' '+r+' '))` +
-        `location.replace(${JSON.stringify(identity.base)}+r+'/')</script></body>`;
-      html = html.replace(/<\/body>/i, handler);
-    }
-  }
-
   return html;
 }
 
