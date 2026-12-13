@@ -40,6 +40,27 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   lists live in `CSV_TARGET_FIELD_OPTIONS`; the audit ceiling had only 126 B of room left after the
   four sentences.
 
+### 2026-12-13 11:05 CST — Buffy A
+
+- Did: built `npm run verify:hidden-boot` — it reads the keeper build at base `/`, takes the boot
+  closure of the entry chunk, attributes each chunk through the chunk → source map the build writes,
+  and fails on any module whose `MODULE_STATUS` is `hidden`, naming module, owner and size. First run
+  found two: `ocr-parser` in `pedigreeAppWiring` (61 KiB, a helper nothing called) and `genetics` in
+  `genotypeParsing` (27 KiB, `geneticsEngine` was named in the `domain-foundations` boot group while
+  its only importer is a dynamic `import()`). Fixed both; no exemption was needed. Boot at base `/`:
+  29 chunks / 1198 KiB → 27 chunks / 1170 KiB. `npx tsc --noEmit` 0; `verify:gates` 44/44;
+  `verify:chunks` and `verify:hidden-omission` PASS. The gate runs in the CI build job, is declared
+  build-only, is named in the sweep table and `scripts/README.md`, and is declared in the preflight
+  manifest's `coverage.excludedGates` with its reason — `preflight:lint` refuses a gate that no step
+  runs and that no exclusion explains.
+- Ref: commits `8da636378`, `7985e77ef`, `bab0bc077`, `0b174b43b`, declaration `81bb62149`; chat
+  `8ebea0c18e1d842c9d50a0f4`.
+- Do not repeat: put a hidden module's files in a `codeSplitting` boot group, or import a hidden
+  feature from boot wiring for a helper nothing calls — both cost first paint and `verify:hidden-boot`
+  names them. It needs `npm run build` (base `/`) first; chunk names alone cannot attribute a chunk.
+  A new gate also needs its `coverage.excludedGates` reason when no preflight step runs it, or the
+  Merge Train quarantines the landing at `preflight:lint`.
+
 ### 2026-12-13 10:44 CST — Buffy B
 
 - Did: fixed T1 of `workorder-import-export-round-trip`. `resolveOrInsertAnimal` no longer treats one

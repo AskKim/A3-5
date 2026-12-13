@@ -60,6 +60,7 @@ import { fileURLToPath } from 'node:url';
 const BUILD_ONLY: Readonly<Record<string, string>> = {
   build: 'produces dist/, which the gates below read',
   'verify:chunks': 'reads the built bundle graph from dist/',
+  'verify:hidden-boot': 'reads the boot closure of the built bundle in dist/',
   'verify:hidden-omission': 'reads the built module graph from dist/',
   'verify:reflow-browser': 'drives a browser against the built app in dist/',
   'verify:site-identity': 'runs against a subpath build, never the root tree',
