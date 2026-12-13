@@ -12,6 +12,15 @@ Newest first. A landing is proven by ancestry and by no `failed-*` branch, never
 
 ### 2026-12-13
 
+- **this landing** — the three keeper-walk defects: a kit is no longer offered as a breeding parent
+  (`isAnimalNonAdult` in the parent candidates, with the test that would have caught it), the
+  not-found page fits a phone and follows the base the build is served from, and the first-run device
+  card leads with plain words while keeping its measured numbers under `Measured here`. Also starts
+  `docs/agent/team/WIRE.md`. Checked: `npx tsc --noEmit` clean; `verify:site-identity` and
+  `verify:indexability` pass for a root build and a `/Pedigree/` build; `/tasks/` at 390 measures
+  `innerWidth 390` / `scrollWidth 390`; the pickers list adults only; the card reads plainly at 390
+  and 1280.
+
 - **`ee8331ab6`** — this docs landing: the team folder catches up to the tip it is written against, and Kim's photo-tier ruling joins the decision ledger. Docs only, so no app change and no test change. Checked: `audit:docs` scanned 1,988 files with 0 findings, `verify:decisions` 80, `verify:knowledge-base` PASS, and the suite 6,970 passed, 3 skipped, 0 failed.
 
 - **`eae902316`** — the dev preview build split: Admin is compiled on for the owner's preview build and off for a keeper build, with its own 4 KiB allowance in `scripts/chunk-budget.json`. Suite 6,973, 0 failed.

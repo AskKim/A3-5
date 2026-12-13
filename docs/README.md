@@ -46,6 +46,7 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`WIRING_GUIDE.md`](./WIRING_GUIDE.md) | The joints: how boot, storage, the native bridge, routes, the registry, the service worker, prompts and the importer registry are plugged into each other, and the gate each seam answers to. |
 | [`../AGENTS.md`](../AGENTS.md) | Binding rules for every assistant, including the full-sweep routine and the receipts report. |
 | [`AGENT_READING_MAP.md`](./agent/AGENT_READING_MAP.md) | What an assistant should read on a coding task, in what order, what to skip, and where each rule lives. |
+| [`team/WIRE.md`](./agent/team/WIRE.md) | The shared wire: one short entry per assistant who lands in this repo at the same time — what changed, what was measured, and what the next one should not repeat. |
 | [`team/README.md`](./agent/team/README.md) | The team folder's front door: what it holds, the landing rule, and how to keep it current. |
 | [`team/STATE_OF_PLAY.md`](./agent/team/STATE_OF_PLAY.md) | Where `main` is, what the freeze is, the landing order, and what nobody has checked yet. |
 | [`team/OWNERSHIP.md`](./agent/team/OWNERSHIP.md) | Who decides what, what an agent may do without asking, and the housekeeping rule. |

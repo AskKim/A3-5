@@ -39,6 +39,7 @@ import {
   getSpeciesIdentifierLabels,
   getWeightInputMeta,
   isAnimalArchived,
+  isAnimalNonAdult,
   LitterWeightMilestone,
   normalizeCurrencyCode,
   normalizeLitterWeightMilestones,
@@ -164,10 +165,16 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   // flag alone keeps the animal in the pool until the cull is done: breeders keep using an animal
   // they have flagged for sale, and sometimes one flagged for a terminal cull. A per-user setting
   // for whether cull-flagged animals are offered may come later; today they always are.
+  // An animal too young to breed is not offered at all (DEFECT "A KIT COULD BE A PARENT", keeper
+  // walk 2026-12-13): a kit from the last litter was listed as a buck and as a doe, so a keeper could
+  // record a litter's own sibling as its parent. This is a picker filter, not a submit block: an
+  // early breeding that a keeper types in around the app still only warns.
   const isParentCandidate = useCallback(
     (a: (typeof animals)[number]) =>
-      a.status !== 'Retired' && (!isAnimalArchived(a) || includeArchivedParents),
-    [includeArchivedParents]
+      a.status !== 'Retired' &&
+      (!isAnimalArchived(a) || includeArchivedParents) &&
+      !isAnimalNonAdult(a, speciesProfile),
+    [includeArchivedParents, speciesProfile]
   );
 
   const males = useMemo(

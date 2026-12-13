@@ -19,6 +19,7 @@ import {
   getSpeciesIdentifierLabels,
   parseWeightInputToGrams,
   resolveSpeciesWeightUnit,
+  todayDateIso,
 } from '../../domain/models';
 import type { Animal, WorkspaceTask, BreedingRecord } from '../../domain/models';
 import {
@@ -273,6 +274,48 @@ describe('BreedingScreen pairing logger', () => {
     expect(ids).toContain(softBuck.id);
     expect(ids).toContain(hardBuck.id);
     expect(ids).not.toContain(retiredBuck.id);
+  });
+
+  it('keeps a kit and a too-young animal out of both parent pickers', () => {
+    // DEFECT "A KIT COULD BE A PARENT": after a kindling the pickers listed the litter itself, so a
+    // kit could be logged as a buck or a doe. The born date is today, which is under every species'
+    // maturity age, and the kit status says the same thing twice.
+    const bornToday = todayDateIso();
+    const kitBuck = makeAnimal('buck-kit', {
+      name: 'Pip',
+      tattoo: 'PP1',
+      sex: 'Male',
+      status: 'Kit',
+      birthDateIso: bornToday,
+    });
+    const kitDoe = makeAnimal('doe-kit', {
+      name: 'Poppy',
+      tattoo: 'PP2',
+      sex: 'Female',
+      status: 'Kit',
+      birthDateIso: bornToday,
+    });
+    // Active, but born too recently to breed: the age rule has to hold on its own.
+    const youngBuck = makeAnimal('buck-young', {
+      name: 'Sprout',
+      tattoo: 'SP2',
+      sex: 'Male',
+      birthDateIso: bornToday,
+    });
+    renderScreen({
+      activeData: makeActiveData({ animals: [sire, dam, kitBuck, kitDoe, youngBuck] }),
+    });
+
+    const sireSelect = screen.getByLabelText(`Sire (${profile.maleLabel})`) as HTMLSelectElement;
+    const damSelect = screen.getByLabelText(`Dam (${profile.femaleLabel})`) as HTMLSelectElement;
+    const sireIds = Array.from(sireSelect.options).map((o) => o.value);
+    const damIds = Array.from(damSelect.options).map((o) => o.value);
+    // The adults stay: the filter must not empty a working herd.
+    expect(sireIds).toContain(sire.id);
+    expect(damIds).toContain(dam.id);
+    expect(sireIds).not.toContain(kitBuck.id);
+    expect(sireIds).not.toContain(youngBuck.id);
+    expect(damIds).not.toContain(kitDoe.id);
   });
 
   it('quick-types an unlisted sire and disables logging until the name is present', async () => {
