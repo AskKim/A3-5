@@ -39,5 +39,6 @@
   "verify:sweep-parity",
   "verify:sweep-hygiene",
   "verify:pages-publication",
+  "verify:dev-preview-admin",
   "verify:decisions"
 ]

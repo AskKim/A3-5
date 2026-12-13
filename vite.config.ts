@@ -16,7 +16,12 @@ import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { buildIdentityLabel, readBuildIdentity, type BuildIdentity } from './scripts/buildIdentity.ts';
 import { emitPrerenderedPages } from './scripts/prerender.ts';
-import { readCliBase, resolveSiteIdentity, siteIdentityPlugin } from './scripts/siteIdentity.ts';
+import {
+  isDevPreviewRepo,
+  readCliBase,
+  resolveSiteIdentity,
+  siteIdentityPlugin,
+} from './scripts/siteIdentity.ts';
 import { cspMetaPlugin } from './scripts/vite-plugin-csp.ts';
 import { llmsAlternateLinkPlugin } from './scripts/vite-plugin-llms-alternate.ts';
 import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-screens.ts';
@@ -629,6 +634,12 @@ export default defineConfig(() => {
   // GitHub Pages subpath builds run via Bun in .github/workflows/deploy-pages.yml passing `--base=...` on CLI.
   const basePath = '/';
   const identity = readBuildIdentity();
+  // The owner's dev preview build, proved by `DEV_PAGES_REPO` naming this repository (the same proof
+  // the robots policy and the Pages guard use). One value decides both halves of the module switch,
+  // so the bundle and the omission plugin cannot disagree: the compiled `admin` word below, and
+  // `devPreview` on the plugin. The keeper build is everything else — the live site, CI, a local
+  // build — and it compiles and ships `MODULE_STATUS`' keeper word, `hidden`.
+  const devPreview = isDevPreviewRepo();
 
   return {
     base: basePath,
@@ -636,6 +647,9 @@ export default defineConfig(() => {
     // `/build.json` cannot be fetched (offline, or a dev server before this existed).
     define: {
       'import.meta.env.VITE_BUILD_COMMIT': JSON.stringify(buildIdentityLabel(identity)),
+      // The `admin` row of `MODULE_STATUS` in `src/app/moduleHiderIds.ts` reads this name; `typeof`
+      // keeps a plain Node import safe, where it stays undefined and the build keeps `hidden`.
+      __PEDIGREE_ADMIN_STATUS__: JSON.stringify(devPreview ? 'active' : 'hidden'),
     },
     plugins: [
       devBuildManifestPlugin(identity),
@@ -647,7 +661,7 @@ export default defineConfig(() => {
       tailwindcss(),
       importFolderGuardPlugin(),
       oldFolderGuardPlugin(),
-      omitHiddenScreensPlugin(),
+      omitHiddenScreensPlugin({ devPreview }),
       omitHiddenPayloadsPlugin(),
       buildManifestPlugin(),
       devServiceWorkerCleanupPlugin(),
@@ -998,6 +1012,7 @@ export default defineConfig(() => {
                 // `domain/cloudAppFolderSync` is the pure half of the cloud-sync transport. It is a
                 // domain module, so it belongs here rather than being moved up into `app/`; grouping
                 // it stops `storage/cloudAppFolderSync` (storage-sync) reaching into the entry chunk.
+                //
                 test: /(?:^|[\\/])src[\\/]domain[\\/](models|geneticsEngine|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|cloudAppFolderSync)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|appConfig\.interface)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
@@ -1025,7 +1040,7 @@ export default defineConfig(() => {
       // Vite gives a worker build only the plugins declared here, never the app's own list, so the
       // hidden-module redirects need a second instance: without it the archive/import worker keeps
       // a hidden format reader (HerdBoss) that the app bundle has already stubbed away.
-      plugins: () => [omitHiddenScreensPlugin()],
+      plugins: () => [omitHiddenScreensPlugin({ devPreview })],
     },
     server: {
       host: '0.0.0.0',
