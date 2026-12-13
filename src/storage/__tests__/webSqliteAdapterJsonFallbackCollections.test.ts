@@ -38,7 +38,6 @@ import {
   makeJudgeExpense,
   makeLedgerEntry,
   makeMileage,
-  makePhoto,
   makeProcessingLog,
   makeReservation,
   makeShow,

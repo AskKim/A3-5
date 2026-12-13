@@ -8,7 +8,7 @@
  * throws and a URL cleanup the browser refuses all have to report themselves and still leave a
  * usable workspace on screen. These cases produce each failure on purpose.
  */
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import type { StorageAdapter } from '../../storage/storageAdapter';

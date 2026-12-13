@@ -34,7 +34,6 @@ import {
   SpeciesProfile,
 } from '../models';
 import {
-  extractVirtualEntries,
   normalizeFlexibleDateIso,
   parseFlexibleWeightToGrams,
 } from '@engine/codecs/archiveAndCsvUtils';
@@ -47,13 +46,11 @@ import {
 import type { CsvTableColumnResolution } from './csvColumnMapper';
 import type {
   CsvTableMappingSummary,
-  CsvTargetFieldKey,
   CustomSpeciesImportOverride,
   DetectedTableDiagnostic,
   ImporterRunOptions,
   PlatformImportPreview,
   UnresolvedParentLink,
-  VirtualArchiveEntry,
 } from './importerTypes';
 
 export function deterministicEntityId(prefix: string, species: string, seed: string): string {
@@ -665,7 +662,6 @@ export function createPedigreeImportState(
       if (!meta.showName || showHintsByAnimalId.has(animalId)) return;
       showHintsByAnimalId.set(animalId, { showName: meta.showName, showAward: meta.showAward });
     };
-
 
   return {
     ts,

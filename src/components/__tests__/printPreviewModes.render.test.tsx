@@ -391,17 +391,19 @@ describe('PrintPreviewModal zoom frame', () => {
 
     frame.dispatchEvent(touchEvent('touchstart', [[40, 40], [400, 40]]));
     frame.dispatchEvent(touchEvent('touchmove', [[0, 40], [440, 40]]));
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 60));
-    });
+    // The pinch frame is flushed on the next animation frame, so wait for the applied transform
+    // itself instead of sleeping past it.
+    await waitFor(() =>
+      expect(Number(iframe().style.transform.replace(/[^0-9.]/g, ''))).toBeGreaterThan(1)
+    );
     frame.dispatchEvent(touchEvent('touchend', [[20, 40]]));
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 20));
-    });
 
     const zoom = Number(iframe().style.transform.replace(/[^0-9.]/g, ''));
     expect(zoom).toBeGreaterThan(1);
-    expect(screen.getByRole('button', { name: `${Math.round(zoom * 100)}%` })).toBeTruthy();
+    // Lifting the fingers runs the modal's own commit; the label is the committed percentage.
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: `${Math.round(zoom * 100)}%` })).toBeTruthy()
+    );
   });
 
   it('ignores a pinch that starts with the fingers already together', () => {
@@ -425,11 +427,10 @@ describe('PrintPreviewModal zoom frame', () => {
     frame.dispatchEvent(
       new WheelEvent('wheel', { ctrlKey: true, deltaY: -120, clientX: 10, clientY: 10 })
     );
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 160));
-    });
+    // The wheel commit is deferred behind the modal's own 120 ms timer; wait for the committed
+    // percentage rather than sleeping past it.
+    await waitFor(() => expect(screen.queryByRole('button', { name: '100%' })).toBeNull());
 
-    expect(screen.queryByRole('button', { name: '100%' })).toBeNull();
     expect(Number(iframe().style.transform.replace(/[^0-9.]/g, ''))).toBeGreaterThan(1);
   });
 
@@ -730,17 +731,24 @@ describe('PrintPreviewModal guards and cleanup', () => {
   });
 
   it('unmounts while a wheel zoom is still settling', async () => {
-    const view = render(<ModalHarness />);
-    viewport().dispatchEvent(
-      new WheelEvent('wheel', { ctrlKey: true, deltaY: -40, clientX: 5, clientY: 5 })
-    );
+    // The commit the unmount races is the modal's own 120 ms `setTimeout`, so fake that timer alone
+    // and advance it after unmount, instead of sleeping 150 ms and hoping it had fired.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const view = render(<ModalHarness />);
+      viewport().dispatchEvent(
+        new WheelEvent('wheel', { ctrlKey: true, deltaY: -40, clientX: 5, clientY: 5 })
+      );
 
-    view.unmount();
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 150));
-    });
+      view.unmount();
+      await act(async () => {
+        vi.advanceTimersByTime(200);
+      });
 
-    expect(screen.queryByRole('button', { name: /%/ })).toBeNull();
+      expect(screen.queryByRole('button', { name: /%/ })).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('zooms from a ctrl+wheel inside the preview document', async () => {
@@ -749,13 +757,13 @@ describe('PrintPreviewModal guards and cleanup', () => {
 
     const doc = iframe().contentDocument as Document;
     doc.dispatchEvent(new WheelEvent('wheel', { ctrlKey: true, deltaY: -80, clientX: 8, clientY: 8 }));
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 160));
-    });
+    await waitFor(() => expect(screen.queryByRole('button', { name: '100%' })).toBeNull());
 
     const zoom = Number(iframe().style.transform.replace(/[^0-9.]/g, ''));
     expect(zoom).toBeGreaterThan(1);
-    expect(screen.getByRole('button', { name: `${Math.round(zoom * 100)}%` })).toBeTruthy();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: `${Math.round(zoom * 100)}%` })).toBeTruthy()
+    );
   });
 
   it('stops at the zoom ceiling instead of overshooting it', () => {

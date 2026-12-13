@@ -207,6 +207,7 @@ describe('SpeciesMigrationModal backlog arms', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: /Review & Confirm Migration/ }));
     fireEvent.click(screen.getByRole('button', { name: /Confirm & Migrate to Sheep/ }));
+    await waitFor(() => expect(onConfirmMigrate).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Target species is locked'));
   });
 
@@ -304,8 +305,8 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
       onRestoreLatestOpfs: failingRestore,
     });
     fireEvent.click(screen.getByRole('button', { name: /Restore Latest OPFS Backup/ }));
+    await waitFor(() => expect(failingRestore).toHaveBeenCalled());
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Vault unreadable'));
-    expect(failingRestore).toHaveBeenCalled();
   });
 
   it('restores a rolling snapshot and falls back to the generic refusal', async () => {
@@ -479,12 +480,12 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     await waitFor(() => expect(handlers.onSaveManualVaultBackup).toHaveBeenCalledWith(undefined));
 
     cleanup();
-    renderVault({
-      onSaveManualVaultBackup: vi.fn(async () => {
-        throw new Error('Disk full');
-      }),
+    const failingSave = vi.fn(async () => {
+      throw new Error('Disk full');
     });
+    renderVault({ onSaveManualVaultBackup: failingSave });
     fireEvent.click(screen.getByRole('button', { name: /Save Snapshot to Vault Now/ }));
+    await waitFor(() => expect(failingSave).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Disk full'));
   });
 
@@ -512,21 +513,30 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     await waitFor(() => expect(handlers.onRestoreRollingBackup).toHaveBeenCalledWith('idb-1'));
 
     cleanup();
+    const failingOpfsRestore = vi.fn(async () => {
+      throw 'code';
+    });
+    const failingRollingRestore = vi.fn(async () => {
+      throw new Error('Snapshot gone');
+    });
     renderVault({
-      onRestoreOpfsBackup: vi.fn(async () => {
-        throw 'code';
-      }),
-      onRestoreRollingBackup: vi.fn(async () => {
-        throw new Error('Snapshot gone');
-      }),
+      onRestoreOpfsBackup: failingOpfsRestore,
+      onRestoreRollingBackup: failingRollingRestore,
     });
     fireEvent.click(screen.getAllByRole('button', { name: 'Restore' })[0]);
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Restore' }));
+    await waitFor(() => expect(failingOpfsRestore).toHaveBeenCalledTimes(1));
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toContain('Could not restore OPFS snapshot.')
     );
     fireEvent.click(screen.getAllByRole('button', { name: 'Restore' })[0]);
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Restore' }));
+    // Whichever of the two restore ports the second confirm reaches, the pair has recorded it.
+    await waitFor(() =>
+      expect(
+        failingOpfsRestore.mock.calls.length + failingRollingRestore.mock.calls.length
+      ).toBe(2)
+    );
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Snapshot gone'));
   });
 

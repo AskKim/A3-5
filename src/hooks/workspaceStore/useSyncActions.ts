@@ -23,7 +23,6 @@ import {
 import {
   RunCloudAppFolderSyncResult,
   acknowledgeCloudCircuitBreakerWarning,
-  consumeCloudOAuthPkceCallback,
   getCloudSyncClientState,
   resetPersistedCloudCircuitBreaker,
   runCloudAppFolderSync,
@@ -34,7 +33,6 @@ import {
   configureBackupSyncFolder,
   disconnectBackupSyncFolder,
   reauthorizeBackupSyncFolder,
-  saveSyncConflictInIdb,
 } from '../../storage/localSyncChannels';
 import {
   clearOpfsPruneSyncWarning,
@@ -81,12 +79,12 @@ import {
 import {
   useSyncConflictResolution,
 } from './useSyncConflictResolution';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback } from 'react';
 import type {
   OpfsPruneSyncWarning,
   WipedStorageRecoveryContext,
 } from '../../storage/opfsStorage';
-import type { VaultBackupMetadata } from '../../domain/backupVault';
+
 import type { BackupSyncStatus } from '../../storage/localSyncChannels';
 import type { CloudSyncClientState } from '../../storage/cloudAppFolderSync';
 import type { BackupExportFormat } from './useBackupReminderActions';

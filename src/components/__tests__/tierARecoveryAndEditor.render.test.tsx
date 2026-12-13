@@ -13,7 +13,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ColdStoreIndexEntry, VaultBackupMetadata } from '../../domain/backupVault';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
-import type { Animal } from '../../domain/models';
+
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import type { RollingBackupMeta } from '../../storage/storageProtection';
 import { ColdStoreModal } from '../ColdStoreModal';

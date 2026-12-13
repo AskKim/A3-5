@@ -11,7 +11,7 @@
 import { strFromU8, strToU8, zipSync, Zippable } from 'fflate';
 import { formatTagMatches } from './formatTags';
 import type { BackupPhotoManifestEntry } from './backupArchive';
-import { binaryToDataUrl, dataUrlToBinary, utf8StringToBytes } from '@engine/binaryEncoding';
+import { binaryToDataUrl, dataUrlToBinary } from '@engine/binaryEncoding';
 import { sha256HexTextStream } from '@engine/primitives/crypto';
 import {
   isSvgImageInput,

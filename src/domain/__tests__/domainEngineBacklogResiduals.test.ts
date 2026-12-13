@@ -38,7 +38,6 @@ import {
   normalizePreferredWikiSources,
   normalizeRestrictedDomain,
   normalizeRestrictedWikiSources,
-  type PreferredWikiSource,
 } from '../healthReference';
 import {
   classifyCloudHttpResponse,

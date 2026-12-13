@@ -40,15 +40,12 @@ import type {
   CareLog,
   ShowAnimalResult,
   ShowEvent,
-  SpeciesProfile,
   WorkspaceSnapshot,
 } from '../../domain/models';
 import { todayDateIso } from '../../domain/models';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import {
   resetImageOptimizerPort,
-  setImageOptimizerPort,
-  type ImageOptimizerPort,
 } from '../../app/ports/imageOptimizer';
 
 // The binder is switched off in the shipped build, and the opener follows that switch. These cases

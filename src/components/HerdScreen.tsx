@@ -17,31 +17,15 @@
  */
 
 import {
-  AlertCircle,
-  AlertTriangle,
-  Archive,
-  ArchiveRestore,
-  ArrowLeft,
-  ArrowRightLeft,
   Award,
-  CheckCircle2,
   ClipboardCheck,
-  Edit3,
-  FileText,
-  GitFork,
   Plus,
-  Printer,
-  RotateCcw,
   Search,
-  ShieldAlert,
   Tag,
-  Trash2,
-  TrendingUp,
   X,
 } from 'lucide-react';
-import React, { ComponentProps, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { ComponentProps, useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  HerdFilterTab,
   HerdStatusFilter,
   HerdSortOption,
   useHerdFilterState,
@@ -83,15 +67,11 @@ import {
 } from '../domain/alerts';
 import { AnimalSaveDraft } from '../domain/animalConflicts';
 import {
-  AnimalCarrierLineageAnalysis,
-  formatClearedProofBadge,
   getAnimalCarrierDisclosures,
   getCarrierTraitSuggestionsForSpecies,
-  HerdCarrierFilterMode,
 } from '../domain/carrierGenetics';
 import {
   analyzeAlleleProvenance,
-  formatGenotypeArray,
   getGeneticsSpecForSpecies,
   inferHiddenAlleles,
 } from '../domain/geneticsEngine';
@@ -99,32 +79,19 @@ import { OptimizedImagePayload } from '../domain/imageOptimizationSpec';
 import {
   addDaysIso,
   Animal,
-  AnimalConflictKind,
   WorkspaceSnapshot,
-  WorkspaceSettings,
-  CareLog,
   CareLogType,
-  doesAnimalNeedAttention,
-  formatCurrencyCents,
-  formatIsoDateForDisplay,
-  formatReadableDate,
-  formatSexForSpecies,
-  formatWeight,
   getSpeciesIdentifierLabels,
   getWeightInputMeta,
   countSpeciesTestingRecords,
-  isAnimalArchived,
   isSampleRecordAnimal,
   isAnimalAvailableForSale,
-  normalizeOwnershipType,
   parseWeightInputToGrams,
   resolveSpeciesHerdView,
   resolveSpeciesWeightUnit,
   SpeciesHerdViewMode,
-  SpeciesProfile,
   todayDateIso,
   UltrasoundResult,
-  WoolHarvest,
 } from '../domain/models';
 import {
   buildPetBirthCertificateFileName,
@@ -195,8 +162,6 @@ interface HerdScreenProps {
   isConstrainedDevice?: boolean | undefined;
   onOpenHealthReference?: ((section?: 'all' | 'wikis' | 'pdfs') => void) | undefined;
 }
-
-
 
 export function HerdScreen({
   store,
@@ -1066,11 +1031,8 @@ export function HerdScreen({
     setBatchPrintSubjects(resolved);
   };
 
-
   const appBaseUrl =
     typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '';
-
-
 
   return (
     <div className="space-y-5">
@@ -1555,5 +1517,4 @@ export function HerdScreen({
     </div>
   );
 }
-
 

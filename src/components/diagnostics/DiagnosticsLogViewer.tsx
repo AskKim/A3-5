@@ -10,22 +10,9 @@
  */
 import {
   Activity,
-  Archive,
-  Bug,
-  Check,
   ChevronDown,
   ChevronUp,
-  Copy,
-  Download,
-  HardDrive,
-  Image as ImageIcon,
-  Mail,
-  RefreshCw,
-  RotateCcw,
-  Share2,
-  ShieldAlert,
   Trash2,
-  Wrench,
 } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
@@ -36,7 +23,7 @@ import {
   formatByteSizePure,
   ImageOptimizationPresetId,
 } from '../../domain/imageOptimizationSpec';
-import type { PhotoStorageFootprintReport } from '../../domain/photoMaintenance';
+
 import { WorkspaceSnapshot } from '../../domain/models';
 import {
   buildErrorLogsJson,
@@ -46,9 +33,6 @@ import {
 import { formatTimestampedBackupSlug } from '../../domain/syncAndExports';
 import {
   getDiagnosticsPort,
-  type DiagnosticLogEntry,
-  type DiagnosticSummary,
-  type LogRetentionDays,
 } from '../../app/ports/diagnostics';
 import { getHeavyZipExportGate } from '../../domain/deviceCapability';
 import {
@@ -72,7 +56,6 @@ import {
   downloadTextFile,
   shareBinaryFileOrDownload,
 } from '../../utils/webFileActions';
-import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
 

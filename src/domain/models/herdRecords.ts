@@ -16,16 +16,13 @@ import type {
   CareLogType,
   ClearedCarrierRecord,
   CullKind,
-  FeedPurgeWindowDays,
   GenotypeAllelePair,
-  MilestoneRelativeTo,
   OwnershipType,
   RufusLevel,
   ServiceFeeDirection,
   TaskCategory,
   TaskPriority,
   UltrasoundResult,
-  WeightUnit,
 } from './primitives';
 
 export interface Animal {

@@ -17,7 +17,7 @@
  * actions are covered separately in `backupSyncFolderActions.test.tsx` and are not repeated here.
  */
 
-import { act, renderHook } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDefaultCloudSyncState } from '../../domain/cloudAppFolderSync';
 import type { WorkspaceTask } from '../../domain/models';

@@ -79,7 +79,6 @@ import {
   ClearedCarrierRecord,
   doesAnimalNeedAttention,
   formatReadableDate,
-  formatSexForSpecies,
   formatWeightInputValue,
   getSpeciesIdentifierLabels,
   getWeightInputMeta,

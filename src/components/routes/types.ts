@@ -16,7 +16,6 @@
 
 import type { ReactNode } from 'react';
 import type {
-  ActiveSpeciesData,
   WorkspaceRoute,
   WorkspaceStore,
 } from '../../hooks/workspaceStore/storeFacades';

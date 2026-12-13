@@ -10,40 +10,15 @@
  */
 
 import { useSyncExternalStore } from 'react';
-import { AlertTriangle, FileText, Loader2, Plus, RefreshCw, Search, Trash2, UserPlus, X } from 'lucide-react';
+import { Loader2, Search, UserPlus } from 'lucide-react';
 import {
   addDaysIso,
-  Animal,
-  applyAnimalNamePrefix,
-  WorkspaceSettings,
-  BiologicalSex,
-  BREEDING_STATUSES,
-  BreedingRecord,
   BreedingStatus,
-  formatBreedingStatusForSpecies,
-  formatCurrencyCents,
   formatReadableDate,
-  formatSexForSpecies,
-  formatWeight,
-  formatWeightInputValue,
-  getSpeciesIdentifierLabels,
-  getWeightInputMeta,
   isAnimalArchived,
-  LitterWeightMilestone,
-  normalizeCurrencyCode,
-  normalizeLitterWeightMilestones,
-  normalizeServiceFeeDirection,
-  normalizeUltrasoundResult,
-  parseWeightInputToGrams,
-  resolveSpeciesWeightUnit,
   ServiceFeeDirection,
-  TargetWeightPoint,
-  todayDateIso,
-  ULTRASOUND_RESULTS,
-  UltrasoundResult,
-  createEmptyAnimal,
 } from '../../domain/models';
-import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
+
 import { SearchableParentPicker } from '../SearchableParentPicker';
 import {
   getSandboxModuleOverrides,

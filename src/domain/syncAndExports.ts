@@ -17,34 +17,21 @@ import { formatCompactCarrierDisclosure } from './carrierGenetics';
 
 import { formatGenotypeArray } from './geneticsEngine';
 import {
-  Animal,
   AnimalPhoto,
   BACKUP_ENVELOPE_FORMAT_VERSION,
   WorkspaceSnapshot,
   WorkspaceSettings,
-  CareLog,
   CURRENT_BACKUP_SCHEMA_VERSION,
-  formatPedigreeWeight,
-  formatReadableDate,
-  formatSexForSpecies,
   isAnimalArchived,
   isAnimalInHerd,
   isSameSpecies,
   normalizeBreedScheduleOverrides,
-  normalizePedigreeGenerationDepth,
   normalizeTargetWeightCurve,
   nowEpochMs,
   nowIsoUtc,
-  PedigreeGenerationDepth,
-  resolveSpeciesProfile,
-  resolveSpeciesWeightUnit,
-  ShowEvent,
   SpeciesProfile,
   todayDateIso,
-  WoolHarvest,
 } from './models';
-
-
 
 import {
   AnimalWoolSummary,
@@ -70,8 +57,6 @@ import {
 import { computeAnimalShowSummary } from './showResults';
 import { sanitizeSpeciesMemo } from './speciesMemo';
 import {
-  escapeSafeHtml,
-  sanitizeSafeRasterImageDataUrl,
   slugifySegment,
 } from './inputSanitization';
 import { renderHtmlDocument } from '@engine/render/htmlDocument';

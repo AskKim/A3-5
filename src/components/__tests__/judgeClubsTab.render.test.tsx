@@ -6,7 +6,7 @@
  * JudgeClubsTab: the host-club contact register with its search and per-row actions.
  */
 
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderJudge } from './support/judgeFixture';
 

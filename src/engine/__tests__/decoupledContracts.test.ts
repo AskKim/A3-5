@@ -6,7 +6,7 @@
  * (`src/domain/__tests__/decoupledContracts.test.ts`).
  */
 
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   createDesktopBridgeDelegates,
   createPlatformBridge,
@@ -19,7 +19,6 @@ import {
   escapeRegExp,
   fnv1a32Base36,
   isGenericEncryptedEnvelope,
-  isSafeObjectKey,
   isSvgImageInput,
   sanitizeSafeRasterImageDataUrl,
   slugifySegment,

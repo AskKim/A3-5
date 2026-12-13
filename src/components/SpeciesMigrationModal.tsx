@@ -18,7 +18,7 @@
  */
 
 import { AlertTriangle, ArrowLeft, ArrowRightLeft, CheckCircle2, Info, X } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ANIMAL_STATUSES,
   WorkspaceSnapshot,

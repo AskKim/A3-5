@@ -22,7 +22,7 @@
  * The transfer functions are plain actions over ports; `useBackupFileTransfers` is the memoised
  * adapter the store spreads its shared ports into.
  */
-import { useCallback, type MutableRefObject } from 'react';
+import { useCallback } from 'react';
 import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import type { ConflictSelectionMap } from '../../domain/importers/conflictResolver';

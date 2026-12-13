@@ -26,7 +26,7 @@
  * `src/app/moduleHiderIds.ts`, which is what the release flow reviews. This screen must never write.
  */
 import { ArrowUpRight, FileCode2, Layers, ShieldCheck } from 'lucide-react';
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import {
   buildAdminModuleChart,
   MODULE_CHART_LEGEND,
