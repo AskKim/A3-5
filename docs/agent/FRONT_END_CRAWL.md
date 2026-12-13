@@ -110,6 +110,15 @@ One gate line moved. `verify-indexability` used to fail a `404.html` without `lo
 that redirect was the defect. It now fails a page that redirects automatically, and fails one
 without the `click here` link back to the app. No other gate, floor, budget or allowlist changed.
 
+### What F3 changed, 2026-12-13
+
+The not-found page now prints the address it refused (`Address /Pedigree/herd/animal-1.`), keeps
+the nine screens as links, and gives a nested address its own sentence: `The app has no record here. If a
+label named an animal or a cage, open Herd and search for it.` Measured in
+Chromium on the built site — `/Pedigree/herd/animal-1` answers `404`, stays at its own address and
+shows that sentence; `/Pedigree/zzz-nope/` shows the address and the screens;
+`/Pedigree/economics/` still names the switched-off screen. Nothing bounces to the hub.
+
 ### What was not checked
 
 - Only Chromium, headless, one desktop viewport. No phone viewport, no touch, no Firefox or Safari.
