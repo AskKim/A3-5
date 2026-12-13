@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 677
+- **Total Non-Test Source Modules:** 681
 - **Reusable Framework (non-content-specific):** 76 (11.2%)
   - Engine Foundation (`src/engine/`): 42
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 601 (88.8%)
-  - Domain Engines (`src/domain/`): 156
+- **Content-Specific Modules:** 605 (88.8%)
+  - Domain Engines (`src/domain/`): 158
   - App Composition & Configs (`src/app/`): 46
   - Storage Adapters & Workers (`src/storage/`): 42
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 67
-  - UI Screens & Modals (`src/components/`): 285
+  - UI Screens & Modals (`src/components/`): 287
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -127,15 +127,16 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (601)
+## 2. Content-Specific Modules (605)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (156)
+### Domain Engines & Compatibility Facades (`src/domain/`) (158)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
 | `src/domain/alerts.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/alternativeCertificates.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/animalConflicts.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/animalUsage.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/arbaBreeds.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/archiveInspector.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupArchive.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -233,6 +234,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/pdf/pdfPrimitives.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pdf/pedigreePdf.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pdf/petBirthCertificatePdf.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/pdf/printPageFill.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pdfExporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pdfPrintability.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreeAnalysis.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -466,7 +468,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (285)
+### Content-Specific UI Screens & Modals (`src/components/`) (287)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -479,6 +481,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/animalEditor/AnimalEditorOffloadPrompt.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/AnimalEditorPhotoSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/AnimalEditorSpeciesFields.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/animalEditor/DeleteAnimalDialog.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/EarNumberCollisionDialog.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/useAnimalEditorForm.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/AnimalEditorModal.tsx` | Content-specific React screen, panel, or modal component. |
@@ -559,6 +562,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/economics/ProjectsTab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/EconomicsLedgerScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ELegsScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/EmptyWorkspaceNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/EngineExtractionSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/ArchiveStagingSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/ExternalImporterHeader.tsx` | Content-specific React screen, panel, or modal component. |

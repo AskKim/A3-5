@@ -181,17 +181,31 @@ export function resolveSiteIdentity(options: ResolveSiteIdentityOptions = {}): S
 }
 
 /**
- * True only when this build can prove it is the dev copy: the repository names itself in
+ * True only when this build can prove it is the dev preview: the repository names itself in
  * `DEV_PAGES_REPO`, the same variable `.github/workflows/deploy-pages.yml` refuses without. The live
- * repository is named and always stays indexable, so a stray variable can never de-index the product,
- * and an unset variable (production, a local build) is `index` because a preview is the exception.
+ * repository is named and never counts, so a stray variable cannot make the product a preview, and
+ * an unset variable (production, CI, a local build) is not one because a preview is the exception.
+ *
+ * This is the one definition of "the dev preview build". It decides two things and nothing else:
+ * the robots policy (`robotsPolicy` below), and the modules that build keeps on despite
+ * `MODULE_STATUS` (`DEV_PREVIEW_MODULES` in `src/app/moduleHiderIds.ts`). Both are read from the
+ * same `vite.config.ts`, so the two cannot disagree. The proof is a repository setting, not a file,
+ * so copying this tree to the live repo cannot bring it along.
  */
-export function robotsPolicy(env: EnvBag = readProcessEnv()): RobotsPolicy {
+export function isDevPreviewRepo(env: EnvBag = readProcessEnv()): boolean {
   const repository = (env.GITHUB_REPOSITORY ?? '').trim().toLowerCase();
   const declaredDevRepo = (env.DEV_PAGES_REPO ?? '').trim().toLowerCase();
-  if (!repository) return 'index';
-  if (repository === LIVE_REPO.trim().toLowerCase()) return 'index';
-  return declaredDevRepo && declaredDevRepo === repository ? 'noindex' : 'index';
+  if (!repository) return false;
+  if (repository === LIVE_REPO.trim().toLowerCase()) return false;
+  return declaredDevRepo !== '' && declaredDevRepo === repository;
+}
+
+/**
+ * What the build tells crawlers: `index` everywhere except a build that proves it is the dev preview,
+ * so an unset variable (production, a local build) stays indexable because a preview is the exception.
+ */
+export function robotsPolicy(env: EnvBag = readProcessEnv()): RobotsPolicy {
+  return isDevPreviewRepo(env) ? 'noindex' : 'index';
 }
 
 /** Rewrites every `<meta name="robots">` tag the page carries; `index` builds are untouched. */

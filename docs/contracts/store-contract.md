@@ -26,11 +26,13 @@ runtime break. `src/hooks/__tests__/storeContract.test.ts` freezes the key set;
 
 ## Current
 
-- Keys: 205
-- SHA-256: b40b5f8a99718ea1846628b8491595da50ed1c0f8feb11a56afca9e8c468f0f5
+- Keys: 206
+- SHA-256: 2befc16170caa4acb65693ca003045fdb5a48f43cad10c9a6786f2b026b2d997
 
 ## Changelog
 
+- 2026-12-13 · 206 keys · The cold-store rename (`coldStoreBundles`) and `saveImportedBreedings` meet in the same key set: the count is unchanged and the hash above is the snapshot with both · sha256:2befc16170ca
+- 2026-12-13 · 206 keys · `saveImportedBreedings` joins the surface with the kindling CSV import (`ae5225ac6`, 2026-12-12); nothing removed, and the snapshot, the count and this hash move together · sha256:b0b864fed8d1
 - 2026-12-02 · 205 keys · `verify:contract` now requires the live fingerprint in a changelog line, so this line records the present key set; no key changed · sha256:b77e6b7be59f
 - 2026-12-02 · 205 keys · `addSampleData`, `completeGettingStarted`, `removeAllSampleData` and `startOverEmptyAfterWipedRecovery` join the surface with the sample-data and wiped-recovery work on `main`; the snapshot was left behind again, so this line brings the count, the hash and the file back in step (found while landing IMP-476, no key removed).
 - 2026-11-27 · 200 keys · Initial freeze of the return surface before the facade refactor (IMP-101).

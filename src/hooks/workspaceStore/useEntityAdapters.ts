@@ -27,6 +27,7 @@ import {
   type Animal,
   type AnimalConflictKind,
   type AnimalPhoto,
+  type BreedingRecord,
   type CageLocation,
   type WorkspaceSnapshot,
   generateUuid,
@@ -58,6 +59,7 @@ export interface EntityAdaptersStoragePort {
   saveAnimal(animal: Animal): Promise<void>;
   saveAnimalPhotosBatch(photos: AnimalPhoto[]): Promise<void>;
   saveAnimalsBatch(animals: Animal[]): Promise<void>;
+  saveBreeding(breeding: BreedingRecord): Promise<void>;
   deleteAnimalsBatch(ids: string[]): Promise<void>;
   syncFromPersistedStorageIfStale?: () => Promise<boolean>;
   saveAnimalPhoto(photo: AnimalPhoto): Promise<void>;
@@ -309,6 +311,7 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
       saveAnimal: (animal) => adapterRef.current!.saveAnimal(animal),
       saveAnimalPhotosBatch: (photos) => adapterRef.current!.saveAnimalPhotosBatch(photos),
       saveAnimalsBatch: (animals) => adapterRef.current!.saveAnimalsBatch(animals),
+      saveBreeding: (breeding) => adapterRef.current!.saveBreeding(breeding),
       deleteAnimalsBatch: (ids) => adapterRef.current!.deleteAnimalsBatch(ids),
       syncFromPersistedStorageIfStale: () =>
         adapterRef.current?.syncFromPersistedStorageIfStale?.() ?? Promise.resolve(false),

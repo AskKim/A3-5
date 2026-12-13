@@ -156,6 +156,7 @@
   "saveCage",
   "saveClientContact",
   "saveFeedBatch",
+  "saveImportedBreedings",
   "saveJournalEntry",
   "saveJudgeAssignment",
   "saveJudgeClub",

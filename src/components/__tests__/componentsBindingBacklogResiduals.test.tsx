@@ -759,7 +759,7 @@ describe('breeding outcome finished arms', () => {
   it('saves one litter when the outcome submit is fired twice in the same frame', async () => {
     const { props, result, record } = mountBreedingFull();
     act(() => result.current.openOutcomeModal(record!));
-    act(() => result.current.setOutBirthIso('2026-01-15'));
+    act(() => result.current.setOutBirthIso('2026-12-10'));
     await act(async () => {
       void result.current.submitOutcome({ preventDefault: vi.fn() } as never);
       void result.current.submitOutcome({ preventDefault: vi.fn() } as never);
@@ -771,7 +771,7 @@ describe('breeding outcome finished arms', () => {
     const { props, result, record } = mountBreedingFull();
     act(() => result.current.openOutcomeModal(record!));
     // A Born/Weaned outcome now needs an actual date, so give the record one before saving.
-    act(() => result.current.setOutBirthIso('2026-01-15'));
+    act(() => result.current.setOutBirthIso('2026-12-10'));
     act(() =>
       result.current.setOutMilestones([
         { id: 'm1', ageDaysInput: '7', label: '', liveCountInput: '', weightInput: '', entryMode: 'total' },

@@ -5,7 +5,12 @@
  * PART 1 — FOR HUMANS: The one list of modules and the one word per module that says whether it is
  * on. `active` keeps a module; `hidden` takes its screens off the app and keeps its screen module out
  * of the release build — and, for a module that also owns files under `public/` for itself alone, drops
- * those files from `dist/` too (`MODULE_BUILD_PAYLOADS`). A module with no route of its own names the
+ * those files from `dist/` too (`MODULE_BUILD_PAYLOADS`).
+ *
+ * Two builds come out of this one tree. The keeper build — the live site, CI and a local build —
+ * ships `MODULE_STATUS` unchanged, so Admin stays hidden there. The owner's dev preview build turns
+ * `DEV_PREVIEW_MODULES` back on, because she needs the build stamp, the queue and the Storage Stress
+ * page while she tests, and it does so through `moduleStatusForBuild`, not by editing a screen. A module with no route of its own names the
  * panels or format readers only it owns in `MODULE_BUILD_STUBS`, so those leave the graph as well —
  * including from a Web Worker build. Code the rest of the app shares (`judgeNotebook`,
  * `carrierGenetics`, the exporter registry) still ships, because boot, storage or a staying screen
@@ -118,6 +123,10 @@ export type AppModuleStatus = 'active' | 'hidden';
 /**
  * The status of every registered module — the only place a module is switched off.
  *
+ * This is the keeper word: the live site, CI and every local build ship it exactly. The one
+ * exception is the owner's dev preview build, which compiles the `admin` word as `active` through
+ * `vite.config.ts`; the keeper direction is never edited to make a dev symptom go away.
+ *
  * Hiding is a one-word edit here. The record is `Record<AppModuleId, …>`, so a new id is a compile
  * error until it has a status, and a typo is a compile error too.
  */
@@ -137,7 +146,12 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   'p2p-sync': 'hidden',
   'cloud-sync': 'hidden',
   importExport: 'active',
-  'admin': 'hidden',
+  // The one word that is compiled per build. A keeper build (the live site, CI, `npm run dev`,
+  // `tsx`) resolves `__PEDIGREE_ADMIN_STATUS__` to `hidden` — the Node default above — and the
+  // owner's dev preview build resolves it to `active`. `vite.config.ts` writes the value from
+  // `isDevPreviewRepo`, so the bundle and the build plugin answer one question the same way, at no
+  // extra boot bytes: the minifier folds this to the one string each build ships.
+  'admin': typeof __PEDIGREE_ADMIN_STATUS__ === 'string' ? __PEDIGREE_ADMIN_STATUS__ : 'hidden',
   prompts: 'active',
   suggestions: 'active',
   'hider-helper': 'active',
@@ -172,21 +186,59 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   'youth-ffa-books': 'hidden',
 });
 
-/** Every module whose status word is `hidden`; what the build plugin reads to drop a screen. */
+/** Every module the keeper build hides; what the build plugin reads to drop a screen. */
 export const HIDDEN_MODULE_IDS: readonly AppModuleId[] = Object.freeze(
   (Object.keys(MODULE_STATUS) as AppModuleId[]).filter((id) => MODULE_STATUS[id] === 'hidden')
 );
 
 /**
- * The ids a build should omit, given whether it is an audit build.
+ * The word `MODULE_STATUS.admin` takes in a build, as `vite.config.ts` compiles it.
+ *
+ * `vite.config.ts` defines it from the repository proof that also decides the robots policy
+ * (`isDevPreviewRepo` in `scripts/siteIdentity.ts`): the repository names itself in `DEV_PAGES_REPO`
+ * and is not the live repo. That proof is a repository setting, not a file, so it cannot travel to
+ * the live repo when this tree is copied there. Everywhere else the name is undefined and the switch
+ * keeps its keeper word, `hidden` — the live site, CI, a local `npm run dev`, the build plugins and
+ * the gates. `typeof` is what makes those plain Node imports safe instead of throwing.
+ */
+declare const __PEDIGREE_ADMIN_STATUS__: AppModuleStatus;
+
+/**
+ * The status word every module has in one build, given whether this is the owner's dev preview.
+ *
+ * The running app does not call this: its `MODULE_STATUS` already carries the word that build
+ * compiled in, which is why the dev preview build costs the keeper build no boot bytes. The Node
+ * side does — both build plugins and the gates — because a Node import never sees the `define`, so
+ * it asks with the flag instead. `devPreview: false` is `MODULE_STATUS` unchanged.
+ *
+ * @param devPreview True for the owner's dev preview build, false for a keeper build
+ * @returns The status of every module that build ships
+ */
+export function moduleStatusForBuild(
+  devPreview: boolean
+): Readonly<Record<AppModuleId, AppModuleStatus>> {
+  if (!devPreview) return MODULE_STATUS;
+  return Object.freeze({ ...MODULE_STATUS, admin: 'active' as AppModuleStatus });
+}
+
+/**
+ * The ids a build should omit, given whether it is an audit build and whether it is the dev preview.
  *
  * An audit build asks for none, so every hidden module ships and can be exercised, read and printed
  * against — the reason an OCR module hidden for its payload size must not become un-auditable. The
- * release build passes `false`, so `MODULE_STATUS` stays the only switch. No app code calls this:
- * both build plugins and `verify:hidden-omission` do, through `PEDIGREE_HIDDEN_AUDIT=1`.
+ * release build passes `false`, and the dev preview build passes its own flag so a module it keeps
+ * on is neither stubbed nor left out of the bundle. No app code calls this: both build plugins and
+ * `verify:hidden-omission` do, through `PEDIGREE_HIDDEN_AUDIT=1`.
  */
-export function hiddenModuleIdsForBuild(auditBuild: boolean): readonly AppModuleId[] {
-  return auditBuild ? Object.freeze([] as AppModuleId[]) : HIDDEN_MODULE_IDS;
+export function hiddenModuleIdsForBuild(
+  auditBuild: boolean,
+  devPreview = false
+): readonly AppModuleId[] {
+  if (auditBuild) return Object.freeze([] as AppModuleId[]);
+  const statuses = moduleStatusForBuild(devPreview);
+  return Object.freeze(
+    (Object.keys(statuses) as AppModuleId[]).filter((id) => statuses[id] === 'hidden')
+  );
 }
 
 /**
@@ -574,7 +626,10 @@ export function clearSandboxModuleOverrides(): void {
   writeSandboxOverrides({});
 }
 
-/** Effective module status in this browser (sandbox override if set, else `MODULE_STATUS`). */
+/**
+ * Effective module status in this browser: the sandbox override if set, else this build's word
+ * (`MODULE_STATUS`, which the dev preview build compiles `admin` into as `active`).
+ */
 export function getEffectiveModuleStatus(moduleId: AppModuleId): AppModuleStatus {
   const overrides = getSandboxModuleOverrides();
   return overrides[moduleId] ?? MODULE_STATUS[moduleId];

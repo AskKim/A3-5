@@ -454,6 +454,9 @@ export function parseWorkspaceBackupAnimals(
         archived:
           typeof a.archived === 'boolean' ? a.archived : isAnimalArchived({ status }),
         needsAttention: Boolean(a.needsAttention),
+        // Fields this reader did not know about used to vanish on the way back with no warning. The
+        // every-field check (backup-keeps-every-field) now names any such field.
+        needsFixLater: Boolean(a.needsFixLater),
         ignoredConflicts: normalizeIgnoredConflicts(a.ignoredConflicts),
         birthDateIso: (() => {
           const declared = validIsoDateOrBlank(a.birthDateIso);
@@ -499,8 +502,13 @@ export function parseWorkspaceBackupAnimals(
         sireId: typeof a.sireId === 'string' && isSafeRecordKey(a.sireId) ? a.sireId : '',
         damId: typeof a.damId === 'string' && isSafeRecordKey(a.damId) ? a.damId : '',
         notes: sanitizePlainText(a.notes || '', 20_000),
+        importShowName: sanitizeSingleLineText(a.importShowName || '', 160) || undefined,
+        importShowAward: sanitizeSingleLineText(a.importShowAward || '', 160) || undefined,
         offloadedColdKey: sanitizeSingleLineText(a.offloadedColdKey || '', 160) || undefined,
         offloadedAtIso: sanitizeSingleLineText(a.offloadedAtIso || '', 64) || undefined,
+        // DEF-DEL-INUSE (delete-marker-survives-restore): a restored file must keep the marker that a
+        // delete left, or the certificate and the pedigree go back to reading a record that is gone.
+        deletedAtIso: sanitizeSingleLineText(a.deletedAtIso || '', 64) || undefined,
         createdAt: stampOrFileStamp(a.createdAt, fileStamp),
         updatedAt: stampOrFileStamp(a.updatedAt, fileStamp),
       };

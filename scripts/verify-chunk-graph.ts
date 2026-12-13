@@ -35,6 +35,20 @@
  * verify:chunks -- --write-budget` after reading the diff, and test an alternative budget with
  * `--budget <path>`.
  *
+ * TWO BUILDS (`devPreview` in the budget): the keeper build — the live site, CI, a local build —
+ * reads the numbers at the top of the file, and they are never edited to fit the owner's dev preview.
+ * That preview ships the Admin cluster the release omits, so its lazy chunks move its totals; it is
+ * measured once into the `devPreview` block, read only when `isDevPreviewRepo()` proves this build is
+ * that preview, and it never gives the release more room. What it does not get is a bigger boot: the
+ * boot chunk count, the boot allowlist and the keeper boot size still apply, plus the one allowance
+ * written beside the number — the measured cost of the Admin screens' icons and their five lazy route
+ * entries on the phone. A new boot chunk fails in both builds. Re-record that block on its own with
+ * `npm run verify:chunks -- --write-dev-preview-budget` from a dev preview build of **the deploy's own
+ * base** (`npx vite build --base /<repo>/`, the tree `verify:bundle-budget` builds): it writes the five
+ * `devPreview` totals and nothing else, and refuses any build that is not the dev preview or whose
+ * base is not the deploy's, so a keeper ceiling can never be re-recorded by the command that records
+ * the preview's numbers, and a root-base build cannot record a precache the deploy never measures.
+ *
  * DATA CHUNKS (`dataChunks` in the budget): the prompt corpus is prose data, not code. Every
  * markdown file under `/prompts/` is inlined raw into the Prompts Directory screen, so
  * `prompts-prose` holds it. Counting that as code made the largest-chunk and precache ceilings track
@@ -52,6 +66,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds.ts';
+import {
+  devPreviewCaps,
+  recordDevPreviewBudget,
+  type BudgetCaps,
+} from './lib/chunk-budget-dev-preview.ts';
+import { isDevPreviewRepo, resolveBuiltBase } from './siteIdentity.ts';
+import { previewBase, repositoryName } from './verify-bundle-budget.ts';
 import { classifyCycles, shortenedCycleWarning, staleEntryWarning } from './chunk-cycle-rules.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -209,11 +230,33 @@ interface ChunkBudget {
   dataChunkKiB?: number;
   dataPrecacheKiB?: number;
   boot: { maxChunks: number; maxKiB: number; chunks: string[] };
+  /**
+   * The owner's dev preview build, measured separately: it ships the Admin cluster the release omits.
+   *
+   * These numbers are read only when `isDevPreviewRepo()` says this build is that preview — the same
+   * proof that compiles `MODULE_STATUS.admin` as `active`. A keeper build never reads them, so they
+   * cannot become the release's budget. `bootAllowanceKiB` is the one piece of extra boot the dev
+   * direction may take, and the boot chunk count stays the keeper's: the allowlist below is enforced
+   * unchanged in both builds, because a new boot chunk is the regression this ratchet exists for.
+   */
+  devPreview?: {
+    reason: string;
+    /** The deliberate position: at its edge, keeper unchanged, the next change finds its own room. */
+    margin?: string;
+    chunkCount: number;
+    staticEdges: number;
+    largestChunkKiB: number;
+    precacheEntries: number;
+    precacheKiB: number;
+    bootAllowanceKiB: number;
+  };
 }
 
 const readBudget = (): ChunkBudget | null =>
   fs.existsSync(BUDGET) ? (JSON.parse(fs.readFileSync(BUDGET, 'utf8')) as ChunkBudget) : null;
 const budgetBefore = readBudget();
+/** True when the dist/ in front of this gate was built as the owner's dev preview. */
+const devPreviewBuild = isDevPreviewRepo();
 const dataChunkNames = budgetBefore?.dataChunks ?? [];
 const isDataChunk = (file: string): boolean =>
   dataChunkNames.some((name) => baseName(file).startsWith(name));
@@ -376,17 +419,71 @@ const measured: ChunkBudget = {
   boot: { maxChunks: bootChunks.length, maxKiB: toKiB(bootBytes), chunks: bootChunks },
 };
 
+const existingBudget = (): unknown =>
+  fs.existsSync(BUDGET) ? (JSON.parse(fs.readFileSync(BUDGET, 'utf8')) as unknown) : null;
+
+if (process.argv.includes('--write-budget') && devPreviewBuild) {
+  console.error(
+    '[verify:chunks] REFUSED — this is the dev preview build, and `--write-budget` records the keeper numbers. Build the keeper direction (no DEV_PAGES_REPO) and re-record there; the dev preview has its own block in chunk-budget.json, written by `--write-dev-preview-budget`.'
+  );
+  process.exit(1);
+}
+
 if (process.argv.includes('--write-budget')) {
-  fs.writeFileSync(BUDGET, `${JSON.stringify(measured, null, 2)}\n`);
-  console.log(`[verify:chunks] Wrote the measured budgets to ${path.relative(ROOT, BUDGET)}`);
+  // The keeper direction records the keeper numbers and never touches the `devPreview` block: that
+  // block belongs to the preview's own measurement, and this build cannot see it.
+  const current = existingBudget();
+  const devPreviewBlock =
+    typeof current === 'object' && current !== null && 'devPreview' in current
+      ? (current as { devPreview?: ChunkBudget['devPreview'] }).devPreview
+      : undefined;
+  const next: ChunkBudget = devPreviewBlock ? { ...measured, devPreview: devPreviewBlock } : measured;
+  fs.writeFileSync(BUDGET, `${JSON.stringify(next, null, 2)}\n`);
+  console.log(
+    `[verify:chunks] Wrote the measured keeper budgets to ${path.relative(ROOT, BUDGET)}${devPreviewBlock ? ' (the `devPreview` block is kept as recorded)' : ''}`
+  );
   console.log(
     `[verify:chunks] Data chunks: ${dataChunkSummary()}; each ceiling is derived from its own source, so a prompt addition edits nothing here`
   );
   process.exit(cycleFailures > 0 ? 1 : 0);
 }
 
+// The dev preview's five totals, on their own. The pure helper in `lib/chunk-budget-dev-preview.ts`
+// does the writing and every refusal: not the dev preview build, no block, no reason or allowance, a
+// measured value that is not a whole count, or a change outside `devPreview`.
+if (process.argv.includes('--write-dev-preview-budget')) {
+  try {
+    const next = recordDevPreviewBudget(
+      existingBudget(),
+      {
+        chunkCount: measured.chunkCount,
+        staticEdges: measured.staticEdges,
+        largestChunkKiB: measured.largestChunkKiB,
+        precacheEntries: measured.precacheEntries,
+        precacheKiB: measured.precacheKiB,
+      },
+      {
+        devPreviewBuild,
+        // The base this dist was built for, from its own canonical, against the base the deploy uses.
+        builtBase: resolveBuiltBase(path.join(ROOT, 'dist')) ?? '/',
+        deployBase: previewBase(repositoryName()),
+      }
+    );
+    fs.writeFileSync(BUDGET, `${JSON.stringify(next, null, 2)}\n`);
+    console.log(
+      `[verify:chunks] Wrote only the \`devPreview\` totals to ${path.relative(ROOT, BUDGET)}: ${measured.chunkCount} chunks, ${measured.staticEdges} edges, largest ${measured.largestChunkKiB} KiB, precache ${measured.precacheEntries} / ${measured.precacheKiB} KiB. The keeper numbers, \`boot\` and the block's reason and allowance are unchanged.`
+    );
+  } catch (error) {
+    console.error(`[verify:chunks] ${error instanceof Error ? error.message : String(error)}`);
+    process.exit(1);
+  }
+  process.exit(cycleFailures > 0 ? 1 : 0);
+}
+
 const budgetFailures: string[] = [];
 const budgetWarnings: string[] = [];
+/** Set when this build was judged against the dev preview block, for the closing message. */
+let devCaps: BudgetCaps | null = null;
 
 // A file listed twice is not a size problem, it is a broken install: Workbox rejects a manifest
 // with conflicting entries, the worker never finishes installing, and every cold offline open
@@ -405,6 +502,37 @@ if (!fs.existsSync(BUDGET)) {
   budgetFailures.push(`missing ${path.relative(ROOT, BUDGET)}; run \`npm run verify:chunks -- --write-budget\``);
 } else {
   const budget = JSON.parse(fs.readFileSync(BUDGET, 'utf8')) as ChunkBudget;
+
+  /**
+   * The caps this build is judged against.
+   *
+   * A keeper build reads the keeper numbers. The dev preview build reads its own measured totals,
+   * because it ships the Admin cluster the release drops — and it still reads the KEEPER boot chunk
+   * count, the keeper boot allowlist and the keeper boot size plus the allowance written beside
+   * them. That allowance is not headroom for the release: it is the measured cost of the Admin
+   * screens' icons and their five lazy route entries on the one build that shows them, and a keeper
+   * build never reads it.
+   */
+  const devPreview = budget.devPreview;
+  let caps: BudgetCaps;
+  try {
+    caps = devPreviewCaps(budget, devPreviewBuild);
+  } catch (error) {
+    // A dev preview build with no block still gets a verdict: it fails, judged against the keeper
+    // numbers, rather than crashing the gate with no line naming the cause.
+    budgetFailures.push(error instanceof Error ? error.message : String(error));
+    caps = devPreviewCaps(budget, false);
+  }
+  const bootKiBCap = caps.bootMaxKiB;
+  if (caps.devPreview && devPreview) {
+    devCaps = caps;
+    console.log(
+      `[verify:chunks] dev preview budget — ${caps.chunkCount} chunks, ${caps.staticEdges} edges, ` +
+        `${caps.precacheEntries} precache entries / ${caps.precacheKiB} KiB; boot stays ${caps.bootMaxChunks} chunks and ` +
+        `${budget.boot.maxKiB} KiB + ${caps.allowanceKiB} KiB allowance: ${devPreview.reason}`
+    );
+    if (caps.margin) console.log(`[verify:chunks] dev preview margin — ${caps.margin}`);
+  }
 
   const ceiling = (
     label: string,
@@ -432,23 +560,23 @@ if (!fs.existsSync(BUDGET)) {
     }
   };
 
-  ceiling('chunk count', measured.chunkCount, budget.chunkCount, '');
-  ceiling('static edges', measured.staticEdges, budget.staticEdges, '');
+  ceiling('chunk count', measured.chunkCount, caps.chunkCount, '');
+  ceiling('static edges', measured.staticEdges, caps.staticEdges, '');
   ceiling(
     `largest chunk (${largest[0]})`,
     measured.largestChunkKiB,
-    budget.largestChunkKiB,
+    caps.largestChunkKiB,
     'KiB',
     `${largest[0]} (${toKiB(largest[1])} KiB)`
   );
-  ceiling('precache entries', measured.precacheEntries, budget.precacheEntries, '');
+  ceiling('precache entries', measured.precacheEntries, caps.precacheEntries, '');
   const biggestPrecache = [...precacheFileSizes.entries()]
     .filter(([url]) => !isDataChunk(precacheUrlName(url)))
     .sort((a, b) => b[1] - a[1])[0];
   ceiling(
     'precache size',
     measured.precacheKiB,
-    budget.precacheKiB,
+    caps.precacheKiB,
     'KiB',
     biggestPrecache ? `${path.basename(biggestPrecache[0])} (${toKiB(biggestPrecache[1])} KiB)` : undefined
   );
@@ -492,12 +620,13 @@ if (!fs.existsSync(BUDGET)) {
       'no data chunks declared — the prompt prose chunk would count as code and every prompt addition would need a budget raise'
     );
   }
-  ceiling('boot closure chunks', measured.boot.maxChunks, budget.boot.maxChunks, '');
+  // The boot chunk count is the keeper's in both directions: the allowance buys bytes, never a chunk.
+  ceiling('boot closure chunks', measured.boot.maxChunks, caps.bootMaxChunks, '');
   const biggestBoot = [...bootFiles].sort((a, b) => (sizes.get(b) ?? 0) - (sizes.get(a) ?? 0))[0];
   ceiling(
     'boot closure size',
     measured.boot.maxKiB,
-    budget.boot.maxKiB,
+    bootKiBCap,
     'KiB',
     biggestBoot ? `${biggestBoot} (${toKiB(sizes.get(biggestBoot) ?? 0)} KiB)` : undefined
   );
@@ -549,6 +678,11 @@ if (budgetFailures.length > 0) {
   console.error(
     '[verify:chunks] Data (prose) growth belongs in dataChunkKiB / dataPrecacheKiB, not in the code budgets.'
   );
+  if (devCaps) {
+    console.error(
+      '[verify:chunks] This is the dev preview direction and it is over its own recorded block. Do not raise the allowance — it is the owner\'s 4 KiB cap and it is spent to its edge. Free the room inside the Admin cluster (a lazy split, one fewer route entry), then re-record the block alone with `npm run verify:chunks -- --write-dev-preview-budget` on the deploy\'s own `--base /<repo>/` build.'
+    );
+  }
 }
 
 if (cycleFailures > 0 || budgetFailures.length > 0) process.exit(1);

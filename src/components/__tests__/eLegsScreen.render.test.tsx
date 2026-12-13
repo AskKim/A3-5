@@ -277,6 +277,11 @@ describe('ELegsScreen leg ledger', () => {
       ],
     });
 
+    // DEFECT "NO ALT": the certificate thumbnail was the one image in the app with no alt text.
+    expect(
+      screen.getByAltText('Wren E-Leg certificate, Autumn Show')
+    ).toBeTruthy();
+
     fireEvent.click(
       screen.getByRole('button', {
         name: 'View E-Leg certificate for Wren at Autumn Show',
