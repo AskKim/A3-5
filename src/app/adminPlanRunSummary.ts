@@ -21,17 +21,17 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 8,
+  totalPlans: 9,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 0,
+  claimedNow: 1,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
   freePlans: 8,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 2,
+  notBlocked: 3,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 0,
+  finishedToday: 1,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -98,6 +98,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     openSteps: 1,
     claimedBy: "c963fb8",
     claimState: "quiet",
+  },
+  {
+    name: "workorder-flake-family",
+    title: "Name and retire the short-text-wait flake family, worst first — componentsScreenResiduals, printPreviewModes and componentsModalBacklogResiduals — …",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 14,
+    claimedBy: "c8ebea0",
+    claimState: "claimed",
   },
   {
     name: "workorder-unreachable-screens",
