@@ -299,7 +299,7 @@ function introRegion(
     .map((paragraph) => `        <p>${escapeHtml(paragraph)}</p>`)
     .join('\n');
   return `
-        <h1>${escapeHtml(copy.title)}</h1>
+        <h1 id="page-title">${escapeHtml(copy.title)}</h1>
 ${paragraphs}
         <nav class="pedigree-static-nav" aria-label="App screens">
           <ul>
@@ -308,6 +308,22 @@ ${links}
         </nav>
         <div class="pedigree-static-status" role="status">Loading&hellip; please wait.</div>
       `;
+}
+
+/**
+ * Turns the `<noscript>` preflight card's heading into a paragraph.
+ *
+ * The card is what a browser with JavaScript off renders, and its heading sat beside the
+ * prerendered `<h1 id="page-title">`, so a crawler that runs no script read two headings. The words
+ * stay, at the same size through `.pedigree-preflight-title`; only the element stops being a
+ * heading, because the page has one and it is the title.
+ */
+function foldNoScriptHeading(html: string): string {
+  return html.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, (block) =>
+    block
+      .replace(/<h1(\s[^>]*)?>/gi, (_match, attributes: string | undefined) => `<p${attributes ?? ''}>`)
+      .replace(/<\/h1>/gi, '</p>')
+  );
 }
 
 /** Rewrites the single-occurrence head tags a page differs by. */
@@ -330,7 +346,7 @@ function buildPageHtml(
   const copy = routeName ? PRERENDERED_PAGE_COPY[routeName] : LANDING_PAGE_COPY;
   const pageUrl = pageUrlFor(identity, routeName);
 
-  let html = baseHtml;
+  let html = foldNoScriptHeading(baseHtml);
 
   if (routeName) {
     html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(`${copy.title} — The Free Pedigree Project`)}</title>`);

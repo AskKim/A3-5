@@ -494,3 +494,5 @@
     observer.observe(root, { childList: true });
   })();
 })();
+
+(function(){var s="%OFF_SCREEN_NAMES%",o=s.charAt(0)==="["?JSON.parse(s):[],r=new URLSearchParams(location.search).get("route");r&&o.indexOf(r)>-1&&location.replace(location.pathname.replace(/[^/]*$/,"")+r+"/")})();
