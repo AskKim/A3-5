@@ -309,10 +309,11 @@ function main(): void {
     );
     for (const id of comparison.greenListed) process.stdout.write(`  - ${id}\n`);
   }
+  const ran = typeof total === 'number' ? `${total} test(s)` : 'the suite';
   process.stdout.write(
-    `[verify:test-baseline] PASS — ${typeof total === 'number' ? total : 'the'} test(s) ran, ` +
-      `${comparison.failing.length} failed, and all of them are on the known-red list. ` +
-      'The list may only shrink.\n'
+    comparison.failing.length === 0
+      ? `[verify:test-baseline] PASS — ${ran} ran and none failed. The list may only shrink.\n`
+      : `[verify:test-baseline] PASS — ${ran} ran, ${comparison.failing.length} failed, and all of them are on the known-red list. The list may only shrink.\n`
   );
 }
 
