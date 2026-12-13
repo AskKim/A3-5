@@ -23,15 +23,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 9,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 4,
+  claimedNow: 1,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 5,
+  freePlans: 8,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 3,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 26,
+  finishedToday: 0,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -61,7 +61,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     blockedByMilestone: true,
     openSteps: 1,
     claimedBy: "cb1bd82",
-    claimState: "claimed",
+    claimState: "quiet",
   },
   {
     name: "handoff-v4-engine-extraction",
@@ -97,7 +97,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     blockedByMilestone: false,
     openSteps: 1,
     claimedBy: "c963fb8",
-    claimState: "claimed",
+    claimState: "quiet",
   },
   {
     name: "workorder-first-run-walk-fixes",
@@ -106,7 +106,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     blockedByMilestone: false,
     openSteps: 1,
     claimedBy: "c80cd5d",
-    claimState: "claimed",
+    claimState: "quiet",
   },
   {
     name: "workorder-unreachable-screens",
