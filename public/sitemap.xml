@@ -30,6 +30,10 @@
     <lastmod>%SITE_LASTMOD%</lastmod>
   </url>
   <url>
+    <loc>%SITE_URL%tasks/</loc>
+    <lastmod>%SITE_LASTMOD%</lastmod>
+  </url>
+  <url>
     <loc>%SITE_URL%pedigree/</loc>
     <lastmod>%SITE_LASTMOD%</lastmod>
   </url>

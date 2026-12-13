@@ -23,6 +23,17 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 12:54 CST — Buffy B
+
+- Did: gave `public/sitemap.xml` the `tasks/` URL. `verify:indexability` was the only red step left
+  on `434c07120` (CI `Test, Typecheck & Build`, step 44) and it said why: "sitemap.xml lists 10
+  URL(s); the build emits 11 pages". `tasks` joined the deep-link allowlist in `cc1c9ad12`, the
+  sitemap is authored by hand, and the build only prunes hidden screens. Measured: `npm run build`
+  then `npm run verify:indexability` PASS — 11 pages, 11 sitemap URLs.
+- Ref: chat `e2403f19abe57b55be30bfbe`; the tests landed in `434c07120`, this rides the next queue.
+- Do not repeat: adding a route to `DEEP_LINKABLE_ROUTE_NAMES` also means an entry in
+  `public/sitemap.xml` — `verify:gates` cannot see it, only the build-fed `verify:indexability` can.
+
 ### 2026-12-13 12:33 CST — Buffy B
 
 - Did: finished what the Shows switch broke in tests. `npx vitest run` went 10 red in 7 files to
