@@ -55,6 +55,8 @@ function git(args: string[], fallback?: string): string {
   try {
     return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
   } catch {
+    // Silent on purpose: a missing ref is either the fallback the caller asked for (an absent
+    // `origin/main` is printed as such) or a broken checkout, which `fail` names and exits on.
     if (fallback !== undefined) return fallback;
     return fail(`git ${args.join(' ')} failed — this command needs a git checkout`);
   }
