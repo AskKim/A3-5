@@ -122,7 +122,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "A keeper who types or taps the wrong thing is stopped or told, and never left with a blank record, a false birth or a discarded form they cannot se…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 1,
+    openSteps: 0,
     claimedBy: "c5ba940",
     claimState: "claimed",
   },
