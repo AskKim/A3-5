@@ -28,6 +28,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { HIDDEN_MODULE_IDS, hiddenBuildPayloads, hiddenBuildStubs } from '../src/app/moduleHiderIds';
 import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
+import { routeSlugFor } from '../src/domain/routePaths';
 import {
   hiddenContentModulesWithoutRoute,
   hiddenRouteIdsFor,
@@ -105,18 +106,32 @@ function verifyPrecacheSetEquality(precacheUrls: readonly string[]): void {
   };
   const globPatterns = configList('globPatterns');
   const globIgnores = configList('globIgnores');
-  // One ignore entry is written as a spread — `...DEEP_LINKABLE_ROUTE_NAMES.map((name) =>
-  // `${name}/index.html`)` — so the literal reader above cannot see the nine page exclusions, and
-  // every prerendered page read as intended-but-absent. Expand it from the same list the config
-  // reads, and fail loudly if the config stops expressing the exclusion either way, so this cannot
-  // quietly go blind again.
-  const pageSpread = /\.\.\.DEEP_LINKABLE_ROUTE_NAMES\.map\(\s*\(name\)\s*=>\s*`\$\{name\}\/index\.html`\s*\)/.test(
-    config
-  );
-  const pageIgnores = pageSpread
+  // The page exclusions are written as a spread, so the literal reader above cannot see them and
+  // every prerendered page read as intended-but-absent. Expand the spread from the same list the
+  // config reads, and fail loudly if the config stops expressing the exclusion in a shape read
+  // here, so this cannot quietly go blind again. Two shapes exist: the route id alone
+  // (`...DEEP_LINKABLE_ROUTE_NAMES.map((name) => `${name}/index.html`)`), and the id plus the
+  // published slug (`...new Set(DEEP_LINKABLE_ROUTE_NAMES.flatMap((name) => [id, slug]))`), which is
+  // what keeps the one page whose two addresses differ (`import-export` / `importExport`) out.
+  const tight = withoutLineComments(config).replace(/\s+/g, '');
+  const idSpread = /\.\.\.DEEP_LINKABLE_ROUTE_NAMES\.map\(\(name\)=>`\$\{name\}\/index\.html`\)/.test(tight);
+  const idAndSlugSpread =
+    /\.\.\.newSet\(DEEP_LINKABLE_ROUTE_NAMES\.flatMap\(\(name\)=>\[`\$\{name\}\/index\.html`,`\$\{routeSlugFor\(name\)\}\/index\.html`,?\]\)\)/.test(
+      tight
+    );
+  const pageIgnores = idSpread
     ? DEEP_LINKABLE_ROUTE_NAMES.map((name) => `${name}/index.html`)
-    : globIgnores.filter((pattern) => pattern.endsWith('/index.html'));
-  if (!pageSpread && pageIgnores.length !== DEEP_LINKABLE_ROUTE_NAMES.length) {
+    : idAndSlugSpread
+      ? [
+          ...new Set(
+            DEEP_LINKABLE_ROUTE_NAMES.flatMap((name) => [
+              `${name}/index.html`,
+              `${routeSlugFor(name)}/index.html`,
+            ])
+          ),
+        ]
+      : globIgnores.filter((pattern) => pattern.endsWith('/index.html'));
+  if (!idSpread && !idAndSlugSpread && pageIgnores.length !== DEEP_LINKABLE_ROUTE_NAMES.length) {
     fail(
       'vite.config.ts no longer excludes the prerendered pages through `DEEP_LINKABLE_ROUTE_NAMES` or one literal per page — the offline answer for those pages cannot be checked.'
     );
