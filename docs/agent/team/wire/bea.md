@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 17:31 CST — bea
+
+- Did: Corrected the pedigree drawing rule to Kim's ruling: eight is the target, five is the floor on every device, three is kept for a QR code only, and nine is a stretch goal that is not built. Raised the screen cap from seven to eight, added the five floor with its sentence, set every tier and default to five, and removed the sub-five depth buttons and the 3-Gen hatch.
+- Ref: tsc clean; 99 tests green across pedigreeExplorer, usePedigreeScreenBindings, deviceCapability, settingsAndSync and startupHydration; verify:chunks PASS at 109 chunks / 606 edges / 372 KiB largest; verify:hidden-omission PASS; looked at the pedigree screen at 390 and 1280 (5-8 Gen buttons, 8-Gen chart, no sideways scroll, empty console).
+- Do not repeat: Kim: the QR three-generation drawing is not built, and export/print depth still clamps without a note; this run fixes only the screen and the docs.
+
 ### 2026-12-13 15:50 CST — bea
 
 - Did: wrote docs/agent/team/CHANNEL.md, the operating manual for the team channel as it works now: one append-only file per author, the generated INDEX.md, the wire:append command, the verify:wire-index gate, the three wake mechanisms (timer floor 15 minutes, 20-minute period in use; event watcher; five-minute background command), the WAKE-BEA mail recipe with the token in the subject, the cursor rule, permission that never crosses the channel, the measured silent poll and the ten-minutes-each-way round trip, and the three things not built. Docs only; verify:gates 50 gates green; audit:docs 0 findings
