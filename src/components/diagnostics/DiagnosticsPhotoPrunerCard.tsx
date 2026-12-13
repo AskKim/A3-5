@@ -19,10 +19,6 @@ import {
   formatByteSizePure,
 } from '../../domain/imageOptimizationSpec';
 
-import { formatTimestampedBackupSlug } from '../../domain/syncAndExports';
-
-import { getHeavyZipExportGate } from '../../domain/deviceCapability';
-
 import {
   verifyStorageQuotaForDiagnosticAction,
 } from '../../app/ports/storageProtection';

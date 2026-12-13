@@ -19,7 +19,6 @@ import {
 } from 'lucide-react';
 import { ComponentProps } from 'react';
 
-import { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import {
   cleanWorkspacePersonName,
   Animal,

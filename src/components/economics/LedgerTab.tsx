@@ -27,7 +27,7 @@ import {
   evaluateSpeciesEconomicsSummary,
   getLedgerCategoryLabel,
 } from '../../domain/economicsLedger';
-import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
+
 import { sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
 import {
   formatCurrencyCents,
