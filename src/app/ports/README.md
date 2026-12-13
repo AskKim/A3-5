@@ -31,6 +31,7 @@ fails when UI code reaches past a port into storage.
 | `pwaUpdateManager.ts` | Decides when a new version of the app is applied, and checks for one in the background. |
 | `reminders.tsx` | The single place the UI asks for reminders, and the only place the schedule and its delivery meet. |
 | `storageProbes.ts` | Checks how much space the browser really allows before the app relies on it. |
+| `storageStress.ts` | Gives the Admin Storage Stress page its local backup, bytes on disk and device line, without the page importing storage code. |
 | `storageProtection.ts` | Asks the browser to keep the app data, notices when you go offline, and tracks whether the app is installed. |
 | `vetDocsFolder.ts` | Points the app at your folder of vet documents, and remembers those files are not in the backup. |
 | `weatherForecast.ts` | Fetches a short weather forecast only when you let it, and stays quiet while you are offline. |

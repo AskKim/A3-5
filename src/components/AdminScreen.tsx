@@ -26,7 +26,7 @@
  * `src/app/ModuleHider.ts`, which is what the release flow reviews. This screen must never write.
  */
 
-import { Activity, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, FileCode2, Layers, LayoutGrid, LifeBuoy, Lightbulb, ScrollText, ShieldCheck, Workflow, X } from 'lucide-react';
+import { Activity, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, FileCode2, Flame, Layers, LayoutGrid, LifeBuoy, Lightbulb, ScrollText, ShieldCheck, Workflow, X } from 'lucide-react';
 import React, { useState } from 'react';
 // Both pages live under `src/app/adminDocs/` so they ride this Admin chunk. A root-level `docs/`
 // import is a layer violation (`verify:layers`), and a `.md` import outside a chunk would either
@@ -45,6 +45,9 @@ import type { WorkspaceSnapshot } from './routes/types';
 // release build drops whole. A lazy page here would buy a separate chunk, a route-shaped edge and a
 // boot-closure entry for a page nobody but the owner opens.
 import { LostAndFoundPage } from './LostAndFoundPage';
+// An owner tool with a full-page view inside this screen, like Lost & Found: it costs no module id
+// and no route, and it leaves the build whole when this Admin route is stubbed.
+import { StorageStressPage, type StorageStressStorePort } from './StorageStressPage';
 
 interface AdminScreenProps {
   onBackToSettings: () => void;
@@ -54,6 +57,8 @@ interface AdminScreenProps {
   onOpenWorkflows: () => void;
   /** The live workspace, so a Lost & Found demo draws real counts. Absent only in a bare test. */
   snapshot?: WorkspaceSnapshot;
+  /** The store handle the Storage Stress page writes through. Absent only in a bare test. */
+  store?: StorageStressStorePort;
   /** Opens one of the routes a Lost & Found row links to. */
   onOpenRoute?: (route: string) => void;
 }
@@ -111,16 +116,27 @@ export function AdminScreen({
   onOpenModules,
   onOpenWorkflows,
   snapshot,
+  store,
   onOpenRoute,
 }: AdminScreenProps) {
   const [openDoc, setOpenDoc] = useState<OperatorDocId | null>(null);
   const [showAttentionRegister, setShowAttentionRegister] = useState(false);
   const [showLostAndFound, setShowLostAndFound] = useState(false);
+  const [showStorageStress, setShowStorageStress] = useState(false);
   const [showRunPage, setShowRunPage] = useState(false);
   const openDocContent = OPERATOR_DOCS.find((doc) => doc.id === openDoc) ?? null;
 
   if (showRunPage) {
     return <RunPage onBackToAdmin={() => setShowRunPage(false)} />;
+  }
+
+  if (showStorageStress) {
+    return (
+      <StorageStressPage
+        store={store as StorageStressStorePort}
+        onBackToAdmin={() => setShowStorageStress(false)}
+      />
+    );
   }
 
   if (showAttentionRegister) {
@@ -358,6 +374,23 @@ export function AdminScreen({
             <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
               The rare screens, dialogs and error states in one list: open each one for real, mark it
               seen, and a stale row shows by its date.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowStorageStress(true)}
+            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
+          >
+            <div className="flex items-center gap-2">
+              <Flame className="h-4 w-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
+              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
+                Storage Stress
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+              Write a named amount of fake herd data into its own species, then clear it again, to see
+              where this device breaks.
             </p>
           </button>
 

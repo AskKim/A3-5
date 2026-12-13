@@ -26,11 +26,12 @@ runtime break. `src/hooks/__tests__/storeContract.test.ts` freezes the key set;
 
 ## Current
 
-- Keys: 205
-- SHA-256: b77e6b7be59febd1ed784c8c524ad4d766e8bd629e8f85bbd13d521d3ae61c0b
+- Keys: 206
+- SHA-256: 76e4da342cb17de251a0ff4f4018b30d797dddc2bc00be2f9f409dcbadb89052
 
 ## Changelog
 
+- 2026-12-13 · 206 keys · `storageStressAdapter` joins the surface for the Admin Storage Stress tool: a getter for the one open adapter, so the page writes and clears its own marked rows with no second database connection and no generator code in boot. No key removed. · sha256:76e4da342cb1
 - 2026-12-02 · 205 keys · `verify:contract` now requires the live fingerprint in a changelog line, so this line records the present key set; no key changed · sha256:b77e6b7be59f
 - 2026-12-02 · 205 keys · `addSampleData`, `completeGettingStarted`, `removeAllSampleData` and `startOverEmptyAfterWipedRecovery` join the surface with the sample-data and wiped-recovery work on `main`; the snapshot was left behind again, so this line brings the count, the hash and the file back in step (found while landing IMP-476, no key removed).
 - 2026-11-27 · 200 keys · Initial freeze of the return surface before the facade refactor (IMP-101).

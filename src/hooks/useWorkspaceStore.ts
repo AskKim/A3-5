@@ -1371,6 +1371,11 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     [setActiveSpeciesName, setRequestedHerdConflictNonce, setRoute]
   );
 
+  /**
+   * The one open domain adapter, for the Admin Storage Stress page. A getter rather than a write
+   * passthrough: the page (a lazy Admin route chunk) does the writing and deleting, so no generator
+   * code sits in boot. Nothing calls it at boot, on a timer or in the sample-data path.
+   */
   return {
     appConfig: PEDIGREE_APP_CONFIG,
     deviceId,
@@ -1581,6 +1586,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     purgeCorruptedCachesAndRecover,
     purgeOpfsTempWorkspace,
     clearLocalSyncAndBackupReminderState,
+    storageStressAdapter: () => adapterRef.current,
   };
 }
 

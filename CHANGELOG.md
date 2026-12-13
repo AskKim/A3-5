@@ -62,3 +62,4 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Suggestion Backlog is not in this build (`suggestions` is switched off for now).
 - Hide Module Helper is not in this build (`hider-helper` is switched off for now).
 - Admin workflows is not in this build (`workflows` is switched off for now).
+- Storage Stress tool is not in this build (`storage-stress` is switched off for now).
