@@ -27,6 +27,10 @@ The pieces:
   `preflight:lint` and `gen-preflight.mjs`. Only then does it fast-forward `main` — never `--force`.
   A real conflict or a red gate quarantines the branch to `refs/heads/failed-<id>` and sets the
   `merge-train` status to `failure`, naming the paths or the gate.
+- **A clean tree is part of the landing, not a nicety.** `npm run land` pushes whatever the working
+  tree holds and never goes through a pull request, so the repo guard's `**/*.zip` ban is not in that
+  path. An ignored folder (`backups/`, `shots/`) protects nothing on its own: check `git status
+  --short` is empty before queueing, and delete a test-made download instead of committing it.
 - **`.githooks/pre-push`** is a fast local guard, not a gate run: it blocks a direct push to
   `refs/heads/main` unless `MERGE_TRAIN=1`, and blocks a push whose tracked files still carry
   conflict markers. `npm run pre-merge:check -- --merged` remains available as an opt-in diagnostic

@@ -37,6 +37,7 @@ import {
 import { decryptBytesWithPassphrase, decryptTextWithPassphrase, encryptBytesWithPassphrase, encryptTextWithPassphrase } from '../../app/ports/passphraseCrypto';
 import { stripPhotoDataUrlsFromSnapshot } from '../../app/ports/photoHydration';
 import { readBlobAsArrayBuffer, readBlobAsText } from '../../utils/es2018Shims';
+import { describeFailedRestore, describeUnreadableBackup } from './backupSentences';
 import {
   downloadBinaryFile,
   downloadTempOpfsExport,
@@ -93,15 +94,11 @@ function skippedPhotoNote(count: number | undefined): string {
 }
 
 /**
- * H5: one plain sentence for a file that cannot be read. It names the file, says whether it looks like
- * a backup that stops partway, and says what to do next. Parser text never reaches a keeper.
+ * H5: both restore doors share the sentences in `backupSentences.ts`, so one plain line covers a file
+ * that cannot be read and one that read fine but could not be restored. Re-exported here because the
+ * hub's own callers import it from this module.
  */
-export function describeUnreadableBackup(fileName: string, jsonText: string | null): string {
-  const startsLikeBackup = Boolean(jsonText && jsonText.trimStart().startsWith('{'));
-  return startsLikeBackup
-    ? `"${fileName}" is only half a backup: it starts like one and stops partway. Nothing in your workspace was changed. Try that file again, or pick another backup.`
-    : `"${fileName}" could not be read as a backup. Nothing in your workspace was changed. Try that file again, or pick another backup.`;
-}
+export { describeFailedRestore, describeUnreadableBackup };
 
 export function useHubBackupActions({
   activeDeviceTier,
@@ -543,17 +540,12 @@ export function useHubBackupActions({
           archiveBytes: plainBytes,
         });
       }
-    } catch (err: unknown) {
-      // Surfaced to user via passphrase prompt error state.
+    } catch {
+      // Surfaced to user via passphrase prompt error state. A decrypt error is never shown: its text
+      // names cipher internals, so the keeper gets the one sentence that says what to try next.
       setPendingRestorePassphrasePrompt((prev) =>
         prev
-          ? {
-              ...prev,
-              error:
-                err instanceof Error
-                  ? err.message
-                  : 'Incorrect passphrase or corrupted encrypted archive. Try again.',
-            }
+          ? { ...prev, error: 'Incorrect passphrase or damaged encrypted archive. Try again.' }
           : null
       );
     } finally {
@@ -595,9 +587,9 @@ export function useHubBackupActions({
           );
         }
         setPendingRestoreInspection(null);
-      } catch (err: unknown) {
-        // Surfaced to user via setImportError.
-        setImportError(err instanceof Error ? err.message : 'Restore failed.');
+      } catch {
+        // Surfaced to user via setImportError. The sentence is ours, so no parser text reaches a keeper.
+        setImportError(describeFailedRestore(pending.inspection.fileName));
       }
     });
   };
@@ -641,9 +633,9 @@ export function useHubBackupActions({
       } else {
         await onImportSqliteBytes(sqliteBytes);
       }
-    } catch (err: unknown) {
-      // Surfaced to user via setImportError.
-      setImportError(err instanceof Error ? err.message : 'Could not load database file.');
+    } catch {
+      // Surfaced to user via setImportError. The sentence is ours, so no parser text reaches a keeper.
+      setImportError(describeUnreadableBackup(file.name, null));
     } finally {
       setRestoreInspectBusy(false);
     }

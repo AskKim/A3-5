@@ -109,6 +109,9 @@ export function parseShowLine(raw: string): { showName: string; showAward: strin
   return { showName: name, showAward: awardPart };
 }
 
+/** A heading with its value, e.g. `Ear Tag: CP-1`; no such token is ever a name. */
+const FIELD_HEADING_RE = /^[A-Za-z][A-Za-z .&'()/-]{0,30}:/;
+
 export function parseAncestorTextLines(
   lines: string[],
   defaultSex: BiologicalSex,
@@ -143,8 +146,10 @@ export function parseAncestorTextLines(
     };
   }
 
-  let name = lines[0] || '';
-  name = name.replace(/^(?:name|animal|sire|dam)\s*:\s*/i, '').trim();
+  // A cell that copies a column heading with its value (`Ear Tag: CP-1`) names nothing: taken as a
+  // name it made an animal called "Ear Tag: CP-1". Only a `Name:` value, or an unlabelled first
+  // line, is a name; every other heading is read by its own field below.
+  let name = '';
   let tattoo = '';
   let variety = '';
   let breed = '';
@@ -163,9 +168,16 @@ export function parseAncestorTextLines(
     const tokens = lines[i].split(/\s*[·|•;]\s*/).map((t) => t.trim()).filter(Boolean);
     for (let tIdx = 0; tIdx < tokens.length; tIdx++) {
       const tok = tokens[tIdx];
-      if (i === 0 && tIdx === 0 && !/^(?:id|ear|tattoo|dob|born|reg|gc|legs|wt|weight)\s*:/i.test(tok)) {
-        name = tok.replace(/^(?:name|animal)\s*:\s*/i, '').trim();
-        continue;
+      if (i === 0 && tIdx === 0) {
+        const labelledName = tok.match(/^(?:name|animal|sire|dam)\s*:\s*(.+)$/i);
+        if (labelledName) {
+          name = labelledName[1].trim();
+          continue;
+        }
+        if (!FIELD_HEADING_RE.test(tok)) {
+          name = tok;
+          continue;
+        }
       }
 
       const idMatch = tok.match(/^(?:id|ear(?:\s*tag|\s*#)?|tattoo|tat\.?)\s*:?\s*(.+)$/i);
@@ -261,7 +273,7 @@ export function parseAncestorTextLines(
         tok.length <= 40 &&
         !/\d/.test(tok) &&
         !/^(?:unknown|none)$/i.test(tok) &&
-        !/^[A-Za-z][A-Za-z .&'()/-]{0,30}:/.test(tok)
+        !FIELD_HEADING_RE.test(tok)
       ) {
         variety = tok;
         continue;
@@ -813,8 +825,12 @@ export function buildPedigreeImportPreview(
         /^(?:name|animal|animal\s+name|subject|subject\s+animal)$/i.test(column.trim())
       );
       if (named) continue;
+      // An empty review list is its own sentence: a keeper sent to "the review list" when no row was
+      // read is looking at a blank screen that the warning says is full.
       warnings.push(
-        `No name column was found in ${diagnostic.entryPath}. Each animal from that table is named after its tag (tattoo or registration number); check the review list before merging.`
+        diagnostic.animalsRead === 0
+          ? `No name or ear tag column was found in ${diagnostic.entryPath}, so no animal could be read.`
+          : `No name column was found in ${diagnostic.entryPath}. Each animal from that table is named after its tag (tattoo or registration number); check the review list before merging.`
       );
     }
 

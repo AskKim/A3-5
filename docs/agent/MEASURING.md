@@ -1,0 +1,99 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Measuring — one command per number
+
+**Last-Edited Timestamp:** 2026-12-13
+
+## PART 1 — FOR HUMANS
+
+Two chats quoted "boot" as 1,213 KiB and 1,214 KiB on the same night and both were right. One built the
+keeper tree at base `/`; the other built the dev preview at base `/A3-5/`, which also carries the Admin
+screens. The number was never wrong. What was missing was the command, the base and the direction
+beside it.
+
+This page is the fix. Every number we quote has exactly one command, one base, one direction and one
+file it lands in. If a sentence quotes a number without those, the number is not evidence yet.
+
+Run `npm run measure -- --list` to pick a number, or `npm run measure -- boot` to print that number's
+command. The same table is on this page, and `npm run measure -- --all` prints it as Markdown, so you
+can see when the script and the page have drifted apart.
+
+**The five rules a reader needs:**
+
+1. A number is only evidence with its base and its direction beside it.
+2. The keeper build (`npm run build`, base `/`) is what a keeper downloads. The dev preview build
+   (base `/<repo>/`) is what the Merge Train checks before it pushes.
+3. The two directions have separate ceilings in `scripts/chunk-budget.json`. Comparing a keeper
+   measurement with a dev-preview ceiling is how a "regression" that is not one gets chased.
+4. When the same command prints two lines saying "budget", read the second one's numbers: the first is
+   the ceiling, the second is your build.
+5. Never type a number into a plan or a wire entry. Quote the command and let the reader run it.
+
+## PART 2 — FOR AI / DEVELOPERS
+
+### The table
+
+The script `scripts/measure.ts` is the source of these rows: `npm run measure -- --all` prints this
+table, and a difference between the two means one of them is stale.
+
+| Number | Command | Base | Direction | Lands in | Why the direction changes it |
+| --- | --- | --- | --- | --- | --- |
+| Keeper entry chunk (largest code chunk) | `npm run build && npm run verify:chunks` | `/` | keeper | `scripts/chunk-budget.json` → `largestChunkKiB` | The dev preview build also carries the Admin cluster, so one of its chunks can be larger than the keeper’s; the two ceilings are recorded separately for that reason. |
+| Boot chunks and boot KiB | `npm run build && npm run verify:chunks` | `/` | keeper | `scripts/chunk-budget.json` → `boot.maxChunks`, `boot.maxKiB` | Boot is the set of chunks fetched before first paint, so hiding or adding a module changes it: the dev preview adds the Admin screens’ icons and their lazy route entries. |
+| Precache entries and precache KiB | `npm run build && npm run verify:chunks` | `/` | keeper | `scripts/chunk-budget.json` → `precacheEntries`, `precacheKiB` | The dev preview ships six Admin-only files that the keeper build never writes, and `globIgnores` keeps them out of its precache, so the same tree has two different precache sets. |
+| Static edges (and the chunk count) | `npm run build && npm run verify:chunks` | `/` | keeper | `scripts/chunk-budget.json` → `staticEdges`, `chunkCount` | An edge is an import the browser must start next, so a build with more screens eager has more of them; the dev preview’s Admin routes add theirs. |
+| Every keeper number, measured on the dev preview build | `npm run verify:bundle-budget` | `/<repo>/` | dev preview | `scripts/chunk-budget.json` → `devPreview.*` | This is the direction the Merge Train builds before it pushes, so it is the one that can stop a landing; the keeper numbers are what a keeper actually downloads. |
+| All-modules total JavaScript | `npm run build:audit && npm run verify:audit-budget` | `/` | all modules (audit build) | `scripts/chunk-budget.json` → `auditBuild.totalJsKiB`, `chunkCount`, `largestChunkKiB` | The audit build ships every module the keeper build hides, so its total is always the larger number; it is the build the hidden-build scenarios and the audit reflow read. |
+| Test count | `npm run verify:coverage` | — | no build | `coverage/vitest-report.json` | A test count does not depend on a build, so the base and direction are not part of it; what changes it is the tree, which is why a plan quoting a count goes stale and a plan quoting this command does not. |
+| Heap at each step of use (the memory map) | `node docs/agent/memory-map/measure.mjs 390`<br>`node docs/agent/memory-map/measure.mjs 1280` | `/` | keeper | `docs/agent/memory-map/measure-390.json, measure-1280.json` | Heap is read from a keeper build served as static files, because the dev preview’s Admin screens would be loaded and counted as if a keeper had opened them. |
+
+### Two ways to get one number, and which one is true
+
+The same tree gives two different answers for the same number, and both are true of their own build:
+
+- `npm run build && npm run verify:chunks` — the keeper build, base `/`. This is the number a keeper
+  pays. It is the one to quote in a size report, a plan row or a wire entry about what ships.
+- `npm run verify:bundle-budget` — builds both directions and checks each against its own block. The
+  dev-preview line is the number that decides whether a landing passes. Quote it only when the
+  question is about a landing.
+
+When the two disagree, that is expected and not a regression: the dev preview carries the Admin
+cluster. What is not allowed is quoting one and comparing it with the other's ceiling. The ceilings
+are in `scripts/chunk-budget.json`: top-level keys are the keeper's, `devPreview.*` is the dev
+preview's, `auditBuild.*` is the all-modules build's.
+
+**A trap in the output itself.** `npm run verify:bundle-budget` prints two kinds of line and both
+contain the word "budget":
+
+As printed on 2026-12-13 (the numbers move; the shape does not):
+
+```
+[verify:chunks] dev preview budget — 118 chunks, 668 edges, 134 precache entries / 4439 KiB; boot stays 29 chunks and 1213 KiB + 4 KiB allowance
+[verify:chunks] budget — 115 chunks, 642 static edges, largest code chunk 371 KiB ..., precache 130 entries / 4314 KiB ... boot 27 chunks / 1174 KiB
+```
+
+The first line is the **ceiling** block read out of `scripts/chunk-budget.json`. The second is the
+**measurement** of the build that just ran. A reader who takes the first for a measurement reports a
+number that nobody measured.
+
+### Rows whose command does not run as written
+
+- **Heap** — `docs/agent/memory-map/measure.mjs` copies a seeded browser profile from
+  `/tmp/mm-profile` before it launches, and that folder is not in the repository and does not survive a
+  sandbox reset. Run on a clean machine on 2026-12-13, the command exits 1 at the copy step with
+  `cp: cannot stat '/tmp/mm-profile': No such file or directory`, so the heap table cannot be
+  reproduced until the seed is rebuilt and its recipe written down. The readings in
+  `docs/agent/MEMORY_MAP.md` remain valid for the commit they name (`27562c0ad`); it is the command, not
+  the reading, that is broken. Rebuilding the seed is a row of its own, not a fix made here.
+
+Every other row on this page was run once on the tree that landed this page, on 2026-12-13, and printed
+a number. What each printed is in that day's wire entry, with the base and the direction beside it; the
+page keeps no measured figures on purpose, because a figure on a page goes stale and a command does not.
+
+### Adding a number
+
+Add the row to `MEASURE_ROWS` in `scripts/measure.ts`, then paste the script's `--all` output over the
+table above. A row needs all seven things: the name, the command, the base, the direction, the file the
+number lands in, one sentence on why the direction changes it, and a note when the command has a trap.
+A number whose command does not exist yet is not a row — it is a plan step.

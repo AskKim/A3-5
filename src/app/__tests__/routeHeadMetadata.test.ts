@@ -28,7 +28,7 @@ describe('routeHeadMetadata', () => {
 
   it('gives the landing page its own sentence and every page-less screen the landing one', () => {
     expect(routeHeadMetadata('home', 'title').description).toBe(LANDING_PAGE_COPY.description);
-    for (const route of ['genetics', 'tasks', 'calendar']) {
+    for (const route of ['genetics', 'calendar', 'shows']) {
       expect(routeHeadMetadata(route, 'title').description).toBe(LANDING_PAGE_COPY.description);
     }
   });

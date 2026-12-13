@@ -945,6 +945,7 @@ class MainActivity : AppCompatActivity() {
             "bench",
             "breeding",
             "growth",
+            "tasks",
             "pedigree",
             "economics",
             "reports",
