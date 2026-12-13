@@ -132,5 +132,37 @@ for (let i = 301; i <= 400; i += 1) {
 
 writeFileSync(join(here, 'herd-large-427.csv'), toCsvRows(largeHerd));
 writeFileSync(join(here, 'herd-deep-127.csv'), toCsvRows(deep));
+// An 8-generation tree, for the pedigree draw cap: 1 subject, then 2, 4, ... 256 ancestors.
+const deep8 = [];
+const byGen8 = [];
+let c8 = 0;
+for (let g = 8; g >= 0; g -= 1) {
+  const width = 2 ** (8 - g);
+  byGen8[g] = [];
+  for (let k = 0; k < width; k += 1) {
+    c8 += 1;
+    const a = animal(4000 + c8, {
+      name: `Deep8 G${g} ${pad(c8, 3)}`,
+      sex: k % 2 === 0 ? 'Buck' : 'Doe',
+      tattoo: `D8T-${pad(c8, 3)}`,
+      reg: `ARBA-D8-${pad(c8, 4)}`,
+      status: g === 0 ? 'Active' : 'Archived',
+      dob: `${2012 + Math.floor((8 - g) / 2)}-0${((c8 % 9) + 1)}-1${c8 % 9}`,
+      notes: `Eight-generation node, generation ${g}.`,
+    });
+    byGen8[g].push(a);
+    deep8.push(a);
+  }
+}
+byGen8[0][0].name = 'Deep Root 8G';
+for (let g = 0; g < 8; g += 1) {
+  byGen8[g].forEach((child, idx) => {
+    child.sire = byGen8[g + 1][idx * 2]?.name ?? '';
+    child.dam = byGen8[g + 1][idx * 2 + 1]?.name ?? '';
+  });
+}
+
+writeFileSync(join(here, 'herd-deep8-511.csv'), toCsvRows(deep8));
 writeFileSync(join(here, 'import-100.csv'), toCsvRows(extraImport));
+console.log(`wrote herd-deep8-511.csv (${deep8.length}, 8 generations, subject Deep Root 8G)`);
 console.log(`wrote herd-large-427.csv (${largeHerd.length}), herd-deep-127.csv (${deep.length}, 6 generations, root ${root.name}), import-100.csv (${extraImport.length})`);
