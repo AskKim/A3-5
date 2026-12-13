@@ -5,15 +5,15 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 692
+- **Total Non-Test Source Modules:** 694
 - **Reusable Framework (non-content-specific):** 76 (11.0%)
   - Engine Foundation (`src/engine/`): 42
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 616 (89.0%)
+- **Content-Specific Modules:** 618 (89.0%)
   - Domain Engines (`src/domain/`): 161
-  - App Composition & Configs (`src/app/`): 48
-  - Storage Adapters & Workers (`src/storage/`): 44
+  - App Composition & Configs (`src/app/`): 49
+  - Storage Adapters & Workers (`src/storage/`): 45
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 67
   - UI Screens & Modals (`src/components/`): 291
@@ -127,7 +127,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (616)
+## 2. Content-Specific Modules (618)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (161)
 
@@ -295,7 +295,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (48)
+### Application Composition & Configs (`src/app/`, `@app/*`) (49)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -346,9 +346,10 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/ports/weatherForecast.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/webSqliteMaintenance.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/routeHeadMetadata.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/storageStressRun.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/uiItemSwitches.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 
-### Content-Bound Storage Adapters & Workers (`src/storage/`) (44)
+### Content-Bound Storage Adapters & Workers (`src/storage/`) (45)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -396,6 +397,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/storage/webSqlitePhotoReads.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/webSqliteRuntime.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/webSqliteSchema.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
+| `src/storage/writeAccounting.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 
 ### Content-Specific Native Shell Bridge (`src/native/`) (1)
 

@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 16:12 CST — bo
+
+- Did: Measured a Storage Stress run: the page wrote the whole SQLite image once per breeding row, so a row cost 45,220 B at 100 rows, 58,167 B at 1,000 and 280,390 B at 10,000 (superlinear; 23,501 rows is the 38 GB Kim saw). A run now writes four tables once each: 17,777 B/row at 100 rows, 5,466 B/row at 10,000 — flat. Also refuses a run whose estimate exceeds free space in one sentence, Clear deletes the tables, the duplicate JSON mirror and scratch files and reports measured bytes freed, the panel says 'space this app uses in this browser' next to 'bytes written by this run', the counter splits rows already on disk from rows this run wrote, Clear says 'Removing N rows', and every failure settles the phase plus a five-minute watchdog.
+- Ref: commit 7d16ce1 in this merge: src/storage/__tests__/storageStressWriteCost.test.ts and src/components/__tests__/storageStressPage.safety.test.tsx
+- Do not repeat: do not put a per-row saveBreeding loop in a bulk path — one row pays for a whole database image; use saveBreedingsBatch / deleteBreedingsBatch / deleteAnimalPhotosBatch, and never read navigator.storage.estimate() as a run's cost
+
 ### 2026-12-13 15:23 CST — bo
 
 - Did: split the shared wire into one append-only file per author under docs/agent/team/wire (bea.md 13 entries, bo.md 20 kept verbatim, terry/jamie/frank empty), added a generated INDEX.md plus npm run wire:index and the verify:wire-index gate, and one helper, npm run wire:append, that writes only the author's own file and rebuilds the index. Proof: a hand-edited INDEX.md failed verify:wire-index naming the file and npm run wire:index, and passed after the generator ran; wire:append --author bea --file .../bo.md was refused; teamWirePerAuthor is 3/3; verify:gates 50/50 green

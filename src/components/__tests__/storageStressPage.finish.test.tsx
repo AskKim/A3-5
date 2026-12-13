@@ -42,6 +42,10 @@ vi.mock('../../app/ports/storageStress', () => {
       hasLocalBackupStore: () => true,
       saveRollingBackup: async () => {},
       readUsageBytes: async () => 11 * 1024 * 1024,
+      readStorageEstimate: async () => null,
+      resetRunBytesWritten: () => {},
+      readRunBytesWritten: () => 0,
+      releaseStressCopies: async () => {},
       describeDevice: () => 'Tier 3 · Phone · ~4 GB browser RAM',
     },
     getStorageStressAdapter: () => adapter,
@@ -76,9 +80,11 @@ describe('storage stress page when a run ends', () => {
     // The one figure the keeper compares: rows in seconds, first line of the panel.
     expect(screen.getByText(/^361 rows in \d+\.\d+ seconds$/)).toBeTruthy();
     expect(screen.getByText(/rows per second\./)).toBeTruthy();
-    // The disk figure is named as the browser's estimate for the whole site, not this set.
-    expect(screen.getByText(/browser's estimate for this whole site, not this set alone/)).toBeTruthy();
-    expect(screen.getByText(/writes 1\.4 MiB of photos as image data/)).toBeTruthy();
+    // The site figure is named as the whole site's footprint, and the run's own cost has its own line.
+    expect(screen.getByText(/Space this app uses in this browser:/)).toBeTruthy();
+    expect(screen.getByText(/whole site's footprint, not this set's/)).toBeTruthy();
+    expect(screen.getByText(/Bytes written by this run:/)).toBeTruthy();
+    expect(screen.getByText(/That covers the 1\.4 MiB of photo text this set writes/)).toBeTruthy();
     // And what the row figure counts.
     expect(screen.getByText(/its weigh-ins travel inside it/)).toBeTruthy();
   });
@@ -92,11 +98,11 @@ describe('storage stress page when a run ends', () => {
     });
 
     expect(screen.getByText(/^Last numbers: Small$/)).toBeTruthy();
-    expect(screen.getByText(/361 of 361 rows/)).toBeTruthy();
+    expect(screen.getByText(/361 of 361 rows this run/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /^Dismiss$/ }));
 
     expect(screen.queryByText(/^Last numbers: Small$/)).toBeNull();
-    expect(screen.queryByText(/361 of 361 rows/)).toBeNull();
+    expect(screen.queryByText(/361 of 361 rows this run/)).toBeNull();
   });
 });
