@@ -354,7 +354,8 @@
       "verify:fast": "Fast local inner-loop aggregate (tsc --noEmit, vitest run --changed, and verify:gates); preflight steps run verify:gates directly.",
       "verify:bundle-budget": "Build-only, and run where landings happen: the Merge Train runs it last on the merged tree (scripts/merge-train.ts#defaultRunChecks), and the deploy runs verify:chunks on the same build. A preflight step would pay a whole production build for a check that already guards every merge.",
       "verify:hidden-builds": "Deliberately outside verify and CI by design (scripts/README.md): a three-build experiment, not a release gate.",
-      "verify:audit-budget": "Build-only: it refuses any `dist/` that is not the all-modules build, and `verify:hidden-builds` builds that bundle and runs this check, so no preflight step pays for a second build."
+      "verify:audit-budget": "Build-only: it refuses any `dist/` that is not the all-modules build, and `verify:hidden-builds` builds that bundle and runs this check, so no preflight step pays for a second build.",
+      "verify:dev-preview-admin": "Runs as part of verify:gates on every landing, which the merge train always runs. The preflight launcher does not run it a second time because it would rebuild the dev-preview bundle for the same answer."
     }
   }
 }
