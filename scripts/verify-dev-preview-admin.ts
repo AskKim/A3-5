@@ -8,7 +8,9 @@
  *   reads the real switch and the real deploy step — a comment is not proof.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * `verify:dev-preview-admin` — static, no `dist/`, so it runs in the `verify:gates` chain and in CI.
+ * `verify:dev-preview-admin` — static, no `dist/`: run it by hand, or from the infra PR that adds its
+ * CI step. It is deliberately not in `scripts/gates.json` yet, because every gate in that list must
+ * also be a named CI step (`verify:sweep-parity`) and the CI step edits a protected path.
  *
  * Two builds come out of this tree, and one compiled word tells them apart:
  *
