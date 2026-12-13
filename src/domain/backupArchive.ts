@@ -310,6 +310,45 @@ function buildArchivePhotoEntries(
 }
 
 /**
+ * The species-scoped copy of a workspace, shared by the in-memory writer and the streaming writer so
+ * one filter change cannot reach only one of them. The key order is the JSON an archive emits, so it
+ * stays as written; photos are dropped here because they travel as their own files in the archive.
+ */
+function scopeSnapshotToSpecies(
+  snapshot: WorkspaceSnapshot,
+  filterSpecies?: string
+): WorkspaceSnapshot {
+  if (!filterSpecies) return { ...snapshot, animalPhotos: [] };
+  const sameSpecies = <T extends { species?: string }>(rows: readonly T[] | undefined): T[] =>
+    (rows ?? []).filter((row) => isSameSpecies(row.species, filterSpecies));
+  return {
+    settings: snapshot.settings,
+    speciesProfiles: snapshot.speciesProfiles.filter((sp) => isSameSpecies(sp.name, filterSpecies)),
+    animals: sameSpecies(snapshot.animals),
+    animalPhotos: [],
+    cages: sameSpecies(snapshot.cages),
+    breedings: sameSpecies(snapshot.breedings),
+    tasks: sameSpecies(snapshot.tasks),
+    careLogs: sameSpecies(snapshot.careLogs),
+    shows: sameSpecies(snapshot.shows),
+    feedBatches: sameSpecies(snapshot.feedBatches),
+    feedAllocations: sameSpecies(snapshot.feedAllocations),
+    ledgerEntries: sameSpecies(snapshot.ledgerEntries),
+    processingLogs: sameSpecies(snapshot.processingLogs),
+    youthProjectBooks: sameSpecies(snapshot.youthProjectBooks),
+    clientContacts: sameSpecies(snapshot.clientContacts),
+    waitlistEntries: sameSpecies(snapshot.waitlistEntries),
+    animalReservations: sameSpecies(snapshot.animalReservations),
+    woolHarvests: sameSpecies(snapshot.woolHarvests),
+    mileageLogs: sameSpecies(snapshot.mileageLogs),
+    journalEntries: sameSpecies(snapshot.journalEntries),
+    judgeClubs: sameSpecies(snapshot.judgeClubs),
+    judgeAssignments: sameSpecies(snapshot.judgeAssignments),
+    judgeExpenses: sameSpecies(snapshot.judgeExpenses),
+  };
+}
+
+/**
  * Builds a browsable, self-contained **Photos-Only `.ZIP`** archive containing organized
  * real image files (`photos/<Species>/<Tattoo_Name>/01-cover.webp`) + `photos/manifest.json`.
  */
@@ -392,64 +431,7 @@ export function buildCompleteBackupZipFiles(
   const { zipFiles, manifest, totalImageBinaryBytes, skippedPhotoCount } =
     buildArchivePhotoEntries(snapshot, filterSpecies);
 
-  const scopedSnapshot: WorkspaceSnapshot = filterSpecies
-    ? {
-        settings: snapshot.settings,
-        speciesProfiles: snapshot.speciesProfiles.filter((sp) =>
-          isSameSpecies(sp.name, filterSpecies)
-        ),
-        animals: snapshot.animals.filter((a) => isSameSpecies(a.species, filterSpecies)),
-        animalPhotos: [],
-        cages: snapshot.cages.filter((c) => isSameSpecies(c.species, filterSpecies)),
-        breedings: snapshot.breedings.filter((b) => isSameSpecies(b.species, filterSpecies)),
-        tasks: snapshot.tasks.filter((t) => isSameSpecies(t.species, filterSpecies)),
-        careLogs: snapshot.careLogs.filter((l) => isSameSpecies(l.species, filterSpecies)),
-        shows: snapshot.shows.filter((s) => isSameSpecies(s.species, filterSpecies)),
-        feedBatches: (snapshot.feedBatches ?? []).filter((f) => isSameSpecies(f.species, filterSpecies)),
-        feedAllocations: (snapshot.feedAllocations ?? []).filter((a) =>
-          isSameSpecies(a.species, filterSpecies)
-        ),
-        ledgerEntries: (snapshot.ledgerEntries ?? []).filter((e) =>
-          isSameSpecies(e.species, filterSpecies)
-        ),
-        processingLogs: (snapshot.processingLogs ?? []).filter((p) =>
-          isSameSpecies(p.species, filterSpecies)
-        ),
-        youthProjectBooks: (snapshot.youthProjectBooks ?? []).filter((y) =>
-          isSameSpecies(y.species, filterSpecies)
-        ),
-        clientContacts: (snapshot.clientContacts ?? []).filter((c) =>
-          isSameSpecies(c.species, filterSpecies)
-        ),
-        waitlistEntries: (snapshot.waitlistEntries ?? []).filter((w) =>
-          isSameSpecies(w.species, filterSpecies)
-        ),
-        animalReservations: (snapshot.animalReservations ?? []).filter((r) =>
-          isSameSpecies(r.species, filterSpecies)
-        ),
-        woolHarvests: (snapshot.woolHarvests ?? []).filter((w) =>
-          isSameSpecies(w.species, filterSpecies)
-        ),
-        mileageLogs: (snapshot.mileageLogs ?? []).filter((m) =>
-          isSameSpecies(m.species, filterSpecies)
-        ),
-        journalEntries: (snapshot.journalEntries ?? []).filter((j) =>
-          isSameSpecies(j.species, filterSpecies)
-        ),
-        judgeClubs: (snapshot.judgeClubs ?? []).filter((c) =>
-          isSameSpecies(c.species, filterSpecies)
-        ),
-        judgeAssignments: (snapshot.judgeAssignments ?? []).filter((a) =>
-          isSameSpecies(a.species, filterSpecies)
-        ),
-        judgeExpenses: (snapshot.judgeExpenses ?? []).filter((e) =>
-          isSameSpecies(e.species, filterSpecies)
-        ),
-      }
-    : {
-        ...snapshot,
-        animalPhotos: [],
-      };
+  const scopedSnapshot = scopeSnapshotToSpecies(snapshot, filterSpecies);
 
   // `includeBinders` is a choice for this archive, not part of the backup's own metadata.
   const { includeBinders = true, ...backupMeta } = extraMeta ?? {};
@@ -883,66 +865,7 @@ export async function streamCompleteBackupZipArchive(
     const { manifest, totalImageBinaryBytes, skippedPhotoCount } =
       await streamArchivePhotoEntries(zip, snapshot, filterSpecies, flushChunks);
 
-    const scopedSnapshot: WorkspaceSnapshot = filterSpecies
-      ? {
-          settings: snapshot.settings,
-          speciesProfiles: snapshot.speciesProfiles.filter((sp) =>
-            isSameSpecies(sp.name, filterSpecies)
-          ),
-          animals: snapshot.animals.filter((a) => isSameSpecies(a.species, filterSpecies)),
-          animalPhotos: [],
-          cages: snapshot.cages.filter((c) => isSameSpecies(c.species, filterSpecies)),
-          breedings: snapshot.breedings.filter((b) => isSameSpecies(b.species, filterSpecies)),
-          tasks: snapshot.tasks.filter((t) => isSameSpecies(t.species, filterSpecies)),
-          careLogs: snapshot.careLogs.filter((l) => isSameSpecies(l.species, filterSpecies)),
-          shows: snapshot.shows.filter((s) => isSameSpecies(s.species, filterSpecies)),
-          feedBatches: (snapshot.feedBatches ?? []).filter((f) =>
-            isSameSpecies(f.species, filterSpecies)
-          ),
-          feedAllocations: (snapshot.feedAllocations ?? []).filter((a) =>
-            isSameSpecies(a.species, filterSpecies)
-          ),
-          ledgerEntries: (snapshot.ledgerEntries ?? []).filter((e) =>
-            isSameSpecies(e.species, filterSpecies)
-          ),
-          processingLogs: (snapshot.processingLogs ?? []).filter((p) =>
-            isSameSpecies(p.species, filterSpecies)
-          ),
-          youthProjectBooks: (snapshot.youthProjectBooks ?? []).filter((y) =>
-            isSameSpecies(y.species, filterSpecies)
-          ),
-          clientContacts: (snapshot.clientContacts ?? []).filter((c) =>
-            isSameSpecies(c.species, filterSpecies)
-          ),
-          waitlistEntries: (snapshot.waitlistEntries ?? []).filter((w) =>
-            isSameSpecies(w.species, filterSpecies)
-          ),
-          animalReservations: (snapshot.animalReservations ?? []).filter((r) =>
-            isSameSpecies(r.species, filterSpecies)
-          ),
-          woolHarvests: (snapshot.woolHarvests ?? []).filter((w) =>
-            isSameSpecies(w.species, filterSpecies)
-          ),
-          mileageLogs: (snapshot.mileageLogs ?? []).filter((m) =>
-            isSameSpecies(m.species, filterSpecies)
-          ),
-          journalEntries: (snapshot.journalEntries ?? []).filter((j) =>
-            isSameSpecies(j.species, filterSpecies)
-          ),
-          judgeClubs: (snapshot.judgeClubs ?? []).filter((c) =>
-            isSameSpecies(c.species, filterSpecies)
-          ),
-          judgeAssignments: (snapshot.judgeAssignments ?? []).filter((a) =>
-            isSameSpecies(a.species, filterSpecies)
-          ),
-          judgeExpenses: (snapshot.judgeExpenses ?? []).filter((e) =>
-            isSameSpecies(e.species, filterSpecies)
-          ),
-        }
-      : {
-          ...snapshot,
-          animalPhotos: [],
-        };
+    const scopedSnapshot = scopeSnapshotToSpecies(snapshot, filterSpecies);
 
     // `includeBinders` is a choice for this archive, not part of the backup's own metadata.
     const { includeBinders = true, ...backupMeta } = extraMeta ?? {};
