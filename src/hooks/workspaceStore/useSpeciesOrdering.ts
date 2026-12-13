@@ -19,6 +19,7 @@ import { useCallback, useMemo, type MutableRefObject } from 'react';
 import type { SpeciesHubBlockId, SpeciesProfile, WorkspaceSettings, WorkspaceSnapshot } from '../../domain/models';
 import { normalizeSpeciesHubBlockOrder } from '../../domain/models';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
+import { runMutation } from './slicePorts';
 
 type OrderDirection = 'up' | 'down' | 'top';
 
@@ -107,7 +108,7 @@ async function reorderSpeciesCardsAction(
   deps: SpeciesOrderingDeps,
   orderedIds: string[]
 ): Promise<void> {
-  return deps.enqueueStoreMutation(() => reorderSpeciesCardsUnqueued(deps, orderedIds));
+  return runMutation(deps, () => reorderSpeciesCardsUnqueued(deps, orderedIds));
 }
 
 export async function moveSpeciesCardAction(
@@ -115,7 +116,7 @@ export async function moveSpeciesCardAction(
   speciesId: string,
   direction: OrderDirection
 ): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const ids = currentSnapshot.speciesProfiles.map((sp) => sp.id);
@@ -130,7 +131,7 @@ export async function reorderSpeciesHubBlocksAction(
   speciesName: string,
   orderedBlockIds: SpeciesHubBlockId[]
 ): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const key = speciesName.trim().toLowerCase();
@@ -149,7 +150,7 @@ export async function moveSpeciesHubBlockAction(
   blockId: SpeciesHubBlockId,
   direction: OrderDirection
 ): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const key = speciesName.trim().toLowerCase();

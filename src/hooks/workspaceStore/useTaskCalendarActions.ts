@@ -38,7 +38,7 @@ import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { GoogleCalendarOption } from '../../app/pedigreeCalendarClient';
 import { deleteEntityRecord, type EntityCrudPorts } from './entityCrudController';
 import { downloadOfflineIcsForTasksAction } from './useBreedingAndTasks';
-import type { SliceCorePorts } from './slicePorts';
+import { runMutation, type SliceCorePorts } from './slicePorts';
 
 /** The task calls these actions need; the store's full `StorageAdapter` satisfies them. */
 interface TaskCalendarAdapterPort {
@@ -298,7 +298,7 @@ async function toggleTaskCompletedAction(
   deps: TaskCalendarActionsDeps,
   task: WorkspaceTask
 ): Promise<boolean> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const ts = deps.nowIsoUtc();
     const rev = deps.nextEntityRev(task.id, task._rev);
     const updated: WorkspaceTask = {
@@ -328,7 +328,7 @@ export async function rescheduleTaskAction(
   task: WorkspaceTask,
   nextDates: { startDateIso?: string; dueDateIso: string }
 ): Promise<boolean> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const ts = deps.nowIsoUtc();
     const rev = deps.nextEntityRev(task.id, task._rev);
     const cleanStart = nextDates.startDateIso?.trim() || '';
@@ -359,7 +359,7 @@ async function applySmartTaskEscalationsAction(
   deps: TaskCalendarActionsDeps,
   tasksToEscalate?: WorkspaceTask[]
 ): Promise<number> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     if (!currentSnapshot) return 0;
     const sourceTasks = tasksToEscalate ?? currentSnapshot.tasks;

@@ -21,15 +21,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 13,
+  totalPlans: 15,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 3,
+  claimedNow: 2,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 10,
+  freePlans: 13,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 6,
+  notBlocked: 8,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 5,
   /** Claim files that did not parse, as `file: reason`. */
@@ -105,8 +105,8 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
     openSteps: 46,
-    claimedBy: "c89169d",
-    claimState: "claimed",
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "workorder-first-run-walk-fixes",
@@ -118,11 +118,29 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     claimState: "quiet",
   },
   {
+    name: "workorder-keeper-budget-direction",
+    title: "A chat quoting a bundle number names the direction it came from, and the keeper ceilings are measured somewhere a landing cannot pass a red one.",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 2,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
     name: "workorder-mvp-transfer-importers-and-photos",
     title: "A keeper can send a whole workspace, one animal or a QR handoff, can bring in Evans, Everbreed, calendar and CSV records, and runs on a phone whose…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 3,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
+    name: "workorder-pedigree-parent-path-and-arba-wording",
+    title: "An empty pedigree says where a parent is set, and the ARBA blocker heading says what it blocks instead of reading as an error.",
+    targetRelease: null,
+    blockedByMilestone: false,
+    openSteps: 2,
     claimedBy: null,
     claimState: "free",
   },

@@ -20,11 +20,18 @@
  * `--write-audit-budget` re-records the three numbers, exactly like `verify-chunk-graph.ts
  * --write-budget`: it belongs in the commit that makes the cut, never in the commit that hides one.
  *
- * Run from `scripts/verify-hidden-builds.ts` after its scenarios, which is the one command that
- * already builds the modes nobody ships. Exit codes: 0 under every ceiling, 1 over one, 2 the dist is
- * not an audit build or the budget has no `auditBuild` block.
+ * `--build` makes this one command measure a build nobody has to prepare: it runs `npm run
+ * build:audit`, checks the result, and rebuilds the release bundle in a `finally`-shaped tail so
+ * `dist/` is never left as an audit build. That form is what `scripts/gates.json` and CI run
+ * (`npm run verify:audit-budget -- --build`), because a gate that needs a `dist/` nobody produced is
+ * a gate no automated run can pass — which is how this ceiling stayed red for a day.
+ *
+ * Run from `scripts/verify-hidden-builds.ts` after its scenarios (no `--build`: that script has just
+ * built the audit bundle), or on its own with `--build`. Exit codes: 0 under every ceiling, 1 over
+ * one (or a build failed), 2 the dist is not an audit build or the budget has no `auditBuild` block.
  */
 
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -46,9 +53,11 @@ interface ChunkBudgetFile {
 
 const toKiB = (bytes: number) => Math.ceil(bytes / 1024);
 
+/** A refusal this script reports itself (exit 2); thrown, so a `--build` run can restore `dist/` first. */
+class AuditRefusal extends Error {}
+
 function fail(message: string): never {
-  console.error(`[verify:audit-budget] FAIL — ${message}`);
-  process.exit(2);
+  throw new AuditRefusal(message);
 }
 
 /** `dist/hidden-omitted.json` is the build's own statement that it ships every module. */
@@ -83,65 +92,127 @@ function measure(): { chunkCount: number; largestName: string; largestKiB: numbe
   };
 }
 
-assertAuditBuild();
-const budget = JSON.parse(fs.readFileSync(BUDGET_PATH, 'utf8')) as ChunkBudgetFile;
-const measured = measure();
+/** Measure the `dist/` in front of this gate and judge it. Returns the exit code. */
+function checkAuditBudget(): number {
+  assertAuditBuild();
+  const budget = JSON.parse(fs.readFileSync(BUDGET_PATH, 'utf8')) as ChunkBudgetFile;
+  const measured = measure();
 
-if (process.argv.includes('--write-audit-budget')) {
-  budget.auditBuild = {
-    reason:
-      budget.auditBuild?.reason ??
-      'The all-modules build (`npm run build:audit`) ships every hidden module, and the hidden-build scenarios and `REFLOW_AUDIT=1` read it, so its own size is recorded here and checked by `npm run verify:audit-budget`.',
-    chunkCount: measured.chunkCount,
-    largestChunkKiB: measured.largestKiB,
-    totalJsKiB: measured.totalJsKiB,
-  };
-  fs.writeFileSync(BUDGET_PATH, `${JSON.stringify(budget, null, 2)}\n`);
-  console.log(
-    `[verify:audit-budget] WROTE scripts/chunk-budget.json auditBuild — ${measured.chunkCount} chunk(s), largest ${measured.largestKiB} KiB (${measured.largestName}), ${measured.totalJsKiB} KiB of JavaScript.`
-  );
-  process.exit(0);
-}
+  if (process.argv.includes('--write-audit-budget')) {
+    budget.auditBuild = {
+      reason:
+        budget.auditBuild?.reason ??
+        'The all-modules build (`npm run build:audit`) ships every hidden module, and the hidden-build scenarios and `REFLOW_AUDIT=1` read it, so its own size is recorded here and checked by `npm run verify:audit-budget`.',
+      chunkCount: measured.chunkCount,
+      largestChunkKiB: measured.largestKiB,
+      totalJsKiB: measured.totalJsKiB,
+    };
+    fs.writeFileSync(BUDGET_PATH, `${JSON.stringify(budget, null, 2)}\n`);
+    console.log(
+      `[verify:audit-budget] WROTE scripts/chunk-budget.json auditBuild — ${measured.chunkCount} chunk(s), largest ${measured.largestKiB} KiB (${measured.largestName}), ${measured.totalJsKiB} KiB of JavaScript.`
+    );
+    return 0;
+  }
 
-if (!budget.auditBuild) {
-  fail(
-    '`scripts/chunk-budget.json` has no `auditBuild` block, so the all-modules build has no ceiling — record it with `npx tsx scripts/verify-audit-budget.ts --write-audit-budget` in the commit that sets it.'
-  );
-}
-
-const ceilings: readonly { label: string; measured: number; ceiling: number; unit: string }[] = [
-  { label: 'chunk count', measured: measured.chunkCount, ceiling: budget.auditBuild.chunkCount, unit: '' },
-  {
-    label: `largest code chunk (${measured.largestName})`,
-    measured: measured.largestKiB,
-    ceiling: budget.auditBuild.largestChunkKiB,
-    unit: ' KiB',
-  },
-  { label: 'total JavaScript', measured: measured.totalJsKiB, ceiling: budget.auditBuild.totalJsKiB, unit: ' KiB' },
-];
-
-const failures = ceilings.filter((entry) => entry.measured > entry.ceiling);
-const warnings = ceilings.filter((entry) => entry.measured < entry.ceiling * 0.95);
-
-for (const warning of warnings) {
-  console.warn(
-    `[verify:audit-budget] WARNING — ${warning.label}: ${warning.measured}${warning.unit} is well under the ${warning.ceiling}${warning.unit} ceiling — tighten it with --write-audit-budget in the commit that made the cut.`
-  );
-}
-
-if (failures.length > 0) {
-  console.error(`[verify:audit-budget] FAIL — ${failures.length} audit-build ceiling(s) crossed:`);
-  for (const entry of failures) {
-    console.error(
-      `  - ${entry.label}: ${entry.measured}${entry.unit} exceeds the ${entry.ceiling}${entry.unit} audit-build ceiling`
+  if (!budget.auditBuild) {
+    fail(
+      '`scripts/chunk-budget.json` has no `auditBuild` block, so the all-modules build has no ceiling — record it with `npx tsx scripts/verify-audit-budget.ts --write-audit-budget` in the commit that sets it.'
     );
   }
-  console.error(
-    '[verify:audit-budget] The audit build is the all-modules build, so a cut belongs in what it ships or in how it is chunked — not in this file. Re-record with --write-audit-budget only when the cut is in the same commit.'
+
+  const ceilings: readonly { label: string; measured: number; ceiling: number; unit: string }[] = [
+    { label: 'chunk count', measured: measured.chunkCount, ceiling: budget.auditBuild.chunkCount, unit: '' },
+    {
+      label: `largest code chunk (${measured.largestName})`,
+      measured: measured.largestKiB,
+      ceiling: budget.auditBuild.largestChunkKiB,
+      unit: ' KiB',
+    },
+    { label: 'total JavaScript', measured: measured.totalJsKiB, ceiling: budget.auditBuild.totalJsKiB, unit: ' KiB' },
+  ];
+
+  const failures = ceilings.filter((entry) => entry.measured > entry.ceiling);
+  const warnings = ceilings.filter((entry) => entry.measured < entry.ceiling * 0.95);
+
+  for (const warning of warnings) {
+    console.warn(
+      `[verify:audit-budget] WARNING — ${warning.label}: ${warning.measured}${warning.unit} is well under the ${warning.ceiling}${warning.unit} ceiling — tighten it with --write-audit-budget in the commit that made the cut.`
+    );
+  }
+
+  if (failures.length > 0) {
+    console.error(`[verify:audit-budget] FAIL — ${failures.length} audit-build ceiling(s) crossed:`);
+    for (const entry of failures) {
+      console.error(
+        `  - ${entry.label}: ${entry.measured}${entry.unit} exceeds the ${entry.ceiling}${entry.unit} audit-build ceiling`
+      );
+    }
+    console.error(
+      '[verify:audit-budget] The audit build is the all-modules build, so a cut belongs in what it ships or in how it is chunked — not in this file. Re-record with --write-audit-budget only when the cut is in the same commit.'
+    );
+    return 1;
+  }
+
+  console.log(
+    `[verify:audit-budget] PASS — all-modules build: ${measured.chunkCount} chunk(s), largest code chunk ${measured.largestKiB} KiB (${measured.largestName}), ${measured.totalJsKiB} KiB of JavaScript — every audit-build ceiling held.`
   );
-  process.exit(1);
+  return 0;
 }
 
-console.log(
-  `[verify:audit-budget] PASS — all-modules build: ${measured.chunkCount} chunk(s), largest code chunk ${measured.largestKiB} KiB (${measured.largestName}), ${measured.totalJsKiB} KiB of JavaScript — every audit-build ceiling held.`
-);
+/** Run one npm build script, keeping the caller's environment and adding only what the mode needs. */
+function runBuild(script: string, extraEnv: NodeJS.ProcessEnv): { ok: boolean; output: string } {
+  const result = spawnSync('npm', ['run', script], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    env: { ...process.env, NODE_ENV: 'production', ...extraEnv },
+  });
+  return { ok: result.status === 0, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
+}
+
+const builds = process.argv.includes('--build');
+let exitCode = 0;
+
+if (builds) {
+  console.log('[verify:audit-budget] --build: building the all-modules bundle (`npm run build:audit`)');
+  const auditBuild = runBuild('build:audit', { PEDIGREE_HIDDEN_AUDIT: '1' });
+  if (!auditBuild.ok) {
+    console.error(
+      `[verify:audit-budget] FAIL — the all-modules build failed, so no ceiling could be measured:\n${auditBuild.output
+        .split('\n')
+        .slice(-8)
+        .join('\n')}`
+    );
+    exitCode = 1;
+  }
+}
+
+if (exitCode === 0) {
+  try {
+    exitCode = checkAuditBudget();
+  } catch (error) {
+    if (!(error instanceof AuditRefusal)) throw error;
+    console.error(`[verify:audit-budget] FAIL — ${error.message}`);
+    exitCode = 2;
+  }
+}
+
+if (builds) {
+  // `dist/` belongs to the release build: this gate measures a mode nobody ships, and leaving its
+  // output in place would judge the next reader's tree against an audit build.
+  const env: NodeJS.ProcessEnv = { ...process.env };
+  delete env.PEDIGREE_HIDDEN_AUDIT;
+  const restore = runBuild('build', env);
+  if (!restore.ok) {
+    console.error(
+      `[verify:audit-budget] FAIL — the release build could not be restored into dist/:\n${restore.output
+        .split('\n')
+        .slice(-8)
+        .join('\n')}`
+    );
+    if (exitCode === 0) exitCode = 1;
+  } else {
+    console.log('[verify:audit-budget] restored the release build in dist/.');
+  }
+}
+
+process.exit(exitCode);

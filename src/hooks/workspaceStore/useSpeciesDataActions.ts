@@ -36,7 +36,7 @@ import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
 import { downloadTempOpfsExport } from '../../utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { BackupExportFormat } from './useBackupReminderActions';
-import type { SliceCorePorts } from './slicePorts';
+import { runMutation, type SliceCorePorts } from './slicePorts';
 import { clearPhotoCache, forgetPhoto } from './usePhotoCache';
 
 type PhotoCacheRef = Parameters<typeof forgetPhoto>[0];
@@ -132,7 +132,7 @@ export async function migrateAnimalsSpeciesAction(
   options?: SpeciesMigrationOptions
 ): Promise<SpeciesMigrationResult | null> {
   if (!options?.migrateEntireSpecies && animalIds.length === 0) return null;
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return null;
 
@@ -192,7 +192,7 @@ async function seedSpeciesSampleDataAction(
   deps: SpeciesDataActionsDeps,
   speciesName: string
 ): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const existingProfile = currentSnapshot.speciesProfiles.find((sp) =>
@@ -259,7 +259,7 @@ async function seedSpeciesSampleDataAction(
 
 /** Replaces the workspace with the six-generation testing herds for every predefined species. */
 export async function seedAllPredefinedSpeciesAction(deps: SpeciesDataActionsDeps): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     try {
       const cleanedSettings: Partial<WorkspaceSettings> | undefined = currentSnapshot?.settings
@@ -310,7 +310,7 @@ export async function deleteSpeciesTestingDataAction(
   deps: SpeciesDataActionsDeps,
   speciesName: string
 ): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const { purgeSpeciesTestingDataPure } = await import('../../domain/sampleData');
@@ -350,7 +350,7 @@ export async function deleteSpeciesNonTestingDataAction(
   deps: SpeciesDataActionsDeps,
   speciesName: string
 ): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const { purgeSpeciesNonTestingDataPure } = await import('../../domain/sampleData');
@@ -380,7 +380,7 @@ export async function deleteAllSpeciesRecordsAction(
   deps: SpeciesDataActionsDeps,
   speciesName: string
 ): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const { purgeAllSpeciesRecordsPure } = await import('../../domain/sampleData');
@@ -409,7 +409,7 @@ export async function deleteAllSpeciesRecordsAction(
 async function clearAllRecordsKeepSpeciesAction(
   deps: SpeciesDataActionsDeps
 ): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     try {
@@ -459,7 +459,7 @@ async function clearAllRecordsKeepSpeciesAction(
 
 /** Restores the factory workspace: default palettes, settings and the nine starter herds. */
 async function restoreFactoryDefaultsAction(deps: SpeciesDataActionsDeps): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     try {
       if (currentSnapshot) {
@@ -492,7 +492,7 @@ export async function addSampleDataForSpeciesAction(
   deps: SpeciesDataActionsDeps,
   speciesNames: readonly string[]
 ): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const names = speciesNames.map((name) => name.trim()).filter(Boolean);
@@ -578,7 +578,7 @@ export async function addSampleDataForSpeciesAction(
  * touched, so the keeper's own and imported records stay exactly as they were.
  */
 export async function removeAllSampleDataAction(deps: SpeciesDataActionsDeps): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const { collectSampleSpeciesNames } = await import('../../domain/onboarding');
@@ -649,7 +649,7 @@ export async function completeGettingStartedAction(
   deps: SpeciesDataActionsDeps,
   choice: GettingStartedChoice
 ): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     try {

@@ -39,7 +39,7 @@ import {
   saveEntityRecord,
   type EntityCrudPorts,
 } from './entityCrudController';
-import type { SliceCorePorts } from './slicePorts';
+import { runMutation, type SliceCorePorts } from './slicePorts';
 import {
   useAnimalsCrud,
   type AnimalsCrud,
@@ -96,7 +96,7 @@ export async function ignoreAnimalConflictsAction(
   kinds: AnimalConflictKind[]
 ): Promise<void> {
   if (kinds.length === 0) return;
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const target = currentSnapshot.animals.find((a) => a.id === animalId);
@@ -145,7 +145,7 @@ export async function restoreAnimalConflictAlertAction(
   animalId: string,
   kinds?: AnimalConflictKind[]
 ): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const target = currentSnapshot.animals.find((a) => a.id === animalId);
@@ -191,7 +191,7 @@ export async function assignAnimalToCageAction(
   animalId: string,
   nextCageLabel: string
 ): Promise<boolean> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     const target = currentSnapshot?.animals.find((a) => a.id === animalId);
     if (!target || target.offloadedColdKey) return false;

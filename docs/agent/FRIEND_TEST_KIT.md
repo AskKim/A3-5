@@ -76,14 +76,24 @@ choose your doe. Keep the date it gives you.
 
 ## Step 5 — Look at a pedigree
 
-Tap `Pedigree` in the bottom bar. If the page is about a different animal, use `Select Rabbit
-Subject` and choose your doe. The tree opens zoomed out; you can leave it that way.
+A breeding does not fill in parents. Parents are a separate thing you type on the animal itself, so
+this step has two lines.
 
-- If it worked: the tree has your doe in the middle, with her name and her breed. The boxes above
-  her read `Unknown Buck` and `Unknown Doe`, and there is a red heading
-  `ARBA Registration Blockers Detected (15 3-gen nodes)`. Both are normal: you logged a breeding,
-  but you did not type her parents, so the app cannot draw them. Nothing is broken.
-- If it did not: write whether the tree was blank, half drawn, or too narrow to read.
+- First, set a parent. Tap `Herd`, tap your doe's name, tap `Edit`, then open the second box,
+  `More details (optional) — pedigree, registry numbers and notes`. In `Sire (Buck)` choose your buck.
+  Tap `Save Rabbit`. If it worked, `Direct Lineage` now names him under `Sire (Buck)`.
+- Then look at the tree. Tap `Pedigree` in the bottom bar and, if the page is about another animal,
+  use `Select Rabbit Subject` to choose your doe. If it worked: the top-left box above her reads
+  your buck's name with his breed, and the line under the species reads `Known 3-Gen: 1/14 (7%)`.
+  The other boxes still read `Unknown Doe` / `Unknown Buck`: those are her grandparents, which nobody
+  has typed, so they stay empty until you do.
+- If it did not: write whether the tree was blank, half drawn, or too narrow to read, and whether the
+  box you set stayed empty after the save.
+
+One red heading is expected here. `ARBA Registration Blockers Detected (…)` means these animals
+cannot be entered in an ARBA show pedigree yet, because a show pedigree needs three generations of
+named ancestors. It does not block the herd, weights, breedings or backups, and it will stay until
+ancestry is typed. If it looks like an error to you, say so in question 3.
 
 ## Step 6 — Make a backup
 
@@ -154,7 +164,8 @@ on, from a fresh profile, using only this page's words. What the walk changed:
 | 1, 2 | "the count went up by one" | the real counts are `Active (n)`, `Bucks (n)`, `Does (n)`, and the save message reads `<name> (No ID) saved.` |
 | 3 | "open the animal … Log Weight / Care" | the control is two screens down, under `Weights, Show Legs & Care Journal`, and the save button is `Save Entry`. The `7 oz = 0.44 lbs` line and `0 lb 7 oz` result are true. |
 | 4 | "pick your male in the sire box" | the pickers are lists worded `Sire (Buck)` / `Dam (Doe)` that start at `Select a Buck…` / `Select a Doe…`; the chore list appears once both are chosen, before the save. |
-| 5 | "a tree shows your two animals as the parents" | **false.** A logged breeding does not fill the parent boxes: the tree showed the doe in the middle and `Unknown Buck` / `Unknown Doe` above her, plus the red ARBA blocker heading. The page now says so, because that reads as a failure and is not one. |
+| 5 | "a tree shows your two animals as the parents" | **false, and the domain says why.** `Animal.sireId` / `Animal.damId` (`src/domain/models/herdRecords.ts`) are the animal's own parents; `BreedingRecord.sireId` / `damId` are the mating pair; `useBreeding.ts` copies that pair onto the kits it creates at kindling, never onto the adult. So the step is now two lines: set the buck in `Edit` → the second `More details (optional) — pedigree, registry numbers and notes` box → `Sire (Buck)`, then read the tree. Walked: after that save, `Direct Lineage` read `Flint (No ID)`, the tree's first parent box read `Flint · Buck`, and `Known 3-Gen` moved from `0/14` to `1/14 (7%)`. |
+| 5 | the red `ARBA Registration Blockers Detected (…)` heading | expected, not a fault: it means ARBA show registration needs three named generations, which a two-animal herd cannot have. The page says so, and the wording is a plan row, because on screen it reads as an error the keeper caused (`docs/plans/workorder-pedigree-parent-path-and-arba-wording.yaml`). |
 | 6 | "Import / Export … Complete Archive (.ZIP)" | the entry is the `Open Import / Export Hub (Backups, Restore & Sync)` button on `All Species`; the archive button sits in section `01 · System Backup`. |
 | 7 | "use the button that replaces the workspace … agree to the warning" | the button is `Restore / Replace (.JSON / .ZIP)` in section `02 · Imports`; choosing the file opens an inline `Pre-Restore Inspector`, and the confirming button `Confirm & Replace Workspace Data` sits below the visible area, so the page now names the scroll. |
 
