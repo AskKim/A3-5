@@ -64,6 +64,8 @@ export interface DetectedTableDiagnostic {
   entryPath: string;
   classification: ImportedTableClassification;
   rowCount: number;
+  /** Animals this table produced; 0 means no row carried a name or a tag. */
+  animalsRead?: number;
   headers: string[];
   matchedColumns: string[];
   unmappedColumns: string[];

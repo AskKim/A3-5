@@ -306,7 +306,13 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: /Restore Latest OPFS Backup/ }));
     await waitFor(() => expect(failingRestore).toHaveBeenCalled());
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Vault unreadable'));
+    // T7: the thrown text is replaced by our sentence.
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toContain(
+        'The latest vault backup could not be restored.'
+      )
+    );
+    expect(screen.getByRole('alert').textContent).not.toContain('Vault unreadable');
   });
 
   it('restores a rolling snapshot and falls back to the generic refusal', async () => {
@@ -316,7 +322,9 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
     renderWiped({ rollingBackups: [rolling], onRestoreRollingBackup });
     fireEvent.click(screen.getByRole('button', { name: /Restore Rolling Backup/ }));
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toContain('Could not restore rolling snapshot backup.')
+      expect(screen.getByRole('alert').textContent).toContain(
+        'That rolling backup could not be restored.'
+      )
     );
   });
 
@@ -340,8 +348,11 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
     renderWiped({ coldStoreBundles: [bundle], onRestoreColdBundle });
     fireEvent.click(screen.getByRole('button', { name: /Restore cold-store bundle/ }));
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toContain('Archive missing')
+      expect(screen.getByRole('alert').textContent).toContain(
+        'That archived herd bundle could not be restored.'
+      )
     );
+    expect(screen.getByRole('alert').textContent).not.toContain('Archive missing');
   });
 
   it('routes a .json, .zip and .sqlite upload to its importer and refuses another extension', async () => {
@@ -392,7 +403,9 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start Over with an Empty Workspace' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Start Over Empty' }));
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toContain('Could not start over with an empty workspace.')
+      expect(screen.getByRole('alert').textContent).toContain(
+        'The workspace could not be rebuilt.'
+      )
     );
   });
 });

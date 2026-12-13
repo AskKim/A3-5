@@ -121,19 +121,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 685 TypeScript/TSX/CSS files, 234,977 lines.
-- **Tests:** 663 test files, 186,033 lines, run by Vitest.
-- **Module split:** 685 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 609 content-specific modules.
-- **npm scripts:** 107 declared in `package.json`.
+- **Source files:** 686 TypeScript/TSX/CSS files, 235,005 lines.
+- **Tests:** 666 test files, 186,358 lines, run by Vitest.
+- **Module split:** 686 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 610 content-specific modules.
+- **npm scripts:** 110 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 288 | 97,290 |
-| `src/domain/` | 160 | 70,421 |
+| `src/components/` | 289 | 97,317 |
+| `src/domain/` | 160 | 70,431 |
 | `src/storage/` | 42 | 20,516 |
 | `src/hooks/` | 67 | 17,985 |
 | `src/engine/` | 42 | 12,466 |
-| `src/app/` | 47 | 6,235 |
+| `src/app/` | 47 | 6,226 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,564 |
@@ -150,15 +150,15 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | --- | --- | --- |
 | Engine foundation (`src/engine/`) | 42 | 6.1% |
 | Non-content features (`src/features/`) | 22 | 3.2% |
-| Reusable utilities (`src/utils/`) | 12 | 1.8% |
-| Domain engines (`src/domain/`) | 160 | 23.4% |
+| Reusable utilities (`src/utils/`) | 12 | 1.7% |
+| Domain engines (`src/domain/`) | 160 | 23.3% |
 | App composition (`src/app/`) | 47 | 6.9% |
 | Storage adapters (`src/storage/`) | 42 | 6.1% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 67 | 9.8% |
-| UI screens (`src/components/`) | 288 | 42.0% |
+| UI screens (`src/components/`) | 289 | 42.1% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 685 | 100% |
+| **Total** | 686 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1126,7 +1126,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 44 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 47 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1171,17 +1171,20 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:sweep-hygiene`
 - `npm run verify:pages-publication`
 - `npm run verify:decisions`
+- `npm run verify:import-field-label`
+- `npm run verify:import-plain-sentences`
+- `npm run verify:import-empty-review`
 - `npm run verify:audit-budget`
 
 Build-dependent gates deliberately sit outside that chain because they read `dist/`: `npm run build`, `verify:chunks`, `verify:hidden-omission`, `verify:reflow-browser`, `verify:indexability` and the subpath `verify:site-identity` run. CI runs the same list as separate steps; `verify:sweep-parity` fails when the local chain, CI and the full-sweep table disagree.
 
 **All npm scripts (generated).**
 
-107 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+110 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (60)**
+**Verification gates (63)**
 
 | Script | Command |
 | --- | --- |
@@ -1244,6 +1247,9 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:human-register` | `tsx scripts/verify-human-register.ts` |
 | `npm run verify:merge-integrity` | `tsx scripts/verify-merge-integrity.ts` |
 | `npm run verify:audit-budget` | `tsx scripts/verify-audit-budget.ts` |
+| `npm run verify:import-field-label` | `vitest run src/domain/__tests__/evansFieldLabelNotName.test.ts` |
+| `npm run verify:import-plain-sentences` | `vitest run src/components/__tests__/importRestorePlainSentences.test.tsx` |
+| `npm run verify:import-empty-review` | `vitest run src/domain/__tests__/csvNoNameColumnSentence.test.ts` |
 | `npm run verify:hidden-boot` | `tsx scripts/verify-hidden-boot.ts` |
 
 **Generators and registries (5)**
