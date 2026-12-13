@@ -35,26 +35,104 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   already dropped after the write. What stays is the hub's own rendered state: 9.3 MB before a
   restore, 11.6 MB after it, 8.7 MB as soon as the keeper leaves the hub, at 390 (9.2 / 11.6 / 8.8 at
   1280). `docs/agent/MEMORY_MAP.md` was corrected to say so and now lists it as a decision item.
-- Ref: `1e4e1af35`.
+- Ref: `e69085dae`.
 - Do not repeat: do not re-open "release the parsed restore payload". The inspector and the parsed
   file are already cleared on the success path; the 2.3 MB that lingers is hub state and freeing it
   changes what a keeper sees after a restore. Also do not raise the pedigree draw cap without
   re-measuring: 8 Gen doubles the node count, and the note is what keeps the cut honest.
-### 2026-12-13 11:18 CST — Buffy A
 
-- Did: `docs/agent/MEMORY_MAP.md` exists with numbers. Keeper build (base `/`) at `27562c0ad`,
-  served, read in headless Chromium at 390 and 1280 with a generated 427-animal herd, forced
-  collection before each step: first paint 7.3 MB, herd list 8.6, animal profile 9.4, one photo
-  11.0, six-generation pedigree 10.8, import of 100 12.0, restore from the app's `.JSON` 13.1,
-  hub 9.6. Top three consumers: restore (peak, 5.8 MB over first paint), the pedigree's 4,578
-  nodes, and the photo's 1.6 MB. Six reductions are tagged safe, needs a decision or do not touch.
-- Did: the data set and both scripts live in `docs/agent/memory-map/`, outside `src/`, `public/`
-  and `dist/`: `generate.mjs` writes the CSVs, `measure.mjs` takes the readings, and the folder's
-  README names every file. Nothing imports them and nothing ships.
-- Ref: `84d2cf219`.
-- Do not repeat: do not quote a number from this map as a phone's memory. It is a desktop browser
-  heap with one tab, and it excludes the renderer, GPU, WebView and an hour of use. A device
-  reading needs the Android build on a handset; nobody has made that measurement.
+### 2026-12-13 11:58 CST — Buffy B
+
+- Did: closed the last must on the friend-ready floor with Kim's ruling rather than a question. **Tasks
+  has its own page**: `tasks` is in `DEEP_LINKABLE_ROUTE_NAMES`, so a clean build writes
+  `dist/tasks/index.html`, and its copy, head sentence and the Android route list followed. **E-Legs is
+  switched off**: the module is `hidden`, no `/e-legs/` page is written, its certificate viewer sits
+  behind `ModuleOwned moduleId="e-legs"`, and the herd control belongs to the hidden `leg-entry` stub,
+  so nothing of it renders and the legs stay on the animal. Seen in a browser on the built app at 390
+  and 1280: `/tasks/` reloads as `Tasks — Rabbit` with no sideways scroll, the herd screen shows no
+  legs word or button, `/e-legs/` answers the not-found page. `verify:reflow-browser` PASS, 11
+  link-openable routes x 3 viewports. Also put the clean-tree rule where landings are described:
+  `npm run land` never goes through a pull request, so an ignore line alone does not keep a test-made
+  download out of a landing commit.
+- Ref: commit cc1c9ad12.
+- Do not repeat: do not add a route to `DEEP_LINKABLE_ROUTE_NAMES` without its four followers in the
+  same change — the prerender copy, the head sentence in `routeHeadMetadata.ts`, the Android
+  `DEEP_LINKABLE_ROUTES` list and a `SWEPT_ROUTES` row; `tsc`, `verify:reflow` and `verify:agent-config`
+  each fail without one. Do not reopen E-Legs as `active` without also giving it an address: an active
+  module with no page is the door to a dead end this row closed.
+- Did: fixed the red `SpeciesPulseStrip` case in `componentsBindingBacklogResiduals.test.tsx`, 82/82
+  green. The test was stale, not the app: `05e4a3b15` hid the Shows module, which removes the
+  Cages / Shows chip, so the case now turns Shows on through `setSandboxModuleOverride` for the
+  four-number claim and a second case holds the keeper view (no Shows door, hide control present).
+  Also proved the case still fails when the strip's hide handler is no-oped (0 calls) and when the
+  Cages / Shows number is dropped. `useBreedingResiduals.test.ts` is already green on this tip:
+  `3679691f2` caught it up to the six lifecycle writes. `npm run verify:gates` PASS.
+- Ref: chat `e2403f19abe57b55be30bfbe`, on top of `main` at `f9e3448ac`.
+- Do not repeat: do not re-add the Shows chip to the keeper build to make an old test green; the
+  module word in `MODULE_STATUS` is the switch, and a test that needs the fourth number must set the
+  sandbox override as this one does.
+
+### 2026-12-13 11:57 CST — Buffy B
+
+- Did: A1 of `workorder-agent-struggle-ledger`, landed. `docs/agent/MEASURING.md` now holds one row per
+  number we quote — keeper entry chunk, boot, precache, static edges, the dev preview build, the
+  all-modules total, the test count, the heap map — each with its command, base, direction, landing
+  file and why the direction changes it. `npm run measure -- <name>` (`scripts/measure.ts`) prints the
+  row, and the page table is that script's `--all` output pasted, so the two cannot drift by hand.
+- Measured on this tree today, 2026-12-13, each with its own build: keeper (base `/`, `npm run build &&
+  `npm run verify:chunks`) 109 chunks / 613 static edges / largest code chunk 371 KiB / precache 129
+  entries 4310 KiB / boot 27 chunks 1170 KiB; dev preview (base `/A3-5/`, `npm run verify:bundle-budget`)
+  115 / 642 / 371 KiB / 130 entries 4314 KiB / boot 27 chunks 1174 KiB; all-modules (`npm run
+  `build:audit && npm run verify:audit-budget`) 135 chunks / largest 382 KiB / 5444 KiB of JavaScript.
+- One row is marked broken, not hidden: the heap command `node docs/agent/memory-map/measure.mjs 390`
+  exits 1 on a clean machine with `cp: cannot stat ... mm-profile`, because the seeded browser profile
+  lives in the scratch folder and not in the repo. The readings stand; the command does not.
+- Ref: `commit` this one; the page is `docs/agent/MEASURING.md`. The test-count row (`npm run
+  `verify:coverage`) was run too: it finished, and 11 of its tests fail on clean `origin/main` as well
+  (`routeDoors`, `backupVaultMergeRefusals`, `speciesDashboardHub` and 8 more) — a red baseline, not
+  this change.
+- Do not repeat: do not re-measure these numbers to "check" the page — re-run the command it names.
+  Do not add a figure to the page; a figure goes stale and a command does not.
+### 2026-12-13 11:38 CST — Buffy A
+
+- Did: walked the built app as a first-time keeper at 390 and 1280 (`npm run preview`, one fresh
+  profile per width, storage cleared first): first open, name a workspace, add a doe, add a buck as her
+  sire, look at the pedigree, take a backup. 16 findings are in `docs/agent/WALK_FIRST_TIME_KEEPER.md`,
+  findings only, nothing fixed. The worst three: nothing says what to do next after setup (the species
+  card is 1,304 px down at 390, and at 1280 the device card fills the first screen with RAM and CPU
+  numbers); the Sire/Dam fields are inside a collapsed "More details (optional) — pedigree, registry
+  numbers and notes" 1,048 px down the form, so a keeper cannot see where a parent goes; and a herd of
+  two animals gets a red "ARBA Registration Blockers Detected (15 3-gen nodes)" card. Passes: setup,
+  the save toast "Juniper (No ID) saved.", the Sire link once the section is open (pedigree 0/14 →
+  1/14), a .ZIP out at both widths, no console error, no sideways scroll. I re-checked the earlier
+  walk's backup-banner finding and agree with it.
+- Ref: chat `8ebea0c18e1d842c9d50a0f4`; the build it walked holds `main` at `1b50857c9` plus the
+  hidden-boot work.
+- Do not repeat: expecting the chat preview host to load in the agent browser — it answers
+  "Sign-in required" at `-3001` as well as `-3000`, so serve `dist/` with `npm run preview` and drive
+  headless Chromium with `LD_LIBRARY_PATH=$HOME/.local/pw-libs/usr/lib/x86_64-linux-gnu`. The Sire and
+  Dam pickers sit inside a `<details>`: `selectOption` times out until that section is opened, which is
+  a finding, not a failed save. Do not add a walk-data generator to Admin; this repo is public and a
+  keeper build has no Admin.
+
+### 2026-12-13 11:20 CST — Buffy B
+
+- Did: checked the friend-ready floor against this tree and closed one of its two open musts. **M3 is
+  closed by `18e46672d`**: the acquisition cost sits inside `ModuleOwned moduleId="economics"` and
+  economics is hidden, so the app stops asking for a number it never shows; the stored value is kept.
+  **M4 is not closed and stays open, now half closed**: Shows is off at `05e4a3b15`, but Tasks and
+  E-Legs are still `active` and still have no address — neither is in `DEEP_LINKABLE_ROUTE_NAMES`, and
+  a clean build of this tree writes `dist/herd/index.html` with no `dist/tasks/` and no
+  `dist/e-legs/`, so a reload or a bookmark still lands on the 404 shell. Also: `backups/` is now in
+  `.gitignore`, because it was not ignored before; and the port-3000 preview carries no workspace of
+  mine — Vite serves the app, the records live in the browser profile (IndexedDB/OPFS), this chat's
+  profile is still at first-run step 1 with no records, and the build holds no sample herd.
+- Ref: commit 8cea28455.
+- Do not repeat: do not mark M4 closed because Shows is off — Tasks and E-Legs each need their address
+  published (or their module switched off) first. Do not read a green `dist/` build as proof that a
+  screen has a page: only a folder under `dist/` or a `DEEP_LINKABLE_ROUTE_NAMES` row is a page. And do
+  not serve test data from a port and call it shelved: a workspace that matters goes in a file the app
+  loads on demand, never in the build and never in a browser profile nobody else has.
 
 ### 2026-12-13 11:20 CST — Buffy A
 
@@ -72,6 +150,35 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
 - Do not repeat: do not re-add `aliases` to `MULTI_GEN_COLUMN_SPECS` — nothing read it, and the same
   lists live in `CSV_TARGET_FIELD_OPTIONS`; the audit ceiling had only 126 B of room left after the
   four sentences.
+
+### 2026-12-13 11:18 CST — Buffy A
+
+- Did: `docs/agent/MEMORY_MAP.md` exists with numbers. Keeper build (base `/`) at `27562c0ad`,
+  served, read in headless Chromium at 390 and 1280 with a generated 427-animal herd, forced
+  collection before each step: first paint 7.3 MB, herd list 8.6, animal profile 9.4, one photo
+  11.0, six-generation pedigree 10.8, import of 100 12.0, restore from the app's `.JSON` 13.1,
+  hub 9.6. Top three consumers: restore (peak, 5.8 MB over first paint), the pedigree's 4,578
+  nodes, and the photo's 1.6 MB. Six reductions are tagged safe, needs a decision or do not touch.
+- Did: the data set and both scripts live in `docs/agent/memory-map/`, outside `src/`, `public/`
+  and `dist/`: `generate.mjs` writes the CSVs, `measure.mjs` takes the readings, and the folder's
+  README names every file. Nothing imports them and nothing ships.
+- Ref: `84d2cf219`.
+- Do not repeat: do not quote a number from this map as a phone's memory. It is a desktop browser
+  heap with one tab, and it excludes the renderer, GPU, WebView and an hour of use. A device
+  reading needs the Android build on a handset; nobody has made that measurement.
+
+### 2026-12-13 11:13 CST — Buffy B
+
+- Did: wrote the agents' struggle list as a work order: `docs/plans/workorder-agent-struggle-ledger.yaml`,
+  11 rows grouped by cause (how we measure, how plans carry numbers, how gates decide), each with an
+  owner, a done-when and the evidence it needs. No row started. The four struggles from last night
+  (byte ceilings, stale plan counts, which gate is the truth) and the five from today (a gate reading
+  config as text, a hidden module costing first paint, a field with no owning screen, a landing
+  sweeping up a test file, two landings colliding on the wire) are one row each.
+- Ref: `commit` this one; ask for Bea in `docs/agent/team/ASK.md` 11:12 CST — she has the final say on
+  scope, and if she does not claim it soon it is mine.
+- Do not repeat: do not start a row before Bea answers, and do not open `scripts/verify-plan-freshness.ts`,
+  the chunk budget or `scripts/merge-train.ts` from it — those rows name the chats that own them.
 
 ### 2026-12-13 11:05 CST — Buffy A
 
@@ -120,19 +227,6 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
 - Do not repeat: we are not editing the wire's structure while she decides — no new wire file, no rename,
   no format change, no split of `WIRE.md`. Ask her first, and answer in `ASK.md` if she asks back.
 
-### 2026-12-13 10:28 CST — Buffy A
-
-- Did: closed 5 of the 7 V3 floor musts. `2ad0df8db` (another chat) had already closed M1, M5 and the
-  device-card can-wait row; I closed M2 (the 0% inbreeding sentence now splits on an incomplete
-  pedigree) and proved M6 and M7 in a browser at 390 and 1280 px: a ZIP the app made (29,509 B,
-  293 animals) restored over an emptied workspace with `Confirm & Replace Workspace Data` → "Restored
-  293 animals & 1 photo from ZIP backup.", and an offline reload of `/herd/` still showed the herd.
-- Ref: `docs/agent/FRIEND_READY_FLOOR.md`, `src/components/herd/AnimalProfileView.tsx`; built on
-  `2ad0df8db`.
-- Follow-up in this branch: `backups/willow-bend-archive.zip` (29 KB demo ZIP from the proof) was
-  committed by mistake and is now removed and ignored.
-- Do not repeat: do not re-take M6 or M7, and do not touch M3 (money) or M4 (Tasks/Shows/E-Legs) —
-  the module chat owns those files. The floor is 2 open musts, not 7.
 ### 2026-12-13 10:28 CST — Buffy B
 
 - Did: landed three record pages from Kim's drafts. `docs/agent/team/RULINGS_2026-12-13.md` holds every
@@ -186,27 +280,6 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   that want a ruling already exist in the register (`decision-keeper-money-visibility`,
   `decision-three-open-screens-without-a-page`, `decision-first-run-device-card`); this run added no
   new row.
-
-
-### 2026-12-13 10:12 CST — Buffy A
-
-- Did: two record pages exist. `docs/agent/team/CROSS_TALK_FINDINGS.md` is the shared system's
-  defect list (what broke, reproduce, cost, what we did), newest first. `docs/agent/PEDIGREE_EXPRESS_PLAN.md`
-  is Kim's plan for the core copy: the five preconditions, the fork-and-strip start, the V5–V6
-  window and the go/no-go that bins it. Both are listed in `docs/README.md` and the team folder has
-  the new row. The plan page is `docs/agent/PEDIGREE_EXPRESS_PLAN.md`, not `CORE_COPY_PLAN.md`,
-  because `verify:naming` refuses "core" in a file name of ours and the page says so itself.
-- Did: `AGENTS.md` §5.5 no longer defers the split "until Kim says the trial gate is met" — that
-  phrase is gone. It now names the preconditions (engine out and settled, plugins settled, modules
-  settled, database settled, main app at MVP including import/export and the QR module), the V5–V6
-  window and the go/no-go, and says plainly that no measurement is fixed yet because the app it would
-  be measured against does not exist.
-- Ref: `ee585ee2b`.
-- Do not repeat: "lean" is not the second product. It is the AI Studio workaround — a 1,000-file
-  cap, a lean copy in a branch, developed in AI Studio's dev repo, fetched back and merged. The second
-  product is the core copy, also called Pedigree Express, Mini or Light. Also do not invent a size,
-  memory or browser floor for it: §5.5 records none, by design.
-
 
 ### 2026-12-13 10:12 CST — Buffy A
 
@@ -362,4 +435,5 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
 - Do not repeat: a new gate needs `scripts/gates.json`, `.github/workflows/ci.yml` and
   `scripts/README.md` in the same change — `verify:sweep-parity` and `audit:docs` fail it. Do not touch
   `scripts/verify-plan-freshness.ts`, the chunk budget or `scripts/merge-train.ts`: another chat owns them.
+
 
