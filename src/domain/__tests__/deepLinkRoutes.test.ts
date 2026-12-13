@@ -23,6 +23,7 @@ describe('deep link routes', () => {
       'bench',
       'breeding',
       'growth',
+      'tasks',
       'pedigree',
       'economics',
       'reports',

@@ -18,6 +18,7 @@ import {
   routeHintFromPathname,
 } from '../workspaceStore/deepLinkRouteNotice';
 import { useStartupHydration } from '../workspaceStore/useStartupHydration';
+import { setSandboxModuleOverride } from '../../app/moduleHiderIds';
 
 describe('explainUnavailableRouteHint', () => {
   it('names a switched-off module and says the first screen opened instead', () => {
@@ -110,14 +111,21 @@ describe('the startup notice follows the screen that opened', () => {
     expect(setStatusMessage).not.toHaveBeenCalled();
   });
 
-  it('explains a shipped `?route=tasks` link that cannot be opened on its own', async () => {
-    // `Tasks` is switched on but outside the deep-link allowlist, so it takes the refusal sentence.
-    // `crm` covers the other sentence below, because this build ships it switched off.
-    const { setStatusMessage } = mountBootAt('/?route=tasks');
+  it('explains a shipped `?route=shows` link that cannot be opened on its own', async () => {
+    // Every screen this build ships is on the deep-link allowlist, so the case turns the Shows
+    // module on through the app's own switch: a shipped screen outside the allowlist is the state a
+    // returning module brings back. `reports` covers the other sentence below, because this build
+    // ships it switched off.
+    setSandboxModuleOverride('shows', 'active');
+    try {
+      const { setStatusMessage } = mountBootAt('/?route=shows');
 
-    await waitFor(() => expect(setStatusMessage).toHaveBeenCalled());
-    expect(setStatusMessage.mock.calls[0][0]).toContain('Tasks');
-    expect(setStatusMessage.mock.calls[0][0]).toContain('cannot be opened from a link alone');
+      await waitFor(() => expect(setStatusMessage).toHaveBeenCalled());
+      expect(setStatusMessage.mock.calls[0][0]).toContain('Shows & Events');
+      expect(setStatusMessage.mock.calls[0][0]).toContain('cannot be opened from a link alone');
+    } finally {
+      setSandboxModuleOverride('shows', null);
+    }
   });
 
   it('says a hidden module is switched off', async () => {
