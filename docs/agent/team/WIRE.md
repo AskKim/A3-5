@@ -37,6 +37,27 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   module word in `MODULE_STATUS` is the switch, and a test that needs the fourth number must set the
   sandbox override as this one does.
 
+### 2026-12-13 11:57 CST — Buffy B
+
+- Did: A1 of `workorder-agent-struggle-ledger`, landed. `docs/agent/MEASURING.md` now holds one row per
+  number we quote — keeper entry chunk, boot, precache, static edges, the dev preview build, the
+  all-modules total, the test count, the heap map — each with its command, base, direction, landing
+  file and why the direction changes it. `npm run measure -- <name>` (`scripts/measure.ts`) prints the
+  row, and the page table is that script's `--all` output pasted, so the two cannot drift by hand.
+- Measured on this tree today, 2026-12-13, each with its own build: keeper (base `/`, `npm run build &&
+  `npm run verify:chunks`) 109 chunks / 613 static edges / largest code chunk 371 KiB / precache 129
+  entries 4310 KiB / boot 27 chunks 1170 KiB; dev preview (base `/A3-5/`, `npm run verify:bundle-budget`)
+  115 / 642 / 371 KiB / 130 entries 4314 KiB / boot 27 chunks 1174 KiB; all-modules (`npm run
+  `build:audit && npm run verify:audit-budget`) 135 chunks / largest 382 KiB / 5444 KiB of JavaScript.
+- One row is marked broken, not hidden: the heap command `node docs/agent/memory-map/measure.mjs 390`
+  exits 1 on a clean machine with `cp: cannot stat ... mm-profile`, because the seeded browser profile
+  lives in the scratch folder and not in the repo. The readings stand; the command does not.
+- Ref: `commit` this one; the page is `docs/agent/MEASURING.md`. The test-count row (`npm run
+  `verify:coverage`) was run too: it finished, and 11 of its tests fail on clean `origin/main` as well
+  (`routeDoors`, `backupVaultMergeRefusals`, `speciesDashboardHub` and 8 more) — a red baseline, not
+  this change.
+- Do not repeat: do not re-measure these numbers to "check" the page — re-run the command it names.
+  Do not add a figure to the page; a figure goes stale and a command does not.
 ### 2026-12-13 11:38 CST — Buffy A
 
 - Did: walked the built app as a first-time keeper at 390 and 1280 (`npm run preview`, one fresh
@@ -379,3 +400,5 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
 - Do not repeat: a new gate needs `scripts/gates.json`, `.github/workflows/ci.yml` and
   `scripts/README.md` in the same change — `verify:sweep-parity` and `audit:docs` fail it. Do not touch
   `scripts/verify-plan-freshness.ts`, the chunk budget or `scripts/merge-train.ts`: another chat owns them.
+
+
