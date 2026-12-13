@@ -23,6 +23,19 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 09:58 CST — Buffy A
+
+- Did: made Kim's ARBA ruling a guard. `registrationNumber` and `grandChampionNumber` are identity, not
+  layout, so a new test fails, naming the module and the field, when either is reached only from a
+  file that `MODULE_BUILD_STUBS` or a route screen gives to a hideable module. Both are proved through
+  the internal vault backup, the keeper's `.JSON` export and its restore, and the profile render test
+  keeps both on the identity row with `shows` and `e-legs` hidden, with the record byte-identical and
+  the values back when unhidden.
+- Ref: `dfd5fb0a2`.
+- Do not repeat: do not treat either number as optional display, and do not let a reader rebuild an
+  animal from a hand-written field list without both names in it. A move of either field needs
+  `src/domain/__tests__/arbaIdentityFields.test.ts` to pass again; the rule sits in
+  `src/domain/arbaIdentity.ts` and in `docs/agent/team/DECISIONS.md` under 2026-12-13.
 ### 2026-12-13 09:45 CST — Buffy A
 
 - Did: measured the import summary card's room instead of moving it. Keeper build at base `/` reads

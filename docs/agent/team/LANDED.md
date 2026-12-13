@@ -12,6 +12,8 @@ Newest first. A landing is proven by ancestry and by no `failed-*` branch, never
 
 ### 2026-12-13
 
+- **`dfd5fb0a2`** — the ARBA identity guard: `registrationNumber` and `grandChampionNumber` are proved to live in the core record (a test fails, naming the module and the field, if either is reached only from a hideable module), to survive the internal vault backup and the keeper's own `.JSON` export and restore, and to stay on the profile while `shows` and `e-legs` are hidden, with the record byte-identical. No ceiling, count or gate changed.
+
 - **`7923f44ff`** — the import summary card says where the records went, and the card's room was measured instead of moved: keeper 132 entries / 4,403 KiB of 4,488, dev preview 133 / 4,407 of 4,439. Seen at 390 and 1280 px with a file of two new animals, two duplicate ids and one unreadable row: no clipping, no sideways scroll, the workspace name reads `Willow Creek Rabbitry`. A `src/sw.ts` precache filter was tried and reverted; the wire entry records why. No ceiling, count or gate changed.
 
 - **`ee8331ab6`** — this docs landing: the team folder catches up to the tip it is written against, and Kim's photo-tier ruling joins the decision ledger. Docs only, so no app change and no test change. Checked: `audit:docs` scanned 1,988 files with 0 findings, `verify:decisions` 80, `verify:knowledge-base` PASS, and the suite 6,970 passed, 3 skipped, 0 failed.
