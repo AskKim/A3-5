@@ -10,7 +10,7 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 
 | Workflow | Purpose |
 | --- | --- |
-| `workflows/ci.yml` | Full test suite + coverage floor, all `scripts/gates.json` gates, builds, mobile reflow, `schema-guard`. |
+| `workflows/ci.yml` | Two independent jobs. `verify`: full test suite + coverage floor, all `scripts/gates.json` gates, the keeper build, mobile reflow, `schema-guard`. `build-size`: the keeper build, the chunk graph, hidden-module omission, the audit-build ceiling and both bundle directions — it has no `needs:` on `verify`, so a red gate cannot skip a size check. |
 | `workflows/ci-reusable.yml` | Modular PR/dispatch trial calling `reusable-*` (paths filter, actionlint, repo guard, build, PWA audit, APK, round-trip, license, smoke). |
 | `workflows/land-queue.yml` | Single-writer Merge Train (`queue-* -> main` via `scripts/merge-train.ts`); skips polls cleanly when unconfigured or idle. After a drain its script asks `deploy-pages.yml` to run once, which publishes the dev Pages site. |
 | `workflows/cleanup-failed-branches.yml` | Weekly Monday 09:00 UTC report-only audit plus manual cleanup of `failed-*` Merge Train branches; the schedule always forces `dry_run: true`. |
