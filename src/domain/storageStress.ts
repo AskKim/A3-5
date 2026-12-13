@@ -490,6 +490,51 @@ export function countClearableRows(input: {
   return Math.max(snapshotCount, writtenCount);
 }
 
+/**
+ * The bytes one run needs on disk, as a number to compare with the free space the browser reports.
+ *
+ * The photo text is the bulk: each 48 KiB blob is written as base64, about a third larger, plus its
+ * thumbnail. Animal and litter rows are small. The factor at the end covers the second whole-image
+ * copy the app keeps (the JSON fallback mirror) while the run is open, so a refusal leaves room for
+ * both and not just for the database.
+ *
+ * This is a budget, not a measurement: `readRunBytesWritten` on the page reports what the run really
+ * wrote, and the two are deliberately separate figures.
+ */
+export function estimateStorageStressRunBytes(presetId: StorageStressPresetId): number {
+  const preset = findStorageStressPreset(presetId);
+  if (!preset) return 0;
+  const photoTextBytes = preset.counts.photos * (Math.ceil(preset.counts.photoBytes / 3) * 4 + 2048);
+  const animalBytes = preset.counts.animals * 700;
+  const breedingBytes = preset.counts.breedings * 700;
+  return Math.round((photoTextBytes + animalBytes + breedingBytes) * 1.7);
+}
+
+/** Bytes as a phone owner reads them: one decimal, and the unit named. */
+export function formatStorageStressBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return 'not reported';
+  if (bytes < 1024) return `${Math.round(bytes)} B`;
+  const units = ['KiB', 'MiB', 'GiB', 'TiB'];
+  let value = bytes / 1024;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  return `${value.toFixed(value >= 10 ? 0 : 1)} ${units[unit]}`;
+}
+
+/**
+ * The one sentence a run says when the device cannot hold it. It names the free space, the space
+ * needed and the two ways forward, and it is printed before any row is written.
+ */
+export function describeStorageStressSpaceRefusal(input: {
+  readonly freeBytes: number;
+  readonly neededBytes: number;
+}): string {
+  return `This device has ${formatStorageStressBytes(input.freeBytes)} free and this set needs about ${formatStorageStressBytes(input.neededBytes)}; clear the marked rows or run a smaller set.`;
+}
+
 /** How a failed write is named on screen. An unnamed failure is a defect. */
 export type StorageStressFailureKind = 'quota' | 'contiguous' | 'write';
 

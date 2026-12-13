@@ -39,7 +39,10 @@ import {
   countClearableRows,
   countKeeperRowsInStressWorkspace,
   countStorageStressRows,
+  describeStorageStressSpaceRefusal,
+  estimateStorageStressRunBytes,
   findStorageStressPreset,
+  formatStorageStressBytes,
   isStorageStressRowId,
   selectStorageStressIds,
   type StorageStressCounts,
@@ -47,6 +50,7 @@ import {
   type StorageStressFailureKind,
   type StorageStressPresetId,
 } from '../domain/storageStress';
+import { removeStressRun, writeStressRun } from '../app/storageStressRun';
 import type {
   Animal,
   AnimalPhoto,
@@ -81,12 +85,27 @@ const LAST_RUN_KEY = 'pedigree.storageStress.lastRun.v1';
 /** How often the record is refreshed while a run goes. At most a second apart. */
 const HEARTBEAT_MS = 900;
 
+/**
+ * A run that makes no progress for this long is stopped and named. Detonate measured 56 seconds on a
+ * phone; five minutes of silence is a device that has stopped answering, not a slow write. Without
+ * this the page sat with the bar full and Detonate greyed out, with no message and no way back.
+ */
+const RUN_STALL_MS = 5 * 60_000;
+
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
 const BUTTON_CLASS =
   'min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center justify-center gap-1.5';
 
-type RunPhase = 'idle' | 'backup' | 'building' | 'writing' | 'estimate' | 'done' | 'failed';
+type RunPhase =
+  | 'idle'
+  | 'backup'
+  | 'building'
+  | 'writing'
+  | 'removing'
+  | 'estimate'
+  | 'done'
+  | 'failed';
 
 /** The plain word each size prints, on its button and in every report. */
 const PRESET_LABELS: Record<StorageStressPresetId, string> = {
@@ -110,6 +129,10 @@ interface RunReport {
   readonly elapsedMs: number;
   readonly bytesOnDisk: number | null;
   readonly estimateUnsupported: boolean;
+  /** Bytes the database wrote during this run, counted at the adapter's one persistence seam. */
+  readonly bytesWritten: number;
+  /** Rows of this set that were already on disk when the run started. */
+  readonly rowsAlreadyOnDisk: number;
 }
 
 interface FailureReport {
@@ -344,13 +367,23 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
   const [failure, setFailure] = useState<FailureReport | null>(null);
   const [refusal, setRefusal] = useState<{ count: number } | null>(null);
   const [backupAt, setBackupAt] = useState<string | null>(null);
-  const [clearedReport, setClearedReport] = useState<{ rows: number; elapsedMs: number } | null>(
-    null
-  );
+  const [clearedReport, setClearedReport] = useState<{
+    rows: number;
+    elapsedMs: number;
+    /** Bytes the browser reported freed, or `null` when it will not say. */
+    freedBytes: number | null;
+  } | null>(null);
+  /** Rows Clear is removing and how many are left, so the panel counts down. */
+  const [clearPlanned, setClearPlanned] = useState(0);
+  const [clearDone, setClearDone] = useState(0);
+  const [rowsBeforeRun, setRowsBeforeRun] = useState(0);
+  /** The one sentence a run says when the device cannot hold it. */
+  const [spaceRefusal, setSpaceRefusal] = useState<string | null>(null);
   const [lastRun, setLastRun] = useState<LastRunRecord | null>(() => readLastRunRecord());
   const [recordRefused, setRecordRefused] = useState(false);
   const rowsWrittenRef = useRef(0);
   const lastHeartbeatRef = useRef(0);
+  const lastProgressAtRef = useRef(0);
   const recordBaseRef = useRef<{
     deviceLine: string;
     presetId: StorageStressPresetId;
@@ -429,6 +462,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
   const startTimer = useCallback(() => {
     startedAtRef.current = Date.now();
     lastHeartbeatRef.current = startedAtRef.current;
+    lastProgressAtRef.current = startedAtRef.current;
     setElapsedMs(0);
     if (timerRef.current !== null) clearInterval(timerRef.current);
     timerRef.current = setInterval(() => {
@@ -438,6 +472,21 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       if (now - lastHeartbeatRef.current >= HEARTBEAT_MS) {
         lastHeartbeatRef.current = now;
         persistRun(null);
+      }
+      if (now - lastProgressAtRef.current >= RUN_STALL_MS) {
+        // The device stopped answering. Stop spinning, keep what was written, and say so.
+        if (timerRef.current !== null) {
+          clearInterval(timerRef.current);
+          timerRef.current = null;
+        }
+        persistRun('failed');
+        setFailure({
+          kind: 'write',
+          message: `The device stopped responding for ${Math.round(RUN_STALL_MS / 60_000)} minutes, so this run was stopped. The rows it wrote are kept; Clear removes them.`,
+          rows: rowsWrittenRef.current,
+          presetId: recordBaseRef.current?.presetId ?? 'small',
+        });
+        setPhase('failed');
       }
     }, 200);
   }, [persistRun]);
@@ -468,6 +517,24 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         setReport(null);
         return;
       }
+      // Fail fast, in words, before the disk is full: one sentence with the free space, the space
+      // needed and the two ways forward. Nothing is written, not even the run record.
+      const neededBytes = estimateStorageStressRunBytes(presetId);
+      const storageEstimate = await STORAGE_STRESS_STORAGE_PORT.readStorageEstimate().catch(
+        () => null
+      );
+      if (storageEstimate) {
+        const freeBytes = Math.max(0, storageEstimate.quotaBytes - storageEstimate.usageBytes);
+        if (freeBytes < neededBytes) {
+          setSpaceRefusal(describeStorageStressSpaceRefusal({ freeBytes, neededBytes }));
+          setFailure(null);
+          setReport(null);
+          setPhase('idle');
+          return;
+        }
+      }
+      setSpaceRefusal(null);
+
       // The record goes down before anything else, so a run that kills the tab still names itself.
       const startedAtIso = new Date().toISOString();
       recordBaseRef.current = { deviceLine, presetId, startedAtIso };
@@ -501,6 +568,10 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       setActivePreset(presetId);
       setRowsWritten(0);
       setRowsPlanned(presetTotalRows(presetId));
+      // Rows already in the set are not rows this run wrote; the progress line names both.
+      setRowsBeforeRun(snapshotMarkedCount);
+      setClearPlanned(0);
+      setClearDone(0);
       setPhase('backup');
       startTimer();
 
@@ -519,45 +590,21 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
 
         setPhase('building');
         await yieldToUi();
-        const rows = rowsFromDataset(dataset);
         lastDatasetRef.current = dataset;
 
         setPhase('writing');
         const adapter = requireAdapter();
-        await adapter.saveSpeciesProfile(dataset.speciesProfile);
-
-        const singleGo = presetId === 'detonate';
-        // Counted as rows, so the progress total, the finished total and the marked total agree.
-        written += 1;
-        rowsWrittenRef.current = written;
-        if (mountedRef.current) setRowsWritten(written);
-        const animalChunk = singleGo ? rows.animals.length : 250;
-        for (let index = 0; index < rows.animals.length; index += animalChunk) {
-          const chunk = rows.animals.slice(index, index + animalChunk);
-          await adapter.saveAnimalsBatch([...chunk]);
-          written += chunk.length;
-          rowsWrittenRef.current = written;
-          if (mountedRef.current) setRowsWritten(written);
-          if (!singleGo) await yieldToUi();
-        }
-
-        const breedingChunk = singleGo ? rows.breedings.length : 50;
-        for (let index = 0; index < rows.breedings.length; index += breedingChunk) {
-          const chunk = rows.breedings.slice(index, index + breedingChunk);
-          for (const row of chunk) await adapter.saveBreeding(row);
-          written += chunk.length;
-          rowsWrittenRef.current = written;
-          if (mountedRef.current) setRowsWritten(written);
-          if (!singleGo) await yieldToUi();
-        }
-
-        await adapter.saveAnimalPhotosBatch([...rows.photos]);
-        written += rows.photos.length;
-        rowsWrittenRef.current = written;
-        if (mountedRef.current) setRowsWritten(written);
+        // Only the rows count from here: the pre-run backup is not part of what this set cost.
+        STORAGE_STRESS_STORAGE_PORT.resetRunBytesWritten();
+        written = await writeStressRun(adapter, dataset, (done) => {
+          rowsWrittenRef.current = done;
+          lastProgressAtRef.current = Date.now();
+          if (mountedRef.current) setRowsWritten(done);
+        });
 
         setPhase('estimate');
         const bytesOnDisk = await readStorageEstimate();
+        const bytesWritten = STORAGE_STRESS_STORAGE_PORT.readRunBytesWritten();
         const elapsed = Date.now() - startedAtRef.current;
         persistRun('finished');
         if (!mountedRef.current) return;
@@ -568,6 +615,8 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           elapsedMs: elapsed,
           bytesOnDisk,
           estimateUnsupported: bytesOnDisk === null,
+          bytesWritten,
+          rowsAlreadyOnDisk: snapshotMarkedCount,
         });
         setPhase('done');
       } catch (error) {
@@ -576,6 +625,8 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         const elapsed = Date.now() - startedAtRef.current;
         persistRun('failed');
         if (!mountedRef.current) return;
+        // The phase always settles. A failure that returned early left the page busy for ever:
+        // the bar full, the counter frozen and every button greyed with no message.
         stopTimer(elapsed);
         setFailure({ kind: named.kind, message: named.message, rows: written, presetId });
         setPhase('failed');
@@ -588,6 +639,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       readStorageEstimate,
       requireAdapter,
       snapshot,
+      snapshotMarkedCount,
       startTimer,
       store,
       stopTimer,
@@ -621,35 +673,49 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     ) {
       return;
     }
-    setPhase('writing');
+    const totalRows =
+      merged.animals.length + merged.breedings.length + merged.photos.length + profileIds.length;
+    const usageBefore = await STORAGE_STRESS_STORAGE_PORT.readUsageBytes().catch(() => null);
+    setSpaceRefusal(null);
+    setClearPlanned(totalRows);
+    setClearDone(0);
+    setPhase('removing');
     startTimer();
     try {
       const adapter = requireAdapter();
-      for (const row of merged.photos) await adapter.deleteAnimalPhoto(row.id);
-      if (merged.animals.length > 0) {
-        await adapter.deleteAnimalsBatch(merged.animals.map((row) => row.id));
-      }
-      for (const row of merged.breedings) await adapter.deleteBreeding(row.id);
-      for (const id of profileIds) await adapter.deleteSpeciesProfile(id);
+      const removed = await removeStressRun(
+        adapter,
+        {
+          animalIds: merged.animals.map((row) => row.id),
+          breedingIds: merged.breedings.map((row) => row.id),
+          photoIds: merged.photos.map((row) => row.id),
+          profileIds,
+        },
+        (done) => {
+          lastProgressAtRef.current = Date.now();
+          if (mountedRef.current) setClearDone(done);
+        }
+      );
       lastDatasetRef.current = null;
+      // The app keeps a second, whole-workspace copy as the JSON fallback mirror, photo text
+      // included. Deleting the marked rows leaves its bytes on disk, which is why Clear freed so
+      // little; the mirror is regenerated on the next write, so it can go.
+      await STORAGE_STRESS_STORAGE_PORT.releaseStressCopies().catch(() => undefined);
+      const usageAfter = await STORAGE_STRESS_STORAGE_PORT.readUsageBytes().catch(() => null);
+      const freedBytes =
+        usageBefore !== null && usageAfter !== null
+          ? Math.max(0, usageBefore - usageAfter)
+          : null;
       const elapsed = Date.now() - startedAtRef.current;
-      if (!mountedRef.current) return;
       stopTimer(elapsed);
       setRowsWritten(0);
-      setClearedReport({
-        rows:
-          merged.animals.length +
-          merged.breedings.length +
-          merged.photos.length +
-          profileIds.length,
-        elapsedMs: elapsed,
-      });
+      setClearDone(totalRows);
+      setClearedReport({ rows: removed, elapsedMs: elapsed, freedBytes });
       setPhase('done');
     } catch (error) {
       // Not silent: Clear reports the refused delete on screen like a refused write.
       const named = classifyStorageStressFailure(error);
       const elapsed = Date.now() - startedAtRef.current;
-      if (!mountedRef.current) return;
       stopTimer(elapsed);
       setFailure({ kind: named.kind, message: named.message, rows: 0, presetId: 'small' });
       setPhase('failed');
@@ -782,6 +848,14 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             {refusal.count === 1 ? '' : 's'} in {STRESS_SPECIES}. Nothing was written.
           </p>
         ) : null}
+        {spaceRefusal ? (
+          <p
+            role="alert"
+            className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]"
+          >
+            <strong>Not started.</strong> {spaceRefusal}
+          </p>
+        ) : null}
         {recordRefused ? (
           <p className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]">
             <strong>No room for the run record.</strong> This browser&apos;s local storage is full, so
@@ -877,23 +951,48 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             id="storage-stress-progress-title"
             className="font-display text-sm font-bold text-[var(--workspace-ink)]"
           >
-            Working: {phase}
+            {phase === 'removing'
+              ? `Removing ${clearPlanned.toLocaleString('en-US')} rows`
+              : phase === 'backup'
+                ? 'Taking a local backup'
+                : phase === 'building'
+                  ? 'Building the rows'
+                  : phase === 'writing'
+                    ? 'Writing the rows'
+                    : phase === 'estimate'
+                      ? 'Reading the space used'
+                      : 'Working'}
           </h2>
-          <p className="font-mono text-xs tabular-nums text-[var(--workspace-ink)]">
-            {rowsWritten.toLocaleString('en-US')} of {rowsPlanned.toLocaleString('en-US')} rows ·{' '}
-            {formatDuration(elapsedMs)}
-          </p>
+          {phase === 'removing' ? (
+            <p className="font-mono text-xs tabular-nums text-[var(--workspace-ink)]">
+              {Math.max(0, clearPlanned - clearDone).toLocaleString('en-US')} left ·{' '}
+              {formatDuration(elapsedMs)}
+            </p>
+          ) : (
+            <p className="font-mono text-xs tabular-nums text-[var(--workspace-ink)]">
+              {rowsWritten.toLocaleString('en-US')} of {rowsPlanned.toLocaleString('en-US')} rows
+              this run · {rowsBeforeRun.toLocaleString('en-US')} already on disk ·{' '}
+              {formatDuration(elapsedMs)}
+            </p>
+          )}
           <div
             className="h-2 w-full overflow-hidden rounded-full bg-[var(--workspace-subtle)]"
             role="progressbar"
             aria-valuemin={0}
-            aria-valuemax={Math.max(1, rowsPlanned)}
-            aria-valuenow={rowsWritten}
+            aria-valuemax={Math.max(1, phase === 'removing' ? clearPlanned : rowsPlanned)}
+            aria-valuenow={phase === 'removing' ? clearDone : rowsWritten}
           >
             <div
               className="h-full bg-[var(--workspace-sage)] transition-[width] duration-150"
               style={{
-                width: `${Math.min(100, Math.round((rowsWritten / Math.max(1, rowsPlanned)) * 100))}%`,
+                width: `${Math.min(
+                  100,
+                  Math.round(
+                    (phase === 'removing'
+                      ? clearDone / Math.max(1, clearPlanned)
+                      : rowsWritten / Math.max(1, rowsPlanned)) * 100
+                  )
+                )}%`,
               }}
             />
           </div>
@@ -921,11 +1020,13 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             </button>
           </div>
           <p className="font-mono text-xs tabular-nums text-[var(--workspace-ink)]">
-            {rowsWritten.toLocaleString('en-US')} of {rowsPlanned.toLocaleString('en-US')} rows ·{' '}
+            {rowsWritten.toLocaleString('en-US')} of {rowsPlanned.toLocaleString('en-US')} rows
+            this run · {rowsBeforeRun.toLocaleString('en-US')} already on disk ·{' '}
             {formatDuration(elapsedMs)}
           </p>
           <p className="text-[10px] leading-relaxed text-[var(--workspace-muted)]">
-            Rows written and the time taken. These stay on screen until you press Dismiss.
+            The count and the time describe this run only. Rows that were already in the set are
+            named apart from the rows it wrote. These stay on screen until you press Dismiss.
           </p>
         </section>
       ) : null}
@@ -942,8 +1043,11 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             Cleared
           </h2>
           <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
-            Removed {clearedReport.rows.toLocaleString('en-US')} rows in{' '}
-            {formatDuration(clearedReport.elapsedMs)}. Only rows with the{' '}
+            Removed {clearedReport.rows.toLocaleString('en-US')} rows and{' '}
+            {clearedReport.freedBytes === null
+              ? 'an amount of space this browser did not report'
+              : formatStorageStressBytes(clearedReport.freedBytes)}{' '}
+            in {formatDuration(clearedReport.elapsedMs)}. Only rows with the{' '}
             <code className="font-mono">stress-</code> prefix were touched.
           </p>
         </section>
@@ -982,13 +1086,19 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
               This is the figure to compare across phones.
             </li>
             <li>
-              <strong>Disk:</strong>{' '}
+              <strong>Space this app uses in this browser:</strong>{' '}
               {report.estimateUnsupported
                 ? 'not reported by this browser.'
-                : `${formatBytes(report.bytesOnDisk)} from navigator.storage.estimate(), the browser's estimate for this whole site, not this set alone. It is not a measurement of the rows above, and it can stay flat or go down between sizes.`}{' '}
+                : `${formatBytes(report.bytesOnDisk)} from navigator.storage.estimate(). It is the whole site's footprint, not this set's, and it can stay flat or go down between sizes.`}
+            </li>
+            <li>
+              <strong>Bytes written by this run:</strong>{' '}
+              {formatStorageStressBytes(report.bytesWritten)} of database writes.{' '}
               {promisedPhotoBytes !== null
-                ? `The ${PRESET_LABELS[report.presetId]} set writes ${formatBytes(promisedPhotoBytes)} of photos as image data, so a lower disk figure is expected.`
-                : ''}
+                ? `That covers the ${formatBytes(promisedPhotoBytes)} of photo text this set writes as image data.`
+                : ''}{' '}
+              This is the cost of the rows above on this device, and the figure to compare between
+              sizes: it grows with the set, not with the square of it.
             </li>
           </ul>
           <p className="text-[10px] leading-relaxed text-[var(--workspace-muted)]">

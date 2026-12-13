@@ -23,6 +23,29 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 15:33 CST — Buffy B
+
+- Did: measured what a Storage Stress run writes, then fixed it. The cause is the whole-database
+  image: every adapter write exports the SQLite file and stores it again, and the page wrote one
+  breeding row at a time, so the cost of a row grew with the set. Through the page's own plan the
+  cost was 45,220 B/row at 100 rows, 58,167 B/row at 1,000 rows and 280,390 B/row at 10,000 rows
+  (4.3 MiB, 55.5 MiB and 2,674 MiB written in total). 23,501 rows at that rate is the 38 GB Kim
+  watched. After the fix the run writes one table at a time — species, animals, litters, photos —
+  four whole-database writes at any size, 17,777 B/row at 100 rows and 5,466 B/row at 10,000 rows.
+  Also: a run is refused before it starts when free space is below the set's estimate, in one
+  sentence with both numbers; Clear deletes each table in one write, drops the JSON fallback mirror
+  that still held the photo text, and reports the measured bytes freed ("Removed N rows and X in
+  Y"); the finished panel names the site figure "space this app uses in this browser" and adds a
+  separate "bytes written by this run"; the live counter separates rows this run wrote from rows
+  already on disk; Clear says "Removing N rows" and counts down; and a failure or two minutes of
+  silence now always settles the phase, with a five-minute stall watchdog, so the buttons cannot
+  stay greyed. Measured with `storageStressWriteCost.test.ts`.
+- Ref: this chat, branch `freebuff/73840b477303b3dfd086e13a`.
+- Do not repeat: do not put a per-row `saveBreeding` loop back in a bulk path — one breeding row
+  costs one whole database image, which is O(N) per row and the square overall. Use
+  `saveBreedingsBatch` / `deleteBreedingsBatch` / `deleteAnimalPhotosBatch`, and do not read
+  `navigator.storage.estimate()` as the run's own cost; it is the whole site's footprint.
+
 ### 2026-12-13 14:34 CST — Buffy B
 
 - Did: added the boot and crash record Kim asked for (`@storage/bootLog`): one entry per opening
