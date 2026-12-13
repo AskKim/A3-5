@@ -1,0 +1,9 @@
+{
+  "plan": "workorder-coverage-repo-sweep-3",
+  "label": "c89169d",
+  "kind": "chat",
+  "claimedAt": "2026-12-13T08:40:43Z",
+  "heartbeatAt": "2026-12-13T08:40:43Z",
+  "branch": "freebuff/89169d4100dae584ab0ebb9b",
+  "baseSha": "a46d0c6148caff12838bbef21ed248dfaadfe7a4"
+}
