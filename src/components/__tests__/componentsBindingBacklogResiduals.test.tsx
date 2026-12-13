@@ -967,7 +967,11 @@ describe('hub upload finished arms', () => {
     await act(async () => {
       await result.current.handleSqliteUpload(file, true);
     });
-    expect(params.setImportError).toHaveBeenCalledWith('inspection failed');
+    // T7: the thrown text is replaced by the shared plain sentence for a file that cannot be read.
+    expect(params.setImportError).toHaveBeenCalledWith(
+      '"small.sqlite" could not be read as a backup. Nothing in your workspace was changed. Try that file again, or pick another backup.'
+    );
+    expect(params.setImportError).not.toHaveBeenCalledWith('inspection failed');
   });
 
   it('adds the low-memory advice when a photos archive cannot be built', async () => {

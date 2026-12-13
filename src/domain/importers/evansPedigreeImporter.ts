@@ -97,6 +97,9 @@ function stripScriptAndStyleBlocks(html: string): string {
   return stripped;
 }
 
+/** A field heading with its value (`Ear Tag: CP-1`); a cell of one names no animal. */
+const FIELD_HEADING_RE = /^[A-Za-z][A-Za-z .&'()/-]{0,30}:/;
+
 /** Field labels that end a name, so `Name: Copper Ear Tag: CP-1` still yields `Copper`. */
 const NAME_TRAILING_FIELD_RE =
   /\s+(?=(?:ear\s*tag|tag|tattoo|tat|sex|dob|born|reg|registration|wt|weight|breed)\s*:)/i;
@@ -222,34 +225,15 @@ function parseEvansHtmlEntry(
     }
   }
 
-  // A chart whose header starts with `Tattoo:` (or any other field) has no name of its own; the first
-  // line was only borrowed as one, so drop it and let the title name the subject.
   if (
-    /^(?:id|ear(?:\s*tag|\s*#)?|tag|tattoo|tat\.?|dob|born|birth(?:\s*date)?|reg(?:istration)?|gc|legs?|wt|weight|sex|breed)\s*:/i.test(
-      subjectMeta.name
-    )
+    !subjectMeta.name ||
+    subjectMeta.name === 'Imported Ancestor' ||
+    subjectMeta.name === subjectMeta.tattoo
   ) {
-    subjectMeta.name = '';
-  }
-
-  if (!subjectMeta.name || subjectMeta.name === 'Imported Ancestor') {
     if (titleSubject.name) {
       subjectMeta.name = titleSubject.name;
       subjectMeta.isUnknown = false;
       if (!subjectMeta.tattoo && titleSubject.tattoo) subjectMeta.tattoo = titleSubject.tattoo;
-    }
-  }
-
-  // Try parsing breed & variety from combined "Breed & Variety:" line
-  for (const line of bodyLines) {
-    const bvMatch = line.match(/breed\s*(?:&|and)?\s*variety\s*:\s*(.+)$/i);
-    if (bvMatch) {
-      const val = bvMatch[1].trim();
-      if (!subjectMeta.breed && val) {
-        const parts = val.split(/\s+-\s+|\s*,\s*/);
-        subjectMeta.breed = parts[0].trim();
-        if (parts[1] && !subjectMeta.variety) subjectMeta.variety = parts[1].trim();
-      }
     }
   }
 
@@ -554,6 +538,12 @@ function parseEvansPedigreeFiles(
 function fillSubjectMetaGaps(cell: ParsedCellMeta, header: ParsedCellMeta): ParsedCellMeta {
   return {
     ...cell,
+    // A cell that only carries the tag has no name of its own, so the page's `Name:` line names the
+    // subject; with no such line the tag stands as the name, as the spreadsheet reader does it.
+    name:
+      cell.name && cell.name !== cell.tattoo && cell.name !== 'Imported Ancestor'
+        ? cell.name
+        : header.name || cell.name,
     tattoo: cell.tattoo || header.tattoo,
     variety: cell.variety || header.variety,
     breed: cell.breed || header.breed,
