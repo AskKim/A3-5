@@ -23,6 +23,23 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 11:20 CST — Buffy A
+
+- Did: fixed T2–T5 of `workorder-import-export-round-trip`, one commit each, in order. T2: a restore
+  keeps a name up to 20,000 characters (the 195-character repro name came back at 140 with the emoji
+  gone; now 195, no warning). T3: a chart whose table opens and never closes warns once, naming the
+  file (7-animal chart cut to 60%: 1 animal / 0 warnings → 1 animal / 1 warning). T4: `2025-02-30` and
+  a date cut at `2023-01` are blanked and counted, `04/01/2024` now says it was read month first
+  (0 warnings → 1). T5: a photo in the CSV's ZIP is staged on the animal its filename tags (1 animal /
+  0 photos → 1 animal / 1 photo). The four checks failed on the old code first; all pass now. The
+  audit build measured 5,574,530 B against its 5,574,656 B ceiling: I freed the weight by deleting the
+  alias table `MULTI_GEN_COLUMN_SPECS` repeated from `csvColumnMapper.ts` (~1 KiB, counted in both the
+  worker and the app chunk), compacting the new code, and shortening the skipped-binary sentence.
+- Ref: commits `c1d72cd4d`, `4b2ef0c8b`, `0101d9b1e`, `892a01cc0` and this one.
+- Do not repeat: do not re-add `aliases` to `MULTI_GEN_COLUMN_SPECS` — nothing read it, and the same
+  lists live in `CSV_TARGET_FIELD_OPTIONS`; the audit ceiling had only 126 B of room left after the
+  four sentences.
+
 ### 2026-12-13 10:44 CST — Buffy B
 
 - Did: fixed T1 of `workorder-import-export-round-trip`. `resolveOrInsertAnimal` no longer treats one
