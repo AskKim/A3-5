@@ -14,77 +14,103 @@ write a few words at each step. There are no right answers and nothing you can b
 - You do not make an account. You do not type a password. Nothing is uploaded. Whatever you type
   stays on your phone.
 - Please use made-up names for animals, not your own name, address or phone number.
-- Do the seven steps in one sitting, on the same phone. If a step goes wrong, write it down and carry
-  on. A step that goes wrong is the most useful thing you can find.
-- At every step, the second line tells you what you should see if it worked. The third line tells you
-  what to write if it did not. One short sentence is enough. "The button did nothing" is a good note.
+- The buttons you need sit in a bar at the **bottom** of the screen: `All Species`, `Dashboard`,
+  `Herd`, `Breeding`, `Pedigree`. Tap there to move around.
+- A green strip may say `Tier 5 · Desktop / Laptop` on your phone. Ignore it; tap its ✕ to close it.
+- If a step goes wrong, write it down and carry on. A step that goes wrong is the most useful thing
+  you can find. One short sentence is enough. "The button did nothing" is a good note.
+
+## First: get past the three setup screens
+
+An empty phone shows three short setup screens before any of the steps. This is normal and takes
+about a minute.
+
+1. `Name your workspace`: type a name, or leave it blank to keep `My Workspace`. Tap `Continue`.
+2. `Choose your species`: tap `Rabbit`. Tap `Continue`.
+3. `Choose how to start`: leave `Add your first animal` chosen. Tap `Finish setup`.
+
+- If it worked: you land on `My Workspace — All Species` and a message says
+  `Workspace ready. Register your first animal when you are.`
+- If it did not: write the step number of the setup screen and the words on it.
 
 ## Step 1 — Add one animal
 
-Tap **Herd** in the menu. If the herd is empty, tap **Register First Rabbit**. Otherwise tap
-**Add Rabbit**. Type a name, pick a sex, type a breed (free text is fine), and set a birth date. Then
-tap **Save Rabbit**.
+Tap `Herd` in the bottom bar. Tap `Add Rabbit`. (An empty herd also shows `Register First Rabbit`;
+either button opens the same form.) Type a name in `Animal Name`, tap `Doe`, type a breed in `Breed`,
+tap the date box and pick a birth date. Scroll the form if you must: the save button is at its end.
+Tap `Save Rabbit`.
 
-- If it worked: your animal is on the herd list, and the number at the top of the herd went up by one.
-- If it did not: write the step number, the words on the button you pressed, and what you saw instead
-  (a message, a blank screen, or nothing at all).
+- If it worked: a message says `<your name> (No ID) saved.`, your animal is in the list, and the
+  counts read `Active (1)` and `Does (1)`.
+- If it did not: write which box would not take your typing, and what the button did.
 
 ## Step 2 — Add a second animal, of the other sex
 
-Do the same again, and pick the other sex. You need one of each for step 4.
+Do the same again, and tap `Buck` instead of `Doe`. You need one of each for step 4.
 
-- If it worked: the herd shows two animals with the two names you typed.
-- If it did not: write which box would not take your typing, or which button did not respond.
+- If it worked: the list shows both names, and the counts read `Active (2)`, `Bucks (1)`,
+  `Does (1)`.
+- If it did not: write which box or button failed.
 
 ## Step 3 — Record a weight
 
-Open one of your two animals and tap **Log Weight / Care**. In the weight box type `7 oz`. Take the
-date it offers. Save it.
+Tap the name of your doe to open her page. This page is long: scroll down to the heading
+`Weights, Show Legs & Care Journal` and tap `Log Weight / Care`. In the weight box type `7 oz`. Take
+the date it offers.
 
-- If it worked: under the box you see `7 oz = 0.44 lbs` before you save, and after the save the page
-  and the journal row both read `0 lb 7 oz`.
+- If it worked: a line under the box reads `7 oz = 0.44 lbs`, the page header reads `0 lb 7 oz`
+  after you tap `Save Entry`, a message says `Weight Check logged.`, and the journal shows
+  `0 lb 7 oz · Dec 13, 2026 · Weight Check`.
 - If it did not: write the exact words you typed, and whether the app showed a message or stayed
   silent.
 
 ## Step 4 — Log a breeding
 
-Open **Breeding**. Pick your male in the sire box and your female in the dam box. Keep the date it
-gives you. Tap **Log Rabbit Breeding**.
+Tap `Breeding` in the bottom bar. In `Sire (Buck)` choose your buck from the list. In `Dam (Doe)`
+choose your doe. Keep the date it gives you.
 
-- If it worked: a short confirmation names both animals, and a list of jobs with dates appears
-  (checking the female, a due date and so on).
-- If it did not: write which picker was empty or would not open, and what the button did.
+- If it worked: as soon as both are chosen, a list of jobs with dates appears under
+  `Auto-cascade Master Task List chores` (a palpation check, a nestbox, an expected kindling). Then
+  tap `Log Rabbit Breeding` and a message says `Logged <buck> × <doe> and cascaded 6 chores.`
+- If it did not: write which list was empty or would not open, and what the button did.
 
 ## Step 5 — Look at a pedigree
 
-On the same breeding, open **Pedigree Tree** (or open your female and look for the pedigree view).
+Tap `Pedigree` in the bottom bar. If the page is about a different animal, use `Select Rabbit
+Subject` and choose your doe. The tree opens zoomed out; you can leave it that way.
 
-- If it worked: a tree shows your two animals as the parents. Empty boxes above them are normal: you
-  have not typed grandparents, so the app cannot know them.
-- If it did not: write whether the tree was blank, half drawn, or too wide to read on the phone.
+- If it worked: the tree has your doe in the middle, with her name and her breed. The boxes above
+  her read `Unknown Buck` and `Unknown Doe`, and there is a red heading
+  `ARBA Registration Blockers Detected (15 3-gen nodes)`. Both are normal: you logged a breeding,
+  but you did not type her parents, so the app cannot draw them. Nothing is broken.
+- If it did not: write whether the tree was blank, half drawn, or too narrow to read.
 
 ## Step 6 — Make a backup
 
-Open **Import / Export** (Kim's link may call it the Import / Export Hub). Find **Complete Archive
-(.ZIP)** and tap it. Your phone saves a file. Note its name and its size in words ("about 5 KB").
+Tap `All Species` in the bottom bar, then the button `Open Import / Export Hub (Backups, Restore &
+Sync)`. This page is long: stay near the top, in section `01 · System Backup`, and tap
+`Complete Archive (.ZIP)`. Leave the `Passphrase-encrypt` switch off. Your phone saves a file.
 
-- If it worked: the file is in your phone's downloads, its name has today's date, and the page says
-  something like "Downloaded …".
+- If it worked: a file lands in your phone's downloads named like
+  `pedigree-archive-2026-12-13-123050.zip`, and the page says `Last export: … (.ZIP)`. Write down
+  its name and size in words ("about 5 KB").
 - If it did not: write where you looked, whether the download started, and any message on screen.
 
 ## Step 7 — Put that backup back in
 
-This is the last step on purpose: it puts the phone back to the moment of the backup. Do it only
-after steps 1 to 6. On the same Import / Export page, use the button that **replaces** the workspace
-with a file, and choose the ZIP you just saved. Agree to the warning.
+This is the last step on purpose: it puts the phone back to the moment of the backup, so anything
+you added after it is gone. Still on the Import / Export page, scroll down to
+`2A · Native System Restore & Archive Merge` and tap `Restore / Replace (.JSON / .ZIP)`. Choose the
+ZIP you just saved. A panel appears above the button, headed `Pre-Restore Inspector`; scroll down
+inside that area to the button `Confirm & Replace Workspace Data` and tap it.
 
-- If it worked: a message says it restored your archive, and your herd shows the two animals and the
-  weight again.
+- If it worked: a message says `Restored 2 animals & 0 photos from ZIP backup.`, and `Herd` shows
+  `Active (2)` again with your two names.
 - If it did not: write the message the app gave, or what the herd looked like afterwards. Do **not**
   try to fix it. Tell Kim.
 
-If the page offers a choice between "merge" and "replace", choose **replace** for this step. Merge
-adds the file to what is already there, which is a different test.
+The app makes its own safety copy before it replaces anything, and says so on the page. That copy
+stays on the phone; it is not the same as your saved file.
 
 ## What this test cannot tell us
 
@@ -116,6 +142,27 @@ date, so the cheapest useful evidence is one non-technical person on a phone for
 seven steps are the smallest set that touches storage (1, 2), a measurement with a unit trap (3), the
 breeding cascade (4), the pedigree maths (5), and the backup round trip (6, 7).
 
+### Walked, 2026-12-13
+
+Every label above was read off a build of `main` at `0eb059da1` in Chromium at 390 × 844 with touch
+on, from a fresh profile, using only this page's words. What the walk changed:
+
+| Step | Was written | What was true on screen |
+| --- | --- | --- |
+| before 1 | nothing about setup | a fresh phone opens three `Getting Started` screens first; without them `Herd` still shows the wizard, so setup is now its own block. |
+| 1 | "tap Herd in the menu … Register First Rabbit otherwise Add Rabbit" | the menus are a bottom bar; an empty herd shows **both** `Add Rabbit` and `Register First Rabbit`, and either opens the same form. |
+| 1, 2 | "the count went up by one" | the real counts are `Active (n)`, `Bucks (n)`, `Does (n)`, and the save message reads `<name> (No ID) saved.` |
+| 3 | "open the animal … Log Weight / Care" | the control is two screens down, under `Weights, Show Legs & Care Journal`, and the save button is `Save Entry`. The `7 oz = 0.44 lbs` line and `0 lb 7 oz` result are true. |
+| 4 | "pick your male in the sire box" | the pickers are lists worded `Sire (Buck)` / `Dam (Doe)` that start at `Select a Buck…` / `Select a Doe…`; the chore list appears once both are chosen, before the save. |
+| 5 | "a tree shows your two animals as the parents" | **false.** A logged breeding does not fill the parent boxes: the tree showed the doe in the middle and `Unknown Buck` / `Unknown Doe` above her, plus the red ARBA blocker heading. The page now says so, because that reads as a failure and is not one. |
+| 6 | "Import / Export … Complete Archive (.ZIP)" | the entry is the `Open Import / Export Hub (Backups, Restore & Sync)` button on `All Species`; the archive button sits in section `01 · System Backup`. |
+| 7 | "use the button that replaces the workspace … agree to the warning" | the button is `Restore / Replace (.JSON / .ZIP)` in section `02 · Imports`; choosing the file opens an inline `Pre-Restore Inspector`, and the confirming button `Confirm & Replace Workspace Data` sits below the visible area, so the page now names the scroll. |
+
+Proof of step 7 on that build: the archive downloaded as
+`pedigree-archive-2026-12-13-123202.zip`; a third animal was added after the backup; the replace
+said `Restored 2 animals & 0 photos from ZIP backup.` and `Herd` read `Active (2)` with the third
+animal gone.
+
 What it deliberately leaves out, and why:
 
 - **Data-loss recovery.** Step 7 restores into the same browser profile that made the file. Proving
@@ -127,10 +174,8 @@ What it deliberately leaves out, and why:
 - **Multi-device.** Sync across devices is not in this build's tested surface.
 
 Where the wording of each step comes from: the 2026-12-12 keeper day
-(`docs/agent/TEAMMATE_DAY_REPORT.md`) recorded the exact labels `Register First Rabbit`,
-`Add Rabbit`, `Log Weight / Care`, `Log Rabbit Breeding`, `Pedigree Tree`, `Complete Archive (.ZIP)`
-and the `7 oz = 0.44 lbs` line, and the first-run walk (`docs/agent/FIRST_RUN_WALK.md`) recorded the
-unit trap at step 3. The dev copy a friend opens is `askkim.github.io/A3-5/`; it is no-index and its
-data stays in the browser. Keep this page free of screen ids, test ids and console steps: if a label
-here stops matching the app, fix the label in the same change that moves it, or the friend hunts for
-a button that is not there.
+(`docs/agent/TEAMMATE_DAY_REPORT.md`), the first-run walk (`docs/agent/FIRST_RUN_WALK.md`), and the
+2026-12-13 walk recorded above. The dev copy a friend opens is `askkim.github.io/A3-5/`; it is
+no-index and its data stays in the browser. Keep this page free of screen ids, test ids and console
+steps: if a label here stops matching the app, fix the label in the same change that moves it, or
+the friend hunts for a button that is not there.
