@@ -16,8 +16,9 @@ address is answered by a bare "Redirecting…" stub, so a person who mistypes le
 ## PART 2 — FOR AI / DEVELOPERS
 
 Measured on `main` at `3b675fc3` on 2026-12-13, read-only: no source, test, gate, floor, budget or
-allowlist was changed to produce this page. The fixes are rows F1–F4 of
-[`docs/plans/workorder-front-end-crawl.yaml`](../plans/workorder-front-end-crawl.yaml).
+allowlist was changed to produce this page. The fixes were rows F1–F4 of
+`docs/plans/workorder-front-end-crawl.yaml`, and all four landed on 2026-12-13, so the plan file was
+deleted.
 
 ### How it was measured
 
