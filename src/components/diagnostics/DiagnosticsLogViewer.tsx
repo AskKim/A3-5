@@ -14,7 +14,7 @@ import {
   ChevronUp,
   Trash2,
 } from 'lucide-react';
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+
 import {
   HealthRepairResult,
   HealthReport,
@@ -24,7 +24,6 @@ import {
   ImageOptimizationPresetId,
 } from '../../domain/imageOptimizationSpec';
 
-import { WorkspaceSnapshot } from '../../domain/models';
 import {
   buildErrorLogsJson,
   buildSupportMailtoHref,
@@ -41,15 +40,7 @@ import {
   validateLogRetentionDaysOverride,
   validateSupportRecipientEmail,
 } from '../../domain/developmentGuardrails';
-import { usePlatformBridge } from '@app/PlatformBridgeContext';
-import {
-  checkStorageStatus,
-  DiagnosticQuotaPreflightResult,
-  isQuotaExceededError,
-  StorageProtectionStatus,
-  verifyStorageQuotaForDiagnosticAction,
-} from '../../app/ports/storageProtection';
-import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+
 import {
   copyTextWithFallback,
   downloadBinaryFile,

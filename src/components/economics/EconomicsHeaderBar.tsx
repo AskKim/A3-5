@@ -18,7 +18,7 @@ import {
   Plus,
   Scale,
 } from 'lucide-react';
-import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+
 import {
   evaluateProcessingSummary,
 } from '../../domain/economicsLedger';
@@ -42,13 +42,13 @@ import {
 } from './ledgerDrafts';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
-import { getImageOptimizerPort } from '../../app/ports/imageOptimizer';
+
 import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
-import { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+
 import { downloadTextFile } from '../../utils/webFileActions';
-import { MileageTaxPanel } from '../MileageTaxPanel';
+
 import { PrintPreviewModal } from '../PrintPreviewModal';
-import { DialogShell } from '../DialogShell';
+
 import type { Dispatch, SetStateAction } from 'react';
 import type { SpeciesProfile } from '../../domain/models';
 type EconomicsTab = 'ledger' | 'processing' | 'youth' | 'mileage';

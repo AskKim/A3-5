@@ -14,7 +14,6 @@ import {
   OpfsStorageAdapter,
 } from '@engine/storage/browserStorageAdapters';
 import { executeIdbWriteWithQuotaRecovery } from '../sqliteIdbPersistence';
-import { createInMemoryOpfsMock } from './support/inMemoryOpfs';
 
 function makeQuotaError(message = 'quota exceeded'): Error {
   const err = new Error(message);

@@ -20,7 +20,7 @@ import {
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
-import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+
 import {
   computeAnimalProfitMargins,
   computeLitterProfitMargins,
@@ -43,13 +43,12 @@ import {
   makeEmptyLedgerDraft,
 } from './ledgerDrafts';
 
-import { getImageOptimizerPort } from '../../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
-import { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+
 import { downloadTextFile } from '../../utils/webFileActions';
-import { MileageTaxPanel } from '../MileageTaxPanel';
+
 import { PrintPreviewModal } from '../PrintPreviewModal';
-import { DialogShell } from '../DialogShell';
+
 import type { Dispatch, SetStateAction } from 'react';
 type AnimalProfitMarginRow = ReturnType<typeof computeAnimalProfitMargins>[number];
 type LitterProfitMarginRow = ReturnType<typeof computeLitterProfitMargins>[number];

@@ -42,7 +42,7 @@ import {
 } from './herd/herdSelectors';
 import { isAppRouteEnabled } from '../app/ModuleHider';
 import { lazyNamedRoute } from '../utils/lazyRoute';
-import { HerdModalSuspenseBoundary } from './herd/HerdModalSuspenseBoundary';
+
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { bindHerdScreenActions } from './herdScreenStoreProps';
 import type { HerdScreenStore } from './herdScreenStoreProps';
@@ -54,13 +54,11 @@ import { ModuleOwned } from './ModuleOwned';
 import { HerdCarrierFilter } from './herd/HerdCarrierFilter';
 import { HerdListCard } from './herd/HerdListCard';
 import { HerdOverlays } from './herd/HerdOverlays';
-import { HerdLegLightbox } from './herd/HerdLegLightbox';
-import { HerdCareJournal } from './herd/HerdCareJournal';
-import { HerdBatchPrintPreview } from './herd/HerdBatchPrintPreview';
+
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { useVirtualWindow } from '../utils/useVirtualWindow';
 import { evaluateSetupState } from '../domain/onboarding';
-import { WeightTrendSvg } from './herd/WeightTrendSvg';
+
 import {
   AnimalWithdrawalEvaluation,
   buildWithdrawalByAnimalMap,
@@ -123,10 +121,8 @@ import {
 } from '../domain/syncAndExports';
 import { ColdStoreIndexEntry } from '../domain/backupVault';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
-import { AnimalPhotoGallery } from './AnimalPhotoGallery';
-import { ColorGeneticsNotice } from './ColorGeneticsNotice';
+
 import { ColoredGenotypeDisplay } from './ColoredGenotypeDisplay';
-import { DialogShell } from './DialogShell';
 
 const AnimalEditorModal = lazyNamedRoute<
   ComponentProps<typeof import('./AnimalEditorModal')['AnimalEditorModal']>

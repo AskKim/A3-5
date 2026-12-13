@@ -28,7 +28,7 @@
  */
 
 import { ChevronDown, ChevronUp, HardDrive } from 'lucide-react';
-import React from 'react';
+
 import {
   formatByteSizePure,
   IMAGE_OPTIMIZATION_PRESETS,

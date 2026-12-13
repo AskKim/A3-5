@@ -347,8 +347,9 @@ describe('the developer console panels', () => {
     const { onRefreshStorageStatus } = renderConsole();
     openEverything();
     fireEvent.click(screen.getByRole('button', { name: 'Run Quota Pre-Flight Probe' }));
+    // The refresh port is the probe's signal; the verdict sentence is read after it.
+    await waitFor(() => expect(onRefreshStorageStatus).toHaveBeenCalled());
     await waitFor(() => expect(screen.getByText('Quota headroom OK for the archive probe')).toBeTruthy());
-    expect(onRefreshStorageStatus).toHaveBeenCalled();
     expect(screen.getByText('vault-2026-11.json')).toBeTruthy();
     expect(document.body.textContent).toMatch(/Collection Footprint/i);
   });

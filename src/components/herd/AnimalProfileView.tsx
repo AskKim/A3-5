@@ -61,8 +61,6 @@ import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
 import { ColoredGenotypeDisplay } from '../ColoredGenotypeDisplay';
 import { ModuleOwned } from '../ModuleOwned';
 import { HerdCareJournal } from './HerdCareJournal';
-import { HerdLegLightbox } from './HerdLegLightbox';
-import { HerdBatchPrintPreview } from './HerdBatchPrintPreview';
 
 type WoolHarvestPanelProps = ComponentProps<typeof import('../WoolHarvestPanel')['WoolHarvestPanel']>;
 

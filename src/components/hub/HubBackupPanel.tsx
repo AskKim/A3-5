@@ -10,7 +10,7 @@
  * same order and keeps the same guards and formatting.
  */
 import { Archive, Database, Download, Eye, EyeOff, FileSpreadsheet, Images, Info, Loader2, Lock, Settings, ShieldCheck } from 'lucide-react';
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import {
   ColdStoreIndexEntry,

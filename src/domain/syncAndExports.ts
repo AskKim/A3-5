@@ -15,7 +15,6 @@
 
 import { formatCompactCarrierDisclosure } from './carrierGenetics';
 
-import { formatGenotypeArray } from './geneticsEngine';
 import {
   AnimalPhoto,
   BACKUP_ENVELOPE_FORMAT_VERSION,
@@ -59,7 +58,6 @@ import { sanitizeSpeciesMemo } from './speciesMemo';
 import {
   slugifySegment,
 } from './inputSanitization';
-import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
 /**
  * Deterministic UUID + ISO-8601 `updatedAt` record merge helper.

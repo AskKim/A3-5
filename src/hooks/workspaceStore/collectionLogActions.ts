@@ -31,10 +31,7 @@ import {
   MileageLog,
   WoolHarvest,
 } from '../../domain/models';
-import {
-  createOutboxOperation,
-  diffEntityFieldsToOperations,
-} from '../../domain/syncOutbox';
+
 import {
   normalizeWoolHarvest,
 } from '../../domain/woolFiber';
