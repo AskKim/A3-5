@@ -23,6 +23,18 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 10:16 CST — Buffy B
+
+- Did: closed two field-home cases. `shows` is hidden, and its species-hub card — counts, heading and
+  door — leaves with it. The herd screen's E-Legs button is owned by the new hidden stub module
+  `leg-entry` (a mounted panel plus a build stub), so it returns only when that module does. Legs
+  check: a `ShowResult` already carries `legsEarned: number` against one show, so "two legs, from this
+  show" needs no new column and no migration; the gap is only a screen.
+- Ref: commit 05e4a3b15.
+- Do not repeat: do not add animal leg columns or a migration. Do not flip `e-legs` off, or move it,
+  without Kim's word. While `shows` is hidden, its hub card stays out too — a count of shows is show
+  content.
+
 ### 2026-12-13 10:13 CST — Buffy A
 
 - Did: wrote `docs/agent/FRIEND_READY_FLOOR.md` — the short list a dogfooder needs before the V3 tag:
@@ -35,6 +47,7 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   that want a ruling already exist in the register (`decision-keeper-money-visibility`,
   `decision-three-open-screens-without-a-page`, `decision-first-run-device-card`); this run added no
   new row.
+
 
 ### 2026-12-13 10:00 CST — Buffy A
 
@@ -49,6 +62,7 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   animal from a hand-written field list without both names in it. A move of either field needs
   `src/domain/__tests__/arbaIdentityFields.test.ts` to pass again; the rule sits in
   `src/domain/arbaIdentity.ts` and in `docs/agent/team/DECISIONS.md` under 2026-12-13.
+
 ### 2026-12-13 09:52 CST — Buffy B
 
 - Did: wrote Kim's ruling — a field or a button belongs to the module that displays it — into

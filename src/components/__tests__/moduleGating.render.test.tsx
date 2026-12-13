@@ -438,6 +438,9 @@ const SHELL_ROUTE_IDS = ['home', 'settings', 'development', 'prompts', 'suggesti
 
 /** Content modules whose launcher is a modal rather than a route; each is gated at its opener. */
 const NON_ROUTE_MODULE_IDS = [
+  // A stub module with no screen of its own: it owns the herd screen's E-Legs button
+  // (`docs/agent/MODULE_FIELD_HOMES.md`, Kim's ruling of 2026-12-13).
+  'leg-entry',
   'healthReference',
   'binder',
   'qr-codes',
