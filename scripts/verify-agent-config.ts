@@ -947,6 +947,10 @@ let deferredSplitScanned = 0;
 let deferredSplitFixtures = 0;
 {
   const collapseDeferred = (text: string): string => text.replace(/\s+/g, ' ').toLowerCase();
+  // Whole phrase, never a fragment: a plain substring test failed an innocent work order that asked
+  // for a "clean build", which is the noise that teaches an agent to work around a guard.
+  const namesDeferredSplit = (text: string, name: string): boolean =>
+    new RegExp(`\\b${collapseDeferred(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(text);
   const dataSource = readIfPresent(DEFERRED_SPLIT_DATA);
   let names: readonly string[] = [];
   let deferralLine = '';
@@ -992,7 +996,7 @@ let deferredSplitFixtures = 0;
         if (!fs.statSync(path.join(ROOT, rel)).isFile()) continue;
         deferredSplitScanned += 1;
         const text = collapseDeferred(readIfPresent(rel) ?? '');
-        const hit = names.find((name) => text.includes(collapseDeferred(name)));
+        const hit = names.find((name) => namesDeferredSplit(text, name));
         if (hit === undefined || text.includes(deferralLine)) continue;
         problems.push(
           `${rel} — scopes the deferred split ("${hit}") with no deferral line in the same file; AGENTS.md §5.5 defers that work, so drop it from the file or quote §5.5 in it`
@@ -1003,8 +1007,9 @@ let deferredSplitFixtures = 0;
     // file that must fire and one that must stay quiet with the line present. The name arrives from
     // the data file, so neither fixture carries it.
     for (const fixture of [
-      { file: 'workorder-must-fail.md', mustFire: true },
-      { file: 'workorder-must-pass.md', mustFire: false },
+      { file: 'workorder-must-fail.md', mustFire: true, injectsName: true },
+      { file: 'workorder-must-pass.md', mustFire: false, injectsName: true },
+      { file: 'clean-build-must-pass.md', mustFire: false, injectsName: false },
     ]) {
       const rel = `${DEFERRED_SPLIT_FIXTURES}/${fixture.file}`;
       const raw = readIfPresent(rel);
@@ -1014,14 +1019,14 @@ let deferredSplitFixtures = 0;
         );
         continue;
       }
-      if (!raw.includes(DEFERRED_SPLIT_PLACEHOLDER)) {
+      if (fixture.injectsName && !raw.includes(DEFERRED_SPLIT_PLACEHOLDER)) {
         problems.push(
           `${rel} no longer carries ${DEFERRED_SPLIT_PLACEHOLDER}; it cannot prove the check without naming a build`
         );
         continue;
       }
       const body = collapseDeferred(raw.split(DEFERRED_SPLIT_PLACEHOLDER).join(names[0]));
-      const fired = names.some((name) => body.includes(collapseDeferred(name))) && !body.includes(deferralLine);
+      const fired = names.some((name) => namesDeferredSplit(body, name)) && !body.includes(deferralLine);
       if (fired === fixture.mustFire) {
         deferredSplitFixtures += 1;
       } else {
