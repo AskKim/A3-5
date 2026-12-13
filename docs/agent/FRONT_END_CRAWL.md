@@ -108,8 +108,21 @@ stale. Measured in Chromium on the built site: `/Pedigree/economics/`, `/Pedigre
 on in this build` with ten links, and `?route=herd` still opens Herd.
 
 One gate line moved. `verify-indexability` used to fail a `404.html` without `location.replace`;
-that redirect was the defect. It now fails a page that redirects automatically, and fails one
-without the `click here` link back to the app. No other gate, floor, budget or allowlist changed.
+that redirect was the defect. It now fails a page that redirects automatically, fails one without the
+`click here` link back to the app, fails one that does not name the address it refused, fails one
+without the `is not switched on in this build` sentence, and fails one that has lost a hidden
+screen's address. No other gate, floor, budget or allowlist changed. The owner has one open decision
+about it (`decision-soft-404-gate-direction` in `src/domain/humanAttentionRegister.ts`).
+
+Two-way proof of the softened check, run on 2026-12-13 against the built tree. The good tree passes;
+three scratch copies of `dist/` with one promise removed each fail and name the file:
+
+| Tree | Result |
+| --- | --- |
+| `dist/` as built | PASS |
+| `404.html` with `"Address "+p+". "` removed | FAIL — `404.html: no copy that names the address it refused.` |
+| `404.html` with ` is not switched on in this build` removed | FAIL — `404.html: no sentence saying a switched-off screen is not in this build.` |
+| `404.html` with `"economics",` removed from the list | FAIL — `404.html: names no address for the hidden screen "economics", so its sentence cannot fire on that link.` |
 
 ### What F3 changed, 2026-12-13
 
