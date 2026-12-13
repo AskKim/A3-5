@@ -232,7 +232,8 @@ describe('a purge the store refuses', () => {
 
     expect(recorded.failures).toHaveLength(1);
     expect(recorded.failures[0].action).toBe('migrate stock to Sheep');
-    // The busy note paints before the write, so a refused write still leaves it on screen.
+    // The action paints a progress note before the migration runs, so the note is there; the
+    // refusal is reported as a failure and no success line follows it.
     expect(recorded.notifications).toEqual(['Moving 1 animal to Sheep…']);
   });
 

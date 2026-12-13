@@ -121,22 +121,22 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 673 TypeScript/TSX/CSS files, 235,050 lines.
-- **Tests:** 609 test files, 174,374 lines, run by Vitest.
-- **Module split:** 673 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 597 content-specific modules.
+- **Source files:** 675 TypeScript/TSX/CSS files, 235,313 lines.
+- **Tests:** 615 test files, 175,106 lines, run by Vitest.
+- **Module split:** 675 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 599 content-specific modules.
 - **npm scripts:** 97 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 285 | 98,511 |
-| `src/domain/` | 153 | 69,502 |
+| `src/components/` | 286 | 98,560 |
+| `src/domain/` | 154 | 69,680 |
 | `src/storage/` | 41 | 20,307 |
-| `src/hooks/` | 67 | 18,205 |
+| `src/hooks/` | 67 | 18,228 |
 | `src/engine/` | 42 | 12,448 |
 | `src/app/` | 46 | 6,046 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
-| `src/App.tsx/` | 1 | 1,551 |
+| `src/App.tsx/` | 1 | 1,564 |
 | `src/native/` | 1 | 1,300 |
 | `src/index.css/` | 1 | 648 |
 | `src/sw.ts/` | 1 | 333 |
@@ -151,14 +151,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 42 | 6.2% |
 | Non-content features (`src/features/`) | 22 | 3.3% |
 | Reusable utilities (`src/utils/`) | 12 | 1.8% |
-| Domain engines (`src/domain/`) | 153 | 22.7% |
+| Domain engines (`src/domain/`) | 154 | 22.8% |
 | App composition (`src/app/`) | 46 | 6.8% |
 | Storage adapters (`src/storage/`) | 41 | 6.1% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 67 | 10.0% |
-| UI screens (`src/components/`) | 285 | 42.3% |
+| State hooks (`src/hooks/`) | 67 | 9.9% |
+| UI screens (`src/components/`) | 286 | 42.4% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 673 | 100% |
+| **Total** | 675 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1709,7 +1709,7 @@ design, not drift to repair.
 | `AskKim/Pedigree` | Live product | Serves the `release` branch, behind on purpose | Kim, by hand (`workflow_dispatch`) |
 | This copy | Development | A preview at this repository's Pages path | `scripts/merge-train.ts`, one dispatch per drain that moves `main` |
 
-- **The split is a rule, not background.** [`LIVE_HOSTING_AND_TOPOLOGY.md`](../agent/LIVE_HOSTING_AND_TOPOLOGY.md)
+- **The split is a rule, not background.** [`LIVE_HOSTING_AND_TOPOLOGY.md`](docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md)
   is the binding text; this chapter is the explanation. `AGENTS.md` §1 carries the short form every
   agent must read before touching a deploy file.
 - **One automatic publish path here.** `.github/workflows/deploy-pages.yml` has no `push` trigger, and

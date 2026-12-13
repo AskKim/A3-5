@@ -532,6 +532,19 @@ function chapterHeading(text: string, relative: string): string {
   return heading;
 }
 
+/**
+ * Lifts a chapter's relative links to the root the render is written at.
+ *
+ * DEFECT "KNOWLEDGE_BASE LINK": every chapter is authored beside its fellows in `docs/knowledge/`,
+ * so a link such as `../agent/LIVE_HOSTING_AND_TOPOLOGY.md` resolves there — and resolved nowhere in
+ * `KNOWLEDGE_BASE.md`, which is written at the repository root where `../agent/` leaves the repo. The
+ * render now rewrites each relative link with the chapter's own depth, so one authored link resolves
+ * in both places and neither file has to carry a second copy of the path.
+ */
+export function liftChapterLinks(text: string): string {
+  return text.replace(/\]\(\.\.\/[^)\s]+\)/g, (match) => match.replace('](../', '](docs/'));
+}
+
 function render(): string {
   const problems: string[] = [];
   const bodies: string[] = [];
@@ -551,7 +564,7 @@ function render(): string {
       problems.push(`${relative} puts Part 2 above Part 1`);
     }
     toc.push(`- ${chapterHeading(text, relative)}`);
-    bodies.push(text.trim());
+    bodies.push(liftChapterLinks(text.trim()));
   }
 
   if (problems.length > 0) {

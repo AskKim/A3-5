@@ -32,6 +32,7 @@ import {
 import type {
   PdfRasterImage,
 } from './pdfPrimitives';
+import { fitPdfTextToBox, resolvePrintPageFill } from './printPageFill';
 import {
   formatGenotypeArray,
 } from '../geneticsEngine';
@@ -295,7 +296,15 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
     const displayGenStart = slice.rootGen + 1;
     const displayColCount = depth - slice.rootGen;
     const tableHeaderH = depth >= 5 || isCompactLedger ? 16 : 20;
-    const availableTableBodyH = Math.max(160, pageHeight - bottomReserved - tableTopY - tableHeaderH);
+    // PRINT-FILL: the ancestor table takes the whole band between the header rule and the space
+    // reserved for the notice and the breeder footer, measured by the same shared rule the
+    // certificate uses, so neither sheet leaves a band of blank paper under its last line.
+    const availableTableBodyH = resolvePrintPageFill({
+      topY: tableTopY + tableHeaderH,
+      bottomY: pageHeight - bottomReserved,
+      contentHeights: [],
+      minGap: 160,
+    }).gap;
     const bodyTopY = renderPedigreeAncestorTable(draw, renderCtx, slice, {
       tableTopY, tableHeaderH, availableTableBodyH, innerLeft, innerWidth, displayGenStart, displayColCount,
     });
@@ -852,7 +861,28 @@ function renderPedigreeAncestorTable(
         }
       }
       const inlineTattoo = cellH < 13 && animal.tattoo ? `${animal.name} (${animal.tattoo})` : animal.name;
-      const nameWrapped = wrapPdfLines(inlineTattoo, innerCellW, nameSize, nameLineLimit, true);
+      // PRINT-CELL-CLIP: a cell with room for more than two lines may use them for the name. The
+      // two-line cap made a 150-character registered name run out of room and fall back to "…",
+      // which Kim's ruling forbids; the cap is now what the cell can actually hold (max four
+      // lines), so the shrink always has somewhere to land.
+      const cellNameLines = compactMode
+        ? nameLineLimit
+        : Math.max(
+            pedigreeCellNameLineLimit(cellH, lineStep),
+            Math.min(4, Math.floor((cellH - 1) / Math.max(lineStep, 1)))
+          );
+      // PRINT-SHRINK: a long ancestor name shrinks to fit its cell instead of printing an
+      // ellipsis. The floor stays above the smallest generation's legible size.
+      const nameFit = fitPdfTextToBox(
+        inlineTattoo,
+        innerCellW,
+        nameSize,
+        Math.min(nameSize, 5.2),
+        true,
+        cellNameLines
+      );
+      const nameDrawSize = nameFit.size;
+      const nameWrapped = nameFit.lines;
 
       const metaParts = [
         animal.tattoo ? `ID: ${animal.tattoo}` : '',
@@ -891,7 +921,7 @@ function renderPedigreeAncestorTable(
       // genotype, carrier. A cell that cannot hold every fact now drops the lowest-priority tail
       // instead of dropping Reg # and Legs first, which is what the old cell-height gates did.
       const lineGroups: PedigreeCellLine[][] = [
-        nameWrapped.map((text) => ({ text, font: 'F2', size: nameSize, rgb: inkRgb })),
+        nameWrapped.map((text) => ({ text, font: 'F2', size: nameDrawSize, rgb: inkRgb })),
         metaParts.length > 0
           ? wrapPdfLines(metaParts.join(' | '), innerCellW, metaSize, 1).map((text) => ({
               text,
@@ -946,7 +976,7 @@ function renderPedigreeAncestorTable(
       const { lines: visibleLines, startY } = layoutPedigreeCellBlock(
         lineGroups,
         cellH,
-        nameSize,
+        nameDrawSize,
         lineStep,
         cy
       );
@@ -994,17 +1024,26 @@ function renderPedigreePageFooter(
       drawText(innerLeft, footerY, breederContactLine, 'F2', 8, primaryRgb);
       footerY += 11;
     }
+    const clauseText =
+      'I hereby certify that this pedigree is correct to the best of my knowledge and belief.';
+    drawText(innerLeft, footerY, clauseText, 'F1', 8, inkRgb);
+    const sigText = 'Breeder Signature: ________________________   Date: ____________';
+    const sigW = estimateTextWidthPt(sigText, 8, false);
+    // PRINT-FOOTER-COLLIDE: the signature line used to be pinned to a 260 pt offset on the same
+    // baseline as the certification sentence, so the two printed into one run of text
+    // ("… beliefBreeder Signature: …"). It keeps the right-hand spot when it clears the sentence
+    // and drops to its own line under it when it does not.
+    const sigSideX = Math.max(innerLeft + 260, innerLeft + innerWidth - sigW);
+    const sigClearsClause =
+      sigSideX >= innerLeft + estimateTextWidthPt(clauseText, 8, false) + 10;
     drawText(
-      innerLeft,
-      footerY,
-      'I hereby certify that this pedigree is correct to the best of my knowledge and belief.',
+      sigClearsClause ? sigSideX : innerLeft,
+      sigClearsClause ? footerY : Math.min(footerY + 11, ctx.pageHeight - 16),
+      sigText,
       'F1',
       8,
       inkRgb
     );
-    const sigText = 'Breeder Signature: ________________________   Date: ____________';
-    const sigW = estimateTextWidthPt(sigText, 8, false);
-    drawText(Math.max(innerLeft + 260, innerLeft + innerWidth - sigW), footerY, sigText, 'F1', 8, inkRgb);
   }
 }
 

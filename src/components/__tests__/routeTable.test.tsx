@@ -124,17 +124,22 @@ describe('the page heading', () => {
       const { container, unmount } = render(
         <>
           <RouteHeading route={route} />
-          <Suspense fallback={null}>{ROUTE_VIEWS[route].render(workspace.context)}</Suspense>
+          {/* The fallback marks the moment the lazy screen is still loading. Waiting for the text
+              alone was a flake: `RouteHeading` prints a title at once, so the wait returned before
+              the chunk resolved, and a fixed 100 ms sleep then read a page whose own <h1> had not
+              mounted yet under a loaded full-suite run. */}
+          <Suspense fallback={<span data-lazy-pending="" />}>
+            {ROUTE_VIEWS[route].render(workspace.context)}
+          </Suspense>
         </>
       );
 
       // Wait for the lazy screen to mount, then read the finished page rather than one mid-load, so
       // every route's problem lands in the same list instead of stopping the sweep at the first one.
       await waitFor(
-        () => expect(container.textContent?.trim().length ?? 0).toBeGreaterThan(0),
+        () => expect(container.querySelector('[data-lazy-pending]')).toBeNull(),
         lazyRouteWait
       ).catch(() => undefined);
-      await new Promise((resolve) => setTimeout(resolve, 100));
 
       const headings = Array.from(container.querySelectorAll('h1'));
       if (headings.length !== 1) {
@@ -150,7 +155,10 @@ describe('the page heading', () => {
 
     workspace.unmount();
     expect(problems).toEqual([]);
-  });
+    // The sweep mounts every route and waits for each lazy chunk, so its own budget is the number of
+    // routes times the widest wait. The 15 s default ran out under a loaded full-suite run and read as
+    // a failure of the page rather than of the clock.
+  }, 180_000);
 });
 
 describe('the route renders', () => {
