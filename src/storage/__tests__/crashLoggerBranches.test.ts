@@ -35,6 +35,7 @@ import {
   updateDiagnosticConfig,
   writeEmergencySessionTraceSync,
 } from '../crashLogger';
+import { markBootStable, resetBootStableForTests } from '../bootLog';
 
 const HEARTBEAT_KEY = 'pedigree_session_heartbeat_v1';
 const EMERGENCY_KEY = 'pedigree_emergency_trace_v1';
@@ -262,6 +263,8 @@ describe('async failure toasts', () => {
   it('makes an error sticky and auto-dismisses a warning after nine seconds', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-01-10T12:00:00.000Z'));
+    // Once the workspace has painted a warning may dismiss itself; during boot it may not.
+    markBootStable();
 
     const warning = emitAsyncErrorToast({
       title: 'Slow save',
@@ -280,6 +283,7 @@ describe('async failure toasts', () => {
 
     dismissAsyncErrorToast(error!.id);
     expect(getActiveAsyncErrorToasts()).toHaveLength(0);
+    resetBootStableForTests();
   });
 });
 

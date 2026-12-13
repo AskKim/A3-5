@@ -23,6 +23,25 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 14:34 CST — Buffy B
+
+- Did: added the boot and crash record Kim asked for (`@storage/bootLog`): one entry per opening
+  (timestamp, boot number, empty or not, rows, seconds, landed / recovery shown / crashed) and one
+  per notice or crash with the full text and the screen, in a 20-entry localStorage ring with a
+  24 kB cap, written before `adapter.initialize`. The "Boot and crash log" card sits beside Logs &
+  Support in the developer console with one Copy button (clipboard, then a selected textarea). A boot
+  still marked `started` is rewritten `crashed` by the next boot, so a crash is readable after a
+  reload. Rule 5: `detectReturningUserWipedStorage` now answers "fresh install" unless the prior-use
+  marker recorded a real animal, so a cleared origin gets no prompt however many app-written backups
+  survive; three OPFS tests were updated to write the marker first. Rule 6: `emitAsyncErrorToast`
+  makes every notice sticky and writes it to the record while the workspace has not painted
+  (`__PEDIGREE_MARK_BOOT_STABLE__` now sets that flag), and the slow-boot sentence moved from the
+  5-second status line to the dismissible banner. Focused run: 9 files, 80 tests green; `tsc` clean.
+- Ref: this chat, branch `freebuff/73840b477303b3dfd086e13a`.
+- Do not repeat: do not put the boot record back in IndexedDB or the workspace, and do not read a
+  surviving OPFS backup as proof of prior use — Kim cleared site data and was told her storage was
+  damaged, which is the defect that rule 5 closes.
+
 ### 2026-12-13 14:06 CST — Buffy B
 
 - Did: the startup effect is now one boot pass per mount (empty dependency list). A caller handing
