@@ -7,9 +7,9 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Defect DEF-DEL-INUSE. `countAnimalUsage` is the one honest count behind the delete screen: it reads
- * the stored records and never estimates. The stub left in place of a deleted animal is built by
- * `buildAnimalStub` here, and the delete takes it as an argument, so neither the count nor the stub
- * shape enters the boot bundle: only the screens that delete need them.
+ * the stored records and never estimates. It lives here, outside the store, so the counting code never
+ * enters the boot bundle: only the screens that delete need it. The stub itself is built by
+ * `buildAnimalStub` in `useAnimalsCrud.ts`, because the store must write it.
  *
  * What "contains it" means, stated once so the numbers can be checked:
  *   - `breedingRecords`  — rows where it is the sire or the dam.
@@ -20,8 +20,9 @@
  *                          record (the work order's open question, answered here).
  *   - `showRecords`      — show results carrying its id; `legs` — care-log legs plus show legs.
  *   - `careRecords`, `photos`.
- *   Expenses are not counted because a ledger entry carries no animal id; showing a zero there would
- *   be a misleading number, so the row does not exist at all.
+ *   - `ledgerEntries` — money entries that name this animal (`linkedAnimalId`). The ledger can link an
+ *     entry to one animal from the Economics screen, so this is a real count and not a guess; a herd
+ *     with no linked entries shows no row at all rather than a false zero.
  */
 
 import type { Animal, WorkspaceSnapshot } from './models';
@@ -37,6 +38,7 @@ export interface AnimalUsage {
   legs: number;
   careRecords: number;
   photos: number;
+  ledgerEntries: number;
 }
 
 /** What a dialog shows before it has a real count: all zero, never shown to a keeper. */
@@ -49,6 +51,7 @@ export const EMPTY_ANIMAL_USAGE: AnimalUsage = {
   legs: 0,
   careRecords: 0,
   photos: 0,
+  ledgerEntries: 0,
 };
 
 /** Every animal below this one in a pedigree, at any depth, each counted once. */
@@ -105,5 +108,6 @@ export function countAnimalUsage(
     legs: Math.max(byId.get(animalId)?.legsCount ?? 0, legsFromRecords),
     careRecords: careLogs.length,
     photos: (snapshot.animalPhotos ?? []).filter((photo) => photo.animalId === animalId).length,
+    ledgerEntries: (snapshot.ledgerEntries ?? []).filter((e) => e.linkedAnimalId === animalId).length,
   };
 }

@@ -40,6 +40,7 @@ function usageRows(usage: AnimalUsage): Array<{ label: string; value: number }> 
     { label: 'Show records', value: usage.showRecords },
     { label: 'Show legs', value: usage.legs },
     { label: 'Care records', value: usage.careRecords },
+    { label: 'Expense records', value: usage.ledgerEntries },
     { label: 'Photos', value: usage.photos },
   ];
   return [...rows, ...extras.filter((row) => row.value > 0)];

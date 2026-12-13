@@ -45,8 +45,9 @@ headless walk and are in the work order.
   `animals` row so every pedigree still reads: name, sex, colour (`variety`), tattoo, birth date,
   registration number, GC number, breed and the parent links. No legs, no show title, no invented
   value. Keep it is the default tap, Archive it is recommended, Delete anyway is small and last.
-  There is no stored "archived pedigree record": an archived animal's pedigree is a view, so the
-  count is of archived animals whose tree holds the deleted animal. `deleteBreedingAction`
+  **Archived pedigrees** counts the archived animals whose family tree still shows this animal, because
+  an archived pedigree is a view, not a record of its own. **Expense records** counts only the money
+  entries that name this animal, so a herd with none shows no row instead of a zero. `deleteBreedingAction`
   (`src/hooks/workspaceStore/useBreeding.ts`) deletes linked chores and keeps no backup — the confirm says so.
 - Copy that names a consequence must match the action. Do not add "cannot be undone" to a path that writes
   a safety backup first.

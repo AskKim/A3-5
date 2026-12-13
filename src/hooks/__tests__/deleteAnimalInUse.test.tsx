@@ -12,14 +12,16 @@
  *   delete-animal-in-use, delete-animal-backup, archive-animal-intact, delete-counts,
  *   delete-keeps-stub, delete-stub-no-invention.
  */
+import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import {
   buildEmptyShellSnapshot,
   isAnimalAvailableForBreeding,
   type Animal,
   type AnimalPhoto,
   type BreedingRecord,
+  type LedgerEntry,
   type WorkspaceSnapshot,
 } from '../../domain/models';
 import { countAnimalUsage } from '../../domain/animalUsage';
@@ -289,6 +291,48 @@ describe('DEF-DEL-INUSE check: delete-counts', () => {
     expect(screen.getAllByRole('button')[0].textContent).toContain('Keep it');
     const buttons = screen.getAllByRole('button');
     expect(buttons[buttons.length - 1].textContent).toContain('Delete anyway');
+  });
+
+  it('counts only the money entries that name this animal, and hides the row when none do', () => {
+    const base = usedSireSnapshot();
+    const money: LedgerEntry = {
+      id: 'e1',
+      species: 'Rabbit',
+      dateIso: '2026-02-01',
+      entryType: 'expense',
+      category: 'feed',
+      amountCents: 2500,
+      title: 'Hay',
+      vendorOrParty: 'Feed store',
+      linkedAnimalId: 's1',
+      notes: '',
+      createdAt: '2026-02-01T00:00:00.000Z',
+      updatedAt: '2026-02-01T00:00:00.000Z',
+    };
+    const otherAnimal: LedgerEntry = { ...money, id: 'e2', linkedAnimalId: 'a9' };
+    const dialog = (usage: ReturnType<typeof countAnimalUsage>): ReactElement => (
+      <DeleteAnimalDialog
+        animalName="Bramble"
+        usage={usage}
+        onKeep={() => undefined}
+        onArchive={() => undefined}
+        onDeleteAnyway={() => undefined}
+      />
+    );
+
+    const mine = countAnimalUsage(
+      { ...base, ledgerEntries: [money, otherAnimal] },
+      's1'
+    );
+    expect(mine.ledgerEntries).toBe(1);
+    render(dialog(mine));
+    expect(screen.getByText('Expense records: 1')).toBeTruthy();
+    cleanup();
+
+    // A false zero would hide the truth as surely as an invented number, so the row is absent.
+    render(dialog(countAnimalUsage({ ...base, ledgerEntries: [otherAnimal] }, 's1')));
+    expect(screen.queryByText(/Expense records/)).toBeNull();
+    cleanup();
   });
 
   it('asks for the keeper’s own backup on the delete step and never mentions an internal one', () => {
