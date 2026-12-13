@@ -112,11 +112,11 @@ without the `click here` link back to the app. No other gate, floor, budget or a
 
 ### What F3 changed, 2026-12-13
 
-The not-found page now prints the address it refused (`You asked for /Pedigree/herd/animal-1`), keeps
-the nine screens as links, and gives a nested address its own sentence: `The app has no record at
-this address. If a label named an animal or a cage, open Herd and search for it there.` Measured in
+The not-found page now prints the address it refused (`Address /Pedigree/herd/animal-1.`), keeps
+the nine screens as links, and gives a nested address its own sentence: `The app has no record here. If a
+label named an animal or a cage, open Herd and search for it.` Measured in
 Chromium on the built site — `/Pedigree/herd/animal-1` answers `404`, stays at its own address and
-shows that sentence; `/Pedigree/zzz-nope/` shows the address and the generic sentence;
+shows that sentence; `/Pedigree/zzz-nope/` shows the address and the screens;
 `/Pedigree/economics/` still names the switched-off screen. Nothing bounces to the hub.
 
 ### What was not checked
