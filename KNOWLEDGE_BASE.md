@@ -121,19 +121,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 681 TypeScript/TSX/CSS files, 234,157 lines.
-- **Tests:** 633 test files, 178,731 lines, run by Vitest.
+- **Source files:** 681 TypeScript/TSX/CSS files, 234,214 lines.
+- **Tests:** 633 test files, 178,767 lines, run by Vitest.
 - **Module split:** 681 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 605 content-specific modules.
 - **npm scripts:** 101 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 287 | 97,041 |
+| `src/components/` | 287 | 97,099 |
 | `src/domain/` | 158 | 70,044 |
 | `src/storage/` | 42 | 20,516 |
 | `src/hooks/` | 67 | 17,911 |
 | `src/engine/` | 42 | 12,448 |
-| `src/app/` | 46 | 6,153 |
+| `src/app/` | 46 | 6,152 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,564 |
@@ -1515,7 +1515,7 @@ usually a scar.
 | Date | Decision |
 | --- | --- |
 | 2026-12-13 | The dev preview's `precacheKiB` ceiling in `scripts/chunk-budget.json` rises from 4438 to 4439, and the whole of that KiB is `src/storage/coldStoreMigration.ts`. `vite.config.ts` puts that migrator in the `speciesMigration` chunk on purpose: the chunk is lazy, but it is precached because startup reaches it by `await import()` and an offline start must run the one-time migration. Measured on the deploy's own build (Node 22, `--base /A3-5/`, `DEV_PAGES_REPO` naming this repo): the migrator adds 1,741 bytes of minified code to that chunk and one KiB to the precache total, 4439 against the recorded 4438. The rename itself is net negative and moves no ceiling; `precacheEntries` stays 134, `chunkCount` stays 118 and the boot block is untouched. |
-| 2026-12-13 | The `admin` cluster compiles ON for the owner's dev preview build and OFF for a keeper build: `MODULE_STATUS.admin` in `src/app/moduleHiderIds.ts` is compiled from one repository proof, `isDevPreviewRepo()`, so the dev preview opens Admin (build stamp, queue, Storage Stress) and a keeper build has no Admin page, no launcher and no stamp. The dev preview carries a 4 KiB boot allowance, recorded beside its own measured totals in the `devPreview` block of `scripts/chunk-budget.json`, and it never raises a keeper number or the boot chunk count. |
+| 2026-12-13 | The `admin` cluster compiles ON for the owner's dev preview build and OFF for a keeper build: `MODULE_STATUS.admin` in `src/app/moduleHiderIds.ts` is compiled from one repository proof, `isDevPreviewRepo()`, so the dev preview opens Admin (build stamp, queue) and a keeper build has no Admin page, no launcher and no stamp. The Storage Stress page that older notes attached to this cluster is not in the tree: it lives only in an unmerged pull request, so no build here opens it. The dev preview carries a 4 KiB boot allowance, recorded beside its own measured totals in the `devPreview` block of `scripts/chunk-budget.json`, and it never raises a keeper number or the boot chunk count. |
 | 2026-12-13 | Photos are gated by device tier, never by which browser it is: a weak device keeps fewer or smaller photos and is told why, so the app stays usable on an old barn phone. |
 | 2026-12-12 | `handoff-opfs-sahpool-hardening` waits for the alpha.3 tag; nobody works its rows before the owner tags it. |
 | 2026-12-12 | A module that is switched on but hidden by the MVP cut stays empty of sample rows, and its empty state says in one line that this module has no sample data. |
