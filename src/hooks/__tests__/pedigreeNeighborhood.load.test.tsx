@@ -12,7 +12,7 @@
  *
  * The store offers two routes to the ancestors of a root animal: an adapter that can query the
  * neighbourhood itself, and the in-memory fallback that walks `sireId` / `damId` up to a bounded
- * depth. Offloaded ancestors then come from the pedigree LRU cache or from an OPFS herd archive,
+ * depth. Offloaded ancestors then come from the pedigree LRU cache or from an OPFS cold store,
  * each archive loaded once per session. A wrong depth shows a breeder the wrong generation, and a
  * missing hydration leaves a blank parent on a real pedigree, so each path is asserted directly.
  */
@@ -23,11 +23,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import type { Animal } from '../../domain/models';
 import { setOpfsRootResolverForTest } from '../../storage/opfsStorage';
-import type { loadOpfsHerdArchive } from '../../storage/opfsStorage';
+import type { loadOpfsColdBundle } from '../../storage/opfsStorage';
 import { useWorkspaceStore } from '../useWorkspaceStore';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
 
-/** Controllable stand-in for the OPFS archive layer; only what this suite needs is replaced. */
+/** Controllable stand-in for the OPFS cold store layer; only what this suite needs is replaced. */
 const opfs = vi.hoisted(() => ({
   supported: false,
   bundle: null as unknown,
@@ -40,15 +40,15 @@ vi.mock('../../storage/opfsStorage', async (importOriginal) => {
   return {
     ...actual,
     isOpfsSupported: () => opfs.supported,
-    loadOpfsHerdArchive: vi.fn(async (archiveKey: string) => {
-      opfs.loads.push(archiveKey);
+    loadOpfsColdBundle: vi.fn(async (coldKey: string) => {
+      opfs.loads.push(coldKey);
       if (opfs.fail) throw new Error('archive unreadable');
       return opfs.bundle;
     }),
   };
 });
 
-type ArchiveLoad = Awaited<ReturnType<typeof loadOpfsHerdArchive>>;
+type ArchiveLoad = Awaited<ReturnType<typeof loadOpfsColdBundle>>;
 
 const mountedViews: Array<{ unmount: () => void }> = [];
 
@@ -147,8 +147,8 @@ describe('loadPedigreeNeighborhood', () => {
   it('loads an offloaded herd archive once and remembers it', async () => {
     const archived = makeAnimal('F', {
       name: 'Archived sire',
-      offloadedArchiveKey: 'herd-a',
-      notes: '[Offloaded to OPFS /archives (herd-a)]',
+      offloadedColdKey: 'herd-a',
+      notes: '[Offloaded to the cold store (herd-a)]',
     });
     const bundle: ArchiveLoad = {
       indexEntry: null,
@@ -159,7 +159,7 @@ describe('loadPedigreeNeighborhood', () => {
     opfs.bundle = bundle;
 
     const view = await bootStore([
-      makeAnimal('E', { name: 'Stub foal', sireId: 'F', damId: '', offloadedArchiveKey: 'herd-a' }),
+      makeAnimal('E', { name: 'Stub foal', sireId: 'F', damId: '', offloadedColdKey: 'herd-a' }),
       archived,
     ]);
 
@@ -178,8 +178,8 @@ describe('loadPedigreeNeighborhood', () => {
     opfs.fail = true;
 
     const view = await bootStore([
-      makeAnimal('E', { name: 'Stub foal', sireId: 'F', damId: '', offloadedArchiveKey: 'herd-b' }),
-      makeAnimal('F', { name: 'Archived sire', offloadedArchiveKey: 'herd-b' }),
+      makeAnimal('E', { name: 'Stub foal', sireId: 'F', damId: '', offloadedColdKey: 'herd-b' }),
+      makeAnimal('F', { name: 'Archived sire', offloadedColdKey: 'herd-b' }),
     ]);
 
     const loaded = await view.result.current.loadPedigreeNeighborhood(['E'], 1);

@@ -1,4 +1,4 @@
-# Core Hygiene & PII Check | 2026-12-03T05:20:00Z | freebuff | freebuff/c6d4b256055330dd8245c665 @ 0.1.0-alpha.3
+# Engine Hygiene & PII Check | 2026-12-03T05:20:00Z | freebuff | freebuff/c6d4b256055330dd8245c665 @ 0.1.0-alpha.3
 
 ## Verdict
 
@@ -48,6 +48,6 @@ Track B (PII, committed content only):
 
 ## Files Changed
 
-`prompts/preflight/uni/reports/core-hygiene.md`
+`prompts/preflight/uni/reports/engine-hygiene.md`
 
 SEVERITY: crit=0 high=0 med=0 low=1 info=1

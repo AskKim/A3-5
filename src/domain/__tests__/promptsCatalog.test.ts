@@ -65,7 +65,7 @@ describe('promptsCatalog — /prompts/ inventory, protection flags & active/arch
         'prompts/preflight/uni/run/ci-guide.md',
         'prompts/preflight/uni/run/ci-setup.md',
         'prompts/preflight/uni/run/click-through.md',
-        'prompts/preflight/uni/run/core-hygiene.md',
+        'prompts/preflight/uni/run/engine-hygiene.md',
         'prompts/preflight/uni/run/crawl-guide.md',
         'prompts/preflight/uni/run/crawl-setup.md',
         'prompts/preflight/uni/run/data-lifecycle.md',
@@ -122,9 +122,9 @@ describe('promptsCatalog — /prompts/ inventory, protection flags & active/arch
     }
 
     expect(
-      manifest.entries.find((entry) => entry.relativePath === 'prompts/preflight/uni/run/core-hygiene.md')
+      manifest.entries.find((entry) => entry.relativePath === 'prompts/preflight/uni/run/engine-hygiene.md')
         ?.title
-    ).toBe('Core Hygiene & PII Check');
+    ).toBe('Engine Hygiene & PII Check');
 
     const { active, archived } = partitionPromptsByStatus(manifest.entries);
     expect(active).toHaveLength(38);

@@ -121,19 +121,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 677 TypeScript/TSX/CSS files, 233,569 lines.
-- **Tests:** 620 test files, 176,795 lines, run by Vitest.
-- **Module split:** 677 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 601 content-specific modules.
-- **npm scripts:** 98 declared in `package.json`.
+- **Source files:** 681 TypeScript/TSX/CSS files, 233,997 lines.
+- **Tests:** 626 test files, 177,590 lines, run by Vitest.
+- **Module split:** 681 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 605 content-specific modules.
+- **npm scripts:** 100 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 287 | 97,022 |
-| `src/domain/` | 155 | 69,700 |
-| `src/storage/` | 41 | 20,321 |
-| `src/hooks/` | 67 | 17,899 |
+| `src/domain/` | 158 | 69,908 |
+| `src/storage/` | 42 | 20,516 |
+| `src/hooks/` | 67 | 17,915 |
 | `src/engine/` | 42 | 12,448 |
-| `src/app/` | 46 | 6,135 |
+| `src/app/` | 46 | 6,144 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,564 |
@@ -151,14 +151,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 42 | 6.2% |
 | Non-content features (`src/features/`) | 22 | 3.2% |
 | Reusable utilities (`src/utils/`) | 12 | 1.8% |
-| Domain engines (`src/domain/`) | 155 | 22.9% |
+| Domain engines (`src/domain/`) | 158 | 23.2% |
 | App composition (`src/app/`) | 46 | 6.8% |
-| Storage adapters (`src/storage/`) | 41 | 6.1% |
+| Storage adapters (`src/storage/`) | 42 | 6.2% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 67 | 9.9% |
-| UI screens (`src/components/`) | 287 | 42.4% |
+| State hooks (`src/hooks/`) | 67 | 9.8% |
+| UI screens (`src/components/`) | 287 | 42.1% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 677 | 100% |
+| **Total** | 681 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -272,7 +272,7 @@ folders. The grouping is:
 | --- | --- |
 | Shell and onboarding | `HomeSpeciesScreen` (all-species landing), `GettingStartedScreen` (name, species, empty/sample/import), `RouteHeading`, `PWAInstallButton`, `SampleDataNotice`, `AboutModal`, `HelpDocumentationModal`, `DialogShell`, `CrashErrorBoundary`, `DevelopmentErrorBoundary`, `AsyncErrorToastHost`, `WipedStorageRecoveryModal`, `ShellModals` |
 | Species hub | `SpeciesDashboardScreen`, `SpeciesHubBlocks`, `speciesDashboard/*` (attention alerts, pulse strip, feed block, cages list/header/new-form, shows list/editor/results/certificates, breedings block, task rows/checkoff tray/new-task form, pen card/editor/assignment) |
-| Herd | `HerdScreen`, `AnimalEditorModal`, `AnimalPhotoGallery`, `SearchableParentPicker`, `CarrierTraitCombobox`, `SpeciesEditorModal`, `SpeciesMigrationModal`, `ArchivedHerdsModal`, `herd/*` (care journal, batch print, weight trend, leg lightbox, modal suspense) |
+| Herd | `HerdScreen`, `AnimalEditorModal`, `AnimalPhotoGallery`, `SearchableParentPicker`, `CarrierTraitCombobox`, `SpeciesEditorModal`, `SpeciesMigrationModal`, `ColdStoreModal`, `herd/*` (care journal, batch print, weight trend, leg lightbox, modal suspense) |
 | Breeding and genetics | `BreedingScreen`, `BreedingCalendarPanel`, `CalendarIntegrationModals`, `CoatExplorerSandbox`, `ColoredGenotypeDisplay`, `ColorGeneticsNotice`, `PairingComparisonMatrix`, `FounderAndHeritabilityPanel`, `GrowthAndSurvivalLab` |
 | Pedigree and print | `PedigreeScreen`, `PrintPreviewModal` (sandboxed iframe), `PedigreeOcrScannerPanel`, `ExternalImporterPanel` |
 | Records and operations | `BenchScreen`, `SchedulerGantt`, `FacilityPenBoard`, `JournalScreen`, `ReportsScreen`, `SpeciesMemoScreen`, `FeedLedgerScreen`, `WoolHarvestPanel` |
@@ -481,7 +481,7 @@ WebKit storage is not durable. The requirement and the full eviction list are in
 `docs/agent/IOS_STORAGE_ROUTING.md`; the routing decision is made once, in `pedigreeAppWiring.ts`, and
 is described in `docs/WIRING_GUIDE.md` § 2.
 
-**OPFS and workers.** `opfsStorage.ts` owns OPFS detection and the `/tmp`, `/backups` and `/archives`
+**OPFS and workers.** `opfsStorage.ts` owns OPFS detection and the `/tmp`, `/backups` and `/cold`
 namespaces plus vault snapshots; `opfsTempStream.ts` is the worker-safe scratchpad and chunk streamer;
 `archiveAndImport.worker.ts` does ZIP compression/extraction, large external parsing and support-bundle
 packaging off the main thread, with `offThreadWorkerClient.ts` as the client and a main-thread fallback.
@@ -547,7 +547,7 @@ watermark.
 - A restore never runs in place: inspect, back up, then restore through the one orchestrator.
 - Preserve Complete Archive (ZIP), JSON, and SQLite export/restore paths (`BACKUP_RECOVERY_SPEC.md`); never drop a fallback format for UI simplification.
 - Lossless imports (`LOSSLESS_IMPORTS_SPEC.md`): persist unmapped per-animal columns on the animal record and hold unattached rows; never bundle optional raw import files inside workspace backup snapshots; never silently overwrite on collision (surface conflicts + support two-animal merge); trigger an automatic internal safety snapshot before applying an import batch.
-- Cull & archive lifecycle (`BARN_UX_SPEC.md`): preserve soft-cull (`sell` → sold) vs. terminal-cull (`butcher` → processed) semantics, and ensure OPFS-archived ancestors remain resolvable for descendant pedigree trees.
+- Cull & archive lifecycle (`BARN_UX_SPEC.md`): preserve soft-cull (`sell` → sold) vs. terminal-cull (`butcher` → processed) semantics, and ensure OPFS cold-stored ancestors remain resolvable for descendant pedigree trees.
 - Never assume browser storage is durable. On iOS, route through the native bridge.
 
 ---
@@ -1167,11 +1167,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-98 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+100 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (55)**
+**Verification gates (57)**
 
 | Script | Command |
 | --- | --- |
@@ -1192,7 +1192,9 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:versions` | `tsx scripts/verify-versions.ts` |
 | `npm run verify:licence` | `tsx scripts/verify-licence.ts` |
 | `npm run verify:changelog-modules` | `tsx scripts/changelog-modules.ts` |
-| `npm run verify:naming` | `tsx scripts/verify-naming.ts` |
+| `npm run verify:naming` | `tsx scripts/verify-naming.ts && npm run verify:cold-store && npm run verify:engine-name` |
+| `npm run verify:cold-store` | `tsx scripts/verify-cold-store.ts` |
+| `npm run verify:engine-name` | `tsx scripts/verify-engine-name.ts` |
 | `npm run audit:long-functions` | `tsx scripts/count-long-functions.ts` |
 | `npm run verify:gates` | `tsx scripts/run-gates.ts` |
 | `npm run verify:test-baseline` | `tsx scripts/verify-test-baseline.ts` |
@@ -1485,7 +1487,7 @@ reasoning behind the largest ones lives in `docs/decisions/000N-*.md`.
 | IMP-009 | A crash produced a blank page with no diagnosis, and a damaged database had no self-repair path. | `CrashErrorBoundary`, the persistent crash log and database health check/repair. |
 | IMP-010 | Offline edits had no durable outbox, and a ZIP backup omitted full-resolution photos. | `sync_outbox` + conflict log, and a photo-complete archive built in the worker. |
 | IMP-016 | A failed lazy chunk (usually after a deploy) left a blank screen. | `lazyRoute` retry, one-time reload recovery and a route-level error boundary. |
-| IMP-018 | Browser-cleared storage looked like an empty barn; OPFS had no vault; an IndexedDB migration could strand data. | Wiped-storage detection and recovery, OPFS vault, archived herds, migration guard. |
+| IMP-018 | Browser-cleared storage looked like an empty barn; OPFS had no vault; an IndexedDB migration could strand data. | Wiped-storage detection and recovery, OPFS vault, cold store, migration guard. |
 | IMP-019 | A crash loop could reload forever; an old service worker could pin an old app. | Crash-loop circuit breaker, manual/notified update governor, ES2018 fallbacks. |
 | IMP-023 | Clock skew let an older edit win a merge, `updatedAt` alone was not monotonic, exports could be read in transit, and a restore could not be inspected first. | Monotonic `_rev` + skew-adjusted comparison, pre-restore archive inspector, encrypted export. |
 | IMP-027 / IMP-032 | Deep pedigrees and large exports exhausted mobile memory. | Lazy branch viewport, virtualised lists, streamed exports staged through OPFS `/tmp`. |
@@ -1508,10 +1510,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 80 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 81 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-13 | The dev preview's `precacheKiB` ceiling in `scripts/chunk-budget.json` rises from 4438 to 4439, and the whole of that KiB is `src/storage/coldStoreMigration.ts`. `vite.config.ts` puts that migrator in the `speciesMigration` chunk on purpose: the chunk is lazy, but it is precached because startup reaches it by `await import()` and an offline start must run the one-time migration. Measured on the deploy's own build (Node 22, `--base /A3-5/`, `DEV_PAGES_REPO` naming this repo): the migrator adds 1,741 bytes of minified code to that chunk and one KiB to the precache total, 4439 against the recorded 4438. The rename itself is net negative and moves no ceiling; `precacheEntries` stays 134, `chunkCount` stays 118 and the boot block is untouched. |
 | 2026-12-13 | The `admin` cluster compiles ON for the owner's dev preview build and OFF for a keeper build: `MODULE_STATUS.admin` in `src/app/moduleHiderIds.ts` is compiled from one repository proof, `isDevPreviewRepo()`, so the dev preview opens Admin (build stamp, queue, Storage Stress) and a keeper build has no Admin page, no launcher and no stamp. The dev preview carries a 4 KiB boot allowance, recorded beside its own measured totals in the `devPreview` block of `scripts/chunk-budget.json`, and it never raises a keeper number or the boot chunk count. |
 | 2026-12-13 | Photos are gated by device tier, never by which browser it is: a weak device keeps fewer or smaller photos and is told why, so the app stays usable on an old barn phone. |
 | 2026-12-12 | `handoff-opfs-sahpool-hardening` waits for the alpha.3 tag; nobody works its rows before the owner tags it. |
@@ -1523,7 +1526,6 @@ usually a scar.
 | 2026-12-12 | Keep the sample herd's `Standard Chinchilla` and `Domestic Ferret` breed names as they are and add those names to the species breed presets, instead of renaming the sample animals to match today's shorter preset lists. |
 | 2026-12-12 | Facts follow one ladder, first step first: the master prompt; then `AGENTS.md` and its core file; then the knowledge base; then general industry best practice; then ARBA, the breed association pages and the species association pages. Every species carries its own traps, learned by discovery. The one known today: the House Rabbit Society is never a source for rabbits. |
 | 2026-12-12 | Memory and bundle budgets are mission critical. No gate, chunk weight, precache count or first-load budget may be raised quietly: a raise must buy a real feature and must carry its reason in the same commit. |
-| 2026-12-12 | Only the routes in `DEEP_LINKABLE_ROUTE_NAMES` get an address and a prerendered page of their own; every other route stays in-app only. This is the current soft choice at dogfood scope, not a permanent one, and it flips in one place if the owner changes her mind. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

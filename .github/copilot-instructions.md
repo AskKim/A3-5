@@ -4,9 +4,9 @@
 
 Before reading code, answering questions, or proposing edits, read and strictly follow all binding rules in `prompts/master_system_prompt.md`, `GEMINI.md`, and `AGENTS.md`.
 
-**Canonical source:** `AGENTS.md`. This file is generated from the core digest (`docs/agent/CORE_DIGEST.md`) plus the GitHub Copilot delta (`docs/agent/platforms/copilot.md`). When it and `AGENTS.md` disagree, `AGENTS.md` wins and this file is wrong.
+**Canonical source:** `AGENTS.md`. This file is generated from the engine digest (`docs/agent/ENGINE_DIGEST.md`) plus the GitHub Copilot delta (`docs/agent/platforms/copilot.md`). When it and `AGENTS.md` disagree, `AGENTS.md` wins and this file is wrong.
 
-## Core digest
+## Engine digest
 
 - **Canonical:** `AGENTS.md` wins; `npm run rules:load` first.
 - **Queue:** `docs/agent/REMAINING_WORK.md`; **Admin → Agent expectations**.

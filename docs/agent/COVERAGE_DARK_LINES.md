@@ -147,7 +147,7 @@ honest caller can take.
 | `src/domain/importers/conflictResolver.ts` | 195, `formatParentLabel`'s `if (!parentId) return 'Unlinked'` | Its only caller enters only when both parent ids are non-empty. |
 | `src/domain/importers/conflictResolver.ts` | 206, `isSameParentAnimal`'s equal-id `return true` | The only caller enters only when the two ids differ. |
 | `src/domain/importers/registry.ts` | 39, the "No import format ships" throw | It needs `PLATFORM_IMPORTERS` empty at module load, which only a hidden build produces. |
-| `src/domain/importers/pedigreeImportCore.ts` | 111, `parseShowLine`'s `if (!name) return null` | Every separator form (`' | BOB'`, `'— BOB'`, `'12'`, `'3 legs'`) leaves a non-empty name. |
+| `src/domain/importers/pedigreeImportEngine.ts` | 111, `parseShowLine`'s `if (!name) return null` | Every separator form (`' | BOB'`, `'— BOB'`, `'12'`, `'3 legs'`) leaves a non-empty name. |
 | `src/domain/carrierGenetics.ts` | 193-197, `getClearedProofLongLabel` | The helper has no caller anywhere in `src/`. |
 | `src/domain/backupArchive.ts` | 210-211, the photo-name collision loop | The duplicate prefix is per animal, so two photos of one animal never share a path. |
 | `src/domain/backupArchive.ts` | 487, 982, the blank-species-name guard | Every species name comes from a profile or an animal record, which is always non-empty. |
@@ -220,6 +220,8 @@ above.
 | --- | --- | --- |
 | `src/domain/importers/pedigreeImportCore.ts` | 549, `if (existing.archived === undefined && meta.archived !== undefined)` | The only animals this function can match are ones it created itself, and every created animal gets `archived` set to a boolean (`resolvedArchived`), so the left half can never hold. |
 | `src/domain/importers/pedigreeImportCore.ts` | 789, `if (!inc) continue` in the conflict loop | It needs `matchedExistingByAnimalId` to name an animal that is not in `animalsById`. Both maps are written together by `resolveOrInsertAnimal`, so a caller would have to delete one entry by hand — which proves the map, not the guard. |
+| `src/domain/importers/pedigreeOcrLayoutAndPreview.ts` | 748, `if (!childAnimal) continue` in the parent-link loop | Every id in `slotToAnimalId` is written in the same loop that writes `animalsById`, so the map cannot name a missing animal unless a test deletes one by hand. |
+| `src/domain/importers/pedigreeOcrLayoutAndPreview.ts` | 767, `if (!inc) continue` in the conflict loop | The same shape as line 789 above, in the OCR preview builder. |
 
 ### Why these are kept rather than deleted
 

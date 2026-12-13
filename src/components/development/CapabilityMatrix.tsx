@@ -195,7 +195,7 @@ export function CapabilityMatrix({ assessment, snapshot, deviceCapability, baseI
                 <span className="font-semibold text-[var(--workspace-ink)]">3-Layer Hybrid Storage: </span>
                 Primary SQLite WASM / IndexedDB snapshot · OPFS{' '}
                 <span className="font-mono">/backups</span> &amp;{' '}
-                <span className="font-mono">/archives</span> + streamed{' '}
+                <span className="font-mono">/cold</span> + streamed{' '}
                 <span className="font-mono">/tmp</span> staging · Cross-device Backup Sync folder
                 offload.
               </div>

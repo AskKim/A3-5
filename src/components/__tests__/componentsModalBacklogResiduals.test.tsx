@@ -24,7 +24,7 @@ import { JudgeAssignmentModal } from '../judge/JudgeAssignmentModal';
 import type { AssignmentFormState } from '../judge/judgeNotebookTypes';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import type { VaultBackupMetadata } from '../../domain/backupVault';
-import type { ArchivedHerdIndexEntry } from '../../domain/backupVaultMerge';
+import type { ColdStoreIndexEntry } from '../../domain/backupVaultMerge';
 import type { JudgeClubContact } from '../../domain/models';
 import type { BackupSyncStatus } from '../../storage/localSyncFolderHandles';
 import type { RollingBackupMeta } from '../../storage/storageProtection';
@@ -231,7 +231,7 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
     sentinel: null,
     latestOpfsBackup: null,
     opfsBackupsCount: 0,
-    opfsArchivesCount: 0,
+    opfsColdCount: 0,
   };
 
   const latestBackup: VaultBackupMetadata = {
@@ -263,7 +263,7 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
     const handlers = {
       onRestoreLatestOpfs: vi.fn(async () => undefined),
       onRestoreRollingBackup: vi.fn(async () => undefined),
-      onRestoreArchivedBundle: vi.fn(async () => undefined),
+      onRestoreColdBundle: vi.fn(async () => undefined),
       onImportJsonReplace: vi.fn(async () => undefined),
       onImportArchiveReplace: vi.fn(async () => undefined),
       onImportSqlite: vi.fn(async () => undefined),
@@ -321,8 +321,8 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
   });
 
   it('restores an archived herd bundle when there is no latest OPFS backup', async () => {
-    const bundle: ArchivedHerdIndexEntry = {
-      archiveKey: 'arch-1',
+    const bundle: ColdStoreIndexEntry = {
+      coldKey: 'arch-1',
       fileName: 'arch-1.zip',
       createdAtIso: '2026-11-01T00:00:00.000Z',
       schemaVersion: 3,
@@ -334,11 +334,11 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
       careLogCount: 0,
       animals: [],
     };
-    const onRestoreArchivedBundle = vi.fn(async () => {
+    const onRestoreColdBundle = vi.fn(async () => {
       throw new Error('Archive missing');
     });
-    renderWiped({ archivedHerdBundles: [bundle], onRestoreArchivedBundle });
-    fireEvent.click(screen.getByRole('button', { name: /Restore Archive/ }));
+    renderWiped({ coldStoreBundles: [bundle], onRestoreColdBundle });
+    fireEvent.click(screen.getByRole('button', { name: /Restore cold-store bundle/ }));
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toContain('Archive missing')
     );
@@ -444,7 +444,7 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
       onDeleteOpfsBackup: vi.fn(async () => undefined),
       onRestoreRollingBackup: vi.fn(async () => undefined),
       onDeleteRollingBackup: vi.fn(async () => undefined),
-      onOpenArchivedHerdsModal: vi.fn(),
+      onOpenColdStoreModal: vi.fn(),
       onConnectBackupSync: vi.fn(async () => undefined),
       onReauthorizeBackupSync: vi.fn(async () => undefined),
       onDisconnectBackupSync: vi.fn(async () => undefined),
@@ -456,7 +456,7 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
         opfsSupported
         opfsBackups={[opfs]}
         rollingBackups={[rolling]}
-        archivedBundlesCount={2}
+        coldBundlesCount={2}
         archivedAnimalsCount={9}
         {...handlers}
         {...overrides}
@@ -563,7 +563,7 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     expect(disabled).toHaveProperty('disabled', true);
   });
 
-  it('opens the archived herds modal while a prune warning is present', () => {
+  it('opens the cold store modal while a prune warning is present', () => {
     const warning: OpfsPruneSyncWarning = {
       count: 1,
       lastFileName: 'manual-1.zip',
@@ -573,8 +573,8 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
       message: 'Sync folder holds older snapshots',
     };
     const handlers = renderVault({ pruneSyncWarning: warning });
-    fireEvent.click(screen.getByRole('button', { name: /Archived Herds/ }));
-    expect(handlers.onOpenArchivedHerdsModal).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /Cold store/ }));
+    expect(handlers.onOpenColdStoreModal).toHaveBeenCalled();
   });
 
   it('shows the empty vault notice when there are no snapshots', () => {

@@ -26,7 +26,7 @@ You are a security reviewer doing a **regression check**: the change, not the wh
 - **A gate that could not run is not a pass.** No shell, no network, no full history → `BLOCKED`, named exactly.
 - **No new dependencies, no new gate, no "quick fix".** This step never adds a scanner. If a check needs a tool that is not installed, say so and fall back to the regex/grep equivalent, calling it the weaker substitute.
 - **Report, do not refactor.** The only permitted write to source is deleting a confirmed live secret. A hardening change is a finding with a proposed patch, for the owner.
-- **Single-copy rules:** PII/identity/address/local-path belongs to `core-hygiene.md` Track B; licence attribution belongs to `audit.md`; hidden-module precache belongs to `verify:hidden-omission`; the Android dependency blocklist belongs to `security-audit.yml` and `verify:android`. Cite them, never restate them.
+- **Single-copy rules:** PII/identity/address/local-path belongs to `engine-hygiene.md` Track B; licence attribution belongs to `audit.md`; hidden-module precache belongs to `verify:hidden-omission`; the Android dependency blocklist belongs to `security-audit.yml` and `verify:android`. Cite them, never restate them.
 - **A label is a claim.** Any panel, tooltip or doc line saying "local", "offline", "on-device" or "encrypted" is checked against the code path behind it. A label naming a behaviour the code does not have is a finding in its own right, not documentation.
 
 ### 1. Track — Change Surface

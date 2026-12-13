@@ -877,7 +877,7 @@ describe('the worker client falls back to the main thread for every job kind', (
     );
   });
 
-  it('streams both OPFS temp archives inline and returns their bytes', async () => {
+  it('streams both OPFS temp files inline and returns their bytes', async () => {
     const snapshot = buildEmptyShellSnapshot();
 
     await expect(buildCompleteBackupZipToOpfsTmpOffThread(snapshot)).resolves.toMatchObject({
@@ -1138,7 +1138,7 @@ describe('the backup offload push to the sync folder', () => {
       kind: 'directory',
       name: 'Farm',
       queryPermission: async () => 'granted',
-      getDirectoryHandle: async () => ({ kind: 'directory', name: 'archive' }),
+      getDirectoryHandle: async () => ({ kind: 'directory', name: 'cold' }),
     });
     await expect(pushBackupPayloadToSyncFolder('vault.zip', 'text')).resolves.toMatchObject({
       ok: false,
@@ -1152,7 +1152,7 @@ describe('the backup offload push to the sync folder', () => {
       queryPermission: async () => 'granted',
       getDirectoryHandle: async () => ({
         kind: 'directory',
-        name: 'archive',
+        name: 'cold',
         getFileHandle: async () => ({}),
       }),
     });
@@ -1349,7 +1349,7 @@ describe('the named directory handles and the resumed folder sync', () => {
       queryPermission: async () => 'granted',
       getDirectoryHandle: async () => ({
         kind: 'directory',
-        name: 'archive',
+        name: 'cold',
         getFileHandle: async () => ({}),
       }),
     });
@@ -1367,7 +1367,7 @@ describe('the named directory handles and the resumed folder sync', () => {
       queryPermission: async () => 'granted',
       getDirectoryHandle: async () => ({
         kind: 'directory',
-        name: 'archive',
+        name: 'cold',
         getFileHandle: async () => ({
           createWritable: async () => ({
             write: async () => {
@@ -1495,7 +1495,7 @@ describe('the worker client covers the photos-only OPFS job and its fallbacks', 
     expect(markTempOpfsFileActiveMock).toHaveBeenCalledWith('photos-1.zip');
   });
 
-  it('streams the photos-only OPFS archive inline without a worker', async () => {
+  it('streams the photos-only OPFS cold store inline without a worker', async () => {
     vi.stubGlobal('Worker', undefined);
 
     await expect(buildPhotosOnlyZipToOpfsTmpOffThread(buildEmptyShellSnapshot())).resolves.toMatchObject({

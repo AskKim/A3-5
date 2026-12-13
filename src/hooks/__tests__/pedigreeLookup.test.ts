@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Animal } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
-import { loadOpfsHerdArchive } from '../../storage/opfsStorage';
+import { loadOpfsColdBundle } from '../../storage/opfsStorage';
 import {
   checkPedigreeBranchesHaveAncestorsAction,
   loadPedigreeNeighborhoodAction,
@@ -10,7 +10,7 @@ import {
 
 vi.mock('../../storage/opfsStorage', () => ({
   isOpfsSupported: () => true,
-  loadOpfsHerdArchive: vi.fn(async () => null),
+  loadOpfsColdBundle: vi.fn(async () => null),
 }));
 
 function createDeps(animals: Animal[], port: PedigreeLookupDeps['adapterRef']['current'] = null) {
@@ -20,7 +20,7 @@ function createDeps(animals: Animal[], port: PedigreeLookupDeps['adapterRef']['c
     snapshotRef: { current: { ...makeEmptySnapshot(), animals } },
     adapterRef: { current: port },
     ancestorCacheRef: { current: ancestorCache },
-    loadedArchiveKeysRef: { current: loadedArchiveKeys },
+    loadedColdKeysRef: { current: loadedArchiveKeys },
   };
   return { deps, ancestorCache, loadedArchiveKeys };
 }
@@ -45,7 +45,7 @@ describe('checkPedigreeBranchesHaveAncestorsAction', () => {
     const parent = makeAnimal('sire', { name: 'sire' });
     const child = makeAnimal('child', { name: 'child', sireId: 'sire' });
     const orphan = makeAnimal('orphan', { name: 'orphan', sireId: 'missing' });
-    const offloaded = makeAnimal('offloaded', { name: 'offloaded', offloadedArchiveKey: 'arc-1' });
+    const offloaded = makeAnimal('offloaded', { name: 'offloaded', offloadedColdKey: 'arc-1' });
     const { deps } = createDeps([parent, child, orphan, offloaded]);
 
     const result = await checkPedigreeBranchesHaveAncestorsAction(deps, [
@@ -93,13 +93,13 @@ describe('loadPedigreeNeighborhoodAction', () => {
     const stub = makeAnimal('stub', {
       name: 'stub',
       sireId: 'archived-sire',
-      offloadedArchiveKey: 'arc-1',
+      offloadedColdKey: 'arc-1',
     });
     const archivedSire = makeAnimal('archived-sire', { name: 'archived sire' });
-    const load = vi.mocked(loadOpfsHerdArchive);
+    const load = vi.mocked(loadOpfsColdBundle);
     load.mockResolvedValue({
       unpacked: { animals: [archivedSire] },
-    } as unknown as Awaited<ReturnType<typeof loadOpfsHerdArchive>>);
+    } as unknown as Awaited<ReturnType<typeof loadOpfsColdBundle>>);
     const { deps, ancestorCache, loadedArchiveKeys } = createDeps([stub]);
 
     const first = await loadPedigreeNeighborhoodAction(deps, ['stub'], 1);
@@ -112,8 +112,8 @@ describe('loadPedigreeNeighborhoodAction', () => {
   });
 
   it('keeps the stub usable when the archive read fails', async () => {
-    const stub = makeAnimal('stub', { name: 'stub', sireId: 'missing', offloadedArchiveKey: 'arc-2' });
-    vi.mocked(loadOpfsHerdArchive).mockRejectedValueOnce(new Error('zip gone'));
+    const stub = makeAnimal('stub', { name: 'stub', sireId: 'missing', offloadedColdKey: 'arc-2' });
+    vi.mocked(loadOpfsColdBundle).mockRejectedValueOnce(new Error('zip gone'));
     const { deps } = createDeps([stub]);
 
     const rows = await loadPedigreeNeighborhoodAction(deps, ['stub'], 1);

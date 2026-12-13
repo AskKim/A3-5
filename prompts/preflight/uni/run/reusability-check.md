@@ -38,6 +38,12 @@ You are a senior software architect focused on code reuse, clean abstractions, a
 
 ## Execution Protocol
 
+### 0. Check First (never assume a cold start)
+- Read the shared surfaces and `prompts/preflight/uni/reports/reusability-audit.md` before editing anything, then report exactly one outcome:
+  - **Already done** — the shared code is already generic and no duplication or portability leak is open: report the scorecard, change nothing.
+  - **Not applicable** — this repository has no shared module surface (no `src/engine/`, `src/features/`, `src/utils/`, no `packages/*`): there is nothing to generalise.
+  - **Done** — a duplication or portability leak was fixed this run, and the scorecard names it.
+
 ### 1. Phase 1 — Discover Shared Surfaces & Project Baseline
 - Inspect `package.json`, `tsconfig*.json`, bundler config, and directory structure to identify shared/reusable layers (e.g., `src/engine/`, `src/features/`, `src/utils/`, `packages/*`, `lib/*`) versus app/domain layers (`src/domain/`, `src/app/`, `src/storage/`, `src/hooks/`, `src/components/`).
 - **Only if a shell exists.** Run existing verification/test/build checks (e.g., `npm run lint`, `npm test`, `npm run verify`, or project equivalents) to confirm a clean baseline before refactoring. With no shell, record `deferred_gates` on the step log entry via `--deferred-gates <gate>` and proceed on static evidence.
@@ -71,7 +77,7 @@ Audit shared, utility, feature, storage, and domain/UI modules for reusability b
 - **Only if a shell exists.** Run the repository's full verification and build suite (e.g., `npm run verify` and `npm run build`, or all available typecheck, test, layer, isolated-engine/extraction, invariant, and build commands). With no shell, record `deferred_gates` on the step log entry via `--deferred-gates <gate>` and report the suite as not run here - never as a pass.
 - Record a settled structural, storage or memory/lifecycle choice as one `soft`, `rule` or `gated` row in `docs/decisions/decisions.json` (gated by `npm run verify:decisions`) — the improvement registry this step used to update is retired — and remove temporary plan/handoff files once all checks pass.
 - Report concisely:
-  1. **Reusability Scorecard:** Status of all verification, isolated-compile, test, and build checks.
+  1. **Reusability Scorecard:** the one word `Done`, `Already done` or `Not applicable`, then status of all verification, isolated-compile, test, and build checks.
   2. **Improvements Applied (or Confirmed Clean):** Duplications consolidated, modules parameterized/decoupled, and DI seams added (with file paths).
   3. **Remaining Opportunities:** Any lower-priority or intentionally domain-bound modules left as-is and why.
   4. **Checks That Could Not Run:** Every gate you skipped or that could not execute here, with the missing toolchain or permission that blocked it - never presented as a pass. Include any audit that printed success while verifying nothing because its input was absent.
@@ -80,9 +86,9 @@ Audit shared, utility, feature, storage, and domain/UI modules for reusability b
 ## Findings Report (required every run)
 
 - Write `prompts/preflight/uni/reports/reusability-audit.md` before the exit banner, including when you block; the report is never reverted.
-- Required headings, each present even when empty: `## Verdict` (`PASS`, or `FLAG (flagged=<n> unresolved=<n>)` when a duplication or portability leak is left open), `## Inventory` (every check run with its exit code, the duplicated line count removed, and the modules inspected), `## Unresolved` (one row per gap you could not close, with the owner action, or `None.`), `## Files Changed` (exactly the log entry's `touched_files`), and a final `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>` repeating the counts passed to `preflight-log.mjs --severity`.
+- Required headings, each present even when empty: `## Verdict` (first word `Done`, `Already done` or `Not applicable`, then `PASS`, or `FLAG (flagged=<n> unresolved=<n>)` when a duplication or portability leak is left open), `## Inventory` (every check run with its exit code, the duplicated line count removed, and the modules inspected), `## Unresolved` (one row per gap you could not close, with the owner action, or `None.`), `## Files Changed` (exactly the log entry's `touched_files`), and a final `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>` repeating the counts passed to `preflight-log.mjs --severity`.
 - A missing report is unknown to the final report, never zero: `preflight-final-report.mjs` marks the step unknown and `preflight:report -- --gate` holds the tag until the report exists.
 
 ## Exit Contract
 
-- Print `OK [reusability-check] files=<count> report=prompts/preflight/uni/reports/reusability-audit.md` with the scorecard and duplication counts when the audit finishes, or `STEP_BLOCKED [reusability-check]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.` when a consolidation cannot be completed safely in this run. Revert only the files this step touched.
+- Print `OK [reusability-check] verdict=<Done|Already done|Not applicable> files=<count> report=prompts/preflight/uni/reports/reusability-audit.md` with the scorecard and duplication counts when the audit finishes, or `STEP_BLOCKED [reusability-check]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.` when a consolidation cannot be completed safely in this run. Revert only the files this step touched.
