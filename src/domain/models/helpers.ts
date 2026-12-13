@@ -165,6 +165,18 @@ export function normalizeRecordStamps(
 /**
  * Returns today's local calendar date as `YYYY-MM-DD` using the clock-skew-adjusted time.
  */
+/**
+ * Formats a `Date` as `YYYY-MM-DD` in UTC, shared by the two functions that answer from a UTC date.
+ * The local-time `todayDateIso` below is deliberately not one of them: it asks for the keeper's own
+ * calendar day, and reading its getters in UTC would answer yesterday before the UTC midnight.
+ */
+function utcDateIsoFromDate(dt: Date): string {
+  const y = dt.getUTCFullYear();
+  const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(dt.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export function todayDateIso(): string {
   const now = new Date(nowEpochMs());
   const y = now.getFullYear();
@@ -186,11 +198,7 @@ export function addDaysIso(baseDateIso: string, daysOffset: number): string {
   const parts = baseDateIso.split('-').map(Number);
   if (parts.length !== 3 || parts.some(Number.isNaN)) return '';
   const utc = Date.UTC(parts[0], parts[1] - 1, parts[2] + Math.round(daysOffset));
-  const dt = new Date(utc);
-  const y = dt.getUTCFullYear();
-  const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
-  const d = String(dt.getUTCDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  return utcDateIsoFromDate(new Date(utc));
 }
 
 /**
@@ -226,10 +234,7 @@ export function millisToDateIso(millis: number): string {
   if (!millis || millis <= 0) return '';
   const dt = new Date(millis);
   if (Number.isNaN(dt.getTime())) return '';
-  const y = dt.getUTCFullYear();
-  const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
-  const d = String(dt.getUTCDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  return utcDateIsoFromDate(dt);
 }
 
 /**
