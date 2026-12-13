@@ -14,6 +14,8 @@ This folder holds five short files so a teammate can pick up the work without re
 
 - `WIRE.md` — the shared wire between the two assistants: what each one measured, newest entry first.
 
+- `RULINGS_<date>.md` — the owner's rulings for one day, in her words, with the reason and where each one is enforced. Today's is `RULINGS_2026-12-13.md`.
+
 These files live in the repo on purpose. An assistant's own notes are private to its account and do not survive a new chat. This folder does.
 
 ## PART 2 — FOR AI / DEVELOPERS
