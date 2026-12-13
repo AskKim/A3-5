@@ -362,20 +362,20 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
       },
       {
         id: 'decision-entry-chunk-budget',
-        title: 'Decide the entry chunk’s 440-byte overrun (the entry chunk, not the install cache)',
+        title: 'Decide whether a gate measures the shipped build’s budgets',
         summary:
-          'The keeper build at base `/` puts `index` at 380,344 B against a 371 KiB ceiling (379,904 B), so `npm run build && npm run verify:chunks` fails at rest by 440 B. This is not the install cache: precache measures 4,401 of 4,439 KiB and boot 1,199 of 1,213 KiB. The overrun is code every keeper’s first screen needs. A search of the whole entry chunk found about 90 B of removable duplication — one 19-byte string written twice and one Tailwind class list written twice — so the 440 B is not there to find. Two fixes wait behind this line: the backup-vault manifest-trust fix needs 21 B in this chunk, and any other entry change is blocked the same way. No gate builds the keeper direction, so such a change lands green on the train and fails in a checkout; that hole is plan row K2 of `workorder-keeper-budget-direction`.',
+          'No gate builds the shipped build (`dist/` at base `/`) and checks its ceilings: `grep verify:chunks scripts/gates.json` returns nothing, and the Merge Train’s one bundle step builds the dev preview, whose largest chunk and precache are different numbers. So a shipped-build size regression lands green, and only a person running `npm run build && npm run verify:chunks` in a checkout sees it. The entry chunk is no longer the problem: after `2f08afef9` it measures 379,258 B against a 371 KiB ceiling (379,904 B), with 112 chunks, 639 static edges, boot 1,198 of 1,213 KiB and precache 4,400 of 4,439 KiB.',
         action:
-          'Four options, with their real costs. (1) Allow one more chunk, 112 to 113: the keeper fetches one additional small file, once, the first time they use whatever moved; nothing on the first screen waits for it. (2) Shrink the boot closure: the candidates are `domain/onboarding.ts` (12 KB, read by the herd screen and the getting-started screen) and `domain/healthReference.ts` (37 KB, tables behind the settings panel, but its normalizers are used by folder storage); either one leaves the first screen, so the herd screen or the settings panel pays a fetch the first time it opens. (3) Raise the entry ceiling by 1 KiB to 372: that hides 584 B of future growth from every later change, and the next 440 B overrun would look green. (4) Do nothing tonight: the keeper build stays 440 B over, `verify:chunks` stays red for anyone who runs it in a checkout, and the two waiting fixes stay blocked.',
+          'Choose one of the two answers plan row K2 sets out: a step in the Merge Train that builds at base `/` with no `DEV_PAGES_REPO` and runs `verify:chunks` there, or a recorded shipped-build number kept up to date by hand. The plan row carries the numbers and the reasoning; this row exists so the gap is not lost.',
         doneWhen:
-          'One option is chosen and written beside the budget note, and the keeper build at base `/` passes `verify:chunks` for the reason you chose.',
+          'The chosen answer is in the train or in the budget file, and a shipped-build regression can no longer land without someone seeing it.',
         tier: 'hard',
         note:
-          'Raised by the 2026-12-13 storage coverage pass, when the backup-vault manifest-trust fix could not land. Every number here was measured; the 90 B is what a search of the built entry chunk actually found.',
+          'Replaced the 2026-12-13 entry-chunk decision after `2f08afef9` freed 1,109 B, so the overrun this row was raised for no longer exists.',
         evidence: [
-          { path: 'scripts/chunk-budget.json', contains: '"largestChunkKiB": 371' },
           { path: 'docs/agent/BUDGET_DIRECTIONS.md', contains: 'no gate builds a' },
           { path: 'docs/plans/workorder-keeper-budget-direction.yaml', contains: 'K2' },
+          { path: 'scripts/chunk-budget.json', contains: '"largestChunkKiB": 371' },
         ],
       },
       {
