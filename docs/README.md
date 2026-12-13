@@ -15,6 +15,7 @@ an agent should read before changing code. Follow the one link you need rather t
 
 | Document | What it answers |
 | --- | --- |
+| [`agent/START_HERE.md`](./agent/START_HERE.md) | **Start here.** `npm run start:here` prints this checkout's state — `main`, the tree, the queue, owner rows, gates, coverage and the install ceilings — then the reading order and the one file to read first. |
 | [`../README.md`](../README.md) | What the app is, how to run it, the verification commands, the workflow list. |
 | [`PRODUCT_CHARTER.md`](./PRODUCT_CHARTER.md) | Why the project exists, who it serves, non-negotiable data/privacy promises, and product roadmap. |
 | [`V3_SHIPPABLE_SURFACE.md`](./V3_SHIPPABLE_SURFACE.md) | What the V3 build shows and what must stay hidden, in plain terms, for agents working near the release. |
@@ -105,6 +106,7 @@ render is stale.
 - [`agent/SWEEP_ALREADY_RULED_OUT.md`](./agent/SWEEP_ALREADY_RULED_OUT.md) — the sweep campaign's handoff: the project and the state it was verified in, every fix and rule-out with its evidence, what is retired, and the next entry points.
 - [`agent/PLATFORM_RULES_FINDINGS.md`](./agent/PLATFORM_RULES_FINDINGS.md) — what each assistant platform loads and the cap it enforces, the ten rule primers and their sizes, the Freebuff mechanics, and what is left to fix.
 - [`agent/PR_REVIEW_27_AND_31.md`](./agent/PR_REVIEW_27_AND_31.md) — the keeper's review of pull request #27 (Admin Storage Stress) and #31 (the AGENTS.md slim-down): what is unclear on screen, which claims the tree does not support, and the owner decisions neither page records.
+- [`agent/AUDIT_BUILD_SCREENS.md`](./agent/AUDIT_BUILD_SCREENS.md) — the 2026-12-13 look at screens only the audit build can open: the real switch, the Admin room at phone and desktop width, the five cut screens reached or not with the reason, and the Storage Stress page the project describes but never merged.
 - [`agent/HEAVY_USE_EDGES.md`](./agent/HEAVY_USE_EDGES.md) — the 2026-12-13 heavy-use walk on the built app: a wrong weight saved blank, a 0/0 kindling saved as a birth, Back discarding a form, a silent permanent delete and a raw JSON message, with the same-day passes and what was not tried.
 - [`agent/REMAINING_WORK.md`](./agent/REMAINING_WORK.md) — the queue index: every open plan item grouped by claim state, with the next action, files, commands, acceptance and blocker for each, the ledger corrections, and the owner-only decisions.
 
