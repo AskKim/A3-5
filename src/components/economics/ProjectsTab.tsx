@@ -24,7 +24,7 @@ import {
   generateYouthProjectReportHtml,
 } from '../../domain/economicsLedger';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
-import { sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
+
 import {
   WorkspaceSettings,
   formatCurrencyCents,

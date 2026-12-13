@@ -63,7 +63,7 @@ import {
   AnimalWithdrawalEvaluation,
   buildWithdrawalByAnimalMap,
 } from '../domain/alerts';
-import { AnimalSaveDraft } from '../domain/animalConflicts';
+
 import {
   getAnimalCarrierDisclosures,
   getCarrierTraitSuggestionsForSpecies,
@@ -95,8 +95,7 @@ import {
   buildPetBirthCertificateFileName,
   generatePetBirthCertificateHtml,
 } from '../domain/alternativeCertificates';
-import { getPedigreeCompletenessSummary } from '../domain/pedigreeCalculator';
-import { SpeciesMigrationOptions } from '../domain/speciesMigration';
+
 import {
   BatchPrintOptions,
   buildDefaultBatchPrintOptions,

@@ -23,7 +23,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { ComponentProps } from 'react';
-import { AnimalSaveDraft } from '../../domain/animalConflicts';
+
 import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';
 import { buildShowHonorParts } from '../../domain/grandChampionLabel';
@@ -34,15 +34,11 @@ import {
   formatSexForSpecies,
   isAnimalArchived,
 } from '../../domain/models';
-import { analyzePedigreeTree } from '../../domain/pedigreeAnalysis';
+
 import {
   getPedigreeCompletenessSummary,
 } from '../../domain/pedigreeCalculator';
-import {
-  buildShareablePedigreeCardFileName,
-  generateShareablePedigreeCardHtml,
-} from '../../domain/shareablePedigreeCard';
-import { computeAnimalShowSummary } from '../../domain/showResults';
+
 import {
   buildBlankPedigreeTemplateFileName,
   buildDefaultBreederContactLine,
@@ -59,7 +55,6 @@ import { ColorGeneticsNotice } from './../ColorGeneticsNotice';
 import { PrintPreviewModal } from './../PrintPreviewModal';
 
 import { isAppRouteEnabled } from '../../app/ModuleHider';
-import { computeZoomAnchor, computeZoomScrollTargets } from '@features/viewport/zoomFocalPoint';
 
 const FounderAndHeritabilityPanel = lazyNamedRoute<
   ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>

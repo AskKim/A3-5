@@ -47,7 +47,7 @@ import {
   buildDefaultBatchPrintOptions,
   generateBatchPrintHtml,
 } from '../domain/batchPrint';
-import { formatSystemTaskTitle } from '../domain/calendarExport';
+
 import { evaluateCrmFollowUpReminders } from '../domain/clientCrm';
 import { buildFacilityBoardModel } from '../domain/facilityBoard';
 import {
@@ -68,20 +68,6 @@ import {
   countOpenTasks,
   isTaskOpen,
 } from '../domain/models';
-import {
-  MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT,
-  mergeEnteredAnimalIdsWithResults,
-  normalizeShowResults,
-} from '../domain/showResults';
-import {
-  buildShowDocumentFileName,
-  buildShowEntryMailtoUrl,
-  buildShowEntryPlainTextSummary,
-  generateShowEntryFormHtml,
-  generateShowRemarkCardsHtml,
-  RemarkCardLayoutMode,
-  ShowEntryDivision,
-} from '../domain/showDocuments';
 
 import { countSpeciesNonTestingRecords } from '../domain/models';
 import {

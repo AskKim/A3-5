@@ -10,27 +10,12 @@
  */
 
 import {
-  HealthRepairResult,
-  HealthReport,
-} from '../../domain/dataHealthCheck';
-import {
   formatByteSizePure,
 } from '../../domain/imageOptimizationSpec';
 
-import {
-  buildErrorLogsJson,
-  buildSupportMailtoHref,
-  formatSupportReportText,
-} from '../../domain/supportBundle';
 import { formatTimestampedBackupSlug } from '../../domain/syncAndExports';
 
 import { getHeavyZipExportGate } from '../../domain/deviceCapability';
-import {
-  DESTRUCTIVE_CONFIRM_PHRASES,
-  isDestructiveActionConfirmationValid,
-  validateLogRetentionDaysOverride,
-  validateSupportRecipientEmail,
-} from '../../domain/developmentGuardrails';
 
 import {
   copyTextWithFallback,

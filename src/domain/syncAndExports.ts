@@ -13,8 +13,6 @@
  * calls so the exact same serializers run in React Native / Expo (`expo-file-system` / `expo-print`).
  */
 
-import { formatCompactCarrierDisclosure } from './carrierGenetics';
-
 import {
   AnimalPhoto,
   BACKUP_ENVELOPE_FORMAT_VERSION,
@@ -32,28 +30,6 @@ import {
   todayDateIso,
 } from './models';
 
-import {
-  AnimalWoolSummary,
-  buildWoolHarvestSummaryByAnimalId,
-  formatWoolWeightSummary,
-  IAGARB_JUDGING_POSITIONS,
-  IAGARB_MIN_90_DAY_WOOL_GRAMS,
-  IAGARB_REGISTRATION_MIN_POINTS,
-  summarizeAnimalWoolHarvests,
-} from './woolFiber';
-import {
-  buildPedigreeSlots,
-  buildSpeciesHerdMap,
-  calculateAnimalCoi,
-  PedigreeSlot,
-} from './pedigreeCalculator';
-import {
-  PedigreeBorderStyleId,
-  PedigreeColorPresetId,
-  PedigreeLayoutPresetId,
-  resolvePedigreePrintTheme,
-} from './pedigreePrintStyles';
-import { computeAnimalShowSummary } from './showResults';
 import { sanitizeSpeciesMemo } from './speciesMemo';
 import {
   slugifySegment,
