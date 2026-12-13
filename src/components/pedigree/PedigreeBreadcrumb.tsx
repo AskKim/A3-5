@@ -20,16 +20,6 @@ import {
 } from 'lucide-react';
 import React, { ComponentProps } from 'react';
 
-import { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
-
-import {
-  buildBlankPedigreeTemplateFileName,
-  buildDefaultBreederContactLine,
-  generateBlankPedigreeHtml,
-  generateFormalPedigreeHtml,
-  PedigreePrintOptions,
-} from '../../domain/syncAndExports';
-
 import { lazyNamedRoute } from '../../utils/lazyRoute';
 
 const FounderAndHeritabilityPanel = lazyNamedRoute<

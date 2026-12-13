@@ -16,18 +16,9 @@
 
 import { ComponentProps, Suspense } from 'react';
 
-import { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import {
   resolveSpeciesWeightUnit,
 } from '../../domain/models';
-
-import {
-  buildBlankPedigreeTemplateFileName,
-  buildDefaultBreederContactLine,
-  generateBlankPedigreeHtml,
-  generateFormalPedigreeHtml,
-  PedigreePrintOptions,
-} from '../../domain/syncAndExports';
 
 import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../../utils/lazyRoute';
 

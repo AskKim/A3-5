@@ -16,10 +16,6 @@ import {
   formatByteSizePure,
 } from '../../domain/imageOptimizationSpec';
 
-import { formatTimestampedBackupSlug } from '../../domain/syncAndExports';
-
-import { getHeavyZipExportGate } from '../../domain/deviceCapability';
-
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
 
 export type DiagnosticsStorageCardProps = Pick<

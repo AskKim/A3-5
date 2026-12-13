@@ -73,7 +73,7 @@ import {
   getGeneticsSpecForSpecies,
   inferHiddenAlleles,
 } from '../domain/geneticsEngine';
-import { OptimizedImagePayload } from '../domain/imageOptimizationSpec';
+
 import {
   addDaysIso,
   Animal,
@@ -118,7 +118,7 @@ import {
   generateThermalCageCardHtml,
   PedigreePrintOptions,
 } from '../domain/syncAndExports';
-import { ArchivedHerdIndexEntry } from '../domain/backupVault';
+
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 
 const AnimalEditorModal = lazyNamedRoute<
