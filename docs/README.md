@@ -30,6 +30,11 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`WIRING_GUIDE.md`](./WIRING_GUIDE.md) | The joints: how boot, storage, the native bridge, routes, the registry, the service worker, prompts and the importer registry are plugged into each other, and the gate each seam answers to. |
 | [`../AGENTS.md`](../AGENTS.md) | Binding rules for every assistant, including the full-sweep routine and the receipts report. |
 | [`AGENT_READING_MAP.md`](./agent/AGENT_READING_MAP.md) | What an assistant should read on a coding task, in what order, what to skip, and where each rule lives. |
+| [`team/README.md`](./agent/team/README.md) | The team folder's front door: what it holds, the landing rule, and how to keep it current. |
+| [`team/STATE_OF_PLAY.md`](./agent/team/STATE_OF_PLAY.md) | Where `main` is, what the freeze is, the landing order, and what nobody has checked yet. |
+| [`team/OWNERSHIP.md`](./agent/team/OWNERSHIP.md) | Who decides what, what an agent may do without asking, and the housekeeping rule. |
+| [`team/DECISIONS.md`](./agent/team/DECISIONS.md) | The rulings already made, with the reason kept. |
+| [`team/LANDED.md`](./agent/team/LANDED.md) | What landed, when, at which commit, and how a landing happens here. |
 | [`TEAMMATE_DAY_REPORT.md`](./agent/TEAMMATE_DAY_REPORT.md) | The 2026-12-12 dogfooding day: a first-time keeper set up a workspace, added animals, bred and kindled a litter, weighed the kits, printed a pedigree and a certificate, did the chores, and restored a backup — with the four things recorded at every step and the five wording fixes it produced. |
 | [`SITE_FIELD_GUIDE.md`](./agent/SITE_FIELD_GUIDE.md) | A dated snapshot of the shipped app for a team assistant: every route, what each screen reads and writes, the data layer and domain modules, the module switches, the gates, and the oddities seen in a real click-through. Re-check it against `main` before quoting it. |
 | [`fixtures/edge-cases/README.md`](./fixtures/edge-cases/README.md) | Nine small, deliberate workspaces for edge-case testing — empty herd, litter with no sire, a weigh-in before birth, a duplicate ear tag, a file one field short — and how to import each one. |
