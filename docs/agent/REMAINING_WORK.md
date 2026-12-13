@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **14 open plan files, 116 open rows (37 `[DONE]`, 3 `[OWNER]`), 4 claimed, 4 quiet** of 14 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **14 open plan files, 115 open rows (38 `[DONE]`, 3 `[OWNER]`), 4 claimed, 4 quiet** of 14 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -88,7 +88,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-mvp-transfer-importers-and-photos` | 3 | A keeper can send a whole workspace, one animal or a QR handoff, can bring in Evans, Everbreed, calendar and CSV records, and runs on a… | free |
 | `workorder-spaghetti-shape-residuals` | 6 (1 `[DONE]`) | Record which shape findings a gate can prove and which need an owner, so the next run repeats only the safe kind. | claimed by `c8d7720` |
 | `workorder-test-signals-and-fixtures` | 27 | Every test that waits on visible text after a write waits on the signal that write produces, and every test data set can be exported and… | free |
-| `workorder-unreachable-screens` | 4 (5 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, land or retract… | claimed by `c8d7720` |
+| `workorder-unreachable-screens` | 3 (6 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, land or retract… | claimed by `c8d7720` |
 | `handoff-opfs-sahpool-hardening` | 3 (3 `[DONE]`) | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |
 | `handoff-v4-boot-lock-shims-and-cutover` | 1 (3 `[DONE]`, 2 `[OWNER]`) | Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims… | quiet claim `cb1bd82`, scored free |

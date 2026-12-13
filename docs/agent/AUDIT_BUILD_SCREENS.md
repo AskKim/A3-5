@@ -149,11 +149,14 @@ at 390 and at 1280 with no animals: title `Genetics Lab`, heading `Genetics Lab 
 `Carrier status & genotypes` and `Multi-Candidate Pairing Comparison Matrix`, `sideways 0` at both
 widths, no page error. A keeper reaches the same door by opening a species that has no animals yet.
 
-**Calendar still cannot be measured, and no audit switch can change that.** Unlike Admin, its blocker
-is not the module word: no control in the app sets the calendar route, so there is no button to press
-in any build, audit or release. It needs the door that plan row U3 describes, and until then the
-sweep names it `NOT measured` rather than calling it a pass. A keeper cannot open this screen at all
-today.
+**Calendar is a cut screen, not a hole.** Unlike Admin, its blocker is not the module word: no control
+in the app sets the calendar route, so there is no button to press in any build. That is deliberate.
+The owner decided on 2026-12-12 that Feed, Client CRM, Judge's Notebook, Genetics Lab and Calendar stay
+`hidden` and come back as a group when the importers and exporters restore full MVP, recorded as
+`2026-12-12-five-hidden-modules-stay-off-as-a-group` in `docs/decisions/decisions.json`. Calendar has
+no door because the module is off, so the sweep's line now reads `not shipped, by decision` and names
+that row. The door is built in the same pass that turns the five modules back on — not before, because
+a button for a hidden screen cannot be seen and fights the omission gates.
 
 | Screen | Its own heading | Sideways at 390 | Sideways at 1280 | Page errors |
 |---|---|---|---|---|
