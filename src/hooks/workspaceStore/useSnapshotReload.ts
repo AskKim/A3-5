@@ -73,7 +73,7 @@ export interface SnapshotReloadDeps {
   setActiveSpeciesName: Dispatch<SetStateAction<string>>;
   rebuildMaxRevIndex: (ops: SyncOperation[]) => void;
   refreshStorageStatus: () => unknown;
-  refreshVaultAndArchives: () => Promise<void>;
+  refreshVaultAndColdStore: () => Promise<void>;
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
 }
 
@@ -137,7 +137,7 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
     setActiveSpeciesName,
     rebuildMaxRevIndex,
     refreshStorageStatus,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     enqueueStoreMutation,
   } = deps;
 
@@ -148,13 +148,13 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
     snapshotRef.current = fresh;
     setSnapshot(fresh);
     void refreshStorageStatus();
-    void refreshVaultAndArchives();
+    void refreshVaultAndColdStore();
   }, [
     adapterRef,
     loadedPedigreeArchiveKeysRef,
     pedigreeAncestorCacheRef,
     refreshStorageStatus,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     setSnapshot,
     snapshotRef,
   ]);
@@ -191,7 +191,7 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
     setActiveSpeciesName((prev) => reconcileActiveSpecies(fresh, prev));
 
     void refreshStorageStatus();
-    void refreshVaultAndArchives();
+    void refreshVaultAndColdStore();
   }, [
     adapterRef,
     loadedPedigreeArchiveKeysRef,
@@ -199,7 +199,7 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
     photoCacheRef,
     rebuildMaxRevIndex,
     refreshStorageStatus,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     setActiveSpeciesName,
     setHighlightedTaskId,
     setPedigreeAnimalId,

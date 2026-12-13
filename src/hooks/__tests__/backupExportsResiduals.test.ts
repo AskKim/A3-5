@@ -130,7 +130,7 @@ function createDeps(
   snapshot: WorkspaceSnapshot | null,
   overrides: Partial<BackupExportsDeps> = {}
 ) {
-  const refreshVaultAndArchives = vi.fn();
+  const refreshVaultAndColdStore = vi.fn();
   const loadAnimalPhotoDataUrlsBatch = vi.fn(async () => ({ 'photo-1': 'data:image/jpeg;base64,FULL' }));
   const loadFeedBatchTagPhotoDataUrlsBatch = vi.fn(async () => ({
     'feed-1': 'data:image/jpeg;base64,TAGFULL',
@@ -153,12 +153,12 @@ function createDeps(
       },
     },
     photoCacheRef: { current: new BoundedPhotoDataCache(4, 1024 * 1024) },
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     ...overrides,
   };
   return {
     deps,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     loadAnimalPhotoDataUrlsBatch,
     loadFeedBatchTagPhotoDataUrlsBatch,
     loadLedgerEntryReceiptPhotoDataUrlsBatch,
@@ -287,7 +287,7 @@ describe('mirrorSnapshotToNativeVaultIfWrappedAction — payload size', () => {
 describe('saveSafetyRollingBackupAction — copy notes', () => {
   it('uses the default note when the caller gives none', async () => {
     const snapshot = { ...makeEmptySnapshot(), animals: [makeAnimal('a1')] };
-    const { deps, refreshVaultAndArchives } = createDeps(snapshot);
+    const { deps, refreshVaultAndColdStore } = createDeps(snapshot);
 
     await saveSafetyRollingBackupAction(deps, snapshot);
 
@@ -296,7 +296,7 @@ describe('saveSafetyRollingBackupAction — copy notes', () => {
       kind: 'pre_reset',
       note: 'Automatic pre-destructive safety snapshot',
     });
-    expect(refreshVaultAndArchives).toHaveBeenCalledTimes(1);
+    expect(refreshVaultAndColdStore).toHaveBeenCalledTimes(1);
   });
 });
 

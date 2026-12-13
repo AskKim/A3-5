@@ -35,7 +35,7 @@
  *   4b-iii. a row of the survey page's path-scoped table naming a path that is not in the tree — the
  *      row a rename leaves behind — even when no `SCOPED_RULES` entry mentions that path;
  *   4d. `FREEBUFF.md` over Freebuff's 32 KiB read cap or within `FREEBUFF_HEADROOM_BYTES` of it, and
- *      `docs/agent/CORE_DIGEST.md` over its 2,500 B budget or within `DIGEST_HEADROOM_BYTES` of it;
+ *      `docs/agent/ENGINE_DIGEST.md` over its 2,500 B budget or within `DIGEST_HEADROOM_BYTES` of it;
  *   4e. a generated primer (`npm run regen:agent-config`) that is stale or hand-edited, or a core
  *      digest that no longer carries every invariant, agreed bullet and the startup-check sentence;
  *   4f. `scripts/post-git-merge.sh` no longer invoking `npm run knowledge:write`,
@@ -420,7 +420,7 @@ const FREEBUFF_HEADROOM_BYTES = 2_048;
 /**
  * Delta-only primers (`GEMINI.md`, `FREEBUFF.md`, `.cursor/rules/project.mdc`) sit beside an
  * auto-loaded `AGENTS.md`, so they point at it instead of repeating every invariant; only the pointer
- * and the load command are required of them. Every other primer embeds `CORE_DIGEST.md` and is held
+ * and the load command are required of them. Every other primer embeds `ENGINE_DIGEST.md` and is held
  * to the full list.
  */
 const DELTA_ONLY_INVARIANTS: ReadonlySet<string> = new Set(['canonical', 'rules-load']);
@@ -617,7 +617,7 @@ for (const filePath of conflictScope) {
 }
 
 // 1. Invariant coverage: a rule the platform cannot read is a rule that platform will break. The full
-// list binds `AGENTS.md`, the core digest and every digest + delta primer; a delta-only primer is
+// list binds `AGENTS.md`, the engine digest and every digest + delta primer; a delta-only primer is
 // held to its pointer and the load command, because `AGENTS.md` is loaded beside it.
 const digestSource = readIfPresent(DIGEST_PATH);
 if (digestSource === undefined) {
@@ -1071,5 +1071,5 @@ const agentsBytes = agentsText === undefined ? 0 : Buffer.byteLength(agentsText,
 const freebuffBytes = freebuffText === undefined ? 0 : Buffer.byteLength(freebuffText, 'utf8');
 const digestBytes = digestSource === undefined ? 0 : Buffer.byteLength(digestSource, 'utf8');
 console.log(
-  `[verify:agent-config] PASS — ${fullTargets.size} full-rule file(s) carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${bindingFiles.size} binding primer(s) teach the claim protocol, ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B, ${(AGENTS_BUDGET_BYTES - agentsBytes).toLocaleString('en-US')} B headroom) and FREEBUFF.md ${freebuffBytes.toLocaleString('en-US')} B (32 KiB cap, ${(FREEBUFF_BUDGET_BYTES - freebuffBytes).toLocaleString('en-US')} B headroom), CORE_DIGEST.md ${digestBytes.toLocaleString('en-US')} B (budget ${DIGEST_CAP_BYTES.toLocaleString('en-US')} B, ${(DIGEST_CAP_BYTES - digestBytes).toLocaleString('en-US')} B headroom); the reading map matches ${mapRowsChecked} file(s) and its route sum; both Roo primers agree; Aider reads ${AIDER_READ_FILES.join(' + ')}; ${primersFresh} generated file(s) match their sources; site agent surface present; rules receipt ${rulesReceipt}.`
+  `[verify:agent-config] PASS — ${fullTargets.size} full-rule file(s) carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${bindingFiles.size} binding primer(s) teach the claim protocol, ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B, ${(AGENTS_BUDGET_BYTES - agentsBytes).toLocaleString('en-US')} B headroom) and FREEBUFF.md ${freebuffBytes.toLocaleString('en-US')} B (32 KiB cap, ${(FREEBUFF_BUDGET_BYTES - freebuffBytes).toLocaleString('en-US')} B headroom), ENGINE_DIGEST.md ${digestBytes.toLocaleString('en-US')} B (budget ${DIGEST_CAP_BYTES.toLocaleString('en-US')} B, ${(DIGEST_CAP_BYTES - digestBytes).toLocaleString('en-US')} B headroom); the reading map matches ${mapRowsChecked} file(s) and its route sum; both Roo primers agree; Aider reads ${AIDER_READ_FILES.join(' + ')}; ${primersFresh} generated file(s) match their sources; site agent surface present; rules receipt ${rulesReceipt}.`
 );

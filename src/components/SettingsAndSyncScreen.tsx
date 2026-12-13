@@ -21,13 +21,11 @@
 
 import { Save } from 'lucide-react';
 
-import { DialogShell } from './DialogShell';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { AdminBuildStamp } from './AdminBuildStamp';
 import { SampleDataNotice } from './SampleDataNotice';
 import { SpeciesEditorModal } from './SpeciesEditorModal';
 import { AboutModal } from './AboutModal';
-import { PromptsDirectoryScreen } from './PromptsDirectoryScreen';
 
 import { useSettingsSyncBindings } from './settings-sync/useSettingsSyncBindings';
 import type { SettingsAndSyncScreenProps } from './settings-sync/settingsSyncTypes';

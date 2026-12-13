@@ -263,7 +263,7 @@ function renderHub(
           opfsSupported
           opfsVaultBackups={[]}
           rollingBackups={[]}
-          archivedHerdBundles={[]}
+          coldStoreBundles={[]}
           onSaveManualOpfsVaultBackup={async () => undefined}
           onCreateVerifiedPreUpgradeBackup={
             vault.onCreateVerifiedPreUpgradeBackup ?? (async () => null)
@@ -688,7 +688,7 @@ describe('encrypted exports and archive guards', () => {
     );
   });
 
-  it('packages the photos-only archive through the temp-OPFS downloader', async () => {
+  it('packages the photos-only ZIP through the temp-OPFS downloader', async () => {
     const snapshot = { ...makeCompactSampleSnapshot(), animalPhotos: [samplePhoto()] };
     renderHub({ snapshot });
 

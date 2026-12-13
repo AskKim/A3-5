@@ -32,6 +32,7 @@ import { explainUnavailableRouteHint, routeHintFromPathname } from './deepLinkRo
 import { routeHrefFor, routeNameFromPathname } from '../../domain/routePaths';
 import { readRememberedRoute, shouldRestoreRememberedRoute } from '../useLastRouteMemory';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
+import { COLD_STORE_MIGRATION_FAILED_NOTICE } from '../../domain/coldStoreNotice';
 import { planSyncConflictRetention } from '../../domain/syncConflictExpiry';
 import type { SyncConflictEntry } from '../../domain/syncOutbox';
 import { isMemoryLikeError, logDiagnosticEvent } from '../../storage/crashLogger';
@@ -85,7 +86,7 @@ interface StartupHydrationDeps {
   setStorageStatus: Dispatch<SetStateAction<StorageProtectionStatus | null>>;
   setSyncConflicts: Dispatch<SetStateAction<SyncConflictEntry[]>>;
   syncConflictsRef: MutableRefObject<SyncConflictEntry[]>;
-  refreshVaultAndArchives: () => Promise<void>;
+  refreshVaultAndColdStore: () => Promise<void>;
   ensureMaxRevIndexInitialized: () => Promise<void>;
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
 }
@@ -204,18 +205,29 @@ export function resolveStartupLanding(
  */
 export async function loadStartupWorkspace(
   adapter: StorageAdapter,
-  deps: Pick<StartupHydrationDeps, 'refreshVaultAndArchives'>
+  deps: Pick<StartupHydrationDeps, 'refreshVaultAndColdStore'>
 ): Promise<StartupLoadResult> {
   try {
+    // Before the adapter reads the cold store: an older build's offloaded bundles still sit under
+    // the folder this build no longer reads, and a stub whose bundle is missing looks like data loss.
+    // Loaded on demand so the migrator stays out of the boot chunk; the await still finishes first.
+    // A rejected import means the move never ran, so it gets the same plain line as a failed move —
+    // swallowing it would be the one silent way a keeper's old photos and logs stay unreachable.
+    const coldStoreNotice = await import('../../storage/coldStoreMigration')
+      .then((module) => module.runStartupColdStoreMigration())
+      .catch(() => COLD_STORE_MIGRATION_FAILED_NOTICE);
+
     const initial = await adapter.initialize({ lightweightPhotos: true });
     const wiped = adapter.getWipedRecoveryContext?.() ?? null;
-    const corruptionNotice = adapter.getCorruptionRecoveryNotice?.() ?? null;
+    // A boot corruption line keeps its precedence; with none, a failed cold-store move is the next
+    // thing the keeper must see, and it travels on the same channel.
+    const corruptionNotice = adapter.getCorruptionRecoveryNotice?.() ?? coldStoreNotice;
     const schemaNotice = adapter.getNewerSchemaNotice?.() ?? null;
     if (!wiped?.detected) {
       void sweepOrphanedOpfsTmpOnBoot();
       markPriorUseSentinelFromSnapshot(initial);
     } else {
-      void deps.refreshVaultAndArchives();
+      void deps.refreshVaultAndColdStore();
     }
     return {
       kind: 'loaded',
@@ -291,13 +303,13 @@ async function runDeferredStartupProbes(
     | 'setStorageStatus'
     | 'setSyncConflicts'
     | 'syncConflictsRef'
-    | 'refreshVaultAndArchives'
+    | 'refreshVaultAndColdStore'
     | 'ensureMaxRevIndexInitialized'
     | 'enqueueStoreMutation'
   >,
   isMounted: () => boolean = () => true
 ): Promise<void> {
-  void deps.refreshVaultAndArchives();
+  void deps.refreshVaultAndColdStore();
 
   void requestPersistentStorage()
     .then((persistedStatus) => {
@@ -411,7 +423,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
     setStorageStatus,
     setSyncConflicts,
     syncConflictsRef,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     ensureMaxRevIndexInitialized,
     enqueueStoreMutation,
   } = deps;
@@ -424,7 +436,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
     (async () => {
       const adapter = adapterRef.current;
       if (!adapter) return;
-      const result = await loadStartupWorkspace(adapter, { refreshVaultAndArchives });
+      const result = await loadStartupWorkspace(adapter, { refreshVaultAndColdStore });
 
       if (result.kind === 'recovered') {
         if (!mounted) return;
@@ -563,7 +575,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
             setStorageStatus,
             setSyncConflicts,
             syncConflictsRef,
-            refreshVaultAndArchives,
+            refreshVaultAndColdStore,
             ensureMaxRevIndexInitialized,
             enqueueStoreMutation,
           },
@@ -596,7 +608,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
     setStorageStatus,
     setSyncConflicts,
     syncConflictsRef,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     ensureMaxRevIndexInitialized,
     enqueueStoreMutation,
   ]);

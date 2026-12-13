@@ -697,13 +697,13 @@ export function normalizeCageLabelKey(label?: string | null): string {
 
 /**
  * Returns true when an animal currently occupies physical housing space
- * (Active, Junior, or unarchived/non-offloaded Retired stock; excludes Sold, Deceased, Archived, and OPFS stubs).
+ * (Active, Junior, or unarchived/non-offloaded Retired stock; excludes Sold, Deceased, Archived, and cold-store stubs).
  */
 export function isCageOccupyingAnimal(
-  animal: Partial<Pick<Animal, 'status' | 'archived' | 'offloadedArchiveKey'>> | null | undefined
+  animal: Partial<Pick<Animal, 'status' | 'archived' | 'offloadedColdKey'>> | null | undefined
 ): boolean {
   if (!animal) return false;
-  if (animal.archived || animal.offloadedArchiveKey) return false;
+  if (animal.archived || animal.offloadedColdKey) return false;
   return (
     animal.status === 'Active' ||
     animal.status === 'Junior' ||

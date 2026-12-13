@@ -642,7 +642,7 @@ describe('Low-RAM export streaming & OPFS /tmp staging for all exports', () => {
     }
   });
 
-  it('streams off-thread ZIP archives directly into OPFS /tmp when OPFS is available and falls back to bytes when unavailable', async () => {
+  it('streams off-thread ZIP bundles directly into OPFS /tmp when OPFS is available and falls back to bytes when unavailable', async () => {
     const snap = makeTestSnapshot();
     const opfsMock = createSimpleOpfsMock();
     setOpfsRootResolverForTest(async () => opfsMock.rootHandle);

@@ -504,7 +504,7 @@ export function parseWorkspaceBackupAnimals(
         notes: sanitizePlainText(a.notes || '', 20_000),
         importShowName: sanitizeSingleLineText(a.importShowName || '', 160) || undefined,
         importShowAward: sanitizeSingleLineText(a.importShowAward || '', 160) || undefined,
-        offloadedArchiveKey: sanitizeSingleLineText(a.offloadedArchiveKey || '', 160) || undefined,
+        offloadedColdKey: sanitizeSingleLineText(a.offloadedColdKey || '', 160) || undefined,
         offloadedAtIso: sanitizeSingleLineText(a.offloadedAtIso || '', 64) || undefined,
         // DEF-DEL-INUSE (delete-marker-survives-restore): a restored file must keep the marker that a
         // delete left, or the certificate and the pedigree go back to reading a record that is gone.

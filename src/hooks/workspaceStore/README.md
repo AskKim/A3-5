@@ -86,7 +86,7 @@ store may gain a wiring call and a key, never a body.
 | `useCloudSyncActions.ts` | Cloud app-folder settings patch, token adoption, disconnect, PKCE start. |
 | `useOpfsVaultActions.ts` | Save, describe, download, delete, restore-by-key. |
 | `useRollingBackupActions.ts` | Rolling IndexedDB snapshot restore and delete. |
-| `useOpfsArchiveOffload.ts` | Move animals out of the live barn into a zipped archive bundle, and back. |
+| `useOpfsColdOffload.ts` | Move animals out of the live barn into a zipped cold-store bundle, and back. |
 | `useSyncConflictResolution.ts` | Apply the chosen side, merge operations, mark resolved (single or whole queue). |
 | `useSyncConflictDismissal.ts` | Quiet sibling of resolve: mark resolved without changing data. |
 | `usePhotoCache.ts` | The bounded LRU photo cache, its four loaders and ref helpers. |
@@ -102,7 +102,7 @@ store may gain a wiring call and a key, never a body.
 | `useDiagnosticsMaintenance.ts` | Photo footprint and orphan/full-res pruning, photo re-optimization, the database health scan and repair, connection reset and cache recovery — each write behind a safety rolling backup, through a narrow adapter port. |
 | `useSpeciesSelection.ts` | The species-isolated view every screen consumes: the selector pass (empty on non-species routes), the herd conflict counts and the COI figure for the shown animal. The three builders are plain functions. |
 | `useBackupExports.ts` | Backup reminder status plus the two shared export paths: `hydrateSnapshotForExport` (write-queue wait, blank-target fallback, photo hydration) and `saveSafetyRollingBackup` (rolling, OPFS and native copies). The native bridge is optional. |
-| `usePedigreeLookup.ts` | The ancestor lookup for pedigree screens: adapter recursion, snapshot breadth-first fallback, the LRU of resolved parents and the OPFS archive fill (one read per key per session), plus the branch-ancestor check. |
+| `usePedigreeLookup.ts` | The ancestor lookup for pedigree screens: adapter recursion, snapshot breadth-first fallback, the LRU of resolved parents and the OPFS cold store fill (one read per key per session), plus the branch-ancestor check. |
 | `collectionActionDeps.ts` | The port bundle every collection-action family takes; `useCollectionActions` re-exports its type from here. |
 | `collectionFinanceActions.ts` | Ledger entries, processing batches and youth project books. |
 | `collectionClientRegisterActions.ts` | Client contacts, the waitlist and animal reservations, including the linked-waitlist cascade. |
@@ -112,7 +112,7 @@ store may gain a wiring call and a key, never a body.
 | `collectionBackupImportActions.ts` | The JSON and archive backup installers behind a restore. |
 | `useCollectionActions.ts` | The record collections that share one shape — ledgers, processing logs, project books, contacts, waitlists, reservations, wool, mileage, journal, judges — plus JSON/ZIP backup import and the reservation sale hand-off. |
 | `useBackupFileTransfers.ts` | The four file entry points: platform import apply (merge plus conflict flags), SQLite export with the empty-database guard, pre-restore inspection and the import that writes a safety rolling backup before replacing the workspace. |
-| `useStorageStatus.ts` | The storage panel: status check, OPFS temp purge, the four vault/archive listings settled together, and the persistent-storage request with both of its answers reported. |
+| `useStorageStatus.ts` | The storage panel: status check, OPFS temp purge, the vault and cold-store listings settled together, and the persistent-storage request with both of its answers reported. |
 | `useStartupHydration.ts` | Boot: the load with its rolling-backup and sample-snapshot recovery, the pure first-screen landing decision (scanned link, route hint, pinned species), and the deferred probes that must not block first paint. |
 | `useSnapshotReload.ts` | Reload: the full reload that is the slice-core `reloadFromAdapter` port, the silent reload for cross-tab commits and freeze resume, the prior-use sentinel, and the photo/ancestor trim on hide. Selection re-validation is pure (`retainIfPresent`, `reconcileActiveSpecies`, `reconcileReloadSelections`). |
 | `useIdleMaintenance.ts` | Background housekeeping: the monthly OPFS vault backup and the export canary, scheduled on idle, visibility-guarded and pausable. `shouldRunIdleMaintenance` names the four conditions that must all hold. |

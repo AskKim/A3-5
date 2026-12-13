@@ -46,12 +46,12 @@ import {
 
 import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../../utils/lazyRoute';
 import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
-import { AnimalEditorModal } from './../AnimalEditorModal';
+
 import { AlleleProvenanceLegend, ColoredGenotypeDisplay } from './../ColoredGenotypeDisplay';
-import { ColorGeneticsNotice } from './../ColorGeneticsNotice';
+
 import { ModuleOwned } from './../ModuleOwned';
 import { PrintPreviewModal } from './../PrintPreviewModal';
-import { DialogShell } from './../DialogShell';
+
 import { computeZoomAnchor, computeZoomScrollTargets } from '@features/viewport/zoomFocalPoint';
 
 const FounderAndHeritabilityPanel = lazyNamedRoute<

@@ -86,7 +86,7 @@ must 'plan run summary' npm run -s plan-run-summary -- --write
 # reason it belongs here rather than in one chat's habits. It comes after every render it measures.
 must 'knowledge base' npm run -s knowledge:write
 # The platform rule primers, the reading map's byte table and its skip-table ledger figures, and the
-# survey page's primer sizes are renders of AGENTS.md, the core digest and docs/agent/platforms/:
+# survey page's primer sizes are renders of AGENTS.md, the engine digest and docs/agent/platforms/:
 # `.gitattributes` keeps the local copy on conflict, so they are rebuilt here — and every figure is
 # measured from the files this script just rebuilt above, which is why a merge can no longer leave a
 # page quoting a size the render moved.

@@ -375,7 +375,7 @@ function buildAnimalStub(animal: Animal, nowIso: string, rev: number): Animal {
     deletedAtIso: nowIso,
     importShowName: undefined,
     importShowAward: undefined,
-    offloadedArchiveKey: undefined,
+    offloadedColdKey: undefined,
     offloadedAtIso: undefined,
     _rev: rev,
     updatedAt: nowIso,

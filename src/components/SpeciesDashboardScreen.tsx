@@ -31,7 +31,7 @@ import { isAppRouteEnabled } from '@app/ModuleHider';
 import { lazyNamedRoute } from '../utils/lazyRoute';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
-import { DialogShell } from './DialogShell';
+
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import {
   AnimalWithdrawalEvaluation,
@@ -109,17 +109,7 @@ import {
 import type { ImportExportHubSection } from './ImportExportHubScreen';
 import { SpeciesAttentionAlerts } from './speciesDashboard/SpeciesAttentionAlerts';
 import { SpeciesPulseStrip } from './speciesDashboard/SpeciesPulseStrip';
-import { NewTaskForm } from './speciesDashboard/NewTaskForm';
-import { TaskRowActions, TaskRowHeader } from './speciesDashboard/TaskRowChrome';
-import { SpeciesBreedingsBlock } from './speciesDashboard/SpeciesBreedingsBlock';
-import { SpeciesCagesHeader } from './speciesDashboard/SpeciesCagesHeader';
-import { CageOccupantChips } from './speciesDashboard/CageOccupantChips';
-import { CagesNewCageForm } from './speciesDashboard/CagesNewCageForm';
-import { SpeciesShowsHeader } from './speciesDashboard/SpeciesShowsHeader';
-import { SpeciesCagesList } from './speciesDashboard/SpeciesCagesList';
-import { SpeciesFeedBlock } from './speciesDashboard/SpeciesFeedBlock';
-import { SpeciesShowsList } from './speciesDashboard/SpeciesShowsList';
-import { BirthCheckoffTray, TaskQuickCheckoff } from './speciesDashboard/TaskCheckoffTray';
+
 import { SpeciesHubBlockMap, type SpeciesHubBlockDeps } from './SpeciesHubBlocks';
 import {
   SpeciesDashboardOverlays,

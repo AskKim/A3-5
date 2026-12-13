@@ -6,7 +6,7 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Pure TypeScript Hybrid Backup Vault, `_schemaVersion` Migrator, Export Canary,
- * and Archived Herds Bundle Packager (`src/domain/backupVault.ts`).
+ * and Cold store Bundle Packager (`src/domain/backupVault.ts`).
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * 100% pure TypeScript + `fflate` Uint8Array zip/unzip with ZERO browser DOM
@@ -119,8 +119,8 @@ interface VaultEnvelopeOptions {
 /** Marker written into an export to prove a real round trip. */
 import {
   sha256HexPure,
-  type ArchivedHerdIndexEntry,
-  type UnpackedArchivedHerdBundle,
+  type ColdStoreIndexEntry,
+  type UnpackedColdStoreBundle,
 } from './backupVaultMerge';
 
 export {
@@ -128,14 +128,14 @@ export {
   buildExportCanaryProbe,
   verifyExportCanaryRoundTrip,
   computePedigreeReferencedIds,
-  buildArchivedAnimalsBundle,
-  extractArchiveIndexMetadataOnly,
-  unpackArchivedAnimalBundle,
-  mergeRestoredArchiveIntoSnapshot,
+  buildColdStoreBundle,
+  extractColdIndexMetadataOnly,
+  unpackColdStoreBundle,
+  mergeRestoredBundleIntoSnapshot,
 } from './backupVaultMerge';
 export type {
-  ArchivedHerdIndexEntry,
-  UnpackedArchivedHerdBundle,
+  ColdStoreIndexEntry,
+  UnpackedColdStoreBundle,
 } from './backupVaultMerge';
 
 function buildVaultEnvelopeHeaderFields(

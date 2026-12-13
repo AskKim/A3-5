@@ -921,8 +921,8 @@ export async function disconnectBackupSyncFolder(): Promise<BackupSyncStatus> {
 }
 
 /**
- * Silently pushes an expiring or archival backup file to the user's connected local/synced folder
- * (`<SyncFolder>/pedigree-vault-archive/<fileName>`) BEFORE local OPFS retention deletes it.
+ * Silently pushes an expiring or pruned backup file to the user's connected local/synced folder
+ * (`<SyncFolder>/pedigree-vault-archive/<fileName>`) before local retention deletes it.
  * Never triggers interactive permission prompts in the background.
  */
 export async function pushBackupPayloadToSyncFolder(
@@ -959,7 +959,7 @@ export async function pushBackupPayloadToSyncFolder(
         ? await record.handle.getDirectoryHandle(BACKUP_SYNC_ARCHIVE_SUBDIR, { create: true })
         : record.handle;
     if (typeof archiveDir.getFileHandle !== 'function') {
-      throw new Error('Archive sync directory handle does not support creating files.');
+      throw new Error('Vault sync directory handle does not support creating files.');
     }
     const fh = await archiveDir.getFileHandle(fileName, { create: true });
     if (typeof fh.createWritable !== 'function') {

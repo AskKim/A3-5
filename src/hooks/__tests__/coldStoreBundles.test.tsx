@@ -3,33 +3,33 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Offloaded herds live in OPFS /archives as bundles, and a breeder restores,
+ * PART 1 — FOR HUMANS: Offloaded herds live in OPFS cold store as bundles, and a breeder restores,
  * downloads or deletes them from the Recovery panel. Each action either brings animals back or
  * removes their only copy, so every outcome has to be exercised and its message pinned.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Archived herd bundle actions in `useWorkspaceStore` (this file).
  *
- * `restoreArchivedHerdBundle` reloads a fresh base before merging, so a restore never writes over a
+ * `restoreColdStoreBundle` reloads a fresh base before merging, so a restore never writes over a
  * newer snapshot; the merge itself lives in `domain/backupVault` and is left real here. The store
  * then deletes the archive unless asked to keep it, clears the wiped-recovery banner, and reports the
- * restored counts. `downloadArchivedHerdBundle` and `deleteArchivedHerdBundle` cover the other two
- * fates of that file, including the stub animals whose `offloadedArchiveKey` has to be cleared so the
- * app stops offering a restore that no longer exists. Only the OPFS archive functions and the direct
+ * restored counts. `downloadColdStoreBundle` and `deleteColdStoreBundle` cover the other two
+ * fates of that file, including the stub animals whose `offloadedColdKey` has to be cleared so the
+ * app stops offering a restore that no longer exists. Only the OPFS cold store functions and the direct
  * blob download are mocked, because jsdom has no OPFS and no download.
  */
 
 import 'fake-indexeddb/auto';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { UnpackedArchivedHerdBundle } from '../../domain/backupVault';
+import type { UnpackedColdStoreBundle } from '../../domain/backupVault';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { useWorkspaceStore } from '../useWorkspaceStore';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
 
 const TS = '2026-01-15T12:00:00.000Z';
 
-/** Controllable OPFS archive layer; the rest of `opfsStorage` stays real. */
+/** Controllable OPFS cold store layer; the rest of `opfsStorage` stays real. */
 const archives = vi.hoisted(() => ({
   load: vi.fn(),
   remove: vi.fn(),
@@ -40,9 +40,9 @@ vi.mock('../../storage/opfsStorage', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../storage/opfsStorage')>();
   return {
     ...actual,
-    loadOpfsHerdArchive: (...args: unknown[]) => archives.load(...args),
-    deleteOpfsHerdArchive: (...args: unknown[]) => archives.remove(...args),
-    readOpfsHerdArchiveBlob: (...args: unknown[]) => archives.readBlob(...args),
+    loadOpfsColdBundle: (...args: unknown[]) => archives.load(...args),
+    deleteOpfsColdBundle: (...args: unknown[]) => archives.remove(...args),
+    readOpfsColdBundleBlob: (...args: unknown[]) => archives.readBlob(...args),
   };
 });
 
@@ -56,9 +56,9 @@ vi.mock('../../utils/webFileActions', async (importOriginal) => {
   };
 });
 
-function makeBundle(overrides: Partial<UnpackedArchivedHerdBundle> = {}): UnpackedArchivedHerdBundle {
+function makeBundle(overrides: Partial<UnpackedColdStoreBundle> = {}): UnpackedColdStoreBundle {
   return {
-    archiveKey: 'archive-1',
+    coldKey: 'archive-1',
     createdAtIso: TS,
     schemaVersion: 1,
     checksumSha256: 'checksum',
@@ -69,7 +69,7 @@ function makeBundle(overrides: Partial<UnpackedArchivedHerdBundle> = {}): Unpack
   };
 }
 
-function loadedBundle(bundle: UnpackedArchivedHerdBundle) {
+function loadedBundle(bundle: UnpackedColdStoreBundle) {
   return {
     indexEntry: null,
     unpacked: bundle,
@@ -133,7 +133,7 @@ async function bootStore(snapshotOverrides = {}) {
 
 const offloadedStub = () =>
   makeAnimal('stub-1', {
-    offloadedArchiveKey: 'archive-1',
+    offloadedColdKey: 'archive-1',
     offloadedAtIso: '2026-01-10T00:00:00.000Z',
   });
 
@@ -152,7 +152,7 @@ describe('Archived herd bundles', () => {
     const { view } = await bootStore({ animals: [offloadedStub()] });
 
     await act(async () => {
-      await view.result.current.restoreArchivedHerdBundle('archive-1');
+      await view.result.current.restoreColdStoreBundle('archive-1');
     });
 
     const snapshot = view.result.current.snapshot;
@@ -161,7 +161,7 @@ describe('Archived herd bundles', () => {
     expect(snapshot?.careLogs.map((l) => l.id)).toEqual(['log-1']);
     expect(archives.remove).toHaveBeenCalledWith('archive-1');
     expect(view.result.current.statusMessage).toBe(
-      'Restored 2 animal(s), 1 photo(s), and 1 care log(s) from OPFS /archives.'
+      'Restored 2 animal(s), 1 photo(s), and 1 care log(s) from the cold store.'
     );
   });
 
@@ -170,8 +170,8 @@ describe('Archived herd bundles', () => {
     const { view } = await bootStore();
 
     await act(async () => {
-      await view.result.current.restoreArchivedHerdBundle('archive-1', {
-        deleteArchiveAfterRestore: false,
+      await view.result.current.restoreColdStoreBundle('archive-1', {
+        deleteColdBundleAfterRestore: false,
       });
     });
 
@@ -185,7 +185,7 @@ describe('Archived herd bundles', () => {
     const { view } = await bootStore();
 
     await act(async () => {
-      await view.result.current.restoreArchivedHerdBundle('archive-1', {
+      await view.result.current.restoreColdStoreBundle('archive-1', {
         restoreToActiveStatus: true,
       });
     });
@@ -193,7 +193,7 @@ describe('Archived herd bundles', () => {
     const restored = view.result.current.snapshot?.animals.find((a) => a.id === 'restored-1');
     expect(restored?.status).toBe('Active');
     expect(restored?.archived).toBe(false);
-    expect(restored?.offloadedArchiveKey).toBeUndefined();
+    expect(restored?.offloadedColdKey).toBeUndefined();
   });
 
   it('reports a bundle that could not be read without touching the barn', async () => {
@@ -202,7 +202,7 @@ describe('Archived herd bundles', () => {
     const before = await adapter.loadSnapshot();
 
     await act(async () => {
-      await view.result.current.restoreArchivedHerdBundle('archive-1');
+      await view.result.current.restoreColdStoreBundle('archive-1');
     });
 
     expect(await adapter.loadSnapshot()).toEqual(before);
@@ -217,7 +217,7 @@ describe('Archived herd bundles', () => {
     const { view } = await bootStore();
 
     await act(async () => {
-      await expect(view.result.current.restoreArchivedHerdBundle('archive-1')).rejects.toThrow(
+      await expect(view.result.current.restoreColdStoreBundle('archive-1')).rejects.toThrow(
         'corrupt zip'
       );
     });
@@ -234,7 +234,7 @@ describe('Archived herd bundles', () => {
     const { view } = await bootStore();
 
     await act(async () => {
-      await view.result.current.downloadArchivedHerdBundle('archive-1');
+      await view.result.current.downloadColdStoreBundle('archive-1');
     });
 
     expect(archives.readBlob).toHaveBeenCalledWith('archive-1');
@@ -247,12 +247,12 @@ describe('Archived herd bundles', () => {
     const { view } = await bootStore();
 
     await act(async () => {
-      await view.result.current.downloadArchivedHerdBundle('archive-1');
+      await view.result.current.downloadColdStoreBundle('archive-1');
     });
 
     expect(files.downloadBlob).not.toHaveBeenCalled();
     expect(view.result.current.statusMessage).toBe(
-      'Archived bundle file not found in OPFS /archives.'
+      'Cold-store bundle file not found in the cold store.'
     );
   });
 
@@ -261,16 +261,16 @@ describe('Archived herd bundles', () => {
     const { view } = await bootStore({ animals: [offloadedStub(), makeAnimal('live-1')] });
 
     await act(async () => {
-      await view.result.current.deleteArchivedHerdBundle('archive-1');
+      await view.result.current.deleteColdStoreBundle('archive-1');
     });
 
     const snapshot = view.result.current.snapshot;
     const stub = snapshot?.animals.find((a) => a.id === 'stub-1');
-    expect(stub?.offloadedArchiveKey).toBe('');
+    expect(stub?.offloadedColdKey).toBe('');
     expect(stub?.offloadedAtIso).toBe('');
-    expect(snapshot?.animals.find((a) => a.id === 'live-1')?.offloadedArchiveKey).toBeUndefined();
+    expect(snapshot?.animals.find((a) => a.id === 'live-1')?.offloadedColdKey).toBeUndefined();
     expect(archives.remove).toHaveBeenCalledWith('archive-1');
-    expect(view.result.current.statusMessage).toBe('Deleted archive bundle from OPFS /archives.');
+    expect(view.result.current.statusMessage).toBe('Deleted cold-store bundle from the cold store.');
   });
 
   it('reports a failed archive delete and keeps the stub link', async () => {
@@ -278,12 +278,12 @@ describe('Archived herd bundles', () => {
     const { view } = await bootStore({ animals: [offloadedStub()] });
 
     await act(async () => {
-      await view.result.current.deleteArchivedHerdBundle('archive-1');
+      await view.result.current.deleteColdStoreBundle('archive-1');
     });
 
     expect(view.result.current.errorMessage).toBe(
       'Could not delete archived herd bundle: archive is read-only'
     );
-    expect(view.result.current.snapshot?.animals[0].offloadedArchiveKey).toBe('archive-1');
+    expect(view.result.current.snapshot?.animals[0].offloadedColdKey).toBe('archive-1');
   });
 });

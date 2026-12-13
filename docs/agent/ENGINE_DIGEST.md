@@ -1,7 +1,7 @@
 SPDX-FileCopyrightText: 2024-2026 AskKim
 SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Core digest
+# Engine digest
 
 ## PART 1 — FOR HUMANS
 

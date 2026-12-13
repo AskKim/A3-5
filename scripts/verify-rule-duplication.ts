@@ -44,7 +44,7 @@ export const MIN_BLOCK_CHARS = 120;
  * bullets word for word across them (`AGREED_BULLETS`) and the digest is the compact copy a platform
  * that never loads `AGENTS.md` reads. A third copy anywhere else is exactly what this gate forbids.
  */
-export const PINNED_CARRIERS: readonly string[] = [AGENTS_PATH, 'docs/agent/CORE_DIGEST.md'];
+export const PINNED_CARRIERS: readonly string[] = [AGENTS_PATH, 'docs/agent/ENGINE_DIGEST.md'];
 
 export interface RuleBlock {
   /** Repository-relative path the block was read from. */

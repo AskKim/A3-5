@@ -22,7 +22,7 @@ import {
   normalizeSexLoose,
   parseAncestorTextLines,
   parseShowLine,
-} from '../importers/pedigreeImportCore';
+} from '../importers/pedigreeImportEngine';
 import {
   PEDIGREE_OCR_SLOT_DESCRIPTORS,
   createEmptyPedigreeOcrSlots,
