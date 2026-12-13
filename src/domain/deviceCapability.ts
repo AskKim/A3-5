@@ -228,11 +228,11 @@ export const DEVICE_CAPABILITY_TIERS: Record<DeviceCapabilityTierNumber, DeviceT
     targetHardware:
       '8–16 GB+ RAM · Windows, Mac, Linux & Chromebook PCs with desktop-class CPUs.',
     browserReality:
-      'Full desktop browser memory headroom for SQLite, IndexedDB, and bulk archives.',
+      'Plenty of memory here for the records, the photos and large backup files.',
     workloadProfile:
-      'Commercial-scale herds, multi-species photo backups, and bulk .ZIP imports across hundreds of animals.',
+      'Hundreds of animals, many photos, and big backup files.',
     cautionNotice:
-      'Desktop or laptop environment detected. Large commercial imports, full photo archives, and deep pedigree lookups run with ample headroom.',
+      'There is plenty of room here for a large herd, many photos and deep pedigrees.',
     maxRecommendedRecords: null,
     recommendedImagePreset: 'balanced',
     recommendedDefaultGenerations: 5,

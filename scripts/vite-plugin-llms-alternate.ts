@@ -25,7 +25,7 @@
  */
 
 import type { Plugin } from 'vite';
-import { readCliBase, resolveSiteIdentity } from './siteIdentity.ts';
+import { resolveSiteIdentity } from './siteIdentity.ts';
 
 /** The one tag this plugin owns, matched loosely so a second build cannot add a duplicate. */
 const ALTERNATE_TAG = /<link\b[^>]*rel="alternate"[^>]*type="text\/markdown"[^>]*>/gi;
@@ -41,10 +41,9 @@ export function llmsAlternateLinkPlugin(): Plugin {
     name: 'pedigree:llms-alternate',
     apply: 'build',
     configResolved(config) {
-      // Mirror `siteIdentityPlugin` exactly: a CLI `--base` is a deployment target; Vite's own `/`
-      // default is not, so the homepage in `package.json` decides the public address.
-      const explicitBase = readCliBase() ?? (config.base === '/' ? undefined : config.base);
-      href = `${resolveSiteIdentity({ rootDir: config.root, base: explicitBase }).url}${LLMS_PATH}`;
+      // Mirror `siteIdentityPlugin` exactly: the identity follows Vite's resolved base, which is the
+      // address the build is served from, so this link and the canonical beside it cannot disagree.
+      href = `${resolveSiteIdentity({ rootDir: config.root, base: config.base }).url}${LLMS_PATH}`;
     },
     transformIndexHtml: {
       order: 'pre',

@@ -145,6 +145,14 @@ export function DeviceCapabilityCard({
         : 'text-[var(--workspace-sage)]';
 
   const collapseOnPhone = location === 'home';
+  // The plain words a keeper reads first, in place of a tier badge and the memory numbers: what
+  // kind of device this is. The measured facts stay in the card, under `Measured here`.
+  const plainDeviceLine =
+    formFactor === 'desktop'
+      ? 'A desktop or laptop computer'
+      : formFactor === 'tablet'
+        ? 'A tablet'
+        : 'A phone';
 
   return (
     <section
@@ -157,7 +165,7 @@ export function DeviceCapabilityCard({
           <StatusIcon className={`w-4 h-4 shrink-0 ${iconColorClass}`} aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <div className="font-semibold text-[var(--workspace-ink)] truncate">
-              {definition.badgeLabel}
+              {plainDeviceLine}
             </div>
           </div>
           <button
@@ -192,18 +200,17 @@ export function DeviceCapabilityCard({
           <StatusIcon className={`w-5 h-5 mt-0.5 shrink-0 ${iconColorClass}`} aria-hidden="true" />
           <div className="space-y-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[var(--workspace-ink)]">
-                {definition.badgeLabel}
-              </span>
               {isOnboardingActive && location === 'home' && (
                 <span className="text-[11px] font-medium text-[var(--workspace-muted)]">
                   Device Setup Check
                 </span>
               )}
-              <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--workspace-muted)]">
+              {/* Plain words first: a new keeper reads what kind of device this is, not its heap
+                  size. The measured numbers sit lower down, under `Measured here`. */}
+              <span className="inline-flex items-center gap-1 text-[11px] text-[var(--workspace-muted)]">
                 <DeviceIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                {signalSummary}
-                {confidence === 'estimated' ? ' (estimated)' : ''}
+                {plainDeviceLine}
+                {confidence === 'estimated' ? ' (a guess from the browser)' : ''}
               </span>
             </div>
 
@@ -249,10 +256,10 @@ export function DeviceCapabilityCard({
           <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
             {definition.workloadProfile}
           </p>
-          <p className="text-[10px] font-mono text-[var(--workspace-muted)]">
-            Vault caps: {tierPolicy.monthlyCap} monthly · {tierPolicy.manualCap} manual ·{' '}
-            {tierPolicy.rollingIdbCap} rolling IDB
-            {tierPolicy.dehydrateMirrorPhotos ? ' · thumbnail-light mirror' : ''}
+          <p className="text-[10px] text-[var(--workspace-muted)] leading-snug">
+            Backups kept for you: {tierPolicy.monthlyCap} a year, {tierPolicy.manualCap} you save
+            yourself, {tierPolicy.rollingIdbCap} recent copies in this browser
+            {tierPolicy.dehydrateMirrorPhotos ? ', some with small photos' : ''}.
           </p>
         </div>
 
@@ -268,6 +275,11 @@ export function DeviceCapabilityCard({
           </div>
           <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
             {workload.guidance || definition.browserReality}
+          </p>
+          {/* The measured facts the plain summary above leaves out, kept in one line for whoever
+              needs them and never printed first. */}
+          <p className="text-[10px] font-mono text-[var(--workspace-muted)]">
+            Measured here: {signalSummary}
           </p>
         </div>
       </div>
@@ -565,7 +577,7 @@ export function DeviceCapabilityCard({
                   <p className="text-[10px] font-mono text-[var(--workspace-muted)] leading-snug">
                     {(() => {
                       const p = getTierStoragePolicy(item.tier);
-                      return `Vault caps: ${p.monthlyCap} monthly · ${p.manualCap} manual · ${p.rollingIdbCap} rolling IDB${p.dehydrateMirrorPhotos ? ' · thumbnail-light mirror' : ''}`;
+                      return `Backups kept: ${p.monthlyCap} a year · ${p.manualCap} you save yourself · ${p.rollingIdbCap} recent copies in this browser${p.dehydrateMirrorPhotos ? ' · some with small photos' : ''}`;
                     })()}
                   </p>
                 </div>
