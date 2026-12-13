@@ -23,6 +23,24 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 10:28 CST — Buffy A
+
+- Did: fixed the Merge Train's three lying states. A retried commit already on `main` made
+  `git merge --no-ff --no-commit` answer "Already up to date", so the next `git commit` failed with
+  "nothing to commit, working tree clean" and quarantined 3 branches (`failed-1797176974420-6674a48`,
+  `failed-1797177269536-6674a48`, `failed-1797178249317-4355cad`) whose work was already on `main` —
+  the train now records those as already landed and deletes the branch. A `success` status is now
+  written only after `incomingSha` is an ancestor of the freshly fetched `origin/main` (no `HEAD`
+  fallback, which is how a lost fetch could claim a landing), and the run exits 1 naming each branch
+  it quarantined or never landed. 5 tests added in `src/domain/__tests__/mergeTrain.test.ts`;
+  `npx tsc --noEmit` 0, `verify:gates` 44/44, mergeTrain suite 12/12.
+- Ref: `b23338d60`.
+- Do not repeat: do not re-derive 6674a48/5c0a448 as a lost landing. Both are ancestors of this
+  copy's `origin/main` (landed 15:44–15:46 UTC on 2026-12-13 by
+  `1c9a64e7f Merge remote-tracking branch 'origin/queue-1797176716729-6674a48'`), and the plan file is
+  in `origin/main` too. The "NO" answer came from a clone of `AskKim/Pedigree`, a different repo. Do
+  not add an exit-0 path for a quarantined drain: it is red on purpose.
+
 ### 2026-12-13 10:00 CST — Buffy A
 
 - Did: made Kim's ARBA ruling a guard. `registrationNumber` and `grandChampionNumber` are identity, not
