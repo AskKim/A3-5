@@ -121,15 +121,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 686 TypeScript/TSX/CSS files, 234,998 lines.
+- **Source files:** 686 TypeScript/TSX/CSS files, 235,008 lines.
 - **Tests:** 666 test files, 186,341 lines, run by Vitest.
 - **Module split:** 686 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 610 content-specific modules.
-- **npm scripts:** 109 declared in `package.json`.
+- **npm scripts:** 110 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 289 | 97,317 |
-| `src/domain/` | 160 | 70,420 |
+| `src/domain/` | 160 | 70,430 |
 | `src/storage/` | 42 | 20,516 |
 | `src/hooks/` | 67 | 17,985 |
 | `src/engine/` | 42 | 12,466 |
@@ -1126,7 +1126,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 46 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 47 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1173,17 +1173,18 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:decisions`
 - `npm run verify:import-field-label`
 - `npm run verify:import-plain-sentences`
+- `npm run verify:import-empty-review`
 - `npm run verify:audit-budget`
 
 Build-dependent gates deliberately sit outside that chain because they read `dist/`: `npm run build`, `verify:chunks`, `verify:hidden-omission`, `verify:reflow-browser`, `verify:indexability` and the subpath `verify:site-identity` run. CI runs the same list as separate steps; `verify:sweep-parity` fails when the local chain, CI and the full-sweep table disagree.
 
 **All npm scripts (generated).**
 
-109 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+110 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (62)**
+**Verification gates (63)**
 
 | Script | Command |
 | --- | --- |
@@ -1248,6 +1249,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:audit-budget` | `tsx scripts/verify-audit-budget.ts` |
 | `npm run verify:import-field-label` | `vitest run src/domain/__tests__/evansFieldLabelNotName.test.ts` |
 | `npm run verify:import-plain-sentences` | `vitest run src/components/__tests__/importRestorePlainSentences.test.tsx` |
+| `npm run verify:import-empty-review` | `vitest run src/domain/__tests__/csvNoNameColumnSentence.test.ts` |
 | `npm run verify:hidden-boot` | `tsx scripts/verify-hidden-boot.ts` |
 
 **Generators and registries (5)**

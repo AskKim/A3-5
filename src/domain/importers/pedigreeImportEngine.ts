@@ -825,8 +825,12 @@ export function buildPedigreeImportPreview(
         /^(?:name|animal|animal\s+name|subject|subject\s+animal)$/i.test(column.trim())
       );
       if (named) continue;
+      // An empty review list is its own sentence: a keeper sent to "the review list" when no row was
+      // read is looking at a blank screen that the warning says is full.
       warnings.push(
-        `No name column was found in ${diagnostic.entryPath}. Each animal from that table is named after its tag (tattoo or registration number); check the review list before merging.`
+        diagnostic.animalsRead === 0
+          ? `No name or ear tag column was found in ${diagnostic.entryPath}, so no animal could be read.`
+          : `No name column was found in ${diagnostic.entryPath}. Each animal from that table is named after its tag (tattoo or registration number); check the review list before merging.`
       );
     }
 

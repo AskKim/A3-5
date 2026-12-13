@@ -44,5 +44,6 @@
   "verify:decisions",
   "verify:import-field-label",
   "verify:import-plain-sentences",
+  "verify:import-empty-review",
   "verify:audit-budget -- --build"
 ]
