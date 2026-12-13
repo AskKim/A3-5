@@ -36,7 +36,7 @@ table is generated too, so its byte figures cannot drift.
 <!-- BEGIN:AGENT_SIZES -->
 | File | Read by | Bytes |
 | --- | --- | --- |
-| [`AGENTS.md`](../../AGENTS.md) | Canonical rules; auto-loaded (cap 24,000 B) | 21,380 |
+| [`AGENTS.md`](../../AGENTS.md) | Canonical rules; auto-loaded (cap 24,000 B) | 20,197 |
 | [`prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md) | Binding on every platform | 13,659 |
 | [`GEMINI.md`](../../GEMINI.md) | Generated delta: work-order-protocol pointer and Gemini notes | 3,869 |
 | `FREEBUFF.md` | Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded); generated delta only | 7,553 |
@@ -47,9 +47,9 @@ table is generated too, so its byte figures cannot drift.
 | `.clinerules` | Cline; generated digest + delta | 2,777 |
 | `.roorules` | Roo Code (older releases); generated digest + delta | 2,902 |
 | `.roo/rules/project.md` | Roo Code (current releases; byte-identical twin); generated digest + delta | 2,902 |
-| Aider `read:` list | Both rule files together | 25,249 |
+| Aider `read:` list | Both rule files together | 24,066 |
 
-The per-request cost of the three-file route (`AGENTS.md` + `GEMINI.md` + `prompts/master_system_prompt.md`) is **38,908 B**; `AGENTS.md` alone must stay under 24,000 B.
+The per-request cost of the three-file route (`AGENTS.md` + `GEMINI.md` + `prompts/master_system_prompt.md`) is **37,725 B**; `AGENTS.md` alone must stay under 24,000 B.
 <!-- END:AGENT_SIZES -->
 
 Every copy names `AGENTS.md` as its canonical source. When a copy and `AGENTS.md` disagree,
@@ -77,7 +77,7 @@ bundle.
 | Three-layer boundaries, engine/feature/domain rules | `AGENTS.md` §3, `ARCHITECTURE.md` |
 | Browser / WebView / Apple / desktop shells and bridge contracts | `AGENTS.md` §4.1, [`PLATFORM_SHELLS.md`](./PLATFORM_SHELLS.md) |
 | Token discipline, diff-first edits, ledgers | [`AGENTS.md` §6](../../AGENTS.md#6-token-sparing-edit-discipline-required) |
-| Status line and turn-end line | [`AGENTS.md` §7](../../AGENTS.md#7-chat-title-status-line-required), [`§8`](../../AGENTS.md#8-turn-end-handoff-line-required) |
+| Status line and turn-end line | [`AGENTS.md` §7](../../AGENTS.md#7-chat-title-status-line-required), [`§8`](../../AGENTS.md#8-turn-end-handoff-line-required), full shape [`handoff-and-titles.md`](./handoff-and-titles.md) |
 | Plan claims, claim lifetimes, work-order files | [`WORK_ORDER_PROTOCOL.md` § *Startup Check*](./WORK_ORDER_PROTOCOL.md#startup-check-incomplete-plan--work-notice), [`AGENTS.md` §8](../../AGENTS.md#8-turn-end-handoff-line-required), [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) |
 | Live branches, Pages plumbing, blocked checks | [`AGENTS.md` §8](../../AGENTS.md#8-turn-end-handoff-line-required), [`LIVE_HOSTING_AND_TOPOLOGY.md` § *Live hosting is off-limits*](./LIVE_HOSTING_AND_TOPOLOGY.md#live-hosting-is-off-limits-unless-the-request-says-otherwise-owner-decision) |
 | Generated files, ids and merges | [`AGENT_RULES_GENERATED_FILES.md`](../AGENT_RULES_GENERATED_FILES.md) |
@@ -93,8 +93,9 @@ bundle.
 truncates an auto-loaded rule file there, and Freebuff cuts at 32 KiB, so a rule past the cap is read
 by nobody. The full-sweep routine, the AI Studio fast-boot facts, the receipts spec and the late-biting
 detail now live in [`FULL_SWEEP_RUNBOOK.md`](./FULL_SWEEP_RUNBOOK.md),
-[`AI_STUDIO_FAST_BOOT.md`](./AI_STUDIO_FAST_BOOT.md), [`RECEIPTS_SKILL.md`](../RECEIPTS_SKILL.md) and
-[`RULE_DETAILS.md`](./RULE_DETAILS.md) behind one-line pointers. The pattern that keeps the budget
+[`AI_STUDIO_FAST_BOOT.md`](./AI_STUDIO_FAST_BOOT.md), [`RECEIPTS_SKILL.md`](../RECEIPTS_SKILL.md),
+[`RULE_DETAILS.md`](./RULE_DETAILS.md) and the status and handoff lines in
+[`handoff-and-titles.md`](./handoff-and-titles.md) behind one-line pointers. The pattern that keeps the budget
 honest: a rule that must bite in the first few tool calls stays in the always-loaded file as one line;
 its justification, tables and edge cases go to a page under `docs/` with a pointer.
 `docs/AGENT_RULES_GENERATED_FILES.md`, [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) and
