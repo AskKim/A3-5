@@ -24,7 +24,7 @@ import {
   getActiveAsyncErrorToasts,
   resetAsyncErrorToastsForTests,
 } from '../../storage/crashLogger';
-import { createInMemoryOpfsMock } from '../../storage/__tests__/support/inMemoryOpfs';
+
 import { useWorkspaceStore } from '../useWorkspaceStore';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
 

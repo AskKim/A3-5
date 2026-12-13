@@ -2,10 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: One summary of every backup the app holds - automatic monthly ones, pre-upgrade ones, archived herds - with restore and export.
+ * PART 1 — FOR HUMANS: One summary of every backup the app holds - automatic monthly ones, pre-upgrade ones, cold store - with restore and export.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Unified Backup Vault & Archived Herds Summary Panel (`UnifiedBackupVaultPanel`).
+ * Unified Backup Vault & Cold store Summary Panel (`UnifiedBackupVaultPanel`).
  *
  * Consolidates OPFS `/backups` snapshots (monthly auto, pre-upgrade, pre-reset,
  * manual vault saves, and migration recovery dumps) alongside local IndexedDB
@@ -24,7 +24,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { VAULT_KIND_LABELS, VaultBackupMetadata } from '../domain/backupVault';
 import {
   DeviceCapabilityTierNumber,
@@ -41,7 +41,7 @@ interface UnifiedBackupVaultPanelProps {
   opfsSupported: boolean;
   opfsBackups: VaultBackupMetadata[];
   rollingBackups: RollingBackupMeta[];
-  archivedBundlesCount: number;
+  coldBundlesCount: number;
   archivedAnimalsCount: number;
   deviceTier?: DeviceCapabilityTierNumber;
   backupSyncStatus?: BackupSyncStatus | null;
@@ -52,7 +52,7 @@ interface UnifiedBackupVaultPanelProps {
   onDeleteOpfsBackup: (key: string) => Promise<void>;
   onRestoreRollingBackup: (key: string) => Promise<void>;
   onDeleteRollingBackup: (key: string) => Promise<void>;
-  onOpenArchivedHerdsModal: () => void;
+  onOpenColdStoreModal: () => void;
   onConnectBackupSync?: () => Promise<unknown>;
   onReauthorizeBackupSync?: () => Promise<unknown>;
   onDisconnectBackupSync?: () => Promise<unknown>;
@@ -64,7 +64,7 @@ export function UnifiedBackupVaultPanel({
   opfsSupported,
   opfsBackups,
   rollingBackups,
-  archivedBundlesCount,
+  coldBundlesCount,
   archivedAnimalsCount,
   deviceTier = 5,
   backupSyncStatus = null,
@@ -75,7 +75,7 @@ export function UnifiedBackupVaultPanel({
   onDeleteOpfsBackup,
   onRestoreRollingBackup,
   onDeleteRollingBackup,
-  onOpenArchivedHerdsModal,
+  onOpenColdStoreModal,
   onConnectBackupSync,
   onReauthorizeBackupSync,
   onDisconnectBackupSync,
@@ -154,12 +154,12 @@ export function UnifiedBackupVaultPanel({
           <ModuleBadge moduleId="backup-vault" placement="inline" />
           <button
             type="button"
-            onClick={onOpenArchivedHerdsModal}
+            onClick={onOpenColdStoreModal}
             className="min-h-[40px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Archive className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             <span>
-              Archived Herds ({archivedBundlesCount}
+              Cold store ({coldBundlesCount}
               {archivedAnimalsCount > 0 ? ` · ${archivedAnimalsCount} animals` : ''})
             </span>
           </button>
@@ -387,8 +387,10 @@ export function UnifiedBackupVaultPanel({
                     </span>
                   </div>
                   <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)] truncate">
-                    OPFS /backups · v{item.schemaVersion} · {item.animalCount} animals ·{' '}
-                    {item.photoCount} photos · {formatByteSizePure(item.byteSize)}
+                    OPFS /backups · v{item.schemaVersion} · {item.animalCount} animal
+                    {item.animalCount === 1 ? '' : 's'} ·{' '}
+                    {item.photoCount} photo{item.photoCount === 1 ? '' : 's'} ·{' '}
+                    {formatByteSizePure(item.byteSize)}
                     {item.note ? ` · ${item.note}` : ''}
                   </div>
                 </div>
@@ -481,7 +483,9 @@ export function UnifiedBackupVaultPanel({
                     </span>
                   </div>
                   <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
-                    IndexedDB Fallback · {rb.animalCount} animals · {rb.photoCount ?? 0} photos ·{' '}
+                    IndexedDB Fallback · {rb.animalCount} animal
+                    {rb.animalCount === 1 ? '' : 's'} · {rb.photoCount ?? 0} photo
+                    {(rb.photoCount ?? 0) === 1 ? '' : 's'} ·{' '}
                     {rb.speciesCount} species · {formatByteSizePure(rb.byteSize)}
                   </div>
                 </div>

@@ -15,51 +15,28 @@
  */
 
 import {
-
   AlertTriangle,
-  ArrowLeft,
-  ChevronRight,
   FileText,
-  Plus,
   Printer,
   RotateCcw,
-  Search,
   Share2,
   ShieldAlert,
-  ZoomIn,
-  ZoomOut,
 } from 'lucide-react';
-import React, { ComponentProps, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ComponentProps } from 'react';
 import { AnimalSaveDraft } from '../../domain/animalConflicts';
 import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';
-import {
-  analyzeAlleleProvenance,
-  AnimalAlleleProvenanceResult,
-  formatGenotypeArray,
-} from '../../domain/geneticsEngine';
+import { buildShowHonorParts } from '../../domain/grandChampionLabel';
+
 import { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import {
   Animal,
-  AnimalConflictKind,
-  WorkspaceSettings,
-  doesAnimalNeedAttention,
   formatSexForSpecies,
-  formatWeight,
-  getSpeciesIdentifierLabels,
   isAnimalArchived,
-  PedigreeGenerationDepth,
-  resolveSpeciesWeightUnit,
-  SpeciesProfile,
 } from '../../domain/models';
 import { analyzePedigreeTree } from '../../domain/pedigreeAnalysis';
 import {
-  buildPedigreeBranchViewport,
-  buildPedigreeSlots,
-  getGen3BranchesWithKnownAncestors,
   getPedigreeCompletenessSummary,
-  PedigreeSlot,
-  wouldCreateCycle,
 } from '../../domain/pedigreeCalculator';
 import {
   buildShareablePedigreeCardFileName,
@@ -73,14 +50,14 @@ import {
   generateFormalPedigreeHtml,
   PedigreePrintOptions,
 } from '../../domain/syncAndExports';
-import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
-import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../../utils/lazyRoute';
+
+import { lazyNamedRoute } from '../../utils/lazyRoute';
 import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
-import { AnimalEditorModal } from './../AnimalEditorModal';
-import { AlleleProvenanceLegend, ColoredGenotypeDisplay } from './../ColoredGenotypeDisplay';
+
+import { AlleleProvenanceLegend } from './../ColoredGenotypeDisplay';
 import { ColorGeneticsNotice } from './../ColorGeneticsNotice';
 import { PrintPreviewModal } from './../PrintPreviewModal';
-import { DialogShell } from './../DialogShell';
+
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { computeZoomAnchor, computeZoomScrollTargets } from '@features/viewport/zoomFocalPoint';
 
@@ -212,7 +189,15 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                         subjectShowSummary.totalPoints > 0 ||
                         subjectShowSummary.eLegAttachments.length > 0) && (
                         <div className="text-[11px] font-mono text-[var(--workspace-sage)] font-medium">
-                          Show Honors: {subjectShowSummary.gcProgress.shortLabel}
+                          Show Honors:{' '}
+                          {
+                            // One GC token per line: a stored `GC-NZR-201` prints as `GC #NZR-201`,
+                            // never as `GC #GC-NZR-201`.
+                            buildShowHonorParts({
+                              grandChampionNumber: subject.grandChampionNumber,
+                              shortLabel: subjectShowSummary.gcProgress.shortLabel,
+                            }).legsLabel
+                          }
                           {subjectShowSummary.awardsSummaryText
                             ? ` · ${subjectShowSummary.awardsSummaryText}`
                             : ''}

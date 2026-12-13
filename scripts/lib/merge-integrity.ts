@@ -22,8 +22,16 @@
  *   1. every path in `mustExist` is present in the tree. Cheap, history-free, and it turns main red
  *      on the landing that drops one of them, even in a shallow CI checkout;
  *   2. no merge reachable from the checked ref but not from `cutoff` deleted a path its other side
- *      still had. A deletion is intended only when the merge base already lacked the path (one side
- *      removed it deliberately); `allowedDrops` records the exception with the reason it was made.
+ *      still had, and no merge kept a copy that lost the lines one side had written. A deletion is
+ *      intended only when the merge base already lacked the path (one side removed it
+ *      deliberately); `allowedDrops` records the exception with the reason it was made.
+ *
+ *      The content leg judges a merge against both parents: a file that changed on one side only is
+ *      a drop when the merge kept a copy that lacks the lines that side added. A resolution edit —
+ *      keep the other side's file, add your own code on top — has all of them and passes. An exact
+ *      blob comparison could not tell the two apart, and the 2026-12-13 merge of `main` into
+ *      `v3-blockers` is what exposed it: re-applying a fix inside the merge commit read as a lost
+ *      edit in nine files, none of which had lost anything.
  *      An entry excuses the paths it names and nothing else: a merge it covers still fails for any
  *      other path it drops or overwrites, which is how a single-path entry once hid a stale
  *      `moduleHiderIds.ts` behind a merge whose other loss was recorded.
@@ -189,6 +197,55 @@ function unilateralChanges(base: string, first: string, second: string): { first
   };
 }
 
+/** The lines of `commit`'s copy of `rel`, or null when that commit has no copy of it. */
+function fileLines(commit: string, rel: string): string[] | null {
+  const result = spawnSync('git', ['show', `${commit}:${rel}`], {
+    cwd: activeRoot,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  return (result.status ?? 1) === 0 ? (result.stdout ?? '').split('\n') : null;
+}
+
+function lineCounts(lines: string[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const line of lines) counts.set(line, (counts.get(line) ?? 0) + 1);
+  return counts;
+}
+
+/**
+ * True when `merge` still carries the change `side` made to `rel` since the fork.
+ *
+ * An exact blob comparison called a resolution edit a lost edit: a resolver who keeps the other
+ * side's file and adds their own code on top has a copy that matches neither parent byte for byte,
+ * yet nothing the other side wrote is gone. What a loss actually removes is the side's own new
+ * lines, so the test asks that every line the side added since the fork is still in the merge. A
+ * file the side created counts as carried while the merge has any copy of it: a missing file is a
+ * path drop, and the deletion leg already names that.
+ */
+function sideChangeCarried(
+  merge: string,
+  side: string,
+  base: string | null,
+  rel: string
+): boolean {
+  const sideLines = fileLines(side, rel);
+  if (sideLines === null) return true;
+  const mergeLines = fileLines(merge, rel);
+  if (mergeLines === null) return false;
+  const baseLines = base ? fileLines(base, rel) : null;
+  if (baseLines === null) return true;
+  const baseCount = lineCounts(baseLines);
+  const sideCount = lineCounts(sideLines);
+  const mergeCount = lineCounts(mergeLines);
+  for (const [line, count] of sideCount) {
+    const added = count - (baseCount.get(line) ?? 0);
+    if (added <= 0) continue;
+    if ((mergeCount.get(line) ?? 0) < added) return false;
+  }
+  return true;
+}
+
 /**
  * Which of `paths` the merge does not carry from `side`.
  *
@@ -311,7 +368,11 @@ if (!ref) {
     const contentDrops = [
       ...[...notCarriedFrom(merge, second, [...secondPresent])].map((rel) => ({ rel, from: second })),
       ...[...notCarriedFrom(merge, first, [...firstPresent])].map((rel) => ({ rel, from: first })),
-    ].filter((drop) => {
+    ]
+      // A copy that differs from the side's blob is only a loss when the side's own new lines are
+      // gone with it. A resolution edit keeps them and adds more, so it passes here.
+      .filter((drop) => !sideChangeCarried(merge, drop.from, base, drop.rel))
+      .filter((drop) => {
       // Only a loss still in the tree is red: a later landing that restored the side's content has
       // already repaired it, and re-reporting repaired history buries the live loss.
       const merged = git(['rev-parse', '--verify', '--quiet', `${merge}:${drop.rel}`]).out;

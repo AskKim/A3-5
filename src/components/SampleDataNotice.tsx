@@ -25,6 +25,7 @@ import { ChevronDown, Database, Sparkles, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { countSpeciesTestingRecords, type WorkspaceSnapshot } from '../domain/models';
 import { evaluateSetupState } from '../domain/onboarding';
+import { countEditedSampleAnimals, isSampleRecordAnimal, isSampleTestingId } from '../domain/models';
 
 interface SampleDataNoticeProps {
   snapshot: WorkspaceSnapshot;
@@ -110,6 +111,17 @@ export function SampleDataNotice({
   };
 
   const canRemove = Boolean(onRemoveAllSampleData || onRemoveSpeciesSampleData);
+  // An animal the keeper has saved is theirs, so the prompt says how many the removal keeps.
+  const editedAnimalsKept = (speciesName?: string) =>
+    speciesName
+      ? countEditedSampleAnimals(snapshot, speciesName)
+      : snapshot.animals.filter((a) => isSampleTestingId(a.id) && !isSampleRecordAnimal(a)).length;
+  const onlySample = 'Only sample data is removed — your own and imported records are not touched.';
+  const reloadHint = ' You can load the sample herd again later if you want it back.';
+  const keptSentence = (count: number) =>
+    count > 0
+      ? ` ${count} edited animal${count === 1 ? '' : 's'} kept.`
+      : '';
 
   const run = async (action: () => void | Promise<void>, note?: string) => {
     if (busy) return;
@@ -245,8 +257,8 @@ export function SampleDataNotice({
           >
             <p className="text-xs text-[var(--workspace-ink)]">
               {confirming === 'all'
-                ? `Remove ${setup.sampleRecordCount.toLocaleString()} sample records (${setup.sampleAnimalCount.toLocaleString()} sample animals) across ${speciesCount} species? Only sample data is removed — your own and imported records are not touched. You can load the sample herd again later if you want it back.`
-                : `Remove ${(perSpecies.find((row) => row.name === confirming)?.count ?? 0).toLocaleString()} sample records in ${confirming}? Only sample data is removed — your own and imported records are not touched. You can load the sample herd again later if you want it back.`}
+                ? `Remove ${setup.sampleRecordCount.toLocaleString()} sample records (${setup.sampleAnimalCount.toLocaleString()} sample animals) across ${speciesCount} species? ${onlySample}${keptSentence(editedAnimalsKept())}${reloadHint}`
+                : `Remove ${(perSpecies.find((row) => row.name === confirming)?.count ?? 0).toLocaleString()} sample records in ${confirming}? ${onlySample}${keptSentence(editedAnimalsKept(confirming))}${reloadHint}`}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <button

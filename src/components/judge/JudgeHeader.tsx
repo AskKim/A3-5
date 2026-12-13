@@ -79,7 +79,10 @@ export function JudgeHeader({
       </button>
       <span className="text-xs text-[var(--workspace-muted)]">· Optional Show Judge Module</span>
     </div>
-    <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight flex items-center gap-2.5">
+    <h1
+      id="page-title"
+      className="font-display text-2xl sm:text-3xl font-semibold tracking-tight flex items-center gap-2.5"
+    >
       <Gavel className="w-6 h-6 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
       <span>The Judge&apos;s Notebook</span>
     </h1>

@@ -2,8 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The "Exporters" section of the import/export hub — the scope bar, the export
- * cards and the registry of formats that are planned but not built yet.
+ * PART 1 — FOR HUMANS: The "Exporters" section of the import/export hub — the scope bar and the export
+ * cards for every format the registry offers. Every format it lists today is ready; the reserved-schema
+ * slot only fills in when a future external schema is added.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Presentational half of hub section 03, moved verbatim out of `src/components/ImportExportHubScreen.tsx`.
@@ -28,7 +29,6 @@ import type {
   ExternalExporterDescriptor,
 } from '../../domain/exporters/exporterTypes';
 import {
-  BUILTIN_NON_NATIVE_EXPORTERS,
   PLANNED_EXTERNAL_SCHEMA_TARGETS,
 } from '../../domain/exporters/registry';
 import {
@@ -119,9 +119,9 @@ export function ExportersSection({
               Exporters (Non-Native Formats)
             </h2>
             <p className="text-xs text-[var(--workspace-muted)]">
-              Generate the open formats listed below; each card names the file it writes. A
-              format whose module is switched off leaves this list entirely rather than leaving
-              a button for a file the app no longer builds.
+              Generate the open formats below; each card names the file it writes, and a
+              switched-off module leaves this list. A spreadsheet is not a backup: photos,
+              archived records and tasks travel only in the ZIP or SQLite backup.
             </p>
           </div>
           <FileSpreadsheet className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />

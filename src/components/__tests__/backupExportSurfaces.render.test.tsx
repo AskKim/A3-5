@@ -131,7 +131,7 @@ function renderHub(overrides: Partial<React.ComponentProps<typeof ImportExportHu
       opfsSupported
       opfsVaultBackups={[]}
       rollingBackups={[]}
-      archivedHerdBundles={[]}
+      coldStoreBundles={[]}
       onSaveManualOpfsVaultBackup={async () => undefined}
       onCreateVerifiedPreUpgradeBackup={async () => null}
       onRestoreOpfsVaultBackup={async () => undefined}

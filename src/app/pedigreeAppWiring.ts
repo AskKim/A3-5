@@ -16,7 +16,7 @@ import {
   type PlatformBridgeOptions,
 } from '@engine/bridge/platformBridge';
 import type { IPlatformBridge } from '@engine/bridge/platformBridge.interface';
-import type { Animal, WorkspaceTask, WeightUnit } from '../domain/models';
+import { selectOpenTasks, type Animal, type WorkspaceTask, type WeightUnit } from '../domain/models';
 import { ENCRYPTED_ENVELOPE_FORMAT } from '../domain/encryptedExport';
 import {
   tryExtractGenericEncryptedEnvelopeFromZip,
@@ -24,11 +24,9 @@ import {
   type GenericEncryptedEnvelope,
 } from '@engine/primitives/crypto';
 import {
-  evaluateGenericWorkloadForTier,
   getGenericHeavyZipExportGate,
   type BrowserCompatibilityAssessment,
   type DeviceCapabilityTierNumber,
-  type GenericWorkloadEvaluation,
   type HeavyZipExportGate,
 } from '@engine/primitives/deviceCapabilityProfile';
 import {
@@ -65,13 +63,12 @@ import {
 } from '@features/ocr-parser';
 import type { AnimalCsvConfigOptions, AnimalCsvFieldKey } from './animalCsvConfig';
 import { PEDIGREE_APP_CONFIG } from './ModuleHider';
-import type { AppRuntimeServices } from './appConfig.interface';
+
 import {
   createPedigreeBridgePlatformAdapter,
   pedigreeBridge,
   type PedigreeBridge,
 } from '../native/pedigreeBridge';
-import { configureCapturedIdeasBackingStore } from '../storage/capturedIdeasStore';
 import { logDiagnosticEvent, markCleanSessionExit, recordReactCrash } from '../storage/crashLogger';
 import {
   isOpfsSupported,
@@ -85,6 +82,7 @@ import {
 import type { StorageAdapter } from '../storage/storageAdapter';
 import { acquireForegroundTransferLease } from '../storage/storageProbes';
 import {
+  configureCapturedIdeasBackingStore,
   configureStorageProtectionBridge,
   isIosBrowser,
   isStandalonePwa,
@@ -170,6 +168,11 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
   });
 
   configureStorageProtectionBridge(activeBridge);
+  // The captured-ideas store is NOT imported here. The Suggestions Backlog is an Admin-owned screen,
+  // so boot was carrying the store and its parser for a screen a keeper may never open, and sharing
+  // the store with that lazy screen split it into its own boot chunk (~9 KiB that `verify:chunks`
+  // refused). Boot now fills the adapter SLOT in `storage/storageProtection` and the store reads it
+  // when the screen opens; `app/ports/ideasBacklog.tsx` is the one place that imports the store.
   const caps = activeBridge.getCapabilities();
   if (caps.requiresIosStorageBridge && caps.hasNativeBridge && activeBridge.invokeStorageBridge) {
     configureCapturedIdeasBackingStore(
@@ -457,8 +460,7 @@ export function buildPedigreeTasksIcsFeed(
     dtStampIso?: string;
   } = {}
 ): GenericIcsOutput {
-  const events: GenericCalendarEventInput[] = tasks
-    .filter((t) => !t.completed && /^\d{4}-\d{2}-\d{2}$/.test(t.dueDateIso))
+  const events: GenericCalendarEventInput[] = selectOpenTasks(tasks, { requireRealDueDate: true })
     .map((task) => ({
       id: task.id,
       title: task.title,

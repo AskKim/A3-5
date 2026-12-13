@@ -78,6 +78,7 @@ describe('buildHerdScreenProps', () => {
     const openPedigree = vi.fn();
     const consumeWithdrawalFocus = vi.fn();
     const openBench = vi.fn();
+    const openELegs = vi.fn();
 
     const props = buildHerdScreenProps({
       store: store as unknown as Parameters<typeof buildHerdScreenProps>[0]['store'],
@@ -87,6 +88,7 @@ describe('buildHerdScreenProps', () => {
       requestedWithdrawalFocusNonce: 7,
       consumeWithdrawalFocus,
       openBench,
+      openELegs,
       isConstrainedDevice: true,
       openHealthReference: undefined,
     });
@@ -98,6 +100,7 @@ describe('buildHerdScreenProps', () => {
     expect(props.requestedWithdrawalFocusNonce).toBe(7);
     expect(props.onConsumeWithdrawalFocus).toBe(consumeWithdrawalFocus);
     expect(props.onOpenBench).toBe(openBench);
+    expect(props.onOpenELegs).toBe(openELegs);
     expect(props.isConstrainedDevice).toBe(true);
     expect(props.onOpenHealthReference).toBeUndefined();
     expect(Object.keys(props).sort()).toEqual(
@@ -106,6 +109,7 @@ describe('buildHerdScreenProps', () => {
         'isConstrainedDevice',
         'onConsumeWithdrawalFocus',
         'onOpenBench',
+        'onOpenELegs',
         'onOpenHealthReference',
         'onOpenPedigreeForAnimal',
         'requestedWithdrawalFocusNonce',
@@ -128,6 +132,7 @@ describe('buildHerdScreenProps', () => {
       requestedWithdrawalFocusNonce: 0,
       consumeWithdrawalFocus: vi.fn(),
       openBench: vi.fn(),
+      openELegs: vi.fn(),
       isConstrainedDevice: false,
       openHealthReference,
     });

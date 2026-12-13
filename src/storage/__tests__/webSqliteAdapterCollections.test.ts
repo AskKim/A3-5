@@ -278,6 +278,15 @@ describe('breeding, tasks and care logs', () => {
 });
 
 describe('cages, shows and feed inventory', () => {
+  it('trims a trailing space off a cage label before it is stored', async () => {
+    const adapter = await bootAdapter();
+
+    await adapter.saveCage({ ...makeCage('cage-trim'), label: 'Hutch R-06   ' });
+
+    const saved = await adapter.loadSnapshot({ lightweightPhotos: true });
+    expect(saved.cages.find((c) => c.id === 'cage-trim')?.label).toBe('Hutch R-06');
+  });
+
   it('round-trips cages, shows, feed lots, allocations and tag photos', async () => {
     const adapter = await bootAdapter();
 
@@ -473,6 +482,29 @@ describe('whole-snapshot replace and raw SQLite bytes', () => {
     expect(adapter.getWipedRecoveryContext()).toBeNull();
     expect(adapter.getCorruptionRecoveryNotice()).toBeNull();
   });
+
+  // The release question: does a finished setup survive a reload? Two adapters share one database
+  // here, the same way two page loads share one file on disk.
+  it('keeps the finished-setup stamp after the database is closed and opened again', async () => {
+    installInMemoryIdb();
+    const first = new WebSqliteAdapter('setup-stamp-write');
+    await first.initialize({ lightweightPhotos: true });
+    const base = await first.loadSnapshot({ lightweightPhotos: true });
+    const stamp = '2026-12-12T10:00:00.000Z';
+
+    await first.replaceSnapshot({
+      ...base,
+      settings: { ...base.settings, setupCompletedAt: stamp, workspaceName: 'Willow Bend' },
+    });
+
+    const second = new WebSqliteAdapter('setup-stamp-read');
+    await second.initialize({ lightweightPhotos: true });
+    const reread = await second.loadSnapshot({ lightweightPhotos: true });
+    console.log('setupCompletedAt stored as', JSON.stringify(reread.settings.setupCompletedAt));
+
+    expect(reread.settings.workspaceName).toBe('Willow Bend');
+    expect(reread.settings.setupCompletedAt).toBe(stamp);
+  });
 });
 
 describe('pedigree graph queries', () => {
@@ -556,7 +588,7 @@ describe('pedigree graph queries', () => {
           makeAnimal('present-sire'),
           makeAnimal('with-dam', { damId: 'present-sire' }),
           makeAnimal('with-missing', { sireId: 'gone', damId: 'gone-too' }),
-          makeAnimal('archived', { offloadedArchiveKey: 'opfs/archive/archived.json' }),
+          makeAnimal('archived', { offloadedColdKey: 'opfs/cold/archived.json' }),
           makeAnimal('loner'),
         ],
       })

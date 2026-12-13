@@ -42,6 +42,7 @@ export const herdRoute = {
         requestedWithdrawalFocusNonce: requestedHerdWithdrawalNonce,
         consumeWithdrawalFocus: onConsumeWithdrawalFocus,
         openBench: () => navigate('bench'),
+        openELegs: () => navigate('e-legs'),
         isConstrainedDevice: deviceCapability.assessment.shouldApplyLowMemoryHandling,
         openHealthReference,
       })}

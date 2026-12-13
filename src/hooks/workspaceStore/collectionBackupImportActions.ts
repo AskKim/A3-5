@@ -27,41 +27,9 @@ import {
   normalizeMileageLog,
 } from '../../domain/mileageTaxLog';
 import {
-  Animal,
-  AnimalReservation,
-  ClientContact,
-  JournalEntry,
-  JudgeAssignment,
-  JudgeClubContact,
-  JudgeExpense,
-  LedgerEntry,
-  MileageLog,
-  ProcessingLog,
-  WaitlistEntry,
-  WoolHarvest,
-  WorkspaceTask,
-  YouthProjectBook,
-  generateUuid,
-  isSameSpecies,
-  normalizeClientKind,
-  normalizeLedgerCategory,
-  normalizeLedgerEntryType,
-  normalizePeltGrade,
-  normalizePreferredContactMethod,
-  normalizeProcessingStatus,
-  normalizeReservationStatus,
-  normalizeWaitlistIntent,
-  normalizeWaitlistStatus,
-  normalizeYouthOrgType,
-  normalizeYouthProjectFeedLogs,
-  todayDateIso,
-  WorkspaceSnapshot,
   buildEmptyFallbackSettings,
 } from '../../domain/models';
-import {
-  createOutboxOperation,
-  diffEntityFieldsToOperations,
-} from '../../domain/syncOutbox';
+
 import {
   normalizeWoolHarvest,
 } from '../../domain/woolFiber';
@@ -151,13 +119,13 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
           const alertSuffix = installed.alertMessage ? ` ${installed.alertMessage}` : '';
           if (mode === 'replace') {
             notify(
-              `Restored ${installed.snapshot.animals.length} animals & ${installed.snapshot.animalPhotos.length} photos from JSON backup.${alertSuffix}`
+              `Restored ${installed.snapshot.animals.length} animal${installed.snapshot.animals.length === 1 ? '' : 's'} & ${installed.snapshot.animalPhotos.length} photo${installed.snapshot.animalPhotos.length === 1 ? '' : 's'} from JSON backup.${alertSuffix}`
             );
           } else {
             notify(
               `UUID/Timestamp sync complete: +${installed.merged?.animalsAdded ?? 0} added, ${
                 installed.merged?.animalsUpdated ?? 0
-              } updated${installed.keptNote ?? ''}, ${installed.merged?.photosMerged ?? 0} photos merged.${alertSuffix}`
+              } updated${installed.mergeSuffix ?? ''}, ${installed.merged?.photosMerged ?? 0} photos merged.${alertSuffix}`
             );
           }
         } catch (err) {
@@ -227,8 +195,10 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
               category: 'storage',
               message: `Restored full archive "${fileName}" (${parsed.snapshot.animals.length} animals, ${parsed.photosReconstructed} photos)`,
             });
+            // A one-photo or one-animal backup is common, so the sentence must not say
+            // "1 animals".
             notify(
-              `Restored ${parsed.snapshot.animals.length} animals & ${parsed.photosReconstructed} photos from ${parsed.sourceFormat.toUpperCase()} backup.${alertSuffix}`
+              `Restored ${parsed.snapshot.animals.length} animal${parsed.snapshot.animals.length === 1 ? '' : 's'} & ${parsed.photosReconstructed} photo${parsed.photosReconstructed === 1 ? '' : 's'} from ${parsed.sourceFormat.toUpperCase()} backup.${alertSuffix}`
             );
           } else {
             logDiagnosticEvent({
@@ -241,7 +211,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
             notify(
               `Merge complete: +${installed.merged?.animalsAdded ?? 0} added, ${
                 installed.merged?.animalsUpdated ?? 0
-              } updated${installed.keptNote ?? ''}, ${installed.merged?.photosMerged ?? 0} photos merged.${alertSuffix}`
+              } updated${installed.mergeSuffix ?? ''}, ${installed.merged?.photosMerged ?? 0} photos merged.${alertSuffix}`
             );
           }
 

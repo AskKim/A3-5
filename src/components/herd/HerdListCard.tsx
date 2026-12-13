@@ -51,7 +51,7 @@ export interface HerdListCardProps {
   visibleAnimals: Animal[];
   visibleCoiByAnimalId: ActiveSpeciesData['coiByAnimalId'];
   withdrawalByAnimalId: Map<string, AnimalWithdrawalEvaluation>;
-  isSampleAnimal: (animal: { id: string }) => boolean;
+  isSampleAnimal: (animal: { id: string; createdAt?: string; updatedAt?: string }) => boolean;
   setEditingAnimal: React.Dispatch<React.SetStateAction<Animal | null>>;
   setShowAnimalModal: React.Dispatch<React.SetStateAction<boolean>>;
 }
@@ -171,7 +171,7 @@ export function HerdListCard({
                     ? 'Hard cull (terminal)'
                     : 'Soft cull (to sell)'
                   : '',
-                a.offloadedArchiveKey ? 'Offloaded Stub' : '',
+                a.offloadedColdKey ? 'Offloaded Stub' : '',
                 a.cageLocation || '',
               ]
                 .filter(Boolean)
@@ -337,7 +337,7 @@ export function HerdListCard({
                           {getCullKind(a)
                             ? ` · ${getCullKind(a) === 'Hard' ? 'Hard cull (terminal)' : 'Soft cull (to sell)'}`
                             : ''}
-                          {a.offloadedArchiveKey ? ' · Offloaded Stub' : ''}
+                          {a.offloadedColdKey ? ' · Offloaded Stub' : ''}
                           {a.cageLocation ? ` · ${a.cageLocation}` : ''}
                         </div>
                         {(() => {

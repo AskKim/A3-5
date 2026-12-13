@@ -43,7 +43,9 @@ export function nonAdultReport(ctx: ReportContext, helpers: ReportBodyHelpers): 
       ageDays === null
         ? a.status === 'Junior'
           ? 'Junior'
-          : 'Unknown'
+          : a.status === 'Kit'
+            ? 'Kit'
+            : 'Unknown'
         : ageDays >= weanCutoff
         ? `Weaned / Weaning Ready (>= ${weanCutoff}d)`
         : `Nursing (${weanCutoff - ageDays}d to wean)`;

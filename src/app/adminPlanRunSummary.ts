@@ -21,11 +21,17 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 8,
+  totalPlans: 12,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 0,
+  claimedNow: 3,
+  /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
+  freePlans: 9,
+  /** Plans aimed past this milestone, gated until that release lands. */
+  gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 2,
+  notBlocked: 5,
+  /** Plan files deleted since local midnight when this file was generated. */
+  finishedToday: 1,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -35,7 +41,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot every build…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 6,
+    openSteps: 3,
     claimedBy: null,
     claimState: "free",
   },
@@ -53,16 +59,16 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims (`BOOT_ENTRY_LOCK_CHECKSUMS` untou…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 4,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 1,
+    claimedBy: "cb1bd82",
+    claimState: "quiet",
   },
   {
     name: "handoff-v4-engine-extraction",
     title: "V4 — Survey the engine shape the code already grew into, run pre-split prep sets 1–5, extract the content-agnostic framework into its own repo + st…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 7,
+    openSteps: 8,
     claimedBy: null,
     claimState: "free",
   },
@@ -71,9 +77,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Build the V4 framework package shell, exports map, standalone Vitest config, split architecture tests, recalibrated coverage floors, and repointed …",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 6,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 1,
+    claimedBy: "cb1bd82",
+    claimState: "quiet",
   },
   {
     name: "handoff-v4-post-extraction-launch-readiness",
@@ -85,13 +91,49 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     claimState: "free",
   },
   {
-    name: "workorder-header-menu-and-hidden-docs",
-    title: "Remove the phone header drop-down that `bb541e99` widened from under 360 px to under 640 px, keep its three items in Settings where two already liv…",
+    name: "workorder-browser-libs-audit-size-and-c4",
+    title: "Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and finish the C…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 6,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 1,
+    claimedBy: "c963fb8",
+    claimState: "quiet",
+  },
+  {
+    name: "workorder-coverage-repo-sweep-3",
+    title: "Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain, storage, hook…",
+    targetRelease: "v0.1.0-alpha.4 or later",
+    blockedByMilestone: true,
+    openSteps: 53,
+    claimedBy: "c89169d",
+    claimState: "claimed",
+  },
+  {
+    name: "workorder-first-run-walk-fixes",
+    title: "A first-run breeder can trust the Kits count, cannot bring a finished hard cull back to breeding, and is told what an import did.",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 1,
+    claimedBy: "c80cd5d",
+    claimState: "quiet",
+  },
+  {
+    name: "workorder-front-end-crawl",
+    title: "Make a deep link, a crawler and a wrong address each get an honest answer from the built site, worst first — the three dead allowlisted routes, the…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 4,
+    claimedBy: "c8ebea0",
+    claimState: "claimed",
+  },
+  {
+    name: "workorder-spaghetti-shape-residuals",
+    title: "Take the spaghetti shape findings that a single shape-only change cannot prove safe, one row at a time, each with its own gate run, until the audit…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 7,
+    claimedBy: "c8d7720",
+    claimState: "claimed",
   },
   {
     name: "workorder-unreachable-screens",
@@ -107,7 +149,10 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   milestone: string;
   totalPlans: number;
   claimedNow: number;
+  freePlans: number;
+  gatedPlans: number;
   notBlocked: number;
+  finishedToday: number;
   claimProblems: readonly string[];
   rows: readonly (Pick<
     PlanSummaryRow,

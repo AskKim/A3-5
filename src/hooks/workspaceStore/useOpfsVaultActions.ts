@@ -125,14 +125,14 @@ export async function saveManualOpfsVaultBackupAction(
     ]);
     const meta = opfsRes.status === 'fulfilled' ? opfsRes.value : null;
     const mirroredNative = nativeRes.status === 'fulfilled' && nativeRes.value;
-    await deps.refreshVaultAndArchives();
+    await deps.refreshVaultAndColdStore();
     if (mirroredNative) {
       void deps.refreshStorageStatus();
     }
     if (meta) {
       await deps.recordBackupExport('json', meta.fileName);
       deps.notify(
-        `Saved snapshot to OPFS Backup Vault (${meta.animalCount} animals, ${meta.photoCount} photos · ${formatByteSizePure(meta.byteSize)}).`
+        `Saved snapshot to OPFS Backup Vault (${meta.animalCount} animal${meta.animalCount === 1 ? '' : 's'}, ${meta.photoCount} photo${meta.photoCount === 1 ? '' : 's'} · ${formatByteSizePure(meta.byteSize)}).`
       );
       return meta;
     }
@@ -180,11 +180,15 @@ export async function restoreOpfsVaultBackupUnqueued(
       afterReplace: (payload) =>
         deps.setActiveSpeciesName(payload.migrated.snapshot.settings.defaultSpecies || 'Rabbit'),
       busyLoadingMessage: 'Restoring from the OPFS Backup Vault…',
-      busyMessage: (payload) =>
-        `Restoring ${payload.migrated.snapshot.animals.length} animals from OPFS Vault…`,
+      busyMessage: (payload) => {
+        const n = payload.migrated.snapshot.animals.length;
+        return `Restoring ${n} animal${n === 1 ? '' : 's'} from OPFS Vault…`;
+      },
       successMessage: (payload) => {
         const migrated = payload.migrated;
-        return `Restored ${migrated.snapshot.animals.length} animals & ${(migrated.snapshot.animalPhotos ?? []).length} photos from OPFS Vault${formatRestoreMigrationNote(
+        const animals = migrated.snapshot.animals.length;
+        const photos = (migrated.snapshot.animalPhotos ?? []).length;
+        return `Restored ${animals} animal${animals === 1 ? '' : 's'} & ${photos} photo${photos === 1 ? '' : 's'} from OPFS Vault${formatRestoreMigrationNote(
           migrated.migratedFromVersion,
           migrated.schemaVersion
         )}.`;
@@ -231,7 +235,7 @@ export async function deleteOpfsVaultBackupAction(
   key: string
 ): Promise<void> {
   await resolveStorage(deps).deleteOpfsVaultBackup(key);
-  await deps.refreshVaultAndArchives();
+  await deps.refreshVaultAndColdStore();
   deps.notify('Removed backup from OPFS Vault.');
 }
 
@@ -261,7 +265,7 @@ export function useOpfsVaultActions(deps: OpfsVaultDeps): OpfsVaultActions {
     clearWipedRecoveryContext,
     setActiveSpeciesName,
     reloadFromAdapter,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     refreshStorageStatus,
     recordBackupExport,
     enqueueStoreMutation,
@@ -285,7 +289,7 @@ export function useOpfsVaultActions(deps: OpfsVaultDeps): OpfsVaultActions {
     clearWipedRecoveryContext,
     setActiveSpeciesName,
     reloadFromAdapter,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     refreshStorageStatus,
     recordBackupExport,
     enqueueStoreMutation,
@@ -299,7 +303,7 @@ export function useOpfsVaultActions(deps: OpfsVaultDeps): OpfsVaultActions {
       snapshot,
       hydrateSnapshotForExport,
       mirrorToNativeVault,
-      refreshVaultAndArchives,
+      refreshVaultAndColdStore,
       refreshStorageStatus,
       recordBackupExport,
       notify,
@@ -320,7 +324,7 @@ export function useOpfsVaultActions(deps: OpfsVaultDeps): OpfsVaultActions {
 
   const deleteOpfsVaultBackupByKey = useCallback(
     (key: string) => deleteOpfsVaultBackupAction(actionDeps, key),
-    [refreshVaultAndArchives, notify, storage]
+    [refreshVaultAndColdStore, notify, storage]
   );
 
   const restoreOpfsVaultBackup = useCallback(

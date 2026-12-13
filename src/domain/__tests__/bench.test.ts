@@ -121,7 +121,7 @@ describe('bench — Fast Sequential Batch Entry Engine', () => {
         name: 'Offloaded Stub',
         cageLocation: 'Hutch R-2',
         status: 'Active',
-        offloadedArchiveKey: 'archive-1',
+        offloadedColdKey: 'archive-1',
       }),
       makeAnimal('g-1', { species: 'Goat', name: 'Billy', cageLocation: 'Hutch R-2', status: 'Active' }),
     ];
@@ -298,8 +298,8 @@ describe('bench — Fast Sequential Batch Entry Engine', () => {
     expect(sameWeight.careLogs).toHaveLength(1);
     expect(sameWeight.updatedAnimal).toBeNull();
 
-    // Offloaded archive stubs produce no changes
-    const stub = makeAnimal('a-stub', { offloadedArchiveKey: 'arc-1' });
+    // Offloaded cold-store stubs produce no changes
+    const stub = makeAnimal('a-stub', { offloadedColdKey: 'arc-1' });
     const stubPlan = buildBenchCommitPlan(
       stub,
       { animalId: 'a-stub', weightGrams: 4500, nailTrimDone: true },

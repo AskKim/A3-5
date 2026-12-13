@@ -69,7 +69,7 @@ export interface SliceRestorePorts {
   clearPhotoCache: () => void;
   clearLocalSyncAndBackupReminderState: () => Promise<void>;
   clearWipedRecoveryContext: () => void;
-  refreshVaultAndArchives: () => Promise<void>;
+  refreshVaultAndColdStore: () => Promise<void>;
 }
 
 /** The keys `createSliceRestorePorts` owns; a restore slice must not be asked to supply one. */
@@ -80,7 +80,7 @@ export const SLICE_RESTORE_PORT_KEYS: ReadonlyArray<keyof SliceRestorePorts> = [
   'clearPhotoCache',
   'clearLocalSyncAndBackupReminderState',
   'clearWipedRecoveryContext',
-  'refreshVaultAndArchives',
+  'refreshVaultAndColdStore',
 ];
 
 /** Builds the restore bundle. Identity-returning, like the core bundle. */

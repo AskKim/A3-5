@@ -24,7 +24,6 @@ import {
 import { FormEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   BreedingCalendarDayCell,
-  BreedingCalendarEvent,
   buildBreedingCalendarMonth,
   formatTemperatureForUnit,
   shiftMonthKey,
@@ -68,6 +67,12 @@ interface BreedingCalendarPanelProps {
     patch: Partial<WorkspaceSettings>,
     options?: { silent?: boolean }
   ) => Promise<void> | void;
+  /**
+   * Whether the panel draws its own `<h2>`. The modal that hosts it already names the view, and two
+   * headings with the same words made the month view announce itself twice; the words stay visible
+   * as a plain line there. Defaults to true for a standalone panel.
+   */
+  showHeading?: boolean;
 }
 
 export function BreedingCalendarPanel({
@@ -78,6 +83,7 @@ export function BreedingCalendarPanel({
   animals,
   settings,
   onUpdateSettings,
+  showHeading = true,
 }: BreedingCalendarPanelProps) {
   const todayIso = todayDateIso();
   const baseId = useId();
@@ -247,6 +253,16 @@ export function BreedingCalendarPanel({
     await persistWeatherConfig({ temperatureUnit }, true);
   };
 
+  /**
+   * The one question about weather. It is offered only until it is answered, and a decline is an
+   * answer: the choice is written to the workspace, so a reload cannot ask again. Turning weather
+   * on later stays a separate, explicit act through the Weather button.
+   */
+  const weatherPromptPending = !weatherConfig.enabled && !weatherConfig.promptAnswered;
+  const answerWeatherPrompt = async () => {
+    await persistWeatherConfig({ promptAnswered: true }, true);
+  };
+
   const handleLocationSearch = async (e: FormEvent) => {
     e.preventDefault();
     setLocationError(null);
@@ -353,9 +369,17 @@ export function BreedingCalendarPanel({
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <CalendarDays className="w-5 h-5 text-[var(--workspace-sage)]" aria-hidden="true" />
-            <h2 className="font-display text-lg sm:text-xl font-semibold text-[var(--workspace-ink)]">
-              {speciesProfile.name} Breeding &amp; Moon Calendar
-            </h2>
+            {showHeading ? (
+              <h2 className="font-display text-lg sm:text-xl font-semibold text-[var(--workspace-ink)]">
+                {speciesProfile.name} Breeding &amp; Moon Calendar
+              </h2>
+            ) : (
+              // Inside the modal the dialog title already names this view; a second heading with
+              // the same words made the month view announce its name twice.
+              <span className="font-display text-lg sm:text-xl font-semibold text-[var(--workspace-ink)]">
+                {speciesProfile.name} Breeding &amp; Moon Calendar
+              </span>
+            )}
           </div>
           <p className="text-xs text-[var(--workspace-muted)]">
             Track bred dates, due dates, {speciesProfile.birthEventLabel.toLowerCase()}s, weaning
@@ -445,6 +469,24 @@ export function BreedingCalendarPanel({
           </button>
         </div>
       </div>
+
+      {/* Asked once. A keeper who says no is never asked again; the Weather button is the only way
+          back in, and it is an explicit act. */}
+      {weatherPromptPending && (
+        <p
+          role="note"
+          className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--workspace-muted)]"
+        >
+          Add a 7-day forecast? Optional, asked once; the Weather button turns it on.{' '}
+          <button
+            type="button"
+            onClick={() => void answerWeatherPrompt()}
+            className="min-h-[32px] px-2.5 rounded-lg border border-[var(--workspace-border)] text-[11px] font-semibold text-[var(--workspace-ink)]"
+          >
+            No thanks
+          </button>
+        </p>
+      )}
 
       {/* Month KPI Strip */}
       <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono tabular-nums">

@@ -12,7 +12,6 @@ import { Animal, BiologicalSex, GenotypeAllelePair } from '../models';
 import {
   type BreedingGeneticAlert,
   getGeneticsSpecForSpecies,
-  type InheritanceMode,
   type LocusDefinition,
   type LocusOutcomeEntry,
   type LocusPunnettOutcome,
@@ -20,7 +19,6 @@ import {
 } from './speciesSpecs';
 import { formatGenotypeArray, normalizePairWithSpec, parseGenotypeString } from './genotypeParsing';
 import { getAnimalPairsForSpecies } from './alleleInference';
-
 
 /** Predicted visual result and its share of the litter. */
 export interface PredictedPhenotypeRow {

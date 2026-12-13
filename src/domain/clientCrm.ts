@@ -26,7 +26,7 @@ import {
   formatCurrencyCents,
   formatReadableDate,
   formatSexForSpecies,
-  isAnimalArchived,
+  isAnimalInHerd,
   isSameSpecies,
   normalizeCurrencyCode,
   PREFERRED_CONTACT_METHODS,
@@ -493,7 +493,7 @@ export function findWaitlistMatches(
 
   for (const a of animals) {
     if (!isSameSpecies(a.species, entry.species)) continue;
-    if (isAnimalArchived(a) || a.status === 'Sold' || a.status === 'Deceased' || a.culled) {
+    if (!isAnimalInHerd(a)) {
       continue;
     }
     if (reservedAnimalIds.has(a.id)) continue;

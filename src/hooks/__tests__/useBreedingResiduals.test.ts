@@ -152,7 +152,7 @@ describe('useBreeding — the returned hook surface', () => {
     expect(saved.expectedDueDateIso > saved.bredDateIso).toBe(true);
   });
 
-  it('exposes all five lifecycle writes as functions', () => {
+  it('exposes all six lifecycle writes as functions', () => {
     const { deps } = makeDeps();
     const { result } = renderHook(() => useBreeding(deps));
     expect(Object.keys(result.current).sort()).toEqual([
@@ -160,6 +160,7 @@ describe('useBreeding — the returned hook surface', () => {
       'deleteBreeding',
       'logBreedingWithCascade',
       'recalculateBreedingPostBirthTasks',
+      'saveImportedBreedings',
       'updateBreedingOutcome',
     ]);
   });
@@ -255,7 +256,8 @@ describe('updateBreedingOutcomeAction — drafts and fees', () => {
       .calls[0][0] as Animal[];
     expect(juniors.map((j) => j.name)).toEqual(['Hazel', 'Doe Kit #2', 'Ash']);
     expect(juniors.map((j) => j.sex)).toEqual(['Female', 'Male', 'Female']);
-    expect(juniors[1].tattoo).toBe('');
+    // A kit with no typed tattoo takes the dam-scoped default: the dam's tattoo and the kit number.
+    expect(juniors[1].tattoo).toBe('D1-K2');
     const saved = savedBreeding(adapter);
     expect(saved.serviceFeeCents).toBe(0);
     expect(saved.liveCount).toBe(3);

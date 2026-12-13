@@ -9,9 +9,9 @@ import { evaluateSpeciesCagesOccupancy as evaluateSpeciesCagesOccupancy, CageAss
 import { formatSystemTaskTitle as formatSystemTaskTitle } from '../domain/calendarExport';
 import { buildFacilityBoardModel as buildFacilityBoardModel } from '../domain/facilityBoard';
 import { evaluateFeedInventorySummary as evaluateFeedInventorySummary } from '../domain/feedInventory';
-import { SpeciesHubBlockId as SpeciesHubBlockId, BreedingRecord as BreedingRecord, HousingUnitType as HousingUnitType, Animal as Animal, CageLocation as CageLocation, ShowEvent as ShowEvent, TaskCategory as TaskCategory, TaskPriority as TaskPriority, todayDateIso as todayDateIso } from '../domain/models';
+import { SpeciesHubBlockId as SpeciesHubBlockId, BreedingRecord as BreedingRecord, HousingUnitType as HousingUnitType, Animal as Animal, CageLocation as CageLocation, TaskCategory as TaskCategory, TaskPriority as TaskPriority, todayDateIso as todayDateIso } from '../domain/models';
 import { isBirthCheckTask as isBirthCheckTask, isPalpationTask as isPalpationTask } from '../domain/taskMaster';
-import { RouteErrorBoundary as RouteErrorBoundary, RouteLoadingFallback as RouteLoadingFallback, lazyNamedRoute as lazyNamedRoute } from '../utils/lazyRoute';
+import { RouteErrorBoundary as RouteErrorBoundary, RouteLoadingFallback as RouteLoadingFallback } from '../utils/lazyRoute';
 import { useAsyncKeyedLock as useAsyncKeyedLock, useAsyncSubmitLock as useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { FacilityPenBoard as FacilityPenBoard } from './FacilityPenBoard';
 import { CagesNewCageForm as CagesNewCageForm } from './speciesDashboard/CagesNewCageForm';
@@ -26,7 +26,10 @@ import { bindSpeciesDashboardActions as bindSpeciesDashboardActions } from './sp
 import { isAppRouteEnabled as isAppRouteEnabled } from '@app/ModuleHider';
 import { ArrowDown as ArrowDown, ArrowUp as ArrowUp, ArrowUpToLine as ArrowUpToLine, GanttChart as GanttChart, GripVertical as GripVertical, List as List, Plus as Plus } from 'lucide-react';
 import React, { Suspense as Suspense } from 'react';
-import { EMPTY_SYNC_CONFLICTS, NO_CONFLICT_REVIEW, type SpeciesDashboardScreenProps } from './SpeciesDashboardScreen';
+// Type-only on purpose: importing the two empty-conflict stubs as values made this module and
+// `SpeciesDashboardScreen` import each other at runtime.
+import type { SpeciesDashboardScreenProps } from './SpeciesDashboardScreen';
+import type { SyncConflictEntry } from '../domain/syncOutbox';
 
 /** The screen bindings the hub block map reads: its state, derived values and handlers. */
 
@@ -100,14 +103,14 @@ export interface SpeciesHubBlockDeps {
   herdById: SpeciesDashboardScreenProps['activeData']['herdById'];
   highlightedCageId: SpeciesDashboardScreenProps['store']['highlightedCageId'];
   highlightedTaskId: SpeciesDashboardScreenProps['store']['highlightedTaskId'];
-  onDismissSyncConflict: typeof NO_CONFLICT_REVIEW;
+  onDismissSyncConflict: () => Promise<void>;
   onExportTaskToCalendar: ReturnType<typeof bindSpeciesDashboardActions>['onExportTaskToCalendar'];
   onMoveHubBlock: ReturnType<typeof bindSpeciesDashboardActions>['onMoveHubBlock'];
   onNavigate: SpeciesDashboardScreenProps['onNavigate'];
   onOpenAnimal: SpeciesDashboardScreenProps['onOpenAnimal'];
   /** `undefined` when the `shows` module is hidden: the block then keeps its counts, not its door. */
   onOpenShows?: () => void;
-  onResolveSyncConflict: typeof NO_CONFLICT_REVIEW;
+  onResolveSyncConflict: () => Promise<void>;
   openTasksCount: number;
   orderedBlockIds: SpeciesHubBlockId[];
   pendingCageAssignConfirm: {
@@ -146,7 +149,7 @@ export interface SpeciesHubBlockDeps {
   store: SpeciesDashboardScreenProps['store'];
   submitCage: (e: React.FormEvent) => Promise<void>;
   submitTask: (e: React.FormEvent) => Promise<void>;
-  syncConflicts: typeof EMPTY_SYNC_CONFLICTS;
+  syncConflicts: SyncConflictEntry[];
   syncOperations: SpeciesDashboardScreenProps['store']['syncOperations'];
   taskAnimalId: string;
   setTaskAnimalId: React.Dispatch<React.SetStateAction<string>>;

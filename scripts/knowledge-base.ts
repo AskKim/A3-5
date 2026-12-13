@@ -35,6 +35,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { ENGINE_DIR, FEATURES_DIR, UTILS_DIR } from './lib/framework-paths';
 import { readManifest } from './hidden-payload-manifest.ts';
 import { MODULE_STATUS } from '../src/app/moduleHiderIds';
 import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
@@ -425,9 +426,9 @@ function generatedModuleSplit(): string {
     '',
     '| Group | Modules | Share |',
     '| --- | --- | --- |',
-    row('Engine foundation (`src/engine/`)', catalog.nonContentModules.filter((m) => m.subCategory === 'engine-foundation').length, percent(catalog.nonContentModules.filter((m) => m.subCategory === 'engine-foundation').length)),
-    row('Non-content features (`src/features/`)', catalog.nonContentModules.filter((m) => m.subCategory === 'non-content-feature').length, percent(catalog.nonContentModules.filter((m) => m.subCategory === 'non-content-feature').length)),
-    row('Reusable utilities (`src/utils/`)', catalog.nonContentModules.filter((m) => m.subCategory === 'reusable-utility').length, percent(catalog.nonContentModules.filter((m) => m.subCategory === 'reusable-utility').length)),
+    row('Engine foundation (`' + ENGINE_DIR + '/`)', catalog.nonContentModules.filter((m) => m.subCategory === 'engine-foundation').length, percent(catalog.nonContentModules.filter((m) => m.subCategory === 'engine-foundation').length)),
+    row('Non-content features (`' + FEATURES_DIR + '/`)', catalog.nonContentModules.filter((m) => m.subCategory === 'non-content-feature').length, percent(catalog.nonContentModules.filter((m) => m.subCategory === 'non-content-feature').length)),
+    row('Reusable utilities (`' + UTILS_DIR + '/`)', catalog.nonContentModules.filter((m) => m.subCategory === 'reusable-utility').length, percent(catalog.nonContentModules.filter((m) => m.subCategory === 'reusable-utility').length)),
     row('Domain engines (`src/domain/`)', catalog.contentSpecificModules.filter((m) => m.subCategory === 'domain-engine').length, percent(catalog.contentSpecificModules.filter((m) => m.subCategory === 'domain-engine').length)),
     row('App composition (`src/app/`)', catalog.contentSpecificModules.filter((m) => m.subCategory === 'app-wiring').length, percent(catalog.contentSpecificModules.filter((m) => m.subCategory === 'app-wiring').length)),
     row('Storage adapters (`src/storage/`)', catalog.contentSpecificModules.filter((m) => m.subCategory === 'storage-adapter').length, percent(catalog.contentSpecificModules.filter((m) => m.subCategory === 'storage-adapter').length)),
@@ -531,6 +532,19 @@ function chapterHeading(text: string, relative: string): string {
   return heading;
 }
 
+/**
+ * Lifts a chapter's relative links to the root the render is written at.
+ *
+ * DEFECT "KNOWLEDGE_BASE LINK": every chapter is authored beside its fellows in `docs/knowledge/`,
+ * so a link such as `../agent/LIVE_HOSTING_AND_TOPOLOGY.md` resolves there — and resolved nowhere in
+ * `KNOWLEDGE_BASE.md`, which is written at the repository root where `../agent/` leaves the repo. The
+ * render now rewrites each relative link with the chapter's own depth, so one authored link resolves
+ * in both places and neither file has to carry a second copy of the path.
+ */
+export function liftChapterLinks(text: string): string {
+  return text.replace(/\]\(\.\.\/[^)\s]+\)/g, (match) => match.replace('](../', '](docs/'));
+}
+
 function render(): string {
   const problems: string[] = [];
   const bodies: string[] = [];
@@ -550,7 +564,7 @@ function render(): string {
       problems.push(`${relative} puts Part 2 above Part 1`);
     }
     toc.push(`- ${chapterHeading(text, relative)}`);
-    bodies.push(text.trim());
+    bodies.push(liftChapterLinks(text.trim()));
   }
 
   if (problems.length > 0) {

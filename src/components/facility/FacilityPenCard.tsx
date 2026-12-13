@@ -127,7 +127,7 @@ export function FacilityPenCard({
           <div className="min-w-0 flex-1 space-y-0.5">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="font-mono font-semibold text-sm text-[var(--workspace-ink)]">
-                {cage.label}
+                {cage.label.trim()}
               </span>
               <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[10px] font-medium text-[var(--workspace-muted)]">
                 {formatHousingUnitTypeLabel(unitType)}

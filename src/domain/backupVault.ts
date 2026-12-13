@@ -6,46 +6,35 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Pure TypeScript Hybrid Backup Vault, `_schemaVersion` Migrator, Export Canary,
- * and Archived Herds Bundle Packager (`src/domain/backupVault.ts`).
+ * and Cold store Bundle Packager (`src/domain/backupVault.ts`).
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * 100% pure TypeScript + `fflate` Uint8Array zip/unzip with ZERO browser DOM
  * (`window`, `document`, `navigator`, `indexedDB`) or Node dependencies.
  */
 
-import { strFromU8, strToU8, zipSync, Zippable } from 'fflate';
+import { strFromU8, strToU8, zipSync } from 'fflate';
 import { formatTagMatches } from './formatTags';
-import type { BackupPhotoManifestEntry } from './backupArchive';
-import { binaryToDataUrl, dataUrlToBinary, utf8StringToBytes } from '@engine/binaryEncoding';
+
+import { utf8StringToBytes } from '@engine/binaryEncoding';
 import { createSha256Stream, sha256HexTextStream } from '@engine/primitives/crypto';
 import { iterateJsonTextChunks } from '@engine/primitives/jsonStream';
 import {
-  isSvgImageInput,
   MAX_JSON_BACKUP_BYTES,
   MAX_ZIP_ARCHIVE_BYTES,
   safeUnzipArchive,
-  sanitizePlainText,
-  sanitizeSafeRasterImageDataUrl,
   sanitizeSingleLineText,
   validateUploadFileSize,
 } from './inputSanitization';
 import {
-  Animal,
-  AnimalPhoto,
-  AnimalStatus,
   APP_SCHEMA_BUILD_TAG,
   BACKUP_ENVELOPE_FORMAT_VERSION,
   WorkspaceSnapshot,
   WorkspaceSettings,
-  BiologicalSex,
   buildEmptyFallbackSettings,
   buildEmptyShellSnapshot,
-  CareLog,
   CURRENT_BACKUP_SCHEMA_VERSION,
-  generateUuid,
-  isSameSpecies,
   nowIsoUtc,
-  PREDEFINED_SPECIES_PRESETS,
   assertSchemaNotFromFuture,
   readDeclaredSchemaVersion,
 } from './models';
@@ -130,8 +119,8 @@ interface VaultEnvelopeOptions {
 /** Marker written into an export to prove a real round trip. */
 import {
   sha256HexPure,
-  type ArchivedHerdIndexEntry,
-  type UnpackedArchivedHerdBundle,
+  type ColdStoreIndexEntry,
+  type UnpackedColdStoreBundle,
 } from './backupVaultMerge';
 
 export {
@@ -139,14 +128,14 @@ export {
   buildExportCanaryProbe,
   verifyExportCanaryRoundTrip,
   computePedigreeReferencedIds,
-  buildArchivedAnimalsBundle,
-  extractArchiveIndexMetadataOnly,
-  unpackArchivedAnimalBundle,
-  mergeRestoredArchiveIntoSnapshot,
+  buildColdStoreBundle,
+  extractColdIndexMetadataOnly,
+  unpackColdStoreBundle,
+  mergeRestoredBundleIntoSnapshot,
 } from './backupVaultMerge';
 export type {
-  ArchivedHerdIndexEntry,
-  UnpackedArchivedHerdBundle,
+  ColdStoreIndexEntry,
+  UnpackedColdStoreBundle,
 } from './backupVaultMerge';
 
 function buildVaultEnvelopeHeaderFields(

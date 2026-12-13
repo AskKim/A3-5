@@ -91,7 +91,14 @@ export function normalizeIgnoredConflicts(raw: unknown): AnimalConflictKind[] {
 }
 
 /** Lifecycle status of an animal record. */
-export type AnimalStatus = 'Active' | 'Junior' | 'Retired' | 'Archived' | 'Sold' | 'Deceased';
+export type AnimalStatus =
+  | 'Kit'
+  | 'Active'
+  | 'Junior'
+  | 'Retired'
+  | 'Archived'
+  | 'Sold'
+  | 'Deceased';
 
 /**
  * Why an animal carries the cull flag. `Soft` is removal by sale or retirement from breeding;

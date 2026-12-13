@@ -10,7 +10,7 @@
  * same order and keeps the same guards and formatting.
  */
 import { ArrowLeft, FileSpreadsheet, Settings } from 'lucide-react';
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import { VaultBackupMetadata } from '../../domain/backupVault';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
@@ -75,7 +75,10 @@ export function HubHeader({
       <p className="text-xs text-[var(--workspace-muted)] font-mono">
         Offline-First Local Ownership · Engine: {engineName}
       </p>
-      <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-balance">
+      <h1
+        id="page-title"
+        className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-balance"
+      >
         Import / Export Hub
       </h1>
       <p className="text-xs sm:text-sm text-[var(--workspace-muted)] leading-relaxed">

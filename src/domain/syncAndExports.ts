@@ -15,35 +15,22 @@
 
 import { formatCompactCarrierDisclosure } from './carrierGenetics';
 
-import { formatGenotypeArray } from './geneticsEngine';
 import {
-  Animal,
   AnimalPhoto,
   BACKUP_ENVELOPE_FORMAT_VERSION,
   WorkspaceSnapshot,
   WorkspaceSettings,
-  CareLog,
   CURRENT_BACKUP_SCHEMA_VERSION,
-  formatPedigreeWeight,
-  formatReadableDate,
-  formatSexForSpecies,
   isAnimalArchived,
+  isAnimalInHerd,
   isSameSpecies,
   normalizeBreedScheduleOverrides,
-  normalizePedigreeGenerationDepth,
   normalizeTargetWeightCurve,
   nowEpochMs,
   nowIsoUtc,
-  PedigreeGenerationDepth,
-  resolveSpeciesProfile,
-  resolveSpeciesWeightUnit,
-  ShowEvent,
   SpeciesProfile,
   todayDateIso,
-  WoolHarvest,
 } from './models';
-
-
 
 import {
   AnimalWoolSummary,
@@ -69,11 +56,8 @@ import {
 import { computeAnimalShowSummary } from './showResults';
 import { sanitizeSpeciesMemo } from './speciesMemo';
 import {
-  escapeSafeHtml,
-  sanitizeSafeRasterImageDataUrl,
   slugifySegment,
 } from './inputSanitization';
-import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
 /**
  * Deterministic UUID + ISO-8601 `updatedAt` record merge helper.
@@ -173,6 +157,8 @@ interface SyncMergeReport {
   animalsUpdated: number;
   /** Rows the file held that the local copy beat, so the merge can say it kept them. */
   animalsKeptNewer: number;
+  /** Rows whose breed spelling was folded into the barn's own spelling. */
+  breedsFolded: number;
   photosMerged: number;
   breedingsMerged: number;
   tasksMerged: number;
@@ -255,7 +241,28 @@ export function mergeWorkspaceSnapshots(
     }
   }
 
-  const animalsRes = mergeByIdAndTimestamp(local.animals, incoming.animals);
+  // One breed spelled two ways ("New Zealand Red" and "new zealand RED") grew a second row in the
+  // breed list, and nothing said why. A merge adopts the spelling the barn already uses for that
+  // species; a replace keeps the file's words, because the file is the whole workspace.
+  const breedSpellings = new Map<string, string>();
+  for (const a of local.animals) {
+    const breed = a.breed.trim();
+    const key = `${a.species.trim().toLowerCase()}|${breed.toLowerCase()}`;
+    if (breed && !breedSpellings.has(key)) breedSpellings.set(key, breed);
+  }
+  // The toast says "N breed spelling(s) folded", so count spellings, not the animals that carried
+  // one: ten rabbits spelled "new zealand RED" fold one spelling between them, not ten.
+  const foldedSpellings = new Set<string>();
+  const incomingAnimals = incoming.animals.map((a) => {
+    const breedKey = `${a.species.trim().toLowerCase()}|${a.breed.trim().toLowerCase()}`;
+    const localBreed = breedSpellings.get(breedKey);
+    if (!localBreed || localBreed === a.breed) return a;
+    foldedSpellings.add(breedKey);
+    return { ...a, breed: localBreed };
+  });
+  const breedsFolded = foldedSpellings.size;
+
+  const animalsRes = mergeByIdAndTimestamp(local.animals, incomingAnimals);
   const animalPhotosRes = mergeAnimalPhotosWithBlobPreservation(
     local.animalPhotos ?? [],
     incoming.animalPhotos ?? []
@@ -355,6 +362,7 @@ export function mergeWorkspaceSnapshots(
     animalsAdded: animalsRes.added,
     animalsUpdated: animalsRes.updated,
     animalsKeptNewer: animalsRes.kept,
+    breedsFolded,
     photosMerged: animalPhotosRes.added + animalPhotosRes.updated,
     breedingsMerged: breedingsRes.added + breedingsRes.updated,
     tasksMerged: tasksRes.added + tasksRes.updated,
@@ -448,7 +456,7 @@ function buildWorkspaceBackupEnvelopeContext(
     return (a.name || '').localeCompare(b.name || '');
   });
 
-  const activeAnimalsCount = sortedAnimals.filter((a) => !isAnimalArchived(a)).length;
+  const activeAnimalsCount = sortedAnimals.filter((a) => isAnimalInHerd(a)).length;
   const archivedAnimalsCount = sortedAnimals.length - activeAnimalsCount;
 
   const bySpeciesMap = new Map<
@@ -754,6 +762,8 @@ export {
   buildCleanCsvExportFileName,
   escapeCsvCell,
   exportAnimalsCsv,
+  exportBreedingsCsv,
+  BREEDING_CSV_HEADERS,
   formatParentReferenceForCsv,
   UTF8_BOM,
 } from './csvExport';

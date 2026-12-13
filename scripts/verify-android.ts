@@ -22,6 +22,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { ENGINE_DIR } from './lib/framework-paths';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const WRAPPER = path.join(ROOT, 'android-wrapper');
@@ -287,7 +288,7 @@ check('Native bridge name matches the TypeScript contract', () => {
   return bridgeTs.includes(bridgeName) ? null : `src/native/pedigreeBridge.ts never references "${bridgeName}"`;
 });
 
-const BRIDGE_CONFORMANCE_SPEC = 'src/engine/bridge/__tests__/bridgeConformance.test.ts';
+const BRIDGE_CONFORMANCE_SPEC = `${ENGINE_DIR}/bridge/__tests__/bridgeConformance.test.ts`;
 
 check('Bridge conformance spec pins the wire protocol and the origin guard', () => {
   const spec = read(BRIDGE_CONFORMANCE_SPEC);

@@ -36,7 +36,7 @@ import {
   LogOut,
   RefreshCw,
 } from 'lucide-react';
-import React from 'react';
+
 import {
   CALENDAR_ALARM_LEAD_OPTIONS,
   formatCalendarAlarmSummary,

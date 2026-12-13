@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: The core shapes of the data: animals, litters, housing, health, and everything else a workspace record holds.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Pure TypeScript Domain Models for the The Free Pedigree Project (Package: Pedigree).
+ * Pure TypeScript Domain Models for The Free Pedigree Project (Package: Pedigree).
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * This module has ZERO browser DOM (`window`, `document`) or framework dependencies.

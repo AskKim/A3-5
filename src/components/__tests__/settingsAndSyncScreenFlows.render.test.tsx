@@ -27,6 +27,11 @@ import type { StorageProtectionStatus } from '../../app/ports/storageProtection'
 import { resetCloudQuotaCircuitBreaker } from '../../domain/cloudAppFolderSync';
 import type { CloudSyncClientState } from '../../app/ports/cloudAppFolderSync';
 import type { GoogleCalendarEventSummary } from '@app/pedigreeCalendarClient';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
 const googleState = vi.hoisted(() => ({
   token: null as string | null,
@@ -130,6 +135,9 @@ const pendingBackup: BackupStatusEvaluation = {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  // A sandbox override is browser-local state: clear it so one test cannot switch a module on for the next.
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   googleState.token = null;
   pwaState.canPromptInstall = true;
   pwaState.isInstalled = false;
@@ -332,6 +340,11 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
   });
 
   it('routes each quick launcher to its own destination', () => {
+    // The Help Guides launcher follows the `documentation` module and the Admin launcher follows
+    // `admin`, and both ship hidden. Switching them on here exercises the routing, not the cut.
+    setSandboxModuleOverride('documentation', 'active');
+    setSandboxModuleOverride('admin', 'active');
+    resetSandboxModuleOverridesCache();
     const onOpenImportExportHub = vi.fn();
     const onOpenHealthReference = vi.fn();
     const onOpenHelpDocs = vi.fn();
@@ -360,6 +373,14 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
     expect(onOpenDevelopment).toHaveBeenCalledTimes(1);
     expect(onOpenAdmin).toHaveBeenCalledTimes(1);
     expect(onOpenAbout).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers no Help Guides launcher while the guides are switched off', () => {
+    const onOpenHelpDocs = vi.fn();
+    renderScreen({ onOpenHelpDocs });
+
+    expect(screen.queryByRole('button', { name: 'Help Guides' })).toBeNull();
+    expect(onOpenHelpDocs).not.toHaveBeenCalled();
   });
 
   it('pauses cloud sync on a tripped breaker and retries on request', async () => {
@@ -445,11 +466,16 @@ describe('SettingsAndSyncScreen logo handling', () => {
     optimizerState.optimizeImageFile.mockRejectedValue(new Error('That image is 40 MB.'));
     const { onUpdateSettings } = renderScreen();
     openSection('Farm & Identity');
+    const optimizerCalls = optimizerState.optimizeImageFile.mock.calls.length;
 
     fireEvent.change(screen.getByLabelText('Upload workspace or rabbitry logo'), {
       target: { files: [new File([new Uint8Array([1])], 'huge.png', { type: 'image/png' })] },
     });
 
+    // The optimizer is the write that fails; the sentence is read after its recorded call.
+    await waitFor(() =>
+      expect(optimizerState.optimizeImageFile.mock.calls.length).toBe(optimizerCalls + 1)
+    );
     await waitFor(() => expect(screen.getByText('That image is 40 MB.')).toBeTruthy());
     expect(onUpdateSettings).not.toHaveBeenCalled();
   });
@@ -661,7 +687,10 @@ describe('SettingsAndSyncScreen calendar connection', () => {
     });
     openSection('Calendar & Alarms');
 
+    const fetchCalls = googleState.fetchEvents.mock.calls.length;
     fireEvent.click(screen.getByRole('button', { name: 'Fetch next 14 days' }));
+    // The fetch is the read the list waits for; the row is read after it has been called.
+    await waitFor(() => expect(googleState.fetchEvents.mock.calls.length).toBe(fetchCalls + 1));
     await waitFor(() => expect(screen.getByText('Palpation check')).toBeTruthy());
     expect(screen.getByText('2026-12-04 09:30')).toBeTruthy();
 

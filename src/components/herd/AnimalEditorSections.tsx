@@ -83,6 +83,8 @@ export function AnimalEditorIdentityFields({
   tattoo,
   setTattoo,
   setSubmitGuardError,
+  nameError,
+  onTattooChange,
 }: {
   baseId: string;
   name: string;
@@ -92,6 +94,10 @@ export function AnimalEditorIdentityFields({
   tattoo: string;
   setTattoo: (value: string) => void;
   setSubmitGuardError: (value: string | null) => void;
+  /** Refusal for the identity fields, rendered under the Name field and read by a screen reader. */
+  nameError?: string | null;
+  /** Re-arms the duplicate-tattoo warning when the number changes. */
+  onTattooChange?: () => void;
 }) {
   return (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -110,8 +116,19 @@ export function AnimalEditorIdentityFields({
                 placeholder="e.g. Copper Creek Ruby Rose"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                aria-invalid={nameError ? true : undefined}
+                aria-describedby={nameError ? `${baseId}-name-error` : undefined}
                 className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               />
+              {nameError && (
+                <p
+                  id={`${baseId}-name-error`}
+                  role="alert"
+                  className="mt-1 text-[11px] font-medium text-[var(--workspace-terracotta)]"
+                >
+                  {nameError}
+                </p>
+              )}
             </div>
 
             <div>
@@ -129,6 +146,7 @@ export function AnimalEditorIdentityFields({
                 onChange={(e) => {
                   setTattoo(e.target.value);
                   setSubmitGuardError(null);
+                  onTattooChange?.();
                 }}
                 className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />
@@ -250,6 +268,9 @@ export function AnimalEditorDuplicateNote({
   );
 }
 
+/** The only statuses a finished hard cull may keep: the animal cannot return to breeding. */
+const ARCHIVED_FINAL_STATUSES: AnimalStatus[] = ['Archived', 'Deceased'];
+
 export function AnimalEditorSexAndStatusFields({
   baseId,
   sex,
@@ -260,6 +281,7 @@ export function AnimalEditorSexAndStatusFields({
   setSubmitGuardError,
   status,
   setStatus,
+  breedingStatusesLocked = false,
   setArchived,
   setForSale,
   setPendingWithdrawalWarning,
@@ -278,6 +300,8 @@ export function AnimalEditorSexAndStatusFields({
   setSubmitGuardError: (value: string | null) => void;
   status: AnimalStatus;
   setStatus: (value: AnimalStatus) => void;
+  /** A finished hard cull is done: no breeding status can be picked for it again. */
+  breedingStatusesLocked?: boolean;
   setArchived: (value: boolean) => void;
   setForSale: (value: boolean) => void;
   setPendingWithdrawalWarning: (value: WithdrawalDispositionWarning | null) => void;
@@ -290,12 +314,17 @@ export function AnimalEditorSexAndStatusFields({
   return (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <span className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
+              {/* The visible label is the group's name, not a second copy of it: a group with its own
+                  aria-label and a label above it says "Sex" twice to a screen reader. */}
+              <span
+                id={`${baseId}-sex-label`}
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+              >
                 Sex{forcedSex ? ` (Locked to ${forcedSex} for pedigree slot)` : ''}
               </span>
               <div
                 role="group"
-                aria-label="Sex"
+                aria-labelledby={`${baseId}-sex-label`}
                 className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
               >
                 {(
@@ -364,7 +393,7 @@ export function AnimalEditorSexAndStatusFields({
                 }}
                 className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               >
-                {ANIMAL_STATUSES.map((st) => (
+                {(breedingStatusesLocked ? ARCHIVED_FINAL_STATUSES : ANIMAL_STATUSES).map((st) => (
                   <option key={st} value={st}>
                     {st}
                   </option>
@@ -393,12 +422,15 @@ export function AnimalEditorOwnershipFields({
   return (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
             <div className="sm:col-span-2">
-              <span className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
+              <span
+                id={`${baseId}-ownership-label`}
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+              >
                 Ownership Classification
               </span>
               <div
                 role="group"
-                aria-label="Ownership Classification"
+                aria-labelledby={`${baseId}-ownership-label`}
                 className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
               >
                 {OWNERSHIP_TYPES.map((opt) => (

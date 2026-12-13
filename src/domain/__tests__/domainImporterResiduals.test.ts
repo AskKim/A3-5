@@ -36,7 +36,7 @@ import {
   normalizeSexLoose,
   parseAncestorTextLines,
   parseShowLine,
-} from '../importers/pedigreeImportCore';
+} from '../importers/pedigreeImportEngine';
 
 const profiles = () => makeEmptySnapshot().speciesProfiles;
 const contradictionsOf = (existing = makeAnimal('a1'), incoming = makeAnimal('a1'), map = new Map()) =>

@@ -18,6 +18,7 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`../README.md`](../README.md) | What the app is, how to run it, the verification commands, the workflow list. |
 | [`PRODUCT_CHARTER.md`](./PRODUCT_CHARTER.md) | Why the project exists, who it serves, non-negotiable data/privacy promises, and product roadmap. |
 | [`V3_SHIPPABLE_SURFACE.md`](./V3_SHIPPABLE_SURFACE.md) | What the V3 build shows and what must stay hidden, in plain terms, for agents working near the release. |
+| [`GLOSSARY.md`](./GLOSSARY.md) | The words that must stay apart: Archived (a state of a record), the cold store (where offloaded data sits), and why "core" is not our word. |
 | [`BARN_UX_SPEC.md`](./BARN_UX_SPEC.md) | Day-one vs. opt-in modules, Barn Quick-Entry, fostering, non-blocking pedigrees, and cull/archive lifecycle. |
 | [`LOSSLESS_IMPORTS_SPEC.md`](./LOSSLESS_IMPORTS_SPEC.md) | Lossless unmapped field preservation, conflict resolution, dual pre-import backups, and cross-platform export vision. |
 | [`BACKUP_RECOVERY_SPEC.md`](./BACKUP_RECOVERY_SPEC.md) | Off-device "two is one, one is none" backups, multi-format safety nets, device transfer, and self-rescue recovery. |
@@ -30,6 +31,11 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`WIRING_GUIDE.md`](./WIRING_GUIDE.md) | The joints: how boot, storage, the native bridge, routes, the registry, the service worker, prompts and the importer registry are plugged into each other, and the gate each seam answers to. |
 | [`../AGENTS.md`](../AGENTS.md) | Binding rules for every assistant, including the full-sweep routine and the receipts report. |
 | [`AGENT_READING_MAP.md`](./agent/AGENT_READING_MAP.md) | What an assistant should read on a coding task, in what order, what to skip, and where each rule lives. |
+| [`team/README.md`](./agent/team/README.md) | The team folder's front door: what it holds, the landing rule, and how to keep it current. |
+| [`team/STATE_OF_PLAY.md`](./agent/team/STATE_OF_PLAY.md) | Where `main` is, what the freeze is, the landing order, and what nobody has checked yet. |
+| [`team/OWNERSHIP.md`](./agent/team/OWNERSHIP.md) | Who decides what, what an agent may do without asking, and the housekeeping rule. |
+| [`team/DECISIONS.md`](./agent/team/DECISIONS.md) | The rulings already made, with the reason kept. |
+| [`team/LANDED.md`](./agent/team/LANDED.md) | What landed, when, at which commit, and how a landing happens here. |
 | [`TEAMMATE_DAY_REPORT.md`](./agent/TEAMMATE_DAY_REPORT.md) | The 2026-12-12 dogfooding day: a first-time keeper set up a workspace, added animals, bred and kindled a litter, weighed the kits, printed a pedigree and a certificate, did the chores, and restored a backup — with the four things recorded at every step and the five wording fixes it produced. |
 | [`SITE_FIELD_GUIDE.md`](./agent/SITE_FIELD_GUIDE.md) | A dated snapshot of the shipped app for a team assistant: every route, what each screen reads and writes, the data layer and domain modules, the module switches, the gates, and the oddities seen in a real click-through. Re-check it against `main` before quoting it. |
 | [`fixtures/edge-cases/README.md`](./fixtures/edge-cases/README.md) | Nine small, deliberate workspaces for edge-case testing — empty herd, litter with no sire, a weigh-in before birth, a duplicate ear tag, a file one field short — and how to import each one. |
@@ -41,6 +47,9 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`HIDE_MODULE.md`](./agent/HIDE_MODULE.md) | The 4-part `hide-module` system (runtime filter, Vite screen/panel stubber, payload pruner, changelog sync) vs `hider-helper`. |
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./agent/LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting lock and how to report a blocked check. |
 | [`BROWSER_GATES_ROOTLESS.md`](./agent/BROWSER_GATES_ROOTLESS.md) | The per-session workaround that lets `verify:reflow-browser` run on a host without root: apt fetches the browser's libraries into a scratch folder instead of installing them system-wide. |
+| [`BROWSER_SCREEN_CHECKS.md`](./agent/BROWSER_SCREEN_CHECKS.md) | How to drive a real screen in the chat browser and trust the result: one seeded tab, a fresh copy of the build, a worker reset that keeps the data, a bundle-hash compare, and rows clicked by role. |
+| [`FRONT_END_CRAWL.md`](./agent/FRONT_END_CRAWL.md) | The 2026-12-13 crawl of the built site with Chromium: every page's headings, canonical, title, JSON-LD and no-JS copy, the sitemap, robots and 404 the build really emitted, the offline cold open, and the four breaks it found — three dead allowlisted deep links, a two-heading no-JS document, and a bare redirect stub. |
+| [`proof/2026-12-12-gc-honour/note.md`](./agent/proof/2026-12-12-gc-honour/note.md) | The GC honour line seen on screen at 1280, 390 and 360 after the doubled prefix was fixed, with the three screenshots. |
 | [`MERGE_INTEGRITY.md`](./agent/MERGE_INTEGRITY.md) | Why a landing merge dropped files that had already landed, why `git log` hid it, how to repair one, and what `verify:merge-integrity` catches. |
 | [`agent/V4_ENGINE_SHAPE_SURVEY.md`](./agent/V4_ENGINE_SHAPE_SURVEY.md) | Where the code already holds the V4 engine shape and where it drifts, measured 2026-12-12; the records the survey work order writes and the stale V4 counts it corrects. |
 | [`../ROADMAP.md`](../ROADMAP.md) | Milestones, the current release scope, and the extraction strategy. |
@@ -73,28 +82,35 @@ render is stale.
 - [`agent/README.md`](./agent/README.md) — the index of the pages that hold the detail behind the always-loaded rules.
 - [`agent/FULL_SWEEP_PHASES.md`](./agent/FULL_SWEEP_PHASES.md) — the repo-inventory and live-environment tables behind the full sweep.
 - [`agent/IOS_STORAGE_ROUTING.md`](./agent/IOS_STORAGE_ROUTING.md) — WebKit eviction, the native-SQLite bridge route and desktop parity.
+- [`agent/ENGINE_REPO_SETUP.md`](./agent/ENGINE_REPO_SETUP.md) — the owner's steps to create the `engine` repository, the settings that matter, what lands first and the command that proves the switch.
+- [`agent/ALPHA_3_RELEASE_READINESS.md`](./agent/ALPHA_3_RELEASE_READINESS.md) — what `main` says about alpha.3, what the release gate still refuses, the dispatch commands and the after-checks.
+- [`agent/REFACTOR_PLAN_WORKSPACE_STORE.md`](./agent/REFACTOR_PLAN_WORKSPACE_STORE.md) — plan only: the store's seams in order, what each cut buys, what could break, and why the 13-file list is stale.
 - [`agent/PLATFORM_SHELLS.md`](./agent/PLATFORM_SHELLS.md) — the browser, Android WebView, Apple and desktop shells and the `@engine/bridge/*` contract each one implements.
 - [`agent/CLICK_THROUGH_EVIDENCE.md`](./agent/CLICK_THROUGH_EVIDENCE.md) — the observed click-through run, the throwaway library prefix and the blocked-browser contract.
 - [`agent/SILENT_CATCH_REASONS.md`](./agent/SILENT_CATCH_REASONS.md) — the durable classification of silent `catch` clauses.
 - [`agent/COVERAGE_DARK_LINES.md`](./agent/COVERAGE_DARK_LINES.md) — which coverage dark lines are closed by tests and which are unreachable by design, with the reason.
-- [`agent/COVERAGE_POST_SPLIT_BASELINE.md`](./agent/COVERAGE_POST_SPLIT_BASELINE.md) — the measured 2026-12-10 coverage on both sides of the engine split, the per-layer tables, the zero-statement non-targets and the re-measurement scripts.
+- [`agent/FIRST_RUN_WALK.md`](./agent/FIRST_RUN_WALK.md) — the breeder's first-run walk on a real build: what passed, the three dead ends with the steps to repeat them, and what was not walked.
+
+- [`agent/MERGE_TRAIN_FACTS.md`](./agent/MERGE_TRAIN_FACTS.md) — what the merge train requires: its four checks on the merged tree, why it ignores GitHub checks, and the three ways a green local run still fails.- [`agent/COVERAGE_POST_SPLIT_BASELINE.md`](./agent/COVERAGE_POST_SPLIT_BASELINE.md) — the measured 2026-12-10 coverage on both sides of the engine split, the per-layer tables, the zero-statement non-targets and the re-measurement scripts.
 - [`agent/SWEEP_ALREADY_RULED_OUT.md`](./agent/SWEEP_ALREADY_RULED_OUT.md) — the sweep campaign's handoff: the project and the state it was verified in, every fix and rule-out with its evidence, what is retired, and the next entry points.
 - [`agent/PLATFORM_RULES_FINDINGS.md`](./agent/PLATFORM_RULES_FINDINGS.md) — what each assistant platform loads and the cap it enforces, the ten rule primers and their sizes, the Freebuff mechanics, and what is left to fix.
+- [`agent/PR_REVIEW_27_AND_31.md`](./agent/PR_REVIEW_27_AND_31.md) — the keeper's review of pull request #27 (Admin Storage Stress) and #31 (the AGENTS.md slim-down): what is unclear on screen, which claims the tree does not support, and the owner decisions neither page records.
 - [`agent/REMAINING_WORK.md`](./agent/REMAINING_WORK.md) — the queue index: every open plan item grouped by claim state, with the next action, files, commands, acceptance and blocker for each, the ledger corrections, and the owner-only decisions.
-- [`agent/FULL_SWEEP_RUNBOOK.md`](./agent/FULL_SWEEP_RUNBOOK.md) — the full-sweep routine moved out of `AGENTS.md`: Phase 1 gate table, guardrails, launcher steps, report contract and the live-hosting hard stop.
+
+- [`agent/QUEUE_SURVEY.md`](./agent/QUEUE_SURVEY.md) — the dated queue survey: every open plan's gate state, claim, heartbeat and owner in one table, and which rows are free to take.- [`agent/FULL_SWEEP_RUNBOOK.md`](./agent/FULL_SWEEP_RUNBOOK.md) — the full-sweep routine moved out of `AGENTS.md`: Phase 1 gate table, guardrails, launcher steps, report contract and the live-hosting hard stop.
 - [`agent/ARCHITECTURE_PASS_TEMPLATE.md`](./agent/ARCHITECTURE_PASS_TEMPLATE.md) — the multi-round architecture pass: the layer order, what counts as a finding and what does not, the four-line record, the four-part proof and the round close.
 - [`agent/ARCHITECTURE_PASS_1.md`](./agent/ARCHITECTURE_PASS_1.md) — the first round of that pass, read-only: the five findings that will cost the most, where the seams already are, what blocks a React-free engine and a plugin system, and which rules are written twice.
 - [`agent/AI_STUDIO_FAST_BOOT.md`](./agent/AI_STUDIO_FAST_BOOT.md) — the AI Studio import fast-boot facts and the three-line boot reply, moved out of `AGENTS.md` §0.
 - [`agent/RULE_DETAILS.md`](./agent/RULE_DETAILS.md) — late-biting rule detail moved out of `AGENTS.md`: coverage timing, baseline builds, budget re-records, skill publishing, landing follow-through.
-- [`agent/CORE_DIGEST.md`](./agent/CORE_DIGEST.md) — the 2,500 B digest of non-negotiables that every generated primer for a platform without `AGENTS.md` auto-load embeds.
+- [`agent/ENGINE_DIGEST.md`](./agent/ENGINE_DIGEST.md) — the 2,500 B digest of non-negotiables that every generated primer for a platform without `AGENTS.md` auto-load embeds.
 - [`agent/platforms/freebuff.md`](./agent/platforms/freebuff.md) — Freebuff-only delta: one-line verdict, five-minute shell, sandbox reset, single Cloud browser, `cloud_git`.
 - [`agent/platforms/gemini.md`](./agent/platforms/gemini.md) — Gemini / AI Studio / Antigravity delta: startup check, plan claims, auto-handoff schema, resume and cleanup.
-- [`agent/platforms/claude.md`](./agent/platforms/claude.md) — Claude Code delta, embedded after the core digest in `CLAUDE.md`.
-- [`agent/platforms/copilot.md`](./agent/platforms/copilot.md) — GitHub Copilot delta, embedded after the core digest in `.github/copilot-instructions.md`.
+- [`agent/platforms/claude.md`](./agent/platforms/claude.md) — Claude Code delta, embedded after the engine digest in `CLAUDE.md`.
+- [`agent/platforms/copilot.md`](./agent/platforms/copilot.md) — GitHub Copilot delta, embedded after the engine digest in `.github/copilot-instructions.md`.
 - [`agent/platforms/cursor.md`](./agent/platforms/cursor.md) — Cursor delta, the body of `.cursor/rules/project.mdc`.
-- [`agent/platforms/windsurf.md`](./agent/platforms/windsurf.md) — Windsurf delta, embedded after the core digest in `.windsurfrules`.
-- [`agent/platforms/cline.md`](./agent/platforms/cline.md) — Cline delta, embedded after the core digest in `.clinerules`.
-- [`agent/platforms/roo.md`](./agent/platforms/roo.md) — Roo Code delta, embedded after the core digest in `.roorules` and its byte-identical twin `.roo/rules/project.md`.
+- [`agent/platforms/windsurf.md`](./agent/platforms/windsurf.md) — Windsurf delta, embedded after the engine digest in `.windsurfrules`.
+- [`agent/platforms/cline.md`](./agent/platforms/cline.md) — Cline delta, embedded after the engine digest in `.clinerules`.
+- [`agent/platforms/roo.md`](./agent/platforms/roo.md) — Roo Code delta, embedded after the engine digest in `.roorules` and its byte-identical twin `.roo/rules/project.md`.
 - Generated primers (`GEMINI.md`, `FREEBUFF.md`, `CLAUDE.md`, Copilot, Cursor, Windsurf, Cline, Roo) are rendered from these pages by `npm run regen:agent-config`; edit the page, never the primer.
 
 ### Contracts

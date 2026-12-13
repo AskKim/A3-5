@@ -45,7 +45,7 @@ function animalFixture(id: string, name: string, legsCount = 0): HerdAnimal {
     tattoo: id.toUpperCase(),
     status: 'Active',
     archived: false,
-    offloadedArchiveKey: undefined,
+    offloadedColdKey: undefined,
   };
 }
 
@@ -276,6 +276,11 @@ describe('ELegsScreen leg ledger', () => {
         }),
       ],
     });
+
+    // DEFECT "NO ALT": the certificate thumbnail was the one image in the app with no alt text.
+    expect(
+      screen.getByAltText('Wren E-Leg certificate, Autumn Show')
+    ).toBeTruthy();
 
     fireEvent.click(
       screen.getByRole('button', {

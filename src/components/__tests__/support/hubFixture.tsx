@@ -64,7 +64,7 @@ export function renderHub({ section = 'all', conflicts = false, props = {} }: Hu
           opfsSupported
           opfsVaultBackups={[]}
           rollingBackups={[]}
-          archivedHerdBundles={[]}
+          coldStoreBundles={[]}
           onSaveManualOpfsVaultBackup={async () => undefined}
           onCreateVerifiedPreUpgradeBackup={async () => null}
           onRestoreOpfsVaultBackup={async () => undefined}

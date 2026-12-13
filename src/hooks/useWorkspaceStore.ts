@@ -32,7 +32,7 @@ import {
 import { PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
 import { LastBackupMeta } from '../domain/backupStatus';
 import type {
-  ArchivedHerdIndexEntry,
+  ColdStoreIndexEntry,
   VaultBackupMetadata,
 } from '../domain/backupVault';
 import { CoiAnalysis } from '../domain/pedigreeCalculator';
@@ -98,7 +98,6 @@ import { useShowAndFeedActions } from './workspaceStore/useShowAndFeedActions';
 import { useDiagnosticsMaintenance } from './workspaceStore/useDiagnosticsMaintenance';
 import { useSpeciesSelection, type SpeciesBaseData } from './workspaceStore/useSpeciesSelection';
 import { useBackupExports } from './workspaceStore/useBackupExports';
-import { useBackupFileTransfers } from './workspaceStore/useBackupFileTransfers';
 import { useStorageStatus } from './workspaceStore/useStorageStatus';
 import { useSnapshotReload } from './workspaceStore/useSnapshotReload';
 import { useIdleMaintenance } from './workspaceStore/useIdleMaintenance';
@@ -110,7 +109,7 @@ import type { WorkspaceRoute } from './workspaceStore/workspaceRoutes';
 import { routeHrefFor } from '../domain/routePaths';
 import { resolveDeepLinkableRouteName } from '../domain/deepLinkRoutes';
 import { useCollectionActions } from './workspaceStore/useCollectionActions';
-import { useSyncActions } from './workspaceStore/useSyncActions';
+import { useBackupRestoreSlice } from './workspaceStore/useBackupRestoreSlice';
 import { useSpeciesProfileWrites } from './workspaceStore/useSpeciesProfileWrites';
 import { useSpeciesBackupAndMigration } from './workspaceStore/useSpeciesBackupAndMigration';
 import { useAlertDismissals } from './workspaceStore/useAlertDismissals';
@@ -124,7 +123,7 @@ import { useOpfsVaultActions } from './workspaceStore/useOpfsVaultActions';
 import { useSyncConflictDismissal } from './workspaceStore/useSyncConflictDismissal';
 import { useSyncConflictResolution } from './workspaceStore/useSyncConflictResolution';
 import { useRollingBackupActions } from './workspaceStore/useRollingBackupActions';
-import { useOpfsArchiveOffload } from './workspaceStore/useOpfsArchiveOffload';
+import { useOpfsColdOffload } from './workspaceStore/useOpfsColdOffload';
 import { useEntityAdapters } from './workspaceStore/useEntityAdapters';
 import { useSyncOutbox } from './workspaceStore/useSyncOutbox';
 import { useBreedingAndTasks } from './workspaceStore/useBreedingAndTasks';
@@ -275,7 +274,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const [opfsSupported] = useState<boolean>(() => isOpfsSupported());
   const [opfsVaultBackups, setOpfsVaultBackups] = useState<VaultBackupMetadata[]>([]);
   const [rollingBackups, setRollingBackups] = useState<RollingBackupMeta[]>([]);
-  const [archivedHerdBundles, setArchivedHerdBundles] = useState<ArchivedHerdIndexEntry[]>([]);
+  const [coldStoreBundles, setColdStoreBundles] = useState<ColdStoreIndexEntry[]>([]);
   const [wipedRecoveryContext, setWipedRecoveryContext] =
     useState<WipedStorageRecoveryContext | null>(null);
   const [exportCanaryWarning, setExportCanaryWarning] = useState<string | null>(null);
@@ -424,13 +423,13 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const {
     refreshStorageStatus,
     purgeOpfsTempWorkspace,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     triggerPersistentStorageRequest,
   } = useStorageStatus({
     setStorageStatus,
     setOpfsVaultBackups,
     setRollingBackups,
-    setArchivedHerdBundles,
+    setColdStoreBundles,
     setBackupSyncStatus,
     setPruneSyncWarning,
     notify,
@@ -544,6 +543,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     if (typeof window === 'undefined' || activeBridge.getCapabilities().hasNativeBridge) return;
     const onPopState = (event: PopStateEvent) => {
       if (isLoading) return;
+      // A fragment-only move (a `#id` link, or a typed hash) is not a route step: the screen stays
+      // put and reads the hash itself. Without this, every in-page anchor bounced the keeper back.
+      if (!event.state && window.location.hash) return;
       const state = event.state as { pedigreeRoute?: WorkspaceRoute; pedigreeModal?: boolean } | null;
       if (state && state.pedigreeModal) {
         return;
@@ -631,7 +633,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     setStorageStatus,
     setSyncConflicts,
     syncConflictsRef,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     ensureMaxRevIndexInitialized,
     enqueueStoreMutation,
   });
@@ -710,7 +712,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     adapterRef,
     photoCacheRef,
     activeBridge,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
   });
 
   /**
@@ -726,12 +728,12 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
         clearPhotoCache: () => clearPhotoCache(photoCacheRef),
         clearLocalSyncAndBackupReminderState,
         clearWipedRecoveryContext: () => setWipedRecoveryContext(null),
-        refreshVaultAndArchives,
+        refreshVaultAndColdStore,
       }),
     [
       saveSafetyRollingBackup,
       clearLocalSyncAndBackupReminderState,
-      refreshVaultAndArchives,
+      refreshVaultAndColdStore,
       wipedRecoveryContext,
     ]
   );
@@ -744,7 +746,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     snapshotRef,
     adapterRef,
     ancestorCacheRef: pedigreeAncestorCacheRef,
-    loadedArchiveKeysRef: loadedPedigreeArchiveKeysRef,
+    loadedColdKeysRef: loadedPedigreeArchiveKeysRef,
   });
 
   // =============================================================================================
@@ -773,7 +775,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     setActiveSpeciesName,
     rebuildMaxRevIndex,
     refreshStorageStatus,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     enqueueStoreMutation,
   });
 
@@ -820,7 +822,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     backgroundMaintenanceInFlightRef,
     hydrateSnapshotForExport,
     mirrorSnapshotToNativeVaultIfWrapped,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     setExportCanaryWarning,
   });
 
@@ -967,6 +969,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const {
     logBreedingWithCascade,
     updateBreedingOutcome,
+    saveImportedBreedings,
     recalculateBreedingPostBirthTasks,
     completeBreedingTaskWithOutcome,
     deleteBreeding,
@@ -1194,9 +1197,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
 
 
   const {
-    offloadAnimalsToOpfsArchive,
-    offloadAnimalsToOpfsArchiveInternal,
-  } = useOpfsArchiveOffload({
+    offloadAnimalsToColdStore,
+    offloadAnimalsToColdStoreInternal,
+  } = useOpfsColdOffload({
     ...sliceCorePorts,
     loadFreshSnapshot: () =>
       adapterRef.current
@@ -1210,7 +1213,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     clearSelectedAnimal: () => setSelectedAnimalId(null),
     clearPedigreeAnimal: () => setPedigreeAnimalId(null),
   });
-  offloadAnimalsRef.current = offloadAnimalsToOpfsArchiveInternal;
+  offloadAnimalsRef.current = offloadAnimalsToColdStoreInternal;
 
 
 
@@ -1238,18 +1241,21 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     disconnectBackupSyncFolderAction,
     syncVaultBackupsToSyncNow,
     dismissPruneSyncWarning,
-    restoreArchivedHerdBundle,
-    downloadArchivedHerdBundle,
-    deleteArchivedHerdBundle,
+    restoreColdStoreBundle,
+    downloadColdStoreBundle,
+    deleteColdStoreBundle,
     restoreLatestOpfsOnWipedRecovery,
     startFreshAfterWipedRecovery,
     startOverEmptyAfterWipedRecovery,
-  } = useSyncActions({
+    applyPlatformImportPreview,
+    exportSqliteBytes,
+    inspectSqliteRestoreBytes,
+    importSqliteBytes,
+  } = useBackupRestoreSlice({
     ...sliceCorePorts,
     adapterRef,
     snapshot,
     snapshotRef,
-    restoreOpfsVaultBackupUnqueued,
     hydrateSnapshotForExport,
     mirrorSnapshotToNativeVaultIfWrapped,
     clearLocalSyncAndBackupReminderState,
@@ -1257,10 +1263,11 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     replaceSyncOperationsWithRetention,
     rebuildMaxRevIndex,
     refreshStorageStatus,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     syncOperationsRef,
     syncOperationsHydratedRef,
     cloudBackgroundTimerRef,
+    restoreOpfsVaultBackupUnqueued,
     photoCacheRef,
     recordBackupExport,
     syncOperations,
@@ -1278,31 +1285,10 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     setSyncConflicts,
     setSyncOperations,
     setWipedRecoveryContext,
-  });
-
-  useEffect(() => {
-    scheduleBackgroundCloudSyncRef.current = scheduleBackgroundCloudSync;
-  }, [scheduleBackgroundCloudSync]);
-
-  const {
-    applyPlatformImportPreview,
-    exportSqliteBytes,
-    inspectSqliteRestoreBytes,
-    importSqliteBytes,
-  } = useBackupFileTransfers({
-    ...sliceCorePorts,
-    snapshot,
-    adapterRef,
+    scheduleBackgroundCloudSyncRef,
     writeQueueRef,
-    photoCacheRef,
     saveSafetyRollingBackup,
-    clearLocalSyncAndBackupReminderState,
-    refreshStorageStatus,
-    refreshVaultAndArchives,
-    setSnapshot,
-    setWipedRecoveryContext,
     setImportConflictAlert,
-    setActiveSpeciesName,
   });
 
 
@@ -1420,18 +1406,18 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     opfsSupported,
     opfsVaultBackups,
     rollingBackups,
-    archivedHerdBundles,
-    refreshVaultAndArchives,
+    coldStoreBundles,
+    refreshVaultAndColdStore,
     saveManualOpfsVaultBackup,
     createAndVerifyPreUpgradeBackup,
     restoreOpfsVaultBackup,
     downloadOpfsVaultBackupByKey,
     deleteOpfsVaultBackupByKey,
     deleteRollingIdbBackupByKey,
-    offloadAnimalsToOpfsArchive,
-    restoreArchivedHerdBundle,
-    downloadArchivedHerdBundle,
-    deleteArchivedHerdBundle,
+    offloadAnimalsToColdStore,
+    restoreColdStoreBundle,
+    downloadColdStoreBundle,
+    deleteColdStoreBundle,
     wipedRecoveryContext,
     restoreLatestOpfsOnWipedRecovery,
     startFreshAfterWipedRecovery,
@@ -1507,6 +1493,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     assignAnimalToCage,
     logBreedingWithCascade,
     updateBreedingOutcome,
+    saveImportedBreedings,
     recalculateBreedingPostBirthTasks,
     completeBreedingTaskWithOutcome,
     deleteBreeding,

@@ -53,6 +53,7 @@ import {
   isAnimalArchived,
   pluralizeSpeciesLabel,
   todayDateIso,
+  countOpenTasks,
 } from '../domain/models';
 import { SampleDataNotice } from './SampleDataNotice';
 import { SampleDataNudges } from './SampleDataNudges';
@@ -157,7 +158,7 @@ export function HomeSpeciesScreen({
     [snapshot.breedings]
   );
   const openTasks = useMemo(
-    () => activeTasks.filter((t) => !t.completed).length,
+    () => countOpenTasks(activeTasks),
     [activeTasks]
   );
   // Chores are the `tasks` module's records, and every home control below opens that screen. With

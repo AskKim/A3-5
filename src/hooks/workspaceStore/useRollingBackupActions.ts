@@ -94,7 +94,7 @@ export async function deleteRollingBackupAction(
   key: string
 ): Promise<void> {
   await resolveStorage(deps).deleteRollingSnapshotBackup(key);
-  await deps.refreshVaultAndArchives();
+  await deps.refreshVaultAndColdStore();
   deps.notify('Removed local IndexedDB rolling snapshot.');
 }
 
@@ -115,7 +115,7 @@ export function useRollingBackupActions(deps: RollingBackupDeps): RollingBackupA
     clearLocalSyncAndBackupReminderState,
     clearWipedRecoveryContext,
     reloadFromAdapter,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     enqueueStoreMutation,
     readCommittedSnapshot,
     storage,
@@ -132,7 +132,7 @@ export function useRollingBackupActions(deps: RollingBackupDeps): RollingBackupA
     clearLocalSyncAndBackupReminderState,
     clearWipedRecoveryContext,
     reloadFromAdapter,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     enqueueStoreMutation,
     readCommittedSnapshot,
     storage,
@@ -159,7 +159,7 @@ export function useRollingBackupActions(deps: RollingBackupDeps): RollingBackupA
 
   const deleteRollingIdbBackupByKey = useCallback(
     (key: string) => deleteRollingBackupAction(actionDeps, key),
-    [refreshVaultAndArchives, notify, storage]
+    [refreshVaultAndColdStore, notify, storage]
   );
 
   return { restoreRollingBackupByKey, deleteRollingIdbBackupByKey };

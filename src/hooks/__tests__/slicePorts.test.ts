@@ -1,17 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { WorkspaceSnapshot } from '../../domain/models';
-import type { AlertDismissalDeps } from '../workspaceStore/useAlertDismissals';
-import type { AnimalsCrudDeps } from '../workspaceStore/useAnimalsCrud';
-import type { BackupReminderActionDeps } from '../workspaceStore/useBackupReminderActions';
-import type { BreedingDeps } from '../workspaceStore/useBreeding';
-import type { BreedingAndTasksDeps } from '../workspaceStore/useBreedingAndTasks';
-import type { EntityAdaptersDeps } from '../workspaceStore/useEntityAdapters';
-import type { OpfsArchiveOffloadDeps } from '../workspaceStore/useOpfsArchiveOffload';
-import type { OpfsVaultDeps } from '../workspaceStore/useOpfsVaultActions';
-import type { PhotoMutationDeps } from '../workspaceStore/usePhotoMutations';
-import type { RollingBackupDeps } from '../workspaceStore/useRollingBackupActions';
-import type { SpeciesProfileDeps } from '../workspaceStore/useSpeciesProfileActions';
-import type { SyncConflictResolutionDeps } from '../workspaceStore/useSyncConflictResolution';
+
 import {
   createSliceCorePorts,
   createSliceRestorePorts,
@@ -44,7 +33,7 @@ function buildRestorePorts(): SliceRestorePorts {
     clearPhotoCache: () => {},
     clearLocalSyncAndBackupReminderState: async () => {},
     clearWipedRecoveryContext: () => {},
-    refreshVaultAndArchives: async () => {},
+    refreshVaultAndColdStore: async () => {},
   };
 }
 

@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as crashLogger from '../crashLogger';
 import {
   dumpRawRecordsToOpfsRecoveryBackup,
-  listOpfsHerdArchives,
+  listOpfsColdBundles,
   listOpfsVaultBackups,
   setOpfsRootResolverForTest,
 } from '../opfsStorage';
@@ -95,25 +95,25 @@ describe('OPFS vault failure arms', () => {
 
   it('returns an empty archive list and records a warning when the archive index cannot be opened', async () => {
     const { rootHandle } = createInMemoryOpfsMock();
-    await rootHandle.getDirectoryHandle('archives', { create: true });
+    await rootHandle.getDirectoryHandle('cold', { create: true });
     const diagnostic = vi.spyOn(crashLogger, 'logDiagnosticEvent');
     const root = {
       ...rootHandle,
       async getDirectoryHandle(name: string, options?: { create?: boolean }) {
         const dir = await rootHandle.getDirectoryHandle(name, options);
-        return name === 'archives' ? refuseIndexFile(dir, 'archives-index.json') : dir;
+        return name === 'cold' ? refuseIndexFile(dir, 'cold-index.json') : dir;
       },
     };
     setOpfsRootResolverForTest(
       (() => root) as unknown as () => Promise<typeof rootHandle | null>
     );
 
-    await expect(listOpfsHerdArchives()).resolves.toEqual([]);
+    await expect(listOpfsColdBundles()).resolves.toEqual([]);
 
     expect(diagnostic).toHaveBeenCalledWith(
       expect.objectContaining({
         level: 'warn',
-        message: 'Could not list OPFS /archives entries safely',
+        message: 'Could not list cold-store entries safely',
       })
     );
   });

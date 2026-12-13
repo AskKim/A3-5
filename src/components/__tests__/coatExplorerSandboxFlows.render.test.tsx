@@ -8,7 +8,7 @@
  * breakdown and swap/seed actions, the collapse control and the custom-species scratchpad.
  */
 
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CoatExplorerSandbox } from '../CoatExplorerSandbox';
 import { makeSpeciesProfile } from '../../domain/__tests__/testFixtures';

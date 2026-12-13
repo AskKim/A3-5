@@ -10,35 +10,18 @@
  * verbatim) and returns one typed bag; each extracted card takes a `Pick<DiagnosticsBindings, …>`.
  */
 import {
-  Activity,
-  Archive,
   Bug,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Copy,
   Download,
-  HardDrive,
-  Image as ImageIcon,
-  Mail,
-  RefreshCw,
-  RotateCcw,
-  Share2,
-  ShieldAlert,
-  Trash2,
-  Wrench,
 } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
-  HealthRepairResult,
   HealthReport,
 } from '../../domain/dataHealthCheck';
 import {
   formatByteSizePure,
-  ImageOptimizationPresetId,
 } from '../../domain/imageOptimizationSpec';
 import type { PhotoStorageFootprintReport } from '../../domain/photoMaintenance';
-import { WorkspaceSnapshot } from '../../domain/models';
+
 import {
   buildErrorLogsJson,
   buildSupportMailtoHref,
@@ -53,8 +36,6 @@ import {
 } from '../../app/ports/diagnostics';
 import { getHeavyZipExportGate } from '../../domain/deviceCapability';
 import {
-  DESTRUCTIVE_CONFIRM_PHRASES,
-  isDestructiveActionConfirmationValid,
   validateLogRetentionDaysOverride,
   validateSupportRecipientEmail,
 } from '../../domain/developmentGuardrails';
@@ -73,7 +54,6 @@ import {
   downloadTextFile,
   shareBinaryFileOrDownload,
 } from '../../utils/webFileActions';
-import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 
 import type { DiagnosticsAndSupportPanelProps } from './diagnosticsTypes';
 import type { LogFilterTab } from './diagnosticsTypes';

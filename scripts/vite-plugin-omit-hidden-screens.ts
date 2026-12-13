@@ -28,6 +28,12 @@
  * `apply: 'build'` keeps `npm run dev` unchanged: the dev server still serves every screen, which is
  * why the Admin page says hiding lands at the next build. The route modules are only read, never
  * edited.
+ *
+ * Two builds share this plugin. The keeper build passes no options and omits `MODULE_STATUS` exactly.
+ * The owner's dev preview build passes `devPreview: true` (from `isDevPreviewRepo`), so a module that
+ * build keeps on — `admin`, with everything it owns — is neither stubbed nor dropped from the
+ * bundle. The flag is the same one `vite.config.ts` compiles into the app as `__PEDIGREE_DEV_PREVIEW__`,
+ * so the bundle and the runtime registry cannot disagree about which screens this build ships.
  */
 
 import path from 'node:path';
@@ -64,12 +70,21 @@ interface StubTarget {
   readonly exportName: string;
 }
 
-export function omitHiddenScreensPlugin(): Plugin {
+export interface OmitHiddenScreensOptions {
+  /** True for the owner's dev preview build, which keeps `DEV_PREVIEW_MODULES` on. */
+  readonly devPreview?: boolean;
+}
+
+export function omitHiddenScreensPlugin(options: OmitHiddenScreensOptions = {}): Plugin {
+  const devPreview = options.devPreview === true;
   let root = process.cwd();
   let screenPaths = new Map<string, string>();
   let stubPaths = new Map<string, StubTarget>();
   let appliedStubs = new Set<string>();
   let omitted: readonly OmittedScreen[] = [];
+  /** One id for every omitted screen in this build, so the whole hide list costs one placeholder. */
+  let screenStubId = '';
+  let screenStubSource = '';
   let hiddenIds = hiddenModuleIdsForBuild(false);
   let auditBuild = false;
   let workerBuild = false;
@@ -85,11 +100,20 @@ export function omitHiddenScreensPlugin(): Plugin {
     buildStart() {
       // `npm run build:audit` ships every hidden module on purpose; the release build asks for none.
       auditBuild = process.env.PEDIGREE_HIDDEN_AUDIT === '1';
-      hiddenIds = hiddenModuleIdsForBuild(auditBuild);
+      hiddenIds = hiddenModuleIdsForBuild(auditBuild, devPreview);
       // A worker build has no routes and must not emit the manifest; only the stubs apply to it.
       if (!workerBuild) {
         const parsed = parseRouteScreens(loadRouteSources(root));
         omitted = planHiddenOmission(parsed, hiddenRouteIdsFor(parsed.routeIds, hiddenIds));
+        // One placeholder for every omitted screen, not one per screen: each is a lazy route, so a
+        // module per screen became a chunk per screen, and five hidden screens put five few-dozen-byte
+        // chunks into the service-worker precache — one more file than the release build precaches,
+        // which `verify:hidden-builds` reported as a precache overage under its owner/child scenario. The module
+        // keeps every name a route imports, so the route table is untouched.
+        const screenNames = [...new Set(omitted.map((screen) => screen.exportName))].sort();
+        screenStubId = screenNames.length > 0 ? hiddenStubId('hiddenScreens') : '';
+        screenStubSource =
+          screenNames.length > 0 ? hiddenStubSource(screenNames.join(',')) : '';
         screenPaths = new Map(
           omitted.map((screen) => [
             resolveScreenPath(root, path.resolve(root, screen.importer), screen.modulePath),
@@ -124,9 +148,10 @@ export function omitHiddenScreensPlugin(): Plugin {
         return hiddenStubId(stub.exportName);
       }
       const exportName = screenPaths.get(resolved);
-      return exportName === undefined ? null : hiddenStubId(exportName);
+      return exportName === undefined || screenStubId === '' ? null : screenStubId;
     },
     load(id) {
+      if (screenStubId !== '' && id === screenStubId) return screenStubSource;
       return id.startsWith(HIDDEN_STUB_PREFIX)
         ? hiddenStubSource(id.slice(HIDDEN_STUB_PREFIX.length))
         : null;

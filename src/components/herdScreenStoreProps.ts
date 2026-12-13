@@ -51,25 +51,25 @@ export type HerdScreenStore = Pick<
   | 'addCareLog'
   | 'addOptimizedAnimalPhotos'
   | 'archiveAnimals'
-  | 'archivedHerdBundles'
+  | 'coldStoreBundles'
   | 'deleteAnimal'
   | 'deleteAnimalPhoto'
   | 'deleteAnimalsBatch'
-  | 'deleteArchivedHerdBundle'
+  | 'deleteColdStoreBundle'
   | 'deleteCareLog'
   | 'deleteSpeciesTestingData'
   | 'deleteWoolHarvest'
-  | 'downloadArchivedHerdBundle'
+  | 'downloadColdStoreBundle'
   | 'ignoreAnimalConflicts'
   | 'loadAnimalPhotoDataUrl'
   | 'loadAnimalPhotoDataUrlsBatch'
   | 'migrateAnimalsSpecies'
-  | 'offloadAnimalsToOpfsArchive'
+  | 'offloadAnimalsToColdStore'
   | 'opfsSupported'
   | 'openGrowthCompareForAnimals'
   | 'requestedHerdConflictNonce'
   | 'restoreAnimalConflictAlert'
-  | 'restoreArchivedHerdBundle'
+  | 'restoreColdStoreBundle'
   | 'saveAnimal'
   | 'saveSpeciesProfile'
   | 'saveWoolHarvest'
@@ -89,6 +89,7 @@ interface HerdScreenStorePropsSources {
   requestedWithdrawalFocusNonce: number;
   consumeWithdrawalFocus: () => void;
   openBench: () => void;
+  openELegs: () => void;
   isConstrainedDevice: boolean;
   openHealthReference?: ((section?: 'all' | 'wikis' | 'pdfs') => void) | undefined;
 }
@@ -102,6 +103,7 @@ export interface HerdScreenStoreProps {
   requestedWithdrawalFocusNonce?: number | undefined;
   onConsumeWithdrawalFocus?: (() => void) | undefined;
   onOpenBench: () => void;
+  onOpenELegs?: (() => void) | undefined;
   isConstrainedDevice?: boolean | undefined;
   onOpenHealthReference?: ((section?: 'all' | 'wikis' | 'pdfs') => void) | undefined;
 }
@@ -118,6 +120,7 @@ export function buildHerdScreenProps(
     requestedWithdrawalFocusNonce,
     consumeWithdrawalFocus,
     openBench,
+    openELegs,
     isConstrainedDevice,
     openHealthReference,
   } = sources;
@@ -130,6 +133,7 @@ export function buildHerdScreenProps(
     requestedWithdrawalFocusNonce,
     onConsumeWithdrawalFocus: consumeWithdrawalFocus,
     onOpenBench: openBench,
+    onOpenELegs: openELegs,
     isConstrainedDevice,
     onOpenHealthReference: openHealthReference,
   };

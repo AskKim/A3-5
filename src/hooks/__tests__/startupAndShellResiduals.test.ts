@@ -357,6 +357,7 @@ describe('animal batch actions with no snapshot loaded', () => {
         saveAnimal: vi.fn(async () => {}),
         saveAnimalPhotosBatch: vi.fn(async () => {}),
         saveAnimalsBatch: vi.fn(async () => {}),
+        saveBreeding: vi.fn(async () => {}),
         deleteAnimalsBatch: vi.fn(async () => {}),
       },
       deviceId: 'device-1',

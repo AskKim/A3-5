@@ -10,7 +10,7 @@
  * the show-honors card with its awards, legs, judge and E-Leg vault, and the offspring links.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * `HerdScreen`'s list and animal-page arms only. The print previews, archived-bundle stub, registry
+ * `HerdScreen`'s list and animal-page arms only. The print previews, cold-store stub, registry
  * search text and care-log form own their own suites; this one drives the filter/sort/bulk matrix and
  * the conflict/show blocks, asserting the rows and sentences a breeder reads rather than internals.
  */
@@ -292,7 +292,7 @@ describe('HerdScreen filter tabs and live counts', () => {
   it('searches the registration and grand-champion fields, and clears a no-match search', () => {
     renderHerd();
     const search = screen.getByLabelText(
-      'Search Rabbit by name, ID, Ear Tattoo / ID, breed, variety, or cage'
+      'Search Rabbit by name, Ear Tattoo, breed, variety, or cage'
     );
 
     fireEvent.change(search, { target: { value: 'REG-77' } });

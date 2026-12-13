@@ -6,7 +6,7 @@
  * JudgeHeader: the KPI strip, the four section tabs and the year filter, rendered by the screen shell.
  */
 
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderJudge } from './support/judgeFixture';
 

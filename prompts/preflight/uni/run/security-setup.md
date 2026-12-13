@@ -34,7 +34,7 @@ You are a senior application-security engineer performing a **one-time posture a
 - **One status per item:** `OK`, `FINDING (<severity>)`, `ABSENT`, or `N/A (<reason>)`. An item you could not check is `BLOCKED (<what unblocks it>)` — never silently dropped, and never reported as passing.
 - **Severity:** `CRIT` (live credential, exploitable path, unverified release artefact), `HIGH` (missing protection with a plausible exploit), `MED` (hardening gap, defence in depth missing), `LOW`/`INFO` (policy or documentation).
 - **No scope creep.** Do not add a dependency, a scanner, a service or a `verify:*` gate in this run. The recurrence lives in `security-check.md`.
-- **Hygiene stays single-copy.** Personal identity, address and local-path rules are **not** restated here — `prompts/preflight/uni/run/core-hygiene.md` Track B owns them, and this step defers to it.
+- **Hygiene stays single-copy.** Personal identity, address and local-path rules are **not** restated here — `prompts/preflight/uni/run/engine-hygiene.md` Track B owns them, and this step defers to it.
 
 ### 1. Track — Credential And Secret Surface
 

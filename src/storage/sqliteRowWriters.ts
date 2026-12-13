@@ -164,8 +164,8 @@ export function upsertSettingsRow(db: Database, s: WorkspaceSettings): void {
 export function upsertSpeciesRow(db: Database, sp: SpeciesProfile): void {
   db.run(
     `INSERT OR REPLACE INTO species_profiles
-     (id, name, sort_order, default_animal_prefix, preferred_unit, memo_text, memo_updated_at, gestation_days, rebreed_days_after_birth, wean_days_after_birth, maturity_days, birth_event_label, male_label, female_label, offspring_label, example_breeds_json, milestones_json, breed_overrides_json, target_weight_curve_json, crossbreed_json, ear_number_uniqueness, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     (id, name, sort_order, default_animal_prefix, preferred_unit, memo_text, memo_updated_at, gestation_days, rebreed_days_after_birth, wean_days_after_birth, maturity_days, junior_age_months, birth_event_label, male_label, female_label, offspring_label, example_breeds_json, milestones_json, breed_overrides_json, target_weight_curve_json, crossbreed_json, ear_number_uniqueness, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       sp.id,
       sp.name,
@@ -178,6 +178,8 @@ export function upsertSpeciesRow(db: Database, sp: SpeciesProfile): void {
       sp.rebreedDaysAfterBirth,
       sp.weanDaysAfterBirth,
       sp.maturityDays && sp.maturityDays > 0 ? Math.round(sp.maturityDays) : 0,
+      // The ARBA junior age drives the Kit-to-Junior promotion, so a restore must keep it.
+      sp.juniorAgeMonths && sp.juniorAgeMonths > 0 ? Math.round(sp.juniorAgeMonths) : 0,
       sp.birthEventLabel,
       sp.maleLabel,
       sp.femaleLabel,
@@ -202,7 +204,7 @@ export function upsertAnimalRow(db: Database, a: Animal): void {
   );
   db.run(
     `INSERT OR REPLACE INTO animals
-     (id, tattoo, name, species, breed, variety, sex, status, archived, needs_attention, ignored_conflicts_json, needs_fix_later, birth_date_iso, weight_grams, genotype_json, genotype_raw, rufus_level, suspected_carrier_of_json, confirmed_carrier_of_json, cleared_carrier_of_json, registration_number, grand_champion_number, legs_count, cage_location, breeder_name, owner_name, ownership_type, culled, cull_kind, cull_date_iso, cull_reason, deceased_date_iso, death_cause, sold_date_iso, sale_price_cents, purchase_cost_cents, buyer_name, for_sale, asking_price_cents, sale_notes, sire_id, dam_id, notes, offloaded_archive_key, offloaded_at_iso, created_at, updated_at)
+     (id, tattoo, name, species, breed, variety, sex, status, archived, needs_attention, ignored_conflicts_json, needs_fix_later, birth_date_iso, weight_grams, genotype_json, genotype_raw, rufus_level, suspected_carrier_of_json, confirmed_carrier_of_json, cleared_carrier_of_json, registration_number, grand_champion_number, legs_count, cage_location, breeder_name, owner_name, ownership_type, culled, cull_kind, cull_date_iso, cull_reason, deceased_date_iso, death_cause, sold_date_iso, sale_price_cents, purchase_cost_cents, buyer_name, for_sale, asking_price_cents, sale_notes, sire_id, dam_id, notes, offloaded_cold_key, offloaded_at_iso, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       a.id,
@@ -254,7 +256,7 @@ export function upsertAnimalRow(db: Database, a: Animal): void {
       a.sireId,
       a.damId,
       a.notes,
-      a.offloadedArchiveKey || '',
+      a.offloadedColdKey || '',
       a.offloadedAtIso || '',
       a.createdAt,
       a.updatedAt,

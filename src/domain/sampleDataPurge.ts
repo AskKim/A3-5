@@ -10,6 +10,7 @@
 
 import {
   isSameSpecies,
+  isSampleRecordAnimal,
   isSampleTestingId,
   nowIsoUtc,
   type WorkspaceSnapshot,
@@ -61,6 +62,11 @@ export function purgeSpeciesTestingDataPure(
    * cleared, so the notice says how many were kept rather than claiming nothing of theirs changed.
    */
   keptAttachedRecords: number;
+  /**
+   * Sample animals the keeper has saved. They are the keeper's own record now, so the purge keeps
+   * them and the notice says how many, instead of deleting work the keeper did.
+   */
+  keptEditedAnimals: number;
 } {
   const ts = nowIsoUtc();
   const removedAnimalIds = new Set<string>();
@@ -68,14 +74,20 @@ export function purgeSpeciesTestingDataPure(
   const removedBreedingIds = new Set<string>();
   let removedTotalRecords = 0;
   let keptAttachedRecords = 0;
+  let keptEditedAnimals = 0;
   /** Real animals whose sample sire or dam link was cleared, so the wipe leaves no broken record. */
   let clearedParentLinks = 0;
 
   for (const a of snapshot.animals) {
-    if (isSameSpecies(a.species, speciesName) && isSampleTestingId(a.id)) {
-      removedAnimalIds.add(a.id);
-      removedAnimalNames.set(a.id, (a.name || '').trim());
+    if (!isSameSpecies(a.species, speciesName) || !isSampleTestingId(a.id)) continue;
+    // An animal the keeper has saved is theirs: the first save moved `updatedAt` past `createdAt`,
+    // which is the same rule the Sample chip reads. It stays, and the notice counts it as kept.
+    if (!isSampleRecordAnimal(a)) {
+      keptEditedAnimals++;
+      continue;
     }
+    removedAnimalIds.add(a.id);
+    removedAnimalNames.set(a.id, (a.name || '').trim());
   }
   for (const b of snapshot.breedings) {
     if (isSameSpecies(b.species, speciesName) && isSampleTestingId(b.id)) {
@@ -305,6 +317,7 @@ export function purgeSpeciesTestingDataPure(
     removedAnimalIds,
     clearedParentLinks,
     keptAttachedRecords,
+    keptEditedAnimals,
   };
 }
 

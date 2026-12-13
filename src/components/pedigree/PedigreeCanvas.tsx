@@ -15,42 +15,24 @@
  */
 
 import {
-
   AlertTriangle,
-  ArrowLeft,
-  ChevronRight,
-  FileText,
   Plus,
-  Printer,
-  RotateCcw,
-  Search,
-  Share2,
-  ShieldAlert,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import React, { ComponentProps, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ComponentProps } from 'react';
 import { AnimalSaveDraft } from '../../domain/animalConflicts';
 import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';
+import { buildShowHonorParts } from '../../domain/grandChampionLabel';
 import {
-  analyzeAlleleProvenance,
-  AnimalAlleleProvenanceResult,
   formatGenotypeArray,
 } from '../../domain/geneticsEngine';
 import { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import {
-  Animal,
-  AnimalConflictKind,
-  WorkspaceSettings,
-  doesAnimalNeedAttention,
   formatSexForSpecies,
   formatWeight,
-  getSpeciesIdentifierLabels,
-  isAnimalArchived,
-  PedigreeGenerationDepth,
   resolveSpeciesWeightUnit,
-  SpeciesProfile,
 } from '../../domain/models';
 import { analyzePedigreeTree } from '../../domain/pedigreeAnalysis';
 import {
@@ -73,14 +55,14 @@ import {
   generateFormalPedigreeHtml,
   PedigreePrintOptions,
 } from '../../domain/syncAndExports';
-import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
-import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../../utils/lazyRoute';
+
+import { lazyNamedRoute } from '../../utils/lazyRoute';
 import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
-import { AnimalEditorModal } from './../AnimalEditorModal';
-import { AlleleProvenanceLegend, ColoredGenotypeDisplay } from './../ColoredGenotypeDisplay';
-import { ColorGeneticsNotice } from './../ColorGeneticsNotice';
+
+import { ColoredGenotypeDisplay } from './../ColoredGenotypeDisplay';
+
 import { PrintPreviewModal } from './../PrintPreviewModal';
-import { DialogShell } from './../DialogShell';
+
 import { computeZoomAnchor, computeZoomScrollTargets } from '@features/viewport/zoomFocalPoint';
 
 const FounderAndHeritabilityPanel = lazyNamedRoute<
@@ -142,6 +124,10 @@ export type PedigreeCanvasProps = Pick<
 
 export function PedigreeCanvas(props: PedigreeCanvasProps) {
   const { applyZoomCentered, branchViewport, branchesWithKnownGen4, canvasHeight, canvasWidth, cardHeight, cardWidth, compact, conflictsByAnimalId, connectorPaths, dimUniqueAncestors, expandedGen3Branches, generations, handleDrillToAnimal, handleExpandBranchesBatch, handleFitTreeWidth, handleViewportKeyDown, herdById, isArbaFlagOverlayActive, isConvergenceDimmingActive, loadingGen3Branches, nodeCoords, onOpenAnimalInHerd, provenanceByAnimalId, setDimUniqueAncestors, setExpandedGen3Branches, setIncludeArchivedInLink, setLinkSearchQuery, setLinkingSlot, setShowRegistrationFlags, settings, showRegistrationFlags, sizerRef, slots, speciesProfile, stageRef, subject, toggleGen3Branch, treeAnalysis, viewportRef, zoom, zoomLabelRef, zoomRef } = props;
+  // The printed pedigree's own helper, so the subject line and the paper agree on the wording.
+  const subjectGcEntry = buildShowHonorParts({
+    grandChampionNumber: subject.grandChampionNumber,
+  }).gcEntry;
   return (
     <>
       {/* Scrollable Pinch-to-Zoom & Pan Bezier Pedigree Canvas */}
@@ -151,6 +137,12 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
             <span className="text-xs font-medium text-[var(--workspace-muted)] truncate">
               {subject.name} · {generations}-Gen
             </span>
+            {/* One row, one value, from the same helper the printed pedigree uses; empty when no GC. */}
+            {subjectGcEntry && (
+              <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
+                {subjectGcEntry}
+              </span>
+            )}
             {generations >= 4 && (
               <>
                 <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">

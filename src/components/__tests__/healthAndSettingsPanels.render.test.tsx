@@ -106,6 +106,26 @@ describe('HealthReferencePanel', () => {
 });
 
 describe('SettingsAndSyncScreen', () => {
+  it('says plainly that no APK ships, on an Android phone', () => {
+    const original = navigator.userAgent;
+    Object.defineProperty(window.navigator, 'userAgent', {
+      value:
+        'Mozilla/5.0 (Linux; Android 13; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36',
+      configurable: true,
+    });
+    try {
+      renderSettings();
+      fireEvent.click(screen.getByRole('button', { name: /Backup, Sync, Install/i }));
+
+      const apk = screen.getByRole('button', { name: /Android APK — not ready/ }) as HTMLButtonElement;
+      expect(apk.disabled).toBe(true);
+      expect(screen.getByRole('button', { name: /See release builds/ })).toBeTruthy();
+      expect(screen.getByText(/No APK ships with this build/)).toBeTruthy();
+    } finally {
+      Object.defineProperty(window.navigator, 'userAgent', { value: original, configurable: true });
+    }
+  });
+
   it('renders the preference summary with storage and backup state', () => {
     renderSettings();
 

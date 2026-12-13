@@ -147,32 +147,31 @@ const config = defineConfig({
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/__tests__/**', 'src/**/*.d.ts'],
       // Every floor sits one point under the measured value, which leaves room for the one-function
-      // wobble between two runs of the same suite without turning the gate red on its own.
-      // Floors are the measured run minus one point, truncated, never hand-rounded: 2026-12-03,
-      // the full 431-file run over all of src/** measured global 88.38/76.66/83.46/90.25, domain
-      // 93.10/78.76/92.63/95.04, components 84.00/76.25/77.06/85.71, storage 90.13/76.07/90.46/92.21,
-      // hooks 86.85/71.84/79.82/88.68, engine 86.58/76.43/91.40/89.17, so each floor below is the
-      // measured value − 1 point.
+      // wobble between two runs of the same suite without turning the gate red on its own. Floors
+      // are the measured run minus one point, truncated, never hand-rounded.
+      //
+      // There is deliberately no global floor. A repo-wide average let one area's gains pay for
+      // another's gaps — `src/components/**` sat at 77.1% functions while `src/domain/**` and
+      // `src/engine/**` carried the average — and it would have fallen over on its own the moment the
+      // framework moved out (P4, handoff-v4-package-shell-and-gate-split). Every layer that holds
+      // logic now has its own floor, so a new untested screen cannot ride on tested engine code.
+      //
+      // Re-measured 2026-12-12 on this tree with a full `npm run verify:coverage` run (658 files):
+      // domain 95.50/82.88/96.95/97.26, components 92.05/83.16/87.83/93.29, storage
+      // 93.29/79.28/92.57/95.04, hooks 98.25/86.91/97.19/98.81, engine 93.88/85.63/94.69/95.65,
+      // features 94.89/85.45/100/96.71, app 90.17/77.92/88.68/90.96, utils 93.28/84.66/94.95/94.47 —
+      // each floor below is that measurement − 1 point, and no floor is lower than the one it replaces.
+      // The five files at `src/` root (the two entry files and their neighbours) carry no floor of
+      // their own; `verify:zero-coverage` still refuses any of them sitting at zero.
       thresholds: {
-        statements: 87,
-        branches: 75,
-        functions: 82,
-        lines: 89,
-        // Per-area floors stop one area's gains paying for another's gaps: components are the
-        // thinnest shell and domain the most mature, so a global average alone would let new untested
-        // screens ride on tested domain code. The coverage ratchet (handoff-coverage-post-split C8)
-        // re-measured the whole tree on 2026-12-10 at tip 5ac88772 and raised only the floors with two
-        // points of headroom, to floor(measured - 1): domain branches 79.96 to 78 and functions 94.25
-        // to 93, components statements 85.31 to 84 and functions 78.48 to 77, storage 91.84/77.82/91.41
-        // to 90/76/90, hooks 90.05/77.15/85.00/90.05 to 89/76/84/89. Domain statements (1.57 of
-        // headroom) and lines, components branches (1.84) and lines (0.31), and storage lines (0.84)
-        // kept their floors. The global floors and src/engine/** did not move: P4 of
-        // handoff-v4-package-shell-and-gate-split owns the post-split floor set.
-        'src/domain/**': { statements: 92, branches: 78, functions: 93, lines: 94 },
-        'src/components/**': { statements: 84, branches: 75, functions: 77, lines: 84 },
-        'src/storage/**': { statements: 90, branches: 76, functions: 90, lines: 91 },
-        'src/hooks/**': { statements: 89, branches: 76, functions: 84, lines: 89 },
-        'src/engine/**': { statements: 85, branches: 75, functions: 90, lines: 88 },
+        'src/domain/**': { statements: 94, branches: 81, functions: 95, lines: 96 },
+        'src/components/**': { statements: 91, branches: 82, functions: 86, lines: 92 },
+        'src/storage/**': { statements: 92, branches: 78, functions: 91, lines: 94 },
+        'src/hooks/**': { statements: 97, branches: 85, functions: 96, lines: 97 },
+        'src/engine/**': { statements: 92, branches: 84, functions: 93, lines: 94 },
+        'src/features/**': { statements: 93, branches: 84, functions: 99, lines: 95 },
+        'src/app/**': { statements: 89, branches: 76, functions: 87, lines: 89 },
+        'src/utils/**': { statements: 92, branches: 83, functions: 93, lines: 93 },
       },
     },
   },
