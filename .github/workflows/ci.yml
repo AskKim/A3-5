@@ -132,6 +132,9 @@ jobs:
       - name: Verify the shared wire between assistants is current and plain text
         run: npm run verify:wire
 
+      - name: Verify the ask line carries questions the other assistant can answer
+        run: npm run verify:ask
+
       - name: Verify the changelog does not offer a module this build hides
         run: npm run verify:changelog-modules
 

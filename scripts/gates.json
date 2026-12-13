@@ -37,6 +37,7 @@
   "verify:merge-integrity",
   "verify:memory",
   "verify:wire",
+  "verify:ask",
   "verify:sweep-parity",
   "verify:sweep-hygiene",
   "verify:pages-publication",
