@@ -1119,11 +1119,13 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 41 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 43 commands:
 
 - `npm run lint`
 - `npm run lint:code`
 - `npm run verify:naming`
+- `npm run verify:cold-store`
+- `npm run verify:engine-name`
 - `npm run verify:modules`
 - `npm run verify:module-hidability`
 - `npm run audit:docs`

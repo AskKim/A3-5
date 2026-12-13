@@ -72,6 +72,14 @@ jobs:
       - name: Verify no retired pre-rename brand spelling returns
         run: npm run verify:naming
 
+      # These two checks also run inside `verify:naming` on the branch that added them. These named
+      # steps put each one on its own line of the run, so a failure names the check itself.
+      - name: Verify no archive word names the cold store
+        run: npm run verify:cold-store
+
+      - name: Verify no path of ours carries "core" in its name
+        run: npm run verify:engine-name
+
       - name: Verify dual-audience headers on src modules
         run: npm run verify:dual-audience
 
