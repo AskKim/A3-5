@@ -28,6 +28,7 @@ import {
   subscribeSandboxModuleOverrides,
 } from '../app/moduleHiderIds';
 import { useBreedingBindings } from './breeding/useBreedingBindings';
+import { KindlingCsvImportCard } from './breeding/KindlingCsvImportCard';
 import type { BreedingScreenProps } from './breeding/useBreedingBindings';
 
 export function BreedingScreen(props: BreedingScreenProps) {
@@ -75,6 +76,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
     males,
     notes,
     onDeleteBreeding,
+    onSaveImportedBreedings,
     onLogBreeding,
     onRecalculatePostBirthTasks,
     onUpdateOutcome,
@@ -198,6 +200,9 @@ export function BreedingScreen(props: BreedingScreenProps) {
 
   return (
     <div className="space-y-6">
+      {onSaveImportedBreedings && (
+        <KindlingCsvImportCard animals={animals} breedings={breedings} onSave={onSaveImportedBreedings} />
+      )}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <PairingLoggerSection
         archivedCount={archivedCount}

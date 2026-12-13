@@ -72,8 +72,10 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `settingsScreenStoreProps.ts` | The same seam for Settings & Sync: shell, species, calendar, backup, photo and sync facades in, `SettingsAndSyncScreen` props out, with the `ics-calendar` gate kept in the builder. |
 | `importExportHubStoreProps.ts` | The same seam for the Import / Export Hub: the store's import, export, backup and vault keys plus the shell's snapshot and navigation callbacks in, `ImportExportHubScreen` props out. |
 | `CrashErrorBoundary.tsx` | The recovery screen (and support file) shown instead of a blank page after a crash. |
+| `DevBuildBanner.tsx` | A dev-only strip in the shell that says when the working tree is ahead of the page you are looking at; a production build shows nothing. |
 | `AsyncErrorToastHost.tsx` | The non-blocking notice when a background job fails or pauses. |
 | `ShellModals.tsx` | The four app-level lazy dialogs the shell opens: calendar sync, storage recovery, health library and documentation. |
+| `StorageWarningBanner.tsx` | The strip that says storage refused a save or lost a database, and to export a backup. |
 | `DialogShell.tsx` | The one overlay element every dialog renders: `role="dialog"`, `aria-modal`, the accessible name and backdrop dismissal, with focus trapping left to `useAccessibleDialog`. |
 | `PrimaryNav.tsx` | The desktop primary navigation: real anchors, filtered once, and the parent route lit for a nested screen. |
 | `MobileBottomNav.tsx` | The phone bottom bar: one grid track per rendered button, safe-area and 44px targets from the shell CSS, parent lit for a nested screen. |
@@ -81,7 +83,8 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `PwaInstallBanner.tsx` | The shell's install offer: one line on a phone, the full sentence at `sm` and up, and the one persisted dismissal flag. |
 | `WipedStorageRecoveryModal.tsx` | Detecting browser-cleared storage and offering recovery instead of an empty barn. |
 | `AboutModal.tsx` | What the app is, and the statement that records stay on the device. |
-| `HelpDocumentationModal.tsx` | In-app help: one honest "not built yet" line and no guide content until the docs and species guides are written (temporary `DOCS_SECTION_PLACEHOLDER`). Also exports `ShortcutsHelpDialog`, the keyboard quick reference, so its sixteen-row table rides this lazy chunk instead of the boot shell. |
+| `HelpDocumentationModal.tsx` | In-app help: one honest sentence that the guides are still being written, and no guide content. The `documentation` module owns this file and ships hidden, so a release build stubs it out and no door opens it. |
+| `ShortcutsHelpDialog.tsx` | The keyboard quick reference: sixteen rows, each route row dropped while its screen is hidden, and the way into the guides only while the `documentation` module is on. Its own lazy chunk, so hiding the guides cannot take it out of the release. |
 
 ## Herd, animals and species
 
@@ -200,6 +203,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `diagnostics/DiagnosticsCacheRecoveryCard.tsx` | Diagnostics card: connection reset and corrupted-cache recovery with its phrase gate. |
 | `PromptsDirectoryScreen.tsx` | The prompt inventory and what each prompt is for. |
 | `AdminBuildStamp.tsx` | The admin-owned stamp at the top of Settings: the version, the running build's reference and, when `/build.json` names a different entry chunk, an "Outdated copy" line with a Reload. Hidden with the `admin` module. |
+| `LostAndFoundPage.tsx` | The owner's pre-release look at the screens, dialogs and error states nobody sees for months: one row each, a link or a Show me panel that renders the real component, a Mark as seen control, and a 30-day summary. Drawn inside the Admin chunk; the seen log is the browser's own copy plus `src/domain/adminSeenLog.json`. |
 | `MarkdownLite.tsx` | A small dependency-free Markdown renderer (headings, lists, tables, fenced code, quotes, inline bold/code/links) for the Admin operator pages, so they read as formatted text rather than raw source. |
 | `ActiveSpeciesSwitcher.tsx` | The "Species:" bar above a species workspace, lifted out of the boot-locked shell. It decides for itself whether it belongs on the route: hidden on Home, Settings, Import/Export, Developer and every Admin-owned screen (`showsSpeciesSwitcher`), so a new Admin sub-page needs no shell edit. |
 | `AdminScreen.tsx` | The owner's toolkit: a list of doors to the prompts directory, the suggestion backlog, the module reference and the workflows directory (all four leave Settings). Hiding `admin` takes the page and every screen it owns with it. |
@@ -343,6 +347,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `breeding/BreedingCalendarModal.tsx` | Accessible dialog wrapper around `BreedingCalendarPanel` opened from the Breeding screen. |
 | `breeding/BreedingLedgerSection.tsx` | The species breeding and litter history ledger with its search, status filter, virtual window and two-press delete. |
 | `breeding/LitterOutcomeModal.tsx` | The litter and birth outcome dialog: counts, ultrasound, milestones, offspring drafts, the tattoo-conflict override and chore shifting. |
+| `breeding/KindlingCsvImportCard.tsx` | The kindling import door: a file picker over the kindling CSV reader that says on screen how many rows came in, how many were already here, and each refused row with its line and reason. |
 | `breeding/useBreedingBindings.tsx` | Every hook, handler, lock and gate behind the breeding screen, returned as typed bindings the panels take a slice of. |
 | `external-importer/ExternalImporterHeader.tsx` | The importer header: title, platform badge and summary line. |
 | `external-importer/PlatformSpeciesSelector.tsx` | Source-platform picker plus the instant-open default-species combobox, its listbox and its hint line. |

@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Animal, WorkspaceSnapshot, WorkspaceTask, BreedingRecord } from '../../domain/models';
 import type { BreedingDeps } from '../workspaceStore/useBreeding';
+import { planKindlingImport } from '../../domain/importers/kindlingCsvImport';
+import {
+  countHerdFilterTabCounts,
+  filterAndSortHerdAnimals,
+} from '../../components/herd/herdSelectors';
+import { normalizeAnimalStatus, promoteAgedKits } from '../../domain/models/helpers';
 import {
   completeBreedingTaskWithOutcomeAction,
   deleteBreedingAction,
@@ -204,7 +210,7 @@ describe('logBreedingAction', () => {
 });
 
 describe('updateBreedingOutcomeAction', () => {
-  it('registers juniors and reports the created count', async () => {
+  it('registers newborn kits as Kit and reports the created count', async () => {
     const deps = makeDeps();
     const ok = await updateBreedingOutcomeAction(deps, breeding(), {
       status: 'Born',
@@ -220,11 +226,31 @@ describe('updateBreedingOutcomeAction', () => {
     const juniors = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
       .calls[0][0] as Animal[];
     expect(juniors).toHaveLength(2);
-    expect(juniors.every((j) => j.status === 'Junior')).toBe(true);
+    expect(juniors.every((j) => j.status === 'Kit')).toBe(true);
     const saved = (deps.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>).mock
       .calls[0][0] as BreedingRecord;
     expect(saved.offspringCreated).toBe(true);
     expect(saved._rev).toBe(2);
+  });
+
+  it('keeps a saved kit a Kit when the row is read back, so the Kits chip counts it', async () => {
+    const deps = makeDeps();
+    await updateBreedingOutcomeAction(deps, breeding(), {
+      status: 'Born',
+      actualBirthDateIso: '2026-01-30',
+      liveCount: 3,
+      stillbornCount: 2,
+      fosteredCount: 0,
+      weanedCount: 0,
+      notes: '',
+      registerJuniorCount: 3,
+    });
+    const created = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as Animal[];
+    // The store writes `Kit`; the row mapper decides what the app reads back, so read it the same way.
+    const readBack: Animal[] = created.map((a) => ({ ...a, status: normalizeAnimalStatus(a.status) }));
+    expect(readBack.map((a) => a.status)).toEqual(['Kit', 'Kit', 'Kit']);
+    expect(countHerdFilterTabCounts(readBack, new Map(), 'Active').kitCount).toBe(3);
   });
 
   it('clears pending chores when the breeding is marked missed', async () => {
@@ -298,6 +324,100 @@ describe('an outcome that shifts the post-birth chores', () => {
     expect(ok).toBe(true);
     expect(deps.adapter.saveTasksBatch).toHaveBeenCalled();
     expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('shifted 1 post-birth chore'));
+  });
+
+  it('creates one animal per live kit, none for a stillborn, in the dam hutch with unique names', async () => {
+    // What a breeder does: tick "Add these kits to the herd", type 3 live and 2 stillborn, save.
+    const damWithHutch = { ...dam, cageLocation: 'Hutch R-07' } as Animal;
+    const deps = makeDeps({ animals: [sire, damWithHutch] });
+
+    const ok = await updateBreedingOutcomeAction(deps, breeding(), {
+      status: 'Born',
+      actualBirthDateIso: '2026-01-30',
+      liveCount: 3,
+      stillbornCount: 2,
+      fosteredCount: 0,
+      weanedCount: 0,
+      notes: '',
+      // A stale register field asks for 5; the live count is the ceiling.
+      registerJuniorCount: 5,
+    });
+
+    expect(ok).toBe(true);
+    const kits = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as Animal[];
+    expect(kits).toHaveLength(3);
+    expect(kits.every((k) => k.status === 'Kit')).toBe(true);
+    expect(kits.map((k) => k.birthDateIso)).toEqual(['2026-01-30', '2026-01-30', '2026-01-30']);
+    expect(kits.every((k) => k.damId === 'd1' && k.sireId === 's1')).toBe(true);
+    expect(kits.every((k) => k.cageLocation === 'Hutch R-07')).toBe(true);
+    expect(new Set(kits.map((k) => k.name)).size).toBe(3);
+    expect(new Set(kits.map((k) => k.tattoo)).size).toBe(3);
+
+    // The herd a breeder opens: the Kits chip counts the three new records.
+    const counts = countHerdFilterTabCounts(kits, new Map(), 'Active');
+    expect(counts.kitCount).toBe(3);
+    expect(
+      filterAndSortHerdAnimals({
+        animals: kits,
+        query: '',
+        statusFilter: 'Active',
+        filterKey: 'Kit',
+        sortBy: 'default',
+        hasCarrierFilter: false,
+        carrierFilterMode: 'all',
+        carrierTraitQuery: '',
+        fullCarrierAnalysisById: new Map(),
+        conflictsByAnimalId: new Map(),
+        withdrawalByAnimalId: new Map(),
+      })
+    ).toHaveLength(3);
+
+    // A second litter from the same dam must not reuse "Doe Kit #1" or "D1-K1".
+    const secondDeps = makeDeps({ animals: [sire, damWithHutch, ...kits] });
+    await updateBreedingOutcomeAction(secondDeps, breeding({ id: 'b2' }), {
+      status: 'Born',
+      actualBirthDateIso: '2026-06-30',
+      liveCount: 3,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 0,
+      notes: '',
+      registerJuniorCount: 3,
+    });
+    const secondLitter = (secondDeps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>)
+      .mock.calls[0][0] as Animal[];
+    const firstNames = new Set(kits.map((k) => k.name));
+    expect(secondLitter.every((k) => !firstNames.has(k.name))).toBe(true);
+    const firstTattoos = new Set(kits.map((k) => k.tattoo));
+    expect(secondLitter.every((k) => !firstTattoos.has(k.tattoo))).toBe(true);
+  });
+
+  it('lets a saved litter be promoted to Junior on the next boot, and the Kits chip follows', async () => {
+    // Save a litter born in May, then run the boot pass the app runs on every load, six months on.
+    const damWithHutch = { ...dam, cageLocation: 'Hutch R-07' } as Animal;
+    const deps = makeDeps({ animals: [sire, damWithHutch] });
+    await updateBreedingOutcomeAction(deps, breeding(), {
+      status: 'Born',
+      actualBirthDateIso: '2026-05-01',
+      liveCount: 2,
+      stillbornCount: 1,
+      fosteredCount: 0,
+      weanedCount: 0,
+      notes: '',
+      registerJuniorCount: 2,
+    });
+    const kits = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as Animal[];
+    expect(countHerdFilterTabCounts(kits, new Map(), 'Active').kitCount).toBe(2);
+
+    const promoted = promoteAgedKits(kits, [{ name: 'Rabbit', juniorAgeMonths: 6 } as never], '2026-12-12');
+    expect(promoted.promoted).toHaveLength(2);
+    const herd = promoted.animals;
+    const counts = countHerdFilterTabCounts(herd, new Map(), 'Active');
+    expect(counts.kitCount).toBe(0);
+    expect(counts.juniorCount).toBe(2);
+    expect(herd.every((a) => a.status === 'Junior' && a.notes.includes('Became Junior automatically'))).toBe(true);
   });
 
   it('registers juniors from named drafts instead of a bare count', async () => {
@@ -459,5 +579,48 @@ describe('deleteBreedingAction', () => {
       expect.any(Error)
     );
     expect(deps.notify).not.toHaveBeenCalled();
+  });
+});
+
+describe('kindling CSV import', () => {
+  const HEADER =
+    'Species,Sire,Dam,Bred_Date,Due_Date,Kindled_Date,Status,Live_Born,Stillborn,Fostered,Weaned,Notes';
+  const stamp = { nowIso: '2026-12-12T00:00:00.000Z', newId: () => `rec-${Math.random().toString(36).slice(2)}` };
+
+  it('imports a two-row file once, and says the same rows are already here the second time', async () => {
+    const deps = makeDeps();
+    const snap = deps.snapshotRef.current!;
+    const file = [
+      HEADER,
+      'Rabbit,Buck,Doe,2025-03-01,2025-04-01,,Bred,0,0,0,0,',
+      'Rabbit,Buck,Doe,2025-08-01,2025-09-01,2025-09-03,Born,5,1,0,4,',
+    ].join('\r\n');
+
+    const plan = planKindlingImport(file, snap.animals, snap.breedings, stamp);
+    expect(plan).toMatchObject({ existing: 0, skipped: [] });
+    expect(plan.records).toHaveLength(2);
+    for (const record of plan.records) await deps.adapter.saveBreeding(record);
+
+    expect(deps.adapter.saveBreeding).toHaveBeenCalledTimes(2);
+    const saved = (deps.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>).mock.calls.map(
+      (call) => call[0]
+    );
+    const again = planKindlingImport(file, snap.animals, [...snap.breedings, ...saved], stamp);
+    expect(again.records).toHaveLength(0);
+    expect(again.existing).toBe(2);
+    expect(deps.adapter.saveBreeding).toHaveBeenCalledTimes(2);
+  });
+
+  it('refuses a row whose sire is not in the herd and names the parent and the row', async () => {
+    const deps = makeDeps();
+    const snap = deps.snapshotRef.current!;
+    const file = [HEADER, 'Rabbit,Rocket,Doe,2025-10-01,2025-11-01,,Bred,0,0,0,0,'].join('\r\n');
+
+    const plan = planKindlingImport(file, snap.animals, snap.breedings, stamp);
+    for (const record of plan.records) await deps.adapter.saveBreeding(record);
+
+    expect(plan.records).toHaveLength(0);
+    expect(plan.skipped).toEqual([{ line: 2, reason: 'sire "Rocket" is not in the herd' }]);
+    expect(deps.adapter.saveBreeding).not.toHaveBeenCalled();
   });
 });

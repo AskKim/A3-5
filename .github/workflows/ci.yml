@@ -81,6 +81,12 @@ jobs:
       - name: Verify .github/structure.txt names every file in .github/
         run: npm run verify:structure
 
+      - name: Verify the boot-locked imports still resolve
+        run: npm run verify:boot-shims
+
+      - name: Verify every framework import has a package export
+        run: npm run verify:framework-manifest
+
       - name: Audit documentation drift
         run: npm run audit:docs -- --check
 

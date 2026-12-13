@@ -1,0 +1,190 @@
+// @vitest-environment node
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: One test that keeps every shipped screen reachable. If a screen ships but no
+ * control in the app opens it, this test goes red and names the screen.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Route-door gate (`routeDoors.test.ts`).
+ *
+ * Two facts are checked against each other:
+ * - the route folder `src/components/routes/` — one file per route, so the folder listing is the route
+ *   list the build writes pages for;
+ * - `MODULE_STATUS` in `src/app/moduleHiderIds.ts` — the one switch word per module.
+ *
+ * A route whose word is `active` (or a shell page) must have a door row here. A door row names the
+ * file that carries the control and a needle that must appear in that file, so deleting the control
+ * fails the gate just as plainly as adding a screen with no door. Hidden routes need no door: the
+ * build drops their screen module, so nothing can open them.
+ *
+ * This test never renders the app. It reads source text, which is cheap, stable and names the file
+ * that broke the rule.
+ */
+
+import { readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { MODULE_STATUS, SHELL_ROUTE_IDS } from '../../app/moduleHiderIds';
+
+const ROOT = process.cwd();
+const ROUTES_DIR = path.join(ROOT, 'src/components/routes');
+
+/** Files in the route folder that are not routes themselves. */
+const NOT_ROUTES = new Set(['index.tsx', 'index.ts', 'types.ts']);
+
+/** Every route id, read from the folder, which is the route table. */
+function routeIds(): string[] {
+  return readdirSync(ROUTES_DIR)
+    .filter((file) => /\.tsx?$/.test(file) && !NOT_ROUTES.has(file) && !file.includes('.test.'))
+    .map((file) => file.replace(/\.tsx?$/, ''))
+    .sort();
+}
+
+interface Door {
+  /** What the keeper presses, in plain words, for the failure message and the survey table. */
+  readonly control: string;
+  /** File that carries the control, repo-relative. */
+  readonly file: string;
+  /** Text that must appear in that file for the door to still exist. */
+  readonly needle: string;
+}
+
+/**
+ * The door for each shipped screen, and where it lives.
+ *
+ * Add a row when a screen ships. Remove a route from the route folder at the same time as its row —
+ * a row for a route that no longer exists is also a failure.
+ */
+const ROUTE_DOORS: Readonly<Record<string, Door>> = {
+  home: { control: 'All Species nav item', file: 'src/components/PrimaryNav.tsx', needle: 'ROUTES.home' },
+  dashboard: {
+    control: 'Dashboard nav item',
+    file: 'src/components/PrimaryNav.tsx',
+    needle: 'ROUTES.dashboard',
+  },
+  herd: { control: 'Herd nav item', file: 'src/components/PrimaryNav.tsx', needle: 'ROUTES.herd' },
+  breeding: {
+    control: 'Breeding nav item',
+    file: 'src/components/PrimaryNav.tsx',
+    needle: 'ROUTES.breeding',
+  },
+  pedigree: {
+    control: 'Pedigree nav item',
+    file: 'src/components/PrimaryNav.tsx',
+    needle: 'ROUTES.pedigree',
+  },
+  settings: { control: 'Settings button in the header', file: 'src/App.tsx', needle: 'ROUTES.settings' },
+  bench: { control: 'Bench button on the Herd page', file: 'src/components/HerdScreen.tsx', needle: 'onOpenBench' },
+  growth: {
+    control: 'Compare growth in the Herd bulk-action bar',
+    file: 'src/components/herd/HerdBulkActionBar.tsx',
+    needle: 'openGrowthCompareForAnimals',
+  },
+  memo: {
+    control: 'Memo Pad card on the species hub',
+    file: 'src/components/SpeciesDashboardScreen.tsx',
+    needle: "onNavigate('memo')",
+  },
+  tasks: {
+    control: 'Open Chores chip in the species pulse strip',
+    file: 'src/components/speciesDashboard/SpeciesPulseStrip.tsx',
+    needle: "onNavigate('tasks')",
+  },
+  shows: {
+    control: 'Cages / Shows chip in the species pulse strip',
+    file: 'src/components/speciesDashboard/SpeciesPulseStrip.tsx',
+    needle: "onNavigate('shows')",
+  },
+  'e-legs': {
+    control: 'E-Legs button on the Herd page',
+    file: 'src/components/routes/herd.tsx',
+    needle: "navigate('e-legs')",
+  },
+  importExport: {
+    control: 'Open Backup Hub in Settings',
+    file: 'src/components/settings-sync/SettingsOverviewPanel.tsx',
+    needle: 'onOpenImportExportHub',
+  },
+  development: {
+    control: 'Developer button in Settings',
+    file: 'src/components/settings-sync/SettingsOverviewPanel.tsx',
+    needle: 'onOpenDevelopment',
+  },
+  prompts: {
+    control: 'Prompts directory card on the Admin page',
+    file: 'src/components/AdminScreen.tsx',
+    needle: 'onOpenPrompts',
+  },
+  suggestions: {
+    control: 'Suggestion backlog card on the Admin page',
+    file: 'src/components/AdminScreen.tsx',
+    needle: 'onOpenSuggestions',
+  },
+  workflows: {
+    control: 'Workflows card on the Admin page',
+    file: 'src/components/AdminScreen.tsx',
+    needle: 'onOpenWorkflows',
+  },
+  'hider-helper': {
+    control: 'Hide Module Helper card on the Admin page',
+    file: 'src/components/AdminScreen.tsx',
+    needle: 'Hide Module Helper',
+  },
+};
+
+/** True when this route must be reachable: a shell page, or a module whose word is `active`. */
+function isShipped(id: string): boolean {
+  if (SHELL_ROUTE_IDS.includes(id)) return true;
+  return (MODULE_STATUS as Record<string, string | undefined>)[id] === 'active';
+}
+
+describe('route doors', () => {
+  const routes = routeIds();
+
+  it('finds every route in the folder', () => {
+    expect(routes.length).toBeGreaterThan(20);
+    expect(routes).toContain('home');
+    expect(routes).toContain('settings');
+  });
+
+  it('gives every shipped route a door', () => {
+    const missing = routes.filter((id) => isShipped(id) && !ROUTE_DOORS[id]);
+    expect(
+      missing,
+      `Shipped screens with no door: ${missing.join(', ')}. Add a real control and a row in ROUTE_DOORS, or set the module word to 'hidden' in src/app/moduleHiderIds.ts.`
+    ).toEqual([]);
+  });
+
+  it('keeps every door on a real file with the control still in it', () => {
+    const broken: string[] = [];
+    for (const [id, door] of Object.entries(ROUTE_DOORS)) {
+      const file = path.join(ROOT, door.file);
+      let text = '';
+      try {
+        text = readFileSync(file, 'utf8');
+      } catch {
+        broken.push(`${id}: ${door.file} is gone`);
+        continue;
+      }
+      if (!text.includes(door.needle)) broken.push(`${id}: "${door.needle}" is gone from ${door.file}`);
+    }
+    expect(broken, `Doors that no longer exist:\n${broken.join('\n')}`).toEqual([]);
+  });
+
+  it('has no door row for a route that left the folder', () => {
+    const stale = Object.keys(ROUTE_DOORS).filter((id) => !routes.includes(id));
+    expect(stale, `Door rows for routes that no longer exist: ${stale.join(', ')}`).toEqual([]);
+  });
+
+  it('leaves hidden routes without a door on purpose', () => {
+    const hiddenWithDoor = routes.filter(
+      (id) => !isShipped(id) && !SHELL_ROUTE_IDS.includes(id) && ROUTE_DOORS[id]
+    );
+    expect(
+      hiddenWithDoor,
+      `Hidden routes still claim a door: ${hiddenWithDoor.join(', ')}. A hidden screen cannot be opened, so drop the row or make the module active.`
+    ).toEqual([]);
+  });
+});

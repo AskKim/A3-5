@@ -33,6 +33,7 @@ import { generateBreederShowcaseHtml } from '../../domain/breederShowcase';
 type BreederShowcaseOptions = NonNullable<Parameters<typeof generateBreederShowcaseHtml>[1]>;
 import { buildBreederShowcaseFileName } from '../../domain/breederShowcase';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
+import { cleanWorkspacePersonName } from '../../domain/models';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type { PedigreePrintOptions } from '../../domain/syncAndExports';
 import type { ShareablePedigreeCardOptions } from '../../domain/shareablePedigreeCard';
@@ -266,7 +267,7 @@ export function HerdOverlays({
       currencyCode={settings.currencyCode}
       optimizationPresetId={settings.imageOptimizationPreset}
       defaultBreederName={settings.breederName}
-      defaultOwnerName={settings.workspaceName}
+      defaultOwnerName={cleanWorkspacePersonName(settings.workspaceName)}
       opfsSupported={Boolean(store.opfsSupported)}
       autoOffloadRetiredToOpfs={Boolean(settings.autoOffloadRetiredToOpfs)}
       onSave={onSaveAnimal}
@@ -283,6 +284,13 @@ export function HerdOverlays({
           : undefined
       }
       onDelete={onDeleteAnimal}
+      onRememberWeightUnit={
+        store.saveSpeciesProfile
+          ? async (unit) => {
+              await store.saveSpeciesProfile!({ ...speciesProfile, preferredUnit: unit });
+            }
+          : undefined
+      }
       onOpenSpeciesSettings={() => {
         setShowAnimalModal(false);
         setShowSpeciesSettings(true);

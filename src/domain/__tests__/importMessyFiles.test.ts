@@ -203,8 +203,49 @@ describe('a merge over a barn that is already newer', () => {
     const { result, landed } = await mergeInto(local, incoming);
 
     expect(result?.merged?.animalsKeptNewer).toBe(1);
-    expect(result?.keptNote).toBe(', 1 kept your newer copy');
+    expect(result?.mergeSuffix).toBe(', 1 kept the copy already here');
     expect(landed?.animals[0].name).toBe('Newer');
+  });
+
+  it('does not call a same-age copy newer when the barn copy won', async () => {
+    const stamp = '2026-05-01T00:00:00.000Z';
+    const local = {
+      ...makeEmptySnapshot(),
+      animals: [makeAnimal('a1', { name: 'Here', updatedAt: stamp })],
+    };
+    const incoming = {
+      ...makeEmptySnapshot(),
+      animals: [makeAnimal('a1', { name: 'From the file', updatedAt: stamp })],
+    };
+
+    const { result, landed } = await mergeInto(local, incoming);
+
+    expect(result?.merged?.animalsKeptNewer).toBe(1);
+    expect(result?.mergeSuffix).toBe(', 1 kept the copy already here');
+    expect(result?.mergeSuffix).not.toContain('newer');
+    expect(landed?.animals[0].name).toBe('Here');
+  });
+
+  it('folds an incoming breed spelling into the barn one, and counts spellings, not animals', async () => {
+    const local = {
+      ...makeEmptySnapshot(),
+      animals: [makeAnimal('a1', { breed: 'New Zealand Red' })],
+    };
+    const incoming = {
+      ...makeEmptySnapshot(),
+      // Two animals carry the one wrong spelling: the toast names one spelling, so it says 1.
+      animals: [
+        makeAnimal('a2', { breed: 'new zealand RED' }),
+        makeAnimal('a3', { breed: 'new zealand RED' }),
+      ],
+    };
+
+    const { result, landed } = await mergeInto(local, incoming);
+
+    expect(landed?.animals.find((a) => a.id === 'a2')?.breed).toBe('New Zealand Red');
+    expect(landed?.animals.find((a) => a.id === 'a3')?.breed).toBe('New Zealand Red');
+    expect(result?.merged?.breedsFolded).toBe(1);
+    expect(result?.mergeSuffix).toBe(', 1 breed spelling folded');
   });
 });
 

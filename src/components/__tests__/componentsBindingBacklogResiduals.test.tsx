@@ -918,6 +918,29 @@ describe('litter outcome modal finished arms', () => {
     expect(screen.getByText(/Duplicate .* detected for same sex/i)).toBeTruthy();
     expect(screen.getAllByText(/duplicates litter row/i).length).toBeGreaterThan(0);
   });
+
+  it('says what a Junior Kit is under the offspring list', () => {
+    const snapshot = makeCompactSampleSnapshot();
+    const props = makeBreedingProps({
+      activeData: activeDataFrom(snapshot, 'Rabbit'),
+      settings: snapshot.settings,
+    });
+    const record = snapshot.breedings.find((b) => b.species === 'Rabbit');
+    const harness = renderHook(() => useBreedingBindings(props));
+    act(() => harness.result.current.openOutcomeModal(record!));
+    act(() =>
+      harness.result.current.setOutOffspringDrafts([
+        { index: 0, name: 'Kit A', tattoo: 'AB1', sex: 'Female' },
+      ])
+    );
+    render(<LitterOutcomeModal {...harness.result.current} />);
+
+    const line = screen.getByText(/joins the Herd as/i);
+    expect(line.textContent).toContain('Kit');
+    expect(line.textContent).toContain('Junior');
+    expect(line.textContent).toContain('birth date');
+    expect(line.textContent).toContain('dam');
+  });
 });
 
 describe('hub upload finished arms', () => {

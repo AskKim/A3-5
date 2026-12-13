@@ -94,7 +94,7 @@ export function RunPage({ onBackToAdmin }: RunPageProps) {
           <div className="flex items-center gap-2">
             <ClipboardList className="h-5 w-5 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
             <h1
-              id="admin-run-title"
+              id="page-title"
               className="font-display text-xl font-bold text-[var(--workspace-ink)]"
             >
               Run page

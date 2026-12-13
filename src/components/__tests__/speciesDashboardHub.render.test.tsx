@@ -443,8 +443,8 @@ describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
     fireEvent.click(trayButton);
     expect(trayButton.getAttribute('aria-expanded')).toBe('true');
 
-    fireEvent.change(within(birthRow).getByLabelText('Live Born'), { target: { value: '6' } });
-    fireEvent.change(within(birthRow).getByLabelText('Stillborn'), { target: { value: '1' } });
+    fireEvent.change(within(birthRow).getByLabelText(/^Live Born/), { target: { value: '6' } });
+    fireEvent.change(within(birthRow).getByLabelText(/^Stillborn/), { target: { value: '1' } });
     fireEvent.click(
       within(birthRow).getByRole('checkbox', {
         name: /Shift pending weaning\/rebreed chores/,
@@ -476,7 +476,7 @@ describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
     fireEvent.click(within(birthRow).getByRole('button', { name: `Record ${species.birthEventLabel}` }));
     fireEvent.click(within(birthRow).getByRole('button', { name: 'Cancel' }));
 
-    expect(within(birthRow).queryByLabelText('Live Born')).toBeNull();
+    expect(within(birthRow).queryByLabelText(/^Live Born/)).toBeNull();
     expect(handlers.completeBreedingTaskWithOutcome).not.toHaveBeenCalled();
   });
 });

@@ -26,18 +26,23 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildModuleCatalog } from '../src/domain/moduleCatalog';
+import { ENGINE_DIR, FEATURES_DIR, UTILS_DIR } from './lib/framework-paths';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DOC_PATH = path.join(ROOT, 'EXTRACTION_INVENTORY.md');
 const WRITE = process.argv.includes('--write');
 const TRACKED_DIRS = [
-  'src/engine',
+  ENGINE_DIR,
   'src/domain',
-  'src/features',
+  FEATURES_DIR,
   'src/app',
   'src/storage',
-  'src/utils',
+  UTILS_DIR,
 ] as const;
+
+// The ledger the generator writes still spells its headings `src/engine/`; these two strings match that
+// text, not a folder read, so they stay literal until the ledger grows a framework-root prefix.
+const ENGINE_LEDGER_PREFIX = 'src/engine/';
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -77,7 +82,7 @@ function syncInventoryText(source: string): string {
       })
   );
   const sectionBelongs: Record<string, (modulePath: string) => boolean> = {
-    '### 1.1 ': (modulePath) => modulePath.startsWith('src/engine/'),
+    '### 1.1 ': (modulePath) => modulePath.startsWith(`${ENGINE_DIR}/`),
     '### 1.3 ': (modulePath) => modulePath.startsWith('src/domain/') && !facadePaths.has(modulePath),
   };
   const sourceLines = source.split('\n');
@@ -105,8 +110,8 @@ function syncInventoryText(source: string): string {
     const bullets: string[] = [];
     for (const modulePath of modulePaths) {
       if (!belongs(modulePath)) continue;
-      if (prefix === '### 1.1 ' && !modulePath.startsWith('src/engine/')) continue;
-      const layer = modulePath.startsWith('src/engine/') ? 'extractable-engine' : 'pedigree-domain';
+      if (prefix === '### 1.1 ' && !modulePath.startsWith(`${ENGINE_DIR}/`)) continue;
+      const layer = modulePath.startsWith(`${ENGINE_DIR}/`) ? 'extractable-engine' : 'pedigree-domain';
       const purpose =
         purposes.get(modulePath) ??
         (layer === 'extractable-engine' ? 'Content-agnostic engine module.' : 'Pedigree domain module.');
@@ -181,12 +186,12 @@ const sections = {
 } as const;
 
 const counts = {
-  engine: countIn('src/engine'),
+  engine: countIn(ENGINE_DIR),
   domain: countIn('src/domain'),
-  features: countIn('src/features'),
+  features: countIn(FEATURES_DIR),
   app: countIn('src/app'),
   storage: countIn('src/storage'),
-  utils: countIn('src/utils'),
+  utils: countIn(UTILS_DIR),
 };
 
 const listCounts = {

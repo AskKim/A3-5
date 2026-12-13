@@ -131,7 +131,35 @@ export const browserLaunchProblem = (error: unknown): string => {
   return `${missing === null ? '' : `system library ${missing} is missing — `}${firstReadableLine(error)}`;
 };
 
-export const launchBrowser = (): Promise<Browser> => chromium.launch({ args: LAUNCH_ARGS });
+/**
+ * The browser's own library folder, when this machine carries one.
+ *
+ * A cloud runner can have Playwright's Chromium and none of the shared libraries it links against —
+ * this one had no `libglib-2.0.so.0` — and `npx playwright install --with-deps chromium` needs root.
+ * `scripts/setup-browser-libs.sh` unpacks the Ubuntu packages under `~/.local/pw-libs` with no root, and
+ * Chromium is a child process, so its loader reads `LD_LIBRARY_PATH` from this process's environment.
+ * Prepending the folder here is what lets `npm run verify:reflow-browser` run on a rootless host with no
+ * wrapper command and no exported variable. A host that already has the libraries (CI) has no such
+ * folder, and this returns null without touching the environment.
+ */
+export const applyPrivateBrowserLibs = (): string | null => {
+  if (process.platform !== 'linux') return null;
+  const home = process.env.HOME;
+  if (!home) return null;
+  const triplet = process.arch === 'arm64' ? 'aarch64-linux-gnu' : 'x86_64-linux-gnu';
+  const libDir = path.join(home, '.local', 'pw-libs', 'usr', 'lib', triplet);
+  if (!fs.existsSync(libDir)) return null;
+  const current = process.env.LD_LIBRARY_PATH ?? '';
+  if (!current.split(':').includes(libDir)) {
+    process.env.LD_LIBRARY_PATH = current === '' ? libDir : `${libDir}:${current}`;
+  }
+  return libDir;
+};
+
+export const launchBrowser = (): Promise<Browser> => {
+  applyPrivateBrowserLibs();
+  return chromium.launch({ args: LAUNCH_ARGS });
+};
 
 /**
  * tsx transpiles these scripts with named-function wrappers (`__name(...)`). The wrapper is looked up
@@ -155,13 +183,14 @@ const SETUP_CONTINUE_STEPS = [1, 2] as const;
 /**
  * Finish Getting Started when this fresh profile is showing it; false when the route is already up.
  *
- * The heading is mounted by all three steps (`#getting-started-heading`), so its appearance is what
+ * The heading is mounted by all three steps (`[data-getting-started-heading]`, the page heading the
+ * setup screen marks), so its appearance is what
  * says "this profile has never finished setup" and its removal is what says the write landed and the
  * route beneath can be measured. A failure names the step it could not press, so a FAIL points at the
  * onboarding screen part that changed instead of reporting a bare timeout.
  */
 export const finishGettingStarted = async (page: Page): Promise<boolean> => {
-  const heading = page.locator('#getting-started-heading');
+  const heading = page.locator('#page-title[data-getting-started-heading], #getting-started-heading');
   const shown = await heading
     .waitFor({ state: 'visible', timeout: 8_000 })
     .then(() => true)

@@ -28,6 +28,7 @@ import {
   pluralizeSpeciesLabel,
   SpeciesProfile,
   todayDateIso,
+  selectOpenTasks,
 } from './models';
 
 /** Due-task alert state for one species. */
@@ -95,15 +96,8 @@ export function evaluateSpeciesDueTasksAlert(
   const todayIso = options?.todayIso || todayDateIso();
   const ignored = options?.ignoredTaskIds;
 
-  const dueOrOverdue = tasks
-    .filter(
-      (t) =>
-        isSameSpecies(t.species, speciesName) &&
-        !t.completed &&
-        Boolean(t.dueDateIso) &&
-        t.dueDateIso <= todayIso &&
-        (!ignored || !ignored.has(t.id))
-    )
+  const dueOrOverdue = selectOpenTasks(tasks, { speciesName, requireRealDueDate: true })
+    .filter((t) => t.dueDateIso <= todayIso && (!ignored || !ignored.has(t.id)))
     .sort((a, b) => a.dueDateIso.localeCompare(b.dueDateIso) || a.title.localeCompare(b.title));
 
   const overdueCount = dueOrOverdue.filter((t) => t.dueDateIso < todayIso).length;
@@ -710,7 +704,12 @@ export function isCageOccupyingAnimal(
 ): boolean {
   if (!animal) return false;
   if (animal.archived || animal.offloadedArchiveKey) return false;
-  return animal.status === 'Active' || animal.status === 'Junior' || animal.status === 'Retired';
+  return (
+    animal.status === 'Active' ||
+    animal.status === 'Junior' ||
+    animal.status === 'Kit' ||
+    animal.status === 'Retired'
+  );
 }
 
 function buildCageOccupancyEvaluation(

@@ -29,9 +29,10 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { ENGINE_DIR } from './lib/framework-paths';
 
 const VITE_CONFIG = 'vite.config.ts';
-const CAPABILITY_PROFILE = 'src/engine/primitives/deviceCapabilityProfile.ts';
+const CAPABILITY_PROFILE = `${ENGINE_DIR}/primitives/deviceCapabilityProfile.ts`;
 
 /** Floor 1 — what the bundle is compiled to. Must match `build.target` exactly. */
 const SYNTAX_FLOOR = ['es2018', 'chrome68', 'safari12', 'firefox63', 'edge79'] as const;

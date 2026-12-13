@@ -200,6 +200,14 @@ no honest caller can take them.
 | --- | --- | --- |
 | `src/engine/primitives/qrCodec.ts` | 109-134, the hand-written UTF-8 encoder inside `encodeUtf8Bytes` | It runs only on a runtime with no `TextEncoder`. Every browser this app supports, and Node in the suite, has one, so a test that removed it would be testing the removal, not the encoder. |
 | `src/storage/crashLogStore.ts` | 704-712, the diagnostics IndexedDB `blocked` and 6 s timeout answers | They need a second tab holding the upgrade open, or a browser that never answers; a stub IndexedDB would prove the stub, not the crash log. The open-error and transaction-abort paths are covered. |
+| `src/storage/webSqliteAdapter.ts` | 889, the `if (!this.db) return` guard at the top of `streamSalvageStoreBatches` | The generator is called from one place, the migration-failure rescue, which runs only while `this.db` is open. A test could set `db` to null by hand, but that proves the setter, not the salvage stream. |
+| `src/storage/storageProtection.ts` | 291-295, `req.onblocked` on the rolling-backup IndexedDB open; 299-303, the `onsuccess` that closes a request whose timeout already settled | Both need a second tab holding the upgrade open (`blocked`), or a timer that fires before the open answers (the late `onsuccess`). fake-indexeddb answers at once, so a test would prove the fake, not the backup open. |
+
+Re-measured 2026-12-12 over the whole storage and engine suites (110 files, 1349 tests):
+`src/storage/webSqliteAdapter.ts` 95.46% lines, `src/storage/storageProtection.ts` 95.13%,
+`src/storage/localSyncFolderHandles.ts` 95.38%. The two rows above are what is left that no honest
+caller can take; the rest of each file's gap is the second-tab and failing-device arms the suites
+already exercise (quota recovery, permission refusals, the real IndexedDB store).
 
 ### Why these are kept rather than deleted
 

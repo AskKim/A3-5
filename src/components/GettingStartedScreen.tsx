@@ -240,24 +240,33 @@ export function GettingStartedScreen({
   };
 
   const stepHeading = step === 1 ? 'Name your workspace' : step === 2 ? 'Choose your species' : 'Choose how to start';
-
   return (
     <section
-      aria-labelledby="getting-started-heading"
+      aria-labelledby="page-title"
       className="max-w-3xl mx-auto space-y-5 pb-10"
     >
       <header className="space-y-2">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
           Getting Started · Step {step} of 3
         </p>
-        <h1 id="getting-started-heading" className="font-display text-2xl sm:text-3xl font-semibold">
+        <h1
+          id="page-title"
+          data-getting-started-heading
+          className="font-display text-2xl sm:text-3xl font-semibold"
+        >
           Welcome to The Free Pedigree Project
         </h1>
         <p className="text-xs text-[var(--workspace-muted)] max-w-2xl">
           Everything stays on this device. Nothing is uploaded, and no account is needed. Three short
           steps and your workspace is ready.
         </p>
-        <ol className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--workspace-muted)]">
+        <p className="sr-only" aria-live="polite">
+          {`Step ${step} of 3. ${step - 1} done.`}
+        </p>
+        <ol
+          aria-label="Steps"
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--workspace-muted)]"
+        >
           {STEP_LABELS.map((label, index) => {
             const number = (index + 1) as 1 | 2 | 3;
             const state = number === step ? 'current' : number < step ? 'done' : 'todo';
@@ -269,6 +278,9 @@ export function GettingStartedScreen({
               >
                 {state === 'done' ? <Check className="inline w-3 h-3 mr-1" aria-hidden="true" /> : null}
                 {number}. {label}
+                <span className="sr-only">
+                  {state === 'current' ? ' — current' : state === 'done' ? ' — done' : ' — next'}
+                </span>
               </li>
             );
           })}
@@ -531,11 +543,6 @@ export function GettingStartedScreen({
           onOpenSettings={onOpenSettings}
         />
       )}
-
-      <p className="text-[11px] text-[var(--workspace-muted)] text-center">
-        {PREDEFINED_SPECIES_PRESETS.length} species are ready out of the box, and you can add custom
-        species later in Settings.
-      </p>
     </section>
   );
 }

@@ -8,6 +8,7 @@
 
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -20,6 +21,7 @@ import { cspMetaPlugin } from './scripts/vite-plugin-csp.ts';
 import { llmsAlternateLinkPlugin } from './scripts/vite-plugin-llms-alternate.ts';
 import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-screens.ts';
 import { omitHiddenPayloadsPlugin } from './scripts/vite-plugin-omit-hidden-payloads.ts';
+import { minifyBootAssetsPlugin } from './scripts/vite-plugin-minify-boot-assets.ts';
 import { VITE_HMR_CLIENT_STUB_SOURCE } from './src/app/devHmrClientStub.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
 import { DEEP_LINKABLE_ROUTE_NAMES } from './src/domain/deepLinkRoutes.ts';
@@ -495,6 +497,15 @@ function buildManifestPlugin(): Plugin {
  * unresolved mismatch next to a deployed copy. This names the same identity a deployment does and
  * flags `dev: true`, so the stamp can label the surface instead of guessing.
  */
+/** Git's answer, or '' when git is unavailable (a packed bundle, a CI image without git). */
+function readGit(...args: string[]): string {
+  try {
+    return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return '';
+  }
+}
+
 function devBuildManifestPlugin(identity: BuildIdentity): Plugin {
   return {
     name: 'serve-dev-build-manifest',
@@ -532,6 +543,11 @@ function devBuildManifestPlugin(identity: BuildIdentity): Plugin {
                 appVersion,
                 builtAt: new Date().toISOString(),
                 commit: buildIdentityLabel(identity),
+                // The repo as it stands right now, asked of git at request time. The banner in the
+                // shell compares this with the commit compiled into the page, so a working tree
+                // that moved on since the page was built shows "+dirty" instead of looking current.
+                repoHead: readGit('rev-parse', '--short', 'HEAD'),
+                repoDirty: readGit('status', '--porcelain').trim() !== '',
               },
               null,
               2
@@ -640,6 +656,7 @@ export default defineConfig(() => {
       llmsAlternateLinkPlugin(),
       prerenderPlugin(),
       cspMetaPlugin(),
+      minifyBootAssetsPlugin(),
       VitePWA({
         registerType: 'prompt',
         // A `share_target` with `method: POST` cannot be answered by a generated Workbox worker, so
@@ -849,6 +866,33 @@ export default defineConfig(() => {
                 name: 'vendor-react',
                 test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
                 priority: 30,
+              },
+              {
+                // The `.ics` engine: it reads task, breeding and show rows and emits a whole file,
+                // and only the export actions call it. It keeps a chunk of its own in every build,
+                // with its two text helpers, because left to the default chunking it landed in the
+                // entry chunk whenever the screens that import it were hidden — that pushed `index`
+                // over its ceiling in `verify:hidden-builds` (the all-content scenario) while the
+                // shipped build stayed under it. A hidden build must not be the one that decides
+                // where shared code lives, and textFormats rides along so the split costs no chunk.
+                name: 'calendarExport',
+                test: /[\\/]src[\\/]domain[\\/]calendarExport\.ts$|[\\/]src[\\/]engine[\\/]codecs[\\/]textFormats\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 28,
+              },
+              {
+                // The diagnostics port: a module-level injectable that the error boundaries and the
+                // async-error toast host call straight from the entry chunk. Left to the default
+                // chunking it stays inside `index` while content screens are live, but the moment
+                // every content module is hidden it splits into a chunk of its own — and the entry
+                // still imports it, so that chunk joins the boot closure and
+                // `verify:hidden-builds` (all-content) fails on a boot chunk nothing allowed. It
+                // rides in `offThreadWorkerClient`, which it already imports for the support
+                // bundle, so the split costs no chunk and boot gains nothing.
+                name: 'offThreadWorkerClient',
+                test: /[\\/]src[\\/]storage[\\/](offThreadWorkerClient|crashLogger|crashLogStore|backgroundFreezeCoordinator)\.ts$|[\\/]src[\\/]app[\\/]ports[\\/]diagnostics\.ts$/,
+                includeDependenciesRecursively: true,
+                priority: 26,
               },
               {
                 name: 'vendor-icons',

@@ -3,22 +3,24 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * The two shell overlay groups: `AppShellModals` (calendar sync, wiped-storage recovery, health
- * library, documentation, species picker and shortcuts help) and `AppHeaderOverflowMenu` (the
- * narrow-phone header menu). The app-level lazy dialogs are stubbed so the assertions are about the
- * shell's own decision — which overlay the flags open, and what its dismiss control does — and not
- * about the contents of a dialog that has its own suite.
+ * The shell overlay group: `AppShellModals` (calendar sync, wiped-storage recovery, health library,
+ * documentation, species picker and shortcuts help). The app-level lazy dialogs are stubbed so the
+ * assertions are about the shell's own decision — which overlay the flags open, and what its dismiss
+ * control does — and not about the contents of a dialog that has its own suite.
  */
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  AppHeaderOverflowMenu,
   AppShellModals,
   type AppShellModalDeps,
-  type AppHeaderOverflowDeps,
 } from '../ShellModals';
 import { makeEmptySnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
 vi.mock('../CalendarIntegrationModals', () => ({
   CalendarSyncConfirmModal: ({
@@ -92,6 +94,9 @@ vi.mock('../HealthReferencePanel', () => ({
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  // A sandbox override is browser-local state: clear it so one test cannot switch a module on for the next.
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
 });
 
 function makeShellDeps(overrides: Partial<AppShellModalDeps> = {}): AppShellModalDeps {
@@ -139,19 +144,6 @@ function makeShellDeps(overrides: Partial<AppShellModalDeps> = {}): AppShellModa
     },
   };
   return { ...deps, ...overrides };
-}
-
-function makeHeaderDeps(overrides: Partial<AppHeaderOverflowDeps> = {}): AppHeaderOverflowDeps {
-  return {
-    setShowHelpDocs: vi.fn(),
-    setShowShortcutsHelp: vi.fn(),
-    openImportExportHub: vi.fn(),
-    route: 'herd',
-    setRoute: vi.fn(),
-    showHeaderMenu: true,
-    setShowHeaderMenu: vi.fn(),
-    ...overrides,
-  };
 }
 
 describe('AppShellModals', () => {
@@ -238,7 +230,7 @@ describe('AppShellModals', () => {
     expect(deps.setShowHerdSpeciesPicker).toHaveBeenCalledTimes(2);
   });
 
-  it('lists the shortcuts and opens the documentation from them', async () => {
+  it('lists the shortcuts and offers no documentation door while the guides are hidden', async () => {
     const deps = makeShellDeps({ showShortcutsHelp: true });
 
     render(<AppShellModals deps={deps} />);
@@ -250,12 +242,23 @@ describe('AppShellModals', () => {
     expect(screen.getByText('Herd Registry')).toBeTruthy();
     expect(screen.getByText('R')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: /Open Full Documentation/ }));
-    expect(deps.setShowShortcutsHelp).toHaveBeenCalledWith(false);
-    expect(deps.setShowHelpDocs).toHaveBeenCalledWith(true);
+    // `documentation` ships hidden, so its own dialog carries no way into it.
+    expect(screen.queryByRole('button', { name: /Open Full Documentation/ })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Close keyboard shortcuts help' }));
-    expect(deps.setShowShortcutsHelp).toHaveBeenCalledTimes(2);
+    expect(deps.setShowShortcutsHelp).toHaveBeenCalledWith(false);
+  });
+
+  it('opens the documentation from the shortcuts dialog once the guides are switched on', async () => {
+    setSandboxModuleOverride('documentation', 'active');
+    resetSandboxModuleOverridesCache();
+    const deps = makeShellDeps({ showShortcutsHelp: true });
+
+    render(<AppShellModals deps={deps} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: /Open Full Documentation/ }));
+    expect(deps.setShowShortcutsHelp).toHaveBeenCalledWith(false);
+    expect(deps.setShowHelpDocs).toHaveBeenCalledWith(true);
   });
 
   it('opens the health reference for the active species and closes it', async () => {
@@ -269,48 +272,5 @@ describe('AppShellModals', () => {
     expect(await screen.findByText('Reference for Rabbits')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Close reference' }));
     expect(deps.setHealthReferenceSection).toHaveBeenCalledWith(null);
-  });
-});
-
-describe('AppHeaderOverflowMenu', () => {
-  it('opens the documentation and the shortcuts from the menu', () => {
-    const deps = makeHeaderDeps();
-
-    render(<AppHeaderOverflowMenu deps={deps} />);
-
-    fireEvent.click(screen.getByRole('button', { name: /Documentation & Species Guides/ }));
-    expect(deps.setShowHeaderMenu).toHaveBeenCalledWith(false);
-    expect(deps.setShowHelpDocs).toHaveBeenCalledWith(true);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Keyboard shortcuts' }));
-    expect(deps.setShowShortcutsHelp).toHaveBeenCalledWith(true);
-  });
-
-  it('opens the import/export hub, or returns to the species screen when already there', () => {
-    const openDeps = makeHeaderDeps();
-    const { unmount } = render(<AppHeaderOverflowMenu deps={openDeps} />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Import / Export Hub' }));
-    expect(openDeps.openImportExportHub).toHaveBeenCalledWith('all');
-    expect(openDeps.setRoute).not.toHaveBeenCalled();
-    unmount();
-
-    const backDeps = makeHeaderDeps({ route: 'importExport' });
-    render(<AppHeaderOverflowMenu deps={backDeps} />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Back to species' }));
-    expect(backDeps.setRoute).toHaveBeenCalledWith('dashboard');
-    expect(backDeps.openImportExportHub).not.toHaveBeenCalled();
-  });
-
-  it('closes from the backdrop', () => {
-    const deps = makeHeaderDeps();
-
-    const { container } = render(<AppHeaderOverflowMenu deps={deps} />);
-    const backdrop = container.querySelector('[aria-hidden="true"]');
-    expect(backdrop).not.toBeNull();
-    fireEvent.click(backdrop as Element);
-
-    expect(deps.setShowHeaderMenu).toHaveBeenCalledWith(false);
   });
 });

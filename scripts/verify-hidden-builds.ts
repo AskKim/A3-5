@@ -50,10 +50,14 @@ interface Scenario {
 }
 
 const SCENARIOS: readonly Scenario[] = [
+  // The ids here must be `active` at rest, or the scenario flips nothing and this script refuses it.
+  // `breeding` owns `growth` in `MODULE_OWNERS`, so hiding the owner must take the child out with it;
+  // `memo` is an independent live screen that keeps the graph the shape the old three-screen cascade
+  // had. When the hidden set moves again, re-point this list at modules the release still ships.
   {
-    id: 'admin-cascade',
-    label: 'journal, judge, genetics and admin (admin owns prompts/suggestions/modules)',
-    hide: ['journal', 'judge', 'genetics', 'admin'],
+    id: 'owner-cascade',
+    label: 'breeding and growth (breeding owns growth), with memo as an independent live screen',
+    hide: ['breeding', 'growth', 'memo'],
   },
   {
     id: 'all-content',
@@ -192,6 +196,7 @@ const only = parseOnly(process.argv.slice(2));
 const scenarios = only ? SCENARIOS.filter((scenario) => only.includes(scenario.id)) : SCENARIOS;
 const results: ScenarioResult[] = [];
 let restoreOk = true;
+let audit: GateResult | null = null;
 
 try {
   for (const scenario of scenarios) {
@@ -212,6 +217,14 @@ try {
 } finally {
   restoreOk = restore(original);
   if (restoreOk) {
+    // The all-modules build is the one mode nobody ships and, until this gate, nothing measured. It
+    // is built here because this command already owns "build a mode and judge it"; the release build
+    // goes back on disk afterwards, so `dist/` is never left as an audit build.
+    console.log('[verify:hidden-builds] building the all-modules bundle for its own size gate');
+    const auditBuild = runNpm(['run', 'build:audit'], { NODE_ENV: 'production' });
+    if (!auditBuild.ok) console.error(auditBuild.output.split('\n').slice(-20).join('\n'));
+    audit = auditBuild.ok ? gateResult(['run', 'verify:audit-budget'], 'verify:audit-budget') : null;
+
     console.log(`[verify:hidden-builds] restored ${RELATIVE_HIDER}; rebuilding the all-active bundle`);
     const rebuild = runNpm(['run', 'build'], { NODE_ENV: 'production' });
     if (!rebuild.ok) {
@@ -235,6 +248,15 @@ for (const result of results) {
   for (const line of [...result.omission.failures, ...result.chunks.failures]) {
     console.log(`  ${line}`);
   }
+}
+if (audit !== null) {
+  if (!audit.ok) failures += 1;
+  console.log(`[verify:hidden-builds] ${audit.ok ? 'PASS' : 'FAIL'} — audit-build size`);
+  console.log(`  budget           ${audit.summary}`);
+  for (const line of audit.failures) console.log(`  ${line}`);
+} else if (restoreOk) {
+  failures += 1;
+  console.log('[verify:hidden-builds] FAIL — audit-build size (the all-modules build did not build)');
 }
 if (!restoreOk) failures += 1;
 

@@ -1,21 +1,20 @@
 {
-  "chunkCount": 128,
-  "staticEdges": 704,
-  "largestChunkKiB": 380,
-  "precacheEntries": 148,
-  "precacheKiB": 4500,
+  "chunkCount": 112,
+  "staticEdges": 641,
+  "largestChunkKiB": 370,
+  "precacheEntries": 133,
+  "precacheKiB": 4488,
   "dataChunks": [
     "prompts-prose"
   ],
-  "dataChunkKiB": 690,
-  "dataPrecacheKiB": 690,
+  "dataChunkKiB": 0,
+  "dataPrecacheKiB": 0,
   "boot": {
-    "maxChunks": 33,
-    "maxKiB": 1230,
+    "maxChunks": 29,
+    "maxKiB": 1212,
     "chunks": [
       "calendarExport",
       "calendarImportSettings",
-      "capturedIdeasStore",
       "crypto",
       "deviceCapability",
       "deviceCapabilityDetector",
@@ -23,7 +22,6 @@
       "domain-foundations",
       "encryptedExport",
       "es2018Shims",
-      "helpers",
       "herdRecords",
       "index",
       "inputSanitization",
@@ -31,9 +29,7 @@
       "offThreadWorkerClient",
       "pairingSimulation",
       "pedigreeAppWiring",
-      "preload-helper",
       "primitives",
-      "randomToken",
       "rolldown-runtime",
       "sanitization",
       "showResults",
@@ -47,5 +43,11 @@
       "webFileActions",
       "woolFiber"
     ]
+  },
+  "auditBuild": {
+    "reason": "The all-modules build (`npm run build:audit`) ships every hidden module, and the hidden-build scenarios and `REFLOW_AUDIT=1` read it, so its own size is recorded here and checked by `npm run verify:audit-budget`.",
+    "chunkCount": 137,
+    "largestChunkKiB": 388,
+    "totalJsKiB": 5444
   }
 }

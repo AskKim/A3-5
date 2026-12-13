@@ -30,6 +30,7 @@ export type HerdFilterTab =
   | 'all'
   | 'Male'
   | 'Female'
+  | 'Kit'
   | 'Junior'
   | 'ForSale'
   | 'Sample'

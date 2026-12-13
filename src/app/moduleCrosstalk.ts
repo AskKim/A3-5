@@ -57,6 +57,9 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   'backup-vault': ['importExport'],
   'ics-calendar': ['importExport', 'breeding', 'dashboard', 'tasks'],
   'ocr-parser': ['importExport', 'csv-importer'],
+  // The guides are a modal with no route: Settings, the About window and the shortcuts dialog open it,
+  // and it mounts nothing of another module's.
+  documentation: [],
   'p2p-sync': ['importExport', 'dashboard'],
   'cloud-sync': ['importExport'],
   importExport: [
@@ -82,6 +85,7 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   'hider-helper': ['admin', 'hide-module'],
   'hide-module': ['hider-helper'],
   workflows: ['admin'],
+  development: [],
 
   // ── Content: screens ────────────────────────────────────────────────────────────────────────
   dashboard: [

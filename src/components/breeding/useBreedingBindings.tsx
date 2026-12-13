@@ -19,6 +19,8 @@ import {
   LitterOffspringDraft,
 } from '../../domain/animalConflicts';
 
+import { dueBeforeBredError, kindlingBeforeBreedingError } from '../../domain/models/breedingDateRules';
+
 import { formatSystemTaskTitle } from '../../domain/calendarExport';
 
 import { analyzePairingCarrierRisks } from '../../domain/carrierGenetics';
@@ -93,6 +95,7 @@ export interface BreedingScreenProps {
     notes: string;
     autoScheduleChores: boolean;
   }) => Promise<boolean | void> | void;
+  onSaveImportedBreedings?: (records: import('../../domain/models').BreedingRecord[]) => Promise<void>;
   onUpdateOutcome: (
     existing: BreedingRecord,
     patch: {
@@ -142,6 +145,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     onDeleteBreeding,
     preselectedGrowthAnimalIds,
     onConsumePreselectedGrowthAnimalIds,
+    onSaveImportedBreedings,
     onSaveTargetWeightCurve,
     onUpdateSettings,
   } = props;
@@ -661,8 +665,26 @@ export function useBreedingBindings(props: BreedingScreenProps) {
       );
       return;
     }
+    // A litter cannot arrive before the pairing that made it, and a due date cannot land before the
+    // day of breeding. Neither can happen, so both refuse the save instead of warning.
+    const kindlingDateError = kindlingBeforeBreedingError(editingRecord.bredDateIso, outBirthIso);
+    if (kindlingDateError) {
+      setOutConflictError(kindlingDateError);
+      return;
+    }
+    const projectedDueError = dueBeforeBredError(
+      editingRecord.bredDateIso,
+      outUltrasoundProjectedDueIso
+    );
+    if (projectedDueError) {
+      setOutConflictError(projectedDueError);
+      return;
+    }
     await outcomeSubmitLock.runLocked(async () => {
-      const regCount = Math.min(16, Math.max(0, Math.round(Number(outRegisterCount) || 0)));
+      // The ticked box means one animal per live kit. The register field is a display of that
+      // count, so it can no longer say 0 while the box is on and leave a saved litter empty.
+      const liveKits = Math.min(16, Math.max(0, Math.round(Number(outLive) || 0)));
+      const regCount = outAddKitsToHerd ? liveKits : 0;
       const normalizedOutMilestones: LitterWeightMilestone[] = outMilestones
         .map((row): LitterWeightMilestone | null => {
           const ageDays = Number(row.ageDaysInput);
@@ -710,7 +732,9 @@ export function useBreedingBindings(props: BreedingScreenProps) {
         registerJuniorCount: regCount,
         offspringDrafts:
           regCount > 0 && outOffspringDrafts.length > 0
-            ? outOffspringDrafts.map(({ name, tattoo, sex }) => ({ name, tattoo, sex }))
+            ? outOffspringDrafts
+                .slice(0, regCount)
+                .map(({ name, tattoo, sex }) => ({ name, tattoo, sex }))
             : undefined,
         shiftPostBirthTasksToActualDate:
           outShiftPostBirthTasks && outcomeStalePostBirth.staleEntries.length > 0,
@@ -776,6 +800,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     onDeleteBreeding,
     onLogBreeding,
     onRecalculatePostBirthTasks,
+    onSaveImportedBreedings,
     onSaveTargetWeightCurve,
     onUpdateOutcome,
     onUpdateSettings,

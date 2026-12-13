@@ -45,8 +45,14 @@ describe('ActiveSpeciesSwitcher', () => {
     fireEvent.change(screen.getByLabelText('Species:'), { target: { value: 'Goat' } });
     expect(props.onSelectSpecies).toHaveBeenCalledWith('Goat');
 
-    fireEvent.click(screen.getByRole('button', { name: /Switch Species Home/i }));
+    // One switcher: the hub is an entry inside the select, not a second button beside it.
+    expect(screen.queryByRole('button', { name: /Switch Species Home/i })).toBeNull();
+    const select = screen.getByLabelText('Species:') as HTMLSelectElement;
+    const hubOption = [...select.options].find((o) => /All Species/.test(o.textContent || ''));
+    expect(hubOption).toBeTruthy();
+    fireEvent.change(select, { target: { value: hubOption!.value } });
     expect(props.onSwitchSpeciesHome).toHaveBeenCalledTimes(1);
+    expect(props.onSelectSpecies).not.toHaveBeenCalledWith(hubOption!.value);
   });
 
   it('stays out of the Admin room and every screen Admin owns', () => {

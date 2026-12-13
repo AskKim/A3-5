@@ -98,7 +98,6 @@ import { useShowAndFeedActions } from './workspaceStore/useShowAndFeedActions';
 import { useDiagnosticsMaintenance } from './workspaceStore/useDiagnosticsMaintenance';
 import { useSpeciesSelection, type SpeciesBaseData } from './workspaceStore/useSpeciesSelection';
 import { useBackupExports } from './workspaceStore/useBackupExports';
-import { useBackupFileTransfers } from './workspaceStore/useBackupFileTransfers';
 import { useStorageStatus } from './workspaceStore/useStorageStatus';
 import { useSnapshotReload } from './workspaceStore/useSnapshotReload';
 import { useIdleMaintenance } from './workspaceStore/useIdleMaintenance';
@@ -110,7 +109,7 @@ import type { WorkspaceRoute } from './workspaceStore/workspaceRoutes';
 import { routeHrefFor } from '../domain/routePaths';
 import { resolveDeepLinkableRouteName } from '../domain/deepLinkRoutes';
 import { useCollectionActions } from './workspaceStore/useCollectionActions';
-import { useSyncActions } from './workspaceStore/useSyncActions';
+import { useBackupRestoreSlice } from './workspaceStore/useBackupRestoreSlice';
 import { useSpeciesProfileWrites } from './workspaceStore/useSpeciesProfileWrites';
 import { useSpeciesBackupAndMigration } from './workspaceStore/useSpeciesBackupAndMigration';
 import { useAlertDismissals } from './workspaceStore/useAlertDismissals';
@@ -544,6 +543,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     if (typeof window === 'undefined' || activeBridge.getCapabilities().hasNativeBridge) return;
     const onPopState = (event: PopStateEvent) => {
       if (isLoading) return;
+      // A fragment-only move (a `#id` link, or a typed hash) is not a route step: the screen stays
+      // put and reads the hash itself. Without this, every in-page anchor bounced the keeper back.
+      if (!event.state && window.location.hash) return;
       const state = event.state as { pedigreeRoute?: WorkspaceRoute; pedigreeModal?: boolean } | null;
       if (state && state.pedigreeModal) {
         return;
@@ -967,6 +969,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const {
     logBreedingWithCascade,
     updateBreedingOutcome,
+    saveImportedBreedings,
     recalculateBreedingPostBirthTasks,
     completeBreedingTaskWithOutcome,
     deleteBreeding,
@@ -1244,12 +1247,15 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     restoreLatestOpfsOnWipedRecovery,
     startFreshAfterWipedRecovery,
     startOverEmptyAfterWipedRecovery,
-  } = useSyncActions({
+    applyPlatformImportPreview,
+    exportSqliteBytes,
+    inspectSqliteRestoreBytes,
+    importSqliteBytes,
+  } = useBackupRestoreSlice({
     ...sliceCorePorts,
     adapterRef,
     snapshot,
     snapshotRef,
-    restoreOpfsVaultBackupUnqueued,
     hydrateSnapshotForExport,
     mirrorSnapshotToNativeVaultIfWrapped,
     clearLocalSyncAndBackupReminderState,
@@ -1261,6 +1267,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     syncOperationsRef,
     syncOperationsHydratedRef,
     cloudBackgroundTimerRef,
+    restoreOpfsVaultBackupUnqueued,
     photoCacheRef,
     recordBackupExport,
     syncOperations,
@@ -1278,31 +1285,10 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     setSyncConflicts,
     setSyncOperations,
     setWipedRecoveryContext,
-  });
-
-  useEffect(() => {
-    scheduleBackgroundCloudSyncRef.current = scheduleBackgroundCloudSync;
-  }, [scheduleBackgroundCloudSync]);
-
-  const {
-    applyPlatformImportPreview,
-    exportSqliteBytes,
-    inspectSqliteRestoreBytes,
-    importSqliteBytes,
-  } = useBackupFileTransfers({
-    ...sliceCorePorts,
-    snapshot,
-    adapterRef,
+    scheduleBackgroundCloudSyncRef,
     writeQueueRef,
-    photoCacheRef,
     saveSafetyRollingBackup,
-    clearLocalSyncAndBackupReminderState,
-    refreshStorageStatus,
-    refreshVaultAndArchives,
-    setSnapshot,
-    setWipedRecoveryContext,
     setImportConflictAlert,
-    setActiveSpeciesName,
   });
 
 
@@ -1507,6 +1493,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     assignAnimalToCage,
     logBreedingWithCascade,
     updateBreedingOutcome,
+    saveImportedBreedings,
     recalculateBreedingPostBirthTasks,
     completeBreedingTaskWithOutcome,
     deleteBreeding,

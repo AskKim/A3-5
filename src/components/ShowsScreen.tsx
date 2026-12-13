@@ -434,7 +434,9 @@ export function ShowsScreen({
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h1 className="font-display text-lg font-semibold">Shows &amp; Events</h1>
+          <h1 id="page-title" className="font-display text-lg font-semibold">
+            Shows &amp; Events
+          </h1>
           <p className="text-xs text-[var(--workspace-muted)]">
             Show strings, entries, placements, awards and E-Legs for {speciesProfile.name}
           </p>
