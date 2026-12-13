@@ -174,7 +174,7 @@ cleanupOutdatedCaches();
 // (`dist/<name>/index.html`) and a crawler must see a real page at each of them, while an unknown
 // path must keep a real 404 instead of the app shell. A warm worker that answered every path with
 // `index.html` is exactly the soft-404 the crawl audit recorded; this handler restricts the shell
-// to the landing path and the eleven prerendered screens, and answers everything else with
+// to the landing path and the prerendered screens, and answers everything else with
 // `404.html` and a 404 status.
 const NAVIGATION_DENYLIST = [/^\/api\//, /\/version\.json$/, /\/status\.json$/];
 

@@ -6,7 +6,7 @@
  * Freebuff Sites entrypoint for The Free Pedigree Project.
  *
  * The whole application is a client-side React + Vite PWA (`src/`), so this Worker has exactly one
- * job: serve the build output. The landing page and the eleven prerendered screen shells are real
+ * job: serve the build output. The landing page and the prerendered screen shells are real
  * files, so they come straight from `env.ASSETS`; a navigation that matches no file is answered
  * with the build's own `404.html` at status 404, the same contract the service worker keeps, so an
  * unknown path is never served the shell as a thin duplicate page at HTTP 200.

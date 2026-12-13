@@ -119,6 +119,14 @@ Chromium on the built site — `/Pedigree/herd/animal-1` answers `404`, stays at
 shows that sentence; `/Pedigree/zzz-nope/` shows the address and the screens;
 `/Pedigree/economics/` still names the switched-off screen. Nothing bounces to the hub.
 
+### What F4 changed, 2026-12-13
+
+The build chapter, the prerender header, the site-identity header and the hosting notes each carried
+a different count of screens and pages. Each now says twelve deep-linkable names, that the module
+hider prunes `economics`, `reports` and `journal`, and that nine screen pages plus the landing page
+and the `/importExport/` alias are what the build emits. `docs/knowledge/06-platform-build-release.md`
+also stops calling the 404 a redirect.
+
 ### What was not checked
 
 - Only Chromium, headless, one desktop viewport. No phone viewport, no touch, no Firefox or Safari.

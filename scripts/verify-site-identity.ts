@@ -9,7 +9,7 @@
  * CI Site-Identity Gate (`scripts/verify-site-identity.ts`).
  *
  * Fails a finished build whose public URLs stopped matching the `--base` it was built with. Every
- * emitted page — the landing page and the eleven prerendered screen pages — must carry exactly one
+ * emitted page — the landing page and the prerendered screen pages it emits — must carry exactly one
  * absolute canonical that names itself at `<base><route>/`, the `sitemap.xml` must list exactly
  * those twelve URLs (no more, no fewer, no duplicates), `robots.txt` must point at that sitemap,
  * and `404.html` — the one artifact with the base baked into a client-side redirect — must send
