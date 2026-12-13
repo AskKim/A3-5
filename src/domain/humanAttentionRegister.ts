@@ -361,6 +361,24 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
+        id: 'decision-entry-chunk-budget',
+        title: 'Decide whether a gate measures the shipped build’s budgets',
+        summary:
+          'No gate builds the shipped build (`dist/` at base `/`) and checks its ceilings: `grep verify:chunks scripts/gates.json` returns nothing, and the Merge Train’s one bundle step builds the dev preview, whose largest chunk and precache are different numbers. So a shipped-build size regression lands green, and only a person running `npm run build && npm run verify:chunks` in a checkout sees it. The entry chunk itself is no longer the problem: after `2f08afef9` it measures 379,258 B against a 371 KiB ceiling (379,904 B), with 112 chunks, 639 static edges, boot 1,198 of 1,213 KiB and precache 4,400 of 4,439 KiB.',
+        action:
+          'Choose one of the two answers plan row K2 sets out: a step in the Merge Train that builds at base `/` with no `DEV_PAGES_REPO` and runs `verify:chunks` there, or a recorded shipped-build number kept up to date by hand. The plan row carries the numbers and the reasoning; this row exists so the gap is not lost.',
+        doneWhen:
+          'The chosen answer is in the train or in the budget file, and a shipped-build regression can no longer land without someone seeing it.',
+        tier: 'hard',
+        note:
+          'The 2026-12-13 entry-chunk overrun this register first asked about is gone: `2f08afef9` freed 1,109 B, so the row now asks only the question that is still true.',
+        evidence: [
+          { path: 'docs/agent/BUDGET_DIRECTIONS.md', contains: 'no gate builds a' },
+          { path: 'docs/plans/workorder-keeper-budget-direction.yaml', contains: 'K2' },
+          { path: 'scripts/chunk-budget.json', contains: '"largestChunkKiB": 371' },
+        ],
+      },
+      {
         id: 'decision-lean-build-trial-gate',
         title: 'Say what the lean build’s trial gate is',
         summary:
