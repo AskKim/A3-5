@@ -14,8 +14,9 @@ What the train does, in its own lines:
 - `scripts/chunk-budget.json` — `devPreview.*` is the number the preview build is compared against; the top-level numbers are the keeper's.
 
 The keeper direction used to be measured only by CI, after the merge, so a keeper regression landed
-green and was found on the next run. Both directions are measured now, and each failure line names
-its direction, so a quarantine reason cannot be read against the wrong block.
+green and was found on the next run. Both directions are measured now — by this step before the push,
+and by the `build-size` job in CI, which runs beside the cheap gates rather than behind them — and
+each failure line names its direction, so a quarantine reason cannot be read against the wrong block.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
