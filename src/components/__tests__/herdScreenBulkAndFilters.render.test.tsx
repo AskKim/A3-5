@@ -192,7 +192,7 @@ function renderHerd(options: HarnessOptions = {}) {
     onSelectAnimal: vi.fn(),
     onSaveAnimal: vi.fn(async () => null),
     onArchiveAnimals: vi.fn(async () => undefined),
-    onDeleteAnimalsBatch: vi.fn(async () => undefined),
+    onDeleteAnimalsBatch: vi.fn(async () => true),
     onCompareGrowthForAnimals: vi.fn(),
     onDeleteSpeciesTestingData: vi.fn(async () => undefined),
     onIgnoreConflicts: vi.fn(),

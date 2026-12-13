@@ -15,6 +15,7 @@ an agent should read before changing code. Follow the one link you need rather t
 
 | Document | What it answers |
 | --- | --- |
+| [`agent/DOC_CLAIMS.md`](./agent/DOC_CLAIMS.md) | `npm run check:doc-claims`: reads the docs and the checks' own pass lines and lists every path, `npm run` name, `?route=` value or page they promise that the tree does not have. Not in the gates, and why. |
 | [`agent/OFFLINE_DEEP_LINKS.md`](./agent/OFFLINE_DEEP_LINKS.md) | `npm run check:offline-deep-links`: from a real build, opens every deep-linkable route with the network cut and checks the page rendered, the title, the `page-title` heading and that nothing reached the network. Not in the gates, and why. |
 | [`agent/START_HERE.md`](./agent/START_HERE.md) | **Start here.** `npm run start:here` prints this checkout's state — `main`, the tree, the queue, owner rows, gates, coverage and the install ceilings — then the reading order and the one file to read first. |
 | [`../README.md`](../README.md) | What the app is, how to run it, the verification commands, the workflow list. |
