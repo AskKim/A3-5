@@ -9,6 +9,10 @@ Read this first if you are about to change code in this repository. It gives the
 the three rule files that bind every assistant, which rule file your platform loads, and which
 generated logs to query instead of opening. It also says what you can safely skip.
 
+Before the reading order, run `npm run start:here`. It prints this checkout's state from the repo's
+own files, so you know what you are joining before you read anything. What it prints and where each
+line comes from: [`START_HERE.md`](./START_HERE.md).
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Last-Edited:** 2026-12-08
@@ -64,7 +68,7 @@ than every source file in the project:
 | --- | --- | --- |
 | `EXTRACTION_INVENTORY.md` | 119,390 | grep the file path you care about |
 | `MODULES.md` | 79,691 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 143,661 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `KNOWLEDGE_BASE.md` | 143,716 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
 `docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the
