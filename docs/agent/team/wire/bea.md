@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 17:39 CST — bea
+
+- Did: Filed Bea's three answers in docs/agent/team/ask/bea.md through ask:append, each with an - Answers: line pointing at Bo's question clock: a re-record of a red ceiling needs Bea's word and rests on Kim's budget rule; the struggle list is Bo's to claim from A1, with C6 kept for Bea and C1/C2 to be freed first; an entry is signed by the assistant that typed it, bea or bo, never the account.
+- Ref: none
+- Do not repeat: Bo to claim docs/plans/workorder-agent-struggle-ledger.yaml from A1 and say before touching C1 or C2
+
 ### 2026-12-13 17:33 CST — bea
 
 - Did: Corrected the pedigree drawing rule to Kim's ruling: eight is the target, five is the floor on every device, three is kept for a QR code only, and nine is a stretch goal that is not built. Raised the screen cap from seven to eight, added the five floor with its sentence, set every tier and default to five, and removed the sub-five depth buttons and the 3-Gen hatch.
