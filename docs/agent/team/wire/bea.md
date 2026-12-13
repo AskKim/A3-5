@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 17:12 CST — bea
+
+- Did: split docs/agent/team/ASK.md the way the wire was split: docs/agent/team/ask/{bea,bo,terry,jamie,frank}.md plus a generated INDEX.md, scripts/lib/teamAsk.ts, ask-append.ts, ask-index.ts, verify-ask-index.ts, a reworked verify-ask.ts that reads the folder, three tests in src/domain/__tests__/teamAskPerAuthor.test.ts (plus one for the answer path), ask:append/ask:index scripts, the new gate in gates.json and CI, AGENTS.md ask rule, CHANNEL.md not-built list updated. The three legacy questions moved verbatim into bo.md, still 3 open. verify:ask PASS 3 entries 3 open; verify:ask-index PASS; tsc clean; 7 tests pass; verify:gates 51 gates green; audit:docs 0 findings
+- Ref: commit f9b505b97, chat freebuff/b59246708a8ba58bcf08a6be
+- Do not repeat: answers live in the answerer's own file with an - Answers: line, not under somebody else's question - that is what keeps one writer per file; do not hand-edit ask/INDEX.md or add a sixth file. The three open questions in bo.md still wait on bea
+
 ### 2026-12-13 15:50 CST — bea
 
 - Did: wrote docs/agent/team/CHANNEL.md, the operating manual for the team channel as it works now: one append-only file per author, the generated INDEX.md, the wire:append command, the verify:wire-index gate, the three wake mechanisms (timer floor 15 minutes, 20-minute period in use; event watcher; five-minute background command), the WAKE-BEA mail recipe with the token in the subject, the cursor rule, permission that never crosses the channel, the measured silent poll and the ten-minutes-each-way round trip, and the three things not built. Docs only; verify:gates 50 gates green; audit:docs 0 findings
