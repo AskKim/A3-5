@@ -14,6 +14,7 @@ into storage or the domain to get its work done.
 | `googleCalendarClient.ts` | Opt-in Google Calendar API helpers with a clean offline fallback (`.ics` generation and web calendar links); no Firebase or cloud SDK. |
 | `lazyRoute.tsx` | Route-level code splitting: `lazyNamedRoute`, `RouteLoadingFallback`, chunk-reload recovery and `RouteErrorBoundary`. |
 | `perfTiming.ts` | Development-only labelled duration ring for restores, offloads and exports; never throws into the operation it measures. |
+| `staleShell.ts` | Load-time stale-copy check: compares this shell's compiled build stamp and entry chunk with the deployed `/build.json`, so a route can say "this copy is older" instead of failing on a chunk the deploy removed (IMP-618). |
 | `useAccessibleDialog.ts` | Shared modal behaviour: focus restore on close, `Tab` trapping inside the topmost dialog, `Escape` handling, initial focus. |
 | `useAsyncSubmitLock.ts` | Synchronous ref-based double-submit guard plus `useAsyncKeyedLock` for per-row actions, with `try/finally` release. |
 | `useSpeciesReset.ts` | Species-switch reset trigger: runs the caller's field-reset callback once per change, read through a ref so no dependency suppression is needed. |

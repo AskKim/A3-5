@@ -18,6 +18,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 17:15 CST — bea
+
+- Did: Fixed IMP-618, the stale-shell route crash: a route chunk the deploy removed now leaves the loader as a typed RouteChunkError that names the file, and Settings' boundary shows a calm sentence with one 'Reload to update' instead of a FATAL react crash; staleShell.ts compares the compiled build stamp with /build.json on load and stops the retry; the 'Update ready' card purges the old precache before it reloads; and the navigation handler asks the origin before the precache, so a reload lands on the deployed shell.
+- Ref: IMP-618 is fixed and the four failing checks now green: src/utils/__tests__/staleShell.test.ts, src/utils/__tests__/lazyRouteStaleShell.test.tsx, src/storage/__tests__/pwaUpdateStaleShell.test.ts, src/__tests__/serviceWorker.test.ts; verify:gates 50/50, verify:chunks and verify:bundle-budget pass with no ceiling raised (boot 1180/1213 KiB, 27/29 chunks, precache 4307/4488 KiB).
+- Do not repeat: Kim: no real phone can be run here, so the installed-app case is unverified on device; and the navigation change from precache-first to network-first is a behaviour choice worth confirming.
 ### 2026-12-13 17:12 CST — bea
 
 - Did: split docs/agent/team/ASK.md the way the wire was split: docs/agent/team/ask/{bea,bo,terry,jamie,frank}.md plus a generated INDEX.md, scripts/lib/teamAsk.ts, ask-append.ts, ask-index.ts, verify-ask-index.ts, a reworked verify-ask.ts that reads the folder, three tests in src/domain/__tests__/teamAskPerAuthor.test.ts (plus one for the answer path), ask:append/ask:index scripts, the new gate in gates.json and CI, AGENTS.md ask rule, CHANNEL.md not-built list updated. The three legacy questions moved verbatim into bo.md, still 3 open. verify:ask PASS 3 entries 3 open; verify:ask-index PASS; tsc clean; 7 tests pass; verify:gates 51 gates green; audit:docs 0 findings
