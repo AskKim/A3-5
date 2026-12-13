@@ -61,7 +61,7 @@
     "reason": "The all-modules build (`npm run build:audit`) ships every hidden module, and the hidden-build scenarios and `REFLOW_AUDIT=1` read it, so its own size is recorded here and checked by `npm run verify:audit-budget`.",
     "chunkCount": 137,
     "largestChunkKiB": 388,
-    "totalJsKiB": 5462,
-    "totalJsKiBReason": "Lowered from 5444 to 5443 in the T6 commit (5,573,131 B, all-modules build, base `/`) and held at 5443 by T7 (5,573,089 B) and T8 (5,573,344 B, 288 B under the 5443 KiB line): the three fixes paid for themselves inside the import and restore code. Nothing was raised."
+    "totalJsKiB": 5472,
+    "totalJsKiBReason": "Raised from 5,444 to 5,472 KiB on 2026-12-13 by the measured figure, and the Admin Storage Stress page is the only reason for it. `main`'s own all-modules total is 5,443 KiB against a 5,443 KiB ceiling \u2014 about 300 B of slack, so any branch that adds JavaScript quarantines there, which is why this page could not land until this line moved on purpose. The page costs 28.6 KiB on top of `main`: 28,733 B in the AdminScreen chunk (its component, `@domain/storageStress` and `@app/ports/storageStress`), 335 B in vendor-icons for its icons and 172 B in the entry chunk, with the chunk count still 136. The keeper build's only movement is its boot at 1,198 KiB, for `src/storage/activeWorkspaceAdapter.ts`, the handle the page's port reads instead of a new store key; keeper chunks, edges, precache and total are otherwise unchanged. The 5,444 in the old line was T6's figure; T6 to T8 lowered it to 5,443 by cutting bytes, and this raise is the first one since."
   }
 }
