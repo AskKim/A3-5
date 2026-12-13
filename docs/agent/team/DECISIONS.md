@@ -16,11 +16,21 @@ The short version of what is already settled, so it is not argued twice.
 
 - A backup is a copy, not a promise. Keepers are told deletions are permanent.
 
+- A messy file is read by a small reader, and one shared screen lets the keeper fix what could not be read. That screen can never be switched off with a module.
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 Newest first. Each line keeps its reason.
 
 ### 2026-12-13
+
+- Many readers, one path. Every way a file can come in — a CSV, a ZIP, an Evans page, a calendar file, a backup — is a reader whose only job is to produce the same list: what it read, what it linked, what it could not read. Everything after that is one shared path: one repair screen, one report, one set of sentences, one set of rules about what may never be dropped. A new way in costs a reader, never a new screen, and no importer may write its own repair screen. The reason is that five doors each with their own screen are five places to forget a rule, and the rule here is that nothing may be dropped silently. Proved by one test per reader that its output has the same list shape, and by the module-off check in the repair-screen entry below.
+
+- The repair screen is never inside a toggleable module. It sits with the importer, because a keeper who turns a module off must not lose the screen that fixes their file. Three guards stand in a stack: a check refuses an importer that reaches into a module folder for its repair path; every importer has a check that runs with all modules off and still shows the repair list; and a run with everything hidden fails loudly if the screen is missing. The reason is the owner's own request: the repair cannot be disabled out from under an importer. Proved by those three checks, each with its own name.
+
+- Warn is not repair. A warning that names a value we could not read must let the keeper fix it: the raw text as it came in, a box for their answer, and their answer kept as theirs. A file-wide rule — this column is day first, this column is a weight — applies to every row at once. Nothing is refused, and nothing is dropped silently. The reason is that keepers will recognise a date order or a common typo we do not, and a warning that only says "I could not read this" leaves them stuck. Proved by a check per warning shape that the repair row exists and that the keeper's answer survives into the saved record.
+
+- The repair logic is engine-shaped; the words are content. What was read, what was tried, what is still unread, and what an answer changes lives in the engine, with no English text and no browser globals. The sentences live in a content file. The screen is a thin shell any module can call. Nothing in it is rabbit-shaped, so a school register or a softball roster could use it unchanged. The reason is that this is the reuse argument in one piece, and it is the engine's second consumer. Proved by the browser-free reuse proof and by a starter whose content is not rabbits. It is not extracted into a separate engine repo before the alpha.3 tag, and that gate still holds.
 
 - The ARBA registration number and the Grand Champion number are identity, not layout. The registration number is a rabbit's recovery key: ARBA can trace the rabbit from it and find a lost pedigree months later, and the Grand Champion number can sometimes be found from it. So both live in the core animal record, the storage columns, every backup and every export, and the profile shows them whether a module is on or off. Hiding may remove a row from the screen and nothing else; a row that comes back still carries its value. Any future move of either field needs the proof in `src/domain/__tests__/arbaIdentityFields.test.ts` again. The rule is written in `src/domain/arbaIdentity.ts`.
 
