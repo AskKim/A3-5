@@ -31,7 +31,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(import.meta.dirname, '..');
 
 /** `owner/name` from the environment, else from the git remote, else the dev-preview default. */
-function repositoryName(): string {
+export function repositoryName(): string {
   const fromEnv = process.env.GITHUB_REPOSITORY ?? '';
   if (/^[^/]+\/[^/]+$/.test(fromEnv)) return fromEnv;
   const remote = spawnSync('git', ['remote', 'get-url', 'origin'], { cwd: ROOT, encoding: 'utf8' });

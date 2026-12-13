@@ -38,8 +38,11 @@ import {
   trackActiveIdbConnection,
 } from './storageProbes';
 import { runTrackedTx } from '@engine/storage/trackedTransaction';
-import { isQuotaExceededError } from './storageProtection';
-import type { IStorageAdapter } from '@engine/storage';
+import {
+  capturedIdeasBackingStore,
+  configureCapturedIdeasBackingStore,
+  isQuotaExceededError,
+} from './storageProtection';
 import { readBlobAsText } from '../utils/es2018Shims';
 import { scopeStorageKey } from './storageNamespace';
 
@@ -50,16 +53,11 @@ const IDEAS_LOCAL_STORAGE_KEY = scopeStorageKey('pedigree.capturedIdeas.v1');
 const IDEAS_OPFS_DIR = scopeStorageKey('ideas');
 const IDEAS_OPFS_FILE = 'captured-ideas.json';
 
-let activeCapturedIdeasBackingStore: IStorageAdapter | null = null;
-
 /**
- * Configures an optional content-agnostic `IStorageAdapter` backing store (such as
- * `NativeBridgeStorageAdapter` on iOS `WKWebView`) so user-authored captured ideas
- * survive 7-day WebKit ITP eviction.
+ * Re-exported so a caller that configures this store keeps one import path; the slot itself lives in
+ * `./storageProtection`, where boot can fill it without importing this module (see the comment there).
  */
-export function configureCapturedIdeasBackingStore(adapter: IStorageAdapter | null): void {
-  activeCapturedIdeasBackingStore = adapter;
-}
+export { configureCapturedIdeasBackingStore };
 
 function sortIdeasNewestFirst(ideas: readonly CapturedIdeaEntry[]): CapturedIdeaEntry[] {
   return [...ideas].sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
@@ -312,9 +310,10 @@ async function withQuotaRetry<T>(task: () => Promise<T>): Promise<T> {
  * Loads all captured ideas from offline storage (IndexedDB primary, OPFS/localStorage fallback).
  */
 export async function loadCapturedIdeas(): Promise<CapturedIdeaEntry[]> {
-  if (activeCapturedIdeasBackingStore) {
+  const nativeBacking = capturedIdeasBackingStore();
+  if (nativeBacking) {
     try {
-      const raw = await activeCapturedIdeasBackingStore.getItem(IDEAS_LOCAL_STORAGE_KEY);
+      const raw = await nativeBacking.getItem(IDEAS_LOCAL_STORAGE_KEY);
       if (typeof raw === 'string' && raw.trim()) {
         return parseIdeaList(JSON.parse(raw));
       }
@@ -373,12 +372,10 @@ export async function saveCapturedIdea(rawText: string): Promise<{
     let persistedAnywhere = false;
     let lastQuotaError: unknown = null;
 
-    if (activeCapturedIdeasBackingStore) {
+    const nativeBacking = capturedIdeasBackingStore();
+    if (nativeBacking) {
       try {
-        await activeCapturedIdeasBackingStore.setItem(
-          IDEAS_LOCAL_STORAGE_KEY,
-          JSON.stringify(nextIdeas)
-        );
+        await nativeBacking.setItem(IDEAS_LOCAL_STORAGE_KEY, JSON.stringify(nextIdeas));
         persistedAnywhere = true;
       } catch (err) {
         // Fallback: per-store save failure continues to next store; all-fail rejects below.
@@ -435,12 +432,10 @@ export async function deleteCapturedIdea(id: string): Promise<CapturedIdeaEntry[
   const existing = await loadCapturedIdeas();
   const nextIdeas = existing.filter((item) => item.id !== id);
 
-  if (activeCapturedIdeasBackingStore) {
+  const nativeBacking = capturedIdeasBackingStore();
+  if (nativeBacking) {
     try {
-      await activeCapturedIdeasBackingStore.setItem(
-        IDEAS_LOCAL_STORAGE_KEY,
-        JSON.stringify(nextIdeas)
-      );
+      await nativeBacking.setItem(IDEAS_LOCAL_STORAGE_KEY, JSON.stringify(nextIdeas));
     } catch {
       // Non-fatal fallback
     }
@@ -468,9 +463,10 @@ export async function deleteCapturedIdea(id: string): Promise<CapturedIdeaEntry[
  * Clears all pending captured ideas after the user has exported or copied them.
  */
 export async function clearCapturedIdeas(): Promise<CapturedIdeaEntry[]> {
-  if (activeCapturedIdeasBackingStore) {
+  const nativeBacking = capturedIdeasBackingStore();
+  if (nativeBacking) {
     try {
-      await activeCapturedIdeasBackingStore.setItem(IDEAS_LOCAL_STORAGE_KEY, '[]');
+      await nativeBacking.setItem(IDEAS_LOCAL_STORAGE_KEY, '[]');
     } catch {
       // Non-fatal fallback
     }
