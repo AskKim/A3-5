@@ -44,6 +44,13 @@ export const AUDIT_MODULE_OVERRIDES: Readonly<Record<string, 'active'>> = Object
   judge: 'active',
   genetics: 'active',
   calendar: 'active',
+  // The Admin cluster needs the same word, or the sweep cannot open the room it is about: its four
+  // doors (Admin itself, Prompts directory, Suggestion backlog, Workflows) render only while `admin`
+  // reads `active`, and the audit build ships their code without switching them on. This is the
+  // measuring build only — the switch in `src/app/moduleHiderIds.ts` and every keeper build keep
+  // `admin` hidden, and `prompts`, `suggestions` and `workflows` are already `active` modules whose
+  // routes are gated by their owner.
+  admin: 'active',
 });
 
 export const MODULE_OVERRIDE_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';
