@@ -798,7 +798,7 @@ export function buildPedigreeImportPreview(
     if (binaryUnsupportedNames.length > 0) {
       const sample = binaryUnsupportedNames.slice(0, 4).join(', ');
       warnings.push(
-        `Skipped unsupported binary file(s) (${sample}). For Excel (.XLSX/.XLS), save as CSV or UTF-8 CSV; for desktop programs (Evans/Kintracs/ZooEasy), export .HTM/.HTML pedigrees or CSV/TSV tables.`
+        `Skipped unsupported file(s) (${sample}). Save Excel sheets as CSV; export Evans, Kintracs or ZooEasy pedigrees as .HTM or CSV.`
       );
     }
 

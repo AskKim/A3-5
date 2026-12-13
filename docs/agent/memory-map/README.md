@@ -1,0 +1,21 @@
+# Memory map data set
+
+## PART 1 — FOR HUMANS
+
+The files behind [`../MEMORY_MAP.md`](../MEMORY_MAP.md): the generator, the measuring script, the two
+CSVs and the photo it imports, and the two result files. Nothing here is imported by the app,
+bundled or shipped — the folder sits outside `src/`, `public/` and `dist/`, so it adds no boot weight
+and leaves no file in the build. Delete the folder to shelve it.
+
+## PART 2 — FOR AI / DEVELOPERS
+
+| File | What it is |
+| --- | --- |
+| [`generate.mjs`](./generate.mjs) | Writes the three CSVs below, byte for byte: `node docs/agent/memory-map/generate.mjs`. |
+| [`measure.mjs`](./measure.mjs) | Opens the served keeper build in headless Chromium, runs the eight steps, forces a collection between each, and writes `measure-<width>.json`: `node docs/agent/memory-map/measure.mjs 390` (or `1280`). It copies the seeded browser profile `/tmp/mm-profile`; `../MEMORY_MAP.md` §2 says how the seed was made. |
+| [`herd-large-427.csv`](./herd-large-427.csv) | 300 herd records plus one 127-node, six-generation tree above `Deep Root 001`. |
+| [`herd-deep-127.csv`](./herd-deep-127.csv) | The deep tree alone. |
+| [`import-100.csv`](./import-100.csv) | The second batch the import step merges. |
+| [`photo.jpg`](./photo.jpg) | The 1.77 MB photo the photo step uploads, so the app's compression path runs. |
+| [`measure-390.json`](./measure-390.json) | The readings at 390 × 844: one row per step, both heap sources and the node count. |
+| [`measure-1280.json`](./measure-1280.json) | The same at 1280 × 900. |
