@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **14 open plan files, 114 open rows (39 `[DONE]`, 3 `[OWNER]`), 3 claimed, 4 quiet** of 14 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **15 open plan files, 116 open rows (39 `[DONE]`, 3 `[OWNER]`), 3 claimed, 4 quiet** of 15 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -77,7 +77,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 2. Open plans
 
-**14 plan files are open: 8 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 7 are free to claim and 3 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**15 plan files are open: 9 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 8 are free to claim and 3 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
@@ -85,6 +85,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-coverage-repo-sweep-3` | 44 (15 `[DONE]`) | Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain,… | claimed by `c89169d` |
 | `workorder-first-run-walk-fixes` | 1 | A first-run breeder can trust the Kits count, cannot bring a finished hard cull back to breeding, and is told what an import did. | quiet claim `c80cd5d`, scored free |
 | `workorder-mvp-transfer-importers-and-photos` | 3 | A keeper can send a whole workspace, one animal or a QR handoff, can bring in Evans, Everbreed, calendar and CSV records, and runs on a… | free |
+| `workorder-pedigree-parent-path-and-arba-wording` | 2 | An empty pedigree says where a parent is set, and the ARBA blocker heading says what it blocks instead of reading as an error. | free |
 | `workorder-precache-route-page-leak` | 1 | Exactly one precache is one page short of what the comment promises: the twelve prerendered screen pages are excluded by name, but one of… | free |
 | `workorder-spaghetti-shape-residuals` | 6 (1 `[DONE]`) | Record which shape findings a gate can prove and which need an owner, so the next run repeats only the safe kind. | claimed by `c8d7720` |
 | `workorder-test-signals-and-fixtures` | 27 | Every test that waits on visible text after a write waits on the signal that write produces, and every test data set can be exported and… | free |
