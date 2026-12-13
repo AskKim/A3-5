@@ -31,6 +31,7 @@ import {
 } from '../models';
 import {
   extractVirtualEntries,
+  isAmbiguousDayMonthDate,
   normalizeFlexibleDateIso,
   parseBooleanCell,
   parseCurrencyToCents,
@@ -292,6 +293,23 @@ function importCsvPedigreeEntryPass1(
       return '';
     };
 
+    // A birth date the reader cannot take as written used to land as no date with nothing said, and
+    // a cut one used to be completed into the first of the month. Both are counted here, and the two
+    // counts become one sentence per file naming the file.
+    let blankedDates = 0;
+    let guessedDates = 0;
+    const readBirthDate = (raw: string): string => {
+      const text = raw.trim();
+      if (!text) return '';
+      const iso = normalizeFlexibleDateIso(text);
+      if (!iso) {
+        blankedDates++;
+        return '';
+      }
+      if (isAmbiguousDayMonthDate(text)) guessedDates++;
+      return iso;
+    };
+
     rows.forEach((row, rIdx) => {
       const spRaw = pickField(row, 'species');
       const sp = ensureSpecies(spRaw, headers.join(' '), entry.baseName);
@@ -303,7 +321,7 @@ function importCsvPedigreeEntryPass1(
       const breed = pickField(row, 'breed');
       const variety = pickField(row, 'variety');
       const sex = normalizeSexLoose(pickField(row, 'sex'));
-      const birthDateIso = normalizeFlexibleDateIso(pickField(row, 'birthDateIso'));
+      const birthDateIso = readBirthDate(pickField(row, 'birthDateIso'));
       const wtUnit = pickField(row, 'weightUnit');
       // The app's own export writes both the human `Weight` ("10 lb 4 oz") and the exact
       // `Weight_Grams` the record stores; reading the rounded display text back would move the
@@ -397,6 +415,23 @@ function importCsvPedigreeEntryPass1(
       matchedColumns: resolution.matchedColumns,
       unmappedColumns: resolution.unmappedColumns,
     });
+
+    if (blankedDates > 0 || guessedDates > 0) {
+      const parts: string[] = [];
+      if (blankedDates > 0) {
+        parts.push(
+          `${blankedDates} birth date${blankedDates === 1 ? '' : 's'} could not be read and ${
+            blankedDates === 1 ? 'was' : 'were'
+          } left blank`
+        );
+      }
+      if (guessedDates > 0) {
+        parts.push(
+          `${blankedDates > 0 ? `${guessedDates} more` : `${guessedDates} birth date${guessedDates === 1 ? '' : 's'}`} could be day or month first and ${guessedDates === 1 ? 'was' : 'were'} read month first`
+        );
+      }
+      warnings.push(`In "${entry.baseName}", ${parts.join(', and ')}.`);
+    }
   } catch (tableErr) {
     // Reported via warnings array for malformed table import entry.
     warnings.push(
