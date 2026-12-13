@@ -31,7 +31,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 8,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 6,
+  finishedToday: 7,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -92,7 +92,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   },
   {
     name: "workorder-agent-struggle-ledger",
-    title: "Turn the seven failures the shared record already names into rows somebody can pick up — one number measured one way, numbers in plans that a comma…",
+    title: "Turn the eight failures the shared record already names into rows somebody can pick up — one number measured one way, numbers in plans that a comma…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 11,
