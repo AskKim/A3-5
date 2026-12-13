@@ -509,17 +509,15 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       // Before this the alias landed on the usual first screen and said nothing, so a printed QR
       // label looked broken. Only an alias is redirected — a path is answered by the static page
       // before the app boots, and a path hint such as `/admin/` is not a published address.
-      const refusedDeepLinkScreen =
+      const refusedScreen =
         refusedRouteName &&
-        aliasRouteName === null &&
-        pathRouteName === null &&
+        !aliasRouteName &&
+        !pathRouteName &&
         (DEEP_LINKABLE_ROUTE_NAMES as readonly string[]).includes(refusedRouteName)
           ? refusedRouteName
           : null;
-      if (refusedDeepLinkScreen && typeof window !== 'undefined') {
-        window.location.replace(
-          routeHrefFor(refusedDeepLinkScreen, import.meta.env.BASE_URL)
-        );
+      if (refusedScreen && typeof window !== 'undefined') {
+        window.location.replace(routeHrefFor(refusedScreen, import.meta.env.BASE_URL));
       }
       const requestedRoute: WorkspaceRoute | null =
         pathRouteName ??
