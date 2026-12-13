@@ -121,17 +121,17 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 681 TypeScript/TSX/CSS files, 234,335 lines.
-- **Tests:** 642 test files, 180,087 lines, run by Vitest.
-- **Module split:** 681 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 605 content-specific modules.
-- **npm scripts:** 103 declared in `package.json`.
+- **Source files:** 682 TypeScript/TSX/CSS files, 234,378 lines.
+- **Tests:** 644 test files, 180,380 lines, run by Vitest.
+- **Module split:** 682 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 606 content-specific modules.
+- **npm scripts:** 104 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 287 | 97,220 |
-| `src/domain/` | 158 | 70,042 |
+| `src/domain/` | 159 | 70,035 |
 | `src/storage/` | 42 | 20,516 |
-| `src/hooks/` | 67 | 17,913 |
+| `src/hooks/` | 67 | 17,943 |
 | `src/engine/` | 42 | 12,448 |
 | `src/app/` | 46 | 6,152 |
 | `src/utils/` | 12 | 3,480 |
@@ -139,7 +139,7 @@ claim to be current.
 | `src/App.tsx/` | 1 | 1,564 |
 | `src/native/` | 1 | 1,300 |
 | `src/index.css/` | 1 | 648 |
-| `src/sw.ts/` | 1 | 333 |
+| `src/sw.ts/` | 1 | 353 |
 | `src/main.tsx/` | 1 | 88 |
 
 **Module split (generated).**
@@ -151,14 +151,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 42 | 6.2% |
 | Non-content features (`src/features/`) | 22 | 3.2% |
 | Reusable utilities (`src/utils/`) | 12 | 1.8% |
-| Domain engines (`src/domain/`) | 158 | 23.2% |
-| App composition (`src/app/`) | 46 | 6.8% |
+| Domain engines (`src/domain/`) | 159 | 23.3% |
+| App composition (`src/app/`) | 46 | 6.7% |
 | Storage adapters (`src/storage/`) | 42 | 6.2% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 67 | 9.8% |
 | UI screens (`src/components/`) | 287 | 42.1% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 681 | 100% |
+| **Total** | 682 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -979,6 +979,14 @@ directly (and `.github/workflows/ci.yml`'s `reusable-schema-guard.yml` names
 requires widening those group regexes in the same change to prevent `crossTabSync` from rebuilding a
 four-chunk storage cycle or hoisting extra boot chunks.
 
+**Where boot stands (2026-12-13).** The deploy build (`vite build --base /A3-5/`) measures a boot
+closure of **1,198 KiB against the 1,213 KiB cap** — about 15 KiB of room. That came from
+`geneticsEngine` no longer re-exporting allele inference and the Punnett simulation; the recorded
+boot list in `chunk-budget.json` now names `genotypeParsing` where it named `pairingSimulation`, and
+the cap and chunk count never moved. A screen that runs a Punnett simulation fetches
+**`alleleInference` at 15,334 bytes with the Breeding screen**, so the simulator costs one fetch on
+first use and nothing before the first paint.
+
 #### PWA and the service worker
 
 `vite-plugin-pwa` runs in `injectManifest` mode with `src/sw.ts` because the manifest declares a
@@ -1166,7 +1174,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-103 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+104 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1283,7 +1291,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
-**Other (15)**
+**Other (16)**
 
 | Script | Command |
 | --- | --- |
@@ -1301,6 +1309,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run start:here` | `tsx scripts/start-here.ts` |
 | `npm run check:offline-deep-links` | `tsx scripts/verify-offline-deep-links.ts` |
 | `npm run check:doc-claims` | `tsx scripts/check-doc-claims.ts` |
+| `npm run check:worker-update` | `tsx scripts/check-worker-update.ts` |
 | `npm run screens:walk` | `node scripts/screens-walk.mjs` |
 
 **Dependencies (generated).**
@@ -1336,7 +1345,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `fake-indexeddb` | `^6.2.8` | 1 | An in-memory IndexedDB implementation so adapter and restore tests run in Node. |
 | `jsdom` | `^31.0.1` | 1 | The DOM environment the component and hook suites run in. |
 | `oxlint` | `^1.97.0` | 0 | Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API. |
-| `playwright` | `^1.65.1` | 8 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
+| `playwright` | `^1.65.1` | 9 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 2 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |

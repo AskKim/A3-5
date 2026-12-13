@@ -31,7 +31,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 7,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 3,
+  finishedToday: 4,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -95,7 +95,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and finish the C…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 1,
+    openSteps: 2,
     claimedBy: "c963fb8",
     claimState: "quiet",
   },
@@ -104,18 +104,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain, storage, hook…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 44,
+    openSteps: 46,
     claimedBy: "c89169d",
     claimState: "claimed",
-  },
-  {
-    name: "workorder-delete-message-gaps",
-    title: "Give a bulk delete the same plain sentence a single delete now gives, so a keeper who removes several animals at once learns which animals went, th…",
-    targetRelease: "v0.1.0-alpha.3 or later",
-    blockedByMilestone: false,
-    openSteps: 1,
-    claimedBy: null,
-    claimState: "free",
   },
   {
     name: "workorder-first-run-walk-fixes",
@@ -132,6 +123,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 3,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
+    name: "workorder-precache-route-page-leak",
+    title: "Exactly one precache is one page short of what the comment promises: the twelve prerendered screen pages are excluded by name, but one of the names…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 1,
     claimedBy: null,
     claimState: "free",
   },
