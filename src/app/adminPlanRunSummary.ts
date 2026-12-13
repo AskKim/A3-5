@@ -21,13 +21,13 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 9,
+  totalPlans: 10,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 1,
+  claimedNow: 2,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
   freePlans: 8,
   /** Plans aimed past this milestone, gated until that release lands. */
-  gatedPlans: 6,
+  gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 3,
   /** Plan files deleted since local midnight when this file was generated. */
@@ -100,12 +100,21 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     claimState: "quiet",
   },
   {
-    name: "workorder-flake-family",
-    title: "Name and retire the short-text-wait flake family, worst first — componentsScreenResiduals, printPreviewModes and componentsModalBacklogResiduals — …",
+    name: "workorder-coverage-repo-sweep-3",
+    title: "Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain, storage, hook…",
+    targetRelease: "v0.1.0-alpha.4 or later",
+    blockedByMilestone: true,
+    openSteps: 54,
+    claimedBy: "c89169d",
+    claimState: "claimed",
+  },
+  {
+    name: "workorder-spaghetti-shape-residuals",
+    title: "Take the spaghetti shape findings that a single shape-only change cannot prove safe, one row at a time, each with its own gate run, until the audit…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 14,
-    claimedBy: "c8ebea0",
+    openSteps: 7,
+    claimedBy: "c8d7720",
     claimState: "claimed",
   },
   {

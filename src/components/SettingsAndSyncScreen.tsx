@@ -19,8 +19,8 @@
  * 6. Backup, Sync, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
  */
 
-import { FileCode2, Save, X } from 'lucide-react';
-import React from 'react';
+import { Save } from 'lucide-react';
+
 import { DialogShell } from './DialogShell';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { AdminBuildStamp } from './AdminBuildStamp';
@@ -44,7 +44,6 @@ import {
   withSpeciesCalendarCode,
 } from '../domain/calendarImportSettings';
 import { BackupInstallShortcutsSection } from './settings-sync/BackupInstallShortcutsSection';
-
 
 export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
   const bindings = useSettingsSyncBindings(props);

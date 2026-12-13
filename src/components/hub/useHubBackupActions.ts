@@ -10,7 +10,7 @@
  * unchanged in body, order, guards, thresholds and messages.
  */
 import { Archive } from 'lucide-react';
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React from 'react';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import {
   wrapEncryptedZipContainer,

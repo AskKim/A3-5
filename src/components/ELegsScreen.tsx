@@ -30,7 +30,6 @@ import { randomHexToken } from '@engine/primitives/randomToken';
 import { CertificateLightbox } from './speciesDashboard/CertificateLightbox';
 import {
   formatReadableDate,
-  todayDateIso,
   type Animal,
   type CareLog,
   type ShowELegAttachment,

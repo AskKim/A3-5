@@ -145,8 +145,9 @@ describe('ExternalImporterPanel', () => {
 
     fireEvent.change(fileInput, { target: { files: [file] } });
 
-    await waitFor(() => expect(screen.getByText(/Staged Export Archives \(1\)/i)).toBeTruthy());
+    // The parse is the write that produces the archive row; wait on it, then read the row.
     await waitFor(() => expect(parseExternalImportMock).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByText(/Staged Export Archives \(1\)/i)).toBeTruthy());
 
     const mergeButton = await screen.findByRole('button', { name: /Merge 1 Animals/i });
     expect(mergeButton.textContent).toMatch(/Records Into Workspace/i);

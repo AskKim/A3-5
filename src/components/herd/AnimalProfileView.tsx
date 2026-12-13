@@ -42,7 +42,7 @@ import {
 } from '../../domain/models';
 import { formatGenotypeArray } from '../../domain/geneticsEngine';
 import { resolveCrossbreedBreedName } from '../../domain/crossbreedFractions';
-import type { AnimalCarrierLineageAnalysis, HerdCarrierFilterMode } from '../../domain/carrierGenetics';
+import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics';
 import { formatClearedProofBadge, getAnimalCarrierDisclosures } from '../../domain/carrierGenetics';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { AnimalAlleleProvenanceResult, SpeciesGeneticsSpec } from '../../domain/geneticsEngine';

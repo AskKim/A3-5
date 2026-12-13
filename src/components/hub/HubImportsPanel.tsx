@@ -10,7 +10,7 @@
  * same order and keeps the same guards and formatting.
  */
 import { Archive, CalendarDays, CheckCircle2, Database, Loader2, Lock, Upload } from 'lucide-react';
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import { EncryptedPayloadEnvelope } from '../../domain/encryptedExport';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';

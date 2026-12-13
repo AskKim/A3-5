@@ -10,8 +10,7 @@
  * Section extracted verbatim from `HerdScreen.tsx` on 2026-12-02 (IMP-559). The screen owns every
  * modal's open state and callbacks; this module only renders the same overlays, in the same order.
  */
-import type React from 'react';
-import { Suspense } from 'react';
+
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { DialogShell } from '../DialogShell';
 import { lazyNamedRoute } from '../../utils/lazyRoute';
@@ -682,7 +681,6 @@ export function HerdOverlays({
     </HerdModalSuspenseBoundary>
   );
 })()}
-
 
 {batchPrintSubjects && batchPrintSubjects.length > 0 && (
   <HerdBatchPrintPreview

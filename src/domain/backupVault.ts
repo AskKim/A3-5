@@ -13,39 +13,28 @@
  * (`window`, `document`, `navigator`, `indexedDB`) or Node dependencies.
  */
 
-import { strFromU8, strToU8, zipSync, Zippable } from 'fflate';
+import { strFromU8, strToU8, zipSync } from 'fflate';
 import { formatTagMatches } from './formatTags';
-import type { BackupPhotoManifestEntry } from './backupArchive';
-import { binaryToDataUrl, dataUrlToBinary, utf8StringToBytes } from '@engine/binaryEncoding';
+
+import { utf8StringToBytes } from '@engine/binaryEncoding';
 import { createSha256Stream, sha256HexTextStream } from '@engine/primitives/crypto';
 import { iterateJsonTextChunks } from '@engine/primitives/jsonStream';
 import {
-  isSvgImageInput,
   MAX_JSON_BACKUP_BYTES,
   MAX_ZIP_ARCHIVE_BYTES,
   safeUnzipArchive,
-  sanitizePlainText,
-  sanitizeSafeRasterImageDataUrl,
   sanitizeSingleLineText,
   validateUploadFileSize,
 } from './inputSanitization';
 import {
-  Animal,
-  AnimalPhoto,
-  AnimalStatus,
   APP_SCHEMA_BUILD_TAG,
   BACKUP_ENVELOPE_FORMAT_VERSION,
   WorkspaceSnapshot,
   WorkspaceSettings,
-  BiologicalSex,
   buildEmptyFallbackSettings,
   buildEmptyShellSnapshot,
-  CareLog,
   CURRENT_BACKUP_SCHEMA_VERSION,
-  generateUuid,
-  isSameSpecies,
   nowIsoUtc,
-  PREDEFINED_SPECIES_PRESETS,
   assertSchemaNotFromFuture,
   readDeclaredSchemaVersion,
 } from './models';

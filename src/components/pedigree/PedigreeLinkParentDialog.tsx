@@ -15,42 +15,20 @@
  */
 
 import {
-
-  AlertTriangle,
-  ArrowLeft,
-  ChevronRight,
-  FileText,
-  Plus,
-  Printer,
-  RotateCcw,
   Search,
-  Share2,
-  ShieldAlert,
-  ZoomIn,
-  ZoomOut,
 } from 'lucide-react';
-import React, { ComponentProps, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ComponentProps } from 'react';
 import { AnimalSaveDraft } from '../../domain/animalConflicts';
 import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';
-import {
-  analyzeAlleleProvenance,
-  AnimalAlleleProvenanceResult,
-  formatGenotypeArray,
-} from '../../domain/geneticsEngine';
+
 import { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import {
   cleanWorkspacePersonName,
   Animal,
-  AnimalConflictKind,
-  WorkspaceSettings,
   doesAnimalNeedAttention,
-  formatSexForSpecies,
-  formatWeight,
   getSpeciesIdentifierLabels,
   isAnimalArchived,
-  PedigreeGenerationDepth,
   resolveSpeciesWeightUnit,
-  SpeciesProfile,
 } from '../../domain/models';
 import { analyzePedigreeTree } from '../../domain/pedigreeAnalysis';
 import {
@@ -67,14 +45,11 @@ import {
 } from '../../domain/shareablePedigreeCard';
 import { computeAnimalShowSummary } from '../../domain/showResults';
 import {
-  buildBlankPedigreeTemplateFileName,
-  buildDefaultBreederContactLine,
-  generateBlankPedigreeHtml,
   generateFormalPedigreeHtml,
   PedigreePrintOptions,
 } from '../../domain/syncAndExports';
-import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
-import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../../utils/lazyRoute';
+
+import { lazyNamedRoute } from '../../utils/lazyRoute';
 import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
 import { AnimalEditorModal } from './../AnimalEditorModal';
 import { AlleleProvenanceLegend, ColoredGenotypeDisplay } from './../ColoredGenotypeDisplay';

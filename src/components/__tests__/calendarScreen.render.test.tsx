@@ -15,7 +15,7 @@
 
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CalendarScreen, type CalendarScreenProps } from '../CalendarScreen';
+import { CalendarScreen } from '../CalendarScreen';
 import { setSandboxModuleOverride } from '../../app/moduleHiderIds';
 import type { BreedingRecord, ShowEvent, WorkspaceTask } from '../../domain/models';
 import { todayDateIso } from '../../domain/models';

@@ -26,7 +26,7 @@ import {
   ScanText,
   Sparkles,
 } from 'lucide-react';
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   createEmptyPedigreeOcrSlots,
   PedigreeOcrSlotDraft,

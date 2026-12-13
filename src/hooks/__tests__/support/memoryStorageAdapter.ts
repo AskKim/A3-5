@@ -10,7 +10,7 @@
  * new-object-per-reload shape it gets in the browser, which is exactly what the selector memo has to
  * survive.
  */
-import type { Animal, AnimalPhoto, WorkspaceSnapshot, CareLog } from '../../../domain/models';
+import type { AnimalPhoto, WorkspaceSnapshot, CareLog } from '../../../domain/models';
 import type { SnapshotLoadOptions, StorageAdapter } from '../../../storage/storageAdapter';
 
 /** Method suffix → snapshot collection it upserts into. */

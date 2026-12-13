@@ -11,31 +11,6 @@
  * and persisted offline via SQLite/IndexedDB + delta outbox sync.
  */
 
-import {
-  AlertTriangle,
-  ArrowLeft,
-  BellRing,
-  Check,
-  CheckCircle2,
-  ClipboardList,
-  DollarSign,
-  Download,
-  Edit3,
-  ExternalLink,
-  FileBarChart2,
-  ListChecks,
-  Mail,
-  MapPin,
-  Phone,
-  Plus,
-  Printer,
-  Search,
-  Sparkles,
-  Trash2,
-  UserPlus,
-  Users,
-  X,
-} from 'lucide-react';
 import { FormEvent, useMemo, useState } from 'react';
 import { evaluateAnimalActiveWithdrawal } from '../domain/alerts';
 import {
@@ -43,10 +18,7 @@ import {
   CrmFollowUpReminder,
   evaluateCrmFollowUpReminders,
   evaluateReservationFinancials,
-  findWaitlistMatches,
-  formatClientKindLabel,
   formatClientsCsv,
-  formatPreferredContactLabel,
   formatReservationsCsv,
   formatWaitlistCsv,
   generateSalesAgreementHtml,
@@ -55,20 +27,12 @@ import {
 import {
   AnimalReservation,
   WorkspaceSettings,
-  CLIENT_KINDS,
   ClientContact,
   ClientKind,
-  formatCurrencyCents,
-  formatReadableDate,
-  isAnimalArchived,
   normalizeCurrencyCode,
-  PREFERRED_CONTACT_METHODS,
   PreferredContactMethod,
-  RESERVATION_STATUSES,
   ReservationStatus,
   todayDateIso,
-  WAITLIST_INTENTS,
-  WAITLIST_STATUSES,
   WaitlistEntry,
   WaitlistIntent,
   WaitlistStatus,

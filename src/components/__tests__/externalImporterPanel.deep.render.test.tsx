@@ -763,6 +763,8 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
     fireEvent.click(screen.getByLabelText(/Optimize & import matched animal photos/i));
     optimizeBatchMock.mockRejectedValueOnce(new Error('Canvas exploded'));
     fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animals/ }));
+    // The optimizer is the write that rejected; its recorded call comes before the message.
+    await waitFor(() => expect(optimizeBatchMock).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.getByText('Canvas exploded')).toBeTruthy());
     expect(screen.getByText(/Staged Export Archives \(1\)/)).toBeTruthy();
   });
@@ -774,6 +776,8 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animals/ }));
 
+    // The merge port rejected, so wait on the rejected call itself, then read the alert.
+    await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('SQLite write failed'));
     expect(screen.getByText(/Staged Export Archives \(1\)/)).toBeTruthy();
     expect(screen.getByRole('button', { name: /Merge 1 Animals/ })).toBeTruthy();

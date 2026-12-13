@@ -11,30 +11,13 @@
  */
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
-  AlertTriangle,
-  ArrowLeft,
-  Award,
-  Calendar,
   Camera,
-  Car,
   Check,
-  DollarSign,
-  Download,
-  Edit3,
-  ExternalLink,
-  GraduationCap,
   Image as ImageIcon,
-  Plus,
-  Printer,
   Receipt,
-  Scale,
-  Search,
-  Trash2,
-  TrendingDown,
-  TrendingUp,
   X,
 } from 'lucide-react';
-import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { ChangeEvent, FormEvent } from 'react';
 import {
   calculateDressOutPercent,
   computeAnimalProfitMargins,
@@ -50,30 +33,18 @@ import {
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
 import {
-  WorkspaceSettings,
   formatCurrencyCents,
   formatReadableDate,
-  formatWeight,
-  formatWeightInputValue,
-  generateUuid,
-  getWeightInputMeta,
   LEDGER_CATEGORY_OPTIONS,
   LedgerCategory,
   LedgerEntry,
   LedgerEntryType,
-  MileageLog,
-  normalizeCurrencyCode,
-  parseWeightInputToGrams,
   PELT_GRADE_OPTIONS,
   PeltGrade,
-  ProcessingLog,
   ProcessingStatus,
-  resolveSpeciesWeightUnit,
-  todayDateIso,
   YOUTH_ORG_OPTIONS,
   YouthOrgType,
   YouthProjectBook,
-  YouthProjectFeedLogEntry,
 } from '../../domain/models';
 import type {
   LedgerFormDraft,
@@ -90,10 +61,9 @@ import {
   processingToDraft,
   projectToDraft,
 } from './ledgerDrafts';
-import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
-import { getImageOptimizerPort } from '../../app/ports/imageOptimizer';
+
 import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
-import { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+
 import { downloadTextFile } from '../../utils/webFileActions';
 import { MileageTaxPanel } from '../MileageTaxPanel';
 import { PrintPreviewModal } from '../PrintPreviewModal';

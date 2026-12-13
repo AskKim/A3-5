@@ -55,7 +55,6 @@ import { wrapEncryptedZipContainer } from '../../domain/encryptedExport';
 import {
   resetIncomingFilePort,
   setIncomingFilePort,
-  type IncomingExternalFile,
   type IncomingFilePort,
 } from '../../app/ports/incomingFile';
 import type { VaultBackupMetadata } from '../../domain/backupVault';

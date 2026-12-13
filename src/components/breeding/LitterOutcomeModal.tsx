@@ -11,43 +11,26 @@
  */
 
 import { useEffect, useState } from 'react';
-import { AlertTriangle, ChevronDown, FileText, Loader2, Plus, RefreshCw, Search, Trash2, UserPlus, X } from 'lucide-react';
+import { AlertTriangle, ChevronDown, FileText, Loader2, Plus, Trash2, X } from 'lucide-react';
 import { dueBeforeBredError, kindlingBeforeBreedingError } from '../../domain/models/breedingDateRules';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
-  addDaysIso,
-  Animal,
-  applyAnimalNamePrefix,
-  WorkspaceSettings,
   BiologicalSex,
   BREEDING_STATUSES,
-  BreedingRecord,
   BreedingStatus,
   formatBreedingStatusForSpecies,
-  formatCurrencyCents,
   formatReadableDate,
   formatSexForSpecies,
   formatWeight,
-  formatWeightInputValue,
-  getSpeciesIdentifierLabels,
-  getWeightInputMeta,
-  isAnimalArchived,
-  LitterWeightMilestone,
-  normalizeCurrencyCode,
-  normalizeLitterWeightMilestones,
-  normalizeServiceFeeDirection,
   normalizeUltrasoundResult,
   parseWeightInputToGrams,
   pluralizeSpeciesLabel,
-  resolveSpeciesWeightUnit,
   ServiceFeeDirection,
-  TargetWeightPoint,
   todayDateIso,
   ULTRASOUND_RESULTS,
   UltrasoundResult,
-  createEmptyAnimal,
 } from '../../domain/models';
-import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
+
 import { DialogShell } from '../DialogShell';
 
 import type { BreedingBindings } from './useBreedingBindings';

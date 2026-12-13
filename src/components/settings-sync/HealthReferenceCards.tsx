@@ -19,7 +19,7 @@ import {
   ShieldCheck,
   WifiOff,
 } from 'lucide-react';
-import React, { Dispatch, FormEvent, SetStateAction } from 'react';
+import { Dispatch, FormEvent, SetStateAction } from 'react';
 import {
   findMatchingPreferredWikiSource,
   HealthWikiReference,

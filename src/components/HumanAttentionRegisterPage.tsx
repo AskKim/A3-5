@@ -24,7 +24,7 @@
  */
 
 import { ArrowLeft, CheckCircle2, ClipboardCheck, ListChecks, RotateCcw, ShieldAlert } from 'lucide-react';
-import React, { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   HUMAN_REGISTER_HARD_ITEM_IDS,
   HUMAN_REGISTER_ITEM_IDS,
