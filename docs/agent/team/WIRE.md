@@ -23,6 +23,21 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 10:12 CST — Buffy A
+
+- Did: built `npm run verify:hidden-boot` — it reads the keeper build at base `/`, takes the boot
+  closure of the entry chunk, attributes each chunk through the chunk → source map the build writes,
+  and fails on any module whose `MODULE_STATUS` is `hidden`, naming module, owner and size. First run
+  found two: `ocr-parser` in `pedigreeAppWiring` (61 KiB, a helper nothing called) and `genetics` in
+  `genotypeParsing` (27 KiB, `geneticsEngine` was named in the `domain-foundations` boot group while
+  its only importer is a dynamic `import()`). Fixed both; no exemption was needed. Boot at base `/`:
+  29 chunks / 1198 KiB → 27 chunks / 1170 KiB. `npx tsc --noEmit` 0; `verify:gates` 44/44;
+  `verify:chunks` and `verify:hidden-omission` PASS; the new gate runs in the CI build job.
+- Ref: commits `8da636378`, `7985e77ef`, `bab0bc077`, `0b174b43b`; chat `8ebea0c18e1d842c9d50a0f4`.
+- Do not repeat: put a hidden module's files in a `codeSplitting` boot group, or import a hidden
+  feature from boot wiring for a helper nothing calls — both cost first paint and `verify:hidden-boot`
+  names them. It needs `npm run build` (base `/`) first; chunk names alone cannot attribute a chunk.
+
 ### 2026-12-13 09:51 CST — Buffy A
 
 - Did: landed three keeper-walk defects on top of `main`: Sire and Dam pickers drop non-adults through

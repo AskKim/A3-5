@@ -12,6 +12,11 @@ Newest first. A landing is proven by ancestry and by no `failed-*` branch, never
 
 ### 2026-12-13
 
+- **this landing** — a check that fails a hidden module in the boot closure, and the two offenders
+  it found: the OCR pipeline imported by the wiring (61 KiB chunk) and the genetics engine forced
+  into the `domain-foundations` boot group (27 KiB). Boot at base `/`: 29 chunks / 1198 KiB → 27 /
+  1170 KiB. No exemption was needed. `verify:gates` 44/44; WIRE entry at `10:12 CST`.
+
 - **this landing** — the three keeper-walk defects: a kit is no longer offered as a breeding parent
   (`isAnimalNonAdult` in the parent candidates, with the test that would have caught it), the
   not-found page fits a phone and follows the base the build is served from, and the first-run device
