@@ -62,6 +62,13 @@ import type { PedigreeScreenProps } from './pedigreeTypes';
  * Pick of the bindings this hook returns, so the moved markup reads exactly the values it read
  * inline before.
  */
+/**
+ * The most generations the canvas draws. Generation 8 alone is 256 slots, so an 8-Gen request is
+ * drawn as 7 and `PedigreeControlsPanel` says what was left off, rather than doubling the page
+ * silently. Exports and print keep their own depth and are not touched by this cap.
+ */
+export const MAX_DRAWN_PEDIGREE_GENERATIONS = 7;
+
 export function usePedigreeScreenBindings({
   activeData,
   allAnimals,
@@ -449,10 +456,21 @@ export function usePedigreeScreenBindings({
     onCheckPedigreeBranchesHaveAncestors,
   ]);
 
+  const drawnGenerations = Math.min(generations, MAX_DRAWN_PEDIGREE_GENERATIONS);
+  const pedigreeDrawCut =
+    generations > MAX_DRAWN_PEDIGREE_GENERATIONS
+      ? {
+          requested: generations,
+          drawn: MAX_DRAWN_PEDIGREE_GENERATIONS,
+          hiddenGenerations: generations - MAX_DRAWN_PEDIGREE_GENERATIONS,
+          hiddenAncestorSlots: 2 ** generations,
+        }
+      : null;
+
   const slots = useMemo(() => {
     if (!subject) return [];
-    return buildPedigreeSlots(subject, activePedigreeMap, generations, speciesProfile);
-  }, [subject, activePedigreeMap, generations, speciesProfile]);
+    return buildPedigreeSlots(subject, activePedigreeMap, drawnGenerations, speciesProfile);
+  }, [subject, activePedigreeMap, drawnGenerations, speciesProfile]);
 
   useEffect(() => {
     setExpandedGen3Branches(new Set());
@@ -464,11 +482,11 @@ export function usePedigreeScreenBindings({
     () =>
       buildPedigreeBranchViewport(
         slots,
-        generations,
+        drawnGenerations,
         expandedGen3Branches,
         externalKnownGen4Branches
       ),
-    [slots, generations, expandedGen3Branches, externalKnownGen4Branches]
+    [slots, drawnGenerations, expandedGen3Branches, externalKnownGen4Branches]
   );
 
   const treeAnalysis = useMemo(() => {
@@ -1191,6 +1209,7 @@ export function usePedigreeScreenBindings({
   };
 
   return {
+    pedigreeDrawCut,
     speciesProfile,
     animals,
     primaryPhotoByAnimalId,

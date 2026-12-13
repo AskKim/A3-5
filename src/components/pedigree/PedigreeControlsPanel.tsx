@@ -72,6 +72,7 @@ export type PedigreeControlsPanelProps = Pick<
   | 'onOpenAnimalInHerd'
   | 'onRestoreConflictAlert'
   | 'onToggleIncludePhotoOnPedigree'
+  | 'pedigreeDrawCut'
   | 'printHydrating'
   | 'settings'
   | 'slots'
@@ -84,7 +85,7 @@ export type PedigreeControlsPanelProps = Pick<
 >;
 
 export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
-  const { animals, coi, compact, conflictsByAnimalId, generations, handleOpenBlankTemplateModal, handleOpenPrintModal, handleSelectRootFromDropdown, hasVisibleGenotypes, herdById, isArbaFlagOverlayActive, onChangeGenerations, onIgnoreConflicts, onOpenAnimalInHerd, onRestoreConflictAlert, onToggleIncludePhotoOnPedigree, printHydrating, settings, slots, speciesProfile, subject, subjectPrimaryPhoto, subjectShowSummary, treeAnalysis, zoom } = props;
+  const { animals, coi, compact, conflictsByAnimalId, generations, handleOpenBlankTemplateModal, handleOpenPrintModal, handleSelectRootFromDropdown, hasVisibleGenotypes, herdById, isArbaFlagOverlayActive, onChangeGenerations, onIgnoreConflicts, onOpenAnimalInHerd, onRestoreConflictAlert, onToggleIncludePhotoOnPedigree, pedigreeDrawCut, printHydrating, settings, slots, speciesProfile, subject, subjectPrimaryPhoto, subjectShowSummary, treeAnalysis, zoom } = props;
   // Live animals first; archived ones keep their place in the picker but are announced by the group
   // label, so the same state is not read twice from the option text.
   const activeAnimals = animals.filter((animal) => !isAnimalArchived(animal));
@@ -219,6 +220,19 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                 </button>
               ))}
             </div>
+
+            {pedigreeDrawCut && (
+              <p
+                role="note"
+                className="text-[11px] leading-snug text-[var(--workspace-muted)] px-1"
+              >
+                Deeper generations are not drawn: {pedigreeDrawCut.hiddenGenerations} generation
+                {pedigreeDrawCut.hiddenGenerations === 1 ? '' : 's'} beyond {pedigreeDrawCut.drawn}{' '}
+                {pedigreeDrawCut.hiddenGenerations === 1 ? 'stays' : 'stay'} off this page (up to{' '}
+                {pedigreeDrawCut.hiddenAncestorSlots} ancestors). The print and export paths are
+                unchanged.
+              </p>
+            )}
 
             {generations >= 5 && (
               <button

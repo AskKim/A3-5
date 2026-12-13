@@ -90,6 +90,8 @@ Generated, not typed: `docs/agent/memory-map/generate.mjs` writes three CSVs.
   64 oldest-generation nodes, linked by name so the app builds the whole tree.
 - `herd-deep-127.csv` — that tree alone.
 - `import-100.csv` — the second batch the import step merges.
+- `herd-deep8-511.csv` — an eight-generation tree above `Deep Root 8G`, for the draw cap: 1 subject,
+  then 2, 4, 8, 16, 32, 64, 128 and 256 ancestors.
 
 The folder sits outside `src/`, `public/` and `dist/`: nothing imports it, nothing bundles it, and it
 adds no boot weight and no stray file to the shipped build. Delete the folder to shelve the data and
@@ -100,8 +102,10 @@ runs); any photo of that size gives the same reading.
 ### Top three consumers
 
 1. **Restore** — 13.1 MB at the end of the step, 5.8 MB over first paint and the highest reading in
-   the map. It holds the parsed backup and the rebuilt workspace together, and only drops when the
-   page is loaded again (step 8 returns to 9.6 MB).
+   the map. It holds the parsed backup and the rebuilt workspace together. The residue belongs to the
+   hub's own rendered state, not to the file: on the same hub the reading was 9.3 MB before the
+   restore and 11.6 MB after it at 390 (9.2 and 11.6 at 1280), and leaving for the herd list drops
+   it to 8.7 MB (8.8 at 1280) with no page reload. See "After the first pass" below.
 2. **Pedigree** — 10.8 MB, 4,578 of the page's nodes and about 3.5 MB over first paint, for one
    six-generation tree. The tree is drawn in full; nothing is virtualized.
 3. **Photo** — 11.0 MB with one photo, 1.6 MB over the same profile without one. The compressed
@@ -112,13 +116,14 @@ rows are drawn. That is the part of the app that already holds its weight well.
 
 ### What could be reduced safely
 
-- **`safe` — let the restore step drop what it parsed once the write finishes.** The restore path is
-  the peak of the whole map and the one place where the old and new workspace are held together.
-  Releasing the parsed backup after the commit, before the success message, needs no behaviour
-  change; the step's 13.1 MB is the target, not the code path's shape.
-- **`safe` — cap what the pedigree screen draws at 7 and 8 generations.** At six generations it is
-  already 4,578 nodes for one tree. Collapsing the deepest generations by default, or drawing them
-  on demand, removes the app's widest render without touching the data or any export.
+- **`done` — the pedigree screen draws at most seven generations, and says so.** An 8-Gen request is
+  drawn as 7 and a line under the depth buttons reads "Deeper generations are not drawn: 1 generation
+  beyond 7 stays off this page (up to 256 ancestors)." Numbers and proof: "After the first pass".
+- **`needs a decision` — the hub keeps about 2.3 MB after a restore until the keeper leaves it.** This
+  was first written as "release the parsed payload", and that turned out to be wrong: the parsed
+  backup and the inspector are already dropped on the success path. What stays is the hub's rendered
+  state after the write. Clearing it means changing what a keeper sees right after a restore (the
+  conflict list and the completion message), so it needs a decision.
 - **`needs a decision` — keep at most a few decoded photos in memory.** One photo costs 1.6 MB; a
   gallery of eight keeps eight of them. A bound would need a product choice about how many photos
   the profile may show at once, so it is not a quiet fix.
@@ -132,6 +137,31 @@ rows are drawn. That is the part of the app that already holds its weight well.
 - **`do not touch` — the herd list's drawing.** 427 animals in 421 extra nodes means the list already
   draws only what is shown. Do not add eager preloading to make a scroll feel faster; it would buy
   milliseconds with the one number this map shows is already small.
+
+### After the first pass: what changed
+
+Two reductions were taken from this map. One shipped; one turned out not to exist.
+
+**Pedigree draw cap (shipped).** The screen now draws at most seven generations
+and prints the cut under the depth buttons, with the generation count and the ancestor count.
+Measured on the keeper build, the 8-generation tree from `herd-deep8-511.csv`, with every Gen 4+
+branch expanded, forced collection before each reading:
+
+| Screen | 390 DOM nodes | 1280 DOM nodes | 390 heap | 1280 heap |
+| --- | --- | --- | --- | --- |
+| 8 Gen before the cap | 9,340 | 9,340 | 13.2 MB | 13.2 MB |
+| 8 Gen after the cap (draws 7, note shown) | 7,796 | 7,796 | 12.2 MB | 12.2 MB |
+| 7 Gen before and after (inside the cap) | 7,790 → 7,787 | 7,790 → 7,787 | 12.6 → 12.5 MB | 12.6 → 12.5 MB |
+
+The cut removes 1,544 page nodes and 1.0 MB at both widths. Inside the cap nothing moves: a 7-Gen
+screen is the same screen to within three nodes, the subject card and the ARBA flags read as before,
+and the `.HTM` / PDF export and the blank template keep their own depth. A keeper who asks for 8 Gen
+gets 7 drawn and a sentence that says so, never a silent cut.
+
+**Restore payload (not shipped).** The reading said the restore holds what it parsed. It does not:
+`setPendingRestoreInspection(null)` already runs after the write and the reload, and the parsed file
+is unreachable after it. A change there would have been a no-op, so none was made. The 2.3 MB that
+does stay is the hub's rendered state, and it is now a decision item above.
 
 ### Where the number stops being a device reading
 
