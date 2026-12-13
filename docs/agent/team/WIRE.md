@@ -25,6 +25,23 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
 
 ### 2026-12-13 11:58 CST — Buffy B
 
+- Did: closed the last must on the friend-ready floor with Kim's ruling rather than a question. **Tasks
+  has its own page**: `tasks` is in `DEEP_LINKABLE_ROUTE_NAMES`, so a clean build writes
+  `dist/tasks/index.html`, and its copy, head sentence and the Android route list followed. **E-Legs is
+  switched off**: the module is `hidden`, no `/e-legs/` page is written, its certificate viewer sits
+  behind `ModuleOwned moduleId="e-legs"`, and the herd control belongs to the hidden `leg-entry` stub,
+  so nothing of it renders and the legs stay on the animal. Seen in a browser on the built app at 390
+  and 1280: `/tasks/` reloads as `Tasks — Rabbit` with no sideways scroll, the herd screen shows no
+  legs word or button, `/e-legs/` answers the not-found page. `verify:reflow-browser` PASS, 11
+  link-openable routes x 3 viewports. Also put the clean-tree rule where landings are described:
+  `npm run land` never goes through a pull request, so an ignore line alone does not keep a test-made
+  download out of a landing commit.
+- Ref: commit cc1c9ad12.
+- Do not repeat: do not add a route to `DEEP_LINKABLE_ROUTE_NAMES` without its four followers in the
+  same change — the prerender copy, the head sentence in `routeHeadMetadata.ts`, the Android
+  `DEEP_LINKABLE_ROUTES` list and a `SWEPT_ROUTES` row; `tsc`, `verify:reflow` and `verify:agent-config`
+  each fail without one. Do not reopen E-Legs as `active` without also giving it an address: an active
+  module with no page is the door to a dead end this row closed.
 - Did: fixed the red `SpeciesPulseStrip` case in `componentsBindingBacklogResiduals.test.tsx`, 82/82
   green. The test was stale, not the app: `05e4a3b15` hid the Shows module, which removes the
   Cages / Shows chip, so the case now turns Shows on through `setSandboxModuleOverride` for the

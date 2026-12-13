@@ -60,6 +60,7 @@ const SWEPT_ROUTES = [
   'bench',
   'breeding',
   'growth',
+  'tasks',
   'pedigree',
   'economics',
   'reports',

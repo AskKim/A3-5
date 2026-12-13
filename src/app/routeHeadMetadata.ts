@@ -51,6 +51,8 @@ const ROUTE_DESCRIPTIONS: Readonly<Record<(typeof DEEP_LINKABLE_ROUTE_NAMES)[num
       'Record matings and work out due dates, pregnancy checks and weaning from species gestation lengths and local records.',
     growth:
       'Weigh-in trends, average daily gain, target weight curves and litter survival, computed offline from the records on this device.',
+    tasks:
+      'The chore list for the herd: add a task, tick it off, see what is due, and open the animal it belongs to.',
     pedigree:
       'Build three- to six-generation pedigree trees and calculate the Wright coefficient of inbreeding from recorded parentage.',
     economics:
