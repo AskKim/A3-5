@@ -146,10 +146,10 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   },
   {
     name: "workorder-unreachable-screens",
-    title: "Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, and hold the Calendar do…",
+    title: "Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, land or retract the miss…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 1,
+    openSteps: 4,
     claimedBy: null,
     claimState: "free",
   },
