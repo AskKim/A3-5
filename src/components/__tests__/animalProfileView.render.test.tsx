@@ -24,7 +24,10 @@ import { buildHerdStoreStub } from './support/herdStoreStub';
 import { clearSandboxModuleOverrides, setSandboxModuleOverride } from '../../app/moduleHiderIds';
 import { lazyNamedRoute } from '../../utils/lazyRoute';
 import { computeAnimalShowSummary } from '../../domain/showResults';
-import { inferHiddenAlleles } from '../../domain/geneticsEngine';
+import {
+  inferHiddenAlleles,
+} from '../../domain/genetics/alleleInference';
+
 import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { CoiAnalysis } from '../../domain/pedigreeCalculator';

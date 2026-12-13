@@ -19,13 +19,18 @@
 
 import { describe, expect, it } from 'vitest';
 import {
-  analyzeAlleleProvenance,
-  evaluateSingleGenotypeSandbox,
   formatGenotypeArray,
   getGeneticsSpecForSpecies,
-  inferHiddenAlleles,
   setLocusInGenotypeString,
 } from '../geneticsEngine';
+import {
+  analyzeAlleleProvenance,
+  inferHiddenAlleles,
+} from '../genetics/alleleInference';
+import {
+  evaluateSingleGenotypeSandbox,
+} from '../genetics/pairingSimulation';
+
 import { makeAnimal } from './testFixtures';
 
 function build(species: string, pairs: Array<[string, string, string]>): string {

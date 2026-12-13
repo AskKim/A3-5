@@ -1,17 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildPresetGenotypeWithConfirmations,
-  buildSandboxHypotheticalAnimal,
-  evaluateSingleGenotypeSandbox,
   formatGenotypeArray,
   getGeneticsSpecForSpecies,
   getSpeciesVarietyPresets,
-  inferHiddenAlleles,
   parseGenotypeString,
   parseGenotypeStringWithUnmatchedTokens,
   setLocusInGenotypeString,
-  simulatePairingGenetics,
 } from '../geneticsEngine';
+import {
+  inferHiddenAlleles,
+} from '../genetics/alleleInference';
+import {
+  buildSandboxHypotheticalAnimal,
+  evaluateSingleGenotypeSandbox,
+  simulatePairingGenetics,
+} from '../genetics/pairingSimulation';
+
 import { PREDEFINED_SPECIES_PRESETS } from '../models';
 import { buildSpeciesHerdMap } from '../pedigreeCalculator';
 import { makeAnimal } from './testFixtures';

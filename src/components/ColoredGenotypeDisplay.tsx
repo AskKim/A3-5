@@ -20,7 +20,8 @@ import {
   AlleleProvenanceSource,
   AnimalAlleleProvenanceResult,
   AnnotatedAllele,
-} from '../domain/geneticsEngine';
+} from '../domain/genetics/alleleInference';
+
 
 const SOURCE_CLASS_MAP: Record<AlleleProvenanceSource, string> = {
   sire: 'text-[var(--workspace-slate)] font-semibold',

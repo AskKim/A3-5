@@ -25,17 +25,19 @@ import React, { useId, useMemo, useState } from 'react';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 import {
   buildPresetGenotypeWithConfirmations,
-  buildSandboxHypotheticalAnimal,
-  evaluateSingleGenotypeSandbox,
   getGeneticsSpecForSpecies,
   getSpeciesVarietyPresets,
   parseGenotypeString,
   setLocusInGenotypeString,
-  simulatePairingGenetics,
-  SingleGenotypeEvaluation,
   SpeciesGeneticsSpec,
   VarietyPresetDefinition,
 } from '../domain/geneticsEngine';
+import {
+  buildSandboxHypotheticalAnimal,
+  evaluateSingleGenotypeSandbox,
+  simulatePairingGenetics,
+  SingleGenotypeEvaluation,
+} from '../domain/genetics/pairingSimulation';
 import { Animal, BiologicalSex, SpeciesProfile } from '../domain/models';
 import { ColorGeneticsNotice } from './ColorGeneticsNotice';
 

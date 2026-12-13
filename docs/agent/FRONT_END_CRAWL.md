@@ -99,7 +99,8 @@ minus the pages the build emits, so the sentence follows the module switches.
 `?route=economics` no longer lands on the hub in silence. `public/boot/guard.js`, which already loads
 on every page, now answers it: when `?route=` names a screen this build switched off, it goes to that
 screen's own address, where the page above answers. The handler is in the guard, not in the app
-chunk, because the boot closure sits at its 1213 KiB ceiling with no room — two attempts that added
+chunk, because the boot closure sits at its 1,213 KiB ceiling (keeper build, base `/`,
+`scripts/chunk-budget.json` `boot.maxKiB`) with no room — two attempts that added
 app-side code were quarantined by the Merge Train — and not in the page HTML, because the app's
 Content-Security-Policy allows only the two inline scripts it hashes. `scripts/siteIdentity.ts` fills
 the guard's list from the same allowlist minus the emitted pages, so a module switch cannot leave it

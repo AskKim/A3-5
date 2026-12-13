@@ -31,7 +31,7 @@ import type { SettingsAndSyncScreenProps } from '../settings-sync/settingsSyncTy
 import { useExternalImporterBindings } from '../external-importer/useExternalImporterBindings';
 import { copyTextWithFallback } from '../../utils/webFileActions';
 import type { ExternalImporterPanelProps } from '../external-importer/externalImporterTypes';
-import { useHubBackupActions, type useHubBackupActionsParams } from '../hub/useHubBackupActions';
+import { describeUnreadableBackup, useHubBackupActions, type useHubBackupActionsParams } from '../hub/useHubBackupActions';
 import { useHubImportActions, type useHubImportActionsParams } from '../hub/useHubImportActions';
 import { useBreedingBindings, type BreedingScreenProps } from '../breeding/useBreedingBindings';
 import { todayDateIso } from '../../domain/models';
@@ -2000,5 +2000,24 @@ describe('pedigree family-portrait hydration and viewport resets', () => {
     });
 
     expect(result.current.gen0To3BaseMap.get(subject.id)?.id).toBe(subject.id);
+  });
+});
+
+describe('describeUnreadableBackup', () => {
+  it('calls a file that starts like a backup and stops half a backup, and names it', () => {
+    const text = describeUnreadableBackup('pedigree-2026-12-13.json', '{"animals":[{"id":"a1"');
+
+    expect(text).toContain('"pedigree-2026-12-13.json" is only half a backup');
+    expect(text).toContain('starts like one and stops partway');
+    expect(text).toContain('Nothing in your workspace was changed.');
+    expect(text).not.toMatch(/position|double-quoted|line \d/i);
+  });
+
+  it('gives one plain sentence for a file that is not a backup at all', () => {
+    const text = describeUnreadableBackup('notes.zip', null);
+
+    expect(text).toBe(
+      '"notes.zip" could not be read as a backup. Nothing in your workspace was changed. Try that file again, or pick another backup.'
+    );
   });
 });

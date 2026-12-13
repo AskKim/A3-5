@@ -6,6 +6,10 @@ This is the record of a deep clean-up of the app's source: the measurements take
 problems found, and what each fix changed. Every queue item is closed. The file stays as evidence for
 the ratchets and budgets the fixes left behind.
 
+Read every size below as history: it is what `verify:chunks` measured at the date and commit named on
+its own line, and a line that does not name its build (keeper build or dev preview, and the base path)
+is a record of a tree that no longer exists, never a current figure.
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 | Field | Value |

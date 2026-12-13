@@ -42,19 +42,11 @@ export {
   type GenotypeParseOutcome,
 } from './genetics/genotypeParsing';
 
-export {
-  inferHiddenAlleles,
-  type AlleleProvenanceSource,
-  type AnnotatedAllele,
-  type AnimalAlleleProvenanceResult,
-  analyzeAlleleProvenance,
-} from './genetics/alleleInference';
+// Allele inference is not re-exported here: the screens that read a genotype's provenance (Herd,
+// Pedigree, the breeding bindings) import it from `@domain/genetics/alleleInference`, so it loads
+// with the screen instead of before the first paint.
 
-export {
-  type PredictedPhenotypeRow,
-  type PunnettSimulationSummary,
-  simulatePairingGenetics,
-  type SingleGenotypeEvaluation,
-  evaluateSingleGenotypeSandbox,
-  buildSandboxHypotheticalAnimal,
-} from './genetics/pairingSimulation';
+// The pairing simulation and the genotype sandbox are not re-exported here either. Re-exporting
+// them put `genetics/pairingSimulation` on the boot path, because this module is parsed at first
+// paint while a Punnett simulation is only needed when a pairing is shown. Screens import it from
+// `@domain/genetics/pairingSimulation` directly; the boot closure is 16 KiB smaller for it.
