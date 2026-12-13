@@ -213,6 +213,10 @@ describe('models helpers — status and weight', () => {
     expect(formatWeightInputValue(3345, 'lbs_oz_hash')).toBe('7#6');
     expect(formatWeightInputValue(0, 'grams')).toBe('');
     expect(parseWeightInputToGrams('1', 'lbs')).toBe(454);
+    // A named unit is read as written; a bare number keeps the form's unit.
+    expect(parseWeightInputToGrams('7lb', 'lbs')).toBe(3175);
+    expect(parseWeightInputToGrams('7 lbs', 'kg')).toBe(3175);
+    expect(parseWeightInputToGrams('7 oz', 'lbs')).toBe(198);
     expect(parseWeightInputToGrams('7#6', 'lbs')).toBe(3345);
     expect(parseWeightInputToGrams('10#15', 'lbs_oz_hash')).toBe(4961);
     expect(parseWeightInputToGrams('10.5', 'lbs_oz_hash')).toBe(4763);

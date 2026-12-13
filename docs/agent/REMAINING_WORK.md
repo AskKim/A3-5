@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **13 open plan files, 98 open rows (21 `[DONE]`, 3 `[OWNER]`), 3 claimed, 4 quiet** of 13 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **13 open plan files, 97 open rows (22 `[DONE]`, 3 `[OWNER]`), 3 claimed, 4 quiet** of 13 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -82,7 +82,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-browser-libs-audit-size-and-c4` | 1 (5 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | quiet claim `c963fb8`, scored free |
-| `workorder-coverage-repo-sweep-3` | 52 (2 `[DONE]`) | Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain,… | claimed by `c89169d` |
+| `workorder-coverage-repo-sweep-3` | 51 (3 `[DONE]`) | Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain,… | claimed by `c89169d` |
 | `workorder-first-run-walk-fixes` | 1 | A first-run breeder can trust the Kits count, cannot bring a finished hard cull back to breeding, and is told what an import did. | quiet claim `c80cd5d`, scored free |
 | `workorder-front-end-crawl` | 4 | Make a deep link, a crawler and a wrong address each get an honest answer from the built site, worst first — the three dead allowlisted… | claimed by `c8ebea0` |
 | `workorder-heavy-use-edges` | 5 | A keeper who types or taps the wrong thing is stopped or told, and never left with a blank record, a false birth or a discarded form they… | free |
