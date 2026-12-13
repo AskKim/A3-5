@@ -464,7 +464,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
         if (!mounted) return;
         const emergencySnapshot = result.snapshot;
         setSnapshot(emergencySnapshot);
-        setPedigreeGenerations(emergencySnapshot.settings.defaultGenerations || 3);
+        setPedigreeGenerations(emergencySnapshot.settings.defaultGenerations || 5);
         setActiveSpeciesName(emergencySnapshot.settings.defaultSpecies || 'Rabbit');
         setRoute('home');
         const recoveryMessage = `Local database hit a startup error and automatically recovered using ${result.recoverySource}. Open Import & Settings -> Diagnostics & Support to inspect logs.`;

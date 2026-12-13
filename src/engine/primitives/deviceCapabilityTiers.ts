@@ -49,7 +49,7 @@ export interface GenericDeviceTierDefinition {
   cautionNotice: string;
   maxRecommendedRecords: number | null;
   recommendedImagePreset: GenericImagePresetId;
-  recommendedDefaultDepth: 3 | 4 | 5 | 6;
+  recommendedDefaultDepth: 5 | 6;
   homeClosable: boolean;
   settingsClosable: boolean;
   canReopenInSettings: boolean;
@@ -210,7 +210,7 @@ export const GENERIC_DEVICE_CAPABILITY_TIERS: Record<
       'Below minimum hardware requirements. Tight vault retention (2 monthly · 3 manual · 1 rolling IDB) and thumbnail-light mirrors are enforced; connect a Backup Sync Folder or export backups off-device before heavy imports.',
     maxRecommendedRecords: 1000,
     recommendedImagePreset: 'compact',
-    recommendedDefaultDepth: 3,
+    recommendedDefaultDepth: 5,
     homeClosable: false,
     settingsClosable: false,
     canReopenInSettings: false,
@@ -231,7 +231,7 @@ export const GENERIC_DEVICE_CAPABILITY_TIERS: Record<
       'Low-memory device detected. Keep local records under ~3,000, use Compact photos, and keep a Backup Sync Folder or off-device export synced (vault trims locally to 3 monthly · 5 manual copies).',
     maxRecommendedRecords: 3000,
     recommendedImagePreset: 'compact',
-    recommendedDefaultDepth: 3,
+    recommendedDefaultDepth: 5,
     homeClosable: true,
     settingsClosable: false,
     canReopenInSettings: false,
@@ -251,7 +251,7 @@ export const GENERIC_DEVICE_CAPABILITY_TIERS: Record<
       'Mid-tier mobile hardware detected. Multi-level graphs and compressed media run reliably; large .ZIP imports may pause briefly.',
     maxRecommendedRecords: 10000,
     recommendedImagePreset: 'balanced',
-    recommendedDefaultDepth: 4,
+    recommendedDefaultDepth: 5,
     homeClosable: true,
     settingsClosable: true,
     canReopenInSettings: true,
@@ -271,7 +271,7 @@ export const GENERIC_DEVICE_CAPABILITY_TIERS: Record<
       'Modern mobile or pro tablet hardware detected. Large offline databases, analytics, and compressed media galleries run smoothly.',
     maxRecommendedRecords: 25000,
     recommendedImagePreset: 'balanced',
-    recommendedDefaultDepth: 4,
+    recommendedDefaultDepth: 5,
     homeClosable: true,
     settingsClosable: true,
     canReopenInSettings: true,

@@ -550,8 +550,32 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     ).toBe(false);
   });
 
-  it('serves the landing shell from the precache', async () => {
+  it('serves the deployed shell instead of the precached one when the network answers', async () => {
+    // IMP-618: the open copy ran an old shell whose route chunks the deploy had removed. The
+    // precache-first answer handed that shell back on every reload; a navigation asks the origin
+    // first now, so a reload lands on the build whose chunk names exist.
+    const { match } = stubCaches({ match: async () => new Response('old precached shell') });
+    const fetchMock = vi.fn(async () => new Response('deployed shell'));
+    vi.stubGlobal('fetch', fetchMock);
+    const worker = await bootWorker();
+    const [, respondToNavigation] = worker.routes[0];
+
+    const request = navigateRequest('/');
+    const response = await respondToNavigation({ request, url: new URL(SCOPE) });
+
+    await expect(response.text()).resolves.toBe('deployed shell');
+    expect(fetchMock).toHaveBeenCalledWith(request);
+    expect(match).toHaveBeenCalledWith(`${SCOPE}index.html`, { ignoreSearch: true });
+  });
+
+  it('serves the landing shell from the precache when the network is down', async () => {
     const { match } = stubCaches({ match: async () => new Response('landing shell') });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new Error('offline');
+      })
+    );
     const worker = await bootWorker();
     const [, respondToNavigation] = worker.routes[0];
 
@@ -564,8 +588,14 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     expect(match).toHaveBeenCalledWith(`${SCOPE}index.html`, { ignoreSearch: true });
   });
 
-  it('serves a known screen shell from the precache', async () => {
+  it('serves a known screen shell from the precache when the network is down', async () => {
     const { match } = stubCaches({ match: async () => new Response('herd shell') });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new Error('offline');
+      })
+    );
     const worker = await bootWorker();
     const [, respondToNavigation] = worker.routes[0];
 
@@ -576,6 +606,25 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
 
     await expect(response.text()).resolves.toBe('herd shell');
     expect(match).toHaveBeenCalledWith(`${SCOPE}herd/index.html`, { ignoreSearch: true });
+  });
+
+  it('falls back to the precached shell when the network request itself fails', async () => {
+    stubCaches({ match: async () => new Response('precached shell') });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new TypeError('network request failed');
+      })
+    );
+    const worker = await bootWorker();
+    const [, respondToNavigation] = worker.routes[0];
+
+    const response = await respondToNavigation({
+      request: navigateRequest('/'),
+      url: new URL(SCOPE),
+    });
+
+    await expect(response.text()).resolves.toBe('precached shell');
   });
 
   it('falls through to the network when a known screen is not precached yet', async () => {

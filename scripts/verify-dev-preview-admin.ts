@@ -278,5 +278,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  '[verify:dev-preview-admin] PASS — the dev preview build compiles `admin` as `active` (build stamp, queue) and the keeper build keeps it `hidden`; both read one repository proof, and the dev deploy passes it into the build. The Storage Stress page this line used to name is not in the tree: it lives only in an unmerged pull request.'
+  '[verify:dev-preview-admin] PASS — the dev preview build compiles `admin` as `active` (build stamp, queue, Storage Stress) and the keeper build keeps it `hidden`; both read one repository proof, and the dev deploy passes it into the build.'
 );
