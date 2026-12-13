@@ -290,6 +290,21 @@ export abstract class WebSqliteEntityWrites {
     );
   }
 
+  /** One write for a list of photo ids, so clearing a photo-heavy set is one image, not N. */
+  async deleteAnimalPhotosBatch(ids: string[]): Promise<void> {
+    if (ids.length === 0) return;
+    const idSet = new Set(ids);
+    await this.withLockedWrite('deleteAnimalPhotosBatch', () => {
+      if (this.db) {
+        deleteRowsForIds(this.db, ids, () => ['DELETE FROM animal_photos WHERE id = ?']);
+      } else if (this.fallbackSnapshot) {
+        this.fallbackSnapshot.animalPhotos = (this.fallbackSnapshot.animalPhotos || []).filter(
+          (p) => !idSet.has(p.id)
+        );
+      }
+    });
+  }
+
   async saveCage(cage: CageLocation): Promise<void> {
     // The pen label is a sign in the barn: a trailing space is invisible on screen and shows up
     // when the label is read back or printed, so it is trimmed on the one path every save takes.
@@ -315,6 +330,16 @@ export abstract class WebSqliteEntityWrites {
     });
   }
 
+  /**
+   * One write for a list of litters. The stress page needs it: a per-row loop exported and wrote the
+   * whole database once per row, which is the square of the row count on disk.
+   */
+  async saveBreedingsBatch(breedings: BreedingRecord[]): Promise<void> {
+    await this.saveEntityBatch('saveBreedingsBatch', breedings, upsertBreedingRow, (snap, items) => {
+      snap.breedings = this.upsertFallbackList(snap.breedings, items);
+    });
+  }
+
   async deleteBreeding(id: string): Promise<void> {
     await this.deleteEntity(
       'deleteBreeding',
@@ -327,6 +352,27 @@ export abstract class WebSqliteEntityWrites {
         snap.tasks = snap.tasks.filter((t) => t.linkedBreedingId !== id);
       }
     );
+  }
+
+  /** One write for a list of litter ids, with the same task cascade as the single delete. */
+  async deleteBreedingsBatch(ids: string[]): Promise<void> {
+    if (ids.length === 0) return;
+    const idSet = new Set(ids);
+    await this.withLockedWrite('deleteBreedingsBatch', () => {
+      if (this.db) {
+        deleteRowsForIds(this.db, ids, () => [
+          'DELETE FROM breedings WHERE id = ?',
+          'DELETE FROM workspace_tasks WHERE linked_breeding_id = ?',
+        ]);
+      } else if (this.fallbackSnapshot) {
+        this.fallbackSnapshot.breedings = this.fallbackSnapshot.breedings.filter(
+          (b) => !idSet.has(b.id)
+        );
+        this.fallbackSnapshot.tasks = this.fallbackSnapshot.tasks.filter(
+          (t) => !t.linkedBreedingId || !idSet.has(t.linkedBreedingId)
+        );
+      }
+    });
   }
 
   async saveTask(task: WorkspaceTask): Promise<void> {

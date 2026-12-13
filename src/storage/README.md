@@ -72,6 +72,7 @@ evictable IndexedDB.
 | `reminderScheduler.ts` | Persisted reminder opt-in (`pedigree.reminders.v1`), OS notification permission mapping, snoozes, the delivered-key watermark and delivery of the due batch. |
 | `vetDocsFolder.ts` | Read-only File System Access folder pointer plus external-backup reminder state. |
 | `weatherForecast.ts` | Opt-in, offline-safe, keyless forecast client with a bounded timeout. |
+| `writeAccounting.ts` | The running total of bytes the database wrote since a reset, fed by the adapter's one persistence seam and read by the Storage Stress page for its per-run figure. |
 
 ## Media and capture
 

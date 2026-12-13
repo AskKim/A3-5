@@ -964,7 +964,10 @@ export default defineConfig(() => {
                 // the modules justifies. Same bytes, one chunk, no behaviour change: the IMP-274
                 // `htmlDocument` precedent (structural-debt handoff, sqlite grouping row).
                 name: 'storage-sqlite',
-                test: /[\\/]src[\\/]storage[\\/](webSqliteAdapter|webSqliteEntityWrites|webSqlitePhotoReads|webSqliteRuntime|webSqliteSchema|opfsStorage|opfsNamespaceAndCanary|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers|sqliteRowWriters|sqliteSchema|sqliteSnapshotReaders)\.ts$|[\\/]src[\\/]engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
+                // `writeAccounting` joins for the same reason: `webSqliteAdapter` (grouped here) feeds
+                // its counter on every persist, and on its own the module landed in
+                // `pedigreeAppWiring`, rebuilding the `pedigreeAppWiring <-> storage-sqlite` cycle.
+                test: /[\\/]src[\\/]storage[\\/](writeAccounting|webSqliteAdapter|webSqliteEntityWrites|webSqlitePhotoReads|webSqliteRuntime|webSqliteSchema|opfsStorage|opfsNamespaceAndCanary|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers|sqliteRowWriters|sqliteSchema|sqliteSnapshotReaders)\.ts$|[\\/]src[\\/]engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 14,
               },

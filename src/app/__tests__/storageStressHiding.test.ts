@@ -60,11 +60,13 @@ describe('storage stress leaves a hidden build', () => {
     expect(importersOf('./StorageStressPage')).toEqual([
       path.normalize('src/components/AdminScreen.tsx'),
     ]);
-    // The generator reaches the app through the page alone: the page imports it, and the one port
-    // the page uses imports it for the device line. The port is imported by nothing but the page,
-    // so a hidden build that stubs `AdminScreen` still carries neither.
+    // The generator reaches the app through the page alone: the page imports it, the one port the
+    // page uses imports it for the device line, and the run's write plan imports it for the row
+    // types. All three are imported by nothing but the page, so a hidden build that stubs
+    // `AdminScreen` still carries none of them.
     expect(importersOf('../domain/storageStress')).toEqual([
       path.normalize('src/app/ports/storageStress.ts'),
+      path.normalize('src/app/storageStressRun.ts'),
       path.normalize('src/components/StorageStressPage.tsx'),
     ]);
     expect(importersOf('../app/ports/storageStress')).toEqual([

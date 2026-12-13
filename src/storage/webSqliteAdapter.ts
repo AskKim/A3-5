@@ -128,6 +128,7 @@ export {
 };
 
 import { WebSqliteEntityWrites } from './webSqliteEntityWrites';
+import { recordDatabaseBytesWritten } from './writeAccounting';
 import { createSqlJsStatic } from './webSqliteRuntime';
 import {
   loadAnimalPhotoDataUrlFromDb,
@@ -758,6 +759,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       if (this.backingStore) {
         if (this.db) {
           const bytes = this.db.export();
+          recordDatabaseBytesWritten(bytes.byteLength);
           await this.backingStore.setItem(IDB_PRIMARY_KEY, bytes);
           await this.backingStore.setItem(IDB_WRITE_EPOCH_KEY, JSON.stringify(epochMeta));
         } else if (this.fallbackSnapshot) {
@@ -772,6 +774,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         }
       } else if (this.db) {
         const bytes = this.db.export();
+        recordDatabaseBytesWritten(bytes.byteLength);
         await idbSetAtomic(
           [
             { key: IDB_PRIMARY_KEY, value: bytes },
@@ -1245,6 +1248,15 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     });
   }
 
+
+  /**
+   * Deletes the JSON fallback mirror: a second whole-workspace copy, photo text included, that the
+   * next write regenerates. The primary database and the rolling vault are not touched. Used by the
+   * Storage Stress page's Clear, which otherwise freed the rows but not their bytes.
+   */
+  async releaseDuplicateMirror(): Promise<void> {
+    await idbDelete(IDB_FALLBACK_SNAPSHOT_KEY);
+  }
 
   async exportRawSqliteBytes(): Promise<Uint8Array | null> {
     return withCrossTabLock(DB_WRITE_LOCK_NAME, async () => {
