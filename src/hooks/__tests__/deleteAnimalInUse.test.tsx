@@ -18,6 +18,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import {
   buildEmptyShellSnapshot,
   isAnimalAvailableForBreeding,
+  isDeletedAnimalStub,
   type Animal,
   type AnimalPhoto,
   type BreedingRecord,
@@ -26,6 +27,22 @@ import {
 } from '../../domain/models';
 import { countAnimalUsage } from '../../domain/animalUsage';
 import { generateFormalPedigreeHtml } from '../../domain/syncExportBuilders';
+import { generateBreedingCertificateHtml } from '../../domain/alternativeCertificates';
+import {
+  analyzePedigreeTree,
+  evaluateAnimalArbaRegistration,
+} from '../../domain/pedigreeAnalysis';
+import { buildPedigreeSlots, buildSpeciesHerdMap } from '../../domain/pedigreeCalculator';
+import {
+  exportWorkspaceBackupJson,
+  mergeWorkspaceSnapshots,
+  parseWorkspaceBackupJson,
+} from '../../domain/syncAndExports';
+import {
+  deserializeVaultBackupPayload,
+  serializeCompressedVaultBackupZip,
+} from '../../domain/backupVault';
+import { makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import { DeleteAnimalDialog } from '../../components/animalEditor/DeleteAnimalDialog';
 import {
   archiveAnimalsAction,
@@ -192,11 +209,13 @@ function harness(snapshot: WorkspaceSnapshot) {
 const idsOf = (state: WorkspaceSnapshot) => new Set(state.animals.map((a) => a.id));
 
 describe('DEF-DEL-INUSE check: delete-animal-in-use', () => {
-  it('clears every breeding id that points at the deleted animal and keeps the typed name', async () => {
+  it('keeps every breeding link on the marker it leaves, so no row points at a record that is gone', async () => {
     const { state, deps } = harness(usedSireSnapshot());
 
     await deleteAnimalsBatchAction(deps, ['s1']);
 
+    const stub = state.animals.find((a) => a.id === 's1')!;
+    expect(isDeletedAnimalStub(stub)).toBe(true);
     const known = idsOf(state);
     for (const row of state.breedings) {
       if (row.sireId) expect(known.has(row.sireId)).toBe(true);
@@ -204,8 +223,8 @@ describe('DEF-DEL-INUSE check: delete-animal-in-use', () => {
     }
     const b1 = state.breedings.find((b) => b.id === 'b1')!;
     const b2 = state.breedings.find((b) => b.id === 'b2')!;
-    expect(b1.sireId).toBe('');
-    expect(b2.sireId).toBe('');
+    expect(b1.sireId).toBe('s1');
+    expect(b2.sireId).toBe('s1');
     expect(b1.sireName).toBe('Bramble');
     expect(b2.sireName).toBe('Bramble');
   });
@@ -406,5 +425,251 @@ describe('DEF-DEL-INUSE check: delete-stub-no-invention', () => {
       3
     );
     expect(html).not.toContain('Chestnut');
+  });
+});
+
+describe('DEF-DEL-CERT check: delete-breeding-cert', () => {
+  it('prints the deleted sire with his name, id and a deleted line, not a blank card', async () => {
+    const { state, deps } = harness(usedSireSnapshot());
+
+    await deleteAnimalsBatchAction(deps, ['s1']);
+
+    const b1 = state.breedings.find((b) => b.id === 'b1')!;
+    const byId = new Map(state.animals.map((a) => [a.id, a]));
+    const html = generateBreedingCertificateHtml(
+      b1,
+      byId.get(b1.sireId),
+      byId.get(b1.damId),
+      makeSpeciesProfile('Rabbit'),
+      makeSettings({ workspaceName: 'Meadowbrook Rabbitry' })
+    );
+    const sireCard = html.slice(html.indexOf('animal-card sire'), html.indexOf('animal-card dam'));
+
+    expect(sireCard).toContain('Bramble');
+    expect(sireCard).toContain('Deleted');
+    expect(sireCard).toContain('ID: s1');
+    // The fields the marker keeps still print.
+    expect(sireCard).toContain('T-77');
+    expect(sireCard).toContain('REG-9');
+    expect(sireCard).toContain('4421');
+    // The old blank card is gone.
+    expect(sireCard).not.toContain('Unmarked');
+    expect(sireCard).not.toContain('Unregistered');
+  });
+});
+
+describe('DEF-DEL-STUB check: delete-stub-not-incomplete', () => {
+  it('raises no missing-field warning, no ARBA blocker and no red slot for the marker', async () => {
+    const snapshot = usedSireSnapshot();
+    snapshot.animals = snapshot.animals.map((a) => ({ ...a, weightGrams: 4650 }));
+    const { state, deps } = harness(snapshot);
+
+    await deleteAnimalsBatchAction(deps, ['s1']);
+
+    const stub = state.animals.find((a) => a.id === 's1')!;
+    expect(stub.weightGrams).toBe(0);
+    expect(
+      evaluateAnimalArbaRegistration(stub, {
+        isSubject: false,
+        subjectBreed: 'Angora',
+        speciesName: 'Rabbit',
+      })
+    ).toMatchObject({ isApplicable: false, isBlocking: false, deficiencies: [] });
+
+    const offspring = state.animals.find((a) => a.id === 'o1')!;
+    const slots = buildPedigreeSlots(offspring, buildSpeciesHerdMap(state.animals, 'Rabbit'), 3);
+    const stubSlot = slots.find((slot) => slot.animal?.id === 's1')!;
+    const analysis = analyzePedigreeTree(offspring, slots, 'Rabbit');
+    const status = analysis.registrationBySlotKey.get(
+      `${stubSlot.generation}:${stubSlot.slotIndex}`
+    )!;
+
+    // The canvas draws a red slot only when this status is blocking, so false means no red slot.
+    expect(status.isApplicable).toBe(false);
+    expect(status.isBlocking).toBe(false);
+    expect(status.deficiencies.map((d) => d.code)).not.toContain('missing_weight');
+  });
+});
+
+describe('DEF-DEL-INUSE check: delete-confirm-copy', () => {
+  it('names what the marker keeps and what the delete loses', () => {
+    render(
+      <DeleteAnimalDialog
+        animalName="Bramble"
+        usage={countAnimalUsage(usedSireSnapshot(), 's1')}
+        onKeep={() => undefined}
+        onArchive={() => undefined}
+        onDeleteAnyway={() => undefined}
+      />
+    );
+
+    const buttons = screen.getAllByRole('button');
+    fireEvent.click(buttons[buttons.length - 1]);
+
+    const confirm = screen.getByRole('alert').textContent ?? '';
+    expect(confirm).toContain('photos');
+    expect(confirm).toContain('weights');
+    expect(confirm).toContain('breeding history');
+    expect(confirm).toContain('name, the id and the registration number');
+    expect(confirm).toContain('offspring');
+    expect(confirm).not.toContain('keep only the name');
+  });
+});
+
+/** The sire card only, cut out of the certificate so the dam cannot answer for it. */
+const sireCardOf = (html: string): string =>
+  html.slice(html.indexOf('animal-card sire'), html.indexOf('animal-card dam'));
+
+/**
+ * The point of every restore check, in one place: the animal a breeding row points at comes back
+ * as deleted-and-kept — one row, the marker, with its name, its id and its date — never as an
+ * unknown animal and never as a live one, and the certificate and pedigree read it right.
+ */
+function expectMarkerReadsRight(restored: WorkspaceSnapshot): void {
+  const rowsForId = restored.animals.filter((a) => a.id === 's1');
+  expect(rowsForId).toHaveLength(1);
+  const marker = rowsForId[0];
+  expect(isDeletedAnimalStub(marker)).toBe(true);
+  expect(marker.archived).toBe(true);
+  expect(marker.deletedAtIso).toBe('2026-03-01T00:00:00.000Z');
+  expect(marker.name).toBe('Bramble');
+
+  const row = restored.breedings.find((b) => b.id === 'b1')!;
+  expect(row.sireId).toBe('s1');
+  expect(row.sireName).toBe('Bramble');
+
+  const byId = new Map(restored.animals.map((a) => [a.id, a]));
+  const html = generateBreedingCertificateHtml(
+    row,
+    byId.get(row.sireId),
+    byId.get(row.damId),
+    makeSpeciesProfile('Rabbit'),
+    makeSettings({ workspaceName: 'Meadowbrook Rabbitry' })
+  );
+  const card = sireCardOf(html);
+  expect(card).toContain('Bramble');
+  expect(card).toContain('Deleted');
+  expect(card).toContain('ID: s1');
+
+  const offspring = restored.animals.find((a) => a.id === 'o1')!;
+  const slots = buildPedigreeSlots(offspring, buildSpeciesHerdMap(restored.animals, 'Rabbit'), 3);
+  const markerSlot = slots.find((slot) => slot.animal?.id === 's1')!;
+  const analysis = analyzePedigreeTree(offspring, slots, 'Rabbit');
+  const status = analysis.registrationBySlotKey.get(
+    `${markerSlot.generation}:${markerSlot.slotIndex}`
+  )!;
+  expect(status.isBlocking).toBe(false);
+  expect(status.deficiencies.map((d) => d.code)).not.toContain('missing_weight');
+}
+
+describe('DEF-DEL-INUSE check: delete-marker-survives-restore', () => {
+  it('keeps the deleted marker, its name, its id and its date through a backup and a restore', async () => {
+    const snapshot = usedSireSnapshot();
+    snapshot.animals = snapshot.animals.map((a) => ({ ...a, weightGrams: 4650 }));
+    const { state, deps } = harness(snapshot);
+    await deleteAnimalsBatchAction(deps, ['s1']);
+
+    // The same two calls the Backups screen makes: export the file, then read it back.
+    const restored = parseWorkspaceBackupJson(exportWorkspaceBackupJson(state), state.settings);
+
+    const marker = restored.animals.find((a) => a.id === 's1')!;
+    expect(isDeletedAnimalStub(marker)).toBe(true);
+    expect(marker.deletedAtIso).toBe('2026-03-01T00:00:00.000Z');
+    expect(marker.name).toBe('Bramble');
+    const row = restored.breedings.find((b) => b.id === 'b1')!;
+    expect(row.sireId).toBe('s1');
+    expect(row.sireName).toBe('Bramble');
+
+    const byId = new Map(restored.animals.map((a) => [a.id, a]));
+    const html = generateBreedingCertificateHtml(
+      row,
+      byId.get(row.sireId),
+      byId.get(row.damId),
+      makeSpeciesProfile('Rabbit'),
+      makeSettings({ workspaceName: 'Meadowbrook Rabbitry' })
+    );
+    const sireCard = sireCardOf(html);
+    expect(sireCard).toContain('Bramble');
+    expect(sireCard).toContain('Deleted');
+    expect(sireCard).toContain('ID: s1');
+
+    const offspring = restored.animals.find((a) => a.id === 'o1')!;
+    const slots = buildPedigreeSlots(offspring, buildSpeciesHerdMap(restored.animals, 'Rabbit'), 3);
+    const markerSlot = slots.find((slot) => slot.animal?.id === 's1')!;
+    const analysis = analyzePedigreeTree(offspring, slots, 'Rabbit');
+    const status = analysis.registrationBySlotKey.get(
+      `${markerSlot.generation}:${markerSlot.slotIndex}`
+    )!;
+    expect(status.isBlocking).toBe(false);
+    expect(status.deficiencies.map((d) => d.code)).not.toContain('missing_weight');
+  });
+});
+
+describe('DEF-DEL-INUSE check: delete-marker-survives-vault-zip', () => {
+  it('keeps the deleted marker through a compressed vault backup and its restore', async () => {
+    const { state, deps } = harness(usedSireSnapshot());
+    await deleteAnimalsBatchAction(deps, ['s1']);
+
+    // The two calls the vault makes: write the compressed file, then read it back.
+    const { zipBytes } = serializeCompressedVaultBackupZip(state, { kind: 'manual' });
+    const restored = deserializeVaultBackupPayload(
+      zipBytes,
+      state.settings,
+      'manual-vault.vault.zip'
+    ).snapshot;
+
+    expectMarkerReadsRight(restored);
+  });
+});
+
+describe('DEF-DEL-INUSE check: delete-marker-survives-merge', () => {
+  it('folds a backup into a barn that still has the live animal and keeps the marker', async () => {
+    const { state, deps } = harness(usedSireSnapshot());
+    await deleteAnimalsBatchAction(deps, ['s1']);
+
+    // The keeper takes a backup after the delete, then folds it into the barn that still holds
+    // the live copy. The file is read first, the same way the import screen reads it.
+    const file = parseWorkspaceBackupJson(exportWorkspaceBackupJson(state), state.settings);
+    const intoLiveBarn = mergeWorkspaceSnapshots(usedSireSnapshot(), file);
+
+    expect(intoLiveBarn.animalsUpdated).toBe(1);
+    expectMarkerReadsRight(intoLiveBarn.snapshot);
+
+    // The same file folded into an empty barn must still land as a marker, not a live animal.
+    const intoEmptyBarn = mergeWorkspaceSnapshots(buildEmptyShellSnapshot(), file);
+    expectMarkerReadsRight(intoEmptyBarn.snapshot);
+  });
+});
+
+describe('DEF-DEL-CERT check: delete-cert-no-breeder-nag', () => {
+  it('asks for no breeder name on a deleted parent, and still asks for a live one', async () => {
+    const snapshot = usedSireSnapshot();
+    snapshot.animals = snapshot.animals.map((a) =>
+      a.id === 'd1' ? { ...a, breederName: 'Willow Farm' } : a
+    );
+    const { state, deps } = harness(snapshot);
+    await deleteAnimalsBatchAction(deps, ['s1']);
+
+    const row = state.breedings.find((b) => b.id === 'b1')!;
+    const byId = new Map(state.animals.map((a) => [a.id, a]));
+    const marker = byId.get('s1')!;
+    const dam = byId.get('d1')!;
+    const cert = (sire: typeof marker): string =>
+      generateBreedingCertificateHtml(
+        row,
+        sire,
+        dam,
+        makeSpeciesProfile('Rabbit'),
+        makeSettings({ workspaceName: 'Meadowbrook Rabbitry' })
+      );
+
+    const deletedParentHtml = cert(marker);
+    expect(deletedParentHtml).not.toContain('Breeder name is not set');
+    expect(sireCardOf(deletedParentHtml)).not.toContain('not set');
+    expect(sireCardOf(deletedParentHtml)).not.toContain('Breeder:');
+
+    // The prompt is still there for a live parent that really has no breeder name.
+    const liveSire = { ...marker, deletedAtIso: undefined, breederName: '' };
+    expect(cert(liveSire)).toContain('Breeder name is not set');
   });
 });

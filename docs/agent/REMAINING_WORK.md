@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **9 open plan files, 30 open rows (19 `[DONE]`, 3 `[OWNER]`), 3 claimed, 1 quiet** of 9 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **9 open plan files, 30 open rows (19 `[DONE]`, 3 `[OWNER]`), 1 claimed, 3 quiet** of 9 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -73,16 +73,16 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 1. Holds
 
-3 plan files are held by a live claim: `workorder-browser-libs-audit-size-and-c4` by `c963fb8`, `workorder-first-run-walk-fixes` by `c80cd5d`, `handoff-v4-package-shell-and-gate-split` by `cb1bd82`. 1 quiet claim is scored free: `handoff-v4-boot-lock-shims-and-cutover` (`cb1bd82`).
+1 plan file is held by a live claim: `handoff-v4-package-shell-and-gate-split` by `cb1bd82`. 3 quiet claims are scored free: `workorder-browser-libs-audit-size-and-c4` (`c963fb8`), `workorder-first-run-walk-fixes` (`c80cd5d`), `handoff-v4-boot-lock-shims-and-cutover` (`cb1bd82`).
 
 ## 2. Open plans
 
-**9 plan files are open: 3 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 5 are free to claim and 3 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**9 plan files are open: 3 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 5 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
-| `workorder-browser-libs-audit-size-and-c4` | 1 (5 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | claimed by `c963fb8` |
-| `workorder-first-run-walk-fixes` | 1 | A first-run breeder can trust the Kits count, cannot bring a finished hard cull back to breeding, and is told what an import did. | claimed by `c80cd5d` |
+| `workorder-browser-libs-audit-size-and-c4` | 1 (5 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | quiet claim `c963fb8`, scored free |
+| `workorder-first-run-walk-fixes` | 1 | A first-run breeder can trust the Kits count, cannot bring a finished hard cull back to breeding, and is told what an import did. | quiet claim `c80cd5d`, scored free |
 | `workorder-unreachable-screens` | 1 (2 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, and hold the… | free |
 | `handoff-opfs-sahpool-hardening` | 3 (3 `[DONE]`) | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |
@@ -100,7 +100,7 @@ counted above and are not listed in the table.
 
 ## 3. Quiet claims
 
-A quiet claim is a claim whose heartbeat is older than the 8-hour window, so `verify:plans` scores it free and `claim` will adopt it. On this tip: `handoff-v4-boot-lock-shims-and-cutover` (`cb1bd82`).
+A quiet claim is a claim whose heartbeat is older than the 8-hour window, so `verify:plans` scores it free and `claim` will adopt it. On this tip: `workorder-browser-libs-audit-size-and-c4` (`c963fb8`), `workorder-first-run-walk-fixes` (`c80cd5d`), `handoff-v4-boot-lock-shims-and-cutover` (`cb1bd82`).
 
 <!-- generated:remaining-work:queue:end -->
 

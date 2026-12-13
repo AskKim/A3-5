@@ -63,8 +63,9 @@ export const DeleteAnimalDialog: React.FC<DeleteAnimalDialogProps> = ({
       <div className="flex-1 min-w-0 space-y-2">
         <p role="alert" className="text-xs text-[var(--workspace-danger)] font-medium leading-relaxed">
           Delete {animalName} for good? Take your own backup now if you want this record back, from
-          Hub → Backups. A deletion is permanent: the photos and care logs go too, and the pedigrees
-          that use {animalName} keep only the name.
+          Hub → Backups. A deletion is permanent: the record, its photos, its weights and its care
+          logs go. Its breeding history is cut down to a marker that keeps the name, the id and the
+          registration number, so the offspring and the breeding rows still link to their parent.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <button

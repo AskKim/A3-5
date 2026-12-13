@@ -335,6 +335,17 @@ export function isAnimalArchived(
 }
 
 /**
+ * True for the marker that a delete leaves in place of an animal (DEF-DEL-INUSE). The record is gone;
+ * the row stays so the pedigrees, breedings and offspring above and below it still read. A marker is
+ * never treated as an incomplete record: no ARBA blocker and no missing-field warning.
+ */
+export function isDeletedAnimalStub(
+  animal: Partial<Pick<Animal, 'deletedAtIso'>> | undefined | null
+): boolean {
+  return Boolean(animal?.deletedAtIso);
+}
+
+/**
  * Which cull a flagged animal carries. An older flagged record with no kind is a soft cull: the
  * copy that wrote it read "Cull / Breeding Removal", and a sale is the reversible reading.
  */

@@ -372,6 +372,7 @@ function buildAnimalStub(animal: Animal, nowIso: string, rev: number): Animal {
     genotype: [],
     genotypeRaw: '',
     legsCount: 0,
+    deletedAtIso: nowIso,
     importShowName: undefined,
     importShowAward: undefined,
     offloadedArchiveKey: undefined,
@@ -417,23 +418,9 @@ export async function deleteAnimalsBatchAction(
     };
 
     try {
-      // DEF-DEL-INUSE (delete-animal-in-use): a breeding row keeps its typed sire/dam name and loses
-      // the id, so no row is ever left pointing at an animal that is gone.
-      for (const row of snap.breedings ?? []) {
-        if (!ids.has(row.sireId) && !ids.has(row.damId)) continue;
-        const next: BreedingRecord = {
-          ...row,
-          sireId: ids.has(row.sireId) ? '' : row.sireId,
-          damId: ids.has(row.damId) ? '' : row.damId,
-          _rev: deps.nextEntityRev(row.id, row._rev),
-          updatedAt: ts,
-        };
-        await deps.adapter.saveBreeding(next);
-        ops.push(
-          ...diffEntityFieldsToOperations({ ...opBase, entityType: 'breeding', previous: row, next })
-        );
-      }
-
+      // DEF-DEL-INUSE (delete-animal-in-use): the breeding row keeps its sire/dam id. The id still
+      // points at a real row, because the stub written below keeps the same id, so no breeding row
+      // points at nothing and the certificate still reaches the parent.
       await deps.adapter.deleteAnimalsBatch([...ids]);
 
       // DEF-DEL-INUSE (delete-keeps-stub): the record goes, a stub stays, so the pedigree of every

@@ -41,10 +41,14 @@ headless walk and are in the work order.
 - Deleting an animal that is in use (DEF-DEL-INUSE, `src/hooks/workspaceStore/useAnimalsCrud.ts`):
   `saveSafetyRollingBackup` runs first and a failed copy stops the delete with "The safety copy
   failed; nothing was deleted."; the internal copy is never announced and never offered.
-  Breeding rows keep their typed `sireName`/`damName` and lose `sireId`/`damId`. A stub stays in the
-  `animals` row so every pedigree still reads: name, sex, colour (`variety`), tattoo, birth date,
-  registration number, GC number, breed and the parent links. No legs, no show title, no invented
-  value. Keep it is the default tap, Archive it is recommended, Delete anyway is small and last.
+  Breeding rows keep their typed `sireName`/`damName` and their `sireId`/`damId`, which still point at
+  the marker left in the `animals` row: name, sex, colour (`variety`), tattoo, birth date,
+  registration number, GC number, breed, the parent links and `deletedAtIso`. No legs, no show title,
+  no invented value. The marker is never flagged as incomplete: no missing-field warning, no ARBA
+  blocker and no red slot on the pedigree, and the breeding certificate prints it with its name, its
+  record id and a plain "Deleted" line, and never asks for a breeder name it no longer has. The marker
+  survives a backup and a restore: `parseWorkspaceBackupAnimals` reads `deletedAtIso` back. Keep it is the default tap, Archive it is recommended, Delete
+  anyway is small and last.
   **Archived pedigrees** counts the archived animals whose family tree still shows this animal, because
   an archived pedigree is a view, not a record of its own. **Expense records** counts only the money
   entries that name this animal, so a herd with none shows no row instead of a zero. `deleteBreedingAction`
