@@ -95,14 +95,16 @@ switched-off deep-linkable screen, lists the nine screens that exist and links b
 The names come from `scripts/siteIdentity.ts`, which fills `%OFF_SCREEN_NAMES%` from the allowlist
 minus the pages the build emits, so the sentence follows the module switches.
 
-`?route=economics` no longer lands on the hub in silence. The landing page the build emits carries
-a 150-byte inline handler: when `?route=` names a screen this build switched off, it goes to that
-screen's own address, where the page above answers. The handler is in the emitted HTML, not in the
-app chunk, because the boot closure sits at its 1213 KiB ceiling with no room; two attempts that
-added app-side code were quarantined by the Merge Train. Measured in Chromium on the built site:
-`/Pedigree/economics/`, `/Pedigree/reports/`, `/Pedigree/journal/` and each `?route=` alias show
-`Economics` / `Reports` / `Personal Journal is not switched on in this build` with ten links, and
-`?route=herd` still opens Herd.
+`?route=economics` no longer lands on the hub in silence. `public/boot/guard.js`, which already loads
+on every page, now answers it: when `?route=` names a screen this build switched off, it goes to that
+screen's own address, where the page above answers. The handler is in the guard, not in the app
+chunk, because the boot closure sits at its 1213 KiB ceiling with no room — two attempts that added
+app-side code were quarantined by the Merge Train — and not in the page HTML, because the app's
+Content-Security-Policy allows only the two inline scripts it hashes. `scripts/siteIdentity.ts` fills
+the guard's list from the same allowlist minus the emitted pages, so a module switch cannot leave it
+stale. Measured in Chromium on the built site: `/Pedigree/economics/`, `/Pedigree/reports/`,
+`/Pedigree/journal/` and each `?route=` alias show `Economics` / `Reports` / `Journal is not switched
+on in this build` with ten links, and `?route=herd` still opens Herd.
 
 One gate line moved. `verify-indexability` used to fail a `404.html` without `location.replace`;
 that redirect was the defect. It now fails a page that redirects automatically, and fails one
