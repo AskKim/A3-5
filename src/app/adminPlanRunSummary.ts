@@ -23,9 +23,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 11,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 1,
+  claimedNow: 2,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 10,
+  freePlans: 9,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -122,9 +122,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Take the spaghetti shape findings that a single shape-only change cannot prove safe, one row at a time, each with its own gate run, until the audit…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 0,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 7,
+    claimedBy: "c8d7720",
+    claimState: "claimed",
   },
   {
     name: "workorder-unreachable-screens",
