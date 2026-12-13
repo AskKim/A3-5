@@ -15,19 +15,10 @@ import {
 } from 'lucide-react';
 
 import {
-  HealthRepairResult,
-  HealthReport,
-} from '../../domain/dataHealthCheck';
-import {
   formatByteSizePure,
   ImageOptimizationPresetId,
 } from '../../domain/imageOptimizationSpec';
 
-import {
-  buildErrorLogsJson,
-  buildSupportMailtoHref,
-  formatSupportReportText,
-} from '../../domain/supportBundle';
 import { formatTimestampedBackupSlug } from '../../domain/syncAndExports';
 
 import { getHeavyZipExportGate } from '../../domain/deviceCapability';
