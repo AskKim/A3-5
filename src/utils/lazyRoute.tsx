@@ -12,7 +12,7 @@
 
 import { AlertTriangle, Home, RefreshCw, RotateCcw } from 'lucide-react';
 import React from 'react';
-import { getStaleShellStatus, markShellStale } from './staleShell';
+import { detectStaleShell, getStaleShellStatus, markShellStale } from './staleShell';
 
 type NamedModule = Record<string, unknown>;
 
@@ -233,6 +233,11 @@ export async function loadWithSingleRetry<T extends NamedModule, TProps = Record
     throw new RouteChunkError(routeLabel, `${routeLabel} screen`, getStaleShellStatus() === 'stale');
   }
 
+  // The stale-shell question is asked as the route opens, before the chunk can fail — not on boot,
+  // which has no screen to be stale on and would make every launch wait on `/build.json`. The answer
+  // is memoised for the life of the page, so a route opened later costs nothing.
+  const shellDetection = detectStaleShell();
+
   try {
     const mod = await loader();
     const resolved = mod[exportName];
@@ -243,6 +248,16 @@ export async function loadWithSingleRetry<T extends NamedModule, TProps = Record
   } catch (firstErr) {
     const fileName = extractChunkFileName(firstErr, routeLabel);
     const chunkFailure = isRecoverableChunkError(firstErr);
+    if (chunkFailure) {
+      // Settle the load-time check before deciding whether a retry can help; cap it so a slow or
+      // offline origin never delays the keeper's screen behind a network round trip.
+      await Promise.race([
+        shellDetection.catch(() => 'unknown'),
+        new Promise<void>((resolve) => {
+          setTimeout(resolve, BEFORE_RELOAD_CAP_MS);
+        }),
+      ]);
+    }
     activeChunkReloadDefaults.onDiagnosticEvent({
       level: 'warn',
       category: 'runtime',
