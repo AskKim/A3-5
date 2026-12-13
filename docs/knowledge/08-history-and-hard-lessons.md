@@ -46,7 +46,7 @@ reasoning behind the largest ones lives in `docs/decisions/000N-*.md`.
 | IMP-310 | A browser could run a stale copy while claiming to be current. | `dist/build.json` names the emitted entry chunk; Settings compares and shows "Outdated copy". |
 | IMP-387 | A deep audit found the OCR engine fetching JS and 3 MB of data from `cdn.jsdelivr.net` while the UI said "on device"; the print iframe was unsandboxed; the share-target POST was uncapped; CI lacked `permissions:`; the release APK could be debug-signed but was named `-unsigned`. | Same-origin OCR assets with a CacheFirst route, sandboxed print iframe, 150 MB/300 MB share caps, read-only CI permissions, honest artefact naming, and the security checks written into the prompts. |
 | Silent-catch ratchet | A failed backup or write could be swallowed by a bare `catch {}` with no trace. | `verify:silent-catches` requires every silent catch to report or carry a written reason, with a baseline that may only shrink. |
-| Store contract (IMP-089/101) | The one store surface changed under screens during the slice decomposition. | 205 keys frozen in `storeContract.keys.json`, `verify:contract`, and a required changelog line. |
+| Store contract (IMP-089/101) | The one store surface changed under screens during the slice decomposition. | 206 keys frozen in `storeContract.keys.json`, `verify:contract`, and a required changelog line. |
 | Plan protocol | Two agents could claim the same handoff, or leave a finished plan as a permanent notice. | `plans:claim` with a heartbeat, `verify:plans`, `verify:plan-freshness`, and delete-on-finish. |
 
 **The recurring lesson.** Every one of these is a variant of "the app looked healthy while something
