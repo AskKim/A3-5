@@ -1329,6 +1329,15 @@
       "where": "docs/plans/handoff-opfs-sahpool-hardening.yaml"
     },
     {
+      "id": "2026-12-13-photo-tiers-protect-memory-not-browsers",
+      "decidedOn": "2026-12-13",
+      "decision": "Photos are gated by device tier, never by which browser it is: a weak device keeps fewer or smaller photos and is told why, so the app stays usable on an old barn phone.",
+      "why": "Backfilled from a decision Kim made well before this log existed, on her instruction of 2026-12-13, kept here even though a new decision will supersede it soon. The tiers were built for devices, not browsers. Kim let photos in early as a compromise, to show Herd Boss to a friend who had paid for it. The estimate that an eight-generation pedigree with 25 percent images fits a low tier was never properly tested, and every photo-era trouble traces back to photos. The date above is the day this was written down, not the day it was decided.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/engine/primitives/deviceCapabilityTiers.ts"
+    },
+    {
       "id": "2026-12-13-dev-preview-two-build-split",
       "decidedOn": "2026-12-13",
       "decision": "The `admin` cluster compiles ON for the owner's dev preview build and OFF for a keeper build: `MODULE_STATUS.admin` in `src/app/moduleHiderIds.ts` is compiled from one repository proof, `isDevPreviewRepo()`, so the dev preview opens Admin (build stamp, queue, Storage Stress) and a keeper build has no Admin page, no launcher and no stamp. The dev preview carries a 4 KiB boot allowance, recorded beside its own measured totals in the `devPreview` block of `scripts/chunk-budget.json`, and it never raises a keeper number or the boot chunk count.",
