@@ -1,4 +1,5 @@
 # The reflow sweep measures 7 screens that a `?route=` link cannot open. Five more cannot be measured in
+claimed_by: c8d7720
 # the shipping build because their modules are switched `hidden` on purpose (MVP cut): the module hider
 # removes a hidden module's screen, card, shortcut and build chunk together. The owner's answer on
 # 2026-12-12 is that all five stay hidden as a group. Two rows are done: that decision, and the
