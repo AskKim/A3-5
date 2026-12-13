@@ -6,7 +6,10 @@
  * repositories: FIFO draining of `queue-*` branches, a branch whose only conflict is a regenerated
  * file landing on the merged copy while a concurrent non-overlapping branch lands behind it,
  * quarantine to `failed-*` on a real source conflict while keeping subsequent clean branches
- * flowing, and quarantine when a gate fails.
+ * flowing, and quarantine when a gate fails. It also holds the three promises a green run makes: a
+ * retried commit whose work is already on `main` lands as already landed instead of failing an empty
+ * commit, no `success` status is written when the `origin/main` proof cannot be fetched, and a run
+ * that quarantined a branch or lost one is never green.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Drives `drainQueue()` from `scripts/merge-train.ts` against temporary bare `origin` + worktree
@@ -14,7 +17,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -22,6 +25,7 @@ import {
   type CommitStatusUpdate,
   type PagesPublishUpdate,
   drainQueue,
+  summariseRun,
 } from '../../../scripts/merge-train';
 
 const ROOT = process.cwd();
@@ -296,6 +300,151 @@ describe('merge-train FIFO queue drainer', () => {
     expect(git(fx.train, ['ls-remote', '--heads', 'origin', 'queue-*'])).toBe('');
     expect(existsSync(join(fx.train, 'src/clean.ts'))).toBe(true);
     expect(fx.statuses.find((s) => s.sha === sha2)?.state).toBe('failure');
+  });
+
+  it('lands a retried commit that main already holds as already-landed, never as a failed commit', async () => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'retry', baseSha]);
+    writeFile(fx.dev, 'src/retry.ts', 'export const retry = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'retried landing']);
+    const sha = git(fx.dev, ['rev-parse', 'HEAD']);
+
+    // An earlier run already merged this exact commit, so the branch cut before it has nothing to
+    // merge: `git merge --no-ff --no-commit` answers "Already up to date" with no MERGE_HEAD, and
+    // the commit after it used to fail with "nothing to commit, working tree clean".
+    git(fx.dev, ['push', '-q', 'origin', `${sha}:refs/heads/main`]);
+    git(fx.dev, ['push', '-q', 'origin', `${sha}:refs/heads/queue-1797176974420-${sha.slice(0, 7)}`]);
+
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+    });
+
+    expect(summary.quarantined).toBe(0);
+    expect(summary.lost).toEqual([]);
+    expect(summary.landed).toBe(1);
+    expect(summary.processed[0].outcome).toBe('already-landed');
+    expect(summary.processed[0].landedSha).toBe(sha);
+    // Nothing was quarantined and nothing failed: the branch is gone and main did not move.
+    expect(git(fx.train, ['ls-remote', '--heads', 'origin', 'queue-*'])).toBe('');
+    expect(git(fx.train, ['ls-remote', '--heads', 'origin', 'failed-*'])).toBe('');
+    expect(git(fx.bare, ['rev-parse', 'main'])).toBe(sha);
+    expect(fx.statuses.find((s) => s.state === 'success')?.description).toContain('Already on main');
+    expect(summariseRun(summary).exitCode).toBe(0);
+  });
+
+  it('writes no success status when the origin/main proof cannot be fetched, and ends non-green', async () => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'proof', baseSha]);
+    writeFile(fx.dev, 'src/proof.ts', 'export const proof = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'proof']);
+    const sha = git(fx.dev, ['rev-parse', 'HEAD']);
+    const branch = `queue-1000-${sha.slice(0, 7)}`;
+    git(fx.dev, ['push', '-q', 'origin', `${sha}:refs/heads/${branch}`]);
+
+    // The train's push lands, then its own proof fetch fails: the lost network read that the old
+    // HEAD fallback turned into a "Landed on main" claim. A locked remote-tracking ref reproduces
+    // it, and the hook only fires on the train's push to `main`, so the drain's own first fetch is
+    // unaffected.
+    const hookPath = join(fx.bare, 'hooks', 'post-receive');
+    writeFileSync(
+      hookPath,
+      [
+        '#!/bin/sh',
+        'while read -r _old new ref; do',
+        '  if [ "$ref" = "refs/heads/main" ]; then',
+        `    touch "${join(fx.train, '.git', 'refs', 'remotes', 'origin', 'main.lock')}"`,
+        '  fi',
+        'done',
+        'exit 0',
+        '',
+      ].join('\n'),
+      'utf8'
+    );
+    chmodSync(hookPath, 0o755);
+
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+    });
+
+    expect(summary.landed).toBe(0);
+    expect(summary.processed.some((item) => item.outcome === 'landed')).toBe(false);
+    expect(summary.lost.map((item) => item.branch)).toEqual([branch]);
+    // No success status at all: the commit was pushed, but nothing proved it on `main`.
+    expect(fx.statuses.some((s) => s.state === 'success')).toBe(false);
+    expect(fx.statuses.find((s) => s.state === 'error')?.description).toContain('not proved on main');
+    // The branch is kept, so the next run re-drains it and reports it already landed.
+    expect(git(fx.train, ['ls-remote', '--heads', 'origin', branch])).toContain(sha);
+    expect(git(fx.train, ['ls-remote', '--heads', 'origin', 'failed-*'])).toBe('');
+    const verdict = summariseRun(summary);
+    expect(verdict.exitCode).toBe(1);
+    expect(verdict.lines.join('\n')).toContain(branch);
+  });
+
+  it('reports a run that quarantined a branch as non-green, naming the branch and why', () => {
+    const verdict = summariseRun({
+      processed: [
+        {
+          branch: 'queue-1000-aaaaaaaa',
+          incomingSha: 'aaaaaaaa',
+          outcome: 'quarantined',
+          failedBranch: 'failed-1000-aaaaaaaa',
+          reason: 'lint: error TS1234',
+        },
+      ],
+      landed: 0,
+      quarantined: 1,
+      lost: [],
+    });
+
+    expect(verdict.exitCode).toBe(1);
+    expect(verdict.lines.join('\n')).toContain('queue-1000-aaaaaaaa');
+    expect(verdict.lines.join('\n')).toContain('lint: error TS1234');
+  });
+
+  it('reports a run that left a queue branch unlanded as non-green, naming the branch', () => {
+    const branch = 'queue-1797177655275-4355cad';
+    const lost = {
+      branch,
+      incomingSha: '4355cad',
+      outcome: 'unverified' as const,
+      reason: 'still waiting on the queue when the drain ended: not landed, not quarantined',
+    };
+    const verdict = summariseRun({ processed: [lost], landed: 0, quarantined: 0, lost: [lost] });
+
+    expect(verdict.exitCode).toBe(1);
+    expect(verdict.lines.join('\n')).toContain(branch);
+    expect(verdict.lines.join('\n')).toContain('not landed, not quarantined');
+  });
+
+  it('keeps a drain that landed every branch green', () => {
+    const verdict = summariseRun({
+      processed: [{ branch: 'queue-1000-bbbbbbbb', incomingSha: 'bbbbbbbb', outcome: 'landed', landedSha: 'cccccccc' }],
+      landed: 1,
+      quarantined: 0,
+      lost: [],
+    });
+
+    expect(verdict.exitCode).toBe(0);
+    expect(verdict.lines[0]).toBe('[merge-train] Done — 1 landed, 0 quarantined.');
+    expect(verdict.lines.join('\n')).not.toContain('NOT GREEN');
   });
 
   it('leaves main untouched and quarantines a branch that fails a gate', async () => {
