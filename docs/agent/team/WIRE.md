@@ -23,7 +23,7 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
-### 2026-12-13 10:12 CST — Buffy A
+### 2026-12-13 10:16 CST — Buffy A
 
 - Did: built `npm run verify:hidden-boot` — it reads the keeper build at base `/`, takes the boot
   closure of the entry chunk, attributes each chunk through the chunk → source map the build writes,
@@ -32,11 +32,38 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   `genotypeParsing` (27 KiB, `geneticsEngine` was named in the `domain-foundations` boot group while
   its only importer is a dynamic `import()`). Fixed both; no exemption was needed. Boot at base `/`:
   29 chunks / 1198 KiB → 27 chunks / 1170 KiB. `npx tsc --noEmit` 0; `verify:gates` 44/44;
-  `verify:chunks` and `verify:hidden-omission` PASS; the new gate runs in the CI build job.
+  `verify:chunks` and `verify:hidden-omission` PASS. The gate runs in the CI build job, is declared
+  build-only, and is named in the sweep table and `scripts/README.md`.
 - Ref: commits `8da636378`, `7985e77ef`, `bab0bc077`, `0b174b43b`; chat `8ebea0c18e1d842c9d50a0f4`.
 - Do not repeat: put a hidden module's files in a `codeSplitting` boot group, or import a hidden
   feature from boot wiring for a helper nothing calls — both cost first paint and `verify:hidden-boot`
   names them. It needs `npm run build` (base `/`) first; chunk names alone cannot attribute a chunk.
+
+### 2026-12-13 10:00 CST — Buffy A
+
+- Did: made Kim's ARBA ruling a guard. `registrationNumber` and `grandChampionNumber` are identity, not
+  layout, so a new test fails, naming the module and the field, when either is reached only from a
+  file that `MODULE_BUILD_STUBS` or a route screen gives to a hideable module. Both are proved through
+  the internal vault backup, the keeper's `.JSON` export and its restore, and the profile render test
+  keeps both on the identity row with `shows` and `e-legs` hidden, with the record byte-identical and
+  the values back when unhidden.
+- Ref: `dfd5fb0a2`.
+- Do not repeat: do not treat either number as optional display, and do not let a reader rebuild an
+  animal from a hand-written field list without both names in it. A move of either field needs
+  `src/domain/__tests__/arbaIdentityFields.test.ts` to pass again; the rule sits in
+  `src/domain/arbaIdentity.ts` and in `docs/agent/team/DECISIONS.md` under 2026-12-13.
+### 2026-12-13 09:52 CST — Buffy B
+
+- Did: wrote Kim's ruling — a field or a button belongs to the module that displays it — into
+  `docs/agent/MODULE_FIELD_HOMES.md`, and homed the first orphan. The acquisition cost now sits in
+  `ModuleOwned moduleId="economics"` and no longer collects while economics is hidden; the value an
+  animal already holds is kept. Audit: genetics and pedigree-card print were already homed, shows is
+  active so its route owns its content. 3 tests added, 2 of them failed on the old code.
+- Ref: commit 18e46672d.
+- Do not repeat: do not flip `shows` to hidden without homing the hub's shows block in the same change
+  (it still renders show counts in an active screen). Do not turn legs into animal fields without the
+  storage, backup and conflict work — it is a data-model change, not a toggle. The button that goes
+  nowhere is still unnamed on this tree, so ask Kim which button it is before building its stub module.
 
 ### 2026-12-13 09:51 CST — Buffy A
 
@@ -51,6 +78,18 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
 - Do not repeat: expecting the preview host to load in an agent browser. `<chat>-3000.agent37.app`
   answers 401 `invalid_api_key` without its signed URL and "Sign-in required" through the preview
   tool, so measure a screen in headless Chromium against the served copy of `dist/`.
+
+### 2026-12-13 09:49 CST — Buffy A
+
+- Did: landed the S9 manifest-trust fix after driving a restore in a browser at 390 and 1280 px. A
+  re-sealed cold-store bundle (one photo file swapped for a text file, one deleted, one SVG added)
+  refused 3 photo files by name and kept the one real photo; the notice read "3 photo file(s) named
+  in <coldKey> were left out … every other record was restored", with no sideways overflow.
+  Measured at base `/`: `index` 379,252 B, 112 chunks, 639 static edges, precache 132 / 4,399 KiB.
+- Ref: `2162d57a8` (S9) and this wire entry, on top of `c2c667587`.
+- Do not repeat: `verify:hidden-omission` now decides the page exclusions from the build through
+  `scripts/hidden-omission-pages.ts`, and reads only `globPatterns` and the non-page `globIgnores`
+  from `vite.config.ts`. Do not "fix" the config to suit a parser — change the gate or the build.
 
 ### 2026-12-13 09:45 CST — Buffy A
 
@@ -67,6 +106,7 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   the worker filters after that, so the measured entries and KiB do not move; only
   `injectManifest.globIgnores` in `vite.config.ts` changes that number, and a runtime filter only
   weakens an offline first use. `sample-tools` (52.1 KiB) was tried this way and reverted unlanded.
+
 ### 2026-12-13 09:35 CST — Buffy B
 
 - Did: `main` at `c2c667587` went red in CI: the proof test wanted `- Ref:` to start with "commit" or

@@ -103,6 +103,11 @@ export interface UnpackedColdStoreBundle {
   animals: Animal[];
   animalPhotos: AnimalPhoto[];
   careLogs: CareLog[];
+  /**
+   * Photo rows the manifest named but that could not be read as an image. A manifest row is a claim,
+   * not proof: a text file relabelled `image/webp` is refused here and named for the keeper.
+   */
+  refusedPhotos?: Array<{ archivePath: string; fileName: string; reason: 'missing' | 'not-a-raster-image' | 'svg' }>;
 }
 
 /** Cold-store bundle plus the metadata written with it. */
@@ -727,6 +732,22 @@ export function extractColdIndexMetadataOnly(
   };
 }
 
+/**
+ * The image type the first bytes actually are, or null when they are not a raster image at all.
+ * The manifest's `mimeType` is only a claim; this is the proof, so a renamed text file is refused.
+ */
+function rasterMimeTypeFromBytes(bytes: Uint8Array): string | null {
+  const at = (i: number) => bytes[i] ?? 0;
+  const ascii = (from: number, len: number) => String.fromCharCode(...bytes.slice(from, from + len));
+  if (at(0) === 0x89 && at(1) === 0x50 && at(2) === 0x4e && at(3) === 0x47) return 'image/png';
+  if (at(0) === 0xff && at(1) === 0xd8 && at(2) === 0xff) return 'image/jpeg';
+  if (at(0) === 0x47 && at(1) === 0x49 && at(2) === 0x46 && at(3) === 0x38) return 'image/gif';
+  if (at(0) === 0x42 && at(1) === 0x4d) return 'image/bmp';
+  if (bytes.length >= 12 && ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WEBP') return 'image/webp';
+  if (bytes.length >= 12 && ascii(4, 4) === 'ftyp') return 'image/avif';
+  return null;
+}
+
 /** Decodes one archived animal bundle. */
 export function unpackColdStoreBundle(
   zipBytes: Uint8Array,
@@ -802,16 +823,38 @@ export function unpackColdStoreBundle(
   const ts = nowIsoUtc();
   const reconstructedPhotos: AnimalPhoto[] = [];
   const rawManifest = Array.isArray(parsed.photoManifest) ? parsed.photoManifest : [];
+  // The bundle carries no file name of its own; its cold-store key is how the keeper knows it.
+  const archiveFileName =
+    sanitizeSingleLineText(String(parsed.coldKey || ''), 160) || 'the archived herd bundle';
+  const refusedPhotos: NonNullable<UnpackedColdStoreBundle['refusedPhotos']> = [];
+  const refuse = (archivePath: string, reason: 'missing' | 'not-a-raster-image' | 'svg') =>
+    refusedPhotos.push({ archivePath, fileName: archiveFileName, reason });
   for (let i = 0; i < rawManifest.length; i++) {
     const entry = rawManifest[i] as Record<string, unknown> | null | undefined;
     const archivePath = sanitizeSingleLineText(String(entry?.archivePath || ''), 300);
     if (!archivePath || !entry?.animalId) continue;
     const imgBytes = unzipped[archivePath];
-    if (!imgBytes || imgBytes.byteLength === 0) continue;
-    const mimeType = sanitizeSingleLineText(String(entry.mimeType || 'image/webp'), 80) || 'image/webp';
-    if (isSvgImageInput(mimeType, archivePath, imgBytes)) continue;
+    // A row that names no file is not a photo; say so rather than dropping it in silence.
+    if (!imgBytes || imgBytes.byteLength === 0) {
+      refuse(archivePath, 'missing');
+      continue;
+    }
+    const declaredMimeType = sanitizeSingleLineText(String(entry.mimeType || 'image/webp'), 80) || 'image/webp';
+    if (isSvgImageInput(declaredMimeType, archivePath, imgBytes)) {
+      refuse(archivePath, 'svg');
+      continue;
+    }
+    // The declared type is a claim. Read the bytes; a text file named as a photo is not a photo.
+    const mimeType = rasterMimeTypeFromBytes(imgBytes);
+    if (!mimeType) {
+      refuse(archivePath, 'not-a-raster-image');
+      continue;
+    }
     const dataUrl = sanitizeSafeRasterImageDataUrl(binaryToDataUrl(mimeType, imgBytes));
-    if (!dataUrl) continue;
+    if (!dataUrl) {
+      refuse(archivePath, 'not-a-raster-image');
+      continue;
+    }
     const safeThumb = sanitizeSafeRasterImageDataUrl(entry.thumbnailDataUrl) || dataUrl;
     reconstructedPhotos.push({
       id: sanitizeSingleLineText(String(entry.id || ''), 120) || generateUuid(),
@@ -841,6 +884,7 @@ export function unpackColdStoreBundle(
     animals: normalizedSnap.animals,
     animalPhotos: reconstructedPhotos,
     careLogs: normalizedSnap.careLogs,
+    refusedPhotos,
   };
 }
 
@@ -859,6 +903,8 @@ export function mergeRestoredBundleIntoSnapshot(
   skippedPhotoCount: number;
   skippedCareLogCount: number;
   skippedConflictCount: number;
+  /** One sentence for the keeper naming the archive's photo rows that were refused, or an empty string. */
+  refusedPhotoNote: string;
 } {
   const ts = nowIsoUtc();
   const animalMap = new Map<string, Animal>(current.animals.map((a) => [a.id, a]));
@@ -932,6 +978,16 @@ export function mergeRestoredBundleIntoSnapshot(
     }
   }
 
+  // The keeper is told which photo rows the archive named but could not supply. Silence here is how a
+  // renamed note or a missing file used to disappear from a restore without a word.
+  const refusedRows = bundle.refusedPhotos ?? [];
+  const refusedPhotoNote = refusedRows.length
+    ? ` ${refusedRows.length} photo file(s) named in ${refusedRows[0].fileName} were left out because they are missing or are not readable images (${refusedRows
+        .slice(0, 3)
+        .map((r) => r.archivePath)
+        .join(', ')}${refusedRows.length > 3 ? ', and more' : ''}); every other record was restored.`
+    : '';
+
   return {
     nextSnapshot: {
       ...current,
@@ -947,5 +1003,6 @@ export function mergeRestoredBundleIntoSnapshot(
     skippedPhotoCount,
     skippedCareLogCount,
     skippedConflictCount: skippedAnimalCount + skippedPhotoCount + skippedCareLogCount,
+    refusedPhotoNote,
   };
 }

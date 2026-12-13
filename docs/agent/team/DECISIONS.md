@@ -22,6 +22,8 @@ Newest first. Each line keeps its reason.
 
 ### 2026-12-13
 
+- The ARBA registration number and the Grand Champion number are identity, not layout. The registration number is a rabbit's recovery key: ARBA can trace the rabbit from it and find a lost pedigree months later, and the Grand Champion number can sometimes be found from it. So both live in the core animal record, the storage columns, every backup and every export, and the profile shows them whether a module is on or off. Hiding may remove a row from the screen and nothing else; a row that comes back still carries its value. Any future move of either field needs the proof in `src/domain/__tests__/arbaIdentityFields.test.ts` again. The rule is written in `src/domain/arbaIdentity.ts`.
+
 - Licence is AGPL-3.0, with a dual-licence grant on contributions so Apache 2.0 can follow without tracking contributors. Audience is novice developers working with AI, not companies.
 
 - The V3 tag outranks the engine pretest, because two friends are waiting to dogfood.

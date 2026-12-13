@@ -15,7 +15,9 @@ Newest first. A landing is proven by ancestry and by no `failed-*` branch, never
 - **this landing** — a check that fails a hidden module in the boot closure, and the two offenders
   it found: the OCR pipeline imported by the wiring (61 KiB chunk) and the genetics engine forced
   into the `domain-foundations` boot group (27 KiB). Boot at base `/`: 29 chunks / 1198 KiB → 27 /
-  1170 KiB. No exemption was needed. `verify:gates` 44/44; WIRE entry at `10:12 CST`.
+  1170 KiB. No exemption was needed. `verify:gates` 44/44; WIRE entry at `10:16 CST`.
+
+- **`dfd5fb0a2`** — the ARBA identity guard: `registrationNumber` and `grandChampionNumber` are proved to live in the core record (a test fails, naming the module and the field, if either is reached only from a hideable module), to survive the internal vault backup and the keeper's own `.JSON` export and restore, and to stay on the profile while `shows` and `e-legs` are hidden, with the record byte-identical. No ceiling, count or gate changed.
 
 - **this landing** — the three keeper-walk defects: a kit is no longer offered as a breeding parent
   (`isAnimalNonAdult` in the parent candidates, with the test that would have caught it), the
