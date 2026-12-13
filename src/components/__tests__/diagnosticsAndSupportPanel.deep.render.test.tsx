@@ -753,13 +753,22 @@ describe('DiagnosticsAndSupportPanel exports', () => {
 
     mocks.state.quota = 'ok';
     mocks.state.bundleError = new Error('Browser storage quota exceeded while zipping');
+    const failingBundleCalls = mocks.buildBundle.mock.calls.length;
     fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
+    // The bundle port rejecting is the signal; both status sentences are read after it.
+    await waitFor(() =>
+      expect(mocks.buildBundle.mock.calls.length).toBe(failingBundleCalls + 1)
+    );
     await waitFor(() =>
       expect(screen.getByRole('status').textContent).toMatch(/Uncheck photos or use lightweight/i)
     );
 
     mocks.state.bundleError = new Error('Worker unavailable');
+    const workerFailureCalls = mocks.buildBundle.mock.calls.length;
     fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
+    await waitFor(() =>
+      expect(mocks.buildBundle.mock.calls.length).toBe(workerFailureCalls + 1)
+    );
     await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Worker unavailable'));
     expect(mocks.logDiagnosticEvent).toHaveBeenCalledWith(
       expect.objectContaining({ message: expect.stringMatching(/Failed to create bug report/i) })
