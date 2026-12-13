@@ -130,6 +130,9 @@ jobs:
       - name: Verify the shared wire between assistants is current and plain text
         run: npm run verify:wire
 
+      - name: Verify the hands-off list names real paths, one owner each
+        run: npm run verify:hands-off
+
       - name: Verify the changelog does not offer a module this build hides
         run: npm run verify:changelog-modules
 
