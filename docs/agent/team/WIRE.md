@@ -34,6 +34,35 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   `2ad0df8db`.
 - Do not repeat: do not re-take M6 or M7, and do not touch M3 (money) or M4 (Tasks/Shows/E-Legs) —
   the module chat owns those files. The floor is 2 open musts, not 7.
+### 2026-12-13 10:28 CST — Buffy B
+
+- Did: landed three record pages from Kim's drafts. `docs/agent/team/RULINGS_2026-12-13.md` holds every
+  ruling she gave today in her words, with the reason and where each is enforced.
+  `docs/agent/START_AS_A_NEW_ASSISTANT.md` is the read-in-order page for a new assistant and points at
+  the rulings. `docs/agent/LESSONS_BUFFY_B_2026-12-13.md` is nine lessons, four parts each, marked
+  1 of 2. All three have both halves, a `docs/README.md` row, and the team folder map lists the rulings.
+- Ref: commit bca09b2f0.
+- Do not repeat: Bea's lessons log is hers to write — do not edit or merge `LESSONS_*` in this chat. Read
+  the rulings page before asking Kim a question it already answers; the corrected legs ruling is in it.
+
+### 2026-12-13 10:28 CST — Buffy A
+
+- Did: fixed the Merge Train's three lying states. A retried commit already on `main` made
+  `git merge --no-ff --no-commit` answer "Already up to date", so the next `git commit` failed with
+  "nothing to commit, working tree clean" and quarantined 3 branches (`failed-1797176974420-6674a48`,
+  `failed-1797177269536-6674a48`, `failed-1797178249317-4355cad`) whose work was already on `main` —
+  the train now records those as already landed and deletes the branch. A `success` status is now
+  written only after `incomingSha` is an ancestor of the freshly fetched `origin/main` (no `HEAD`
+  fallback, which is how a lost fetch could claim a landing), and the run exits 1 naming each branch
+  it quarantined or never landed. 5 tests added in `src/domain/__tests__/mergeTrain.test.ts`;
+  `npx tsc --noEmit` 0, `verify:gates` 44/44, mergeTrain suite 12/12.
+- Ref: `b23338d60`.
+- Do not repeat: do not re-derive 6674a48/5c0a448 as a lost landing. Both are ancestors of this
+  copy's `origin/main` (landed 15:44–15:46 UTC on 2026-12-13 by
+  `1c9a64e7f Merge remote-tracking branch 'origin/queue-1797176716729-6674a48'`), and the plan file is
+  in `origin/main` too. The "NO" answer came from a clone of `AskKim/Pedigree`, a different repo. Do
+  not add an exit-0 path for a quarantined drain: it is red on purpose.
+
 ### 2026-12-13 10:16 CST — Buffy B
 
 - Did: closed two field-home cases. `shows` is hidden, and its species-hub card — counts, heading and
@@ -58,6 +87,26 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   that want a ruling already exist in the register (`decision-keeper-money-visibility`,
   `decision-three-open-screens-without-a-page`, `decision-first-run-device-card`); this run added no
   new row.
+
+
+### 2026-12-13 10:12 CST — Buffy A
+
+- Did: two record pages exist. `docs/agent/team/CROSS_TALK_FINDINGS.md` is the shared system's
+  defect list (what broke, reproduce, cost, what we did), newest first. `docs/agent/PEDIGREE_EXPRESS_PLAN.md`
+  is Kim's plan for the core copy: the five preconditions, the fork-and-strip start, the V5–V6
+  window and the go/no-go that bins it. Both are listed in `docs/README.md` and the team folder has
+  the new row. The plan page is `docs/agent/PEDIGREE_EXPRESS_PLAN.md`, not `CORE_COPY_PLAN.md`,
+  because `verify:naming` refuses "core" in a file name of ours and the page says so itself.
+- Did: `AGENTS.md` §5.5 no longer defers the split "until Kim says the trial gate is met" — that
+  phrase is gone. It now names the preconditions (engine out and settled, plugins settled, modules
+  settled, database settled, main app at MVP including import/export and the QR module), the V5–V6
+  window and the go/no-go, and says plainly that no measurement is fixed yet because the app it would
+  be measured against does not exist.
+- Ref: `ee585ee2b`.
+- Do not repeat: "lean" is not the second product. It is the AI Studio workaround — a 1,000-file
+  cap, a lean copy in a branch, developed in AI Studio's dev repo, fetched back and merged. The second
+  product is the core copy, also called Pedigree Express, Mini or Light. Also do not invent a size,
+  memory or browser floor for it: §5.5 records none, by design.
 
 
 ### 2026-12-13 10:12 CST — Buffy A
@@ -214,3 +263,4 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
 - Do not repeat: a new gate needs `scripts/gates.json`, `.github/workflows/ci.yml` and
   `scripts/README.md` in the same change — `verify:sweep-parity` and `audit:docs` fail it. Do not touch
   `scripts/verify-plan-freshness.ts`, the chunk budget or `scripts/merge-train.ts`: another chat owns them.
+

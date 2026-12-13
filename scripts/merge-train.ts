@@ -26,6 +26,13 @@
  *   - `refs/heads/queue-<id>` is deleted ONLY after (a) `<incoming_sha>` is confirmed an ancestor
  *     of `origin/main`, OR (b) `refs/heads/failed-<id>` is pushed at `<incoming_sha>`.
  *   - Never `--force` push to `main`.
+ *   - A `merge-train` `success` status is written ONLY after `<incoming_sha>` is proved an ancestor
+ *     of the `origin/main` this run just fetched. There is no fallback to the local `HEAD`; when the
+ *     proof cannot be made, the run ends non-green instead of claiming a landing.
+ *   - An empty merge state is not a failure: a branch whose commit `main` already holds is reported
+ *     as already landed and deleted, never quarantined for "nothing to commit".
+ *   - A run that quarantined a branch, or that ends with a queue branch it neither landed nor
+ *     parked as `failed-*`, exits non-zero and prints one line per branch naming it and why.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -61,10 +68,20 @@ export interface PagesPublishUpdate {
   sha: string;
 }
 
+/**
+ * `landed` — this run merged it and proved the commit an ancestor of the `origin/main` it fetched.
+ * `already-landed` — `main` already held the commit, so there was nothing to merge: the branch is
+ * deleted and the run says so instead of failing a commit on an empty tree.
+ * `quarantined` — a real conflict or a red gate parked it as `failed-*`, commits intact.
+ * `unverified` — the train could not prove the commit is on `main`. It is never reported as landed,
+ * and it makes the run non-green.
+ */
+export type DrainOutcome = 'landed' | 'already-landed' | 'quarantined' | 'unverified';
+
 export interface DrainItemResult {
   branch: string;
   incomingSha: string;
-  outcome: 'landed' | 'quarantined';
+  outcome: DrainOutcome;
   landedSha?: string;
   failedBranch?: string;
   reason?: string;
@@ -74,6 +91,8 @@ export interface DrainSummary {
   processed: DrainItemResult[];
   landed: number;
   quarantined: number;
+  /** Branches this run did not land and did not quarantine: reasons a run is never green for. */
+  lost: DrainItemResult[];
 }
 
 interface ExecResult {
@@ -117,6 +136,33 @@ function gitOrThrow(cwd: string, args: string[]): string {
     throw new Error(`git ${args.join(' ')} failed (${res.status}): ${res.stderr || res.stdout}`);
   }
   return res.stdout.trim();
+}
+
+type MainProof = { proved: true; landedSha: string } | { proved: false; why: string };
+
+/**
+ * The one proof a landing rests on: `<incomingSha>` is an ancestor of the `origin/main` this run has
+ * just fetched. It is deliberately never `HEAD`. A local commit is not `main`, so a lost fetch used
+ * to let the train write "Landed on main as <sha>" for a commit `origin/main` did not hold. The
+ * proved value is the fetched tip itself, so a ref that moves mid-check cannot make the claim true.
+ */
+function proveOnMain(cwd: string, incomingSha: string): MainProof {
+  if (!gitWithRetry(cwd, ['fetch', 'origin', 'main'])) {
+    return {
+      proved: false,
+      why: 'could not fetch origin/main to prove the landing; a local HEAD is not proof of a landing',
+    };
+  }
+  const tip = git(cwd, ['rev-parse', '--verify', 'origin/main']);
+  const landedSha = tip.status === 0 ? tip.stdout.trim() : '';
+  if (!landedSha) return { proved: false, why: 'origin/main has no tip after the fetch' };
+  if (git(cwd, ['merge-base', '--is-ancestor', incomingSha, landedSha]).status !== 0) {
+    return {
+      proved: false,
+      why: `${incomingSha.slice(0, 7)} is not an ancestor of origin/main ${landedSha.slice(0, 7)}`,
+    };
+  }
+  return { proved: true, landedSha };
 }
 
 function loadRegeneratedPatterns(cwd: string): RegExp[] {
@@ -321,6 +367,41 @@ async function quarantineBranch(
   };
 }
 
+/**
+ * A branch whose commit `main` already holds: delete it, say where the commit sits, and write the
+ * one status that is true. `main` does not move, so there is nothing to publish.
+ */
+async function recordAlreadyLanded(
+  cwd: string,
+  branch: string,
+  incomingSha: string,
+  landedSha: string,
+  setStatus: (update: CommitStatusUpdate) => Promise<void>
+): Promise<DrainItemResult> {
+  try {
+    await setStatus({
+      sha: incomingSha,
+      state: 'success',
+      context: 'merge-train',
+      description: `Already on main as ${landedSha.slice(0, 7)}`,
+    });
+  } catch (err) {
+    console.warn(
+      `[merge-train] WARN: could not set the landing status: ${err instanceof Error ? err.message : String(err)}`
+    );
+  }
+  try {
+    gitOrThrow(cwd, ['push', 'origin', '--delete', branch]);
+  } catch (err) {
+    // A queue branch left behind is drained again next run, and then reported as already landed.
+    console.warn(`[merge-train] WARN: could not delete ${branch}: ${err instanceof Error ? err.message : String(err)}`);
+  }
+  console.log(
+    `[merge-train] ALREADY LANDED ${branch} (${incomingSha.slice(0, 7)}) on main (${landedSha.slice(0, 7)})`
+  );
+  return { branch, incomingSha, outcome: 'already-landed', landedSha, reason: 'the commit was already on main' };
+}
+
 export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
   const cwd = path.resolve(options.cwd);
   const setStatus = options.setCommitStatus ?? defaultSetCommitStatus;
@@ -377,6 +458,17 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
 
         const incomingRef = `origin/${branch}`;
         const incomingSha = gitOrThrow(cwd, ['rev-parse', incomingRef]);
+
+        // A retried commit is the commonest landing there is: the branch was cut before an earlier
+        // run merged the same commit, so the merge below would answer "Already up to date" with no
+        // MERGE_HEAD and the commit after it fails with "nothing to commit, working tree clean".
+        // That quarantined three branches on 2026-12-13 whose work was already on `main`. An empty
+        // merge state is not a failure: report it as already landed and delete the branch.
+        const already = proveOnMain(cwd, incomingSha);
+        if (already.proved) {
+          processed.push(await recordAlreadyLanded(cwd, branch, incomingSha, already.landedSha, setStatus));
+          continue;
+        }
 
         if (hasConflictMarkersInRef(cwd, incomingRef)) {
           processed.push(
@@ -450,6 +542,25 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         }
 
         gitOrThrow(cwd, ['add', '-A']);
+        // A real merge with nothing staged is still a merge: MERGE_HEAD is there and the commit
+        // records both parents, so it is made and pushed like any other. No merge state and nothing
+        // staged means `git merge` had nothing to do — an empty merge, never a failed commit.
+        const mergeHead = git(cwd, ['rev-parse', '-q', '--verify', 'MERGE_HEAD']);
+        const stagedRes = git(cwd, ['diff', '--cached', '--name-only']);
+        const mergeInProgress = mergeHead.status === 0 && mergeHead.stdout.trim().length > 0;
+        const hasStagedChanges = stagedRes.status === 0 && stagedRes.stdout.trim().length > 0;
+        if (!mergeInProgress && !hasStagedChanges) {
+          const emptyProof = proveOnMain(cwd, incomingSha);
+          if (emptyProof.proved) {
+            processed.push(await recordAlreadyLanded(cwd, branch, incomingSha, emptyProof.landedSha, setStatus));
+          } else {
+            // Nothing merged and nothing proved: pushing moves `main` nowhere, and a landing claim
+            // would be false. Keep the branch queued so the next run re-drains it, and end non-green.
+            console.error(`[merge-train] NOT LANDED ${branch}: empty merge and ${emptyProof.why}`);
+            processed.push({ branch, incomingSha, outcome: 'unverified', reason: `empty merge and ${emptyProof.why}` });
+          }
+          continue;
+        }
         // Commit merge M first so verify:merge-integrity Leg 4 sees exact single-side blobs on M.
         const commitRes = git(cwd, ['commit', '--no-edit', '--no-verify']);
         if (commitRes.status !== 0) {
@@ -547,19 +658,29 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
           continue;
         }
 
-        // The push above already succeeded, so a failed fetch here is a warning, not a failed landing:
-        // the checked-out commit is what `origin/main` now holds. Falling back to HEAD keeps the
-        // publish and the branch cleanup below from being skipped by one lost network read.
-        const fetched = gitWithRetry(cwd, ['fetch', 'origin', 'main']);
-        if (!fetched) {
-          console.warn('[merge-train] WARN: could not fetch origin/main after the push; using the pushed commit.');
+        // `success` is written for exactly one fact: <incomingSha> is an ancestor of the `origin/main`
+        // this run just fetched. There is no HEAD fallback — a local commit is not `main`, and one
+        // lost fetch is how a run can claim a landing that never happened. An unproved landing is not
+        // green, so the branch stays queued for the next run and this run says why.
+        const proof = proveOnMain(cwd, incomingSha);
+        if (!proof.proved) {
+          try {
+            await setStatus({
+              sha: incomingSha,
+              state: 'error',
+              context: 'merge-train',
+              description: `not proved on main: ${proof.why}`,
+            });
+          } catch (err) {
+            console.warn(
+              `[merge-train] WARN: could not set the status: ${err instanceof Error ? err.message : String(err)}`
+            );
+          }
+          console.error(`[merge-train] NOT LANDED ${branch}: ${proof.why}`);
+          processed.push({ branch, incomingSha, outcome: 'unverified', reason: proof.why });
+          continue;
         }
-        const landedRef = fetched ? 'origin/main' : 'HEAD';
-        const ancestorCheck = git(cwd, ['merge-base', '--is-ancestor', incomingSha, landedRef]);
-        if (ancestorCheck.status !== 0) {
-          throw new Error(`Invariant violation: ${incomingSha} is not an ancestor of ${landedRef} after push`);
-        }
-        const landedSha = gitOrThrow(cwd, ['rev-parse', landedRef]);
+        const landedSha = proof.landedSha;
 
         try {
           await setStatus({
@@ -593,25 +714,88 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
     await publishDevPages();
   }
 
+  // A queue branch still waiting at the end of a drain is a branch this run did not land. Run
+  // 49131309548 finished "0 landed, 0 quarantined" with its commit's status still `pending` and its
+  // rows never on `main`, and nothing said so. Silence there is worse than a red run: every
+  // remaining branch is recorded, named, and the run ends non-green.
+  let remaining: string[] = [];
+  try {
+    remaining = listQueueBranches(cwd);
+  } catch (err) {
+    const why = err instanceof Error ? err.message : String(err);
+    console.error(`[merge-train] WARN: could not re-read the queue, so the drain cannot say it emptied it: ${why}`);
+    processed.push({
+      branch: 'queue-* (unreadable)',
+      incomingSha: '',
+      outcome: 'unverified',
+      reason: `could not re-read the queue after the drain: ${why}`,
+    });
+  }
+  const accounted = new Set(processed.map((item) => item.branch));
+  for (const branch of remaining) {
+    if (accounted.has(branch)) continue;
+    processed.push({
+      branch,
+      incomingSha: '',
+      outcome: 'unverified',
+      reason: 'still waiting on the queue when the drain ended: not landed, not quarantined',
+    });
+  }
+
   return {
     processed,
-    landed: processed.filter((item) => item.outcome === 'landed').length,
+    landed: processed.filter((item) => item.outcome === 'landed' || item.outcome === 'already-landed').length,
     quarantined: processed.filter((item) => item.outcome === 'quarantined').length,
+    lost: processed.filter((item) => item.outcome === 'unverified'),
   };
+}
+
+export interface RunVerdict {
+  /** 0 only when every branch the run touched landed or was already on `main`. */
+  exitCode: 0 | 1;
+  /** One line per fact the run page must carry, in order. */
+  lines: string[];
+}
+
+/**
+ * The run's verdict, in one place so the exit code cannot disagree with the log: quarantining a
+ * branch, or ending with a branch neither landed nor quarantined, is a red run with a line naming
+ * each branch and why. A green run means every branch it touched is on `main`.
+ */
+export function summariseRun(summary: DrainSummary): RunVerdict {
+  const lines = [`[merge-train] Done — ${summary.landed} landed, ${summary.quarantined} quarantined.`];
+  const already = summary.processed.filter((item) => item.outcome === 'already-landed');
+  if (already.length > 0) {
+    lines.push(`[merge-train] already on main: ${already.map((item) => item.branch).join(', ')}.`);
+  }
+  for (const item of summary.processed) {
+    if (item.outcome === 'quarantined') {
+      lines.push(
+        `[merge-train] NOT GREEN: quarantined ${item.branch} as ${item.failedBranch ?? 'failed-*'}: ${
+          item.reason ?? 'no reason recorded'
+        }`
+      );
+    }
+  }
+  for (const item of summary.lost) {
+    lines.push(`[merge-train] NOT GREEN: did not land ${item.branch}: ${item.reason ?? 'no reason recorded'}`);
+  }
+  const red = summary.quarantined > 0 || summary.lost.length > 0;
+  return { exitCode: red ? 1 : 0, lines };
 }
 
 if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const cwd = process.cwd();
   drainQueue({ cwd })
     .then((summary) => {
-      console.log(
-        `[merge-train] Done — ${summary.landed} landed, ${summary.quarantined} quarantined.`
-      );
+      const verdict = summariseRun(summary);
+      for (const line of verdict.lines) console.log(line);
       const summaryFile = process.env.GITHUB_STEP_SUMMARY;
       if (summaryFile) {
         const escapeCell = (value: string): string => value.replace(/[\r\n|]+/g, ' ').trim();
         const rows = summary.processed.map((item) => {
-          const target = item.outcome === 'landed' ? (item.landedSha ?? '') : (item.failedBranch ?? '');
+          const target =
+            item.outcome === 'quarantined' ? (item.failedBranch ?? '') : (item.landedSha ?? '');
           const reason = item.reason ? escapeCell(item.reason) : '';
           return `| ${escapeCell(item.branch)} | ${item.outcome} | ${escapeCell(target)} | ${reason} |`;
         });
@@ -625,10 +809,8 @@ if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLTo
         ].join('\n');
         fs.appendFileSync(summaryFile, md, 'utf8');
       }
-      if (summary.quarantined > 0) {
-        // Exit 0 when the train drained all branches cleanly? Wait: quarantined branches are recorded
-        // on GitHub via failed-* and commit status; exit 0 so scheduled/subsequent runs continue cleanly.
-      }
+      // A red run is the point: a quarantined branch or one that never landed must not pass as green.
+      process.exitCode = verdict.exitCode;
     })
     .catch((err: unknown) => {
       console.error(`[merge-train] FATAL: ${err instanceof Error ? err.message : String(err)}`);
