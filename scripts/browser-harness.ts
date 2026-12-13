@@ -46,19 +46,33 @@ export type ServedBuild = { origin: string; close: () => Promise<void> };
  * Unknown paths fall back to `index.html`, which is what the app's own client routing expects, and a
  * path that escapes `dist/` is refused rather than read.
  */
-export const serveDist = (distPath: string = path.join(process.cwd(), 'dist')): Promise<ServedBuild> =>
+export const serveDist = (
+  distPath: string = path.join(process.cwd(), 'dist'),
+  options: { base?: string } = {}
+): Promise<ServedBuild> =>
   new Promise((resolvePromise, rejectPromise) => {
+    // A development copy builds for `/<repo>/`, so every asset URL carries that prefix while the
+    // files sit at the root of `dist/`. `base` strips it before the file is looked up; without it the
+    // server answers each asset with `index.html` and nothing mounts. Default: no prefix.
+    const base = (options.base ?? '').replace(/\/$/, '');
     const server = http.createServer((request, response) => {
       const url = new URL(request.url ?? '/', 'http://127.0.0.1');
-      const relative = decodeURIComponent(url.pathname);
+      let relative = decodeURIComponent(url.pathname);
+      if (base !== '' && (relative === base || relative.startsWith(`${base}/`))) {
+        relative = relative.slice(base.length) || '/';
+      }
       let filePath = path.join(distPath, relative);
       if (!filePath.startsWith(distPath)) {
         response.writeHead(403).end();
         return;
       }
-      if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-        filePath = path.join(distPath, 'index.html');
+      // A directory is a prerendered page (`herd/index.html`) or the root; the deploy's host serves
+      // the page inside it, so this does too instead of handing every route the landing shell.
+      if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
+        const indexInside = path.join(filePath, 'index.html');
+        filePath = fs.existsSync(indexInside) ? indexInside : path.join(distPath, 'index.html');
       }
+      if (!fs.existsSync(filePath)) filePath = path.join(distPath, 'index.html');
       const body = fs.readFileSync(filePath);
       response.writeHead(200, { 'content-type': MIME[path.extname(filePath)] ?? 'application/octet-stream' });
       response.end(body);
