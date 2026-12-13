@@ -112,13 +112,44 @@ viewport(s) plus 6 in-app route(s) x 4 widths = 54 rendered measurements ...
 AUDIT BUILD ONLY: 3 screen(s) (feed, crm, judge)
 ```
 
-So the plan's 47 figure was stale; the measured number is **54**. Six screens were opened through their
-own door: `tasks`, `shows`, `feed`, `crm`, `judge`, `development`. `calendar` and `genetics` were named
-as unmeasurable for their usual reasons.
+So the plan's 47 figure was stale: that run measured **54**, and the run after the Admin switch below
+measures **70**. Six screens were opened through their own door on the first run: `tasks`, `shows`,
+`feed`, `crm`, `judge`, `development`. `calendar` and `genetics` were named as unmeasurable for their
+usual reasons.
 
-**Four screens the sweep could not measure, and why.** `admin`, `prompts`, `suggestions` and `workflows`
-each failed at `door step 2 of 2 did not run on "Settings — The Free Pedigree Project"`. The door is the
-Admin button in Settings, and it renders only when `admin` is `active`; `REFLOW_AUDIT=1` turns on the
-five cut modules through `pedigree.dev.moduleStatusOverrides.v1` but not `admin`, so the button is not
-there to click. The room itself is fine — it was opened by hand in the same audit build, above. This is
-a gap in the sweep, not in the screen, and the plan carries it as row U7.
+**Four screens the sweep could not measure, and the one-word fix.** `admin`, `prompts`, `suggestions`
+and `workflows` each failed at `door step 2 of 2 did not run on "Settings — The Free Pedigree Project"`.
+The door is the Admin button in Settings, and it renders only when `admin` is `active`;
+`REFLOW_AUDIT=1` turned on the five cut modules through `pedigree.dev.moduleStatusOverrides.v1` but not
+`admin`, so the button was not there to click. The fix is one line in `AUDIT_MODULE_OVERRIDES`
+(`scripts/reflow-app-routes.ts`): `admin: 'active'`, written into the test browser only.
+`src/app/moduleHiderIds.ts` is untouched, every keeper build still reads `admin` as `hidden`, and
+`prompts`, `suggestions` and `workflows` were already `active` modules whose routes their owner gates.
+
+**The re-run, 2026-12-13, after that line:**
+
+```
+PASS (AUDIT BUILD — hidden modules on, not the shipping build) — 10 link-openable route(s) x 3
+viewport(s) plus 10 in-app route(s) x 4 widths = 70 rendered measurements ...
+AUDIT BUILD ONLY: 7 screen(s) (feed, crm, judge, admin, prompts, suggestions, workflows)
+```
+
+Zero retries. Doors opened: `tasks`, `shows`, `feed`, `crm`, `judge`, `development`, `admin`,
+`prompts`, `suggestions`, `workflows`. Only `calendar` and `genetics` stay unmeasured, each for its own
+missing door.
+
+**What the four Admin screens look like.** Read in the hosted browser at 390 × 844 and at 1280 × 900,
+in the audit build with `admin` on:
+
+| Screen | Its own heading | Sideways at 390 | Sideways at 1280 | Page errors |
+|---|---|---|---|---|
+| Admin | "Admin" · Project state | 0 | 0 | none |
+| Prompts directory | "Repository Prompts Directory" | 0 | 0 | none |
+| Suggestion backlog | "Suggestion Backlog & Idea Capture" | 0 | 0 | none |
+| Workflows | "Workflows" | 0 | 0 | none |
+
+No control was dead. The Suggestion backlog shows three disabled buttons — `Copy / Export Ideas`,
+`Export .MD`, `Export .JSON` — because its backlog is empty, which is the right state, not a bug. One
+real wording break came out of the look and is row U8: all four open under a shared `This workspace is
+empty` band that says "this page fills in once the workspace has records", and none of the four ever
+fills in from records.
