@@ -33,11 +33,19 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   registration readiness — 15 3-gen nodes not filled" note that says it is information about the tree,
   not an error (`a9994c64f`). Seen in a browser at 390 and 1280: the button inside the first screen at
   both widths; "Parents" visible with no details group opened and Flint selectable as the Sire; no
-  `workspace-danger` class in the readiness note; no console error. `npx tsc --noEmit` 0;
-  `verify:gates` green. M8, M9 and M10 added to `docs/agent/FRIEND_READY_FLOOR.md`, and C12 closed into
-  M10 because a friend reads that card as a fault in their own records.
+  `workspace-danger` class in the readiness note; no console error. `npx tsc --noEmit` 0 and the two
+  focused vitest files pass. M8, M9 and M10 are on `docs/agent/FRIEND_READY_FLOOR.md` as **open** musts
+  — each closes only when its commit is on `main` — and C12 is tracked as M10, because a friend reads
+  that card as a fault in their own records. Merged `main` (`502f6e7ad`) with five conflicts resolved
+  mechanically: `WIRE.md` keeps every entry newest first, `FRIEND_READY_FLOOR.md` is main's page plus
+  the three rows, and `MEASURING.md`, the workorder ledger and `scripts/measure.ts` are main's.
+  **Not landed:** `verify:audit-budget` is red — the all-modules build is 5,574,150 B, which the gate
+  rounds up to 5444 KiB against main's 5443 KiB ceiling, 518 B over. The release build is 3,548,194 B
+  and is unchanged by a hidden-module cut, so the ceiling question is Bea's.
 - Ref: commits `b0d9ea3dc`, `c822702f4`, `a9994c64f`; chat `8ebea0c18e1d842c9d50a0f4`.
-- Do not repeat: do not move the parent pickers back inside a collapsed `<details>` — a Playwright
+- Do not repeat: do not re-record the audit ceiling to make this branch pass, and do not cut shipped
+  code to buy audit-build room — Bea has not answered on the ceiling. Do not move the parent pickers
+  back inside a collapsed `<details>` — a Playwright
   `selectOption` on them times out there, and a keeper cannot see where a parent goes. Do not paint a
   rule the keeper has not switched on in `--workspace-danger`: the ARBA note is gated by the ARBA
   flags overlay and by `showShowBreederTerms`, both on by default, so its colour was the only thing
