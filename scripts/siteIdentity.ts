@@ -33,6 +33,7 @@ import path from 'node:path';
 import type { Plugin } from 'vite';
 import { HIDDEN_MODULE_IDS, isRouteVisibleWithHidden } from '../src/app/moduleHiderIds';
 import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
+import { routeSlugFor } from '../src/domain/routePaths';
 import { LIVE_REPO } from './assert-dev-pages-repo';
 import { pruneSitemapRoutes } from './hidden-omission-plan';
 
@@ -386,6 +387,15 @@ export function siteIdentityPlugin(): Plugin {
           throw error;
         }
         let resolved = applySiteIdentity(source, identity);
+        // The not-found page names the screens this build switched off. The list is the deep-link
+        // allowlist minus the pages the module hider prunes — the same pair `verify:site-identity`
+        // and the prerender pass read — so a module switched on or off cannot leave it stale.
+        if (fileName === '404.html') {
+          const offScreens = DEEP_LINKABLE_ROUTE_NAMES.filter(
+            (name) => !isRouteVisibleWithHidden(HIDDEN_MODULE_IDS, name)
+          ).map((name) => routeSlugFor(name));
+          resolved = resolved.split('%OFF_SCREEN_NAMES%').join(JSON.stringify(offScreens));
+        }
         if (fileName === 'robots.txt') resolved = applyRobotsPolicyToRobotsTxt(resolved, policy);
         if (fileName === 'sitemap.xml') resolved = applyRobotsPolicyToSitemap(resolved, policy);
         // A hidden deep-linkable screen must not keep its sitemap entry. This runs after the

@@ -1,32 +1,89 @@
 <!doctype html>
 <!--
-  The Free Pedigree Project - GitHub Pages SPA Fallback
-  Ensures direct routes and deep links reload cleanly on GitHub Pages.
+  The Free Pedigree Project - not-found page
+  Served by GitHub Pages for every address the build does not publish, with status 404.
 
-  PART 1 — FOR HUMANS: Sends a visitor who opened a deep link back to the app's real address.
-  PART 2 — FOR AI / DEVELOPERS: Static SPA fallback template: the site base is resolved at build time by scripts/siteIdentity.ts; script redirect, meta refresh and fallback link must agree.
+  PART 1 — FOR HUMANS: Says a screen is not switched on in this build, and offers the nine screens
+  that are, instead of bouncing the visitor home with no explanation.
+
+  PART 2 — FOR AI / DEVELOPERS: Static not-found template. It is noindex, it never redirects, and it
+  carries one fallback link whose text starts with "click here" for `verify:site-identity`, which
+  reads that link as the 404's only onward target. `%SITE_BASE%` and `%OFF_SCREEN_NAMES%` are
+  resolved at build time by `scripts/siteIdentity.ts`; the second one is the deep-link allowlist
+  minus the pages the module hider prunes, so the sentence below cannot go stale on its own.
 -->
 <html lang="en-US">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- A redirect stub is not a page: keep it out of the index so a mistyped URL cannot be indexed as thin content. -->
+    <!-- A not-found page is not content: keep a mistyped URL out of the index. -->
     <meta name="robots" content="noindex" />
-    <title>Redirecting to The Free Pedigree Project...</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="%SITE_BASE%favicon-32x32.png" />
+    <title>Page not found — The Free Pedigree Project</title>
+    <style>
+      :root { color-scheme: dark; }
+      body {
+        margin: 0;
+        padding: 48px 24px;
+        background: #141814;
+        color: #f2e9da;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        line-height: 1.5;
+      }
+      main { max-width: 560px; margin: 0 auto; }
+      h1 { font-size: 22px; font-weight: 600; margin: 0 0 12px; }
+      p { margin: 0 0 12px; font-size: 15px; color: #cfc6b8; }
+      ul { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 6px; }
+      a { color: #4ade80; text-decoration: underline; }
+      .screens a { font-size: 15px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>This page is not here</h1>
+      <p id="not-found-reason">
+        The address you opened is not part of The Free Pedigree Project. If a label, a QR code or
+        another app sent you here, the screen it names may be switched off in this build.
+      </p>
+      <p>These screens are in this build:</p>
+      <ul class="screens">
+        <li><a href="%SITE_BASE%dashboard/">Dashboard</a></li>
+        <li><a href="%SITE_BASE%herd/">Herd Records</a></li>
+        <li><a href="%SITE_BASE%bench/">Bench</a></li>
+        <li><a href="%SITE_BASE%breeding/">Breeding</a></li>
+        <li><a href="%SITE_BASE%growth/">Growth</a></li>
+        <li><a href="%SITE_BASE%pedigree/">Pedigree</a></li>
+        <li><a href="%SITE_BASE%memo/">Memo</a></li>
+        <li><a href="%SITE_BASE%import-export/">Import / Export</a></li>
+        <li><a href="%SITE_BASE%settings/">Settings</a></li>
+      </ul>
+      <p>
+        If you are looking for the app itself,
+        <a href="%SITE_BASE%">click here to open The Free Pedigree Project</a>.
+      </p>
+    </main>
     <script>
       (function () {
-        var search = window.location.search;
-        var hash = window.location.hash;
-        // %SITE_BASE% is resolved at build time by scripts/siteIdentity.ts.
-        window.location.replace('%SITE_BASE%' + search + hash);
+        var base = '%SITE_BASE%';
+        var offScreens = %OFF_SCREEN_NAMES%;
+        var path = window.location.pathname || base;
+        var rest = path.indexOf(base) === 0 ? path.slice(base.length) : path;
+        var segment = rest.split('/')[0];
+        try {
+          segment = decodeURIComponent(segment);
+        } catch (error) {
+          segment = '';
+        }
+        if (offScreens.indexOf(segment) === -1) return;
+        var name = segment.replace(/-/g, ' ').replace(/\b[a-z]/g, function (letter) {
+          return letter.toUpperCase();
+        });
+        var reason = document.getElementById('not-found-reason');
+        if (!reason) return;
+        reason.textContent =
+          name +
+          ' is not switched on in this build. It is one of the app\u2019s screens, and the copy of The Free Pedigree Project you opened has that part turned off.';
       })();
     </script>
-    <meta http-equiv="refresh" content="0; url=%SITE_BASE%" />
-  </head>
-  <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; text-align: center; padding: 48px 24px; background: #141814; color: #f2e9da;">
-    <h1 style="font-size: 20px; font-weight: 600;">Redirecting to The Free Pedigree Project...</h1>
-    <p style="margin-top: 12px; font-size: 14px; color: #9ca3af;">
-      If you are not redirected automatically, <a href="%SITE_BASE%" style="color: #4ade80; text-decoration: underline;">click here to open The Free Pedigree Project</a>.
-    </p>
   </body>
 </html>

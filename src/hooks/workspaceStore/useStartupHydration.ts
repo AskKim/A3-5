@@ -27,7 +27,7 @@ import {
 } from '../../domain/models';
 import type { AppDeepLinkTarget } from '../../domain/qrCode';
 import { parseAppDeepLinkParams } from '../../domain/qrCode';
-import { resolveDeepLinkableRouteName } from '../../domain/deepLinkRoutes';
+import { DEEP_LINKABLE_ROUTE_NAMES, resolveDeepLinkableRouteName } from '../../domain/deepLinkRoutes';
 import { explainUnavailableRouteHint, routeHintFromPathname } from './deepLinkRouteNotice';
 import { routeHrefFor, routeNameFromPathname } from '../../domain/routePaths';
 import { readRememberedRoute, shouldRestoreRememberedRoute } from '../useLastRouteMemory';
@@ -492,6 +492,23 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
           ? (pathHintName ?? deepTarget.route?.trim() ?? null)
           : null;
       const unavailableRouteNotice = explainUnavailableRouteHint(refusedRouteName);
+      // A link to a deep-linkable screen this build switched off gets the same answer the published
+      // address gets: the not-found page, which names the screen and lists the ones that exist.
+      // Before this the alias landed on the usual first screen and said nothing, so a printed QR
+      // label looked broken. Only an alias is redirected — a path is answered by the static page
+      // before the app boots, and a path hint such as `/admin/` is not a published address.
+      const refusedDeepLinkScreen =
+        refusedRouteName &&
+        aliasRouteName === null &&
+        pathRouteName === null &&
+        (DEEP_LINKABLE_ROUTE_NAMES as readonly string[]).includes(refusedRouteName)
+          ? refusedRouteName
+          : null;
+      if (refusedDeepLinkScreen && typeof window !== 'undefined') {
+        window.location.replace(
+          routeHrefFor(refusedDeepLinkScreen, import.meta.env.BASE_URL)
+        );
+      }
       const requestedRoute: WorkspaceRoute | null =
         pathRouteName ??
         aliasRouteName ??

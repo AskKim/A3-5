@@ -87,6 +87,24 @@ per deep-linkable screen"; the allowlist holds twelve names, `scripts/prerender.
 real pages", and the build emits nine screen pages plus the landing page and one legacy alias.
 `PRERENDERED_PAGE_COPY` still holds copy for the three hidden screens.
 
+### What F1 changed, 2026-12-13
+
+`404.html` is a real not-found page now. It keeps `noindex`, keeps status `404`, and no longer
+redirects. It says the address is not here, names the screen when the first segment is a
+switched-off deep-linkable screen, lists the nine screens that exist and links back to the app.
+The names come from `scripts/siteIdentity.ts`, which fills `%OFF_SCREEN_NAMES%` from the allowlist
+minus the pages the build emits, so the sentence follows the module switches.
+
+`?route=economics` no longer lands on the hub in silence. Startup hydration sends that alias to
+`/Pedigree/economics/`, where the page answers `404` with the sentence above. Measured in
+Chromium: `/Pedigree/economics/`, `/Pedigree/reports/`, `/Pedigree/journal/` and each `?route=`
+alias show `Economics` / `Reports` / `Personal Journal is not switched on in this build`, ten links,
+and `?route=herd` still opens Herd.
+
+One gate line moved. `verify-indexability` used to fail a `404.html` without `location.replace`;
+that redirect was the defect. It now fails a page that redirects automatically, and fails one
+without the `click here` link back to the app. No other gate, floor, budget or allowlist changed.
+
 ### What was not checked
 
 - Only Chromium, headless, one desktop viewport. No phone viewport, no touch, no Firefox or Safari.
