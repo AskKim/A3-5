@@ -30,7 +30,10 @@ import {
   resetPreviewHiddenPanelsCache,
   setPreviewHiddenPanelsEnabled,
 } from '../ModuleBadgeInspector';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { AnimalEditorOwnershipFields } from '../herd/AnimalEditorSections';
+import { LegEntryButton } from '../herd/LegEntryButton';
+import { ModuleOwned } from '../ModuleOwned';
 import { ROUTE_VIEWS } from '../routes';
 
 function renderOwnershipFields() {
@@ -74,6 +77,40 @@ describe('a field belongs to the module that displays it', () => {
 
     expect(screen.getByText(/Acquisition Cost/)).toBeTruthy();
     expect(screen.getByLabelText(/Acquisition Cost/)).toBeTruthy();
+  });
+
+  it('takes Shows and its hub card out of the app together', () => {
+    // Kim, 2026-12-13: shows goes out of sight now. The hub card carries show counts, so it is show
+    // content and leaves with the module instead of leaving a count on an active screen.
+    expect(MODULE_STATUS.shows).toBe('hidden');
+    expect(isAppRouteEnabled('shows')).toBe(false);
+  });
+
+  it('gives the herd screen leg button a hidden stub module as its home', () => {
+    const { container } = render(
+      <ModuleOwned moduleId="leg-entry" label="Leg entry">
+        <LegEntryButton onOpen={() => {}} />
+      </ModuleOwned>
+    );
+
+    expect(MODULE_STATUS['leg-entry']).toBe('hidden');
+    expect(container.firstChild).toBeNull();
+    expect(screen.queryByText('E-Legs')).toBeNull();
+  });
+
+  it('brings the leg button back only when its module returns', () => {
+    render(
+      <ModuleOwned moduleId="leg-entry" label="Leg entry">
+        <LegEntryButton onOpen={() => {}} />
+      </ModuleOwned>
+    );
+    expect(screen.queryByText('E-Legs')).toBeNull();
+
+    act(() => {
+      setSandboxModuleOverride('leg-entry', 'active');
+    });
+
+    expect(screen.getByText('E-Legs')).toBeTruthy();
   });
 
   it('keeps Tasks a real visible module with its own page', () => {
