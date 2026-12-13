@@ -2,12 +2,15 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: As soon as the app opens, this checks whether it is running the build the
+ * PART 1 — FOR HUMANS: As a screen opens, this checks whether the app is running the build the
  * server now serves. If it is an older copy, the app says so quietly on the screen that cannot open
  * instead of crashing there.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Defect IMP-618 — stale-shell detection on load (`src/utils/staleShell.ts`).
+ *
+ * `loadWithSingleRetry` starts it when a route opens, before that route's chunk can fail: boot itself
+ * asks no question, because a launch has no screen to be stale on and must not wait on a network call.
  *
  * An installed app or an open tab can keep running the shell it booted while a newer build is
  * deployed. That shell's route manifest names chunk files the deploy removed, so opening one of those
