@@ -38,6 +38,7 @@ import {
 } from '../../domain/models';
 import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
+import { runMutation } from './slicePorts';
 
 /** The adapter methods animal mutations use. */
 export interface AnimalsCrudAdapter {
@@ -83,7 +84,7 @@ export async function saveAnimalAction(
   linkParentTarget?: { childId: string; asSire: boolean },
   initialPhotos?: Array<OptimizedImagePayload & { caption?: string }>
 ): Promise<string | null> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const adapter = deps.adapter;
     if (adapter.syncFromPersistedStorageIfStale) {
       const synced = await adapter.syncFromPersistedStorageIfStale().catch(() => false);
@@ -280,7 +281,7 @@ export async function archiveAnimalsAction(
   archived: boolean
 ): Promise<void> {
   if (animalIds.length === 0) return;
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const idSet = new Set(animalIds);
@@ -386,14 +387,11 @@ function buildAnimalStub(animal: Animal, nowIso: string, rev: number): Animal {
  * Delete animals: safety copy first, then the breeding links cleared, then a pedigree stub left in
  * place of each record (DEF-DEL-INUSE). A failed safety copy stops the delete before any record moves.
  */
-/**
- * B1: the one line a keeper reads after a delete, for one animal or for several. Up to three names,
- * then the count; what changed with them; and the backup path. The editor panel says the same words.
- */
-function describeDeletedAnimals(
+/** What a bulk delete says: what is gone, what went with it, what stays, where the backups are. */
+export function describeDeletedAnimals(
   snap: WorkspaceSnapshot,
   doomed: readonly Animal[],
-  ids: Set<string>
+  ids: ReadonlySet<string>
 ): string {
   const names = doomed.filter((a) => ids.has(a.id)).map((a) => a.name?.trim() || 'unnamed');
   const one = names.length < 2;
@@ -406,7 +404,11 @@ function describeDeletedAnimals(
   const counts: Array<[number, string]> = [
     [(snap.breedings ?? []).filter((b) => ids.has(b.sireId) || ids.has(b.damId)).length, 'pairing'],
     [(snap.animalPhotos ?? []).filter((p) => ids.has(p.animalId)).length, 'photo'],
-    [(snap.ledgerEntries ?? []).filter((e) => !!e.linkedAnimalId && ids.has(e.linkedAnimalId)).length, 'cost'],
+    [
+      (snap.ledgerEntries ?? []).filter((e) => !!e.linkedAnimalId && ids.has(e.linkedAnimalId)).length,
+      'expense',
+    ],
+    [(snap.careLogs ?? []).filter((l) => ids.has(l.animalId)).length, 'care log'],
   ];
   const changed = counts
     .filter(([n]) => n > 0)
@@ -420,7 +422,7 @@ export async function deleteAnimalsBatchAction(
   animalIds: string[]
 ): Promise<boolean> {
   if (animalIds.length === 0) return false;
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const snap = deps.snapshotRef.current;
     if (!snap) return false;
 
@@ -475,7 +477,7 @@ export async function deleteAnimalsBatchAction(
       return true;
     } catch (err) {
       deps.reportPersistenceFailure('delete selected animal(s)', err);
-      deps.notify('The delete did not finish. Some may remain; check the list.');
+      deps.notify('Delete failed. Some may remain.');
       return false;
     }
   });

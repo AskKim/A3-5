@@ -25,6 +25,7 @@ import {
   type SyncOperation,
 } from '../../domain/syncOutbox';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
+import { runMutation } from './slicePorts';
 
 /**
  * The four persistence calls these actions need. Narrow on purpose: the store passes its full
@@ -64,7 +65,7 @@ export async function addCareLogAction(
   deps: CareLogActionDeps,
   draft: Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'>
 ): Promise<boolean> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     const adapter = deps.adapterRef.current;
     if (!currentSnapshot || !adapter) return false;
@@ -127,7 +128,7 @@ export async function commitBenchEntryAction(
   deps: CareLogActionDeps,
   draft: BenchBatchEntryDraft
 ): Promise<BenchCommitResult> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     const adapter = deps.adapterRef.current;
     if (!currentSnapshot || !adapter) {
@@ -203,7 +204,7 @@ export async function commitBenchEntryAction(
 }
 
 export async function deleteCareLogAction(deps: CareLogActionDeps, id: string): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     const target = currentSnapshot?.careLogs.find((l) => l.id === id);
     const ts = getAdjustedNowIsoUtc();

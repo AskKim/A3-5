@@ -34,6 +34,7 @@ import {
 } from '../../domain/syncOutbox';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
+import { runMutation } from './slicePorts';
 
 /** The two persistence calls these actions need; the store's full `StorageAdapter` satisfies them. */
 interface SpeciesProfileWriteAdapterPort {
@@ -72,7 +73,7 @@ export async function updateSpeciesTargetWeightCurveAction(
   speciesId: string,
   curve: TargetWeightPoint[]
 ): Promise<boolean> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     const existing = currentSnapshot?.speciesProfiles.find((sp) => sp.id === speciesId);
     if (!existing) return false;
@@ -115,7 +116,7 @@ export async function saveSpeciesMemoAction(
   rawMemoText: unknown,
   options?: { silent?: boolean }
 ): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const existing = currentSnapshot.speciesProfiles.find((sp) => sp.id === speciesId);
@@ -158,7 +159,7 @@ export async function deleteSpeciesProfileAction(
   deps: SpeciesProfileWriteDeps,
   profile: SpeciesProfile
 ): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     try {
       if (currentSnapshot) {
