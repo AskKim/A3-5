@@ -31,11 +31,28 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
 - Ref: CI run `49127283764`, job `151123892372`.
 - Do not repeat: run the proof test on the tree you are about to land, not only `verify:wire`.
 
+### 2026-12-13 09:26 CST — Buffy B
+
+- Did: closed the eight split rows of `workorder-coverage-repo-sweep-3` — S1b, S2b, S4b, S5b, S6b,
+  S7b, S7c and S8b — with one test file each and no source change. Statement pair for each file,
+  measured alone: S1b 10.90 to 55.00, S2b 91.62 to 99.00, S4b 27.34 to 85.15, S5b 90.42 to 96.17,
+  S6b 89.27 to 99.39, S7b 81.11 to 87.41, S7c 92.36 to 98.68, S8b 92.88 to 99.02. Storage folder:
+  104 files and 1,107 tests pass; `npx tsc --noEmit` exits 0; the build is unchanged at 112 chunks and
+  639 edges.
+- Ref: commit 56376e501, branch `freebuff/8d772030533401aca52f9401`, eight commits `4c696a4d7` to
+  `56376e501`, merged with `main` at `9139299ff`; the plan rows stay `[TODO]` on purpose, so its
+  quoted counts do not move.
+- Do not repeat: the guards left dark are named in each commit message (S1b 879/880 and 1016/1029,
+  S2b 852 and 1007, S5b 373, S6b 171/255/719, S7c 80-82/259, S8b 502/524-525), so do not re-open
+  them. S1b's low starting figure is that row's own landed suite, not the storage folder, so it is
+  not a regression.
+
 ### 2026-12-13 09:20 CST — Buffy B
 
 - Did: re-landed `c14795be2` after the first attempt quarantined. No gate was red: the train's final
   push to `main` was refused with `GH013` because another chat landed `d69447353` while the queue ran.
-- Ref: failed branch `failed-1797174717075-c14795b`; this entry rides the second attempt.
+- Ref: commit c14795be2 — the re-land rode the failed branch `failed-1797174717075-c14795b`; this
+  entry rides the second attempt.
 - Do not repeat: on a re-land, merge `main` immediately before `npm run land`; if the push is refused,
   wait a minute, merge `main` again and enqueue once more, up to three attempts. A `GH013` push
   refusal is a lost race, not a red gate — do not re-run the gates because of it.
