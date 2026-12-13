@@ -1,6 +1,7 @@
 # Shape findings from the 2026-12-13 `spaghetti-audit` step that a single shape-only change cannot
 # prove safe, one row at a time, each with its own request. The report that produced these rows is
 # `prompts/preflight/uni/reports/spaghetti-audit.md`. W5 is part-done, in three landed batches.
+claimed_by: c8d7720
 target_release: v0.1.0-alpha.3
 goal: Take the spaghetti shape findings that a single shape-only change cannot prove safe, one row at a time, each with its own gate run, until the audit report's unresolved list is empty.
 status:
