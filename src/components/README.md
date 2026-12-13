@@ -193,6 +193,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `ImageCompressionNotice.tsx` | What the chosen image quality costs in storage. |
 | `DevelopmentScreen.tsx` | The developer/troubleshooting console workspaces. |
 | `DevelopmentErrorBoundary.tsx` | Fault containment for those developer screens. |
+| `BootLogPanel.tsx` | The "Boot and crash log" card beside Logs & Support: the last twenty openings and every boot notice in full, newest first, with one button that copies the whole record as plain text. |
 | `DiagnosticsAndSupportPanel.tsx` | Crash and memory collection into one support file; the composition shell over the nine `diagnostics/` cards and the group guards. |
 | `diagnostics/useDiagnosticsBindings.ts` | Every hook, handler, probe, lock and reset-phrase gate behind the diagnostics panel, returning one typed binding bag. |
 | `diagnostics/diagnosticsTypes.ts` | The diagnostics props interface and the live-log filter union. |

@@ -19,6 +19,7 @@ import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import type { DevelopmentScreenProps } from './developmentTypes';
 import { DeveloperConsoleSubunitId, DiagnosticEventCategoryOverride, DiagnosticEventLevelOverride } from '../../domain/developmentGuardrails';
 import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+import { BootLogPanel } from '../BootLogPanel';
 import { DiagnosticsAndSupportPanel } from '../DiagnosticsAndSupportPanel';
 import { CheckCircle2, ChevronDown, ChevronUp, Database, Terminal } from 'lucide-react';
 
@@ -86,6 +87,9 @@ export function LogsSupportWorkspace({ snapshot, storageStatus, deviceCapability
             </div>
 
             <div className="lg:col-span-4 space-y-5">
+              {/* Boot and crash log — kept beside Logs & Support, where a keeper looks for it. */}
+              <BootLogPanel />
+
               {/* Validated Manual Diagnostic Event Trigger */}
               <section
                 aria-labelledby={`${baseId}-diag-trigger-heading`}

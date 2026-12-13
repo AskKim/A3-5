@@ -48,6 +48,7 @@ import {
   type SessionHeartbeat,
 } from './crashLogStore';
 import { getSafeLocalStorage } from './storageProbes';
+import { markBootStable, recordBootEntry } from './bootLog';
 
 export type {
   DiagnosticCategory,
@@ -421,6 +422,11 @@ export function installGlobalCrashHandlers(): void {
     message: `App diagnostic session started (${SESSION_ID})`,
   });
 
+  window.__PEDIGREE_MARK_BOOT_STABLE__ = () => {
+    // The shell has painted the workspace: from here on, warnings may dismiss themselves.
+    markBootStable();
+  };
+
   // 1. Global uncaught errors & resource load errors
   window.addEventListener(
     'error',
@@ -439,6 +445,12 @@ export function installGlobalCrashHandlers(): void {
 
       const errObj = event.error;
       const msg = event.message || (errObj instanceof Error ? errObj.message : 'Uncaught runtime error');
+      recordBootEntry({
+        kind: 'crash',
+        raised: 'uncaught error',
+        message: msg,
+        screen: getCurrentDiagnosticRoute(),
+      });
       logDiagnosticEvent({
         level: 'fatal',
         category: isMemoryLikeError(errObj || msg) ? 'memory' : 'runtime',

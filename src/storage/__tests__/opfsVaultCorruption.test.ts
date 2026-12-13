@@ -144,11 +144,28 @@ describe('wiped-storage detection after eviction', () => {
     expect(context.opfsBackupsCount).toBe(0);
   });
 
+  it('does not raise a prompt when an OPFS backup survives and no prior-use marker does', async () => {
+    installLocalStorageShim();
+    const opfs = createInMemoryOpfsMock();
+    setOpfsRootResolverForTest(async () => opfs.rootHandle);
+    const keeper = makeCompactSampleSnapshot();
+    keeper.animals.push({ ...keeper.animals[0], id: 'keeper-animal-wiped-origin', name: 'Keeper Doe' });
+    await saveOpfsVaultBackup(keeper, { kind: 'manual' });
+
+    // Rule 5: the backup is the app's own copy, and a cleared origin keeps none of it.
+    const context = await detectReturningUserWipedStorage();
+    expect(context.detected).toBe(false);
+    expect(context.reason).toBe('none');
+    expect(context.opfsBackupsCount).toBe(0);
+  });
+
   it('prefers surviving OPFS backups over the sentinel and reports their count', async () => {
     installLocalStorageShim();
     const opfs = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => opfs.rootHandle);
-    markPriorUseSentinelFromSnapshot(makeCompactSampleSnapshot());
+    const keeper = makeCompactSampleSnapshot();
+    keeper.animals.push({ ...keeper.animals[0], id: 'keeper-animal-opfs', name: 'Keeper Doe' });
+    markPriorUseSentinelFromSnapshot(keeper);
     const saved = await saveOpfsVaultBackup(makeCompactSampleSnapshot(), {
       kind: 'manual',
       policyOverride: { compressVaultBackups: false },

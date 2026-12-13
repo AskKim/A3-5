@@ -48,7 +48,7 @@
   },
   "chunkCount": 112,
   "staticEdges": 641,
-  "largestChunkKiB": 371,
+  "largestChunkKiB": 372,
   "precacheEntries": 132,
   "precacheEntriesReason": "Lowered from 133 to 132 on 2026-12-13 (keeper build, base `/`; `npm run verify:chunks`). What left: `import-export/index.html`, 18,885 B, the one prerendered route page that was getting into the precache because the exclusion list named the route id and the build writes the published slug too. Both addresses for each of the twelve routes are excluded now, so the set is 132 entries and 4,401 KiB against an unchanged 4,488 KiB ceiling. Nothing was raised.",
   "precacheKiB": 4488,

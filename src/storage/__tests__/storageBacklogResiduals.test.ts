@@ -122,6 +122,7 @@ import {
   updateSessionHeartbeat,
   writeEmergencySessionTraceSync,
 } from '../crashLogStore';
+import { markBootStable, resetBootStableForTests } from '../bootLog';
 import {
   EncryptedSyncPassphraseError,
   appendSyncOperationsToIdb,
@@ -582,6 +583,8 @@ describe('the crash-log store reports its own failures', () => {
 
   it('emits one deduplicated toast, auto-dismisses a warning and notifies subscribers', () => {
     vi.useFakeTimers();
+    // Post-boot behaviour: a warning dismisses itself only after the workspace has painted.
+    markBootStable();
     const seen: number[] = [];
     const unsubscribe = subscribeAsyncErrorToasts((notices) => seen.push(notices.length));
     expect(seen).toEqual([0]);
@@ -606,6 +609,7 @@ describe('the crash-log store reports its own failures', () => {
 
     unsubscribe();
     resetAsyncErrorToastsForTests();
+    resetBootStableForTests();
     vi.useRealTimers();
   });
 });

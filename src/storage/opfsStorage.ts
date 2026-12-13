@@ -567,6 +567,22 @@ export function clearPriorUseSentinel(): void {
 
 export async function detectReturningUserWipedStorage(): Promise<WipedStorageRecoveryContext> {
   const sentinel = readPriorUseSentinel();
+  // Rule 5 — the absence of data is not damage. The prior-use marker is the only thing this app
+  // writes when a keeper's own workspace exists on this origin; backups, cold bundles and rolling
+  // snapshots are written by the app itself and are gone with the origin a keeper cleared. So no
+  // marker means a fresh install: no prompt, no "evidence of prior use", nothing to repair. A marker
+  // that recorded only sample rows does not count either — that keeper chose the sample herd.
+  if (!sentinel || sentinel.nonTestingCount <= 0) {
+    return {
+      detected: false,
+      reason: 'none',
+      sentinel: null,
+      latestOpfsBackup: null,
+      opfsBackupsCount: 0,
+      opfsColdCount: 0,
+      rollingBackupsCount: 0,
+    };
+  }
   const [backups, archives, rollingBackups] = await Promise.all([
     listOpfsVaultBackups().catch(() => [] as VaultBackupMetadata[]),
     listOpfsColdBundles().catch(() => [] as ColdStoreIndexEntry[]),
@@ -618,9 +634,10 @@ export async function detectReturningUserWipedStorage(): Promise<WipedStorageRec
       rollingBackupsCount: nonEmptyRolling.length,
     };
   }
-  // Only a sentinel that recorded a real (non-`seed-`) animal proves lost keeper data. An onboarded
-  // keeper who chose the sample herd writes a sentinel too, and must not raise a recovery prompt.
-  if (sentinel && sentinel.nonTestingCount > 0) {
+  // Reached only with a real marker: the keeper's data is gone from the store but the marker survived,
+  // which is the one shape that is genuinely lost data. An onboarded keeper who chose the sample herd
+  // writes a sentinel too and was returned above, so it never raises a recovery prompt.
+  if (sentinel.nonTestingCount > 0) {
     return {
       detected: true,
       reason: 'sentinel',

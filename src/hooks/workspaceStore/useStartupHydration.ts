@@ -36,6 +36,7 @@ import { COLD_STORE_MIGRATION_FAILED_NOTICE } from '../../domain/coldStoreNotice
 import { planSyncConflictRetention } from '../../domain/syncConflictExpiry';
 import type { SyncConflictEntry } from '../../domain/syncOutbox';
 import { isMemoryLikeError, logDiagnosticEvent } from '../../storage/crashLogger';
+import { beginBoot, finishBoot, recordBootEntry } from '../../storage/bootLog';
 import {
   deleteSyncConflictsFromIdb,
   loadAllSyncConflictsFromIdb,
@@ -447,6 +448,9 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
     if (bootStartedRef.current) return;
     bootStartedRef.current = true;
     const bootStartedAtMs = Date.now();
+    // Before any database work: if the opening below throws, this entry is the only thing that
+    // survives, and the next boot marks it `crashed`. Nothing here touches IndexedDB or the workspace.
+    const boot = beginBoot();
     let mounted = true;
     let deferredTimerId: ReturnType<typeof setTimeout> | null = null;
     const isMounted = () => mounted;
@@ -463,9 +467,25 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
         setPedigreeGenerations(emergencySnapshot.settings.defaultGenerations || 3);
         setActiveSpeciesName(emergencySnapshot.settings.defaultSpecies || 'Rabbit');
         setRoute('home');
-        setErrorMessage(
-          `Local database hit a startup error and automatically recovered using ${result.recoverySource}. Open Import & Settings -> Diagnostics & Support to inspect logs.`
-        );
+        const recoveryMessage = `Local database hit a startup error and automatically recovered using ${result.recoverySource}. Open Import & Settings -> Diagnostics & Support to inspect logs.`;
+        // Rule 6: written to the record as well as shown, so a crash notice can never be lost again.
+        recordBootEntry({
+          kind: 'crash',
+          raised: 'startup-recovery',
+          message: recoveryMessage,
+          screen: 'home',
+        });
+        finishBoot(boot.id, {
+          workspaceEmpty:
+            emergencySnapshot.animals.length + emergencySnapshot.breedings.length === 0,
+          rowCount:
+            emergencySnapshot.animals.length +
+            emergencySnapshot.breedings.length +
+            (emergencySnapshot.animalPhotos ?? []).length,
+          seconds: (Date.now() - bootStartedAtMs) / 1000,
+          outcome: 'recovery_shown',
+        });
+        setErrorMessage(recoveryMessage);
         setIsLoading(false);
         return;
       }
@@ -487,9 +507,21 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       // recovery error must not overwrite it out of existence.
       if (result.schemaNotice) {
         deps.setStartupSchemaNotice(result.schemaNotice);
+        recordBootEntry({
+          kind: 'notice',
+          raised: 'newer-database-notice',
+          message: result.schemaNotice,
+          screen: 'home',
+        });
       }
       if (result.corruptionNotice) {
         setErrorMessage(result.corruptionNotice);
+        recordBootEntry({
+          kind: 'notice',
+          raised: 'corruption-notice',
+          message: result.corruptionNotice,
+          screen: 'home',
+        });
       }
       setPedigreeGenerations(initial.settings.defaultGenerations);
 
@@ -586,18 +618,33 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       // explanation reads as a fault. One sentence says what happened; a link or route notice
       // already on screen keeps its place, because that message is about something the keeper did.
       const bootMs = Date.now() - bootStartedAtMs;
+      // Keeper records only: shipped species profiles are not rows the keeper wrote, and counting
+      // them would report a brand-new install as eleven rows and a full-size workspace as fuller.
       const workspaceRows =
         initial.animals.length +
         initial.breedings.length +
-        (initial.animalPhotos ?? []).length +
-        initial.speciesProfiles.length;
-      const hasRouteNotice =
-        Boolean(landing.statusMessage) ||
-        Boolean(unavailableRouteNotice && landing.route !== refusedRouteName);
-      if (!hasRouteNotice && (bootMs >= SLOW_BOOT_MS || workspaceRows >= LARGE_WORKSPACE_ROWS)) {
-        setStatusMessage(
-          `This workspace holds ${workspaceRows.toLocaleString('en-US')} rows. Opening it took ${Math.max(1, Math.round(bootMs / 1000))} seconds on this device.`
-        );
+        (initial.animalPhotos ?? []).length;
+      finishBoot(boot.id, {
+        // Empty means no keeper records. The shell always ships species profiles, so counting every
+        // row would call a brand-new install a full workspace.
+        workspaceEmpty: initial.animals.length + initial.breedings.length === 0,
+        rowCount: workspaceRows,
+        seconds: bootMs / 1000,
+        outcome: result.wiped ? 'recovery_shown' : 'landed',
+      });
+      if (bootMs >= SLOW_BOOT_MS || workspaceRows >= LARGE_WORKSPACE_ROWS) {
+        const slowBootNote = `This workspace holds ${workspaceRows.toLocaleString('en-US')} rows. Opening it took ${Math.max(1, Math.round(bootMs / 1000))} seconds on this device.`;
+        // Rule 6: a boot notice stays until the keeper dismisses it, and a real notice already on
+        // screen keeps its place rather than being overwritten by this explanation.
+        if (!result.corruptionNotice) {
+          setErrorMessage(slowBootNote);
+        }
+        recordBootEntry({
+          kind: 'notice',
+          raised: 'large-workspace',
+          message: slowBootNote,
+          screen: landing.route,
+        });
       }
 
       // Defer non-critical startup probes, outbox revision index warming, and health auto-repair off first paint
