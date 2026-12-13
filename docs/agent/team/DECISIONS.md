@@ -18,11 +18,15 @@ The short version of what is already settled, so it is not argued twice.
 
 - A messy file is read by a small reader, and one shared screen lets the keeper fix what could not be read. That screen can never be switched off with a module.
 
+- A pedigree drawing stops at nine generations on a good device, eight by default, five at the floor, and three inside a QR code. The herd itself is never cut, and the app always says where the drawing stopped.
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 Newest first. Each line keeps its reason.
 
 ### 2026-12-13
+
+- The drawing depth ladder, widen on evidence. A pedigree drawing stops at nine generations where the device can draw them, eight as the common default, five as the comfortable floor, and three inside a QR code where the full import file follows later. Nine is the stretch: Everbreed draws eight, so nine sits above it, and the owner does not want the system taxed for it yet. The reason is her own working numbers: her tool uses five, seven costs nothing, eight is the edge, and three fits a QR (about fifteen boxes of names). This is a drawing cap and never a data cap: the herd stays whole, only the picture stops, and every cap shows a visible note — never a silent cut. Weak-device tiers draw fewer and say so. The numbers are a working boundary, not a limit: widen them when evidence says we can, and record the evidence in this entry when we do.
 
 - Many readers, one path. Every way a file can come in — a CSV, a ZIP, an Evans page, a calendar file, a backup — is a reader whose only job is to produce the same list: what it read, what it linked, what it could not read. Everything after that is one shared path: one repair screen, one report, one set of sentences, one set of rules about what may never be dropped. A new way in costs a reader, never a new screen, and no importer may write its own repair screen. The reason is that five doors each with their own screen are five places to forget a rule, and the rule here is that nothing may be dropped silently. Proved by one test per reader that its output has the same list shape, and by the module-off check in the repair-screen entry below.
 
