@@ -316,7 +316,39 @@ describe('deleteAnimalsBatchAction', () => {
     expect(deps.adapter.deleteAnimalsBatch).toHaveBeenCalledWith(['a1']);
     expect(deps.forgetPhoto).toHaveBeenCalledWith('p1');
     expect(deps.clearSelectedAnimal).toHaveBeenCalledTimes(1);
-    expect(deps.notify).toHaveBeenCalledWith('Deleted 1 selected animal.');
+    expect(deps.notify).toHaveBeenCalledWith(
+      'Doe is gone for good. With it: 1 photo. Kits keep a marker. Backups: Hub → Backups.'
+    );
+  });
+
+  it('summarises the names when many animals go at once', async () => {
+    const many = ['Willow', 'Clover', 'Ash', 'Bramble', 'Fern'].map((name, i) =>
+      animal({ id: `a${i + 1}`, name })
+    );
+    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf(many) } });
+
+    await deleteAnimalsBatchAction(
+      deps,
+      many.map((a) => a.id)
+    );
+
+    expect(deps.notify).toHaveBeenCalledWith(
+      'Willow, Clover, Ash and 2 more are gone for good. With them: 1 photo. Kits keep a marker. Backups: Hub → Backups.'
+    );
+  });
+
+  it('says a failed delete may have left animals in the herd', async () => {
+    const { deps } = makeDeps();
+    (deps.adapter.deleteAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+      new Error('write refused')
+    );
+
+    const done = await deleteAnimalsBatchAction(deps, ['a1']);
+
+    expect(done).toBe(false);
+    expect(deps.notify).toHaveBeenCalledWith(
+      'The delete did not finish. Some may remain; check the list.'
+    );
   });
 
   it('writes the stub as field operations so another device keeps the pedigree readable', async () => {
@@ -329,7 +361,7 @@ describe('deleteAnimalsBatchAction', () => {
     expect(ops.some((op) => Object.values(op).includes('__delete__'))).toBe(false);
   });
 
-  it('reports a quota failure during delete and keeps the toast silent', async () => {
+  it('reports a quota failure and says the delete did not finish', async () => {
     const quotaErr = Object.assign(new Error('QuotaExceededError'), { name: 'QuotaExceededError' });
     const { deps } = makeDeps();
     (deps.adapter.deleteAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
@@ -339,7 +371,12 @@ describe('deleteAnimalsBatchAction', () => {
     await deleteAnimalsBatchAction(deps, ['a1']);
 
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith('delete selected animal(s)', quotaErr);
-    expect(deps.notify).not.toHaveBeenCalled();
+    // B1: the keeper hears that something may still be there, and never hears a success line.
+    expect(deps.notify).toHaveBeenCalledTimes(1);
+    expect(deps.notify).toHaveBeenCalledWith(
+      'The delete did not finish. Some may remain; check the list.'
+    );
+    expect(deps.notify).not.toHaveBeenCalledWith(expect.stringContaining('gone for good'));
   });
 
   it('reports a failure without pretending the delete succeeded', async () => {
@@ -354,7 +391,10 @@ describe('deleteAnimalsBatchAction', () => {
       'delete selected animal(s)',
       expect.any(Error)
     );
-    expect(deps.notify).not.toHaveBeenCalled();
+    expect(deps.notify).toHaveBeenCalledWith(
+      'The delete did not finish. Some may remain; check the list.'
+    );
+    expect(deps.notify).not.toHaveBeenCalledWith(expect.stringContaining('gone for good'));
   });
 });
 

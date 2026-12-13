@@ -21,17 +21,17 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 14,
+  totalPlans: 13,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 3,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 11,
+  freePlans: 10,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 7,
+  notBlocked: 6,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 3,
+  finishedToday: 4,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -107,15 +107,6 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     openSteps: 46,
     claimedBy: "c89169d",
     claimState: "claimed",
-  },
-  {
-    name: "workorder-delete-message-gaps",
-    title: "Give a bulk delete the same plain sentence a single delete now gives, so a keeper who removes several animals at once learns which animals went, th…",
-    targetRelease: "v0.1.0-alpha.3 or later",
-    blockedByMilestone: false,
-    openSteps: 1,
-    claimedBy: null,
-    claimState: "free",
   },
   {
     name: "workorder-first-run-walk-fixes",
