@@ -12,6 +12,12 @@ Newest first. A landing is proven by ancestry and by no `failed-*` branch, never
 
 ### 2026-12-13
 
+- **`ee8331ab6`** — this docs landing: the team folder catches up to the tip it is written against, and Kim's photo-tier ruling joins the decision ledger. Docs only, so no app change and no test change. Checked: `audit:docs` scanned 1,988 files with 0 findings, `verify:decisions` 80, `verify:knowledge-base` PASS, and the suite 6,970 passed, 3 skipped, 0 failed.
+
+- **`eae902316`** — the dev preview build split: Admin is compiled on for the owner's preview build and off for a keeper build, with its own 4 KiB allowance in `scripts/chunk-budget.json`. Suite 6,973, 0 failed.
+
+- **`c35b7d1c4`** — this landing: the team folder, five pages under `docs/agent/team/` and five rows in `docs/README.md`. Docs only, so no app change and no test change, and the suite count did not move. Checked: `audit:docs` scanned 1,985 files with 0 findings, `verify:gates` green, and the suite 6,959 passed, 3 skipped, 0 failed.
+
 - **`1c6930794`** — `#33`: delete an animal that is in use, the backup reader fix, and the every-field round-trip check. Also a flake: the test released its promise before the reset port was called, so the write never resolved and a 1 s wait timed out under a different test name each run. Fixed in the test file only, proven with 20 runs of that file twice and three full suites. On the landed tip: 6,962 ran, 3 skipped, 0 failed.
 
 - **`7ae47fc7a`** — `#36`: one suite run per pull request, and a red test now blocks a landing. `allow-red-tests` is owner-only and records the tests by name.
