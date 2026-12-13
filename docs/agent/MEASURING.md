@@ -116,19 +116,17 @@ rule above says move 3 is hers; move 2 is the one that has been done quietly in 
 asked in `docs/agent/team/ASK.md`, and until she answers, a re-record needs her word and a reason in the
 commit message.
 
-### Rows whose command does not run as written
+### Rows that needed a fix before they could run
 
-- **Heap** — `docs/agent/memory-map/measure.mjs` copies a seeded browser profile from
-  `/tmp/mm-profile` before it launches, and that folder is not in the repository and does not survive a
-  sandbox reset. Run on a clean machine on 2026-12-13, the command exits 1 at the copy step with
-  `cp: cannot stat '/tmp/mm-profile': No such file or directory`, so the heap table cannot be
-  reproduced until the seed is rebuilt and its recipe written down. The readings in
-  `docs/agent/MEMORY_MAP.md` remain valid for the commit they name (`27562c0ad`); it is the command, not
-  the reading, that is broken. Rebuilding the seed is a row of its own, not a fix made here.
-
-Every other row on this page was run once on the tree that landed this page, on 2026-12-13, and printed
-a number. What each printed is in that day's wire entry, with the base and the direction beside it; the
-page keeps no measured figures on purpose, because a figure on a page goes stale and a command does not.
+- **Heap** — this row was marked broken on 2026-12-13 and is fixed the same day. The script copied a
+  seed profile out of the scratch folder, and that folder is not in the repository, so on a clean
+  machine it exited 1 at the copy step. `docs/agent/memory-map/seed.mjs` now builds the seed from the
+  committed CSVs, and `measure.mjs` starts the keeper build on port 3001 itself, builds the seed when it
+  is missing and copies it per width. Seen from a clean state: `Active (300)` at the seed step, then all
+  eight steps printed `seen` and the JSON was written, at both widths.
+- Everything else on this page ran on the tree that landed it, on 2026-12-13, and printed a number. What
+  each printed is in that day's wire entry, with the base and the direction beside it; the page keeps no
+  measured figures on purpose, because a figure on a page goes stale and a command does not.
 
 ### Adding a number
 
