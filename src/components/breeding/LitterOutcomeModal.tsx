@@ -10,7 +10,7 @@
  * state is the ultrasound disclosure's open flag, derived from the record it opens on.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, ChevronDown, FileText, Loader2, Plus, Trash2, X } from 'lucide-react';
 import { dueBeforeBredError, kindlingBeforeBreedingError } from '../../domain/models/breedingDateRules';
 import { formatPairingLabel } from '../../domain/pairingLabel';
@@ -131,6 +131,19 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
   // opening a second record never inherits the first one's fold state.
   const [ultrasoundOpen, setUltrasoundOpen] = useState(false);
   const editingRecordId = editingRecord?.id ?? '';
+  // Zero live and zero stillborn is a real outcome for some litters and a slipped key for others.
+  // The save waits for the keeper's word, and a count that changes asks again.
+  const zeroKits =
+    (outStatus === 'Born' || outStatus === 'Weaned') &&
+    Math.max(0, Math.round(Number(outLive) || 0)) === 0 &&
+    Math.max(0, Math.round(Number(outStillborn) || 0)) === 0;
+  const [zeroKitsAsk, setZeroKitsAsk] = useState(false);
+  const zeroKitsConfirmedRef = useRef(false);
+  const outcomeFormRef = useRef<HTMLFormElement | null>(null);
+  useEffect(() => {
+    zeroKitsConfirmedRef.current = false;
+    setZeroKitsAsk(false);
+  }, [editingRecordId, outLive, outStillborn, outStatus]);
   useEffect(() => {
     if (!editingRecord) return;
     const recordHasUltrasound = Boolean(
@@ -155,7 +168,15 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
         className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
       >
         <form
-          onSubmit={submitOutcome}
+          ref={outcomeFormRef}
+          onSubmit={(event) => {
+            if (zeroKits && !zeroKitsConfirmedRef.current) {
+              event.preventDefault();
+              setZeroKitsAsk(true);
+              return;
+            }
+            void submitOutcome(event);
+          }}
           className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg kb-sheet-90vh flex flex-col overflow-hidden"
         >
           <div className="flex items-start justify-between gap-3 px-6 py-4 border-b border-[var(--workspace-border)] shrink-0">
@@ -869,6 +890,43 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
             onChange={(e) => setOutNotes(e.target.value)}
             className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
           />
+
+          {zeroKitsAsk && zeroKits && (
+            <div
+              role="alertdialog"
+              aria-label="No kits at all?"
+              className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)]/40 p-3 space-y-2 text-xs"
+            >
+              <p className="font-semibold text-[var(--workspace-ink)]">
+                0 live and 0 stillborn means no {young} at all. Is that what happened?
+              </p>
+              <p className="text-[11px] text-[var(--workspace-muted)]">
+                Nothing has been saved yet. It will be recorded as{' '}
+                {formatBreedingStatusForSpecies('Born', speciesProfile)} with 0 live and 0 stillborn. If
+                that is wrong, go back and type the counts.
+              </p>
+              <div className="flex flex-wrap justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setZeroKitsAsk(false)}
+                  className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium"
+                >
+                  Go back and fix the counts
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    zeroKitsConfirmedRef.current = true;
+                    setZeroKitsAsk(false);
+                    outcomeFormRef.current?.requestSubmit();
+                  }}
+                  className="min-h-[36px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
+                >
+                  Yes, no {young} — save it
+                </button>
+              </div>
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
             {editingRecord ? (
