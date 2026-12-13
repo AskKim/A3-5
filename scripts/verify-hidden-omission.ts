@@ -29,6 +29,7 @@ import path from 'node:path';
 import { HIDDEN_MODULE_IDS, hiddenBuildPayloads, hiddenBuildStubs } from '../src/app/moduleHiderIds';
 import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
 import { routeSlugFor } from '../src/domain/routePaths';
+import { checkPageDocuments, pageDocumentPaths } from './hidden-omission-pages';
 import {
   hiddenContentModulesWithoutRoute,
   hiddenRouteIdsFor,
@@ -36,6 +37,7 @@ import {
   offlinePageAnswer,
   parseRouteScreens,
   planHiddenOmission,
+  visibleDeepLinkRoutes,
 } from './hidden-omission-plan';
 
 interface OmittedManifest {
@@ -106,37 +108,23 @@ function verifyPrecacheSetEquality(precacheUrls: readonly string[]): void {
   };
   const globPatterns = configList('globPatterns');
   const globIgnores = configList('globIgnores');
-  // The page exclusions are written as a spread, so the literal reader above cannot see them and
-  // every prerendered page read as intended-but-absent. Expand the spread from the same list the
-  // config reads, and fail loudly if the config stops expressing the exclusion in a shape read
-  // here, so this cannot quietly go blind again. Two shapes exist: the route id alone
-  // (`...DEEP_LINKABLE_ROUTE_NAMES.map((name) => `${name}/index.html`)`), and the id plus the
-  // published slug (`...new Set(DEEP_LINKABLE_ROUTE_NAMES.flatMap((name) => [id, slug]))`), which is
-  // what keeps the one page whose two addresses differ (`import-export` / `importExport`) out.
-  const tight = withoutLineComments(config).replace(/\s+/g, '');
-  const idSpread = /\.\.\.DEEP_LINKABLE_ROUTE_NAMES\.map\(\(name\)=>`\$\{name\}\/index\.html`\)/.test(tight);
-  const idAndSlugSpread =
-    /\.\.\.newSet\(DEEP_LINKABLE_ROUTE_NAMES\.flatMap\(\(name\)=>\[`\$\{name\}\/index\.html`,`\$\{routeSlugFor\(name\)\}\/index\.html`,?\]\)\)/.test(
-      tight
-    );
-  const pageIgnores = idSpread
-    ? DEEP_LINKABLE_ROUTE_NAMES.map((name) => `${name}/index.html`)
-    : idAndSlugSpread
-      ? [
-          ...new Set(
-            DEEP_LINKABLE_ROUTE_NAMES.flatMap((name) => [
-              `${name}/index.html`,
-              `${routeSlugFor(name)}/index.html`,
-            ])
-          ),
-        ]
-      : globIgnores.filter((pattern) => pattern.endsWith('/index.html'));
-  if (!idSpread && !idAndSlugSpread && pageIgnores.length !== DEEP_LINKABLE_ROUTE_NAMES.length) {
-    fail(
-      'vite.config.ts no longer excludes the prerendered pages through `DEEP_LINKABLE_ROUTE_NAMES` or one literal per page — the offline answer for those pages cannot be checked.'
-    );
+  // The prerendered pages are decided from the build (`checkPageDocuments`), never from the config
+  // text: a spread, a `flatMap` or a helper produces the same page answers, and a config written in
+  // a form this reader cannot follow can no longer report a real exclusion as a missing one. What
+  // stays here is the one question the build cannot answer — which dist file the config meant to
+  // leave out — and it is safe to ask because the page list, the only spread entry in that array, is
+  // no longer read through this reader.
+  // Only the visible routes get a document: `scripts/prerender.ts` writes its pages from the same
+  // list, so a hidden screen's route is expected in `dist/` by nobody.
+  const pageDocuments = pageDocumentPaths(visibleDeepLinkRoutes(HIDDEN_MODULE_IDS), routeSlugFor);
+  const pageSet = new Set(pageDocuments);
+  for (const failure of checkPageDocuments({
+    distFiles: listDistFiles(DIST),
+    precacheUrls,
+    expectedPages: pageDocuments,
+  }).failures) {
+    fail(failure);
   }
-  globIgnores.push(...pageIgnores);
   if (globPatterns.length === 0) {
     fail('vite.config.ts declares no `injectManifest.globPatterns` — the precache contract is unreadable.');
     return;
@@ -156,6 +144,9 @@ function verifyPrecacheSetEquality(precacheUrls: readonly string[]): void {
   for (const file of listDistFiles(DIST)) {
     // The worker never precaches itself, and Workbox adds it after the manifest is injected.
     if (file === 'sw.js') continue;
+    // A page document is answered by `checkPageDocuments`, including its own absence from the
+    // precache: reading it here as "intended but absent" is what the config text used to decide.
+    if (pageSet.has(file)) continue;
     if (!pluginAssets.has(file) && !include.some((pattern) => pattern.test(file))) continue;
     if (!pluginAssets.has(file) && ignore.some((pattern) => pattern.test(file))) continue;
     const bytes = fs.statSync(path.join(DIST, file)).size;
@@ -198,7 +189,7 @@ function verifyPrecacheSetEquality(precacheUrls: readonly string[]): void {
   const navigationFallback =
     worker.includes('registerRoute') && worker.includes('navigate') && worker.includes('404.html');
   const landingShell = actualSet.has('index.html');
-  for (const page of pageIgnores) {
+  for (const page of pageDocuments) {
     const answer = offlinePageAnswer(page, actual, landingShell, navigationFallback);
     if (answer === 'unanswered') {
       fail(
