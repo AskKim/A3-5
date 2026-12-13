@@ -457,16 +457,6 @@ export function usePedigreeScreenBindings({
   ]);
 
   const drawnGenerations = Math.min(generations, MAX_DRAWN_PEDIGREE_GENERATIONS);
-  const pedigreeDrawCut =
-    generations > MAX_DRAWN_PEDIGREE_GENERATIONS
-      ? {
-          requested: generations,
-          drawn: MAX_DRAWN_PEDIGREE_GENERATIONS,
-          hiddenGenerations: generations - MAX_DRAWN_PEDIGREE_GENERATIONS,
-          hiddenAncestorSlots: 2 ** generations,
-        }
-      : null;
-
   const slots = useMemo(() => {
     if (!subject) return [];
     return buildPedigreeSlots(subject, activePedigreeMap, drawnGenerations, speciesProfile);
@@ -1209,7 +1199,6 @@ export function usePedigreeScreenBindings({
   };
 
   return {
-    pedigreeDrawCut,
     speciesProfile,
     animals,
     primaryPhotoByAnimalId,

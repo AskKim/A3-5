@@ -601,7 +601,10 @@ describe('useHubBackupActions — restore inspection arms', () => {
 
     await result.current.handleDecryptAndInspectBackup({ preventDefault: vi.fn() } as unknown as FormEvent);
 
-    expect(promptState).toMatchObject({ error: 'bad passphrase' });
+    // T7: the prompt carries our sentence, never the decrypt library's text.
+    expect(promptState).toMatchObject({
+      error: 'Incorrect passphrase or damaged encrypted archive. Try again.',
+    });
     expect(params.setPendingRestoreInspection).not.toHaveBeenCalled();
   });
 });
@@ -647,7 +650,11 @@ describe('useHubBackupActions — restore commit arms', () => {
 
     await result.current.handleConfirmPendingRestore();
 
-    expect(params.setImportError).toHaveBeenCalledWith('database locked');
+    // T7: the refusal is our sentence, so the thrown parser text never reaches a keeper.
+    expect(params.setImportError).toHaveBeenCalledWith(
+      '"backup.zip" could not be restored. Nothing in your workspace was changed. Try that file again, or pick another backup.'
+    );
+    expect(params.setImportError).not.toHaveBeenCalledWith('database locked');
     expect(params.setPendingRestoreInspection).not.toHaveBeenCalledWith(null);
   });
 

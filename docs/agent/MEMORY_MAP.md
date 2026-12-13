@@ -117,8 +117,8 @@ rows are drawn. That is the part of the app that already holds its weight well.
 ### What could be reduced safely
 
 - **`done` — the pedigree screen draws at most seven generations, and says so.** An 8-Gen request is
-  drawn as 7 and a line under the depth buttons reads "Deeper generations are not drawn: 1 generation
-  beyond 7 stays off this page (up to 256 ancestors)." Numbers and proof: "After the first pass".
+  drawn as 7 and the on-demand note above the tree adds "Deeper generations are not drawn: generation
+  8 stays off this page (up to 256 ancestors)." Numbers and proof: "After the first pass".
 - **`needs a decision` — the hub keeps about 2.3 MB after a restore until the keeper leaves it.** This
   was first written as "release the parsed payload", and that turned out to be wrong: the parsed
   backup and the inspector are already dropped on the success path. What stays is the hub's rendered
@@ -142,18 +142,19 @@ rows are drawn. That is the part of the app that already holds its weight well.
 
 Two reductions were taken from this map. One shipped; one turned out not to exist.
 
-**Pedigree draw cap (shipped).** The screen now draws at most seven generations
-and prints the cut under the depth buttons, with the generation count and the ancestor count.
+**Pedigree draw cap (shipped).** The screen now draws at most seven generations, and the
+on-demand note above the tree adds the cut: "Deeper generations are not drawn: generation 8 stays
+off this page (up to 256 ancestors)."
 Measured on the keeper build, the 8-generation tree from `herd-deep8-511.csv`, with every Gen 4+
 branch expanded, forced collection before each reading:
 
 | Screen | 390 DOM nodes | 1280 DOM nodes | 390 heap | 1280 heap |
 | --- | --- | --- | --- | --- |
 | 8 Gen before the cap | 9,340 | 9,340 | 13.2 MB | 13.2 MB |
-| 8 Gen after the cap (draws 7, note shown) | 7,796 | 7,796 | 12.2 MB | 12.2 MB |
+| 8 Gen after the cap (draws 7, note shown) | 7,791 | 7,791 | 12.2 MB | 12.2 MB |
 | 7 Gen before and after (inside the cap) | 7,790 → 7,787 | 7,790 → 7,787 | 12.6 → 12.5 MB | 12.6 → 12.5 MB |
 
-The cut removes 1,544 page nodes and 1.0 MB at both widths. Inside the cap nothing moves: a 7-Gen
+The cut removes 1,549 page nodes and 1.0 MB at both widths. Inside the cap nothing moves: a 7-Gen
 screen is the same screen to within three nodes, the subject card and the ARBA flags read as before,
 and the `.HTM` / PDF export and the blank template keep their own depth. A keeper who asks for 8 Gen
 gets 7 drawn and a sentence that says so, never a silent cut.

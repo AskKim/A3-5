@@ -290,6 +290,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `hub/HubSyncPanel.tsx` | Hub section: pairing and provider controls, passphrase options, folder sync, the cloud circuit-breaker warning and both bulk-conflict controls. |
 | `hub/HubBackupPanel.tsx` | Hub section: the backup card, optional encryption, redundant full-system ZIP backups and the OPFS vault card. |
 | `hub/HubImportsPanel.tsx` | Hub section: native merge/replace/SQLite entries, the encrypted-archive prompt, dry-run inspector, external importers, the paper OCR scanner and the calendar (`.ICS`) review entry. |
+| `hub/backupSentences.ts` | The two plain sentences a keeper reads when a backup cannot be read, or one that read fine could not be restored; shared by the hub's restore doors and the wiped-storage recovery dialog, so no thrown parser text is ever shown. |
 | `hub/useHubBackupActions.ts` | The hub's backup export handlers: timestamped JSON, records-only JSON, complete and photos-only ZIPs, raw SQLite dump, archive upload and the pending-restore commit. |
 | `hub/useHubImportActions.ts` | The hub's import and sync handlers: delta uploads, resumable directory sync and the exporter runner. |
 | `judge/JudgeHeader.tsx` | The notebook's header: back-to-hub and economics links, year filter, CSVs, annual report, re-enable banner, double-booking warning, KPI strip and tab bar. |

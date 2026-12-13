@@ -166,10 +166,8 @@ describe('PedigreeScreen depth and zoom controls', () => {
     // The control still reports what was asked for; only the drawing stops short.
     expect(screen.getByRole('button', { name: '8 Gen' }).getAttribute('aria-pressed')).toBe('true');
     const note = screen.getByText(/Deeper generations are not drawn/);
-    expect(note.textContent).toContain('1 generation beyond');
-    expect(note.textContent).toContain('1 generation beyond 7 stays off this page');
-    expect(note.textContent).toContain('256');
-    expect(note.textContent).toContain('print and export paths are unchanged');
+    expect(note.textContent).toContain('generation 8 stays off this page');
+    expect(note.textContent).toContain('256 ancestors');
   });
 
   it('steps the zoom by 15%, resets on the label, fits the view and follows the keyboard', () => {

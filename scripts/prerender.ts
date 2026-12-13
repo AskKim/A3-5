@@ -53,7 +53,7 @@ export interface PrerenderPageCopy {
   readonly paragraphs: readonly [string, ...string[]];
 }
 
-/** Copy for the twelve deep-linkable screens; the landing page keeps its own. */
+/** Copy for the thirteen deep-linkable screens; the landing page keeps its own. */
 export const PRERENDERED_PAGE_COPY: Readonly<Record<DeepLinkableRouteName, PrerenderPageCopy>> =
   Object.freeze({
     dashboard: {
@@ -99,6 +99,15 @@ export const PRERENDERED_PAGE_COPY: Readonly<Record<DeepLinkableRouteName, Prere
       paragraphs: [
         'The Growth & Survival Lab charts weight against age for the animals you choose, with start and latest weights, overall and peak average daily gain, and a goal curve you set per species.',
         'Every curve comes from the weigh-ins and birth dates stored on this device, and litter survival is counted from your own breeding records, so the page reads the same with the network switched off.',
+      ],
+    },
+    tasks: {
+      title: 'Chores & Tasks',
+      description:
+        'The chore list for the herd: add a task, tick it off, see what is due, and open the animal it belongs to.',
+      paragraphs: [
+        'The Tasks screen lists the chores a barn day runs on: what is open, what is due, and what was finished, each task tied to the animal it belongs to.',
+        'Tasks save to the local database as you tick them off, so the list reads the same after a reload or with the network switched off.',
       ],
     },
     pedigree: {
@@ -184,6 +193,7 @@ const ROUTE_LABELS: Readonly<Record<DeepLinkableRouteName, string>> = Object.fre
   bench: 'Bench',
   breeding: 'Breeding',
   growth: 'Growth',
+  tasks: 'Tasks',
   pedigree: 'Pedigree',
   economics: 'Economics',
   reports: 'Reports',

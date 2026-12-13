@@ -49,6 +49,7 @@ const FounderAndHeritabilityPanel = lazyNamedRoute<
   ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
 >(() => import('./../FounderAndHeritabilityPanel'), 'FounderAndHeritabilityPanel', 'Founder Analytics');
 import type { PedigreeScreenModel } from './pedigreeTypes';
+import { MAX_DRAWN_PEDIGREE_GENERATIONS } from './usePedigreeScreenBindings';
 
 /**
  * PART 2 — FOR AI / DEVELOPERS: the subject picker, generation depth, zoom, photo, flag and dimming controls, the population-conflict alert, the retained soft warning and the ARBA readiness banner. Moved verbatim from `PedigreeScreen`; every value it
@@ -72,7 +73,6 @@ export type PedigreeControlsPanelProps = Pick<
   | 'onOpenAnimalInHerd'
   | 'onRestoreConflictAlert'
   | 'onToggleIncludePhotoOnPedigree'
-  | 'pedigreeDrawCut'
   | 'printHydrating'
   | 'settings'
   | 'slots'
@@ -85,7 +85,7 @@ export type PedigreeControlsPanelProps = Pick<
 >;
 
 export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
-  const { animals, coi, compact, conflictsByAnimalId, generations, handleOpenBlankTemplateModal, handleOpenPrintModal, handleSelectRootFromDropdown, hasVisibleGenotypes, herdById, isArbaFlagOverlayActive, onChangeGenerations, onIgnoreConflicts, onOpenAnimalInHerd, onRestoreConflictAlert, onToggleIncludePhotoOnPedigree, pedigreeDrawCut, printHydrating, settings, slots, speciesProfile, subject, subjectPrimaryPhoto, subjectShowSummary, treeAnalysis, zoom } = props;
+  const { animals, coi, compact, conflictsByAnimalId, generations, handleOpenBlankTemplateModal, handleOpenPrintModal, handleSelectRootFromDropdown, hasVisibleGenotypes, herdById, isArbaFlagOverlayActive, onChangeGenerations, onIgnoreConflicts, onOpenAnimalInHerd, onRestoreConflictAlert, onToggleIncludePhotoOnPedigree, printHydrating, settings, slots, speciesProfile, subject, subjectPrimaryPhoto, subjectShowSummary, treeAnalysis, zoom } = props;
   // Live animals first; archived ones keep their place in the picker but are announced by the group
   // label, so the same state is not read twice from the option text.
   const activeAnimals = animals.filter((animal) => !isAnimalArchived(animal));
@@ -221,19 +221,6 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
               ))}
             </div>
 
-            {pedigreeDrawCut && (
-              <p
-                role="note"
-                className="text-[11px] leading-snug text-[var(--workspace-muted)] px-1"
-              >
-                Deeper generations are not drawn: {pedigreeDrawCut.hiddenGenerations} generation
-                {pedigreeDrawCut.hiddenGenerations === 1 ? '' : 's'} beyond {pedigreeDrawCut.drawn}{' '}
-                {pedigreeDrawCut.hiddenGenerations === 1 ? 'stays' : 'stay'} off this page (up to{' '}
-                {pedigreeDrawCut.hiddenAncestorSlots} ancestors). The print and export paths are
-                unchanged.
-              </p>
-            )}
-
             {generations >= 5 && (
               <button
                 type="button"
@@ -285,6 +272,12 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
             <strong className="text-[var(--workspace-ink)]">On-Demand {generations}-Gen Mode:</strong>{' '}
             Gen 4–{generations} branches expand lazily inside the tree to keep mobile memory light.
             Download .PDF builds a legible multi-page US Letter chart ({generations <= 7 ? '2 sheets: Sire & Dam lines' : '4 sheets: one per Grandparent quadrant'}).
+            {generations > MAX_DRAWN_PEDIGREE_GENERATIONS && (
+              <>
+                {' '}Deeper generations are not drawn: generation {generations} stays off this page (up to{' '}
+                {2 ** generations} ancestors).
+              </>
+            )}
           </div>
         )}
 
