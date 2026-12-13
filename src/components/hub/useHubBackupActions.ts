@@ -91,6 +91,17 @@ function skippedPhotoNote(count: number | undefined): string {
   return ` · ${skipped} photo${skipped === 1 ? '' : 's'} skipped (image data unreadable)`;
 }
 
+/**
+ * H5: one plain sentence for a file that cannot be read. It names the file, says whether it looks like
+ * a backup that stops partway, and says what to do next. Parser text never reaches a keeper.
+ */
+export function describeUnreadableBackup(fileName: string, jsonText: string | null): string {
+  const startsLikeBackup = Boolean(jsonText && jsonText.trimStart().startsWith('{'));
+  return startsLikeBackup
+    ? `"${fileName}" is only half a backup: it starts like one and stops partway. Nothing in your workspace was changed. Try that file again, or pick another backup.`
+    : `"${fileName}" could not be read as a backup. Nothing in your workspace was changed. Try that file again, or pick another backup.`;
+}
+
 export function useHubBackupActions({
   activeDeviceTier,
   activeTierPolicy,
@@ -407,6 +418,7 @@ export function useHubBackupActions({
     setImportFeedback(null);
     setPendingRestorePassphrasePrompt(null);
     setPendingRestoreInspection(null);
+    let jsonText: string | null = null;
     try {
       const lower = file.name.toLowerCase();
       const isJson = lower.endsWith('.json') && !lower.endsWith('.zip');
@@ -431,6 +443,7 @@ export function useHubBackupActions({
       setPendingLargeRestore(null);
       if (isJson) {
         const text = await readBlobAsText(file);
+        jsonText = text;
         const encryptedEnvelope = tryParseEncryptedEnvelopeJson(text);
         if (encryptedEnvelope) {
           setPendingRestorePassphrasePrompt({
@@ -484,11 +497,10 @@ export function useHubBackupActions({
           archiveBytes: rawBytes,
         });
       }
-    } catch (err: unknown) {
-      // Surfaced to user via setImportError.
-      setImportError(
-        err instanceof Error ? err.message : 'Could not parse backup (.JSON or .ZIP) file.'
-      );
+    } catch {
+      // Surfaced to user via setImportError. The sentence is ours, so no parser text reaches a keeper,
+      // and the merge input says the same words as the restore input.
+      setImportError(describeUnreadableBackup(file.name, jsonText));
     } finally {
       setRestoreInspectBusy(false);
     }
