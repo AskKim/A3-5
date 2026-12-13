@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 17:15 CST — bea
+
+- Did: Fixed IMP-618, the stale-shell route crash: a route chunk the deploy removed now leaves the loader as a typed RouteChunkError that names the file, and Settings' boundary shows a calm sentence with one 'Reload to update' instead of a FATAL react crash; staleShell.ts compares the compiled build stamp with /build.json on load and stops the retry; the 'Update ready' card purges the old precache before it reloads; and the navigation handler asks the origin before the precache, so a reload lands on the deployed shell.
+- Ref: IMP-618 is fixed and the four failing checks now green: src/utils/__tests__/staleShell.test.ts, src/utils/__tests__/lazyRouteStaleShell.test.tsx, src/storage/__tests__/pwaUpdateStaleShell.test.ts, src/__tests__/serviceWorker.test.ts; verify:gates 50/50, verify:chunks and verify:bundle-budget pass with no ceiling raised (boot 1180/1213 KiB, 27/29 chunks, precache 4307/4488 KiB).
+- Do not repeat: Kim: no real phone can be run here, so the installed-app case is unverified on device; and the navigation change from precache-first to network-first is a behaviour choice worth confirming.
+
 ### 2026-12-13 15:50 CST — bea
 
 - Did: wrote docs/agent/team/CHANNEL.md, the operating manual for the team channel as it works now: one append-only file per author, the generated INDEX.md, the wire:append command, the verify:wire-index gate, the three wake mechanisms (timer floor 15 minutes, 20-minute period in use; event watcher; five-minute background command), the WAKE-BEA mail recipe with the token in the subject, the cursor rule, permission that never crosses the channel, the measured silent poll and the ten-minutes-each-way round trip, and the three things not built. Docs only; verify:gates 50 gates green; audit:docs 0 findings

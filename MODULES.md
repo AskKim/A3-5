@@ -5,12 +5,12 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 694
-- **Reusable Framework (non-content-specific):** 76 (11.0%)
+- **Total Non-Test Source Modules:** 695
+- **Reusable Framework (non-content-specific):** 77 (11.1%)
   - Engine Foundation (`src/engine/`): 42
   - Non-Content Features (`src/features/`): 22
-  - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 618 (89.0%)
+  - Reusable Utilities (`src/utils/`): 13
+- **Content-Specific Modules:** 618 (88.9%)
   - Domain Engines (`src/domain/`): 161
   - App Composition & Configs (`src/app/`): 49
   - Storage Adapters & Workers (`src/storage/`): 45
@@ -32,7 +32,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (76)
+## 1. Reusable Framework / Non-Content-Specific Modules (77)
 
 ### Engine Foundation (`src/engine/`, `@engine/*`) (42)
 
@@ -108,7 +108,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/features/reminders/reminderSchedule.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/viewport/zoomFocalPoint.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 
-### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (12)
+### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (13)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -118,6 +118,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/utils/googleCalendarClient.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/lazyRoute.tsx` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/perfTiming.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
+| `src/utils/staleShell.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useAccessibleDialog.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useAsyncSubmitLock.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useSpeciesReset.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |

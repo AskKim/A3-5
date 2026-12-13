@@ -86,7 +86,12 @@ import { WebSqliteAdapter } from '../storage/webSqliteAdapter';
 import { scopeStorageKey } from '../storage/storageNamespace';
 import { configureGoogleCalendarClient } from '../utils/googleCalendarClient';
 import { configureLazyRouteDefaults } from '../utils/lazyRoute';
-import { checkForPwaUpdateNow, purgePrecacheCaches } from '../storage/pwaUpdateManager';
+import { detectStaleShell } from '../utils/staleShell';
+import {
+  applyPwaUpdateNow,
+  checkForPwaUpdateNow,
+  purgePrecacheCaches,
+} from '../storage/pwaUpdateManager';
 import { configureWebFileBridge, configureWebFileRuntime } from '../utils/webFileActions';
 
 export { PEDIGREE_APP_CONFIG };
@@ -117,6 +122,11 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
   const activeBridge = bridge ?? cachedDefaultPedigreeBridge ?? createPedigreeBridgeAdapter();
   cachedDefaultPedigreeBridge = activeBridge;
 
+  // IMP-618: compare this shell's build stamp with the deployed `/build.json` as the app opens, so a
+  // route can be told "this copy is older than the deploy" instead of discovering it as a crash. It is
+  // fire-and-forget: boot never waits on the network, and an unreadable manifest answers `unknown`.
+  void detectStaleShell();
+
   configureLazyRouteDefaults({
     reloadSessionKey: 'pedigree_chunk_reload_ts',
     pendingBootSessionKey: 'pedigree_pending_boot_ts',
@@ -131,6 +141,11 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
       // failed, the old precache still serves the old entry. Clearing the asset caches first means
       // the reload re-fetches the current index and chunks from the network instead.
       await purgePrecacheCaches();
+    },
+    // IMP-618: the one action a stale route chunk offers is the app's own update path — the same
+    // function the "Update ready" card calls — so the fix is one behaviour, not two.
+    onApplyUpdate: async () => {
+      await applyPwaUpdateNow();
     },
   });
 
