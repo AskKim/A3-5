@@ -75,14 +75,33 @@ const stable = (value: unknown): string => JSON.stringify(value, Object.keys(val
  * numbers, `boot` and every other key come back exactly as they went in — and that is checked, not
  * assumed, because the one thing a writer of a budget must never do is move a release ceiling.
  */
+/** `A3-5` and `/A3-5` and `/A3-5/` are one base; `/` stays `/`. */
+const normalisedBase = (base: string): string => {
+  const trimmed = base.trim();
+  if (trimmed === '' || trimmed === '/') return '/';
+  return `/${trimmed.replace(/^\/+/, '').replace(/\/+$/, '')}/`;
+};
+
 export function recordDevPreviewBudget(
   budget: unknown,
   measured: DevPreviewNumbers,
-  options: { devPreviewBuild: boolean }
+  options: { devPreviewBuild: boolean; builtBase: string; deployBase: string }
 ): ChunkBudgetFile {
   if (!options.devPreviewBuild) {
     throw new Error(
       'REFUSED — this build is not the dev preview (DEV_PAGES_REPO does not name this repository), so there is no `devPreview` block to record. Build the dev preview direction, or use --write-budget for the keeper numbers.'
+    );
+  }
+  // The block exists to describe the build the deploy publishes, and its precache size depends on the
+  // base: every prerendered page carries the base in its canonical and asset URLs. Recording a root-base
+  // build put 4503 KiB in the block while the deploy's own `/A3-5/` build measured 4504, and the Merge
+  // Train's bundle-budget step quarantined the landing for that one KiB. The base is checked here, not
+  // remembered by the reader.
+  const builtBase = normalisedBase(options.builtBase);
+  const deployBase = normalisedBase(options.deployBase);
+  if (builtBase !== deployBase) {
+    throw new Error(
+      `REFUSED — this dist was built for ${builtBase} but the deploy publishes at ${deployBase}, so its precache is not the deploy's size. Build the deploy direction first (\`npx vite build --base ${deployBase}\` with DEV_PAGES_REPO set), then re-run this flag on that dist.`
     );
   }
   if (!isKeeperBudget(budget)) {

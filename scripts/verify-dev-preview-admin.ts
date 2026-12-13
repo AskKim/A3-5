@@ -44,7 +44,9 @@
  *    `--write-budget` from a dev preview build. The keeper boot chunk count is shared by both
  *    directions, so a 30th boot chunk still fails everywhere. The block is at its edge on purpose,
  *    which `devPreview.margin` states in words; the five totals are re-recorded alone by
- *    `verify:chunks -- --write-dev-preview-budget`, a command that refuses any other build.
+ *    `verify:chunks -- --write-dev-preview-budget`, a command that refuses any other build — and, since
+ *    the block describes the deploy's build, any dist whose base is not the deploy's own `--base
+ *    /<repo>/` (a root-base build measured 1 KiB smaller and quarantined a landing).
  */
 import fs from 'node:fs';
 import path from 'node:path';

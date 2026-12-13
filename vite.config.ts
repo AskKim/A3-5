@@ -699,6 +699,12 @@ export default defineConfig(() => {
             'assets/AdminScreen-*',
             'assets/AdminWorkflowsScreen-*',
             'assets/HideModuleHelperPage-*',
+            // The other two screens only the Admin page opens. Same rule as the three above, and the
+            // exception was an oversight: they never paint on first load, and the dev preview was
+            // paying ~67 KiB of precache for screens an offline open cannot reach anyway. This also
+            // took the deploy's own `/A3-5/` build back under the recorded dev preview ceiling.
+            'assets/SuggestionsBacklogScreen-*',
+            'assets/PromptsDirectoryScreen-*',
             // The developer console: diagnostics, probes and dev tools, reached only by tapping
             // Development. Same rule as the Admin toolkit above.
             'assets/DevelopmentRouteView-*',

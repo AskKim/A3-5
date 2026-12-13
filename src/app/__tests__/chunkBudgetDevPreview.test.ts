@@ -51,15 +51,31 @@ const measured = {
 
 describe('recordDevPreviewBudget — the dev block alone, or nothing', () => {
   it('refuses a build that is not the dev preview', () => {
-    expect(() => recordDevPreviewBudget(budget(), measured, { devPreviewBuild: false })).toThrow(
-      /not the dev preview/
-    );
+    expect(() =>
+      recordDevPreviewBudget(budget(), measured, {
+        devPreviewBuild: false,
+        builtBase: '/A3-5/',
+        deployBase: '/A3-5/',
+      })
+    ).toThrow(/not the dev preview/);
+  });
+
+  it('refuses a dist built for a different base than the deploy publishes at', () => {
+    // A root-base build measured 4503 KiB where the deploy's own /A3-5/ build measured 4504; the block
+    // must describe the deploy's build, so the base is checked rather than remembered.
+    expect(() =>
+      recordDevPreviewBudget(budget(), measured, {
+        devPreviewBuild: true,
+        builtBase: '/',
+        deployBase: '/A3-5/',
+      })
+    ).toThrow(/built for \/ but the deploy publishes at \/A3-5\//);
   });
 
   it('refuses when the block is missing, because the reason is a person’s sentence', () => {
     const withoutBlock = budget();
     delete withoutBlock.devPreview;
-    expect(() => recordDevPreviewBudget(withoutBlock, measured, { devPreviewBuild: true })).toThrow(
+    expect(() => recordDevPreviewBudget(withoutBlock, measured, { devPreviewBuild: true, builtBase: '/A3-5/', deployBase: '/A3-5/' })).toThrow(
       /no `devPreview` block/
     );
   });
@@ -67,18 +83,18 @@ describe('recordDevPreviewBudget — the dev block alone, or nothing', () => {
   it('refuses when the block lost its reason', () => {
     const noReason = budget();
     if (noReason.devPreview) noReason.devPreview.reason = ' ';
-    expect(() => recordDevPreviewBudget(noReason, measured, { devPreviewBuild: true })).toThrow(/no `reason`/);
+    expect(() => recordDevPreviewBudget(noReason, measured, { devPreviewBuild: true, builtBase: '/A3-5/', deployBase: '/A3-5/' })).toThrow(/no `reason`/);
   });
 
   it('refuses a measured value that is not a whole count', () => {
     expect(() =>
-      recordDevPreviewBudget(budget(), { ...measured, chunkCount: 118.5 }, { devPreviewBuild: true })
+      recordDevPreviewBudget(budget(), { ...measured, chunkCount: 118.5 }, { devPreviewBuild: true, builtBase: '/A3-5/', deployBase: '/A3-5/' })
     ).toThrow(/not a whole non-negative number/);
   });
 
   it('writes the five dev totals and leaves every keeper value, the reason and the allowance alone', () => {
     const before = budget();
-    const next = recordDevPreviewBudget(before, measured, { devPreviewBuild: true });
+    const next = recordDevPreviewBudget(before, measured, { devPreviewBuild: true, builtBase: '/A3-5/', deployBase: '/A3-5/' });
 
     expect(next.devPreview).toMatchObject(measured);
     expect(next.devPreview?.reason).toBe(before.devPreview?.reason);
@@ -97,7 +113,7 @@ describe('recordDevPreviewBudget — the dev block alone, or nothing', () => {
   it('ignores stray keys in the measurement, so a copy of the whole budget cannot ride in', () => {
     const polluted = { ...measured, boot: { maxChunks: 99, maxKiB: 9999, chunks: [] }, devPreview: { hijacked: true } };
     const before = budget();
-    const next = recordDevPreviewBudget(before, polluted, { devPreviewBuild: true });
+    const next = recordDevPreviewBudget(before, polluted, { devPreviewBuild: true, builtBase: '/A3-5/', deployBase: '/A3-5/' });
     expect(next.boot.maxChunks).toBe(29);
     expect(next.boot.maxKiB).toBe(1212);
     expect(next.chunkCount).toBe(112);

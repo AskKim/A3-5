@@ -43,9 +43,11 @@
  * boot chunk count, the boot allowlist and the keeper boot size still apply, plus the one allowance
  * written beside the number — the measured cost of the Admin screens' icons and their five lazy route
  * entries on the phone. A new boot chunk fails in both builds. Re-record that block on its own with
- * `npm run verify:chunks -- --write-dev-preview-budget` from a dev preview build: it writes the five
- * `devPreview` totals and nothing else, and refuses any build that is not the dev preview, so a
- * keeper ceiling can never be re-recorded by the command that records the preview's numbers.
+ * `npm run verify:chunks -- --write-dev-preview-budget` from a dev preview build of **the deploy's own
+ * base** (`npx vite build --base /<repo>/`, the tree `verify:bundle-budget` builds): it writes the five
+ * `devPreview` totals and nothing else, and refuses any build that is not the dev preview or whose
+ * base is not the deploy's, so a keeper ceiling can never be re-recorded by the command that records
+ * the preview's numbers, and a root-base build cannot record a precache the deploy never measures.
  *
  * DATA CHUNKS (`dataChunks` in the budget): the prompt corpus is prose data, not code. Every
  * markdown file under `/prompts/` is inlined raw into the Prompts Directory screen, so
@@ -69,7 +71,8 @@ import {
   recordDevPreviewBudget,
   type BudgetCaps,
 } from './lib/chunk-budget-dev-preview.ts';
-import { isDevPreviewRepo } from './siteIdentity.ts';
+import { isDevPreviewRepo, resolveBuiltBase } from './siteIdentity.ts';
+import { previewBase, repositoryName } from './verify-bundle-budget.ts';
 import { classifyCycles, shortenedCycleWarning, staleEntryWarning } from './chunk-cycle-rules.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -459,7 +462,12 @@ if (process.argv.includes('--write-dev-preview-budget')) {
         precacheEntries: measured.precacheEntries,
         precacheKiB: measured.precacheKiB,
       },
-      { devPreviewBuild }
+      {
+        devPreviewBuild,
+        // The base this dist was built for, from its own canonical, against the base the deploy uses.
+        builtBase: resolveBuiltBase(path.join(ROOT, 'dist')) ?? '/',
+        deployBase: previewBase(repositoryName()),
+      }
     );
     fs.writeFileSync(BUDGET, `${JSON.stringify(next, null, 2)}\n`);
     console.log(
@@ -672,7 +680,7 @@ if (budgetFailures.length > 0) {
   );
   if (devCaps) {
     console.error(
-      '[verify:chunks] This is the dev preview direction and it is over its own recorded block. Do not raise the allowance — it is the owner\'s 4 KiB cap and it is spent to its edge. Free the room inside the Admin cluster (a lazy split, one fewer route entry), then re-record the block alone with `npm run verify:chunks -- --write-dev-preview-budget`.'
+      '[verify:chunks] This is the dev preview direction and it is over its own recorded block. Do not raise the allowance — it is the owner\'s 4 KiB cap and it is spent to its edge. Free the room inside the Admin cluster (a lazy split, one fewer route entry), then re-record the block alone with `npm run verify:chunks -- --write-dev-preview-budget` on the deploy\'s own `--base /<repo>/` build.'
     );
   }
 }

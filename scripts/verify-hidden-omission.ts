@@ -87,9 +87,21 @@ function verifyPrecacheSetEquality(precacheUrls: readonly string[]): void {
     return;
   }
   const config = fs.readFileSync(configFile, 'utf8');
+  // A `// …` comment inside the array carries prose, and prose carries apostrophes. A quote scan that
+  // read the comments would pair a comment's apostrophe with the opening quote of the next entry and
+  // silently drop that entry: a comment added beside `assets/DevelopmentRouteView-*` did exactly that
+  // and this gate then reported a live chunk as intended-but-absent. Comments are stripped first, so
+  // only the list's own strings are read.
+  const withoutLineComments = (text: string): string =>
+    text
+      .split('\n')
+      .map((line) => line.replace(/\/\/.*$/, ''))
+      .join('\n');
   const configList = (key: string): string[] => {
     const match = new RegExp(`${key}:\\s*\\[([^\\]]*)\\]`).exec(config);
-    return match ? [...match[1].matchAll(/['"]([^'"]+)['"]/g)].map((entry) => entry[1]) : [];
+    return match
+      ? [...withoutLineComments(match[1]).matchAll(/['"]([^'"]+)['"]/g)].map((entry) => entry[1])
+      : [];
   };
   const globPatterns = configList('globPatterns');
   const globIgnores = configList('globIgnores');
