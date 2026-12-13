@@ -7,30 +7,32 @@
  * every run starts from the same 427-animal workspace. Forced collection before each reading.
  */
 // Run: node docs/agent/memory-map/measure.mjs 390
-// The seeded profile `/tmp/mm-profile` holds 427 animals (300 active + 127 deep-tree ancestors);
-// each run copies it so the steps start from the same workspace.
+// The seed holds 427 animals (300 active + 127 deep-tree ancestors) and is built by `seed.mjs` from
+// the CSVs beside this file; each run copies it so the steps start from the same workspace.
 import { chromium } from 'playwright';
-import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { writeFileSync, mkdirSync, existsSync, rmSync, cpSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BASE, SEED, SCRATCH, browserEnv, buildSeed, startServer } from './seed.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const width = Number(process.argv[2] ?? 390);
 const height = width < 700 ? 844 : 900;
-const BASE = 'http://127.0.0.1:3001/';
-const PROFILE = `/tmp/mm-run-${width}`;
-const SEED = '/tmp/mm-profile';
+const PROFILE = join(SCRATCH, `mm-run-${width}`);
 
-if (existsSync(PROFILE)) execFileSync('rm', ['-rf', PROFILE]);
-execFileSync('cp', ['-a', SEED, PROFILE]);
+// The seed is built here when it is missing, so a clean checkout runs the map without a hand-made
+// profile: the data set is generated from the committed CSVs and nothing in /tmp has to survive.
+const server = await startServer();
+if (!existsSync(SEED)) await buildSeed();
+if (existsSync(PROFILE)) rmSync(PROFILE, { recursive: true, force: true });
+cpSync(SEED, PROFILE, { recursive: true });
 
 const browser = await chromium.launchPersistentContext(PROFILE, {
   headless: true,
   viewport: { width, height },
   acceptDownloads: true,
-  env: { ...process.env, LD_LIBRARY_PATH: '/tmp/root/usr/lib/x86_64-linux-gnu' },
   args: ['--enable-precise-memory-info'],
+  env: browserEnv(),
 });
 const page = browser.pages()[0] ?? (await browser.newPage());
 const cdp = await browser.newCDPSession(page);
@@ -145,3 +147,4 @@ const out = join(here, `measure-${width}.json`);
 writeFileSync(out, JSON.stringify({ width, height, base: BASE, build: 'npm run build, base /', results }, null, 2));
 console.log('wrote', out);
 await browser.close();
+server.stop();

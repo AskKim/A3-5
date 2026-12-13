@@ -117,7 +117,7 @@ export const MEASURE_ROWS: readonly MeasureRow[] = [
     direction: 'keeper',
     lands: 'docs/agent/memory-map/measure-390.json, measure-1280.json',
     why: 'Heap is read from a keeper build served as static files, because the dev preview’s Admin screens would be loaded and counted as if a keeper had opened them.',
-    note: 'BROKEN as written on a clean machine: the script copies a seeded browser profile named `mm-profile` out of the scratch folder under `/tmp`, and that profile is not in the repository, so it has to be rebuilt by hand before these two commands run. The readings in `docs/agent/MEMORY_MAP.md` are still valid for the commit they name; the command is what is missing.',
+    note: 'Runs from a clean checkout: `measure.mjs` starts the keeper build on 127.0.0.1:3001 itself and builds the seed profile from the committed CSVs (`seed.mjs`) when the seed is missing, then deletes and re-copies it per width. It leaves `dist/` alone and needs `npm run build` once if `dist/` is absent. The readings in `docs/agent/MEMORY_MAP.md` are still valid for the commit they name; the command is what is missing.',
   },
 ];
 

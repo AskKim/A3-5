@@ -57,8 +57,11 @@ in a desktop browser is not the same animal as a phone holding a herd for an hou
   the cost of objects the DOM and the engine keep outside the JS heap. The table below is the
   `performance.memory` reading; the JSON files hold both.
 - **Script:** `docs/agent/memory-map/measure.mjs`, run as `node docs/agent/memory-map/measure.mjs 390`
-  and `... 1280`. Each run copies the seeded browser profile, so both widths start from the same
-  workspace. Every step carries a text marker that the script checks (the herd counts, the
+  and `... 1280`. It starts the keeper build on port 3001, builds the seed profile from the committed
+  CSVs with `seed.mjs` when it is missing, then copies it per width, so both widths start from the same
+  workspace and a clean checkout needs nothing prepared by hand. The figures below are the reading at
+  `27562c0ad`; re-reading them on a later tree means updating this page on purpose, not overwriting
+  `measure-*.json` quietly. Every step carries a text marker that the script checks (the herd counts, the
   `Registration / GC` row, the photo count, the pedigree subject), and every step printed `seen`.
 - **Raw output:** `docs/agent/memory-map/measure-390.json` and `measure-1280.json`.
 - **Navigation between steps is a reload.** Each step loads its own address, so the numbers are

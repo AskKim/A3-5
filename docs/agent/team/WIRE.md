@@ -23,6 +23,37 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 12:30 CST — Buffy B
+
+- Did: repaired the heap row of `docs/agent/MEASURING.md`, which was marked broken this morning. New
+  `docs/agent/memory-map/seed.mjs` builds the seed browser profile from the committed CSVs, and
+  `measure.mjs` now starts the keeper build on 127.0.0.1:3001, builds the seed when it is missing and
+  copies it per width, so a clean checkout needs nothing prepared by hand and nothing in `/tmp` has to
+  survive. Seen from an empty scratch folder: `Active (300)` at the seed step, all eight steps printed
+  `seen` at 390 and at 1280, both JSONs written. The committed `measure-*.json` were put back: their
+  readings belong to `27562c0ad`, and today’s run on this tree reads higher, so replacing the page’s
+  figures is a deliberate change and not a side effect of a repair.
+- Did, the red suite: the whole suite on a clean worktree of `40bbe0915` is 7,361 tests, 7,346 passed,
+  12 failed. CI on that commit is RED (`Test, Typecheck & Build` = FAILURE), so this is not a local
+  environment difference. All 12 fail with their files run alone, so none is order-dependent. Ten are
+  a landed change whose tests were not updated: Shows hidden in `05e4a3b15` (16:15 UTC) breaks
+  `breedingCalendarPanelFlows` x3, `speciesDashboardHub` x1 and `speciesDashboardScreenFlows` x2;
+  `cc1c9ad12` switching E-Legs off breaks `componentsScreenResiduals` x2, and adding the `tasks` route
+  to `deepLinkRoutes.ts` without updating `deepLinkRoutes.test.ts` breaks that one and
+  `deepLinkRouteNotice` x1. Two more are wording: `importExportHubModes` still expects the raw thrown
+  text that the plain-sentence commits (`c5e607e50`, `be32e2690`) replaced; `backupVaultMergeRefusals`
+  still expects a `.txt` manifest row to come back as a photo, which the rewrite in `428375c1b` refuses.
+- Why the gate did not stop it: CI does run the whole suite (`verify:coverage`, report-only) and
+  `verify:test-baseline` blocks on any unlisted red, and `docs/agent/known-red-tests.json` is empty — so
+  CI is correctly red. What does not exist is a wait: `scripts/land.ts` and `scripts/merge-train.ts`
+  never read a check status, so a red `Test, Typecheck & Build` blocks nobody and main stayed red while
+  four landings went in.
+- Ref: `commit` this one. Nothing is fixed for the 12: a real regression gets named before it is
+  touched, and the two wording ones are the owner’s call.
+- Do not repeat: do not re-run the whole suite to "confirm" these 12 — the classification is in this
+  entry with its commits. Do not overwrite `docs/agent/memory-map/measure-*.json` without updating
+  `MEMORY_MAP.md` in the same change.
+
 ### 2026-12-13 11:58 CST — Buffy B
 
 - Did: closed the last must on the friend-ready floor with Kim's ruling rather than a question. **Tasks
