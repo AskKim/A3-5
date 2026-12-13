@@ -705,6 +705,43 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
     expect(screen.queryByRole('button', { name: /Leg certificate/ })).toBeNull();
   });
 
+  it('keeps both ARBA identity numbers on the profile while shows and e-legs are hidden, and changes nothing stored', () => {
+    const recovery = makeAnimal('a-recovery', {
+      name: 'Recovery',
+      tattoo: 'R-901',
+      registrationNumber: 'ARBA-1234567',
+      grandChampionNumber: 'GC-NZR-201',
+    });
+    const storedBeforeHiding = JSON.stringify(recovery);
+
+    setSandboxModuleOverride('shows', 'hidden');
+    setSandboxModuleOverride('e-legs', 'hidden');
+    renderView({
+      activeAnimal: recovery,
+      activeAnimalShowSummary: computeAnimalShowSummary(recovery, [show]),
+    });
+
+    // The identity row is core: both numbers stay on the page with both modules off.
+    const hiddenIdentityRow = screen.getByText('Registration / GC').parentElement;
+    expect(hiddenIdentityRow?.textContent).toContain('ARBA-1234567');
+    expect(hiddenIdentityRow?.textContent).toContain('GC-NZR-201');
+    // Hiding is display-only: the record the view was given is byte-identical afterwards.
+    expect(JSON.stringify(recovery)).toBe(storedBeforeHiding);
+
+    // Unhide: the row comes back with its value, not blank.
+    cleanup();
+    clearSandboxModuleOverrides();
+    renderView({
+      activeAnimal: recovery,
+      activeAnimalShowSummary: computeAnimalShowSummary(recovery, [show]),
+    });
+    expect(screen.getByText(/Show Honors, GC Progress & E-Leg Vault/)).toBeTruthy();
+    const shownIdentityRow = screen.getByText('Registration / GC').parentElement;
+    expect(shownIdentityRow?.textContent).toContain('ARBA-1234567');
+    expect(shownIdentityRow?.textContent).toContain('GC-NZR-201');
+    expect(JSON.stringify(recovery)).toBe(storedBeforeHiding);
+  });
+
   it('hides the honours section when the animal has no show record', () => {
     renderView({
       activeAnimal: makeAnimal('a-none'),

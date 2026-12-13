@@ -11,7 +11,9 @@
  * `main` has one writer: `askkim-merge-train[bot]`, driven by `.github/workflows/land-queue.yml` and
  * `scripts/merge-train.ts`. This script enqueues and then polls the published result:
  *
- *   1. refuses a dirty tree and a tree carrying `<<<<<<<` lines;
+ *   1. refuses a dirty tree, a tree carrying `<<<<<<<` lines, and a test-made file (a download, a
+ *      demo archive, a screenshot a harness wrote, an exported backup) through
+ *      `scripts/verify-landing-tree.ts`, the same check CI runs as `verify:landing-tree`;
  *   2. pushes the sha to `refs/heads/queue-<unix_ms>-<shortsha>` (the name has no `/`: `branches:
  *      ["*"]` does not match a branch with a slash, so a slash would never start the train);
  *   3. polls `origin/main` for the sha's ancestry, and the `failed-<id>` branch plus the `merge-train`
@@ -257,6 +259,23 @@ async function main(): Promise<void> {
   // state, so the commit looks ordinary and every gate behind it runs on a broken file.
   const marked = conflictMarkers();
   if (marked) fail(1, `these tracked files still contain conflict markers — resolve them first:\n${marked}`);
+
+  // A test-made file can be ignored — `backups/`, `shots/` — so the dirty-tree check above does not see
+  // it, and one committed earlier on this branch would land with a clean tree. The check owns both legs.
+  let artifacts = '';
+  try {
+    artifacts = execFileSync('npx', ['tsx', 'scripts/verify-landing-tree.ts'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  } catch (error) {
+    // The child reports every problem on its own stderr; exit 1 is its refusal and exit 2 means it
+    // could not read the tree, which must never be read as a pass.
+    const detail = error as { status?: number; stdout?: string; stderr?: string };
+    if (detail.status === 1) fail(1, `a test or a browser run left a file in the landing:\n${detail.stderr ?? ''}`.trim());
+    fail(2, `verify:landing-tree could not be evaluated:\n${detail.stderr ?? detail.stdout ?? ''}`.trim());
+  }
+  void artifacts;
 
   // No `/` in the name, for the reason in the header: `branches: ["*"]` does not match it.
   const branch = flag('--branch') ?? `queue-${Date.now()}-${sha.slice(0, 7)}`;

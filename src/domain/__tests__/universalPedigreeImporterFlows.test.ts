@@ -401,10 +401,12 @@ describe('merging the spreadsheet and Evans halves of one drop', () => {
   });
 
   it('fills a blank field of an animal the same file already defined', () => {
+    // One animal, two rows: the name is the same on both, so the tag is a second sighting and not a
+    // collision. Two different names on one tag are two animals (`duplicateTagCsvRoundTrip.test.ts`).
     const csv = [
       'Name,Ear_Tag,Sex,Breed,Variety,DOB,Weight,Genotype',
       'Ruby,RB-9,Doe,,,,,',
-      'Ruby Again,RB-9,Doe,New Zealand,Red,2023-02-02,4.5 lbs,aa Bb',
+      'Ruby,RB-9,Doe,New Zealand,Red,2023-02-02,4.5 lbs,aa Bb',
     ].join('\n');
 
     const preview = UniversalPedigreeImporter.parse([file('herd.csv', csv)], makeEmptySnapshot(), {

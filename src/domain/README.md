@@ -13,6 +13,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | File | Owns |
 | --- | --- |
 | `models.ts` | The core record shapes — animals, litters, housing, health, settings — and the shared id/date helpers. |
+| `arbaIdentity.ts` | The two fields Kim ruled are identity, not layout — the ARBA registration number and the Grand Champion number — and the rule that hiding may remove their row and nothing else; the guard is `src/domain/__tests__/arbaIdentityFields.test.ts`. |
 | `inputSanitization.ts` | Cleaning and refusal of anything arriving from a file or form: oversize payloads, prototype keys, zip-slip paths, CSV/HTML escaping. |
 | `importedAnimalCompleteness.ts` | The gate an imported animal record must pass: a name or a tattoo, so nothing anonymous reaches the herd and shows up as "Unnamed". |
 | `snapshotChecksum.ts` | The snapshot fingerprint a restore uses to prove it brought back exactly what was saved. |

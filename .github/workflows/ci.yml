@@ -5,7 +5,9 @@
 #   build the app, and confirm it renders properly on phones and GitHub Pages.
 # PART 2 — FOR AI / DEVELOPERS: Authoritative CI pipeline. Keep gate parity with `scripts/gates.json`
 #   (`verify:sweep-parity`) and keep `verify:coverage` instead of bare `npm test`. Adjust storage
-#   schema paths in `schema-guard` below.
+#   schema paths in `schema-guard` below. Two jobs, and the split is deliberate: `verify` is the cheap
+#   gates, `build-size` is the build and every size ceiling, with no `needs:` between them, so a red
+#   gate can never skip a size check (see the comment on `build-size`).
 
 name: CI
 
@@ -115,6 +117,15 @@ jobs:
       - name: Verify the decision ledger, its gates and its on-disk invariants
         run: npm run verify:decisions
 
+      - name: Verify a field heading never becomes an animal name
+        run: npm run verify:import-field-label
+
+      - name: Verify import and restore refusals carry our sentence, not a parser message
+        run: npm run verify:import-plain-sentences
+
+      - name: Verify an empty review list gets the sentence that fits it
+        run: npm run verify:import-empty-review
+
       - name: Verify the owner attention register is still current
         run: npm run verify:human-register
 
@@ -129,6 +140,12 @@ jobs:
 
       - name: Verify the shared wire between assistants is current and plain text
         run: npm run verify:wire
+
+      - name: Verify the ask line carries questions the other assistant can answer
+        run: npm run verify:ask
+
+      - name: Verify no test-made file is sitting in the tree or on this branch
+        run: npm run verify:landing-tree
 
       - name: Verify the changelog does not offer a module this build hides
         run: npm run verify:changelog-modules
@@ -177,25 +194,13 @@ jobs:
       - name: Run JS/TS code linter (oxlint)
         run: npm run lint:code
 
+      # The build is still here because the steps below read a `dist/`: the crawl surface, the reflow
+      # sweep and the Pages subpath build. The size ceilings themselves are in `build-size`, which is a
+      # job of its own so an earlier red gate cannot skip them.
       - name: Build production bundle (root path)
         env:
           NODE_ENV: production
         run: npm run build
-
-      - name: Verify no circular chunk imports in the production build
-        run: npm run verify:chunks
-
-      - name: Verify hidden modules are absent from the build
-        run: npm run verify:hidden-omission
-
-      # One command, both halves: it builds the all-modules bundle (`npm run build:audit`), measures
-      # it against `auditBuild` in `scripts/chunk-budget.json`, and rebuilds the release bundle in
-      # `dist/` so every step below reads the tree CI ships. It is in `scripts/gates.json` too, so a
-      # local `verify:gates` run and this job measure the same build.
-      - name: Verify the all-modules build is under its own size ceiling
-        env:
-          NODE_ENV: production
-        run: npm run verify:audit-budget -- --build
 
       - name: Verify the crawl surface (URL space, canonicals, structured data, crawl budget)
         run: npm run verify:indexability
@@ -229,6 +234,63 @@ jobs:
           grep -q "${SUBPATH}assets/" dist/index.html
           grep -q "${SUBPATH}manifest.webmanifest" dist/index.html
           npm run verify:site-identity -- --base="$SUBPATH"
+
+  # The build and every size ceiling live in their own job, running beside `verify` and never behind
+  # it. On `30d8ccc0d` a stale plan row failed one early gate in `verify`, and GitHub then skipped
+  # every step behind it: the build, `verify:chunks`, `verify:hidden-omission` and the audit budget all
+  # reported nothing at all, while the run showed one small failure. A job with no `needs` reports its
+  # own result whatever happens next door, so "did the size check run" no longer depends on an earlier
+  # gate. No `needs:` may be added to this job without moving the size checks back into `verify`.
+  build-size:
+    name: Build & Size Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          # The same lockfile contract as `verify`: a package.json drift fails here, not in a repair.
+          npm ci
+
+      - name: Build the keeper bundle (base /)
+        env:
+          NODE_ENV: production
+        run: npm run build
+
+      - name: Verify no circular chunk imports in the keeper build
+        run: npm run verify:chunks
+
+      - name: Verify no hidden module costs the first paint
+        run: npm run verify:hidden-boot
+
+      - name: Verify hidden modules are absent from the keeper build
+        run: npm run verify:hidden-omission
+
+      # One command, both halves: it builds the all-modules bundle (`npm run build:audit`), measures
+      # it against `auditBuild` in `scripts/chunk-budget.json`, and rebuilds the release bundle in
+      # `dist/` so the next step reads the tree CI ships. The same form is in `scripts/gates.json`, so
+      # a local `verify:gates` run and this job measure one build.
+      - name: Build the all-modules bundle and verify its own size ceiling
+        env:
+          NODE_ENV: production
+        run: npm run verify:audit-budget -- --build
+
+      # Both directions, the same two builds the Merge Train measures before it pushes: the dev
+      # preview the Pages deploy publishes (base /<repo>/, with the preview identity) and the keeper
+      # tree (base /, without it).
+      - name: Verify both build directions stay under their bundle ceilings
+        env:
+          NODE_ENV: production
+        run: npm run verify:bundle-budget
 
   # Storage-schema guard: fails if storage schema files change without a SQLITE_SCHEMA_VERSION bump.
   schema-guard:

@@ -29,6 +29,9 @@ Generator, reset and sync-back details for that repo: [`docs/agent/AI_STUDIO_FAS
 - **The Shared Wire (Read, Then Write):** before you start work here, read the last day of entries in
   [`docs/agent/team/WIRE.md`](docs/agent/team/WIRE.md); before you end, append one entry there with your
   time in `America/Chicago`, your name and what you measured. `npm run verify:wire` gates it.
+- **Ask Instead of Guessing:** a question for the other assistant goes in
+  [`docs/agent/team/ASK.md`](docs/agent/team/ASK.md), and you read its open questions when you start a
+  turn; `npm run verify:ask` gates the shape.
 - **Pushback Is Expected (Required):** Disagree when the work warrants it — a wrong premise, a loosened gate, a hidden failure, an obvious hole. One or two sentences, the evidence, the cheaper alternative, then the owner's decision. Refraining from pushback is how the owner misses things. Directive: `prompts/master_system_prompt.md` §1.
 - **Release & Branch Context:** Alpha 2 is released; Alpha 3 modularity is the active line inside `AskKim/Pedigree`. Shared `@engine/*` and `@features/*` code moves into a standalone `engine` only after full modularity; unrelated apps live in separate repositories.
 - **Repo Home, Live Copy, Dev Copy:** `https://github.com/AskKim/Pedigree` is the permanent home and the **live** repo; its Pages site (`https://askkim.github.io/Pedigree/`) serves off `release`, is **behind on purpose**, and agents have **no write rights** there — never open a pull request, push, dispatch a workflow or change a setting on it, and never "fix" the live site. Any other repo, fork, AI Studio import, sandbox, export, foreign branch or the copy you are in (check `git remote -v`; `AskKim/A3-5` at this writing, with its own `/A3-5/` Pages preview to fall back on when a built-in preview fails) is a **development copy**: its branch name, workflow failures and missing Pages site are not facts about the home repo. The framework split (`@engine/*`, `@features/*`) changing repository weakens that only in part: this app's home stays `AskKim/Pedigree`.
@@ -105,6 +108,12 @@ The application must execute reliably across diverse host environments, and reac
 
 ### 5.4 Close An Order On Its Goal, Not On Its Rows
 - **Sign-off is the goal in the app:** a work order or plan is finished only after its goal is checked in the running app, never because its rows are ticked. When every row is done and the goal still does not hold, the order is not done: reopen it and fix it, or say in the report exactly what is left. The closing report names what was seen that proves the goal holds — the look is §5.3 above, and the file, its claim and the queue line are §1 with [`PLAN_LIFECYCLE.md`](docs/agent/PLAN_LIFECYCLE.md).
+
+### 5.5 The Core Copy (Second, Lighter App) Waits For Its Preconditions
+- **Preconditions, all five:** engine out and settled; plugins settled; modules settled; database settled; main app at MVP, including import/export and the QR module. Then fork, strip, and drive down memory and the device/browser requirement.
+- **Window:** roughly V5 to V6; the boundaries are vague on purpose. **Go/no-go:** if the gains do not justify two copies, the copy is binned — an accepted outcome.
+- **No measurement is fixed yet**, because the app a measurement would be taken against does not exist. Do not invent a size, memory or browser floor.
+- **Not "lean":** "lean" is the AI Studio workaround (1,000-file cap, a lean copy in a branch, developed in AI Studio's dev repo, fetched back and merged). This product is the core copy, also called Pedigree Express, Mini or Light. Plan: [`docs/agent/PEDIGREE_EXPRESS_PLAN.md`](docs/agent/PEDIGREE_EXPRESS_PLAN.md).
 
 ---
 

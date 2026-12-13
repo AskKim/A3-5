@@ -101,6 +101,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `herd/AnimalProfileView.tsx` | The full animal profile page — header and actions, vital cards, genetics, pedigree, photos, care journal, shows and sales panels. |
 | `herd/HerdOverlays.tsx` | Every overlay the herd page opens: the sample-data question, the animal editor, cold store, print preview, species migration, wool harvests and the E-Leg lightbox. |
 | `AnimalEditorModal.tsx` | Add/edit one animal, with species-matched sire and dam pickers. |
+| `herd/LegEntryButton.tsx` | The E-Legs button on the herd screen; the whole surface of the hidden stub module `leg-entry`, so the build stubs it out while the module is off. |
 | `herd/AnimalEditorSections.tsx` | The animal editor's form sections — identity and the duplicate-tattoo guard, sex/status and ownership, the sold, loss and cull details, the for-sale showcase block and the lineage parents; presentational, with every value, setter, ref and guard condition owned by the modal. |
 | `animalEditor/AnimalEditorPhotoSection.tsx` | The animal editor's photo strip — the file input, the staged-count and compression-savings line, the error banner and the removable staged thumbnails; presentational, with the staged photos, optimizer busy flag and input ref owned by the modal. |
 | `animalEditor/AnimalEditorOffloadPrompt.tsx` | The OPFS `/cold` offload prompt shown after a Sold/Deceased save — keep in the Archived tab, or compress photos and care logs into a cold-store bundle; presentational, driven by the modal's prompt and offload call. |
@@ -290,6 +291,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `hub/HubSyncPanel.tsx` | Hub section: pairing and provider controls, passphrase options, folder sync, the cloud circuit-breaker warning and both bulk-conflict controls. |
 | `hub/HubBackupPanel.tsx` | Hub section: the backup card, optional encryption, redundant full-system ZIP backups and the OPFS vault card. |
 | `hub/HubImportsPanel.tsx` | Hub section: native merge/replace/SQLite entries, the encrypted-archive prompt, dry-run inspector, external importers, the paper OCR scanner and the calendar (`.ICS`) review entry. |
+| `hub/backupSentences.ts` | The two plain sentences a keeper reads when a backup cannot be read, or one that read fine could not be restored; shared by the hub's restore doors and the wiped-storage recovery dialog, so no thrown parser text is ever shown. |
 | `hub/useHubBackupActions.ts` | The hub's backup export handlers: timestamped JSON, records-only JSON, complete and photos-only ZIPs, raw SQLite dump, archive upload and the pending-restore commit. |
 | `hub/useHubImportActions.ts` | The hub's import and sync handlers: delta uploads, resumable directory sync and the exporter runner. |
 | `judge/JudgeHeader.tsx` | The notebook's header: back-to-hub and economics links, year filter, CSVs, annual report, re-enable banner, double-booking warning, KPI strip and tab bar. |

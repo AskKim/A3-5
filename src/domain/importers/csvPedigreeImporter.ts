@@ -31,6 +31,7 @@ import {
 } from '../models';
 import {
   extractVirtualEntries,
+  isAmbiguousDayMonthDate,
   normalizeFlexibleDateIso,
   parseBooleanCell,
   parseCurrencyToCents,
@@ -44,10 +45,13 @@ import type {
   PlatformImporter,
   PlatformImportPreview,
   RawArchiveInput,
+  StagedImportedPhoto,
+  VirtualArchiveEntry,
 } from './importerTypes';
 import {
   buildPedigreeImportPreview,
   createPedigreeImportState,
+  deterministicEntityId,
   normalizeSexLoose,
   parseAncestorTextLines,
   type PedigreeImportState,
@@ -58,62 +62,30 @@ interface MultiGenColumnSpec {
   childRole: 'subject' | 'sire' | 'dam' | 'pgs' | 'pgd' | 'mgs' | 'mgd';
   linkSide: 'sire' | 'dam';
   sex: BiologicalSex;
-  aliases: string[];
 }
 
+/**
+ * How a multi-generation cell becomes a parent link. The column's aliases live in
+ * `csvColumnMapper.ts`, which matches headers to these same field keys, so they are not repeated
+ * here: this table only says where a matched cell hangs.
+ */
 const MULTI_GEN_COLUMN_SPECS: MultiGenColumnSpec[] = [
-  {
-    targetField: 'sire',
-    childRole: 'subject',
-    linkSide: 'sire',
-    sex: 'Male',
-    aliases: ['sireid', 'siretattooid', 'sire', 'sirename', 'siretag', 'father', 'fatherid', 'fathername', 'buck', 'ram', 'bull', 'stallion', 'stud'],
-  },
-  {
-    targetField: 'dam',
-    childRole: 'subject',
-    linkSide: 'dam',
-    sex: 'Female',
-    aliases: ['damid', 'damtattooid', 'dam', 'damname', 'damtag', 'mother', 'motherid', 'mothername', 'doe', 'ewe', 'cow', 'mare'],
-  },
+  { targetField: 'sire', childRole: 'subject', linkSide: 'sire', sex: 'Male' },
+  { targetField: 'dam', childRole: 'subject', linkSide: 'dam', sex: 'Female' },
   // Gen 2
-  {
-    targetField: 'pgs',
-    childRole: 'sire',
-    linkSide: 'sire',
-    sex: 'Male',
-    aliases: ['pgs', 'siresire', 'siressire', 'paternalgrandsire', 'fatherfather', 'fathersfather', 'ss', 'ff', 'g2s1'],
-  },
-  {
-    targetField: 'pgd',
-    childRole: 'sire',
-    linkSide: 'dam',
-    sex: 'Female',
-    aliases: ['pgd', 'siredam', 'siresdam', 'paternalgranddam', 'fathermother', 'fathersmother', 'sd', 'fm', 'g2d1'],
-  },
-  {
-    targetField: 'mgs',
-    childRole: 'dam',
-    linkSide: 'sire',
-    sex: 'Male',
-    aliases: ['mgs', 'damsire', 'damssire', 'maternalgrandsire', 'motherfather', 'mothersfather', 'ds', 'mf', 'g2s2'],
-  },
-  {
-    targetField: 'mgd',
-    childRole: 'dam',
-    linkSide: 'dam',
-    sex: 'Female',
-    aliases: ['mgd', 'damdam', 'damsdam', 'maternalgranddam', 'mothermother', 'mothersmother', 'dd', 'mm', 'g2d2'],
-  },
+  { targetField: 'pgs', childRole: 'sire', linkSide: 'sire', sex: 'Male' },
+  { targetField: 'pgd', childRole: 'sire', linkSide: 'dam', sex: 'Female' },
+  { targetField: 'mgs', childRole: 'dam', linkSide: 'sire', sex: 'Male' },
+  { targetField: 'mgd', childRole: 'dam', linkSide: 'dam', sex: 'Female' },
   // Gen 3 (great-grandparents)
-  { targetField: 'sss', childRole: 'pgs', linkSide: 'sire', sex: 'Male', aliases: ['sss', 'fff', 'pgssire', 'siresiresire'] },
-  { targetField: 'ssd', childRole: 'pgs', linkSide: 'dam', sex: 'Female', aliases: ['ssd', 'ffm', 'pgsdam', 'siresiredam'] },
-  { targetField: 'sds', childRole: 'pgd', linkSide: 'sire', sex: 'Male', aliases: ['sds', 'fmf', 'pgdsire', 'siredamsire'] },
-  { targetField: 'sdd', childRole: 'pgd', linkSide: 'dam', sex: 'Female', aliases: ['sdd', 'fmm', 'pgddam', 'siredamdam'] },
-  { targetField: 'dss', childRole: 'mgs', linkSide: 'sire', sex: 'Male', aliases: ['dss', 'mff', 'mgssire', 'damsiresire'] },
-  { targetField: 'dsd', childRole: 'mgs', linkSide: 'dam', sex: 'Female', aliases: ['dsd', 'mfm', 'mgsdam', 'damsiredam'] },
-  { targetField: 'dds', childRole: 'mgd', linkSide: 'sire', sex: 'Male', aliases: ['dds', 'mmf', 'mgdsire', 'damdamsire'] },
-  { targetField: 'ddd', childRole: 'mgd', linkSide: 'dam', sex: 'Female', aliases: ['ddd', 'mmm', 'mgddam', 'damdamdam'] },
+  { targetField: 'sss', childRole: 'pgs', linkSide: 'sire', sex: 'Male' },
+  { targetField: 'ssd', childRole: 'pgs', linkSide: 'dam', sex: 'Female' },
+  { targetField: 'sds', childRole: 'pgd', linkSide: 'sire', sex: 'Male' },
+  { targetField: 'sdd', childRole: 'pgd', linkSide: 'dam', sex: 'Female' },
+  { targetField: 'dss', childRole: 'mgs', linkSide: 'sire', sex: 'Male' },
+  { targetField: 'dsd', childRole: 'mgs', linkSide: 'dam', sex: 'Female' },
+  { targetField: 'dds', childRole: 'mgd', linkSide: 'sire', sex: 'Male' },
+  { targetField: 'ddd', childRole: 'mgd', linkSide: 'dam', sex: 'Female' },
 ];
 
 function importJsonPedigreeEntry(
@@ -292,6 +264,14 @@ function importCsvPedigreeEntryPass1(
       return '';
     };
 
+    // A birth date the reader cannot take as written used to land as no date with nothing said, and
+    // a cut one used to be completed into the first of the month. Both are counted here, and the two
+    // counts become one sentence per file naming the file.
+    let blankedDates = 0;
+    let guessedDates = 0;
+    /** Rows that carried a name or a tag, so the preview can say whether a review list exists. */
+    let animalsRead = 0;
+
     rows.forEach((row, rIdx) => {
       const spRaw = pickField(row, 'species');
       const sp = ensureSpecies(spRaw, headers.join(' '), entry.baseName);
@@ -299,11 +279,15 @@ function importCsvPedigreeEntryPass1(
       const name = pickField(row, 'name');
       const tattoo = pickField(row, 'tattoo');
       if (!name && !tattoo) return;
+      animalsRead++;
 
       const breed = pickField(row, 'breed');
       const variety = pickField(row, 'variety');
       const sex = normalizeSexLoose(pickField(row, 'sex'));
-      const birthDateIso = normalizeFlexibleDateIso(pickField(row, 'birthDateIso'));
+      const dobCell = pickField(row, 'birthDateIso');
+      const birthDateIso = normalizeFlexibleDateIso(dobCell);
+      if (dobCell && !birthDateIso) blankedDates++;
+      else if (isAmbiguousDayMonthDate(dobCell)) guessedDates++;
       const wtUnit = pickField(row, 'weightUnit');
       // The app's own export writes both the human `Weight` ("10 lb 4 oz") and the exact
       // `Weight_Grams` the record stores; reading the rounded display text back would move the
@@ -393,14 +377,26 @@ function importCsvPedigreeEntryPass1(
       entryPath: entry.entryPath,
       classification: 'animals',
       rowCount: rows.length,
+      animalsRead,
       headers,
       matchedColumns: resolution.matchedColumns,
       unmappedColumns: resolution.unmappedColumns,
     });
-  } catch (tableErr) {
-    // Reported via warnings array for malformed table import entry.
+
+    if (blankedDates > 0 || guessedDates > 0) {
+      const was = (n: number) => (n === 1 ? 'was' : 'were');
+      const blanked = `${blankedDates} birth date${blankedDates === 1 ? '' : 's'} could not be read and ${was(blankedDates)} left blank`;
+      const order = `${blankedDates > 0 ? `${guessedDates} more` : `${guessedDates} birth date${guessedDates === 1 ? '' : 's'}`} could be day or month first and ${was(guessedDates)} read month first`;
+      const both = blankedDates > 0 && guessedDates > 0;
+      warnings.push(
+        `In "${entry.baseName}", ${both ? `${blanked}, and ${order}` : blankedDates > 0 ? blanked : order}.`
+      );
+    }
+  } catch {
+    // Reported via warnings array for malformed table import entry. The sentence is ours, so no
+    // parser message, stack or code reaches a keeper.
     warnings.push(
-      `Could not parse "${entry.baseName}": ${tableErr instanceof Error ? tableErr.message : 'Invalid file format.'}`
+      `Could not read "${entry.baseName}" as a table. Check that it is a spreadsheet with a header row, then try again.`
     );
   }
 }
@@ -545,6 +541,58 @@ const UNIVERSAL_IMPORTER_META = {
   name: 'Spreadsheet & JSON Pedigree Importer',
 } as const;
 
+/**
+ * Stages the photos that travelled in the same ZIP as a spreadsheet on the animal whose ear tag the
+ * filename carries, and counts the rest so the preview can say they were left behind. A photo used to
+ * be dropped here with no sentence at all.
+ */
+function stageZipPhotos(
+  state: PedigreeImportState,
+  images: VirtualArchiveEntry[],
+  existingSnapshot: WorkspaceSnapshot
+): StagedImportedPhoto[] {
+  const byTag = new Map<string, Animal>();
+  for (const animal of state.animalsById.values()) {
+    const tag = animal.tattoo.replace(/[^a-z0-9]/gi, '').toLowerCase();
+    if (tag && !byTag.has(tag)) byTag.set(tag, animal);
+  }
+  const staged: StagedImportedPhoto[] = [];
+  const counts = new Map<string, number>();
+  let left = 0;
+  for (const image of images) {
+    const parts = image.baseName.replace(/\.[^.]+$/, '').split(/[_\s]+/);
+    const owner = parts
+      .map((part) => byTag.get(part.replace(/[^a-z0-9]/gi, '').toLowerCase()))
+      .find((animal) => animal);
+    if (!owner || !image.imageBytes) {
+      left++;
+      continue;
+    }
+    const index = counts.get(owner.id) ?? 0;
+    counts.set(owner.id, index + 1);
+    const already = (existingSnapshot.animalPhotos ?? []).filter((p) => p.animalId === owner.id);
+    staged.push({
+      id: deterministicEntityId('photo', owner.species, `${owner.id}-${index}-${image.baseName}`),
+      species: owner.species,
+      animalId: owner.id,
+      animalName: owner.name,
+      isPrimary: index === 0 && !already.some((p) => p.isPrimary),
+      sortOrder: already.length + index,
+      caption: '',
+      originalFileName: image.baseName,
+      entryPath: image.entryPath,
+      mimeHint: image.mimeHint || 'image/jpeg',
+      bytes: image.imageBytes,
+    });
+  }
+  if (left > 0) {
+    state.warnings.push(
+      `${left} photo(s) in "${images[0]?.archiveName || 'the ZIP'}" carry no ear tag the herd knows and were left in the ZIP.`
+    );
+  }
+  return staged;
+}
+
 function parseTablePedigreeFiles(
   inputs: RawArchiveInput[],
   existingSnapshot: WorkspaceSnapshot,
@@ -553,10 +601,15 @@ function parseTablePedigreeFiles(
   const archiveNames = inputs.map((i) => i.fileName);
   const entries = extractVirtualEntries(inputs);
   const state = createPedigreeImportState(existingSnapshot, options);
+  const pendingImages: VirtualArchiveEntry[] = [];
 
   for (const entry of entries) {
     if (entry.isMediaOrBinary) {
-      if (!entry.imageBytes) {
+      if (entry.imageBytes) {
+        // Only a ZIP puts photos beside the spreadsheet that names them; a lone image has no row to
+        // sit on, and the export that dropped it is not what this reader reads.
+        if (/\.zip$/i.test(entry.archiveName)) pendingImages.push(entry);
+      } else {
         state.binaryUnsupportedNames.push(entry.baseName);
       }
       continue;
@@ -589,7 +642,21 @@ function parseTablePedigreeFiles(
   }
 
   resolveCsvParentLinksPass2(state, options);
-  return buildPedigreeImportPreview(UNIVERSAL_IMPORTER_META, state, existingSnapshot, archiveNames);
+  // Staged before the preview is built, so the photo sentence sits among the other warnings in the
+  // order the file raised them.
+  const stagedPhotos = stageZipPhotos(state, pendingImages, existingSnapshot);
+  const preview = buildPedigreeImportPreview(
+    UNIVERSAL_IMPORTER_META,
+    state,
+    existingSnapshot,
+    archiveNames
+  );
+  if (stagedPhotos.length === 0) return preview;
+  return {
+    ...preview,
+    stagedPhotos,
+    stagedPhotosRawBytes: stagedPhotos.reduce((sum, photo) => sum + photo.bytes.byteLength, 0),
+  };
 }
 
 /**

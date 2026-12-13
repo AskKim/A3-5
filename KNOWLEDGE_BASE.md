@@ -121,19 +121,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 686 TypeScript/TSX/CSS files, 236,086 lines.
-- **Tests:** 651 test files, 181,103 lines, run by Vitest.
-- **Module split:** 686 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 610 content-specific modules.
-- **npm scripts:** 106 declared in `package.json`.
+- **Source files:** 690 TypeScript/TSX/CSS files, 236,706 lines.
+- **Tests:** 670 test files, 186,819 lines, run by Vitest.
+- **Module split:** 690 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 614 content-specific modules.
+- **npm scripts:** 113 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 288 | 98,247 |
-| `src/domain/` | 160 | 70,551 |
+| `src/components/` | 290 | 98,359 |
+| `src/domain/` | 161 | 70,960 |
 | `src/storage/` | 43 | 20,551 |
-| `src/hooks/` | 67 | 17,974 |
-| `src/engine/` | 42 | 12,448 |
-| `src/app/` | 47 | 6,251 |
+| `src/hooks/` | 67 | 17,990 |
+| `src/engine/` | 42 | 12,466 |
+| `src/app/` | 48 | 6,316 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,564 |
@@ -151,14 +151,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 42 | 6.1% |
 | Non-content features (`src/features/`) | 22 | 3.2% |
 | Reusable utilities (`src/utils/`) | 12 | 1.7% |
-| Domain engines (`src/domain/`) | 160 | 23.3% |
-| App composition (`src/app/`) | 47 | 6.9% |
-| Storage adapters (`src/storage/`) | 43 | 6.3% |
+| Domain engines (`src/domain/`) | 161 | 23.3% |
+| App composition (`src/app/`) | 48 | 7.0% |
+| Storage adapters (`src/storage/`) | 43 | 6.2% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 67 | 9.8% |
-| UI screens (`src/components/`) | 288 | 42.0% |
+| State hooks (`src/hooks/`) | 67 | 9.7% |
+| UI screens (`src/components/`) | 290 | 42.0% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 686 | 100% |
+| **Total** | 690 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -219,7 +219,7 @@ and `?route=` deep link all disappear together.
 
 **Route table (generated).**
 
-The table below is generated from `src/components/routes/index.tsx` (the ids), each route module's `label`, `src/domain/deepLinkRoutes.ts` and `MODULE_STATUS`. 25 routes exist; 12 accept an outside `?route=` link.
+The table below is generated from `src/components/routes/index.tsx` (the ids), each route module's `label`, `src/domain/deepLinkRoutes.ts` and `MODULE_STATUS`. 25 routes exist; 13 accept an outside `?route=` link.
 
 A route that is not deep-linkable is reachable by in-app navigation only: a `?route=` for it (or for an id that does not exist) resolves to the dashboard. A `hidden` module loses its route, navigation item, shortcut and deep link together, and the build stops emitting its screen module.
 
@@ -232,8 +232,8 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `breeding` | Breeding Lab | yes | active | `src/components/routes/breeding.tsx` | 45 |
 | `growth` | Growth & Survival Lab | yes | active | `src/components/routes/growth.tsx` | 34 |
 | `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 34 |
-| `tasks` | Tasks | no | active | `src/components/routes/tasks.tsx` | 40 |
-| `shows` | Shows & Events | no | active | `src/components/routes/shows.tsx` | 48 |
+| `tasks` | Tasks | yes | active | `src/components/routes/tasks.tsx` | 40 |
+| `shows` | Shows & Events | no | hidden | `src/components/routes/shows.tsx` | 48 |
 | `calendar` | Calendar | no | hidden | `src/components/routes/calendar.tsx` | 46 |
 | `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 58 |
 | `feed` | Feed Ledger | no | hidden | `src/components/routes/feed.tsx` | 44 |
@@ -1025,9 +1025,9 @@ single-reload handshake. `verify:indexability` fails if the soft-404 wiring disa
 
 #### Crawl surface and hosting
 
-`scripts/prerender.ts` writes a real page for each deep-linkable screen the build emits. `src/domain/deepLinkRoutes.ts` holds **12 deep-linkable names**
+`scripts/prerender.ts` writes a real page for each deep-linkable screen the build emits. `src/domain/deepLinkRoutes.ts` holds **13 deep-linkable names**
 (`dashboard`, `herd`, `bench`, `breeding`, `pedigree`, `economics`, `reports`, `memo`, `journal`,
-`importExport`, `settings`); the module hider prunes `economics`, `reports` and `journal` in this build, so **nine screen pages** are emitted, plus the landing page and the legacy `/importExport/` alias. The allowlist is narrow on purpose: a screen that needs a selected record is not deep-linkable. Pages carry self-referential canonicals, a
+`importExport`, `settings`); the module hider prunes `economics`, `reports` and `journal` in this build, so **ten screen pages** are emitted, and `tasks` is one of them, plus the landing page and the legacy `/importExport/` alias. The allowlist is narrow on purpose: a screen that needs a selected record is not deep-linkable. Pages carry self-referential canonicals, a
 no-JS content floor, anchors, `WebPage`/`BreadcrumbList`/`WebApplication` JSON-LD with unique `@id`s,
 and a not-found page that names the address and never redirects. `verify:indexability` checks all of it against `dist/`, and
 `verify:site-identity --base` checks the subpath build's canonicals, sitemap and 404. `robots.txt`,
@@ -1126,7 +1126,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 44 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 49 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1167,21 +1167,26 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:merge-integrity`
 - `npm run verify:memory`
 - `npm run verify:wire`
+- `npm run verify:ask`
+- `npm run verify:landing-tree`
 - `npm run verify:sweep-parity`
 - `npm run verify:sweep-hygiene`
 - `npm run verify:pages-publication`
 - `npm run verify:decisions`
+- `npm run verify:import-field-label`
+- `npm run verify:import-plain-sentences`
+- `npm run verify:import-empty-review`
 - `npm run verify:audit-budget`
 
 Build-dependent gates deliberately sit outside that chain because they read `dist/`: `npm run build`, `verify:chunks`, `verify:hidden-omission`, `verify:reflow-browser`, `verify:indexability` and the subpath `verify:site-identity` run. CI runs the same list as separate steps; `verify:sweep-parity` fails when the local chain, CI and the full-sweep table disagree.
 
 **All npm scripts (generated).**
 
-106 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+113 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (59)**
+**Verification gates (65)**
 
 | Script | Command |
 | --- | --- |
@@ -1237,6 +1242,8 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:silent-catches` | `tsx scripts/verify-silent-catches.ts` |
 | `npm run verify:memory` | `tsx scripts/verify-memory-budget.ts` |
 | `npm run verify:wire` | `tsx scripts/verify-wire.ts` |
+| `npm run verify:ask` | `tsx scripts/verify-ask.ts` |
+| `npm run verify:landing-tree` | `tsx scripts/verify-landing-tree.ts` |
 | `npm run verify:coverage` | `vitest run --coverage --coverage.reportOnFailure --reporter=json --outputFile=coverage/vitest-report.json && tsx scripts/verify-zero-coverage.ts && node -e "process.stdout.write('\n[verify:coverage] PASS — the suite and ` |
 | `npm run verify:site-identity` | `tsx scripts/verify-site-identity.ts` |
 | `npm run verify:indexability` | `tsx scripts/verify-indexability.ts` |
@@ -1244,6 +1251,10 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:human-register` | `tsx scripts/verify-human-register.ts` |
 | `npm run verify:merge-integrity` | `tsx scripts/verify-merge-integrity.ts` |
 | `npm run verify:audit-budget` | `tsx scripts/verify-audit-budget.ts` |
+| `npm run verify:import-field-label` | `vitest run src/domain/__tests__/evansFieldLabelNotName.test.ts` |
+| `npm run verify:import-plain-sentences` | `vitest run src/components/__tests__/importRestorePlainSentences.test.tsx` |
+| `npm run verify:import-empty-review` | `vitest run src/domain/__tests__/csvNoNameColumnSentence.test.ts` |
+| `npm run verify:hidden-boot` | `tsx scripts/verify-hidden-boot.ts` |
 
 **Generators and registries (5)**
 
@@ -1296,7 +1307,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
-**Other (16)**
+**Other (17)**
 
 | Script | Command |
 | --- | --- |
@@ -1309,6 +1320,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run changelog:modules` | `tsx scripts/changelog-modules.ts --write` |
 | `npm run lint:code` | `oxlint --config .oxlintrc.json src scripts` |
 | `npm run verify` | `npm run verify:gates && npm run verify:coverage && npm run verify:test-baseline -- --results coverage/vitest-report.json` |
+| `npm run measure` | `tsx scripts/measure.ts` |
 | `npm run guard` | `node scripts/repo-guard.mjs` |
 | `npm run land` | `tsx scripts/land.ts` |
 | `npm run start:here` | `tsx scripts/start-here.ts` |
@@ -1326,7 +1338,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 12 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.89.0` | 188 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `lucide-react` | `^1.89.0` | 189 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
 | `react` | `^19.3.1` | 257 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 12 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
@@ -1352,9 +1364,9 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `oxlint` | `^1.97.0` | 0 | Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API. |
 | `playwright` | `^1.65.1` | 9 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
-| `tsx` | `^4.21.0` | 2 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
+| `tsx` | `^4.21.0` | 3 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
-| `vite` | `^8.4.2` | 9 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `vite` | `^8.4.2` | 10 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 5 | The test runner for the 336 suites under `src/**/__tests__`. |
 

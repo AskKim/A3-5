@@ -536,7 +536,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
             ? ` ${merged.skippedConflictCount} existing record(s) were kept as they are (${merged.skippedAnimalCount} animal(s), ${merged.skippedPhotoCount} photo(s), ${merged.skippedCareLogCount} care log(s)); the bundle was left in the cold store.`
             : '';
           notify(
-            `Restored ${merged.restoredAnimalCount} animal(s), ${merged.restoredPhotoCount} photo(s), and ${merged.restoredCareLogCount} care log(s) from the cold store.${conflictNote}`
+            `Restored ${merged.restoredAnimalCount} animal(s), ${merged.restoredPhotoCount} photo(s), and ${merged.restoredCareLogCount} care log(s) from the cold store.${conflictNote}${merged.refusedPhotoNote}`
           );
         } catch (err) {
           reportPersistenceFailure('restore archived herd bundle', err);

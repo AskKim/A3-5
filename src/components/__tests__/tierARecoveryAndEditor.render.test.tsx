@@ -154,9 +154,13 @@ describe('WipedStorageRecoveryModal', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: /Restore Latest OPFS Backup/i }));
+    // T7: our sentence, never the thrown text.
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toContain('Checksum mismatch')
+      expect(screen.getByRole('alert').textContent).toContain(
+        'The latest vault backup could not be restored.'
+      )
     );
+    expect(screen.getByRole('alert').textContent).not.toContain('Checksum mismatch');
   });
 
   it('requires an explicit confirmation before reloading the sample herds', async () => {
@@ -316,8 +320,11 @@ describe('WipedStorageRecoveryModal', () => {
 
     await waitFor(() => expect(onRestoreColdBundle).toHaveBeenCalledWith('archive-1'));
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toContain('Archive checksum failed')
+      expect(screen.getByRole('alert').textContent).toContain(
+        'That archived herd bundle could not be restored.'
+      )
     );
+    expect(screen.getByRole('alert').textContent).not.toContain('Archive checksum failed');
   });
 
   it('imports a chosen JSON backup file', async () => {
@@ -403,9 +410,10 @@ describe('WipedStorageRecoveryModal', () => {
 
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toContain(
-        'Could not clear the prior-use flag'
+        'The workspace could not be rebuilt.'
       )
     );
+    expect(screen.getByRole('alert').textContent).not.toContain('prior-use flag');
     expect(screen.getByRole('button', { name: /Confirm Start Over Empty/i })).toBeTruthy();
   });
 });

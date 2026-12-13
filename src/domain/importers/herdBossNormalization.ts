@@ -432,10 +432,10 @@ export function parseHerdBossAnimalStatus(
 }
 
 /** One archive entry whose table could not be parsed at all; never aborts the rest of the import. */
+/** Where an entry that could not be read lives. It carries no parser text: none is ever shown. */
 export interface HerdBossEntryParseError {
   archiveName: string;
   entryPath: string;
-  detail: string;
 }
 
 export function buildNormalizedTablesFromEntry(
@@ -495,14 +495,11 @@ export function buildNormalizedTablesFromEntry(
         }
       }
       return out;
-    } catch (err) {
+    } catch {
       // `return []` alone made a malformed entry indistinguishable from an empty table, so the
-      // import reported success with fewer animals. The caller collects this and warns.
-      onParseError({
-        archiveName: entry.archiveName,
-        entryPath: entry.entryPath,
-        detail: err instanceof Error ? err.message : 'unreadable JSON',
-      });
+      // import reported success with fewer animals. The caller collects the entry and warns; the
+      // parser's own message is dropped here, because a keeper never reads it.
+      onParseError({ archiveName: entry.archiveName, entryPath: entry.entryPath });
       return [];
     }
   }

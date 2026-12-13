@@ -63,3 +63,6 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Hide Module Helper is not in this build (`hider-helper` is switched off for now).
 - Admin workflows is not in this build (`workflows` is switched off for now).
 - Storage Stress tool is not in this build (`storage-stress` is switched off for now).
+- Shows, legs & exhibitor entries is not in this build (`shows` is switched off for now).
+- The leg entry button is not in this build (`leg-entry` is switched off for now).
+- E-Legs & the leg ledger is not in this build (`e-legs` is switched off for now).

@@ -156,6 +156,20 @@ describe('PedigreeScreen depth and zoom controls', () => {
     expect(document.body.textContent).toContain('2 sheets: Sire & Dam lines');
   });
 
+  it('draws at most seven generations and says what it left off at eight', () => {
+    renderPedigree({ generations: 7 });
+    expect(screen.queryByText(/Deeper generations are not drawn/)).toBeNull();
+    expect(screen.getByRole('button', { name: '7 Gen' }).getAttribute('aria-pressed')).toBe('true');
+    cleanup();
+
+    renderPedigree({ generations: 8 });
+    // The control still reports what was asked for; only the drawing stops short.
+    expect(screen.getByRole('button', { name: '8 Gen' }).getAttribute('aria-pressed')).toBe('true');
+    const note = screen.getByText(/Deeper generations are not drawn/);
+    expect(note.textContent).toContain('generation 8 stays off this page');
+    expect(note.textContent).toContain('256 ancestors');
+  });
+
   it('steps the zoom by 15%, resets on the label, fits the view and follows the keyboard', () => {
     renderPedigree();
     const subjectRegion = screen.getByRole('region', {

@@ -38,9 +38,14 @@
   "verify:merge-integrity",
   "verify:memory",
   "verify:wire",
+  "verify:ask",
+  "verify:landing-tree",
   "verify:sweep-parity",
   "verify:sweep-hygiene",
   "verify:pages-publication",
   "verify:decisions",
+  "verify:import-field-label",
+  "verify:import-plain-sentences",
+  "verify:import-empty-review",
   "verify:audit-budget -- --build"
 ]

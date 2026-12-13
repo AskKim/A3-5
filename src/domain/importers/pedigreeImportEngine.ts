@@ -109,6 +109,9 @@ export function parseShowLine(raw: string): { showName: string; showAward: strin
   return { showName: name, showAward: awardPart };
 }
 
+/** A heading with its value, e.g. `Ear Tag: CP-1`; no such token is ever a name. */
+const FIELD_HEADING_RE = /^[A-Za-z][A-Za-z .&'()/-]{0,30}:/;
+
 export function parseAncestorTextLines(
   lines: string[],
   defaultSex: BiologicalSex,
@@ -143,8 +146,10 @@ export function parseAncestorTextLines(
     };
   }
 
-  let name = lines[0] || '';
-  name = name.replace(/^(?:name|animal|sire|dam)\s*:\s*/i, '').trim();
+  // A cell that copies a column heading with its value (`Ear Tag: CP-1`) names nothing: taken as a
+  // name it made an animal called "Ear Tag: CP-1". Only a `Name:` value, or an unlabelled first
+  // line, is a name; every other heading is read by its own field below.
+  let name = '';
   let tattoo = '';
   let variety = '';
   let breed = '';
@@ -163,9 +168,16 @@ export function parseAncestorTextLines(
     const tokens = lines[i].split(/\s*[·|•;]\s*/).map((t) => t.trim()).filter(Boolean);
     for (let tIdx = 0; tIdx < tokens.length; tIdx++) {
       const tok = tokens[tIdx];
-      if (i === 0 && tIdx === 0 && !/^(?:id|ear|tattoo|dob|born|reg|gc|legs|wt|weight)\s*:/i.test(tok)) {
-        name = tok.replace(/^(?:name|animal)\s*:\s*/i, '').trim();
-        continue;
+      if (i === 0 && tIdx === 0) {
+        const labelledName = tok.match(/^(?:name|animal|sire|dam)\s*:\s*(.+)$/i);
+        if (labelledName) {
+          name = labelledName[1].trim();
+          continue;
+        }
+        if (!FIELD_HEADING_RE.test(tok)) {
+          name = tok;
+          continue;
+        }
       }
 
       const idMatch = tok.match(/^(?:id|ear(?:\s*tag|\s*#)?|tattoo|tat\.?)\s*:?\s*(.+)$/i);
@@ -261,7 +273,7 @@ export function parseAncestorTextLines(
         tok.length <= 40 &&
         !/\d/.test(tok) &&
         !/^(?:unknown|none)$/i.test(tok) &&
-        !/^[A-Za-z][A-Za-z .&'()/-]{0,30}:/.test(tok)
+        !FIELD_HEADING_RE.test(tok)
       ) {
         variety = tok;
         continue;
@@ -434,6 +446,11 @@ export function createPedigreeImportState(
     const unresolvedParentLinks: UnresolvedParentLink[] = [];
     let parentLinksResolved = 0;
     let placeholderAncestorsCreated = 0;
+    /**
+     * Ear tags this import found on two records that disagree — one entry per tag, not per row, so the
+     * keeper reads one sentence about the tag and not a line for every row that carried it.
+     */
+    const tagCollisions = new Map<string, { tag: string; count: number }>();
 
     const pendingCsvParentRows: PendingCsvParentRow[] = [];
 
@@ -529,12 +546,46 @@ export function createPedigreeImportState(
         .map((t) => (t || '').trim().toLowerCase())
         .filter((t) => t.length > 0 && t !== 'imported ancestor');
 
+      /** The tokens that prove nothing on their own: a herd may hold two animals on one tag. */
+      const tagTokens = new Set(
+        [meta.tattoo, meta.registrationNumber]
+          .map((t) => (t || '').trim().toLowerCase())
+          .filter((t) => t.length > 0)
+      );
+      /**
+       * Whether this row is a second sighting of `existing` and not a different animal that happens
+       * to share its tag. A tag is not proof of identity: the editor's "Add anyway" path and the
+       * pre-restore inspector's duplicate count both keep duplicate tags on purpose, so a name, notes
+       * or birth date that disagrees means two animals. A blank on either side is filled, never a
+       * disagreement, and a merge must never drop a name or notes it cannot see on one side.
+       */
+      const isSameAnimalSighting = (existing: Animal): boolean => {
+        const sameText = (a: string | undefined, b: string | undefined) =>
+          (a || '').trim().toLowerCase() === (b || '').trim().toLowerCase();
+        if (meta.name && existing.name && !sameText(meta.name, existing.name)) return false;
+        if (meta.notes && existing.notes && !sameText(meta.notes, existing.notes)) return false;
+        if (meta.birthDateIso && existing.birthDateIso && meta.birthDateIso !== existing.birthDateIso) {
+          return false;
+        }
+        return true;
+      };
+
       for (const tok of lookupCandidates) {
         const hitId = animalLookup.get(`${spLower}::${tok}`);
         if (hitId) {
           const existing = animalsById.get(hitId);
           if (existing) {
+            if (tagTokens.has(tok) && !isSameAnimalSighting(existing)) {
+              // Two animals, not one: the incoming row gets its own record below, and the keeper is
+              // told once per tag. Nothing is refused — the herd keeps both and the keeper fixes it.
+              const tag = (meta.tattoo || meta.registrationNumber || tok).trim();
+              const key = `${spLower}::${tag.toLowerCase()}`;
+              const seen = tagCollisions.get(key);
+              tagCollisions.set(key, { tag, count: (seen?.count ?? 1) + 1 });
+              continue;
+            }
             if (!existing.tattoo && meta.tattoo) existing.tattoo = meta.tattoo;
+            if (!existing.notes && meta.notes) existing.notes = meta.notes;
             if (!existing.variety && meta.variety) existing.variety = meta.variety;
             if (!existing.breed && (meta.breed || defaultBreed)) existing.breed = meta.breed || defaultBreed;
             if (!existing.birthDateIso && meta.birthDateIso) existing.birthDateIso = meta.birthDateIso;
@@ -568,12 +619,9 @@ export function createPedigreeImportState(
         }
       }
 
-      const detId = deterministicEntityId(
-        'univ',
-        species,
-        meta.tattoo || meta.registrationNumber || meta.name || seedHint
-      );
-      const preexisting = findPreexistingAnimalMatch(existingSnapshot.animals, {
+      const seedBase = meta.tattoo || meta.registrationNumber || meta.name || seedHint;
+      let detId = deterministicEntityId('univ', species, seedBase);
+      let preexisting = findPreexistingAnimalMatch(existingSnapshot.animals, {
         species,
         candidateDeterministicId: detId,
         tattoo: meta.tattoo,
@@ -581,6 +629,14 @@ export function createPedigreeImportState(
         name: meta.name,
         birthDateIso: meta.birthDateIso,
       });
+
+      // The id is built from the tag, so a second animal on a tag this import already holds would
+      // take the first animal's id and replace it — the defect a keeper saw as a lost animal. That
+      // row becomes its own record, keyed by the row seed, so both animals survive the import.
+      if (animalsById.has(preexisting ? preexisting.animal.id : detId)) {
+        detId = deterministicEntityId('univ', species, `${seedBase}::${seedHint}`);
+        preexisting = null;
+      }
 
       const finalId = preexisting ? preexisting.animal.id : detId;
       if (preexisting && !matchedExistingByAnimalId.has(finalId)) {
@@ -674,6 +730,7 @@ export function createPedigreeImportState(
     animalsById,
     matchedExistingByAnimalId,
     animalLookup,
+    tagCollisions,
     resolvedRealAnimalIds,
     registerToken,
     csvTables,
@@ -744,8 +801,8 @@ export function buildPedigreeImportPreview(
   existingSnapshot: WorkspaceSnapshot,
   archiveNames: string[]
 ): PlatformImportPreview {
-  const {
-    binaryUnsupportedNames, warnings, animalsById, matchedExistingByAnimalId,
+      const {
+    binaryUnsupportedNames, warnings, animalsById, matchedExistingByAnimalId, tagCollisions,
     workingSpeciesProfiles, diagnostics, parentLinksResolved,
     speciesDetectedSet, newSpeciesProfiles, placeholderAncestorsCreated,
     csvTables, unresolvedParentLinks, showHintsByAnimalId,
@@ -753,7 +810,7 @@ export function buildPedigreeImportPreview(
     if (binaryUnsupportedNames.length > 0) {
       const sample = binaryUnsupportedNames.slice(0, 4).join(', ');
       warnings.push(
-        `Skipped unsupported binary file(s) (${sample}). For Excel (.XLSX/.XLS), save as CSV or UTF-8 CSV; for desktop programs (Evans/Kintracs/ZooEasy), export .HTM/.HTML pedigrees or CSV/TSV tables.`
+        `Skipped unsupported file(s) (${sample}). Save Excel sheets as CSV; export Evans, Kintracs or ZooEasy pedigrees as .HTM or CSV.`
       );
     }
 
@@ -768,8 +825,22 @@ export function buildPedigreeImportPreview(
         /^(?:name|animal|animal\s+name|subject|subject\s+animal)$/i.test(column.trim())
       );
       if (named) continue;
+      // An empty review list is its own sentence: a keeper sent to "the review list" when no row was
+      // read is looking at a blank screen that the warning says is full.
       warnings.push(
-        `No name column was found in ${diagnostic.entryPath}. Each animal from that table is named after its tag (tattoo or registration number); check the review list before merging.`
+        diagnostic.animalsRead === 0
+          ? `No name or ear tag column was found in ${diagnostic.entryPath}, so no animal could be read.`
+          : `No name column was found in ${diagnostic.entryPath}. Each animal from that table is named after its tag (tattoo or registration number); check the review list before merging.`
+      );
+    }
+
+    // One plain sentence per shared tag: the herd keeps both animals, and nothing is refused. A
+    // keeper reads what happened and which tag to look at, never a parser's words.
+    for (const { tag, count } of tagCollisions.values()) {
+      warnings.push(
+        count === 2
+          ? `Two animals have the ear tag ${tag}, so both were kept — check which one you meant.`
+          : `${count} animals have the ear tag ${tag}, so all were kept — check which one you meant.`
       );
     }
 

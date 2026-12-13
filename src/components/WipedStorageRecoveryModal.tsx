@@ -32,6 +32,7 @@ import type { RollingBackupMeta } from '../app/ports/storageProtection';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 import { readBlobAsArrayBuffer, readBlobAsText } from '../utils/es2018Shims';
+import { describeUnreadableBackup } from './hub/backupSentences';
 
 /** One paint before a heavy write: a phone must see the busy note, not a frozen dialog. */
 const afterPaint = () =>
@@ -40,6 +41,9 @@ const afterPaint = () =>
 const RESTORE_NOTE =
   'Restoring this device\u2019s backup. This can take a few seconds on a phone \u2014 keep this screen open.';
 
+/** What every refused restore on this screen promises: nothing was touched, and here is the next try. */
+const REFUSED = 'Nothing was changed. Try it again, or pick another backup.';
+
 interface WipedStorageRecoveryModalProps {
   context: WipedStorageRecoveryContext | null;
   coldStoreBundles?: ColdStoreIndexEntry[];
@@ -47,8 +51,9 @@ interface WipedStorageRecoveryModalProps {
   onRestoreLatestOpfs: () => Promise<void>;
   onRestoreRollingBackup?: (key: string) => Promise<void>;
   onRestoreColdBundle?: (coldKey: string) => Promise<void>;
-  onImportJsonReplace: (jsonText: string) => Promise<void>;
-  onImportArchiveReplace: (bytes: Uint8Array, fileName: string) => Promise<void>;
+  /** The import actions report their summary as they resolve; this modal ignores it. */
+  onImportJsonReplace: (jsonText: string) => Promise<unknown>;
+  onImportArchiveReplace: (bytes: Uint8Array, fileName: string) => Promise<unknown>;
   onImportSqlite: (bytes: Uint8Array) => Promise<void>;
   /** Explicit reset that reloads the sample herds. */
   onReloadSampleData: () => Promise<void>;
@@ -106,9 +111,9 @@ export function WipedStorageRecoveryModal({
     await afterPaint();
     try {
       await onRestoreLatestOpfs();
-    } catch (err: unknown) {
-      // Surfaced to user via setErrorMsg.
-      setErrorMsg(err instanceof Error ? err.message : 'Could not restore OPFS backup.');
+    } catch {
+      // Surfaced to user via setErrorMsg. The sentence is ours, so no parser text reaches a keeper.
+      setErrorMsg(`The latest vault backup could not be restored. ${REFUSED}`);
     } finally {
       setBusyAction(null);
       setWipedNote(null);
@@ -123,11 +128,9 @@ export function WipedStorageRecoveryModal({
     await afterPaint();
     try {
       await onRestoreRollingBackup(key);
-    } catch (err: unknown) {
-      // Surfaced to user via setErrorMsg.
-      setErrorMsg(
-        err instanceof Error ? err.message : 'Could not restore rolling snapshot backup.'
-      );
+    } catch {
+      // Surfaced to user via setErrorMsg. The sentence is ours, so no parser text reaches a keeper.
+      setErrorMsg(`That rolling backup could not be restored. ${REFUSED}`);
     } finally {
       setBusyAction(null);
       setWipedNote(null);
@@ -142,9 +145,9 @@ export function WipedStorageRecoveryModal({
     await afterPaint();
     try {
       await onRestoreColdBundle(coldKey);
-    } catch (err: unknown) {
-      // Surfaced to user via setErrorMsg.
-      setErrorMsg(err instanceof Error ? err.message : 'Could not restore archived herd bundle.');
+    } catch {
+      // Surfaced to user via setErrorMsg. The sentence is ours, so no parser text reaches a keeper.
+      setErrorMsg(`That archived herd bundle could not be restored. ${REFUSED}`);
     } finally {
       setBusyAction(null);
       setWipedNote(null);
@@ -157,6 +160,8 @@ export function WipedStorageRecoveryModal({
     setWipedNote(RESTORE_NOTE);
     setBusyAction('upload');
     await afterPaint();
+    /** The JSON text as read, so a refusal can say whether the file starts like a backup. */
+    let jsonText: string | null = null;
     try {
       const lower = file.name.toLowerCase();
       if (lower.endsWith('.json')) {
@@ -165,7 +170,8 @@ export function WipedStorageRecoveryModal({
           setErrorMsg(check.error);
           return;
         }
-        await onImportJsonReplace(await readBlobAsText(file));
+        jsonText = await readBlobAsText(file);
+        await onImportJsonReplace(jsonText);
       } else if (lower.endsWith('.zip')) {
         const check = validateUploadFileSize(file.name, file.size, MAX_ZIP_ARCHIVE_BYTES, 'ZIP backup');
         if (!check.ok) {
@@ -185,9 +191,10 @@ export function WipedStorageRecoveryModal({
       } else {
         setErrorMsg('Please choose a .JSON, .ZIP, or .SQLITE backup file.');
       }
-    } catch (err: unknown) {
-      // Surfaced to user via setErrorMsg.
-      setErrorMsg(err instanceof Error ? err.message : 'Could not restore selected backup file.');
+    } catch {
+      // Surfaced to user via setErrorMsg. The same plain sentence the hub's restore doors use, so the
+      // parser's own words never reach a keeper on this door either.
+      setErrorMsg(describeUnreadableBackup(file.name, jsonText));
     } finally {
       setBusyAction(null);
       setWipedNote(null);
@@ -207,14 +214,12 @@ export function WipedStorageRecoveryModal({
     try {
       await (mode === 'sample' ? onReloadSampleData() : onStartOverEmpty());
       setConfirmReset(null);
-    } catch (err: unknown) {
-      // Surfaced to user via setErrorMsg.
+    } catch {
+      // Surfaced to user via setErrorMsg. The sentence is ours, so no parser text reaches a keeper.
       setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : mode === 'sample'
-            ? 'Could not reload the sample herds.'
-            : 'Could not start over with an empty workspace.'
+        mode === 'sample'
+          ? 'The sample herds could not be reloaded. Nothing was changed. Try again.'
+          : 'The workspace could not be rebuilt. Nothing was changed. Try again.'
       );
     } finally {
       setBusyAction(null);

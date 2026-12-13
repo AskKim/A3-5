@@ -54,6 +54,8 @@ interface ImportedSnapshotResult {
   alertMessage?: string | null;
   /** The sentences a merge toast adds about folded rows, already worded. */
   mergeSuffix?: string;
+  /** The summary lines for the persistent on-screen card; `merge` only. */
+  summaryLines?: string[];
   /** Row counts folded in; only present for `mode: 'merge'`. */
   merged?: {
     animalsAdded: number;
@@ -138,9 +140,9 @@ export async function installImportedSnapshot(
   };
   const joinNotes = (...notes: Array<string | null | undefined>): string | null =>
     notes.filter(Boolean).join(' ') || null;
-  const { partitionIdentifiableImportedAnimals, describeSkippedImportedAnimals } = await import(
-    '../../domain/importedAnimalCompleteness'
-  );
+  // One module object for both jobs: the import gate and the summary card a merge shows afterwards.
+  const importRules = await import('../../domain/importedAnimalCompleteness');
+  const { partitionIdentifiableImportedAnimals, describeSkippedImportedAnimals } = importRules;
 
   if (params.mode === 'replace') {
     if (hasWorkspaceDataToProtect(currentSnapshot)) {
@@ -184,6 +186,12 @@ export async function installImportedSnapshot(
   return {
     snapshot: nextSnapshot,
     alertMessage: joinNotes(flagRes.alertMessage, notes),
+    summaryLines: importRules.importMergeSummaryLines(
+      currentSnapshot,
+      merged,
+      identifiableAnimals,
+      skipped.length
+    ),
     mergeSuffix:
       // The count also holds rows whose stamp matched the barn's, so the words cannot say "newer".
       (merged.animalsKeptNewer ? `, ${merged.animalsKeptNewer} kept the copy already here` : '') +
