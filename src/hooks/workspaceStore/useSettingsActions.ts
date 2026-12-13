@@ -25,6 +25,7 @@ import {
 } from '../../domain/models';
 import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
+import { runMutation } from './slicePorts';
 
 /** The one persistence call these actions need; the store's full `StorageAdapter` satisfies it. */
 interface SettingsAdapterPort {
@@ -96,7 +97,7 @@ export async function updateSettingsAction(
   patch: Partial<WorkspaceSettings>,
   options?: { silent?: boolean }
 ): Promise<void> {
-  return deps.enqueueStoreMutation(() => updateSettingsInternalAction(deps, patch, options));
+  return runMutation(deps, () => updateSettingsInternalAction(deps, patch, options));
 }
 
 /** Pins a species hub as the startup landing page, or clears the pin when that species is already pinned. */
@@ -104,7 +105,7 @@ export async function togglePinSpeciesLandingAction(
   deps: SettingsActionDeps,
   speciesName: string
 ): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const currentlyPinned = isSameSpecies(

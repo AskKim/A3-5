@@ -30,6 +30,7 @@ import {
 } from '../../storage/opfsStorage';
 import { runDestructiveRestore } from './restoreOrchestrator';
 import type { SliceRestorePorts } from './slicePorts';
+import { runMutation } from './slicePorts';
 import { saveRollingSnapshotBackup } from '../../storage/storageProtection';
 import { downloadBlobDirect } from '../../utils/webFileActions';
 
@@ -209,7 +210,7 @@ export function restoreOpfsVaultBackupAction(
   deps: OpfsVaultDeps,
   key: string
 ): Promise<void> {
-  return deps.enqueueStoreMutation(() => restoreOpfsVaultBackupUnqueued(deps, key));
+  return runMutation(deps, () => restoreOpfsVaultBackupUnqueued(deps, key));
 }
 
 /** Download a stored vault backup, preferring the listed file name over the blob's own. */

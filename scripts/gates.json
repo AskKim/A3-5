@@ -36,8 +36,11 @@
   "verify:silent-catches",
   "verify:merge-integrity",
   "verify:memory",
+  "verify:wire",
+  "verify:ask",
   "verify:sweep-parity",
   "verify:sweep-hygiene",
   "verify:pages-publication",
-  "verify:decisions"
+  "verify:decisions",
+  "verify:audit-budget -- --build"
 ]

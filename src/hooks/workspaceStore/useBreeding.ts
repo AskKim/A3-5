@@ -52,6 +52,7 @@ import {
 } from '../../domain/syncOutbox';
 import { downloadTextFile } from '../../utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
+import { runMutation } from './slicePorts';
 
 export type BreedingTaskCheckoffAction =
   | { kind: 'palpated_positive' }
@@ -131,7 +132,7 @@ export async function logBreedingAction(
   deps: BreedingDeps,
   params: LogBreedingParams
 ): Promise<boolean> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     if (!currentSnapshot) return false;
     const targetSpeciesName = params.dam?.species || params.sire?.species || deps.activeSpeciesName;
@@ -333,7 +334,7 @@ export async function updateBreedingOutcomeAction(
   existing: BreedingRecord,
   patch: BreedingOutcomePatch
 ): Promise<boolean> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     if (!currentSnapshot) return false;
     const ts = deps.nowIsoUtc();
@@ -585,7 +586,7 @@ export async function recalculateBreedingPostBirthTasksAction(
   deps: BreedingDeps,
   breedingId: string
 ): Promise<boolean> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     if (!currentSnapshot) return false;
     const breeding = currentSnapshot.breedings.find((b) => b.id === breedingId);
@@ -654,7 +655,7 @@ export async function completeBreedingTaskWithOutcomeAction(
   task: WorkspaceTask,
   outcome: BreedingTaskCheckoffAction
 ): Promise<boolean> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     if (!currentSnapshot) return false;
     const ts = deps.nowIsoUtc();
@@ -872,7 +873,7 @@ export async function completeBreedingTaskWithOutcomeAction(
 
 /** Delete a breeding record together with every chore that points at it. */
 export async function deleteBreedingAction(deps: BreedingDeps, id: string): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     const target = currentSnapshot?.breedings.find((b) => b.id === id);
     const linkedTasks = (currentSnapshot?.tasks ?? []).filter((t) => t.linkedBreedingId === id);
@@ -970,7 +971,7 @@ export function useBreeding(deps: BreedingDeps): Breeding {
     // The Breeding route reads the file; this only writes the litters it planned.
     saveImportedBreedings: async (records: BreedingRecord[]) => {
       if (!records.length) return;
-      await deps.enqueueStoreMutation(async () => {
+      await runMutation(deps, async () => {
         for (const record of records) await deps.adapter.saveBreeding(record);
         void deps.reloadFromAdapter();
       });

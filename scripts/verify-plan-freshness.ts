@@ -30,7 +30,10 @@
  *      was copied from another plan or edited after the fact. The one exception is a row that
  *      records the deletion itself — "the claim file, deleted at 4fa53596" — because a finished plan
  *      should say what it removed. That row has to name both the deletion and a commit `git` can
- *      resolve, so a path that was simply mistyped still fails.
+ *      resolve, so a path that was simply mistyped still fails. This layer needs history, so it is
+ *      ADVICE on a shallow clone (`actions/checkout` fetches depth 1): there the plan's first commit
+ *      resolves to HEAD, and a path renamed after the plan was written reads as "never in the first
+ *      commit", which is a false red on a protected branch rather than a stale claim.
  *   3. ADVICE — a `[TODO]` row naming a path that does not exist is reported, not failed, because
  *      naming the file you are about to create is exactly what such a row should do. The report
  *      ignores a row that states the creation (`add`, `create`, `new`, `introduce`, `write`) and
@@ -210,6 +213,19 @@ const firstCommit = (file: string): string | null => {
   }
 };
 
+/**
+ * A shallow clone has one commit of history, so `firstCommit` resolves to HEAD and layer 2 cannot tell
+ * a renamed path from a copied one. Detected once, up front, and reported instead of failed.
+ */
+const SHALLOW = (() => {
+  try {
+    return execFileSync('git', ['rev-parse', '--is-shallow-repository'], { encoding: 'utf8' }).trim() === 'true';
+  } catch {
+    // A git that cannot answer is treated as full: the check below reports the tree it cannot read.
+    return false;
+  }
+})();
+
 const treeFiles = (sha: string): Set<string> | null => {
   try {
     const listing = execFileSync('git', ['ls-tree', '-r', '--name-only', sha], { encoding: 'utf8' });
@@ -246,13 +262,17 @@ for (const file of plans) {
   const relative = path.posix.join(PLANS_DIR, file);
   const text = read(relative);
   const lines = text.split(/\r?\n/);
-  const createdAt = lines.filter((line) => STATUS_ROW.test(line)).length > 0 ? firstCommit(relative) : null;
+  const createdAt = SHALLOW ? null : lines.filter((line) => STATUS_ROW.test(line)).length > 0 ? firstCommit(relative) : null;
   const createdTree = createdAt ? treeFiles(createdAt) : null;
-  if (createdTree === null) {
+  if (SHALLOW) {
+    advice.push(
+      'the history is shallow (`git rev-parse --is-shallow-repository` reports true), so a plan\'s first commit resolves to HEAD and the DONE-path first-commit comparison did not run — run this on a full clone to check it'
+    );
+  } else if (createdTree === null) {
     advice.push(`${relative}: cannot read the tree at the plan's first commit — the DONE-path check was skipped`);
   }
   checked.push(
-    `${file}: ${lines.filter((line) => STATUS_ROW.test(line)).length} row(s) at ${createdAt?.slice(0, 7) ?? 'unknown'}`
+    `${file}: ${lines.filter((line) => STATUS_ROW.test(line)).length} row(s) at ${SHALLOW ? 'shallow clone, no first commit' : createdAt?.slice(0, 7) ?? 'unknown'}`
   );
 
   for (let index = 0; index < lines.length; index += 1) {
@@ -295,6 +315,8 @@ for (const file of plans) {
         continue;
       }
       if (existsNow) continue;
+      // Layer 2 is the one check that needs history; the ADVICE line above already said so.
+      if (SHALLOW) continue;
       if (createdTree?.has(candidate)) continue;
       if (recordsDeletion(body)) {
         advice.push(

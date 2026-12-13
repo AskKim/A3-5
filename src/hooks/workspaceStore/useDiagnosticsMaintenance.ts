@@ -31,7 +31,7 @@ import { isMemoryLikeError, logDiagnosticEvent } from '../../storage/crashLogger
 import { purgeStaleBrowserCaches } from '../../storage/webSqliteAdapter';
 import { downloadTempOpfsExport } from '../../utils/webFileActions';
 import { clearPhotoCache, forgetPhoto, rememberPhoto } from './usePhotoCache';
-import type { SliceCorePorts } from './slicePorts';
+import { runMutation, type SliceCorePorts } from './slicePorts';
 
 /** The adapter calls these actions need; the store's full `StorageAdapter` satisfies them. */
 export interface DiagnosticsMaintenanceStoragePort {
@@ -87,7 +87,7 @@ export async function analyzePhotoStorageFootprintAction(
 export async function pruneOrphanAnimalPhotosAction(
   deps: DiagnosticsMaintenanceDeps
 ): Promise<{ removedCount: number; reclaimedBytes: number }> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const base = deps.snapshotRef.current ?? deps.snapshot;
     if (!base) return { removedCount: 0, reclaimedBytes: 0 };
     const { removeOrphanPhotosFromSnapshotPure } = await import('../../domain/photoMaintenance');
@@ -121,7 +121,7 @@ export async function reoptimizeOversizedAnimalPhotosAction(
   deps: DiagnosticsMaintenanceDeps,
   presetId?: ImageOptimizationPresetId
 ): Promise<{ updatedCount: number; oversizedFound: number; reclaimedBytes: number }> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const base = deps.snapshotRef.current ?? deps.snapshot;
     if (!base) return { updatedCount: 0, oversizedFound: 0, reclaimedBytes: 0 };
     const targetPreset = presetId ?? base.settings.imageOptimizationPreset ?? 'balanced';
@@ -193,7 +193,7 @@ export async function reoptimizeOversizedAnimalPhotosAction(
 async function pruneFullResPhotoPayloadsKeepingThumbnailsAction(
   deps: DiagnosticsMaintenanceDeps
 ): Promise<{ prunedCount: number; reclaimedBytes: number }> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const base = deps.snapshotRef.current ?? deps.snapshot;
     if (!base) return { prunedCount: 0, reclaimedBytes: 0 };
     const { analyzePhotoStorageFootprintPure, pruneFullResPayloadsFromSnapshotPure } =
@@ -239,7 +239,7 @@ export async function scanDatabaseHealthAction(
 export async function runHealthCheckAndRepairAction(
   deps: DiagnosticsMaintenanceDeps
 ): Promise<HealthRepairResult | null> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return null;
     try {
@@ -273,7 +273,7 @@ export async function runHealthCheckAndRepairAction(
 export async function resetDatabaseConnectionAction(
   deps: DiagnosticsMaintenanceDeps
 ): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     try {
       const adapter = deps.adapterRef.current!;
       clearPhotoCache(deps.photoCacheRef);
@@ -304,7 +304,7 @@ export async function purgeCorruptedCachesAndRecoverAction(
   deps: DiagnosticsMaintenanceDeps,
   options: { downloadBackupFirst: boolean; rebuildLocalDb: boolean }
 ): Promise<{ cachesCleared: number; serviceWorkersUnregistered: number; backupFilename: string | null }> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     const adapter = deps.adapterRef.current!;
     let backupFilename: string | null = null;

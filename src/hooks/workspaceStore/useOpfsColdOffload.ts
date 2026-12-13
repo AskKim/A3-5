@@ -20,6 +20,7 @@ import { useCallback } from 'react';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { isOpfsSupported, saveOpfsColdBundle } from '../../storage/opfsStorage';
 import { nextPaint } from './paintBeforeWrite';
+import { runMutation } from './slicePorts';
 
 type BackupVaultModule = typeof import('../../domain/backupVault');
 type ColdBundle = ReturnType<BackupVaultModule['buildColdStoreBundle']>;
@@ -131,7 +132,7 @@ export function offloadAnimalsToColdStoreAction(
   deps: OpfsColdOffloadDeps,
   animalIds: string[]
 ): Promise<OpfsOffloadResult | null> {
-  return deps.enqueueStoreMutation(() => offloadAnimalsToColdStoreUnqueued(deps, animalIds));
+  return runMutation(deps, () => offloadAnimalsToColdStoreUnqueued(deps, animalIds));
 }
 
 interface OpfsColdOffload {

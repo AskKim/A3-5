@@ -18,6 +18,7 @@
  */
 import { useCallback, type MutableRefObject } from 'react';
 import type { WorkspaceSnapshot, WorkspaceSettings } from '../../domain/models';
+import { runMutation } from './slicePorts';
 
 /** Species bucket key used by every dismissal map: trimmed, lower-cased. */
 export const normalizeAlertSpeciesKey = (speciesName: string): string =>
@@ -77,7 +78,7 @@ export async function ignoreTaskAlertsPermanentlyAction(
   taskIds: string[]
 ): Promise<void> {
   if (taskIds.length === 0) return;
-  await deps.enqueueStoreMutation(async () => {
+  await runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const merged = mergeIgnoredTaskIds(currentSnapshot.settings.ignoredTaskIds, taskIds);
@@ -92,7 +93,7 @@ export async function clearTaskAlertGroupAction(
   groupSignature: string | string[]
 ): Promise<void> {
   if (isEmptyGroupSignature(groupSignature)) return;
-  await deps.enqueueStoreMutation(async () => {
+  await runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const nextMap = buildDismissedTaskGroupKeys(
@@ -112,7 +113,7 @@ export async function dismissSpeciesMemoAlertAction(
   memoSignature: string
 ): Promise<void> {
   if (!memoSignature) return;
-  await deps.enqueueStoreMutation(async () => {
+  await runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const nextMap = buildDismissedMemoAlertSignatures(
