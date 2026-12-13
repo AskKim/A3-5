@@ -39,6 +39,23 @@ npm run build -- --base="/<repo-name>/" && npm run verify:site-identity -- --bas
 npm run build          # leave dist/ in root form again
 ```
 
+## What the Merge Train promises
+
+`scripts/merge-train.ts` is the one writer of `main`. Three promises hold for every run, and each has a
+test in `src/domain/__tests__/mergeTrain.test.ts`.
+
+1. **Landed means an ancestor of `main`.** A `merge-train` `success` status is written only after the
+   incoming commit is proved an ancestor of the `origin/main` the train just fetched. There is no
+   fallback to the local `HEAD`: a local commit is not `main`, so a lost fetch ends the run non-green
+   instead of claiming a landing.
+2. **An empty merge is not a failure.** A branch whose commit `main` already holds makes
+   `git merge --no-ff --no-commit` answer "Already up to date" with no `MERGE_HEAD`, and the commit
+   after it has nothing to commit. The train reports that branch as already landed, deletes it, and
+   never quarantines it. A real merge with nothing staged is committed and pushed as it is.
+3. **A run that lost a branch is never green.** A run that quarantined a branch, or that ends with a
+   queue branch it neither landed nor parked as `failed-*`, exits 1 and prints one line per branch
+   naming it and why. A silent drop is worse than a red run.
+
 ## Gates
 
 | Command | File | What it fails on |
