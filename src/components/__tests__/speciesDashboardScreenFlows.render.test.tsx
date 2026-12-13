@@ -23,13 +23,13 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Mock } from 'vitest';
+
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
 import { buildDashboardStoreStub } from './support/dashboardStoreStub';
 import type { SpeciesDashboardStore } from '../speciesDashboardStoreProps';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import { activeDataFrom } from './activeSpeciesDataFixture';
-import type { ShowEvent, WorkspaceSnapshot, WorkspaceTask } from '../../domain/models';
+import type { ShowEvent, WorkspaceTask } from '../../domain/models';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 
 // `feed` and `healthReference` are switched off in the shipped build; these cases exercise the hub

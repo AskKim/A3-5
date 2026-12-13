@@ -147,7 +147,7 @@ honest caller can take.
 | `src/domain/importers/conflictResolver.ts` | 195, `formatParentLabel`'s `if (!parentId) return 'Unlinked'` | Its only caller enters only when both parent ids are non-empty. |
 | `src/domain/importers/conflictResolver.ts` | 206, `isSameParentAnimal`'s equal-id `return true` | The only caller enters only when the two ids differ. |
 | `src/domain/importers/registry.ts` | 39, the "No import format ships" throw | It needs `PLATFORM_IMPORTERS` empty at module load, which only a hidden build produces. |
-| `src/domain/importers/pedigreeImportCore.ts` | 111, `parseShowLine`'s `if (!name) return null` | Every separator form (`' | BOB'`, `'— BOB'`, `'12'`, `'3 legs'`) leaves a non-empty name. |
+| `src/domain/importers/pedigreeImportEngine.ts` | 111, `parseShowLine`'s `if (!name) return null` | Every separator form (`' | BOB'`, `'— BOB'`, `'12'`, `'3 legs'`) leaves a non-empty name. |
 | `src/domain/carrierGenetics.ts` | 193-197, `getClearedProofLongLabel` | The helper has no caller anywhere in `src/`. |
 | `src/domain/backupArchive.ts` | 210-211, the photo-name collision loop | The duplicate prefix is per animal, so two photos of one animal never share a path. |
 | `src/domain/backupArchive.ts` | 487, 982, the blank-species-name guard | Every species name comes from a profile or an animal record, which is always non-empty. |
@@ -208,6 +208,23 @@ Re-measured 2026-12-12 over the whole storage and engine suites (110 files, 1349
 `src/storage/localSyncFolderHandles.ts` 95.38%. The two rows above are what is left that no honest
 caller can take; the rest of each file's gap is the second-tab and failing-device arms the suites
 already exercise (quota recovery, permission refusals, the real IndexedDB store).
+
+### Residual arms in the third repo-wide sweep
+
+Found by row D1 of `workorder-coverage-repo-sweep-3` (2026-12-13). That row took
+`src/domain/importers/pedigreeImportCore.ts` from 91.22/84.50/86.36/98.73 to 99.20/90.34/100/100 on
+its own suites; these two statements are what is left, plus the `parseShowLine` return already listed
+above.
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/domain/importers/pedigreeImportCore.ts` | 549, `if (existing.archived === undefined && meta.archived !== undefined)` | The only animals this function can match are ones it created itself, and every created animal gets `archived` set to a boolean (`resolvedArchived`), so the left half can never hold. |
+| `src/domain/importers/pedigreeImportCore.ts` | 789, `if (!inc) continue` in the conflict loop | It needs `matchedExistingByAnimalId` to name an animal that is not in `animalsById`. Both maps are written together by `resolveOrInsertAnimal`, so a caller would have to delete one entry by hand — which proves the map, not the guard. |
+| `src/domain/importers/pedigreeOcrLayoutAndPreview.ts` | 748, `if (!childAnimal) continue` in the parent-link loop | Every id in `slotToAnimalId` is written in the same loop that writes `animalsById`, so the map cannot name a missing animal unless a test deletes one by hand. |
+| `src/domain/importers/pedigreeOcrLayoutAndPreview.ts` | 767, `if (!inc) continue` in the conflict loop | The same shape as line 789 above, in the OCR preview builder. |
+| `src/domain/importers/herdBossSecondaryAndPhotos.ts` | 641, the `|| existingSnapshot.animals.find(...)` fallback in the photo loop | A photo is queued only for an animal this run resolved, and every resolved animal is in `animalsById`; the fallback would need a queue entry written by hand. |
+| `src/domain/importers/herdBossSecondaryAndPhotos.ts` | 642, `if (!ownerAnimal \|\| queuedList.length === 0) continue` | Both halves are impossible for the reason above: the queue is written only with a resolved id and a first entry. |
+| `src/domain/importers/herdBossSecondaryAndPhotos.ts` | 707, `if (!incomingAnimal) continue` in the conflict loop | The same map shape as line 789 of `pedigreeImportCore.ts`. |
 
 ### Why these are kept rather than deleted
 

@@ -14,7 +14,7 @@
  * The store still returns all of its keys; this is an additional way in, not a replacement.
  */
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import type { ArchivedHerdIndexEntry, VaultBackupMetadata } from '../../domain/backupVault';
+import type { ColdStoreIndexEntry, VaultBackupMetadata } from '../../domain/backupVault';
 import type { RollingBackupMeta } from '../../storage/storageProtection';
 
 type PreUpgradeBackupResult = {
@@ -27,11 +27,11 @@ interface VaultSliceValue {
   opfsSupported: boolean;
   opfsVaultBackups: VaultBackupMetadata[];
   rollingBackups: RollingBackupMeta[];
-  archivedHerdBundles: ArchivedHerdIndexEntry[];
+  coldStoreBundles: ColdStoreIndexEntry[];
   /** Counts the backup panels would otherwise recompute on every render. */
   vaultBackupCount: number;
   rollingBackupCount: number;
-  archivedBundleCount: number;
+  coldBundleCount: number;
   onSaveManualOpfsVaultBackup: (note?: string) => Promise<unknown> | void;
   onCreateVerifiedPreUpgradeBackup: () => Promise<PreUpgradeBackupResult>;
   onRestoreOpfsVaultBackup: (key: string) => Promise<void>;
@@ -43,14 +43,14 @@ const VaultSliceContext = createContext<VaultSliceValue | null>(null);
 
 type VaultSliceProviderProps = Omit<
   VaultSliceValue,
-  'vaultBackupCount' | 'rollingBackupCount' | 'archivedBundleCount'
+  'vaultBackupCount' | 'rollingBackupCount' | 'coldBundleCount'
 > & { children: ReactNode };
 
 export function VaultSliceProvider({
   opfsSupported,
   opfsVaultBackups,
   rollingBackups,
-  archivedHerdBundles,
+  coldStoreBundles,
   onSaveManualOpfsVaultBackup,
   onCreateVerifiedPreUpgradeBackup,
   onRestoreOpfsVaultBackup,
@@ -63,10 +63,10 @@ export function VaultSliceProvider({
       opfsSupported,
       opfsVaultBackups,
       rollingBackups,
-      archivedHerdBundles,
+      coldStoreBundles,
       vaultBackupCount: opfsVaultBackups.length,
       rollingBackupCount: rollingBackups.length,
-      archivedBundleCount: archivedHerdBundles.length,
+      coldBundleCount: coldStoreBundles.length,
       onSaveManualOpfsVaultBackup,
       onCreateVerifiedPreUpgradeBackup,
       onRestoreOpfsVaultBackup,
@@ -77,7 +77,7 @@ export function VaultSliceProvider({
       opfsSupported,
       opfsVaultBackups,
       rollingBackups,
-      archivedHerdBundles,
+      coldStoreBundles,
       onSaveManualOpfsVaultBackup,
       onCreateVerifiedPreUpgradeBackup,
       onRestoreOpfsVaultBackup,

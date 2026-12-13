@@ -19,7 +19,7 @@
 
 import { BoundedStringLruCache, revokeBlobUrlSafe } from '@engine/primitives/boundedCache';
 import { getGenericTierStoragePolicy } from '@engine/primitives/deviceCapabilityProfile';
-import { AnimalPhoto, WorkspaceSnapshot, isSameSpecies } from '../domain/models';
+import { WorkspaceSnapshot, isSameSpecies } from '../domain/models';
 
 export const BoundedPhotoDataCache = BoundedStringLruCache;
 export type BoundedPhotoDataCache = BoundedStringLruCache;

@@ -9,7 +9,7 @@
  *
  * Organized into four focused operational workspaces (plus an "All Panels" view)
  * beneath a compact host telemetry bar and the permanent 5-Tier Capability Reference:
- * - Storage & OPFS: Quota pre-flight, Persistent lock, OPFS /tmp /backups /archives inspector,
+ * - Storage & OPFS: Quota pre-flight, Persistent lock, OPFS /tmp /backups /cold inspector,
  *   idle export canary probe, Prior-Use Sentinel, & Snapshot Collection Footprint breakdown.
  * - Runtime & Sync: Connectivity governor, Clock skew causality inspector, App Update Policy &
  *   Release Gate manifest diff, 14-signal Browser Feature Matrix, idle Worker heap reclaim,
@@ -564,6 +564,25 @@ export function DevelopmentScreen({
     platformBridge,
   });
 
+  // Both workspaces below take the same fourteen storage and health props; one object keeps the two
+  // lists in step instead of holding two copies of the same fourteen lines.
+  const sharedStorageWorkspaceProps = {
+    snapshot,
+    storageStatus,
+    deviceCapability,
+    onRefreshStorageStatus,
+    onAnalyzePhotoFootprint,
+    onPruneOrphanPhotos,
+    onReoptimizeOversizedPhotos,
+    onPruneFullResPhotoPayloads,
+    onScanDatabaseHealth,
+    onRepairDatabaseHealth,
+    onResetDatabaseConnection,
+    onPurgeCorruptedCaches,
+    onLocateConflicts,
+    onHydrateSnapshotForExport,
+  };
+
   return (
     <div className="space-y-5 min-w-0 max-w-full">
       {/* Top Console Header (no redundant link cards duplicated below) */}
@@ -689,20 +708,7 @@ export function DevelopmentScreen({
       {/* WORKSPACE 3: LOGS & SUPPORT */}
       {showLogsTab && (
         <LogsSupportWorkspace
-          snapshot={snapshot}
-          storageStatus={storageStatus}
-          deviceCapability={deviceCapability}
-          onRefreshStorageStatus={onRefreshStorageStatus}
-          onAnalyzePhotoFootprint={onAnalyzePhotoFootprint}
-          onPruneOrphanPhotos={onPruneOrphanPhotos}
-          onReoptimizeOversizedPhotos={onReoptimizeOversizedPhotos}
-          onPruneFullResPhotoPayloads={onPruneFullResPhotoPayloads}
-          onScanDatabaseHealth={onScanDatabaseHealth}
-          onRepairDatabaseHealth={onRepairDatabaseHealth}
-          onResetDatabaseConnection={onResetDatabaseConnection}
-          onPurgeCorruptedCaches={onPurgeCorruptedCaches}
-          onLocateConflicts={onLocateConflicts}
-          onHydrateSnapshotForExport={onHydrateSnapshotForExport}
+          {...sharedStorageWorkspaceProps}
           onSeedAllSpecies={onSeedAllSpecies}
           baseId={baseId}
           subunitOpen={subunitOpen}
@@ -720,20 +726,7 @@ export function DevelopmentScreen({
       {/* WORKSPACE 4: MAINTENANCE & RESETS */}
       {showMaintenanceTab && (
         <MaintenanceWorkspace
-          snapshot={snapshot}
-          storageStatus={storageStatus}
-          deviceCapability={deviceCapability}
-          onRefreshStorageStatus={onRefreshStorageStatus}
-          onAnalyzePhotoFootprint={onAnalyzePhotoFootprint}
-          onPruneOrphanPhotos={onPruneOrphanPhotos}
-          onReoptimizeOversizedPhotos={onReoptimizeOversizedPhotos}
-          onPruneFullResPhotoPayloads={onPruneFullResPhotoPayloads}
-          onScanDatabaseHealth={onScanDatabaseHealth}
-          onRepairDatabaseHealth={onRepairDatabaseHealth}
-          onResetDatabaseConnection={onResetDatabaseConnection}
-          onPurgeCorruptedCaches={onPurgeCorruptedCaches}
-          onLocateConflicts={onLocateConflicts}
-          onHydrateSnapshotForExport={onHydrateSnapshotForExport}
+          {...sharedStorageWorkspaceProps}
           baseId={baseId}
           subunitOpen={subunitOpen}
           toggleSubunit={toggleSubunit}

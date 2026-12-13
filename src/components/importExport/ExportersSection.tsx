@@ -29,7 +29,6 @@ import type {
   ExternalExporterDescriptor,
 } from '../../domain/exporters/exporterTypes';
 import {
-  BUILTIN_NON_NATIVE_EXPORTERS,
   PLANNED_EXTERNAL_SCHEMA_TARGETS,
 } from '../../domain/exporters/registry';
 import {

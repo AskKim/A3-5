@@ -20,7 +20,7 @@ It drains `queue-*` branches onto `main` and quarantines a failure to `failed-<i
 4. `npm run verify:bundle-budget`
 
 - **GitHub check results are never consulted.** A red CI run does not stop the train and a green one does
-  not admit it. CI's `coverage` job is `continue-on-error: true` and reports only, so coverage blocks
+  not admit it. CI's coverage step is `continue-on-error: true` and reports only, so coverage blocks
   nothing — never raise it as the reason a branch is stuck.
 - **`verify:bundle-budget` measures a different tree** when `DEV_PAGES_REPO` is unset: that variable
   decides how much `sitemap.xml` carries, so a local number can be smaller than the train's. Set it

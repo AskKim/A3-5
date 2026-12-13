@@ -92,7 +92,7 @@ describe('workspace store render loop', () => {
     ).toBe(restoredName);
   });
 
-  it('offloads an animal into the OPFS archive and reloads the stub-only workspace', async () => {
+  it('offloads an animal into the OPFS cold store and reloads the stub-only workspace', async () => {
     const mock = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => mock.rootHandle);
 
@@ -101,10 +101,10 @@ describe('workspace store render loop', () => {
 
     const target = view.result.current.snapshot!.animals[0];
     const beforeCount = view.result.current.snapshot!.animals.length;
-    let result: Awaited<ReturnType<typeof view.result.current.offloadAnimalsToOpfsArchive>> = null;
+    let result: Awaited<ReturnType<typeof view.result.current.offloadAnimalsToColdStore>> = null;
 
     await act(async () => {
-      result = await view.result.current.offloadAnimalsToOpfsArchive([target.id]);
+      result = await view.result.current.offloadAnimalsToColdStore([target.id]);
     });
 
     expect(result).not.toBeNull();
@@ -112,8 +112,8 @@ describe('workspace store render loop', () => {
     expect(result!.archivedCount).toBeGreaterThan(0);
     // Every offloaded animal is either dropped or kept as a pedigree-reference stub.
     expect(result!.stubCount + result!.removedCount).toBe(result!.archivedCount);
-    // The bundle landed in /archives.
-    expect(mock.rootNode.dirs.get('archives')?.files.size ?? 0).toBeGreaterThan(0);
+    // The bundle landed in /cold.
+    expect(mock.rootNode.dirs.get('cold')?.files.size ?? 0).toBeGreaterThan(0);
 
     await waitFor(() =>
       expect(view.result.current.snapshot!.animals.length).toBe(beforeCount - result!.removedCount)

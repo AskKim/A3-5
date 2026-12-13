@@ -11,7 +11,6 @@
 import { describe, expect, it } from 'vitest';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import {
-  calculateDressOutPercent,
   computeAnimalProfitMargins,
   computeFeedAllocationCostCents,
   computeLitterProfitMargins,
@@ -42,7 +41,6 @@ import {
   parseWorkspaceBackupJson,
 } from '../syncAndExports';
 import {
-  parseWorkspaceBackupAnimals,
   parseWorkspaceBackupHeader,
   parseWorkspaceBackupHerdRecords,
   parseWorkspaceBackupOperations,
@@ -66,7 +64,6 @@ import {
   FeedBatch,
   LedgerEntry,
   ProcessingLog,
-  WorkspaceSnapshot,
   YouthProjectBook,
 } from '../models';
 import {
@@ -84,15 +81,12 @@ import {
   makeJudgeAssignment,
   makeJudgeClub,
   makeJudgeExpense,
-  makeLedgerEntry,
   makeMileage,
-  makeProcessingLog,
   makeReservation,
   makeShow,
   makeTask,
   makeWaitlist,
   makeWool,
-  makeYouthBook,
 } from '../../storage/__tests__/support/collectionFixtures';
 
 const TS = '2026-01-15T12:00:00.000Z';

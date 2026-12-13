@@ -8,7 +8,7 @@
  *
  * Shared by the list screens that used to show a bare `Confirm` / `Cancel` pair: Journal, Mileage,
  * Economics ledger, processing and projects, Feed ledger batches and allocations, the Judge notebook,
- * Archived Herds and the backup Vault. Each caller keeps its own delete lock and passes the write in
+ * Cold store and the backup Vault. Each caller keeps its own delete lock and passes the write in
  * `onConfirm`; this component only carries the sentence and the two buttons, so one wording rule holds
  * on every screen. The message must name the record and what else disappears with it, and must say
  * "This cannot be undone" unless the caller writes a safety backup first.

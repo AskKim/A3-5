@@ -8,7 +8,7 @@
  * Wiped Browser Storage Detection & Recovery Dialog (`WipedStorageRecoveryModal`).
  *
  * Displayed on startup when primary IndexedDB is empty while prior-use evidence
- * exists (priorUseSentinel or non-empty OPFS /backups or /archives), pausing
+ * exists (priorUseSentinel or non-empty OPFS /backups or /cold), pausing
  * silent sample-herd re-seeding so the breeder can recover without data loss.
  */
 
@@ -18,7 +18,7 @@ import {
   RotateCcw,
   Upload,
 } from 'lucide-react';
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import {
   MAX_JSON_BACKUP_BYTES,
@@ -26,7 +26,7 @@ import {
   MAX_ZIP_ARCHIVE_BYTES,
   validateUploadFileSize,
 } from '../domain/inputSanitization';
-import { ArchivedHerdIndexEntry, VAULT_KIND_LABELS } from '../domain/backupVault';
+import { ColdStoreIndexEntry, VAULT_KIND_LABELS } from '../domain/backupVault';
 import type { WipedStorageRecoveryContext } from '../app/ports/opfsStorage';
 import type { RollingBackupMeta } from '../app/ports/storageProtection';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
@@ -42,11 +42,11 @@ const RESTORE_NOTE =
 
 interface WipedStorageRecoveryModalProps {
   context: WipedStorageRecoveryContext | null;
-  archivedHerdBundles?: ArchivedHerdIndexEntry[];
+  coldStoreBundles?: ColdStoreIndexEntry[];
   rollingBackups?: RollingBackupMeta[];
   onRestoreLatestOpfs: () => Promise<void>;
   onRestoreRollingBackup?: (key: string) => Promise<void>;
-  onRestoreArchivedBundle?: (archiveKey: string) => Promise<void>;
+  onRestoreColdBundle?: (coldKey: string) => Promise<void>;
   onImportJsonReplace: (jsonText: string) => Promise<void>;
   onImportArchiveReplace: (bytes: Uint8Array, fileName: string) => Promise<void>;
   onImportSqlite: (bytes: Uint8Array) => Promise<void>;
@@ -58,11 +58,11 @@ interface WipedStorageRecoveryModalProps {
 
 export function WipedStorageRecoveryModal({
   context,
-  archivedHerdBundles = [],
+  coldStoreBundles = [],
   rollingBackups = [],
   onRestoreLatestOpfs,
   onRestoreRollingBackup,
-  onRestoreArchivedBundle,
+  onRestoreColdBundle,
   onImportJsonReplace,
   onImportArchiveReplace,
   onImportSqlite,
@@ -134,14 +134,14 @@ export function WipedStorageRecoveryModal({
     }
   };
 
-  const handleRestoreArchive = async (archiveKey: string) => {
-    if (!onRestoreArchivedBundle) return;
+  const handleRestoreArchive = async (coldKey: string) => {
+    if (!onRestoreColdBundle) return;
     setErrorMsg(null);
     setWipedNote(RESTORE_NOTE);
     setBusyAction('opfs');
     await afterPaint();
     try {
-      await onRestoreArchivedBundle(archiveKey);
+      await onRestoreColdBundle(coldKey);
     } catch (err: unknown) {
       // Surfaced to user via setErrorMsg.
       setErrorMsg(err instanceof Error ? err.message : 'Could not restore archived herd bundle.');
@@ -290,8 +290,8 @@ export function WipedStorageRecoveryModal({
             </>
           ) : (
             <div className="text-[11px] text-[var(--workspace-muted)]">
-              {context.opfsArchivesCount > 0
-                ? `Found ${context.opfsArchivesCount} archived bundle(s) in OPFS /archives, or upload an exported backup file below.`
+              {context.opfsColdCount > 0
+                ? `Found ${context.opfsColdCount} cold-store bundle(s) in OPFS, or upload an exported backup file below.`
                 : 'No OPFS /backups or rolling IndexedDB snapshot was found in this browser origin. Upload an exported .JSON, .ZIP, or .SQLITE backup file below, or explicitly choose Start Fresh.'}
             </div>
           )}
@@ -356,20 +356,20 @@ export function WipedStorageRecoveryModal({
             ))}
 
           {!latest &&
-            archivedHerdBundles.length > 0 &&
-            onRestoreArchivedBundle &&
-            archivedHerdBundles.slice(0, 3).map((bundle) => (
+            coldStoreBundles.length > 0 &&
+            onRestoreColdBundle &&
+            coldStoreBundles.slice(0, 3).map((bundle) => (
               <button
-                key={bundle.archiveKey}
+                key={bundle.coldKey}
                 type="button"
                 disabled={busyAction !== null}
-                onClick={() => void handleRestoreArchive(bundle.archiveKey)}
+                onClick={() => void handleRestoreArchive(bundle.coldKey)}
                 className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center justify-center gap-2"
               >
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
                 {busyAction === 'opfs'
-                  ? 'Restoring Archive Cohort...'
-                  : `Restore Archive (${bundle.speciesSummary.join(', ') || 'Herd'} · ${bundle.animalCount} animals)`}
+                  ? 'Restoring cold-store cohort...'
+                  : `Restore cold-store bundle (${bundle.speciesSummary.join(', ') || 'Herd'} · ${bundle.animalCount} animals)`}
               </button>
             ))}
 
@@ -400,8 +400,8 @@ export function WipedStorageRecoveryModal({
             <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-terracotta)] space-y-2">
               <div className="text-[11px] text-[var(--workspace-ink)]">
                 {confirmReset === 'sample'
-                  ? 'This clears the corrupted/prior-use flag and reloads the sample starter herds. Any existing OPFS backups/archives stay untouched until overwritten.'
-                  : 'This clears the corrupted/prior-use flag and starts again with an empty workspace: the preset species stay, no records are added. Any existing OPFS backups/archives stay untouched.'}
+                  ? 'This clears the corrupted/prior-use flag and reloads the sample starter herds. Any existing OPFS backups/cold stay untouched until overwritten.'
+                  : 'This clears the corrupted/prior-use flag and starts again with an empty workspace: the preset species stay, no records are added. Any existing OPFS backups/cold stay untouched.'}
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button

@@ -18,7 +18,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PedigreeScreen } from '../PedigreeScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import { isAnimalArchived } from '../../domain/models';
-import type { Animal, WorkspaceSnapshot, PedigreeGenerationDepth } from '../../domain/models';
+import type { Animal, PedigreeGenerationDepth } from '../../domain/models';
 import { makeCompactSampleSnapshot, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 

@@ -6,7 +6,7 @@
  * import state, the parent-link bookkeeping and the preview the importer panel shows.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Shared core of the pedigree importers (`src/domain/importers/pedigreeImportCore.ts`).
+ * Shared engine for the pedigree importers (`src/domain/importers/pedigreeImportEngine.ts`).
  *
  * The format-specific readers live in their own modules so a hidden format can leave the build:
  * `csvPedigreeImporter.ts` owns the CSV/TSV/pipe and JSON reader, `evansPedigreeImporter.ts` owns the
@@ -34,7 +34,6 @@ import {
   SpeciesProfile,
 } from '../models';
 import {
-  extractVirtualEntries,
   normalizeFlexibleDateIso,
   parseFlexibleWeightToGrams,
 } from '@engine/codecs/archiveAndCsvUtils';
@@ -47,13 +46,11 @@ import {
 import type { CsvTableColumnResolution } from './csvColumnMapper';
 import type {
   CsvTableMappingSummary,
-  CsvTargetFieldKey,
   CustomSpeciesImportOverride,
   DetectedTableDiagnostic,
   ImporterRunOptions,
   PlatformImportPreview,
   UnresolvedParentLink,
-  VirtualArchiveEntry,
 } from './importerTypes';
 
 export function deterministicEntityId(prefix: string, species: string, seed: string): string {
@@ -665,7 +662,6 @@ export function createPedigreeImportState(
       if (!meta.showName || showHintsByAnimalId.has(animalId)) return;
       showHintsByAnimalId.set(animalId, { showName: meta.showName, showAward: meta.showAward });
     };
-
 
   return {
     ts,

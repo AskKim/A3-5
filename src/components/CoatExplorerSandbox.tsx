@@ -21,7 +21,7 @@ import {
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
-import React, { useEffect, useId, useMemo, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 import {
   buildPresetGenotypeWithConfirmations,

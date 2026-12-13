@@ -12,7 +12,6 @@
 import { Animal, formatWeight, isAnimalNonAdult, parseIsoUtcMs, SpeciesProfile, WeightUnit } from '../models';
 import type { ReportAudienceFilter, GeneratedReport } from './reportTypes';
 import { poundsFromGrams } from '@engine/primitives/weightUnits';
-import type { ReportBody, ReportContext } from './reportContext';
 
 export function diffDaysIso(fromIso: string | undefined, toIso: string | undefined): number | null {
   const a = parseIsoUtcMs(fromIso);

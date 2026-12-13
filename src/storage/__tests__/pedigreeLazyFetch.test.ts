@@ -206,7 +206,7 @@ describe('WebSqliteAdapter lazy pedigree neighborhood & branch existence probes'
     const gen4 = makeAnimal('ped-g4', 'Gen 4 Ancestor', { sireId: 'ped-g5' });
     const gen3 = makeAnimal('ped-g3', 'Gen 3 Sire', { sireId: 'ped-g4' });
     const gen3Offloaded = makeAnimal('ped-g3-off', 'Gen 3 Offloaded', {
-      offloadedArchiveKey: 'archive-2026.archive.zip',
+      offloadedColdKey: 'archive-2026.cold.zip',
     });
     const gen2 = makeAnimal('ped-g2', 'Gen 2 Sire', { sireId: 'ped-g3', damId: 'ped-g3-off' });
     const gen1 = makeAnimal('ped-g1', 'Gen 1 Sire', { sireId: 'ped-g2' });

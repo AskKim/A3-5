@@ -33,7 +33,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { PREDEFINED_SPECIES_PRESETS, type WorkspaceSettings, type WorkspaceSnapshot } from '../domain/models';
+import { type WorkspaceSettings, type WorkspaceSnapshot } from '../domain/models';
 import { DEFAULT_WORKSPACE_NAME, evaluateSampleSizeBudget } from '../domain/onboarding';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { isAppRouteEnabled } from '../app/ModuleHider';
@@ -60,7 +60,10 @@ interface SampleEstimate {
   records: number;
 }
 
-const STEP_LABELS = ['Workspace name', 'Species', 'Records'] as const;
+// DEFECT "DUPLICATE LABEL": step 1 repeated the field's own words — the step read "Workspace name"
+// and the input under the "Name your workspace" heading was labelled "Workspace Name" as well. The
+// step now names the stage and the field keeps the shortest honest label, so no word is printed twice.
+const STEP_LABELS = ['Workspace', 'Species', 'Records'] as const;
 
 function speciesKey(name: string): string {
   return name.trim().toLowerCase();
@@ -299,7 +302,7 @@ export function GettingStartedScreen({
               time in Settings.
             </p>
             <label htmlFor={nameInputId} className="block text-xs font-semibold">
-              Workspace Name
+              Name
             </label>
             <input
               id={nameInputId}

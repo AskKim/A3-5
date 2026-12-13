@@ -30,6 +30,8 @@
  */
 
 import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const API = 'https://api.github.com';
 const POLL_INTERVAL_MS = 15_000;
@@ -178,28 +180,65 @@ function remoteBranchExists(branch: string): boolean {
   return out.trim().length > 0;
 }
 
-async function mergeTrainStatus(repo: string, sha: string): Promise<{ state: string; description: string } | null> {
+export interface TrainStatus {
+  state: string;
+  description: string;
+  createdAt: string;
+}
+
+/** Clock skew allowance between this machine and GitHub, in milliseconds. */
+const STATUS_SKEW_MS = 60_000;
+
+/**
+ * A status counts only if this push is what produced it.
+ *
+ * The commit status API is keyed by sha, and a retry of an unchanged commit pushes the same sha
+ * again. On 2026-12-13 that made `npm run land` print the first attempt's `failed-…` failure
+ * immediately, before the train had even started on the second `queue-…` branch, and no retry of
+ * that commit could ever have cleared. So a status is this push's when its description names the
+ * queue branch, or when GitHub created it at or after the push (less a small skew allowance).
+ */
+export function statusBelongsToPush(
+  status: TrainStatus,
+  branch: string,
+  pushedAtMs: number,
+  skewMs = STATUS_SKEW_MS
+): boolean {
+  if (status.description.includes(branch)) return true;
+  const created = Date.parse(status.createdAt);
+  if (Number.isNaN(created)) return false;
+  return created >= pushedAtMs - skewMs;
+}
+
+async function mergeTrainStatuses(repo: string, sha: string): Promise<TrainStatus[]> {
   try {
     if (process.env.GH_TOKEN || process.env.GITHUB_TOKEN) {
       const data = (await api(`/repos/${repo}/commits/${sha}/statuses`)) as {
         context: string;
         state: string;
         description?: string;
+        created_at?: string;
       }[];
-      const match = data.find((s) => s.context === 'merge-train');
-      return match ? { state: match.state, description: match.description ?? '' } : null;
+      return data
+        .filter((s) => s.context === 'merge-train')
+        .map((s) => ({ state: s.state, description: s.description ?? '', createdAt: s.created_at ?? '' }));
     }
     const raw = execFileSync(
       'gh',
-      ['api', `repos/${repo}/commits/${sha}/statuses`, '--jq', '[.[] | select(.context == "merge-train")][0]'],
+      [
+        'api',
+        `repos/${repo}/commits/${sha}/statuses`,
+        '--jq',
+        '[.[] | select(.context == "merge-train") | {state, description: (.description // ""), createdAt: .created_at}]',
+      ],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
     ).trim();
-    if (!raw || raw === 'null') return null;
-    const parsed = JSON.parse(raw) as { state?: string; description?: string };
-    return parsed.state ? { state: parsed.state, description: parsed.description ?? '' } : null;
+    if (!raw || raw === 'null') return [];
+    const parsed = JSON.parse(raw) as TrainStatus[];
+    return parsed.filter((s) => typeof s.state === 'string');
   } catch {
     // Status lookup is best-effort; remoteBranchExists and origin/main ancestry remain authoritative.
-    return null;
+    return [];
   }
 }
 
@@ -237,6 +276,8 @@ async function main(): Promise<void> {
     return;
   }
 
+  // Read before the push, so every status the train writes for this branch is newer than it.
+  const pushedAt = Date.now();
   pushBranch(repo, branch, sha);
   console.log(`[land] enqueued ${branch} at ${sha.slice(0, 7)}.`);
   if (noWait) {
@@ -252,7 +293,8 @@ async function main(): Promise<void> {
       console.log(`[land] LANDED ${mergeSha} on ${MAIN}`);
       return;
     }
-    const status = await mergeTrainStatus(repo, sha);
+    const statuses = await mergeTrainStatuses(repo, sha);
+    const status = statuses.find((candidate) => statusBelongsToPush(candidate, branch, pushedAt));
     const quarantined = remoteBranchExists(failedBranch);
     if (quarantined || status?.state === 'failure' || status?.state === 'error') {
       const detail = status?.description ? `${status.description} ` : '';
@@ -264,6 +306,8 @@ async function main(): Promise<void> {
   fail(1, `timed out after ${Math.round(timeoutMs / 1000)}s waiting for ${branch} to land on ${MAIN}`);
 }
 
-main().catch((error: unknown) => {
-  fail(1, describeError(error));
-});
+if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error: unknown) => {
+    fail(1, describeError(error));
+  });
+}

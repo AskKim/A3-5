@@ -113,7 +113,7 @@ function chainSnapshot(): WorkspaceSnapshot {
       makeAnimal('sire', { sireId: 'grandsire', damId: '' }),
       makeAnimal('grandsire'),
       makeAnimal('orphan', { sireId: 'ghost', damId: '' }),
-      makeAnimal('archived', { sireId: '', damId: '', offloadedArchiveKey: 'archive-key' }),
+      makeAnimal('archived', { sireId: '', damId: '', offloadedColdKey: 'cold-key' }),
     ],
   });
 }

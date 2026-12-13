@@ -71,7 +71,7 @@ const hazel = makeAnimal('a-hazel', {
   status: 'Archived',
   tattoo: 'H-2',
   birthDateIso: '2023-04-01',
-  offloadedArchiveKey: 'archives/hazel.zip',
+  offloadedColdKey: 'cold/hazel.zip',
   offloadedAtIso: '2026-01-02T00:00:00.000Z',
 });
 const willow = makeAnimal('a-willow', {
@@ -167,7 +167,7 @@ function renderHerd(selectedAnimalId: string | null = null) {
     loadAnimalPhotoDataUrlsBatch: vi.fn(async (ids: string[]) =>
       Object.fromEntries(ids.map((id) => [id, FULL]))
     ),
-    restoreArchivedHerdBundle: vi.fn(async () => undefined),
+    restoreColdStoreBundle: vi.fn(async () => undefined),
   };
   const view = render(
     <HerdScreen
@@ -175,7 +175,7 @@ function renderHerd(selectedAnimalId: string | null = null) {
         selectedAnimalId,
         loadAnimalPhotoDataUrl: spies.loadAnimalPhotoDataUrl,
         loadAnimalPhotoDataUrlsBatch: spies.loadAnimalPhotoDataUrlsBatch,
-        restoreArchivedHerdBundle: spies.restoreArchivedHerdBundle,
+        restoreColdStoreBundle: spies.restoreColdStoreBundle,
       })}
       snapshot={snapshot}
       activeData={activeData}
@@ -250,11 +250,11 @@ describe('HerdScreen preview options', () => {
     expect(screen.getAllByRole('dialog').length).toBeGreaterThan(0);
   });
 
-  it('opens the archived herds manager and turns auto-offload on', async () => {
+  it('opens the cold store manager and turns auto-offload on', async () => {
     renderHerd(hazel.id);
-    fireEvent.click(screen.getByRole('button', { name: 'Open /archives' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open cold store' }));
 
-    expect(await screen.findByRole('dialog', { name: /Archived Herds/ })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: /Cold store/ })).toBeTruthy();
     expect(screen.getAllByRole('dialog').length).toBeGreaterThan(0);
   });
 

@@ -17,7 +17,7 @@
  * actions are covered separately in `backupSyncFolderActions.test.tsx` and are not repeated here.
  */
 
-import { act, renderHook } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDefaultCloudSyncState } from '../../domain/cloudAppFolderSync';
 import type { WorkspaceTask } from '../../domain/models';
@@ -87,9 +87,9 @@ vi.mock('../../storage/opfsStorage', async (importOriginal) => {
     listOpfsVaultBackups: (...args: unknown[]) => opfs.list(...args),
     clearOpfsPruneSyncWarning: (...args: unknown[]) => opfs.clearWarning(...args),
     flushOpfsBackupsToSyncFolder: (...args: unknown[]) => opfs.flush(...args),
-    loadOpfsHerdArchive: (...args: unknown[]) => opfs.loadArchive(...args),
-    deleteOpfsHerdArchive: (...args: unknown[]) => opfs.deleteArchive(...args),
-    readOpfsHerdArchiveBlob: (...args: unknown[]) => opfs.readBlob(...args),
+    loadOpfsColdBundle: (...args: unknown[]) => opfs.loadArchive(...args),
+    deleteOpfsColdBundle: (...args: unknown[]) => opfs.deleteArchive(...args),
+    readOpfsColdBundleBlob: (...args: unknown[]) => opfs.readBlob(...args),
   };
 });
 
@@ -206,7 +206,7 @@ function createHarness(options: HarnessOptions = {}) {
   const notify = vi.fn();
   const reportPersistenceFailure = vi.fn();
   const recordBackupExport = vi.fn(async () => {});
-  const refreshVaultAndArchives = vi.fn(async () => {});
+  const refreshVaultAndColdStore = vi.fn(async () => {});
   const refreshStorageStatus = vi.fn(async () => ({}));
   const restoreOpfsVaultBackupUnqueued = vi.fn(async () => {});
   const replaceSyncOperationsWithRetention = vi.fn(async () => {});
@@ -238,7 +238,7 @@ function createHarness(options: HarnessOptions = {}) {
     replaceSyncOperationsWithRetention,
     rebuildMaxRevIndex,
     refreshStorageStatus,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     syncOperationsRef,
     syncOperationsHydratedRef,
     cloudBackgroundTimerRef,
@@ -287,7 +287,7 @@ function createHarness(options: HarnessOptions = {}) {
     notify,
     reportPersistenceFailure,
     recordBackupExport,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     refreshStorageStatus,
     restoreOpfsVaultBackupUnqueued,
     replaceSyncOperationsWithRetention,
@@ -590,7 +590,7 @@ describe('pre-upgrade safety backup', () => {
       'application/json'
     );
     expect(opfs.save).toHaveBeenCalledTimes(1);
-    expect(h.refreshVaultAndArchives).toHaveBeenCalledTimes(1);
+    expect(h.refreshVaultAndColdStore).toHaveBeenCalledTimes(1);
     expect(h.refreshStorageStatus).toHaveBeenCalledTimes(1);
     expect(h.recordBackupExport).toHaveBeenCalledWith('json', result?.fileName);
     expect(pwa.markVerified).toHaveBeenCalledWith(true);
@@ -646,8 +646,8 @@ describe('prune warning and herd archives', () => {
     expect(opfs.clearWarning).toHaveBeenCalledTimes(1);
     expect(h.setPruneSyncWarning).toHaveBeenCalledWith(null);
 
-    await h.actions.downloadArchivedHerdBundle('missing-key');
-    expect(h.notify).toHaveBeenCalledWith('Archived bundle file not found in OPFS /archives.');
+    await h.actions.downloadColdStoreBundle('missing-key');
+    expect(h.notify).toHaveBeenCalledWith('Cold-store bundle file not found in the cold store.');
     expect(files.downloadBlob).not.toHaveBeenCalled();
   });
 
@@ -657,28 +657,28 @@ describe('prune warning and herd archives', () => {
     const h = createHarness({
       snapshot: {
         animals: [
-          makeAnimal('animal-1', { offloadedArchiveKey: 'archive-1', offloadedAtIso: TS }),
-          makeAnimal('animal-2', { offloadedArchiveKey: 'other-archive' }),
+          makeAnimal('animal-1', { offloadedColdKey: 'archive-1', offloadedAtIso: TS }),
+          makeAnimal('animal-2', { offloadedColdKey: 'other-archive' }),
         ],
       },
     });
 
-    await h.actions.downloadArchivedHerdBundle('archive-1');
+    await h.actions.downloadColdStoreBundle('archive-1');
     expect(files.downloadBlob).toHaveBeenCalledWith('herd.zip', expect.any(Blob));
     expect(h.notify).toHaveBeenCalledWith('Downloaded herd.zip.');
 
-    await h.actions.deleteArchivedHerdBundle('archive-1');
+    await h.actions.deleteColdStoreBundle('archive-1');
 
     expect(opfs.deleteArchive).toHaveBeenCalledWith('archive-1');
     const saved = await h.adapter.loadSnapshot();
     expect(saved.animals[0]).toMatchObject({
       id: 'animal-1',
-      offloadedArchiveKey: '',
+      offloadedColdKey: '',
       offloadedAtIso: '',
     });
-    expect(saved.animals[1].offloadedArchiveKey).toBe('other-archive');
+    expect(saved.animals[1].offloadedColdKey).toBe('other-archive');
     expect(h.reloadFromAdapter).toHaveBeenCalledTimes(1);
-    expect(h.notify).toHaveBeenCalledWith('Deleted archive bundle from OPFS /archives.');
+    expect(h.notify).toHaveBeenCalledWith('Deleted cold-store bundle from the cold store.');
   });
 });
 
@@ -721,7 +721,7 @@ describe('wiped-storage recovery', () => {
     expect(h.setRoute).toHaveBeenCalledWith('home');
     expect(h.setActiveSpeciesName).toHaveBeenCalledWith('Rabbit');
     expect(h.clearLocalSyncAndBackupReminderState).toHaveBeenCalledTimes(1);
-    expect(h.refreshVaultAndArchives).toHaveBeenCalledTimes(1);
+    expect(h.refreshVaultAndColdStore).toHaveBeenCalledTimes(1);
     expect(h.notify).toHaveBeenCalledWith(
       'Reloaded the sample herds (2 sample animals).'
     );

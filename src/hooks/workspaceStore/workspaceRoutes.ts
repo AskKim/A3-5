@@ -100,3 +100,23 @@ export const SHELL_HEADING_ROUTES: ReadonlySet<WorkspaceRoute> = new Set<Workspa
   'breeding',
   'pedigree',
 ]);
+
+/**
+ * Which screen the first-run wizard owns.
+ *
+ * DEFECT "WIZARD SWALLOWS DEEP LINKS": the shell used to mount `GettingStartedScreen` on every route
+ * but Import/Export until a workspace existed, so `/herd/`, `/breeding/` and every other deep link
+ * opened on "Welcome to The Free Pedigree Project" and the visitor never saw the page asked for. The
+ * wizard lives at the root now; every other route renders its own screen and heading and shows
+ * `EmptyWorkspaceNotice`. Kept beside the route vocabulary — not in a module of its own — so the
+ * workspaceStore module count stays where the knowledge base says it is.
+ */
+export const FIRST_RUN_WIZARD_ROUTE: WorkspaceRoute = 'home';
+
+/** True only on the landing page while the workspace still needs its first run. */
+export function shouldShowFirstRunWizard(
+  route: WorkspaceRoute,
+  needsGettingStarted: boolean
+): boolean {
+  return needsGettingStarted && route === FIRST_RUN_WIZARD_ROUTE;
+}

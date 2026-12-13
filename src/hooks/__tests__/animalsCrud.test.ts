@@ -52,6 +52,9 @@ function makeDeps(over: Partial<AnimalsCrudDeps> = {}) {
       saveAnimalsBatch: vi.fn(async () => {
         calls.push('saveBatch');
       }),
+      saveBreeding: vi.fn(async () => {
+        calls.push('saveBreeding');
+      }),
       deleteAnimalsBatch: vi.fn(async () => {
         calls.push('deleteBatch');
       }),
@@ -295,7 +298,7 @@ describe('archiveAnimalsAction', () => {
 });
 
 describe('deleteAnimalsBatchAction', () => {
-  it('takes a safety snapshot, unlinks offspring and forgets photos', async () => {
+  it('takes a safety snapshot, keeps the offspring link on the stub and forgets photos', async () => {
     const child = animal({ id: 'a2', sireId: 'a1', damId: '' });
     const { deps, calls } = makeDeps({
       snapshotRef: { current: snapshotOf([animal(), child]) },
@@ -305,22 +308,25 @@ describe('deleteAnimalsBatchAction', () => {
 
     expect(calls[0]).toBe('enqueue');
     expect(calls[1]).toBe('safety');
-    const unlinked = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
-      .calls[0][0] as Animal[];
-    expect(unlinked[0].sireId).toBe('');
+    const stub = (deps.adapter.saveAnimal as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as Animal;
+    expect(stub.id).toBe('a1');
+    expect(stub.archived).toBe(true);
+    expect(stub.legsCount).toBe(0);
     expect(deps.adapter.deleteAnimalsBatch).toHaveBeenCalledWith(['a1']);
     expect(deps.forgetPhoto).toHaveBeenCalledWith('p1');
     expect(deps.clearSelectedAnimal).toHaveBeenCalledTimes(1);
     expect(deps.notify).toHaveBeenCalledWith('Deleted 1 selected animal.');
   });
 
-  it('writes a delete operation for each removed animal', async () => {
+  it('writes the stub as field operations so another device keeps the pedigree readable', async () => {
     const { deps } = makeDeps();
     await deleteAnimalsBatchAction(deps, ['a1']);
     const ops = (deps.recordOutboxOps as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0] as Array<
       Record<string, unknown>
     >;
-    expect(ops.some((op) => Object.values(op).includes('__delete__'))).toBe(true);
+    expect(ops.some((op) => Object.values(op).includes('archived'))).toBe(true);
+    expect(ops.some((op) => Object.values(op).includes('__delete__'))).toBe(false);
   });
 
   it('reports a quota failure during delete and keeps the toast silent', async () => {

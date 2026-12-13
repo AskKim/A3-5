@@ -8,7 +8,7 @@ This readme is **dual-audience**: **Part 1** explains the step in plain English 
 
 **In plain terms:** checks the app against the list it wrote for itself — it still talks only to the websites it is allowed to, the brand fonts still come from inside the app, nobody added a place that turns typed text into a web page, and nobody switched off a safety check to make something pass. It changes nothing; it writes a short report.
 
-- **You need this step when:** every sweep, right after `core-hygiene`.
+- **You need this step when:** every sweep, right after `engine-hygiene`.
 - **How often:** every sweep. It is `REUSABLE`, so it is never retired.
 - **Which assistant runs it:** AI Studio or Freebuff (Phase A — static only).
 - **What it will not do:** fix anything, run `npm audit`, or re-derive the advisory list that the security step owns.

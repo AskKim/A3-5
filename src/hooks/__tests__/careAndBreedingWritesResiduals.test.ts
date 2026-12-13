@@ -31,7 +31,6 @@ import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtur
 import { BoundedPhotoDataCache } from '../../storage/photoHydration';
 import type { EntityCrudPorts } from '../workspaceStore/entityCrudController';
 import {
-  addCareLogAction,
   commitBenchEntryAction,
   deleteCareLogAction,
   useCareLogActions,
@@ -163,8 +162,8 @@ describe('care-log Bench residuals', () => {
     ).resolves.toEqual({ ok: false, animalId: 'ghost', summary: [] });
   });
 
-  it('refuses a Bench save for an offloaded animal instead of rewriting the archive stub', async () => {
-    const h = careLogHarness({ animalOverrides: { offloadedArchiveKey: 'vault/old.zip' } });
+  it('refuses a Bench save for an offloaded animal instead of rewriting the cold-store stub', async () => {
+    const h = careLogHarness({ animalOverrides: { offloadedColdKey: 'vault/old.zip' } });
 
     await expect(
       commitBenchEntryAction(h.deps, { animalId: 'animal-1', weightGrams: 2500 })

@@ -59,18 +59,19 @@
     "^\\.roo/rules/project\\.md$",
     "^docs/agent/AGENT_READING_MAP\\.md$",
     "^docs/agent/REMAINING_WORK\\.md$",
+    "^src/app/adminPlanRunSummary\\.ts$",
     "^scripts/chunk-budget\\.json$",
     "^tsconfig\\.tsbuildinfo$"
   ],
   "allowedDrops": [
     {
-      "merge": "d5acb380ec889f3df86ef098bf60055b4203e6eb",
+      "merge": "94239a17ba41297066d20190a4f4cd39dda5fcca",
       "paths": [
-        "src/domain/calendarImportSettings.ts",
-        "src/domain/__tests__/calendarImportSettings.test.ts",
-        "scripts/merge-integrity.json"
+        "public/404.html",
+        "src/domain/deepLinkRoutes.ts",
+        "src/domain/__tests__/appOnlyRoutePaths.test.ts"
       ],
-      "reason": "The other side carried the pre-fix copy of both files (the silent revert this pass found and recorded: 55a5adbf lost the guard from 5a0dae26) and an out-of-range rationale ledger edit. This branch re-applies the fix, its test and the allowedDrops bookkeeping, so my copy is the corrected one."
+      "reason": "Admin is hidden on main, so an app-only /admin/ opener is dead boot code: public/404.html loses the ?route= rewrite, src/domain/deepLinkRoutes.ts loses the app-only list and its resolver, and src/domain/__tests__/appOnlyRoutePaths.test.ts tests a function that no longer exists. Deleting them is the point of this merge, not a lost edit."
     },
     {
       "merge": "00262e9740372f088a40962398e57cbdc9455ec9",

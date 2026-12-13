@@ -10,7 +10,7 @@
  *
  * The readers moved apart so each format can leave the build on its own: the spreadsheet/JSON reader
  * lives in `csvPedigreeImporter.ts`, the Evans `.HTM` reader in `evansPedigreeImporter.ts`, and the
- * scaffolding they share in `pedigreeImportCore.ts`. Each format module exports exactly one thing the
+ * scaffolding they share in `pedigreeImportEngine.ts`. Each format module exports exactly one thing the
  * app graph imports — its `PlatformImporter` — which is what `MODULE_BUILD_STUBS` redirects.
  *
  * This file is kept only for the existing test imports (`universalPedigreeImporterFlows`,
@@ -21,4 +21,4 @@
 
 export { UniversalPedigreeImporter } from './csvPedigreeImporter';
 export { EvansPedigreeImporter } from './evansPedigreeImporter';
-export type { PedigreeImportState, PedigreeImportScope } from './pedigreeImportCore';
+export type { PedigreeImportState, PedigreeImportScope } from './pedigreeImportEngine';

@@ -7,7 +7,7 @@
  * lightbox, the harvest editor, the project editor with its animal checkboxes, and the completion
  * report preview.
  */
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderEconomics } from './support/economicsFixture';
 

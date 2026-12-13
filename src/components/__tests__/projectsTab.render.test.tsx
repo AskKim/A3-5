@@ -6,7 +6,7 @@
  * Durable coverage for the extracted projects tab: the project book card with its financial strip,
  * the inline feed-log drawer, the completion-report button and the two-stage delete.
  */
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderEconomics } from './support/economicsFixture';
 

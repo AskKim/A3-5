@@ -272,7 +272,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     openOutcome();
     // A Born/Weaned outcome now needs an actual date, so give the record one before saving.
     fireEvent.change(screen.getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
-      target: { value: '2026-01-15' },
+      target: { value: '2026-04-02' },
     });
 
     expect(
@@ -303,7 +303,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     openOutcome();
     // A Born/Weaned outcome now needs an actual date, so give the record one before saving.
     fireEvent.change(screen.getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
-      target: { value: '2026-01-15' },
+      target: { value: '2026-04-02' },
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Custom' }));

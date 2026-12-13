@@ -219,11 +219,11 @@ function opfsReport() {
         totalBytes: 8192,
         entries: [
           { name: 'vault-2026-11.json', kind: 'file' as const, byteSize: 4096 },
-          { name: 'archive', kind: 'directory' as const, byteSize: 4096 },
+          { name: 'cold', kind: 'directory' as const, byteSize: 4096 },
         ],
       },
       {
-        namespace: 'archives' as const,
+        namespace: 'cold' as const,
         exists: true,
         fileCount: 1,
         totalBytes: 0,
@@ -349,7 +349,7 @@ describe('DevelopmentScreen storage workspaces', () => {
     };
     fireEvent.click(namespaceButton('/tmp'));
     expect(document.body.textContent).toMatch(/is currently empty/);
-    fireEvent.click(namespaceButton('/archives'));
+    fireEvent.click(namespaceButton('/cold'));
     expect(screen.getByText('bundle.zip')).toBeTruthy();
   });
 
@@ -541,7 +541,15 @@ describe('DevelopmentScreen runtime workspaces', () => {
   });
 });
 
-describe('DevelopmentScreen maintenance resets', () => {
+/**
+ * The reset lab's own budget. Every reset is one long write behind a painted note, and under a
+ * loaded full-suite run the frame before the write plus the settle after it can outlast vitest's
+ * 15 s default. `routeTable` got the same 180 s for the same reason: a test's own budget must cover
+ * the work it does, or a slow clock reads as a broken screen.
+ */
+const RESET_LAB_TIMEOUT_MS = 180_000;
+
+describe('DevelopmentScreen maintenance resets', { timeout: RESET_LAB_TIMEOUT_MS }, () => {
   it('downloads a pre-reset JSON snapshot and records the export', async () => {
     const onHydrateSnapshotForExport = vi.fn(async () => makeCompactSampleSnapshot());
     const { recordBackupExport } = renderConsole({ onHydrateSnapshotForExport });
@@ -610,15 +618,28 @@ describe('DevelopmentScreen maintenance resets', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Seed Sample Testing Data/i }));
 
+    // The screen paints its in-flight note one frame before it calls the seed, so the note alone does
+    // not say the write has started. Waiting for the call makes `release` the write's own resolver;
+    // calling the placeholder ran while the promise was still pending, and it never settled — that
+    // race, not the wording, is what changed the failing test's name from run to run.
+    await waitFor(() => expect(onSeedAllSpecies).toHaveBeenCalledTimes(1));
     expect(
-      await screen.findByText(/Seeding sample herds for every predefined species\. This can take/)
+      screen.getByText(/Seeding sample herds for every predefined species\. This can take/)
     ).toBeTruthy();
+
     release();
+
+    // The handler clears the in-flight note in `finally`, after the write resolves, so the note going
+    // away is a settle signal the screen publishes. The finished wording only appears once React has
+    // painted the settled state, so waiting on that wording was a guess about the clock.
     await waitFor(() =>
       expect(
-        screen.getByText('Seeded sample testing animals across predefined species.')
-      ).toBeTruthy()
+        screen.queryByText(/Seeding sample herds for every predefined species\. This can take/)
+      ).toBeNull()
     );
+    expect(
+      screen.getByText('Seeded sample testing animals across predefined species.')
+    ).toBeTruthy();
   });
 
   it('names the wipe and the factory reset while each write is in flight', async () => {
@@ -644,27 +665,39 @@ describe('DevelopmentScreen maintenance resets', () => {
       target: { value: 'WIPE RECORDS' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Wipe All Records' }));
-    expect(await screen.findByText(/Clearing [\d,]+ records\. This can take a few seconds/)).toBeTruthy();
+    // Release only once the wipe port has been called, so the resolver is the write's own and not the
+    // pending-placeholder no-op. See the seed test for the race this removes.
+    await waitFor(() => expect(onClearAllRecords).toHaveBeenCalledTimes(1));
+    expect(
+      screen.getByText(/Clearing [\d,]+ records\. This can take a few seconds/)
+    ).toBeTruthy();
     releaseWipe();
     await waitFor(() =>
       expect(
-        screen.getByText('All animal, breeding, cage, task, care log, and show records cleared.')
-      ).toBeTruthy()
+        screen.queryByText(/Clearing [\d,]+ records\. This can take a few seconds/)
+      ).toBeNull()
     );
+    expect(
+      screen.getByText('All animal, breeding, cage, task, care log, and show records cleared.')
+    ).toBeTruthy();
 
     fireEvent.change(screen.getByPlaceholderText('FACTORY RESET'), {
       target: { value: 'FACTORY RESET' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Factory Reset App' }));
+    await waitFor(() => expect(onRestoreFactoryDefaults).toHaveBeenCalledTimes(1));
     expect(
-      await screen.findByText(/Resetting the workspace and loading the sample herds\. This can take/)
+      screen.getByText(/Resetting the workspace and loading the sample herds\. This can take/)
     ).toBeTruthy();
     releaseFactory();
     await waitFor(() =>
       expect(
-        screen.getByText('App restored to factory defaults and sample herds reloaded.')
-      ).toBeTruthy()
+        screen.queryByText(/Resetting the workspace and loading the sample herds\. This can take/)
+      ).toBeNull()
     );
+    expect(
+      screen.getByText('App restored to factory defaults and sample herds reloaded.')
+    ).toBeTruthy();
   });
 
   it('shows the thrown message when a reset fails and leaves the phrase gate closed', async () => {

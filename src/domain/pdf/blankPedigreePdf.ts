@@ -23,6 +23,7 @@ import {
 import type {
   PdfRasterImage,
 } from './pdfPrimitives';
+
 import {
   WorkspaceSettings,
   normalizePedigreeGenerationDepth,
@@ -247,17 +248,24 @@ export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams)
     drawText(innerLeft, footerY, contactLine, 'F2', 8, primaryRgb);
     footerY += 11;
   }
+  const clauseText =
+    'I hereby certify that this pedigree is correct to the best of my knowledge and belief.';
+  drawText(innerLeft, footerY, clauseText, 'F1', 8, inkRgb);
+  const sigText = 'Breeder Signature: ________________________   Date: ____________';
+  const sigW = estimateTextWidthPt(sigText, 8, false);
+  // PRINT-FOOTER-COLLIDE: same rule as the populated sheet — the signature clears the sentence on
+  // the right, or takes its own line when the sentence underneath is too wide for it.
+  const sigSideX = Math.max(innerLeft + 260, innerLeft + innerWidth - sigW);
+  const sigClearsClause =
+    sigSideX >= innerLeft + estimateTextWidthPt(clauseText, 8, false) + 10;
   drawText(
-    innerLeft,
-    footerY,
-    'I hereby certify that this pedigree is correct to the best of my knowledge and belief.',
+    sigClearsClause ? sigSideX : innerLeft,
+    sigClearsClause ? footerY : Math.min(footerY + 11, innerBottom - 4),
+    sigText,
     'F1',
     8,
     inkRgb
   );
-  const sigText = 'Breeder Signature: ________________________   Date: ____________';
-  const sigW = estimateTextWidthPt(sigText, 8, false);
-  drawText(Math.max(innerLeft + 260, innerLeft + innerWidth - sigW), footerY, sigText, 'F1', 8, inkRgb);
 
   const streamBytes = encodeAsciiBytes(ops.join('\n'));
   const xObjEntries: string[] = [];
