@@ -84,7 +84,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-browser-libs-audit-size-and-c4` | 1 (5 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | quiet claim `c963fb8`, scored free |
 | `workorder-coverage-repo-sweep-3` | 51 (3 `[DONE]`) | Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain,… | claimed by `c89169d` |
 | `workorder-first-run-walk-fixes` | 1 | A first-run breeder can trust the Kits count, cannot bring a finished hard cull back to breeding, and is told what an import did. | quiet claim `c80cd5d`, scored free |
-| `workorder-front-end-crawl` | 4 | Make a deep link, a crawler and a wrong address each get an honest answer from the built site, worst first — the three dead allowlisted… | claimed by `c8ebea0` |
+| `workorder-front-end-crawl` | 3 (1 `[DONE]`) | Make a deep link, a crawler and a wrong address each get an honest answer from the built site, worst first — the three dead allowlisted… | claimed by `c8ebea0` |
 | `workorder-heavy-use-edges` | 5 | A keeper who types or taps the wrong thing is stopped or told, and never left with a blank record, a false birth or a discarded form they… | free |
 | `workorder-spaghetti-shape-residuals` | 6 (1 `[DONE]`) | Record which shape findings a gate can prove and which need an owner, so the next run repeats only the safe kind. | claimed by `c8d7720` |
 | `workorder-unreachable-screens` | 1 (2 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, and hold the… | free |
