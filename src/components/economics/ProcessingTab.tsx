@@ -16,7 +16,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
-import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+
 import {
   calculateDressOutPercent,
   evaluateProcessingSummary,

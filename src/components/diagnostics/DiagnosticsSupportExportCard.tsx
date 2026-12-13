@@ -17,7 +17,7 @@ import {
   Mail,
   Share2,
 } from 'lucide-react';
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+
 import {
   HealthRepairResult,
   HealthReport,
