@@ -23,7 +23,7 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
-### 2026-12-13 12:11 CST — Buffy A
+### 2026-12-13 12:25 CST — Buffy A
 
 - Did: fixed the three worst findings of the first-time walk, one commit each. Home: an empty workspace
   opens with a "Register your first animal" card and button — 179 px down at 390, 155 px at 1280, above
@@ -42,6 +42,24 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   rule the keeper has not switched on in `--workspace-danger`: the ARBA note is gated by the ARBA
   flags overlay and by `showShowBreederTerms`, both on by default, so its colour was the only thing
   telling a two-animal herd it had done something wrong.
+
+### 2026-12-13 12:01 CST — Buffy A
+
+- Did: the pedigree screen draws at most seven generations. An 8-Gen request draws 7 and a line
+  under the depth buttons names the cut: "Deeper generations are not drawn: 1 generation beyond 7
+  stays off this page (up to 256 ancestors)". Measured on the keeper build with the 8-generation
+  tree from `herd-deep8-511.csv`, every Gen 4+ branch expanded, forced collection: 9,340 DOM nodes
+  and 13.2 MB before, 7,796 nodes and 12.2 MB after, at 390 and 1280. The 7-Gen screen is unchanged
+  (7,790 → 7,787 nodes), and the .HTM / PDF export keeps its own depth.
+- Did not ship: the restore-payload reduction. It turned out to be a no-op — the parsed backup is
+  already dropped after the write. What stays is the hub's own rendered state: 9.3 MB before a
+  restore, 11.6 MB after it, 8.7 MB as soon as the keeper leaves the hub, at 390 (9.2 / 11.6 / 8.8 at
+  1280). `docs/agent/MEMORY_MAP.md` was corrected to say so and now lists it as a decision item.
+- Ref: `e69085dae`.
+- Do not repeat: do not re-open "release the parsed restore payload". The inspector and the parsed
+  file are already cleared on the success path; the 2.3 MB that lingers is hub state and freeing it
+  changes what a keeper sees after a restore. Also do not raise the pedigree draw cap without
+  re-measuring: 8 Gen doubles the node count, and the note is what keeps the cut honest.
 
 ### 2026-12-13 11:58 CST — Buffy B
 
@@ -95,6 +113,12 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   this change.
 - Do not repeat: do not re-measure these numbers to "check" the page — re-run the command it names.
   Do not add a figure to the page; a figure goes stale and a command does not.
+- A3 (same page, same landing): "When a ceiling is red" names the three allowed moves (cut what ships
+  to nobody; re-record in the commit that justifies the growth; ask the owner to raise it), the one
+  that is not (raise it on a guess), and where the headroom is read — `npm run measure -- --headroom`
+  prints the command and the line to read for the keeper, dev preview and all-modules directions, and
+  prints no stored number, because a stored number goes stale. A3 is NOT closed: its done-when needs
+  Bea's policy line for a re-record, asked in `docs/agent/team/ASK.md`.
 ### 2026-12-13 11:38 CST — Buffy A
 
 - Did: walked the built app as a first-time keeper at 390 and 1280 (`npm run preview`, one fresh
