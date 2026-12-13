@@ -38,6 +38,10 @@
  *      `docs/agent/CORE_DIGEST.md` over its 2,500 B budget or within `DIGEST_HEADROOM_BYTES` of it;
  *   4e. a generated primer (`npm run regen:agent-config`) that is stale or hand-edited, or a core
  *      digest that no longer carries every invariant, agreed bullet and the startup-check sentence;
+ *   4h. a work order in `docs/plans/` or a prompt in `prompts/` that scopes the deferred split — a
+ *      build `AGENTS.md` §5.5 forbids an agent to name — without carrying the deferral line in that
+ *      same file; the names it looks for live in `docs/agent/deferred-split-names.json`, so the
+ *      check itself names nothing;
  *   4f. `scripts/post-git-merge.sh` no longer invoking `npm run knowledge:write`,
  *      `npm run regen:agent-config` or `npm run rules:load` — the hook is what rebuilds the ledgers
  *      and the reading map's byte figures after `main` moves, and what refreshes the session rules
@@ -926,6 +930,109 @@ if (agentsText !== undefined) {
   }
 }
 
+// 4h. The deferred split: `AGENTS.md` §5.5 defers it by decision, and the names an agent must not
+// scope it under live in one data file — `docs/agent/deferred-split-names.json` — because a name
+// written in this check, in a fixture or in a prompt would be the naming the rule forbids. The check
+// is deliberately quiet: a file that names the build passes when the same file also carries the
+// deferral line, so an innocent work order is never read. Scanned: every work order under
+// `docs/plans/` and every prompt under `prompts/`, archived `*_old_*` copies excepted; the two
+// fixtures under `scripts/fixtures/deferred-split/` are proven on every run, because a guard whose
+// own precision is unproven is the one agents learn to work around.
+const DEFERRED_SPLIT_DATA = 'docs/agent/deferred-split-names.json';
+const DEFERRED_SPLIT_ROOTS: readonly string[] = ['docs/plans', 'prompts'];
+const DEFERRED_SPLIT_EXTENSIONS: readonly string[] = ['.md', '.yaml', '.yml'];
+const DEFERRED_SPLIT_FIXTURES = 'scripts/fixtures/deferred-split';
+const DEFERRED_SPLIT_PLACEHOLDER = '{{DEFERRED-SPLIT-NAME}}';
+let deferredSplitScanned = 0;
+let deferredSplitFixtures = 0;
+{
+  const collapseDeferred = (text: string): string => text.replace(/\s+/g, ' ').toLowerCase();
+  const dataSource = readIfPresent(DEFERRED_SPLIT_DATA);
+  let names: readonly string[] = [];
+  let deferralLine = '';
+  if (dataSource === undefined) {
+    problems.push(
+      `${DEFERRED_SPLIT_DATA} is missing — AGENTS.md §5.5 defers the split, and the names it must not be scoped under have no home`
+    );
+  } else {
+    try {
+      const parsed = JSON.parse(dataSource) as { deferralLine?: unknown; names?: unknown };
+      const parsedNames = Array.isArray(parsed.names)
+        ? parsed.names.filter((name): name is string => typeof name === 'string' && name.trim() !== '')
+        : [];
+      if (parsedNames.length === 0) {
+        problems.push(
+          `${DEFERRED_SPLIT_DATA} lists no name — the deferred split cannot be checked against an empty list`
+        );
+      } else if (typeof parsed.deferralLine !== 'string' || parsed.deferralLine.trim() === '') {
+        problems.push(
+          `${DEFERRED_SPLIT_DATA} states no deferral line — a name cannot be checked without the line that has to accompany it`
+        );
+      } else {
+        names = parsedNames.map((name) => name.trim());
+        deferralLine = collapseDeferred(parsed.deferralLine);
+      }
+    } catch {
+      // Reported, not swallowed: an unreadable list must fail, or the check passes by reading nothing.
+      problems.push(`${DEFERRED_SPLIT_DATA} is not valid JSON — the deferred-split names cannot be read`);
+    }
+  }
+  if (names.length > 0) {
+    if (!collapseDeferred(agentsText ?? '').includes(deferralLine)) {
+      problems.push(
+        `${DEFERRED_SPLIT_DATA} — its deferral line is not in AGENTS.md: the data file and §5.5 must state the same rule, or a work order could quote the line and still sit outside the rule`
+      );
+    }
+    for (const root of DEFERRED_SPLIT_ROOTS) {
+      for (const entry of fs.readdirSync(path.join(ROOT, root), { recursive: true, encoding: 'utf8' })) {
+        const rel = path.posix.join(root, entry.split(path.sep).join('/'));
+        const base = path.basename(rel);
+        if (base.includes('_old_')) continue;
+        if (!DEFERRED_SPLIT_EXTENSIONS.some((extension) => base.endsWith(extension))) continue;
+        if (!fs.statSync(path.join(ROOT, rel)).isFile()) continue;
+        deferredSplitScanned += 1;
+        const text = collapseDeferred(readIfPresent(rel) ?? '');
+        const hit = names.find((name) => text.includes(collapseDeferred(name)));
+        if (hit === undefined || text.includes(deferralLine)) continue;
+        problems.push(
+          `${rel} — scopes the deferred split ("${hit}") with no deferral line in the same file; AGENTS.md §5.5 defers that work, so drop it from the file or quote §5.5 in it`
+        );
+      }
+    }
+    // The fixtures are the check's own proof, run here so every gate run shows both outcomes: one
+    // file that must fire and one that must stay quiet with the line present. The name arrives from
+    // the data file, so neither fixture carries it.
+    for (const fixture of [
+      { file: 'workorder-must-fail.md', mustFire: true },
+      { file: 'workorder-must-pass.md', mustFire: false },
+    ]) {
+      const rel = `${DEFERRED_SPLIT_FIXTURES}/${fixture.file}`;
+      const raw = readIfPresent(rel);
+      if (raw === undefined) {
+        problems.push(
+          `${rel} is missing — the deferred-split check has no ${fixture.mustFire ? 'failing' : 'passing'} fixture to prove it`
+        );
+        continue;
+      }
+      if (!raw.includes(DEFERRED_SPLIT_PLACEHOLDER)) {
+        problems.push(
+          `${rel} no longer carries ${DEFERRED_SPLIT_PLACEHOLDER}; it cannot prove the check without naming a build`
+        );
+        continue;
+      }
+      const body = collapseDeferred(raw.split(DEFERRED_SPLIT_PLACEHOLDER).join(names[0]));
+      const fired = names.some((name) => body.includes(collapseDeferred(name))) && !body.includes(deferralLine);
+      if (fired === fixture.mustFire) {
+        deferredSplitFixtures += 1;
+      } else {
+        problems.push(
+          `${rel} — this fixture must ${fixture.mustFire ? 'fail' : 'pass'} the deferred-split check and it does not; the check is no longer precise`
+        );
+      }
+    }
+  }
+}
+
 // 4d. The Freebuff read cap on the delta file. `FREEBUFF.md` is not auto-loaded, so the budget check
 // above never measured it, and a rule that pushed it past 32 KiB would be truncated for every read
 // with nothing failing first. Same shape as 4: fail over the cap, and fail inside the reserve so the
@@ -1127,5 +1234,5 @@ const agentsBytes = agentsText === undefined ? 0 : Buffer.byteLength(agentsText,
 const freebuffBytes = freebuffText === undefined ? 0 : Buffer.byteLength(freebuffText, 'utf8');
 const digestBytes = digestSource === undefined ? 0 : Buffer.byteLength(digestSource, 'utf8');
 console.log(
-  `[verify:agent-config] PASS — ${fullTargets.size} full-rule file(s) carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${bindingFiles.size} binding primer(s) teach the claim protocol, ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B, ${(AGENTS_BUDGET_BYTES - agentsBytes).toLocaleString('en-US')} B headroom) and FREEBUFF.md ${freebuffBytes.toLocaleString('en-US')} B (32 KiB cap, ${(FREEBUFF_BUDGET_BYTES - freebuffBytes).toLocaleString('en-US')} B headroom), CORE_DIGEST.md ${digestBytes.toLocaleString('en-US')} B (budget ${DIGEST_CAP_BYTES.toLocaleString('en-US')} B, ${(DIGEST_CAP_BYTES - digestBytes).toLocaleString('en-US')} B headroom); the reading map matches ${mapRowsChecked} file(s) and its route sum; both Roo primers agree; Aider reads ${AIDER_READ_FILES.join(' + ')}; ${primersFresh} generated file(s) match their sources; site agent surface present; rules receipt ${rulesReceipt}.`
+  `[verify:agent-config] PASS — ${fullTargets.size} full-rule file(s) carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${bindingFiles.size} binding primer(s) teach the claim protocol, ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B, ${(AGENTS_BUDGET_BYTES - agentsBytes).toLocaleString('en-US')} B headroom) and FREEBUFF.md ${freebuffBytes.toLocaleString('en-US')} B (32 KiB cap, ${(FREEBUFF_BUDGET_BYTES - freebuffBytes).toLocaleString('en-US')} B headroom), CORE_DIGEST.md ${digestBytes.toLocaleString('en-US')} B (budget ${DIGEST_CAP_BYTES.toLocaleString('en-US')} B, ${(DIGEST_CAP_BYTES - digestBytes).toLocaleString('en-US')} B headroom); the reading map matches ${mapRowsChecked} file(s) and its route sum; both Roo primers agree; Aider reads ${AIDER_READ_FILES.join(' + ')}; ${primersFresh} generated file(s) match their sources; site agent surface present; rules receipt ${rulesReceipt}; the deferred-split check scanned ${deferredSplitScanned} work-order/prompt file(s) and proved ${deferredSplitFixtures} fixture(s).`
 );

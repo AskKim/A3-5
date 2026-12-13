@@ -1,0 +1,5 @@
+{
+  "note": "AGENTS.md §5.5 defers the split by decision, so an agent may not start, scaffold, prototype, plan, estimate or name it. This file is the only place the names it must not be scoped under are written: scripts/verify-agent-config.ts reads the list and holds no name of its own, so the word stays out of the check, the fixtures, the prompts and the work orders. Add a name here when a work order turns out to use another one.",
+  "deferralLine": "The split is deferred by decision.",
+  "names": ["lean build", "lean PWA", "lean edition"]
+}
