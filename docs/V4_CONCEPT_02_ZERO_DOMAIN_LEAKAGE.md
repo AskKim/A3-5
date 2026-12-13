@@ -1,7 +1,8 @@
 # V4 Concept 2 — The Shared Code Carries No Rabbits
 
-**Status:** concept only. Row `X1` of
-`docs/plans/handoff-v4-post-extraction-launch-readiness.yaml` implements it. No slice has run.
+**Status:** a proposal for V4, not a commitment, and concept only. Row `X1` of
+`docs/plans/handoff-v4-post-extraction-launch-readiness.yaml` implements it. No slice has run. The rules
+this page proposes are listed on [`V4_CONCEPT_00_PROPOSED_RULES.md`](./V4_CONCEPT_00_PROPOSED_RULES.md).
 
 ## PART 1 — FOR HUMANS
 

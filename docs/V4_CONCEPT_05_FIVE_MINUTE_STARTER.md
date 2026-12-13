@@ -1,7 +1,8 @@
 # V4 Concept 5 — The Starter Proves Itself In Five Minutes
 
-**Status:** concept only. Row `X4` of
-`docs/plans/handoff-v4-post-extraction-launch-readiness.yaml` implements it. No slice has run.
+**Status:** a proposal for V4, not a commitment, and concept only. Row `X4` of
+`docs/plans/handoff-v4-post-extraction-launch-readiness.yaml` implements it. No slice has run. The rules
+this page proposes are listed on [`V4_CONCEPT_00_PROPOSED_RULES.md`](./V4_CONCEPT_00_PROPOSED_RULES.md).
 
 ## PART 1 — FOR HUMANS
 

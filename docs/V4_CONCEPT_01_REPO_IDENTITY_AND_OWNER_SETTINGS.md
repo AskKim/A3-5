@@ -1,8 +1,9 @@
 # V4 Concept 1 — Two Public Repos, One Identity, Owner-Owned Settings
 
-**Status:** concept only. The `[OWNER]` row of
+**Status:** a proposal for V4, not a commitment, and concept only. The `[OWNER]` row of
 `docs/plans/handoff-v4-post-extraction-launch-readiness.yaml` carries the work. Nothing here creates a
-repository, registers a service or publishes a package.
+repository, registers a service or publishes a package. The rules this page proposes are listed on
+[`V4_CONCEPT_00_PROPOSED_RULES.md`](./V4_CONCEPT_00_PROPOSED_RULES.md).
 
 ## PART 1 — FOR HUMANS
 

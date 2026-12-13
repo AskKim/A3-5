@@ -1,8 +1,9 @@
 # V4 Concept 4 — The Android Shell Anyone Can Adopt
 
-**Status:** concept only. Row `X3` of
+**Status:** a proposal for V4, not a commitment, and concept only. Row `X3` of
 `docs/plans/handoff-v4-post-extraction-launch-readiness.yaml` implements it. No slice has run, and
-`android-wrapper/` stays in this repository.
+`android-wrapper/` stays in this repository. The rules this page proposes are listed on
+[`V4_CONCEPT_00_PROPOSED_RULES.md`](./V4_CONCEPT_00_PROPOSED_RULES.md).
 
 ## PART 1 — FOR HUMANS
 
