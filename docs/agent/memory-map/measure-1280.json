@@ -1,0 +1,88 @@
+{
+  "width": 1280,
+  "height": 900,
+  "base": "http://127.0.0.1:3001/",
+  "build": "npm run build, base /",
+  "results": [
+    {
+      "step": "1. first paint, home",
+      "width": 1280,
+      "path": "/",
+      "heapMB": 7.3,
+      "cdpHeapMB": 5.2,
+      "nodes": 668,
+      "imgs": 0,
+      "verified": true
+    },
+    {
+      "step": "2. herd list, 427 animals",
+      "width": 1280,
+      "path": "/herd/",
+      "heapMB": 8.5,
+      "cdpHeapMB": 6,
+      "nodes": 1179,
+      "imgs": 0,
+      "verified": true
+    },
+    {
+      "step": "3. animal profile open",
+      "width": 1280,
+      "path": "/herd/",
+      "heapMB": 9.4,
+      "cdpHeapMB": 6.8,
+      "nodes": 672,
+      "imgs": 0,
+      "verified": true
+    },
+    {
+      "step": "4. photo added and shown",
+      "width": 1280,
+      "path": "/herd/",
+      "heapMB": 11.1,
+      "cdpHeapMB": 7.8,
+      "nodes": 705,
+      "imgs": 1,
+      "verified": true
+    },
+    {
+      "step": "5. pedigree, 6 generations deep",
+      "width": 1280,
+      "path": "/pedigree/",
+      "heapMB": 10.8,
+      "cdpHeapMB": 8,
+      "nodes": 5250,
+      "imgs": 0,
+      "verified": true
+    },
+    {
+      "step": "6. import of 100 run",
+      "width": 1280,
+      "path": "/import-export/",
+      "heapMB": 11.9,
+      "cdpHeapMB": 8.4,
+      "nodes": 5653,
+      "imgs": 0,
+      "verified": true
+    },
+    {
+      "step": "7. restore from the JSON backup",
+      "width": 1280,
+      "path": "/import-export/",
+      "heapMB": 13.1,
+      "cdpHeapMB": 9.5,
+      "nodes": 5711,
+      "imgs": 0,
+      "verified": true
+    },
+    {
+      "step": "8. hub, after everything",
+      "width": 1280,
+      "path": "/import-export/",
+      "heapMB": 9.7,
+      "cdpHeapMB": 6.8,
+      "nodes": 5686,
+      "imgs": 0,
+      "verified": true
+    }
+  ]
+}

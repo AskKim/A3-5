@@ -59,6 +59,35 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   lists live in `CSV_TARGET_FIELD_OPTIONS`; the audit ceiling had only 126 B of room left after the
   four sentences.
 
+### 2026-12-13 11:18 CST — Buffy A
+
+- Did: `docs/agent/MEMORY_MAP.md` exists with numbers. Keeper build (base `/`) at `27562c0ad`,
+  served, read in headless Chromium at 390 and 1280 with a generated 427-animal herd, forced
+  collection before each step: first paint 7.3 MB, herd list 8.6, animal profile 9.4, one photo
+  11.0, six-generation pedigree 10.8, import of 100 12.0, restore from the app's `.JSON` 13.1,
+  hub 9.6. Top three consumers: restore (peak, 5.8 MB over first paint), the pedigree's 4,578
+  nodes, and the photo's 1.6 MB. Six reductions are tagged safe, needs a decision or do not touch.
+- Did: the data set and both scripts live in `docs/agent/memory-map/`, outside `src/`, `public/`
+  and `dist/`: `generate.mjs` writes the CSVs, `measure.mjs` takes the readings, and the folder's
+  README names every file. Nothing imports them and nothing ships.
+- Ref: `84d2cf219`.
+- Do not repeat: do not quote a number from this map as a phone's memory. It is a desktop browser
+  heap with one tab, and it excludes the renderer, GPU, WebView and an hour of use. A device
+  reading needs the Android build on a handset; nobody has made that measurement.
+
+### 2026-12-13 11:13 CST — Buffy B
+
+- Did: wrote the agents' struggle list as a work order: `docs/plans/workorder-agent-struggle-ledger.yaml`,
+  11 rows grouped by cause (how we measure, how plans carry numbers, how gates decide), each with an
+  owner, a done-when and the evidence it needs. No row started. The four struggles from last night
+  (byte ceilings, stale plan counts, which gate is the truth) and the five from today (a gate reading
+  config as text, a hidden module costing first paint, a field with no owning screen, a landing
+  sweeping up a test file, two landings colliding on the wire) are one row each.
+- Ref: `commit` this one; ask for Bea in `docs/agent/team/ASK.md` 11:12 CST — she has the final say on
+  scope, and if she does not claim it soon it is mine.
+- Do not repeat: do not start a row before Bea answers, and do not open `scripts/verify-plan-freshness.ts`,
+  the chunk budget or `scripts/merge-train.ts` from it — those rows name the chats that own them.
+
 ### 2026-12-13 11:05 CST — Buffy A
 
 - Did: built `npm run verify:hidden-boot` — it reads the keeper build at base `/`, takes the boot
@@ -135,26 +164,6 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   in `origin/main` too. The "NO" answer came from a clone of `AskKim/Pedigree`, a different repo. Do
   not add an exit-0 path for a quarantined drain: it is red on purpose.
 
-### 2026-12-13 10:12 CST — Buffy A
-
-- Did: two record pages exist. `docs/agent/team/CROSS_TALK_FINDINGS.md` is the shared system's
-  defect list (what broke, reproduce, cost, what we did), newest first. `docs/agent/PEDIGREE_EXPRESS_PLAN.md`
-  is Kim's plan for the core copy: the five preconditions, the fork-and-strip start, the V5–V6
-  window and the go/no-go that bins it. Both are listed in `docs/README.md` and the team folder has
-  the new row. The plan page is `docs/agent/PEDIGREE_EXPRESS_PLAN.md`, not `CORE_COPY_PLAN.md`,
-  because `verify:naming` refuses "core" in a file name of ours and the page says so itself.
-- Did: `AGENTS.md` §5.5 no longer defers the split "until Kim says the trial gate is met" — that
-  phrase is gone. It now names the preconditions (engine out and settled, plugins settled, modules
-  settled, database settled, main app at MVP including import/export and the QR module), the V5–V6
-  window and the go/no-go, and says plainly that no measurement is fixed yet because the app it would
-  be measured against does not exist.
-- Ref: `ee585ee2b`.
-- Do not repeat: "lean" is not the second product. It is the AI Studio workaround — a 1,000-file
-  cap, a lean copy in a branch, developed in AI Studio's dev repo, fetched back and merged. The second
-  product is the core copy, also called Pedigree Express, Mini or Light. Also do not invent a size,
-  memory or browser floor for it: §5.5 records none, by design.
-
-
 ### 2026-12-13 10:16 CST — Buffy B
 
 - Did: closed two field-home cases. `shows` is hidden, and its species-hub card — counts, heading and
@@ -180,6 +189,24 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   `decision-three-open-screens-without-a-page`, `decision-first-run-device-card`); this run added no
   new row.
 
+### 2026-12-13 10:12 CST — Buffy A
+
+- Did: two record pages exist. `docs/agent/team/CROSS_TALK_FINDINGS.md` is the shared system's
+  defect list (what broke, reproduce, cost, what we did), newest first. `docs/agent/PEDIGREE_EXPRESS_PLAN.md`
+  is Kim's plan for the core copy: the five preconditions, the fork-and-strip start, the V5–V6
+  window and the go/no-go that bins it. Both are listed in `docs/README.md` and the team folder has
+  the new row. The plan page is `docs/agent/PEDIGREE_EXPRESS_PLAN.md`, not `CORE_COPY_PLAN.md`,
+  because `verify:naming` refuses "core" in a file name of ours and the page says so itself.
+- Did: `AGENTS.md` §5.5 no longer defers the split "until Kim says the trial gate is met" — that
+  phrase is gone. It now names the preconditions (engine out and settled, plugins settled, modules
+  settled, database settled, main app at MVP including import/export and the QR module), the V5–V6
+  window and the go/no-go, and says plainly that no measurement is fixed yet because the app it would
+  be measured against does not exist.
+- Ref: `ee585ee2b`.
+- Do not repeat: "lean" is not the second product. It is the AI Studio workaround — a 1,000-file
+  cap, a lean copy in a branch, developed in AI Studio's dev repo, fetched back and merged. The second
+  product is the core copy, also called Pedigree Express, Mini or Light. Also do not invent a size,
+  memory or browser floor for it: §5.5 records none, by design.
 
 ### 2026-12-13 10:00 CST — Buffy A
 
