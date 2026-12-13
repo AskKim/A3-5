@@ -30,7 +30,7 @@
  * reload shows the edit (`hmr` is off for this project; a reload is the normal path).
  */
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import type { Plugin } from 'vite';
@@ -70,11 +70,8 @@ function readPromptsCorpus(root: string): Record<string, string> {
     }
   };
   const promptsDirectory = path.join(root, PROMPTS_DIR);
-  try {
-    walk(promptsDirectory, `/${PROMPTS_DIR}`);
-  } catch {
-    return {};
-  }
+  if (!existsSync(promptsDirectory)) return corpus;
+  walk(promptsDirectory, `/${PROMPTS_DIR}`);
   return corpus;
 }
 
