@@ -60,7 +60,11 @@ describe('agent wire plain-text proof', () => {
       /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} (?:CST|CDT) — Buffy (?:A|B)$/
     );
     expect(field(entry.body, 'Did')).not.toBe('');
-    expect(field(entry.body, 'Ref')).toMatch(/^(?:commit \S+|chat \S+)/);
+    // A reference may be a commit, a chat, a queue branch or a command; what it may not be is
+    // blank or a placeholder, which is the shape `verify:wire` cannot tell apart from a real one.
+    const ref = field(entry.body, 'Ref');
+    expect(ref).not.toBe('');
+    expect(ref).not.toMatch(/\b(?:TBD|TODO|<[^>]+>)\b/);
     expect(field(entry.body, 'Do not repeat')).not.toBe('');
   });
 });

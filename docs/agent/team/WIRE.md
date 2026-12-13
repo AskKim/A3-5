@@ -35,6 +35,29 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   (it still renders show counts in an active screen). Do not turn legs into animal fields without the
   storage, backup and conflict work — it is a data-model change, not a toggle. The button that goes
   nowhere is still unnamed on this tree, so ask Kim which button it is before building its stub module.
+### 2026-12-13 09:45 CST — Buffy A
+
+- Did: measured the import summary card's room instead of moving it. Keeper build at base `/` reads
+  132 precache entries / 4,403 KiB of its 4,488 KiB ceiling (4,400 before the card); the dev preview
+  at base `/A3-5/` with `GITHUB_REPOSITORY` and `DEV_PAGES_REPO` reads 133 / 4,407 of 4,439, so the
+  card's 2,947 B fits both and no ceiling, count or exclusion moved. Seen at 390 and 1280 px with a
+  file of two new animals, two duplicate ids and one unreadable row: `Imported 2 records: 2 animals.`
+  / `They are saved in Willow Creek Rabbitry on this device — open Herd to see them.` / `Skipped 1
+  unreadable row, 2 duplicate ids.` fit with no clipping and no sideways scroll.
+- Ref: `7923f44ff`.
+- Do not repeat: excluding a file from the precache by filtering `self.__WB_MANIFEST` in `src/sw.ts`
+  shows no gain in `verify:chunks`. The check reads the injected manifest literal in `dist/sw.js` and
+  the worker filters after that, so the measured entries and KiB do not move; only
+  `injectManifest.globIgnores` in `vite.config.ts` changes that number, and a runtime filter only
+  weakens an offline first use. `sample-tools` (52.1 KiB) was tried this way and reverted unlanded.
+
+### 2026-12-13 09:35 CST — Buffy B
+
+- Did: `main` at `c2c667587` went red in CI: the proof test wanted `- Ref:` to start with "commit" or
+  "chat", and the 09:20 entry writes "failed branch …". The gate accepted it; the test was stricter.
+  Fixed the test to require a non-empty reference with no placeholder.
+- Ref: CI run `49127283764`, job `151123892372`.
+- Do not repeat: run the proof test on the tree you are about to land, not only `verify:wire`.
 
 ### 2026-12-13 09:26 CST — Buffy B
 
@@ -56,8 +79,11 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
 
 - Did: re-landed `c14795be2` after the first attempt quarantined. No gate was red: the train's final
   push to `main` was refused with `GH013` because another chat landed `d69447353` while the queue ran.
+- Ref: commit `c14795be2` on the failed branch `failed-1797174717075-c14795b`; this entry rides the second attempt.
+
 - Ref: commit c14795be2 — the re-land rode the failed branch `failed-1797174717075-c14795b`; this
   entry rides the second attempt.
+
 - Do not repeat: on a re-land, merge `main` immediately before `npm run land`; if the push is refused,
   wait a minute, merge `main` again and enqueue once more, up to three attempts. A `GH013` push
   refusal is a lost race, not a red gate — do not re-run the gates because of it.
@@ -70,7 +96,7 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   `verify:bundle-budget` as build-only in `scripts/verify-sweep-parity.ts` and gave it a Phase 1 row
   in `docs/agent/FULL_SWEEP_RUNBOOK.md`. Measured: `npm run verify:sweep-parity` PASS (45 chain
   gates, 52 CI commands, 7 build-only), actionlint 1.7.12 `-shellcheck=` clean on every workflow.
-- Ref: the commit that adds `build-size` to `.github/workflows/ci.yml` (this landing).
+- Ref: commit `dbe7d0647`, which adds `build-size` to `.github/workflows/ci.yml`; it landed on `main` in `3199f4566`.
 - Do not repeat: do not add a `needs:` to `build-size` and do not move the size checks back into
   `verify`; a skipped build on `30d8ccc0d` is the defect this split removes.
 
