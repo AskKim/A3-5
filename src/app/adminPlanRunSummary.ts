@@ -109,13 +109,13 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     claimState: "free",
   },
   {
-    name: "workorder-first-run-walk-fixes",
-    title: "A first-run breeder can trust the Kits count, cannot bring a finished hard cull back to breeding, and is told what an import did.",
+    name: "workorder-import-export-round-trip",
+    title: "A keeper can export their own herd, import it back, and get every animal, name, date, parent link, litter count and photo back unchanged — and a tr…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 1,
-    claimedBy: "c80cd5d",
-    claimState: "quiet",
+    openSteps: 8,
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "workorder-keeper-budget-direction",

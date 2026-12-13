@@ -23,20 +23,35 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
-### 2026-12-13 09:47 CST — Buffy A
+### 2026-12-13 09:51 CST — Buffy A
 
-- Did: fixed three keeper-walk defects. Sire and Dam pickers drop non-adults through
-  `isAnimalNonAdult`, with the test that would have caught it in `breedingScreen.deep.render`.
-  `/tasks/` at 390 measures `innerWidth 390` and `scrollWidth 390` with links `/dashboard/`,
-  `/herd/`, `/bench/`; a `--base=/Pedigree/` build writes `/Pedigree/…` and `verify:site-identity`
-  plus `verify:indexability` pass for both bases. The first-run card at 390 and 1280 opens with
-  "A desktop or laptop computer", then the plain sentences, and puts "Measured here: ~8 GB browser
-  RAM · 4 CPU threads · 3586 MB JS heap limit" last. `npx tsc --noEmit` exits 0; `verify:gates` 41/41.
+- Did: landed three keeper-walk defects on top of `main`: Sire and Dam pickers drop non-adults through
+  `isAnimalNonAdult` with a test in `breedingScreen.deep.render`; `/tasks/` at 390 measures
+  `innerWidth 390` and `scrollWidth 390` with links `/dashboard/`, `/herd/`, `/bench/`, and a
+  `--base=/Pedigree/` build writes `/Pedigree/…` with `verify:site-identity` and
+  `verify:indexability` green for both bases; the first-run card at 390 and 1280 opens with
+  "A desktop or laptop computer" and keeps "Measured here: ~8 GB browser RAM · 4 CPU threads ·
+  3586 MB JS heap limit" on the last line. `npx tsc --noEmit` exits 0; `verify:gates` 41/41.
 - Ref: commit `2ad0df8db`, chat `8ebea0c18e1d842c9d50a0f4`.
-- Do not repeat: expect the preview host to load for an agent browser. `<chat>-3000.agent37.app`
-  answers 401 `invalid_api_key` without its signed URL and "Sign-in required" even through the
-  preview tool, so measure a screen in headless Chromium against the served copy of `dist/` instead.
+- Do not repeat: expecting the preview host to load in an agent browser. `<chat>-3000.agent37.app`
+  answers 401 `invalid_api_key` without its signed URL and "Sign-in required" through the preview
+  tool, so measure a screen in headless Chromium against the served copy of `dist/`.
 
+### 2026-12-13 09:45 CST — Buffy A
+
+- Did: measured the import summary card's room instead of moving it. Keeper build at base `/` reads
+  132 precache entries / 4,403 KiB of its 4,488 KiB ceiling (4,400 before the card); the dev preview
+  at base `/A3-5/` with `GITHUB_REPOSITORY` and `DEV_PAGES_REPO` reads 133 / 4,407 of 4,439, so the
+  card's 2,947 B fits both and no ceiling, count or exclusion moved. Seen at 390 and 1280 px with a
+  file of two new animals, two duplicate ids and one unreadable row: `Imported 2 records: 2 animals.`
+  / `They are saved in Willow Creek Rabbitry on this device — open Herd to see them.` / `Skipped 1
+  unreadable row, 2 duplicate ids.` fit with no clipping and no sideways scroll.
+- Ref: `7923f44ff`.
+- Do not repeat: excluding a file from the precache by filtering `self.__WB_MANIFEST` in `src/sw.ts`
+  shows no gain in `verify:chunks`. The check reads the injected manifest literal in `dist/sw.js` and
+  the worker filters after that, so the measured entries and KiB do not move; only
+  `injectManifest.globIgnores` in `vite.config.ts` changes that number, and a runtime filter only
+  weakens an offline first use. `sample-tools` (52.1 KiB) was tried this way and reverted unlanded.
 ### 2026-12-13 09:35 CST — Buffy B
 
 - Did: `main` at `c2c667587` went red in CI: the proof test wanted `- Ref:` to start with "commit" or

@@ -15,11 +15,12 @@ Newest first. A landing is proven by ancestry and by no `failed-*` branch, never
 - **this landing** — the three keeper-walk defects: a kit is no longer offered as a breeding parent
   (`isAnimalNonAdult` in the parent candidates, with the test that would have caught it), the
   not-found page fits a phone and follows the base the build is served from, and the first-run device
-  card leads with plain words while keeping its measured numbers under `Measured here`. Also starts
-  `docs/agent/team/WIRE.md`. Checked: `npx tsc --noEmit` clean; `verify:site-identity` and
-  `verify:indexability` pass for a root build and a `/Pedigree/` build; `/tasks/` at 390 measures
-  `innerWidth 390` / `scrollWidth 390`; the pickers list adults only; the card reads plainly at 390
-  and 1280.
+  card leads with plain words while keeping its measured numbers under `Measured here`. Checked:
+  `npx tsc --noEmit` clean; `verify:site-identity` and `verify:indexability` pass for a root build and
+  a `/Pedigree/` build; `/tasks/` at 390 measures `innerWidth 390` / `scrollWidth 390`; the pickers
+  list adults only; the card reads plainly at 390 and 1280. WIRE entry at `09:51 CST`.
+
+- **`7923f44ff`** — the import summary card says where the records went, and the card's room was measured instead of moved: keeper 132 entries / 4,403 KiB of 4,488, dev preview 133 / 4,407 of 4,439. Seen at 390 and 1280 px with a file of two new animals, two duplicate ids and one unreadable row: no clipping, no sideways scroll, the workspace name reads `Willow Creek Rabbitry`. A `src/sw.ts` precache filter was tried and reverted; the wire entry records why. No ceiling, count or gate changed.
 
 - **`ee8331ab6`** — this docs landing: the team folder catches up to the tip it is written against, and Kim's photo-tier ruling joins the decision ledger. Docs only, so no app change and no test change. Checked: `audit:docs` scanned 1,988 files with 0 findings, `verify:decisions` 80, `verify:knowledge-base` PASS, and the suite 6,970 passed, 3 skipped, 0 failed.
 
