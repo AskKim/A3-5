@@ -777,9 +777,13 @@ export function AnimalProfileView({
                   )}
                 </>
               )}
-              {/* A number with no sentence beside it reads as jargon to a first-time keeper. */}
+              {/* A number with no sentence beside it reads as jargon to a first-time keeper, and a
+                  0% over a hole in the pedigree is not the same 0% as a 0% between two known and
+                  unrelated parents: saying so is the difference between a reading and a claim. */}
               <div className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                Inbreeding: 0% means the parents are unrelated. A higher number means shared ancestors.
+                {comp?.isIncompleteZeroOutcross
+                  ? 'Inbreeding: 0% only means no shared ancestor was found in the generations this herd records. Parents are missing, so this is not proof they are unrelated.'
+                  : 'Inbreeding: 0% means the parents are unrelated. A higher number means shared ancestors.'}
               </div>
             </div>
           );
