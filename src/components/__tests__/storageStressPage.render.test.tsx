@@ -16,7 +16,6 @@ const LAST_RUN_KEY = 'pedigree.storageStress.lastRun.v1';
 
 const store = {
   snapshot: makeEmptySnapshot(),
-  storageStressAdapter: () => null,
 } as unknown as StorageStressStorePort;
 
 function renderPage() {
@@ -45,7 +44,6 @@ describe('storage stress page on open', () => {
     const keeper = makeAnimal('keeper-1', { species: 'Storage Stress' });
     const withKeeper = {
       snapshot: makeEmptySnapshot({ animals: [keeper] }),
-      storageStressAdapter: () => null,
     } as unknown as StorageStressStorePort;
     const { getByText, getByRole } = render(
       <StorageStressPage onBackToAdmin={() => undefined} store={withKeeper} />

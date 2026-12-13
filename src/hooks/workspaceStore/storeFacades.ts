@@ -308,7 +308,6 @@ export type WorkspaceStoreDataFacade = Pick<
   | 'resetDatabaseConnection'
   | 'purgeCorruptedCachesAndRecover'
   | 'purgeOpfsTempWorkspace'
-  | 'storageStressAdapter'
 >;
 
 /** Every key any facade claims. */

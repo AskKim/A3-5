@@ -26,11 +26,12 @@ runtime break. `src/hooks/__tests__/storeContract.test.ts` freezes the key set;
 
 ## Current
 
-- Keys: 207
-- SHA-256: 6f86fc332ebd130fc9c15e2165618b4732a436218ae97627c4cb481d0d72bc03
+- Keys: 206
+- SHA-256: 2befc16170caa4acb65693ca003045fdb5a48f43cad10c9a6786f2b026b2d997
 
 ## Changelog
 
+- 2026-12-13 · 206 keys · `storageStressAdapter` leaves the surface again: the Admin Storage Stress page reads the open adapter through `src/storage/activeWorkspaceAdapter` from its own port, so boot pays one handle instead of a store key. The count returns to `main`'s 206 and the hash above is that key set · sha256:2befc16170ca
 - 2026-12-13 · 207 keys · `storageStressAdapter` from the Admin Storage Stress tool and `saveImportedBreedings` plus the `coldStoreBundles` rename from `main` meet in one key set after merging `main` into that branch: both sides kept, nothing removed, and the snapshot, the count and this hash move together · sha256:6f86fc332ebd
 - 2026-12-13 · 206 keys · `storageStressAdapter` joins the surface for the Admin Storage Stress tool: a getter for the one open adapter, so the page writes and clears its own marked rows with no second database connection and no generator code in boot. No key removed. · sha256:76e4da342cb1
 - 2026-12-13 · 206 keys · The cold-store rename (`coldStoreBundles`) and `saveImportedBreedings` meet in the same key set: the count is unchanged and the hash above is the snapshot with both · sha256:2befc16170ca

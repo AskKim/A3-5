@@ -54,34 +54,19 @@ import type {
   SpeciesProfile,
   WorkspaceSnapshot,
 } from '../domain/models';
-import type {
-  WorkspaceStoreDataFacade,
-  WorkspaceStoreShellFacade,
-} from '../hooks/workspaceStore/storeFacades';
+import type { WorkspaceStoreShellFacade } from '../hooks/workspaceStore/storeFacades';
 import { exportWorkspaceBackupJson } from '../domain/syncAndExports';
-import { STORAGE_STRESS_STORAGE_PORT } from '../app/ports/storageStress';
+import {
+  STORAGE_STRESS_STORAGE_PORT,
+  getStorageStressAdapter,
+  type StorageStressAdapterPort,
+} from '../app/ports/storageStress';
 import { downloadTextFile } from '../utils/webFileActions';
 // Plain content, edited by the owner: the outside storage tools this page only links to.
 import STORAGE_STRESS_SITES_RAW from '../app/adminDocs/storageStressSites.json?raw';
 
-/**
- * The adapter methods the page calls, narrowed to the rows it owns. The store's domain adapter
- * satisfies this structurally; naming it here keeps the page off the storage module's types.
- */
-export interface StorageStressAdapterPort {
-  saveSpeciesProfile(profile: SpeciesProfile): Promise<void>;
-  deleteSpeciesProfile(id: string): Promise<void>;
-  saveAnimalsBatch(rows: Animal[]): Promise<void>;
-  saveBreeding(row: BreedingRecord): Promise<void>;
-  saveAnimalPhotosBatch(rows: AnimalPhoto[]): Promise<void>;
-  deleteAnimalsBatch(ids: string[]): Promise<void>;
-  deleteBreeding(id: string): Promise<void>;
-  deleteAnimalPhoto(id: string): Promise<void>;
-}
-
 /** The store members this page is allowed to reach, named through the app's store facades. */
-export type StorageStressStorePort = Pick<WorkspaceStoreShellFacade, 'snapshot'> &
-  Pick<WorkspaceStoreDataFacade, 'storageStressAdapter'>;
+export type StorageStressStorePort = Pick<WorkspaceStoreShellFacade, 'snapshot'>;
 
 interface StorageStressPageProps {
   /** Closes the page and returns to the Admin room. */
@@ -355,12 +340,15 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
 
   const busy = phase !== 'idle' && phase !== 'done' && phase !== 'failed';
 
-  /** The one open adapter, or a named refusal. Never a silent no-op. */
+  /**
+   * The one open adapter, or a named refusal. Never a silent no-op. The handle comes from the page's
+   * own port, which reads the registry the store publishes: no store key, no second connection.
+   */
   const requireAdapter = useCallback((): StorageStressAdapterPort => {
-    const adapter = store.storageStressAdapter() as StorageStressAdapterPort | null;
+    const adapter = getStorageStressAdapter();
     if (!adapter) throw new Error('The local database is not open.');
     return adapter;
-  }, [store]);
+  }, []);
   const startedAtRef = useRef(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 

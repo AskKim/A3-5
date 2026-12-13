@@ -121,19 +121,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 685 TypeScript/TSX/CSS files, 236,034 lines.
-- **Tests:** 651 test files, 181,105 lines, run by Vitest.
-- **Module split:** 685 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 609 content-specific modules.
-- **npm scripts:** 105 declared in `package.json`.
+- **Source files:** 686 TypeScript/TSX/CSS files, 236,086 lines.
+- **Tests:** 651 test files, 181,103 lines, run by Vitest.
+- **Module split:** 686 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 610 content-specific modules.
+- **npm scripts:** 106 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 288 | 98,259 |
+| `src/components/` | 288 | 98,247 |
 | `src/domain/` | 160 | 70,551 |
-| `src/storage/` | 42 | 20,516 |
-| `src/hooks/` | 67 | 17,976 |
+| `src/storage/` | 43 | 20,551 |
+| `src/hooks/` | 67 | 17,974 |
 | `src/engine/` | 42 | 12,448 |
-| `src/app/` | 47 | 6,220 |
+| `src/app/` | 47 | 6,251 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,564 |
@@ -150,15 +150,15 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | --- | --- | --- |
 | Engine foundation (`src/engine/`) | 42 | 6.1% |
 | Non-content features (`src/features/`) | 22 | 3.2% |
-| Reusable utilities (`src/utils/`) | 12 | 1.8% |
-| Domain engines (`src/domain/`) | 160 | 23.4% |
+| Reusable utilities (`src/utils/`) | 12 | 1.7% |
+| Domain engines (`src/domain/`) | 160 | 23.3% |
 | App composition (`src/app/`) | 47 | 6.9% |
-| Storage adapters (`src/storage/`) | 42 | 6.1% |
+| Storage adapters (`src/storage/`) | 43 | 6.3% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 67 | 9.8% |
 | UI screens (`src/components/`) | 288 | 42.0% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 685 | 100% |
+| **Total** | 686 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1126,13 +1126,14 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 43 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 44 commands:
 
 - `npm run lint`
 - `npm run lint:code`
 - `npm run verify:naming`
 - `npm run verify:modules`
 - `npm run verify:module-hidability`
+- `npm run verify:active-adapter`
 - `npm run audit:docs`
 - `npm run verify:inventory`
 - `npm run verify:readmes`
@@ -1176,11 +1177,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-105 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+106 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (58)**
+**Verification gates (59)**
 
 | Script | Command |
 | --- | --- |
@@ -1190,6 +1191,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:knowledge-base` | `tsx scripts/knowledge-base.ts --check` |
 | `npm run verify:modules` | `tsx scripts/list-modules.ts --check` |
 | `npm run verify:module-hidability` | `tsx scripts/verify-module-hidability.ts` |
+| `npm run verify:active-adapter` | `tsx scripts/verify-active-adapter-imports.ts` |
 | `npm run verify:inventory` | `tsx scripts/verify-inventory.ts` |
 | `npm run verify:readmes` | `tsx scripts/verify-readmes.ts` |
 | `npm run verify:structure` | `tsx scripts/verify-structure.ts` |

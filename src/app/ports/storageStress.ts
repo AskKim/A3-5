@@ -14,13 +14,19 @@
  * backup vault (`storageProtection`), the safe IndexedDB probe (`storageProbes`) and the one device
  * detector (`deviceCapabilityDetector`). Kept out of boot: only the Admin storage-stress chunk
  * imports it.
+ *
+ * The write half is `getStorageStressAdapter`: the one open adapter, published by `useWorkspaceStore`
+ * in `src/storage/activeWorkspaceAdapter` and read here, which is the second and last importer of
+ * that module (`npm run verify:active-adapter`). It is a handle rather than a store key so the boot
+ * store stays the size it was; the page still reaches it through this port, never the storage layer.
  */
 
-import type { WorkspaceSnapshot } from '../../domain/models';
+import type { Animal, AnimalPhoto, BreedingRecord, SpeciesProfile, WorkspaceSnapshot } from '../../domain/models';
 import { formatDeviceLine } from '../../domain/storageStress';
 import { detectCurrentDeviceCapability } from '../../storage/deviceCapabilityDetector';
 import { getSafeIndexedDb } from '../../storage/storageProbes';
 import { saveRollingSnapshotBackup } from '../../storage/storageProtection';
+import { getActiveWorkspaceAdapter } from '../../storage/activeWorkspaceAdapter';
 
 /** The storage facts the Storage Stress page is allowed to ask for. */
 export interface StorageStressStoragePort {
@@ -32,6 +38,31 @@ export interface StorageStressStoragePort {
   readUsageBytes(): Promise<number | null>;
   /** The line the capability card shows: form factor, memory and threads. */
   describeDevice(): string;
+}
+
+/**
+ * The adapter methods the page calls, narrowed to the rows it owns. The store's domain adapter
+ * satisfies this structurally; naming it here keeps the page off the storage module's types.
+ */
+export interface StorageStressAdapterPort {
+  saveSpeciesProfile(profile: SpeciesProfile): Promise<void>;
+  deleteSpeciesProfile(id: string): Promise<void>;
+  saveAnimalsBatch(rows: Animal[]): Promise<void>;
+  saveBreeding(row: BreedingRecord): Promise<void>;
+  saveAnimalPhotosBatch(rows: AnimalPhoto[]): Promise<void>;
+  deleteAnimalsBatch(ids: string[]): Promise<void>;
+  deleteBreeding(id: string): Promise<void>;
+  deleteAnimalPhoto(id: string): Promise<void>;
+}
+
+/**
+ * The one open adapter, or `null` before the store has opened it.
+ *
+ * The page writes and clears its own marked rows through this, so no write passthrough and no
+ * second database connection sits in the app. The handle adds no key to the boot store.
+ */
+export function getStorageStressAdapter(): StorageStressAdapterPort | null {
+  return getActiveWorkspaceAdapter<StorageStressAdapterPort>();
 }
 
 export const STORAGE_STRESS_STORAGE_PORT: StorageStressStoragePort = {

@@ -150,7 +150,6 @@
   "route",
   "runFeedTagBiosecurityAutoPurge",
   "runHealthCheckAndRepair",
-  "storageStressAdapter",
   "runManualCloudSyncNow",
   "saveAnimal",
   "saveAnimalReservation",
