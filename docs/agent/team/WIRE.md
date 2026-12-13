@@ -23,6 +23,17 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 10:28 CST — Buffy B
+
+- Did: landed three record pages from Kim's drafts. `docs/agent/team/RULINGS_2026-12-13.md` holds every
+  ruling she gave today in her words, with the reason and where each is enforced.
+  `docs/agent/START_AS_A_NEW_ASSISTANT.md` is the read-in-order page for a new assistant and points at
+  the rulings. `docs/agent/LESSONS_BUFFY_B_2026-12-13.md` is nine lessons, four parts each, marked
+  1 of 2. All three have both halves, a `docs/README.md` row, and the team folder map lists the rulings.
+- Ref: commit bca09b2f0.
+- Do not repeat: Bea's lessons log is hers to write — do not edit or merge `LESSONS_*` in this chat. Read
+  the rulings page before asking Kim a question it already answers; the corrected legs ruling is in it.
+
 ### 2026-12-13 10:16 CST — Buffy B
 
 - Did: closed two field-home cases. `shows` is hidden, and its species-hub card — counts, heading and
