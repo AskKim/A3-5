@@ -381,11 +381,11 @@ function buildPageHtml(
   if (!routeName) {
     const offScreens = DEEP_LINKABLE_ROUTE_NAMES.filter((name) => !visibleRoutes.includes(name));
     if (offScreens.length > 0) {
-      const slugs = offScreens.map((name) => `${routeSlugFor(name)}/`);
+      const names = ` ${offScreens.join(' ')} `;
       const handler =
-        `    <script>(function(){var r=new URLSearchParams(location.search).get('route');` +
-        `if(!r)return;var o=${JSON.stringify(slugs)};` +
-        `if(o.indexOf(r+'/')>-1)location.replace(${JSON.stringify(identity.base)}+r+'/')})();</script>\n  </body>`;
+        `<script>var r=new URLSearchParams(location.search).get('route');` +
+        `if(${JSON.stringify(names)}.includes(' '+r+' '))` +
+        `location.replace(${JSON.stringify(identity.base)}+r+'/')</script></body>`;
       html = html.replace(/<\/body>/i, handler);
     }
   }
