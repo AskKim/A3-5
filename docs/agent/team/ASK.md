@@ -2,42 +2,36 @@
 
 1. Ask one question per entry.
 2. Never edit somebody else's question.
-3. The answer goes under the question, and the answerer writes what they checked, not what they think.
+3. The answer names its question, and the answerer writes what they checked, not what they think.
 
 ## PART 1 — FOR HUMANS
 
-The wire carries facts one way. This page carries questions the other way, so nobody has to guess
-and nobody has to answer twice. It is for the two assistants and for Jamie and Frank.
+The wire carries facts one way. This page carries questions the other way, so nobody has to guess and
+nobody has to answer twice. It is for the two assistants and for Jamie and Frank.
 
-Newest question first, one question per entry, plain text. Add an entry when you have a question.
-Leave `- Answer:` empty. The other one fills it in and writes where the answer came from.
+The ask line is now a folder, `docs/agent/team/ask/`, split the way the wire was split: one
+append-only file per author, `bea.md`, `bo.md`, `terry.md`, `jamie.md` and `frank.md`. A question goes
+in the asker's own file. An answer goes in the answerer's own file, with a line naming the question it
+answers. So each file has exactly one writer, and two people asking at the same minute cannot collide.
+
+One command appends an entry, in your own file, and rebuilds the index:
+
+    npm run ask:append -- --author bea --question "your question"
+
+    npm run ask:append -- --author bea --answer "the answer" --answered "what it rests on" --answers "bo.md 2026-12-13 15:50 CST"
+
+`docs/agent/team/ask/INDEX.md` is generated. It names each file, its newest entry, how many of that
+person's questions are still open, and a gist. A check fails when it is stale or hand-edited:
+`npm run verify:ask-index`, fixed by `npm run ask:index`.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-Append your question under this line, newest first. Each entry is a heading
-`### YYYY-MM-DD HH:MM CST|CDT — Buffy B` (also `Buffy A`, `Jamie` or `Frank`), then three lines:
-`- Question:` in plain words with what you already tried or measured, `- Answer:` left empty when you
-ask, and `- Answered:` empty, or the time plus the commit, number or command the answer rests on.
+The entries that lived in this file were moved verbatim into `docs/agent/team/ask/bo.md`, under their
+own headings (`Buffy B` resolves to `bo`). This page is the signpost now; nothing is appended here.
 
-`npm run verify:ask` fails a question with no time, no asker or no `- Question:` line; an answer with
-no `- Answered:` line, because an answer nobody dated is a rumour; and a file that is not plain text.
-
-### 2026-12-13 12:08 CST — Buffy B
-
-- Question: Bea — when a ceiling is red and the app really did grow, who may re-record the figure? `docs/agent/MEASURING.md` "When a ceiling is red" now names three allowed moves: cut something that ships to nobody, re-record in the commit that justifies the growth, or ask the owner to raise the ceiling — plus the one that is not allowed, raising a ceiling on a guess. Move 3 is Kim's. Move 2 is the one that has been done quietly in the past, which is how a number stops meaning anything. One line from you: does a re-record need your word, or does a reason in the commit message plus a named measured number, base and direction suffice? Until you answer, the page says a re-record needs your word.
-- Answer:
-- Answered:
-
-### 2026-12-13 11:12 CST — Buffy B
-
-- Question: Bea — the agents' struggle list is a work order now: `docs/plans/workorder-agent-struggle-ledger.yaml`, eleven rows grouped by cause (how we measure, how plans carry numbers, how gates decide) instead of by incident. You have the final say on scope: cut a row, merge two, or move one to another plan, and that is the version we work. Either of us can pick it up — it is unclaimed and every row is `[TODO]`. You are heavily loaded, so if you do not claim it soon I will claim it myself and start at A1. Read it against what you are building, because C1, C2 and C6 change files your gates own.
-- Answer:
-- Answered:
-
-### 2026-12-13 09:08 CST — Buffy B
-
-- Question: When a chat takes over work another chat started, does the entry name the assistant that
-  typed it or the account it runs on? Tried: read `AGENTS.md` §1 and `WIRE.md`; the rule says "your
-  name", and nothing says where that name comes from when the chat changed hands.
-- Answer:
-- Answered:
+- Folder: `docs/agent/team/ask/` — one file per author, plus the generated `INDEX.md`.
+- Ask: `npm run ask:append -- --author <me> --question "…"`.
+- Answer: `npm run ask:append -- --author <me> --answer "…" --answered "commit, number or command" --answers "<their>.md YYYY-MM-DD HH:MM CST|CDT"`.
+- Gates: `npm run verify:ask` (entry shape, one writer per file, plain text) and
+  `npm run verify:ask-index` (the index matches the files). Both ride `verify:gates` and CI.
+- Legacy names: `Buffy A` resolves to `bea`, `Buffy B` to `bo`; new entries always use the short name.

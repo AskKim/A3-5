@@ -17,6 +17,9 @@ This folder holds six short files so a teammate can pick up the work without rea
 - `CHANNEL.md` — how assistants reach each other: the wire, the three ways to wake one, the mail
   recipe, the cursor rule, and what permission may never travel this way.
 
+- `ASK.md` — the ask line's signpost: questions and answers live in `ask/`, one file per author, with a
+  generated index. `npm run ask:append` writes one entry.
+
 - `CROSS_TALK_FINDINGS.md` — the shared system's defect list: what broke, how to reproduce it, what it cost, and what was done. No app change lives there.
 
 - `RULINGS_<date>.md` — the owner's rulings for one day, in her words, with the reason and where each one is enforced. Today's is `RULINGS_2026-12-13.md`.

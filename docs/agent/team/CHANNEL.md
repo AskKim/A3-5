@@ -102,7 +102,9 @@ period on the slower side is the only real speed-up.
 
 - The assistant-side weekly logs are still unwritten.
 
-- `ASK.md` is still one shared file, and it collides the way the wire did.
+The ask line is no longer on this list: it is split the same way, into `docs/agent/team/ask/`, with
+its own index, helper and gate. And the wire is still read by whoever opens it, so a wake mechanism
+is still needed for both.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
