@@ -44,6 +44,8 @@ export interface HerdCareJournalProps {
   setLogDateIso: React.Dispatch<React.SetStateAction<string>>;
   logWeightInput: string;
   setLogWeightInput: React.Dispatch<React.SetStateAction<string>>;
+  /** A plain sentence when a weigh-in has no readable number, or null. */
+  logWeightError: string | null;
   logTitle: string;
   setLogTitle: React.Dispatch<React.SetStateAction<string>>;
   logShowLeg: boolean;
@@ -92,6 +94,7 @@ export function HerdCareJournal({
   setLogDateIso,
   logWeightInput,
   setLogWeightInput,
+  logWeightError,
   logTitle,
   setLogTitle,
   logShowLeg,
@@ -210,6 +213,8 @@ export function HerdCareJournal({
               type="text"
               inputMode="decimal"
               aria-label={`Weight (${weightMeta.shortUnit})`}
+              aria-invalid={Boolean(logWeightError)}
+              aria-describedby={logWeightError ? 'care-log-weight-error' : undefined}
               title={`Type the weight in ${weightMeta.shortUnit}, or in ounces as "7 oz". A kit under 1 lb is a decimal, e.g. 0.42.`}
               placeholder={`Weight (${weightMeta.shortUnit}, e.g. 0.42 or 7 oz)`}
               value={logWeightInput}
@@ -217,6 +222,15 @@ export function HerdCareJournal({
               className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
             />
           </div>
+          {logWeightError && (
+            <p
+              id="care-log-weight-error"
+              role="alert"
+              className="text-[11px] font-medium text-[var(--workspace-danger)]"
+            >
+              {logWeightError}
+            </p>
+          )}
           {(() => {
             // The stored value stays in pounds, so nothing in the database changes; this line only
             // answers "what did I just type" before the save.

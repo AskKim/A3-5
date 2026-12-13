@@ -602,6 +602,12 @@ export function HerdScreen({
   const [logTitle, setLogTitle] = useState('');
   const [logDateIso, setLogDateIso] = useState(todayDateIso());
   const [logWeightInput, setLogWeightInput] = useState('');
+  // A weigh-in needs a number the app can read. This line holds the plain refusal, or null.
+  const [logWeightError, setLogWeightError] = useState<string | null>(null);
+  const handleLogWeightInput = (value: React.SetStateAction<string>) => {
+    setLogWeightInput(value);
+    setLogWeightError(null);
+  };
   const [logShowLeg, setLogShowLeg] = useState(false);
   const [logNotes, setLogNotes] = useState('');
   const [logMedicationName, setLogMedicationName] = useState('');
@@ -874,6 +880,7 @@ export function HerdScreen({
     setLogDateIso(todayDateIso());
     setLogTitle('');
     setLogWeightInput('');
+    setLogWeightError(null);
     setLogShowLeg(false);
     setLogNotes('');
     setLogMedicationName('');
@@ -902,6 +909,19 @@ export function HerdScreen({
   const submitCareLog = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeAnimal) return;
+    // A weigh-in is the weight. A blank box, "7lb", "-1" or "abc" all read as no number, and a
+    // row with no weight is a record the growth chart can never place. Refuse it in the keeper's
+    // words and leave every typed entry where it is, so the next try is one field away.
+    if (
+      logType === 'Weight Check' &&
+      parseWeightInputToGrams(logWeightInput, effectiveWeightUnit) <= 0
+    ) {
+      setLogWeightError(
+        `I could not read that weight. Type pounds like 0.42, or ounces like 7 oz. Nothing was saved.`
+      );
+      return;
+    }
+    setLogWeightError(null);
     await careLogSubmitLock.runLocked(async () => {
       const effectiveDate = logDateIso || todayDateIso();
       const withdrawalDays =
@@ -1066,6 +1086,7 @@ export function HerdScreen({
             logType,
             logUltrasoundFetalCount,
             logUltrasoundResult,
+            logWeightError,
             logWeightInput,
             logWithdrawalDays,
             offspring,
@@ -1094,7 +1115,7 @@ export function HerdScreen({
             setLogType,
             setLogUltrasoundFetalCount,
             setLogUltrasoundResult,
-            setLogWeightInput,
+            setLogWeightInput: handleLogWeightInput,
             setLogWithdrawalDays,
             setMigrationModalState,
             setPreviewDoc,
