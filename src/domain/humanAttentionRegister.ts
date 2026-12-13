@@ -93,7 +93,7 @@ export interface HumanRegisterSection {
  * Day the register was last reconciled with the repo, shown to the reader as a stamp. Nothing gates
  * on it — the evidence anchors, not a calendar, are what keep the page honest.
  */
-export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-10';
+export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-13';
 
 export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.freeze([
   {
@@ -254,6 +254,51 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         evidence: [{ path: 'docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md', contains: 'Personal/test branch' }],
       },
       {
+        id: 'decision-ios-home',
+        title: 'Decide what an iPhone or iPad keeper is told',
+        summary:
+          'On Apple devices every browser runs Safari’s engine, so changing browser does not help: the only defences against the seven-day purge are Add to Home Screen and an export. The app has to say so, in words you choose.',
+        action:
+          'Decide the wording and the moment: the app steers an iPhone or iPad keeper to Add to Home Screen before they type real records, and asks them to push an export. Then say whether that reminder shows once or each time they open it in a browser tab.',
+        doneWhen:
+          'The iOS prompt names Add to Home Screen and asks for an export, and the wording is the one you chose.',
+        tier: 'soft',
+        evidence: [
+          {
+            path: 'docs/agent/OLD_DEVICE_AND_BROWSER_FLOOR.md',
+            contains: 'Decide what the app says on an iPhone or iPad',
+          },
+          { path: 'src/components/PwaInstallBanner.tsx', contains: 'Add to Home Screen' },
+        ],
+      },
+      {
+        id: 'decision-browser-middle-band',
+        title: 'Confirm the out-of-date warning stays below the CSS baseline',
+        summary:
+          'On 2026-12-03 you decided to keep the warning floor where it is: Safari 15, Chrome 95, Firefox 102. A browser in the band between that floor and the CSS baseline is told it is current while some generated styles may not apply. The gate records that gap rather than closing it.',
+        action:
+          'Read the acknowledged gap in `scripts/verify-browser-floor.ts` and confirm the 2026-12-03 decision, or say the warning floors should rise to Safari 16.4, Chrome 111 and Firefox 128 — which drops the older browsers you still support into "outdated".',
+        doneWhen: 'The decision is confirmed as recorded, or replaced, and `npm run verify:browser-floor` is green.',
+        tier: 'soft',
+        evidence: [{ path: 'scripts/verify-browser-floor.ts', contains: 'keep the degraded band' }],
+      },
+      {
+        id: 'decision-legacy-browser-session',
+        title: 'Run one real old-browser session per release',
+        summary:
+          'The build targets engines as old as Safari 12 and Chrome 68, and no desktop preview here runs one. The free open-source services are already listed in the pre-release page, so this costs time rather than money.',
+        action:
+          'Before each release, open the dev preview in one real old browser: Browserling for a quick desktop engine, or the BrowserStack or TestingBot open-source programmes for an old phone. Confirm the app mounts with no white screen and that modals fall back to `vh` where `dvh` is missing.',
+        doneWhen: 'One old-browser session is recorded against the release, with what it showed.',
+        tier: 'soft',
+        evidence: [
+          {
+            path: 'src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md',
+            contains: 'BrowserStack Open Source Program',
+          },
+        ],
+      },
+      {
         id: 'decision-sweep-campaign-calls',
         title: 'Settle the four sweep campaign calls',
         summary:
@@ -292,6 +337,38 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           { path: 'docs/agent/PR_REVIEW_27_AND_31.md', contains: 'trial gate is met' },
           { path: 'docs/agent/PR_REVIEW_27_AND_31.md', contains: 'The lean build is not in scope' },
         ],
+      },
+      {
+        id: 'decision-w1-store-split',
+        title: 'Say whether the workspace store split starts',
+        summary:
+          'The shape pass measured the store at 1,422 lines, with 51 files over 1,000 lines and 14 functions of 500 or more. A split moves state, closures and call order, and no diff can prove that unchanged, so it cannot be a refactor a chat takes on its own.',
+        action:
+          'Say yes or no to starting row W1 of `workorder-spaghetti-shape-residuals`. If yes, the split gets its own work order with its own gates and lands nothing until those gates exist.',
+        doneWhen: 'The plan row says started with its work order, or parked, and no chat has touched the store.',
+        tier: 'hard',
+        note: 'Raised by the 2026-12-13 spaghetti-audit shape pass.',
+        evidence: [
+          { path: 'docs/plans/workorder-spaghetti-shape-residuals.yaml', contains: 'W1' },
+          { path: 'src/hooks/useWorkspaceStore.ts', contains: 'useWorkspaceStore' },
+        ],
+        plan: 'docs/plans/workorder-spaghetti-shape-residuals.yaml',
+      },
+      {
+        id: 'decision-w7-helper-bodies',
+        title: 'Pick the winning body for the 34 doubled helper names',
+        summary:
+          'Thirty-four helper names are defined in two files with different bodies, and the pass measured the worst of them: parseDollarsToCents is 6 lines in one file and 5 in the other, safeNonNegNumber 6 and 10, getTouchMetrics 9 and 11. Merging two different bodies changes behaviour by definition, so only you can rule.',
+        action:
+          'For each of the 34 names, say which body wins, or say the two stay apart. A ruling per budget area is enough if that is easier than per name.',
+        doneWhen: 'Every doubled name has a ruling recorded, and row W7 of the plan says what it was.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-13 spaghetti-audit shape pass.',
+        evidence: [
+          { path: 'docs/plans/workorder-spaghetti-shape-residuals.yaml', contains: 'W7' },
+          { path: 'src/components/JudgeNotebookScreen.tsx', contains: 'parseDollarsToCents' },
+        ],
+        plan: 'docs/plans/workorder-spaghetti-shape-residuals.yaml',
       },
     ],
   },
@@ -475,6 +552,29 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         doneWhen: 'The install succeeds over the old version and every record is still there.',
         tier: 'soft',
         evidence: [{ path: 'prompts/preflight/uni/human-review-needed.md', contains: 'Install And Smoke-Test' }],
+      },
+      {
+        id: 'proof-ios-iphone-15',
+        title: 'Run the iPhone 15 checks on the dev site',
+        summary:
+          'Apple treats a website in a browser tab differently from a site on the Home Screen, and only a real iPhone shows which tier the memory guess lands on and whether records survive the week. No agent has an Apple device in hand.',
+        action:
+          'On the iPhone 15, in this order: (1) open `https://askkim.github.io/A3-5/` in Safari, read the device line on the capability card and report it — the memory part should be empty, because Apple does not report it; (2) add the site to the Home Screen, use it, leave it a week and then check the records are still there, which is the only honest test of Apple’s seven-day rule; (3) import the friend’s Herd Boss goat bundle and report what the import says it read, linked, parked and could not read.',
+        doneWhen:
+          'All three are reported: the device line, the records still present after a week on the Home Screen, and the import’s read, linked, parked and unreadable counts.',
+        tier: 'soft',
+        note:
+          'Asked for on 2026-12-12 20:38, in your words: "add it to my tasks, I\'m not with it in hand tonight".',
+        evidence: [
+          {
+            path: 'docs/agent/OLD_DEVICE_AND_BROWSER_FLOOR.md',
+            contains: 'added to the Home Screen is exempt',
+          },
+          {
+            path: 'docs/agent/IOS_STORAGE_ROUTING.md',
+            contains: 'purges all client-side storage for sites unvisited for 7 days',
+          },
+        ],
       },
       {
         id: 'device-share-sheet',

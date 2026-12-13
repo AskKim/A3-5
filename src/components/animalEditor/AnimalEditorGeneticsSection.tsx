@@ -281,6 +281,19 @@ export const AnimalEditorGeneticsSection: React.FC<AnimalEditorGeneticsSectionPr
               ? 'Incomplete dom.'
               : '';
 
+          // Both allele selects list the same options from the same locus, so one renderer keeps the
+          // two lists from drifting apart. It reads `locusDef` only.
+          const renderAlleleOptions = () => (
+            <>
+              <option value="_">_ (Unverified)</option>
+              {locusDef.alleles.map((al) => (
+                <option key={al} value={al}>
+                  {al}
+                </option>
+              ))}
+            </>
+          );
+
           return (
             <div
               key={locusDef.locus}
@@ -314,12 +327,7 @@ export const AnimalEditorGeneticsSection: React.FC<AnimalEditorGeneticsSectionPr
                   }
                   className="flex-1 min-w-0 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
                 >
-                  <option value="_">_ (Unverified)</option>
-                  {locusDef.alleles.map((al) => (
-                    <option key={al} value={al}>
-                      {al}
-                    </option>
-                  ))}
+                  {renderAlleleOptions()}
                 </select>
                 {isXLinkedMale ? (
                   <span className="min-h-[34px] px-2.5 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono text-[var(--workspace-muted)] inline-flex items-center">
@@ -343,12 +351,7 @@ export const AnimalEditorGeneticsSection: React.FC<AnimalEditorGeneticsSectionPr
                     }
                     className="flex-1 min-w-0 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
                   >
-                    <option value="_">_ (Unverified)</option>
-                    {locusDef.alleles.map((al) => (
-                      <option key={al} value={al}>
-                        {al}
-                      </option>
-                    ))}
+                    {renderAlleleOptions()}
                   </select>
                 )}
               </div>
