@@ -30,7 +30,7 @@ skipped the load is the one shortcut nothing else can see.
 ## 2. Your platform loads one of these; the rest are generated
 
 Every carrier except `AGENTS.md` and the master prompt is written by `npm run regen:agent-config` from
-`docs/agent/ENGINE_DIGEST.md` and `docs/agent/platforms/<name>.md` — edit those, never the carrier. The
+`docs/agent/CORE_DIGEST.md` and `docs/agent/platforms/<name>.md` — edit those, never the carrier. The
 table is generated too, so its byte figures cannot drift.
 
 <!-- BEGIN:AGENT_SIZES -->
@@ -62,9 +62,9 @@ than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 120,753 | grep the file path you care about |
-| `MODULES.md` | 80,239 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 145,849 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `EXTRACTION_INVENTORY.md` | 121,767 | grep the file path you care about |
+| `MODULES.md` | 80,702 | `npm run list:modules` |
+| `KNOWLEDGE_BASE.md` | 145,968 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
 `docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the

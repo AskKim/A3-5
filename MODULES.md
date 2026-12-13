@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 686
-- **Reusable Framework (non-content-specific):** 76 (11.1%)
+- **Total Non-Test Source Modules:** 690
+- **Reusable Framework (non-content-specific):** 76 (11.0%)
   - Engine Foundation (`src/engine/`): 42
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 610 (88.9%)
-  - Domain Engines (`src/domain/`): 160
-  - App Composition & Configs (`src/app/`): 47
-  - Storage Adapters & Workers (`src/storage/`): 42
+- **Content-Specific Modules:** 614 (89.0%)
+  - Domain Engines (`src/domain/`): 161
+  - App Composition & Configs (`src/app/`): 48
+  - Storage Adapters & Workers (`src/storage/`): 43
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 67
-  - UI Screens & Modals (`src/components/`): 289
+  - UI Screens & Modals (`src/components/`): 290
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -127,9 +127,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (610)
+## 2. Content-Specific Modules (614)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (160)
+### Domain Engines & Compatibility Facades (`src/domain/`) (161)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -276,6 +276,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/snapshotChecksum.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/speciesMemo.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/speciesMigration.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/storageStress.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/suggestionsBacklog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/supportBundle.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/swNavigationPlan.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -294,7 +295,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (47)
+### Application Composition & Configs (`src/app/`, `@app/*`) (48)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -340,16 +341,18 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/ports/reminders.tsx` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/storageProbes.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/storageProtection.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/ports/storageStress.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/vetDocsFolder.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/weatherForecast.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/webSqliteMaintenance.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/routeHeadMetadata.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/uiItemSwitches.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 
-### Content-Bound Storage Adapters & Workers (`src/storage/`) (42)
+### Content-Bound Storage Adapters & Workers (`src/storage/`) (43)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
+| `src/storage/activeWorkspaceAdapter.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/archiveAndImport.worker.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/backgroundFreezeCoordinator.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/capturedIdeasStore.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
@@ -471,7 +474,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (289)
+### Content-Specific UI Screens & Modals (`src/components/`) (290)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -756,6 +759,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/SpeciesHubBlocks.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SpeciesMemoScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SpeciesMigrationModal.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/StorageStressPage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/StorageWarningBanner.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SuggestionsBacklogScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SyncConflictHarnessPanel.tsx` | Content-specific React screen, panel, or modal component. |

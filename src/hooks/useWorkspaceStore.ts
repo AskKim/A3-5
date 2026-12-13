@@ -76,6 +76,7 @@ import {
   createPedigreeDomainStorageAdapter,
   getDefaultPedigreeBridge,
 } from '../app/pedigreeAppWiring';
+import { setActiveWorkspaceAdapter } from '../storage/activeWorkspaceAdapter';
 import type { IPlatformBridge } from '@engine/bridge';
 import type { PendingGoogleCalendarSync } from '../domain/calendarExport';
 import {
@@ -173,6 +174,10 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const adapterRef = useRef<StorageAdapter | null>(options?.storageAdapter ?? null);
   if (!adapterRef.current) {
     adapterRef.current = createPedigreeDomainStorageAdapter({ bridge: activeBridge });
+    // Publish the handle the Admin Storage Stress port reads (`src/storage/activeWorkspaceAdapter`),
+    // so that page reaches the open adapter without a new key in the store every cold start pays
+    // for. Nothing else may import that module (`npm run verify:active-adapter`).
+    setActiveWorkspaceAdapter(adapterRef.current);
   }
   // Ancestor cache for pedigree lookup (originally removed)
   const pedigreeAncestorCacheRef = useRef<Map<string, Animal>>(new Map());

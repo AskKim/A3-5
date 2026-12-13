@@ -256,6 +256,22 @@ function DemoView({ demo }: { demo: LostAndFoundDemo }) {
       </DemoFrame>
     );
   }
+  if (demo === 'storage-stress') {
+    return (
+      <DemoFrame label="Where the tool lives" heightClass="h-[10rem]">
+        <div className="space-y-1.5 p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+          <p>
+            Open <strong>Admin → Storage Stress</strong>. The page is a full-screen view inside the
+            Admin room, with the four sizes, Clear, Export and the device report.
+          </p>
+          <p className="text-[var(--workspace-muted)]">
+            Small writes 300 animals · 30 litters · 90 weigh-ins · 30 photos. Detonate writes 20,000
+            animals · 2,000 litters · 6,000 weigh-ins · 1,500 photos, in one go.
+          </p>
+        </div>
+      </DemoFrame>
+    );
+  }
   return null;
 }
 

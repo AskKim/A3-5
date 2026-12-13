@@ -1,0 +1,520 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Builds fake herd records on purpose, in four named sizes, so the owner can
+ * make the local database big and watch where it breaks on a tight device. Every row this module
+ * makes carries one marker, so the Clear button can remove exactly those rows and nothing else.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Admin storage-stress dataset (`@domain/storageStress.ts`).
+ *
+ * Pure and deterministic: `buildStorageStressDataset(presetId, seed)` is a function of its two
+ * arguments alone, so the same seed gives the same rows and a test can pin the counts the buttons
+ * promise. No `Date.now()`, no `Math.random()`, no DOM.
+ *
+ * The marker is the id prefix `stress-`. `isStorageStressRowId` is the one test for it, and every
+ * Clear helper goes through it, so a keeper row can never be deleted by the tool. The generated
+ * `notes`/`tattoo`/`caption` text carries `STRESS_TAG` as a second, human-readable marker for
+ * anyone reading the herd screen.
+ *
+ * Rows land in their own species (`STRESS_SPECIES`), which is the app's unit of a workspace. The
+ * safety rule lives in `countKeeperRowsInStressWorkspace`: a species named for this tool that
+ * holds one row this tool did not make is refused, never written to.
+ *
+ * Nothing here runs at boot, on a timer or in the sample-data path: only
+ * `src/components/StorageStressPage.tsx` imports it, and that page is mounted by AdminScreen.
+ *
+ * Where this is meant to move: after the `0.1.0-alpha.3` tag this module may become the data half
+ * of a small standalone stress app that proves the engine can be reused outside this product. It
+ * imports nothing but type-only record shapes from `./models` and keeps every rule in plain
+ * functions, so the file can move into that app unchanged — no UI, no storage call, no app import
+ * to rewrite.
+ */
+
+import type { Animal, AnimalPhoto, BreedingRecord, SpeciesProfile, WorkspaceSnapshot } from './models';
+
+/** The species this tool owns. Named for the purpose and shown in the UI. */
+export const STRESS_SPECIES = 'Storage Stress';
+
+/** Id prefix every generated row carries; the one marker Clear trusts. */
+export const STRESS_ID_PREFIX = 'stress-';
+
+/** Tag written into the free-text fields, so a person reading the herd screen sees the source. */
+export const STRESS_TAG = 'storage-stress-generated';
+
+/** The four button sizes, in the order the row shows them. */
+export type StorageStressPresetId = 'small' | 'medium' | 'large' | 'detonate';
+
+/** What one run writes, before it starts. */
+export interface StorageStressCounts {
+  /** Animal records. */
+  readonly animals: number;
+  /** Breeding records; each one is a pairing and its litter outcome. */
+  readonly breedings: number;
+  /** Litter weigh-in rows, three per breeding. */
+  readonly weighIns: number;
+  /** Photo records with a full-size image blob. */
+  readonly photos: number;
+  /** Decoded bytes in one photo blob. The base64 text is about a third larger. */
+  readonly photoBytes: number;
+}
+
+/** One named size. `seed` is fixed per size, so a run is reproducible. */
+export interface StorageStressPreset {
+  readonly id: StorageStressPresetId;
+  readonly seed: number;
+  readonly counts: StorageStressCounts;
+}
+
+const PHOTO_BLOB_BYTES = 48 * 1024;
+
+/**
+ * The sizes. Each one is stepped from the last, and the counts are what the button says: the page
+ * reads `counts` and prints them, so a button can never advertise a figure the generator ignores.
+ *
+ * Detonate is the largest set the tool can write in one go: 20,000 animals, 2,000 breedings with
+ * 6,000 weigh-ins, and 1,500 photo blobs of 48 KiB each (about 96 MiB of image text), on top of
+ * roughly 30 MB of animal rows — enough to find the wall on a phone.
+ */
+export const STORAGE_STRESS_PRESETS: readonly StorageStressPreset[] = Object.freeze([
+  {
+    id: 'small',
+    seed: 101,
+    counts: { animals: 300, breedings: 30, weighIns: 90, photos: 30, photoBytes: PHOTO_BLOB_BYTES },
+  },
+  {
+    id: 'medium',
+    seed: 202,
+    counts: {
+      animals: 1500,
+      breedings: 150,
+      weighIns: 450,
+      photos: 120,
+      photoBytes: PHOTO_BLOB_BYTES,
+    },
+  },
+  {
+    id: 'large',
+    seed: 303,
+    counts: {
+      animals: 5000,
+      breedings: 500,
+      weighIns: 1500,
+      photos: 400,
+      photoBytes: PHOTO_BLOB_BYTES,
+    },
+  },
+  {
+    id: 'detonate',
+    seed: 404,
+    counts: {
+      animals: 20000,
+      breedings: 2000,
+      weighIns: 6000,
+      photos: 1500,
+      photoBytes: PHOTO_BLOB_BYTES,
+    },
+  },
+]);
+
+/** The preset for one id, or `null` for an id this build does not carry. */
+export function findStorageStressPreset(
+  presetId: string
+): StorageStressPreset | null {
+  return STORAGE_STRESS_PRESETS.find((preset) => preset.id === presetId) ?? null;
+}
+
+/** One run's rows, ready for the write port. */
+export interface StorageStressDataset {
+  readonly presetId: StorageStressPresetId;
+  readonly seed: number;
+  readonly counts: StorageStressCounts;
+  readonly speciesProfile: SpeciesProfile;
+  readonly animals: readonly Animal[];
+  readonly breedings: readonly BreedingRecord[];
+  readonly photos: readonly AnimalPhoto[];
+}
+
+/**
+ * Every row a run writes, as the rows really are: one per animal, breeding, photo and the species
+ * profile that names the workspace.
+ *
+ * Weigh-ins are **not** counted: three of them live inside each breeding row, so adding them would
+ * print a total larger than the number of rows Clear can remove. The page shows this one figure as
+ * the progress total, the finished total and the marked total, so the three can never disagree.
+ */
+export function countStorageStressRows(dataset: StorageStressDataset): number {
+  return dataset.animals.length + dataset.breedings.length + dataset.photos.length + 1;
+}
+
+/** True for a row this tool made. The id prefix is the only thing Clear trusts. */
+export function isStorageStressRowId(id: string): boolean {
+  return typeof id === 'string' && id.startsWith(STRESS_ID_PREFIX);
+}
+
+/** mulberry32: small, fast, and identical on every engine for the same seed. */
+function createRandom(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+const FIXED_STAMP = '2026-01-01T00:00:00.000Z';
+const FIRST_NAMES = ['Ash', 'Birch', 'Clover', 'Daisy', 'Ember', 'Fern', 'Gale', 'Hazel'];
+const BREEDS = ['Standard', 'Mini', 'Giant', 'Rex'];
+const VARIETIES = ['Chestnut', 'Black', 'Blue', 'Cream', 'Otter'];
+
+function pad(value: number, width: number): string {
+  return value.toString().padStart(width, '0');
+}
+
+/**
+ * One photo blob of exactly `charLength` base64 characters.
+ *
+ * The tail carries the row number, so two blobs differ and the serializer cannot share one string.
+ * Deterministic: the same index and seed give the same text on every run.
+ */
+function buildPhotoBody(charLength: number, rowIndex: number): string {
+  const rowTag = pad(rowIndex, 12);
+  const head = `STRESS${rowTag}`;
+  let body = head;
+  let cursor = rowIndex;
+  while (body.length < charLength) {
+    cursor = (cursor * 31 + 17) % ALPHABET.length;
+    body += ALPHABET[cursor];
+  }
+  return body.slice(0, charLength);
+}
+
+/** Exactly `charLength` base64 characters; 65,536 characters decode to 48 KiB. */
+const PHOTO_TEXT_LENGTH = Math.ceil(PHOTO_BLOB_BYTES / 3) * 4;
+
+function buildAnimals(count: number, random: () => number): Animal[] {
+  const rows: Animal[] = [];
+  for (let index = 0; index < count; index += 1) {
+    const pick = Math.floor(random() * FIRST_NAMES.length);
+    const id = `${STRESS_ID_PREFIX}a-${pad(index + 1, 6)}`;
+    const sex = index % 2 === 0 ? 'Female' : 'Male';
+    rows.push({
+      id,
+      tattoo: `STRESS-${pad(index + 1, 6)}`,
+      name: `${FIRST_NAMES[pick]} ${pad(index + 1, 5)}`,
+      species: STRESS_SPECIES,
+      breed: BREEDS[index % BREEDS.length],
+      variety: VARIETIES[index % VARIETIES.length],
+      sex,
+      status: 'Active',
+      birthDateIso: `2025-${pad((index % 12) + 1, 2)}-${pad((index % 27) + 1, 2)}`,
+      weightGrams: 1500 + (index % 900),
+      genotype: [],
+      genotypeRaw: '',
+      registrationNumber: '',
+      grandChampionNumber: '',
+      legsCount: index % 4,
+      cageLocation: '',
+      breederName: 'Storage Stress',
+      ownerName: 'Storage Stress',
+      sireId: '',
+      damId: '',
+      notes: STRESS_TAG,
+      createdAt: FIXED_STAMP,
+      updatedAt: FIXED_STAMP,
+    });
+  }
+  return rows;
+}
+
+function buildBreedings(
+  count: number,
+  animals: readonly Animal[],
+  weighInsPerBreeding: number
+): BreedingRecord[] {
+  const rows: BreedingRecord[] = [];
+  for (let index = 0; index < count; index += 1) {
+    const dam = animals[(index * 2) % animals.length];
+    const sire = animals[(index * 2 + 1) % animals.length];
+    const milestones = [];
+    for (let step = 0; step < weighInsPerBreeding; step += 1) {
+      milestones.push({
+        id: `${STRESS_ID_PREFIX}w-${pad(index + 1, 5)}-${step + 1}`,
+        ageDays: (step + 1) * 7,
+        label: `Day ${(step + 1) * 7} weigh-in`,
+        liveCount: 5 + (step % 3),
+        totalWeightGrams: 900 + step * 220,
+        avgWeightGrams: 180 + step * 40,
+        notes: STRESS_TAG,
+      });
+    }
+    rows.push({
+      id: `${STRESS_ID_PREFIX}b-${pad(index + 1, 5)}`,
+      species: STRESS_SPECIES,
+      sireId: sire?.id ?? '',
+      damId: dam?.id ?? '',
+      sireName: sire?.name ?? '',
+      damName: dam?.name ?? '',
+      bredDateIso: '2025-06-01',
+      expectedDueDateIso: '2025-07-01',
+      actualBirthDateIso: '2025-07-02',
+      projectedCoiPercent: 0,
+      liveCount: 6,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 6,
+      offspringCreated: false,
+      status: 'Weaned',
+      litterWeightMilestones: milestones,
+      notes: STRESS_TAG,
+      createdAt: FIXED_STAMP,
+      updatedAt: FIXED_STAMP,
+    });
+  }
+  return rows;
+}
+
+function buildPhotos(count: number, animals: readonly Animal[]): AnimalPhoto[] {
+  const rows: AnimalPhoto[] = [];
+  const body = buildPhotoBody(PHOTO_TEXT_LENGTH, 0);
+  for (let index = 0; index < count; index += 1) {
+    const animal = animals[index % animals.length];
+    const uniqueBody = `${body.slice(0, PHOTO_TEXT_LENGTH - 16)}${pad(index + 1, 16)}`;
+    rows.push({
+      id: `${STRESS_ID_PREFIX}p-${pad(index + 1, 5)}`,
+      species: STRESS_SPECIES,
+      animalId: animal?.id ?? '',
+      isPrimary: index % 5 === 0,
+      sortOrder: index % 5,
+      caption: `${STRESS_TAG} photo ${index + 1}`,
+      originalFileName: `stress-${pad(index + 1, 5)}.jpg`,
+      mimeType: 'image/jpeg',
+      width: 1024,
+      height: 768,
+      originalBytes: PHOTO_BLOB_BYTES,
+      storedBytes: PHOTO_BLOB_BYTES,
+      thumbnailDataUrl: `data:image/jpeg;base64,${buildPhotoBody(2048, index + 1)}`,
+      dataUrl: `data:image/jpeg;base64,${uniqueBody}`,
+      createdAt: FIXED_STAMP,
+      updatedAt: FIXED_STAMP,
+    });
+  }
+  return rows;
+}
+
+/**
+ * The species profile the run owns, so the bloat workspace has a name in the app's species list.
+ * Marked with the same id prefix, so Clear removes it too.
+ */
+export function buildStorageStressSpeciesProfile(): SpeciesProfile {
+  return {
+    id: `${STRESS_ID_PREFIX}species`,
+    name: STRESS_SPECIES,
+    gestationDays: 31,
+    rebreedDaysAfterBirth: 14,
+    weanDaysAfterBirth: 28,
+    birthEventLabel: 'Kindling',
+    maleLabel: 'Buck',
+    femaleLabel: 'Doe',
+    offspringLabel: 'Kit',
+    exampleBreeds: BREEDS,
+    milestones: [],
+    memoText: STRESS_TAG,
+    createdAt: FIXED_STAMP,
+    updatedAt: FIXED_STAMP,
+  };
+}
+
+/**
+ * Builds one preset's rows.
+ *
+ * @param presetId One of `STORAGE_STRESS_PRESETS`
+ * @param seed Overrides the preset's seed; the same seed always gives the same rows
+ * @returns The dataset, or `null` when the id is not a preset in this build
+ */
+export function buildStorageStressDataset(
+  presetId: string,
+  seed?: number
+): StorageStressDataset | null {
+  const preset = findStorageStressPreset(presetId);
+  if (!preset) return null;
+  const resolvedSeed = seed ?? preset.seed;
+  const random = createRandom(resolvedSeed);
+  const animals = buildAnimals(preset.counts.animals, random);
+  const weighInsPerBreeding = Math.max(
+    1,
+    Math.round(preset.counts.weighIns / Math.max(1, preset.counts.breedings))
+  );
+  const breedings = buildBreedings(preset.counts.breedings, animals, weighInsPerBreeding);
+  const photos = buildPhotos(preset.counts.photos, animals);
+  return {
+    presetId: preset.id,
+    seed: resolvedSeed,
+    counts: {
+      ...preset.counts,
+      weighIns: preset.counts.weighIns,
+    },
+    speciesProfile: buildStorageStressSpeciesProfile(),
+    animals,
+    breedings,
+    photos,
+  };
+}
+
+/** The ids Clear must delete, read from a snapshot and filtered by the marker. */
+export interface StorageStressIds {
+  readonly animalIds: readonly string[];
+  readonly breedingIds: readonly string[];
+  readonly photoIds: readonly string[];
+  readonly profileIds: readonly string[];
+}
+
+/** Every marked row id in a snapshot, per table. The only source Clear deletes from. */
+export function selectStorageStressIds(snapshot: WorkspaceSnapshot | null): StorageStressIds {
+  if (!snapshot) return { animalIds: [], breedingIds: [], photoIds: [], profileIds: [] };
+  return {
+    animalIds: snapshot.animals.filter((row) => isStorageStressRowId(row.id)).map((row) => row.id),
+    breedingIds: snapshot.breedings
+      .filter((row) => isStorageStressRowId(row.id))
+      .map((row) => row.id),
+    photoIds: (snapshot.animalPhotos ?? [])
+      .filter((row) => isStorageStressRowId(row.id))
+      .map((row) => row.id),
+    profileIds: snapshot.speciesProfiles
+      .filter((row) => isStorageStressRowId(row.id))
+      .map((row) => row.id),
+  };
+}
+
+/** True when a marked id list is empty on every table, so Clear has nothing to do. */
+export function isEmptyStorageStressSelection(ids: StorageStressIds): boolean {
+  return (
+    ids.animalIds.length === 0 &&
+    ids.breedingIds.length === 0 &&
+    ids.photoIds.length === 0 &&
+    ids.profileIds.length === 0
+  );
+}
+
+/**
+ * Rows in the stress species that this tool did not make.
+ *
+ * The safety rule: the tool writes only into its own species, and a species that already holds a
+ * keeper row is refused with this count. A keeper row is anything in the stress species whose id
+ * does not carry the marker.
+ */
+export function countKeeperRowsInStressWorkspace(snapshot: WorkspaceSnapshot | null): number {
+  if (!snapshot) return 0;
+  const keeper = (row: { id: string; species: string }): boolean =>
+    row.species === STRESS_SPECIES && !isStorageStressRowId(row.id);
+  const animals = snapshot.animals.filter(keeper).length;
+  const breedings = snapshot.breedings.filter(keeper).length;
+  const photos = (snapshot.animalPhotos ?? []).filter(keeper).length;
+  return animals + breedings + photos;
+}
+
+/**
+ * A copy of the snapshot with every marked row removed, used by the Clear test and by Export's
+ * opposite: it proves in one pure function that the marker is what decides membership.
+ */
+export function clearStorageStressRows(snapshot: WorkspaceSnapshot): WorkspaceSnapshot {
+  return {
+    ...snapshot,
+    animals: snapshot.animals.filter((row) => !isStorageStressRowId(row.id)),
+    breedings: snapshot.breedings.filter((row) => !isStorageStressRowId(row.id)),
+    animalPhotos: (snapshot.animalPhotos ?? []).filter((row) => !isStorageStressRowId(row.id)),
+    speciesProfiles: snapshot.speciesProfiles.filter((row) => !isStorageStressRowId(row.id)),
+  };
+}
+
+/** A copy of the snapshot holding only the stress species and the rows this tool made. */
+export function selectStorageStressWorkspace(snapshot: WorkspaceSnapshot): WorkspaceSnapshot {
+  const isStress = (row: { species?: string; id: string }): boolean =>
+    row.species === STRESS_SPECIES && isStorageStressRowId(row.id);
+  return {
+    ...snapshot,
+    animals: snapshot.animals.filter(isStress),
+    breedings: snapshot.breedings.filter(isStress),
+    animalPhotos: (snapshot.animalPhotos ?? []).filter(isStress),
+    speciesProfiles: snapshot.speciesProfiles.filter(
+      (row) => row.name === STRESS_SPECIES || isStorageStressRowId(row.id)
+    ),
+  };
+}
+
+const squash = (value: string): string => value.toLowerCase().replace(/[\s/]+/g, '');
+
+/**
+ * The device line, with a form factor the tier label already names taken out of the signal summary.
+ *
+ * The tier label ends in the form factor (`Tier 5 · Desktop / Laptop`) and the hardware summary
+ * repeats it (`Desktop/Laptop · ~16 GB browser RAM · …`), so joining them printed the same fact
+ * twice on one crowded line at phone width.
+ *
+ * @param shortLabel Tier label from the capability card, e.g. `Tier 5 · Desktop / Laptop`
+ * @param signalSummary Hardware summary, e.g. `Desktop/Laptop · ~16 GB browser RAM`
+ * @returns The two joined, with the repeated form factor kept once
+ */
+export function formatDeviceLine(shortLabel: string, signalSummary: string): string {
+  const parts = signalSummary.split(' · ').filter((part) => part.trim() !== '');
+  const first = parts[0];
+  const keepFirst = first === undefined || !squash(shortLabel).includes(squash(first));
+  return [shortLabel, ...(keepFirst ? parts : parts.slice(1))].join(' · ');
+}
+
+/**
+ * Rows Clear would remove right now.
+ *
+ * The page writes through the open adapter, so the snapshot it was handed at open does not hold the
+ * rows a run just wrote. The count is therefore the larger of the two honest figures — rows the
+ * snapshot holds and rows this page wrote — and 0 after a Clear, because the rows this page wrote
+ * are gone. Without that rule a Small run left Clear disabled until the app was reloaded.
+ *
+ * @param input Snapshot count, rows this page wrote, and whether this page has just cleared
+ * @returns The number of rows Clear would remove
+ */
+export function countClearableRows(input: {
+  readonly snapshotMarkedCount: number;
+  readonly rowsWrittenByThisPage: number;
+  readonly cleared: boolean;
+}): number {
+  if (input.cleared) return 0;
+  const snapshotCount = Number.isFinite(input.snapshotMarkedCount) ? input.snapshotMarkedCount : 0;
+  const writtenCount = Number.isFinite(input.rowsWrittenByThisPage)
+    ? input.rowsWrittenByThisPage
+    : 0;
+  return Math.max(snapshotCount, writtenCount);
+}
+
+/** How a failed write is named on screen. An unnamed failure is a defect. */
+export type StorageStressFailureKind = 'quota' | 'contiguous' | 'write';
+
+/** The named failure, with the message that caused it. */
+export interface StorageStressFailure {
+  readonly kind: StorageStressFailureKind;
+  readonly message: string;
+}
+
+/**
+ * Names a write failure: quota exceeded, the storage engine refusing one contiguous block, or any
+ * other refused write. Never swallows the message.
+ */
+export function classifyStorageStressFailure(error: unknown): StorageStressFailure {
+  const name = error instanceof Error ? error.name : '';
+  const message = error instanceof Error ? error.message : String(error);
+  const text = `${name} ${message}`;
+  if (/quota|QuotaExceeded/i.test(text)) {
+    return { kind: 'quota', message };
+  }
+  if (
+    error instanceof RangeError ||
+    /invalid string length|array buffer|allocation failed|string too long|out of memory/i.test(text)
+  ) {
+    return { kind: 'contiguous', message };
+  }
+  return { kind: 'write', message };
+}

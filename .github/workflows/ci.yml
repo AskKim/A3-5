@@ -165,6 +165,9 @@ jobs:
       - name: Verify every module can leave the build
         run: npm run verify:module-hidability
 
+      - name: Verify the one open adapter handle has exactly its two callers
+        run: npm run verify:active-adapter
+
       - name: Verify the memory budget (photo caches, mirrors, snapshot thumbnails, startup payload)
         run: npm run verify:memory
 

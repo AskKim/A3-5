@@ -27,6 +27,7 @@ the native store as `backingStore`. That seam, and the iOS eviction reason behin
 | `webSqliteRuntime.ts` | The lazy, memoized `sql.js` + WASM loader the adapter opens on its first storage call (IMP-552). |
 | `webSqlitePhotoReads.ts` | The six photo data-URL readers (animal gallery, feed-bag tag, ledger receipt), taking the database and fallback snapshot as parameters (IMP-552). |
 | `storageAdapter.ts` | The `StorageAdapter` contract the UI consumes. |
+| `activeWorkspaceAdapter.ts` | The one open adapter handle: a setter the store calls where it builds the adapter and a getter `@app/ports/storageStress` reads for the Admin Storage Stress page. Two importers only, guarded by `npm run verify:active-adapter`. |
 
 `applySchemaMigrations` and `readSqliteUserVersion` live in `webSqliteSchema.ts` and are re-exported
 from `webSqliteAdapter.ts` for diagnostics and upgrade gating. Persistence may be delegated to an injected `IStorageAdapter`
