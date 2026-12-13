@@ -433,11 +433,16 @@ describe('BenchScreen residuals', () => {
       settings: makeSettings(),
     });
     const data = activeDataFrom(benchSnapshot, 'Rabbit');
+    const onCommitEntry = vi.fn(async () => ({
+      ok: true,
+      animalId: 'b1',
+      summary: ['Weight 2.2 kg'],
+    }));
     render(
       <BenchScreen
         activeData={data}
         settings={benchSnapshot.settings}
-        onCommitEntry={vi.fn(async () => ({ ok: true, animalId: 'b1', summary: ['Weight 2.2 kg'] }))}
+        onCommitEntry={onCommitEntry}
         onOpenAnimal={vi.fn()}
         onBackToHub={vi.fn()}
       />
@@ -452,6 +457,8 @@ describe('BenchScreen residuals', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Weights' }));
     fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.2' } });
     fireEvent.submit(document.querySelector('form') as HTMLFormElement);
+    // The commit port is the signal that the write finished; the banner is read after it.
+    await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(document.body.textContent).toMatch(/Logged/));
   });
 });
@@ -566,6 +573,8 @@ describe('EconomicsLedgerScreen residuals', () => {
     renderLedger();
     downloadMock.download.mockRejectedValueOnce(new Error('Disk write failed'));
     fireEvent.click(screen.getByRole('button', { name: /Export Ledger CSV/ }));
+    // The download port records the attempt before the refusal is printed.
+    await waitFor(() => expect(downloadMock.download).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(document.body.textContent).toContain('Disk write failed'));
   });
 
@@ -589,6 +598,7 @@ describe('EconomicsLedgerScreen residuals', () => {
     fireEvent.click(screen.getByRole('tab', { name: /Meat & Pelt Yields/i }));
     downloadMock.download.mockRejectedValueOnce(new Error('Yields write failed'));
     fireEvent.click(screen.getByRole('button', { name: /Export Yields CSV/ }));
+    await waitFor(() => expect(downloadMock.download).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(document.body.textContent).toContain('Yields write failed'));
   });
 
@@ -772,12 +782,14 @@ describe('SuggestionsBacklogScreen residuals', () => {
   });
 
   it('shows the save refusal the port raises', async () => {
-    renderScreen(buildPort({ save: vi.fn(async () => Promise.reject(new Error('Disk is full'))) }));
+    const port = buildPort({ save: vi.fn(async () => Promise.reject(new Error('Disk is full'))) });
+    renderScreen(port);
     fireEvent.click(screen.getByRole('button', { name: 'New Idea' }));
     fireEvent.change(screen.getByLabelText('Describe your suggestion or feature idea'), {
       target: { value: 'A real idea for the backlog' },
     });
     fireEvent.click(screen.getByRole('button', { name: /Submit Idea/i }));
+    await waitFor(() => expect(port.save).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Disk is full'));
   });
 
@@ -793,9 +805,11 @@ describe('SuggestionsBacklogScreen residuals', () => {
 
     await waitFor(() => expect(screen.getByRole('button', { name: 'Remove captured idea' })).toBeTruthy());
     fireEvent.click(screen.getByRole('button', { name: 'Remove captured idea' }));
+    await waitFor(() => expect(port.remove).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(document.body.textContent).toContain('Remove refused'));
 
     fireEvent.click(screen.getByRole('button', { name: /Clear All/i }));
+    await waitFor(() => expect(port.clear).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(document.body.textContent).toContain('Clear refused'));
   });
 
@@ -811,7 +825,9 @@ describe('SuggestionsBacklogScreen residuals', () => {
   });
 
   it('keeps the list when a load fails and reports the reason', async () => {
-    renderScreen(buildPort({ load: vi.fn(async () => Promise.reject(new Error('Port offline'))) }));
+    const port = buildPort({ load: vi.fn(async () => Promise.reject(new Error('Port offline'))) });
+    renderScreen(port);
+    await waitFor(() => expect(port.load).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(document.body.textContent).toContain('Port offline'));
   });
 });
@@ -853,7 +869,8 @@ describe('ELegsScreen residuals', () => {
       ),
     });
     setImageOptimizerPort(optimizer);
-    renderLegs({ onSaveShow: vi.fn(async () => false) });
+    const onSaveShow = vi.fn(async () => false);
+    renderLegs({ onSaveShow });
 
     fireEvent.click(screen.getAllByRole('button', { name: /Add certificate/i })[0]);
     const input = screen.getByLabelText('Certificate photos') as HTMLInputElement;
@@ -867,6 +884,7 @@ describe('ELegsScreen residuals', () => {
     fireEvent.change(input, { target: { files: [file] } });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy());
     fireEvent.click(screen.getByRole('button', { name: 'Save certificate' }));
+    await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('was not saved'));
     resetImageOptimizerPort();
   });

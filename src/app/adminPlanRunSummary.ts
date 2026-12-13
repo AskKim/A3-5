@@ -113,7 +113,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Name and retire the short-text-wait flake family, worst first — componentsScreenResiduals, printPreviewModes and componentsModalBacklogResiduals — …",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 14,
+    openSteps: 11,
     claimedBy: "c8ebea0",
     claimState: "claimed",
   },
