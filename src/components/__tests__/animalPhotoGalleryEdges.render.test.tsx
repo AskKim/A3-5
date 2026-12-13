@@ -350,6 +350,8 @@ describe('AnimalPhotoGallery — delete confirmation', () => {
     fireEvent.click(screen.getByLabelText('Delete photo'));
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
 
+    // The remover port rejecting is the write's signal; the alert is read after it.
+    await waitFor(() => expect(onDeletePhoto).toHaveBeenCalledWith('p1'));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Delete refused'));
   });
 });
