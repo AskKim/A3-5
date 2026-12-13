@@ -23,9 +23,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 15,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 2,
+  claimedNow: 1,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 13,
+  freePlans: 14,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -151,7 +151,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     blockedByMilestone: false,
     openSteps: 6,
     claimedBy: "c8d7720",
-    claimState: "claimed",
+    claimState: "quiet",
   },
   {
     name: "workorder-test-signals-and-fixtures",
