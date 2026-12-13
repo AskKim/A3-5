@@ -30,6 +30,7 @@ import { minifyBootAssetsPlugin } from './scripts/vite-plugin-minify-boot-assets
 import { VITE_HMR_CLIENT_STUB_SOURCE } from './src/app/devHmrClientStub.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
 import { DEEP_LINKABLE_ROUTE_NAMES } from './src/domain/deepLinkRoutes.ts';
+import { routeSlugFor } from './src/domain/routePaths.ts';
 
 /**
  * The hosts the built-app preview server (`npm run preview`) may answer for.
@@ -718,7 +719,16 @@ export default defineConfig(() => {
             // opens a screen through the precached landing shell instead (`respondToNavigation` in
             // `src/sw.ts` resolves the route from the path). Precaching them cost ~229 KiB of the
             // install budget on every device for text no offline open can read.
-            ...DEEP_LINKABLE_ROUTE_NAMES.map((name) => `${name}/index.html`),
+            // Both addresses the build writes: the route id (the legacy segment, kept as its own
+            // page) and the published slug. Naming only the id let `import-export/index.html`
+            // (18,885 B) reach the precache; naming only the slug would have let the legacy page in
+            // instead. `importExport` is the one route where the two differ, so this list is exact.
+            ...new Set(
+              DEEP_LINKABLE_ROUTE_NAMES.flatMap((name) => [
+                `${name}/index.html`,
+                `${routeSlugFor(name)}/index.html`,
+              ])
+            ),
           ],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },
