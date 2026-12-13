@@ -24,6 +24,12 @@
  *
  * Nothing here runs at boot, on a timer or in the sample-data path: only
  * `src/components/StorageStressPage.tsx` imports it, and that page is mounted by AdminScreen.
+ *
+ * Where this is meant to move: after the `0.1.0-alpha.3` tag this module may become the data half
+ * of a small standalone stress app that proves the engine can be reused outside this product. It
+ * imports nothing but type-only record shapes from `./models` and keeps every rule in plain
+ * functions, so the file can move into that app unchanged — no UI, no storage call, no app import
+ * to rewrite.
  */
 
 import type { Animal, AnimalPhoto, BreedingRecord, SpeciesProfile, WorkspaceSnapshot } from './models';

@@ -59,6 +59,8 @@ import type {
 import { exportWorkspaceBackupJson } from '../domain/syncAndExports';
 import { STORAGE_STRESS_STORAGE_PORT } from '../app/ports/storageStress';
 import { downloadTextFile } from '../utils/webFileActions';
+// Plain content, edited by the owner: the outside storage tools this page only links to.
+import STORAGE_STRESS_SITES_RAW from '../app/adminDocs/storageStressSites.json?raw';
 
 /**
  * The adapter methods the page calls, narrowed to the rows it owns. The store's domain adapter
@@ -86,8 +88,11 @@ interface StorageStressPageProps {
   store: StorageStressStorePort;
 }
 
-/** The browser's breadcrumb, so a run that kills the tab is still named after the reload. */
+/** One fixed key: the synchronous record of a run, so a hard crash cannot take it with it. */
 const LAST_RUN_KEY = 'pedigree.storageStress.lastRun.v1';
+
+/** How often the record is refreshed while a run goes. At most a second apart. */
+const HEARTBEAT_MS = 900;
 
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
@@ -95,6 +100,14 @@ const BUTTON_CLASS =
   'min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center justify-center gap-1.5';
 
 type RunPhase = 'idle' | 'backup' | 'building' | 'writing' | 'estimate' | 'done' | 'failed';
+
+/** One plain sentence per size, shown on the button before it runs. */
+const PRESET_NOTES: Record<StorageStressPresetId, string> = {
+  small: 'Quick check. Safe on any device, and the right place to start.',
+  medium: 'A mid-range phone will pause while it writes.',
+  large: 'A modern phone may stall. Clear it afterwards.',
+  detonate: 'The largest set, in one go. Expect the app to fail. That is the measurement.',
+};
 
 interface RunReport {
   readonly presetId: StorageStressPresetId;
@@ -111,19 +124,39 @@ interface FailureReport {
   readonly presetId: StorageStressPresetId;
 }
 
-interface CrashReport {
-  readonly presetId: string;
-  readonly rows: number;
-  readonly startedAt: string;
+/** The record a hard crash must not take with it. */
+interface LastRunRecord {
+  readonly schema: 1;
+  /** The capability-card line, so a report from a borrowed phone carries its tier. */
+  readonly deviceLine: string;
+  readonly presetId: StorageStressPresetId;
+  readonly startedAtIso: string;
+  /** When the record was last refreshed; the close of the last heartbeat. */
+  readonly heartbeatAtIso: string;
+  readonly rowsWritten: number;
+  readonly elapsedMs: number;
+  /** `null` while the run is open: this is what marks a run the page never closed. */
+  readonly endedAtIso: string | null;
+  readonly endedAs: 'finished' | 'failed' | null;
 }
 
-interface LastRunMarker {
-  readonly presetId: string;
-  readonly rows: number;
-  readonly startedAt: string;
+/**
+ * Writes the record synchronously, so nothing is queued behind the database write that is about to
+ * die. Returns false when the browser will not take it: a full or blocked localStorage.
+ */
+function writeLastRunRecord(record: LastRunRecord): boolean {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return false;
+    window.localStorage.setItem(LAST_RUN_KEY, JSON.stringify(record));
+    return true;
+  } catch {
+    // The caller turns false into the "no room for the run record" refusal on screen.
+    return false;
+  }
 }
 
-function readLastRunMarker(): LastRunMarker | null {
+/** Reads the record, or `null` when there is none or it cannot be trusted. */
+function readLastRunRecord(): LastRunRecord | null {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return null;
     const raw = window.localStorage.getItem(LAST_RUN_KEY);
@@ -131,27 +164,69 @@ function readLastRunMarker(): LastRunMarker | null {
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object') return null;
     const record = parsed as Record<string, unknown>;
+    if (typeof record.deviceLine !== 'string') return null;
     if (typeof record.presetId !== 'string') return null;
-    if (typeof record.startedAt !== 'string') return null;
-    const rows = Number(record.rows);
-    if (!Number.isFinite(rows)) return null;
-    return { presetId: record.presetId, rows, startedAt: record.startedAt };
+    if (!findStorageStressPreset(record.presetId)) return null;
+    if (typeof record.startedAtIso !== 'string') return null;
+    if (typeof record.heartbeatAtIso !== 'string') return null;
+    const rowsWritten = Number(record.rowsWritten);
+    const elapsedMs = Number(record.elapsedMs);
+    if (!Number.isFinite(rowsWritten) || !Number.isFinite(elapsedMs)) return null;
+    const endedAtIso = typeof record.endedAtIso === 'string' ? record.endedAtIso : null;
+    const endedAs =
+      record.endedAs === 'finished' || record.endedAs === 'failed' ? record.endedAs : null;
+    return {
+      schema: 1,
+      deviceLine: record.deviceLine,
+      presetId: record.presetId as StorageStressPresetId,
+      startedAtIso: record.startedAtIso,
+      heartbeatAtIso: record.heartbeatAtIso,
+      rowsWritten,
+      elapsedMs,
+      endedAtIso,
+      endedAs,
+    };
   } catch {
-    // A blocked or corrupt marker only costs the crash notice.
+    // A corrupt record only costs the last-run panel.
     return null;
   }
 }
 
-function writeLastRunMarker(marker: LastRunMarker | null): void {
+/** One outside storage tool, as the content file lists it. */
+interface OutsideTool {
+  readonly id: string;
+  readonly name: string;
+  readonly url: string;
+  readonly does: string;
+  readonly tidiesUp: string;
+}
+
+/** Parses the plain content file; a broken file shows no rows instead of breaking the page. */
+function readOutsideTools(raw: string): { notice: string; tools: readonly OutsideTool[] } {
   try {
-    if (typeof window === 'undefined' || !window.localStorage) return;
-    if (marker === null) {
-      window.localStorage.removeItem(LAST_RUN_KEY);
-    } else {
-      window.localStorage.setItem(LAST_RUN_KEY, JSON.stringify(marker));
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return { notice: '', tools: [] };
+    const source = parsed as { notice?: unknown; sites?: unknown };
+    const notice = typeof source.notice === 'string' ? source.notice : '';
+    const list = Array.isArray(source.sites) ? source.sites : [];
+    const tools: OutsideTool[] = [];
+    for (const entry of list) {
+      if (!entry || typeof entry !== 'object') continue;
+      const row = entry as Record<string, unknown>;
+      if (typeof row.id !== 'string' || typeof row.name !== 'string') continue;
+      if (typeof row.url !== 'string' || !/^https:\/\//.test(row.url)) continue;
+      tools.push({
+        id: row.id,
+        name: row.name,
+        url: row.url,
+        does: typeof row.does === 'string' ? row.does : '',
+        tidiesUp: typeof row.tidiesUp === 'string' ? row.tidiesUp : '',
+      });
     }
+    return { notice, tools };
   } catch {
-    // The marker is a courtesy, not the run.
+    // A broken content file shows no rows; the section still says nothing here is ours.
+    return { notice: '', tools: [] };
   }
 }
 
@@ -253,7 +328,15 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
   const [failure, setFailure] = useState<FailureReport | null>(null);
   const [refusal, setRefusal] = useState<{ count: number } | null>(null);
   const [backupAt, setBackupAt] = useState<string | null>(null);
-  const [crash, setCrash] = useState<CrashReport | null>(() => readLastRunMarker());
+  const [lastRun, setLastRun] = useState<LastRunRecord | null>(() => readLastRunRecord());
+  const [recordRefused, setRecordRefused] = useState(false);
+  const rowsWrittenRef = useRef(0);
+  const lastHeartbeatRef = useRef(0);
+  const recordBaseRef = useRef<{
+    deviceLine: string;
+    presetId: StorageStressPresetId;
+    startedAtIso: string;
+  } | null>(null);
 
   const busy = phase !== 'idle' && phase !== 'done' && phase !== 'failed';
 
@@ -283,15 +366,47 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
 
   const deviceLine = useMemo(() => STORAGE_STRESS_STORAGE_PORT.describeDevice(), []);
 
+  const outsideTools = useMemo(
+    () => readOutsideTools(STORAGE_STRESS_SITES_RAW),
+    []
+  );
+
+  /**
+   * Writes the run record again: synchronously, so a run that kills the tab leaves its own last
+   * heartbeat behind. `endedAs` closes the record instead of leaving it open.
+   */
+  const persistRun = useCallback((endedAs: 'finished' | 'failed' | null) => {
+    const base = recordBaseRef.current;
+    if (!base) return;
+    const nowIso = new Date().toISOString();
+    writeLastRunRecord({
+      schema: 1,
+      deviceLine: base.deviceLine,
+      presetId: base.presetId,
+      startedAtIso: base.startedAtIso,
+      heartbeatAtIso: nowIso,
+      rowsWritten: rowsWrittenRef.current,
+      elapsedMs: Math.max(0, Date.now() - startedAtRef.current),
+      endedAtIso: endedAs === null ? null : nowIso,
+      endedAs,
+    });
+  }, []);
+
   const startTimer = useCallback(() => {
     startedAtRef.current = Date.now();
+    lastHeartbeatRef.current = startedAtRef.current;
     setElapsedMs(0);
     if (timerRef.current !== null) clearInterval(timerRef.current);
     timerRef.current = setInterval(() => {
       if (!mountedRef.current) return;
-      setElapsedMs(Date.now() - startedAtRef.current);
+      const now = Date.now();
+      setElapsedMs(now - startedAtRef.current);
+      if (now - lastHeartbeatRef.current >= HEARTBEAT_MS) {
+        lastHeartbeatRef.current = now;
+        persistRun(null);
+      }
     }, 200);
-  }, []);
+  }, [persistRun]);
 
   const stopTimer = useCallback((finalMs: number) => {
     if (timerRef.current !== null) {
@@ -319,23 +434,39 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         setReport(null);
         return;
       }
+      // The record goes down before anything else, so a run that kills the tab still names itself.
+      const startedAtIso = new Date().toISOString();
+      recordBaseRef.current = { deviceLine, presetId, startedAtIso };
+      rowsWrittenRef.current = 0;
+      const recorded = writeLastRunRecord({
+        schema: 1,
+        deviceLine,
+        presetId,
+        startedAtIso,
+        heartbeatAtIso: startedAtIso,
+        rowsWritten: 0,
+        elapsedMs: 0,
+        endedAtIso: null,
+        endedAs: null,
+      });
+      if (!recorded) {
+        recordBaseRef.current = null;
+        setRecordRefused(true);
+        setPhase('idle');
+        return;
+      }
+
+      setRecordRefused(false);
+      setLastRun(null);
       setRefusal(null);
       setFailure(null);
       setReport(null);
       setBackupAt(null);
-      setCrash(null);
       setActivePreset(presetId);
       setRowsWritten(0);
       setRowsPlanned(presetTotalRows(presetId));
       setPhase('backup');
       startTimer();
-
-      const markerRows = presetTotalRows(presetId);
-      writeLastRunMarker({
-        presetId,
-        rows: markerRows,
-        startedAt: new Date().toISOString(),
-      });
 
       let written = 0;
       try {
@@ -365,6 +496,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           const chunk = rows.animals.slice(index, index + animalChunk);
           await adapter.saveAnimalsBatch([...chunk]);
           written += chunk.length;
+          rowsWrittenRef.current = written;
           if (mountedRef.current) setRowsWritten(written);
           if (!singleGo) await yieldToUi();
         }
@@ -374,18 +506,20 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           const chunk = rows.breedings.slice(index, index + breedingChunk);
           for (const row of chunk) await adapter.saveBreeding(row);
           written += chunk.length + chunk.length * 3;
+          rowsWrittenRef.current = written;
           if (mountedRef.current) setRowsWritten(written);
           if (!singleGo) await yieldToUi();
         }
 
         await adapter.saveAnimalPhotosBatch([...rows.photos]);
         written += rows.photos.length;
+        rowsWrittenRef.current = written;
         if (mountedRef.current) setRowsWritten(written);
 
         setPhase('estimate');
         const bytesOnDisk = await readStorageEstimate();
         const elapsed = Date.now() - startedAtRef.current;
-        writeLastRunMarker(null);
+        persistRun('finished');
         if (!mountedRef.current) return;
         stopTimer(elapsed);
         setReport({
@@ -397,16 +531,27 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         });
         setPhase('done');
       } catch (error) {
+        // Not silent: the failure is named on screen and closed in the run record.
         const named = classifyStorageStressFailure(error);
         const elapsed = Date.now() - startedAtRef.current;
-        writeLastRunMarker(null);
+        persistRun('failed');
         if (!mountedRef.current) return;
         stopTimer(elapsed);
         setFailure({ kind: named.kind, message: named.message, rows: written, presetId });
         setPhase('failed');
       }
     },
-    [busy, readStorageEstimate, requireAdapter, snapshot, startTimer, store, stopTimer]
+    [
+      busy,
+      deviceLine,
+      persistRun,
+      readStorageEstimate,
+      requireAdapter,
+      snapshot,
+      startTimer,
+      store,
+      stopTimer,
+    ]
   );
 
   const handleClear = useCallback(async () => {
@@ -451,6 +596,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       setRowsWritten(0);
       setPhase('done');
     } catch (error) {
+      // Not silent: Clear reports the refused delete on screen like a refused write.
       const named = classifyStorageStressFailure(error);
       const elapsed = Date.now() - startedAtRef.current;
       if (!mountedRef.current) return;
@@ -553,6 +699,13 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             {refusal.count === 1 ? '' : 's'} in {STRESS_SPECIES}. Nothing was written.
           </p>
         ) : null}
+        {recordRefused ? (
+          <p className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+            <strong>No room for the run record.</strong> This browser&apos;s local storage is full, so
+            the page cannot write down what it is about to do. Nothing was written. Clear space,
+            then try again.
+          </p>
+        ) : null}
       </section>
 
       <section className={`${CARD_CLASS} space-y-3`} aria-labelledby="storage-stress-run-title">
@@ -568,9 +721,14 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             {deviceLine}
           </span>
         </div>
+        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+          Small is the default and the safest place to start. Each larger size says what it will do
+          before you press it. Nothing runs by itself.
+        </p>
         <div className="grid gap-2 sm:grid-cols-2">
           {STORAGE_STRESS_PRESETS.map((preset) => {
             const isDetonate = preset.id === 'detonate';
+            const isSmall = preset.id === 'small';
             return (
               <button
                 key={preset.id}
@@ -592,9 +750,17 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
                       : preset.id === 'large'
                         ? 'Large'
                         : 'Detonate'}
+                  {isSmall ? (
+                    <span className="rounded-full border border-[var(--workspace-sage)] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
+                      Default
+                    </span>
+                  ) : null}
                 </span>
                 <span className="text-[10px] font-normal leading-relaxed text-[var(--workspace-muted)]">
                   {describeCounts(preset.counts)}
+                </span>
+                <span className="text-[10px] font-normal leading-relaxed text-[var(--workspace-ink)]">
+                  {PRESET_NOTES[preset.id]}
                 </span>
               </button>
             );
@@ -657,21 +823,31 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         </section>
       ) : null}
 
-      {crash ? (
+      {lastRun ? (
         <section
-          className={`${CARD_CLASS} space-y-1 border-[var(--workspace-danger)]`}
-          aria-labelledby="storage-stress-crash-title"
+          className={`${CARD_CLASS} space-y-1 ${
+            lastRun.endedAtIso === null ? 'border-[var(--workspace-danger)]' : ''
+          }`}
+          aria-labelledby="storage-stress-last-run-title"
         >
           <h2
-            id="storage-stress-crash-title"
+            id="storage-stress-last-run-title"
             className="font-display text-sm font-bold text-[var(--workspace-ink)]"
           >
-            Last run did not finish: crash
+            Last run
           </h2>
+          <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+            Device: {lastRun.deviceLine}. Size: {lastRun.presetId}. Last heartbeat:{' '}
+            {new Date(lastRun.heartbeatAtIso).toLocaleString()} with{' '}
+            {lastRun.rowsWritten.toLocaleString('en-US')} rows written in{' '}
+            {formatDuration(lastRun.elapsedMs)}.
+          </p>
           <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-            The page started a {crash.presetId} run of {crash.rows.toLocaleString('en-US')} rows at{' '}
-            {new Date(crash.startedAt).toLocaleString()} and never reported back, so the tab or the
-            device stopped it. Clear the marked rows before the next run.
+            {lastRun.endedAtIso === null
+              ? 'This run was cut off. The tab died or the device restarted before it finished.'
+              : lastRun.endedAs === 'failed'
+                ? `This run ended with a failure at ${new Date(lastRun.endedAtIso).toLocaleString()}.`
+                : `This run ended normally at ${new Date(lastRun.endedAtIso).toLocaleString()}.`}
           </p>
         </section>
       ) : null}
@@ -721,6 +897,42 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           </p>
         </section>
       ) : null}
+
+      <section className={`${CARD_CLASS} space-y-2`} aria-labelledby="storage-stress-sites-title">
+        <h2
+          id="storage-stress-sites-title"
+          className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+        >
+          Tools on other sites
+        </h2>
+        <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+          Not ours. Each one opens in a new tab, and this page never runs their code.
+        </p>
+        <p className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] font-semibold leading-relaxed text-[var(--workspace-ink)]">
+          Hand-back warning: {outsideTools.notice ||
+            'Clear any data a tool leaves on this device before the phone goes back to its owner.'}
+        </p>
+        <ul className="space-y-2">
+          {outsideTools.tools.map((tool) => (
+            <li
+              key={tool.id}
+              className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3"
+            >
+              <a
+                href={tool.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-semibold text-[var(--workspace-ink)] underline underline-offset-2"
+              >
+                {tool.name} ↗
+              </a>
+              <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+                {tool.does} {tool.tidiesUp}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
     </section>
   );
 }
