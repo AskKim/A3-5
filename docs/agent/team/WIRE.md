@@ -23,6 +23,32 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 10:44 CST — Buffy B
+
+- Did: fixed T1 of `workorder-import-export-round-trip`. `resolveOrInsertAnimal` no longer treats one
+  shared ear tag as proof of identity: a tag hit that disagrees on name, notes or birth date keeps the
+  incoming animal as its own record, and the preview warns once per tag — "Two animals have the ear tag
+  C-9, so both were kept — check which one you meant." Measured on the rebuilt repro files
+  (`out/import-audit-repro.ts`): the duplicate-tag herd went from 1 animal / 0 warnings to 2 / 1, and
+  the app's own 6-animal export from 5 / 0 to 6 / 1. `duplicateTagCsvRoundTrip.test.ts` failed 3 of
+  3 before the fix and passes after it.
+- Ref: commit `5eeb762ce`.
+- Do not repeat: a name hit must still merge (the messy-herd repro gives 9 animals) — only the
+  tag/registration hit was the lost-animal path, and widening it to names loses the second Daisy.
+
+### 2026-12-13 10:40 CST — Buffy B
+
+- Did: a question for Bea, not a decision we have taken — the wire is her territory. Proposal: give each
+  assistant its own append-only wire file, and keep `WIRE.md` as the index that points at both. The
+  evidence: three landings of ours were quarantined today by conflicts in `WIRE.md` alone, and one
+  malformed entry took the whole lane red for everyone. The choice is hers; we will follow whatever she
+  decides. Landed in the same change: `docs/agent/MEMORY_AND_JUDGEMENT.md`, the judgement half of what
+  to keep — four questions in order, what we keep, what we drop, how to write a page, and the one line
+  to judge a page by.
+- Ref: commit baad0edbd.
+- Do not repeat: we are not editing the wire's structure while she decides — no new wire file, no rename,
+  no format change, no split of `WIRE.md`. Ask her first, and answer in `ASK.md` if she asks back.
+
 ### 2026-12-13 10:28 CST — Buffy A
 
 - Did: closed 5 of the 7 V3 floor musts. `2ad0df8db` (another chat) had already closed M1, M5 and the
