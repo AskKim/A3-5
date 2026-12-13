@@ -18,7 +18,6 @@ import { buildIdentityLabel, readBuildIdentity, type BuildIdentity } from './scr
 import { emitPrerenderedPages } from './scripts/prerender.ts';
 import {
   isDevPreviewRepo,
-  readCliBase,
   resolveSiteIdentity,
   siteIdentityPlugin,
 } from './scripts/siteIdentity.ts';
@@ -619,10 +618,9 @@ function prerenderPlugin(): Plugin {
     apply: 'build',
     configResolved(config) {
       distDir = path.resolve(config.root, config.build.outDir);
-      // Mirror `siteIdentityPlugin` exactly: a CLI `--base` is a deployment target; Vite's own `/`
-      // default is not, so the homepage in `package.json` decides the public address.
-      const explicitBase = readCliBase() ?? (config.base === '/' ? undefined : config.base);
-      identity = resolveSiteIdentity({ rootDir: config.root, base: explicitBase });
+      // Mirror `siteIdentityPlugin` exactly: the identity follows Vite's resolved base, the address
+      // the build is served from, so a prerendered page's canonical cannot name another address.
+      identity = resolveSiteIdentity({ rootDir: config.root, base: config.base });
     },
     async writeBundle() {
       await emitPrerenderedPages({ distDir, identity });
