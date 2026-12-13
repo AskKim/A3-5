@@ -45,10 +45,13 @@ import type {
   PlatformImporter,
   PlatformImportPreview,
   RawArchiveInput,
+  StagedImportedPhoto,
+  VirtualArchiveEntry,
 } from './importerTypes';
 import {
   buildPedigreeImportPreview,
   createPedigreeImportState,
+  deterministicEntityId,
   normalizeSexLoose,
   parseAncestorTextLines,
   type PedigreeImportState,
@@ -580,6 +583,73 @@ const UNIVERSAL_IMPORTER_META = {
   name: 'Spreadsheet & JSON Pedigree Importer',
 } as const;
 
+/** The name parts a photo filename carries, `IMG_2043_C-9.jpg` -> `img`, `2043`, `c9`. */
+function photoNameParts(baseName: string): string[] {
+  return baseName
+    .replace(/\.[^.]+$/, '')
+    .split(/[_\s]+/)
+    .map((part) => part.replace(/[^a-z0-9]/gi, '').toLowerCase())
+    .filter(Boolean);
+}
+
+/**
+ * Stages the photos that travelled in the same ZIP as a spreadsheet on the animal whose ear tag the
+ * filename carries. A photo used to be dropped here with no sentence at all, so a keeper who zipped
+ * the CSV and its `photos/` folder together got the row and nothing else.
+ */
+function stageZipPhotos(
+  state: PedigreeImportState,
+  images: VirtualArchiveEntry[],
+  existingSnapshot: WorkspaceSnapshot
+): StagedImportedPhoto[] {
+  const byTag = new Map<string, Animal>();
+  for (const animal of state.animalsById.values()) {
+    const tag = animal.tattoo.replace(/[^a-z0-9]/gi, '').toLowerCase();
+    if (tag && !byTag.has(tag)) byTag.set(tag, animal);
+  }
+  const existingPhotos = existingSnapshot.animalPhotos ?? [];
+  const staged: StagedImportedPhoto[] = [];
+  let unmatchedCount = 0;
+
+  for (const image of images) {
+    let owner: Animal | undefined;
+    for (const part of photoNameParts(image.baseName)) {
+      owner = byTag.get(part);
+      if (owner) break;
+    }
+    if (!owner || !image.imageBytes) {
+      unmatchedCount++;
+      continue;
+    }
+    const already = existingPhotos.filter((photo) => photo.animalId === owner.id);
+    const stagedForOwner = staged.filter((photo) => photo.animalId === owner.id).length;
+    staged.push({
+      id: deterministicEntityId(
+        'photo',
+        owner.species,
+        `${owner.id}-${stagedForOwner}-${image.baseName}`
+      ),
+      species: owner.species,
+      animalId: owner.id,
+      animalName: owner.name,
+      isPrimary: !already.some((photo) => photo.isPrimary) && stagedForOwner === 0,
+      sortOrder: already.length + stagedForOwner,
+      caption: '',
+      originalFileName: image.baseName,
+      entryPath: image.entryPath,
+      mimeHint: image.mimeHint || 'image/jpeg',
+      bytes: image.imageBytes,
+    });
+  }
+
+  if (unmatchedCount > 0) {
+    state.warnings.push(
+      `${unmatchedCount} photo(s) in "${images[0]?.archiveName || 'the ZIP'}" carry no ear tag the herd knows and were left in the ZIP.`
+    );
+  }
+  return staged;
+}
+
 function parseTablePedigreeFiles(
   inputs: RawArchiveInput[],
   existingSnapshot: WorkspaceSnapshot,
@@ -588,10 +658,15 @@ function parseTablePedigreeFiles(
   const archiveNames = inputs.map((i) => i.fileName);
   const entries = extractVirtualEntries(inputs);
   const state = createPedigreeImportState(existingSnapshot, options);
+  const pendingImages: VirtualArchiveEntry[] = [];
 
   for (const entry of entries) {
     if (entry.isMediaOrBinary) {
-      if (!entry.imageBytes) {
+      if (entry.imageBytes) {
+        // Only a ZIP puts photos beside the spreadsheet that names them; a lone image has no row to
+        // sit on, and the export that dropped it is not what this reader reads.
+        if (/\.zip$/i.test(entry.archiveName)) pendingImages.push(entry);
+      } else {
         state.binaryUnsupportedNames.push(entry.baseName);
       }
       continue;
@@ -624,7 +699,21 @@ function parseTablePedigreeFiles(
   }
 
   resolveCsvParentLinksPass2(state, options);
-  return buildPedigreeImportPreview(UNIVERSAL_IMPORTER_META, state, existingSnapshot, archiveNames);
+  // Staged before the preview is built, so the photo sentence sits among the other warnings in the
+  // order the file raised them.
+  const stagedPhotos = stageZipPhotos(state, pendingImages, existingSnapshot);
+  const preview = buildPedigreeImportPreview(
+    UNIVERSAL_IMPORTER_META,
+    state,
+    existingSnapshot,
+    archiveNames
+  );
+  if (stagedPhotos.length === 0) return preview;
+  return {
+    ...preview,
+    stagedPhotos,
+    stagedPhotosRawBytes: stagedPhotos.reduce((sum, photo) => sum + photo.bytes.byteLength, 0),
+  };
 }
 
 /**
