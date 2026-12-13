@@ -121,19 +121,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 681 TypeScript/TSX/CSS files, 234,103 lines.
-- **Tests:** 628 test files, 177,956 lines, run by Vitest.
+- **Source files:** 681 TypeScript/TSX/CSS files, 234,138 lines.
+- **Tests:** 631 test files, 178,338 lines, run by Vitest.
 - **Module split:** 681 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 605 content-specific modules.
-- **npm scripts:** 100 declared in `package.json`.
+- **npm scripts:** 101 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 287 | 97,018 |
-| `src/domain/` | 158 | 70,023 |
+| `src/components/` | 287 | 97,041 |
+| `src/domain/` | 158 | 70,044 |
 | `src/storage/` | 42 | 20,516 |
 | `src/hooks/` | 67 | 17,911 |
 | `src/engine/` | 42 | 12,448 |
-| `src/app/` | 46 | 6,143 |
+| `src/app/` | 46 | 6,134 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,564 |
@@ -1017,12 +1017,11 @@ single-reload handshake. `verify:indexability` fails if the soft-404 wiring disa
 
 #### Crawl surface and hosting
 
-`scripts/prerender.ts` writes a real page for each of the **11 deep-linkable routes**
+`scripts/prerender.ts` writes a real page for each deep-linkable screen the build emits. `src/domain/deepLinkRoutes.ts` holds **12 deep-linkable names**
 (`dashboard`, `herd`, `bench`, `breeding`, `pedigree`, `economics`, `reports`, `memo`, `journal`,
-`importExport`, `settings`) plus the landing page. `src/domain/deepLinkRoutes.ts` is the allowlist: a
-screen that needs a selected record is not deep-linkable. Pages carry self-referential canonicals, a
+`importExport`, `settings`); the module hider prunes `economics`, `reports` and `journal` in this build, so **nine screen pages** are emitted, plus the landing page and the legacy `/importExport/` alias. The allowlist is narrow on purpose: a screen that needs a selected record is not deep-linkable. Pages carry self-referential canonicals, a
 no-JS content floor, anchors, `WebPage`/`BreadcrumbList`/`WebApplication` JSON-LD with unique `@id`s,
-and a soft-404 redirect. `verify:indexability` checks all of it against `dist/`, and
+and a not-found page that names the address and never redirects. `verify:indexability` checks all of it against `dist/`, and
 `verify:site-identity --base` checks the subpath build's canonicals, sitemap and 404. `robots.txt`,
 `sitemap.xml`, `llms.txt` and the ownership meta tags are emitted from `package.json#homepage` and build
 secrets, never hand-edited in `dist/`.
@@ -1167,7 +1166,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-100 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+101 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1284,7 +1283,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
-**Other (12)**
+**Other (13)**
 
 | Script | Command |
 | --- | --- |
@@ -1299,6 +1298,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify` | `npm run verify:gates && npm run verify:coverage && npm run verify:test-baseline -- --results coverage/vitest-report.json` |
 | `npm run guard` | `node scripts/repo-guard.mjs` |
 | `npm run land` | `tsx scripts/land.ts` |
+| `npm run start:here` | `tsx scripts/start-here.ts` |
 | `npm run screens:walk` | `node scripts/screens-walk.mjs` |
 
 **Dependencies (generated).**
