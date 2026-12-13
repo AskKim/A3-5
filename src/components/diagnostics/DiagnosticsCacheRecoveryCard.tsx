@@ -31,13 +31,6 @@ import {
   verifyStorageQuotaForDiagnosticAction,
 } from '../../app/ports/storageProtection';
 
-import {
-  copyTextWithFallback,
-  downloadBinaryFile,
-  downloadTextFile,
-  shareBinaryFileOrDownload,
-} from '../../utils/webFileActions';
-
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
 
 export type DiagnosticsCacheRecoveryCardProps = Pick<

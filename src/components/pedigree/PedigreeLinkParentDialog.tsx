@@ -40,9 +40,8 @@ import {
 } from '../../domain/syncAndExports';
 
 import { lazyNamedRoute } from '../../utils/lazyRoute';
-import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
+
 import { AnimalEditorModal } from './../AnimalEditorModal';
-import { AlleleProvenanceLegend, ColoredGenotypeDisplay } from './../ColoredGenotypeDisplay';
 
 import { PrintPreviewModal } from './../PrintPreviewModal';
 import { DialogShell } from './../DialogShell';
