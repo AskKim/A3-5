@@ -185,7 +185,8 @@ export async function installImportedSnapshot(
     snapshot: nextSnapshot,
     alertMessage: joinNotes(flagRes.alertMessage, notes),
     mergeSuffix:
-      (merged.animalsKeptNewer ? `, ${merged.animalsKeptNewer} kept your newer copy` : '') +
+      // The count also holds rows whose stamp matched the barn's, so the words cannot say "newer".
+      (merged.animalsKeptNewer ? `, ${merged.animalsKeptNewer} kept the copy already here` : '') +
       (merged.breedsFolded
         ? `, ${merged.breedsFolded} breed spelling${merged.breedsFolded === 1 ? '' : 's'} folded`
         : ''),

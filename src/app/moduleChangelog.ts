@@ -164,6 +164,10 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'Admin workflows',
     terms: ['Admin workflows', 'workflow list'],
   },
+  documentation: {
+    label: 'Documentation & species guides',
+    terms: ['Documentation & Species Guides', 'species guides', 'Help Guides'],
+  },
 });
 
 /** One hidden module as the rule needs it, with its copy already resolved. */

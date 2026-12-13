@@ -55,7 +55,12 @@ export function LogsSupportWorkspace({ snapshot, storageStatus, deviceCapability
   };
 
   return (
-        <div role="tabpanel" aria-label="Logs & Support" className="space-y-5">
+        <div
+          role="tabpanel"
+          id={`${baseId}-panel-logs`}
+          aria-labelledby={`${baseId}-tab-logs`}
+          className="space-y-5"
+        >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div className="lg:col-span-8">
               <DiagnosticsAndSupportPanel

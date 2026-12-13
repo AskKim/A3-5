@@ -22,6 +22,12 @@ import { AnimalEditorGeneticsSection } from './animalEditor/AnimalEditorGenetics
 import { AnimalEditorSpeciesFields } from './animalEditor/AnimalEditorSpeciesFields';
 import { ModuleOwned } from './ModuleOwned';
 import {
+  duplicateTattooMessage,
+  futureBirthDateMessage,
+  missingIdentityMessage,
+} from '../domain/models/animalEditorGuards';
+import { todayDateIso } from '../domain/models/helpers';
+import {
   AnimalConcurrentConflictField,
   AnimalSaveDraft,
   ConcurrentEditConflictError,
@@ -85,6 +91,7 @@ import {
   parseWeightInputToGrams,
   resolveCrossbreedSettings,
   SpeciesProfile,
+  WEIGHT_UNIT_OPTIONS,
   WeightUnit,
 } from '../domain/models';
 import {
@@ -139,6 +146,11 @@ interface AnimalEditorModalProps {
   onDelete?: (animal: Animal) => Promise<void> | void;
   /** Opens this species' settings, where the uniqueness level is changed. */
   onOpenSpeciesSettings?: () => void;
+  /**
+   * Saves the unit the keeper picked as this species' default, so the next animal opens in it.
+   * Called once, after a save that used a different unit from the species default.
+   */
+  onRememberWeightUnit?: (unit: WeightUnit) => void | Promise<void>;
   onClose: () => void;
 }
 
@@ -161,6 +173,7 @@ export function AnimalEditorModal({
   onSetAutoOffloadRetired,
   onDelete,
   onOpenSpeciesSettings,
+  onRememberWeightUnit,
   onClose,
 }: AnimalEditorModalProps) {
   const isEditing = Boolean(initialAnimal?.id);
@@ -219,7 +232,10 @@ export function AnimalEditorModal({
     preferredUnit,
   });
 
-  const weightMeta = getWeightInputMeta(preferredUnit);
+  // The form's own weight unit. It starts on the species' unit and the keeper can change it here,
+  // because a record typed from a scale that reads kilograms should not need a Settings trip first.
+  const [weightUnit, setWeightUnit] = useState<WeightUnit>(preferredUnit);
+  const weightMeta = getWeightInputMeta(weightUnit);
   const idLabels = getSpeciesIdentifierLabels(speciesProfile.name);
   const resolvedCurrency = normalizeCurrencyCode(currencyCode, 'USD');
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -233,6 +249,10 @@ export function AnimalEditorModal({
     message: string;
   } | null>(null);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
+  // Field-level refusals, shown next to the field that is wrong (see `animalEditorGuards`).
+  const [nameFieldError, setNameFieldError] = useState<string | null>(null);
+  const [birthFieldError, setBirthFieldError] = useState<string | null>(null);
+  const [pendingDuplicateTattoo, setPendingDuplicateTattoo] = useState<string | null>(null);
 
   const openedAnimalBaseRef = useRef<Animal | null>(initialAnimal);
   const prevInitialAnimalIdRef = useRef<string | undefined>(initialAnimal?.id);
@@ -744,7 +764,7 @@ export function AnimalEditorModal({
                 ? true
                 : undefined,
             birthDateIso,
-            weightGrams: parseWeightInputToGrams(weightInput, preferredUnit),
+            weightGrams: parseWeightInputToGrams(weightInput, weightUnit),
             genotype: parseGenotypeString(genotypeRaw, speciesProfile.name),
             genotypeRaw: genotypeRaw.trim(),
             rufusLevel,
@@ -810,6 +830,16 @@ export function AnimalEditorModal({
         return;
       }
 
+      // The keeper picked a unit for this animal: keep it as the species default, so the next
+      // animal opens in the same unit. The species settings still change it at any time.
+      // A failed preference write never fails the save: the animal is already stored.
+      if (weightUnit !== preferredUnit)
+        try {
+          await onRememberWeightUnit?.(weightUnit);
+        } catch {
+          // Not worth the keeper's attention: the animal is saved and the unit is already stored.
+        }
+
       const savedId =
         typeof savedResult === 'string' && savedResult.trim()
           ? savedResult.trim()
@@ -850,10 +880,32 @@ export function AnimalEditorModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
-      // `required` passes for whitespace, so name it here instead of a silent no-op.
-      setSubmitGuardError('Enter a name for this animal before saving.');
+    const identityError = missingIdentityMessage(name, tattoo);
+    setNameFieldError(identityError);
+    if (identityError) {
+      // `required` passes for whitespace, so name the blank field instead of a silent no-op.
+      setSubmitGuardError(null);
       nameInputRef.current?.focus();
+      return;
+    }
+    const futureError = futureBirthDateMessage(birthDateIso, todayDateIso());
+    setBirthFieldError(futureError);
+    if (futureError) {
+      setSubmitGuardError(null);
+      document.getElementById(`${baseId}-birth-date`)?.focus();
+      return;
+    }
+    // A reused number is a warning, never a wall: the first press asks, the second saves. An ear
+    // number the species rules already flag keeps its own dialog, so it is asked first.
+    if (
+      allSameSpeciesTattooPeers.length > 0 &&
+      pendingDuplicateTattoo === null &&
+      earNumberCollisions.length === 0
+    ) {
+      setPendingDuplicateTattoo(
+        duplicateTattooMessage(tattoo.trim(), allSameSpeciesTattooPeers[0]?.name || '')
+      );
+      setSubmitGuardError(null);
       return;
     }
     if (sexChangeMismatchError) {
@@ -918,7 +970,11 @@ export function AnimalEditorModal({
             onClose={onClose}
           />
         ) : (
-        <form onSubmit={(e) => void handleSubmit(e)} className="flex-1 overflow-y-auto p-6 space-y-5 scrollbar-themed">
+        <form
+          noValidate
+          onSubmit={(e) => void handleSubmit(e)}
+          className="flex-1 overflow-y-auto p-6 space-y-5 scrollbar-themed"
+        >
           {remoteUpdatedWhileOpen && initialAnimal && !concurrentConflict && (
 <AnimalEditorRemoteUpdateBanner
               initialAnimal={initialAnimal}
@@ -934,6 +990,11 @@ export function AnimalEditorModal({
               tattoo={tattoo}
               setTattoo={setTattoo}
               setSubmitGuardError={setSubmitGuardError}
+              nameError={nameFieldError}
+              onTattooChange={() => {
+                setPendingDuplicateTattoo(null);
+                setNameFieldError(null);
+              }}
             />
 
           {allSameSpeciesTattooPeers.length > 0 && (
@@ -944,8 +1005,25 @@ export function AnimalEditorModal({
             />
           )}
 
+          {pendingDuplicateTattoo && (
+            <div
+              role="alert"
+              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)] flex flex-wrap items-center gap-2"
+            >
+              <span>{pendingDuplicateTattoo}</span>
+              <button
+                type="button"
+                onClick={() => void checkCapacityThenSave()}
+                className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)]"
+              >
+                Save anyway
+              </button>
+            </div>
+          )}
+
 <AnimalEditorSexAndStatusFields
               baseId={baseId}
+              breedingStatusesLocked={Boolean(archived) && cullKind === 'Hard'}
               sex={sex}
               setSex={setSex}
               forcedSex={forcedSex}
@@ -1078,9 +1156,23 @@ export function AnimalEditorModal({
                 id={`${baseId}-birth-date`}
                 type="date"
                 value={birthDateIso}
-                onChange={(e) => setBirthDateIso(e.target.value)}
+                onChange={(e) => {
+                  setBirthDateIso(e.target.value);
+                  setBirthFieldError(null);
+                }}
+                aria-invalid={birthFieldError ? true : undefined}
+                aria-describedby={birthFieldError ? `${baseId}-birth-date-error` : undefined}
                 className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />
+              {birthFieldError && (
+                <p
+                  id={`${baseId}-birth-date-error`}
+                  role="alert"
+                  className="mt-1 text-[11px] font-medium text-[var(--workspace-terracotta)]"
+                >
+                  {birthFieldError}
+                </p>
+              )}
             </div>
 
             <div>
@@ -1090,16 +1182,38 @@ export function AnimalEditorModal({
               >
                 Weight ({weightMeta.unitLabel})
               </label>
-              <input
-                id={`${baseId}-weight`}
-                type="number"
-                step="0.01"
-                min="0"
-                placeholder={weightMeta.placeholder}
-                value={weightInput}
-                onChange={(e) => setWeightInput(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
-              />
+              <div className="flex items-stretch gap-1.5">
+                <input
+                  id={`${baseId}-weight`}
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder={weightMeta.placeholder}
+                  value={weightInput}
+                  onChange={(e) => setWeightInput(e.target.value)}
+                  className="w-full min-w-0 min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                />
+                <select
+                  id={`${baseId}-weight-unit`}
+                  aria-label="Weight unit"
+                  value={weightUnit}
+                  onChange={(e) => {
+                    // Keep the weight the keeper typed: read it in the old unit, then write the same
+                    // weight in the new one, so changing the unit never changes the animal.
+                    const grams = parseWeightInputToGrams(weightInput, weightUnit);
+                    const nextUnit = e.target.value as WeightUnit;
+                    setWeightUnit(nextUnit);
+                    setWeightInput(formatWeightInputValue(grams, nextUnit));
+                  }}
+                  className="min-h-[42px] px-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs shrink-0"
+                >
+                  {WEIGHT_UNIT_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.shortLabel}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             <div>

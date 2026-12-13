@@ -15,6 +15,7 @@ which column is a tattoo, how a sire link is resolved, what counts as a contradi
 | `csvColumnMapper.ts` | Lets you match the columns in a spreadsheet to the fields the app uses. |
 | `csvPedigreeImporter.ts` | The spreadsheet/JSON reader: turns wide CSV/TSV/pipe tables and generic JSON trees into records. Its own module so hiding this format drops the reader alone. |
 | `evansPedigreeImporter.ts` | The Evans `.HTM` reader: turns an Evans/ARBA chart page into records. Its own module so hiding this format drops the reader alone. |
+| `kindlingCsvImport.ts` | Reads the kindling spreadsheet this app exports back in: dam and sire by name then ear ID, and a row whose parent is not in the herd is refused with its line, never skipped quietly. |
 | `csvStarterTemplate.ts` | Generates a blank spreadsheet with the right headings, so an import has something correct to start from. |
 | `herdBossImporter.ts` | Reads the files another pedigree program exports, and turns them into records here: the platform entry and the pass order. |
 | `herdBossNormalization.ts` | The HerdBoss importer's pure vocabulary: species names, sexes, statuses, table classification and invented species profiles. |

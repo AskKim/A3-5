@@ -231,16 +231,26 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                         {smartInstallEnv.isAndroid && (
                           <div className="pt-2 border-t border-[var(--workspace-border)] flex flex-wrap items-center justify-between gap-2">
                             <span className="text-[11px] text-[var(--workspace-muted)]">
-                              Prefer native Android APK with hardware printing?
+                              Prefer native Android? No APK ships with this build — install the web
+                              app above, or build one from the workflow.
                             </span>
-                            <button
-                              type="button"
-                              onClick={openAndroidReleases}
-                              className="min-h-[34px] px-3 py-1 rounded-xl bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] border border-[var(--workspace-sage)]/40 text-[11px] font-semibold inline-flex items-center gap-1.5"
-                            >
-                              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                              <span>Android APK</span>
-                            </button>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                disabled
+                                className="min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] text-[11px] font-semibold inline-flex items-center gap-1.5 opacity-60 cursor-not-allowed"
+                              >
+                                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                                <span>Android APK — not ready</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={openAndroidReleases}
+                                className="text-[11px] font-medium text-[var(--workspace-muted)] underline"
+                              >
+                                See release builds
+                              </button>
+                            </div>
                           </div>
                         )}
                       </div>

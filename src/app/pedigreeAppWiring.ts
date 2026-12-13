@@ -16,7 +16,7 @@ import {
   type PlatformBridgeOptions,
 } from '@engine/bridge/platformBridge';
 import type { IPlatformBridge } from '@engine/bridge/platformBridge.interface';
-import type { Animal, WorkspaceTask, WeightUnit } from '../domain/models';
+import { selectOpenTasks, type Animal, type WorkspaceTask, type WeightUnit } from '../domain/models';
 import { ENCRYPTED_ENVELOPE_FORMAT } from '../domain/encryptedExport';
 import {
   tryExtractGenericEncryptedEnvelopeFromZip,
@@ -457,8 +457,7 @@ export function buildPedigreeTasksIcsFeed(
     dtStampIso?: string;
   } = {}
 ): GenericIcsOutput {
-  const events: GenericCalendarEventInput[] = tasks
-    .filter((t) => !t.completed && /^\d{4}-\d{2}-\d{2}$/.test(t.dueDateIso))
+  const events: GenericCalendarEventInput[] = selectOpenTasks(tasks, { requireRealDueDate: true })
     .map((task) => ({
       id: task.id,
       title: task.title,

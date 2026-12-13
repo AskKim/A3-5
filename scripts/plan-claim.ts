@@ -136,12 +136,24 @@ function fetchBase(): void {
     return;
   }
   try {
-    execFileSync('git', ['fetch', '--quiet', 'origin', 'main'], {
-      cwd: process.cwd(),
-      stdio: 'ignore',
-      timeout: 20_000,
-    });
-    baseRef = revParse('FETCH_HEAD^{commit}') ?? revParse(BASE_REF) ?? null;
+    // Fetch the remote head into a scratch ref and read that. `FETCH_HEAD` is left stale by a
+    // refused fetch (another worktree can own `refs/heads/main`), and a frozen `origin/main` in a
+    // clone without the tracking refspec never advances, so neither is the remote's real head.
+    const scratch = 'refs/claim/base';
+    try {
+      execFileSync('git', ['fetch', '--quiet', 'origin', `main:${scratch}`], {
+        cwd: process.cwd(),
+        stdio: 'ignore',
+        timeout: 20_000,
+      });
+      baseRef = revParse(`${scratch}^{commit}`) ?? revParse('FETCH_HEAD^{commit}') ?? revParse(BASE_REF) ?? null;
+    } finally {
+      try {
+        execFileSync('git', ['update-ref', '-d', scratch], { cwd: process.cwd(), stdio: 'ignore' });
+      } catch {
+        // Leaving the scratch ref behind changes nothing this check reads; a later fetch resets it.
+      }
+    }
     baseNote = baseRef ? `the fetched ${BASE_REF}` : 'the local copy only (origin/main unavailable)';
   } catch {
     // Capability probe: offline or missing origin/main falls back to local copy.

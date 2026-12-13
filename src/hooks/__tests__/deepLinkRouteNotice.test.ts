@@ -134,13 +134,15 @@ describe('the startup notice follows the screen that opened', () => {
     expect(setStatusMessage).not.toHaveBeenCalled();
   });
 
-  // DEFECT "/admin/ 404": the path used to be refused, and the only answer was this sentence. It
-  // now opens the Admin screen, so the visit is not a refusal and there is nothing to explain.
-  it('opens a pasted /admin/ path instead of explaining a refusal', async () => {
+  it('explains a pasted /admin/ path instead of landing silently', async () => {
     const { setRoute, setStatusMessage } = mountBootAt('/admin/');
 
-    await waitFor(() => expect(setRoute).toHaveBeenCalledWith('admin'));
-    expect(setStatusMessage).not.toHaveBeenCalled();
+    await waitFor(() => expect(setStatusMessage).toHaveBeenCalled());
+    // `admin` ships hidden (`MODULE_STATUS`), so the honest sentence is the switched-off one, not
+    // the link-only one that belongs to a module the build keeps.
+    expect(setStatusMessage.mock.calls[0][0]).toContain('Admin');
+    expect(setStatusMessage.mock.calls[0][0]).toContain('switched off on this device');
+    expect(setRoute).toHaveBeenCalledWith('home');
   });
 
   it('stays quiet for a path segment that names no screen', async () => {

@@ -27,7 +27,7 @@ import {
 } from '../../domain/models';
 import type { AppDeepLinkTarget } from '../../domain/qrCode';
 import { parseAppDeepLinkParams } from '../../domain/qrCode';
-import { resolveAppOnlyRouteName, resolveDeepLinkableRouteName } from '../../domain/deepLinkRoutes';
+import { resolveDeepLinkableRouteName } from '../../domain/deepLinkRoutes';
 import { explainUnavailableRouteHint, routeHintFromPathname } from './deepLinkRouteNotice';
 import { routeHrefFor, routeNameFromPathname } from '../../domain/routePaths';
 import { readRememberedRoute, shouldRestoreRememberedRoute } from '../useLastRouteMemory';
@@ -53,6 +53,7 @@ import {
 } from '../../storage/storageProtection';
 import type { StorageAdapter } from '../../storage/storageAdapter';
 import type { WorkspaceRoute } from './workspaceRoutes';
+import { promoteAgedKits } from '../../domain/models/helpers';
 
 /** The screen the first render opens on, and the selection it starts with. */
 interface StartupLanding {
@@ -439,10 +440,18 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
         return;
       }
 
-      const initial = result.snapshot;
+      // A Kit past its species' junior age is a Junior now, with the reason on its own record.
+      const loaded = result.snapshot;
+      const promotion = promoteAgedKits(loaded.animals, loaded.speciesProfiles || []);
+      const initial = promotion.promoted.length
+        ? { ...loaded, animals: promotion.animals }
+        : loaded;
       if (!mounted) return;
       snapshotRef.current = initial;
       setSnapshot(initial);
+      if (promotion.promoted.length > 0) {
+        void enqueueStoreMutation(() => adapter.replaceSnapshot(initial));
+      }
       setWipedRecoveryContext(result.wiped);
       // Two channels, not one sentence: the newer-database warning has its own dismissal, and a real
       // recovery error must not overwrite it out of existence.
@@ -473,26 +482,19 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
         pathRouteName === null && typeof window !== 'undefined'
           ? routeHintFromPathname(window.location.pathname, import.meta.env.BASE_URL)
           : null;
-      // DEFECT "/admin/ 404": a real screen with no published page (`/admin/`) used to be refused
-      // here, so a pasted path landed on Home with nothing to show for it. A screen on the app-only
-      // list opens by path, and by the `?route=` alias the 404 fallback writes, without joining the
-      // published set — no page, no sitemap entry, no indexing.
-      const appOnlyRouteName =
-        pathRouteName === null || aliasRouteName === null
-          ? (resolveAppOnlyRouteName(pathHintName, isAppRouteEnabled) ??
-            resolveAppOnlyRouteName(deepTarget.route, isAppRouteEnabled))
-          : null;
       // The path is the canonical address, so it explains itself before the `?route=` alias does. A
       // foreign path segment leaves the alias to answer, and an unknown alias stays quiet.
+      // DEFECT "/admin/ 404" note: `/admin/` is refused here on purpose now. The Admin module is
+      // hidden (`MODULE_STATUS`), so opening the screen from a pasted path would defeat the
+      // module switch; the refusal sentence says the module is switched off on this device.
       const refusedRouteName =
-        pathRouteName === null && aliasRouteName === null && appOnlyRouteName === null
+        pathRouteName === null && aliasRouteName === null
           ? (pathHintName ?? deepTarget.route?.trim() ?? null)
           : null;
       const unavailableRouteNotice = explainUnavailableRouteHint(refusedRouteName);
       const requestedRoute: WorkspaceRoute | null =
         pathRouteName ??
         aliasRouteName ??
-        appOnlyRouteName ??
         // No route hint in the link or the path: resume the screen the user was last on, so a
         // refresh mid-workflow returns there. Only a refresh, a Back/Forward return or an installed
         // cold start counts — a link tapped from another app lands on the landing screen instead of

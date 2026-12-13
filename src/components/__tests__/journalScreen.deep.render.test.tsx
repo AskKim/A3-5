@@ -341,6 +341,23 @@ describe('JournalScreen', () => {
     expect(dialog.getByPlaceholderText(/Write formatted workspace notes/)).toBeTruthy();
   });
 
+  it('disables Preview until the entry has text, and says why', () => {
+    renderJournal();
+
+    fireEvent.click(screen.getByRole('button', { name: 'New Journal Entry' }));
+    const dialog = within(screen.getByRole('dialog'));
+    const emptyPreview = dialog.getByRole('button', { name: 'Preview' }) as HTMLButtonElement;
+    expect(emptyPreview.disabled).toBe(true);
+    expect(emptyPreview.title).toBe('Write something first — there is nothing to preview.');
+
+    fireEvent.change(dialog.getByPlaceholderText(/Write formatted workspace notes/), {
+      target: { value: 'Show prep' },
+    });
+    expect((dialog.getByRole('button', { name: 'Preview' }) as HTMLButtonElement).disabled).toBe(
+      false
+    );
+  });
+
   it('updates stars, pins, checklist items and deletes from the timeline card', async () => {
     const { onSaveJournalEntry, onDeleteJournalEntry } = renderJournal();
 

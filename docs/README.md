@@ -41,6 +41,8 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`HIDE_MODULE.md`](./agent/HIDE_MODULE.md) | The 4-part `hide-module` system (runtime filter, Vite screen/panel stubber, payload pruner, changelog sync) vs `hider-helper`. |
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./agent/LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting lock and how to report a blocked check. |
 | [`BROWSER_GATES_ROOTLESS.md`](./agent/BROWSER_GATES_ROOTLESS.md) | The per-session workaround that lets `verify:reflow-browser` run on a host without root: apt fetches the browser's libraries into a scratch folder instead of installing them system-wide. |
+| [`BROWSER_SCREEN_CHECKS.md`](./agent/BROWSER_SCREEN_CHECKS.md) | How to drive a real screen in the chat browser and trust the result: one seeded tab, a fresh copy of the build, a worker reset that keeps the data, a bundle-hash compare, and rows clicked by role. |
+| [`proof/2026-12-12-gc-honour/note.md`](./agent/proof/2026-12-12-gc-honour/note.md) | The GC honour line seen on screen at 1280, 390 and 360 after the doubled prefix was fixed, with the three screenshots. |
 | [`MERGE_INTEGRITY.md`](./agent/MERGE_INTEGRITY.md) | Why a landing merge dropped files that had already landed, why `git log` hid it, how to repair one, and what `verify:merge-integrity` catches. |
 | [`agent/V4_ENGINE_SHAPE_SURVEY.md`](./agent/V4_ENGINE_SHAPE_SURVEY.md) | Where the code already holds the V4 engine shape and where it drifts, measured 2026-12-12; the records the survey work order writes and the stale V4 counts it corrects. |
 | [`../ROADMAP.md`](../ROADMAP.md) | Milestones, the current release scope, and the extraction strategy. |
@@ -73,15 +75,21 @@ render is stale.
 - [`agent/README.md`](./agent/README.md) — the index of the pages that hold the detail behind the always-loaded rules.
 - [`agent/FULL_SWEEP_PHASES.md`](./agent/FULL_SWEEP_PHASES.md) — the repo-inventory and live-environment tables behind the full sweep.
 - [`agent/IOS_STORAGE_ROUTING.md`](./agent/IOS_STORAGE_ROUTING.md) — WebKit eviction, the native-SQLite bridge route and desktop parity.
+- [`agent/ENGINE_REPO_SETUP.md`](./agent/ENGINE_REPO_SETUP.md) — the owner's steps to create the `engine` repository, the settings that matter, what lands first and the command that proves the switch.
+- [`agent/ALPHA_3_RELEASE_READINESS.md`](./agent/ALPHA_3_RELEASE_READINESS.md) — what `main` says about alpha.3, what the release gate still refuses, the dispatch commands and the after-checks.
+- [`agent/REFACTOR_PLAN_WORKSPACE_STORE.md`](./agent/REFACTOR_PLAN_WORKSPACE_STORE.md) — plan only: the store's seams in order, what each cut buys, what could break, and why the 13-file list is stale.
 - [`agent/PLATFORM_SHELLS.md`](./agent/PLATFORM_SHELLS.md) — the browser, Android WebView, Apple and desktop shells and the `@engine/bridge/*` contract each one implements.
 - [`agent/CLICK_THROUGH_EVIDENCE.md`](./agent/CLICK_THROUGH_EVIDENCE.md) — the observed click-through run, the throwaway library prefix and the blocked-browser contract.
 - [`agent/SILENT_CATCH_REASONS.md`](./agent/SILENT_CATCH_REASONS.md) — the durable classification of silent `catch` clauses.
 - [`agent/COVERAGE_DARK_LINES.md`](./agent/COVERAGE_DARK_LINES.md) — which coverage dark lines are closed by tests and which are unreachable by design, with the reason.
-- [`agent/COVERAGE_POST_SPLIT_BASELINE.md`](./agent/COVERAGE_POST_SPLIT_BASELINE.md) — the measured 2026-12-10 coverage on both sides of the engine split, the per-layer tables, the zero-statement non-targets and the re-measurement scripts.
+- [`agent/FIRST_RUN_WALK.md`](./agent/FIRST_RUN_WALK.md) — the breeder's first-run walk on a real build: what passed, the three dead ends with the steps to repeat them, and what was not walked.
+
+- [`agent/MERGE_TRAIN_FACTS.md`](./agent/MERGE_TRAIN_FACTS.md) — what the merge train requires: its four checks on the merged tree, why it ignores GitHub checks, and the three ways a green local run still fails.- [`agent/COVERAGE_POST_SPLIT_BASELINE.md`](./agent/COVERAGE_POST_SPLIT_BASELINE.md) — the measured 2026-12-10 coverage on both sides of the engine split, the per-layer tables, the zero-statement non-targets and the re-measurement scripts.
 - [`agent/SWEEP_ALREADY_RULED_OUT.md`](./agent/SWEEP_ALREADY_RULED_OUT.md) — the sweep campaign's handoff: the project and the state it was verified in, every fix and rule-out with its evidence, what is retired, and the next entry points.
 - [`agent/PLATFORM_RULES_FINDINGS.md`](./agent/PLATFORM_RULES_FINDINGS.md) — what each assistant platform loads and the cap it enforces, the ten rule primers and their sizes, the Freebuff mechanics, and what is left to fix.
 - [`agent/REMAINING_WORK.md`](./agent/REMAINING_WORK.md) — the queue index: every open plan item grouped by claim state, with the next action, files, commands, acceptance and blocker for each, the ledger corrections, and the owner-only decisions.
-- [`agent/FULL_SWEEP_RUNBOOK.md`](./agent/FULL_SWEEP_RUNBOOK.md) — the full-sweep routine moved out of `AGENTS.md`: Phase 1 gate table, guardrails, launcher steps, report contract and the live-hosting hard stop.
+
+- [`agent/QUEUE_SURVEY.md`](./agent/QUEUE_SURVEY.md) — the dated queue survey: every open plan's gate state, claim, heartbeat and owner in one table, and which rows are free to take.- [`agent/FULL_SWEEP_RUNBOOK.md`](./agent/FULL_SWEEP_RUNBOOK.md) — the full-sweep routine moved out of `AGENTS.md`: Phase 1 gate table, guardrails, launcher steps, report contract and the live-hosting hard stop.
 - [`agent/ARCHITECTURE_PASS_TEMPLATE.md`](./agent/ARCHITECTURE_PASS_TEMPLATE.md) — the multi-round architecture pass: the layer order, what counts as a finding and what does not, the four-line record, the four-part proof and the round close.
 - [`agent/ARCHITECTURE_PASS_1.md`](./agent/ARCHITECTURE_PASS_1.md) — the first round of that pass, read-only: the five findings that will cost the most, where the seams already are, what blocks a React-free engine and a plugin system, and which rules are written twice.
 - [`agent/AI_STUDIO_FAST_BOOT.md`](./agent/AI_STUDIO_FAST_BOOT.md) — the AI Studio import fast-boot facts and the three-line boot reply, moved out of `AGENTS.md` §0.

@@ -28,6 +28,7 @@ import {
   formatReadableDate,
   formatSexForSpecies,
   isAnimalArchived,
+  isAnimalInHerd,
   isSameSpecies,
   normalizeBreedScheduleOverrides,
   normalizePedigreeGenerationDepth,
@@ -266,15 +267,17 @@ export function mergeWorkspaceSnapshots(
     const key = `${a.species.trim().toLowerCase()}|${breed.toLowerCase()}`;
     if (breed && !breedSpellings.has(key)) breedSpellings.set(key, breed);
   }
-  let breedsFolded = 0;
+  // The toast says "N breed spelling(s) folded", so count spellings, not the animals that carried
+  // one: ten rabbits spelled "new zealand RED" fold one spelling between them, not ten.
+  const foldedSpellings = new Set<string>();
   const incomingAnimals = incoming.animals.map((a) => {
-    const localBreed = breedSpellings.get(
-      `${a.species.trim().toLowerCase()}|${a.breed.trim().toLowerCase()}`
-    );
+    const breedKey = `${a.species.trim().toLowerCase()}|${a.breed.trim().toLowerCase()}`;
+    const localBreed = breedSpellings.get(breedKey);
     if (!localBreed || localBreed === a.breed) return a;
-    breedsFolded++;
+    foldedSpellings.add(breedKey);
     return { ...a, breed: localBreed };
   });
+  const breedsFolded = foldedSpellings.size;
 
   const animalsRes = mergeByIdAndTimestamp(local.animals, incomingAnimals);
   const animalPhotosRes = mergeAnimalPhotosWithBlobPreservation(
@@ -470,7 +473,7 @@ function buildWorkspaceBackupEnvelopeContext(
     return (a.name || '').localeCompare(b.name || '');
   });
 
-  const activeAnimalsCount = sortedAnimals.filter((a) => !isAnimalArchived(a)).length;
+  const activeAnimalsCount = sortedAnimals.filter((a) => isAnimalInHerd(a)).length;
   const archivedAnimalsCount = sortedAnimals.length - activeAnimalsCount;
 
   const bySpeciesMap = new Map<
@@ -776,6 +779,8 @@ export {
   buildCleanCsvExportFileName,
   escapeCsvCell,
   exportAnimalsCsv,
+  exportBreedingsCsv,
+  BREEDING_CSV_HEADERS,
   formatParentReferenceForCsv,
   UTF8_BOM,
 } from './csvExport';

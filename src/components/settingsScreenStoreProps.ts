@@ -57,6 +57,8 @@ interface SettingsScreenStorePropsSources {
   /** Whether the `ics-calendar` module is on; off means the calendar launcher is not offered. */
   calendarModuleEnabled: boolean;
   openImportExportHub?: ((section?: ImportExportHubSection) => void) | undefined;
+  /** Optional so a caller without a shell (tests, embeds) simply gets no Back button. */
+  openBackToWorkspace?: (() => void) | undefined;
   openDevelopment: () => void;
   openAdmin: () => void;
   openHealthReference?: ((section?: 'all' | 'wikis' | 'pdfs') => void) | undefined;
@@ -76,6 +78,7 @@ export function buildSettingsScreenProps(
     deviceCapability,
     calendarModuleEnabled,
     openImportExportHub,
+    openBackToWorkspace,
     openDevelopment,
     openAdmin,
     openHealthReference,
@@ -113,6 +116,7 @@ export function buildSettingsScreenProps(
     opfsVaultBackups: store.opfsVaultBackups,
     rollingBackups: store.rollingBackups,
     onOpenImportExportHub: openImportExportHub,
+    onBackToWorkspace: openBackToWorkspace,
     onOpenDevelopment: openDevelopment,
     onOpenAdmin: openAdmin,
     onOpenHealthReference: openHealthReference,

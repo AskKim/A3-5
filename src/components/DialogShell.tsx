@@ -38,14 +38,21 @@ export function DialogShell({
   tabIndex = -1,
   children,
 }: DialogShellProps) {
+  // One name, never two. Rendering both attributes leaves the element with two names in the
+  // accessibility tree — the label and the heading text — and which one a screen reader says is up
+  // to the browser. A `ariaLabelledBy` id that is not on the page reads as no name at all, because
+  // `aria-labelledby` beats `aria-label` even when its target is missing, so a heading id is only
+  // used when the call site supplied one; the label is the fallback for everything else.
+  const labelProps = ariaLabelledBy
+    ? { 'aria-labelledby': ariaLabelledBy }
+    : { 'aria-label': ariaLabel };
   return (
     <div
       ref={dialogRef}
       tabIndex={tabIndex ?? undefined}
       role="dialog"
       aria-modal="true"
-      aria-label={ariaLabel}
-      aria-labelledby={ariaLabelledBy}
+      {...labelProps}
       onClick={
         onBackdropDismiss
           ? (event: MouseEvent<HTMLDivElement>) => {

@@ -22,7 +22,7 @@
 import { ArrowLeft, CheckCircle2, Circle, ListChecks, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
-import { formatReadableDate, todayDateIso, type TaskCategory, type TaskPriority, type WorkspaceTask } from '../domain/models';
+import { countOpenTasks, formatReadableDate, isTaskOpen, todayDateIso, type TaskCategory, type TaskPriority, type WorkspaceTask } from '../domain/models';
 import { NewTaskForm } from './speciesDashboard/NewTaskForm';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 
@@ -82,10 +82,10 @@ export function TasksScreen({
       }),
     [tasks]
   );
-  const openCount = sorted.filter((task) => !task.completed).length;
+  const openCount = countOpenTasks(sorted);
   const doneCount = sorted.length - openCount;
   const visible = sorted.filter((task) =>
-    filter === 'all' ? true : filter === 'done' ? task.completed : !task.completed
+    filter === 'all' ? true : filter === 'done' ? !isTaskOpen(task) : isTaskOpen(task)
   );
 
   const submitTask = (event: React.FormEvent) => {
@@ -116,7 +116,10 @@ export function TasksScreen({
     <div className="space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="font-display text-2xl font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-2">
+          <h1
+            id="page-title"
+            className="font-display text-2xl font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-2"
+          >
             <ListChecks className="w-5 h-5 text-[var(--workspace-sage)]" aria-hidden="true" />
             Tasks — {speciesProfile.name}
           </h1>

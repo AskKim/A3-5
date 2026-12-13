@@ -18,6 +18,7 @@
 
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
+import { frameworkDir } from './framework-paths';
 
 /**
  * The two aliased layers whose first-level entries leave with the engine. Each name is the whole
@@ -34,8 +35,8 @@ export type ExtractionLayer = (typeof EXTRACTION_LAYERS)[number];
  * answers no alias, so the panel has no path to chart it: support, not a package.
  */
 export const EXTRACTION_TREES: readonly string[] = Object.freeze([
-  ...EXTRACTION_LAYERS.map((layer) => `src/${layer}`),
-  'src/utils',
+  ...EXTRACTION_LAYERS.map((layer) => frameworkDir(layer)),
+  frameworkDir('utils'),
 ]);
 
 /** A first-level entry that carries no runtime code of its own, so it is not a package. */

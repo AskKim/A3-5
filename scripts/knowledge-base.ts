@@ -35,6 +35,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { ENGINE_DIR, FEATURES_DIR, UTILS_DIR } from './lib/framework-paths';
 import { readManifest } from './hidden-payload-manifest.ts';
 import { MODULE_STATUS } from '../src/app/moduleHiderIds';
 import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
@@ -425,9 +426,9 @@ function generatedModuleSplit(): string {
     '',
     '| Group | Modules | Share |',
     '| --- | --- | --- |',
-    row('Engine foundation (`src/engine/`)', catalog.nonContentModules.filter((m) => m.subCategory === 'engine-foundation').length, percent(catalog.nonContentModules.filter((m) => m.subCategory === 'engine-foundation').length)),
-    row('Non-content features (`src/features/`)', catalog.nonContentModules.filter((m) => m.subCategory === 'non-content-feature').length, percent(catalog.nonContentModules.filter((m) => m.subCategory === 'non-content-feature').length)),
-    row('Reusable utilities (`src/utils/`)', catalog.nonContentModules.filter((m) => m.subCategory === 'reusable-utility').length, percent(catalog.nonContentModules.filter((m) => m.subCategory === 'reusable-utility').length)),
+    row('Engine foundation (`' + ENGINE_DIR + '/`)', catalog.nonContentModules.filter((m) => m.subCategory === 'engine-foundation').length, percent(catalog.nonContentModules.filter((m) => m.subCategory === 'engine-foundation').length)),
+    row('Non-content features (`' + FEATURES_DIR + '/`)', catalog.nonContentModules.filter((m) => m.subCategory === 'non-content-feature').length, percent(catalog.nonContentModules.filter((m) => m.subCategory === 'non-content-feature').length)),
+    row('Reusable utilities (`' + UTILS_DIR + '/`)', catalog.nonContentModules.filter((m) => m.subCategory === 'reusable-utility').length, percent(catalog.nonContentModules.filter((m) => m.subCategory === 'reusable-utility').length)),
     row('Domain engines (`src/domain/`)', catalog.contentSpecificModules.filter((m) => m.subCategory === 'domain-engine').length, percent(catalog.contentSpecificModules.filter((m) => m.subCategory === 'domain-engine').length)),
     row('App composition (`src/app/`)', catalog.contentSpecificModules.filter((m) => m.subCategory === 'app-wiring').length, percent(catalog.contentSpecificModules.filter((m) => m.subCategory === 'app-wiring').length)),
     row('Storage adapters (`src/storage/`)', catalog.contentSpecificModules.filter((m) => m.subCategory === 'storage-adapter').length, percent(catalog.contentSpecificModules.filter((m) => m.subCategory === 'storage-adapter').length)),

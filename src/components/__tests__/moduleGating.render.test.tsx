@@ -281,6 +281,19 @@ describe('module gating in the shell', () => {
     expect(mocks.setRoute).not.toHaveBeenCalledWith(HIDDEN_MODULE_ID);
   });
 
+  it('keeps the keyboard-hint footer on an administrative route too', () => {
+    // The footer is shell chrome, not page content: it used to disappear on Settings, Import / Export
+    // and four more administrative screens, so the frame changed shape between pages for no gain.
+    // The owner settled it on 2026-12-12 — it renders on every route — and this case is what keeps a
+    // later route exception from creeping back in.
+    mocks.route = 'settings';
+    render(<App />);
+
+    expect(document.querySelector('footer')).not.toBeNull();
+
+    mocks.route = HIDDEN_MODULE_ID;
+  });
+
   it('drops the hidden module from navigation, shortcuts, help and footer hints', async () => {
     render(<App />);
 

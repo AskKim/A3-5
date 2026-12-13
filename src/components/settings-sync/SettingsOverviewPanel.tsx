@@ -53,6 +53,8 @@ export type SettingsOverviewPanelProps = Pick<
   SettingsSyncBindings,
   | 'activeSpeciesName'
   | 'backupStatus'
+  | 'activeJumpSection'
+  | 'onBackToWorkspace'
   | 'baseId'
   | 'defaultSpecies'
   | 'handleOpenAboutTrigger'
@@ -78,7 +80,7 @@ export type SettingsOverviewPanelProps = Pick<
 >;
 
 export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
-  const { activeSpeciesName, backupStatus, baseId, defaultSpecies, handleOpenAboutTrigger, handleToggleOpenAll, isDark, isEverythingOpen, jumpToSection, onOpenAdmin, onOpenDevelopment, onOpenHealthReference, onOpenHelpDocs, onOpenImportExportHub, openSectionCount, opfsSupported, savedNotice, sectionJumpItems, setSavedNotice, snapshot, subunitOpen, toggleSubunit, totalVaultCount, workspaceName } = props;
+  const { activeSpeciesName, activeJumpSection, backupStatus, baseId, defaultSpecies, handleOpenAboutTrigger, handleToggleOpenAll, isDark, isEverythingOpen, jumpToSection, onBackToWorkspace, onOpenAdmin, onOpenDevelopment, onOpenHealthReference, onOpenHelpDocs, onOpenImportExportHub, openSectionCount, opfsSupported, savedNotice, sectionJumpItems, setSavedNotice, snapshot, subunitOpen, toggleSubunit, totalVaultCount, workspaceName } = props;
 
   return (
     <>
@@ -100,18 +102,32 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
               </span>
             </div>
 
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--workspace-ink)]">
+            <h1
+              id="page-title"
+              className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--workspace-ink)]"
+            >
               Settings &amp; Preferences
             </h1>
 
             <p className="text-xs sm:text-sm text-[var(--workspace-muted)] leading-relaxed">
               Manage your farm identity, species &amp; unit defaults, appearance, calendar alerts,
-              storage, and quick links to tools and guides.
+              storage, and quick links to the tools.
             </p>
           </div>
 
           {/* Open All + Top Subunit Collapse Controls near Title */}
           <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {onBackToWorkspace && (
+              <button
+                type="button"
+                onClick={onBackToWorkspace}
+                aria-label="Back to your workspace home"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                <Settings className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+                Back
+              </button>
+            )}
             <button
               type="button"
               onClick={handleToggleOpenAll}
@@ -200,22 +216,16 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                   </button>
                 )}
 
-                {onOpenHelpDocs && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={onOpenHelpDocs}
-                      className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] hover:bg-[var(--workspace-sage-tint)]/80 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
-                      title="Open In-App Help & Species Guides (not built yet)"
-                    >
-                      <BookOpen className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-                      <span>Help Guides</span>
-                    </button>
-                    {/* The temporary honest line. Its twin is `DOCS_SECTION_PLACEHOLDER` in
-                        `src/components/HelpDocumentationModal.tsx`; row 6 of
-                        `docs/plans/workorder-header-menu-and-hidden-docs.yaml` removes both. */}
-                    <span className="self-center text-[11px] text-[var(--workspace-muted)]">Not built yet</span>
-                  </>
+                {isAppRouteEnabled('documentation') && onOpenHelpDocs && (
+                  <button
+                    type="button"
+                    onClick={onOpenHelpDocs}
+                    className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] hover:bg-[var(--workspace-sage-tint)]/80 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
+                    title="Open In-App Help & Species Guides"
+                  >
+                    <BookOpen className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                    <span>Help Guides</span>
+                  </button>
                 )}
 
                 {onOpenDevelopment && (
@@ -261,7 +271,10 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                 <Compass className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                 <span>Jump to Settings Section</span>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+              {/* One column until `sm`: at 360px two columns cut these labels to "Calendar & Alar…",
+                  "Storage & Phot…" and "Backup & Short…", which is the 360px–639px band losing
+                  content (seen on the deployed build at 360x640, 2026-12-12). */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2">
                 {sectionJumpItems.map((item) => {
                   const isOpen = subunitOpen[item.id];
                   return (
@@ -269,6 +282,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                       key={item.id}
                       type="button"
                       onClick={() => jumpToSection(item.id)}
+                      aria-current={activeJumpSection === item.id ? 'true' : undefined}
                       className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 text-left transition-colors ${
                         isOpen
                           ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]/45 text-[var(--workspace-ink)]'

@@ -11,6 +11,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdminScreen } from '../AdminScreen';
+import { ADMIN_PLAN_RUN_SUMMARY } from '../../app/adminPlanRunSummary';
 
 afterEach(cleanup);
 
@@ -37,6 +38,24 @@ describe('AdminScreen', () => {
     expect(screen.getByRole('button', { name: /Human attention/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Run page/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Hide Module Helper/i })).toBeTruthy();
+  });
+
+  it('reads the project state from the generated queue snapshot, not from its own numbers', () => {
+    renderAdmin();
+
+    // The four counts the owner asked for, each labelled where a reader looks for it.
+    for (const label of ['Free', 'Claimed', 'Gated', 'Done today']) {
+      expect(screen.getByText(label)).toBeTruthy();
+    }
+    expect(
+      screen.getByText(new RegExp(`${ADMIN_PLAN_RUN_SUMMARY.totalPlans} open plan file`))
+    ).toBeTruthy();
+    // The rules card names the files that hold the full wording rather than restating it.
+    expect(screen.getByRole('link', { name: 'WORK_ORDER_PROTOCOL.md' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'LANDING_WINDOW.md' })).toBeTruthy();
+    // The owner list comes from the register itself.
+    expect(screen.getByText(/Needs the owner \(\d+\)/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'All owner rows' })).toBeTruthy();
   });
 
   it('opens each existing screen from its card', () => {

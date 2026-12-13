@@ -43,7 +43,7 @@ afterEach(cleanup);
 describe('AnimalEditorSpeciesFields ARBA suggestions', () => {
   it('lists ARBA breeds and every mutt type in the breed datalist', () => {
     const { container } = renderFields();
-    const breedList = container.querySelector('datalist#breed-suggestions');
+    const breedList = container.querySelector('datalist#editor-breed-suggestions');
     const values = Array.from(breedList?.querySelectorAll('option') ?? []).map((o) => o.value);
 
     expect(values).toContain('Holland Lop');

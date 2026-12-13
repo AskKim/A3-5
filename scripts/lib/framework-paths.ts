@@ -1,0 +1,60 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Today the shared engine lives inside this app's `src/` folder. Later it moves to
+ * its own repository. The scripts and gates that read those folders each used to write `src/engine` by
+ * hand, so that move would have meant thirty-odd edits and a broken gate for every one missed. Now the
+ * three folder names are written here once. The move becomes one edit, or one environment variable.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `scripts/lib/framework-paths.ts` — the one place the framework's three trees are named.
+ *
+ * `frameworkRoot()` reads `FRAMEWORK_ROOT` (empty by default), so the same gates run against an
+ * extracted checkout or submodule with no code change:
+ *
+ *   FRAMEWORK_ROOT=packages/engine/ npm run verify:layers
+ *
+ * Every path is repository-relative and posix-shaped, because that is what the gates print and what
+ * `verify:inventory` matches against the ledger. `ENGINE_DIR`, `FEATURES_DIR` and `UTILS_DIR` are read
+ * once at import; a script that needs a non-default root calls `frameworkDir(layer, root)` instead.
+ */
+
+import path from 'node:path';
+
+/** The three trees that leave with the engine. `src/utils` travels as support, not as a package. */
+export const FRAMEWORK_LAYERS = Object.freeze(['engine', 'features', 'utils'] as const);
+
+export type FrameworkLayer = (typeof FRAMEWORK_LAYERS)[number];
+
+/** Repository-relative root the framework trees hang under. Empty means this repository. */
+export function frameworkRoot(): string {
+  const raw = (process.env.FRAMEWORK_ROOT ?? '').trim().replace(/^\.\//, '');
+  if (!raw) return '';
+  return raw.endsWith('/') ? raw : `${raw}/`;
+}
+
+/** Repository-relative directory of one framework layer, e.g. `src/engine` or `packages/engine/src/engine`. */
+export function frameworkDir(layer: FrameworkLayer, root: string = frameworkRoot()): string {
+  return path.posix.join(root, 'src', layer);
+}
+
+export const ENGINE_DIR: string = frameworkDir('engine');
+export const FEATURES_DIR: string = frameworkDir('features');
+export const UTILS_DIR: string = frameworkDir('utils');
+
+/** The `tsconfig.json` alias each layer answers, mapped to its directory. */
+export const FRAMEWORK_ALIAS_DIRS: Readonly<Record<string, string>> = Object.freeze({
+  '@engine': ENGINE_DIR,
+  '@features': FEATURES_DIR,
+  '@utils': UTILS_DIR,
+});
+
+/** Every framework tree, in the order the ledgers list them. */
+export const FRAMEWORK_DIRS: readonly string[] = Object.freeze([ENGINE_DIR, FEATURES_DIR, UTILS_DIR]);
+
+/** Whether a repository-relative path sits inside one of the framework trees. */
+export function isFrameworkPath(relPath: string): boolean {
+  const normalised = relPath.replace(/\\/g, '/');
+  return FRAMEWORK_DIRS.some((dir) => normalised === dir || normalised.startsWith(`${dir}/`));
+}

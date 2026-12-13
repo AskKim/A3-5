@@ -110,7 +110,7 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
               aria-hidden="true"
             />
             <h1
-              id="human-attention-title"
+              id="page-title"
               className="font-display text-xl font-bold text-[var(--workspace-ink)]"
             >
               Human attention

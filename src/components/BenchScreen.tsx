@@ -464,7 +464,10 @@ export function BenchScreen({
                 Quick Updates
               </span>
             </div>
-            <h1 className="font-display text-xl sm:text-2xl font-semibold flex items-center gap-2">
+            <h1
+              id="page-title"
+              className="font-display text-xl sm:text-2xl font-semibold flex items-center gap-2"
+            >
               <ClipboardCheck className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span>Bench · {speciesProfile.name}</span>
             </h1>
@@ -808,7 +811,7 @@ export function BenchScreen({
                   {(activeRow.hasAssignedCage || hasCagesInUse) && (
                     <>
                       <span className="px-2.5 py-0.5 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-xs font-mono font-bold text-[var(--workspace-sage)]">
-                        {activeRow.hasAssignedCage ? activeRow.cageLabel : 'Unassigned Cage'}
+                        {activeRow.hasAssignedCage ? activeRow.cageLabel.trim() : 'Unassigned Cage'}
                       </span>
                       <span className="text-[11px] text-[var(--workspace-muted)] font-medium">
                         {activeRow.sectionLabel}
@@ -1296,7 +1299,7 @@ export function BenchScreen({
                       <div className="flex flex-wrap items-center gap-1.5">
                         {(row.hasAssignedCage || hasCagesInUse) && (
                           <span className="font-mono text-xs font-bold text-[var(--workspace-sage)]">
-                            {row.hasAssignedCage ? row.cageLabel : 'Unassigned'}
+                            {row.hasAssignedCage ? row.cageLabel.trim() : 'Unassigned'}
                           </span>
                         )}
                         <span className="text-xs font-semibold truncate">{row.animal.name}</span>

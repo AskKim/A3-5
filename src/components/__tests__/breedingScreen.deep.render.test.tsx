@@ -510,10 +510,10 @@ describe('BreedingScreen litter outcome modal', () => {
     fireEvent.change(screen.getByLabelText('Actual Kindling Date'), {
       target: { value: '2026-04-02' },
     });
-    fireEvent.change(screen.getByLabelText('Live Born'), { target: { value: '7' } });
-    fireEvent.change(screen.getByLabelText('Stillborn'), { target: { value: '1' } });
-    fireEvent.change(screen.getByLabelText('Fostered +/-'), { target: { value: '-1' } });
-    fireEvent.change(screen.getByLabelText('Weaned'), { target: { value: '6' } });
+    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '7' } });
+    fireEvent.change(screen.getByLabelText(/^Stillborn/), { target: { value: '1' } });
+    fireEvent.change(screen.getByLabelText(/^Fostered/), { target: { value: '-1' } });
+    fireEvent.change(screen.getByLabelText(/^Weaned/), { target: { value: '6' } });
     fireEvent.change(screen.getByLabelText('Scan Date'), {
       target: { value: '2026-03-20' },
     });
@@ -585,7 +585,7 @@ describe('BreedingScreen litter outcome modal', () => {
     fireEvent.change(screen.getByLabelText('Actual Kindling Date'), {
       target: { value: '2026-04-02' },
     });
-    fireEvent.change(screen.getByLabelText('Live Born'), {
+    fireEvent.change(screen.getByLabelText(/^Live Born/), {
       target: { value: '2' },
     });
     fireEvent.change(

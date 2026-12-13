@@ -33,7 +33,9 @@
         },
         {
           "filePath": "docs/agent/WORK_ORDER_PROTOCOL.md",
-          "requiredSubstrings": ["`verify:plans` fails any new `handoff-*` or `plan-*` file"]
+          "requiredSubstrings": [
+            "`verify:plans` fails any new `handoff-*` or `plan-*` file"
+          ]
         }
       ]
     },
@@ -106,7 +108,11 @@
       "invariants": [
         {
           "filePath": "src/domain/bootEntryLocks.ts",
-          "requiredSubstrings": ["'src/main.tsx'", "'src/App.tsx'", "'index.html'"]
+          "requiredSubstrings": [
+            "'src/main.tsx'",
+            "'src/App.tsx'",
+            "'index.html'"
+          ]
         }
       ]
     },
@@ -131,7 +137,10 @@
       "invariants": [
         {
           "filePath": ".github/workflows/deploy-pages.yml",
-          "requiredSubstrings": ["oven-sh/setup-bun@v2", "workflow_call"]
+          "requiredSubstrings": [
+            "oven-sh/setup-bun@v2",
+            "workflow_call"
+          ]
         }
       ]
     },
@@ -252,7 +261,10 @@
       "invariants": [
         {
           "filePath": "tsconfig.json",
-          "requiredSubstrings": ["\"noImplicitAny\": true", "\"alwaysStrict\": true"]
+          "requiredSubstrings": [
+            "\"noImplicitAny\": true",
+            "\"alwaysStrict\": true"
+          ]
         }
       ]
     },
@@ -268,7 +280,10 @@
       "invariants": [
         {
           "filePath": "vite.config.ts",
-          "requiredSubstrings": ["omitHiddenScreensPlugin", "omitHiddenPayloadsPlugin"]
+          "requiredSubstrings": [
+            "omitHiddenScreensPlugin",
+            "omitHiddenPayloadsPlugin"
+          ]
         }
       ]
     },
@@ -293,7 +308,10 @@
       "invariants": [
         {
           "filePath": "docs/decisions/decisions.json",
-          "requiredSubstrings": ["\"version\": 1", "2026-12-04-decisions-json-build-excluded-ledger"]
+          "requiredSubstrings": [
+            "\"version\": 1",
+            "2026-12-04-decisions-json-build-excluded-ledger"
+          ]
         }
       ]
     },
@@ -340,7 +358,9 @@
             "docs/decisions/decisions.json",
             "npm run verify:decisions"
           ],
-          "forbiddenSubstrings": ["End tasks with *only* `Complete: [Task Name]`"]
+          "forbiddenSubstrings": [
+            "End tasks with *only* `Complete: [Task Name]`"
+          ]
         }
       ]
     },
@@ -424,11 +444,16 @@
             "docs/decisions/decisions.json",
             "npm run verify:decisions"
           ],
-          "forbiddenSubstrings": ["src/core/"]
+          "forbiddenSubstrings": [
+            "src/core/"
+          ]
         },
         {
           "filePath": "docs/MISSION_GOALS.md",
-          "requiredSubstrings": ["STEP 0 — before claiming anything", "SELF-SOLVE — default"]
+          "requiredSubstrings": [
+            "STEP 0 — before claiming anything",
+            "SELF-SOLVE — default"
+          ]
         }
       ]
     },
@@ -465,7 +490,11 @@
         },
         {
           "filePath": "prompts/preflight/uni/manifest/preflight.manifest.json",
-          "requiredSubstrings": ["\"coverage\": {", "\"release-recovery\"", "\"platform-check\""]
+          "requiredSubstrings": [
+            "\"coverage\": {",
+            "\"release-recovery\"",
+            "\"platform-check\""
+          ]
         },
         {
           "filePath": "prompts/preflight/uni/scripts/preflight-lint.mjs",
@@ -488,7 +517,9 @@
         },
         {
           "filePath": ".github/workflows/release.yml",
-          "requiredSubstrings": ["Refuse the release while a PreFlight wart is open"]
+          "requiredSubstrings": [
+            "Refuse the release while a PreFlight wart is open"
+          ]
         }
       ]
     },
@@ -524,7 +555,9 @@
             "Measurement Hygiene",
             "Route Enumeration"
           ],
-          "forbiddenSubstrings": ["Changed UI/ARIA/CSS/HTML diff files only"]
+          "forbiddenSubstrings": [
+            "Changed UI/ARIA/CSS/HTML diff files only"
+          ]
         },
         {
           "filePath": "prompts/preflight/uni/run/a11y.md",
@@ -534,7 +567,9 @@
             "a11y-baseline.md",
             "UNVERIFIED:"
           ],
-          "forbiddenSubstrings": ["responsive reflow at 320px width or 200% zoom"]
+          "forbiddenSubstrings": [
+            "responsive reflow at 320px width or 200% zoom"
+          ]
         },
         {
           "filePath": "prompts/preflight/uni/run/agent-optimization-audit.md",
@@ -642,15 +677,25 @@
         },
         {
           "filePath": "prompts/preflight/uni/run/read/audit-readme.md",
-          "requiredSubstrings": ["Flag signal:", "A `FLAG` is not a pass."]
+          "requiredSubstrings": [
+            "Flag signal:",
+            "A `FLAG` is not a pass."
+          ]
         },
         {
           "filePath": "prompts/preflight/uni/reports/attribution-audit.md",
-          "requiredSubstrings": ["## Verdict", "## Unresolved", "SEVERITY: crit=0"]
+          "requiredSubstrings": [
+            "## Verdict",
+            "## Unresolved",
+            "SEVERITY: crit=0"
+          ]
         },
         {
           "filePath": "prompts/preflight/uni/reports/ci-health.md",
-          "requiredSubstrings": ["REFLOW-BROWSER:", "CHUNKS:"]
+          "requiredSubstrings": [
+            "REFLOW-BROWSER:",
+            "CHUNKS:"
+          ]
         }
       ]
     },
@@ -702,7 +747,11 @@
         },
         {
           "filePath": "scripts/verify-agent-config.ts",
-          "requiredSubstrings": ["id: 'landing'", "Landing Authority", "path: 'FREEBUFF.md'"]
+          "requiredSubstrings": [
+            "id: 'landing'",
+            "Landing Authority",
+            "path: 'FREEBUFF.md'"
+          ]
         }
       ]
     },
@@ -726,12 +775,26 @@
       "where": ".nvmrc",
       "gate": "verify:sweep-hygiene",
       "invariants": [
-        { "filePath": ".nvmrc", "requiredSubstrings": ["22"] },
-        { "filePath": "package.json", "requiredSubstrings": ["\"node\": \">=22\""] },
+        {
+          "filePath": ".nvmrc",
+          "requiredSubstrings": [
+            "22"
+          ]
+        },
+        {
+          "filePath": "package.json",
+          "requiredSubstrings": [
+            "\"node\": \">=22\""
+          ]
+        },
         {
           "filePath": ".npmrc",
-          "requiredSubstrings": ["legacy-peer-deps=true"],
-          "forbiddenSubstrings": ["engine-strict=true"]
+          "requiredSubstrings": [
+            "legacy-peer-deps=true"
+          ],
+          "forbiddenSubstrings": [
+            "engine-strict=true"
+          ]
         }
       ]
     },
@@ -757,15 +820,28 @@
       "invariants": [
         {
           "filePath": ".github/workflows/guardrails.yml",
-          "requiredSubstrings": ["reusable-actionlint.yml", "timeout-minutes:"]
+          "requiredSubstrings": [
+            "reusable-actionlint.yml",
+            "timeout-minutes:"
+          ]
         },
         {
           "filePath": ".github/workflows/promote-to-pedigree.yml",
-          "requiredSubstrings": ["GIT_ASKPASS", "PROTECTED_TARGET_BRANCHES", "BACKUP_BRANCH_PREFIX", "timeout-minutes:"]
+          "requiredSubstrings": [
+            "GIT_ASKPASS",
+            "PROTECTED_TARGET_BRANCHES",
+            "BACKUP_BRANCH_PREFIX",
+            "timeout-minutes:"
+          ]
         },
         {
           "filePath": ".github/workflows/push-to-dev-repo.yml",
-          "requiredSubstrings": ["persist-credentials: false", "GIT_ASKPASS", "BACKUP_BRANCH_PREFIX", "timeout-minutes:"]
+          "requiredSubstrings": [
+            "persist-credentials: false",
+            "GIT_ASKPASS",
+            "BACKUP_BRANCH_PREFIX",
+            "timeout-minutes:"
+          ]
         }
       ]
     },
@@ -1093,7 +1169,9 @@
       "invariants": [
         {
           "filePath": "scripts/verify-plans.ts",
-          "requiredSubstrings": ["QUIET-PARENT"]
+          "requiredSubstrings": [
+            "QUIET-PARENT"
+          ]
         }
       ]
     },
@@ -1164,7 +1242,7 @@
       "id": "2026-12-12-source-ladder-and-no-house-rabbit-society",
       "decidedOn": "2026-12-12",
       "decision": "Facts follow one ladder, first step first: the master prompt; then `AGENTS.md` and its core file; then the knowledge base; then general industry best practice; then ARBA, the breed association pages and the species association pages. Every species carries its own traps, learned by discovery. The one known today: the House Rabbit Society is never a source for rabbits.",
-      "why": "The owner's words on 2026-12-12, given for the Admin run page: she finds the House Rabbit Society pushes pseudoscience and material the science on the animals does not back, so its guidance costs a rabbit keeper real harm. She called this a gap in knowledge, not a fault \u2014 an agent used it because nothing in the repo said not to, which is why the note has to exist where a run reads it. The ladder is written out because the order decides the answer when two sources disagree, and a novice cannot infer that order from the repo.",
+      "why": "The owner's words on 2026-12-12, given for the Admin run page: she finds the House Rabbit Society pushes pseudoscience and material the science on the animals does not back, so its guidance costs a rabbit keeper real harm. She called this a gap in knowledge, not a fault — an agent used it because nothing in the repo said not to, which is why the note has to exist where a run reads it. The ladder is written out because the order decides the answer when two sources disagree, and a novice cannot infer that order from the repo.",
       "level": "rule",
       "status": "active",
       "where": "src/app/adminDocs/SOURCES_AND_TRAPS.md"
@@ -1240,6 +1318,15 @@
       "level": "soft",
       "status": "active",
       "where": "src/components/SampleDataModuleNote.tsx"
+    },
+    {
+      "id": "2026-12-12-opfs-sahpool-hardening-waits-for-alpha-3",
+      "decidedOn": "2026-12-12",
+      "decision": "`handoff-opfs-sahpool-hardening` waits for the alpha.3 tag; nobody works its rows before the owner tags it.",
+      "why": "The owner's answer on 2026-12-12, given when the survey `workorder-dogfood-free-orders` was closed as clutter: the order is post-release work. The survey named it as its third pick, so the pick is kept here rather than in a plan file that would stay open on a row nobody may take.",
+      "level": "soft",
+      "status": "active",
+      "where": "docs/plans/handoff-opfs-sahpool-hardening.yaml"
     }
   ]
 }

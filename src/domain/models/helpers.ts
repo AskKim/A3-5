@@ -8,6 +8,14 @@
  * Pure TypeScript domain helpers (zero DOM dependencies).
  */
 
+import {
+  gramsFromKilograms,
+  gramsFromOunces,
+  gramsFromPounds,
+  gramsFromPoundsOunces,
+  ouncesFromGrams,
+  poundsFromGrams,
+} from '../../engine/primitives/weightUnits';
 import { randomHexToken } from '../../engine/primitives/randomToken';
 import {
   type AnimalStatus,
@@ -30,11 +38,12 @@ import {
   type SpeciesProfile,
   type WorkspaceSettings,
 } from './settingsAndSpecies';
-import type { Animal } from './herdRecords';
+import type { Animal, WorkspaceTask } from './herdRecords';
 import type { WorkspaceSnapshot } from './ledgerAndModules';
 import { PREDEFINED_SPECIES_PRESETS } from './speciesPresets';
 
 export const ANIMAL_STATUSES: AnimalStatus[] = [
+  'Kit',
   'Active',
   'Junior',
   'Retired',
@@ -356,6 +365,19 @@ export function isAnimalCullPending(
 }
 
 /**
+ * The one rule for "in the herd": the record has not been archived, sold, marked deceased or
+ * retired. A cull flag alone never removes an animal, because a soft cull is still breeding stock
+ * until it is sold and a hard cull is still there until it is finished. Every count and every
+ * breeding list reads this; `isAnimalActive` is narrower on purpose and is only the Herd screen's
+ * Active tab, which must not overlap the Cull tab beside it.
+ */
+export function isAnimalInHerd(
+  animal: Partial<Pick<Animal, 'archived' | 'status'>> | undefined | null
+): boolean {
+  return !isAnimalArchived(animal);
+}
+
+/**
  * Returns true when an animal is considered active: in the working herd, not archived, sold,
  * deceased, retired, or waiting on a cull.
  */
@@ -367,6 +389,17 @@ export function isAnimalActive(
 ): boolean {
   if (!animal) return false;
   return !isAnimalArchived(animal) && !isAnimalCullPending(animal);
+}
+
+/**
+ * Whether an archived record may come back to the herd. A finished sale can, because the record is
+ * the animal's own history and a buyer may return it; a finished hard cull cannot, because the
+ * animal was terminated and must never re-enter breeding stock.
+ */
+export function canRestoreToHerd(
+  animal: Partial<Pick<Animal, 'culled' | 'cullKind'>> | undefined | null
+): boolean {
+  return getCullKind(animal) !== 'Hard';
 }
 
 /**
@@ -446,6 +479,11 @@ export function normalizeAnimalStatus(
     }
     if (/\b(?:junior|weanling|nursing|jr)\b/.test(s)) {
       return 'Junior';
+    }
+    // `Kit` was never recognised here, so every kit read back from the database fell through to the
+    // `Active` default and the Kits chip counted zero.
+    if (/\bkit\b/.test(s)) {
+      return 'Kit';
     }
     if (s === 'active') {
       return 'Active';
@@ -544,14 +582,14 @@ export function formatWeightInputValue(weightGrams: number, unit: WeightUnit): s
   if (unit === 'grams') return String(Math.round(weightGrams));
   if (unit === 'kg') return (weightGrams / 1000).toFixed(2);
   if (unit === 'lbs_oz_hash') {
-    const totalOunces = weightGrams / 28.349523125;
+    const totalOunces = ouncesFromGrams(weightGrams);
     const rawLbs = Math.floor(totalOunces / 16);
     const rawOz = Math.round(totalOunces - rawLbs * 16);
     const lbs = rawOz === 16 ? rawLbs + 1 : rawLbs;
     const oz = rawOz === 16 ? 0 : rawOz;
     return `${lbs}#${oz}`;
   }
-  return (weightGrams / 453.59237).toFixed(2);
+  return poundsFromGrams(weightGrams).toFixed(2);
 }
 
 /**
@@ -629,7 +667,7 @@ export function formatWeight(weightGrams: number, unit: WeightUnit): string {
   if (unit === 'kg') {
     return `${(weightGrams / 1000).toFixed(2)} kg`;
   }
-  const totalOunces = weightGrams / 28.349523125;
+  const totalOunces = ouncesFromGrams(weightGrams);
   if (unit === 'lbs') {
     return `${(totalOunces / 16).toFixed(1)} lbs`;
   }
@@ -650,7 +688,7 @@ export function formatWeightArbaLbsOzDot(weightGrams: number): string {
   if (!weightGrams || !Number.isFinite(weightGrams) || weightGrams <= 0) {
     return 'Unweighed';
   }
-  const totalOunces = weightGrams / 28.349523125;
+  const totalOunces = ouncesFromGrams(weightGrams);
   const rawLbs = Math.floor(totalOunces / 16);
   const rawOz = Math.round(totalOunces - rawLbs * 16);
   const lbs = rawOz === 16 ? rawLbs + 1 : rawLbs;
@@ -685,7 +723,7 @@ export function parseWeightInputToGrams(input: string, unit: WeightUnit): number
     const lbs = Number(lbOzMatch[1]);
     const oz = Number(lbOzMatch[2]);
     if (Number.isFinite(lbs) && Number.isFinite(oz) && (lbs > 0 || oz > 0)) {
-      return Math.round((lbs + oz / 16) * 453.59237);
+      return gramsFromPoundsOunces(lbs, oz);
     }
     return 0;
   }
@@ -695,7 +733,7 @@ export function parseWeightInputToGrams(input: string, unit: WeightUnit): number
   const ozMatch = /^(\d+(?:\.\d+)?)\s*oz$/i.exec(clean);
   if (ozMatch) {
     const oz = Number(ozMatch[1]);
-    return Number.isFinite(oz) && oz > 0 ? Math.round(oz * 28.349523125) : 0;
+    return Number.isFinite(oz) && oz > 0 ? gramsFromOunces(oz) : 0;
   }
 
   const numeric = Number(clean);
@@ -704,8 +742,8 @@ export function parseWeightInputToGrams(input: string, unit: WeightUnit): number
   // unreadable input, not reach the CSV/JSON writers as `Infinity`.
   if (!Number.isFinite(numeric) || numeric <= 0) return 0;
   if (unit === 'grams') return Math.round(numeric);
-  if (unit === 'kg') return Math.round(numeric * 1000);
-  return Math.round(numeric * 453.59237);
+  if (unit === 'kg') return gramsFromKilograms(numeric);
+  return gramsFromPounds(numeric);
 }
 
 /**
@@ -806,6 +844,61 @@ export function doesAnimalNeedAttention(animal: Animal | null | undefined): bool
 }
 
 /**
+ * The age at which a newborn stops being a Kit and becomes a Junior, in months.
+ *
+ * ARBA show classes set the line by age: a rabbit is a Junior under 6 months (6–8 months is
+ * Intermediate, 8 months and over is Senior), and a cavy is a Junior from birth to 4 months.
+ * Source: ARBA show rules and the ARBA glossary of rabbit and cavy terms (arba.net), read
+ * 2026-12-12. A breed or variety can move an animal up on weight, so a profile may set its own
+ * figure; the default is 6 months for a rabbit and 4 for a cavy.
+ */
+export function juniorAgeMonthsForSpecies(
+  profile?: Pick<SpeciesProfile, 'name' | 'juniorAgeMonths'> | null
+): number {
+  if (profile?.juniorAgeMonths && profile.juniorAgeMonths > 0) return profile.juniorAgeMonths;
+  return /cavy|guinea/i.test(profile?.name ?? '') ? 4 : 6;
+}
+
+/** Promotes every `Kit` past its species' junior age to `Junior`, and writes why on the record. */
+export function promoteAgedKits(
+  animals: Animal[],
+  profiles: SpeciesProfile[],
+  referenceDateIso: string = todayDateIso()
+): { animals: Animal[]; promoted: string[] } {
+  const byName = new Map(profiles.map((p) => [p.name.trim().toLowerCase(), p]));
+  const promoted: string[] = [];
+  const next = animals.map((animal) => {
+    if (animal.status !== 'Kit') return animal;
+    const profile = byName.get((animal.species || '').trim().toLowerCase());
+    if (!profile || resolveAgeStatus(animal.birthDateIso, profile, referenceDateIso) !== 'Junior') {
+      return animal;
+    }
+    promoted.push(animal.name);
+    const line = `[${referenceDateIso}] Became Junior automatically (past the ${juniorAgeMonthsForSpecies(profile)}-month junior age).`;
+    const notes = (animal.notes || '').trim();
+    return { ...animal, status: 'Junior' as const, notes: notes ? `${notes}\n${line}` : line };
+  });
+  return { animals: promoted.length > 0 ? next : animals, promoted };
+}
+
+/**
+ * The status a newborn carries today: `Kit` until it reaches the species' junior age, then
+ * `Junior`. Returns null when the birth date is missing or not a date.
+ */
+export function resolveAgeStatus(
+  birthDateIso: string | undefined,
+  profile?: Pick<SpeciesProfile, 'name' | 'juniorAgeMonths'> | null,
+  referenceDateIso: string = todayDateIso()
+): 'Kit' | 'Junior' | null {
+  if (!birthDateIso) return null;
+  const birthMs = Date.parse(`${birthDateIso}T00:00:00Z`);
+  const refMs = Date.parse(`${referenceDateIso}T00:00:00Z`);
+  if (!Number.isFinite(birthMs) || !Number.isFinite(refMs) || refMs < birthMs) return null;
+  const months = (refMs - birthMs) / (86_400_000 * 30.4375);
+  return months < juniorAgeMonthsForSpecies(profile) ? 'Kit' : 'Junior';
+}
+
+/**
  * Classifies whether an animal is a non-adult (juvenile/pre-maturity) based on `status === 'Junior'`
  * or age against `speciesProfile.maturityDays` (falling back to `weanDaysAfterBirth * 2`).
  */
@@ -814,7 +907,7 @@ export function isAnimalNonAdult(
   speciesProfile?: Pick<SpeciesProfile, 'maturityDays' | 'weanDaysAfterBirth'>,
   referenceDateIso: string = todayDateIso()
 ): boolean {
-  if (animal.status === 'Junior') return true;
+  if (animal.status === 'Junior' || animal.status === 'Kit') return true;
   if (!animal.birthDateIso || !referenceDateIso) return false;
   const birthMs = Date.parse(`${animal.birthDateIso}T00:00:00Z`);
   const refMs = Date.parse(`${referenceDateIso}T00:00:00Z`);
@@ -975,6 +1068,49 @@ export function isSampleTestingId(id: string | undefined | null): boolean {
 }
 
 /**
+ * True while a row is a built-in sample record the keeper has not edited.
+ *
+ * Sample rows are seeded with `createdAt === updatedAt`. Every owner write of an animal moves
+ * `updatedAt` in `saveAnimalAction`, so the first edit ends the claim by itself: there is no second
+ * marker to keep in step, and a record the keeper has made their own stops being called a demo.
+ */
+export function isSampleRecordAnimal(animal: {
+  id: string;
+  createdAt?: string;
+  updatedAt?: string;
+}): boolean {
+  if (!isSampleTestingId(animal.id)) return false;
+  const updated = (animal.updatedAt ?? '').trim();
+  if (!updated) return true;
+  return updated === (animal.createdAt ?? '').trim();
+}
+
+/**
+ * How many sample animals of `speciesName` the keeper has saved, so a removal prompt can say how
+ * many it keeps. Same rule as the Sample chip and the purge: `createdAt` no longer equals `updatedAt`.
+ */
+/**
+ * The literal name onboarding stores when the owner leaves the workspace name blank. It is a prompt,
+ * not a name, so a document never prints it as one.
+ */
+const PLACEHOLDER_WORKSPACE_NAME = 'my workspace';
+
+/** A trimmed person or workspace name, with the onboarding placeholder treated as unset. */
+export function cleanWorkspacePersonName(value?: string | null): string {
+  const trimmed = (value ?? '').trim();
+  return trimmed.toLowerCase() === PLACEHOLDER_WORKSPACE_NAME ? '' : trimmed;
+}
+
+export function countEditedSampleAnimals(
+  snapshot: WorkspaceSnapshot,
+  speciesName: string
+): number {
+  return snapshot.animals.filter(
+    (a) => isSameSpecies(a.species, speciesName) && isSampleTestingId(a.id) && !isSampleRecordAnimal(a)
+  ).length;
+}
+
+/**
  * Counts how many seeded sample/testing records currently exist for `speciesName`
  * (including any photos, care logs, or chores attached to seeded animals/breedings).
  */
@@ -982,9 +1118,11 @@ export function countSpeciesTestingRecords(
   snapshot: WorkspaceSnapshot,
   speciesName: string
 ): number {
+  // Only the sample animals the purge will actually remove: an animal the keeper has saved is
+  // theirs, so it is not counted here and the "Remove N sample records" number stays true.
   const seedAnimalIds = new Set(
     snapshot.animals
-      .filter((a) => isSameSpecies(a.species, speciesName) && isSampleTestingId(a.id))
+      .filter((a) => isSameSpecies(a.species, speciesName) && isSampleRecordAnimal(a))
       .map((a) => a.id)
   );
   const seedBreedingIds = new Set(
@@ -1310,4 +1448,63 @@ export function reconcileCarrierTraitLists(
   );
 
   return { suspectedCarrierOf, confirmedCarrierOf, clearedCarrierOf };
+}
+
+/** True for a string that is a real calendar day in `YYYY-MM-DD` form (`2026-13-01` is not). */
+export function isValidYmdIso(iso: string | undefined): iso is string {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso.trim())) return false;
+  const [y, m, d] = iso.trim().split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+/**
+ * What a caller means when it asks for open chores.
+ *
+ * `speciesName` scopes to one species (blank or absent means every species).
+ * `requireRealDueDate` keeps only tasks whose due date is a real calendar day — the calendar feed and
+ * the due-task alert need that; a count on a dashboard does not.
+ */
+export interface OpenTaskQuery {
+  readonly speciesName?: string;
+  readonly requireRealDueDate?: boolean;
+}
+
+/**
+ * The one answer to "is this chore still open".
+ *
+ * Every count, list, alert, calendar feed and printed card in the app asks this function or the two
+ * below it. It used to be written by hand in eleven places with four different answers — some counted
+ * every open chore, some only the ones with a due date, one accepted `2026-13-01` as a date — so one
+ * workspace could show four different chore totals.
+ *
+ * @param task Any record that carries the `completed` flag
+ * @returns `true` while the chore is open
+ */
+export function isTaskOpen(task: Pick<WorkspaceTask, 'completed'>): boolean {
+  return !task.completed;
+}
+
+/**
+ * The open chores for a query, in the order they were given.
+ *
+ * The only place a task filter over `completed` may be written. A sixth definition is a defect: the
+ * test `src/domain/__tests__/openTaskRule.test.ts` reads the source tree and fails when one appears.
+ */
+export function selectOpenTasks<T extends WorkspaceTask>(
+  tasks: readonly T[],
+  query: OpenTaskQuery = {}
+): T[] {
+  const species = (query.speciesName ?? '').trim();
+  return tasks.filter(
+    (task) =>
+      isTaskOpen(task) &&
+      (species === '' || isSameSpecies(task.species, species)) &&
+      (query.requireRealDueDate !== true || isValidYmdIso(task.dueDateIso))
+  );
+}
+
+/** How many chores in `tasks` are open under this query. */
+export function countOpenTasks(tasks: readonly WorkspaceTask[], query: OpenTaskQuery = {}): number {
+  return selectOpenTasks(tasks, query).length;
 }

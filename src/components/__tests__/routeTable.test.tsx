@@ -19,6 +19,7 @@ import { cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testin
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ROUTES, ROUTE_LABELS, ROUTE_VIEWS } from '../routes';
 import type { RouteRenderContext } from '../routes/types';
+import { RouteHeading } from '../RouteHeading';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { useWorkspaceStore } from '../../hooks/useWorkspaceStore';
 import { useDeviceCapability } from '../../storage/deviceCapabilityDetector';
@@ -97,6 +98,58 @@ describe('the route table', () => {
   it('keeps the route ids unique', () => {
     const ids = routeIds.map((route) => ROUTE_VIEWS[route].id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+const ROUTE_IDS = Object.keys(ROUTES) as Array<keyof typeof ROUTES>;
+
+/**
+ * One page heading per route, and it carries `id="page-title"`.
+ *
+ * The shell renders `RouteHeading` beside the screen and the two must add up to exactly one `<h1>`:
+ * `SHELL_HEADING_ROUTES` are the five screens with no heading of their own, and every other screen
+ * names itself. Two headings read as two page titles to a screen reader, and none leaves the page
+ * unnamed; `useRouteChrome`'s focus move also looks for `main h1, #page-title`, so the count is a
+ * keyboard fact as well as an outline one. The heading is looked up after the lazy screen mounts,
+ * because a chunk that has not resolved yet renders nothing.
+ */
+describe('the page heading', () => {
+  const lazyRouteWait = { timeout: 10_000 };
+
+  it('gives every route exactly one <h1> and it is #page-title', async () => {
+    const workspace = await mountWorkspace();
+    const problems: string[] = [];
+
+    for (const route of ROUTE_IDS) {
+      const { container, unmount } = render(
+        <>
+          <RouteHeading route={route} />
+          <Suspense fallback={null}>{ROUTE_VIEWS[route].render(workspace.context)}</Suspense>
+        </>
+      );
+
+      // Wait for the lazy screen to mount, then read the finished page rather than one mid-load, so
+      // every route's problem lands in the same list instead of stopping the sweep at the first one.
+      await waitFor(
+        () => expect(container.textContent?.trim().length ?? 0).toBeGreaterThan(0),
+        lazyRouteWait
+      ).catch(() => undefined);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+
+      const headings = Array.from(container.querySelectorAll('h1'));
+      if (headings.length !== 1) {
+        problems.push(`${route}: ${headings.length} <h1> element(s)`);
+      } else if (headings[0].id !== 'page-title') {
+        problems.push(
+          `${route}: the page <h1> is not #page-title (it reads "${headings[0].textContent?.trim()}")`
+        );
+      }
+
+      unmount();
+    }
+
+    workspace.unmount();
+    expect(problems).toEqual([]);
   });
 });
 

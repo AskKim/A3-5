@@ -31,6 +31,7 @@ import {
   HousingUnitType,
   isSameSpecies,
   todayDateIso,
+  selectOpenTasks,
 } from './models';
 
 type MaintenanceDueState =
@@ -397,9 +398,7 @@ export function buildFacilityBoardModel(params: {
   const todayIso = params.todayIso || todayDateIso();
   const speciesCages = params.cages.filter((c) => isSameSpecies(c.species, params.speciesName));
   const speciesAnimals = params.animals.filter((a) => isSameSpecies(a.species, params.speciesName));
-  const openSpeciesTasks = params.tasks.filter(
-    (t) => !t.completed && isSameSpecies(t.species, params.speciesName)
-  );
+  const openSpeciesTasks = selectOpenTasks(params.tasks, { speciesName: params.speciesName });
 
   const occupancySummary = evaluateSpeciesCagesOccupancy(
     speciesCages,

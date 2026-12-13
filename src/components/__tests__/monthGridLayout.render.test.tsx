@@ -16,10 +16,7 @@
 
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  MonthGrid,
-  shortEventLabel,
-} from '../calendar/MonthGrid';
+import { MonthGrid, monthGridDayLabel, shortEventLabel } from '../calendar/MonthGrid';
 import type { BreedingCalendarDayCell, BreedingCalendarEvent } from '../../domain/breedingCalendar';
 
 const moonPhase = {
@@ -97,6 +94,26 @@ describe('shortEventLabel', () => {
   it('renders a one-word title once, so no text appears twice on the page', () => {
     renderWeek([event({ kind: 'task', title: 'Due' })]);
     expect(screen.getAllByText('Due')).toHaveLength(1);
+  });
+});
+
+describe('day cell names', () => {
+  it('names each day with its full date and its event count, never a bare number', () => {
+    expect(monthGridDayLabel(dayCell(10, [event({})]))).toBe('Thu, 10 December 2026, 1 event');
+    expect(monthGridDayLabel(dayCell(11, []))).toBe('Fri, 11 December 2026, no events');
+    expect(monthGridDayLabel(dayCell(11, [event({}), event({ id: 'ev-2' })]))).toContain('2 events');
+  });
+
+  it('gives every rendered cell that full-date label', () => {
+    renderWeek([event({})]);
+    const cells = [...document.querySelectorAll('button[aria-description]')];
+    expect(cells).toHaveLength(7);
+    for (const cell of cells) {
+      const label = cell.getAttribute('aria-label') ?? '';
+      expect(label).toMatch(/^[A-Z][a-z]{2}, \d{1,2} [A-Z][a-z]+ 20\d\d, /);
+    }
+    const dueCell = cells.find((cell) => cell.getAttribute('aria-description') === '2026-12-10');
+    expect(dueCell?.getAttribute('aria-label')).toBe('Thu, 10 December 2026, 1 event');
   });
 });
 

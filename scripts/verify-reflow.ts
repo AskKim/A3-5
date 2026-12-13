@@ -37,10 +37,11 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { FEATURES_DIR, UTILS_DIR } from './lib/framework-paths';
 
 const ROOT = process.cwd();
 const CONTROL_TAGS = new Set(['input', 'select', 'textarea']);
-const SCAN_ROOTS = ['src/components', 'src/features', 'src/app', 'src/hooks', 'src/utils'];
+const SCAN_ROOTS = ['src/components', FEATURES_DIR, 'src/app', 'src/hooks', UTILS_DIR];
 const ROUTE_SOURCE = path.join(ROOT, 'src/hooks/workspaceStore/workspaceRoutes.ts');
 const DEEP_LINK_SOURCE = path.join(ROOT, 'src/domain/deepLinkRoutes.ts');
 

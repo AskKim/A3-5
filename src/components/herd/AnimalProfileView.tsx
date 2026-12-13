@@ -55,6 +55,7 @@ import { buildBreederShowcaseFileName } from '../../domain/breederShowcase';
 import { generateThermalCageCardHtml } from '../../domain/syncAndExports/thermalCageCard';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
+import { buildShowHonorParts } from '../../domain/grandChampionLabel';
 import { AnimalPhotoGallery } from '../AnimalPhotoGallery';
 import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
 import { ColoredGenotypeDisplay } from '../ColoredGenotypeDisplay';
@@ -257,6 +258,8 @@ export function AnimalProfileView({
     </button>
 
     <div className="flex flex-wrap items-center gap-2">
+      {/* A finished hard cull is final: no restore control, and the line below says which archive it is. */}
+      {!(isAnimalArchived(activeAnimal) && cullKind === 'Hard') && (
       <button
         type="button"
         disabled={inlineAnimalLock.isKeyLocked(`archive-${activeAnimal.id}`)}
@@ -283,6 +286,16 @@ export function AnimalProfileView({
           </>
         )}
       </button>
+      )}
+      {isAnimalArchived(activeAnimal) && (
+        <p className="basis-full text-[11px] text-[var(--workspace-muted)]">
+          {cullKind === 'Hard'
+            ? 'This animal is archived after a hard cull. It is finished and cannot return to breeding.'
+            : cullKind === 'Soft'
+            ? 'This animal is archived after a soft cull. It was marked for sale, so its record can be restored.'
+            : 'This animal is archived. Its record can be restored to the herd.'}
+        </p>
+      )}
 
       <button
         type="button"
@@ -785,7 +798,11 @@ export function AnimalProfileView({
         </div>
         {activeAnimalShowSummary && (
           <div className="text-[11px] font-mono text-[var(--workspace-sage)] truncate">
-            {activeAnimalShowSummary.gcProgress.shortLabel}
+            {/* One GC token per line: a stored `GC-NZR-201` prints as `GC #NZR-201`. */}
+            {buildShowHonorParts({
+              grandChampionNumber: activeAnimal.grandChampionNumber,
+              shortLabel: activeAnimalShowSummary.gcProgress.shortLabel,
+            }).legsLabel}
           </div>
         )}
       </div>

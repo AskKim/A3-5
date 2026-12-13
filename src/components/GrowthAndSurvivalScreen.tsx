@@ -48,7 +48,10 @@ export function GrowthAndSurvivalScreen({
             <span>Back to Breeding</span>
           </button>
           <div className="min-w-0">
-            <h1 className="text-xl sm:text-2xl font-display font-bold text-[var(--workspace-ink)] truncate">
+            <h1
+              id="page-title"
+              className="text-xl sm:text-2xl font-display font-bold text-[var(--workspace-ink)] truncate"
+            >
               Growth &amp; Survival Lab
             </h1>
             <p className="text-xs text-[var(--workspace-muted)]">

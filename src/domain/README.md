@@ -84,6 +84,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `p2pSyncProtocol.ts` | The rules two devices follow when exchanging changes on a LAN. |
 | `cloudAppFolderSync.ts` | The optional cloud app-folder transport, including a clean stop on quota refused. |
 | `csvExport.ts` | Writing the herd out as a readable spreadsheet. |
+| `handoverPack.ts` | The handover pack: the herd CSV, the kindling CSV and a short README in one zip, so a breeder has one thing to keep or send. |
 | `imageOptimizationSpec.ts` | Photo dimensions and quality per device budget. |
 | `photoMaintenance.ts` | Photo footprint measurement and orphan detection. |
 | `deviceCapability.ts` | How much this device can hold, from what it reports. |
@@ -113,6 +114,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | File | Owns |
 | --- | --- |
 | `economicsLedger.ts` | Costs, income, meat/pelt yields and 4-H record-book figures. |
+| `lostAndFound.ts` | The Admin Lost & Found list as data: each row's door (a route, the 404 document, or a panel demo), the 30-day window arithmetic, and the rule that shows the newer of the committed log and the browser's own. |
 | `mileageTaxLog.ts` | Business mileage and the tax-ready report. |
 | `clientCrm.ts` | Buyers, waitlists, reservations and sales agreements. |
 | `judgeNotebook.ts` | Judge assignments, contacts, travel, expenses, bids and printable forms. |
@@ -159,6 +161,8 @@ These are re-exported from the module they came out of, so no call site moved.
 | File | Holds |
 | --- | --- |
 | `models/clientRecords.ts` | Client, waitlist and reservation records with their normalisers. |
+| `models/animalEditorGuards.ts` | Refusals and one warning for the add/edit rabbit form: a future birth date, a blank identity, a duplicate tattoo asked about, not blocked. |
+| `models/breedingDateRules.ts` | Refusals for the breeding dates: a kindling before its breeding, and a due date before the bred date. |
 | `models/primitives.ts` | Core primitive types, locales, units, and shared record normalisers. |
 | `models/settingsAndSpecies.ts` | Workspace, calendar, weather, and species configuration types. |
 | `models/herdRecords.ts` | Animal, cage, breeding, task, care, show, photo, and feed record shapes. |
@@ -180,6 +184,12 @@ These are re-exported from the module they came out of, so no call site moved.
 | `reportGenerators/reports/crmReports.ts` | The CRM waitlist and reservation-deposit reports. |
 | `pdf/pdfPrimitives.ts` | The PDF text folding, line wrapping, byte encoders and JPEG guard the exporter uses. |
 | `pdf/pdfDocument.ts` | The PDF 1.4 object, xref and trailer writer shared by the pedigree exporters. |
+| `pdf/printPageFill.ts` | The two shared print rules: the page fills with ink, and a long name is made smaller instead of cut. |
+| `pdf/pedigreePdf.ts` | Prints the multi-generation pedigree chart: page ops, header, ancestor table, footer and the assembled objects. |
+| `pdf/breedingCertificatePdf.ts` | Prints the Official Breeding Certificate. |
+| `pdf/petBirthCertificatePdf.ts` | Prints the companion Birth Certificate keepsake. |
+| `pdf/htmlDocumentPdf.ts` | Prints a printable HTML document, such as the herd roster sheet, as a PDF. |
+| `pdf/blankPedigreePdf.ts` | Prints the blank pedigree sheet a breeder fills in by hand. |
 | `syncAndExports/thermalCageCard.ts` | The thermal cage card and PDF-ready snapshot builders. |
 | `syncOutbox/diffing.ts` | Turning two workspace snapshots into field-level sync operations. |
 | `syncOutbox/merge.ts` | Replaying a peer delta field by field and recording same-field collisions. |

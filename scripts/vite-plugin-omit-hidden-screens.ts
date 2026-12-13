@@ -70,6 +70,9 @@ export function omitHiddenScreensPlugin(): Plugin {
   let stubPaths = new Map<string, StubTarget>();
   let appliedStubs = new Set<string>();
   let omitted: readonly OmittedScreen[] = [];
+  /** One id for every omitted screen in this build, so the whole hide list costs one placeholder. */
+  let screenStubId = '';
+  let screenStubSource = '';
   let hiddenIds = hiddenModuleIdsForBuild(false);
   let auditBuild = false;
   let workerBuild = false;
@@ -90,6 +93,15 @@ export function omitHiddenScreensPlugin(): Plugin {
       if (!workerBuild) {
         const parsed = parseRouteScreens(loadRouteSources(root));
         omitted = planHiddenOmission(parsed, hiddenRouteIdsFor(parsed.routeIds, hiddenIds));
+        // One placeholder for every omitted screen, not one per screen: each is a lazy route, so a
+        // module per screen became a chunk per screen, and five hidden screens put five few-dozen-byte
+        // chunks into the service-worker precache — one more file than the release build precaches,
+        // which `verify:hidden-builds` reported as a precache overage under its owner/child scenario. The module
+        // keeps every name a route imports, so the route table is untouched.
+        const screenNames = [...new Set(omitted.map((screen) => screen.exportName))].sort();
+        screenStubId = screenNames.length > 0 ? hiddenStubId('hiddenScreens') : '';
+        screenStubSource =
+          screenNames.length > 0 ? hiddenStubSource(screenNames.join(',')) : '';
         screenPaths = new Map(
           omitted.map((screen) => [
             resolveScreenPath(root, path.resolve(root, screen.importer), screen.modulePath),
@@ -124,9 +136,10 @@ export function omitHiddenScreensPlugin(): Plugin {
         return hiddenStubId(stub.exportName);
       }
       const exportName = screenPaths.get(resolved);
-      return exportName === undefined ? null : hiddenStubId(exportName);
+      return exportName === undefined || screenStubId === '' ? null : screenStubId;
     },
     load(id) {
+      if (screenStubId !== '' && id === screenStubId) return screenStubSource;
       return id.startsWith(HIDDEN_STUB_PREFIX)
         ? hiddenStubSource(id.slice(HIDDEN_STUB_PREFIX.length))
         : null;

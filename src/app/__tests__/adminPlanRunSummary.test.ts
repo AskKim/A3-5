@@ -74,6 +74,12 @@ describe('ADMIN_PLAN_RUN_SUMMARY', () => {
   it('agrees with the queue on every fact a merge can change', () => {
     expect(ADMIN_PLAN_RUN_SUMMARY.milestone).toBe(NEXT_RELEASE_MILESTONE);
     expect(ADMIN_PLAN_RUN_SUMMARY.notBlocked).toBe(fresh.notBlocked);
+    // `freePlans` folds a quiet claim in with a free plan, so it cannot be compared to `fresh` at a
+    // pinned clock; it is checked against the committed rows instead.
+    expect(ADMIN_PLAN_RUN_SUMMARY.gatedPlans).toBe(fresh.gatedPlans);
+    expect(ADMIN_PLAN_RUN_SUMMARY.gatedPlans).toBe(
+      ADMIN_PLAN_RUN_SUMMARY.rows.filter((row) => row.blockedByMilestone).length
+    );
     expect(ADMIN_PLAN_RUN_SUMMARY.claimProblems).toEqual(fresh.claimProblems);
     expect(
       ADMIN_PLAN_RUN_SUMMARY.rows.map((row) => ({
@@ -112,6 +118,22 @@ describe('ADMIN_PLAN_RUN_SUMMARY', () => {
     // its claimer, and the queue comparison above already pins `claimedBy`.
     const known = new Set([...fresh.rows.map((row) => row.claimState), 'quiet']);
     for (const row of ADMIN_PLAN_RUN_SUMMARY.rows) expect(known.has(row.claimState)).toBe(true);
+  });
+
+  it('counts the plans a chat can take from its own rows', () => {
+    const takeable = ADMIN_PLAN_RUN_SUMMARY.rows.filter(
+      (row) => String(row.claimState) === 'free' || String(row.claimState) === 'quiet'
+    ).length;
+    expect(ADMIN_PLAN_RUN_SUMMARY.freePlans).toBe(takeable);
+    expect(ADMIN_PLAN_RUN_SUMMARY.freePlans + ADMIN_PLAN_RUN_SUMMARY.claimedNow).toBeLessThanOrEqual(
+      ADMIN_PLAN_RUN_SUMMARY.totalPlans
+    );
+  });
+
+  it('carries a whole, non-negative count of plans finished today', () => {
+    // Read from git history when the generator ran; `0` is the honest answer without it.
+    expect(Number.isInteger(ADMIN_PLAN_RUN_SUMMARY.finishedToday)).toBe(true);
+    expect(ADMIN_PLAN_RUN_SUMMARY.finishedToday).toBeGreaterThanOrEqual(0);
   });
 
   it('names a real plan file on every row', () => {

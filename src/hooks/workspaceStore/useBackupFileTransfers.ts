@@ -171,7 +171,7 @@ export async function importSqliteBytesAction(
       void deps.refreshStorageStatus();
       void deps.refreshVaultAndArchives();
       deps.notify(
-        `Loaded SQLite database (${snap.animals.length} animals, ${(snap.animalPhotos ?? []).length} photos).`
+        `Loaded SQLite database (${snap.animals.length} animal${snap.animals.length === 1 ? '' : 's'}, ${(snap.animalPhotos ?? []).length} photo${(snap.animalPhotos ?? []).length === 1 ? '' : 's'}).`
       );
     } catch (err) {
       deps.reportPersistenceFailure('load SQLite database file', err);

@@ -95,3 +95,10 @@ None — both rows this run opened were closed the same day, without dropping a 
 `docs/handoff-state.json` is **not** written by this run: `preflight-log.mjs --step agent-optimization-audit` refused with `STATE_BRANCH_MISMATCH` (the state is stamped for `freebuff/c6d4b256055330dd8245c665`). `--adopt` would re-point it to this branch and reset that run's phase statuses, so the history entry is left for a launcher run on this branch — the report and the triage line stand on their own.
 
 SEVERITY: crit=0 high=0 med=2 low=0 info=5
+
+## Record correction — 2026-12-12
+
+The state ledger carried this step at `high=1, med=7` from an earlier run. This report's own final
+`SEVERITY` line, above, has said `high=0, med=2, info=5` since run 12 — the run that closed the three
+run-11 HIGHs and gated each one. The ledger row was stale, not the finding. Re-logged here to match this
+report: `high=0, med=2, low=0, info=5`. Nothing in the code, a threshold or a gate was changed to do it.

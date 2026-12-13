@@ -17,15 +17,8 @@
       (function () {
         var search = window.location.search;
         var hash = window.location.hash;
-        // A pasted path that names a real screen but has no page of its own (`/admin/`) used to be
-        // answered with a bare 404 and a redirect that dropped the screen, so the visit ended on the
-        // landing page with no word about it. The last segment travels as `?route=` instead, and the
-        // app opens the screen it names when that screen is one it may open from a link.
-        var segments = window.location.pathname.replace(/\/+$/, '').split('/');
-        var last = segments[segments.length - 1] || '';
-        var alias = /^[a-z0-9-]+$/i.test(last) ? '?route=' + last : '';
         // %SITE_BASE% is resolved at build time by scripts/siteIdentity.ts.
-        window.location.replace('%SITE_BASE%' + alias + search + hash);
+        window.location.replace('%SITE_BASE%' + search + hash);
       })();
     </script>
     <meta http-equiv="refresh" content="0; url=%SITE_BASE%" />
