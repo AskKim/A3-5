@@ -67,6 +67,28 @@ describe('AnimalEditorModal', () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
+  it('asks before Back or Escape throws away typed fields', () => {
+    const { onClose } = renderEditor();
+    fireEvent.change(screen.getByLabelText('Animal Name *'), {
+      target: { value: 'Willow Renamed' },
+    });
+
+    // Back in the app sends Escape to the open dialog.
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByText(/Close without saving\?/).textContent).toContain('Willow Renamed');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Keep editing' }));
+    expect(onClose).not.toHaveBeenCalled();
+    expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe(
+      'Willow Renamed'
+    );
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.click(screen.getByRole('button', { name: 'Discard changes' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('creates a new animal with the forced sex', async () => {
     const { onSave } = renderEditor(null);
     fireEvent.change(screen.getByLabelText('Animal Name *'), {
