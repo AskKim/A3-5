@@ -12,7 +12,8 @@ and leaves no file in the build. Delete the folder to shelve it.
 | File | What it is |
 | --- | --- |
 | [`generate.mjs`](./generate.mjs) | Writes the three CSVs below, byte for byte: `node docs/agent/memory-map/generate.mjs`. |
-| [`measure.mjs`](./measure.mjs) | Opens the served keeper build in headless Chromium, runs the eight steps, forces a collection between each, and writes `measure-<width>.json`: `node docs/agent/memory-map/measure.mjs 390` (or `1280`). It copies the seeded browser profile `/tmp/mm-profile`; `../MEMORY_MAP.md` §2 says how the seed was made. |
+| [`seed.mjs`](./seed.mjs) | Builds the seed browser profile from the CSVs below — `node docs/agent/memory-map/seed.mjs` (`--force` rebuilds). `measure.mjs` calls it when the seed is missing, so a clean checkout needs no hand-made profile. |
+| [`measure.mjs`](./measure.mjs) | Opens the served keeper build in headless Chromium, runs the eight steps, forces a collection between each, and writes `measure-<width>.json`: `node docs/agent/memory-map/measure.mjs 390` (or `1280`). It starts the keeper build on 127.0.0.1:3001, builds the seed with `seed.mjs` when it is missing, then copies the seed per width. |
 | [`herd-large-427.csv`](./herd-large-427.csv) | 300 herd records plus one 127-node, six-generation tree above `Deep Root 001`. |
 | [`herd-deep-127.csv`](./herd-deep-127.csv) | The deep tree alone. |
 | [`import-100.csv`](./import-100.csv) | The second batch the import step merges. |
