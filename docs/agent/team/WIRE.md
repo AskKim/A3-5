@@ -26,10 +26,11 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
 ### 2026-12-13 10:12 CST — Buffy A
 
 - Did: two record pages exist. `docs/agent/team/CROSS_TALK_FINDINGS.md` is the shared system's
-  defect list (what broke, reproduce, cost, what we did), newest first. `docs/agent/CORE_COPY_PLAN.md`
+  defect list (what broke, reproduce, cost, what we did), newest first. `docs/agent/PEDIGREE_EXPRESS_PLAN.md`
   is Kim's plan for the core copy: the five preconditions, the fork-and-strip start, the V5–V6
   window and the go/no-go that bins it. Both are listed in `docs/README.md` and the team folder has
-  the new row.
+  the new row. The plan page is `docs/agent/PEDIGREE_EXPRESS_PLAN.md`, not `CORE_COPY_PLAN.md`,
+  because `verify:naming` refuses "core" in a file name of ours and the page says so itself.
 - Did: `AGENTS.md` §5.5 no longer defers the split "until Kim says the trial gate is met" — that
   phrase is gone. It now names the preconditions (engine out and settled, plugins settled, modules
   settled, database settled, main app at MVP including import/export and the QR module), the V5–V6

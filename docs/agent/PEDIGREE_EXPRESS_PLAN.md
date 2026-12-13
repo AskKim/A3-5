@@ -1,4 +1,4 @@
-# The core copy — Kim's plan
+# The core copy (Pedigree Express) — Kim's plan
 
 ## PART 1 — FOR HUMANS
 

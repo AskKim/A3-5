@@ -113,7 +113,7 @@ The application must execute reliably across diverse host environments, and reac
 - **Preconditions, all five:** engine out and settled; plugins settled; modules settled; database settled; main app at MVP, including import/export and the QR module. Then fork, strip, and drive down memory and the device/browser requirement.
 - **Window:** roughly V5 to V6; the boundaries are vague on purpose. **Go/no-go:** if the gains do not justify two copies, the copy is binned — an accepted outcome.
 - **No measurement is fixed yet**, because the app a measurement would be taken against does not exist. Do not invent a size, memory or browser floor.
-- **Not "lean":** "lean" is the AI Studio workaround (1,000-file cap, a lean copy in a branch, developed in AI Studio's dev repo, fetched back and merged). This product is the core copy, also called Pedigree Express, Mini or Light. Plan: [`docs/agent/CORE_COPY_PLAN.md`](docs/agent/CORE_COPY_PLAN.md).
+- **Not "lean":** "lean" is the AI Studio workaround (1,000-file cap, a lean copy in a branch, developed in AI Studio's dev repo, fetched back and merged). This product is the core copy, also called Pedigree Express, Mini or Light. Plan: [`docs/agent/PEDIGREE_EXPRESS_PLAN.md`](docs/agent/PEDIGREE_EXPRESS_PLAN.md).
 
 ---
 
