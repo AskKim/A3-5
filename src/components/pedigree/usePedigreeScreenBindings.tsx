@@ -22,7 +22,8 @@ import React, { ComponentProps, useCallback, useEffect, useMemo, useRef, useStat
 import {
   analyzeAlleleProvenance,
   AnimalAlleleProvenanceResult,
-} from '../../domain/geneticsEngine';
+} from '../../domain/genetics/alleleInference';
+
 
 import {
   Animal,

@@ -45,8 +45,13 @@ import { resolveCrossbreedBreedName } from '../../domain/crossbreedFractions';
 import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics';
 import { formatClearedProofBadge, getAnimalCarrierDisclosures } from '../../domain/carrierGenetics';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
-import type { AnimalAlleleProvenanceResult, SpeciesGeneticsSpec } from '../../domain/geneticsEngine';
-import { inferHiddenAlleles } from '../../domain/geneticsEngine';
+import {
+  SpeciesGeneticsSpec,
+} from '../../domain/geneticsEngine';
+import {
+  AnimalAlleleProvenanceResult,
+  inferHiddenAlleles,
+} from '../../domain/genetics/alleleInference';
 import type { CoiAnalysis } from '../../domain/pedigreeCalculator';
 import { getPedigreeCompletenessSummary } from '../../domain/pedigreeCalculator';
 import { computeAnimalShowSummary } from '../../domain/showResults';
