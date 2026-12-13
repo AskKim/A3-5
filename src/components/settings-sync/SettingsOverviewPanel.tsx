@@ -42,7 +42,7 @@ import {
   Terminal,
   X,
 } from 'lucide-react';
-import React from 'react';
+
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { PEDIGREE_APP_CONFIG } from '@app/ModuleHider';
 

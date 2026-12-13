@@ -17,7 +17,6 @@
  * visibility rule.
  */
 
-import React from 'react';
 import { isAdminOwnedRoute } from '@app/moduleHiderIds';
 import type { WorkspaceRoute } from '../hooks/workspaceStore/storeFacades';
 

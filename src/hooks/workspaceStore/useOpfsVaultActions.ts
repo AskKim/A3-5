@@ -125,7 +125,7 @@ export async function saveManualOpfsVaultBackupAction(
     ]);
     const meta = opfsRes.status === 'fulfilled' ? opfsRes.value : null;
     const mirroredNative = nativeRes.status === 'fulfilled' && nativeRes.value;
-    await deps.refreshVaultAndArchives();
+    await deps.refreshVaultAndColdStore();
     if (mirroredNative) {
       void deps.refreshStorageStatus();
     }
@@ -235,7 +235,7 @@ export async function deleteOpfsVaultBackupAction(
   key: string
 ): Promise<void> {
   await resolveStorage(deps).deleteOpfsVaultBackup(key);
-  await deps.refreshVaultAndArchives();
+  await deps.refreshVaultAndColdStore();
   deps.notify('Removed backup from OPFS Vault.');
 }
 
@@ -265,7 +265,7 @@ export function useOpfsVaultActions(deps: OpfsVaultDeps): OpfsVaultActions {
     clearWipedRecoveryContext,
     setActiveSpeciesName,
     reloadFromAdapter,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     refreshStorageStatus,
     recordBackupExport,
     enqueueStoreMutation,
@@ -289,7 +289,7 @@ export function useOpfsVaultActions(deps: OpfsVaultDeps): OpfsVaultActions {
     clearWipedRecoveryContext,
     setActiveSpeciesName,
     reloadFromAdapter,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     refreshStorageStatus,
     recordBackupExport,
     enqueueStoreMutation,
@@ -303,7 +303,7 @@ export function useOpfsVaultActions(deps: OpfsVaultDeps): OpfsVaultActions {
       snapshot,
       hydrateSnapshotForExport,
       mirrorToNativeVault,
-      refreshVaultAndArchives,
+      refreshVaultAndColdStore,
       refreshStorageStatus,
       recordBackupExport,
       notify,
@@ -324,7 +324,7 @@ export function useOpfsVaultActions(deps: OpfsVaultDeps): OpfsVaultActions {
 
   const deleteOpfsVaultBackupByKey = useCallback(
     (key: string) => deleteOpfsVaultBackupAction(actionDeps, key),
-    [refreshVaultAndArchives, notify, storage]
+    [refreshVaultAndColdStore, notify, storage]
   );
 
   const restoreOpfsVaultBackup = useCallback(

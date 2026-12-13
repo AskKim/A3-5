@@ -478,7 +478,7 @@ describe('JSON fallback photo hydration and empty-argument guards', () => {
 
     await adapter.saveAnimal(makeAnimal('dark-lost-sire-child', { sireId: 'dark-gone' }));
     await adapter.saveAnimal(
-      makeAnimal('dark-archived-child', { offloadedArchiveKey: 'opfs/archive/child.json' })
+      makeAnimal('dark-archived-child', { offloadedColdKey: 'opfs/cold/child.json' })
     );
     const answers = await adapter.queryPedigreeBranchAncestorsExist([
       'dark-lost-sire-child',

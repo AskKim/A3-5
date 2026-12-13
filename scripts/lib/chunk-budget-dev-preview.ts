@@ -70,8 +70,9 @@ const stable = (value: unknown): string => JSON.stringify(value, Object.keys(val
 /**
  * Replace the five `devPreview` totals and nothing else.
  *
- * Refuses (throws) when this build is not the dev preview, when the block is missing, when its reason
- * or allowance is missing, or when a measured number is not a whole non-negative count. The keeper
+ * Refuses (throws) when this build is not the dev preview, when the dist does not prove the identity
+ * (its sitemap still lists URLs, or cannot be read), when the block is missing, when its reason or
+ * allowance is missing, or when a measured number is not a whole non-negative count. The keeper
  * numbers, `boot` and every other key come back exactly as they went in — and that is checked, not
  * assumed, because the one thing a writer of a budget must never do is move a release ceiling.
  */
@@ -85,7 +86,7 @@ const normalisedBase = (base: string): string => {
 export function recordDevPreviewBudget(
   budget: unknown,
   measured: DevPreviewNumbers,
-  options: { devPreviewBuild: boolean; builtBase: string; deployBase: string }
+  options: { devPreviewBuild: boolean; builtBase: string; deployBase: string; distSitemapUrls: number }
 ): ChunkBudgetFile {
   if (!options.devPreviewBuild) {
     throw new Error(
@@ -102,6 +103,21 @@ export function recordDevPreviewBudget(
   if (builtBase !== deployBase) {
     throw new Error(
       `REFUSED — this dist was built for ${builtBase} but the deploy publishes at ${deployBase}, so its precache is not the deploy's size. Build the deploy direction first (\`npx vite build --base ${deployBase}\` with DEV_PAGES_REPO set), then re-run this flag on that dist.`
+    );
+  }
+  // The identity is what decides whether the Admin cluster (and so `prompts-prose`) ships at all, so a
+  // dist built without it measures a smaller precache than the deploy publishes. The variable at record
+  // time is not proof of the dist: `dist/` can be older than the shell that runs this. The identity
+  // empties `sitemap.xml`, so the artifact says it itself. On 2026-12-13 a dev block was trusted from a
+  // build whose shape did not match, and the Merge Train measured 1 KiB more than the recorded number.
+  if (!Number.isInteger(options.distSitemapUrls) || options.distSitemapUrls < 0) {
+    throw new Error(
+      'REFUSED — this dist carries no readable sitemap, so it cannot prove it was built as the dev preview. Rebuild it with the identity set (`GITHUB_REPOSITORY=<owner/repo> DEV_PAGES_REPO=<owner/repo> npx vite build --base /<repo>/`), then re-run this flag on that dist.'
+    );
+  }
+  if (options.distSitemapUrls > 0) {
+    throw new Error(
+      `REFUSED — this dist lists ${options.distSitemapUrls} sitemap URL(s), so it was built without the identity and the Admin cluster's extra precache is missing from it. Rebuild with \`GITHUB_REPOSITORY=<owner/repo> DEV_PAGES_REPO=<owner/repo> npx vite build --base /<repo>/\`, then re-run this flag on that dist.`
     );
   }
   if (!isKeeperBudget(budget)) {

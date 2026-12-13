@@ -3,15 +3,14 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: Everything the herd page opens over itself — the sample-data question, the
- * animal editor, archived herds, the print preview, species migration, wool harvests and the E-Leg
+ * animal editor, cold store, the print preview, species migration, wool harvests and the E-Leg
  * certificate lightbox.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Section extracted verbatim from `HerdScreen.tsx` on 2026-12-02 (IMP-559). The screen owns every
  * modal's open state and callbacks; this module only renders the same overlays, in the same order.
  */
-import type React from 'react';
-import { Suspense } from 'react';
+
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { DialogShell } from '../DialogShell';
 import { lazyNamedRoute } from '../../utils/lazyRoute';
@@ -53,7 +52,7 @@ import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
 
 const AnimalEditorModal = lazyNamedRoute<ComponentProps<typeof import('../AnimalEditorModal')['AnimalEditorModal']>>(() => import('../AnimalEditorModal'), 'AnimalEditorModal', 'Animal Editor');
 const PrintPreviewModal = lazyNamedRoute<ComponentProps<typeof import('../PrintPreviewModal')['PrintPreviewModal']>>(() => import('../PrintPreviewModal'), 'PrintPreviewModal', 'Print Preview');
-const ArchivedHerdsModal = lazyNamedRoute<ComponentProps<typeof import('../ArchivedHerdsModal')['ArchivedHerdsModal']>>(() => import('../ArchivedHerdsModal'), 'ArchivedHerdsModal', 'Archived Herds');
+const ColdStoreModal = lazyNamedRoute<ComponentProps<typeof import('../ColdStoreModal')['ColdStoreModal']>>(() => import('../ColdStoreModal'), 'ColdStoreModal', 'Cold store');
 const SpeciesMigrationModal = lazyNamedRoute<ComponentProps<typeof import('../SpeciesMigrationModal')['SpeciesMigrationModal']>>(() => import('../SpeciesMigrationModal'), 'SpeciesMigrationModal', 'Species Migration');
 const SpeciesEditorModal = lazyNamedRoute<ComponentProps<typeof import('../SpeciesEditorModal')['SpeciesEditorModal']>>(() => import('../SpeciesEditorModal'), 'SpeciesEditorModal', 'Species Settings');
 
@@ -114,11 +113,11 @@ export interface HerdOverlaysProps {
   setPedigreePrintOptions: Dispatch<SetStateAction<PedigreePrintOptions>>;
   setPreviewDoc: Dispatch<SetStateAction<{ title: string; filename: string; html: string; isPedigree?: boolean | undefined; isShowcase?: boolean | undefined; hasGenetics?: boolean | undefined; pedigreeSubject?: Animal | undefined; cageCardSubject?: Animal | undefined; birthCertSubject?: Animal | undefined; } | null>>;
   setShowAnimalModal: Dispatch<SetStateAction<boolean>>;
-  setShowArchivedHerdsModal: Dispatch<SetStateAction<boolean>>;
+  setShowColdStoreModal: Dispatch<SetStateAction<boolean>>;
   setShowcaseOptions: Dispatch<SetStateAction<{ scopeAllSpecies: boolean; includePhotos: boolean; includeGenotypes: boolean; layoutMode: BreederShowcaseLayoutMode; }>>;
   settings: WorkspaceSettings;
   showAnimalModal: boolean;
-  showArchivedHerdsModal: boolean;
+  showColdStoreModal: boolean;
   showSampleBeforeAdd: boolean;
   showSpeciesSettings: boolean;
   setShowSpeciesSettings: Dispatch<SetStateAction<boolean>>;
@@ -187,11 +186,11 @@ export function HerdOverlays({
   setPedigreePrintOptions,
   setPreviewDoc,
   setShowAnimalModal,
-  setShowArchivedHerdsModal,
+  setShowColdStoreModal,
   setShowcaseOptions,
   settings,
   showAnimalModal,
-  showArchivedHerdsModal,
+  showColdStoreModal,
   showSampleBeforeAdd,
   showSpeciesSettings,
   setShowSpeciesSettings,
@@ -272,9 +271,9 @@ export function HerdOverlays({
       autoOffloadRetiredToOpfs={Boolean(settings.autoOffloadRetiredToOpfs)}
       onSave={onSaveAnimal}
       onOffloadRetiredAnimal={
-        store.offloadAnimalsToOpfsArchive
+        store.offloadAnimalsToColdStore
           ? async (animalId) => {
-              await store.offloadAnimalsToOpfsArchive([animalId]);
+              await store.offloadAnimalsToColdStore([animalId]);
             }
           : undefined
       }
@@ -322,36 +321,36 @@ export function HerdOverlays({
   </HerdModalSuspenseBoundary>
 )}
 
-{showArchivedHerdsModal && (
+{showColdStoreModal && (
   <HerdModalSuspenseBoundary
     routeKey="herd-archived-herds"
-    label="Archived Herds"
-    onClose={() => setShowArchivedHerdsModal(false)}
+    label="Cold store"
+    onClose={() => setShowColdStoreModal(false)}
   >
-    <ArchivedHerdsModal
-      isOpen={showArchivedHerdsModal}
+    <ColdStoreModal
+      isOpen={showColdStoreModal}
       opfsSupported={Boolean(store.opfsSupported)}
-      archives={store.archivedHerdBundles ?? []}
+      coldBundles={store.coldStoreBundles ?? []}
       autoOffloadEnabled={Boolean(settings.autoOffloadRetiredToOpfs)}
       onToggleAutoOffload={(enabled) =>
         onUpdateSettings?.({ autoOffloadRetiredToOpfs: enabled }, { silent: true })
       }
-      onRestoreArchive={async (archiveKey, opts) => {
-        if (store.restoreArchivedHerdBundle) {
-          await store.restoreArchivedHerdBundle(archiveKey, opts);
+      onRestoreArchive={async (coldKey, opts) => {
+        if (store.restoreColdStoreBundle) {
+          await store.restoreColdStoreBundle(coldKey, opts);
         }
       }}
-      onDownloadArchive={async (archiveKey) => {
-        if (store.downloadArchivedHerdBundle) {
-          await store.downloadArchivedHerdBundle(archiveKey);
+      onDownloadArchive={async (coldKey) => {
+        if (store.downloadColdStoreBundle) {
+          await store.downloadColdStoreBundle(coldKey);
         }
       }}
-      onDeleteArchive={async (archiveKey) => {
-        if (store.deleteArchivedHerdBundle) {
-          await store.deleteArchivedHerdBundle(archiveKey);
+      onDeleteArchive={async (coldKey) => {
+        if (store.deleteColdStoreBundle) {
+          await store.deleteColdStoreBundle(coldKey);
         }
       }}
-      onClose={() => setShowArchivedHerdsModal(false)}
+      onClose={() => setShowColdStoreModal(false)}
     />
   </HerdModalSuspenseBoundary>
 )}
@@ -682,7 +681,6 @@ export function HerdOverlays({
     </HerdModalSuspenseBoundary>
   );
 })()}
-
 
 {batchPrintSubjects && batchPrintSubjects.length > 0 && (
   <HerdBatchPrintPreview

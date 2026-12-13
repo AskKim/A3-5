@@ -35,5 +35,6 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 
 ## Rules
 - **Local equivalents first.** `npm run verify` is the single local command; CI runs the same scripts. A new gate is added to `scripts/gates.json` and wired into `ci.yml`.
+- **Not every gate needs its own step.** The naming step calls `verify:cold-store` and `verify:engine-name` on purpose, so they need no step of their own.
 - **Live plumbing is off-limits.** `deploy-pages.yml` and `release.yml` must not be modified without an explicit owner request; `npm run verify:pages-publication` guards `deploy-pages.yml` and the one dev publish call in `land-queue.yml`.
 - **Workflows need all three keys.** Every `.github/workflows/*.yml` declares `name`, `on`, and `jobs`, passes `actionlint`, and sets `timeout-minutes` on every job.

@@ -9,7 +9,7 @@
  * owns the state; this hook receives the bindings it reads and returns the same handlers it did,
  * unchanged in body, order, guards, thresholds and messages.
  */
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useRef } from 'react';
 import type { ExternalExporterDescriptor } from '../../domain/exporters/exporterTypes';
 import { PedigreeGenerationDepth } from '../../domain/models';
 import { runExternalExporter } from '../../domain/exporters/registry';

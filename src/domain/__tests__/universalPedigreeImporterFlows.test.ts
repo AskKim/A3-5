@@ -3,7 +3,7 @@ import {
   EvansPedigreeImporter,
   UniversalPedigreeImporter,
 } from '../importers/universalPedigreeImporter';
-import { mergePedigreeImportPreviews } from '../importers/pedigreeImportCore';
+import { mergePedigreeImportPreviews } from '../importers/pedigreeImportEngine';
 import { makeAnimal, makeEmptySnapshot } from './testFixtures';
 
 function encodeUtf8(str: string): Uint8Array {

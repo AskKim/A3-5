@@ -640,12 +640,17 @@ describe('AnimalPhotoGallery residuals', () => {
   });
 
   it('saves a changed caption and skips an unchanged one', async () => {
-    const props = buildProps();
+    const onUpdateCaption = vi.fn(async () => undefined);
+    const props = buildProps({ onUpdateCaption });
     render(<AnimalPhotoGallery {...props} />);
     const caption = screen.getByLabelText('Photo caption');
     fireEvent.change(caption, { target: { value: '  Best in show  ' } });
     fireEvent.blur(caption);
-    expect(props.onUpdateCaption).toHaveBeenCalledWith('photo-1', 'Best in show');
+    expect(onUpdateCaption).toHaveBeenCalledWith('photo-1', 'Best in show');
+    // The caption save is the write; settle the promise it returned before reading the label.
+    await act(async () => {
+      await onUpdateCaption.mock.results[0]?.value;
+    });
     await waitFor(() => expect(screen.getByText('Saved')).toBeTruthy());
   });
 

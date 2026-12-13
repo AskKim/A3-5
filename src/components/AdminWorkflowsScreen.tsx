@@ -19,7 +19,7 @@
  */
 
 import { ArrowLeft, Info, Workflow, X } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ADMIN_WORKFLOW_SECTIONS,
   ADMIN_WORKFLOWS,

@@ -36,7 +36,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import React from 'react';
+
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';

@@ -270,8 +270,13 @@ describe('SuggestionsBacklogScreen pending-idea actions', () => {
       await screen.findByText(new RegExp(`Downloaded ${mdName.replace(/\./g, '\\.')}`))
     ).toBeTruthy();
 
-    // The export lock holds a short post-settle cooldown between downloads.
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    // The export lock holds a short post-settle cooldown between downloads; wait for the lock to
+    // release the button instead of sleeping past it.
+    await waitFor(() =>
+      expect(
+        (screen.getByRole('button', { name: 'Export .JSON' }) as HTMLButtonElement).disabled
+      ).toBe(false)
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Export .JSON' }));
     await waitFor(() => expect(mocks.download).toHaveBeenCalledTimes(2));
     const [jsonName, jsonBody, jsonMime] = mocks.download.mock.calls[1] as unknown as string[];

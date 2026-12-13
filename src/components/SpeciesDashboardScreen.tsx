@@ -13,62 +13,33 @@
  */
 
 import {
-  AlertTriangle,
-  ArrowDown,
   ArrowRight,
-  ArrowUp,
-  ArrowUpToLine,
-  Award,
   BookOpen,
-  CalendarPlus,
-  Camera,
   Check,
-  CheckSquare,
   DollarSign,
   Dna,
-  Edit3,
-  FileText,
-  GanttChart,
   Gavel,
-  GripVertical,
   HeartPulse,
-  LayoutGrid,
-  Link2,
   List,
   ListChecks,
-  Loader2,
-  Maximize2,
-  Package,
-  Printer,
-  QrCode,
-  RefreshCw,
   Settings,
-  ShieldAlert,
-  ShieldCheck,
-  Square,
   StickyNote,
-  UserPlus,
-  X,
 } from 'lucide-react';
-import React, { ComponentProps, Suspense, useCallback, useEffect, useId, useMemo, useState } from 'react';
+import React, { ComponentProps, useEffect, useId, useMemo, useState } from 'react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
-import { randomHexToken } from '@engine/primitives/randomToken';
-import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
+
+import { lazyNamedRoute } from '../utils/lazyRoute';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
-import { DialogShell } from './DialogShell';
+
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import {
   AnimalWithdrawalEvaluation,
-  buildWithdrawalByAnimalMap,
   CageAssignmentCapacityWarning,
   evaluateCageAssignmentCapacityWarning,
-  evaluateShowWithdrawalConflicts,
   evaluateSpeciesCagesOccupancy,
   evaluateSpeciesNeedsAttentionAlert,
   isCageOccupyingAnimal,
-  normalizeCageLabelKey,
-  ShowWithdrawalConflictEvaluation,
 } from '../domain/alerts';
 import {
   BatchPrintOptions,
@@ -81,31 +52,16 @@ import { evaluateCrmFollowUpReminders } from '../domain/clientCrm';
 import { buildFacilityBoardModel } from '../domain/facilityBoard';
 import {
   evaluateFeedInventorySummary,
-  isFeedBatchLowStock,
 } from '../domain/feedInventory';
 import {
   Animal,
   WorkspaceSnapshot,
-  WorkspaceSettings,
-  WorkspaceTask,
   BreedingRecord,
   CageLocation,
-  formatBreedingStatusForSpecies,
-  formatReadableDate,
-  HOUSING_UNIT_TYPES,
   HousingUnitType,
   normalizeFeedPurgeWindowDays,
   normalizeSpeciesHubBlockOrder,
-  SHOW_AWARD_OPTIONS,
-  SHOW_SANCTIONS,
-  ShowAnimalResult,
-  ShowAwardCode,
-  ShowELegAttachment,
-  ShowEvent,
   SpeciesHubBlockId,
-  SpeciesProfile,
-  TASK_CATEGORIES,
-  TASK_PRIORITIES,
   TaskCategory,
   TaskPriority,
   todayDateIso,
@@ -126,7 +82,7 @@ import {
   RemarkCardLayoutMode,
   ShowEntryDivision,
 } from '../domain/showDocuments';
-import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
+
 import { countSpeciesNonTestingRecords } from '../domain/models';
 import {
   BinderOptions,
@@ -134,12 +90,9 @@ import {
   buildDefaultBinderOptions,
   generateSpeciesBinderHtml,
   generateThermalCageCardHtml,
-  SpeciesBackupReason,
 } from '../domain/syncAndExports';
 import {
   evaluateStalePostBirthTasksForBreeding,
-  isBirthCheckTask,
-  isPalpationTask,
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../domain/taskMaster';
 import {
@@ -147,26 +100,16 @@ import {
   type SpeciesDashboardStore,
 } from './speciesDashboardStoreProps';
 import type { ActiveSpeciesData, WorkspaceRoute } from '../hooks/workspaceStore/storeFacades';
-import { P2pReconciliationSummary } from '../domain/p2pSyncProtocol';
-import { SyncConflictEntry, SyncOperation } from '../domain/syncOutbox';
-import { BackupSyncStatus } from '../app/ports/localSyncChannels';
+
+import { SyncConflictEntry } from '../domain/syncOutbox';
+
 import {
   normalizeCalendarImportSettings,
 } from '../domain/calendarImportSettings';
 import type { ImportExportHubSection } from './ImportExportHubScreen';
 import { SpeciesAttentionAlerts } from './speciesDashboard/SpeciesAttentionAlerts';
 import { SpeciesPulseStrip } from './speciesDashboard/SpeciesPulseStrip';
-import { NewTaskForm } from './speciesDashboard/NewTaskForm';
-import { TaskRowActions, TaskRowHeader } from './speciesDashboard/TaskRowChrome';
-import { SpeciesBreedingsBlock } from './speciesDashboard/SpeciesBreedingsBlock';
-import { SpeciesCagesHeader } from './speciesDashboard/SpeciesCagesHeader';
-import { CageOccupantChips } from './speciesDashboard/CageOccupantChips';
-import { CagesNewCageForm } from './speciesDashboard/CagesNewCageForm';
-import { SpeciesShowsHeader } from './speciesDashboard/SpeciesShowsHeader';
-import { SpeciesCagesList } from './speciesDashboard/SpeciesCagesList';
-import { SpeciesFeedBlock } from './speciesDashboard/SpeciesFeedBlock';
-import { SpeciesShowsList } from './speciesDashboard/SpeciesShowsList';
-import { BirthCheckoffTray, TaskQuickCheckoff } from './speciesDashboard/TaskCheckoffTray';
+
 import { SpeciesHubBlockMap, type SpeciesHubBlockDeps } from './SpeciesHubBlocks';
 import {
   SpeciesDashboardOverlays,

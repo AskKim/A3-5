@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { SyncOperation } from '../../domain/syncOutbox';
 import type { Animal, WorkspaceSnapshot } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
@@ -271,7 +271,7 @@ describe('assignAnimalToCageAction', () => {
   });
 
   it('refuses an offloaded animal and reports a failed write', async () => {
-    const offloaded = makeAnimal('a1', { offloadedArchiveKey: 'archive/a1.zip' });
+    const offloaded = makeAnimal('a1', { offloadedColdKey: 'archive/a1.zip' });
     const { deps, savedAnimals } = createDeps(snapshotWithAnimals([offloaded]));
     expect(await assignAnimalToCageAction(deps, 'a1', 'Row B')).toBe(false);
     expect(savedAnimals).toEqual([]);

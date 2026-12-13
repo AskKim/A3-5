@@ -6,7 +6,7 @@
  * Durable coverage for the extracted ledger tab: the KPI cards, the category breakdown, the filter
  * bar that narrows the table, the two-step row delete and the per-animal/litter margin sections.
  */
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderEconomics } from './support/economicsFixture';
 

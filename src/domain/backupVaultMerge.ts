@@ -11,7 +11,7 @@
 import { strFromU8, strToU8, zipSync, Zippable } from 'fflate';
 import { formatTagMatches } from './formatTags';
 import type { BackupPhotoManifestEntry } from './backupArchive';
-import { binaryToDataUrl, dataUrlToBinary, utf8StringToBytes } from '@engine/binaryEncoding';
+import { binaryToDataUrl, dataUrlToBinary } from '@engine/binaryEncoding';
 import { sha256HexTextStream } from '@engine/primitives/crypto';
 import {
   isSvgImageInput,
@@ -62,7 +62,7 @@ export interface ExportCanaryVerificationResult {
 }
 
 /** Summary row describing one archived animal. */
-export interface ArchivedAnimalSummary {
+export interface ColdStoreAnimalSummary {
   id: string;
   name: string;
   tattoo: string;
@@ -80,8 +80,8 @@ export interface ArchivedAnimalSummary {
 }
 
 /** Index entry for one archived herd bundle. */
-export interface ArchivedHerdIndexEntry {
-  archiveKey: string;
+export interface ColdStoreIndexEntry {
+  coldKey: string;
   fileName: string;
   createdAtIso: string;
   schemaVersion: number;
@@ -91,12 +91,12 @@ export interface ArchivedHerdIndexEntry {
   animalCount: number;
   photoCount: number;
   careLogCount: number;
-  animals: ArchivedAnimalSummary[];
+  animals: ColdStoreAnimalSummary[];
 }
 
-/** Decoded archive bundle ready to merge back into the workspace. */
-export interface UnpackedArchivedHerdBundle {
-  archiveKey: string;
+/** Decoded cold-store bundle ready to merge back into the workspace. */
+export interface UnpackedColdStoreBundle {
+  coldKey: string;
   createdAtIso: string;
   schemaVersion: number;
   checksumSha256: string;
@@ -105,12 +105,12 @@ export interface UnpackedArchivedHerdBundle {
   careLogs: CareLog[];
 }
 
-/** Archive bundle plus the metadata written with it. */
-export interface BuiltArchivedBundleResult {
-  archiveKey: string;
+/** Cold-store bundle plus the metadata written with it. */
+export interface BuiltColdBundleResult {
+  coldKey: string;
   fileName: string;
   zipBytes: Uint8Array;
-  indexEntry: ArchivedHerdIndexEntry;
+  indexEntry: ColdStoreIndexEntry;
   nextActiveSnapshot: WorkspaceSnapshot;
   stubAnimalIds: string[];
   removedAnimalIds: string[];
@@ -305,7 +305,7 @@ export function verifyExportCanaryRoundTrip(
 }
 
 // ---------------------------------------------------------------------------
-// Archived Herds Packager (`/archives` Offload & Pedigree-Stub-Safe Restore)
+// Cold store Packager (`/cold` Offload & Pedigree-Stub-Safe Restore)
 // ---------------------------------------------------------------------------
 
 function sanitizeArchiveSegment(raw: string, fallback: string): string {
@@ -356,16 +356,16 @@ export function computePedigreeReferencedIds(
   return needed;
 }
 
-/** Packages retired animals into an archive bundle. */
-export function buildArchivedAnimalsBundle(
+/** Packages retired animals into a cold-store bundle. */
+export function buildColdStoreBundle(
   snapshot: WorkspaceSnapshot,
   targetAnimalIds: string[],
   createdAtIso: string = nowIsoUtc()
-): BuiltArchivedBundleResult {
+): BuiltColdBundleResult {
   const requestedSet = new Set(targetAnimalIds);
   const targets = snapshot.animals.filter((a) => requestedSet.has(a.id));
   if (targets.length === 0) {
-    throw new Error('Select at least one animal to offload into OPFS /archives.');
+    throw new Error('Select at least one animal to offload into OPFS cold store.');
   }
 
   const targetIdSet = new Set(targets.map((a) => a.id));
@@ -377,8 +377,8 @@ export function buildArchivedAnimalsBundle(
     targets.length === 1
       ? sanitizeArchiveSegment(`${firstAnimal.species}-${firstAnimal.tattoo || firstAnimal.name}`, 'animal')
       : sanitizeArchiveSegment(`${firstAnimal.species}-cohort-${targets.length}`, 'cohort');
-  const archiveKey = `arch-${stamp}-${baseSlug}-${generateUuid().slice(0, 6)}`;
-  const fileName = `${archiveKey}.archive.zip`;
+  const coldKey = `cold-${stamp}-${baseSlug}-${generateUuid().slice(0, 6)}`;
+  const fileName = `${coldKey}.cold.zip`;
 
   const offloadedPhotos = (snapshot.animalPhotos ?? []).filter((p) => targetIdSet.has(p.animalId));
   const offloadedLogs = snapshot.careLogs.filter((l) => targetIdSet.has(l.animalId));
@@ -388,7 +388,7 @@ export function buildArchivedAnimalsBundle(
   const usedPaths = new Set<string>();
   const storedAnimals: Animal[] = targets.map((a) => ({
     ...a,
-    offloadedArchiveKey: undefined,
+    offloadedColdKey: undefined,
     offloadedAtIso: undefined,
   }));
 
@@ -434,32 +434,32 @@ export function buildArchivedAnimalsBundle(
     });
   }
 
-  const corePayload = {
-    format: 'pedigree-archived-cohort-v1',
+  const payload = {
+    format: 'pedigree-cold-store-cohort-v1',
     package: 'Pedigree',
     _schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
-    archiveKey,
+    coldKey,
     createdAtIso,
     animals: storedAnimals,
     careLogs: offloadedLogs,
     photoManifest,
   };
-  const corePayloadStr = JSON.stringify(corePayload, null, 2);
-  const checksumSha256 = sha256HexTextStream(corePayloadStr);
+  const payloadStr = JSON.stringify(payload, null, 2);
+  const checksumSha256 = sha256HexTextStream(payloadStr);
 
   // Splice the checksum into the already-serialized payload instead of re-stringifying the
   // whole cohort (and its photo manifest) a second time. The pretty-printed object always ends
-  // with `\n}` and `checksumSha256` is the last key, so this reproduces `JSON.stringify({...corePayload, checksumSha256}, null, 2)` byte for byte.
-  const bundleEnvelopeStr = corePayloadStr.endsWith('\n}')
-    ? `${corePayloadStr.slice(0, -2)},\n  "checksumSha256": ${JSON.stringify(checksumSha256)}\n}`
-    : JSON.stringify({ ...corePayload, checksumSha256 }, null, 2);
-  zipFiles['archive-bundle.json'] = [strToU8(bundleEnvelopeStr), { level: 6 }];
+  // with `\n}` and `checksumSha256` is the last key, so this reproduces `JSON.stringify({...payload, checksumSha256}, null, 2)` byte for byte.
+  const bundleEnvelopeStr = payloadStr.endsWith('\n}')
+    ? `${payloadStr.slice(0, -2)},\n  "checksumSha256": ${JSON.stringify(checksumSha256)}\n}`
+    : JSON.stringify({ ...payload, checksumSha256 }, null, 2);
+  zipFiles['cold-store-bundle.json'] = [strToU8(bundleEnvelopeStr), { level: 6 }];
   zipFiles['README.txt'] = [
     strToU8(
       [
-        'The Free Pedigree Project — OPFS Archived Animal / Cohort Bundle',
-        `Archive Key: ${archiveKey}`,
-        `Archived At: ${createdAtIso}`,
+        'The Free Pedigree Project — OPFS Cold Store Animal / Cohort Bundle',
+        `Cold store key: ${coldKey}`,
+        `Offloaded at: ${createdAtIso}`,
         `Animals: ${storedAnimals.map((a) => `${a.name} (${a.tattoo || a.status})`).join(', ')}`,
         `Photos: ${photoManifest.length} · Care Logs: ${offloadedLogs.length}`,
       ].join('\n')
@@ -513,8 +513,8 @@ export function buildArchivedAnimalsBundle(
         buyerName: animal.buyerName,
         sireId: animal.sireId,
         damId: animal.damId,
-        notes: `[Offloaded to OPFS /archives (${archiveKey})]`,
-        offloadedArchiveKey: archiveKey,
+        notes: `[Offloaded to the cold store (${coldKey})]`,
+        offloadedColdKey: coldKey,
         offloadedAtIso: createdAtIso,
         createdAt: animal.createdAt,
         updatedAt: createdAtIso,
@@ -533,8 +533,8 @@ export function buildArchivedAnimalsBundle(
   };
 
   const speciesSummary = Array.from(new Set(storedAnimals.map((a) => a.species).filter(Boolean)));
-  const indexEntry: ArchivedHerdIndexEntry = {
-    archiveKey,
+  const indexEntry: ColdStoreIndexEntry = {
+    coldKey,
     fileName,
     createdAtIso,
     schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
@@ -563,7 +563,7 @@ export function buildArchivedAnimalsBundle(
   };
 
   return {
-    archiveKey,
+    coldKey,
     fileName,
     zipBytes,
     indexEntry,
@@ -574,7 +574,7 @@ export function buildArchivedAnimalsBundle(
 }
 
 /**
- * Validates one `archive-bundle.json` root: the forward-schema refusal comes first, then the checksum
+ * Validates one `cold-store-bundle.json` root: the forward-schema refusal comes first, then the checksum
  * every bundle this build writes carries. A bundle that claims the current schema without a checksum
  * was edited or rebuilt by something else, so it is refused rather than accepted as "nothing to
  * verify" — the silent path that used to let an unverifiable archive restore clean.
@@ -583,7 +583,7 @@ function validateArchiveBundleRoot(parsed: Record<string, unknown>): {
   declaredSchemaVersion: number | null;
 } {
   const declaredSchemaVersion = readDeclaredSchemaVersion(parsed);
-  assertSchemaNotFromFuture(declaredSchemaVersion, 'archive bundle');
+  assertSchemaNotFromFuture(declaredSchemaVersion, 'cold-store bundle');
 
   const declaredChecksum =
     typeof parsed.checksumSha256 === 'string' ? parsed.checksumSha256.trim().toLowerCase() : '';
@@ -591,7 +591,7 @@ function validateArchiveBundleRoot(parsed: Record<string, unknown>): {
     declaredSchemaVersion !== null && declaredSchemaVersion >= CURRENT_BACKUP_SCHEMA_VERSION;
   if (!declaredChecksum && declaresCurrentSchema) {
     throw new Error(
-      'Archive bundle is missing its SHA-256 checksum, so it cannot be verified. It was not restored — re-export it from the app instead.'
+      'Cold-store bundle is missing its SHA-256 checksum, so it cannot be verified. It was not restored — re-export it from the app instead.'
     );
   }
   if (declaredChecksum) {
@@ -600,7 +600,7 @@ function validateArchiveBundleRoot(parsed: Record<string, unknown>): {
         format: parsed.format,
         package: parsed.package,
         _schemaVersion: parsed._schemaVersion,
-        archiveKey: parsed.archiveKey,
+        coldKey: parsed.coldKey,
         createdAtIso: parsed.createdAtIso,
         animals: parsed.animals,
         careLogs: parsed.careLogs ?? [],
@@ -610,23 +610,23 @@ function validateArchiveBundleRoot(parsed: Record<string, unknown>): {
       2
     );
     if (sha256HexPure(verificationBody) !== declaredChecksum) {
-      throw new Error('Archive bundle checksum verification failed.');
+      throw new Error('Cold-store bundle checksum verification failed.');
     }
   }
   return { declaredSchemaVersion };
 }
 
 /**
- * Lightweight metadata-only extractor for `.archive.zip` files used during OPFS
- * `/archives` index self-healing so rebuilding the directory manifest never inflates
+ * Lightweight metadata-only extractor for `.cold.zip` files used during OPFS
+ * `/cold` index self-healing so rebuilding the directory manifest never inflates
  * or base64-encodes binary photos.
  */
-export function extractArchiveIndexMetadataOnly(
+export function extractColdIndexMetadataOnly(
   zipBytes: Uint8Array,
   fileName: string
-): ArchivedHerdIndexEntry {
+): ColdStoreIndexEntry {
   const sizeCheck = validateUploadFileSize(
-    fileName || 'herd.archive.zip',
+    fileName || 'herd.cold.zip',
     zipBytes.byteLength,
     MAX_ZIP_ARCHIVE_BYTES,
     'an archived animal bundle'
@@ -636,15 +636,15 @@ export function extractArchiveIndexMetadataOnly(
   }
 
   const unzipped = safeUnzipArchive(zipBytes, {
-    archiveName: fileName || 'herd.archive.zip',
-    entryFilter: (entryPath) => entryPath === 'archive-bundle.json',
+    archiveName: fileName || 'herd.cold.zip',
+    entryFilter: (entryPath) => entryPath === 'cold-store-bundle.json',
   });
-  const bundleEntry = unzipped['archive-bundle.json'];
+  const bundleEntry = unzipped['cold-store-bundle.json'];
   if (!bundleEntry) {
-    throw new Error('Archive ZIP is missing archive-bundle.json metadata.');
+    throw new Error('Archive ZIP is missing cold-store-bundle.json metadata.');
   }
   if (bundleEntry.byteLength > MAX_JSON_BACKUP_BYTES) {
-    throw new Error('Archive bundle metadata exceeds the maximum safe JSON limit.');
+    throw new Error('Cold-store bundle metadata exceeds the maximum safe JSON limit.');
   }
 
   const parsed = JSON.parse(strFromU8(bundleEntry)) as Record<string, unknown>;
@@ -652,10 +652,10 @@ export function extractArchiveIndexMetadataOnly(
     !parsed ||
     typeof parsed !== 'object' ||
     Array.isArray(parsed) ||
-    !formatTagMatches(parsed.format, 'pedigree-archived-cohort-v1') ||
+    !formatTagMatches(parsed.format, 'pedigree-cold-store-cohort-v1') ||
     !Array.isArray(parsed.animals)
   ) {
-    throw new Error('Archive bundle metadata has an invalid root structure.');
+    throw new Error('Cold-store bundle metadata has an invalid root structure.');
   }
 
   const { declaredSchemaVersion } = validateArchiveBundleRoot(parsed);
@@ -698,8 +698,8 @@ export function extractArchiveIndexMetadataOnly(
   const rawManifest = Array.isArray(parsed.photoManifest) ? parsed.photoManifest : [];
 
   return {
-    archiveKey: sanitizeSingleLineText(String(parsed.archiveKey || ''), 160) || 'archive',
-    fileName: sanitizeSingleLineText(fileName, 180) || 'herd.archive.zip',
+    coldKey: sanitizeSingleLineText(String(parsed.coldKey || ''), 160) || 'archive',
+    fileName: sanitizeSingleLineText(fileName, 180) || 'herd.cold.zip',
     createdAtIso: sanitizeSingleLineText(String(parsed.createdAtIso || ts), 64) || ts,
     schemaVersion: declaredSchemaVersion ?? CURRENT_BACKUP_SCHEMA_VERSION,
     byteSize: zipBytes.byteLength,
@@ -728,12 +728,12 @@ export function extractArchiveIndexMetadataOnly(
 }
 
 /** Decodes one archived animal bundle. */
-export function unpackArchivedAnimalBundle(
+export function unpackColdStoreBundle(
   zipBytes: Uint8Array,
   fallbackSettings: WorkspaceSettings = buildEmptyFallbackSettings()
-): UnpackedArchivedHerdBundle {
+): UnpackedColdStoreBundle {
   const sizeCheck = validateUploadFileSize(
-    'herd.archive.zip',
+    'herd.cold.zip',
     zipBytes.byteLength,
     MAX_ZIP_ARCHIVE_BYTES,
     'an archived animal bundle'
@@ -742,13 +742,13 @@ export function unpackArchivedAnimalBundle(
     throw new Error(sizeCheck.error);
   }
 
-  const unzipped = safeUnzipArchive(zipBytes, { archiveName: 'herd.archive.zip' });
-  const bundleEntry = unzipped['archive-bundle.json'];
+  const unzipped = safeUnzipArchive(zipBytes, { archiveName: 'herd.cold.zip' });
+  const bundleEntry = unzipped['cold-store-bundle.json'];
   if (!bundleEntry) {
-    throw new Error('Archive ZIP is missing archive-bundle.json metadata.');
+    throw new Error('Archive ZIP is missing cold-store-bundle.json metadata.');
   }
   if (bundleEntry.byteLength > MAX_JSON_BACKUP_BYTES) {
-    throw new Error('Archive bundle metadata exceeds the maximum safe JSON limit.');
+    throw new Error('Cold-store bundle metadata exceeds the maximum safe JSON limit.');
   }
 
   const parsed = JSON.parse(strFromU8(bundleEntry)) as Record<string, unknown>;
@@ -756,10 +756,10 @@ export function unpackArchivedAnimalBundle(
     !parsed ||
     typeof parsed !== 'object' ||
     Array.isArray(parsed) ||
-    !formatTagMatches(parsed.format, 'pedigree-archived-cohort-v1') ||
+    !formatTagMatches(parsed.format, 'pedigree-cold-store-cohort-v1') ||
     !Array.isArray(parsed.animals)
   ) {
-    throw new Error('Archive bundle metadata has an invalid root structure.');
+    throw new Error('Cold-store bundle metadata has an invalid root structure.');
   }
 
   const { declaredSchemaVersion } = validateArchiveBundleRoot(parsed);
@@ -834,7 +834,7 @@ export function unpackArchivedAnimalBundle(
   }
 
   return {
-    archiveKey: sanitizeSingleLineText(String(parsed.archiveKey || ''), 160) || 'archive',
+    coldKey: sanitizeSingleLineText(String(parsed.coldKey || ''), 160) || 'archive',
     createdAtIso: sanitizeSingleLineText(String(parsed.createdAtIso || ts), 64) || ts,
     schemaVersion: declaredSchemaVersion ?? CURRENT_BACKUP_SCHEMA_VERSION,
     checksumSha256: String(parsed.checksumSha256 || ''),
@@ -844,10 +844,10 @@ export function unpackArchivedAnimalBundle(
   };
 }
 
-/** Merges a restored archive bundle back into a snapshot. */
-export function mergeRestoredArchiveIntoSnapshot(
+/** Merges a restored cold-store bundle back into a snapshot. */
+export function mergeRestoredBundleIntoSnapshot(
   current: WorkspaceSnapshot,
-  bundle: UnpackedArchivedHerdBundle,
+  bundle: UnpackedColdStoreBundle,
   options: { restoreToActiveStatus?: boolean } = {}
 ): {
   nextSnapshot: WorkspaceSnapshot;
@@ -870,7 +870,7 @@ export function mergeRestoredArchiveIntoSnapshot(
     // Only the stripped stub this archive left behind may be replaced. A live animal that shares
     // the id is newer than the bundle, so restoring must never revert it silently.
     const existingAnimal = animalMap.get(rawAnimal.id);
-    if (existingAnimal && existingAnimal.offloadedArchiveKey !== bundle.archiveKey) {
+    if (existingAnimal && existingAnimal.offloadedColdKey !== bundle.coldKey) {
       skippedAnimalCount += 1;
       continue;
     }
@@ -878,7 +878,7 @@ export function mergeRestoredArchiveIntoSnapshot(
       ...rawAnimal,
       status: options.restoreToActiveStatus ? 'Active' : rawAnimal.status,
       archived: options.restoreToActiveStatus ? false : rawAnimal.archived,
-      offloadedArchiveKey: undefined,
+      offloadedColdKey: undefined,
       offloadedAtIso: undefined,
       updatedAt: ts,
     };

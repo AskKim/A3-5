@@ -38,7 +38,7 @@
  */
 
 import { AlertTriangle, RefreshCw, ShieldCheck } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { isAppRouteEnabled, PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
 
 type BuildState = 'checking' | 'current' | 'outdated' | 'uncomparable' | 'unknown' | 'dev';

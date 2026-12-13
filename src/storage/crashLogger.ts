@@ -34,13 +34,11 @@ import {
   HEARTBEAT_INTERVAL_MS,
   notifySubscribers,
   persistEntryToIdb,
-  reportLoggerSelfFailure,
   getLastPressureBand,
   sanitizeLogString,
   scheduleRetentionSweep,
   SESSION_HEARTBEAT_KEY,
   SESSION_ID,
-  SESSION_STARTED_AT_MS,
   setFallbackConsoleError,
   shouldIgnoreConsoleDiagnosticMessage,
   shouldLogPressureSample,
@@ -49,7 +47,7 @@ import {
   writeRingBufferSync,
   type SessionHeartbeat,
 } from './crashLogStore';
-import { getSafeLocalStorage, getSafeSessionStorage } from './storageProbes';
+import { getSafeLocalStorage } from './storageProbes';
 
 export type {
   DiagnosticCategory,

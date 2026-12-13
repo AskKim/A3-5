@@ -17,13 +17,13 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import {
-  buildArchivedAnimalsBundle,
+  buildColdStoreBundle,
   CURRENT_BACKUP_SCHEMA_VERSION,
-  extractArchiveIndexMetadataOnly,
+  extractColdIndexMetadataOnly,
   migrateAndValidateBackupEnvelope,
   serializeVaultBackupEnvelope,
   sha256HexPure,
-  unpackArchivedAnimalBundle,
+  unpackColdStoreBundle,
 } from '../backupVault';
 import { inspectParsedArchiveBeforeRestorePure } from '../archiveInspector';
 import {
@@ -86,8 +86,8 @@ describe('assertSchemaNotFromFuture', () => {
   });
 
   it('names the surface and both versions when it refuses', () => {
-    expect(() => assertSchemaNotFromFuture(NEWER, 'archive bundle')).toThrow(
-      `This archive bundle was written by a newer version of the app (schema v${NEWER}; this build reads up to v${CURRENT_BACKUP_SCHEMA_VERSION})`
+    expect(() => assertSchemaNotFromFuture(NEWER, 'cold-store bundle')).toThrow(
+      `This cold-store bundle was written by a newer version of the app (schema v${NEWER}; this build reads up to v${CURRENT_BACKUP_SCHEMA_VERSION})`
     );
   });
 
@@ -181,14 +181,14 @@ describe('archive ZIP bundles — the stamp survives the synthetic root', () => 
     const snapshot = buildFullPredefinedSampleSnapshot();
     const targetId = snapshot.animals[0]?.id;
     if (!targetId) throw new Error('sample snapshot has no animals');
-    const built = buildArchivedAnimalsBundle(snapshot, [targetId]);
+    const built = buildColdStoreBundle(snapshot, [targetId]);
     const entries = unzipSync(built.zipBytes);
-    const bundle = JSON.parse(strFromU8(entries['archive-bundle.json'])) as Record<string, unknown>;
+    const bundle = JSON.parse(strFromU8(entries['cold-store-bundle.json'])) as Record<string, unknown>;
     return { snapshot, built, entries, bundle };
   }
 
   function zipWithBundle(entries: Record<string, Uint8Array>, bundle: unknown): Uint8Array {
-    return zipSync({ ...entries, 'archive-bundle.json': strToU8(JSON.stringify(bundle)) });
+    return zipSync({ ...entries, 'cold-store-bundle.json': strToU8(JSON.stringify(bundle)) });
   }
 
   function resignBundle(bundle: Record<string, unknown>): Record<string, unknown> {
@@ -197,7 +197,7 @@ describe('archive ZIP bundles — the stamp survives the synthetic root', () => 
         format: bundle.format,
         package: bundle.package,
         _schemaVersion: bundle._schemaVersion,
-        archiveKey: bundle.archiveKey,
+        coldKey: bundle.coldKey,
         createdAtIso: bundle.createdAtIso,
         animals: bundle.animals,
         careLogs: bundle.careLogs ?? [],
@@ -212,10 +212,10 @@ describe('archive ZIP bundles — the stamp survives the synthetic root', () => 
   it('reports the current schema on both the index entry and the unpacked bundle', () => {
     const { built, snapshot } = buildBundle();
 
-    expect(extractArchiveIndexMetadataOnly(built.zipBytes, built.fileName).schemaVersion).toBe(
+    expect(extractColdIndexMetadataOnly(built.zipBytes, built.fileName).schemaVersion).toBe(
       CURRENT_BACKUP_SCHEMA_VERSION
     );
-    expect(unpackArchivedAnimalBundle(built.zipBytes, snapshot.settings).schemaVersion).toBe(
+    expect(unpackColdStoreBundle(built.zipBytes, snapshot.settings).schemaVersion).toBe(
       CURRENT_BACKUP_SCHEMA_VERSION
     );
   });
@@ -224,7 +224,7 @@ describe('archive ZIP bundles — the stamp survives the synthetic root', () => 
     const { built, entries, bundle, snapshot } = buildBundle();
     const tampered = { ...bundle, checksumSha256: 'a'.repeat(64) };
 
-    expect(() => unpackArchivedAnimalBundle(zipWithBundle(entries, tampered), snapshot.settings)).toThrow(
+    expect(() => unpackColdStoreBundle(zipWithBundle(entries, tampered), snapshot.settings)).toThrow(
       /checksum verification failed/i
     );
   });
@@ -235,7 +235,7 @@ describe('archive ZIP bundles — the stamp survives the synthetic root', () => 
     delete legacy._schemaVersion;
     delete legacy.checksumSha256;
 
-    const unpacked = unpackArchivedAnimalBundle(zipWithBundle(entries, legacy), snapshot.settings);
+    const unpacked = unpackColdStoreBundle(zipWithBundle(entries, legacy), snapshot.settings);
 
     expect(unpacked.animals.length).toBeGreaterThan(0);
     // Without a stamp the bundle is reported as this build's schema, never as a newer one.
@@ -245,7 +245,7 @@ describe('archive ZIP bundles — the stamp survives the synthetic root', () => 
   it('accepts a same-schema bundle whose checksum is correct and unchanged', () => {
     const { built, entries, bundle, snapshot } = buildBundle();
     expect(() =>
-      unpackArchivedAnimalBundle(zipWithBundle(entries, resignBundle(bundle)), snapshot.settings)
+      unpackColdStoreBundle(zipWithBundle(entries, resignBundle(bundle)), snapshot.settings)
     ).not.toThrow();
   });
 });

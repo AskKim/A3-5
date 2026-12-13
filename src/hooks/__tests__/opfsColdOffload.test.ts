@@ -1,17 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import {
-  offloadAnimalsToOpfsArchiveAction,
-  offloadAnimalsToOpfsArchiveUnqueued,
-  type OpfsArchiveOffloadDeps,
-  type OpfsArchiveStoragePort,
-} from '../workspaceStore/useOpfsArchiveOffload';
+  offloadAnimalsToColdStoreAction,
+  offloadAnimalsToColdStoreUnqueued,
+  type OpfsColdOffloadDeps,
+  type OpfsColdStorePort,
+} from '../workspaceStore/useOpfsColdOffload';
 
 const snapshot = { animals: [{ id: 'a1' }] } as unknown as WorkspaceSnapshot;
 
 const bundle = (over: Record<string, unknown> = {}) =>
   ({
-    indexEntry: { animalCount: 2, archiveKey: 'arc-1' },
+    indexEntry: { animalCount: 2, coldKey: 'arc-1' },
     zipBytes: new Uint8Array([1, 2]),
     nextActiveSnapshot: { animals: [] } as unknown as WorkspaceSnapshot,
     removedAnimalIds: ['a1'],
@@ -20,19 +20,19 @@ const bundle = (over: Record<string, unknown> = {}) =>
     ...over,
   }) as never;
 
-function makePort(over: Partial<OpfsArchiveStoragePort> = {}) {
-  const port: OpfsArchiveStoragePort = {
+function makePort(over: Partial<OpfsColdStorePort> = {}) {
+  const port: OpfsColdStorePort = {
     isOpfsSupported: vi.fn(() => true),
-    saveOpfsHerdArchive: vi.fn(async () => undefined),
+    saveOpfsColdBundle: vi.fn(async () => undefined),
     ...over,
-  } as OpfsArchiveStoragePort;
+  } as OpfsColdStorePort;
   return port;
 }
 
-function makeDeps(over: Partial<OpfsArchiveOffloadDeps> = {}) {
+function makeDeps(over: Partial<OpfsColdOffloadDeps> = {}) {
   const calls: string[] = [];
   const port = makePort();
-  const deps: OpfsArchiveOffloadDeps = {
+  const deps: OpfsColdOffloadDeps = {
     notify: vi.fn((m: string) => calls.push(`notify:${m}`)),
     reportPersistenceFailure: vi.fn(),
     snapshotRef: { current: snapshot },
@@ -53,22 +53,22 @@ function makeDeps(over: Partial<OpfsArchiveOffloadDeps> = {}) {
       calls.push('enqueue');
       return task();
     }) as unknown as <T>(task: () => Promise<T>) => Promise<T>,
-    buildArchivedBundle: vi.fn(() => bundle()),
+    buildColdBundle: vi.fn(() => bundle()),
     storage: port,
     ...over,
   };
   return { deps, port, calls };
 }
 
-describe('offloadAnimalsToOpfsArchiveUnqueued', () => {
+describe('offloadAnimalsToColdStoreUnqueued', () => {
   it('archives, replaces the snapshot, drops stale selections and returns counts', async () => {
     const { deps, port, calls } = makeDeps();
 
-    const result = await offloadAnimalsToOpfsArchiveUnqueued(deps, ['a1', 'a2']);
+    const result = await offloadAnimalsToColdStoreUnqueued(deps, ['a1', 'a2']);
 
     expect(deps.loadFreshSnapshot).toHaveBeenCalledTimes(1);
-    expect(port.saveOpfsHerdArchive).toHaveBeenCalledWith(
-      expect.objectContaining({ archiveKey: 'arc-1' }),
+    expect(port.saveOpfsColdBundle).toHaveBeenCalledWith(
+      expect.objectContaining({ coldKey: 'arc-1' }),
       expect.anything()
     );
     expect(deps.replaceSnapshot).toHaveBeenCalledWith(
@@ -78,12 +78,12 @@ describe('offloadAnimalsToOpfsArchiveUnqueued', () => {
     // The pedigree selection pointed at a stub animal, so it is kept.
     expect(deps.clearPedigreeAnimal).not.toHaveBeenCalled();
     expect(calls).toEqual([
-      'notify:Offloading 2 animals to OPFS /archives…',
+      'notify:Offloading 2 animals to the cold store…',
       'replace',
       'cache',
       'clearSelected',
       'reload',
-      'notify:Offloaded 2 animals to OPFS /archives (1 retained as Pedigree Reference stub).',
+      'notify:Offloaded 2 animals to the cold store (1 retained as Pedigree Reference stub).',
     ]);
     expect(result).toEqual({
       archivedCount: 2,
@@ -95,68 +95,68 @@ describe('offloadAnimalsToOpfsArchiveUnqueued', () => {
 
   it('uses singular wording for a one-animal offload', async () => {
     const { deps } = makeDeps({
-      buildArchivedBundle: vi.fn(() =>
+      buildColdBundle: vi.fn(() =>
         bundle({ indexEntry: { animalCount: 1 }, removedAnimalIds: [], stubAnimalIds: [] })
       ),
     });
 
-    await offloadAnimalsToOpfsArchiveUnqueued(deps, ['a1']);
+    await offloadAnimalsToColdStoreUnqueued(deps, ['a1']);
 
     expect(deps.notify).toHaveBeenCalledWith(
-      'Offloaded 1 animal to OPFS /archives (0 retained as Pedigree Reference stubs).'
+      'Offloaded 1 animal to the cold store (0 retained as Pedigree Reference stubs).'
     );
   });
 
   it('does nothing for an empty selection', async () => {
     const { deps, port } = makeDeps();
-    await expect(offloadAnimalsToOpfsArchiveUnqueued(deps, [])).resolves.toBeNull();
+    await expect(offloadAnimalsToColdStoreUnqueued(deps, [])).resolves.toBeNull();
     expect(port.isOpfsSupported).not.toHaveBeenCalled();
   });
 
-  it('stays disabled with a toast when OPFS archives are unavailable', async () => {
+  it('stays disabled with a toast when cold store entries are unavailable', async () => {
     const port = makePort({ isOpfsSupported: vi.fn(() => false) });
     const { deps } = makeDeps({ storage: port });
 
-    const result = await offloadAnimalsToOpfsArchiveUnqueued(deps, ['a1']);
+    const result = await offloadAnimalsToColdStoreUnqueued(deps, ['a1']);
 
     expect(result).toBeNull();
-    expect(port.saveOpfsHerdArchive).not.toHaveBeenCalled();
+    expect(port.saveOpfsColdBundle).not.toHaveBeenCalled();
     expect(deps.notify).toHaveBeenCalledWith(
-      'OPFS /archives storage is not available in this browser. Animals remain in the local Archived tab.'
+      'The cold store is not available in this browser. Animals remain in the local Archived tab.'
     );
   });
 
   it('warns instead of writing when nothing is eligible', async () => {
     const { deps, port } = makeDeps({
-      buildArchivedBundle: vi.fn(() => bundle({ indexEntry: { animalCount: 0 } })),
+      buildColdBundle: vi.fn(() => bundle({ indexEntry: { animalCount: 0 } })),
     });
 
-    const result = await offloadAnimalsToOpfsArchiveUnqueued(deps, ['a1']);
+    const result = await offloadAnimalsToColdStoreUnqueued(deps, ['a1']);
 
     expect(result).toBeNull();
-    expect(port.saveOpfsHerdArchive).not.toHaveBeenCalled();
+    expect(port.saveOpfsColdBundle).not.toHaveBeenCalled();
     expect(deps.notify).toHaveBeenCalledWith('No eligible active/archived animals selected to offload.');
   });
 
   it('stops when the authoritative snapshot cannot be read', async () => {
     const { deps, port } = makeDeps({ loadFreshSnapshot: vi.fn(async () => null) });
-    await offloadAnimalsToOpfsArchiveUnqueued(deps, ['a1']);
-    expect(port.saveOpfsHerdArchive).not.toHaveBeenCalled();
+    await offloadAnimalsToColdStoreUnqueued(deps, ['a1']);
+    expect(port.saveOpfsColdBundle).not.toHaveBeenCalled();
   });
 
   it('reports a quota failure from the archive write and leaves the premises intact', async () => {
     const quotaErr = Object.assign(new Error('QuotaExceededError'), { name: 'QuotaExceededError' });
-    const port = makePort({ saveOpfsHerdArchive: vi.fn(async () => Promise.reject(quotaErr)) });
+    const port = makePort({ saveOpfsColdBundle: vi.fn(async () => Promise.reject(quotaErr)) });
     const { deps } = makeDeps({ storage: port });
 
-    await expect(offloadAnimalsToOpfsArchiveUnqueued(deps, ['a1'])).resolves.toBeNull();
+    await expect(offloadAnimalsToColdStoreUnqueued(deps, ['a1'])).resolves.toBeNull();
 
     expect(deps.replaceSnapshot).not.toHaveBeenCalled();
     // Only the busy note paints; a refused write never claims success.
     expect(deps.notify).toHaveBeenCalledTimes(1);
-    expect(deps.notify).toHaveBeenCalledWith('Offloading 1 animal to OPFS /archives…');
+    expect(deps.notify).toHaveBeenCalledWith('Offloading 1 animal to the cold store…');
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
-      'offload animals to OPFS /archives',
+      'offload animals to the cold store',
       quotaErr
     );
   });
@@ -164,23 +164,23 @@ describe('offloadAnimalsToOpfsArchiveUnqueued', () => {
   it('reports a failure and returns null instead of throwing', async () => {
     const err = new Error('zip failed');
     const { deps } = makeDeps({
-      buildArchivedBundle: vi.fn(() => {
+      buildColdBundle: vi.fn(() => {
         throw err;
       }) as never,
     });
 
-    await expect(offloadAnimalsToOpfsArchiveUnqueued(deps, ['a1'])).resolves.toBeNull();
+    await expect(offloadAnimalsToColdStoreUnqueued(deps, ['a1'])).resolves.toBeNull();
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
-      'offload animals to OPFS /archives',
+      'offload animals to the cold store',
       err
     );
   });
 });
 
-describe('offloadAnimalsToOpfsArchiveAction', () => {
+describe('offloadAnimalsToColdStoreAction', () => {
   it('runs inside the mutation queue', async () => {
     const { deps, calls } = makeDeps();
-    await offloadAnimalsToOpfsArchiveAction(deps, ['a1']);
+    await offloadAnimalsToColdStoreAction(deps, ['a1']);
     expect(calls[0]).toBe('enqueue');
   });
 });

@@ -41,7 +41,7 @@ export function buildBrowserMatrixEntries({
       id: 'opfs',
       label: 'OPFS Private FS',
       supported: activeBrowserCompat.signals.opfsSupported,
-      detail: activeBrowserCompat.signals.opfsSupported ? '/tmp, /backups, /archives' : 'IDB vault fallback',
+      detail: activeBrowserCompat.signals.opfsSupported ? '/tmp, /backups, /cold' : 'IDB vault fallback',
     },
     {
       id: 'worker',

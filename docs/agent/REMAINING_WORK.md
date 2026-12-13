@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **12 open plan files, 103 open rows (19 `[DONE]`, 3 `[OWNER]`), 2 claimed, 4 quiet** of 12 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **13 open plan files, 99 open rows (20 `[DONE]`, 3 `[OWNER]`), 3 claimed, 4 quiet** of 13 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -73,19 +73,20 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 1. Holds
 
-2 plan files are held by a live claim: `workorder-coverage-repo-sweep-3` by `c89169d`, `workorder-flake-family` by `c8ebea0`. 4 quiet claims are scored free: `workorder-browser-libs-audit-size-and-c4` (`c963fb8`), `workorder-first-run-walk-fixes` (`c80cd5d`), `handoff-v4-boot-lock-shims-and-cutover` (`cb1bd82`), `handoff-v4-package-shell-and-gate-split` (`cb1bd82`).
+3 plan files are held by a live claim: `workorder-coverage-repo-sweep-3` by `c89169d`, `workorder-front-end-crawl` by `c8ebea0`, `workorder-spaghetti-shape-residuals` by `c8d7720`. 4 quiet claims are scored free: `workorder-browser-libs-audit-size-and-c4` (`c963fb8`), `workorder-first-run-walk-fixes` (`c80cd5d`), `handoff-v4-boot-lock-shims-and-cutover` (`cb1bd82`), `handoff-v4-package-shell-and-gate-split` (`cb1bd82`).
 
 ## 2. Open plans
 
-**12 plan files are open: 6 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 6 are free to claim and 2 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**13 plan files are open: 7 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 6 are free to claim and 3 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-browser-libs-audit-size-and-c4` | 1 (5 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | quiet claim `c963fb8`, scored free |
-| `workorder-coverage-repo-sweep-3` | 54 | Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain,… | claimed by `c89169d` |
+| `workorder-coverage-repo-sweep-3` | 53 (1 `[DONE]`) | Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain,… | claimed by `c89169d` |
 | `workorder-first-run-walk-fixes` | 1 | A first-run breeder can trust the Kits count, cannot bring a finished hard cull back to breeding, and is told what an import did. | quiet claim `c80cd5d`, scored free |
-| `workorder-flake-family` | 14 | Name and retire the short-text-wait flake family, worst first — componentsScreenResiduals, printPreviewModes and… | claimed by `c8ebea0` |
+| `workorder-front-end-crawl` | 4 | Make a deep link, a crawler and a wrong address each get an honest answer from the built site, worst first — the three dead allowlisted… | claimed by `c8ebea0` |
 | `workorder-heavy-use-edges` | 5 | A keeper who types or taps the wrong thing is stopped or told, and never left with a blank record, a false birth or a discarded form they… | free |
+| `workorder-spaghetti-shape-residuals` | 7 | Take the spaghetti shape findings that a single shape-only change cannot prove safe, one row at a time, each with its own gate run, until… | claimed by `c8d7720` |
 | `workorder-unreachable-screens` | 1 (2 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, and hold the… | free |
 | `handoff-opfs-sahpool-hardening` | 3 (3 `[DONE]`) | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |

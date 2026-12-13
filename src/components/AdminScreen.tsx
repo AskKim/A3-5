@@ -27,7 +27,7 @@
  */
 
 import { Activity, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, FileCode2, Layers, LayoutGrid, LifeBuoy, Lightbulb, ScrollText, ShieldCheck, Workflow, X } from 'lucide-react';
-import React, { useState } from 'react';
+import { useState } from 'react';
 // Both pages live under `src/app/adminDocs/` so they ride this Admin chunk. A root-level `docs/`
 // import is a layer violation (`verify:layers`), and a `.md` import outside a chunk would either
 // fail the build or move the prose into a shared chunk.

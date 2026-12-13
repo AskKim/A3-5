@@ -30,7 +30,7 @@ skipped the load is the one shortcut nothing else can see.
 ## 2. Your platform loads one of these; the rest are generated
 
 Every carrier except `AGENTS.md` and the master prompt is written by `npm run regen:agent-config` from
-`docs/agent/CORE_DIGEST.md` and `docs/agent/platforms/<name>.md` — edit those, never the carrier. The
+`docs/agent/ENGINE_DIGEST.md` and `docs/agent/platforms/<name>.md` — edit those, never the carrier. The
 table is generated too, so its byte figures cannot drift.
 
 <!-- BEGIN:AGENT_SIZES -->
@@ -41,12 +41,12 @@ table is generated too, so its byte figures cannot drift.
 | [`GEMINI.md`](../../GEMINI.md) | Generated delta: work-order-protocol pointer and Gemini notes | 3,869 |
 | `FREEBUFF.md` | Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded); generated delta only | 8,113 |
 | `.cursor/rules/project.mdc` | Cursor; generated delta only | 932 |
-| `CLAUDE.md` | Claude Code; generated digest + delta | 2,983 |
-| `.github/copilot-instructions.md` | GitHub Copilot; generated digest + delta | 3,218 |
-| `.windsurfrules` | Windsurf; generated digest + delta | 2,864 |
-| `.clinerules` | Cline; generated digest + delta | 2,777 |
-| `.roorules` | Roo Code (older releases); generated digest + delta | 2,902 |
-| `.roo/rules/project.md` | Roo Code (current releases; byte-identical twin); generated digest + delta | 2,902 |
+| `CLAUDE.md` | Claude Code; generated digest + delta | 2,989 |
+| `.github/copilot-instructions.md` | GitHub Copilot; generated digest + delta | 3,224 |
+| `.windsurfrules` | Windsurf; generated digest + delta | 2,870 |
+| `.clinerules` | Cline; generated digest + delta | 2,783 |
+| `.roorules` | Roo Code (older releases); generated digest + delta | 2,908 |
+| `.roo/rules/project.md` | Roo Code (current releases; byte-identical twin); generated digest + delta | 2,908 |
 | Aider `read:` list | Both rule files together | 25,249 |
 
 The per-request cost of the three-file route (`AGENTS.md` + `GEMINI.md` + `prompts/master_system_prompt.md`) is **38,908 B**; `AGENTS.md` alone must stay under 24,000 B.
@@ -62,9 +62,9 @@ than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 117,530 | grep the file path you care about |
-| `MODULES.md` | 79,229 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 142,984 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `EXTRACTION_INVENTORY.md` | 119,390 | grep the file path you care about |
+| `MODULES.md` | 79,691 | `npm run list:modules` |
+| `KNOWLEDGE_BASE.md` | 143,661 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
 `docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the

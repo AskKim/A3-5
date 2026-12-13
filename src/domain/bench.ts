@@ -258,7 +258,7 @@ export function buildBenchCommitPlan(
   draft: BenchBatchEntryDraft,
   timestampIso: string = nowIsoUtc()
 ): BenchCommitPlan {
-  if (animal.offloadedArchiveKey) {
+  if (animal.offloadedColdKey) {
     return {
       careLogs: [],
       updatedAnimal: null,

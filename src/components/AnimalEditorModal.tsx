@@ -16,7 +16,7 @@ import { AlertCircle, AlertTriangle, Loader2, ShieldAlert, X } from 'lucide-reac
 import React, { useId, useMemo, useRef, useState } from 'react';
 import { useAnimalEditorForm } from './animalEditor/useAnimalEditorForm';
 import { EarNumberCollisionDialog } from './animalEditor/EarNumberCollisionDialog';
-import { AnimalEditorArchivePrompt } from './animalEditor/AnimalEditorArchivePrompt';
+import { AnimalEditorOffloadPrompt } from './animalEditor/AnimalEditorOffloadPrompt';
 import { AnimalEditorPhotoSection } from './animalEditor/AnimalEditorPhotoSection';
 import { AnimalEditorGeneticsSection } from './animalEditor/AnimalEditorGeneticsSection';
 import { AnimalEditorSpeciesFields } from './animalEditor/AnimalEditorSpeciesFields';
@@ -79,7 +79,6 @@ import {
   ClearedCarrierRecord,
   doesAnimalNeedAttention,
   formatReadableDate,
-  formatSexForSpecies,
   formatWeightInputValue,
   getSpeciesIdentifierLabels,
   getWeightInputMeta,
@@ -425,7 +424,7 @@ export function AnimalEditorModal({
   const willOccupyAfterSave = isCageOccupyingAnimal({
     status,
     archived,
-    offloadedArchiveKey: initialAnimal?.offloadedArchiveKey,
+    offloadedColdKey: initialAnimal?.offloadedColdKey,
   });
 
   const liveCageCapacityWarning = useMemo(
@@ -746,7 +745,7 @@ export function AnimalEditorModal({
       const becomingRetired =
         (status === 'Sold' || status === 'Deceased') &&
         !wasRetired &&
-        !initialAnimal?.offloadedArchiveKey;
+        !initialAnimal?.offloadedColdKey;
 
       let savedResult: string | null | void = undefined;
       try {
@@ -808,7 +807,7 @@ export function AnimalEditorModal({
             sireId,
             damId,
             notes: notes.trim(),
-            offloadedArchiveKey: initialAnimal?.offloadedArchiveKey,
+            offloadedColdKey: initialAnimal?.offloadedColdKey,
             offloadedAtIso: initialAnimal?.offloadedAtIso,
           },
           stagedPhotos.length > 0 ? stagedPhotos : undefined
@@ -967,7 +966,7 @@ export function AnimalEditorModal({
         </div>
 
         {pendingOffloadPrompt ? (
-          <AnimalEditorArchivePrompt
+          <AnimalEditorOffloadPrompt
             prompt={pendingOffloadPrompt}
             rememberAutoOffload={rememberAutoOffload}
             onRememberAutoOffloadChange={setRememberAutoOffload}

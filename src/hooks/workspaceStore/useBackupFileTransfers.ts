@@ -22,7 +22,7 @@
  * The transfer functions are plain actions over ports; `useBackupFileTransfers` is the memoised
  * adapter the store spreads its shared ports into.
  */
-import { useCallback, type MutableRefObject } from 'react';
+import { useCallback } from 'react';
 import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import type { ConflictSelectionMap } from '../../domain/importers/conflictResolver';
@@ -69,7 +69,7 @@ export interface BackupFileTransfersDeps {
   saveSafetyRollingBackup: (targetSnapshot: WorkspaceSnapshot, note?: string) => Promise<void>;
   clearLocalSyncAndBackupReminderState: () => Promise<void>;
   refreshStorageStatus: () => void;
-  refreshVaultAndArchives: () => void;
+  refreshVaultAndColdStore: () => void;
   notify: (message: string) => void;
   reportPersistenceFailure: (actionLabel: string, err: unknown) => void;
   setSnapshot: (snapshot: WorkspaceSnapshot) => void;
@@ -169,7 +169,7 @@ export async function importSqliteBytesAction(
       deps.setSnapshot(snap);
       deps.setWipedRecoveryContext(null);
       void deps.refreshStorageStatus();
-      void deps.refreshVaultAndArchives();
+      void deps.refreshVaultAndColdStore();
       deps.notify(
         `Loaded SQLite database (${snap.animals.length} animal${snap.animals.length === 1 ? '' : 's'}, ${(snap.animalPhotos ?? []).length} photo${(snap.animalPhotos ?? []).length === 1 ? '' : 's'}).`
       );
@@ -192,7 +192,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
     saveSafetyRollingBackup,
     clearLocalSyncAndBackupReminderState,
     refreshStorageStatus,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     notify,
     reportPersistenceFailure,
     setSnapshot,
@@ -371,7 +371,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
           saveSafetyRollingBackup,
           clearLocalSyncAndBackupReminderState,
           refreshStorageStatus,
-          refreshVaultAndArchives,
+          refreshVaultAndColdStore,
           notify,
           reportPersistenceFailure,
           setSnapshot,
@@ -392,7 +392,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
       saveSafetyRollingBackup,
       clearLocalSyncAndBackupReminderState,
       refreshStorageStatus,
-      refreshVaultAndArchives,
+      refreshVaultAndColdStore,
       notify,
       reportPersistenceFailure,
       setSnapshot,

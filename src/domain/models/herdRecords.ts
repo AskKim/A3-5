@@ -16,16 +16,13 @@ import type {
   CareLogType,
   ClearedCarrierRecord,
   CullKind,
-  FeedPurgeWindowDays,
   GenotypeAllelePair,
-  MilestoneRelativeTo,
   OwnershipType,
   RufusLevel,
   ServiceFeeDirection,
   TaskCategory,
   TaskPriority,
   UltrasoundResult,
-  WeightUnit,
 } from './primitives';
 
 export interface Animal {
@@ -89,7 +86,7 @@ export interface Animal {
    */
   importShowName?: string;
   importShowAward?: string;
-  offloadedArchiveKey?: string;
+  offloadedColdKey?: string;
   offloadedAtIso?: string;
   _rev?: number;
   createdAt: string;
