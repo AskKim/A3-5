@@ -36,7 +36,9 @@ import {
   STRESS_SPECIES,
   buildStorageStressDataset,
   classifyStorageStressFailure,
+  countClearableRows,
   countKeeperRowsInStressWorkspace,
+  countStorageStressRows,
   findStorageStressPreset,
   isStorageStressRowId,
   selectStorageStressIds,
@@ -100,6 +102,14 @@ const BUTTON_CLASS =
   'min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center justify-center gap-1.5';
 
 type RunPhase = 'idle' | 'backup' | 'building' | 'writing' | 'estimate' | 'done' | 'failed';
+
+/** The plain word each size prints, on its button and in every report. */
+const PRESET_LABELS: Record<StorageStressPresetId, string> = {
+  small: 'Small',
+  medium: 'Medium',
+  large: 'Large',
+  detonate: 'Detonate',
+};
 
 /** One plain sentence per size, shown on the button before it runs. */
 const PRESET_NOTES: Record<StorageStressPresetId, string> = {
@@ -270,7 +280,9 @@ function describeCounts(counts: StorageStressCounts): string {
 function presetTotalRows(presetId: StorageStressPresetId): number {
   const preset = findStorageStressPreset(presetId);
   if (!preset) return 0;
-  return preset.counts.animals + preset.counts.breedings + preset.counts.weighIns + preset.counts.photos;
+  // One row per animal, breeding and photo, plus the species profile. Weigh-ins live inside their
+  // breeding row, so they are not rows of their own (see `countStorageStressRows`).
+  return preset.counts.animals + preset.counts.breedings + preset.counts.photos + 1;
 }
 
 /** The dataset's rows as the tables they belong to, for write and delete alike. */
@@ -328,6 +340,9 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
   const [failure, setFailure] = useState<FailureReport | null>(null);
   const [refusal, setRefusal] = useState<{ count: number } | null>(null);
   const [backupAt, setBackupAt] = useState<string | null>(null);
+  const [clearedReport, setClearedReport] = useState<{ rows: number; elapsedMs: number } | null>(
+    null
+  );
   const [lastRun, setLastRun] = useState<LastRunRecord | null>(() => readLastRunRecord());
   const [recordRefused, setRecordRefused] = useState(false);
   const rowsWrittenRef = useRef(0);
@@ -362,7 +377,10 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     [snapshot]
   );
 
-  const markedRows = useMemo(() => selectStorageStressIds(snapshot), [snapshot]);
+  const snapshotMarkedCount = useMemo(() => {
+    const ids = selectStorageStressIds(snapshot);
+    return ids.animalIds.length + ids.breedingIds.length + ids.photoIds.length + ids.profileIds.length;
+  }, [snapshot]);
 
   const deviceLine = useMemo(() => STORAGE_STRESS_STORAGE_PORT.describeDevice(), []);
 
@@ -461,6 +479,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       setRefusal(null);
       setFailure(null);
       setReport(null);
+      setClearedReport(null);
       setBackupAt(null);
       setActivePreset(presetId);
       setRowsWritten(0);
@@ -491,6 +510,10 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         await adapter.saveSpeciesProfile(dataset.speciesProfile);
 
         const singleGo = presetId === 'detonate';
+        // Counted as rows, so the progress total, the finished total and the marked total agree.
+        written += 1;
+        rowsWrittenRef.current = written;
+        if (mountedRef.current) setRowsWritten(written);
         const animalChunk = singleGo ? rows.animals.length : 250;
         for (let index = 0; index < rows.animals.length; index += animalChunk) {
           const chunk = rows.animals.slice(index, index + animalChunk);
@@ -505,7 +528,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         for (let index = 0; index < rows.breedings.length; index += breedingChunk) {
           const chunk = rows.breedings.slice(index, index + breedingChunk);
           for (const row of chunk) await adapter.saveBreeding(row);
-          written += chunk.length + chunk.length * 3;
+          written += chunk.length;
           rowsWrittenRef.current = written;
           if (mountedRef.current) setRowsWritten(written);
           if (!singleGo) await yieldToUi();
@@ -558,6 +581,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     if (busy) return;
     setFailure(null);
     setReport(null);
+    setClearedReport(null);
     setRefusal(null);
     const fromSnapshot = rowsFromSnapshot(snapshot);
     const fromDataset = lastDatasetRef.current
@@ -594,6 +618,14 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       if (!mountedRef.current) return;
       stopTimer(elapsed);
       setRowsWritten(0);
+      setClearedReport({
+        rows:
+          merged.animals.length +
+          merged.breedings.length +
+          merged.photos.length +
+          profileIds.length,
+        elapsedMs: elapsed,
+      });
       setPhase('done');
     } catch (error) {
       // Not silent: Clear reports the refused delete on screen like a refused write.
@@ -643,8 +675,11 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     return 'The write was refused';
   };
 
-  const markedCount =
-    markedRows.animalIds.length + markedRows.breedingIds.length + markedRows.photoIds.length;
+  const markedCount = countClearableRows({
+    snapshotMarkedCount,
+    rowsWrittenByThisPage: rowsWritten,
+    cleared: clearedReport !== null,
+  });
 
   return (
     <section className="space-y-5" aria-labelledby="storage-stress-title">
@@ -671,6 +706,35 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         </button>
       </header>
 
+      {lastRun ? (
+        <section
+          className={`${CARD_CLASS} space-y-1 ${
+            lastRun.endedAtIso === null ? 'border-[var(--workspace-danger)]' : ''
+          }`}
+          aria-labelledby="storage-stress-last-run-title"
+        >
+          <h2
+            id="storage-stress-last-run-title"
+            className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+          >
+            Last run
+          </h2>
+          <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+            Device: {lastRun.deviceLine}. Size: {PRESET_LABELS[lastRun.presetId]}. Last heartbeat:{' '}
+            {new Date(lastRun.heartbeatAtIso).toLocaleString()} with{' '}
+            {lastRun.rowsWritten.toLocaleString('en-US')} rows written in{' '}
+            {formatDuration(lastRun.elapsedMs)}.
+          </p>
+          <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+            {lastRun.endedAtIso === null
+              ? 'This run was cut off. The tab died or the device restarted before it finished. Clear the marked rows to recover the space.'
+              : lastRun.endedAs === 'failed'
+                ? `This run ended with a failure at ${new Date(lastRun.endedAtIso).toLocaleString()}.`
+                : `This run ended normally at ${new Date(lastRun.endedAtIso).toLocaleString()}.`}
+          </p>
+        </section>
+      ) : null}
+
       <section className={`${CARD_CLASS} space-y-2`} aria-labelledby="storage-stress-workspace-title">
         <h2
           id="storage-stress-workspace-title"
@@ -683,7 +747,8 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           <code className="font-mono">stress-</code> and the tag{' '}
           <code className="font-mono">storage-stress-generated</code>, so Clear removes exactly these
           rows and nothing else. Keeper rows found there:{' '}
-          <strong className="text-[var(--workspace-ink)]">{keeperRows}</strong>. Marked rows now:{' '}
+          <strong className="text-[var(--workspace-ink)]">{keeperRows}</strong>. Rows Clear will
+          remove now:{' '}
           <strong className="text-[var(--workspace-ink)]">{markedCount}</strong>.
         </p>
         {keeperRows > 0 ? (
@@ -743,13 +808,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
               >
                 <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--workspace-ink)]">
                   {isDetonate ? <Flame className="h-4 w-4" aria-hidden="true" /> : null}
-                  {preset.id === 'small'
-                    ? 'Small'
-                    : preset.id === 'medium'
-                      ? 'Medium'
-                      : preset.id === 'large'
-                        ? 'Large'
-                        : 'Detonate'}
+                  {PRESET_LABELS[preset.id]}
                   {isSmall ? (
                     <span className="rounded-full border border-[var(--workspace-sage)] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
                       Default
@@ -823,31 +882,21 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         </section>
       ) : null}
 
-      {lastRun ? (
+      {clearedReport ? (
         <section
-          className={`${CARD_CLASS} space-y-1 ${
-            lastRun.endedAtIso === null ? 'border-[var(--workspace-danger)]' : ''
-          }`}
-          aria-labelledby="storage-stress-last-run-title"
+          className={`${CARD_CLASS} space-y-1`}
+          aria-labelledby="storage-stress-cleared-title"
         >
           <h2
-            id="storage-stress-last-run-title"
+            id="storage-stress-cleared-title"
             className="font-display text-sm font-bold text-[var(--workspace-ink)]"
           >
-            Last run
+            Cleared
           </h2>
           <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
-            Device: {lastRun.deviceLine}. Size: {lastRun.presetId}. Last heartbeat:{' '}
-            {new Date(lastRun.heartbeatAtIso).toLocaleString()} with{' '}
-            {lastRun.rowsWritten.toLocaleString('en-US')} rows written in{' '}
-            {formatDuration(lastRun.elapsedMs)}.
-          </p>
-          <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-            {lastRun.endedAtIso === null
-              ? 'This run was cut off. The tab died or the device restarted before it finished.'
-              : lastRun.endedAs === 'failed'
-                ? `This run ended with a failure at ${new Date(lastRun.endedAtIso).toLocaleString()}.`
-                : `This run ended normally at ${new Date(lastRun.endedAtIso).toLocaleString()}.`}
+            Removed {clearedReport.rows.toLocaleString('en-US')} rows in{' '}
+            {formatDuration(clearedReport.elapsedMs)}. Only rows with the{' '}
+            <code className="font-mono">stress-</code> prefix were touched.
           </p>
         </section>
       ) : null}
@@ -861,7 +910,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             id="storage-stress-report-title"
             className="font-display text-sm font-bold text-[var(--workspace-ink)]"
           >
-            Finished: {report.presetId}
+            Finished: {PRESET_LABELS[report.presetId]}
           </h2>
           <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
             {report.rows.toLocaleString('en-US')} rows written in {formatDuration(report.elapsedMs)}.
@@ -889,11 +938,12 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             Failed: {failureTitle(failure.kind)}
           </h2>
           <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
-            {failure.rows.toLocaleString('en-US')} rows written before the failure, {failure.presetId}{' '}
-            set, after {formatDuration(elapsedMs)}. Message: {failure.message}
+            {failure.rows.toLocaleString('en-US')} rows written before the failure,{' '}
+            {PRESET_LABELS[failure.presetId]} set, after {formatDuration(elapsedMs)}. Message:{' '}
+            {failure.message}
           </p>
           <p className="text-[10px] leading-relaxed text-[var(--workspace-muted)]">
-            Clear the marked rows removed the partial set, then try a smaller size.
+            Clear the marked rows to remove the partial set, then try a smaller size.
           </p>
         </section>
       ) : null}

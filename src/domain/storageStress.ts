@@ -136,9 +136,16 @@ export interface StorageStressDataset {
   readonly photos: readonly AnimalPhoto[];
 }
 
-/** Every row count a run writes, weigh-ins included so the progress total matches the work. */
+/**
+ * Every row a run writes, as the rows really are: one per animal, breeding, photo and the species
+ * profile that names the workspace.
+ *
+ * Weigh-ins are **not** counted: three of them live inside each breeding row, so adding them would
+ * print a total larger than the number of rows Clear can remove. The page shows this one figure as
+ * the progress total, the finished total and the marked total, so the three can never disagree.
+ */
 export function countStorageStressRows(dataset: StorageStressDataset): number {
-  return dataset.animals.length + dataset.breedings.length + dataset.counts.weighIns + dataset.photos.length;
+  return dataset.animals.length + dataset.breedings.length + dataset.photos.length + 1;
 }
 
 /** True for a row this tool made. The id prefix is the only thing Clear trusts. */
@@ -437,6 +444,50 @@ export function selectStorageStressWorkspace(snapshot: WorkspaceSnapshot): Works
       (row) => row.name === STRESS_SPECIES || isStorageStressRowId(row.id)
     ),
   };
+}
+
+const squash = (value: string): string => value.toLowerCase().replace(/[\s/]+/g, '');
+
+/**
+ * The device line, with a form factor the tier label already names taken out of the signal summary.
+ *
+ * The tier label ends in the form factor (`Tier 5 · Desktop / Laptop`) and the hardware summary
+ * repeats it (`Desktop/Laptop · ~16 GB browser RAM · …`), so joining them printed the same fact
+ * twice on one crowded line at phone width.
+ *
+ * @param shortLabel Tier label from the capability card, e.g. `Tier 5 · Desktop / Laptop`
+ * @param signalSummary Hardware summary, e.g. `Desktop/Laptop · ~16 GB browser RAM`
+ * @returns The two joined, with the repeated form factor kept once
+ */
+export function formatDeviceLine(shortLabel: string, signalSummary: string): string {
+  const parts = signalSummary.split(' · ').filter((part) => part.trim() !== '');
+  const first = parts[0];
+  const keepFirst = first === undefined || !squash(shortLabel).includes(squash(first));
+  return [shortLabel, ...(keepFirst ? parts : parts.slice(1))].join(' · ');
+}
+
+/**
+ * Rows Clear would remove right now.
+ *
+ * The page writes through the open adapter, so the snapshot it was handed at open does not hold the
+ * rows a run just wrote. The count is therefore the larger of the two honest figures — rows the
+ * snapshot holds and rows this page wrote — and 0 after a Clear, because the rows this page wrote
+ * are gone. Without that rule a Small run left Clear disabled until the app was reloaded.
+ *
+ * @param input Snapshot count, rows this page wrote, and whether this page has just cleared
+ * @returns The number of rows Clear would remove
+ */
+export function countClearableRows(input: {
+  readonly snapshotMarkedCount: number;
+  readonly rowsWrittenByThisPage: number;
+  readonly cleared: boolean;
+}): number {
+  if (input.cleared) return 0;
+  const snapshotCount = Number.isFinite(input.snapshotMarkedCount) ? input.snapshotMarkedCount : 0;
+  const writtenCount = Number.isFinite(input.rowsWrittenByThisPage)
+    ? input.rowsWrittenByThisPage
+    : 0;
+  return Math.max(snapshotCount, writtenCount);
 }
 
 /** How a failed write is named on screen. An unnamed failure is a defect. */

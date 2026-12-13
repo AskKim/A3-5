@@ -17,6 +17,7 @@
  */
 
 import type { WorkspaceSnapshot } from '../../domain/models';
+import { formatDeviceLine } from '../../domain/storageStress';
 import { detectCurrentDeviceCapability } from '../../storage/deviceCapabilityDetector';
 import { getSafeIndexedDb } from '../../storage/storageProbes';
 import { saveRollingSnapshotBackup } from '../../storage/storageProtection';
@@ -52,6 +53,6 @@ export const STORAGE_STRESS_STORAGE_PORT: StorageStressStoragePort = {
   },
   describeDevice: () => {
     const assessment = detectCurrentDeviceCapability();
-    return `${assessment.definition.shortLabel} · ${assessment.signalSummary}`;
+    return formatDeviceLine(assessment.definition.shortLabel, assessment.signalSummary);
   },
 };

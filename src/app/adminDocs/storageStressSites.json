@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updatedOn": "2026-12-12",
+  "updatedOn": "2026-12-13",
   "notice": "Any tool on another site can leave data on this device. Clear it there before the phone goes back to its owner.",
   "sites": [
     {
@@ -8,21 +8,21 @@
       "name": "Web Storage Playground",
       "url": "https://idb.zeroliu.com",
       "does": "Fills IndexedDB, Cache and localStorage, then benchmarks them.",
-      "tidiesUp": "leaves data behind; the page has its own clear button."
+      "tidiesUp": "Leaves data behind; the page has its own clear button."
     },
     {
       "id": "browser-storage-abuser",
       "name": "Browser Storage Abuser",
       "url": "https://demo.agektmr.com/storage",
       "does": "The classic storage filler, open source, from 2014.",
-      "tidiesUp": "leaves data behind; its Clear has to be pressed by hand."
+      "tidiesUp": "Leaves data behind; its Clear has to be pressed by hand."
     },
     {
       "id": "browser-storage-inspector",
       "name": "Browser Storage Inspector",
       "url": "https://openworkstand.com/browser-storage-inspector",
-      "does": "Reports usage, quota and persistent-storage status, with cleanup.",
-      "tidiesUp": "tidies up after itself, with a cleanup button."
+      "does": "Reports usage, quota and persistent-storage status.",
+      "tidiesUp": "Tidies up after itself, with a cleanup button."
     }
   ]
 }

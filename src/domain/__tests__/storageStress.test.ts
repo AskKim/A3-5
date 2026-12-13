@@ -14,9 +14,11 @@ import {
   buildStorageStressDataset,
   classifyStorageStressFailure,
   clearStorageStressRows,
+  countClearableRows,
   countKeeperRowsInStressWorkspace,
   countStorageStressRows,
   findStorageStressPreset,
+  formatDeviceLine,
   isStorageStressRowId,
   selectStorageStressIds,
   selectStorageStressWorkspace,
@@ -50,8 +52,25 @@ describe('storage stress generator', () => {
       expect(dataset?.photos.length).toBe(preset.counts.photos);
       expect(dataset?.counts).toEqual(preset.counts);
       expect(countStorageStressRows(dataset!)).toBe(
-        preset.counts.animals + preset.counts.breedings + preset.counts.weighIns + preset.counts.photos
+        preset.counts.animals + preset.counts.breedings + preset.counts.photos + 1
       );
+    }
+  });
+
+  it('counts rows the way Clear counts them, so the page never prints two totals', () => {
+    for (const preset of STORAGE_STRESS_PRESETS) {
+      const dataset = buildStorageStressDataset(preset.id)!;
+      const marked = selectStorageStressIds(
+        makeEmptySnapshot({
+          animals: [...dataset.animals],
+          breedings: [...dataset.breedings],
+          animalPhotos: [...dataset.photos],
+          speciesProfiles: [...makeEmptySnapshot().speciesProfiles, dataset.speciesProfile],
+        })
+      );
+      const clearable =
+        marked.animalIds.length + marked.breedingIds.length + marked.photoIds.length + marked.profileIds.length;
+      expect(countStorageStressRows(dataset)).toBe(clearable);
     }
   });
 
@@ -133,6 +152,43 @@ describe('storage stress clear', () => {
     expect(stressOnly.breedings).toHaveLength(dataset.breedings.length);
     expect(stressOnly.animalPhotos).toHaveLength(dataset.photos.length);
     expect(stressOnly.animals.every((row) => row.id.startsWith(STRESS_ID_PREFIX))).toBe(true);
+  });
+});
+
+describe('storage stress clear count', () => {
+  it('counts the rows a run just wrote, which the snapshot loaded at open does not hold', () => {
+    expect(
+      countClearableRows({ snapshotMarkedCount: 0, rowsWrittenByThisPage: 361, cleared: false })
+    ).toBe(361);
+  });
+
+  it('keeps the rows the snapshot already held at open', () => {
+    expect(
+      countClearableRows({ snapshotMarkedCount: 361, rowsWrittenByThisPage: 0, cleared: false })
+    ).toBe(361);
+  });
+
+  it('falls to zero after a Clear, so the button says there is nothing left', () => {
+    expect(
+      countClearableRows({ snapshotMarkedCount: 361, rowsWrittenByThisPage: 361, cleared: true })
+    ).toBe(0);
+  });
+});
+
+describe('storage stress device line', () => {
+  it('keeps a form factor the tier label already names only once', () => {
+    expect(
+      formatDeviceLine(
+        'Tier 5 · Desktop / Laptop',
+        'Desktop/Laptop · ~16 GB browser RAM · 10 CPU threads · 4192 MB JS heap limit'
+      )
+    ).toBe('Tier 5 · Desktop / Laptop · ~16 GB browser RAM · 10 CPU threads · 4192 MB JS heap limit');
+  });
+
+  it('keeps a hardware summary that names no form factor the label names', () => {
+    expect(formatDeviceLine('Tier 2 · Phone', '~3 GB browser RAM · 4 CPU threads')).toBe(
+      'Tier 2 · Phone · ~3 GB browser RAM · 4 CPU threads'
+    );
   });
 });
 
