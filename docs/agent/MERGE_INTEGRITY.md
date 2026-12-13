@@ -171,3 +171,9 @@ been finished and deleted by their holders (`handoff-component-decomposition`,
 `handoff-coverage-gaps-9`, `handoff-security-followup`, `handoff-sweep-red-tip-and-rescan`) and one was
 handed off with its claim released (`handoff-calendar-import`) — the drift a second copy of a moving
 ledger always produces, which is why the table is gone rather than refreshed.
+
+### 2026-12-13 — one stale allowance removed
+
+`allowedDrops` named merge `d31edabb4`, and that merge sits outside the audited range on any tree
+that merges `main`, so the entry could not vouch for anything and the gate named it stale. It is gone;
+the list is shorter, and the gate is stricter for it.

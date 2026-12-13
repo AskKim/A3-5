@@ -39,7 +39,9 @@ import {
   intakeSharedFiles,
   type ShareIntakeResult,
 } from './domain/shareTargetIntake';
-import { isRouteLandingPath, routeNameFromPathname } from './domain/routePaths';
+import { HIDDEN_MODULE_IDS, isRouteVisibleWithHidden } from './app/moduleHiderIds';
+import { DEEP_LINKABLE_ROUTE_NAMES } from './domain/deepLinkRoutes';
+import { planOfflineNavigation } from './domain/swNavigationPlan';
 
 interface ServiceWorkerFetchEventLike extends Event {
   request: Request;
@@ -178,6 +180,25 @@ cleanupOutdatedCaches();
 // `404.html` and a 404 status.
 const NAVIGATION_DENYLIST = [/^\/api\//, /\/version\.json$/, /\/status\.json$/];
 
+/**
+ * The screens this build emits a page for, baked in at build time.
+ *
+ * Before this, the worker asked only whether a path named a *deep-linkable* route, so a switched-off
+ * screen (`/Pedigree/economics/`) was handed the cached landing shell offline and the app landed on
+ * the hub with no words — the 404 sentence was lost exactly where the network was missing. Reading
+ * the module switch here keeps the worker and `prerender.ts` on one set: a screen that ships gets
+ * its shell, one that does not gets the 404 document, online and offline alike.
+ */
+const SHELL_ROUTES: readonly string[] = DEEP_LINKABLE_ROUTE_NAMES.filter((routeName) =>
+  isRouteVisibleWithHidden(HIDDEN_MODULE_IDS, routeName)
+);
+
+// Which component answers a switched-off screen, and why: the boot guard (`public/boot/guard.js`)
+// answers the `?route=` alias — it rewrites the address to the canonical path before the app boots —
+// and this handler answers that path with the 404 document. The guard never answers a path itself
+// and this handler never answers an alias, so one component decides each address form and no
+// request is answered twice.
+
 function scopeUrl(): URL {
   return new URL('./', workerSelf().registration.scope);
 }
@@ -197,10 +218,9 @@ function isAppNavigation({ request, url }: { request: Request; url: URL }): bool
 /** The precached shell for a navigation, or a real 404 document with a 404 status. */
 async function respondToNavigation({ request, url }: { request: Request; url: URL }): Promise<Response> {
   const base = scopeUrl().pathname;
-  const routeName = routeNameFromPathname(url.pathname, base);
-  const landing = isRouteLandingPath(url.pathname, base);
+  const { plan, routeName } = planOfflineNavigation(url.pathname, base, SHELL_ROUTES);
 
-  if (routeName || landing) {
+  if (plan !== 'not-found') {
     const shell = new URL(routeName ? `${routeName}/index.html` : 'index.html', scopeUrl()).toString();
     // `?route=` is the permanent alias: it is served the landing shell and the app rewrites the
     // address to its canonical path after boot, so one screen never has two indexable bodies.
