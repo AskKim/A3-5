@@ -26,9 +26,10 @@ Generator, reset and sync-back details for that repo: [`docs/agent/AI_STUDIO_FAS
 - **Start Here (Read Cheap, Read Once):** `docs/agent/AGENT_READING_MAP.md` is the one-screen map of what to read on a coding task, in what order, what to skip, and where each rule lives — read it before scanning this repository. The one-page how-to for picking up work — queue, claim, the four commands, landing, live repo, owner-only work — is **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 - **Canonical Rules: `AGENTS.md`.** This file is canonical and is the one most tools auto-load; every platform copy names it as its source, and when a copy and this file disagree, `AGENTS.md` wins and the copy is the bug. `prompts/master_system_prompt.md` remains the protected core prompt — do not delete, move, or edit it without explicit confirmation from the user — and is binding where it is read.
 - **Freebuff-Specific Rules:** the runner's own rules — one-line verify verdict, five-minute shell, sandbox reset, single Cloud browser — live in [`FREEBUFF.md`](FREEBUFF.md) beside this file; read it with the three binding documents.
-- **The Shared Wire (Read, Then Write):** before you start work here, read the last day of entries in
-  [`docs/agent/team/WIRE.md`](docs/agent/team/WIRE.md); before you end, append one entry there with your
-  time in `America/Chicago`, your name and what you measured. `npm run verify:wire` gates it.
+- **The Shared Wire (Read, Then Write):** read the last day of entries in
+  [`docs/agent/team/wire/`](docs/agent/team/wire/) — one file per author, `INDEX.md` generated — and
+  append yours with `npm run wire:append -- --author <you> "did" "claim" "waits"`. Never write in
+  another author's file or hand-edit the index; `verify:wire` and `verify:wire-index` gate it.
 - **Ask Instead of Guessing:** a question for the other assistant goes in
   [`docs/agent/team/ASK.md`](docs/agent/team/ASK.md), and you read its open questions when you start a
   turn; `npm run verify:ask` gates the shape.

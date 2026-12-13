@@ -38,6 +38,7 @@
   "verify:merge-integrity",
   "verify:memory",
   "verify:wire",
+  "verify:wire-index",
   "verify:ask",
   "verify:landing-tree",
   "verify:sweep-parity",
