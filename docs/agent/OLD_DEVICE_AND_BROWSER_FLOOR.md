@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 The app promises to work on old phones and old browsers. A keeper with a five-year-old Android
 tablet in a barn is the person this promise is for. Today the promise is written down in three places
 that do not agree, and none of them has ever been run on an old browser. This page states what we
-promise, names four things we are overlooking, and gives the one new check that stops the fourth
+promise, names five things we are overlooking, and gives the one new check that stops the newest
 problem from coming back.
 
 **What we promise today.**
