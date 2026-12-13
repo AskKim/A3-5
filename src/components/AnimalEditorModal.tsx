@@ -350,7 +350,28 @@ export function AnimalEditorModal({
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const activePreset = resolveImageOptimizationPreset(optimizationPresetId);
   const baseId = useId();
-  const dialogRef = useAccessibleDialog({ isOpen: true, onClose });
+  // Back and Escape must not throw away typed fields. One snapshot of everything the keeper can type
+  // decides whether there is anything to lose, and the warning below names the animal.
+  const typedSnapshot = JSON.stringify([
+    tattoo, name, breed, variety, sex, status, archived, birthDateIso, weightInput, genotypeRaw,
+    registrationNumber, legsCount, cageLocation, breederName, ownerName, culled, cullKind,
+    cullDateIso, cullReason, deceasedDateIso, deathCause, soldDateIso, salePriceInput,
+    purchaseCostInput, buyerName, forSale, askingPriceInput, saleNotes, sireId, damId, notes,
+  ]);
+  const openedSnapshotRef = useRef(typedSnapshot);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const requestClose = () => {
+    if (confirmDiscard) {
+      setConfirmDiscard(false);
+      return;
+    }
+    if (typedSnapshot !== openedSnapshotRef.current) {
+      setConfirmDiscard(true);
+      return;
+    }
+    onClose();
+  };
+  const dialogRef = useAccessibleDialog({ isOpen: true, onClose: requestClose });
 
   const handleSelectModalPhotos = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -957,7 +978,7 @@ export function AnimalEditorModal({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             aria-label="Close modal"
             className="min-h-[40px] min-w-[40px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
           >
@@ -1591,11 +1612,37 @@ export function AnimalEditorModal({
               <div />
             )}
 
+            {confirmDiscard && (
+              // The same ask row the list screens use (ConfirmDeletePrompt), drawn here so the editor
+              // chunk graph gains no chunk of its own.
+              <div className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2">
+                <span
+                  role="alert"
+                  className="flex-1 min-w-[180px] text-[11px] font-medium text-[var(--workspace-danger)]"
+                >
+                  {`Close without saving? The changes to "${name.trim() || initialAnimal?.name || `this ${speciesProfile.name}`}" will be lost.`}
+                </span>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
+                >
+                  Discard changes
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDiscard(false)}
+                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px]"
+                >
+                  Keep editing
+                </button>
+              </div>
+            )}
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={submitLock.isSubmitting}
-                onClick={onClose}
+                onClick={requestClose}
                 className="min-h-[42px] px-4 py-2 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
               >
                 Cancel
