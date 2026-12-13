@@ -338,6 +338,38 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           { path: 'docs/agent/PR_REVIEW_27_AND_31.md', contains: 'The lean build is not in scope' },
         ],
       },
+      {
+        id: 'decision-w1-store-split',
+        title: 'Say whether the workspace store split starts',
+        summary:
+          'The shape pass measured the store at 1,422 lines, with 51 files over 1,000 lines and 14 functions of 500 or more. A split moves state, closures and call order, and no diff can prove that unchanged, so it cannot be a refactor a chat takes on its own.',
+        action:
+          'Say yes or no to starting row W1 of `workorder-spaghetti-shape-residuals`. If yes, the split gets its own work order with its own gates and lands nothing until those gates exist.',
+        doneWhen: 'The plan row says started with its work order, or parked, and no chat has touched the store.',
+        tier: 'hard',
+        note: 'Raised by the 2026-12-13 spaghetti-audit shape pass.',
+        evidence: [
+          { path: 'docs/plans/workorder-spaghetti-shape-residuals.yaml', contains: 'W1' },
+          { path: 'src/hooks/useWorkspaceStore.ts', contains: 'useWorkspaceStore' },
+        ],
+        plan: 'docs/plans/workorder-spaghetti-shape-residuals.yaml',
+      },
+      {
+        id: 'decision-w7-helper-bodies',
+        title: 'Pick the winning body for the 34 doubled helper names',
+        summary:
+          'Thirty-four helper names are defined in two files with different bodies, and the pass measured the worst of them: parseDollarsToCents is 6 lines in one file and 5 in the other, safeNonNegNumber 6 and 10, getTouchMetrics 9 and 11. Merging two different bodies changes behaviour by definition, so only you can rule.',
+        action:
+          'For each of the 34 names, say which body wins, or say the two stay apart. A ruling per budget area is enough if that is easier than per name.',
+        doneWhen: 'Every doubled name has a ruling recorded, and row W7 of the plan says what it was.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-13 spaghetti-audit shape pass.',
+        evidence: [
+          { path: 'docs/plans/workorder-spaghetti-shape-residuals.yaml', contains: 'W7' },
+          { path: 'src/components/JudgeNotebookScreen.tsx', contains: 'parseDollarsToCents' },
+        ],
+        plan: 'docs/plans/workorder-spaghetti-shape-residuals.yaml',
+      },
     ],
   },
   {
