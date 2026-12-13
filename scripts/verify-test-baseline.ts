@@ -176,6 +176,7 @@ function idsOf(raw: string, label: string): string[] {
   try {
     parsed = JSON.parse(raw);
   } catch (error) {
+    // The list is this gate's input, so a parse failure must stop the run and name the file.
     fail(2, `${label} is not valid JSON: ${String(error)}`);
   }
   const list = parseKnownRed(parsed);
@@ -275,6 +276,7 @@ function main(): void {
   try {
     report = JSON.parse(rawReport);
   } catch (error) {
+    // The suite report is this gate's only evidence, so an unreadable one must stop the run.
     fail(2, `the vitest JSON report is not valid JSON: ${String(error)}`);
   }
 
