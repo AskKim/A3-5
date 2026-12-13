@@ -36,6 +36,7 @@
   "verify:silent-catches",
   "verify:merge-integrity",
   "verify:memory",
+  "verify:wire",
   "verify:sweep-parity",
   "verify:sweep-hygiene",
   "verify:pages-publication",
