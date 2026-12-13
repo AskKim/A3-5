@@ -18,6 +18,7 @@
  * exits 1 when the committed file is stale, so the fix is always one command away.
  */
 
+import { execSync } from 'node:child_process';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -60,10 +61,36 @@ export function readPlanInputs(): {
   return { plans, claims };
 }
 
+/**
+ * How many plan files a landing deleted since local midnight.
+ *
+ * A finished plan is deleted in the run that finishes it, so a deletion is the repo's own record of
+ * work done today. Git may be absent (a tarball, a shallow clone): then the answer is `0`, never a
+ * guess, and the page says the number is a floor rather than pretending it measured.
+ */
+export function countPlansFinishedToday(root = ROOT): number {
+  const midnight = new Date();
+  midnight.setHours(0, 0, 0, 0);
+  try {
+    const out = execSync(
+      `git log --since="${midnight.toISOString()}" --diff-filter=D --name-only --pretty=format: -- docs/plans`,
+      { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
+    );
+    return out
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => /\.yaml$/.test(line)).length;
+  } catch {
+    // Silent on purpose: git is absent in a tarball or a shallow export, and `0` is the honest
+    // answer there — the page prints this count as a floor, never as a measurement it did not take.
+    return 0;
+  }
+}
+
 /** The summary this tree produces, at the moment it is asked. */
 export function buildPlanRunSummary(now = Date.now()): PlanRunSummary {
   const { plans, claims } = readPlanInputs();
-  return summarisePlans(plans, claims, now);
+  return summarisePlans(plans, claims, now, undefined, countPlansFinishedToday());
 }
 
 /** The generated module's source text, with the snapshot inlined as typed data. */
@@ -110,8 +137,14 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   totalPlans: ${summary.totalPlans},
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: ${summary.claimedNow},
+  /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
+  freePlans: ${summary.freePlans},
+  /** Plans aimed past this milestone, gated until that release lands. */
+  gatedPlans: ${summary.gatedPlans},
   /** Plans whose \`target_release\` is this milestone or absent. */
   notBlocked: ${summary.notBlocked},
+  /** Plan files deleted since local midnight when this file was generated. */
+  finishedToday: ${summary.finishedToday},
   /** Claim files that did not parse, as \`file: reason\`. */
   claimProblems: ${JSON.stringify(summary.claimProblems)},
   /** One row per plan, sorted by name. */
@@ -122,7 +155,10 @@ ${rows}
   milestone: string;
   totalPlans: number;
   claimedNow: number;
+  freePlans: number;
+  gatedPlans: number;
   notBlocked: number;
+  finishedToday: number;
   claimProblems: readonly string[];
   rows: readonly (Pick<
     PlanSummaryRow,
@@ -145,8 +181,10 @@ const current = (() => {
 })();
 
 console.log(
-  `[plan-run-summary] ${summary.totalPlans} plan(s) · ${summary.claimedNow} claimed now · ` +
-    `${summary.notBlocked} not blocked by ${summary.milestone}`
+  `[plan-run-summary] ${summary.totalPlans} plan(s) · ${summary.freePlans} free · ` +
+    `${summary.claimedNow} claimed now · ${summary.gatedPlans} gated · ` +
+    `${summary.notBlocked} not blocked by ${summary.milestone} · ` +
+    `${summary.finishedToday} finished today`
 );
 for (const row of summary.rows) {
   console.log(

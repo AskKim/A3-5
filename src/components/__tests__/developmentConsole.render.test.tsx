@@ -121,6 +121,28 @@ describe('DevelopmentScreen', () => {
     expect(screen.getByRole('tabpanel', { name: /Maintenance & Resets/i })).toBeTruthy();
   });
 
+  it('ties the open panel to its tab, and marks only that tab selected', () => {
+    renderConsole();
+
+    const storageTab = screen.getByRole('tab', { name: /Storage & OPFS/i });
+    expect(storageTab.id).toBeTruthy();
+    expect(storageTab.getAttribute('aria-selected')).toBe('true');
+    const storagePanel = screen.getByRole('tabpanel', { name: /Storage & OPFS/i });
+    expect(storagePanel.getAttribute('aria-labelledby')).toBe(storageTab.id);
+
+    // One panel at a time: the other tabs are unselected and their panels are not mounted.
+    for (const name of [/Runtime & Sync/i, /Logs & Support/i, /Maintenance & Resets/i]) {
+      expect(screen.getByRole('tab', { name }).getAttribute('aria-selected')).toBe('false');
+    }
+
+    fireEvent.click(screen.getByRole('tab', { name: /Runtime & Sync/i }));
+    const runtimeTab = screen.getByRole('tab', { name: /Runtime & Sync/i });
+    expect(runtimeTab.getAttribute('aria-selected')).toBe('true');
+    expect(
+      screen.getByRole('tabpanel', { name: /Runtime & Sync/i }).getAttribute('aria-labelledby')
+    ).toBe(runtimeTab.id);
+  });
+
   it('opens every panel at once and collapses back to a single workspace', () => {
     renderConsole();
 

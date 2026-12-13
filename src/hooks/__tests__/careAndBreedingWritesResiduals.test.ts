@@ -31,7 +31,6 @@ import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtur
 import { BoundedPhotoDataCache } from '../../storage/photoHydration';
 import type { EntityCrudPorts } from '../workspaceStore/entityCrudController';
 import {
-  addCareLogAction,
   commitBenchEntryAction,
   deleteCareLogAction,
   useCareLogActions,
@@ -163,8 +162,8 @@ describe('care-log Bench residuals', () => {
     ).resolves.toEqual({ ok: false, animalId: 'ghost', summary: [] });
   });
 
-  it('refuses a Bench save for an offloaded animal instead of rewriting the archive stub', async () => {
-    const h = careLogHarness({ animalOverrides: { offloadedArchiveKey: 'vault/old.zip' } });
+  it('refuses a Bench save for an offloaded animal instead of rewriting the cold-store stub', async () => {
+    const h = careLogHarness({ animalOverrides: { offloadedColdKey: 'vault/old.zip' } });
 
     await expect(
       commitBenchEntryAction(h.deps, { animalId: 'animal-1', weightGrams: 2500 })
@@ -616,7 +615,7 @@ describe('chore save and calendar export residuals', () => {
     expect(savedTasks[0]).toMatchObject({ id: 'task-7', completed: true });
   });
 
-  it('registers junior offspring through the animals-batch facade', async () => {
+  it('registers newborn kits through the animals-batch facade', async () => {
     const savedAnimalBatches: Animal[][] = [];
     const breeding = breedingRow();
     const snapshot = withCalendar(
@@ -653,7 +652,9 @@ describe('chore save and calendar export residuals', () => {
     ).resolves.toBe(true);
 
     expect(savedAnimalBatches).toHaveLength(1);
-    expect(savedAnimalBatches[0][0]).toMatchObject({ status: 'Junior', damId: 'dam-1' });
+    // A newborn is a Kit; `promoteAgedKits` makes it a Junior at the species' junior age, which
+    // `src/domain/__tests__/modelsHelpers.test.ts` covers.
+    expect(savedAnimalBatches[0][0]).toMatchObject({ status: 'Kit', damId: 'dam-1' });
   });
 
   it('exposes the same chore and calendar actions from the hook', async () => {

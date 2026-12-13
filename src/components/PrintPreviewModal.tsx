@@ -13,7 +13,7 @@
  * or download.
  */
 
-import React, { ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { PdfPrintWarningDialog } from './PdfPrintWarningDialog';
 import {
   getPendingPdfPrintWarning,
@@ -130,7 +130,6 @@ export async function runPrintPreviewFileAction(params: {
     params.onFinish();
   }
 }
-
 
 function PdfPrintWarningHost() {
   const pending = useSyncExternalStore(subscribePdfPrintWarning, getPendingPdfPrintWarning);

@@ -39,6 +39,7 @@ export const PEDIGREE_SQLITE_SCHEMA = `
     rebreed_days_after_birth INTEGER NOT NULL,
     wean_days_after_birth INTEGER NOT NULL,
     maturity_days INTEGER NOT NULL DEFAULT 0,
+    junior_age_months INTEGER NOT NULL DEFAULT 0,
     birth_event_label TEXT NOT NULL,
     male_label TEXT NOT NULL,
     female_label TEXT NOT NULL,
@@ -97,7 +98,7 @@ export const PEDIGREE_SQLITE_SCHEMA = `
     sire_id TEXT NOT NULL,
     dam_id TEXT NOT NULL,
     notes TEXT NOT NULL,
-    offloaded_archive_key TEXT NOT NULL DEFAULT '',
+    offloaded_cold_key TEXT NOT NULL DEFAULT '',
     offloaded_at_iso TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL

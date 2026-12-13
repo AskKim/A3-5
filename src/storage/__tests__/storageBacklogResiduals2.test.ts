@@ -25,7 +25,6 @@ import {
   getExportedSyncCounter,
   getPersistedBackupSyncStatus,
   parseDeltaFileJson,
-  parseDeltaFileTextAsync,
   pushBackupPayloadToSyncFolder,
   resumePersistedDirectorySyncIfGranted,
   saveSyncCheckpointToIdb,

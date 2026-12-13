@@ -92,12 +92,13 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
 import { HIDDEN_MODULE_IDS, MODULE_OWNERS, MODULE_STATUS } from '../src/app/moduleHiderIds.ts';
 import { visibleDeepLinkRoutes } from './hidden-omission-plan.ts';
 import { resolveBuiltBase } from './siteIdentity.ts';
 import { blankRouteProblem, type RenderSample } from './reflow-browser-sample';
 import { APP_ROUTE_PLANS, measureAppRoute } from './reflow-app-routes';
+import { applyPrivateBrowserLibs, applyUserFontConfig, launchBrowser } from './browser-harness';
 
 const ROOT = process.cwd();
 const DIST = path.join(ROOT, 'dist');
@@ -108,6 +109,10 @@ type Viewport = { label: string; cssWidth: number; cssHeight: number; devicePixe
 
 const VIEWPORTS: readonly Viewport[] = [
   { label: '400 percent (320x512 @2x)', cssWidth: 320, cssHeight: 512, devicePixelRatio: 2 },
+  // The 360px–639px band is where a phone-width screen cuts content off, and 360 is its narrowest
+  // width: the smallest phone CSS width in circulation, and the width most budget Android screens
+  // report before the browser chrome takes its share. 320 was measured, 360 never was.
+  { label: '360 px phone (360x640 @2x)', cssWidth: 360, cssHeight: 640, devicePixelRatio: 2 },
   { label: '200 percent (640x512 @2x)', cssWidth: 640, cssHeight: 512, devicePixelRatio: 2 },
 ];
 
@@ -246,35 +251,11 @@ const firstReadableLine = (error: unknown): string => {
   return (decisive ?? lines[0] ?? 'no message').slice(0, 240);
 };
 
-/**
- * Flags that keep this container from killing the browser mid-sweep: no sandbox for an unprivileged
- * runner, /dev/shm-backed memory as a file (a small shm makes the renderer die), and no GPU.
- */
-const LAUNCH_ARGS = ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'];
-
-/**
- * A container with no `/etc/fonts/fonts.conf` aborts Chromium in Skia's FontConfig interface on any
- * screen that needs a font fallback. CI ships the system config and fonts; a minimal runner may have
- * only a per-user one, so point fontconfig at that instead of reporting the browser as dead.
- */
-const applyUserFontConfig = (): void => {
-  if (process.platform !== 'linux' || process.env.FONTCONFIG_FILE) return;
-  if (fs.existsSync('/etc/fonts/fonts.conf')) return;
-  const candidates = [
-    process.env.XDG_CONFIG_HOME ? path.join(process.env.XDG_CONFIG_HOME, 'fontconfig', 'fonts.conf') : null,
-    process.env.HOME ? path.join(process.env.HOME, '.config', 'fontconfig', 'fonts.conf') : null,
-  ].filter((candidate): candidate is string => candidate !== null);
-  const found = candidates.find((candidate) => fs.existsSync(candidate));
-  if (found) process.env.FONTCONFIG_FILE = found;
-};
-
 /** The install, not the symptom, when Chromium died in Skia's font layer. */
 const fontFailureHint = (reason: string): string =>
   /SkFontMgr_FontConfigInterface|Skia[^\n]*Not implemented/i.test(reason)
     ? ' — the container has no usable fontconfig (/etc/fonts/fonts.conf is missing and no font directory was found); install fonts (fonts-dejavu-core) or set FONTCONFIG_FILE to a fonts.conf that points at a font directory, then re-run'
     : '';
-
-const launchBrowser = (): Promise<Browser> => chromium.launch({ args: LAUNCH_ARGS });
 
 /**
  * The three presses that leave Getting Started on its documented defaults, in order.
@@ -289,13 +270,14 @@ const SETUP_CONTINUE_STEPS = [1, 2] as const;
 /**
  * Finish Getting Started when this fresh profile is showing it; false when the route is already up.
  *
- * The heading is mounted by all three steps (`#getting-started-heading`), so its appearance is what
+ * The heading is mounted by all three steps (`[data-getting-started-heading]`, the page heading the
+ * setup screen marks), so its appearance is what
  * says "this profile has never finished setup" and its removal is what says the write landed and the
  * route beneath can be measured. A failure names the step it could not press, so a FAIL points at the
  * onboarding screen part that changed instead of reporting twenty-four bare timeouts.
  */
 const finishGettingStarted = async (page: Page): Promise<boolean> => {
-  const heading = page.locator('#getting-started-heading');
+  const heading = page.locator('#page-title[data-getting-started-heading], #getting-started-heading');
   const shown = await heading
     .waitFor({ state: 'visible', timeout: 8_000 })
     .then(() => true)
@@ -433,6 +415,9 @@ const measure = async (
 
 const run = async (): Promise<void> => {
   applyUserFontConfig();
+  // A rootless host that ran `scripts/setup-browser-libs.sh` keeps the browser's libraries under
+  // `~/.local/pw-libs`; this points Chromium's loader at them before the launch below.
+  applyPrivateBrowserLibs();
   // A hidden screen has no card and no shortcut in the shipping build by design. With
   // `REFLOW_AUDIT=1` the half runs against `npm run build:audit` and turns the five hidden modules on
   // through the app's own browser-local override, so each such screen is measured and named as an

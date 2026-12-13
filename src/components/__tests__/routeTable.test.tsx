@@ -19,6 +19,7 @@ import { cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testin
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ROUTES, ROUTE_LABELS, ROUTE_VIEWS } from '../routes';
 import type { RouteRenderContext } from '../routes/types';
+import { RouteHeading } from '../RouteHeading';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { useWorkspaceStore } from '../../hooks/useWorkspaceStore';
 import { useDeviceCapability } from '../../storage/deviceCapabilityDetector';
@@ -98,6 +99,66 @@ describe('the route table', () => {
     const ids = routeIds.map((route) => ROUTE_VIEWS[route].id);
     expect(new Set(ids).size).toBe(ids.length);
   });
+});
+
+const ROUTE_IDS = Object.keys(ROUTES) as Array<keyof typeof ROUTES>;
+
+/**
+ * One page heading per route, and it carries `id="page-title"`.
+ *
+ * The shell renders `RouteHeading` beside the screen and the two must add up to exactly one `<h1>`:
+ * `SHELL_HEADING_ROUTES` are the five screens with no heading of their own, and every other screen
+ * names itself. Two headings read as two page titles to a screen reader, and none leaves the page
+ * unnamed; `useRouteChrome`'s focus move also looks for `main h1, #page-title`, so the count is a
+ * keyboard fact as well as an outline one. The heading is looked up after the lazy screen mounts,
+ * because a chunk that has not resolved yet renders nothing.
+ */
+describe('the page heading', () => {
+  const lazyRouteWait = { timeout: 10_000 };
+
+  it('gives every route exactly one <h1> and it is #page-title', async () => {
+    const workspace = await mountWorkspace();
+    const problems: string[] = [];
+
+    for (const route of ROUTE_IDS) {
+      const { container, unmount } = render(
+        <>
+          <RouteHeading route={route} />
+          {/* The fallback marks the moment the lazy screen is still loading. Waiting for the text
+              alone was a flake: `RouteHeading` prints a title at once, so the wait returned before
+              the chunk resolved, and a fixed 100 ms sleep then read a page whose own <h1> had not
+              mounted yet under a loaded full-suite run. */}
+          <Suspense fallback={<span data-lazy-pending="" />}>
+            {ROUTE_VIEWS[route].render(workspace.context)}
+          </Suspense>
+        </>
+      );
+
+      // Wait for the lazy screen to mount, then read the finished page rather than one mid-load, so
+      // every route's problem lands in the same list instead of stopping the sweep at the first one.
+      await waitFor(
+        () => expect(container.querySelector('[data-lazy-pending]')).toBeNull(),
+        lazyRouteWait
+      ).catch(() => undefined);
+
+      const headings = Array.from(container.querySelectorAll('h1'));
+      if (headings.length !== 1) {
+        problems.push(`${route}: ${headings.length} <h1> element(s)`);
+      } else if (headings[0].id !== 'page-title') {
+        problems.push(
+          `${route}: the page <h1> is not #page-title (it reads "${headings[0].textContent?.trim()}")`
+        );
+      }
+
+      unmount();
+    }
+
+    workspace.unmount();
+    expect(problems).toEqual([]);
+    // The sweep mounts every route and waits for each lazy chunk, so its own budget is the number of
+    // routes times the widest wait. The 15 s default ran out under a loaded full-suite run and read as
+    // a failure of the page rather than of the clock.
+  }, 180_000);
 });
 
 describe('the route renders', () => {

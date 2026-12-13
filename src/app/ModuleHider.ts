@@ -22,9 +22,12 @@
  *
  * Registers every framework module (shipped plumbing) and content module (screen or feature pack)
  * against the sterilized contract in `@engine/primitives/appConfig`, then assembles the concrete
- * `IPedigreeAppConfiguration` consumed by the composition root. All modules ship `status: 'active'`;
- * hiding one is a one-word change here with no import churn, and nothing in this file pulls storage,
- * ZIP or SQLite engines into the boot chunk.
+ * `IPedigreeAppConfiguration` consumed by the composition root. The status word comes from
+ * `MODULE_STATUS`, which already carries the word each build compiles — a keeper build ships
+ * `admin: 'hidden'`, the owner's dev preview build ships `admin: 'active'` (see the `admin` row in
+ * `./moduleHiderIds`) — so this registry, the build plugin and the leaf's `getEffectiveModuleStatus`
+ * all answer the same for the same build. Hiding one is a one-word change in `./moduleHiderIds` with
+ * no import churn, and nothing in this file pulls storage, ZIP or SQLite engines into the boot chunk.
  *
  * `isAppRouteEnabled` is the single visibility check every consumer reads: the shell's route
  * mounting, navigation, keyboard shortcuts and `?route=` deep links. `MODULE_OWNERS` lets one
@@ -64,6 +67,7 @@ export {
   MODULE_MOUNTED_PANELS,
   MODULE_OWNERS,
   MODULE_STATUS,
+  moduleStatusForBuild,
 } from './moduleHiderIds';
 export type { AppModuleId, AppModuleStatus } from './moduleHiderIds';
 import type { AppModuleId } from './moduleHiderIds';

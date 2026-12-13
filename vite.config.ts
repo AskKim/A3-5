@@ -8,6 +8,7 @@
 
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -15,11 +16,17 @@ import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { buildIdentityLabel, readBuildIdentity, type BuildIdentity } from './scripts/buildIdentity.ts';
 import { emitPrerenderedPages } from './scripts/prerender.ts';
-import { readCliBase, resolveSiteIdentity, siteIdentityPlugin } from './scripts/siteIdentity.ts';
+import {
+  isDevPreviewRepo,
+  readCliBase,
+  resolveSiteIdentity,
+  siteIdentityPlugin,
+} from './scripts/siteIdentity.ts';
 import { cspMetaPlugin } from './scripts/vite-plugin-csp.ts';
 import { llmsAlternateLinkPlugin } from './scripts/vite-plugin-llms-alternate.ts';
 import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-screens.ts';
 import { omitHiddenPayloadsPlugin } from './scripts/vite-plugin-omit-hidden-payloads.ts';
+import { minifyBootAssetsPlugin } from './scripts/vite-plugin-minify-boot-assets.ts';
 import { VITE_HMR_CLIENT_STUB_SOURCE } from './src/app/devHmrClientStub.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
 import { DEEP_LINKABLE_ROUTE_NAMES } from './src/domain/deepLinkRoutes.ts';
@@ -495,6 +502,15 @@ function buildManifestPlugin(): Plugin {
  * unresolved mismatch next to a deployed copy. This names the same identity a deployment does and
  * flags `dev: true`, so the stamp can label the surface instead of guessing.
  */
+/** Git's answer, or '' when git is unavailable (a packed bundle, a CI image without git). */
+function readGit(...args: string[]): string {
+  try {
+    return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return '';
+  }
+}
+
 function devBuildManifestPlugin(identity: BuildIdentity): Plugin {
   return {
     name: 'serve-dev-build-manifest',
@@ -532,6 +548,11 @@ function devBuildManifestPlugin(identity: BuildIdentity): Plugin {
                 appVersion,
                 builtAt: new Date().toISOString(),
                 commit: buildIdentityLabel(identity),
+                // The repo as it stands right now, asked of git at request time. The banner in the
+                // shell compares this with the commit compiled into the page, so a working tree
+                // that moved on since the page was built shows "+dirty" instead of looking current.
+                repoHead: readGit('rev-parse', '--short', 'HEAD'),
+                repoDirty: readGit('status', '--porcelain').trim() !== '',
               },
               null,
               2
@@ -613,6 +634,12 @@ export default defineConfig(() => {
   // GitHub Pages subpath builds run via Bun in .github/workflows/deploy-pages.yml passing `--base=...` on CLI.
   const basePath = '/';
   const identity = readBuildIdentity();
+  // The owner's dev preview build, proved by `DEV_PAGES_REPO` naming this repository (the same proof
+  // the robots policy and the Pages guard use). One value decides both halves of the module switch,
+  // so the bundle and the omission plugin cannot disagree: the compiled `admin` word below, and
+  // `devPreview` on the plugin. The keeper build is everything else — the live site, CI, a local
+  // build — and it compiles and ships `MODULE_STATUS`' keeper word, `hidden`.
+  const devPreview = isDevPreviewRepo();
 
   return {
     base: basePath,
@@ -620,6 +647,9 @@ export default defineConfig(() => {
     // `/build.json` cannot be fetched (offline, or a dev server before this existed).
     define: {
       'import.meta.env.VITE_BUILD_COMMIT': JSON.stringify(buildIdentityLabel(identity)),
+      // The `admin` row of `MODULE_STATUS` in `src/app/moduleHiderIds.ts` reads this name; `typeof`
+      // keeps a plain Node import safe, where it stays undefined and the build keeps `hidden`.
+      __PEDIGREE_ADMIN_STATUS__: JSON.stringify(devPreview ? 'active' : 'hidden'),
     },
     plugins: [
       devBuildManifestPlugin(identity),
@@ -631,7 +661,7 @@ export default defineConfig(() => {
       tailwindcss(),
       importFolderGuardPlugin(),
       oldFolderGuardPlugin(),
-      omitHiddenScreensPlugin(),
+      omitHiddenScreensPlugin({ devPreview }),
       omitHiddenPayloadsPlugin(),
       buildManifestPlugin(),
       devServiceWorkerCleanupPlugin(),
@@ -640,6 +670,7 @@ export default defineConfig(() => {
       llmsAlternateLinkPlugin(),
       prerenderPlugin(),
       cspMetaPlugin(),
+      minifyBootAssetsPlugin(),
       VitePWA({
         registerType: 'prompt',
         // A `share_target` with `method: POST` cannot be answered by a generated Workbox worker, so
@@ -668,6 +699,12 @@ export default defineConfig(() => {
             'assets/AdminScreen-*',
             'assets/AdminWorkflowsScreen-*',
             'assets/HideModuleHelperPage-*',
+            // The other two screens only the Admin page opens. Same rule as the three above, and the
+            // exception was an oversight: they never paint on first load, and the dev preview was
+            // paying ~67 KiB of precache for screens an offline open cannot reach anyway. This also
+            // took the deploy's own `/A3-5/` build back under the recorded dev preview ceiling.
+            'assets/SuggestionsBacklogScreen-*',
+            'assets/PromptsDirectoryScreen-*',
             // The developer console: diagnostics, probes and dev tools, reached only by tapping
             // Development. Same rule as the Admin toolkit above.
             'assets/DevelopmentRouteView-*',
@@ -851,6 +888,33 @@ export default defineConfig(() => {
                 priority: 30,
               },
               {
+                // The `.ics` engine: it reads task, breeding and show rows and emits a whole file,
+                // and only the export actions call it. It keeps a chunk of its own in every build,
+                // with its two text helpers, because left to the default chunking it landed in the
+                // entry chunk whenever the screens that import it were hidden — that pushed `index`
+                // over its ceiling in `verify:hidden-builds` (the all-content scenario) while the
+                // shipped build stayed under it. A hidden build must not be the one that decides
+                // where shared code lives, and textFormats rides along so the split costs no chunk.
+                name: 'calendarExport',
+                test: /[\\/]src[\\/]domain[\\/]calendarExport\.ts$|[\\/]src[\\/]engine[\\/]codecs[\\/]textFormats\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 28,
+              },
+              {
+                // The diagnostics port: a module-level injectable that the error boundaries and the
+                // async-error toast host call straight from the entry chunk. Left to the default
+                // chunking it stays inside `index` while content screens are live, but the moment
+                // every content module is hidden it splits into a chunk of its own — and the entry
+                // still imports it, so that chunk joins the boot closure and
+                // `verify:hidden-builds` (all-content) fails on a boot chunk nothing allowed. It
+                // rides in `offThreadWorkerClient`, which it already imports for the support
+                // bundle, so the split costs no chunk and boot gains nothing.
+                name: 'offThreadWorkerClient',
+                test: /[\\/]src[\\/]storage[\\/](offThreadWorkerClient|crashLogger|crashLogStore|backgroundFreezeCoordinator)\.ts$|[\\/]src[\\/]app[\\/]ports[\\/]diagnostics\.ts$/,
+                includeDependenciesRecursively: true,
+                priority: 26,
+              },
+              {
                 name: 'vendor-icons',
                 test: /[\\/]node_modules[\\/]lucide-react[\\/]/,
                 priority: 25,
@@ -864,6 +928,21 @@ export default defineConfig(() => {
                 name: 'vendor-zip',
                 test: /[\\/]node_modules[\\/]fflate[\\/]/,
                 priority: 15,
+              },
+              {
+                // The cold-store migrator runs once at startup, before the adapter reads the cold
+                // store, so its door is an `await import()` and boot pays nothing for it. Left to
+                // the default chunker it became a chunk of its own: +1 chunk, +1 precache entry and
+                // one new static edge (to the chunk that holds the engine OPFS helpers) for ~1.6 KiB
+                // of one-time code. It rides with `speciesMigration` instead: the other one-time data
+                // migration, already a lazy chunk the entry reaches by dynamic import, and one whose
+                // static imports already include both the OPFS helpers and the bundle runtime. Same
+                // bytes, no chunk, no edge, no precache entry. The migrator returns without touching
+                // a file unless an older build left bundles behind.
+                name: 'speciesMigration',
+                test: /[\\/]src[\\/]domain[\\/]speciesMigration\.ts$|[\\/]src[\\/]storage[\\/]coldStoreMigration\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 14,
               },
               {
                 // The `sqlite*` helper modules live in the chunk of the adapter that calls them.
@@ -954,6 +1033,7 @@ export default defineConfig(() => {
                 // `domain/cloudAppFolderSync` is the pure half of the cloud-sync transport. It is a
                 // domain module, so it belongs here rather than being moved up into `app/`; grouping
                 // it stops `storage/cloudAppFolderSync` (storage-sync) reaching into the entry chunk.
+                //
                 test: /(?:^|[\\/])src[\\/]domain[\\/](models|geneticsEngine|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|cloudAppFolderSync)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|appConfig\.interface)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
@@ -981,7 +1061,7 @@ export default defineConfig(() => {
       // Vite gives a worker build only the plugins declared here, never the app's own list, so the
       // hidden-module redirects need a second instance: without it the archive/import worker keeps
       // a hidden format reader (HerdBoss) that the app bundle has already stubbed away.
-      plugins: () => [omitHiddenScreensPlugin()],
+      plugins: () => [omitHiddenScreensPlugin({ devPreview })],
     },
     server: {
       host: '0.0.0.0',

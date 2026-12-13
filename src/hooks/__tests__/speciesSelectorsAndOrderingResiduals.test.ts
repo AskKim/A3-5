@@ -19,12 +19,9 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
-  AnimalPhoto,
   AnimalReservation,
   BreedingRecord,
   FeedAllocation,
-  FeedBatch,
-  JudgeAssignment,
   JudgeExpense,
   MileageLog,
   SpeciesProfile,

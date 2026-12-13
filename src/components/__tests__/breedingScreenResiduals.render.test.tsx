@@ -115,6 +115,48 @@ afterEach(() => {
 });
 
 describe('BreedingScreen residual pairing paths', () => {
+  it('names the kindling counts in kits and warns when the birth date is far from the due date', () => {
+    renderScreen();
+    const dialog = openOutcome();
+
+    // Units: each count is animals of this species, never a weight.
+    expect(within(dialog).getByLabelText('Live Born (kits)')).toBeTruthy();
+    expect(within(dialog).getByLabelText('Stillborn (kits)')).toBeTruthy();
+    expect(within(dialog).getByLabelText(/^Fostered \(kits/)).toBeTruthy();
+    expect(within(dialog).getByLabelText('Weaned (kits)')).toBeTruthy();
+
+    fireEvent.change(within(dialog).getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
+      target: { value: '2026-04-15' },
+    });
+    const warning = within(dialog).getByRole('status').textContent ?? '';
+    // 2026-04-01 is the recorded due date; the 15th is 14 days later and is named as such.
+    expect(warning).toContain('14 days after the due date');
+
+    // A date near the due date says nothing at all.
+    fireEvent.change(within(dialog).getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
+      target: { value: '2026-04-02' },
+    });
+    expect(within(dialog).queryByRole('status')).toBeNull();
+  });
+
+  it('explains an empty herd and still takes both parents by name', () => {
+    renderScreen({ activeData: makeActiveData({ animals: [], breedings: [] }) });
+
+    // No blank picker: the logger says the herd is empty and what typing a name does.
+    const guidance = screen.getByRole('note').textContent ?? '';
+    expect(guidance).toContain(`Nothing is registered in the ${profile.name} herd yet.`);
+    expect(guidance).toContain('marked Needs Attention');
+    expect(screen.queryByRole('combobox', { name: `Sire (${profile.maleLabel})` })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: `Dam (${profile.femaleLabel})` })).toBeNull();
+    // Both parents stay typeable, because this path is how the first two animals are created.
+    const sireInput = screen.getByLabelText(`Sire (${profile.maleLabel})`);
+    const damInput = screen.getByLabelText(`Dam (${profile.femaleLabel})`);
+    fireEvent.change(sireInput, { target: { value: 'First Buck' } });
+    fireEvent.change(damInput, { target: { value: 'First Doe' } });
+    expect((sireInput as HTMLInputElement).value).toBe('First Buck');
+    expect((damInput as HTMLInputElement).value).toBe('First Doe');
+  });
+
   it('quick-types a dam, logs her name, and hands the logger back to the herd picker', async () => {
     const onLogBreeding = vi.fn(async (_params: LogParams): Promise<boolean> => true);
     renderScreen({ onLogBreeding });
@@ -230,7 +272,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     openOutcome();
     // A Born/Weaned outcome now needs an actual date, so give the record one before saving.
     fireEvent.change(screen.getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
-      target: { value: '2026-01-15' },
+      target: { value: '2026-04-02' },
     });
 
     expect(
@@ -261,7 +303,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     openOutcome();
     // A Born/Weaned outcome now needs an actual date, so give the record one before saving.
     fireEvent.change(screen.getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
-      target: { value: '2026-01-15' },
+      target: { value: '2026-04-02' },
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Custom' }));
@@ -321,7 +363,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     renderScreen();
     openOutcome();
 
-    fireEvent.change(screen.getByLabelText('Live Born'), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '2' } });
     fireEvent.change(screen.getByLabelText(`${profile.offspringLabel} #1 name`), {
       target: { value: 'Acorn' },
     });

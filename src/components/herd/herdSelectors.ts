@@ -26,7 +26,7 @@ import {
   isAnimalArchived,
   isAnimalAvailableForSale,
   isAnimalCullPending,
-  isSampleTestingId,
+  isSampleRecordAnimal,
 } from '../../domain/models';
 
 /**
@@ -70,6 +70,7 @@ export function listHerdBreeds(animals: Animal[]): HerdBreedOption[] {
 export interface HerdFilterTabCounts {
   maleCount: number;
   femaleCount: number;
+  kitCount: number;
   juniorCount: number;
   activeCount: number;
   cullCount: number;
@@ -91,6 +92,7 @@ export function countHerdFilterTabCounts(
 ): HerdFilterTabCounts {
   let male = 0;
   let female = 0;
+  let kit = 0;
   let junior = 0;
   let active = 0;
   let cull = 0;
@@ -117,6 +119,7 @@ export function countHerdFilterTabCounts(
     if (!animalInHerdScope(a, statusFilter)) continue;
     if (a.sex === 'Male') male++;
     else if (a.sex === 'Female') female++;
+    if (a.status === 'Kit') kit++;
     if (a.status === 'Junior') junior++;
     if (isAnimalAvailableForSale(a)) forSale++;
     if (doesAnimalNeedAttention(a)) needsAttention++;
@@ -126,6 +129,7 @@ export function countHerdFilterTabCounts(
   return {
     maleCount: male,
     femaleCount: female,
+    kitCount: kit,
     juniorCount: junior,
     activeCount: active,
     cullCount: cull,
@@ -191,12 +195,14 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
     if (breedKey && (a.breed || '').trim().toLowerCase() !== breedKey) return false;
     if (filterKey === 'Male' && a.sex !== 'Male') return false;
     if (filterKey === 'Female' && a.sex !== 'Female') return false;
+    if (filterKey === 'Kit' && a.status !== 'Kit') return false;
     if (filterKey === 'Junior' && a.status !== 'Junior') return false;
     if (filterKey === 'ForSale' && !isAnimalAvailableForSale(a)) return false;
     if (filterKey === 'Withdrawal' && !withdrawalByAnimalId.get(a.id)?.isActive) return false;
     if (filterKey === 'NeedsAttention' && !doesAnimalNeedAttention(a)) return false;
     if (filterKey === 'NeedsFix' && !a.needsFixLater) return false;
-    if (filterKey === 'Sample' && !isSampleTestingId(a.id)) return false;
+    // The filter matches the chip: an animal the keeper has edited is theirs, not a sample row.
+    if (filterKey === 'Sample' && !isSampleRecordAnimal(a)) return false;
     if (filterKey === 'Conflicts' && !conflictsByAnimalId.get(a.id)?.hasAnyConflict) {
       return false;
     }

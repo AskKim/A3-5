@@ -29,7 +29,7 @@ you click around. Part 2 is the developer half: layers, the data layer, the doma
 | What is it | An offline-first record book for livestock breeders: animals, pedigrees, breedings, chores, weights, shows, money, clients. Built rabbit-first (ARBA New Zealand Red), 11 species slots. |
 | Stack | React 19 + Vite 8 + strict TypeScript 7 + Tailwind 4, as a PWA with a hand-written service worker (`src/sw.ts`). |
 | Back end | There is none. No server, no account, no API. "Back end" here means the local data layer: SQLite compiled to WebAssembly (`sql.js`), persisted as a real `.sqlite` image through a storage adapter. |
-| Where the data lives | Browser: the `.sqlite` image inside IndexedDB (OPFS used for vault, temp and archive files). Native shells: the same image through a bridge into native SQLite. iOS **must** use the bridge (WebKit deletes web storage after 7 unvisited days). |
+| Where the data lives | Browser: the `.sqlite` image inside IndexedDB (OPFS used for vault, temp and cold store files). Native shells: the same image through a bridge into native SQLite. iOS **must** use the bridge (WebKit deletes web storage after 7 unvisited days). |
 | Offline | Everything works offline, including printing and exports. The only network paths are optional: the OCR engine download on first scan, an optional weather strip, Google/Outlook Calendar hand-off, and optional cloud-folder sync. |
 | Version | `0.1.0-alpha.3`, schema version 6, `minDirectUpgradeSchema` 4. |
 | Live vs this copy | `AskKim/Pedigree` is the live product (Pages off its `release` branch) and is off limits. This repo, `AskKim/A3-5`, is a development copy with its own Pages preview. Treat its branch names, workflow runs and missing Pages site as facts about the copy only. |
@@ -179,7 +179,7 @@ stale chunk hash, route-level error boundary) and by a `ModuleBadge` wrapper tha
 - **Import/Export hub**: header stats (workspace records, photos, vault snapshots, backup status), three
   section tabs (01 System Backup, 02 Imports, 03 Exporters) + "All sections", a sample-data warning, an
   encryption passphrase toggle, the download list (Complete .ZIP, .JSON, .JSON without photos, .CSV,
-  photos .ZIP, raw .SQLITE, verified pre-upgrade snapshot), the unified vault, archived herds, backup-sync
+  photos .ZIP, raw .SQLITE, verified pre-upgrade snapshot), the unified vault, cold store, backup-sync
   folder, rolling IndexedDB mirror with Restore, then imports and exporters. It states plainly that
   downloads can fail inside a dev preview frame.
 - **Admin**: "The owner's tools in one room. Nothing here changes your records, and nothing here switches
@@ -211,7 +211,7 @@ gate list run by `npm run verify:gates`, with `npm run build` when imports chang
 | `sqliteRowMappers.ts` / `sqliteRowWriters.ts` | Row → domain (numeric/enum sanitising) and domain → row. |
 | `sqliteMutationHelpers.ts` | Transaction envelope, batch write, multi-row delete. |
 | `sqliteSnapshotReaders.ts` | Reads every table back into a `WorkspaceSnapshot`. |
-| `opfsStorage.ts`, `opfsTempStream.ts`, `opfsNamespaceAndCanary.ts` | OPFS detection, `/tmp`, `/backups`, `/archives` namespaces, vault snapshots, canary sentinels. |
+| `opfsStorage.ts`, `opfsTempStream.ts`, `opfsNamespaceAndCanary.ts` | OPFS detection, `/tmp`, `/backups`, `/cold` namespaces, vault snapshots, canary sentinels. |
 | `archiveAndImport.worker.ts` + `offThreadWorkerClient.ts` | ZIP packing/extraction, large parses, support bundle; main-thread fallback. |
 | `photoHydration.ts`, `webImageOptimizer.ts`, `photoMaintenance.ts` | Thumbnail-only snapshots, bounded LRU of full images, orphan audit. |
 | `localSyncChannels.ts`, `p2pLanChannel.ts`, `cloudAppFolderSync.ts` | Device id, logical counter, outbox, conflict log; LAN WebRTC (`CP-LAN1:`); optional cloud folder with a 403/507 breaker. |

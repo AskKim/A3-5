@@ -10,7 +10,7 @@
  */
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import React from 'react';
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { JournalScreen, type JournalScreenProps } from '../JournalScreen';
@@ -339,6 +339,23 @@ describe('JournalScreen', () => {
     expect(dialog.queryByPlaceholderText(/Write formatted workspace notes/)).toBeNull();
     fireEvent.click(dialog.getByRole('button', { name: 'Write' }));
     expect(dialog.getByPlaceholderText(/Write formatted workspace notes/)).toBeTruthy();
+  });
+
+  it('disables Preview until the entry has text, and says why', () => {
+    renderJournal();
+
+    fireEvent.click(screen.getByRole('button', { name: 'New Journal Entry' }));
+    const dialog = within(screen.getByRole('dialog'));
+    const emptyPreview = dialog.getByRole('button', { name: 'Preview' }) as HTMLButtonElement;
+    expect(emptyPreview.disabled).toBe(true);
+    expect(emptyPreview.title).toBe('Write something first — there is nothing to preview.');
+
+    fireEvent.change(dialog.getByPlaceholderText(/Write formatted workspace notes/), {
+      target: { value: 'Show prep' },
+    });
+    expect((dialog.getByRole('button', { name: 'Preview' }) as HTMLButtonElement).disabled).toBe(
+      false
+    );
   });
 
   it('updates stars, pins, checklist items and deletes from the timeline card', async () => {

@@ -27,6 +27,8 @@ import {
   formatReadableDate,
   formatSexForSpecies,
   formatWeight,
+  cleanWorkspacePersonName,
+  isDeletedAnimalStub,
   normalizeCurrencyCode,
   nowIsoUtc,
   resolveSpeciesProfile,
@@ -36,14 +38,8 @@ import {
 import { PedigreeColorPresetId, resolvePedigreePrintTheme } from './pedigreePrintStyles';
 import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
-/** The literal onboarding stores when the owner leaves the workspace name blank. */
-const ONBOARDING_PLACEHOLDER_WORKSPACE_NAME = 'my workspace';
-
-/** A trimmed display name, with the onboarding placeholder treated as unset. */
-function cleanCertificateName(value?: string | null): string {
-  const trimmed = (value ?? '').trim();
-  return trimmed.toLowerCase() === ONBOARDING_PLACEHOLDER_WORKSPACE_NAME ? '' : trimmed;
-}
+/** One rule for the placeholder, shared with every screen that prefills a name. */
+export const cleanCertificateName = cleanWorkspacePersonName;
 
 /**
  * One display name for a certificate: the workspace name, else the breeder name, else the project
@@ -57,6 +53,18 @@ export function resolveCertificateWorkspaceName(
     cleanCertificateName(settings.breederName) ||
     'The Free Pedigree Project'
   );
+}
+
+/**
+ * The record's own id for a certificate. A built-in sample row carries an internal `seed-…` key, and
+ * printing that key tells the reader nothing, so the sample case says what it is in words.
+ */
+export function formatCertificateRecordId(rawId?: string | null): string {
+  const id = (rawId ?? '').trim();
+  if (!id) return 'Unknown';
+  // The sample herd's own rows; keeping the test local keeps this pure document module free of
+  // the model graph, which is what the print chunk's size depends on.
+  return id.startsWith('seed-') ? 'Sample record' : id;
 }
 
 export type CertificateNumberKind = 'registration' | 'grandChampion';
@@ -310,15 +318,57 @@ export function generateBreedingCertificateHtml(
     animal: Animal | undefined,
     fallbackName: string,
     ownerLabel: string
-  ): string => `<div class="animal-card ${roleClass}">
+  ): string => {
+    const deleted = Boolean(animal?.deletedAtIso);
+    const breedText = [animal?.breed, animal?.variety].filter(Boolean).join(' · ');
+    const numberText = [
+      formatCertificateNumber(animal?.registrationNumber || '', 'registration'),
+      formatCertificateNumber(animal?.grandChampionNumber || '', 'grandChampion'),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    const breederText = cleanCertificateName(animal?.breederName);
+    const ownerText = ownerLabel || cleanCertificateName(animal?.ownerName);
+    const row = (label: string, value: string): string =>
+      value ? `<div class="card-meta"><strong>${label}:</strong> ${escapeSafeHtml(value)}</div>` : '';
+    // A deleted parent is finished, not incomplete: print the values the marker kept, and never a
+    // blank "Unmarked" or "not set" line for a field the delete cleared.
+    const metaRows = deleted
+      ? [
+          row('Tattoo / ID', (animal?.tattoo || '').trim()),
+          row('Breed &amp; Variety', breedText),
+          row('Reg # / GC #', numberText),
+          row('Breeder', breederText),
+          row('Owner', ownerText),
+        ].join('')
+      : [
+          row('Tattoo / ID', (animal?.tattoo || '').trim() || 'Unmarked'),
+          row('Breed &amp; Variety', breedText || '—'),
+          row('Reg # / GC #', numberText || 'Unregistered'),
+          row('Breeder', breederText || 'not set'),
+          row('Owner', ownerText),
+        ].join('');
+
+    return `<div class="animal-card ${roleClass}">
     <div class="card-role">${escapeSafeHtml(roleTitle)}</div>
     <div class="card-name">${escapeSafeHtml(animal?.name || fallbackName || 'Unknown')}</div>
-    <div class="card-meta"><strong>Tattoo / ID:</strong> ${escapeSafeHtml(animal?.tattoo || 'Unmarked')}</div>
-    <div class="card-meta"><strong>Breed &amp; Variety:</strong> ${escapeSafeHtml([animal?.breed, animal?.variety].filter(Boolean).join(' · ') || '—')}</div>
-    <div class="card-meta"><strong>Reg # / GC #:</strong> ${escapeSafeHtml([formatCertificateNumber(animal?.registrationNumber || '', 'registration'), formatCertificateNumber(animal?.grandChampionNumber || '', 'grandChampion')].filter(Boolean).join(' · ') || 'Unregistered')}</div>
-    <div class="card-meta"><strong>Breeder:</strong> ${escapeSafeHtml(animal?.breederName || 'not set')}</div>
-    <div class="card-meta"><strong>Owner:</strong> ${escapeSafeHtml(ownerLabel || animal?.ownerName || '—')}</div>
+    ${
+      deleted
+        ? `<div class="card-meta"><strong>Record:</strong> Deleted — kept for the pedigree (ID: ${escapeSafeHtml(
+            formatCertificateRecordId(animal?.id ?? '')
+          )})</div>`
+        : ''
+    }
+    ${metaRows}
   </div>`;
+  };
+
+  // A deleted parent is finished, not incomplete: no "set a breeder name" prompt for a marker.
+  const breederNameWarning =
+    (!isDeletedAnimalStub(sire) && !cleanCertificateName(sire?.breederName)) ||
+    (!isDeletedAnimalStub(dam) && !cleanCertificateName(dam?.breederName))
+      ? `<div class="cert-warning">Breeder name is not set. Add it in Settings → Farm &amp; Identity → Breeder Name so it prints on this certificate.</div>`
+      : '';
 
   return renderHtmlDocument({
     title: `Breeding Certificate - ${escapeSafeHtml(breeding.sireName)} x ${escapeSafeHtml(breeding.damName)}`,
@@ -354,7 +404,7 @@ export function generateBreedingCertificateHtml(
     .cert-clause { font-size: 12px; line-height: 1.5; color: ${theme.inkHex}; margin-bottom: 20px; }
   .sigs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 22px; }
   .sig-block { border-top: 1px solid ${theme.inkHex}; padding-top: 6px; font-size: 11px; color: ${theme.mutedInkHex}; }
-  .cert-record-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9.5px; max-width: 3.4in; text-align: right; word-break: break-all; }
+  .cert-record-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; letter-spacing: 0.02em; max-width: 4.9in; text-align: right; word-break: break-all; }
   .footer-meta { margin-top: 16px; border-top: 1px solid ${theme.cellBorderHex}; padding-top: 8px; display: flex; justify-content: space-between; font-size: 10.5px; color: ${theme.mutedInkHex}; flex-wrap: wrap; gap: 8px; }
   @media print {
     body { padding: 0; max-width: none; }
@@ -371,7 +421,7 @@ export function generateBreedingCertificateHtml(
           <div class="subtitle">${escapeSafeHtml(workspaceDisplayName)} &middot; ${escapeSafeHtml(speciesProfile.name)} Service Record</div>
         </div>
       </div>
-      <div class="subtitle cert-record-id">Record ID: ${escapeSafeHtml((breeding.id ?? '').trim() || 'Unknown')}</div>
+      <div class="subtitle cert-record-id">Record ID: ${escapeSafeHtml(formatCertificateRecordId(breeding.id))}</div>
     </div>
 
     <div class="animals-grid">
@@ -440,9 +490,7 @@ export function generateBreedingCertificateHtml(
         : ''
     }
 
-    ${!cleanCertificateName(sire?.breederName) || !cleanCertificateName(dam?.breederName)
-      ? `<div class="cert-warning">Breeder name is not set. Add it in Settings → Farm &amp; Identity → Breeder Name so it prints on this certificate.</div>`
-      : ''}
+    ${breederNameWarning}
 
     <div class="cert-clause">
       I hereby certify that the ${escapeSafeHtml(speciesProfile.femaleLabel.toLowerCase())} identified above was bred to the

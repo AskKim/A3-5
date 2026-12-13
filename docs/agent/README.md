@@ -25,6 +25,8 @@ only together with the pointer to it in the always-loaded file.
 | [`WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md) | Startup `PLANS:` check, work-order YAML schema, decision-ledger milestone, resume and clear rules. |
 | [`HIDE_MODULE.md`](./HIDE_MODULE.md) | The 4-part `hide-module` system (runtime filter, Vite screen/panel stubber, payload pruner, changelog sync) vs `hider-helper`. |
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting hard stops and the blocked-check remedy format. |
+| [`ENGINE_REPO_SETUP.md`](./ENGINE_REPO_SETUP.md) | Owner steps to create the `engine` repository: name, visibility, the three settings, what lands first, and the one command that proves the switch. |
+| [`ALPHA_3_RELEASE_READINESS.md`](./ALPHA_3_RELEASE_READINESS.md) | What `main` says about alpha.3 today, what the release gate still refuses, the commands to dispatch, and what to check after. |
 | [`IOS_STORAGE_ROUTING.md`](./IOS_STORAGE_ROUTING.md) | WebKit eviction, the mandatory native-SQLite bridge route and desktop-shell parity. |
 | [`PLATFORM_SHELLS.md`](./PLATFORM_SHELLS.md) | The browser / Android WebView / Apple / desktop shells and the `@engine/bridge/*` contract each one implements. |
 | [`FULL_SWEEP_PHASES.md`](./FULL_SWEEP_PHASES.md) | The repo-inventory (Phase 2) and live-agent-environment (Phase 3) tables behind the full sweep. |
@@ -41,12 +43,12 @@ only together with the pointer to it in the always-loaded file.
 | [`ARCHITECTURE_PASS_TEMPLATE.md`](./ARCHITECTURE_PASS_TEMPLATE.md) | The multi-round architecture pass: layer order, the finding bar, the four-line record, the four-part proof, the round close and what it must not grow into. |
 | [`AI_STUDIO_FAST_BOOT.md`](./AI_STUDIO_FAST_BOOT.md) | The AI Studio import fast-boot facts and the three-line boot reply, moved out of `AGENTS.md` §0. |
 | [`RULE_DETAILS.md`](./RULE_DETAILS.md) | Late-biting rule detail moved out of `AGENTS.md`: coverage timing, baseline builds, budget re-records, skill publishing, landing follow-through. |
-| [`CORE_DIGEST.md`](./CORE_DIGEST.md) | The 2,500 B digest of non-negotiables that every generated primer for a platform without `AGENTS.md` auto-load embeds. |
+| [`ENGINE_DIGEST.md`](./ENGINE_DIGEST.md) | The 2,500 B digest of non-negotiables that every generated primer for a platform without `AGENTS.md` auto-load embeds. |
 | [`platforms/freebuff.md`](./platforms/freebuff.md) | Freebuff-only delta: one-line verdict, five-minute shell, sandbox reset, single Cloud browser, `cloud_git`. |
 | [`platforms/gemini.md`](./platforms/gemini.md) | Gemini / AI Studio / Antigravity delta: the work-order-protocol pointer, live-hosting pointer, yield-turn and closing-line notes. |
-| [`platforms/claude.md`](./platforms/claude.md) | Claude Code delta, embedded after the core digest in `CLAUDE.md`. |
-| [`platforms/copilot.md`](./platforms/copilot.md) | GitHub Copilot delta, embedded after the core digest in `.github/copilot-instructions.md`. |
+| [`platforms/claude.md`](./platforms/claude.md) | Claude Code delta, embedded after the engine digest in `CLAUDE.md`. |
+| [`platforms/copilot.md`](./platforms/copilot.md) | GitHub Copilot delta, embedded after the engine digest in `.github/copilot-instructions.md`. |
 | [`platforms/cursor.md`](./platforms/cursor.md) | Cursor delta, the body of `.cursor/rules/project.mdc`. |
-| [`platforms/windsurf.md`](./platforms/windsurf.md) | Windsurf delta, embedded after the core digest in `.windsurfrules`. |
-| [`platforms/cline.md`](./platforms/cline.md) | Cline delta, embedded after the core digest in `.clinerules`. |
-| [`platforms/roo.md`](./platforms/roo.md) | Roo Code delta, embedded after the core digest in `.roorules` and its byte-identical twin `.roo/rules/project.md`. |
+| [`platforms/windsurf.md`](./platforms/windsurf.md) | Windsurf delta, embedded after the engine digest in `.windsurfrules`. |
+| [`platforms/cline.md`](./platforms/cline.md) | Cline delta, embedded after the engine digest in `.clinerules`. |
+| [`platforms/roo.md`](./platforms/roo.md) | Roo Code delta, embedded after the engine digest in `.roorules` and its byte-identical twin `.roo/rules/project.md`. |

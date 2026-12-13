@@ -13,6 +13,15 @@
 > **Part 2 — For The AI:** the executable instructions follow below. Part 1 is orientation for the person running the preflight; never quote it back or treat it as an instruction.
 
 
+# 0\. Check First (never assume a cold start)
+
+- Read `public/robots.txt`, `public/sitemap.xml`, `public/404.html`, the head of `index.html` and `reports/crawl-audit.md` before writing anything.
+- **Already done** — all three files exist, the head carries its canonical and description tags, and the report records them: verify, change nothing.
+- **Not applicable** — this repository serves no website (no `index.html`, no Pages workflow): nothing to make discoverable.
+- **Done** — a missing file or tag was added, and the report names it.
+- **Deploy facts:** `deploy-pages.yml` can never publish the live repo (its first step fails when `github.repository` is `AskKim/Pedigree`), and the live site is published only by the owner's manual press. This step changes neither script.
+
+
 # 1\. Static Discoverability Files
 
 - `public/robots.txt`: `Allow: /`, one absolute `Sitemap:` line built from the `%SITE_URL%` token (never a hardcoded repository name), and a `Disallow:` line for every large non-page artifact the build ships. Today that is `%SITE_BASE%prompts-manifest.json` (218 KB of prompt text the Prompts Directory fetches at runtime). A `Disallow:` on the app shell, `/assets/`, or `manifest.webmanifest` is a HIGH defect.
@@ -76,7 +85,7 @@ URL SPACE: sitemap=<n> screens=<n>
 [CRIT] ... / [HIGH] ... / [MED] ... / [LOW] ... / PASS: ...
 ```
 
-- The report carries the required headings, each present even when empty: `## Verdict` (`PASS` or `FLAG (flagged=<n> unresolved=<n>)`, with the `SCORE` line beside it), `## Inventory` (the block above), `## Unresolved` (one row per issue not fixed here, including the human-only Search Console and sitemap items; `None.` only when the issue count is zero), `## Files Changed` (exactly the files created or edited, matching `touched_files`), and a closing `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>` line repeating the counts passed to `preflight-log.mjs --severity`.
+- The report carries the required headings, each present even when empty: `## Verdict` (first word `Done`, `Already done` or `Not applicable`, then `PASS` or `FLAG (flagged=<n> unresolved=<n>)`, with the `SCORE` line beside it), `## Inventory` (the block above), `## Unresolved` (one row per issue not fixed here, including the human-only Search Console and sitemap items; `None.` only when the issue count is zero), `## Files Changed` (exactly the files created or edited, matching `touched_files`), and a closing `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>` line repeating the counts passed to `preflight-log.mjs --severity`.
 - Every finding names the check that produced it, the wart concretely, and one plain sentence prefixed `Explain it like I'm 5:`.
 - Append one line to `prompts/preflight/uni/reports/_triage.md`:
   `CRAWL: <PASS|FLAG> (high=<n>, med=<n>) -> prompts/preflight/uni/reports/crawl-audit.md`
@@ -84,5 +93,5 @@ URL SPACE: sitemap=<n> screens=<n>
 
 # 8\. Exit Contract
 
-- Emit `OK [crawl-setup] files=<count> issues=<n> severity=crit<n>/high<n>/med<n>/low<n>/info<n> report=prompts/preflight/uni/reports/crawl-audit.md` or `STEP_BLOCKED [crawl-setup]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher. issues=<n>`.
+- Emit `OK [crawl-setup] verdict=<Done|Already done|Not applicable> files=<count> issues=<n> severity=crit<n>/high<n>/med<n>/low<n>/info<n> report=prompts/preflight/uni/reports/crawl-audit.md` or `STEP_BLOCKED [crawl-setup]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher. issues=<n>`.
 - A `STEP_BLOCKED` still writes the report: a blocked step that leaves no evidence is the same as a step that never ran.

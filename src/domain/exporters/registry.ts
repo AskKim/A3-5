@@ -16,6 +16,7 @@
  * 100% pure TypeScript with zero browser DOM (`window`, `document`, `File`, `Blob`) dependencies.
  */
 
+import { buildHandoverPackZip } from '../handoverPack';
 import { strToU8, zipSync } from 'fflate';
 import {
   buildBinderFileName,
@@ -33,6 +34,7 @@ import {
   buildCleanCsvExportFileName,
   escapeCsvCell,
   exportAnimalsCsv,
+  exportBreedingsCsv,
   UTF8_BOM,
 } from '../csvExport';
 import { formatGenotypeArray } from '../geneticsEngine';
@@ -103,7 +105,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     description:
       'RFC-4180 UTF-8 BOM spreadsheet with human-readable sire/dam names, tattoos, weights, COI, genotypes, and carrier disclosures.',
     compatibilityNote:
-      'Sanitizes spreadsheet formula prefixes (=, +, -, @) while preserving numeric signs and photo filenames.',
+      'Escapes spreadsheet formula prefixes; numeric signs and photo names survive.',
     schemaFields: [
       'Species',
       'Tattoo / ID',
@@ -144,6 +146,67 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
           scopedAnimals.length === 0
             ? ['Header row exported cleanly, though zero animals matched the current scope.']
             : [],
+      };
+    },
+  },
+  {
+    id: 'kindling-records-csv',
+    name: 'Kindling & Litter Records Spreadsheet',
+    formatExtension: '.CSV',
+    category: 'spreadsheet',
+    targetPlatform: 'Excel / Google Sheets / LibreOffice',
+    scopeMode: 'all_or_species',
+    supportsSpeciesFilter: true,
+    status: 'ready',
+    description: 'One row per pairing: dam, sire, dates, kit counts, status and notes.',
+    compatibilityNote: 'Same RFC-4180 quoting and UTF-8 BOM as the herd roster.',
+    schemaFields: ['Species', 'Sire / Dam', 'Dates', 'Kit counts', 'Status & Notes'],
+    exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
+      const { snapshot, speciesName } = context;
+      const scopedSpecies = speciesName?.trim() || undefined;
+      const content = exportBreedingsCsv(snapshot.breedings, scopedSpecies);
+      const filename = `${sanitizeFileSlug(
+        snapshot.settings.workspaceName,
+        'workspace'
+      )}-kindling-${getLocalDateSlug()}.csv`;
+      return {
+        exporterId: 'kindling-records-csv',
+        filename,
+        mimeType: 'text/csv;charset=utf-8',
+        content,
+        recordCount: content.split('\r\n').length - 1,
+        summary: `Exported the kindling history to ${filename}.`,
+        warnings: [],
+      };
+    },
+  },
+  {
+    id: 'handover-pack',
+    name: 'Handover Pack',
+    formatExtension: '.ZIP',
+    category: 'spreadsheet',
+    targetPlatform: 'Any device / email / archive',
+    scopeMode: 'all_or_species',
+    supportsSpeciesFilter: true,
+    status: 'ready',
+    description: 'One download a breeder can keep or send: the herd spreadsheet, the kindling spreadsheet and a README naming each one.',
+    compatibilityNote: 'Same two CSVs as the single cards, zipped; the README is plain text.',
+    schemaFields: ['herd.csv', 'kindling.csv', 'README.txt'],
+    exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
+      const { snapshot, speciesName } = context;
+      const { bytes, animalCount, litterCount } = buildHandoverPackZip(snapshot, speciesName);
+      const workspaceSlug = sanitizeFileSlug(snapshot.settings.workspaceName, 'workspace');
+      const scopeSlug = speciesName?.trim() ? `-${sanitizeFileSlug(speciesName, 'species')}` : '';
+      const filename = `${workspaceSlug}${scopeSlug}-handover-${getLocalDateSlug()}.zip`;
+      return {
+        exporterId: 'handover-pack',
+        filename,
+        mimeType: 'application/zip',
+        content: '',
+        binaryContent: bytes,
+        recordCount: animalCount + litterCount,
+        summary: `Handover pack (${filename}): ${animalCount} animals, ${litterCount} litters and a README.`,
+        warnings: [],
       };
     },
   },
@@ -414,7 +477,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     description:
       'Clean flat JSON projection resolving formatted weights, Wright COI %, carrier disclosures, sire/dam summaries, and disposition dates.',
     compatibilityNote:
-      'Built for external reporting scripts or downstream print pipelines—distinct from native system restore backups.',
+      'For reporting scripts and print pipelines, not for restore.',
     schemaFields: [
       'workspaceName / breederName',
       'openTasksCount / activeBreedingsCount',

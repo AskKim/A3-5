@@ -18,6 +18,14 @@
 
 You are a senior application-security engineer performing a **one-time posture assessment**. Establish what is true now, make only the safe one-time fixes listed in §0, and report everything else as a finding with the exact change a human must make.
 
+**Check first, before any track.** Read `SECURITY.md`, `docs/THREAT_MODEL.md`, `.github/workflows/` and the recorded setting list. Then report exactly one outcome:
+
+- **Already done** — `SECURITY.md` exists and every track below was assessed against the current workflows and settings, with the result recorded: verify, change nothing.
+- **Not applicable** — this repository ships no code, no workflow and no deploy path (docs-only): there is no runtime posture to baseline.
+- **Done** — a missing `SECURITY.md` was created, or a confirmed live secret was removed: the only writes §0 permits.
+
+**Deploy facts:** `deploy-pages.yml` can never publish the live repo (its first step fails when `github.repository` is `AskKim/Pedigree`), and the live site is published only by the owner's manual press. This step changes neither script.
+
 ### 0. Operating Rules
 
 - **Read-only by default.** Three write classes only: (a) removing a confirmed live secret from a tracked file, (b) adding a missing `SECURITY.md` when §7 says none exists, (c) correcting a `.gitignore` entry that would otherwise allow a secret file to be committed. Anything else — a header, a workflow permission, an application guard — is reported, with the file and line, and left for the owner.
@@ -26,7 +34,7 @@ You are a senior application-security engineer performing a **one-time posture a
 - **One status per item:** `OK`, `FINDING (<severity>)`, `ABSENT`, or `N/A (<reason>)`. An item you could not check is `BLOCKED (<what unblocks it>)` — never silently dropped, and never reported as passing.
 - **Severity:** `CRIT` (live credential, exploitable path, unverified release artefact), `HIGH` (missing protection with a plausible exploit), `MED` (hardening gap, defence in depth missing), `LOW`/`INFO` (policy or documentation).
 - **No scope creep.** Do not add a dependency, a scanner, a service or a `verify:*` gate in this run. The recurrence lives in `security-check.md`.
-- **Hygiene stays single-copy.** Personal identity, address and local-path rules are **not** restated here — `prompts/preflight/uni/run/core-hygiene.md` Track B owns them, and this step defers to it.
+- **Hygiene stays single-copy.** Personal identity, address and local-path rules are **not** restated here — `prompts/preflight/uni/run/engine-hygiene.md` Track B owns them, and this step defers to it.
 
 ### 1. Track — Credential And Secret Surface
 
@@ -110,7 +118,7 @@ For each wrapper that exists (Android WebView, iOS, desktop); skip the ones the 
 ### 8. Report And Exit Contract
 
 - Write `prompts/preflight/uni/reports/security-baseline.md`: one line per item as `OK | FINDING (severity) | ABSENT | N/A | BLOCKED`, grouped by track, with `path:line` evidence and, for every finding, the exact change and who must make it (a commit, a repository setting, or an owner decision).
-- The report carries the required headings, each present even when empty: `## Verdict` (`PASS`, or `FLAG (flagged=<n> unresolved=<n>)` with the counts per severity; this step scores nothing, so it states no score), `## Inventory` (the per-track item lines above), `## Unresolved` (one row per `FINDING`, `ABSENT` or `BLOCKED` item and per human-only repository setting, naming the exact change and who makes it; `None.` only when every item is `OK` or `N/A`), `## Files Changed` (exactly the files written, matching `touched_files`), and a closing `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>` line repeating the counts passed to `preflight-log.mjs --severity`.
+- The report carries the required headings, each present even when empty: `## Verdict` (first word `Done`, `Already done` or `Not applicable`, then `PASS`, or `FLAG (flagged=<n> unresolved=<n>)` with the counts per severity; this step scores nothing, so it states no score), `## Inventory` (the per-track item lines above), `## Unresolved` (one row per `FINDING`, `ABSENT` or `BLOCKED` item and per human-only repository setting, naming the exact change and who makes it; `None.` only when every item is `OK` or `N/A`), `## Files Changed` (exactly the files written, matching `touched_files`), and a closing `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>` line repeating the counts passed to `preflight-log.mjs --severity`.
 - Then append exactly one line to `prompts/preflight/uni/reports/_triage.md`: `SECURITY-BASELINE: <PASS|FLAG (<n> CRIT, <n> HIGH)> -> prompts/preflight/uni/reports/security-baseline.md`.
-- **Pass:** `OK [security-setup] files=<count> severity=crit<n>/high<n>/med<n>/low<n>/info<n> report=prompts/preflight/uni/reports/security-baseline.md` with the counts per severity and the human-only settings still open.
+- **Pass:** `OK [security-setup] verdict=<Done|Already done|Not applicable> files=<count> severity=crit<n>/high<n>/med<n>/low<n>/info<n> report=prompts/preflight/uni/reports/security-baseline.md` with the counts per severity and the human-only settings still open.
 - **Blocked:** `STEP_BLOCKED [security-setup]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.` Use it for a live credential that needs the owner to rotate it, a locked file that needs approval, or a missing full history — never to skip a track.

@@ -75,21 +75,21 @@ vi.mock('../SpeciesEditorModal', () => ({
   ),
 }));
 
-vi.mock('../ArchivedHerdsModal', () => ({
-  ArchivedHerdsModal: (props: {
+vi.mock('../ColdStoreModal', () => ({
+  ColdStoreModal: (props: {
     onClose: () => void;
     onToggleAutoOffload: (enabled: boolean) => void;
-    onRestoreArchive: (archiveKey: string) => Promise<void>;
-    onDownloadArchive: (archiveKey: string) => Promise<void>;
-    onDeleteArchive: (archiveKey: string) => Promise<void>;
+    onRestoreArchive: (coldKey: string) => Promise<void>;
+    onDownloadArchive: (coldKey: string) => Promise<void>;
+    onDeleteArchive: (coldKey: string) => Promise<void>;
     opfsSupported: boolean;
-    archives: { archiveKey: string }[];
+    coldBundles: { coldKey: string }[];
   }) => (
     <div
       role="dialog"
-      aria-label="Archived Herds Stub"
+      aria-label="Cold store Stub"
       data-opfs={String(props.opfsSupported)}
-      data-archives={String(props.archives.length)}
+      data-coldBundles={String(props.coldBundles.length)}
     >
       <button type="button" onClick={() => void props.onRestoreArchive('bundle-1')}>
         restore-archive
@@ -299,11 +299,11 @@ function herdOverlayProps(overrides: Partial<HerdOverlaysProps> = {}): HerdOverl
     setPedigreePrintOptions: vi.fn(),
     setPreviewDoc: vi.fn(),
     setShowAnimalModal: vi.fn(),
-    setShowArchivedHerdsModal: vi.fn(),
+    setShowColdStoreModal: vi.fn(),
     setShowcaseOptions: vi.fn(),
     settings: snapshot.settings,
     showAnimalModal: false,
-    showArchivedHerdsModal: false,
+    showColdStoreModal: false,
     showSampleBeforeAdd: false,
     showSpeciesSettings: false,
     setShowSpeciesSettings: vi.fn(),
@@ -393,7 +393,7 @@ describe('HerdOverlays — the lazy dialogs it opens', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'offload-retired' }));
     await waitFor(() =>
-      expect(props.store.offloadAnimalsToOpfsArchive).toHaveBeenCalledWith(['retired-1'])
+      expect(props.store.offloadAnimalsToColdStore).toHaveBeenCalledWith(['retired-1'])
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'set-auto-offload' }));
@@ -409,12 +409,12 @@ describe('HerdOverlays — the lazy dialogs it opens', () => {
     expect(props.setShowAnimalModal).toHaveBeenCalledWith(false);
   });
 
-  it('hands the herd dialogs the real OPFS support and the loaded archive bundles', async () => {
+  it('hands the herd dialogs the real OPFS support and the loaded cold-store bundles', async () => {
     // The editor prompt and the archived-herds list are dead when the overlay hardcodes
     // `opfsSupported={false}`, so the offload and restore paths could never paint anything.
     const store = buildHerdStoreStub(snapshot, {
       opfsSupported: true,
-      archivedHerdBundles: [{ archiveKey: 'bundle-1' } as never],
+      coldStoreBundles: [{ coldKey: 'bundle-1' } as never],
     });
     const props = herdOverlayProps({ showAnimalModal: true, store });
     render(<HerdOverlays {...props} />);
@@ -424,30 +424,30 @@ describe('HerdOverlays — the lazy dialogs it opens', () => {
     ).toBe('true');
     cleanup();
 
-    render(<HerdOverlays {...herdOverlayProps({ showArchivedHerdsModal: true, store })} />);
-    const archived = await screen.findByRole('dialog', { name: 'Archived Herds Stub' });
+    render(<HerdOverlays {...herdOverlayProps({ showColdStoreModal: true, store })} />);
+    const archived = await screen.findByRole('dialog', { name: 'Cold store Stub' });
     expect(archived.getAttribute('data-opfs')).toBe('true');
-    expect(archived.getAttribute('data-archives')).toBe('1');
+    expect(archived.getAttribute('data-coldBundles')).toBe('1');
   });
 
-  it('opens archived herds and forwards restore, download, delete and the auto-offload switch', async () => {
-    const props = herdOverlayProps({ showArchivedHerdsModal: true });
+  it('opens cold store and forwards restore, download, delete and the auto-offload switch', async () => {
+    const props = herdOverlayProps({ showColdStoreModal: true });
     render(<HerdOverlays {...props} />);
 
-    expect(await screen.findByRole('dialog', { name: 'Archived Herds Stub' })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: 'Cold store Stub' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'restore-archive' }));
     await waitFor(() =>
-      expect(props.store.restoreArchivedHerdBundle).toHaveBeenCalledWith('bundle-1', undefined)
+      expect(props.store.restoreColdStoreBundle).toHaveBeenCalledWith('bundle-1', undefined)
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'download-archive' }));
     await waitFor(() =>
-      expect(props.store.downloadArchivedHerdBundle).toHaveBeenCalledWith('bundle-1')
+      expect(props.store.downloadColdStoreBundle).toHaveBeenCalledWith('bundle-1')
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'delete-archive' }));
-    await waitFor(() => expect(props.store.deleteArchivedHerdBundle).toHaveBeenCalledWith('bundle-1'));
+    await waitFor(() => expect(props.store.deleteColdStoreBundle).toHaveBeenCalledWith('bundle-1'));
 
     fireEvent.click(screen.getByRole('button', { name: 'toggle-auto-offload' }));
     expect(props.onUpdateSettings).toHaveBeenCalledWith(
@@ -456,7 +456,7 @@ describe('HerdOverlays — the lazy dialogs it opens', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'close-archived-herds' }));
-    expect(props.setShowArchivedHerdsModal).toHaveBeenCalledWith(false);
+    expect(props.setShowColdStoreModal).toHaveBeenCalledWith(false);
   });
 
   it('migrates from the species modal and clears the selection', async () => {

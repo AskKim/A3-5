@@ -47,6 +47,7 @@ import type {
 } from '../../domain/models';
 import {
   isAnimalArchived,
+  isAnimalInHerd,
   countAllSpeciesRecords,
   countSpeciesNonTestingRecords,
   countSpeciesTestingRecords,
@@ -170,7 +171,7 @@ export function buildSpeciesBaseData(
   }
   const animals = selectSpeciesAnimals(snapshot.animals, speciesProfile.name);
 
-  const activeAnimals = animals.filter((a) => !isAnimalArchived(a));
+  const activeAnimals = animals.filter((a) => isAnimalInHerd(a));
   const archivedAnimals = animals.filter((a) => isAnimalArchived(a));
 
   const herdById = buildSpeciesHerdMap(animals, speciesProfile.name);

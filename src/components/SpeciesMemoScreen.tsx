@@ -223,7 +223,10 @@ export function SpeciesMemoScreen({
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               Back to {speciesProfile.name} Hub
             </button>
-            <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">
+            <h1
+              id="page-title"
+              className="font-display text-2xl sm:text-3xl font-semibold tracking-tight"
+            >
               {speciesProfile.name} Memo Pad
             </h1>
             <p className="text-xs text-[var(--workspace-muted)]">

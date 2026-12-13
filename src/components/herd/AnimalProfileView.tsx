@@ -42,7 +42,7 @@ import {
 } from '../../domain/models';
 import { formatGenotypeArray } from '../../domain/geneticsEngine';
 import { resolveCrossbreedBreedName } from '../../domain/crossbreedFractions';
-import type { AnimalCarrierLineageAnalysis, HerdCarrierFilterMode } from '../../domain/carrierGenetics';
+import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics';
 import { formatClearedProofBadge, getAnimalCarrierDisclosures } from '../../domain/carrierGenetics';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { AnimalAlleleProvenanceResult, SpeciesGeneticsSpec } from '../../domain/geneticsEngine';
@@ -55,13 +55,12 @@ import { buildBreederShowcaseFileName } from '../../domain/breederShowcase';
 import { generateThermalCageCardHtml } from '../../domain/syncAndExports/thermalCageCard';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
+import { buildShowHonorParts } from '../../domain/grandChampionLabel';
 import { AnimalPhotoGallery } from '../AnimalPhotoGallery';
 import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
 import { ColoredGenotypeDisplay } from '../ColoredGenotypeDisplay';
 import { ModuleOwned } from '../ModuleOwned';
 import { HerdCareJournal } from './HerdCareJournal';
-import { HerdLegLightbox } from './HerdLegLightbox';
-import { HerdBatchPrintPreview } from './HerdBatchPrintPreview';
 
 type WoolHarvestPanelProps = ComponentProps<typeof import('../WoolHarvestPanel')['WoolHarvestPanel']>;
 
@@ -135,7 +134,7 @@ export interface AnimalProfileViewProps {
   setMigrationModalState: Dispatch<SetStateAction<{ mode: "multi-select" | "single"; animalIds: string[]; } | null>>;
   setPreviewDoc: Dispatch<SetStateAction<{ title: string; filename: string; html: string; isPedigree?: boolean | undefined; isShowcase?: boolean | undefined; hasGenetics?: boolean | undefined; pedigreeSubject?: Animal | undefined; cageCardSubject?: Animal | undefined; birthCertSubject?: Animal | undefined; } | null>>;
   setShowAnimalModal: Dispatch<SetStateAction<boolean>>;
-  setShowArchivedHerdsModal: Dispatch<SetStateAction<boolean>>;
+  setShowColdStoreModal: Dispatch<SetStateAction<boolean>>;
   setShowLogForm: Dispatch<SetStateAction<boolean>>;
   setVisibleCareLogCount: Dispatch<SetStateAction<number>>;
   settings: WorkspaceSettings;
@@ -224,7 +223,7 @@ export function AnimalProfileView({
   setMigrationModalState,
   setPreviewDoc,
   setShowAnimalModal,
-  setShowArchivedHerdsModal,
+  setShowColdStoreModal,
   setShowLogForm,
   setVisibleCareLogCount,
   settings,
@@ -257,6 +256,8 @@ export function AnimalProfileView({
     </button>
 
     <div className="flex flex-wrap items-center gap-2">
+      {/* A finished hard cull is final: no restore control, and the line below says which archive it is. */}
+      {!(isAnimalArchived(activeAnimal) && cullKind === 'Hard') && (
       <button
         type="button"
         disabled={inlineAnimalLock.isKeyLocked(`archive-${activeAnimal.id}`)}
@@ -283,6 +284,16 @@ export function AnimalProfileView({
           </>
         )}
       </button>
+      )}
+      {isAnimalArchived(activeAnimal) && (
+        <p className="basis-full text-[11px] text-[var(--workspace-muted)]">
+          {cullKind === 'Hard'
+            ? 'This animal is archived after a hard cull. It is finished and cannot return to breeding.'
+            : cullKind === 'Soft'
+            ? 'This animal is archived after a soft cull. It was marked for sale, so its record can be restored.'
+            : 'This animal is archived. Its record can be restored to the herd.'}
+        </p>
+      )}
 
       <button
         type="button"
@@ -501,12 +512,12 @@ export function AnimalProfileView({
     );
   })()}
 
-  {activeAnimal.offloadedArchiveKey && (
+  {activeAnimal.offloadedColdKey && (
     <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
       <div className="space-y-0.5 min-w-0">
         <div className="font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
           <Archive className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-          <span>Pedigree Reference Stub (Photos &amp; Care Logs in OPFS /archives)</span>
+          <span>Pedigree Reference Stub (Photos &amp; Care Logs in OPFS cold store)</span>
         </div>
         <p className="text-[var(--workspace-muted)]">
           Full-resolution photos and historical care logs were offloaded
@@ -517,13 +528,13 @@ export function AnimalProfileView({
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2 max-w-full">
-        {store.restoreArchivedHerdBundle && (
+        {store.restoreColdStoreBundle && (
           <button
             type="button"
             onClick={() =>
-              void store.restoreArchivedHerdBundle(activeAnimal.offloadedArchiveKey!, {
+              void store.restoreColdStoreBundle(activeAnimal.offloadedColdKey!, {
                 restoreToActiveStatus: false,
-                deleteArchiveAfterRestore: true,
+                deleteColdBundleAfterRestore: true,
               })
             }
             className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
@@ -534,10 +545,10 @@ export function AnimalProfileView({
         )}
         <button
           type="button"
-          onClick={() => setShowArchivedHerdsModal(true)}
+          onClick={() => setShowColdStoreModal(true)}
           className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
         >
-          Open /archives
+          Open cold store
         </button>
       </div>
     </div>
@@ -785,7 +796,11 @@ export function AnimalProfileView({
         </div>
         {activeAnimalShowSummary && (
           <div className="text-[11px] font-mono text-[var(--workspace-sage)] truncate">
-            {activeAnimalShowSummary.gcProgress.shortLabel}
+            {/* One GC token per line: a stored `GC-NZR-201` prints as `GC #NZR-201`. */}
+            {buildShowHonorParts({
+              grandChampionNumber: activeAnimal.grandChampionNumber,
+              shortLabel: activeAnimalShowSummary.gcProgress.shortLabel,
+            }).legsLabel}
           </div>
         )}
       </div>

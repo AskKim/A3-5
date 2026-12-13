@@ -271,6 +271,7 @@ export function useBreedingAndTasks(deps: BreedingAndTasksDeps): BreedingAndTask
   const {
     logBreedingWithCascade,
     updateBreedingOutcome,
+    saveImportedBreedings,
     recalculateBreedingPostBirthTasks,
     completeBreedingTaskWithOutcome,
     deleteBreeding,
@@ -294,6 +295,7 @@ export function useBreedingAndTasks(deps: BreedingAndTasksDeps): BreedingAndTask
   return {
     logBreedingWithCascade,
     updateBreedingOutcome,
+    saveImportedBreedings,
     recalculateBreedingPostBirthTasks,
     completeBreedingTaskWithOutcome,
     deleteBreeding,

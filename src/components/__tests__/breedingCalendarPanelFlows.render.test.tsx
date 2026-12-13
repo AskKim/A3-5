@@ -47,6 +47,13 @@ function dateOn(day: number): string {
   return `${YEAR}-${String(MONTH).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
+/** A day cell is found by its ISO date: its accessible name is the full date, not the day number. */
+function dayButton(day: number): HTMLElement {
+  const cell = document.querySelector<HTMLElement>(`button[aria-description="${dateOn(day)}"]`);
+  if (!cell) throw new Error(`no day cell for ${dateOn(day)}`);
+  return cell;
+}
+
 /**
  * The month-grid cell for one day, found by its `aria-description` date.
  *
@@ -197,6 +204,7 @@ function renderPanel(options: {
   shows?: ShowEvent[];
   settings?: WorkspaceSettings;
   onUpdateSettings?: (patch: Partial<WorkspaceSettings>) => Promise<void> | void;
+  showHeading?: boolean;
 } = {}) {
   const onUpdateSettings = options.onUpdateSettings ?? vi.fn();
   render(
@@ -208,6 +216,7 @@ function renderPanel(options: {
       animals={[dam, sire]}
       settings={options.settings ?? weatherSettings()}
       onUpdateSettings={onUpdateSettings}
+      showHeading={options.showHeading}
     />
   );
   return { onUpdateSettings };
@@ -302,6 +311,14 @@ describe('BreedingCalendarPanel month grid', () => {
     expect(drawnChips + 2).toBe(4);
   });
 
+  it('drops its own heading when the hosting dialog already names the view', () => {
+    renderPanel({ showHeading: false });
+
+    expect(screen.queryByRole('heading', { name: /Breeding & Moon Calendar/ })).toBeNull();
+    // The words stay visible as a plain line, so nothing is lost from the screen.
+    expect(screen.getByText(/Rabbit Breeding & Moon Calendar/)).toBeTruthy();
+  });
+
   it('hides the show pills when the workspace stores no show at all', () => {
     renderPanel({ shows: [], tasks: [], breedings: [] });
 
@@ -330,14 +347,14 @@ describe('BreedingCalendarPanel month grid', () => {
   it('shows the selected day schedule and an empty-day sentence', () => {
     renderPanel();
 
-    fireEvent.click(screen.getByRole('button', { name: /^12/ }));
+    fireEvent.click(dayButton(12));
     const aside = screen.getByRole('complementary', { name: 'Selected day details' });
     expect(within(aside).getByText('Workspace Schedule (1)')).toBeTruthy();
     expect(within(aside).getByText('Nestbox check')).toBeTruthy();
     expect(within(aside).getByText('Nestbox · Daisy')).toBeTruthy();
 
     const emptyDay = Math.min(28, 20);
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${emptyDay}`) }));
+    fireEvent.click(dayButton(emptyDay));
     expect(
       within(aside).getByText(
         'No rabbit breeding events, tasks, or shows scheduled on this date.'
@@ -347,7 +364,7 @@ describe('BreedingCalendarPanel month grid', () => {
 
   it('marks a completed chore as done while keeping its title', () => {
     renderPanel({ tasks: [task({ completed: true })] });
-    fireEvent.click(screen.getByRole('button', { name: /^12/ }));
+    fireEvent.click(dayButton(12));
 
     const aside = screen.getByRole('complementary', { name: 'Selected day details' });
     expect(within(aside).getByText('Nestbox check')).toBeTruthy();
@@ -369,6 +386,43 @@ describe('BreedingCalendarPanel month grid', () => {
 });
 
 describe('BreedingCalendarPanel weather drawer', () => {
+  it('asks about weather once and records a no so it never asks again', () => {
+    const onUpdateSettings = vi.fn();
+    renderPanel({ onUpdateSettings });
+
+    expect(screen.getByText(/Add a 7-day forecast\?/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'No thanks' }));
+    expect(onUpdateSettings).toHaveBeenCalledWith(
+      { weatherForecast: expect.objectContaining({ promptAnswered: true, enabled: false }) },
+      { silent: true }
+    );
+
+    // The stored answer survives a reload: the question is gone and the drawer stays closed.
+    cleanup();
+    renderPanel({
+      settings: weatherSettings({
+        weatherForecast: { ...DEFAULT_WEATHER_FORECAST_SETTINGS, promptAnswered: true },
+      }),
+    });
+    expect(screen.queryByText(/Add a 7-day forecast\?/)).toBeNull();
+    expect(screen.queryByText(/Optional Online 7-Day Weather Strip/)).toBeNull();
+  });
+
+  it('never asks a keeper who already turned weather on', () => {
+    renderPanel({
+      settings: weatherSettings({
+        weatherForecast: {
+          ...DEFAULT_WEATHER_FORECAST_SETTINGS,
+          enabled: true,
+          latitude: 44.5,
+          longitude: -72.9,
+        },
+      }),
+    });
+
+    expect(screen.queryByText(/Add a 7-day forecast\?/)).toBeNull();
+  });
+
   it('opens the opt-in drawer and enables weather through the settings writer', async () => {
     const { onUpdateSettings } = renderPanel();
 

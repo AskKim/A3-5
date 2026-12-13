@@ -25,7 +25,7 @@ steps below, `verify:reflow-browser` passed all 24 measurements and all 34 workf
 ```sh
 # 1. Chromium's shared libraries: download the distro packages, unpack them under $HOME.
 R="$HOME/.apt"; mkdir -p "$R"/{lists,archives,debs,root}
-OPTS="-o Dir::State::Lists=$R/lists -o Dir::Cache::Archives=$R/archives -o Debug::NoLocking=1 -o Acquire::Languages=none"
+OPTS="-o Dir::State::Lists=$R/lists -o Dir::Cache::Archives=$R/apt-cache -o Debug::NoLocking=1 -o Acquire::Languages=none"
 apt-get $OPTS update
 cd "$R/debs" && apt-get $OPTS download \
   libglib2.0-0t64 libnss3 libnspr4 libatk1.0-0t64 libatk-bridge2.0-0t64 libatspi2.0-0t64 \

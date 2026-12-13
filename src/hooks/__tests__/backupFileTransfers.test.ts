@@ -31,7 +31,7 @@ function createDeps(overrides: Partial<BackupFileTransfersDeps> = {}) {
     saveSafetyRollingBackup,
     clearLocalSyncAndBackupReminderState: vi.fn(async () => {}),
     refreshStorageStatus: vi.fn(),
-    refreshVaultAndArchives: vi.fn(),
+    refreshVaultAndColdStore: vi.fn(),
     notify: vi.fn(),
     reportPersistenceFailure: vi.fn(),
     setSnapshot: vi.fn(),

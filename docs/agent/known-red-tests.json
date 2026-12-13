@@ -1,0 +1,4 @@
+{
+  "_comment": "Tests that are already red on main, with why and when they were added. `npm run verify:test-baseline` fails only on a failing test that is NOT here. The list can only shrink: a row this file does not already have on main is a hard failure, so a new red test cannot be listed away. Remove a row as soon as its test is green. The list is empty: nothing is known red.",
+  "tests": []
+}

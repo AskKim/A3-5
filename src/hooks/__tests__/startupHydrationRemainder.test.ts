@@ -95,7 +95,7 @@ function makeDeps(adapter: StorageAdapter) {
       adapterRef: { current: adapter },
       snapshotRef: { current: null },
       syncConflictsRef: { current: [] },
-      refreshVaultAndArchives: async () => {},
+      refreshVaultAndColdStore: async () => {},
       ensureMaxRevIndexInitialized: async () => {},
       enqueueStoreMutation: <T,>(task: () => Promise<T>) => task(),
       ...setters,

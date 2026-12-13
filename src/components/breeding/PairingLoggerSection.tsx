@@ -10,40 +10,15 @@
  */
 
 import { useSyncExternalStore } from 'react';
-import { AlertTriangle, FileText, Loader2, Plus, RefreshCw, Search, Trash2, UserPlus, X } from 'lucide-react';
+import { Loader2, Search, UserPlus } from 'lucide-react';
 import {
   addDaysIso,
-  Animal,
-  applyAnimalNamePrefix,
-  WorkspaceSettings,
-  BiologicalSex,
-  BREEDING_STATUSES,
-  BreedingRecord,
   BreedingStatus,
-  formatBreedingStatusForSpecies,
-  formatCurrencyCents,
   formatReadableDate,
-  formatSexForSpecies,
-  formatWeight,
-  formatWeightInputValue,
-  getSpeciesIdentifierLabels,
-  getWeightInputMeta,
   isAnimalArchived,
-  LitterWeightMilestone,
-  normalizeCurrencyCode,
-  normalizeLitterWeightMilestones,
-  normalizeServiceFeeDirection,
-  normalizeUltrasoundResult,
-  parseWeightInputToGrams,
-  resolveSpeciesWeightUnit,
   ServiceFeeDirection,
-  TargetWeightPoint,
-  todayDateIso,
-  ULTRASOUND_RESULTS,
-  UltrasoundResult,
-  createEmptyAnimal,
 } from '../../domain/models';
-import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
+
 import { SearchableParentPicker } from '../SearchableParentPicker';
 import {
   getSandboxModuleOverrides,
@@ -205,6 +180,23 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
         </div>
 
         <form onSubmit={handleLogSubmit} className="space-y-4">
+          {/* An empty herd is the first thing a new owner meets, so it says so instead of showing
+              two pickers with nothing in them. Both parents stay typeable: the quick-add path is
+              what creates the first two animals. */}
+          {males.length === 0 && females.length === 0 && (
+            <p
+              role="note"
+              className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-3 py-2 text-[11px] leading-relaxed text-[var(--workspace-muted)]"
+            >
+              <span className="font-semibold text-[var(--workspace-ink)]">
+                Nothing is registered in the {speciesProfile.name} herd yet.
+              </span>{' '}
+              Type a {speciesProfile.maleLabel} and a {speciesProfile.femaleLabel} below — each name
+              is added to the herd marked Needs Attention, so you can fill in its details later. You
+              can also add animals first in Herd.
+            </p>
+          )}
+
           {/* One column: the logger lives in a six-of-twelve card, and two pickers side by side
               there cut long registered names off at the card edge. */}
           <div className="grid grid-cols-1 gap-4 items-start">

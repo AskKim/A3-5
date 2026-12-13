@@ -32,6 +32,7 @@ import { explainUnavailableRouteHint, routeHintFromPathname } from './deepLinkRo
 import { routeHrefFor, routeNameFromPathname } from '../../domain/routePaths';
 import { readRememberedRoute, shouldRestoreRememberedRoute } from '../useLastRouteMemory';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
+import { COLD_STORE_MIGRATION_FAILED_NOTICE } from '../../domain/coldStoreNotice';
 import { planSyncConflictRetention } from '../../domain/syncConflictExpiry';
 import type { SyncConflictEntry } from '../../domain/syncOutbox';
 import { isMemoryLikeError, logDiagnosticEvent } from '../../storage/crashLogger';
@@ -53,6 +54,7 @@ import {
 } from '../../storage/storageProtection';
 import type { StorageAdapter } from '../../storage/storageAdapter';
 import type { WorkspaceRoute } from './workspaceRoutes';
+import { promoteAgedKits } from '../../domain/models/helpers';
 
 /** The screen the first render opens on, and the selection it starts with. */
 interface StartupLanding {
@@ -84,7 +86,7 @@ interface StartupHydrationDeps {
   setStorageStatus: Dispatch<SetStateAction<StorageProtectionStatus | null>>;
   setSyncConflicts: Dispatch<SetStateAction<SyncConflictEntry[]>>;
   syncConflictsRef: MutableRefObject<SyncConflictEntry[]>;
-  refreshVaultAndArchives: () => Promise<void>;
+  refreshVaultAndColdStore: () => Promise<void>;
   ensureMaxRevIndexInitialized: () => Promise<void>;
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
 }
@@ -203,18 +205,29 @@ export function resolveStartupLanding(
  */
 export async function loadStartupWorkspace(
   adapter: StorageAdapter,
-  deps: Pick<StartupHydrationDeps, 'refreshVaultAndArchives'>
+  deps: Pick<StartupHydrationDeps, 'refreshVaultAndColdStore'>
 ): Promise<StartupLoadResult> {
   try {
+    // Before the adapter reads the cold store: an older build's offloaded bundles still sit under
+    // the folder this build no longer reads, and a stub whose bundle is missing looks like data loss.
+    // Loaded on demand so the migrator stays out of the boot chunk; the await still finishes first.
+    // A rejected import means the move never ran, so it gets the same plain line as a failed move —
+    // swallowing it would be the one silent way a keeper's old photos and logs stay unreachable.
+    const coldStoreNotice = await import('../../storage/coldStoreMigration')
+      .then((module) => module.runStartupColdStoreMigration())
+      .catch(() => COLD_STORE_MIGRATION_FAILED_NOTICE);
+
     const initial = await adapter.initialize({ lightweightPhotos: true });
     const wiped = adapter.getWipedRecoveryContext?.() ?? null;
-    const corruptionNotice = adapter.getCorruptionRecoveryNotice?.() ?? null;
+    // A boot corruption line keeps its precedence; with none, a failed cold-store move is the next
+    // thing the keeper must see, and it travels on the same channel.
+    const corruptionNotice = adapter.getCorruptionRecoveryNotice?.() ?? coldStoreNotice;
     const schemaNotice = adapter.getNewerSchemaNotice?.() ?? null;
     if (!wiped?.detected) {
       void sweepOrphanedOpfsTmpOnBoot();
       markPriorUseSentinelFromSnapshot(initial);
     } else {
-      void deps.refreshVaultAndArchives();
+      void deps.refreshVaultAndColdStore();
     }
     return {
       kind: 'loaded',
@@ -290,13 +303,13 @@ async function runDeferredStartupProbes(
     | 'setStorageStatus'
     | 'setSyncConflicts'
     | 'syncConflictsRef'
-    | 'refreshVaultAndArchives'
+    | 'refreshVaultAndColdStore'
     | 'ensureMaxRevIndexInitialized'
     | 'enqueueStoreMutation'
   >,
   isMounted: () => boolean = () => true
 ): Promise<void> {
-  void deps.refreshVaultAndArchives();
+  void deps.refreshVaultAndColdStore();
 
   void requestPersistentStorage()
     .then((persistedStatus) => {
@@ -410,7 +423,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
     setStorageStatus,
     setSyncConflicts,
     syncConflictsRef,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     ensureMaxRevIndexInitialized,
     enqueueStoreMutation,
   } = deps;
@@ -423,7 +436,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
     (async () => {
       const adapter = adapterRef.current;
       if (!adapter) return;
-      const result = await loadStartupWorkspace(adapter, { refreshVaultAndArchives });
+      const result = await loadStartupWorkspace(adapter, { refreshVaultAndColdStore });
 
       if (result.kind === 'recovered') {
         if (!mounted) return;
@@ -439,10 +452,18 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
         return;
       }
 
-      const initial = result.snapshot;
+      // A Kit past its species' junior age is a Junior now, with the reason on its own record.
+      const loaded = result.snapshot;
+      const promotion = promoteAgedKits(loaded.animals, loaded.speciesProfiles || []);
+      const initial = promotion.promoted.length
+        ? { ...loaded, animals: promotion.animals }
+        : loaded;
       if (!mounted) return;
       snapshotRef.current = initial;
       setSnapshot(initial);
+      if (promotion.promoted.length > 0) {
+        void enqueueStoreMutation(() => adapter.replaceSnapshot(initial));
+      }
       setWipedRecoveryContext(result.wiped);
       // Two channels, not one sentence: the newer-database warning has its own dismissal, and a real
       // recovery error must not overwrite it out of existence.
@@ -469,15 +490,18 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       // A notice explains a link that opened nothing, so only a refused request earns one. Computing
       // it on every boot is what told a keeper that `?route=herd` "cannot be opened" while Herd was
       // already on screen: an accepted address has answered the question.
-      const refusedPathName =
+      const pathHintName =
         pathRouteName === null && typeof window !== 'undefined'
           ? routeHintFromPathname(window.location.pathname, import.meta.env.BASE_URL)
           : null;
       // The path is the canonical address, so it explains itself before the `?route=` alias does. A
       // foreign path segment leaves the alias to answer, and an unknown alias stays quiet.
+      // DEFECT "/admin/ 404" note: `/admin/` is refused here on purpose now. The Admin module is
+      // hidden (`MODULE_STATUS`), so opening the screen from a pasted path would defeat the
+      // module switch; the refusal sentence says the module is switched off on this device.
       const refusedRouteName =
         pathRouteName === null && aliasRouteName === null
-          ? (refusedPathName ?? deepTarget.route?.trim() ?? null)
+          ? (pathHintName ?? deepTarget.route?.trim() ?? null)
           : null;
       const unavailableRouteNotice = explainUnavailableRouteHint(refusedRouteName);
       const requestedRoute: WorkspaceRoute | null =
@@ -551,7 +575,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
             setStorageStatus,
             setSyncConflicts,
             syncConflictsRef,
-            refreshVaultAndArchives,
+            refreshVaultAndColdStore,
             ensureMaxRevIndexInitialized,
             enqueueStoreMutation,
           },
@@ -584,7 +608,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
     setStorageStatus,
     setSyncConflicts,
     syncConflictsRef,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     ensureMaxRevIndexInitialized,
     enqueueStoreMutation,
   ]);

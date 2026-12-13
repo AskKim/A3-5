@@ -117,6 +117,26 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Route id — hiding it removes the page, its Settings launcher, and the Prompts Directory and Suggestion Backlog it owns, plus the Module reference page it hosts. The change lands at the next build.',
   },
+  development: {
+    id: 'development',
+    title: 'Development console',
+    summary: 'Storage, runtime, logs and the armed maintenance resets.',
+    suite: 'src/components/__tests__/developmentConsole.render.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'screen',
+    hideNote: 'Removes the console route, so a link to /development/ says it is switched off.',
+  },
+  documentation: {
+    id: 'documentation',
+    title: 'Documentation & species guides',
+    summary:
+      'The in-app guides for everyday workflows and each species. The guides are not written yet, so the section ships hidden and no door opens it.',
+    suite: 'src/components/__tests__/HelpDocumentationModal.test.tsx',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'No route: three doors check the id — the Settings Help Guides launcher, the About window button and the button inside the keyboard-shortcuts dialog — and its modal file is stubbed out of the next build. The shortcuts dialog itself is a separate file and stays.',
+  },
   workflows: {
     id: 'workflows',
     title: 'Admin workflows',

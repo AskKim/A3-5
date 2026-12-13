@@ -13,7 +13,6 @@ import { evaluateBackupStatus } from '../../domain/backupStatus';
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import {
   decryptBytesWithPassphrase,
-  decryptTextWithPassphrase,
   encryptBytesWithPassphrase,
   encryptTextWithPassphrase,
   supportsPassphraseCrypto,

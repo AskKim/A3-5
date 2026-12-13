@@ -24,7 +24,7 @@
  */
 
 import { ArrowLeft, CheckCircle2, ClipboardCheck, ListChecks, RotateCcw, ShieldAlert } from 'lucide-react';
-import React, { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   HUMAN_REGISTER_HARD_ITEM_IDS,
   HUMAN_REGISTER_ITEM_IDS,
@@ -110,7 +110,7 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
               aria-hidden="true"
             />
             <h1
-              id="human-attention-title"
+              id="page-title"
               className="font-display text-xl font-bold text-[var(--workspace-ink)]"
             >
               Human attention

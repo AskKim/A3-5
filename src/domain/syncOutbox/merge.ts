@@ -50,13 +50,6 @@ import {
 } from '../inputSanitization';
 import type { SyncConflictEntry } from './conflictTypes';
 import { compareSameEntitySyncOperations, compareSyncOperations } from './diffing';
-import {
-  bumpGenericRecordRevision,
-  compareGenericSyncOperations,
-  compareSameEntityGenericSyncOperations,
-  createGenericOutboxOperation,
-  diffGenericEntityFieldsToOperations,
-} from '@engine/primitives/genericSync';
 
 /** Outcome of merging a peer delta: applied, skipped and conflicts. */
 interface DeltaMergeResult {

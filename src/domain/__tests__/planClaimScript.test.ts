@@ -104,3 +104,65 @@ describe('plan-claim', () => {
     expect(fs.existsSync(path.join(dir, 'docs/plans/claims/handoff-sample.json'))).toBe(false);
   });
 });
+
+function makeRepoWithRemote(): { dir: string; remote: string; first: string; second: string } {
+  const dir = makeScratchRepo();
+  const remote = fs.mkdtempSync(path.join(os.tmpdir(), 'plan-claim-remote-'));
+  scratchDirs.push(remote);
+  execFileSync('git', ['init', '-q', '--bare'], { cwd: remote });
+  execFileSync('git', ['remote', 'add', 'origin', remote], { cwd: dir });
+  execFileSync('git', ['push', '-q', 'origin', 'HEAD:main'], { cwd: dir });
+  const first = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim();
+  // A second commit on the remote, so the remote head moves past the first commit.
+  fs.writeFileSync(path.join(dir, 'README.md'), 'second\n');
+  execFileSync('git', ['add', '-A'], { cwd: dir });
+  execFileSync('git', ['commit', '-qm', 'second'], { cwd: dir });
+  execFileSync('git', ['push', '-q', 'origin', 'HEAD:main'], { cwd: dir });
+  const second = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim();
+  return { dir, remote, first, second };
+}
+
+describe('plan-claim base resolution', () => {
+  it('claims on a branch that holds the fetched head while the local main ref is behind', () => {
+    const { dir, first } = makeRepoWithRemote();
+    execFileSync('git', ['checkout', '-q', '-b', 'feature'], { cwd: dir });
+    fs.writeFileSync(path.join(dir, 'feature.txt'), 'x\n');
+    execFileSync('git', ['add', '-A'], { cwd: dir });
+    execFileSync('git', ['commit', '-qm', 'feature'], { cwd: dir });
+    // The clone's own main ref is left behind, exactly as another worktree can leave it.
+    execFileSync('git', ['branch', '-f', 'main', first], { cwd: dir });
+
+    const claimed = runClaim(dir, [
+      'claim',
+      '--plan',
+      'handoff-sample',
+      '--mine',
+      'owner-laptop',
+      '--project-holder',
+    ]);
+
+    expect(claimed.output).not.toContain('past this branch');
+    expect(claimed.code).toBe(0);
+    expect(
+      fs.readFileSync(path.join(dir, 'docs/plans/handoff-sample.yaml'), 'utf8')
+    ).toContain('claimed_by: owner-laptop');
+  });
+
+  it('refuses a branch the fetched head has really moved past', () => {
+    const { dir, second } = makeRepoWithRemote();
+    // Branch from the first commit only, while the remote head is the second one.
+    execFileSync('git', ['checkout', '-q', '-b', 'behind', `${second}^`], { cwd: dir });
+
+    const refused = runClaim(dir, [
+      'claim',
+      '--plan',
+      'handoff-sample',
+      '--mine',
+      'owner-laptop',
+      '--project-holder',
+    ]);
+
+    expect(refused.code).not.toBe(0);
+    expect(refused.output).toContain('past this branch');
+  });
+});

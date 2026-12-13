@@ -99,7 +99,7 @@ function transferDeps(overrides: Partial<BackupFileTransfersDeps> = {}) {
     saveSafetyRollingBackup: vi.fn(async () => {}),
     clearLocalSyncAndBackupReminderState: vi.fn(async () => {}),
     refreshStorageStatus: vi.fn(),
-    refreshVaultAndArchives: vi.fn(),
+    refreshVaultAndColdStore: vi.fn(),
     notify: vi.fn(),
     reportPersistenceFailure: vi.fn(),
     setSnapshot: vi.fn(),
@@ -276,7 +276,7 @@ describe('mirrorSnapshotToNativeVaultIfWrappedAction size handling', () => {
       adapterRef: { current: null },
       photoCacheRef: { current: new BoundedPhotoDataCache(4, 1024 * 1024) },
       activeBridge,
-      refreshVaultAndArchives: vi.fn(),
+      refreshVaultAndColdStore: vi.fn(),
     } satisfies BackupExportsDeps;
     return { deps, invokeStorageBridge };
   }
@@ -339,7 +339,7 @@ describe('hook wrappers the earlier suites never called', () => {
 
   it('restores and deletes rolling snapshots through useRollingBackupActions', async () => {
     const notify = vi.fn();
-    const refreshVaultAndArchives = vi.fn(async () => {});
+    const refreshVaultAndColdStore = vi.fn(async () => {});
     const storage: RollingBackupStoragePort = {
       loadRollingSnapshotBackup: vi.fn(async () => null),
       deleteRollingSnapshotBackup: vi.fn(async () => true),
@@ -355,7 +355,7 @@ describe('hook wrappers the earlier suites never called', () => {
       clearLocalSyncAndBackupReminderState: vi.fn(async () => {}),
       clearWipedRecoveryContext: vi.fn(),
       reloadFromAdapter: vi.fn(async () => {}),
-      refreshVaultAndArchives,
+      refreshVaultAndColdStore,
       enqueueStoreMutation: async (task) => task(),
       storage,
     };
@@ -366,7 +366,7 @@ describe('hook wrappers the earlier suites never called', () => {
 
     expect(notify).toHaveBeenCalledWith('Could not load that rolling backup snapshot.');
     expect(storage.deleteRollingSnapshotBackup).toHaveBeenCalledWith('key-1');
-    expect(refreshVaultAndArchives).toHaveBeenCalledTimes(1);
+    expect(refreshVaultAndColdStore).toHaveBeenCalledTimes(1);
     expect(notify).toHaveBeenCalledWith('Removed local IndexedDB rolling snapshot.');
   });
 });

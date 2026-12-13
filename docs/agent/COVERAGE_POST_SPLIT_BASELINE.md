@@ -133,7 +133,7 @@ By uncovered statements, `src/App.tsx` first (162 dark, boot-locked — out of s
 | --- | --- | --- | --- | --- |
 | `src/components/AnimalEditorModal.tsx` | 55.0% | 59.7% | 60.5% | 144 |
 | `src/components/ModuleBadgeInspector.tsx` | 64.4% | 59.3% | 68.8% | 78 |
-| `src/domain/importers/pedigreeImportCore.ts` | 77.5% | 62.4% | 83.8% | 75 |
+| `src/domain/importers/pedigreeImportEngine.ts` | 77.5% | 62.4% | 83.8% | 75 |
 | `src/components/economics/EconomicsModals.tsx` | 38.1% | 51.7% | 38.3% | 73 |
 | `src/hooks/useWorkspaceStore.ts` | 82.6% | 68.8% | 61.9% | 59 |
 | `src/domain/speciesMigration.ts` | 82.7% | 68.7% | 81.6% | 56 |
@@ -251,7 +251,7 @@ is type-only with zero statements and stays a recorded non-target.
 
 Dark paths that stay, with the reason: the persistence-failure notices and the outbox in
 `useWorkspaceStore` need a failing adapter the suite does not build; the species ZIP export in
-`useSpeciesDataActions` needs an OPFS temp archive from a worker; the repair-applied branch in
+`useSpeciesDataActions` needs an OPFS temp file from a worker; the repair-applied branch in
 `useDiagnosticsMaintenance` needs a snapshot with a structural defect and its re-optimize loop needs
 a canvas decoder; the calendar export in `useBreeding` needs a delivery mode and an offline server;
 the concurrent-edit merge in `useAnimalsCrud` needs two revisions of one row; and the hook wrappers
@@ -317,7 +317,7 @@ first closing run and why three of the row S8 figures below are better than that
 | `usePhotoCache.ts` | 88.66 / 87.04 / 77.78 | 96.91 / 94.44 / 100.00 | 11 → 3 |
 | `usePhotoMutations.ts` | 92.86 / 70.00 / 84.00 | 100.00 / 85.00 / 100.00 | 7 → 0 |
 | `useOpfsVaultActions.ts` | 90.16 / 88.24 / 70.00 | 100.00 / 88.24 / 100.00 | 6 → 0 |
-| `useOpfsArchiveOffload.ts` | 95.24 / 95.83 / 87.50 | 97.62 / 95.83 / 100.00 | 2 → 1 |
+| `useOpfsColdOffload.ts` | 95.24 / 95.83 / 87.50 | 97.62 / 95.83 / 100.00 | 2 → 1 |
 | `speciesSelectors.ts` | 89.47 / 46.40 / 91.01 | 100.00 / 76.00 / 100.00 | 14 → 0 |
 | `useSpeciesOrdering.ts` | 85.37 / 75.00 / 72.22 | 100.00 / 100.00 / 100.00 | 12 → 0 |
 | `useSpeciesProfileWrites.ts` | 91.86 / 76.32 / 85.71 | 100.00 / 89.47 / 100.00 | 7 → 0 |
@@ -384,7 +384,7 @@ are from the finished suites.
 | D2 | `componentsScreenPanelsResiduals.test.tsx` | 66 | 162 -> 88 |
 | D3 | `componentsBindingBacklogResiduals.test.tsx` | 77 | 159 -> 63 |
 | D4 | `domainImporterBacklogResiduals.test.ts` | 31 | 191 -> 144 |
-| D5 | `domainCoreBacklogResiduals.test.ts` | 42 | 168 -> 93 |
+| D5 | `domainEngineBacklogResiduals.test.ts` | 42 | 168 -> 93 |
 | D6 | `storageBacklogResiduals2.test.ts` | 29 | 171 -> 152 |
 | D7 | `engineBacklogResiduals2.test.ts` | 75 | 165 -> 112 |
 | D8 | `utilsFeaturesAppResiduals.test.tsx` | 31 | 191 -> 132 |
@@ -435,7 +435,7 @@ Per-file pairs (statements / branches / functions, then dark statements):
 
 | File | Before (st / branch / fn) | After (st / branch / fn) | Dark |
 | --- | --- | --- | --- |
-| `domain/importers/pedigreeImportCore.ts` | 90.71 / 80.24 / 86.05 | 91.26 / 83.10 / 86.05 | 34 -> 32 |
+| `domain/importers/pedigreeImportEngine.ts` | 90.71 / 80.24 / 86.05 | 91.26 / 83.10 / 86.05 | 34 -> 32 |
 | `domain/importers/pedigreeOcrLayoutAndPreview.ts` | 91.89 / 71.53 / 100.00 | 92.12 / 71.88 / 100.00 | 34 -> 33 |
 | `domain/importers/herdBossRunState.ts` | 84.97 / 73.15 / 73.08 | 88.08 / 81.48 / 76.92 | 29 -> 23 |
 | `domain/importers/herdBossSecondaryAndPhotos.ts` | 89.41 / 63.06 / 77.78 | 91.95 / 70.27 / 77.78 | 25 -> 19 |
@@ -543,7 +543,7 @@ with the extracted engine, so `verify:extraction` refuses a cross-layer import i
 | C2 | `componentsScreenResiduals.test.tsx` | 47 | 190 -> 73 |
 | C3 | `componentsBindingResiduals.test.tsx` | 70 | 190 -> 109 |
 | C4 | `domainImporterResiduals.test.ts` | 47 | 195 -> 127 |
-| C5 | `domainCoreResiduals.test.ts` | 41 | 190 -> 59 |
+| C5 | `domainEngineResiduals.test.ts` | 41 | 190 -> 59 |
 | C6 | `storageBacklogResiduals.test.ts` | 82 | 190 -> 144 |
 | C7 | `engineBacklogResiduals.test.ts` | 66 | 190 -> 39 |
 | C8 | `utilsFeaturesAppResiduals.test.tsx` | 110 | 277 -> 136 |
@@ -595,7 +595,7 @@ Per-file pairs (statements / branches / functions, then dark statements):
 | File | Before (st / branch / fn) | After (st / branch / fn) | Dark |
 | --- | --- | --- | --- |
 | `domain/importers/conflictResolver.ts` | 71.51 / 63.36 / 76.47 | 98.26 / 92.81 / 100.00 | 49 -> 3 |
-| `domain/importers/pedigreeImportCore.ts` | 88.52 / 78.41 / 86.05 | 90.71 / 80.24 / 86.05 | 42 -> 34 |
+| `domain/importers/pedigreeImportEngine.ts` | 88.52 / 78.41 / 86.05 | 90.71 / 80.24 / 86.05 | 42 -> 34 |
 | `domain/importers/pedigreeOcrLayoutAndPreview.ts` | 91.89 / 71.53 / 100.00 | 91.89 / 71.53 / 100.00 | 34 -> 34 |
 | `domain/importers/pedigreeOcrParser.ts` | 84.02 / 72.40 / 100.00 | 88.14 / 77.08 / 100.00 | 31 -> 23 |
 | `domain/importers/herdBossRunState.ts` | 84.97 / 73.15 / 73.08 | 84.97 / 73.15 / 73.08 | 29 -> 29 |
@@ -662,7 +662,7 @@ Per-file pairs (statements / branches / functions, then dark statements):
 | `hooks/useRouteChrome.ts` | 96.43 / 80.00 / 100.00 | 96.43 / 80.00 / 100.00 | 1 -> 1 |
 | `hooks/workspaceStore/useBreedingAndTasks.ts` | 98.39 / 89.36 / 95.45 | 98.39 / 89.36 / 95.45 | 1 -> 1 |
 | `hooks/workspaceStore/useCollectionActions.ts` | 90.00 / NaN / 50.00 | 90.00 / NaN / 50.00 | 1 -> 1 |
-| `hooks/workspaceStore/useOpfsArchiveOffload.ts` | 97.62 / 95.83 / 100.00 | 97.62 / 95.83 / 100.00 | 1 -> 1 |
+| `hooks/workspaceStore/useOpfsColdOffload.ts` | 97.62 / 95.83 / 100.00 | 97.62 / 95.83 / 100.00 | 1 -> 1 |
 | `hooks/workspaceStore/useShowAndFeedActions.ts` | 99.32 / 79.69 / 100.00 | 99.32 / 79.69 / 100.00 | 1 -> 1 |
 | `hooks/workspaceStore/useSnapshotReload.ts` | 98.70 / 100.00 / 96.00 | 100.00 / 100.00 / 100.00 | 1 -> 0 |
 
@@ -733,7 +733,7 @@ from the same selection, so a pair compares with itself.
 
 | File | Before (st/branch/fn/lines) | After (st/branch/fn/lines) |
 | --- | --- | --- |
-| `src/domain/importers/pedigreeImportCore.ts` | 75.44 / 51.47 / 81.08 / 82.97 | 86.22 / 68.70 / 81.08 / 93.97 |
+| `src/domain/importers/pedigreeImportEngine.ts` | 75.44 / 51.47 / 81.08 / 82.97 | 86.22 / 68.70 / 81.08 / 93.97 |
 | `src/domain/speciesMigration.ts` | 70.27 / 50.16 / 61.22 / 71.23 | 83.28 / 67.75 / 85.71 / 85.28 |
 | `src/domain/importers/conflictResolver.ts` | 28.48 / 36.30 / 29.41 / 30.13 | 64.53 / 58.21 / 70.58 / 68.49 |
 | `src/domain/backupArchive.ts` | 89.10 / 76.98 / 70.37 / 89.49 | 94.23 / 76.98 / 100.00 / 94.97 |

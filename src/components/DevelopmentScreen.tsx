@@ -9,7 +9,7 @@
  *
  * Organized into four focused operational workspaces (plus an "All Panels" view)
  * beneath a compact host telemetry bar and the permanent 5-Tier Capability Reference:
- * - Storage & OPFS: Quota pre-flight, Persistent lock, OPFS /tmp /backups /archives inspector,
+ * - Storage & OPFS: Quota pre-flight, Persistent lock, OPFS /tmp /backups /cold inspector,
  *   idle export canary probe, Prior-Use Sentinel, & Snapshot Collection Footprint breakdown.
  * - Runtime & Sync: Connectivity governor, Clock skew causality inspector, App Update Policy &
  *   Release Gate manifest diff, 14-signal Browser Feature Matrix, idle Worker heap reclaim,
@@ -609,6 +609,7 @@ export function DevelopmentScreen({
 
       {/* Segmented Developer Workspace Switcher (4 Domain Tabs; Open All moved into Header) */}
       <ConsoleWorkspaceTabs
+        baseId={baseId}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         setLastSingleTab={setLastSingleTab}

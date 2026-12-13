@@ -13,67 +13,27 @@
  * calls so the exact same serializers run in React Native / Expo (`expo-file-system` / `expo-print`).
  */
 
-import { formatCompactCarrierDisclosure } from './carrierGenetics';
-
-import { formatGenotypeArray } from './geneticsEngine';
 import {
-  Animal,
   AnimalPhoto,
   BACKUP_ENVELOPE_FORMAT_VERSION,
   WorkspaceSnapshot,
   WorkspaceSettings,
-  CareLog,
   CURRENT_BACKUP_SCHEMA_VERSION,
-  formatPedigreeWeight,
-  formatReadableDate,
-  formatSexForSpecies,
   isAnimalArchived,
+  isAnimalInHerd,
   isSameSpecies,
   normalizeBreedScheduleOverrides,
-  normalizePedigreeGenerationDepth,
   normalizeTargetWeightCurve,
   nowEpochMs,
   nowIsoUtc,
-  PedigreeGenerationDepth,
-  resolveSpeciesProfile,
-  resolveSpeciesWeightUnit,
-  ShowEvent,
   SpeciesProfile,
   todayDateIso,
-  WoolHarvest,
 } from './models';
 
-
-
-import {
-  AnimalWoolSummary,
-  buildWoolHarvestSummaryByAnimalId,
-  formatWoolWeightSummary,
-  IAGARB_JUDGING_POSITIONS,
-  IAGARB_MIN_90_DAY_WOOL_GRAMS,
-  IAGARB_REGISTRATION_MIN_POINTS,
-  summarizeAnimalWoolHarvests,
-} from './woolFiber';
-import {
-  buildPedigreeSlots,
-  buildSpeciesHerdMap,
-  calculateAnimalCoi,
-  PedigreeSlot,
-} from './pedigreeCalculator';
-import {
-  PedigreeBorderStyleId,
-  PedigreeColorPresetId,
-  PedigreeLayoutPresetId,
-  resolvePedigreePrintTheme,
-} from './pedigreePrintStyles';
-import { computeAnimalShowSummary } from './showResults';
 import { sanitizeSpeciesMemo } from './speciesMemo';
 import {
-  escapeSafeHtml,
-  sanitizeSafeRasterImageDataUrl,
   slugifySegment,
 } from './inputSanitization';
-import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
 /**
  * Deterministic UUID + ISO-8601 `updatedAt` record merge helper.
@@ -472,7 +432,7 @@ function buildWorkspaceBackupEnvelopeContext(
     return (a.name || '').localeCompare(b.name || '');
   });
 
-  const activeAnimalsCount = sortedAnimals.filter((a) => !isAnimalArchived(a)).length;
+  const activeAnimalsCount = sortedAnimals.filter((a) => isAnimalInHerd(a)).length;
   const archivedAnimalsCount = sortedAnimals.length - activeAnimalsCount;
 
   const bySpeciesMap = new Map<
@@ -778,6 +738,8 @@ export {
   buildCleanCsvExportFileName,
   escapeCsvCell,
   exportAnimalsCsv,
+  exportBreedingsCsv,
+  BREEDING_CSV_HEADERS,
   formatParentReferenceForCsv,
   UTF8_BOM,
 } from './csvExport';

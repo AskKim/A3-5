@@ -23,7 +23,6 @@ import {
   formatPedigreeWeight,
   formatReadableDate,
   formatSexForSpecies,
-  isAnimalArchived,
   normalizePedigreeGenerationDepth,
   nowIsoUtc,
   PedigreeGenerationDepth,

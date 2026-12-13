@@ -219,11 +219,11 @@ function opfsReport() {
         totalBytes: 8192,
         entries: [
           { name: 'vault-2026-11.json', kind: 'file' as const, byteSize: 4096 },
-          { name: 'archive', kind: 'directory' as const, byteSize: 4096 },
+          { name: 'cold', kind: 'directory' as const, byteSize: 4096 },
         ],
       },
       {
-        namespace: 'archives' as const,
+        namespace: 'cold' as const,
         exists: true,
         fileCount: 1,
         totalBytes: 0,
@@ -287,6 +287,20 @@ function openEverything() {
 function tab(name: RegExp) {
   fireEvent.click(screen.getByRole('tab', { name }));
 }
+
+/**
+ * The panel the named tab controls, found through the pair the markup declares: the tab's
+ * `aria-controls` names the panel's id and the panel's `aria-labelledby` names the tab's id. A panel
+ * that lost either link returns null here rather than matching on a label string.
+ */
+function panelFor(name: RegExp): HTMLElement | null {
+  const tabElement = screen.getByRole('tab', { name });
+  const panelId = tabElement.getAttribute('aria-controls');
+  if (!panelId) return null;
+  const panel = document.getElementById(panelId);
+  if (!panel || panel.getAttribute('role') !== 'tabpanel') return null;
+  return panel.getAttribute('aria-labelledby') === tabElement.id ? panel : null;
+}
 describe('the developer console panels', () => {
   it('renders the header with the engine badge, the hub links and the collapse toggle', () => {
     renderConsole();
@@ -324,7 +338,8 @@ describe('the developer console panels', () => {
       [/Storage & OPFS/i, 'Storage & OPFS'],
     ] as [RegExp, string][]) {
       tab(label);
-      expect(document.querySelector(`[role="tabpanel"][aria-label="${aria}"]`)).toBeTruthy();
+      const panel = panelFor(label);
+      expect(panel?.textContent, `the panel for ${aria} is linked to its tab`).toBeDefined();
     }
   });
 
@@ -332,8 +347,9 @@ describe('the developer console panels', () => {
     const { onRefreshStorageStatus } = renderConsole();
     openEverything();
     fireEvent.click(screen.getByRole('button', { name: 'Run Quota Pre-Flight Probe' }));
+    // The refresh port is the probe's signal; the verdict sentence is read after it.
+    await waitFor(() => expect(onRefreshStorageStatus).toHaveBeenCalled());
     await waitFor(() => expect(screen.getByText('Quota headroom OK for the archive probe')).toBeTruthy());
-    expect(onRefreshStorageStatus).toHaveBeenCalled();
     expect(screen.getByText('vault-2026-11.json')).toBeTruthy();
     expect(document.body.textContent).toMatch(/Collection Footprint/i);
   });
@@ -342,7 +358,7 @@ describe('the developer console panels', () => {
     renderConsole();
     openEverything();
     tab(/Runtime & Sync/i);
-    const panel = document.querySelector('[role="tabpanel"][aria-label="Runtime & Sync"]')!;
+    const panel = panelFor(/Runtime & Sync/i)!;
     expect(panel).toBeTruthy();
     expect(panel.textContent).toMatch(/Connectivity Governor/i);
     expect(panel.textContent).toMatch(/Clock Skew|clock skew/i);

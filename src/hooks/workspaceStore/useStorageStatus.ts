@@ -9,18 +9,18 @@
  * Storage status, vault listings and the persistent-storage request, extracted from
  * `useWorkspaceStore` (Q7 slice: storage status).
  *
- * Every listing is best-effort: `refreshVaultAndArchives` settles all four reads together and keeps
+ * Every listing is best-effort: `refreshVaultAndColdStore` settles all four reads together and keeps
  * whatever succeeded, so a browser without OPFS still shows its rolling IDB backups and a missing
  * sync-status read never blanks the vault list. The persistent-storage request is the only action
  * here that writes, and it reports both outcomes to the user because a refusal is normal.
  */
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
-import type { ArchivedHerdIndexEntry, VaultBackupMetadata } from '../../domain/backupVault';
+import type { ColdStoreIndexEntry, VaultBackupMetadata } from '../../domain/backupVault';
 import type { BackupSyncStatus } from '../../storage/localSyncChannels';
 import { getPersistedBackupSyncStatus } from '../../storage/localSyncChannels';
 import { purgeOpfsTmp } from '../../storage/opfsTempStream';
 import {
-  listOpfsHerdArchives,
+  listOpfsColdBundles,
   listOpfsVaultBackups,
   readOpfsPruneSyncWarning,
   type OpfsPruneSyncWarning,
@@ -37,7 +37,7 @@ interface StorageStatusDeps {
   setStorageStatus: Dispatch<SetStateAction<StorageProtectionStatus | null>>;
   setOpfsVaultBackups: Dispatch<SetStateAction<VaultBackupMetadata[]>>;
   setRollingBackups: Dispatch<SetStateAction<RollingBackupMeta[]>>;
-  setArchivedHerdBundles: Dispatch<SetStateAction<ArchivedHerdIndexEntry[]>>;
+  setColdStoreBundles: Dispatch<SetStateAction<ColdStoreIndexEntry[]>>;
   setBackupSyncStatus: Dispatch<SetStateAction<BackupSyncStatus | null>>;
   setPruneSyncWarning: Dispatch<SetStateAction<OpfsPruneSyncWarning | null>>;
   notify: (message: string) => void;
@@ -46,7 +46,7 @@ interface StorageStatusDeps {
 interface StorageStatus {
   refreshStorageStatus: () => Promise<StorageProtectionStatus>;
   purgeOpfsTempWorkspace: () => Promise<{ filesRemoved: number; bytesFreed: number }>;
-  refreshVaultAndArchives: () => Promise<void>;
+  refreshVaultAndColdStore: () => Promise<void>;
   triggerPersistentStorageRequest: () => Promise<StorageProtectionStatus>;
 }
 
@@ -67,21 +67,21 @@ export async function purgeOpfsTempWorkspaceAction(
 }
 
 /** Settle all four listings together; a failed read leaves its previous list in place. */
-export async function refreshVaultAndArchivesAction(
+export async function refreshVaultAndColdStoreAction(
   deps: Pick<
     StorageStatusDeps,
-    'setOpfsVaultBackups' | 'setRollingBackups' | 'setArchivedHerdBundles' | 'setBackupSyncStatus' | 'setPruneSyncWarning'
+    'setOpfsVaultBackups' | 'setRollingBackups' | 'setColdStoreBundles' | 'setBackupSyncStatus' | 'setPruneSyncWarning'
   >
 ): Promise<void> {
   const [opfsRes, rollingRes, archivesRes, syncRes] = await Promise.allSettled([
     listOpfsVaultBackups(),
     listRollingSnapshotBackups(),
-    listOpfsHerdArchives(),
+    listOpfsColdBundles(),
     getPersistedBackupSyncStatus(),
   ]);
   if (opfsRes.status === 'fulfilled') deps.setOpfsVaultBackups(opfsRes.value);
   if (rollingRes.status === 'fulfilled') deps.setRollingBackups(rollingRes.value);
-  if (archivesRes.status === 'fulfilled') deps.setArchivedHerdBundles(archivesRes.value);
+  if (archivesRes.status === 'fulfilled') deps.setColdStoreBundles(archivesRes.value);
   if (syncRes.status === 'fulfilled') deps.setBackupSyncStatus(syncRes.value);
   deps.setPruneSyncWarning(readOpfsPruneSyncWarning());
 }
@@ -104,7 +104,7 @@ export function useStorageStatus(deps: StorageStatusDeps): StorageStatus {
     setStorageStatus,
     setOpfsVaultBackups,
     setRollingBackups,
-    setArchivedHerdBundles,
+    setColdStoreBundles,
     setBackupSyncStatus,
     setPruneSyncWarning,
     notify,
@@ -120,19 +120,19 @@ export function useStorageStatus(deps: StorageStatusDeps): StorageStatus {
     [setStorageStatus]
   );
 
-  const refreshVaultAndArchives = useCallback(
+  const refreshVaultAndColdStore = useCallback(
     () =>
-      refreshVaultAndArchivesAction({
+      refreshVaultAndColdStoreAction({
         setOpfsVaultBackups,
         setRollingBackups,
-        setArchivedHerdBundles,
+        setColdStoreBundles,
         setBackupSyncStatus,
         setPruneSyncWarning,
       }),
     [
       setOpfsVaultBackups,
       setRollingBackups,
-      setArchivedHerdBundles,
+      setColdStoreBundles,
       setBackupSyncStatus,
       setPruneSyncWarning,
     ]
@@ -146,7 +146,7 @@ export function useStorageStatus(deps: StorageStatusDeps): StorageStatus {
   return {
     refreshStorageStatus,
     purgeOpfsTempWorkspace,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     triggerPersistentStorageRequest,
   };
 }

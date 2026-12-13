@@ -24,20 +24,19 @@ import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type {
   Animal,
   AnimalPhoto,
+  BreedingRecord,
   WorkspaceSnapshot,
 } from '../../domain/models';
+
 import {
+  canRestoreToHerd,
   generateUuid,
   isSameSpecies,
   normalizeIgnoredConflicts,
   normalizeRufusLevel,
   reconcileCarrierTraitLists,
 } from '../../domain/models';
-import {
-  createOutboxOperation,
-  diffEntityFieldsToOperations,
-  type SyncOperation,
-} from '../../domain/syncOutbox';
+import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
 
 /** The adapter methods animal mutations use. */
@@ -45,6 +44,7 @@ export interface AnimalsCrudAdapter {
   saveAnimal(animal: Animal): Promise<void>;
   saveAnimalPhotosBatch(photos: AnimalPhoto[]): Promise<void>;
   saveAnimalsBatch(animals: Animal[]): Promise<void>;
+  saveBreeding(breeding: BreedingRecord): Promise<void>;
   deleteAnimalsBatch(ids: string[]): Promise<void>;
   syncFromPersistedStorageIfStale?: () => Promise<boolean>;
 }
@@ -290,6 +290,9 @@ export async function archiveAnimalsAction(
 
     for (const animal of currentSnapshot.animals) {
       if (!idSet.has(animal.id)) continue;
+      // A finished hard cull never comes back to breeding stock. Its record stays archived with the
+      // hard cull on it; restoring is only correct for a sale, which is the soft kind.
+      if (!archived && !canRestoreToHerd(animal)) continue;
       const rev = deps.nextEntityRev(animal.id, animal._rev);
       const nextStatus =
         !archived &&
@@ -298,7 +301,8 @@ export async function archiveAnimalsAction(
           animal.status === 'Sold' ||
           animal.status === 'Retired')
           ? 'Active'
-          : archived && (animal.status === 'Active' || animal.status === 'Junior')
+          : archived &&
+              (animal.status === 'Active' || animal.status === 'Junior' || animal.status === 'Kit')
           ? 'Archived'
           : animal.status;
       const updated: Animal = {
@@ -350,81 +354,95 @@ export async function archiveAnimalsAction(
   });
 }
 
-/** Delete animals after a safety snapshot, unlinking offspring parent references first. */
+/**
+ * The record left in place of a deleted animal (DEF-DEL-INUSE): name, sex, colour, tattoo, birth date,
+ * registration number, GC number, breed and the parent links a pedigree reads upward. No legs, no show
+ * title, no notes, and nothing invented: a value that was never entered stays blank.
+ */
+function buildAnimalStub(animal: Animal, nowIso: string, rev: number): Animal {
+  return {
+    ...animal,
+    status: 'Archived',
+    archived: true,
+    notes: '',
+    cageLocation: '',
+    breederName: '',
+    ownerName: '',
+    weightGrams: 0,
+    genotype: [],
+    genotypeRaw: '',
+    legsCount: 0,
+    deletedAtIso: nowIso,
+    importShowName: undefined,
+    importShowAward: undefined,
+    offloadedColdKey: undefined,
+    offloadedAtIso: undefined,
+    _rev: rev,
+    updatedAt: nowIso,
+  };
+}
+
+/**
+ * Delete animals: safety copy first, then the breeding links cleared, then a pedigree stub left in
+ * place of each record (DEF-DEL-INUSE). A failed safety copy stops the delete before any record moves.
+ */
 export async function deleteAnimalsBatchAction(
   deps: AnimalsCrudDeps,
   animalIds: string[]
 ): Promise<void> {
   if (animalIds.length === 0) return;
   return deps.enqueueStoreMutation(async () => {
-    const currentSnapshot = deps.snapshotRef.current;
-    if (!currentSnapshot) return;
+    const snap = deps.snapshotRef.current;
+    if (!snap) return;
+
+    // DEF-DEL-INUSE (delete-animal-backup): the internal copy is taken before anything moves, and a
+    // failed copy stops the delete. The keeper is told the copy failed, never that one is automatic.
     try {
-      await deps.saveSafetyRollingBackup(currentSnapshot);
-      const idSet = new Set(animalIds);
-      const ts = deps.nowIsoUtc();
-      const ops: SyncOperation[] = [];
+      await deps.saveSafetyRollingBackup(snap);
+    } catch (err) {
+      deps.reportPersistenceFailure('safety copy', err);
+      deps.notify('The safety copy failed; nothing was deleted.');
+      return;
+    }
 
-      // Unlink offspring sire/dam references pointing to deleted animals in a single batch
-      const unlinkedChildren: Animal[] = [];
-      for (const a of currentSnapshot.animals) {
-        if (idSet.has(a.id)) continue;
-        const clearSire = a.sireId && idSet.has(a.sireId);
-        const clearDam = a.damId && idSet.has(a.damId);
-        if (clearSire || clearDam) {
-          const childRev = deps.nextEntityRev(a.id, a._rev);
-          const nextChild: Animal = {
-            ...a,
-            sireId: clearSire ? '' : a.sireId,
-            damId: clearDam ? '' : a.damId,
-            _rev: childRev,
-            updatedAt: ts,
-          };
-          unlinkedChildren.push(nextChild);
-          ops.push(
-            ...diffEntityFieldsToOperations({
-              entityType: 'animal',
-              previous: a,
-              next: nextChild,
-              deviceId: deps.deviceId,
-              nextCounter: deps.allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: childRev,
-            })
-          );
-        }
-      }
-      if (unlinkedChildren.length > 0) {
-        await deps.adapter.saveAnimalsBatch(unlinkedChildren);
+    const ids = new Set(animalIds);
+    // Read the rows this delete touches before the adapter clears them: the snapshot object is live,
+    // so re-reading it after the delete would find nothing left to stub.
+    const doomed = snap.animals;
+    const ts = deps.nowIsoUtc();
+    const ops: SyncOperation[] = [];
+    const opBase = {
+      deviceId: deps.deviceId,
+      nextCounter: deps.allocateNextLogicalCounter,
+      timestamp: ts,
+    };
+
+    try {
+      // DEF-DEL-INUSE (delete-animal-in-use): the breeding row keeps its sire/dam id. The id still
+      // points at a real row, because the stub written below keeps the same id, so no breeding row
+      // points at nothing and the certificate still reaches the parent.
+      await deps.adapter.deleteAnimalsBatch([...ids]);
+
+      // DEF-DEL-INUSE (delete-keeps-stub): the record goes, a stub stays, so the pedigree of every
+      // animal above it still reads by name and GC number. Nothing is invented; a blank stays blank.
+      for (const a of doomed) {
+        if (!ids.has(a.id)) continue;
+        const stub = buildAnimalStub(a, ts, deps.nextEntityRev(a.id, a._rev));
+        await deps.adapter.saveAnimal(stub);
+        ops.push(...diffEntityFieldsToOperations({ ...opBase, entityType: 'animal', previous: a, next: stub }));
       }
 
-      await deps.adapter.deleteAnimalsBatch(Array.from(idSet));
-      for (const photo of currentSnapshot.animalPhotos ?? []) {
-        if (idSet.has(photo.animalId)) {
+      for (const photo of snap.animalPhotos ?? []) {
+        if (ids.has(photo.animalId)) {
           deps.forgetPhoto(photo.id);
         }
       }
-      for (const id of idSet) {
-        const deletedAnimal = currentSnapshot.animals.find((a) => a.id === id);
-        ops.push(
-          createOutboxOperation({
-            entityType: 'animal',
-            entityUuid: id,
-            deviceId: deps.deviceId,
-            logicalCounter: deps.allocateNextLogicalCounter(),
-            fieldName: '__delete__',
-            newValue: true,
-            timestamp: ts,
-            recordRev: deps.nextEntityRev(id, deletedAnimal?._rev),
-          })
-        );
-      }
 
-      if (deps.selectedAnimalId && idSet.has(deps.selectedAnimalId)) deps.clearSelectedAnimal();
-      if (deps.pedigreeAnimalId && idSet.has(deps.pedigreeAnimalId)) deps.clearPedigreeAnimal();
+      if (deps.selectedAnimalId && ids.has(deps.selectedAnimalId)) deps.clearSelectedAnimal();
+      if (deps.pedigreeAnimalId && ids.has(deps.pedigreeAnimalId)) deps.clearPedigreeAnimal();
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
-      deps.notify(`Deleted ${idSet.size} selected animal${idSet.size === 1 ? '' : 's'}.`);
+      deps.notify(`Deleted ${ids.size} selected animal${ids.size === 1 ? '' : 's'}.`);
     } catch (err) {
       deps.reportPersistenceFailure('delete selected animal(s)', err);
     }

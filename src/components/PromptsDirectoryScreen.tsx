@@ -27,7 +27,6 @@ import {
   Lock,
   RefreshCw,
   Search,
-  ShieldAlert,
 } from 'lucide-react';
 import { useCallback, useId, useMemo, useState } from 'react';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
@@ -209,10 +208,9 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
                   <span>{entry.protectionFlag ?? 'DO_NOT_REMOVE_WITHOUT_CONFIRMATION'}</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-[var(--workspace-terracotta)] font-semibold">
-                  <ShieldAlert className="w-3 h-3" aria-hidden="true" />
-                  <span>Missing confirmation-lock flag</span>
-                </span>
+                // A file that never carried the guard flag is not a fault: only the protected
+                // files are meant to have one, so this reads as a fact, not a warning.
+                <span className="text-[var(--workspace-muted)]">No guard flag</span>
               )}
               {entry.lastEdited && (
                 <>
@@ -295,7 +293,7 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
               <code className="text-[var(--workspace-sage)] font-semibold">**/*.md</code>
             </nav>
 
-            <h1 className="font-display text-2xl font-semibold text-[var(--workspace-ink)]">
+            <h1 id="page-title" className="font-display text-2xl font-semibold text-[var(--workspace-ink)]">
               Repository Prompts Directory
             </h1>
             <p className="text-xs text-[var(--workspace-muted)] max-w-3xl leading-relaxed">

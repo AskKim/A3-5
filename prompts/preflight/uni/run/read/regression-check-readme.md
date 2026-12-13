@@ -38,7 +38,7 @@ Structure audits (`modularity-check`, `spaghetti-audit`, `memory-audit`, `reusab
 
 ### Single-copy boundaries
 
-PII belongs to `core-hygiene.md` Track B, secrets/egress/advisories to `security-check.md`, allocation shape to `memory-audit.md`, licences to `audit.md`, version-string agreement to `ver-update.md` and `verify:versions`, within-build backup round trips to `backup-check.md`. This step names no rule of its own outside Track A/B/C.
+PII belongs to `engine-hygiene.md` Track B, secrets/egress/advisories to `security-check.md`, allocation shape to `memory-audit.md`, licences to `audit.md`, version-string agreement to `ver-update.md` and `verify:versions`, within-build backup round trips to `backup-check.md`. This step names no rule of its own outside Track A/B/C.
 
 - **Triage line:** `REGRESSION: FLAG (<crit> CRIT, <high> HIGH) -> prompts/preflight/uni/reports/regression-audit.md`, or `REGRESSION: PASS` when `ISSUES` is zero
 - **Non-blocking by design:** a finding never halts the launcher; the release gates are what stop a release.

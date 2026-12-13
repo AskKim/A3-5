@@ -56,10 +56,16 @@ vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   };
 });
 
+// Held outside the mock factory so a test can wait on the inspection itself rather than on the
+// workspace name it prints.
+const inspectMock = vi.hoisted(() => ({ fn: vi.fn() }));
+
 vi.mock('../../app/ports/offThreadWorkerClient', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../app/ports/offThreadWorkerClient')>();
-  return { ...actual, inspectBackupArchiveOffThread: vi.fn(async () => ({ inspection })) };
+  return { ...actual, inspectBackupArchiveOffThread: inspectMock.fn };
 });
+
+inspectMock.fn.mockResolvedValue({ inspection });
 
 describe('HubImportsPanel', () => {
   it('keeps the native import entries', () => {
@@ -78,9 +84,12 @@ describe('HubImportsPanel', () => {
 
   it('opens the dry-run inspector for a picked archive', async () => {
     renderHub({ section: 'imports' });
+    inspectMock.fn.mockClear();
     fireEvent.change(fileInputs()[0], {
       target: { files: [new File(['{"schemaVersion":3}'], 'pedigree-full-backup-2026-11-28.json', { type: 'application/json' })] },
     });
+    // The off-thread inspection is the read that produces the summary; the name is read after it.
+    await waitFor(() => expect(inspectMock.fn).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.getAllByText(/Willow Creek Rabbitry/).length).toBeGreaterThan(0));
     expect(screen.getAllByText(/Animals to add|Merge impact|Replace impact/i).length).toBeGreaterThan(0);
   });

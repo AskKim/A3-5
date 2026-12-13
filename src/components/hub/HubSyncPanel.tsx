@@ -10,7 +10,7 @@
  * same order and keeps the same guards and formatting.
  */
 import { Eye, EyeOff, FolderSync, KeyRound, Loader2, Share2, Upload } from 'lucide-react';
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+
 import type { SyncConflictEntry, SyncOperation } from '../../domain/syncOutbox';
 import { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 import { shareOrDownloadFile } from '../../app/ports/localSyncChannels';

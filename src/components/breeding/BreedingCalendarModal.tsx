@@ -93,6 +93,7 @@ export function BreedingCalendarModal({
             animals={animals}
             settings={settings}
             onUpdateSettings={onUpdateSettings}
+            showHeading={false}
           />
         </div>
       </div>

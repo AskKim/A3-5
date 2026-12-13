@@ -88,7 +88,7 @@ function mountBootAt(url: string) {
     setStorageStatus: vi.fn(),
     setSyncConflicts: vi.fn(),
     syncConflictsRef: { current: [] },
-    refreshVaultAndArchives: vi.fn(async () => {}),
+    refreshVaultAndColdStore: vi.fn(async () => {}),
     ensureMaxRevIndexInitialized: vi.fn(async () => {}),
     enqueueStoreMutation: vi.fn(async (task: () => Promise<unknown>) => task()),
   } as unknown as Parameters<typeof useStartupHydration>[0];
@@ -138,8 +138,10 @@ describe('the startup notice follows the screen that opened', () => {
     const { setRoute, setStatusMessage } = mountBootAt('/admin/');
 
     await waitFor(() => expect(setStatusMessage).toHaveBeenCalled());
+    // `admin` ships hidden (`MODULE_STATUS`), so the honest sentence is the switched-off one, not
+    // the link-only one that belongs to a module the build keeps.
     expect(setStatusMessage.mock.calls[0][0]).toContain('Admin');
-    expect(setStatusMessage.mock.calls[0][0]).toContain('cannot be opened from a link alone');
+    expect(setStatusMessage.mock.calls[0][0]).toContain('switched off on this device');
     expect(setRoute).toHaveBeenCalledWith('home');
   });
 

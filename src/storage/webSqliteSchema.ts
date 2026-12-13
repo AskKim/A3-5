@@ -14,7 +14,7 @@ import type { Database } from 'sql.js';
 import { assertSchemaNotFromFuture } from '../domain/models';
 import { PEDIGREE_SQLITE_SCHEMA } from './sqliteSchema';
 
-export const SQLITE_SCHEMA_VERSION = 13;
+export const SQLITE_SCHEMA_VERSION = 14;
 
 /** Tables the migration-failure rescue streams out, in this order, when no snapshot can be read. */
 const SALVAGE_TABLE_NAMES = ['animals', 'species_profiles'] as const;
@@ -39,6 +39,7 @@ const ALTER_STATEMENTS: readonly string[] = [
     "ALTER TABLE species_profiles ADD COLUMN memo_text TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE species_profiles ADD COLUMN memo_updated_at TEXT NOT NULL DEFAULT '';",
     'ALTER TABLE species_profiles ADD COLUMN maturity_days INTEGER NOT NULL DEFAULT 0;',
+    'ALTER TABLE species_profiles ADD COLUMN junior_age_months INTEGER NOT NULL DEFAULT 0;',
     "ALTER TABLE species_profiles ADD COLUMN breed_overrides_json TEXT NOT NULL DEFAULT '[]';",
     "ALTER TABLE species_profiles ADD COLUMN target_weight_curve_json TEXT NOT NULL DEFAULT '[]';",
     "ALTER TABLE species_profiles ADD COLUMN crossbreed_json TEXT NOT NULL DEFAULT '{}';",
@@ -80,7 +81,7 @@ const ALTER_STATEMENTS: readonly string[] = [
     'ALTER TABLE care_logs ADD COLUMN fecal_egg_count INTEGER NOT NULL DEFAULT 0;',
     "ALTER TABLE care_logs ADD COLUMN ultrasound_result TEXT NOT NULL DEFAULT '';",
     'ALTER TABLE care_logs ADD COLUMN ultrasound_fetal_count INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE animals ADD COLUMN offloaded_archive_key TEXT NOT NULL DEFAULT '';",
+    "ALTER TABLE animals ADD COLUMN offloaded_cold_key TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE animals ADD COLUMN offloaded_at_iso TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE cages ADD COLUMN unit_type TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE cages ADD COLUMN feed_lot_name TEXT NOT NULL DEFAULT '';",
@@ -160,6 +161,19 @@ export function applySchemaMigrations(
     if (settingsColumns.has('barn_name') && !settingsColumns.has('workspace_name')) {
       db.run('ALTER TABLE workspace_settings RENAME COLUMN barn_name TO workspace_name;');
       tableColumnsCache.delete('workspace_settings');
+    }
+
+    // v14 renamed the offloaded key column. A v13 database still carries the earlier spelling while
+    // every SELECT and INSERT of this build names the new one, so the link is moved before any read.
+    // The old name is found by shape (`offloaded_*_key`) because the retired word lives in exactly one
+    // constant, in `storage/coldStoreMigration.ts`; `offloaded_at_iso` does not end in `_key`.
+    const animalColumns = getTableColumns('animals');
+    const previousKeyColumn = [...animalColumns].find(
+      (column) => column.startsWith('offloaded_') && column.endsWith('_key') && column !== 'offloaded_cold_key'
+    );
+    if (previousKeyColumn) {
+      db.run(`ALTER TABLE animals RENAME COLUMN ${previousKeyColumn} TO offloaded_cold_key;`);
+      // The DDL below clears this cache before the ALTER pass reads it again.
     }
 
     db.run(PEDIGREE_SQLITE_SCHEMA);

@@ -213,7 +213,13 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
     await screen.findByText('Stable Prompt');
     await waitFor(() => expect(screen.queryByRole('status')).toBeTruthy());
 
-    await new Promise((next) => setTimeout(next, 320));
+    // The refresh lock holds a 250 ms cooldown; wait for it to re-enable the button, not the clock.
+    await waitFor(() =>
+      expect(
+        (screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }) as HTMLButtonElement)
+          .disabled
+      ).toBe(false)
+    );
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
 
     await waitFor(() =>

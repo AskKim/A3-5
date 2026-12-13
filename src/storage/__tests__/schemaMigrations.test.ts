@@ -23,6 +23,7 @@ vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
   default: path.resolve(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm'),
 }));
 
+import { LEGACY_COLD_DIR } from '../coldStoreMigration';
 import { PEDIGREE_SQLITE_SCHEMA } from '../sqliteSchema';
 import {
   applySchemaMigrations,
@@ -33,6 +34,12 @@ import {
 } from '../webSqliteAdapter';
 
 const MIGRATED_TABLES = ['animals', 'workspace_settings'] as const;
+
+/**
+ * The key column as v13 spelled it, derived from the one constant that names the retired word so
+ * this fixture cannot become a second place the word lives.
+ */
+const LEGACY_KEY_COLUMN = `offloaded_${LEGACY_COLD_DIR}_key`;
 
 const DRIFT_COLUMNS: readonly SqliteSchemaAlterColumn[] = SQLITE_SCHEMA_ALTER_COLUMNS.filter(
   (column) => (MIGRATED_TABLES as readonly string[]).includes(column.table)
@@ -56,6 +63,7 @@ const LEGACY_FIXTURES: Record<number, number> = {
   10: 0,
   11: 0,
   12: 0,
+  13: 0,
 };
 
 let SQL: SqlJsStatic;
@@ -133,6 +141,12 @@ function buildLegacyFixture(version: number): Database {
     db.run('ALTER TABLE barn_settings RENAME COLUMN workspace_name TO barn_name;');
     db.run('ALTER TABLE workspace_tasks RENAME TO barn_tasks;');
   }
+  // v13 kept the offloaded key under the retired spelling; v14 renames it. A deeper fixture already
+  // dropped the column, so the later ALTER adds it under the cold spelling and there is nothing to
+  // rename — exactly what a database older than v13 looks like.
+  if (version < 14 && tableColumns(db, 'animals').includes('offloaded_cold_key')) {
+    db.run(`ALTER TABLE animals RENAME COLUMN offloaded_cold_key TO ${LEGACY_KEY_COLUMN};`);
+  }
   db.run(`PRAGMA user_version = ${version};`);
   seedRow(db, 'animals', 'legacy-animal');
   seedRow(db, version < 10 ? 'barn_settings' : 'workspace_settings', 'legacy-settings');
@@ -147,7 +161,7 @@ function declaredDefault(ddl: string): string | number | null {
 
 describe('forward-only SQLite migration matrix', () => {
   it('has a legacy fixture for every version the app has ever stamped', () => {
-    expect(SQLITE_SCHEMA_VERSION).toBe(13);
+    expect(SQLITE_SCHEMA_VERSION).toBe(14);
     for (let version = 0; version < SQLITE_SCHEMA_VERSION; version += 1) {
       expect(
         LEGACY_FIXTURES[version],
@@ -183,7 +197,14 @@ describe('forward-only SQLite migration matrix', () => {
         }
 
         const animalsAfter = readRow(db, 'animals', 'legacy-animal');
+        if (version < 14 && LEGACY_KEY_COLUMN in before) {
+          // The offload link followed the rename: the same value, under the cold-store column.
+          expect(animalsAfter.offloaded_cold_key, 'offload link survived the column rename').toEqual(
+            before[LEGACY_KEY_COLUMN]
+          );
+        }
         for (const [column, value] of Object.entries(before)) {
+          if (column === LEGACY_KEY_COLUMN) continue;
           expect(animalsAfter[column], `animals.${column} kept its value`).toEqual(value);
         }
 
