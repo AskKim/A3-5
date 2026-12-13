@@ -152,7 +152,7 @@ describe('useBreeding — the returned hook surface', () => {
     expect(saved.expectedDueDateIso > saved.bredDateIso).toBe(true);
   });
 
-  it('exposes all five lifecycle writes as functions', () => {
+  it('exposes all six lifecycle writes as functions', () => {
     const { deps } = makeDeps();
     const { result } = renderHook(() => useBreeding(deps));
     expect(Object.keys(result.current).sort()).toEqual([
@@ -160,6 +160,7 @@ describe('useBreeding — the returned hook surface', () => {
       'deleteBreeding',
       'logBreedingWithCascade',
       'recalculateBreedingPostBirthTasks',
+      'saveImportedBreedings',
       'updateBreedingOutcome',
     ]);
   });
