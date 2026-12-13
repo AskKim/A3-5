@@ -135,7 +135,7 @@ export const APP_ROUTE_PLANS: readonly AppRoutePlan[] = [
     steps: [{ text: /^Cages \/ Shows/ }, { text: /Calendar/i }],
     uses: 'one dated chore',
     limit:
-      'no control in the app sets the calendar route (no navigate("calendar")/setRoute call exists) even with the module on, so a door must be built before this screen can be measured',
+      'not shipped, by decision — Calendar stays `hidden` with the other four MVP-cut screens and comes back as a group, recorded as `2026-12-12-five-hidden-modules-stay-off-as-a-group` in `docs/decisions/decisions.json`. It has no door on purpose, so this is a cut screen and not a hole; the door arrives with the module',
   },
   {
     route: 'genetics',
