@@ -23,6 +23,25 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 12:22 CST — Buffy B
+
+- Did: turned the landing-tree rule into a gate, C5 of the struggle work order.
+  `scripts/verify-landing-tree.ts` (`npm run verify:landing-tree`) reads the tree — untracked plus
+  ignored-but-present — and the files this branch adds, and refuses a demo archive or a download, a
+  browser recording, a `*-download.*` file, a screenshot a harness wrote, and an exported backup or
+  database copy, naming the path and what it looks like. Six exemptions carry a reason (the AI Studio
+  folder and the keeper's `import/`, `export/`, `upload/`, `old/`, plus the reviewed `docs/screenshots/`);
+  `node_modules/`, `dist/`, `build/` and `coverage/` are not scanned. `npm run land` runs it before it
+  queues. Listed in `scripts/gates.json`, CI, the full-sweep table and `scripts/README.md`.
+  `preflight:lint` is green with no `prompts/` edit: the gate is reachable through `verify:gates`.
+  Proved both ways: a demo ZIP and a harness PNG in the tree were refused by path, and a ZIP committed
+  on the branch was refused as "added by this branch"; after deleting them the gate passed.
+- Ref: commit 89d401322.
+- Do not repeat: do not add a folder exemption without a reason — the reason is what lets the next
+  agent decide whether it still holds. Do not answer a refusal by widening a pattern: delete the file,
+  or exempt one path. And do not assume a clean `git status` means a clean landing — the branch leg
+  exists because an artifact can already be in a commit.
+
 ### 2026-12-13 11:58 CST — Buffy B
 
 - Did: closed the last must on the friend-ready floor with Kim's ruling rather than a question. **Tasks
