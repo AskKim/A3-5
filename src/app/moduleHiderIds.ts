@@ -9,8 +9,7 @@
  *
  * Two builds come out of this one tree. The keeper build — the live site, CI and a local build —
  * ships `MODULE_STATUS` unchanged, so Admin stays hidden there. The owner's dev preview build turns
- * `DEV_PREVIEW_MODULES` back on, because she needs the build stamp, the queue and the Storage Stress
- * page while she tests, and it does so through `moduleStatusForBuild`, not by editing a screen. A module with no route of its own names the
+ * `DEV_PREVIEW_MODULES` back on, because she needs the build stamp and the queue while she tests, and it does so through `moduleStatusForBuild`, not by editing a screen. The Storage Stress page that older notes name is not in this tree: it lives only in an unmerged pull request, so no build here opens it. A module with no route of its own names the
  * panels or format readers only it owns in `MODULE_BUILD_STUBS`, so those leave the graph as well —
  * including from a Web Worker build. Code the rest of the app shares (`judgeNotebook`,
  * `carrierGenetics`, the exporter registry) still ships, because boot, storage or a staying screen
