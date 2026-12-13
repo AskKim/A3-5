@@ -42,6 +42,24 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   or exempt one path. And do not assume a clean `git status` means a clean landing — the branch leg
   exists because an artifact can already be in a commit.
 
+### 2026-12-13 12:01 CST — Buffy A
+
+- Did: the pedigree screen draws at most seven generations. An 8-Gen request draws 7 and a line
+  under the depth buttons names the cut: "Deeper generations are not drawn: 1 generation beyond 7
+  stays off this page (up to 256 ancestors)". Measured on the keeper build with the 8-generation
+  tree from `herd-deep8-511.csv`, every Gen 4+ branch expanded, forced collection: 9,340 DOM nodes
+  and 13.2 MB before, 7,796 nodes and 12.2 MB after, at 390 and 1280. The 7-Gen screen is unchanged
+  (7,790 → 7,787 nodes), and the .HTM / PDF export keeps its own depth.
+- Did not ship: the restore-payload reduction. It turned out to be a no-op — the parsed backup is
+  already dropped after the write. What stays is the hub's own rendered state: 9.3 MB before a
+  restore, 11.6 MB after it, 8.7 MB as soon as the keeper leaves the hub, at 390 (9.2 / 11.6 / 8.8 at
+  1280). `docs/agent/MEMORY_MAP.md` was corrected to say so and now lists it as a decision item.
+- Ref: `e69085dae`.
+- Do not repeat: do not re-open "release the parsed restore payload". The inspector and the parsed
+  file are already cleared on the success path; the 2.3 MB that lingers is hub state and freeing it
+  changes what a keeper sees after a restore. Also do not raise the pedigree draw cap without
+  re-measuring: 8 Gen doubles the node count, and the note is what keeps the cut honest.
+
 ### 2026-12-13 11:58 CST — Buffy B
 
 - Did: closed the last must on the friend-ready floor with Kim's ruling rather than a question. **Tasks
@@ -100,6 +118,7 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   prints the command and the line to read for the keeper, dev preview and all-modules directions, and
   prints no stored number, because a stored number goes stale. A3 is NOT closed: its done-when needs
   Bea's policy line for a re-record, asked in `docs/agent/team/ASK.md`.
+
 ### 2026-12-13 11:38 CST — Buffy A
 
 - Did: walked the built app as a first-time keeper at 390 and 1280 (`npm run preview`, one fresh
@@ -442,5 +461,3 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
 - Do not repeat: a new gate needs `scripts/gates.json`, `.github/workflows/ci.yml` and
   `scripts/README.md` in the same change — `verify:sweep-parity` and `audit:docs` fail it. Do not touch
   `scripts/verify-plan-freshness.ts`, the chunk budget or `scripts/merge-train.ts`: another chat owns them.
-
-
