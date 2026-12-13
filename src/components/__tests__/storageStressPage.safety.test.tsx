@@ -119,6 +119,7 @@ describe('a run refused for space', () => {
     renderPage();
 
     fireEvent.click(screen.getByRole('button', { name: /Detonate/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Yes, write Detonate/ }));
 
     await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
     const refusal = screen.getByRole('alert').textContent ?? '';
@@ -141,6 +142,8 @@ describe('Clear', () => {
     renderPage(snapshotWithStressRows());
 
     fireEvent.click(screen.getByRole('button', { name: /Clear the marked rows/ }));
+    // Deleting is a destructive press, so it asks first.
+    fireEvent.click(screen.getByRole('button', { name: /Yes, remove 1 rows/ }));
 
     await waitFor(() => expect(screen.getByText(/^Cleared$/)).toBeTruthy());
     // 100 MiB before, 40 MiB after: the page reports the measured 60 MiB, not a guess.
@@ -156,6 +159,7 @@ describe('two Detonate presses in a row', () => {
     const detonate = screen.getByRole('button', { name: /Detonate/ });
 
     fireEvent.click(detonate);
+    fireEvent.click(await screen.findByRole('button', { name: /Yes, write Detonate/ }));
     await waitFor(() => expect(screen.getByText(/^Finished: Detonate$/)).toBeTruthy(), {
       timeout: 120_000,
     });
@@ -163,6 +167,7 @@ describe('two Detonate presses in a row', () => {
 
     // The second press starts a second run, because the first one settled.
     fireEvent.click(screen.getByRole('button', { name: /Detonate/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Yes, write Detonate/ }));
     await waitFor(
       () => expect(deps.writes.filter((write) => write.startsWith('animals:'))).toHaveLength(2),
       { timeout: 120_000 }

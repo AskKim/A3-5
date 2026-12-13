@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 17:24 CST — bo
+
+- Did: Separated the Storage Stress controls and made the destructive ones ask first. Detonate and Clear no longer share a row: Clear sits in its own 'Remove the set' section below the write buttons, and each opens one in-page question with two buttons (Cancel costs nothing). Detonate names the rows it will write and the space it needs; Clear names the rows it will delete, the photos, the duplicate copy and the scratch files. Small, Medium and Large still run on one press. The byte figures, the space refusal, the counter split and the Clear report are unchanged.
+- Ref: commit after this entry: src/components/__tests__/storageStressPage.confirm.test.tsx (5 tests, 3 red first)
+- Do not repeat: do not add a window.confirm or a browser dialog to this page — the question is part of the page so it can be read, cancelled and tested; and do not put Clear back in the write row
+
 ### 2026-12-13 16:12 CST — bo
 
 - Did: Measured a Storage Stress run: the page wrote the whole SQLite image once per breeding row, so a row cost 45,220 B at 100 rows, 58,167 B at 1,000 and 280,390 B at 10,000 (superlinear; 23,501 rows is the 38 GB Kim saw). A run now writes four tables once each: 17,777 B/row at 100 rows, 5,466 B/row at 10,000 — flat. Also refuses a run whose estimate exceeds free space in one sentence, Clear deletes the tables, the duplicate JSON mirror and scratch files and reports measured bytes freed, the panel says 'space this app uses in this browser' next to 'bytes written by this run', the counter splits rows already on disk from rows this run wrote, Clear says 'Removing N rows', and every failure settles the phase plus a five-minute watchdog.
