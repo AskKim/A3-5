@@ -284,6 +284,11 @@ export function HerdOverlays({
           : undefined
       }
       onDelete={onDeleteAnimal}
+      deleteSnapshot={() => snapshot}
+      onArchive={async (animal) => {
+        setShowAnimalModal(false);
+        await store.archiveAnimals([animal.id], true);
+      }}
       onRememberWeightUnit={
         store.saveSpeciesProfile
           ? async (unit) => {

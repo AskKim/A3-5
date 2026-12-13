@@ -9,7 +9,7 @@ fresh browser profile, not only read in code.
 
 | Screen | Before | Now |
 | --- | --- | --- |
-| Add/Edit animal → Delete Animal | "Confirm delete?" | "Delete <name>? Any offspring lose this parent link. A safety backup is saved first, so the herd can be recovered from Hub → Backups." with Yes, Delete / Cancel |
+| Add/Edit animal → Delete Animal | "Confirm delete?" | Exact use counts (breeding records, active pedigrees, archived pedigrees, plus any litters, shows, legs, care records and photos), then Keep it / Archive it (recommended) / Delete anyway small and last |
 | Breeding Lab → delete a pairing | "Confirm" with a tooltip only | A visible line: "Delete the pairing of <dam> and <sire> bred <date>? Its linked post-birth chores are removed too. This cannot be undone." |
 | Tasks → delete a chore | Deleted on one tap, no confirm | "Delete “<title>”? This cannot be undone." with Yes, delete / Keep |
 | Animal page → care journal → delete an entry | Deleted on one tap, no confirm | "Delete this weight entry from <date>? This cannot be undone." with Yes, delete / Keep |
@@ -38,8 +38,15 @@ headless walk and are in the work order.
   `src/components/speciesDashboard/SpeciesDashboardOverlays.tsx`.
 - Tests: `src/components/__tests__/tasksScreen.render.test.tsx` asserts the confirm does not delete until
   "Yes, delete", and that two submits in one frame call `onSaveTask` once.
-- Deletes that make a safety backup: `deleteAnimalsBatchAction` (`src/hooks/workspaceStore/useAnimalsCrud.ts`)
-  calls `saveSafetyRollingBackup` and unlinks offspring. `deleteBreedingAction`
+- Deleting an animal that is in use (DEF-DEL-INUSE, `src/hooks/workspaceStore/useAnimalsCrud.ts`):
+  `saveSafetyRollingBackup` runs first and a failed copy stops the delete with "The safety copy
+  failed; nothing was deleted."; the internal copy is never announced and never offered.
+  Breeding rows keep their typed `sireName`/`damName` and lose `sireId`/`damId`. A stub stays in the
+  `animals` row so every pedigree still reads: name, sex, colour (`variety`), tattoo, birth date,
+  registration number, GC number, breed and the parent links. No legs, no show title, no invented
+  value. Keep it is the default tap, Archive it is recommended, Delete anyway is small and last.
+  There is no stored "archived pedigree record": an archived animal's pedigree is a view, so the
+  count is of archived animals whose tree holds the deleted animal. `deleteBreedingAction`
   (`src/hooks/workspaceStore/useBreeding.ts`) deletes linked chores and keeps no backup — the confirm says so.
 - Copy that names a consequence must match the action. Do not add "cannot be undone" to a path that writes
   a safety backup first.

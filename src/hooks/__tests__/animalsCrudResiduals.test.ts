@@ -91,6 +91,9 @@ function makeDeps(over: Partial<AnimalsCrudDeps> = {}) {
       saveAnimalsBatch: vi.fn(async () => {
         calls.push('saveBatch');
       }),
+      saveBreeding: vi.fn(async () => {
+        calls.push('saveBreeding');
+      }),
       deleteAnimalsBatch: vi.fn(async () => {
         calls.push('deleteBatch');
       }),
