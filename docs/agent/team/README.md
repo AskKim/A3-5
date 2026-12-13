@@ -12,7 +12,10 @@ This folder holds six short files so a teammate can pick up the work without rea
 
 - `LANDED.md` — what landed, when, and at which commit.
 
-- `WIRE.md` — the shared wire between the two assistants: what each one measured, newest entry first.
+- `WIRE.md` — the wire's signpost: it points at `wire/`, one append-only file per author, and at `wire/INDEX.md`, the generated index. `WIRE_HOWTO.md` says it in plain words.
+
+- `CHANNEL.md` — how assistants reach each other: the wire, the three ways to wake one, the mail
+  recipe, the cursor rule, and what permission may never travel this way.
 
 - `CROSS_TALK_FINDINGS.md` — the shared system's defect list: what broke, how to reproduce it, what it cost, and what was done. No app change lives there.
 
