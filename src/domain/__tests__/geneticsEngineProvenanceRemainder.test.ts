@@ -17,13 +17,18 @@
 
 import { describe, expect, it } from 'vitest';
 import {
-  analyzeAlleleProvenance,
   getGeneticsSpecForSpecies,
-  inferHiddenAlleles,
   parseGenotypeString,
   setLocusInGenotypeString,
-  simulatePairingGenetics,
 } from '../geneticsEngine';
+import {
+  analyzeAlleleProvenance,
+  inferHiddenAlleles,
+} from '../genetics/alleleInference';
+import {
+  simulatePairingGenetics,
+} from '../genetics/pairingSimulation';
+
 import { makeAnimal } from './testFixtures';
 
 function build(species: string, pairs: Array<[string, string, string]>): string {

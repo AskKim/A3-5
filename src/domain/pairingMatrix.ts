@@ -24,12 +24,12 @@ import {
   AnimalCarrierLineageAnalysis,
   PairingCarrierRisk,
 } from './carrierGenetics';
+import { BreedingGeneticAlert } from './geneticsEngine';
 import {
-  BreedingGeneticAlert,
   PredictedPhenotypeRow,
   PunnettSimulationSummary,
   simulatePairingGenetics,
-} from './geneticsEngine';
+} from './genetics/pairingSimulation';
 import { Animal, isAnimalArchived, isSameSpecies } from './models';
 import {
   AncestorContribution,

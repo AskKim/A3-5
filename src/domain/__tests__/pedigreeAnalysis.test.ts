@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  analyzeAlleleProvenance,
   parseGenotypeString,
 } from '../geneticsEngine';
+import {
+  analyzeAlleleProvenance,
+} from '../genetics/alleleInference';
+
 import {
   analyzePedigreeTree,
   evaluateAnimalArbaRegistration,

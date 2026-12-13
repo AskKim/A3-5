@@ -69,10 +69,13 @@ import {
   getCarrierTraitSuggestionsForSpecies,
 } from '../domain/carrierGenetics';
 import {
-  analyzeAlleleProvenance,
   getGeneticsSpecForSpecies,
-  inferHiddenAlleles,
 } from '../domain/geneticsEngine';
+import {
+  analyzeAlleleProvenance,
+  inferHiddenAlleles,
+} from '../domain/genetics/alleleInference';
+
 
 import {
   addDaysIso,

@@ -26,9 +26,12 @@ import {
   buildPresetGenotypeWithConfirmations,
   getGeneticsSpecForSpecies,
   getSpeciesVarietyPresets,
-  inferHiddenAlleles,
   parseGenotypeString,
 } from '../geneticsEngine';
+import {
+  inferHiddenAlleles,
+} from '../genetics/alleleInference';
+
 import type { BiologicalSex } from '../models';
 import { makeAnimal } from './testFixtures';
 

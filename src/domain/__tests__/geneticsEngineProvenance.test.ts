@@ -26,12 +26,17 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  getGeneticsSpecForSpecies,
+} from '../geneticsEngine';
+import {
   analyzeAlleleProvenance,
+} from '../genetics/alleleInference';
+import {
   buildSandboxHypotheticalAnimal,
   evaluateSingleGenotypeSandbox,
-  getGeneticsSpecForSpecies,
   simulatePairingGenetics,
-} from '../geneticsEngine';
+} from '../genetics/pairingSimulation';
+
 import type { Animal } from '../models';
 import { makeAnimal } from './testFixtures';
 

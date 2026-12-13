@@ -25,7 +25,8 @@ import { formatSystemTaskTitle } from '../../domain/calendarExport';
 
 import { analyzePairingCarrierRisks } from '../../domain/carrierGenetics';
 
-import { analyzeAlleleProvenance, simulatePairingGenetics } from '../../domain/geneticsEngine';
+import { analyzeAlleleProvenance } from '../../domain/genetics/alleleInference';
+import { simulatePairingGenetics } from '../../domain/genetics/pairingSimulation';
 
 import {
   addDaysIso,
