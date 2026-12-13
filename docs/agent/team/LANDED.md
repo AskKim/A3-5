@@ -12,6 +12,8 @@ Newest first. A landing is proven by ancestry and by no `failed-*` branch, never
 
 ### 2026-12-13
 
+- **`dfd5fb0a2`** — the ARBA identity guard: `registrationNumber` and `grandChampionNumber` are proved to live in the core record (a test fails, naming the module and the field, if either is reached only from a hideable module), to survive the internal vault backup and the keeper's own `.JSON` export and restore, and to stay on the profile while `shows` and `e-legs` are hidden, with the record byte-identical. No ceiling, count or gate changed.
+
 - **this landing** — the three keeper-walk defects: a kit is no longer offered as a breeding parent
   (`isAnimalNonAdult` in the parent candidates, with the test that would have caught it), the
   not-found page fits a phone and follows the base the build is served from, and the first-run device

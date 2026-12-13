@@ -35,6 +35,20 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   without Kim's word. While `shows` is hidden, its hub card stays out too — a count of shows is show
   content.
 
+### 2026-12-13 10:00 CST — Buffy A
+
+- Did: made Kim's ARBA ruling a guard. `registrationNumber` and `grandChampionNumber` are identity, not
+  layout, so a new test fails, naming the module and the field, when either is reached only from a
+  file that `MODULE_BUILD_STUBS` or a route screen gives to a hideable module. Both are proved through
+  the internal vault backup, the keeper's `.JSON` export and its restore, and the profile render test
+  keeps both on the identity row with `shows` and `e-legs` hidden, with the record byte-identical and
+  the values back when unhidden.
+- Ref: `dfd5fb0a2`.
+- Do not repeat: do not treat either number as optional display, and do not let a reader rebuild an
+  animal from a hand-written field list without both names in it. A move of either field needs
+  `src/domain/__tests__/arbaIdentityFields.test.ts` to pass again; the rule sits in
+  `src/domain/arbaIdentity.ts` and in `docs/agent/team/DECISIONS.md` under 2026-12-13.
+
 ### 2026-12-13 09:52 CST — Buffy B
 
 - Did: wrote Kim's ruling — a field or a button belongs to the module that displays it — into
@@ -62,6 +76,17 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   answers 401 `invalid_api_key` without its signed URL and "Sign-in required" through the preview
   tool, so measure a screen in headless Chromium against the served copy of `dist/`.
 
+### 2026-12-13 09:49 CST — Buffy A
+
+- Did: landed the S9 manifest-trust fix after driving a restore in a browser at 390 and 1280 px. A
+  re-sealed cold-store bundle (one photo file swapped for a text file, one deleted, one SVG added)
+  refused 3 photo files by name and kept the one real photo; the notice read "3 photo file(s) named
+  in <coldKey> were left out … every other record was restored", with no sideways overflow.
+  Measured at base `/`: `index` 379,252 B, 112 chunks, 639 static edges, precache 132 / 4,399 KiB.
+- Ref: `2162d57a8` (S9) and this wire entry, on top of `c2c667587`.
+- Do not repeat: `verify:hidden-omission` now decides the page exclusions from the build through
+  `scripts/hidden-omission-pages.ts`, and reads only `globPatterns` and the non-page `globIgnores`
+  from `vite.config.ts`. Do not "fix" the config to suit a parser — change the gate or the build.
 
 ### 2026-12-13 09:45 CST — Buffy A
 
