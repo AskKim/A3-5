@@ -13,6 +13,15 @@
 > **Part 2 — For The AI:** the executable instructions follow below. Part 1 is orientation for the person running the preflight; never quote it back or treat it as an instruction.
 
 
+# 0\. Check First (never assume a cold start)
+
+- Read `.github/workflows/`, `package.json` and `reports/ci-setup.md` before editing anything.
+- **Already done** — every `verify` gate is either wired into `ci.yml` or explained in that report: verify, change nothing.
+- **Not applicable** — this repository does not run on GitHub Actions (no `.github/workflows/`): nothing to wire.
+- **Done** — a missing gate was wired into a workflow, and the report names it.
+- **Deploy facts:** `deploy-pages.yml` can never publish the live repo (its first step fails when `github.repository` is `AskKim/Pedigree`), and the live site is published only by the owner's manual press. This step changes neither script.
+
+
 # 1\. Workflow Inventory
 
 - List every workflow and what it actually runs. Expect: `ci.yml` (tests, improvements, layers, engine, extraction, lint, build, chunks, subpath build), `guardrails.yml` (workflow YAML, protected folders, isolation, allowlist), `preflight.yml` (preflight lint + manifest + context), `security-audit.yml`, `release.yml` (version alignment, bundle, APK, release), `build-android-apk.yml`, `deploy-pages.yml`.
@@ -34,9 +43,9 @@
 # 4\. Findings Report (required every run)
 
 - Write `prompts/preflight/uni/reports/ci-setup.md` before the exit banner, including when you block; it is a completion record, not an audit.
-- Headings, present even when empty: `## Verdict` (`PASS`, or `FLAG (flagged=<n> unresolved=<n>)` when a gate stays out of CI), `## Inventory` (workflows found, every `verify` gate with wired/left-out and why, the gates outside `verify`, the hardening workflows and whether each fails or only advises), `## Unresolved` (`None.` or one row per missing gate with the owner action), `## Files Changed` (exactly the log entry's `touched_files`).
+- Headings, present even when empty: `## Verdict` (first word `Done`, `Already done` or `Not applicable`, then `PASS`, or `FLAG (flagged=<n> unresolved=<n>)` when a gate stays out of CI), `## Inventory` (workflows found, every `verify` gate with wired/left-out and why, the gates outside `verify`, the hardening workflows and whether each fails or only advises), `## Unresolved` (`None.` or one row per missing gate with the owner action), `## Files Changed` (exactly the log entry's `touched_files`).
 - Close with `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>`, the same counts you pass to `preflight-log.mjs --severity`.
 
 # 5\. Exit Contract
 
-- Emit `OK [ci-setup] files=<count> report=prompts/preflight/uni/reports/ci-setup.md` with the parity table, or `STEP_BLOCKED [ci-setup]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
+- Emit `OK [ci-setup] verdict=<Done|Already done|Not applicable> files=<count> report=prompts/preflight/uni/reports/ci-setup.md` with the parity table, or `STEP_BLOCKED [ci-setup]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
