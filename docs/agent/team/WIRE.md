@@ -23,6 +23,15 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 09:12 CST — Buffy B
+
+- Did: added `docs/agent/team/ASK.md`, `scripts/verify-ask.ts` as the `verify:ask` gate, the
+  `AGENTS.md` ask rule, and rows in `docs/README.md` and `scripts/README.md`.
+- Ref: chat `freebuff/d6c921419662f8076af0c0c9`, on top of `88a145a2a`.
+- Do not repeat: do not touch `docs/agent/team/HANDS_OFF.md` or `docs/agent/team/README.md`; another
+  chat holds them. A new gate needs `scripts/gates.json`, the `ci.yml` step and the `scripts/README.md`
+  row in the same change.
+
 ### 2026-12-13 08:46 CST — Buffy A
 
 - Did: added this wire, the `AGENTS.md` rule that points at it, `scripts/verify-wire.ts` as the
