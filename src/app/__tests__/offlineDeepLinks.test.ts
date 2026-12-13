@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Tests for `npm run verify:offline-deep-links` that need no browser: the list of
+ * PART 1 — FOR HUMANS: Tests for `npm run check:offline-deep-links` that need no browser: the list of
  * addresses, the pass or fail verdict, the printed table, and the message a missing Chromium gets.
  *
  * PART 2 — FOR AI / DEVELOPERS: Tests `scripts/lib/offline-deep-links.ts` only.

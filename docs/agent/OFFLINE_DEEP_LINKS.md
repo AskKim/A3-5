@@ -7,7 +7,7 @@ answering from memory. One command answers it from a real build now:
 
 ```bash
 npm run build
-npm run verify:offline-deep-links
+npm run check:offline-deep-links
 ```
 
 It loads the built site once in Chromium so the service worker installs, cuts the network, then opens
@@ -24,12 +24,15 @@ Chromium download and a browser run, which is minutes on every change and a new 
 fail for a reason the change did not cause. Run it when the service worker, the precache, the route
 list, the base path or the `globIgnores` list changes — or before a release.
 
+The script name starts with `check:`, not `verify:`, because the preflight lint reads every `verify:`
+script as a gate that a step must reach. This one is not a gate, and the name says so.
+
 If Chromium is not installed the command fails and prints the install commands. It never skips
 silently: a browser that is not there is not a pass.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-`npm run verify:offline-deep-links` → `scripts/verify-offline-deep-links.ts`.
+`npm run check:offline-deep-links` → `scripts/verify-offline-deep-links.ts`.
 
 | It reads | Why |
 | --- | --- |

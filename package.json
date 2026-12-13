@@ -85,7 +85,7 @@
     "verify:reflow": "tsx scripts/verify-reflow.ts",
     "verify:reflow-browser": "tsx scripts/verify-reflow-browser.ts",
     "verify:click-through": "tsx scripts/click-through-browser.ts",
-    "verify:offline-deep-links": "tsx scripts/verify-offline-deep-links.ts",
+    "check:offline-deep-links": "tsx scripts/verify-offline-deep-links.ts",
     "verify:sweep-hygiene": "tsx scripts/verify-sweep-hygiene.ts",
     "verify:pages-publication": "tsx scripts/verify-pages-publication.ts",
     "verify:dev-preview-admin": "tsx scripts/verify-dev-preview-admin.ts",

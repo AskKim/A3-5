@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: `npm run verify:offline-deep-links` answers "does a deep link still open with
+ * PART 1 — FOR HUMANS: `npm run check:offline-deep-links` answers "does a deep link still open with
  * the network off" from a real build, in a real browser, for every address the app lets an outside
  * link open. It loads the site once so the service worker installs, cuts the network, then opens
  * each route by its published path and checks the page rendered, the title and the page-title
@@ -46,7 +46,7 @@ const ROUTE_SOURCE = path.join(ROOT, 'src/hooks/workspaceStore/workspaceRoutes.t
 const PAGE_TITLE_WAIT_MS = 10_000;
 
 function fail(code: number, message: string): never {
-  process.stderr.write(`[verify:offline-deep-links] FAIL — ${message}\n`);
+  process.stderr.write(`[check:offline-deep-links] FAIL — ${message}\n`);
   process.exit(code);
 }
 
@@ -132,18 +132,18 @@ async function main(): Promise<void> {
   }
 
   const failed = rows.filter((row) => !rowPasses(row));
-  process.stdout.write(`[verify:offline-deep-links] served dist/ at base "${prefix || '/'}"\n`);
-  if (libsWarning) process.stdout.write(`[verify:offline-deep-links] ${libsWarning}\n`);
+  process.stdout.write(`[check:offline-deep-links] served dist/ at base "${prefix || '/'}"\n`);
+  if (libsWarning) process.stdout.write(`[check:offline-deep-links] ${libsWarning}\n`);
   process.stdout.write(`${renderOfflineTable(rows)}\n`);
   if (failed.length > 0) {
     process.stderr.write(
-      `[verify:offline-deep-links] FAIL — ${failed.length} of ${rows.length} deep link(s) did not open offline: ${failed
+      `[check:offline-deep-links] FAIL — ${failed.length} of ${rows.length} deep link(s) did not open offline: ${failed
         .map((row) => row.name)
         .join(', ')}\n`
     );
     process.exit(1);
   }
-  process.stdout.write(`[verify:offline-deep-links] PASS — ${rows.length} deep link(s) opened offline\n`);
+  process.stdout.write(`[check:offline-deep-links] PASS — ${rows.length} deep link(s) opened offline\n`);
 }
 
 await main();

@@ -1170,7 +1170,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 
 
-**Verification gates (58)**
+**Verification gates (57)**
 
 | Script | Command |
 | --- | --- |
@@ -1219,7 +1219,6 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:reflow` | `tsx scripts/verify-reflow.ts` |
 | `npm run verify:reflow-browser` | `tsx scripts/verify-reflow-browser.ts` |
 | `npm run verify:click-through` | `tsx scripts/click-through-browser.ts` |
-| `npm run verify:offline-deep-links` | `tsx scripts/verify-offline-deep-links.ts` |
 | `npm run verify:sweep-hygiene` | `tsx scripts/verify-sweep-hygiene.ts` |
 | `npm run verify:pages-publication` | `tsx scripts/verify-pages-publication.ts` |
 | `npm run verify:dev-preview-admin` | `tsx scripts/verify-dev-preview-admin.ts` |
@@ -1284,7 +1283,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
-**Other (13)**
+**Other (14)**
 
 | Script | Command |
 | --- | --- |
@@ -1300,6 +1299,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run guard` | `node scripts/repo-guard.mjs` |
 | `npm run land` | `tsx scripts/land.ts` |
 | `npm run start:here` | `tsx scripts/start-here.ts` |
+| `npm run check:offline-deep-links` | `tsx scripts/verify-offline-deep-links.ts` |
 | `npm run screens:walk` | `node scripts/screens-walk.mjs` |
 
 **Dependencies (generated).**

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The reading half of `npm run verify:offline-deep-links`. It builds the list of
+ * PART 1 — FOR HUMANS: The reading half of `npm run check:offline-deep-links`. It builds the list of
  * addresses to open from the repo's own files — the deep-link allowlist, the route slugs and the
  * route titles — and turns each browser result into a pass or a named failure. No browser here, so a
  * test can check every rule without one.
