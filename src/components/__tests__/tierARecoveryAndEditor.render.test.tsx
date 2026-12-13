@@ -11,12 +11,12 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { ArchivedHerdIndexEntry, VaultBackupMetadata } from '../../domain/backupVault';
+import type { ColdStoreIndexEntry, VaultBackupMetadata } from '../../domain/backupVault';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
 
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import type { RollingBackupMeta } from '../../storage/storageProtection';
-import { ArchivedHerdsModal } from '../ArchivedHerdsModal';
+import { ColdStoreModal } from '../ColdStoreModal';
 import { UnifiedBackupVaultPanel } from '../UnifiedBackupVaultPanel';
 import { WipedStorageRecoveryModal } from '../WipedStorageRecoveryModal';
 import { AnimalEditorModal } from '../AnimalEditorModal';
@@ -58,10 +58,10 @@ function makeRollingBackup(overrides: Partial<RollingBackupMeta> = {}): RollingB
   };
 }
 
-function makeArchiveEntry(overrides: Partial<ArchivedHerdIndexEntry> = {}): ArchivedHerdIndexEntry {
+function makeColdStoreEntry(overrides: Partial<ColdStoreIndexEntry> = {}): ColdStoreIndexEntry {
   return {
-    archiveKey: 'archive-1',
-    fileName: 'herd-2026-11-20.archive.zip',
+    coldKey: 'archive-1',
+    fileName: 'herd-2026-11-20.cold.zip',
     createdAtIso: '2026-11-20T10:00:00.000Z',
     schemaVersion: 6,
     byteSize: 8192,
@@ -119,7 +119,7 @@ describe('WipedStorageRecoveryModal', () => {
           },
           latestOpfsBackup: makeVaultBackup(),
           opfsBackupsCount: 1,
-          opfsArchivesCount: 0,
+          opfsColdCount: 0,
           rollingBackupsCount: 0,
         }}
         {...baseProps}
@@ -145,7 +145,7 @@ describe('WipedStorageRecoveryModal', () => {
           sentinel: null,
           latestOpfsBackup: makeVaultBackup(),
           opfsBackupsCount: 1,
-          opfsArchivesCount: 0,
+          opfsColdCount: 0,
           rollingBackupsCount: 0,
         }}
         {...baseProps}
@@ -169,7 +169,7 @@ describe('WipedStorageRecoveryModal', () => {
           sentinel: null,
           latestOpfsBackup: null,
           opfsBackupsCount: 0,
-          opfsArchivesCount: 0,
+          opfsColdCount: 0,
           rollingBackupsCount: 0,
         }}
         {...baseProps}
@@ -199,7 +199,7 @@ describe('WipedStorageRecoveryModal', () => {
           sentinel: null,
           latestOpfsBackup: null,
           opfsBackupsCount: 0,
-          opfsArchivesCount: 0,
+          opfsColdCount: 0,
           rollingBackupsCount: 0,
         }}
         {...baseProps}
@@ -230,7 +230,7 @@ describe('WipedStorageRecoveryModal', () => {
           sentinel: null,
           latestOpfsBackup: null,
           opfsBackupsCount: 0,
-          opfsArchivesCount: 0,
+          opfsColdCount: 0,
           rollingBackupsCount: 0,
         }}
         {...baseProps}
@@ -254,7 +254,7 @@ describe('WipedStorageRecoveryModal', () => {
           sentinel: null,
           latestOpfsBackup: null,
           opfsBackupsCount: 0,
-          opfsArchivesCount: 0,
+          opfsColdCount: 0,
           rollingBackupsCount: 1,
         }}
         rollingBackups={[makeRollingBackup({ animalCount: 9 })]}
@@ -277,7 +277,7 @@ describe('WipedStorageRecoveryModal', () => {
           sentinel: null,
           latestOpfsBackup: null,
           opfsBackupsCount: 0,
-          opfsArchivesCount: 0,
+          opfsColdCount: 0,
           rollingBackupsCount: 0,
         }}
         {...baseProps}
@@ -291,7 +291,7 @@ describe('WipedStorageRecoveryModal', () => {
   });
 
   it('restores an archived herd bundle, and reports a failed restore', async () => {
-    const onRestoreArchivedBundle = vi.fn(async () => {
+    const onRestoreColdBundle = vi.fn(async () => {
       throw new Error('Archive checksum failed');
     });
     render(
@@ -302,19 +302,19 @@ describe('WipedStorageRecoveryModal', () => {
           sentinel: null,
           latestOpfsBackup: null,
           opfsBackupsCount: 0,
-          opfsArchivesCount: 1,
+          opfsColdCount: 1,
           rollingBackupsCount: 0,
         }}
-        archivedHerdBundles={[makeArchiveEntry()]}
-        onRestoreArchivedBundle={onRestoreArchivedBundle}
+        coldStoreBundles={[makeColdStoreEntry()]}
+        onRestoreColdBundle={onRestoreColdBundle}
         {...baseProps}
       />
     );
 
-    expect(screen.getByText(/Found 1 archived bundle\(s\) in OPFS \/archives/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Restore Archive \(Rabbit/ }));
+    expect(screen.getByText(/Found 1 cold-store bundle\(s\) in OPFS/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Restore cold-store bundle \(Rabbit/ }));
 
-    await waitFor(() => expect(onRestoreArchivedBundle).toHaveBeenCalledWith('archive-1'));
+    await waitFor(() => expect(onRestoreColdBundle).toHaveBeenCalledWith('archive-1'));
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toContain('Archive checksum failed')
     );
@@ -330,7 +330,7 @@ describe('WipedStorageRecoveryModal', () => {
           sentinel: null,
           latestOpfsBackup: null,
           opfsBackupsCount: 0,
-          opfsArchivesCount: 0,
+          opfsColdCount: 0,
           rollingBackupsCount: 0,
         }}
         {...baseProps}
@@ -359,7 +359,7 @@ describe('WipedStorageRecoveryModal', () => {
           sentinel: null,
           latestOpfsBackup: null,
           opfsBackupsCount: 0,
-          opfsArchivesCount: 0,
+          opfsColdCount: 0,
           rollingBackupsCount: 0,
         }}
         {...baseProps}
@@ -390,7 +390,7 @@ describe('WipedStorageRecoveryModal', () => {
           sentinel: null,
           latestOpfsBackup: null,
           opfsBackupsCount: 0,
-          opfsArchivesCount: 0,
+          opfsColdCount: 0,
           rollingBackupsCount: 0,
         }}
         {...baseProps}
@@ -410,7 +410,7 @@ describe('WipedStorageRecoveryModal', () => {
   });
 });
 
-describe('ArchivedHerdsModal', () => {
+describe('ColdStoreModal', () => {
   const handlers = {
     onToggleAutoOffload: vi.fn(),
     onRestoreArchive: vi.fn(async () => undefined),
@@ -421,10 +421,10 @@ describe('ArchivedHerdsModal', () => {
 
   it('renders nothing while closed', () => {
     render(
-      <ArchivedHerdsModal
+      <ColdStoreModal
         isOpen={false}
         opfsSupported
-        archives={[makeArchiveEntry()]}
+        coldBundles={[makeColdStoreEntry()]}
         autoOffloadEnabled={false}
         {...handlers}
       />
@@ -432,12 +432,12 @@ describe('ArchivedHerdsModal', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('explains when OPFS archives are unavailable in this browser', () => {
+  it('explains when cold store entries are unavailable in this browser', () => {
     render(
-      <ArchivedHerdsModal
+      <ColdStoreModal
         isOpen
         opfsSupported={false}
-        archives={[]}
+        coldBundles={[]}
         autoOffloadEnabled={false}
         {...handlers}
       />
@@ -448,14 +448,14 @@ describe('ArchivedHerdsModal', () => {
 
   it('filters archives by animal name and by species', () => {
     render(
-      <ArchivedHerdsModal
+      <ColdStoreModal
         isOpen
         opfsSupported
-        archives={[
-          makeArchiveEntry(),
-          makeArchiveEntry({
-            archiveKey: 'archive-2',
-            fileName: 'goats.archive.zip',
+        coldBundles={[
+          makeColdStoreEntry(),
+          makeColdStoreEntry({
+            coldKey: 'archive-2',
+            fileName: 'goats.cold.zip',
             speciesSummary: ['Goat'],
             animals: [
               {
@@ -478,7 +478,7 @@ describe('ArchivedHerdsModal', () => {
       />
     );
 
-    fireEvent.change(screen.getByLabelText(/Search archived herds/i), {
+    fireEvent.change(screen.getByLabelText(/Search cold store/i), {
       target: { value: 'bramble' },
     });
     expect(screen.queryByText(/Clover/)).toBeNull();
@@ -487,16 +487,16 @@ describe('ArchivedHerdsModal', () => {
 
   it('gates deletion behind a confirm button', async () => {
     render(
-      <ArchivedHerdsModal
+      <ColdStoreModal
         isOpen
         opfsSupported
-        archives={[makeArchiveEntry()]}
+        coldBundles={[makeColdStoreEntry()]}
         autoOffloadEnabled={false}
         {...handlers}
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Delete archive/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Delete cold-store bundle/i }));
     expect(handlers.onDeleteArchive).not.toHaveBeenCalled();
     expect(screen.getByRole('alert').textContent).toContain('This cannot be undone.');
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
@@ -505,10 +505,10 @@ describe('ArchivedHerdsModal', () => {
 
   it('restores to active status and requests the bundle be removed after restore', async () => {
     render(
-      <ArchivedHerdsModal
+      <ColdStoreModal
         isOpen
         opfsSupported
-        archives={[makeArchiveEntry()]}
+        coldBundles={[makeColdStoreEntry()]}
         autoOffloadEnabled={false}
         {...handlers}
       />
@@ -518,7 +518,7 @@ describe('ArchivedHerdsModal', () => {
     await waitFor(() =>
       expect(handlers.onRestoreArchive).toHaveBeenCalledWith('archive-1', {
         restoreToActiveStatus: true,
-        deleteArchiveAfterRestore: true,
+        deleteColdBundleAfterRestore: true,
       })
     );
   });
@@ -532,7 +532,7 @@ describe('UnifiedBackupVaultPanel', () => {
     onDeleteOpfsBackup: vi.fn(async () => undefined),
     onRestoreRollingBackup: vi.fn(async () => undefined),
     onDeleteRollingBackup: vi.fn(async () => undefined),
-    onOpenArchivedHerdsModal: vi.fn(),
+    onOpenColdStoreModal: vi.fn(),
   };
 
   function renderPanel(overrides: Partial<React.ComponentProps<typeof UnifiedBackupVaultPanel>> = {}) {
@@ -541,7 +541,7 @@ describe('UnifiedBackupVaultPanel', () => {
         opfsSupported
         opfsBackups={[]}
         rollingBackups={[]}
-        archivedBundlesCount={0}
+        coldBundlesCount={0}
         archivedAnimalsCount={0}
         {...handlers}
         {...overrides}

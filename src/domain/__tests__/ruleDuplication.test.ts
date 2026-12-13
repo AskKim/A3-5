@@ -81,7 +81,7 @@ describe('findDuplicatedBlocks', () => {
   it('lets the pinned carriers hold the same bullet, which verify:agent-config requires', () => {
     const blocks = [
       ...extractBlocks(RULE, AGENTS_PATH),
-      ...extractBlocks(RULE.replace(/\s+/g, ' '), 'docs/agent/CORE_DIGEST.md'),
+      ...extractBlocks(RULE.replace(/\s+/g, ' '), 'docs/agent/ENGINE_DIGEST.md'),
     ];
     expect(findDuplicatedBlocks(blocks)).toEqual([]);
   });
@@ -95,7 +95,7 @@ describe('findDuplicatedBlocks', () => {
     expect(findings).toHaveLength(1);
     expect(findings[0]?.files).toEqual([
       'AGENTS.md',
-      'docs/agent/CORE_DIGEST.md',
+      'docs/agent/ENGINE_DIGEST.md',
       'docs/agent/WORK_ORDER_PROTOCOL.md',
     ]);
   });

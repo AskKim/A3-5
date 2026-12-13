@@ -98,7 +98,7 @@ export const PEDIGREE_SQLITE_SCHEMA = `
     sire_id TEXT NOT NULL,
     dam_id TEXT NOT NULL,
     notes TEXT NOT NULL,
-    offloaded_archive_key TEXT NOT NULL DEFAULT '',
+    offloaded_cold_key TEXT NOT NULL DEFAULT '',
     offloaded_at_iso TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL

@@ -20,7 +20,7 @@
 | memory-audit | preflight | `run/memory-audit.md` | REUSABLE | A | ai-studio → freebuff |
 | agent-optimization-audit | preflight | `run/agent-optimization-audit.md` | REUSABLE | A | ai-studio → freebuff |
 | reusability-check | preflight | `run/reusability-check.md` | REUSABLE | A | ai-studio → freebuff |
-| core-hygiene | preflight | `run/core-hygiene.md` | REUSABLE | A | ai-studio → freebuff |
+| engine-hygiene | preflight | `run/engine-hygiene.md` | REUSABLE | A | ai-studio → freebuff |
 | hardening-check | preflight | `run/hardening-check.md` | REUSABLE | A | ai-studio → freebuff |
 | regression-check | preflight | `run/regression-check.md` | REUSABLE | A | ai-studio → freebuff |
 | platform-check | preflight | `run/platform-check.md` | REUSABLE | B | antigravity → freebuff |

@@ -77,7 +77,7 @@ whether it can be undone. The delete lock stays where it was, in the screen that
 | Judge notebook → show | Delete the show assignment “<show>”? Its contract and payment record go with it. This cannot be undone. |
 | Judge notebook → club | Delete the club contact “<club>”? Its show assignments stay in the notebook. This cannot be undone. |
 | Judge notebook → expense | Delete the expense “<description>”? It stays out of the judging totals. This cannot be undone. |
-| Archived Herds → bundle | Delete the archive of N animals from <date>? Its N photos and N care logs go with it. This cannot be undone. |
+| Cold store → bundle | Delete the cold-store bundle of N animals from <date>? Its N photos and N care logs go with it. This cannot be undone. |
 | Vault → OPFS backup | Delete the backup “<file>”? Your live workspace stays. This cannot be undone. |
 | Vault → rolling backup | Delete the rolling backup from <date>? Your live workspace stays. This cannot be undone. |
 

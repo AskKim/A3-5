@@ -119,7 +119,7 @@ import {
   generateThermalCageCardHtml,
   PedigreePrintOptions,
 } from '../domain/syncAndExports';
-import { ArchivedHerdIndexEntry } from '../domain/backupVault';
+import { ColdStoreIndexEntry } from '../domain/backupVault';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 
 import { ColoredGenotypeDisplay } from './ColoredGenotypeDisplay';
@@ -128,9 +128,9 @@ const AnimalEditorModal = lazyNamedRoute<
   ComponentProps<typeof import('./AnimalEditorModal')['AnimalEditorModal']>
 >(() => import('./AnimalEditorModal'), 'AnimalEditorModal', 'Animal Editor');
 
-const ArchivedHerdsModal = lazyNamedRoute<
-  ComponentProps<typeof import('./ArchivedHerdsModal')['ArchivedHerdsModal']>
->(() => import('./ArchivedHerdsModal'), 'ArchivedHerdsModal', 'Archived Herds');
+const ColdStoreModal = lazyNamedRoute<
+  ComponentProps<typeof import('./ColdStoreModal')['ColdStoreModal']>
+>(() => import('./ColdStoreModal'), 'ColdStoreModal', 'Cold store');
 
 const PrintPreviewModal = lazyNamedRoute<
   ComponentProps<typeof import('./PrintPreviewModal')['PrintPreviewModal']>
@@ -299,7 +299,7 @@ export function HerdScreen({
     setEditingAnimal(null);
     setShowAnimalModal(true);
   };
-  const [showArchivedHerdsModal, setShowArchivedHerdsModal] = useState(false);
+  const [showColdStoreModal, setShowColdStoreModal] = useState(false);
   // The ear-number collision dialog sends the keeper here to change the species' uniqueness level.
   const [showSpeciesSettings, setShowSpeciesSettings] = useState(false);
 
@@ -1099,7 +1099,7 @@ export function HerdScreen({
             setMigrationModalState,
             setPreviewDoc,
             setShowAnimalModal,
-            setShowArchivedHerdsModal,
+            setShowColdStoreModal,
             setShowLogForm,
             setVisibleCareLogCount,
             settings,
@@ -1494,11 +1494,11 @@ export function HerdScreen({
             setPedigreePrintOptions,
             setPreviewDoc,
             setShowAnimalModal,
-            setShowArchivedHerdsModal,
+            setShowColdStoreModal,
             setShowcaseOptions,
             settings,
             showAnimalModal,
-            showArchivedHerdsModal,
+            showColdStoreModal,
             showSampleBeforeAdd,
             showSpeciesSettings,
             setShowSpeciesSettings,

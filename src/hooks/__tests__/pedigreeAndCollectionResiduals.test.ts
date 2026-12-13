@@ -38,7 +38,7 @@ import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtur
 import { BoundedPhotoDataCache } from '../../storage/photoHydration';
 import { parseBackupArchiveOffThread } from '../../storage/offThreadWorkerClient';
 import { installImportedSnapshot } from '../workspaceStore/backupImportController';
-import { loadOpfsHerdArchive } from '../../storage/opfsStorage';
+import { loadOpfsColdBundle } from '../../storage/opfsStorage';
 import type { EntityCrudPorts } from '../workspaceStore/entityCrudController';
 import type { CollectionActionsDeps } from '../workspaceStore/collectionActionDeps';
 import { useCollectionBackupImportActions } from '../workspaceStore/collectionBackupImportActions';
@@ -62,7 +62,7 @@ vi.mock('../workspaceStore/backupImportController', async (importOriginal) => ({
 }));
 vi.mock('../../storage/opfsStorage', () => ({
   isOpfsSupported: () => true,
-  loadOpfsHerdArchive: vi.fn(async () => null),
+  loadOpfsColdBundle: vi.fn(async () => null),
 }));
 
 const TS = '2026-03-01T12:00:00.000Z';
@@ -642,7 +642,7 @@ describe('pedigree lookup residual arms', () => {
       snapshotRef: { current: { ...makeEmptySnapshot(), animals } },
       adapterRef: { current: port },
       ancestorCacheRef: { current: ancestorCache },
-      loadedArchiveKeysRef: { current: new Set<string>() },
+      loadedColdKeysRef: { current: new Set<string>() },
     };
     return { deps, ancestorCache };
   }
@@ -677,14 +677,14 @@ describe('pedigree lookup residual arms', () => {
     const stub = makeAnimal('stub', {
       name: 'stub',
       sireId: 'archived-sire',
-      offloadedArchiveKey: 'arc-big',
+      offloadedColdKey: 'arc-big',
     });
     const archived = Array.from({ length: 260 }, (_, index) =>
       makeAnimal(`arch-${index}`, { name: `archived ${index}` })
     );
-    vi.mocked(loadOpfsHerdArchive).mockResolvedValueOnce({
+    vi.mocked(loadOpfsColdBundle).mockResolvedValueOnce({
       unpacked: { animals: [stub, ...archived] },
-    } as unknown as Awaited<ReturnType<typeof loadOpfsHerdArchive>>);
+    } as unknown as Awaited<ReturnType<typeof loadOpfsColdBundle>>);
     const { deps, ancestorCache } = createDeps([stub]);
 
     const rows = await loadPedigreeNeighborhoodAction(deps, ['stub'], 1);

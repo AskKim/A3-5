@@ -39,8 +39,8 @@ meet alone.
   `Willow Bend Juniper NZR-901`; `Edit` → cage `Hutch R-09` → `Save Rabbit` kept it.
 - **Kindling adds the kits** — three kits appeared as real records (`NZR-20-K1..K3`, `Doe/Buck · New
   Zealand Red · Active · Hutch R-06`). Only the chip counts them wrongly (fail 1).
-- **Sold and archive prompts** — saving `Sold` opens `Archive … to OPFS` with `Keep in Archived Tab` and
-  `Offload to OPFS /archives`, so the offload is a choice, not a surprise.
+- **Sold and offload prompts** — saving `Sold` opens `Offload … to the cold store` with `Keep in Archived Tab` and
+  `Offload to OPFS cold store`, so the offload is a choice, not a surprise.
 - **Certificate** — `/breeding/` → `Breeding Cert` → `Download .HTM` gives
   `breeding-certificate-…-2026-11-13.htm` and it reads correctly, with the owner line handled as in B6b.
 - **Search** — the herd box `Name, ID, breed…` finds by name (`Firestorm` → 1 row) and by tattoo

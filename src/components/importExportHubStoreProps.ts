@@ -33,10 +33,10 @@ export type ImportExportHubStore = Pick<
   WorkspaceStore,
   | 'applyPlatformImportPreview'
   | 'buildLocalDeltaJsonPayload'
-  | 'deleteArchivedHerdBundle'
+  | 'deleteColdStoreBundle'
   | 'deleteRollingIdbBackupByKey'
   | 'deviceId'
-  | 'downloadArchivedHerdBundle'
+  | 'downloadColdStoreBundle'
   | 'downloadOpfsVaultBackupByKey'
   | 'engineName'
   | 'exportSqliteBytes'
@@ -48,7 +48,7 @@ export type ImportExportHubStore = Pick<
   | 'inspectSqliteRestoreBytes'
   | 'recordBackupExport'
   | 'removeAllSampleData'
-  | 'restoreArchivedHerdBundle'
+  | 'restoreColdStoreBundle'
   | 'updateSettings'
 >;
 
@@ -106,9 +106,9 @@ export function buildImportExportHubStoreProps(
     onHydrateSnapshotForExport: store.hydrateSnapshotForExport,
     onDownloadOpfsVaultBackup: store.downloadOpfsVaultBackupByKey,
     onDeleteRollingBackup: store.deleteRollingIdbBackupByKey,
-    onRestoreArchivedHerdBundle: store.restoreArchivedHerdBundle,
-    onDownloadArchivedHerdBundle: store.downloadArchivedHerdBundle,
-    onDeleteArchivedHerdBundle: store.deleteArchivedHerdBundle,
+    onRestoreColdStoreBundle: store.restoreColdStoreBundle,
+    onDownloadColdStoreBundle: store.downloadColdStoreBundle,
+    onDeleteColdStoreBundle: store.deleteColdStoreBundle,
     onRemoveAllSampleData: () => store.removeAllSampleData(),
   };
 }

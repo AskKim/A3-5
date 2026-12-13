@@ -5,7 +5,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  buildArchivedAnimalsBundle,
+  buildColdStoreBundle,
   deserializeVaultBackupPayload,
 } from '../../domain/backupVault';
 import { getTierStoragePolicy } from '../../domain/deviceCapability';
@@ -19,15 +19,15 @@ import {
 import {
   clearOpfsPruneSyncWarning,
   clearPriorUseSentinel,
-  deleteOpfsHerdArchive,
+  deleteOpfsColdBundle,
   deleteOpfsVaultBackup,
   detectReturningUserWipedStorage,
   dumpRawRecordsToOpfsRecoveryBackup,
   flushOpfsBackupsToSyncFolder,
   isOpfsSupported,
-  listOpfsHerdArchives,
+  listOpfsColdBundles,
   listOpfsVaultBackups,
-  loadOpfsHerdArchive,
+  loadOpfsColdBundle,
   loadOpfsVaultBackup,
   markPriorUseSentinelFromSnapshot,
   MAX_MANUAL_OPFS_BACKUPS,
@@ -36,11 +36,14 @@ import {
   MAX_PRE_UPGRADE_OPFS_BACKUPS,
   MAX_RECOVERY_DUMP_OPFS_BACKUPS,
   MONTHLY_BACKUP_INTERVAL_MS,
-  readOpfsHerdArchiveBlob,
+  OpfsDirectoryHandle,
+  OpfsFileHandle,
+  OpfsWritableStream,
+  readOpfsColdBundleBlob,
   readOpfsPruneSyncWarning,
   readOpfsVaultBackupBlob,
   runOpfsExportCanary,
-  saveOpfsHerdArchive,
+  saveOpfsColdBundle,
   saveOpfsVaultBackup,
   setOpfsRootResolverForTest,
   shouldCreateMonthlyOpfsBackup,
@@ -343,26 +346,26 @@ describe('opfsStorage Backup Vault retention, monthly scheduling & recovery dump
   });
 });
 
-describe('opfsStorage Archived Herds, Wiped-Storage Detection & Export Canary', () => {
-  it('saves, lists, loads, and deletes .archive.zip herd bundles in /archives', async () => {
+describe('opfsStorage Cold store, Wiped-Storage Detection & Export Canary', () => {
+  it('saves, lists, loads, and deletes .cold.zip herd bundles in /cold', async () => {
     const mock = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => mock.rootHandle);
     const snap = makeCompactSnapshot();
     const firstRabbit = snap.animals.find((a) => a.species === 'Rabbit')!;
 
-    const built = buildArchivedAnimalsBundle(snap, [firstRabbit.id]);
-    await saveOpfsHerdArchive(built.indexEntry, built.zipBytes);
+    const built = buildColdStoreBundle(snap, [firstRabbit.id]);
+    await saveOpfsColdBundle(built.indexEntry, built.zipBytes);
 
-    const list = await listOpfsHerdArchives();
+    const list = await listOpfsColdBundles();
     expect(list).toHaveLength(1);
-    expect(list[0].archiveKey).toBe(built.archiveKey);
+    expect(list[0].coldKey).toBe(built.coldKey);
 
-    const loaded = await loadOpfsHerdArchive(built.archiveKey, snap.settings);
+    const loaded = await loadOpfsColdBundle(built.coldKey, snap.settings);
     expect(loaded).not.toBeNull();
     expect(loaded!.unpacked.animals[0].id).toBe(firstRabbit.id);
 
-    expect(await deleteOpfsHerdArchive(built.archiveKey)).toBe(true);
-    expect(await listOpfsHerdArchives()).toHaveLength(0);
+    expect(await deleteOpfsColdBundle(built.coldKey)).toBe(true);
+    expect(await listOpfsColdBundles()).toHaveLength(0);
   });
 
   it('detects wiped browser storage via prior-use sentinel or OPFS vault and runs clean Export Canary', async () => {
@@ -419,7 +422,7 @@ describe('opfsStorage Archived Herds, Wiped-Storage Detection & Export Canary', 
 });
 
 describe('opfsStorage concurrency locks, active /tmp protection, binary dump compaction & Blob readers', () => {
-  it('serializes concurrent saveOpfsVaultBackup & saveOpfsHerdArchive calls so zero index entries are dropped', async () => {
+  it('serializes concurrent saveOpfsVaultBackup & saveOpfsColdBundle calls so zero index entries are dropped', async () => {
     const mock = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => mock.rootHandle);
     const snap = makeCompactSnapshot();
@@ -438,16 +441,16 @@ describe('opfsStorage concurrency locks, active /tmp protection, binary dump com
     expect(vaultBlob!.blob.size).toBe(vaultList[0].byteSize);
 
     const rabbits = snap.animals.filter((a) => a.species === 'Rabbit');
-    const b1 = buildArchivedAnimalsBundle(snap, [rabbits[0].id]);
-    const b2 = buildArchivedAnimalsBundle(snap, [rabbits[1].id]);
+    const b1 = buildColdStoreBundle(snap, [rabbits[0].id]);
+    const b2 = buildColdStoreBundle(snap, [rabbits[1].id]);
     await Promise.all([
-      saveOpfsHerdArchive(b1.indexEntry, b1.zipBytes),
-      saveOpfsHerdArchive(b2.indexEntry, b2.zipBytes),
+      saveOpfsColdBundle(b1.indexEntry, b1.zipBytes),
+      saveOpfsColdBundle(b2.indexEntry, b2.zipBytes),
     ]);
-    const archivesList = await listOpfsHerdArchives();
+    const archivesList = await listOpfsColdBundles();
     expect(archivesList).toHaveLength(2);
 
-    const archiveBlob = await readOpfsHerdArchiveBlob(b1.archiveKey);
+    const archiveBlob = await readOpfsColdBundleBlob(b1.coldKey);
     expect(archiveBlob).not.toBeNull();
     expect(archiveBlob!.blob.size).toBe(b1.zipBytes.byteLength);
   });

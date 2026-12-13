@@ -21,7 +21,7 @@ import {
   createPedigreeImportState,
   mergePedigreeImportPreviews,
   type ParsedCellMeta,
-} from '../importers/pedigreeImportCore';
+} from '../importers/pedigreeImportEngine';
 import type {
   CsvTableMappingSummary,
   PlatformImportPreview,

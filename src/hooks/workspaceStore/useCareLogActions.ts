@@ -134,7 +134,7 @@ export async function commitBenchEntryAction(
       return { ok: false, animalId: draft.animalId, summary: [] };
     }
     const animal = currentSnapshot.animals.find((a) => a.id === draft.animalId);
-    if (!animal || animal.offloadedArchiveKey) {
+    if (!animal || animal.offloadedColdKey) {
       return { ok: false, animalId: draft.animalId, summary: [] };
     }
 

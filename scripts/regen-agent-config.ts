@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: Ten rule files used to repeat the same rules by hand, and the repeats drifted,
  * and the two big ones outgrew what Antigravity (24,000 B) and Freebuff (32 KiB) read before they cut
  * a file off in silence. This command writes every platform's rule file from two small sources — the
- * core digest and one short per-platform page — so a rule is edited once and the copies cannot drift.
+ * engine digest and one short per-platform page — so a rule is edited once and the copies cannot drift.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * `npm run regen:agent-config` — render the generated platform primers.
@@ -15,7 +15,7 @@
  *   - delta-only (`GEMINI.md`, `FREEBUFF.md`, `.cursor/rules/project.mdc`): the platform already
  *     auto-loads `AGENTS.md`, so the file is a canonical pointer plus the platform delta only;
  *   - digest + delta (`CLAUDE.md`, Copilot, Windsurf, Cline, both Roo files): the platform does not
- *     load `AGENTS.md`, so the file is a pointer, `docs/agent/CORE_DIGEST.md` and the delta, and must
+ *     load `AGENTS.md`, so the file is a pointer, `docs/agent/ENGINE_DIGEST.md` and the delta, and must
  *     stay below `DIGEST_PRIMER_CAP_BYTES` (Windsurf's tightest cap) by its reserve.
  * A delta or digest page writes its `.md` links the way GitHub resolves them from its own folder; a
  * primer sits at a different depth (`GEMINI.md` at the root, `.roo/rules/project.md` two down), so
@@ -27,7 +27,7 @@
  * re-measures every file size in `docs/agent/PLATFORM_RULES_FINDINGS.md` (its two tables, the totals
  * and the route sentences, writing the row for a scoped rule file the page lacks and dropping the
  * stale row a renamed one leaves), and fails when
- * `AGENTS.md` exceeds 24,000 B, the core digest enters the
+ * `AGENTS.md` exceeds 24,000 B, the engine digest enters the
  * reserve under its own budget, or a digest primer enters the reserve under its cap.
  *
  * `verify:agent-config` imports `renderAll` to prove each primer is exactly what this renders.
@@ -64,7 +64,7 @@ export const DIGEST_PRIMER_CAP_BYTES = 6_000;
  */
 export const DIGEST_PRIMER_HEADROOM_BYTES = 1_024;
 
-export const DIGEST_PATH = 'docs/agent/CORE_DIGEST.md';
+export const DIGEST_PATH = 'docs/agent/ENGINE_DIGEST.md';
 export const READING_MAP_PATH = 'docs/agent/AGENT_READING_MAP.md';
 export const SIZES_BEGIN = '<!-- BEGIN:AGENT_SIZES -->';
 export const SIZES_END = '<!-- END:AGENT_SIZES -->';
@@ -244,8 +244,8 @@ export function renderPrimer(spec: PrimerSpec, digest: string, delta: string): s
   } else {
     parts.push(
       'Before reading code, answering questions, or proposing edits, read and strictly follow all binding rules in `prompts/master_system_prompt.md`, `GEMINI.md`, and `AGENTS.md`.',
-      `**Canonical source:** \`AGENTS.md\`. This file is generated from the core digest (\`${DIGEST_PATH}\`) plus the ${spec.platform} delta (\`docs/agent/platforms/${spec.source}.md\`). When it and \`AGENTS.md\` disagree, \`AGENTS.md\` wins and this file is wrong.`,
-      `## Core digest\n\n${digest}`,
+      `**Canonical source:** \`AGENTS.md\`. This file is generated from the engine digest (\`${DIGEST_PATH}\`) plus the ${spec.platform} delta (\`docs/agent/platforms/${spec.source}.md\`). When it and \`AGENTS.md\` disagree, \`AGENTS.md\` wins and this file is wrong.`,
+      `## Engine digest\n\n${digest}`,
       `## ${spec.platform} delta\n\n${delta}`
     );
   }
