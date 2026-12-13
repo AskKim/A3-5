@@ -1087,7 +1087,7 @@ export function isVersionError(err: unknown): boolean {
 }
 
 // ---------------------------------------------------------------------------
-// 6. Read-Only Namespace Inspection (`/tmp`, `/backups`, `/archives`)
+// 6. Read-Only Namespace Inspection (`/tmp`, `/backups`, `/cold`)
 // ---------------------------------------------------------------------------
 
 export interface OpfsNamespaceEntryInfo {
@@ -1113,7 +1113,7 @@ export interface OpfsNamespacesInspectionReport {
 }
 
 /**
- * Inspects `/tmp`, `/backups`, and `/archives` OPFS namespaces read-only, reporting per-file
+ * Inspects `/tmp`, `/backups`, and `/cold` OPFS namespaces read-only, reporting per-file
  * byte footprints without modifying handles or locks.
  */
 export async function inspectOpfsNamespaces(): Promise<OpfsNamespacesInspectionReport> {
@@ -1124,7 +1124,7 @@ export async function inspectOpfsNamespaces(): Promise<OpfsNamespacesInspectionR
       inspectedAtIso,
       totalFiles: 0,
       totalBytes: 0,
-      namespaces: (['tmp', 'backups', 'archives'] as OpfsNamespace[]).map((ns) => ({
+      namespaces: (['tmp', 'backups', 'cold'] as OpfsNamespace[]).map((ns) => ({
         namespace: ns,
         exists: false,
         fileCount: 0,
@@ -1134,7 +1134,7 @@ export async function inspectOpfsNamespaces(): Promise<OpfsNamespacesInspectionR
     };
   }
 
-  const targetNamespaces: OpfsNamespace[] = ['tmp', 'backups', 'archives'];
+  const targetNamespaces: OpfsNamespace[] = ['tmp', 'backups', 'cold'];
   const namespaces: OpfsNamespaceSummary[] = [];
   let totalFiles = 0;
   let totalBytes = 0;

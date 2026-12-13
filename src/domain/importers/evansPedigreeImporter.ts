@@ -16,7 +16,6 @@
  */
 
 import {
-  sanitizePlainText,
   sanitizeSingleLineText,
 } from '../inputSanitization';
 import {
@@ -26,8 +25,6 @@ import {
 } from '../models';
 import {
   extractVirtualEntries,
-  normalizeFlexibleDateIso,
-  parseFlexibleWeightToGrams,
 } from '@engine/codecs/archiveAndCsvUtils';
 import type {
   ImporterRunOptions,
@@ -42,7 +39,7 @@ import {
   parseAncestorTextLines,
   type ParsedCellMeta,
   type PedigreeImportState,
-} from './pedigreeImportCore';
+} from './pedigreeImportEngine';
 
 function decodeHtmlEntities(raw: string): string {
   // `&amp;` is decoded last on purpose: decoding it first turns `&amp;lt;script&amp;gt;` into a real
@@ -453,7 +450,6 @@ function parseEvansHtmlEntry(
 
   return { animalsImported, ancestorLinks };
 }
-
 
 function importHtmlPedigreeEntry(
   state: PedigreeImportState,

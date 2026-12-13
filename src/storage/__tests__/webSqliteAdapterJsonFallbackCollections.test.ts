@@ -38,7 +38,6 @@ import {
   makeJudgeExpense,
   makeLedgerEntry,
   makeMileage,
-  makePhoto,
   makeProcessingLog,
   makeReservation,
   makeShow,
@@ -213,7 +212,7 @@ describe('JSON fallback collection writes', () => {
     const dam = makeAnimal('a-dam', { name: 'Dam' });
     const child = makeAnimal('a-child', { name: 'Child', sireId: 'a-sire', damId: 'a-dam' });
     const orphan = makeAnimal('a-orphan', { name: 'Orphan', sireId: 'a-missing', damId: '' });
-    const archived = makeAnimal('a-archived', { name: 'Archived', offloadedArchiveKey: 'key-1' });
+    const archived = makeAnimal('a-archived', { name: 'Archived', offloadedColdKey: 'key-1' });
     for (const animal of [sire, dam, child, orphan, archived]) await adapter.saveAnimal(animal);
 
     const neighborhood = await adapter.queryPedigreeNeighborhood(['a-child'], 2);

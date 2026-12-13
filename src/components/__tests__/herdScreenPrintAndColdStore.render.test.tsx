@@ -8,7 +8,7 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * `HerdScreen`'s preview assembly (`src/components/HerdScreen.tsx` lines that build `previewDoc`), the
- * three hydration effects, `HerdBatchPrintPreview` and the archived-bundle stub. `PrintPreviewModal`
+ * three hydration effects, `HerdBatchPrintPreview` and the cold-store stub. `PrintPreviewModal`
  * itself is mocked to a labelled dialog so these cases assert what the screen hands it (title, HTML)
  * without re-testing the modal's own suite. The registry list, care log and sample-ask flows stay in
  * `herdRegistry.render.test.tsx`.
@@ -90,7 +90,7 @@ const hazel = makeAnimal('a-hazel', {
   status: 'Archived',
   tattoo: 'H-2',
   birthDateIso: '2023-04-01',
-  offloadedArchiveKey: 'archives/hazel.zip',
+  offloadedColdKey: 'cold/hazel.zip',
   offloadedAtIso: '2026-01-02T00:00:00.000Z',
 });
 
@@ -166,7 +166,7 @@ function renderHerd(selectedAnimalId: string | null) {
   const spies = {
     loadAnimalPhotoDataUrl: vi.fn(async () => FULL),
     loadAnimalPhotoDataUrlsBatch: vi.fn(async () => ({ 'photo-willow': FULL })),
-    restoreArchivedHerdBundle: vi.fn(async () => undefined),
+    restoreColdStoreBundle: vi.fn(async () => undefined),
   };
   const view = render(
     <HerdScreen
@@ -174,7 +174,7 @@ function renderHerd(selectedAnimalId: string | null) {
         selectedAnimalId,
         loadAnimalPhotoDataUrl: spies.loadAnimalPhotoDataUrl,
         loadAnimalPhotoDataUrlsBatch: spies.loadAnimalPhotoDataUrlsBatch,
-        restoreArchivedHerdBundle: spies.restoreArchivedHerdBundle,
+        restoreColdStoreBundle: spies.restoreColdStoreBundle,
       })}
       snapshot={snapshot}
       activeData={activeData}
@@ -248,21 +248,21 @@ describe('HerdScreen print previews', () => {
   });
 });
 
-describe('HerdScreen archived bundle stub', () => {
-  it('shows the offload panel, opens /archives and restores the bundle', async () => {
+describe('HerdScreen cold-store bundle stub', () => {
+  it('shows the offload panel, opens /cold and restores the bundle', async () => {
     const harness = renderHerd(hazel.id);
 
     expect(screen.getByText(/Pedigree Reference Stub/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Restore Full Photos & Logs/ }));
     await waitFor(() =>
-      expect(harness.restoreArchivedHerdBundle).toHaveBeenCalledWith('archives/hazel.zip', {
+      expect(harness.restoreColdStoreBundle).toHaveBeenCalledWith('cold/hazel.zip', {
         restoreToActiveStatus: false,
-        deleteArchiveAfterRestore: true,
+        deleteColdBundleAfterRestore: true,
       })
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open /archives' }));
-    expect(await screen.findByRole('dialog', { name: /Archived Herds/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Open cold store' }));
+    expect(await screen.findByRole('dialog', { name: /Cold store/ })).toBeTruthy();
   });
 });
 

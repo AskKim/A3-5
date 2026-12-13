@@ -14,62 +14,28 @@
  */
 
 import {
-  analyzeAnimalCarrierLineage,
-  analyzePairingCarrierRisksFromAnalyses,
-  AnimalCarrierLineageAnalysis,
-} from './carrierGenetics';
-import {
-  addDaysIso,
   Animal,
   WorkspaceSnapshot,
-  WorkspaceSettings,
   BreedingRecord,
-  CareLog,
-  formatBreedingStatusForSpecies,
-  formatCurrencyCents,
-  formatReadableDate,
-  formatSexForSpecies,
-  formatWeight,
   getSpeciesIdentifierLabels,
-  isAnimalActive,
-  isAnimalNonAdult,
   isSameSpecies,
   normalizeCurrencyCode,
-  normalizeOwnershipType,
-  parseIsoUtcMs,
   pluralizeSpeciesLabel,
   resolveSpeciesWeightUnit,
-  ShowEvent,
-  SpeciesProfile,
   todayDateIso,
-  WeightUnit,
 } from './models';
-import { evaluateLitterSurvivalAndMilestones } from './growthAnalytics';
+
 import {
   buildSpeciesHerdMap,
-  createSpeciesCoiEvaluator,
 } from './pedigreeCalculator';
-import {
-  calculateDressOutPercent,
-  computeAnimalProfitMargins,
-  evaluateProcessingSummary,
-  evaluateSpeciesEconomicsSummary,
-  evaluateYouthProjectSummary,
-  getLedgerCategoryLabel,
-} from './economicsLedger';
-import { buildReportCatalogForSpecies, ReportCatalogEntrySpec } from './reportCatalog';
 
-import { computeAnimalShowSummary } from './showResults';
-import { evaluateReservationFinancials, formatPreferredContactLabel } from './clientCrm';
+import { buildReportCatalogForSpecies, ReportCatalogEntrySpec } from './reportCatalog';
 
 import {
   REPORT_AUDIENCE_FILTERS,
   type GeneratedReport,
   type ReportAudienceFilter,
-  type ReportColumn,
   type ReportGenerationOptions,
-  type ReportRow,
-  type ReportSummaryMetric,
 } from './reportGenerators/reportTypes';
 
 export { REPORT_AUDIENCE_FILTERS };

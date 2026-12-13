@@ -317,7 +317,7 @@ describe('sync folder writes and pauses', () => {
     await expect(pushBackupPayloadToSyncFolder('pkg.zip', new Uint8Array([1, 2, 3]))).resolves.toEqual({
       ok: false,
       skippedReason: 'write_failed',
-      error: 'Archive sync directory handle does not support creating files.',
+      error: 'Vault sync directory handle does not support creating files.',
     });
   });
 

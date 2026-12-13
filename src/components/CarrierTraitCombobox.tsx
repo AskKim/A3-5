@@ -13,7 +13,7 @@
  */
 
 import { Check, ChevronDown, Plus, X } from 'lucide-react';
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { normalizeCarrierTraitList } from '../domain/carrierGenetics';
 import { clampComboboxIndex, stepEnabledComboboxIndex } from '../utils/comboboxNav';
 

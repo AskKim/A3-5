@@ -28,13 +28,10 @@ import {
   type TaskCategory,
   type TaskPriority,
   type WeightUnit,
-  normalizeBcp47LanguageTag,
-  normalizeSpeciesHubBlockOrder,
   normalizeWeightUnit,
 } from './primitives';
 import {
   DEFAULT_CALENDAR_SYNC_SETTINGS,
-  DEFAULT_WEATHER_FORECAST_SETTINGS,
   type SpeciesProfile,
   type WorkspaceSettings,
 } from './settingsAndSpecies';
@@ -332,6 +329,17 @@ export function isAnimalArchived(
     return true;
   }
   return Boolean(animal.archived);
+}
+
+/**
+ * True for the marker that a delete leaves in place of an animal (DEF-DEL-INUSE). The record is gone;
+ * the row stays so the pedigrees, breedings and offspring above and below it still read. A marker is
+ * never treated as an incomplete record: no ARBA blocker and no missing-field warning.
+ */
+export function isDeletedAnimalStub(
+  animal: Partial<Pick<Animal, 'deletedAtIso'>> | undefined | null
+): boolean {
+  return Boolean(animal?.deletedAtIso);
 }
 
 /**

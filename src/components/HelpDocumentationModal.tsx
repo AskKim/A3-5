@@ -19,7 +19,7 @@
  */
 
 import { BookOpen, X } from 'lucide-react';
-import React from 'react';
+
 import type { SpeciesProfile } from '../domain/models';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';

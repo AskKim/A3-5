@@ -16,16 +16,13 @@ import type {
   CareLogType,
   ClearedCarrierRecord,
   CullKind,
-  FeedPurgeWindowDays,
   GenotypeAllelePair,
-  MilestoneRelativeTo,
   OwnershipType,
   RufusLevel,
   ServiceFeeDirection,
   TaskCategory,
   TaskPriority,
   UltrasoundResult,
-  WeightUnit,
 } from './primitives';
 
 export interface Animal {
@@ -38,6 +35,12 @@ export interface Animal {
   sex: BiologicalSex;
   status: AnimalStatus;
   archived?: boolean;
+  /**
+   * Set on the marker a delete leaves in place (DEF-DEL-INUSE): the record is gone and this row keeps
+   * only the name, the id, the registration numbers and the pedigree links. Never set on an animal
+   * that still exists, archived or not.
+   */
+  deletedAtIso?: string;
   needsAttention?: boolean;
   ignoredConflicts?: AnimalConflictKind[];
   /**
@@ -83,7 +86,7 @@ export interface Animal {
    */
   importShowName?: string;
   importShowAward?: string;
-  offloadedArchiveKey?: string;
+  offloadedColdKey?: string;
   offloadedAtIso?: string;
   _rev?: number;
   createdAt: string;

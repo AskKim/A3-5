@@ -16,10 +16,12 @@ import { AlertCircle, AlertTriangle, Loader2, ShieldAlert, X } from 'lucide-reac
 import React, { useId, useMemo, useRef, useState } from 'react';
 import { useAnimalEditorForm } from './animalEditor/useAnimalEditorForm';
 import { EarNumberCollisionDialog } from './animalEditor/EarNumberCollisionDialog';
-import { AnimalEditorArchivePrompt } from './animalEditor/AnimalEditorArchivePrompt';
+import { AnimalEditorOffloadPrompt } from './animalEditor/AnimalEditorOffloadPrompt';
 import { AnimalEditorPhotoSection } from './animalEditor/AnimalEditorPhotoSection';
 import { AnimalEditorGeneticsSection } from './animalEditor/AnimalEditorGeneticsSection';
 import { AnimalEditorSpeciesFields } from './animalEditor/AnimalEditorSpeciesFields';
+import { DeleteAnimalDialog } from './animalEditor/DeleteAnimalDialog';
+import type { WorkspaceSnapshot } from '../domain/models';
 import { ModuleOwned } from './ModuleOwned';
 import {
   duplicateTattooMessage,
@@ -77,7 +79,6 @@ import {
   ClearedCarrierRecord,
   doesAnimalNeedAttention,
   formatReadableDate,
-  formatSexForSpecies,
   formatWeightInputValue,
   getSpeciesIdentifierLabels,
   getWeightInputMeta,
@@ -144,6 +145,10 @@ interface AnimalEditorModalProps {
   onOffloadRetiredAnimal?: (animalId: string) => Promise<void> | void;
   onSetAutoOffloadRetired?: (enabled: boolean) => void;
   onDelete?: (animal: Animal) => Promise<void> | void;
+  /** The live workspace, so the delete screen counts real records (DEF-DEL-INUSE). */
+  deleteSnapshot?: () => WorkspaceSnapshot;
+  /** Archive instead of deleting: the recommended choice on the delete screen. */
+  onArchive?: (animal: Animal) => Promise<void> | void;
   /** Opens this species' settings, where the uniqueness level is changed. */
   onOpenSpeciesSettings?: () => void;
   /**
@@ -172,6 +177,8 @@ export function AnimalEditorModal({
   onOffloadRetiredAnimal,
   onSetAutoOffloadRetired,
   onDelete,
+  deleteSnapshot,
+  onArchive,
   onOpenSpeciesSettings,
   onRememberWeightUnit,
   onClose,
@@ -417,7 +424,7 @@ export function AnimalEditorModal({
   const willOccupyAfterSave = isCageOccupyingAnimal({
     status,
     archived,
-    offloadedArchiveKey: initialAnimal?.offloadedArchiveKey,
+    offloadedColdKey: initialAnimal?.offloadedColdKey,
   });
 
   const liveCageCapacityWarning = useMemo(
@@ -738,7 +745,7 @@ export function AnimalEditorModal({
       const becomingRetired =
         (status === 'Sold' || status === 'Deceased') &&
         !wasRetired &&
-        !initialAnimal?.offloadedArchiveKey;
+        !initialAnimal?.offloadedColdKey;
 
       let savedResult: string | null | void = undefined;
       try {
@@ -800,7 +807,7 @@ export function AnimalEditorModal({
             sireId,
             damId,
             notes: notes.trim(),
-            offloadedArchiveKey: initialAnimal?.offloadedArchiveKey,
+            offloadedColdKey: initialAnimal?.offloadedColdKey,
             offloadedAtIso: initialAnimal?.offloadedAtIso,
           },
           stagedPhotos.length > 0 ? stagedPhotos : undefined
@@ -959,7 +966,7 @@ export function AnimalEditorModal({
         </div>
 
         {pendingOffloadPrompt ? (
-          <AnimalEditorArchivePrompt
+          <AnimalEditorOffloadPrompt
             prompt={pendingOffloadPrompt}
             rememberAutoOffload={rememberAutoOffload}
             onRememberAutoOffloadChange={setRememberAutoOffload}
@@ -1546,39 +1553,30 @@ export function AnimalEditorModal({
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--workspace-border)]">
             {isEditing && onDelete ? (
-              confirmDelete ? (
-                <div className="flex-1 min-w-0 space-y-1.5">
-                  <p
-                    role="alert"
-                    className="text-xs text-[var(--workspace-danger)] font-medium leading-relaxed"
-                  >
-                    Delete {initialAnimal?.name ?? 'this animal'}? Any offspring lose this parent link. A
-                    safety backup is saved first, so the herd can be recovered from Hub → Backups.
-                  </p>
-                  <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={submitLock.isSubmitting}
-                    onClick={() => {
-                      void submitLock.runLocked(async () => {
-                        await onDelete(initialAnimal!);
-                        onClose();
-                      });
-                    }}
-                    className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold disabled:opacity-55"
-                  >
-                    {submitLock.isSubmitting ? 'Deleting...' : 'Yes, Delete'}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={submitLock.isSubmitting}
-                    onClick={() => setConfirmDelete(false)}
-                    className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs disabled:opacity-55"
-                  >
-                    Cancel
-                  </button>
-                  </div>
-                </div>
+              confirmDelete && initialAnimal ? (
+                <DeleteAnimalDialog
+                  animalName={initialAnimal.name || 'this animal'}
+                  animalId={initialAnimal.id}
+                  snapshot={deleteSnapshot?.()}
+                  busy={submitLock.isSubmitting}
+                  onKeep={() => setConfirmDelete(false)}
+                  onArchive={
+                    onArchive
+                      ? () => {
+                          void submitLock.runLocked(async () => {
+                            await onArchive(initialAnimal);
+                            onClose();
+                          });
+                        }
+                      : undefined
+                  }
+                  onDeleteAnyway={() => {
+                    void submitLock.runLocked(async () => {
+                      await onDelete(initialAnimal);
+                      onClose();
+                    });
+                  }}
+                />
               ) : (
                 <button
                   type="button"

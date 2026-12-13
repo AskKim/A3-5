@@ -208,7 +208,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/reusable-repo-guard.yml',
     name: 'Reusable Repo Guardrail',
     group: 'Reusable building blocks',
-    humans: 'Guards Pull Requests against accidental edits to protected folders (like native wrappers or workflows without the `allow-infra-edit` label), banned files, or app logic leaking into native shells.',
+    humans: 'Guards Pull Requests against accidental edits to protected folders (like native wrappers or workflows without the owner\'s `allow-infra-edit` label), banned files, app logic leaking into native shells, and labels only the owner may apply. `allow-red-tests` lets the owner accept a red test run, and the guard records which tests were red; an agent\'s own pull request can never carry that label, and the guard refuses it and says why.',
   },
   {
     file: '.github/workflows/reusable-repo-transfer.yml',
@@ -241,7 +241,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Checks that any change to database tables also bumps the database version number so saved user data opens cleanly without silent corruption.',
   },
   {
-    file: '.github/workflows/reusable-triage-core.yml',
+    file: '.github/workflows/reusable-triage-engine.yml',
     name: 'Reusable Triage & Release Queue',
     group: 'Reusable building blocks',
     humans: 'Automatically adds completed issues to `UNRELEASED.md` or keeps GitHub issue labels consistent across repositories.',

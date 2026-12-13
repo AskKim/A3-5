@@ -16,7 +16,12 @@ import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { buildIdentityLabel, readBuildIdentity, type BuildIdentity } from './scripts/buildIdentity.ts';
 import { emitPrerenderedPages } from './scripts/prerender.ts';
-import { readCliBase, resolveSiteIdentity, siteIdentityPlugin } from './scripts/siteIdentity.ts';
+import {
+  isDevPreviewRepo,
+  readCliBase,
+  resolveSiteIdentity,
+  siteIdentityPlugin,
+} from './scripts/siteIdentity.ts';
 import { cspMetaPlugin } from './scripts/vite-plugin-csp.ts';
 import { llmsAlternateLinkPlugin } from './scripts/vite-plugin-llms-alternate.ts';
 import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-screens.ts';
@@ -629,6 +634,12 @@ export default defineConfig(() => {
   // GitHub Pages subpath builds run via Bun in .github/workflows/deploy-pages.yml passing `--base=...` on CLI.
   const basePath = '/';
   const identity = readBuildIdentity();
+  // The owner's dev preview build, proved by `DEV_PAGES_REPO` naming this repository (the same proof
+  // the robots policy and the Pages guard use). One value decides both halves of the module switch,
+  // so the bundle and the omission plugin cannot disagree: the compiled `admin` word below, and
+  // `devPreview` on the plugin. The keeper build is everything else — the live site, CI, a local
+  // build — and it compiles and ships `MODULE_STATUS`' keeper word, `hidden`.
+  const devPreview = isDevPreviewRepo();
 
   return {
     base: basePath,
@@ -636,6 +647,9 @@ export default defineConfig(() => {
     // `/build.json` cannot be fetched (offline, or a dev server before this existed).
     define: {
       'import.meta.env.VITE_BUILD_COMMIT': JSON.stringify(buildIdentityLabel(identity)),
+      // The `admin` row of `MODULE_STATUS` in `src/app/moduleHiderIds.ts` reads this name; `typeof`
+      // keeps a plain Node import safe, where it stays undefined and the build keeps `hidden`.
+      __PEDIGREE_ADMIN_STATUS__: JSON.stringify(devPreview ? 'active' : 'hidden'),
     },
     plugins: [
       devBuildManifestPlugin(identity),
@@ -647,7 +661,7 @@ export default defineConfig(() => {
       tailwindcss(),
       importFolderGuardPlugin(),
       oldFolderGuardPlugin(),
-      omitHiddenScreensPlugin(),
+      omitHiddenScreensPlugin({ devPreview }),
       omitHiddenPayloadsPlugin(),
       buildManifestPlugin(),
       devServiceWorkerCleanupPlugin(),
@@ -685,6 +699,12 @@ export default defineConfig(() => {
             'assets/AdminScreen-*',
             'assets/AdminWorkflowsScreen-*',
             'assets/HideModuleHelperPage-*',
+            // The other two screens only the Admin page opens. Same rule as the three above, and the
+            // exception was an oversight: they never paint on first load, and the dev preview was
+            // paying ~67 KiB of precache for screens an offline open cannot reach anyway. This also
+            // took the deploy's own `/A3-5/` build back under the recorded dev preview ceiling.
+            'assets/SuggestionsBacklogScreen-*',
+            'assets/PromptsDirectoryScreen-*',
             // The developer console: diagnostics, probes and dev tools, reached only by tapping
             // Development. Same rule as the Admin toolkit above.
             'assets/DevelopmentRouteView-*',
@@ -910,6 +930,21 @@ export default defineConfig(() => {
                 priority: 15,
               },
               {
+                // The cold-store migrator runs once at startup, before the adapter reads the cold
+                // store, so its door is an `await import()` and boot pays nothing for it. Left to
+                // the default chunker it became a chunk of its own: +1 chunk, +1 precache entry and
+                // one new static edge (to the chunk that holds the engine OPFS helpers) for ~1.6 KiB
+                // of one-time code. It rides with `speciesMigration` instead: the other one-time data
+                // migration, already a lazy chunk the entry reaches by dynamic import, and one whose
+                // static imports already include both the OPFS helpers and the bundle runtime. Same
+                // bytes, no chunk, no edge, no precache entry. The migrator returns without touching
+                // a file unless an older build left bundles behind.
+                name: 'speciesMigration',
+                test: /[\\/]src[\\/]domain[\\/]speciesMigration\.ts$|[\\/]src[\\/]storage[\\/]coldStoreMigration\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 14,
+              },
+              {
                 // The `sqlite*` helper modules live in the chunk of the adapter that calls them.
                 // Left on their own they landed in `pedigreeAppWiring`, while `webSqliteAdapter`
                 // (grouped here) imported six of them and `opfsStorage` imported
@@ -998,6 +1033,7 @@ export default defineConfig(() => {
                 // `domain/cloudAppFolderSync` is the pure half of the cloud-sync transport. It is a
                 // domain module, so it belongs here rather than being moved up into `app/`; grouping
                 // it stops `storage/cloudAppFolderSync` (storage-sync) reaching into the entry chunk.
+                //
                 test: /(?:^|[\\/])src[\\/]domain[\\/](models|geneticsEngine|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|cloudAppFolderSync)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|appConfig\.interface)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
@@ -1025,7 +1061,7 @@ export default defineConfig(() => {
       // Vite gives a worker build only the plugins declared here, never the app's own list, so the
       // hidden-module redirects need a second instance: without it the archive/import worker keeps
       // a hidden format reader (HerdBoss) that the app bundle has already stubbed away.
-      plugins: () => [omitHiddenScreensPlugin()],
+      plugins: () => [omitHiddenScreensPlugin({ devPreview })],
     },
     server: {
       host: '0.0.0.0',

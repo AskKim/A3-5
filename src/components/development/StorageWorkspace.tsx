@@ -310,7 +310,7 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                   <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
                     Live read-only inventory of <span className="font-mono">/tmp</span>,{' '}
                     <span className="font-mono">/backups</span>, and{' '}
-                    <span className="font-mono">/archives</span> directories, plus export canary
+                    <span className="font-mono">/cold</span> directories, plus export canary
                     &amp; eviction sentinels.
                   </p>
                 </div>

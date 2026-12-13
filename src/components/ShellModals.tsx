@@ -12,7 +12,7 @@
  * the four components and keeps only the Suspense/error-boundary wrappers.
  */
 
-import { useEffect, type ComponentProps } from 'react';
+import { type ComponentProps } from 'react';
 
 import { lazyNamedRoute } from '../utils/lazyRoute';
 import { StorageWarningBanner } from './StorageWarningBanner';
@@ -49,9 +49,9 @@ import type {
   WorkspaceStoreShellOverlayFacade,
 } from '../hooks/workspaceStore/storeFacades';
 import { RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+
 import { isAppRouteEnabled } from '@app/ModuleHider';
-import { ArrowRight, BookOpen, X } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 import { Suspense } from 'react';
 
 const ShortcutsHelpDialog = lazyNamedRoute<{
@@ -166,12 +166,12 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
           >
             <WipedStorageRecoveryModal
               context={store.wipedRecoveryContext}
-              archivedHerdBundles={store.archivedHerdBundles}
+              coldStoreBundles={store.coldStoreBundles}
               rollingBackups={store.rollingBackups}
               onRestoreLatestOpfs={store.restoreLatestOpfsOnWipedRecovery}
               onRestoreRollingBackup={store.restoreRollingBackupByKey}
-              onRestoreArchivedBundle={(archiveKey) =>
-                store.restoreArchivedHerdBundle(archiveKey)
+              onRestoreColdBundle={(coldKey) =>
+                store.restoreColdStoreBundle(coldKey)
               }
               onImportJsonReplace={(jsonText) => store.importJsonBackup(jsonText, 'replace')}
               onImportArchiveReplace={(bytes, fileName) =>

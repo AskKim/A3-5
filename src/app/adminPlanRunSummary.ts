@@ -21,17 +21,17 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 9,
+  totalPlans: 13,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 4,
+  claimedNow: 3,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 5,
+  freePlans: 10,
   /** Plans aimed past this milestone, gated until that release lands. */
-  gatedPlans: 6,
+  gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 3,
+  notBlocked: 6,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 26,
+  finishedToday: 1,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -61,7 +61,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     blockedByMilestone: true,
     openSteps: 1,
     claimedBy: "cb1bd82",
-    claimState: "claimed",
+    claimState: "quiet",
   },
   {
     name: "handoff-v4-engine-extraction",
@@ -79,7 +79,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     blockedByMilestone: true,
     openSteps: 1,
     claimedBy: "cb1bd82",
-    claimState: "claimed",
+    claimState: "quiet",
   },
   {
     name: "handoff-v4-post-extraction-launch-readiness",
@@ -97,6 +97,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     blockedByMilestone: false,
     openSteps: 1,
     claimedBy: "c963fb8",
+    claimState: "quiet",
+  },
+  {
+    name: "workorder-coverage-repo-sweep-3",
+    title: "Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain, storage, hook…",
+    targetRelease: "v0.1.0-alpha.4 or later",
+    blockedByMilestone: true,
+    openSteps: 52,
+    claimedBy: "c89169d",
     claimState: "claimed",
   },
   {
@@ -106,6 +115,33 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     blockedByMilestone: false,
     openSteps: 1,
     claimedBy: "c80cd5d",
+    claimState: "quiet",
+  },
+  {
+    name: "workorder-front-end-crawl",
+    title: "Make a deep link, a crawler and a wrong address each get an honest answer from the built site, worst first — the three dead allowlisted routes, the…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 4,
+    claimedBy: "c8ebea0",
+    claimState: "claimed",
+  },
+  {
+    name: "workorder-heavy-use-edges",
+    title: "A keeper who types or taps the wrong thing is stopped or told, and never left with a blank record, a false birth or a discarded form they cannot se…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 5,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
+    name: "workorder-spaghetti-shape-residuals",
+    title: "Take the spaghetti shape findings that a single shape-only change cannot prove safe, one row at a time, each with its own gate run, until the audit…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 7,
+    claimedBy: "c8d7720",
     claimState: "claimed",
   },
   {

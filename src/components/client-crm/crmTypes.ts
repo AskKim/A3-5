@@ -27,7 +27,7 @@ import type {
   WorkspaceSettings,
 } from '../../domain/models';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
-import type { useAccessibleDialog } from '../../utils/useAccessibleDialog';
+
 import type { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import type { evaluateAnimalActiveWithdrawal } from '../../domain/alerts';
 

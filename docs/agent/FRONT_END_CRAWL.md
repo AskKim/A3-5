@@ -1,0 +1,99 @@
+# Front-end crawl, 2026-12-13
+
+## PART 1 — FOR HUMANS
+
+I built the site and walked it with a real browser, the way a search engine or a shared link
+arrives. Every real page loads cleanly, names itself, carries its own address and a written
+description, and works with JavaScript switched off. The offline cold open works: with the network
+cut, opening `/herd/` straight away still showed the Herd screen.
+
+Three things are wrong. A deep link to Economics, Reports or Journal answers `404` and drops the
+reader on the landing page with no explanation, because those three screens are switched off in
+this build but still on the list of addresses the app hands out. The page a crawler reads without
+JavaScript has two headings instead of one, and neither carries the page-title name. And a wrong
+address is answered by a bare "Redirecting…" stub, so a person who mistypes learns nothing.
+
+## PART 2 — FOR AI / DEVELOPERS
+
+Measured on `main` at `3b675fc3` on 2026-12-13, read-only: no source, test, gate, floor, budget or
+allowlist was changed to produce this page. The fixes are rows F1–F4 of
+[`docs/plans/workorder-front-end-crawl.yaml`](../plans/workorder-front-end-crawl.yaml).
+
+### How it was measured
+
+```bash
+npm run build -- --base=/Pedigree/     # the deploy shape: base is a CLI flag, hard-coded `/` in vite.config.ts
+node /tmp/serve.mjs                    # static server on :4173, dist mounted at /Pedigree/, 404.html for unknown paths
+node /tmp/crawl.mjs                    # Playwright Chromium: 14 URLs, every internal link, then an offline context
+```
+
+The browser is not on this host by default. `npx playwright install chromium` plus
+`sh scripts/setup-browser-libs.sh` is the recipe in
+[`BROWSER_GATES_ROOTLESS.md`](./BROWSER_GATES_ROOTLESS.md); the crawl then ran with
+`LD_LIBRARY_PATH=~/.local/pw-libs/usr/lib/x86_64-linux-gnu` and `FONTCONFIG_FILE` set by hand,
+because this script does not import `scripts/browser-harness.ts`.
+
+Two earlier readings were the harness, not the app, and are recorded here so nobody repeats them:
+the first run served `.wasm` as `application/octet-stream`, which printed a WebAssembly MIME error
+on every page, and it fetched `sitemap.xml` URLs against the real `askkim.github.io` origin, which
+read as nine 404s. With `.wasm` mapped and the origin rewritten to the local server, both went
+away. A crawl you cannot run, or a harness that lies, is not a pass.
+
+### What the crawl saw
+
+Fourteen URLs: the landing page, the twelve `DEEP_LINKABLE_ROUTE_NAMES`, and the legacy
+`/importExport/` segment. Ten answered `200`: `/`, `/dashboard/`, `/herd/`, `/bench/`,
+`/breeding/`, `/growth/`, `/pedigree/`, `/memo/`, `/import-export/`, `/settings/`, plus the
+`/importExport/` alias (eleven documents, ten indexed addresses).
+
+| Check | Result |
+| --- | --- |
+| Console and network | No console error, no page error, no failed request and no missing asset on any `200` page. |
+| One `<h1 id="page-title">` | Yes after boot on every page. **No** without JavaScript — see F2. |
+| Self-referential canonical | Yes on all ten. `/importExport/` canonicals to `/import-export/`, which is the legacy-alias rule working. |
+| Title and description | Non-empty everywhere, unique across the ten indexed addresses. `/importExport/` repeats the hub's title and description by design, and its canonical points away from itself. |
+| No-JS content floor | Present: one prerendered `<h1>` and two paragraphs, 374–565 characters of text and nine screen anchors per page. The hidden three carry the 404 stub instead (389 characters, one anchor). |
+| JSON-LD | Every block parses. No `@id` repeats within a page. `#organization` and `#website` repeat across pages by design (one site identity); the alias repeats `#webpage`/`#breadcrumb` of the published hub page. |
+| Non-allowlisted route | `/admin/` and `/crm/` answer `404` and boot the landing page — no half-rendered screen. |
+| Unknown URL | `404` status with `404.html`, a 1,697-byte `noindex` redirect stub; the browser then moves to `/Pedigree/`. Same for `/herd/animal-1`. See F3. |
+| `sitemap.xml` | Ten URLs, every one `200`, and they match the ten emitted pages exactly. The hidden three are pruned. |
+| `robots.txt` | `200`, `Allow: /`, the three non-content `Disallow` lines repeated for the named AI crawlers, and `Sitemap:` naming the canonical host. |
+| Internal links | 15 unique same-origin links across all pages, all `200`. |
+| `?route=` alias | `?route=herd` boots, rewrites to `/Pedigree/herd/` and reads `Herd — The Free Pedigree Project`. `?route=economics` stays on `/Pedigree/` with no message (F1). |
+| Offline cold open | Loaded `/Pedigree/` once, waited for `navigator.serviceWorker.ready`, then went offline and opened `/Pedigree/herd/`. Result: `200`, title `Herd — The Free Pedigree Project`, one `<h1 id="page-title">`, body text `Offline Ready`, one cache with 133 entries. The route resolved from the precached shell. |
+
+### Findings
+
+**F1 — HIGH — three allowlisted deep links are dead.** `/economics/`, `/reports/` and `/journal/`
+are in `DEEP_LINKABLE_ROUTE_NAMES` and in `PRERENDERED_PAGE_COPY`, but the module hider prunes
+their pages, so each answers `404` and boots the landing page. The `?route=` alias for the same
+three is accepted by `resolveDeepLinkableRouteName` and then dropped, leaving the reader on `/`
+with no sentence saying the screen is not in this build. QR codes, app shortcuts and the Android
+mirror all hand out those names. Silence is the defect, not the pruning.
+
+**F2 — MEDIUM — the no-JS document has two `<h1>` and no page-title id.** Each emitted page
+carries the app's prerendered `<h1>` and, in `<noscript>`, the preflight
+`<h1 class="pedigree-preflight-title">`. Neither has `id="page-title"`; only the React app adds it
+after boot. A crawler that runs no script therefore cannot see the one-heading contract.
+
+**F3 — MEDIUM — a wrong address gets a bare redirect.** `404.html` says "Redirecting to The Free
+Pedigree Project…", carries `noindex`, and sends the reader to `/Pedigree/`. It names neither the
+address that failed nor the nine screens that do exist, so a mistyped or retired URL looks like
+the site quietly ignoring it. The status and the `noindex` are right; the copy is not.
+
+**F4 — LOW — the docs disagree with the build about how many pages there are.**
+`docs/knowledge/06-platform-build-release.md` says eleven deep-linkable routes and "one real page
+per deep-linkable screen"; the allowlist holds twelve names, `scripts/prerender.ts` says "thirteen
+real pages", and the build emits nine screen pages plus the landing page and one legacy alias.
+`PRERENDERED_PAGE_COPY` still holds copy for the three hidden screens.
+
+### What was not checked
+
+- Only Chromium, headless, one desktop viewport. No phone viewport, no touch, no Firefox or Safari.
+- The site was served from a local static server that mimics GitHub Pages (`/Pedigree/` mount,
+  `404.html` for unknown paths), not from Pages itself, and not from the `release` branch.
+- No OAuth, no cloud sync, no native bridge: none of them is reachable from a crawl.
+- The crawl read the HTML a browser receives. It did not check image bytes, CSS layout, print
+  output, or whether a prerendered page's copy matches the screen's live content word for word.
+- `verify:indexability` was not re-run on this `dist/`; it is the repo's own gate for this surface
+  and it is a separate check from this crawl.

@@ -6,7 +6,7 @@
  * Durable coverage for the extracted header bar: the title and counts, the four section tabs, the
  * context action cluster and the dismissable action notice.
  */
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderEconomics } from './support/economicsFixture';
 

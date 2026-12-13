@@ -21,7 +21,7 @@ zero: it means the step reported no counts, so its number is unknown.
 | 9 | `memory-audit` | A | completed | 0 | 0 | 0 | 0 | 0 | `reports/memory-audit.md` |
 | 10 | `agent-optimization-audit` | A | completed | 0 | 1 | 7 | 0 | 0 | `reports/agent-optimization-audit.md` |
 | 11 | `reusability-check` | A | completed | 0 | 0 | 3 | 1 | 0 | `reports/reusability-audit.md` |
-| 12 | `core-hygiene` | A | completed | 0 | 0 | 0 | 1 | 1 | `reports/core-hygiene.md` |
+| 12 | `engine-hygiene` | A | completed | 0 | 0 | 0 | 1 | 1 | `reports/engine-hygiene.md` |
 | 13 | `hardening-check` | A | completed | 0 | 0 | 0 | 1 | 2 | `reports/hardening-audit.md` |
 | 14 | `regression-check` | A | completed | 0 | 0 | 0 | 1 | 0 | `reports/regression-audit.md` |
 | 15 | `platform-check` | B | completed | 0 | 1 | 1 | 0 | 1 | `reports/platform-audit.md` |

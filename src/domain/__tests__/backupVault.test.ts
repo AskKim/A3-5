@@ -8,21 +8,21 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import {
   BACKUP_ENVELOPE_FORMAT_VERSION,
-  buildArchivedAnimalsBundle,
+  buildColdStoreBundle,
   buildExportCanaryProbe,
   buildVaultBackupEnvelope,
   computePedigreeReferencedIds,
   createVaultBackupJsonStream,
   CURRENT_BACKUP_SCHEMA_VERSION,
   deserializeVaultBackupPayload,
-  extractArchiveIndexMetadataOnly,
+  extractColdIndexMetadataOnly,
   isZipMagicBytes,
-  mergeRestoredArchiveIntoSnapshot,
+  mergeRestoredBundleIntoSnapshot,
   migrateAndValidateBackupEnvelope,
   serializeCompressedVaultBackupZip,
   serializeVaultBackupEnvelope,
   sha256HexPure,
-  unpackArchivedAnimalBundle,
+  unpackColdStoreBundle,
   verifyExportCanaryRoundTrip,
 } from '../backupVault';
 import { Animal, AnimalPhoto, WorkspaceSnapshot, CareLog } from '../models';
@@ -297,7 +297,7 @@ describe('backupVault envelopes, schema migration & root validation', () => {
       speciesProfiles: snap.speciesProfiles,
       animals: snap.animals.map((a) => ({
         ...a,
-        offloadedArchiveKey: 'arch-legacy-1',
+        offloadedColdKey: 'arch-legacy-1',
         offloadedAtIso: '2025-06-01T00:00:00.000Z',
       })),
       cages: [],
@@ -313,7 +313,7 @@ describe('backupVault envelopes, schema migration & root validation', () => {
     expect(migrated.migratedFromVersion).toBe(4);
     expect(migrated.checksumValid).toBeNull();
     expect(migrated.snapshot.settings.workspaceName).toBe('Legacy Workspace');
-    expect(migrated.snapshot.animals[0].offloadedArchiveKey).toBe('arch-legacy-1');
+    expect(migrated.snapshot.animals[0].offloadedColdKey).toBe('arch-legacy-1');
   });
 
   it('compresses vault envelopes into .vault.zip and deserializes both .vault.zip and legacy .json', () => {
@@ -375,7 +375,7 @@ describe('Export Canary probe round-trip verification', () => {
   });
 });
 
-describe('Archived Herds bundle offload, Pedigree Stub preservation & restore', () => {
+describe('Cold store bundle offload, Pedigree Stub preservation & restore', () => {
   it('retains a Pedigree Reference Stub only for ancestor-linked animals and removes unlinked ones cleanly', () => {
     const snap = makeRichSnapshot();
     const offloadIds = new Set(['arch-sire', 'arch-unlinked-sold']);
@@ -383,7 +383,7 @@ describe('Archived Herds bundle offload, Pedigree Stub preservation & restore', 
     expect(referenced.has('arch-sire')).toBe(true);
     expect(referenced.has('arch-unlinked-sold')).toBe(false);
 
-    const built = buildArchivedAnimalsBundle(snap, ['arch-sire', 'arch-unlinked-sold']);
+    const built = buildColdStoreBundle(snap, ['arch-sire', 'arch-unlinked-sold']);
     expect(built.stubAnimalIds).toEqual(['arch-sire']);
     expect(built.removedAnimalIds).toEqual(['arch-unlinked-sold']);
     expect(built.indexEntry.animalCount).toBe(2);
@@ -396,19 +396,19 @@ describe('Archived Herds bundle offload, Pedigree Stub preservation & restore', 
       'arch-sire',
     ]);
     const stub = built.nextActiveSnapshot.animals.find((a) => a.id === 'arch-sire')!;
-    expect(stub.offloadedArchiveKey).toBe(built.archiveKey);
+    expect(stub.offloadedColdKey).toBe(built.coldKey);
     expect(stub.archived).toBe(true);
     // Active DB no longer carries photos or care logs for offloaded animals
     expect(built.nextActiveSnapshot.animalPhotos).toHaveLength(0);
     expect(built.nextActiveSnapshot.careLogs.map((l) => l.id)).toEqual(['log-active']);
 
     // Unpack archive ZIP and merge back to Active
-    const unpacked = unpackArchivedAnimalBundle(built.zipBytes, snap.settings);
+    const unpacked = unpackColdStoreBundle(built.zipBytes, snap.settings);
     expect(unpacked.animals).toHaveLength(2);
     expect(unpacked.animalPhotos).toHaveLength(2);
     expect(unpacked.careLogs).toHaveLength(1);
 
-    const merged = mergeRestoredArchiveIntoSnapshot(built.nextActiveSnapshot, unpacked, {
+    const merged = mergeRestoredBundleIntoSnapshot(built.nextActiveSnapshot, unpacked, {
       restoreToActiveStatus: true,
     });
     expect(merged.restoredAnimalCount).toBe(2);
@@ -416,14 +416,14 @@ describe('Archived Herds bundle offload, Pedigree Stub preservation & restore', 
     expect(merged.restoredCareLogCount).toBe(1);
     expect(merged.nextSnapshot.animals).toHaveLength(3);
     const restoredSire = merged.nextSnapshot.animals.find((a) => a.id === 'arch-sire')!;
-    expect(restoredSire.offloadedArchiveKey).toBeUndefined();
+    expect(restoredSire.offloadedColdKey).toBeUndefined();
     expect(restoredSire.status).toBe('Active');
     expect(restoredSire.archived).toBe(false);
     expect(merged.nextSnapshot.animalPhotos).toHaveLength(2);
     expect(merged.nextSnapshot.careLogs).toHaveLength(2);
 
-    const rebuiltMeta = extractArchiveIndexMetadataOnly(built.zipBytes, built.fileName);
-    expect(rebuiltMeta.archiveKey).toBe(built.indexEntry.archiveKey);
+    const rebuiltMeta = extractColdIndexMetadataOnly(built.zipBytes, built.fileName);
+    expect(rebuiltMeta.coldKey).toBe(built.indexEntry.coldKey);
     expect(rebuiltMeta.animalCount).toBe(2);
     expect(rebuiltMeta.photoCount).toBe(2);
     expect(rebuiltMeta.careLogCount).toBe(1);
@@ -432,8 +432,8 @@ describe('Archived Herds bundle offload, Pedigree Stub preservation & restore', 
 
   it('keeps live animals, photos and care logs whose ids are not a stub of this archive', () => {
     const snap = makeRichSnapshot();
-    const built = buildArchivedAnimalsBundle(snap, ['arch-sire', 'arch-unlinked-sold']);
-    const unpacked = unpackArchivedAnimalBundle(built.zipBytes, snap.settings);
+    const built = buildColdStoreBundle(snap, ['arch-sire', 'arch-unlinked-sold']);
+    const unpacked = unpackColdStoreBundle(built.zipBytes, snap.settings);
 
     // The live workspace still holds newer records with the same ids (never offloaded here).
     const liveSnap: WorkspaceSnapshot = {
@@ -442,7 +442,7 @@ describe('Archived Herds bundle offload, Pedigree Stub preservation & restore', 
         a.id === 'arch-sire' ? { ...a, name: 'Live Edited Sire', notes: 'edited after the bundle' } : a
       ),
     };
-    const merged = mergeRestoredArchiveIntoSnapshot(liveSnap, unpacked, {
+    const merged = mergeRestoredBundleIntoSnapshot(liveSnap, unpacked, {
       restoreToActiveStatus: true,
     });
 
@@ -464,10 +464,10 @@ describe('Archived Herds bundle offload, Pedigree Stub preservation & restore', 
 
   it('restores an archive twice without reverting edits made after the first restore', () => {
     const snap = makeRichSnapshot();
-    const built = buildArchivedAnimalsBundle(snap, ['arch-sire', 'arch-unlinked-sold']);
-    const unpacked = unpackArchivedAnimalBundle(built.zipBytes, snap.settings);
+    const built = buildColdStoreBundle(snap, ['arch-sire', 'arch-unlinked-sold']);
+    const unpacked = unpackColdStoreBundle(built.zipBytes, snap.settings);
 
-    const first = mergeRestoredArchiveIntoSnapshot(built.nextActiveSnapshot, unpacked, {
+    const first = mergeRestoredBundleIntoSnapshot(built.nextActiveSnapshot, unpacked, {
       restoreToActiveStatus: true,
     });
     expect(first.restoredAnimalCount).toBe(2);
@@ -479,7 +479,7 @@ describe('Archived Herds bundle offload, Pedigree Stub preservation & restore', 
         a.id === 'arch-sire' ? { ...a, name: 'Edited After Restore' } : a
       ),
     };
-    const second = mergeRestoredArchiveIntoSnapshot(edited, unpacked, {
+    const second = mergeRestoredBundleIntoSnapshot(edited, unpacked, {
       restoreToActiveStatus: true,
     });
 
@@ -493,11 +493,11 @@ describe('Archived Herds bundle offload, Pedigree Stub preservation & restore', 
     expect(second.nextSnapshot.animals).toHaveLength(edited.animals.length);
   });
 
-  it('refuses an archive bundle stamped for a newer schema', () => {
+  it('refuses a cold-store bundle stamped for a newer schema', () => {
     const snap = makeRichSnapshot();
-    const built = buildArchivedAnimalsBundle(snap, ['arch-sire']);
+    const built = buildColdStoreBundle(snap, ['arch-sire']);
     const entries = unzipSync(built.zipBytes);
-    const bundle = JSON.parse(strFromU8(entries['archive-bundle.json'])) as Record<string, unknown>;
+    const bundle = JSON.parse(strFromU8(entries['cold-store-bundle.json'])) as Record<string, unknown>;
     const stamped: Record<string, unknown> = {
       ...bundle,
       _schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION + 1,
@@ -509,7 +509,7 @@ describe('Archived Herds bundle offload, Pedigree Stub preservation & restore', 
         format: stamped.format,
         package: stamped.package,
         _schemaVersion: stamped._schemaVersion,
-        archiveKey: stamped.archiveKey,
+        coldKey: stamped.coldKey,
         createdAtIso: stamped.createdAtIso,
         animals: stamped.animals,
         careLogs: stamped.careLogs ?? [],
@@ -520,32 +520,32 @@ describe('Archived Herds bundle offload, Pedigree Stub preservation & restore', 
     );
     const zipBytes = zipSync({
       ...entries,
-      'archive-bundle.json': strToU8(
+      'cold-store-bundle.json': strToU8(
         JSON.stringify({ ...stamped, checksumSha256: sha256HexPure(body) })
       ),
     });
 
-    expect(() => unpackArchivedAnimalBundle(zipBytes, snap.settings)).toThrow(
+    expect(() => unpackColdStoreBundle(zipBytes, snap.settings)).toThrow(
       /newer version of the app/i
     );
-    expect(() => extractArchiveIndexMetadataOnly(zipBytes, built.fileName)).toThrow(
+    expect(() => extractColdIndexMetadataOnly(zipBytes, built.fileName)).toThrow(
       /newer version of the app/i
     );
   });
 
-  it('refuses a current-schema archive bundle with its checksum stripped', () => {
+  it('refuses a current-schema cold-store bundle with its checksum stripped', () => {
     const snap = makeRichSnapshot();
-    const built = buildArchivedAnimalsBundle(snap, ['arch-sire']);
+    const built = buildColdStoreBundle(snap, ['arch-sire']);
     const entries = unzipSync(built.zipBytes);
-    const bundle = JSON.parse(strFromU8(entries['archive-bundle.json'])) as Record<string, unknown>;
+    const bundle = JSON.parse(strFromU8(entries['cold-store-bundle.json'])) as Record<string, unknown>;
     const withoutChecksum: Record<string, unknown> = { ...bundle };
     delete withoutChecksum.checksumSha256;
     const zipBytes = zipSync({
       ...entries,
-      'archive-bundle.json': strToU8(JSON.stringify(withoutChecksum)),
+      'cold-store-bundle.json': strToU8(JSON.stringify(withoutChecksum)),
     });
 
-    expect(() => unpackArchivedAnimalBundle(zipBytes, snap.settings)).toThrow(
+    expect(() => unpackColdStoreBundle(zipBytes, snap.settings)).toThrow(
       /missing its SHA-256 checksum/i
     );
   });

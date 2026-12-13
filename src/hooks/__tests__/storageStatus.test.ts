@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  listOpfsHerdArchives,
+  listOpfsColdBundles,
   listOpfsVaultBackups,
   readOpfsPruneSyncWarning,
 } from '../../storage/opfsStorage';
@@ -16,7 +16,7 @@ import {
 import {
   purgeOpfsTempWorkspaceAction,
   refreshStorageStatusAction,
-  refreshVaultAndArchivesAction,
+  refreshVaultAndColdStoreAction,
   triggerPersistentStorageRequestAction,
 } from '../workspaceStore/useStorageStatus';
 
@@ -25,7 +25,7 @@ vi.mock('../../storage/opfsStorage', async (importOriginal) => {
   return {
     ...actual,
     listOpfsVaultBackups: vi.fn(async () => []),
-    listOpfsHerdArchives: vi.fn(async () => []),
+    listOpfsColdBundles: vi.fn(async () => []),
     readOpfsPruneSyncWarning: vi.fn(() => null),
   };
 });
@@ -82,7 +82,7 @@ function createDeps() {
     setStorageStatus: vi.fn(),
     setOpfsVaultBackups: vi.fn(),
     setRollingBackups: vi.fn(),
-    setArchivedHerdBundles: vi.fn(),
+    setColdStoreBundles: vi.fn(),
     setBackupSyncStatus: vi.fn(),
     setPruneSyncWarning: vi.fn(),
     notify: vi.fn(),
@@ -93,23 +93,23 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe('refreshVaultAndArchivesAction', () => {
+describe('refreshVaultAndColdStoreAction', () => {
   it('keeps the lists that loaded when another read fails', async () => {
     const deps = createDeps();
     vi.mocked(listOpfsVaultBackups).mockResolvedValueOnce([
       { fileName: 'vault.zip' } as never,
     ]);
     vi.mocked(listRollingSnapshotBackups).mockRejectedValueOnce(new Error('idb closed'));
-    vi.mocked(listOpfsHerdArchives).mockResolvedValueOnce([
+    vi.mocked(listOpfsColdBundles).mockResolvedValueOnce([
       { fileName: 'herd.zip' } as never,
     ]);
     vi.mocked(getPersistedBackupSyncStatus).mockResolvedValueOnce(makeSyncStatus());
 
-    await refreshVaultAndArchivesAction(deps);
+    await refreshVaultAndColdStoreAction(deps);
 
     expect(deps.setOpfsVaultBackups).toHaveBeenCalledWith([{ fileName: 'vault.zip' }]);
     expect(deps.setRollingBackups).not.toHaveBeenCalled();
-    expect(deps.setArchivedHerdBundles).toHaveBeenCalledWith([{ fileName: 'herd.zip' }]);
+    expect(deps.setColdStoreBundles).toHaveBeenCalledWith([{ fileName: 'herd.zip' }]);
     expect(readOpfsPruneSyncWarning).toHaveBeenCalled();
   });
 });

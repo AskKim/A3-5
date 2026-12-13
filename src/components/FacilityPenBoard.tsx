@@ -17,7 +17,6 @@ import { Package, Plus, Printer, QrCode, X } from 'lucide-react';
 import { isAppRouteEnabled } from '../app/ModuleHider';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  CageAssignmentCapacityWarning,
   evaluateCageAssignmentCapacityWarning,
 } from '../domain/alerts';
 import {
@@ -70,7 +69,6 @@ interface FacilityPenBoardProps {
   fullScreen?: boolean;
   onCloseFullScreen?: () => void;
 }
-
 
 function parseOptionalPosNum(raw: string): number | undefined {
   const n = Number(raw.trim());

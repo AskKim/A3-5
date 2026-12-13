@@ -20,7 +20,7 @@
 - **Release notes:** `public/version.json` `releaseNotes` describes this release (20-280 chars) and matches what you intend to publish.
 - **State:** `docs/preflight-state.json` validates against the schema, `last_error` is `null`, and the branch/version match this run.
 - **Scope:** with git available, list `git diff --stat` against the merge base; with no git, list the changed files recorded in `docs/preflight-state.json` `touched_files[]`. Either way confirm every changed file belongs to this release; no scratch files, no `docs/plans/` edits made by the preflight run itself.
-- **Hygiene:** `prompts/preflight/uni/run/core-hygiene.md` Track B is the single list of identity, address, local-path and machine-name rules, including the `package.json` `author` exemption and the synthetic placeholders it allows; this step keeps no copy of them. No `as any` / `@ts-ignore` / `@ts-expect-error` added.
+- **Hygiene:** `prompts/preflight/uni/run/engine-hygiene.md` Track B is the single list of identity, address, local-path and machine-name rules, including the `package.json` `author` exemption and the synthetic placeholders it allows; this step keeps no copy of them. No `as any` / `@ts-ignore` / `@ts-expect-error` added.
 - **Gates:** run `npm run -s preflight:lint` and `npm run -s verify:contract` only if a shell exists; with no shell, record `deferred_gates` on the step log entry via `--deferred-gates <gate>` for `release-check-p2`. Anything that needs a build always belongs to the second half.
 
 <!-- RELEASE_CHECK_1_END -->

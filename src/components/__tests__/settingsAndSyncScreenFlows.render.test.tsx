@@ -466,11 +466,16 @@ describe('SettingsAndSyncScreen logo handling', () => {
     optimizerState.optimizeImageFile.mockRejectedValue(new Error('That image is 40 MB.'));
     const { onUpdateSettings } = renderScreen();
     openSection('Farm & Identity');
+    const optimizerCalls = optimizerState.optimizeImageFile.mock.calls.length;
 
     fireEvent.change(screen.getByLabelText('Upload workspace or rabbitry logo'), {
       target: { files: [new File([new Uint8Array([1])], 'huge.png', { type: 'image/png' })] },
     });
 
+    // The optimizer is the write that fails; the sentence is read after its recorded call.
+    await waitFor(() =>
+      expect(optimizerState.optimizeImageFile.mock.calls.length).toBe(optimizerCalls + 1)
+    );
     await waitFor(() => expect(screen.getByText('That image is 40 MB.')).toBeTruthy());
     expect(onUpdateSettings).not.toHaveBeenCalled();
   });
@@ -682,7 +687,10 @@ describe('SettingsAndSyncScreen calendar connection', () => {
     });
     openSection('Calendar & Alarms');
 
+    const fetchCalls = googleState.fetchEvents.mock.calls.length;
     fireEvent.click(screen.getByRole('button', { name: 'Fetch next 14 days' }));
+    // The fetch is the read the list waits for; the row is read after it has been called.
+    await waitFor(() => expect(googleState.fetchEvents.mock.calls.length).toBe(fetchCalls + 1));
     await waitFor(() => expect(screen.getByText('Palpation check')).toBeTruthy());
     expect(screen.getByText('2026-12-04 09:30')).toBeTruthy();
 

@@ -17,31 +17,15 @@
  */
 
 import {
-  AlertCircle,
-  AlertTriangle,
-  Archive,
-  ArchiveRestore,
-  ArrowLeft,
-  ArrowRightLeft,
   Award,
-  CheckCircle2,
   ClipboardCheck,
-  Edit3,
-  FileText,
-  GitFork,
   Plus,
-  Printer,
-  RotateCcw,
   Search,
-  ShieldAlert,
   Tag,
-  Trash2,
-  TrendingUp,
   X,
 } from 'lucide-react';
-import React, { ComponentProps, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { ComponentProps, useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  HerdFilterTab,
   HerdStatusFilter,
   HerdSortOption,
   useHerdFilterState,
@@ -58,7 +42,7 @@ import {
 } from './herd/herdSelectors';
 import { isAppRouteEnabled } from '../app/ModuleHider';
 import { lazyNamedRoute } from '../utils/lazyRoute';
-import { HerdModalSuspenseBoundary } from './herd/HerdModalSuspenseBoundary';
+
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { bindHerdScreenActions } from './herdScreenStoreProps';
 import type { HerdScreenStore } from './herdScreenStoreProps';
@@ -70,28 +54,22 @@ import { ModuleOwned } from './ModuleOwned';
 import { HerdCarrierFilter } from './herd/HerdCarrierFilter';
 import { HerdListCard } from './herd/HerdListCard';
 import { HerdOverlays } from './herd/HerdOverlays';
-import { HerdLegLightbox } from './herd/HerdLegLightbox';
-import { HerdCareJournal } from './herd/HerdCareJournal';
-import { HerdBatchPrintPreview } from './herd/HerdBatchPrintPreview';
+
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { useVirtualWindow } from '../utils/useVirtualWindow';
 import { evaluateSetupState } from '../domain/onboarding';
-import { WeightTrendSvg } from './herd/WeightTrendSvg';
+
 import {
   AnimalWithdrawalEvaluation,
   buildWithdrawalByAnimalMap,
 } from '../domain/alerts';
-import { AnimalSaveDraft } from '../domain/animalConflicts';
+
 import {
-  AnimalCarrierLineageAnalysis,
-  formatClearedProofBadge,
   getAnimalCarrierDisclosures,
   getCarrierTraitSuggestionsForSpecies,
-  HerdCarrierFilterMode,
 } from '../domain/carrierGenetics';
 import {
   analyzeAlleleProvenance,
-  formatGenotypeArray,
   getGeneticsSpecForSpecies,
   inferHiddenAlleles,
 } from '../domain/geneticsEngine';
@@ -99,39 +77,25 @@ import { OptimizedImagePayload } from '../domain/imageOptimizationSpec';
 import {
   addDaysIso,
   Animal,
-  AnimalConflictKind,
   WorkspaceSnapshot,
-  WorkspaceSettings,
-  CareLog,
   CareLogType,
-  doesAnimalNeedAttention,
-  formatCurrencyCents,
-  formatIsoDateForDisplay,
-  formatReadableDate,
-  formatSexForSpecies,
-  formatWeight,
   getSpeciesIdentifierLabels,
   getWeightInputMeta,
   countSpeciesTestingRecords,
-  isAnimalArchived,
   isSampleRecordAnimal,
   isAnimalAvailableForSale,
-  normalizeOwnershipType,
   parseWeightInputToGrams,
   resolveSpeciesHerdView,
   resolveSpeciesWeightUnit,
   SpeciesHerdViewMode,
-  SpeciesProfile,
   todayDateIso,
   UltrasoundResult,
-  WoolHarvest,
 } from '../domain/models';
 import {
   buildPetBirthCertificateFileName,
   generatePetBirthCertificateHtml,
 } from '../domain/alternativeCertificates';
-import { getPedigreeCompletenessSummary } from '../domain/pedigreeCalculator';
-import { SpeciesMigrationOptions } from '../domain/speciesMigration';
+
 import {
   BatchPrintOptions,
   buildDefaultBatchPrintOptions,
@@ -154,20 +118,16 @@ import {
   generateThermalCageCardHtml,
   PedigreePrintOptions,
 } from '../domain/syncAndExports';
-import { ArchivedHerdIndexEntry } from '../domain/backupVault';
+import { ColdStoreIndexEntry } from '../domain/backupVault';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
-import { AnimalPhotoGallery } from './AnimalPhotoGallery';
-import { ColorGeneticsNotice } from './ColorGeneticsNotice';
-import { ColoredGenotypeDisplay } from './ColoredGenotypeDisplay';
-import { DialogShell } from './DialogShell';
 
 const AnimalEditorModal = lazyNamedRoute<
   ComponentProps<typeof import('./AnimalEditorModal')['AnimalEditorModal']>
 >(() => import('./AnimalEditorModal'), 'AnimalEditorModal', 'Animal Editor');
 
-const ArchivedHerdsModal = lazyNamedRoute<
-  ComponentProps<typeof import('./ArchivedHerdsModal')['ArchivedHerdsModal']>
->(() => import('./ArchivedHerdsModal'), 'ArchivedHerdsModal', 'Archived Herds');
+const ColdStoreModal = lazyNamedRoute<
+  ComponentProps<typeof import('./ColdStoreModal')['ColdStoreModal']>
+>(() => import('./ColdStoreModal'), 'ColdStoreModal', 'Cold store');
 
 const PrintPreviewModal = lazyNamedRoute<
   ComponentProps<typeof import('./PrintPreviewModal')['PrintPreviewModal']>
@@ -195,8 +155,6 @@ interface HerdScreenProps {
   isConstrainedDevice?: boolean | undefined;
   onOpenHealthReference?: ((section?: 'all' | 'wikis' | 'pdfs') => void) | undefined;
 }
-
-
 
 export function HerdScreen({
   store,
@@ -338,7 +296,7 @@ export function HerdScreen({
     setEditingAnimal(null);
     setShowAnimalModal(true);
   };
-  const [showArchivedHerdsModal, setShowArchivedHerdsModal] = useState(false);
+  const [showColdStoreModal, setShowColdStoreModal] = useState(false);
   // The ear-number collision dialog sends the keeper here to change the species' uniqueness level.
   const [showSpeciesSettings, setShowSpeciesSettings] = useState(false);
 
@@ -1066,11 +1024,8 @@ export function HerdScreen({
     setBatchPrintSubjects(resolved);
   };
 
-
   const appBaseUrl =
     typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '';
-
-
 
   return (
     <div className="space-y-5">
@@ -1141,7 +1096,7 @@ export function HerdScreen({
             setMigrationModalState,
             setPreviewDoc,
             setShowAnimalModal,
-            setShowArchivedHerdsModal,
+            setShowColdStoreModal,
             setShowLogForm,
             setVisibleCareLogCount,
             settings,
@@ -1536,11 +1491,11 @@ export function HerdScreen({
             setPedigreePrintOptions,
             setPreviewDoc,
             setShowAnimalModal,
-            setShowArchivedHerdsModal,
+            setShowColdStoreModal,
             setShowcaseOptions,
             settings,
             showAnimalModal,
-            showArchivedHerdsModal,
+            showColdStoreModal,
             showSampleBeforeAdd,
             showSpeciesSettings,
             setShowSpeciesSettings,
@@ -1555,5 +1510,4 @@ export function HerdScreen({
     </div>
   );
 }
-
 

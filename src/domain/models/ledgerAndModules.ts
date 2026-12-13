@@ -8,14 +8,6 @@
  * Module record types and WorkspaceSnapshot aggregate (zero DOM dependencies).
  */
 
-import type {
-  AnimalStatus,
-  CareLogType,
-  OwnershipType,
-  ServiceFeeDirection,
-  TaskCategory,
-  TaskPriority,
-} from './primitives';
 import type { SpeciesProfile, WorkspaceSettings } from './settingsAndSpecies';
 import type {
   Animal,

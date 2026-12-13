@@ -11,7 +11,7 @@
  */
 
 import { ArrowRight, BarChart3, Dna, GitBranch, ShieldAlert, TrendingUp } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Animal,
   BreedingRecord,

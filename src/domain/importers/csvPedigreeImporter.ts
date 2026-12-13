@@ -51,7 +51,7 @@ import {
   normalizeSexLoose,
   parseAncestorTextLines,
   type PedigreeImportState,
-} from './pedigreeImportCore';
+} from './pedigreeImportEngine';
 
 interface MultiGenColumnSpec {
   targetField: CsvTargetFieldKey;

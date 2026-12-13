@@ -31,9 +31,10 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 
 ## Shared Reusable Library (`workflows/reusable-*.yml`, 24 modules: 15 wired, 9 templates)
 - **Active callers use:** `reusable-actionlint.yml`, `reusable-android-apk.yml`, `reusable-build.yml`, `reusable-build-hygiene.yml`, `reusable-dco.yml`, `reusable-license-check.yml`, `reusable-paths-filter.yml`, `reusable-pwa-audit.yml`, `reusable-repo-guard.yml`, `reusable-repo-health.yml`, `reusable-roundtrip-test.yml`, `reusable-schema-guard.yml`, `reusable-security-data.yml`, `reusable-smoke-test.yml`, `reusable-web-extras.yml`.
-- **Unwired templates for reuse/derived apps:** `reusable-archive-snapshot.yml`, `reusable-branch-promote.yml`, `reusable-community-ops.yml`, `reusable-doc-generators.yml`, `reusable-docs-sync.yml`, `reusable-pii-scrub.yml`, `reusable-release.yml`, `reusable-repo-transfer.yml`, `reusable-triage-core.yml`.
+- **Unwired templates for reuse/derived apps:** `reusable-archive-snapshot.yml`, `reusable-branch-promote.yml`, `reusable-community-ops.yml`, `reusable-doc-generators.yml`, `reusable-docs-sync.yml`, `reusable-pii-scrub.yml`, `reusable-release.yml`, `reusable-repo-transfer.yml`, `reusable-triage-engine.yml`.
 
 ## Rules
 - **Local equivalents first.** `npm run verify` is the single local command; CI runs the same scripts. A new gate is added to `scripts/gates.json` and wired into `ci.yml`.
+- **Not every gate needs its own step.** The naming step calls `verify:cold-store` and `verify:engine-name` on purpose, so they need no step of their own.
 - **Live plumbing is off-limits.** `deploy-pages.yml` and `release.yml` must not be modified without an explicit owner request; `npm run verify:pages-publication` guards `deploy-pages.yml` and the one dev publish call in `land-queue.yml`.
 - **Workflows need all three keys.** Every `.github/workflows/*.yml` declares `name`, `on`, and `jobs`, passes `actionlint`, and sets `timeout-minutes` on every job.
