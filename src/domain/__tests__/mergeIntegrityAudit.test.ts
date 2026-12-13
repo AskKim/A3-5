@@ -91,6 +91,60 @@ function config(
   };
 }
 
+/**
+ * The shape a resolver leaves when they keep the other side's file and add their own code on top:
+ * the merged copy matches neither parent, and nothing the other side wrote is gone.
+ */
+function resolutionEditMerge(dir: string): string {
+  write(dir, 'src/other.ts', 'export const other = 1;\n');
+  git(dir, ['add', '-A']);
+  git(dir, ['commit', '-qm', 'base']);
+
+  git(dir, ['checkout', '-qb', 'branch']);
+  write(dir, 'src/branchwork.ts', 'export const branch = 1;\n');
+  git(dir, ['add', '-A']);
+  git(dir, ['commit', '-qm', 'branch work']);
+
+  git(dir, ['checkout', '-q', 'main']);
+  write(dir, 'src/feature.ts', 'export const a = 1;\nexport const b = 2;\n');
+  git(dir, ['add', '-A']);
+  git(dir, ['commit', '-qm', 'main adds the feature']);
+
+  git(dir, ['checkout', '-q', 'branch']);
+  git(dir, ['merge', '-q', '--no-commit', '--no-ff', 'main']);
+  write(dir, 'src/feature.ts', 'export const a = 1;\nexport const b = 2;\nexport const fromBranch = true;\n');
+  git(dir, ['add', '-A']);
+  git(dir, ['commit', '-qm', 'merge main with a resolution edit']);
+  return git(dir, ['rev-parse', 'HEAD']);
+}
+
+/**
+ * The shape of a real loss: the merge keeps the other side's file but leaves out one line that side
+ * added, so the file exists and `git log -- <path>` shows nothing.
+ */
+function droppedLineMerge(dir: string): string {
+  write(dir, 'src/guard.ts', 'export const guard = 1;\n');
+  git(dir, ['add', '-A']);
+  git(dir, ['commit', '-qm', 'base']);
+
+  git(dir, ['checkout', '-qb', 'branch']);
+  write(dir, 'src/branchwork.ts', 'export const branch = 1;\n');
+  git(dir, ['add', '-A']);
+  git(dir, ['commit', '-qm', 'branch work']);
+
+  git(dir, ['checkout', '-q', 'main']);
+  write(dir, 'src/guard.ts', 'export const guard = 1;\nexport const fromMainA = true;\nexport const fromMainB = true;\n');
+  git(dir, ['add', '-A']);
+  git(dir, ['commit', '-qm', 'main widens the guard']);
+
+  git(dir, ['checkout', '-q', 'branch']);
+  git(dir, ['merge', '-q', '--no-commit', '--no-ff', 'main']);
+  write(dir, 'src/guard.ts', 'export const guard = 1;\nexport const fromMainA = true;\n');
+  git(dir, ['add', '-A']);
+  git(dir, ['commit', '-qm', 'merge main, one line lost']);
+  return git(dir, ['rev-parse', 'HEAD']);
+}
+
 afterEach(() => {
   for (const dir of repos.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
 });
@@ -207,6 +261,27 @@ describe('merge-integrity content drops', () => {
     });
 
     expect(problems).toEqual([]);
+  });
+
+  it('stays quiet when a merge keeps the other side\u2019s file and adds a resolution edit on top', () => {
+    const dir = repo();
+    const merge = resolutionEditMerge(dir);
+
+    const { problems } = analyzeMergeIntegrity({ root: dir, ref: 'HEAD', config: config(dir) });
+
+    expect(merge).toBeTruthy();
+    expect(problems).toEqual([]);
+  });
+
+  it('names a merge that keeps the other side\u2019s file but drops a line it added', () => {
+    const dir = repo();
+    const merge = droppedLineMerge(dir);
+
+    const { problems } = analyzeMergeIntegrity({ root: dir, ref: 'HEAD', config: config(dir) });
+
+    expect(problems.join('\n')).toContain(merge.slice(0, 12));
+    expect(problems.join('\n')).toContain('src/guard.ts');
+    expect(problems.join('\n')).toContain('kept its own copy');
   });
 
   it('stays quiet when the merge carries the fixed copy', () => {
