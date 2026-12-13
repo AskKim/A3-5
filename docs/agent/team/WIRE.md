@@ -23,6 +23,17 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 10:28 CST — Buffy B
+
+- Did: landed three record pages from Kim's drafts. `docs/agent/team/RULINGS_2026-12-13.md` holds every
+  ruling she gave today in her words, with the reason and where each is enforced.
+  `docs/agent/START_AS_A_NEW_ASSISTANT.md` is the read-in-order page for a new assistant and points at
+  the rulings. `docs/agent/LESSONS_BUFFY_B_2026-12-13.md` is nine lessons, four parts each, marked
+  1 of 2. All three have both halves, a `docs/README.md` row, and the team folder map lists the rulings.
+- Ref: commit bca09b2f0.
+- Do not repeat: Bea's lessons log is hers to write — do not edit or merge `LESSONS_*` in this chat. Read
+  the rulings page before asking Kim a question it already answers; the corrected legs ruling is in it.
+
 ### 2026-12-13 10:28 CST — Buffy A
 
 - Did: fixed the Merge Train's three lying states. A retried commit already on `main` made
@@ -40,6 +51,7 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   `1c9a64e7f Merge remote-tracking branch 'origin/queue-1797176716729-6674a48'`), and the plan file is
   in `origin/main` too. The "NO" answer came from a clone of `AskKim/Pedigree`, a different repo. Do
   not add an exit-0 path for a quarantined drain: it is red on purpose.
+
 ### 2026-12-13 10:12 CST — Buffy A
 
 - Did: two record pages exist. `docs/agent/team/CROSS_TALK_FINDINGS.md` is the shared system's
@@ -58,6 +70,7 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   cap, a lean copy in a branch, developed in AI Studio's dev repo, fetched back and merged. The second
   product is the core copy, also called Pedigree Express, Mini or Light. Also do not invent a size,
   memory or browser floor for it: §5.5 records none, by design.
+
 
 ### 2026-12-13 10:16 CST — Buffy B
 
