@@ -495,14 +495,4 @@
   })();
 })();
 
-// A `?route=` alias for a deep-linkable screen this build switched off goes to that screen's own
-// address, where the not-found page names it. %OFF_SCREEN_NAMES% is filled at build time by
-// scripts/siteIdentity.ts; a dev server leaves the token and the list stays empty.
-(function () {
-  var raw = '%OFF_SCREEN_NAMES%';
-  var offScreens = raw.charAt(0) === '[' ? JSON.parse(raw) : [];
-  var wanted = new URLSearchParams(window.location.search).get('route');
-  if (wanted && offScreens.indexOf(wanted) > -1) {
-    window.location.replace(window.location.pathname.replace(/[^/]*$/, '') + wanted + '/');
-  }
-})();
+(function(){var s="%OFF_SCREEN_NAMES%",o=s.charAt(0)==="["?JSON.parse(s):[],r=new URLSearchParams(location.search).get("route");r&&o.indexOf(r)>-1&&location.replace(location.pathname.replace(/[^/]*$/,"")+r+"/")})();
