@@ -11,7 +11,6 @@
  * differs from the block it replaced.
  */
 
-import { DialogShell } from '../DialogShell';
 import { FacilityPenBoard } from '../FacilityPenBoard';
 import { PrintPreviewModal } from '../PrintPreviewModal';
 import { SpeciesEditorModal } from '../SpeciesEditorModal';

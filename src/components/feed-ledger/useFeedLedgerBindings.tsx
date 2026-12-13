@@ -47,7 +47,6 @@ import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
 import { useSpeciesReset } from '../../utils/useSpeciesReset';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import { copyTextWithFallback, downloadTextFile } from '../../utils/webFileActions';
-import { DialogShell } from '../DialogShell';
 
 import type { BatchFilter, BatchFormDraft, FeedLedgerScreenProps, FeedLedgerTab } from './feedLedgerTypes';
 import { batchToFormDraft, makeEmptyBatchDraft } from './feedLedgerTypes';
