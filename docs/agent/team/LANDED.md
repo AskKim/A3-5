@@ -12,12 +12,6 @@ Newest first. A landing is proven by ancestry and by no `failed-*` branch, never
 
 ### 2026-12-13
 
-- **this landing** — a check that fails a hidden module in the boot closure, and the two offenders
-  it found: the OCR pipeline imported by the wiring (61 KiB chunk) and the genetics engine forced
-  into the `domain-foundations` boot group (27 KiB). Boot at base `/`: 29 chunks / 1198 KiB → 27 /
-  1170 KiB. No exemption was needed. Declared build-only in the preflight manifest so `preflight:lint` accepts it.
-  `verify:gates` 44/44; WIRE entry at `11:05 CST`.
-
 - **`ee585ee2b`** — docs only: `docs/agent/team/CROSS_TALK_FINDINGS.md` and `docs/agent/PEDIGREE_EXPRESS_PLAN.md` exist and are listed; `AGENTS.md` §5.5 now names the core copy's five preconditions, the V5–V6 window and the go/no-go, says no measurement is fixed yet, and keeps "lean" (the AI Studio workaround) apart from the product. No gate, ceiling or count changed.
 
 - **`dfd5fb0a2`** — the ARBA identity guard: `registrationNumber` and `grandChampionNumber` are proved to live in the core record (a test fails, naming the module and the field, if either is reached only from a hideable module), to survive the internal vault backup and the keeper's own `.JSON` export and restore, and to stay on the profile while `shows` and `e-legs` are hidden, with the record byte-identical. No ceiling, count or gate changed.
