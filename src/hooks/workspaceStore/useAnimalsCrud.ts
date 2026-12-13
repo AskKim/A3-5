@@ -389,11 +389,11 @@ function buildAnimalStub(animal: Animal, nowIso: string, rev: number): Animal {
 export async function deleteAnimalsBatchAction(
   deps: AnimalsCrudDeps,
   animalIds: string[]
-): Promise<void> {
-  if (animalIds.length === 0) return;
+): Promise<boolean> {
+  if (animalIds.length === 0) return false;
   return deps.enqueueStoreMutation(async () => {
     const snap = deps.snapshotRef.current;
-    if (!snap) return;
+    if (!snap) return false;
 
     // DEF-DEL-INUSE (delete-animal-backup): the internal copy is taken before anything moves, and a
     // failed copy stops the delete. The keeper is told the copy failed, never that one is automatic.
@@ -402,7 +402,7 @@ export async function deleteAnimalsBatchAction(
     } catch (err) {
       deps.reportPersistenceFailure('safety copy', err);
       deps.notify('The safety copy failed; nothing was deleted.');
-      return;
+      return false;
     }
 
     const ids = new Set(animalIds);
@@ -443,14 +443,16 @@ export async function deleteAnimalsBatchAction(
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
       deps.notify(`Deleted ${ids.size} selected animal${ids.size === 1 ? '' : 's'}.`);
+      return true;
     } catch (err) {
       deps.reportPersistenceFailure('delete selected animal(s)', err);
+      return false;
     }
   });
 }
 
 /** Delete a single animal; a thin wrapper so callers never re-implement the batch path. */
-export function deleteAnimalAction(deps: AnimalsCrudDeps, animal: Animal): Promise<void> {
+export function deleteAnimalAction(deps: AnimalsCrudDeps, animal: Animal): Promise<boolean> {
   return deleteAnimalsBatchAction(deps, [animal.id]);
 }
 
@@ -461,8 +463,8 @@ export interface AnimalsCrud {
     initialPhotos?: Array<OptimizedImagePayload & { caption?: string }>
   ) => Promise<string | null>;
   archiveAnimals: (animalIds: string[], archived: boolean) => Promise<void>;
-  deleteAnimalsBatch: (animalIds: string[]) => Promise<void>;
-  deleteAnimal: (animal: Animal) => Promise<void>;
+  deleteAnimalsBatch: (animalIds: string[]) => Promise<boolean>;
+  deleteAnimal: (animal: Animal) => Promise<boolean>;
 }
 
 /** Actions are plain functions, so the hook only supplies stable, dependency-tracked wrappers. */
