@@ -10,7 +10,11 @@
 import { describe, expect, it } from 'vitest';
 import type { AppModuleRegistration } from '@engine/primitives/appConfig';
 import { MODULE_OWNERS, MODULE_STATUS, isRouteVisibleIn, PEDIGREE_APP_CONFIG } from '../ModuleHider';
-import { hiddenModuleIdsWithOwners } from '../moduleHiderIds';
+import {
+  hiddenModuleIdsForBuild,
+  hiddenModuleIdsWithOwners,
+  moduleStatusForBuild,
+} from '../moduleHiderIds';
 import type { IPedigreeAppConfiguration } from '../appConfig.interface';
 
 function configWithHidden(...hiddenIds: readonly string[]): IPedigreeAppConfiguration {
@@ -105,6 +109,29 @@ describe('Module Hider ownership', () => {
     expect(both.filter((id) => id === 'admin')).toHaveLength(1);
     expect(both).toHaveLength(5);
     expect(hiddenModuleIdsWithOwners([])).toEqual([]);
+  });
+
+  it('compiles the owner toolkit on in the dev preview build and hides it in the keeper build', () => {
+    // The keeper build is the live site, CI, `npm run dev` and this suite: `MODULE_STATUS` unchanged.
+    expect(moduleStatusForBuild(false)).toBe(MODULE_STATUS);
+    expect(moduleStatusForBuild(false).admin).toBe('hidden');
+    expect(hiddenModuleIdsForBuild(false)).toContain('admin');
+
+    // The dev preview build compiles the one word `vite.config.ts` defines; nothing else moves.
+    const dev = moduleStatusForBuild(true);
+    expect(dev.admin).toBe('active');
+    expect(dev.bench).toBe(MODULE_STATUS.bench);
+    expect(Object.isFrozen(dev)).toBe(true);
+    expect(moduleStatusForBuild(true)).not.toBe(MODULE_STATUS);
+
+    // The build plugin asks the same question, so the chunk is neither stubbed nor dropped.
+    const devHidden = hiddenModuleIdsForBuild(false, true);
+    for (const routeId of ['admin', 'prompts', 'suggestions', 'hider-helper', 'workflows']) {
+      expect(devHidden).not.toContain(routeId);
+    }
+    // An audit build still ships everything, in either direction.
+    expect(hiddenModuleIdsForBuild(true, false)).toEqual([]);
+    expect(hiddenModuleIdsForBuild(true, true)).toEqual([]);
   });
 
   it('keeps the shell screens open regardless of any module', () => {

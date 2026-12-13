@@ -1336,6 +1336,40 @@
       "level": "rule",
       "status": "active",
       "where": "src/engine/primitives/deviceCapabilityTiers.ts"
+    },
+    {
+      "id": "2026-12-13-dev-preview-two-build-split",
+      "decidedOn": "2026-12-13",
+      "decision": "The `admin` cluster compiles ON for the owner's dev preview build and OFF for a keeper build: `MODULE_STATUS.admin` in `src/app/moduleHiderIds.ts` is compiled from one repository proof, `isDevPreviewRepo()`, so the dev preview opens Admin (build stamp, queue, Storage Stress) and a keeper build has no Admin page, no launcher and no stamp. The dev preview carries a 4 KiB boot allowance, recorded beside its own measured totals in the `devPreview` block of `scripts/chunk-budget.json`, and it never raises a keeper number or the boot chunk count.",
+      "why": "The owner needs the build stamp, the queue and the stress tools on her phone; a keeper must not carry them, because knowing which build is deployed is an operator's question. The allowance is the measured cost of that cluster on the one build that shows it — its icons in `vendor-icons` and its five lazy route entries — so it is a dev allowance with a written reason, not headroom for the release.",
+      "level": "gated",
+      "status": "active",
+      "where": "scripts/chunk-budget.json",
+      "gate": "verify:dev-preview-admin",
+      "invariants": [
+        {
+          "filePath": "src/app/moduleHiderIds.ts",
+          "requiredSubstrings": [
+            "__PEDIGREE_ADMIN_STATUS__",
+            "admin"
+          ]
+        },
+        {
+          "filePath": "scripts/lib/chunk-budget-dev-preview.ts",
+          "requiredSubstrings": [
+            "recordDevPreviewBudget",
+            "not the dev preview",
+            "writes only inside `devPreview`"
+          ]
+        },
+        {
+          "filePath": "scripts/verify-dev-preview-admin.ts",
+          "requiredSubstrings": [
+            "MAX_DEV_BOOT_ALLOWANCE_KIB = 4",
+            "verify:dev-preview-admin"
+          ]
+        }
+      ]
     }
   ]
 }
