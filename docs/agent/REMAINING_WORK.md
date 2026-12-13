@@ -81,7 +81,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
-| `workorder-agent-struggle-ledger` | 11 | Turn the seven failures the shared record already names into rows somebody can pick up — one number measured one way, numbers in plans that… | free |
+| `workorder-agent-struggle-ledger` | 11 | Turn the eight failures the shared record already names into rows somebody can pick up — one number measured one way, numbers in plans that… | free |
 | `workorder-browser-libs-audit-size-and-c4` | 2 (5 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | free |
 | `workorder-coverage-repo-sweep-3` | 46 (17 `[DONE]`) | Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain,… | free |
 | `workorder-import-export-round-trip` | 3 (5 `[DONE]`) | A keeper can export their own herd, import it back, and get every animal, name, date, parent link, litter count and photo back unchanged —… | free |
