@@ -43,5 +43,6 @@
   "verify:pages-publication",
   "verify:decisions",
   "verify:import-field-label",
+  "verify:import-plain-sentences",
   "verify:audit-budget -- --build"
 ]

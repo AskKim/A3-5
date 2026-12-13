@@ -62,6 +62,6 @@
     "chunkCount": 137,
     "largestChunkKiB": 388,
     "totalJsKiB": 5443,
-    "totalJsKiBReason": "Lowered from 5444 to 5443 (5,573,131 B, all-modules build, base `/`) in the T6 commit: the Evans reader lost a dead label-strip block and a duplicate breed & variety loop, and the new heading rule cost less than both. Nothing was raised."
+    "totalJsKiBReason": "Lowered from 5444 to 5443 in the T6 commit (5,573,131 B, all-modules build, base `/`) and held at 5443 by T7, which replaced five `Error.message` screens with shared plain sentences and measured 5,573,089 B — 42 B below T6. Nothing was raised."
   }
 }

@@ -388,10 +388,11 @@ function importCsvPedigreeEntryPass1(
         `In "${entry.baseName}", ${both ? `${blanked}, and ${order}` : blankedDates > 0 ? blanked : order}.`
       );
     }
-  } catch (tableErr) {
-    // Reported via warnings array for malformed table import entry.
+  } catch {
+    // Reported via warnings array for malformed table import entry. The sentence is ours, so no
+    // parser message, stack or code reaches a keeper.
     warnings.push(
-      `Could not parse "${entry.baseName}": ${tableErr instanceof Error ? tableErr.message : 'Invalid file format.'}`
+      `Could not read "${entry.baseName}" as a table. Check that it is a spreadsheet with a header row, then try again.`
     );
   }
 }
