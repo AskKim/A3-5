@@ -1305,9 +1305,39 @@ export function AnimalEditorModal({
             </div>
           </div>
 
+          {/*
+            Parents stay on the open form. They used to sit inside "More details (optional)",
+            collapsed and about 1,048 px down the dialog, under a summary that never said the word
+            "parent", so a keeper adding a second animal as the first one's parent could not find
+            where a parent goes. The rest of that group (genetics, registry numbers and notes) stays
+            folded.
+          */}
+          <section className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/40 px-4 pb-4 pt-3 space-y-1">
+            <h3 className="text-xs font-semibold text-[var(--workspace-ink)]">Parents</h3>
+            <AnimalEditorLineageParents
+              baseId={baseId}
+              speciesProfile={speciesProfile}
+              archivedParentCount={archivedParentCount}
+              includeArchivedParents={includeArchivedParents}
+              setIncludeArchivedParents={setIncludeArchivedParents}
+              projectedCoi={projectedCoi}
+              sireId={sireId}
+              setSireId={setSireId}
+              sireCandidates={sireCandidates}
+              currentSireObj={currentSireObj}
+              hasMismatchedCurrentSire={hasMismatchedCurrentSire}
+              damId={damId}
+              setDamId={setDamId}
+              damCandidates={damCandidates}
+              currentDamObj={currentDamObj}
+              hasMismatchedCurrentDam={hasMismatchedCurrentDam}
+              parentCrossbreedWarnings={parentCrossbreedWarnings}
+            />
+          </section>
+
           <details className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/40">
             <summary className="cursor-pointer select-none px-4 py-3 text-xs font-semibold text-[var(--workspace-ink)]">
-              More details (optional) — pedigree, registry numbers and notes
+              More details (optional) — genetics, registry numbers and notes
             </summary>
             <div className="px-4 pb-4 pt-1 space-y-5">
           <ModuleOwned moduleId="genetics" label="Animal Genetics & Carrier Records">
@@ -1343,27 +1373,7 @@ export function AnimalEditorModal({
             />
           </ModuleOwned>
 
-<AnimalEditorLineageParents
-              baseId={baseId}
-              speciesProfile={speciesProfile}
-              archivedParentCount={archivedParentCount}
-              includeArchivedParents={includeArchivedParents}
-              setIncludeArchivedParents={setIncludeArchivedParents}
-              projectedCoi={projectedCoi}
-              sireId={sireId}
-              setSireId={setSireId}
-              sireCandidates={sireCandidates}
-              currentSireObj={currentSireObj}
-              hasMismatchedCurrentSire={hasMismatchedCurrentSire}
-              damId={damId}
-              setDamId={setDamId}
-              damCandidates={damCandidates}
-              currentDamObj={currentDamObj}
-              hasMismatchedCurrentDam={hasMismatchedCurrentDam}
-              parentCrossbreedWarnings={parentCrossbreedWarnings}
-            />
-
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+<div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div>
               <label
                 htmlFor={`${baseId}-reg`}
