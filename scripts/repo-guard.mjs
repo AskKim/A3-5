@@ -50,7 +50,7 @@ const LABELS = list(argValue('--labels') ?? process.env.PR_LABELS ?? '');
 const PROTECTED = list(argValue('--protected-paths') ?? process.env.PROTECTED_PATHS ?? '*-wrapper/**,.github/workflows/**,LICENSE');
 const BANNED = list(argValue('--banned-globs') ?? process.env.BANNED_GLOBS ?? '**/*.zip,**/*.bak,**/.DS_Store,**/Thumbs.db,**/tmp/**');
 const ALLOW_LABEL = argValue('--allow-label') ?? process.env.ALLOW_LABEL ?? 'allow-infra-edit';
-const LIST_FILE = argValue('--known-red-list') ?? process.env.KNOWN_RED_LIST ?? 'docs/agent/known-red-tests.json';
+const LIST_FILE = 'docs/agent/known-red-tests.json';
 const ROOT = process.cwd();
 
 const fail = (code, message) => {
@@ -58,42 +58,56 @@ const fail = (code, message) => {
   process.exit(code);
 };
 
-/** Same glob dialect the guard has always used: `**` across folders, `*` inside one. */
-function globToRegExp(glob) {
-  const parts = [];
-  for (let i = 0; i < glob.length; i += 1) {
-    const c = glob[i];
-    if (c === '*') {
-      if (glob[i + 1] === '*') {
-        const atSegmentStart = i === 0 || glob[i - 1] === '/';
-        const atEnd = i + 2 === glob.length;
-        const followedBySlash = glob[i + 2] === '/';
-        if (atSegmentStart && atEnd) {
-          if (parts[parts.length - 1] === '/') parts.pop();
-          parts.push('(?:/.*)?');
-          i += 1;
-        } else if (atSegmentStart && followedBySlash) {
-          parts.push('(?:[^/]+/)*');
-          i += 2;
-        } else {
-          parts.push('.*');
-          i += 1;
-        }
-      } else {
-        parts.push('[^/]*');
-      }
-    } else if (c === '?') {
-      parts.push('[^/]');
-    } else if ('\\^$.|+()[]{}'.includes(c)) {
-      parts.push(`\\${c}`);
+/**
+ * Glob match on path segments: `**` crosses folders, `*` and `?` stay inside one. A plain matcher,
+ * not a built RegExp, so a caller-supplied glob cannot become a regular-expression pattern
+ * (CodeQL `js/regex-injection`); the dialect is the one the guard has always used.
+ */
+function segmentMatches(pattern, text) {
+  let p = 0;
+  let t = 0;
+  let star = -1;
+  let mark = 0;
+  while (t < text.length) {
+    if (p < pattern.length && (pattern[p] === '?' || pattern[p] === text[t])) {
+      p += 1;
+      t += 1;
+    } else if (p < pattern.length && pattern[p] === '*') {
+      star = p;
+      p += 1;
+      mark = t;
+    } else if (star >= 0) {
+      p = star + 1;
+      t = mark + 1;
+      mark = t;
     } else {
-      parts.push(c);
+      return false;
     }
   }
-  return new RegExp(`^${parts.join('')}$`);
+  while (p < pattern.length && pattern[p] === '*') p += 1;
+  return p === pattern.length;
+}
+
+function globMatches(glob, file) {
+  const pattern = glob.split('/');
+  const parts = file.split('/');
+  const walk = (gi, fi) => {
+    if (gi === pattern.length) return fi === parts.length;
+    if (pattern[gi] === '**') {
+      for (let next = fi; next <= parts.length; next += 1) {
+        if (walk(gi + 1, next)) return true;
+      }
+      return false;
+    }
+    return fi < parts.length && segmentMatches(pattern[gi], parts[fi]) && walk(gi + 1, fi + 1);
+  };
+  return walk(0, 0);
 }
 
 // --- Owner-only labels, before any diff: the label itself is the thing being refused. ---
+// This check is only as strong as the identities behind it. This dev copy authors every pull
+// request through the owner's account, so there it cannot tell an agent's label from hers. On the
+// home repo, where agents push branches under their own login, it bites.
 for (const label of OWNER_ONLY) {
   if (!LABELS.includes(label)) continue;
   if (AUTHOR !== OWNER) {
@@ -165,8 +179,6 @@ if (diff === '') {
   process.exit(0);
 }
 
-const protectedRes = PROTECTED.map(globToRegExp);
-const bannedRes = BANNED.map(globToRegExp);
 const hasOverride = LABELS.includes(ALLOW_LABEL);
 const violations = [];
 let changed = 0;
@@ -175,10 +187,10 @@ for (const line of diff.split('\n')) {
   const file = rest[rest.length - 1];
   if (!file) continue;
   changed += 1;
-  if (!hasOverride && protectedRes.some((re) => re.test(file))) {
+  if (!hasOverride && PROTECTED.some((glob) => globMatches(glob, file))) {
     violations.push(`Protected path touched without "${ALLOW_LABEL}": [${status}] ${file}`);
   }
-  if (!status.startsWith('D') && bannedRes.some((re) => re.test(file))) {
+  if (!status.startsWith('D') && BANNED.some((glob) => globMatches(glob, file))) {
     violations.push(`Banned file pattern added/modified: ${file}`);
   }
 }

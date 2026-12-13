@@ -11,11 +11,12 @@ libraries the browser gates drive, unpacked under `~/.local/pw-libs` and found b
 its own; the recipe and its measured result are
 [`docs/agent/BROWSER_GATES_ROOTLESS.md`](../docs/agent/BROWSER_GATES_ROOTLESS.md).
 
-Run the whole set with `npm run verify`, which is three steps: `npm run verify:gates` runs the gates
-below (about twenty seconds, in parallel), `npm run verify:test-baseline` runs the whole suite and
-fails only on a red test that is not on `docs/agent/known-red-tests.json`, and `npm run verify:coverage`
-runs the whole suite under the coverage floors (minutes), so a shell with a five-minute cap can run a
-step on its own. For the
+Run the whole set with `npm run verify`: `npm run verify:gates` runs the gates below (about twenty
+seconds, in parallel), then `npm run verify:coverage` runs the whole suite once under the coverage
+floors and writes `coverage/vitest-report.json`, then `npm run verify:test-baseline` reads that report
+and fails only on a red test that is not on `docs/agent/known-red-tests.json`. One suite run. In CI
+the coverage step is `continue-on-error`, so the floor reports and never blocks; the red-test check
+still does. For the
 fast local inner loop, `npm run verify:fast` runs `tsc --noEmit`, `vitest run --changed --passWithNoTests`,
 and `npm run verify:gates` without full-suite coverage.
 
@@ -43,7 +44,7 @@ npm run build          # leave dist/ in root form again
 | Command | File | What it fails on |
 | --- | --- | --- |
 | `npm test` | `src/**/__tests__` | Any failing Vitest suite, including the layer-architecture and barn-store contract tests. |
-| `npm run verify:test-baseline` | `verify-test-baseline.ts` | A failing unit test that is not on `docs/agent/known-red-tests.json`, or a list that grew against the same file on `main` (the list may only shrink). Runs the whole suite with the JSON reporter; a listed failure is reported with its reason and is not fatal. |
+| `npm run verify:test-baseline` | `verify-test-baseline.ts` | A failing unit test that is not on `docs/agent/known-red-tests.json`, or a list that grew against the same file on `main` (the list may only shrink). Runs the whole suite unless `--results <report>` reuses another run's vitest JSON report; a listed failure is reported with its reason and is not fatal. |
 | `npm run lint` | `tsconfig.json` | Any TypeScript error in the app (`tsc --noEmit`). |
 | `npm run verify:engine` | `tsconfig.engine.json` | Engine/feature/util code that stops compiling in isolation, or grew a domain dependency. |
 | `npm run verify:extraction` | `rehearse-engine-extraction.ts` | A real extraction rehearsal: copies the extractable layers into a temp dir without `src/domain`, `src/app`, `src/storage`, `src/hooks` or `src/components`, compiles them, then runs their own Vitest suite in that copy through a generated `node`/`jsdom` config. A framework test that reaches back into a screen or a singleton fails here. |
@@ -76,7 +77,7 @@ npm run build          # leave dist/ in root form again
 | `npm run verify:merge-integrity` | `verify-merge-integrity.ts` | A landing merge that records `origin/main` as a parent but keeps its own tree, dropping paths main had added since the fork, that keeps one parent's whole tree, or that resolves a file back to its merge-base content while the other side had changed it; also a restored path missing from the tree. `scripts/merge-integrity.json` holds the cutoff, the restored paths and the merges whose loss was intended — each `allowedDrops` entry names the exact paths it excuses, so it cannot cover another path in the same merge. The history legs skip with a printed reason in a shallow clone. |
 | `npm run verify:changelog-modules` | `changelog-modules.ts` | A changelog line that offers a module this build hides, or a hidden module the changelog never mentions. `--write` moves the line and adds the "not in this build" note. |
 | `npm run verify:pages-publication` | `verify-pages-publication.ts` | The live Pages workflow losing Bun, one of its Pages actions, the `release` trigger or a `package.json` script it calls, or gaining an npm/npx/yarn/pnpm toolchain in Bun's place. |
-| `npm run verify:coverage` | `vitest.config.ts` | Coverage below the ratcheted floor, or source files excluded from the floor, or a src file with 50+ statements at 0% (`scripts/verify-zero-coverage.ts`, run at the end of this command). |
+| `npm run verify:coverage` | `vitest.config.ts` | Coverage below the ratcheted floor, or source files excluded from the floor, or a src file with 50+ statements at 0% (`scripts/verify-zero-coverage.ts`, run at the end of this command). It also writes `coverage/vitest-report.json`, which `verify:test-baseline` reads, so one suite run answers both questions. |
 | `npm run verify:contrast` | `verify-contrast.ts` | A theme token pair under its WCAG floor: text below 4.5:1 (SC 1.4.3) or an interactive boundary below 3:1 (SC 1.4.11), in either theme; a `--workspace-*` token defined in one theme and not the other; or an `--ui-*` alias pointing at a token that does not exist. Static, so a colour edit is caught beside the typecheck instead of in a release-only browser step. |
 | `npm run verify:browser-floor` | `verify-browser-floor.ts` | The three browser floors drifting apart: `build.target`/`cssTarget` no longer matching the recorded syntax floor, the in-app `safariMajor`/`chromeMajor`/`firefoxMajor`/`androidMajor`/`iosMajor` comparisons no longer matching the recorded warning floors, a syntax floor above the warning floor, or a warning floor below the recorded CSS baseline (Tailwind CSS 4's `@property`/`color-mix()` floor) with no dated acknowledgement. A closed gap leaves a stale acknowledgement behind and fails too. |
 | `npm run verify:inventory` | `verify-inventory.ts` | A count in `EXTRACTION_INVENTORY.md` that disagrees with `moduleCatalog`, or a bullet naming a file that no longer exists. `--write` rewrites the counts, never the bullets. |

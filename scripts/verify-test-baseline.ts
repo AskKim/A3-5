@@ -24,9 +24,11 @@
  *
  *   - the current list must exist, parse, and carry a non-empty `reason` and a `YYYY-MM-DD` `added`
  *     for every entry; a duplicate id is a failure;
- *   - the base list is the same file on `origin/main` (or `--base <ref>`): every current id must
- *     already be in it, so the list can only shrink. A branch that adds the file for the first time
- *     is a seeding run: the base has no file, the run says `SEEDING`, and later runs are strict;
+ *   - the base list is the same file on `origin/main`: every current id must already be in it, so
+ *     the list can only shrink. A branch that adds the file for the first time is a seeding run:
+ *     the base has no file, the run says `SEEDING`, and later runs are strict;
+ *   - `--results <file>` reads a prepared vitest JSON report (CI reuses the coverage run's report;
+ *     the fixture tests use it too) instead of running the suite again;
  *   - the suite runs once, with the JSON reporter, into a temporary file outside the tree. A listed
  *     failure is reported and not fatal; a failure that is not listed exits 1; a listed test that is
  *     green now is reported so the list can be shortened in the same change.
@@ -35,9 +37,8 @@
  * malformed, 2 the check could not be evaluated (base unreadable, suite could not start, no report).
  * Exit 2 is never a pass.
  *
- * The comparison is exported as pure functions, and `--results <file>` reads a prepared vitest JSON
- * report instead of running the suite, so `src/domain/__tests__/testBaseline.test.ts` proves the
- * gate fails on an unlisted failure and on a grown list without paying for a suite run per case.
+ * The comparison is exported as pure functions, so `src/domain/__tests__/testBaseline.test.ts`
+ * proves the gate fails on an unlisted failure and on a grown list without a suite run per case.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -66,7 +67,6 @@ export interface BaselineComparison {
   unlisted: string[];
   grown: string[];
   greenListed: string[];
-  problems: string[];
 }
 
 const LIST_PATH = 'docs/agent/known-red-tests.json';
@@ -149,7 +149,7 @@ export function compareFailures(
   const failingSet = new Set(uniqueFailing);
   const greenListed = entries.map((entry) => entry.test).filter((id) => !failingSet.has(id));
   const grown = baseIds === null ? [] : entries.map((entry) => entry.test).filter((id) => !baseIds.includes(id));
-  return { failing: uniqueFailing, listed, unlisted, grown, greenListed, problems: [] };
+  return { failing: uniqueFailing, listed, unlisted, grown, greenListed };
 }
 
 function fail(code: number, message: string): never {
@@ -211,7 +211,7 @@ function argValue(args: string[], name: string): string | undefined {
 function main(): void {
   const args = process.argv.slice(2);
   const root = path.resolve(argValue(args, '--root') ?? process.cwd());
-  const listRel = argValue(args, '--list') ?? LIST_PATH;
+  const listRel = LIST_PATH;
   const listFile = path.resolve(root, listRel);
 
   if (!fs.existsSync(listFile)) {
@@ -224,14 +224,13 @@ function main(): void {
 
   let baseIds: string[] | null = null;
   const baseFile = argValue(args, '--base-file');
-  const explicitBase = argValue(args, '--base');
   let baseLabel = '';
   if (baseFile !== undefined) {
     const absolute = path.resolve(root, baseFile);
     baseLabel = baseFile;
     baseIds = fs.existsSync(absolute) ? idsOf(fs.readFileSync(absolute, 'utf8'), baseFile) : null;
   } else {
-    const refs = explicitBase ? [explicitBase] : ['origin/main', 'main', 'FETCH_HEAD'];
+    const refs = ['origin/main', 'main', 'FETCH_HEAD'];
     let raw: string | null | undefined;
     for (const ref of refs) {
       raw = listAtRef(root, ref, listRel);
@@ -240,7 +239,7 @@ function main(): void {
         break;
       }
     }
-    if (raw === undefined && !explicitBase) {
+    if (raw === undefined) {
       git(root, ['fetch', '--depth=1', '--quiet', 'origin', 'main']);
       for (const ref of ['origin/main', 'FETCH_HEAD']) {
         raw = listAtRef(root, ref, listRel);
@@ -251,7 +250,7 @@ function main(): void {
       }
     }
     if (raw === undefined) {
-      fail(2, `cannot read the list on ${explicitBase ?? 'origin/main'}. Fetch main, or pass --base <ref>, because growth cannot be judged without it.`);
+      fail(2, 'cannot read the list on origin/main. Fetch main, because growth cannot be judged without it.');
     }
     baseIds = raw === null ? null : idsOf(raw, `${listRel} on ${baseLabel}`);
   }
