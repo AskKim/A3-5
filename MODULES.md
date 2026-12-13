@@ -5,19 +5,19 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 695
+- **Total Non-Test Source Modules:** 696
 - **Reusable Framework (non-content-specific):** 77 (11.1%)
   - Engine Foundation (`src/engine/`): 42
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 13
-- **Content-Specific Modules:** 618 (88.9%)
+- **Content-Specific Modules:** 619 (88.9%)
   - Domain Engines (`src/domain/`): 161
   - App Composition & Configs (`src/app/`): 49
   - Storage Adapters & Workers (`src/storage/`): 45
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 67
   - UI Screens & Modals (`src/components/`): 291
-  - Root Entry & Styles (`src/`): 4
+  - Root Entry & Styles (`src/`): 5
 
 ```bash
 # Print live split module listing
@@ -128,7 +128,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (618)
+## 2. Content-Specific Modules (619)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (161)
 
@@ -774,7 +774,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/WipedStorageRecoveryModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WoolHarvestPanel.tsx` | Content-specific React screen, panel, or modal component. |
 
-### Application Entry & Root Styles (`src/*`) (4)
+### Application Entry & Root Styles (`src/*`) (5)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -782,3 +782,4 @@ npx tsx scripts/list-modules.ts --check
 | `src/index.css` | Application root entry point or global stylesheet. |
 | `src/main.tsx` | Application root entry point or global stylesheet. |
 | `src/sw.ts` | Application root entry point or global stylesheet. |
+| `src/virtualModules.d.ts` | Application root entry point or global stylesheet. |

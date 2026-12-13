@@ -119,9 +119,11 @@ rows are drawn. That is the part of the app that already holds its weight well.
 
 ### What could be reduced safely
 
-- **`done` — the pedigree screen draws at most seven generations, and says so.** An 8-Gen request is
-  drawn as 7 and the on-demand note above the tree adds "Deeper generations are not drawn: generation
-  8 stays off this page (up to 256 ancestors)." Numbers and proof: "After the first pass".
+- **`reverted` — the pedigree screen draws to eight generations again, Kim's target.** The
+  seven-generation cap was a memory experiment, and Kim ruled that seven is not a landmark and eight is
+  the current target. An 8-Gen request is drawn in full (9,340 nodes and 13.2 MB at 390 with every
+  Gen 4+ branch expanded); a request below five draws five and says so, because five is the floor.
+  Numbers: "After the first pass".
 - **`needs a decision` — the hub keeps about 2.3 MB after a restore until the keeper leaves it.** This
   was first written as "release the parsed payload", and that turned out to be wrong: the parsed
   backup and the inspector are already dropped on the success path. What stays is the hub's rendered
@@ -143,24 +145,25 @@ rows are drawn. That is the part of the app that already holds its weight well.
 
 ### After the first pass: what changed
 
-Two reductions were taken from this map. One shipped; one turned out not to exist.
+Two reductions were taken from this map. One is now reverted; the other turned out not to exist.
 
-**Pedigree draw cap (shipped).** The screen now draws at most seven generations, and the
-on-demand note above the tree adds the cut: "Deeper generations are not drawn: generation 8 stays
-off this page (up to 256 ancestors)."
+**Pedigree draw cap (reverted).** The screen drew at most seven generations for a while, and the
+on-demand note named the cut. Kim then ruled that seven is not a landmark: eight is the current
+target, five is the floor, and nine is a stretch goal that is not built. The constant is eight
+again and a request below five draws five, with a sentence that says so.
 Measured on the keeper build, the 8-generation tree from `herd-deep8-511.csv`, with every Gen 4+
 branch expanded, forced collection before each reading:
 
 | Screen | 390 DOM nodes | 1280 DOM nodes | 390 heap | 1280 heap |
 | --- | --- | --- | --- | --- |
-| 8 Gen before the cap | 9,340 | 9,340 | 13.2 MB | 13.2 MB |
-| 8 Gen after the cap (draws 7, note shown) | 7,791 | 7,791 | 12.2 MB | 12.2 MB |
-| 7 Gen before and after (inside the cap) | 7,790 → 7,787 | 7,790 → 7,787 | 12.6 → 12.5 MB | 12.6 → 12.5 MB |
+| 8 Gen, drawn in full (the rule today) | 9,340 | 9,340 | 13.2 MB | 13.2 MB |
+| 8 Gen during the seven-generation experiment (draws 7, note shown) | 7,791 | 7,791 | 12.2 MB | 12.2 MB |
+| 7 Gen (unchanged by either) | 7,790 → 7,787 | 7,790 → 7,787 | 12.6 → 12.5 MB | 12.6 → 12.5 MB |
 
-The cut removes 1,549 page nodes and 1.0 MB at both widths. Inside the cap nothing moves: a 7-Gen
-screen is the same screen to within three nodes, the subject card and the ARBA flags read as before,
-and the `.HTM` / PDF export and the blank template keep their own depth. A keeper who asks for 8 Gen
-gets 7 drawn and a sentence that says so, never a silent cut.
+The seven-generation cut removed 1,549 page nodes and 1.0 MB at both widths, and the rule pays that
+back to draw the target eight. The subject card and the ARBA flags read as before, and the `.HTM` /
+PDF export and the blank template keep their own depth. A keeper who asks below five gets five drawn
+and a sentence that says so, never a silent cut.
 
 **Restore payload (not shipped).** The reading said the restore holds what it parsed. It does not:
 `setPendingRestoreInspection(null)` already runs after the write and the reload, and the parsed file

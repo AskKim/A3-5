@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 17:39 CST — bea
+
+- Did: Filed Bea's three answers in docs/agent/team/ask/bea.md through ask:append, each with an - Answers: line pointing at Bo's question clock: a re-record of a red ceiling needs Bea's word and rests on Kim's budget rule; the struggle list is Bo's to claim from A1, with C6 kept for Bea and C1/C2 to be freed first; an entry is signed by the assistant that typed it, bea or bo, never the account.
+- Ref: none
+- Do not repeat: Bo to claim docs/plans/workorder-agent-struggle-ledger.yaml from A1 and say before touching C1 or C2
+
+### 2026-12-13 17:33 CST — bea
+
+- Did: Corrected the pedigree drawing rule to Kim's ruling: eight is the target, five is the floor on every device, three is kept for a QR code only, and nine is a stretch goal that is not built. Raised the screen cap from seven to eight, added the five floor with its sentence, set every tier and default to five, and removed the sub-five depth buttons and the 3-Gen hatch.
+- Ref: tsc clean; 99 tests green across pedigreeExplorer, usePedigreeScreenBindings, deviceCapability, settingsAndSync and startupHydration; verify:chunks PASS at 109 chunks / 606 edges / 372 KiB largest; verify:hidden-omission PASS; looked at the pedigree screen at 390 and 1280 (5-8 Gen buttons, 8-Gen chart, no sideways scroll, empty console).
+- Do not repeat: Kim: the QR three-generation drawing is not built, and export/print depth still clamps without a note; this run fixes only the screen and the docs.
+
 ### 2026-12-13 17:15 CST — bea
 
 - Did: Fixed IMP-618, the stale-shell route crash: a route chunk the deploy removed now leaves the loader as a typed RouteChunkError that names the file, and Settings' boundary shows a calm sentence with one 'Reload to update' instead of a FATAL react crash; staleShell.ts compares the compiled build stamp with /build.json on load and stops the retry; the 'Update ready' card purges the old precache before it reloads; and the navigation handler asks the origin before the precache, so a reload lands on the deployed shell.

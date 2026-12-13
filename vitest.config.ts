@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { configDefaults, defineConfig, type TestProjectConfiguration } from 'vitest/config';
+import { promptsProsePlugin } from './scripts/vite-plugin-prompts-prose.ts';
 
 /**
  * The per-area coverage shards: `npm run coverage:domain` (and components, storage, hooks, engine,
@@ -113,6 +114,10 @@ function partitionTestProjects(scanRoot: string): TestProjectConfiguration[] {
 }
 
 const config = defineConfig({
+  // `PromptsDirectoryScreen` imports `virtual:prompts-prose`, which only a build plugin can load:
+  // the same plugin the app build uses supplies the real gzipped corpus here, so a test renders the
+  // screen with the same 111 files the build ships.
+  plugins: [promptsProsePlugin()],
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, '.'),

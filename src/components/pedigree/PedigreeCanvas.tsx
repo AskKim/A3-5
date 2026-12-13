@@ -2,13 +2,13 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The pedigree explorer: browse three to six generations of ancestry for one species.
+ * PART 1 — FOR HUMANS: The pedigree explorer: browse five to eight generations of ancestry for one species.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Interactive 3-, 4-, 5-, & 6-Generation Pedigree Tree Explorer (`Pedigree`).
+ * Interactive 5- to 8-Generation Pedigree Tree Explorer (`Pedigree`).
  *
  * Strictly scoped to `activeData.speciesProfile.name`. Features:
- * - 3/4/5/6-gen depth selector
+ * - 5/6/7/8-gen depth selector (five is the floor for every device; three is kept for a QR code)
  * - Native two-finger pinch-to-zoom (`touch-action: none`) + pan & +/- zoom controls (25%–200%)
  * - Active-first parent linking with optional "Include Archived" toggle
  * - Optional primary animal photo embedding in exported formal `.HTM` / PDF pedigrees
@@ -63,7 +63,7 @@ export type PedigreeCanvasProps = Pick<
   | 'connectorPaths'
   | 'dimUniqueAncestors'
   | 'expandedGen3Branches'
-  | 'generations'
+  | 'drawnGenerations'
   | 'handleDrillToAnimal'
   | 'handleExpandBranchesBatch'
   | 'handleFitTreeWidth'
@@ -97,7 +97,7 @@ export type PedigreeCanvasProps = Pick<
 >;
 
 export function PedigreeCanvas(props: PedigreeCanvasProps) {
-  const { applyZoomCentered, branchViewport, branchesWithKnownGen4, canvasHeight, canvasWidth, cardHeight, cardWidth, compact, conflictsByAnimalId, connectorPaths, dimUniqueAncestors, expandedGen3Branches, generations, handleDrillToAnimal, handleExpandBranchesBatch, handleFitTreeWidth, handleViewportKeyDown, herdById, isArbaFlagOverlayActive, isConvergenceDimmingActive, loadingGen3Branches, nodeCoords, onOpenAnimalInHerd, provenanceByAnimalId, setDimUniqueAncestors, setExpandedGen3Branches, setIncludeArchivedInLink, setLinkSearchQuery, setLinkingSlot, setShowRegistrationFlags, settings, showRegistrationFlags, sizerRef, slots, speciesProfile, stageRef, subject, toggleGen3Branch, treeAnalysis, viewportRef, zoom, zoomLabelRef, zoomRef } = props;
+  const { applyZoomCentered, branchViewport, branchesWithKnownGen4, canvasHeight, canvasWidth, cardHeight, cardWidth, compact, conflictsByAnimalId, connectorPaths, dimUniqueAncestors, expandedGen3Branches, drawnGenerations, handleDrillToAnimal, handleExpandBranchesBatch, handleFitTreeWidth, handleViewportKeyDown, herdById, isArbaFlagOverlayActive, isConvergenceDimmingActive, loadingGen3Branches, nodeCoords, onOpenAnimalInHerd, provenanceByAnimalId, setDimUniqueAncestors, setExpandedGen3Branches, setIncludeArchivedInLink, setLinkSearchQuery, setLinkingSlot, setShowRegistrationFlags, settings, showRegistrationFlags, sizerRef, slots, speciesProfile, stageRef, subject, toggleGen3Branch, treeAnalysis, viewportRef, zoom, zoomLabelRef, zoomRef } = props;
   // The printed pedigree's own helper, so the subject line and the paper agree on the wording.
   const subjectGcEntry = buildShowHonorParts({
     grandChampionNumber: subject.grandChampionNumber,
@@ -109,7 +109,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
         <div className="px-3 sm:px-4 py-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/55 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
             <span className="text-xs font-medium text-[var(--workspace-muted)] truncate">
-              {subject.name} · {generations}-Gen
+              {subject.name} · {drawnGenerations}-Gen
             </span>
             {/* One row, one value, from the same helper the printed pedigree uses; empty when no GC. */}
             {subjectGcEntry && (
@@ -117,7 +117,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                 {subjectGcEntry}
               </span>
             )}
-            {generations >= 4 && (
+            {drawnGenerations >= 4 && (
               <>
                 <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
                   ({branchViewport.visibleSlotsCount}/{branchViewport.totalSlotsCount} cards rendered
@@ -234,7 +234,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
           ref={viewportRef}
           tabIndex={0}
           role="region"
-          aria-label={`${subject.name} ${generations}-generation pedigree chart (use arrow keys to pan, +/- to zoom, 0 to reset)`}
+          aria-label={`${subject.name} ${drawnGenerations}-generation pedigree chart (use arrow keys to pan, +/- to zoom, 0 to reset)`}
           onKeyDown={handleViewportKeyDown}
           style={{
             touchAction: 'none',
@@ -485,7 +485,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                           <>
                             <div className="text-[9.5px] text-[var(--workspace-muted)] font-mono truncate leading-tight">
                               {a.tattoo || formatSexForSpecies(a.sex, speciesProfile)}
-                              {generations === 5 && (a.variety || a.breed)
+                              {drawnGenerations === 5 && (a.variety || a.breed)
                                 ? ` · ${a.variety || a.breed}`
                                 : ''}
                             </div>
@@ -562,7 +562,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
               );
             })}
 
-            {generations >= 4 &&
+            {drawnGenerations >= 4 &&
               Array.from(branchViewport.branchSummaries.values()).map((summary) => {
                 const g3Box = nodeCoords.get(summary.slotKey);
                 if (!g3Box) return null;
@@ -585,10 +585,10 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                     }
                     title={
                       summary.isExpanded
-                        ? `Collapse Gen 4–${generations} ancestors behind ${g3Name}`
+                        ? `Collapse Gen 4–${drawnGenerations} ancestors behind ${g3Name}`
                         : summary.hasKnownAncestors
-                        ? `Expand Gen 4–${generations} ancestors behind ${g3Name}`
-                        : `Expand Gen 4–${generations} slots behind ${g3Name} (${summary.hiddenTotalSlots} slots)`
+                        ? `Expand Gen 4–${drawnGenerations} ancestors behind ${g3Name}`
+                        : `Expand Gen 4–${drawnGenerations} slots behind ${g3Name} (${summary.hiddenTotalSlots} slots)`
                     }
                     aria-label={
                       summary.isExpanded

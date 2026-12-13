@@ -991,7 +991,8 @@ export function buildEmptyFallbackSettings(): WorkspaceSettings {
     currencyCode: 'USD',
     defaultSpecies: 'Rabbit',
     pinnedLandingSpecies: '',
-    defaultGenerations: 3,
+    // Five is the floor for every device in the app; a drawing is never shallower.
+    defaultGenerations: 5,
     themeMode: 'dark',
     imageOptimizationPreset: 'balanced',
     showHomeSummaryGrid: true,
