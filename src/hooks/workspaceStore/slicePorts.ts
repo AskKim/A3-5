@@ -48,6 +48,14 @@ export const SLICE_CORE_PORT_KEYS: ReadonlyArray<keyof SliceCorePorts> = [
   'reportPersistenceFailure',
 ];
 
+/** Runs one queued write. Every slice reaches the queue through this one name. */
+export function runMutation<T>(
+  ports: Pick<SliceCorePorts, 'enqueueStoreMutation'>,
+  task: () => Promise<T>
+): Promise<T> {
+  return ports.enqueueStoreMutation(task);
+}
+
 /** Builds the shared bundle. Identity-returning so callers can `useMemo` it without a wrapper. */
 export function createSliceCorePorts(config: SliceCorePorts): SliceCorePorts {
   return config;

@@ -38,7 +38,7 @@ import {
   type SyncOperation,
 } from '../../domain/syncOutbox';
 import { deleteEntityRecord, saveEntityRecord, type EntityCrudPorts } from './entityCrudController';
-import type { SliceCorePorts } from './slicePorts';
+import { runMutation, type SliceCorePorts } from './slicePorts';
 
 /** The record calls these actions need; the store's full `StorageAdapter` satisfies them. */
 interface ShowFeedAdapterPort {
@@ -376,7 +376,7 @@ async function runFeedTagBiosecurityAutoPurgeAction(
   deps: ShowFeedActionsDeps,
   options?: { windowDays?: FeedPurgeWindowDays; silent?: boolean; todayIso?: string }
 ): Promise<{ purgedCount: number; reclaimedBytes: number }> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return { purgedCount: 0, reclaimedBytes: 0 };
     const effectiveWindow = normalizeFeedPurgeWindowDays(

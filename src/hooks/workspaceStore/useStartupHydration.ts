@@ -55,6 +55,7 @@ import {
 import type { StorageAdapter } from '../../storage/storageAdapter';
 import type { WorkspaceRoute } from './workspaceRoutes';
 import { promoteAgedKits } from '../../domain/models/helpers';
+import { runMutation } from './slicePorts';
 
 /** The screen the first render opens on, and the selection it starts with. */
 interface StartupLanding {
@@ -365,7 +366,7 @@ async function runDeferredStartupProbes(
       );
       const healthReport = analyzeWorkspaceDataHealth(healthCandidate);
       if (healthReport.autoRepairableCount === 0) return;
-      void deps.enqueueStoreMutation(async () => {
+      void runMutation(deps, async () => {
         const latestSnap = deps.snapshotRef.current;
         if (!isMounted() || !latestSnap) return;
         const repaired = repairWorkspaceDataHealth(latestSnap);

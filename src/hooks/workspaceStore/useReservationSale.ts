@@ -25,6 +25,7 @@ import type {
 } from '../../domain/models';
 import { generateUuid, todayDateIso } from '../../domain/models';
 import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';
+import { runMutation } from './slicePorts';
 
 /** The adapter methods a sale completion uses. */
 interface ReservationSaleAdapter {
@@ -61,7 +62,7 @@ export async function completeReservationSaleAction(
   deps: ReservationSaleDeps,
   params: CompleteReservationSaleParams
 ): Promise<boolean> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const latestSnapshot = deps.snapshotRef.current ?? deps.fallbackSnapshot;
     if (!latestSnapshot) return false;
     const target = (latestSnapshot.animalReservations ?? []).find(

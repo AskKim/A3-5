@@ -27,6 +27,7 @@ import {
   type SyncOperation,
 } from '../../domain/syncOutbox';
 import { calculateSavingsPercent, formatByteSizePure } from '../../domain/imageOptimizationSpec';
+import { runMutation } from './slicePorts';
 
 const NO_BLOB_FIELDS = ['dataUrl', 'thumbnailDataUrl'] as const;
 
@@ -59,7 +60,7 @@ export async function addOptimizedAnimalPhotosAction(
   payloads: Array<OptimizedImagePayload & { caption?: string }>
 ): Promise<number> {
   if (payloads.length === 0) return 0;
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     const ts = deps.nowIsoUtc();
     const existingPhotos = (currentSnapshot?.animalPhotos ?? []).filter(
@@ -139,7 +140,7 @@ export async function setPrimaryAnimalPhotoAction(
   animalId: string,
   photoId: string
 ): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const ts = deps.nowIsoUtc();
@@ -182,7 +183,7 @@ export async function updateAnimalPhotoCaptionAction(
   photoId: string,
   caption: string
 ): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const found = (currentSnapshot.animalPhotos ?? []).find((p) => p.id === photoId);
@@ -220,7 +221,7 @@ export async function deleteAnimalPhotoAction(
   deps: PhotoMutationDeps,
   photoId: string
 ): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const all = currentSnapshot.animalPhotos ?? [];
