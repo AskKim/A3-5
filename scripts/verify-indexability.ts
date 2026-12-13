@@ -26,8 +26,10 @@
  *      page carries exactly one `WebApplication`, and every page carries one `WebPage` (matching
  *      its canonical) and one `BreadcrumbList`.
  *   6. Soft-404 control — `404.html` exists with `noindex`, explains the address it was served
- *      for instead of redirecting automatically, and links back to the app; no emitted file stands
- *      in for an unknown path; the worker knows every screen and answers with the 404 document.
+ *      for instead of redirecting automatically, links back to the app, prints that address, says
+ *      that a switched-off screen is not in this build, and names every hidden screen's address;
+ *      no emitted file stands in for an unknown path; the worker knows every screen and answers
+ *      with the 404 document.
  *   7. Crawl budget — the prompt corpus is not in the crawlable static root, and no reachable file
  *      above 100 KB exists outside JS and CSS.
  *   8. Verification plumbing — the ownership meta tags, `BingSiteAuth.xml` and the IndexNow key
@@ -47,6 +49,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds';
+import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
 import { routeSlugFor } from '../src/domain/routePaths';
 import { visibleDeepLinkRoutes } from './hidden-omission-plan';
 import { resolveBuiltBase, resolveSiteIdentity } from './siteIdentity';
@@ -397,6 +400,22 @@ export function verifyIndexability(distDir: string, explicitBase?: string): Inde
     }
     if (!/<a\b[^>]*href="[^"]*\/"[^>]*>\s*click here/i.test(notFoundHtml)) {
       problems.push('404.html: no "click here" link back to the app.');
+    }
+    // And the page must say what it promises: the address it refused, and the sentence that
+    // explains a screen this build switched off. Without these, a generic "not found" heading with
+    // a link would pass every check above, which is weaker than the redirect rule it replaced.
+    if (!/"Address "\s*\+/.test(notFoundHtml) || !/location\.pathname/.test(notFoundHtml)) {
+      problems.push('404.html: no copy that names the address it refused.');
+    }
+    if (!notFoundHtml.includes('is not switched on in this build')) {
+      problems.push('404.html: no sentence saying a switched-off screen is not in this build.');
+    }
+    for (const name of DEEP_LINKABLE_ROUTE_NAMES.filter((route) => !visibleRoutes.includes(route))) {
+      if (!notFoundHtml.includes(`"${routeSlugFor(name)}"`)) {
+        problems.push(
+          `404.html: names no address for the hidden screen "${name}", so its sentence cannot fire on that link.`
+        );
+      }
     }
   }
   let serviceWorker = '';
