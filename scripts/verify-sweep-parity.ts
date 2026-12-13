@@ -64,6 +64,7 @@ const BUILD_ONLY: Readonly<Record<string, string>> = {
   'verify:reflow-browser': 'drives a browser against the built app in dist/',
   'verify:site-identity': 'runs against a subpath build, never the root tree',
   'verify:indexability': 'reads the emitted pages, sitemap and worker from dist/',
+  'verify:bundle-budget': 'builds both tree directions itself, which only a build step can do',
 };
 
 /**
