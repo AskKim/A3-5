@@ -62,7 +62,7 @@ never weaken a gate.
 - Missing browser libraries or fonts are a setup gap, not a code finding. Without root, extract
   distro packages instead of installing them: `apt-get download` works unprivileged when you point
   its state and cache directories into $HOME (`-o Dir::State::Lists=$HOME/.apt/lists -o
-  Dir::Cache::Archives=$HOME/.apt/archives -o Debug::NoLocking=1`), `dpkg-deb -x <deb> $HOME/.apt/root`
+  Dir::Cache::Archives=$HOME/.apt/apt-cache -o Debug::NoLocking=1`), `dpkg-deb -x <deb> $HOME/.apt/root`
   unpacks them, and the check runs under `LD_LIBRARY_PATH=$HOME/.apt/root/usr/lib/x86_64-linux-gnu`.
   Repeat until `ldd <browser binary> | grep 'not found'` is empty, then start the binary once to
   prove it launches before blaming a page.

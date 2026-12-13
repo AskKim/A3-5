@@ -5,9 +5,9 @@
  * PART 1 — FOR HUMANS: Moves retired animals out of the active database and into a packed archive.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * OPFS /archives offload, extracted from `useWorkspaceStore` as a sub-hook.
+ * Cold store offload, extracted from `useWorkspaceStore` as a sub-hook.
  *
- * Offloading retires animals out of the active database into a zipped archive bundle: load the
+ * Offloading retires animals out of the active database into a zipped cold-store bundle: load the
  * authoritative snapshot, hydrate photos, build the bundle, write it, replace the snapshot with the
  * stubs-only one, then drop selections that pointed at animals which left. It reads the adapter
  * rather than React state on purpose, so an offload queued right after a save cannot archive a stale
@@ -18,27 +18,27 @@
  */
 import { useCallback } from 'react';
 import type { WorkspaceSnapshot } from '../../domain/models';
-import { isOpfsSupported, saveOpfsHerdArchive } from '../../storage/opfsStorage';
+import { isOpfsSupported, saveOpfsColdBundle } from '../../storage/opfsStorage';
 import { nextPaint } from './paintBeforeWrite';
 
 type BackupVaultModule = typeof import('../../domain/backupVault');
-type ArchivedBundle = ReturnType<BackupVaultModule['buildArchivedAnimalsBundle']>;
-type ArchivedBundleBuilder = BackupVaultModule['buildArchivedAnimalsBundle'];
+type ColdBundle = ReturnType<BackupVaultModule['buildColdStoreBundle']>;
+type ColdBundleBuilder = BackupVaultModule['buildColdStoreBundle'];
 
-async function loadBundleBuilder(): Promise<ArchivedBundleBuilder> {
+async function loadBundleBuilder(): Promise<ColdBundleBuilder> {
   const mod = await import('../../domain/backupVault');
-  return mod.buildArchivedAnimalsBundle;
+  return mod.buildColdStoreBundle;
 }
 
-/** The OPFS archive primitives this slice calls. */
-export interface OpfsArchiveStoragePort {
+/** The cold-store primitives this slice calls. */
+export interface OpfsColdStorePort {
   isOpfsSupported: typeof isOpfsSupported;
-  saveOpfsHerdArchive: typeof saveOpfsHerdArchive;
+  saveOpfsColdBundle: typeof saveOpfsColdBundle;
 }
 
-export const OPFS_ARCHIVE_STORAGE_PORT: OpfsArchiveStoragePort = {
+export const OPFS_COLD_STORE_PORT: OpfsColdStorePort = {
   isOpfsSupported,
-  saveOpfsHerdArchive,
+  saveOpfsColdBundle,
 };
 
 interface OpfsOffloadResult {
@@ -48,7 +48,7 @@ interface OpfsOffloadResult {
   fileName: string;
 }
 
-export interface OpfsArchiveOffloadDeps {
+export interface OpfsColdOffloadDeps {
   notify: (message: string) => void;
   reportPersistenceFailure: (action: string, error: unknown) => void;
   snapshotRef: { current: WorkspaceSnapshot | null };
@@ -64,45 +64,45 @@ export interface OpfsArchiveOffloadDeps {
   reloadFromAdapter: () => Promise<void>;
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
   /** Test seam; production leaves this unset and the real bundle builder is imported lazily. */
-  buildArchivedBundle?: ArchivedBundleBuilder;
+  buildColdBundle?: ColdBundleBuilder;
   /** Test seam; production leaves this unset to use the real OPFS module. */
-  storage?: OpfsArchiveStoragePort;
+  storage?: OpfsColdStorePort;
 }
 
-const resolveStorage = (deps: OpfsArchiveOffloadDeps): OpfsArchiveStoragePort =>
-  deps.storage ?? OPFS_ARCHIVE_STORAGE_PORT;
+const resolveStorage = (deps: OpfsColdOffloadDeps): OpfsColdStorePort =>
+  deps.storage ?? OPFS_COLD_STORE_PORT;
 
 /** Offload without touching the mutation queue; only call from code that already holds it. */
-export async function offloadAnimalsToOpfsArchiveUnqueued(
-  deps: OpfsArchiveOffloadDeps,
+export async function offloadAnimalsToColdStoreUnqueued(
+  deps: OpfsColdOffloadDeps,
   animalIds: string[]
 ): Promise<OpfsOffloadResult | null> {
   if (animalIds.length === 0) return null;
   const storage = resolveStorage(deps);
   if (!storage.isOpfsSupported()) {
     deps.notify(
-      'OPFS /archives storage is not available in this browser. Animals remain in the local Archived tab.'
+      'The cold store is not available in this browser. Animals remain in the local Archived tab.'
     );
     return null;
   }
   try {
     deps.notify(
-      `Offloading ${animalIds.length} animal${animalIds.length === 1 ? '' : 's'} to OPFS /archives…`
+      `Offloading ${animalIds.length} animal${animalIds.length === 1 ? '' : 's'} to the cold store…`
     );
     // Paint the note before hydration and the ZIP write take the main thread.
     await nextPaint();
     const freshBase = await deps.loadFreshSnapshot();
     if (!freshBase) return null;
-    const [hydrated, buildArchivedAnimalsBundle] = await Promise.all([
+    const [hydrated, buildColdStoreBundle] = await Promise.all([
       deps.hydrateSnapshotForExport(freshBase),
-      deps.buildArchivedBundle ? Promise.resolve(deps.buildArchivedBundle) : loadBundleBuilder(),
+      deps.buildColdBundle ? Promise.resolve(deps.buildColdBundle) : loadBundleBuilder(),
     ]);
-    const built: ArchivedBundle = buildArchivedAnimalsBundle(hydrated, animalIds);
+    const built: ColdBundle = buildColdStoreBundle(hydrated, animalIds);
     if (built.indexEntry.animalCount === 0) {
       deps.notify('No eligible active/archived animals selected to offload.');
       return null;
     }
-    await storage.saveOpfsHerdArchive(built.indexEntry, built.zipBytes);
+    await storage.saveOpfsColdBundle(built.indexEntry, built.zipBytes);
     await deps.replaceSnapshot(built.nextActiveSnapshot);
     deps.clearPhotoCache();
 
@@ -112,7 +112,7 @@ export async function offloadAnimalsToOpfsArchiveUnqueued(
 
     await deps.reloadFromAdapter();
     deps.notify(
-      `Offloaded ${built.indexEntry.animalCount} animal${built.indexEntry.animalCount === 1 ? '' : 's'} to OPFS /archives (${built.stubAnimalIds.length} retained as Pedigree Reference stub${built.stubAnimalIds.length === 1 ? '' : 's'}).`
+      `Offloaded ${built.indexEntry.animalCount} animal${built.indexEntry.animalCount === 1 ? '' : 's'} to the cold store (${built.stubAnimalIds.length} retained as Pedigree Reference stub${built.stubAnimalIds.length === 1 ? '' : 's'}).`
     );
     return {
       archivedCount: built.indexEntry.animalCount,
@@ -121,27 +121,27 @@ export async function offloadAnimalsToOpfsArchiveUnqueued(
       fileName: built.fileName,
     };
   } catch (err) {
-    deps.reportPersistenceFailure('offload animals to OPFS /archives', err);
+    deps.reportPersistenceFailure('offload animals to the cold store', err);
     return null;
   }
 }
 
 /** Offload animals, serialised with every other store mutation. */
-export function offloadAnimalsToOpfsArchiveAction(
-  deps: OpfsArchiveOffloadDeps,
+export function offloadAnimalsToColdStoreAction(
+  deps: OpfsColdOffloadDeps,
   animalIds: string[]
 ): Promise<OpfsOffloadResult | null> {
-  return deps.enqueueStoreMutation(() => offloadAnimalsToOpfsArchiveUnqueued(deps, animalIds));
+  return deps.enqueueStoreMutation(() => offloadAnimalsToColdStoreUnqueued(deps, animalIds));
 }
 
-interface OpfsArchiveOffload {
-  offloadAnimalsToOpfsArchive: (animalIds: string[]) => Promise<OpfsOffloadResult | null>;
-  offloadAnimalsToOpfsArchiveInternal: (
+interface OpfsColdOffload {
+  offloadAnimalsToColdStore: (animalIds: string[]) => Promise<OpfsOffloadResult | null>;
+  offloadAnimalsToColdStoreInternal: (
     animalIds: string[]
   ) => Promise<OpfsOffloadResult | null>;
 }
 
-export function useOpfsArchiveOffload(deps: OpfsArchiveOffloadDeps): OpfsArchiveOffload {
+export function useOpfsColdOffload(deps: OpfsColdOffloadDeps): OpfsColdOffload {
   const {
     notify,
     reportPersistenceFailure,
@@ -156,11 +156,11 @@ export function useOpfsArchiveOffload(deps: OpfsArchiveOffloadDeps): OpfsArchive
     clearPedigreeAnimal,
     reloadFromAdapter,
     enqueueStoreMutation,
-    buildArchivedBundle,
+    buildColdBundle,
     storage,
   } = deps;
 
-  const actionDeps: OpfsArchiveOffloadDeps = {
+  const actionDeps: OpfsColdOffloadDeps = {
     notify,
     reportPersistenceFailure,
     snapshotRef,
@@ -174,12 +174,12 @@ export function useOpfsArchiveOffload(deps: OpfsArchiveOffloadDeps): OpfsArchive
     clearPedigreeAnimal,
     reloadFromAdapter,
     enqueueStoreMutation,
-    buildArchivedBundle,
+    buildColdBundle,
     storage,
   };
 
-  const offloadAnimalsToOpfsArchiveInternal = useCallback(
-    (animalIds: string[]) => offloadAnimalsToOpfsArchiveUnqueued(actionDeps, animalIds),
+  const offloadAnimalsToColdStoreInternal = useCallback(
+    (animalIds: string[]) => offloadAnimalsToColdStoreUnqueued(actionDeps, animalIds),
     [
       loadFreshSnapshot,
       hydrateSnapshotForExport,
@@ -192,15 +192,15 @@ export function useOpfsArchiveOffload(deps: OpfsArchiveOffloadDeps): OpfsArchive
       reloadFromAdapter,
       notify,
       reportPersistenceFailure,
-      buildArchivedBundle,
+      buildColdBundle,
       storage,
     ]
   );
 
-  const offloadAnimalsToOpfsArchive = useCallback(
-    (animalIds: string[]) => offloadAnimalsToOpfsArchiveAction(actionDeps, animalIds),
-    [enqueueStoreMutation, offloadAnimalsToOpfsArchiveInternal]
+  const offloadAnimalsToColdStore = useCallback(
+    (animalIds: string[]) => offloadAnimalsToColdStoreAction(actionDeps, animalIds),
+    [enqueueStoreMutation, offloadAnimalsToColdStoreInternal]
   );
 
-  return { offloadAnimalsToOpfsArchive, offloadAnimalsToOpfsArchiveInternal };
+  return { offloadAnimalsToColdStore, offloadAnimalsToColdStoreInternal };
 }

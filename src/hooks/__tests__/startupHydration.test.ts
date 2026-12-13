@@ -129,7 +129,7 @@ describe('loadStartupWorkspace', () => {
     } as unknown as StorageAdapter;
 
     const result = await loadStartupWorkspace(adapter, {
-      refreshVaultAndArchives: vi.fn(async () => {}),
+      refreshVaultAndColdStore: vi.fn(async () => {}),
     });
 
     expect(result.kind).toBe('recovered');
@@ -144,9 +144,9 @@ describe('loadStartupWorkspace', () => {
       initialize: vi.fn(async () => snapshot),
       getWipedRecoveryContext: vi.fn(() => ({ detected: true })),
     } as unknown as StorageAdapter;
-    const refreshVaultAndArchives = vi.fn(async () => {});
+    const refreshVaultAndColdStore = vi.fn(async () => {});
 
-    const result = await loadStartupWorkspace(adapter, { refreshVaultAndArchives });
+    const result = await loadStartupWorkspace(adapter, { refreshVaultAndColdStore });
 
     expect(result.kind).toBe('loaded');
     if (result.kind !== 'loaded') return;

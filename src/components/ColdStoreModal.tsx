@@ -5,9 +5,9 @@
  * PART 1 — FOR HUMANS: Lists retired herds that were packed into archive files, so you can see what was set aside and restore one if you need it.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Archived Herds Management Dialog (`ArchivedHerdsModal`).
+ * Cold store Management Dialog (`ColdStoreModal`).
  *
- * Lists compressed `.archive.zip` bundles stored in OPFS `/archives` for retired,
+ * Lists compressed `.cold.zip` bundles stored in OPFS `/cold` for retired,
  * sold, or deceased livestock. Supports searching, species filtering, 1-click full
  * restore (with original status or back to Active), `.ZIP` download, permanent
  * deletion, and toggling `autoOffloadRetiredToOpfs`.
@@ -22,38 +22,38 @@ import {
   X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { ArchivedHerdIndexEntry } from '../domain/backupVault';
+import { ColdStoreIndexEntry } from '../domain/backupVault';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import { DialogShell } from './DialogShell';
 
-interface ArchivedHerdsModalProps {
+interface ColdStoreModalProps {
   isOpen: boolean;
   opfsSupported: boolean;
-  archives: ArchivedHerdIndexEntry[];
+  coldBundles: ColdStoreIndexEntry[];
   autoOffloadEnabled: boolean;
   onToggleAutoOffload: (enabled: boolean) => void;
   onRestoreArchive: (
-    archiveKey: string,
-    options?: { restoreToActiveStatus?: boolean; deleteArchiveAfterRestore?: boolean }
+    coldKey: string,
+    options?: { restoreToActiveStatus?: boolean; deleteColdBundleAfterRestore?: boolean }
   ) => Promise<void>;
-  onDownloadArchive: (archiveKey: string) => Promise<void>;
-  onDeleteArchive: (archiveKey: string) => Promise<void>;
+  onDownloadArchive: (coldKey: string) => Promise<void>;
+  onDeleteArchive: (coldKey: string) => Promise<void>;
   onClose: () => void;
 }
 
-export function ArchivedHerdsModal({
+export function ColdStoreModal({
   isOpen,
   opfsSupported,
-  archives,
+  coldBundles,
   autoOffloadEnabled,
   onToggleAutoOffload,
   onRestoreArchive,
   onDownloadArchive,
   onDeleteArchive,
   onClose,
-}: ArchivedHerdsModalProps) {
+}: ColdStoreModalProps) {
   const [query, setQuery] = useState('');
   const [speciesFilter, setSpeciesFilter] = useState('all');
   const [busyKey, setBusyKey] = useState<string | null>(null);
@@ -64,17 +64,17 @@ export function ArchivedHerdsModal({
 
   const availableSpecies = useMemo(() => {
     const set = new Set<string>();
-    for (const entry of archives) {
+    for (const entry of coldBundles) {
       for (const sp of entry.speciesSummary) {
         if (sp) set.add(sp);
       }
     }
     return Array.from(set).sort((a, b) => a.localeCompare(b));
-  }, [archives]);
+  }, [coldBundles]);
 
   const filteredArchives = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return archives.filter((entry) => {
+    return coldBundles.filter((entry) => {
       if (
         speciesFilter !== 'all' &&
         !entry.speciesSummary.some((sp) => sp.toLowerCase() === speciesFilter.toLowerCase())
@@ -94,17 +94,17 @@ export function ArchivedHerdsModal({
         )
       );
     });
-  }, [archives, query, speciesFilter]);
+  }, [coldBundles, query, speciesFilter]);
 
   if (!isOpen) return null;
 
-  const handleRestore = async (archiveKey: string, restoreToActiveStatus: boolean) => {
+  const handleRestore = async (coldKey: string, restoreToActiveStatus: boolean) => {
     setActionError(null);
-    setBusyKey(archiveKey);
+    setBusyKey(coldKey);
     try {
-      await onRestoreArchive(archiveKey, {
+      await onRestoreArchive(coldKey, {
         restoreToActiveStatus,
-        deleteArchiveAfterRestore: true,
+        deleteColdBundleAfterRestore: true,
       });
     } catch (err: unknown) {
       // Surfaced to user via setActionError.
@@ -129,7 +129,7 @@ export function ArchivedHerdsModal({
               className="font-display text-lg font-semibold flex items-center gap-2"
             >
               <Archive className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-              <span>Archived Herds (OPFS /archives)</span>
+              <span>Cold store (OPFS)</span>
             </h2>
             <p className="text-xs text-[var(--workspace-muted)]">
               Full animal records, high-resolution photos, and care logs offloaded from active
@@ -139,7 +139,7 @@ export function ArchivedHerdsModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close Archived Herds dialog"
+            aria-label="Close Cold store dialog"
             className="min-h-[40px] min-w-[40px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
           >
             <X className="w-5 h-5" />
@@ -157,16 +157,16 @@ export function ArchivedHerdsModal({
             />
             <span>
               <strong className="text-[var(--workspace-ink)]">
-                Automatically offload Sold &amp; Deceased animals to OPFS /archives on save
+                Automatically offload Sold &amp; Deceased animals to OPFS cold store on save
               </strong>
               <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                Moves heavy photos and care logs into compressed `.archive.zip` bundles cleanly
+                Moves heavy photos and care logs into compressed `.cold.zip` bundles cleanly
                 without breaking sire/dam ancestry trees.
               </span>
             </span>
           </label>
 
-          {archives.length > 0 && (
+          {coldBundles.length > 0 && (
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
               <div className="relative flex-1">
                 <Search
@@ -175,7 +175,7 @@ export function ArchivedHerdsModal({
                 />
                 <input
                   type="search"
-                  aria-label="Search archived herds"
+                  aria-label="Search cold store"
                   placeholder="Search by animal name, tattoo, breed, buyer, or status..."
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -184,12 +184,12 @@ export function ArchivedHerdsModal({
               </div>
 
               <select
-                aria-label="Filter archives by species"
+                aria-label="Filter cold-store bundles by species"
                 value={speciesFilter}
                 onChange={(e) => setSpeciesFilter(e.target.value)}
                 className="min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
               >
-                <option value="all">All Species ({archives.length})</option>
+                <option value="all">All Species ({coldBundles.length})</option>
                 {availableSpecies.map((sp) => (
                   <option key={sp} value={sp}>
                     {sp}
@@ -215,19 +215,19 @@ export function ArchivedHerdsModal({
             </div>
           ) : filteredArchives.length === 0 ? (
             <div className="p-6 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-center text-xs text-[var(--workspace-muted)]">
-              {archives.length === 0
-                ? 'No animals have been offloaded to OPFS /archives yet. Mark an animal Sold or Deceased, or select animals in Herd Registry -> Offload to OPFS /archives.'
-                : 'No archived bundles match your current filter.'}
+              {coldBundles.length === 0
+                ? 'No animals have been offloaded to OPFS cold store yet. Mark an animal Sold or Deceased, or select animals in Herd Registry -> Offload to cold store.'
+                : 'No cold-store bundles match your current filter.'}
             </div>
           ) : (
             <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] overflow-hidden">
               {filteredArchives.map((bundle) => {
-                const isBusy = busyKey === bundle.archiveKey;
-                const isConfirmDelete = confirmDeleteKey === bundle.archiveKey;
+                const isBusy = busyKey === bundle.coldKey;
+                const isConfirmDelete = confirmDeleteKey === bundle.coldKey;
                 const stubCount = bundle.animals.filter((a) => a.hasPedigreeStubInDb).length;
 
                 return (
-                  <div key={bundle.archiveKey} className="p-4 space-y-2.5 text-xs">
+                  <div key={bundle.coldKey} className="p-4 space-y-2.5 text-xs">
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                       <div className="space-y-0.5 min-w-0">
                         <div className="font-semibold text-[var(--workspace-ink)]">
@@ -246,11 +246,11 @@ export function ArchivedHerdsModal({
                       <div className="flex flex-wrap items-center gap-1.5 max-w-full">
                         {isConfirmDelete ? (
                           <ConfirmDeletePrompt
-                            message={`Delete the archive of ${bundle.animalCount} animal${bundle.animalCount === 1 ? '' : 's'} from ${new Date(bundle.createdAtIso).toLocaleDateString('en-US')}? Its ${bundle.photoCount} photo${bundle.photoCount === 1 ? '' : 's'} and ${bundle.careLogCount} care log${bundle.careLogCount === 1 ? '' : 's'} go with it. This cannot be undone.`}
+                            message={`Delete the cold-store bundle of ${bundle.animalCount} animal${bundle.animalCount === 1 ? '' : 's'} from ${new Date(bundle.createdAtIso).toLocaleDateString('en-US')}? Its ${bundle.photoCount} photo${bundle.photoCount === 1 ? '' : 's'} and ${bundle.careLogCount} care log${bundle.careLogCount === 1 ? '' : 's'} go with it. This cannot be undone.`}
                             busy={isBusy}
                             onConfirm={() => {
                               setConfirmDeleteKey(null);
-                              void onDeleteArchive(bundle.archiveKey);
+                              void onDeleteArchive(bundle.coldKey);
                             }}
                             onCancel={() => setConfirmDeleteKey(null)}
                           />
@@ -259,7 +259,7 @@ export function ArchivedHerdsModal({
                             <button
                               type="button"
                               disabled={isBusy}
-                              onClick={() => void handleRestore(bundle.archiveKey, true)}
+                              onClick={() => void handleRestore(bundle.coldKey, true)}
                               className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-50"
                             >
                               <ArchiveRestore className="w-3.5 h-3.5" aria-hidden="true" />
@@ -268,14 +268,14 @@ export function ArchivedHerdsModal({
                             <button
                               type="button"
                               disabled={isBusy}
-                              onClick={() => void handleRestore(bundle.archiveKey, false)}
+                              onClick={() => void handleRestore(bundle.coldKey, false)}
                               className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap disabled:opacity-50"
                             >
                               Restore as Archived
                             </button>
                             <button
                               type="button"
-                              onClick={() => void onDownloadArchive(bundle.archiveKey)}
+                              onClick={() => void onDownloadArchive(bundle.coldKey)}
                               aria-label={`Download ${bundle.fileName}`}
                               className="min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
                             >
@@ -283,8 +283,8 @@ export function ArchivedHerdsModal({
                             </button>
                             <button
                               type="button"
-                              onClick={() => setConfirmDeleteKey(bundle.archiveKey)}
-                              aria-label={`Delete archive ${bundle.fileName}`}
+                              onClick={() => setConfirmDeleteKey(bundle.coldKey)}
+                              aria-label={`Delete cold-store bundle ${bundle.fileName}`}
                               className="min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
                             >
                               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />

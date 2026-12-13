@@ -48,7 +48,7 @@ export interface BackupExportsDeps {
   adapterRef: MutableRefObject<BackupExportStoragePort | null>;
   photoCacheRef: Parameters<typeof clearPhotoCache>[0];
   activeBridge?: IPlatformBridge;
-  refreshVaultAndArchives: () => void;
+  refreshVaultAndColdStore: () => void;
 }
 
 interface BackupExports {
@@ -180,7 +180,7 @@ export async function saveSafetyRollingBackupAction(
       : Promise.resolve(null),
     mirrorSnapshotToNativeVaultIfWrappedAction(deps, hydrated, 'pre_reset'),
   ]);
-  deps.refreshVaultAndArchives();
+  deps.refreshVaultAndColdStore();
 }
 
 export function useBackupExports(deps: BackupExportsDeps): BackupExports {
@@ -194,7 +194,7 @@ export function useBackupExports(deps: BackupExportsDeps): BackupExports {
     adapterRef,
     photoCacheRef,
     activeBridge,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
   } = deps;
 
   const effectiveLastBackupMeta: LastBackupMeta | null =
@@ -227,7 +227,7 @@ export function useBackupExports(deps: BackupExportsDeps): BackupExports {
       adapterRef,
       photoCacheRef,
       activeBridge,
-      refreshVaultAndArchives,
+      refreshVaultAndColdStore,
     }),
     [
       snapshot,
@@ -239,7 +239,7 @@ export function useBackupExports(deps: BackupExportsDeps): BackupExports {
       adapterRef,
       photoCacheRef,
       activeBridge,
-      refreshVaultAndArchives,
+      refreshVaultAndColdStore,
     ]
   );
 

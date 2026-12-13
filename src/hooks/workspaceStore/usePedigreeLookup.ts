@@ -11,7 +11,7 @@
  *
  * `loadPedigreeNeighborhood` asks the adapter for the rows first (SQL recursion on the real store),
  * falls back to a breadth-first walk of the in-memory snapshot, then lazily fills missing parents
- * from the bounded LRU ancestor cache and finally from the OPFS herd archives. Each archive key is
+ * from the bounded LRU ancestor cache and finally from the cold store. Each cold key is
  * read once per session, which is what keeps a deep pedigree from re-reading the same ZIP.
  *
  * The cache refs stay owned by the store so they survive slice re-renders and are cleared together
@@ -19,7 +19,7 @@
  */
 import { useCallback, useMemo, type MutableRefObject } from 'react';
 import type { Animal, WorkspaceSnapshot } from '../../domain/models';
-import { isOpfsSupported, loadOpfsHerdArchive } from '../../storage/opfsStorage';
+import { isOpfsSupported, loadOpfsColdBundle } from '../../storage/opfsStorage';
 
 /** The two recursive reads a pedigree screen needs; the full `StorageAdapter` satisfies them. */
 interface PedigreeLookupStoragePort {
@@ -33,7 +33,7 @@ export interface PedigreeLookupDeps {
   /** Bounded LRU of resolved ancestors; cleared whenever the snapshot is replaced. */
   ancestorCacheRef: MutableRefObject<Map<string, Animal>>;
   /** Archive keys already read this session, so one ZIP is not unpacked twice. */
-  loadedArchiveKeysRef: MutableRefObject<Set<string>>;
+  loadedColdKeysRef: MutableRefObject<Set<string>>;
 }
 
 const ANCESTOR_CACHE_LIMIT = 256;
@@ -83,7 +83,7 @@ export async function loadPedigreeNeighborhoodAction(
     }
   }
 
-  // Hydrate any offloaded OPFS /archives ancestor stubs lazily from cache or OPFS
+  // Hydrate any offloaded cold-store ancestor stubs lazily from cache or OPFS
   const cache = deps.ancestorCacheRef.current;
   const walkCacheParents = () => {
     let extraFrontier: string[] = [];
@@ -117,19 +117,19 @@ export async function loadPedigreeNeighborhoodAction(
 
   const candidateArchiveKeys = new Set<string>();
   for (const a of resolvedMap.values()) {
-    if (!a.offloadedArchiveKey) continue;
+    if (!a.offloadedColdKey) continue;
     const missingParent =
       (a.sireId && !resolvedMap.has(a.sireId)) ||
       (a.damId && !resolvedMap.has(a.damId));
-    if (missingParent || !deps.loadedArchiveKeysRef.current.has(a.offloadedArchiveKey)) {
-      candidateArchiveKeys.add(a.offloadedArchiveKey);
+    if (missingParent || !deps.loadedColdKeysRef.current.has(a.offloadedColdKey)) {
+      candidateArchiveKeys.add(a.offloadedColdKey);
     }
   }
   if (candidateArchiveKeys.size > 0 && isOpfsSupported()) {
-    for (const archiveKey of candidateArchiveKeys) {
-      deps.loadedArchiveKeysRef.current.add(archiveKey);
+    for (const coldKey of candidateArchiveKeys) {
+      deps.loadedColdKeysRef.current.add(coldKey);
       try {
-        const loaded = await loadOpfsHerdArchive(archiveKey, deps.snapshotRef.current?.settings);
+        const loaded = await loadOpfsColdBundle(coldKey, deps.snapshotRef.current?.settings);
         if (loaded?.unpacked?.animals) {
           for (const archAnimal of loaded.unpacked.animals) {
             if (cache.has(archAnimal.id)) cache.delete(archAnimal.id);
@@ -182,7 +182,7 @@ export async function checkPedigreeBranchesHaveAncestorsAction(
       a &&
         ((a.sireId && byId.has(a.sireId)) ||
           (a.damId && byId.has(a.damId)) ||
-          a.offloadedArchiveKey)
+          a.offloadedColdKey)
     );
   }
   return out;
@@ -194,9 +194,9 @@ export function usePedigreeLookup(deps: PedigreeLookupDeps): PedigreeLookup {
       snapshotRef: deps.snapshotRef,
       adapterRef: deps.adapterRef,
       ancestorCacheRef: deps.ancestorCacheRef,
-      loadedArchiveKeysRef: deps.loadedArchiveKeysRef,
+      loadedColdKeysRef: deps.loadedColdKeysRef,
     }),
-    [deps.snapshotRef, deps.adapterRef, deps.ancestorCacheRef, deps.loadedArchiveKeysRef]
+    [deps.snapshotRef, deps.adapterRef, deps.ancestorCacheRef, deps.loadedColdKeysRef]
   );
 
   const loadPedigreeNeighborhood = useCallback(

@@ -93,7 +93,7 @@ function mountHydration(
     setStorageStatus: vi.fn(),
     setSyncConflicts: vi.fn(),
     syncConflictsRef: { current: [] },
-    refreshVaultAndArchives: vi.fn(async () => {}),
+    refreshVaultAndColdStore: vi.fn(async () => {}),
     ensureMaxRevIndexInitialized: vi.fn(async () => {}),
     enqueueStoreMutation,
   } as unknown as Parameters<typeof useStartupHydration>[0];
@@ -109,7 +109,7 @@ describe('startup recovery diagnostics', () => {
       }),
     } as unknown as StorageAdapter;
 
-    const result = await loadStartupWorkspace(adapter, { refreshVaultAndArchives: vi.fn(async () => {}) });
+    const result = await loadStartupWorkspace(adapter, { refreshVaultAndColdStore: vi.fn(async () => {}) });
 
     expect(result.kind).toBe('recovered');
     if (result.kind !== 'recovered') return;

@@ -87,7 +87,7 @@ function makeDeps(over: Partial<OpfsVaultDeps> = {}) {
     reloadFromAdapter: vi.fn(async () => {
       calls.push('reload');
     }),
-    refreshVaultAndArchives: vi.fn(async () => undefined),
+    refreshVaultAndColdStore: vi.fn(async () => undefined),
     refreshStorageStatus: vi.fn(),
     recordBackupExport: vi.fn(async () => undefined),
     enqueueStoreMutation: vi.fn(async (task: () => Promise<unknown>) => {
@@ -151,7 +151,7 @@ describe('saveManualOpfsVaultBackupAction', () => {
     });
     expect(port.saveRollingSnapshotBackup).toHaveBeenCalledTimes(1);
     expect(deps.recordBackupExport).toHaveBeenCalledWith('json', 'pedigree-vault-2026-01-01.json');
-    expect(deps.refreshVaultAndArchives).toHaveBeenCalledTimes(1);
+    expect(deps.refreshVaultAndColdStore).toHaveBeenCalledTimes(1);
     expect(notify.mock.calls[0][0]).toContain('Saved snapshot to OPFS Backup Vault (4 animals, 2 photos');
   });
 
@@ -328,7 +328,7 @@ describe('deleteOpfsVaultBackupAction', () => {
     await deleteOpfsVaultBackupAction(deps, 'vault-key-1');
 
     expect(port.deleteOpfsVaultBackup).toHaveBeenCalledWith('vault-key-1');
-    expect(deps.refreshVaultAndArchives).toHaveBeenCalledTimes(1);
+    expect(deps.refreshVaultAndColdStore).toHaveBeenCalledTimes(1);
     expect(notify.mock.calls[0][0]).toBe('Removed backup from OPFS Vault.');
   });
 });

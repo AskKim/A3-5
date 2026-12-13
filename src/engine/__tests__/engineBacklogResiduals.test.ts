@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The engine's leftover dark arms — the OPFS stream fallbacks, the archive and
+ * PART 1 — FOR HUMANS: The engine's leftover dark arms — the OPFS stream fallbacks, the ZIP and
  * CSV readers' odd encodings, the device-tier branches, the cross-tab lock and commit bus, and the
  * two older-browser reasons.
  * PART 2 — FOR AI / DEVELOPERS:

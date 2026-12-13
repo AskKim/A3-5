@@ -83,7 +83,7 @@ vi.mock('../../hooks/useWorkspaceStore', async (importOriginal) => {
     syncConflicts: [],
     opfsVaultBackups: [],
     rollingBackups: [],
-    archivedHerdBundles: [],
+    coldStoreBundles: [],
     storageStatus: null,
     cloudSyncBusy: false,
     pruneSyncWarning: null,

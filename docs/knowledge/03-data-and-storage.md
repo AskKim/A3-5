@@ -69,7 +69,7 @@ WebKit storage is not durable. The requirement and the full eviction list are in
 `docs/agent/IOS_STORAGE_ROUTING.md`; the routing decision is made once, in `pedigreeAppWiring.ts`, and
 is described in `docs/WIRING_GUIDE.md` § 2.
 
-**OPFS and workers.** `opfsStorage.ts` owns OPFS detection and the `/tmp`, `/backups` and `/archives`
+**OPFS and workers.** `opfsStorage.ts` owns OPFS detection and the `/tmp`, `/backups` and `/cold`
 namespaces plus vault snapshots; `opfsTempStream.ts` is the worker-safe scratchpad and chunk streamer;
 `archiveAndImport.worker.ts` does ZIP compression/extraction, large external parsing and support-bundle
 packaging off the main thread, with `offThreadWorkerClient.ts` as the client and a main-thread fallback.
@@ -135,5 +135,5 @@ watermark.
 - A restore never runs in place: inspect, back up, then restore through the one orchestrator.
 - Preserve Complete Archive (ZIP), JSON, and SQLite export/restore paths (`BACKUP_RECOVERY_SPEC.md`); never drop a fallback format for UI simplification.
 - Lossless imports (`LOSSLESS_IMPORTS_SPEC.md`): persist unmapped per-animal columns on the animal record and hold unattached rows; never bundle optional raw import files inside workspace backup snapshots; never silently overwrite on collision (surface conflicts + support two-animal merge); trigger an automatic internal safety snapshot before applying an import batch.
-- Cull & archive lifecycle (`BARN_UX_SPEC.md`): preserve soft-cull (`sell` → sold) vs. terminal-cull (`butcher` → processed) semantics, and ensure OPFS-archived ancestors remain resolvable for descendant pedigree trees.
+- Cull & archive lifecycle (`BARN_UX_SPEC.md`): preserve soft-cull (`sell` → sold) vs. terminal-cull (`butcher` → processed) semantics, and ensure OPFS cold-stored ancestors remain resolvable for descendant pedigree trees.
 - Never assume browser storage is durable. On iOS, route through the native bridge.

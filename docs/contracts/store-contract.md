@@ -27,10 +27,11 @@ runtime break. `src/hooks/__tests__/storeContract.test.ts` freezes the key set;
 ## Current
 
 - Keys: 206
-- SHA-256: b0b864fed8d1d0807bffaffe54a76923156b7b90c4ef017c40df4d255814b66d
+- SHA-256: 2befc16170caa4acb65693ca003045fdb5a48f43cad10c9a6786f2b026b2d997
 
 ## Changelog
 
+- 2026-12-13 · 206 keys · The cold-store rename (`coldStoreBundles`) and `saveImportedBreedings` meet in the same key set: the count is unchanged and the hash above is the snapshot with both · sha256:2befc16170ca
 - 2026-12-13 · 206 keys · `saveImportedBreedings` joins the surface with the kindling CSV import (`ae5225ac6`, 2026-12-12); nothing removed, and the snapshot, the count and this hash move together · sha256:b0b864fed8d1
 - 2026-12-02 · 205 keys · `verify:contract` now requires the live fingerprint in a changelog line, so this line records the present key set; no key changed · sha256:b77e6b7be59f
 - 2026-12-02 · 205 keys · `addSampleData`, `completeGettingStarted`, `removeAllSampleData` and `startOverEmptyAfterWipedRecovery` join the surface with the sample-data and wiped-recovery work on `main`; the snapshot was left behind again, so this line brings the count, the hash and the file back in step (found while landing IMP-476, no key removed).
@@ -38,4 +39,5 @@ runtime break. `src/hooks/__tests__/storeContract.test.ts` freezes the key set;
 - 2026-11-28 · 200 keys · Key set unchanged. `resolveSyncConflict` now also accepts a list of ids so the Field Collision Review Log can clear a whole queue in one merge (IMP-111, IMP-113); recorded because the consumer-facing signature widened.
 - 2026-11-28 · 200 keys · `commitBarnBenchEntry` is renamed `commitBenchEntry` as the bench engine and screen drop the barn prefix; the key count is unchanged and every consumer moves in the same change (IMP-221).
 - 2026-12-01 · 201 keys · `goBack` joins the surface with the Settings back fix on `main`; the snapshot was left behind, so the suite has been failing on the tip until this line and the two fields above were brought back in step (found while landing IMP-421, no key removed).
+- 2026-12-13 · 205 keys · The store key that listed offloaded herds is renamed `coldStoreBundles` as the storage side becomes the cold store; the count is unchanged and every consumer moves in the same change · sha256:b40b5f8a9971
 - 2026-12-02 · 205 keys · The wiped-recovery pass adds `addSampleData`, `completeGettingStarted`, `removeAllSampleData` and `startOverEmptyAfterWipedRecovery`; nothing removed, and the snapshot, the count and this hash move together.

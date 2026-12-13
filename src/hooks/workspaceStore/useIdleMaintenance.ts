@@ -43,7 +43,7 @@ export interface IdleMaintenanceDeps {
     hydratedSnapshot: WorkspaceSnapshot,
     kind: 'monthly'
   ) => Promise<boolean>;
-  refreshVaultAndArchives: () => Promise<void>;
+  refreshVaultAndColdStore: () => Promise<void>;
   setExportCanaryWarning: Dispatch<SetStateAction<string | null>>;
 }
 
@@ -70,7 +70,7 @@ export function useIdleMaintenance(deps: IdleMaintenanceDeps): void {
     backgroundMaintenanceInFlightRef,
     hydrateSnapshotForExport,
     mirrorSnapshotToNativeVaultIfWrapped,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     setExportCanaryWarning,
   } = deps;
 
@@ -114,7 +114,7 @@ export function useIdleMaintenance(deps: IdleMaintenanceDeps): void {
               });
               void mirrorSnapshotToNativeVaultIfWrapped(hydrated, 'monthly');
               if (saved && !cancelled) {
-                void refreshVaultAndArchives();
+                void refreshVaultAndColdStore();
               }
             }
           }
@@ -202,7 +202,7 @@ export function useIdleMaintenance(deps: IdleMaintenanceDeps): void {
     wipedRecoveryDetected,
     hydrateSnapshotForExport,
     mirrorSnapshotToNativeVaultIfWrapped,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     backgroundMaintenanceInFlightRef,
     snapshotRef,
     setExportCanaryWarning,

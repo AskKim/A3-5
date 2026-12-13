@@ -33,7 +33,7 @@ function buildRestorePorts(): SliceRestorePorts {
     clearPhotoCache: () => {},
     clearLocalSyncAndBackupReminderState: async () => {},
     clearWipedRecoveryContext: () => {},
-    refreshVaultAndArchives: async () => {},
+    refreshVaultAndColdStore: async () => {},
   };
 }
 

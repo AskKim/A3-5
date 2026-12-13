@@ -133,7 +133,7 @@ function everyFieldAnimal(): Animal {
     notes: 'Notes text',
     importShowName: 'County Fair',
     importShowAward: 'Best of Breed',
-    offloadedArchiveKey: 'archive-2026',
+    offloadedColdKey: 'cold-2026',
     offloadedAtIso: '2026-05-04T00:00:00.000Z',
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-02T00:00:00.000Z',

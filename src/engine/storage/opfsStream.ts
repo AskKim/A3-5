@@ -20,7 +20,7 @@ import {
   resetForegroundTransferLeasesForTests,
 } from './browserProbes';
 
-export type OpfsNamespace = 'tmp' | 'backups' | 'archives';
+export type OpfsNamespace = 'tmp' | 'backups' | 'cold';
 
 export interface OpfsWritableStream {
   write(data: string | Uint8Array | ArrayBuffer | Blob): Promise<void>;

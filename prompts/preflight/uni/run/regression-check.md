@@ -32,7 +32,7 @@ You are auditing **behavioural regression** in a React + Vite + TypeScript PWA w
 
 Do not restate or re-derive rules another step owns. Point at them and move on:
 
-- PII, identity exemption, real addresses, local paths — `prompts/preflight/uni/run/core-hygiene.md` Track B.
+- PII, identity exemption, real addresses, local paths — `prompts/preflight/uni/run/engine-hygiene.md` Track B.
 - Secrets, advisories, egress, CSP, injection sinks — `prompts/preflight/uni/run/security-check.md` and `hardening-check.md`.
 - Allocation shape and leaks — `memory-audit.md`. Licence attribution — `audit.md`. Version strings agreeing — `ver-update.md` and `verify:versions`. A backup surviving *within one build* — `backup-check.md`.
 - A check you did not run is `UNVERIFIED`, never `PASS` (guardrails §4).

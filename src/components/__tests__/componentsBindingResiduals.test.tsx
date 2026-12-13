@@ -353,7 +353,7 @@ describe('useHubBackupActions — archive arms', () => {
     expect(ports.buildCompleteBackupZipToOpfsTmpOffThread).not.toHaveBeenCalled();
   });
 
-  it('writes the complete archive to the OPFS temp export and names the counts', async () => {
+  it('writes the complete ZIP backup to the OPFS temp export and names the counts', async () => {
     const params = makeBackupParams();
     const { result } = renderHook(() => useHubBackupActions(params));
 

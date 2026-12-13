@@ -219,11 +219,11 @@ function opfsReport() {
         totalBytes: 8192,
         entries: [
           { name: 'vault-2026-11.json', kind: 'file' as const, byteSize: 4096 },
-          { name: 'archive', kind: 'directory' as const, byteSize: 4096 },
+          { name: 'cold', kind: 'directory' as const, byteSize: 4096 },
         ],
       },
       {
-        namespace: 'archives' as const,
+        namespace: 'cold' as const,
         exists: true,
         fileCount: 1,
         totalBytes: 0,

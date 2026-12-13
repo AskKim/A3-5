@@ -61,7 +61,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `SpeciesDashboardScreen.tsx` | The at-a-glance hub for one species: pregnancies, today's chores, what needs attention. |
 | `GeneticsScreen.tsx` | The Genetics Lab: carrier status across the herd, the coat sandbox and predicted pairing outcomes. |
 | `TasksScreen.tsx` | The task list: open chores first, add, tick off, delete, and open the animal a chore belongs to. |
-| `ConfirmDeletePrompt.tsx` | The one inline delete row shared by Journal, Mileage, Economics, Feed ledger, the Judge notebook, Archived Herds and the Vault: a sentence that names the record and says whether it can be undone, then Yes, delete / Keep. Each caller keeps its own delete lock. |
+| `ConfirmDeletePrompt.tsx` | The one inline delete row shared by Journal, Mileage, Economics, Feed ledger, the Judge notebook, Cold store and the Vault: a sentence that names the record and says whether it can be undone, then Yes, delete / Keep. Each caller keeps its own delete lock. |
 | `ShowsScreen.tsx` | The show ledger for one species: show strings and entry deadlines, entered animals, placements, awards, judge notes, E-Leg certificates, and the entry-form and remark-card previews. |
 | `CalendarScreen.tsx` | The Calendar screen: a read-only month of shows and entry deadlines, open chores and breedings, in Month and Agenda views, with a day panel and a show name that opens the Shows screen while that module is on. |
 | `ELegsScreen.tsx` | The E-Legs screen: each animal's effective legs toward the 3-leg Grand Championship target (the highest of imported, show and logged legs), the judges and certificate numbers, the certificate vault with viewing and adding, and one log-a-leg write. |
@@ -99,11 +99,11 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `herd/HerdBulkActionBar.tsx` | The bulk action bar shown while animals are ticked: batch print, growth compare, archive/restore, species migration, the two-step delete and clear. |
 | `herd/HerdCarrierFilter.tsx` | The list's carrier finder — disclosure-mode select, trait search with its datalist, the match count and the clear button. |
 | `herd/AnimalProfileView.tsx` | The full animal profile page — header and actions, vital cards, genetics, pedigree, photos, care journal, shows and sales panels. |
-| `herd/HerdOverlays.tsx` | Every overlay the herd page opens: the sample-data question, the animal editor, archived herds, print preview, species migration, wool harvests and the E-Leg lightbox. |
+| `herd/HerdOverlays.tsx` | Every overlay the herd page opens: the sample-data question, the animal editor, cold store, print preview, species migration, wool harvests and the E-Leg lightbox. |
 | `AnimalEditorModal.tsx` | Add/edit one animal, with species-matched sire and dam pickers. |
 | `herd/AnimalEditorSections.tsx` | The animal editor's form sections — identity and the duplicate-tattoo guard, sex/status and ownership, the sold, loss and cull details, the for-sale showcase block and the lineage parents; presentational, with every value, setter, ref and guard condition owned by the modal. |
 | `animalEditor/AnimalEditorPhotoSection.tsx` | The animal editor's photo strip — the file input, the staged-count and compression-savings line, the error banner and the removable staged thumbnails; presentational, with the staged photos, optimizer busy flag and input ref owned by the modal. |
-| `animalEditor/AnimalEditorArchivePrompt.tsx` | The OPFS `/archives` offload prompt shown after a Sold/Deceased save — keep in the Archived tab, or compress photos and care logs into an archive bundle; presentational, driven by the modal's prompt and offload call. |
+| `animalEditor/AnimalEditorOffloadPrompt.tsx` | The OPFS `/cold` offload prompt shown after a Sold/Deceased save — keep in the Archived tab, or compress photos and care logs into a cold-store bundle; presentational, driven by the modal's prompt and offload call. |
 | `animalEditor/DeleteAnimalDialog.tsx` | The screen before a delete: the animal's exact use counts, Keep it, Archive it as the recommended choice, and Delete anyway small and last; the delete step asks for the keeper's own backup and names what the marker keeps (name, id, registration, offspring and breeding links) and what is lost (record, photos, weights, breeding history). Presentational, the modal owns the write. |
 | `animalEditor/AnimalEditorSpeciesFields.tsx` | The animal editor's species identity fields — breed with the species breed datalist, variety, and cage/pen with its live occupancy and capacity reading; presentational, with the form state and occupancy evaluation in the modal. |
 
@@ -115,7 +115,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `CarrierTraitCombobox.tsx` | Type-ahead multi-select for suspected/confirmed carrier traits. |
 | `SpeciesEditorModal.tsx` | A species' biological schedule (gestation, milestones), master task list, and — when the host supplies the settings writer — its 2–3 character calendar-import code, saved with the species through the shared `calendarImport` settings. |
 | `SpeciesMigrationModal.tsx` | Move animals and linked records to another species. |
-| `ArchivedHerdsModal.tsx` | Retired herds packed into archive files, with restore. |
+| `ColdStoreModal.tsx` | Retired herds packed into archive files, with restore. |
 
 ## Breeding, genetics and analytics
 
@@ -287,7 +287,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `development/runtimeBrowserMatrix.ts` | The pure builder behind the fourteen-signal browser compatibility matrix. |
 | `hub/HubHeader.tsx` | The import/export hub's page header, quick route controls, telemetry strip and section jump bar. |
 | `hub/HubSyncPanel.tsx` | Hub section: pairing and provider controls, passphrase options, folder sync, the cloud circuit-breaker warning and both bulk-conflict controls. |
-| `hub/HubBackupPanel.tsx` | Hub section: the backup card, optional encryption, redundant full-system archives and the OPFS vault card. |
+| `hub/HubBackupPanel.tsx` | Hub section: the backup card, optional encryption, redundant full-system ZIP backups and the OPFS vault card. |
 | `hub/HubImportsPanel.tsx` | Hub section: native merge/replace/SQLite entries, the encrypted-archive prompt, dry-run inspector, external importers, the paper OCR scanner and the calendar (`.ICS`) review entry. |
 | `hub/useHubBackupActions.ts` | The hub's backup export handlers: timestamped JSON, records-only JSON, complete and photos-only ZIPs, raw SQLite dump, archive upload and the pending-restore commit. |
 | `hub/useHubImportActions.ts` | The hub's import and sync handlers: delta uploads, resumable directory sync and the exporter runner. |

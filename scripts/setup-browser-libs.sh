@@ -39,7 +39,7 @@ APT_OPTS="-o Dir::State=$APT_DIR/state -o Dir::Cache=$APT_DIR/cache
   -o Dir::Etc::sourcelist=$SOURCES -o Dir::Etc::sourceparts=$APT_DIR/none
   -o APT::Get::List-Cleanup=0 -o Debug::NoLocking=1"
 
-mkdir -p "$APT_DIR/state/lists/partial" "$APT_DIR/cache/archives/partial" "$APT_DIR/none" "$APT_DIR/debs" "$LIB_DIR"
+mkdir -p "$APT_DIR/state/lists/partial" "$APT_DIR/cache/cold/partial" "$APT_DIR/none" "$APT_DIR/debs" "$LIB_DIR"
 printf 'deb http://archive.ubuntu.com/ubuntu noble main universe\ndeb http://archive.ubuntu.com/ubuntu noble-updates main universe\ndeb http://security.ubuntu.com/ubuntu noble-security main universe\n' > "$SOURCES"
 
 echo "[browser-libs] reading the package lists (home folder, no root)"

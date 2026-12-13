@@ -45,7 +45,7 @@ function animalFixture(id: string, name: string, legsCount = 0): HerdAnimal {
     tattoo: id.toUpperCase(),
     status: 'Active',
     archived: false,
-    offloadedArchiveKey: undefined,
+    offloadedColdKey: undefined,
   };
 }
 
