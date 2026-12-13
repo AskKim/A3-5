@@ -14,7 +14,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildFacilityBoardModel } from '../../domain/facilityBoard';
 import type { Animal, CageLocation, WorkspaceTask } from '../../domain/models';
 import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
-import { useAsyncKeyedLock } from '../../utils/useAsyncSubmitLock';
+
 import type { CageAssignmentCapacityWarning } from '../../domain/alerts';
 import { FacilityPenCard } from '../facility/FacilityPenCard';
 import { buildEditDraftFromCage } from '../facility/FacilityPenEditDraft';

@@ -19,26 +19,6 @@
  * - Offline Manufacturer Emergency Directory & Lot Traceability lookup across pens/litters.
  */
 
-import {
-  AlertTriangle,
-  ArrowLeft,
-  Camera,
-  Check,
-  Copy,
-  Download,
-  Edit3,
-  ExternalLink,
-  Flag,
-  Image as ImageIcon,
-  Package,
-  Phone,
-  Plus,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  Trash2,
-  X,
-} from 'lucide-react';
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   evaluateFeedInventorySummary,

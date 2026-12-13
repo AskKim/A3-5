@@ -13,30 +13,6 @@
  * offline-first via SQLite/IndexedDB + delta sync.
  */
 
-import {
-  AlertTriangle,
-  ArrowLeft,
-  Award,
-  Calendar,
-  Camera,
-  Car,
-  Check,
-  DollarSign,
-  Download,
-  Edit3,
-  ExternalLink,
-  GraduationCap,
-  Image as ImageIcon,
-  Plus,
-  Printer,
-  Receipt,
-  Scale,
-  Search,
-  Trash2,
-  TrendingDown,
-  TrendingUp,
-  X,
-} from 'lucide-react';
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { EconomicsHeaderBar } from './economics/EconomicsHeaderBar';
 import { LedgerTab } from './economics/LedgerTab';

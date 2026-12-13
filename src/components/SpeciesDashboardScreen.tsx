@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import React, { ComponentProps, useEffect, useId, useMemo, useState } from 'react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
-import { randomHexToken } from '@engine/primitives/randomToken';
+
 import { lazyNamedRoute } from '../utils/lazyRoute';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
@@ -82,7 +82,7 @@ import {
   RemarkCardLayoutMode,
   ShowEntryDivision,
 } from '../domain/showDocuments';
-import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
+
 import { countSpeciesNonTestingRecords } from '../domain/models';
 import {
   BinderOptions,
@@ -100,9 +100,9 @@ import {
   type SpeciesDashboardStore,
 } from './speciesDashboardStoreProps';
 import type { ActiveSpeciesData, WorkspaceRoute } from '../hooks/workspaceStore/storeFacades';
-import { P2pReconciliationSummary } from '../domain/p2pSyncProtocol';
+
 import { SyncConflictEntry } from '../domain/syncOutbox';
-import { BackupSyncStatus } from '../app/ports/localSyncChannels';
+
 import {
   normalizeCalendarImportSettings,
 } from '../domain/calendarImportSettings';

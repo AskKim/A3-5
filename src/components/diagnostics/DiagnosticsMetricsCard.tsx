@@ -8,26 +8,7 @@
  * PART 2 — FOR AI / DEVELOPERS: `DiagnosticsMetricsCard` moved verbatim out of `DiagnosticsAndSupportPanel`; it takes
  * a `Pick<DiagnosticsBindings, …>` slice of the panel's bindings and renders only.
  */
-import {
-  Activity,
-  Archive,
-  Bug,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Copy,
-  Download,
-  HardDrive,
-  Image as ImageIcon,
-  Mail,
-  RefreshCw,
-  RotateCcw,
-  Share2,
-  ShieldAlert,
-  Trash2,
-  Wrench,
-} from 'lucide-react';
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+
 import {
   HealthRepairResult,
   HealthReport,
@@ -36,19 +17,13 @@ import {
   formatByteSizePure,
 } from '../../domain/imageOptimizationSpec';
 
-import { WorkspaceSnapshot } from '../../domain/models';
 import {
   buildErrorLogsJson,
   buildSupportMailtoHref,
   formatSupportReportText,
 } from '../../domain/supportBundle';
 import { formatTimestampedBackupSlug } from '../../domain/syncAndExports';
-import {
-  getDiagnosticsPort,
-  type DiagnosticLogEntry,
-  type DiagnosticSummary,
-  type LogRetentionDays,
-} from '../../app/ports/diagnostics';
+
 import { getHeavyZipExportGate } from '../../domain/deviceCapability';
 import {
   DESTRUCTIVE_CONFIRM_PHRASES,
@@ -56,15 +31,7 @@ import {
   validateLogRetentionDaysOverride,
   validateSupportRecipientEmail,
 } from '../../domain/developmentGuardrails';
-import { usePlatformBridge } from '@app/PlatformBridgeContext';
-import {
-  checkStorageStatus,
-  DiagnosticQuotaPreflightResult,
-  isQuotaExceededError,
-  StorageProtectionStatus,
-  verifyStorageQuotaForDiagnosticAction,
-} from '../../app/ports/storageProtection';
-import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+
 import {
   copyTextWithFallback,
   downloadBinaryFile,

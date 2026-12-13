@@ -11,31 +11,6 @@
  * and persisted offline via SQLite/IndexedDB + delta outbox sync.
  */
 
-import {
-  AlertTriangle,
-  ArrowLeft,
-  BellRing,
-  Check,
-  CheckCircle2,
-  ClipboardList,
-  DollarSign,
-  Download,
-  Edit3,
-  ExternalLink,
-  FileBarChart2,
-  ListChecks,
-  Mail,
-  MapPin,
-  Phone,
-  Plus,
-  Printer,
-  Search,
-  Sparkles,
-  Trash2,
-  UserPlus,
-  Users,
-  X,
-} from 'lucide-react';
 import { FormEvent, useMemo, useState } from 'react';
 import { evaluateAnimalActiveWithdrawal } from '../domain/alerts';
 import {

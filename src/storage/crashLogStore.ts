@@ -32,11 +32,7 @@ import type {
   LogRetentionDays,
   MemorySample,
 } from '../domain/supportBundle';
-import {
-  BackgroundPausedError,
-  notifyBackgroundTransition,
-  notifyPageHide,
-} from './backgroundFreezeCoordinator';
+
 import {
   getSafeIndexedDb,
   getSafeLocalStorage,

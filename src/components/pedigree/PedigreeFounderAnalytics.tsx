@@ -14,29 +14,10 @@
  * - Optional primary animal photo embedding in exported formal `.HTM` / PDF pedigrees
  */
 
-import {
-
-  AlertTriangle,
-  ArrowLeft,
-  ChevronRight,
-  FileText,
-  Plus,
-  Printer,
-  RotateCcw,
-  Search,
-  Share2,
-  ShieldAlert,
-  ZoomIn,
-  ZoomOut,
-} from 'lucide-react';
 import { ComponentProps, Suspense } from 'react';
 import { AnimalSaveDraft } from '../../domain/animalConflicts';
 import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';
-import {
-  analyzeAlleleProvenance,
-  AnimalAlleleProvenanceResult,
-  formatGenotypeArray,
-} from '../../domain/geneticsEngine';
+
 import { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import {
   resolveSpeciesWeightUnit,
