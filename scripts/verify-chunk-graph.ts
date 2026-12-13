@@ -50,8 +50,9 @@
  * the preview's numbers, and a root-base build cannot record a precache the deploy never measures.
  *
  * DATA CHUNKS (`dataChunks` in the budget): the prompt corpus is prose data, not code. Every
- * markdown file under `/prompts/` is inlined raw into the Prompts Directory screen, so
- * `prompts-prose` holds it. Counting that as code made the largest-chunk and precache ceilings track
+ * markdown file under `/prompts/` is read by `scripts/vite-plugin-prompts-prose.ts`, gzipped into one
+ * payload, and inflated by the Prompts Directory screen, so `prompts-prose` holds it. Counting that
+ * as code made the largest-chunk and precache ceilings track
  * prompt prose: each prompt addition needed a measured raise, which turned two guardrails into a
  * rubber stamp. Chunks named there (base names, hash stripped) are excluded from `largestChunkKiB`
  * and `precacheKiB` and get their own ceiling instead, so data growth is still bounded and visible
@@ -265,13 +266,14 @@ const toKiB = (bytes: number) => Math.ceil(bytes / 1024);
 
 /**
  * Every data-chunk ceiling is derived from the source that renders into it, never re-pinned per
- * file. Raw markdown keeps almost its full size once escaped into a JS string, so the loading margin
- * is small; anything that shrinks or grows per file still moves source and chunk together. A bundler
- * change is the only reason to re-derive the ratio, and that is one edit here instead of a
+ * file. `prompts-prose` holds a base64 gzip payload: gzip sees the whole corpus and returns about
+ * 0.33 of the markdown, and base64 adds a third again, so the ratio is 0.5 — a per-file change still
+ * moves source and chunk together, and the margin covers gzip's own variance. A bundler change is
+ * the only reason to re-derive a ratio, and that is one edit here instead of a
  * `chunk-budget.json` raise per prompt.
  */
 const DATA_CHUNK_SOURCE_RATIOS: Record<string, number> = {
-  'prompts-prose': 1.03,
+  'prompts-prose': 0.5,
 };
 const PROMPTS_SOURCE_DIR = path.join(ROOT, 'prompts');
 

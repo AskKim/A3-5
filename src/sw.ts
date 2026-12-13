@@ -225,19 +225,29 @@ async function respondToNavigation({ request, url }: { request: Request; url: UR
     // `?route=` is the permanent alias: it is served the landing shell and the app rewrites the
     // address to its canonical path after boot, so one screen never has two indexable bodies.
     const cached = await caches.match(shell, { ignoreSearch: true });
-    if (cached) return cached;
+    // IMP-618: ask the origin FIRST, and keep the precache for a dead network.
+    //
+    // Precache-first meant an installed copy or an open tab could boot the shell the previous deploy
+    // emitted long after that shell's route chunks were removed from the origin: the page rendered, the
+    // route fetched `SettingsRouteView-CbFROSxp.js`, got a 404, and crashed. A navigation that reaches
+    // the network now gets the deployed `index.html`, whose manifest names chunks that exist. Offline
+    // answers are unchanged: the same precached shell, and the same landing-shell fallback below.
     try {
-      return await fetch(request);
+      const live = await fetch(request);
+      // Any real answer (including the deploy's own 404 page) is the origin's word, not a failure.
+      if (live) return live;
     } catch {
-      // Served but not precached: the twelve prerendered screen pages are for crawlers, and a
-      // crawler is online, so they are left out of the install set to save ~229 KiB (vite.config.ts).
-      // An offline cold open of a screen therefore answers with the precached landing shell, and the
-      // app resolves the route from the path; an unknown path still gets the 404 document below.
-      const landingShell = await caches.match(new URL('index.html', scopeUrl()).toString(), {
-        ignoreSearch: true,
-      });
-      if (landingShell) return landingShell;
+      // Offline or the request failed: fall through to the copies this device already holds.
     }
+    if (cached) return cached;
+    // Served but not precached: the twelve prerendered screen pages are for crawlers, and a
+    // crawler is online, so they are left out of the install set to save ~229 KiB (vite.config.ts).
+    // An offline cold open of a screen therefore answers with the precached landing shell, and the
+    // app resolves the route from the path; an unknown path still gets the 404 document below.
+    const landingShell = await caches.match(new URL('index.html', scopeUrl()).toString(), {
+      ignoreSearch: true,
+    });
+    if (landingShell) return landingShell;
   }
 
   const notFound = await caches.match(new URL('404.html', scopeUrl()).toString(), {

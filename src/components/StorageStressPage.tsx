@@ -248,6 +248,47 @@ function readOutsideTools(raw: string): { notice: string; tools: readonly Outsid
   }
 }
 
+/**
+ * One question and two buttons, in the page rather than a browser dialog: it can be read by a
+ * screen reader, cancelled, and tested. Nothing destructive runs until the keeper answers.
+ */
+function ConfirmPress({
+  question,
+  detail,
+  confirmLabel,
+  cancelLabel,
+  onConfirm,
+  onCancel,
+}: {
+  readonly question: string;
+  readonly detail: string;
+  readonly confirmLabel: string;
+  readonly cancelLabel: string;
+  readonly onConfirm: () => void;
+  readonly onCancel: () => void;
+}): React.ReactElement {
+  return (
+    <div
+      role="alertdialog"
+      aria-label={question}
+      className="space-y-2 rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3"
+    >
+      <p className="text-xs font-semibold leading-relaxed text-[var(--workspace-ink)]">
+        {question}
+      </p>
+      <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">{detail}</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={onConfirm} className={`${BUTTON_CLASS} font-bold`}>
+          <span>{confirmLabel}</span>
+        </button>
+        <button type="button" onClick={onCancel} className={BUTTON_CLASS}>
+          <span>{cancelLabel}</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /** Lets the browser paint between chunks, so a long run never looks like a hang. */
 function yieldToUi(): Promise<void> {
   return new Promise((resolve) => {
@@ -379,6 +420,8 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
   const [rowsBeforeRun, setRowsBeforeRun] = useState(0);
   /** The one sentence a run says when the device cannot hold it. */
   const [spaceRefusal, setSpaceRefusal] = useState<string | null>(null);
+  /** The destructive press waiting for a yes. `null` means no question is open. */
+  const [pendingPress, setPendingPress] = useState<'detonate' | 'clear' | null>(null);
   const [lastRun, setLastRun] = useState<LastRunRecord | null>(() => readLastRunRecord());
   const [recordRefused, setRecordRefused] = useState(false);
   const rowsWrittenRef = useRef(0);
@@ -425,6 +468,10 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     () => countKeeperRowsInStressWorkspace(snapshot),
     [snapshot]
   );
+
+  /** What the Detonate question promises, in the same figures the run and its report use. */
+  const detonateRows = presetTotalRows('detonate');
+  const detonateNeedsBytes = estimateStorageStressRunBytes('detonate');
 
   const snapshotMarkedCount = useMemo(() => {
     const ids = selectStorageStressIds(snapshot);
@@ -507,6 +554,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
   const handleRun = useCallback(
     async (presetId: StorageStressPresetId) => {
       if (busy) return;
+      setPendingPress(null);
       const dataset = buildStorageStressDataset(presetId);
       if (!dataset) return;
 
@@ -648,6 +696,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
 
   const handleClear = useCallback(async () => {
     if (busy) return;
+    setPendingPress(null);
     setFailure(null);
     setReport(null);
     setClearedReport(null);
@@ -891,7 +940,14 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
                 key={preset.id}
                 type="button"
                 disabled={busy || keeperRows > 0}
-                onClick={() => void handleRun(preset.id)}
+                onClick={() => {
+                  if (isDetonate) {
+                    setPendingPress('detonate');
+                    return;
+                  }
+                  setPendingPress(null);
+                  void handleRun(preset.id);
+                }}
                 className={`${BUTTON_CLASS} flex-col items-start text-left disabled:opacity-50 ${
                   isDetonate
                     ? 'border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)]'
@@ -917,16 +973,24 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             );
           })}
         </div>
+        {pendingPress === 'detonate' ? (
+          <ConfirmPress
+            question="Write the Detonate set?"
+            detail={`It writes ${detonateRows.toLocaleString(
+              'en-US'
+            )} rows and needs about ${formatStorageStressBytes(
+              detonateNeedsBytes
+            )}. The app may become slow or fail; that is the measurement. This cannot be undone until you clear it.`}
+            confirmLabel="Yes, write Detonate"
+            cancelLabel="No, keep it clean"
+            onConfirm={() => {
+              setPendingPress(null);
+              void handleRun('detonate');
+            }}
+            onCancel={() => setPendingPress(null)}
+          />
+        ) : null}
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={busy || markedCount === 0}
-            onClick={() => void handleClear()}
-            className={`${BUTTON_CLASS} disabled:opacity-50`}
-          >
-            <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Clear the marked rows</span>
-          </button>
           <button
             type="button"
             disabled={busy}
@@ -943,6 +1007,48 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
               : 'A local backup is taken before the first write.'}
           </span>
         </div>
+      </section>
+
+      <section
+        className={`${CARD_CLASS} space-y-3 border-[var(--workspace-terracotta)]`}
+        aria-labelledby="storage-stress-remove-title"
+      >
+        <h2
+          id="storage-stress-remove-title"
+          className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+        >
+          Remove the set
+        </h2>
+        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+          Clear deletes every row with the <code className="font-mono">stress-</code> prefix, the
+          photos they hold, the app&apos;s duplicate copy and the scratch files. Rows now marked:{' '}
+          <strong className="text-[var(--workspace-ink)]">{markedCount.toLocaleString('en-US')}</strong>.
+          Your own records are never touched.
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={busy || markedCount === 0}
+            onClick={() => setPendingPress('clear')}
+            className={`${BUTTON_CLASS} disabled:opacity-50`}
+          >
+            <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Clear the marked rows</span>
+          </button>
+        </div>
+        {pendingPress === 'clear' ? (
+          <ConfirmPress
+            question={`Remove ${markedCount.toLocaleString('en-US')} marked rows?`}
+            detail="This deletes the stress rows, the photos they hold, this app's duplicate copy and its scratch files. It cannot be undone; your own records are not touched."
+            confirmLabel={`Yes, remove ${markedCount.toLocaleString('en-US')} rows`}
+            cancelLabel="No, keep them"
+            onConfirm={() => {
+              setPendingPress(null);
+              void handleClear();
+            }}
+            onCancel={() => setPendingPress(null)}
+          />
+        ) : null}
       </section>
 
       {busy ? (

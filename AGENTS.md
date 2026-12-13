@@ -30,9 +30,9 @@ Generator, reset and sync-back details for that repo: [`docs/agent/AI_STUDIO_FAS
   [`docs/agent/team/wire/`](docs/agent/team/wire/) — one file per author, `INDEX.md` generated — and
   append yours with `npm run wire:append -- --author <you> "did" "claim" "waits"`. Never write in
   another author's file or hand-edit the index; `verify:wire` and `verify:wire-index` gate it.
-- **Ask Instead of Guessing:** a question for the other assistant goes in
-  [`docs/agent/team/ASK.md`](docs/agent/team/ASK.md), and you read its open questions when you start a
-  turn; `npm run verify:ask` gates the shape.
+- **Ask Instead of Guessing:** ask in [`docs/agent/team/ask/`](docs/agent/team/ask/) — one file per
+  author, `INDEX.md` generated — with `npm run ask:append -- --author <you> --question "…"`; read the
+  open questions when you start a turn; `verify:ask` and `verify:ask-index` gate it.
 - **Pushback Is Expected (Required):** Disagree when the work warrants it — a wrong premise, a loosened gate, a hidden failure, an obvious hole. One or two sentences, the evidence, the cheaper alternative, then the owner's decision. Refraining from pushback is how the owner misses things. Directive: `prompts/master_system_prompt.md` §1.
 - **Release & Branch Context:** Alpha 2 is released; Alpha 3 modularity is the active line inside `AskKim/Pedigree`. Shared `@engine/*` and `@features/*` code moves into a standalone `engine` only after full modularity; unrelated apps live in separate repositories.
 - **Repo Home, Live Copy, Dev Copy:** `https://github.com/AskKim/Pedigree` is the permanent home and the **live** repo; its Pages site (`https://askkim.github.io/Pedigree/`) serves off `release`, is **behind on purpose**, and agents have **no write rights** there — never open a pull request, push, dispatch a workflow or change a setting on it, and never "fix" the live site. Any other repo, fork, AI Studio import, sandbox, export, foreign branch or the copy you are in (check `git remote -v`; `AskKim/A3-5` at this writing, with its own `/A3-5/` Pages preview to fall back on when a built-in preview fails) is a **development copy**: its branch name, workflow failures and missing Pages site are not facts about the home repo. The framework split (`@engine/*`, `@features/*`) changing repository weakens that only in part: this app's home stays `AskKim/Pedigree`.

@@ -799,14 +799,15 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 
 ---
 
-## 5. `src/utils/` File-by-File Inventory (12 Non-Test Files — All `extractable-ui-util`)
+## 5. `src/utils/` File-by-File Inventory (13 Non-Test Files — All `extractable-ui-util`)
 
-### 5.1 Reusable UI & Runtime Utilities (`extractable-ui-util` — 12 files)
+### 5.1 Reusable UI & Runtime Utilities (`extractable-ui-util` — 13 files)
 - `src/utils/canvasUtils.ts` — `extractable-ui-util` — Pure browser `<canvas>` / `OffscreenCanvas` GPU memory release and safe pixel-area clamping helpers.
 - `src/utils/comboboxNav.ts` — `extractable-ui-util` — Pure keyboard navigation state helper for accessible comboboxes.
 - `src/utils/es2018Shims.ts` — `extractable-ui-util` — Minimal ES2018 browser compatibility shims (`globalThis`, `allSettled`, `fromEntries`, `flat`/`flatMap`, `Blob` readers).
 - `src/utils/googleCalendarClient.ts` — `extractable-ui-util` — Content-agnostic Google Calendar REST transport with `CalendarTaskRecord` and `CalendarEventPayloadBuilder` DI.
 - `src/utils/lazyRoute.tsx` — `extractable-ui-util` — Content-agnostic code-splitting `lazyNamedRoute`, `RouteLoadingFallback`, and `RouteErrorBoundary` using `--ui-*` tokens and `configureLazyRouteDefaults`.
+- `src/utils/staleShell.ts` — `extractable-ui-util` — Load-time stale-shell check: compares the compiled build stamp (`import.meta.env.VITE_BUILD_COMMIT`) and the running entry chunk with the deployed `/build.json`, so a route is told the copy is older before a chunk fails (IMP-618).
 - `src/utils/useAccessibleDialog.ts` — `extractable-ui-util` — Accessible modal focus trap and Escape-key hook.
 - `src/utils/useAsyncSubmitLock.ts` — `extractable-ui-util` — Re-entrancy guard hook for async form submissions.
 - `src/utils/useSpeciesReset.ts` — `extractable-ui-util` — Species-switch reset trigger hook: runs the caller's field-reset callback once per change, read through a ref so no dependency suppression is needed.

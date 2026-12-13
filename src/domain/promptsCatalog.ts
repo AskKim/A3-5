@@ -10,8 +10,9 @@
  * Maintenance Note:
  * If the `/prompts/` folder in the repository root is ever moved or renamed,
  * update `PROMPTS_FOLDER_PATH` and `PROMPTS_FILE_STRUCTURE_BREADCRUMB` here,
- * the `import.meta.glob` path in `src/components/PromptsDirectoryScreen.tsx`,
- * and the disk scanner in `vite.config.ts`.
+ * the corpus reader in `scripts/vite-plugin-prompts-prose.ts` (the module
+ * `src/components/PromptsDirectoryScreen.tsx` inflates), and the disk scanner in
+ * `vite.config.ts`.
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  * 100% pure TypeScript with zero browser DOM (`window`, `document`) or Node imports.

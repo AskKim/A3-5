@@ -18,11 +18,16 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
-### 2026-12-13 17:31 CST — bea
+### 2026-12-13 17:15 CST — bea
 
-- Did: Corrected the pedigree drawing rule to Kim's ruling: eight is the target, five is the floor on every device, three is kept for a QR code only, and nine is a stretch goal that is not built. Raised the screen cap from seven to eight, added the five floor with its sentence, set every tier and default to five, and removed the sub-five depth buttons and the 3-Gen hatch.
-- Ref: tsc clean; 99 tests green across pedigreeExplorer, usePedigreeScreenBindings, deviceCapability, settingsAndSync and startupHydration; verify:chunks PASS at 109 chunks / 606 edges / 372 KiB largest; verify:hidden-omission PASS; looked at the pedigree screen at 390 and 1280 (5-8 Gen buttons, 8-Gen chart, no sideways scroll, empty console).
-- Do not repeat: Kim: the QR three-generation drawing is not built, and export/print depth still clamps without a note; this run fixes only the screen and the docs.
+- Did: Fixed IMP-618, the stale-shell route crash: a route chunk the deploy removed now leaves the loader as a typed RouteChunkError that names the file, and Settings' boundary shows a calm sentence with one 'Reload to update' instead of a FATAL react crash; staleShell.ts compares the compiled build stamp with /build.json on load and stops the retry; the 'Update ready' card purges the old precache before it reloads; and the navigation handler asks the origin before the precache, so a reload lands on the deployed shell.
+- Ref: IMP-618 is fixed and the four failing checks now green: src/utils/__tests__/staleShell.test.ts, src/utils/__tests__/lazyRouteStaleShell.test.tsx, src/storage/__tests__/pwaUpdateStaleShell.test.ts, src/__tests__/serviceWorker.test.ts; verify:gates 50/50, verify:chunks and verify:bundle-budget pass with no ceiling raised (boot 1180/1213 KiB, 27/29 chunks, precache 4307/4488 KiB).
+- Do not repeat: Kim: no real phone can be run here, so the installed-app case is unverified on device; and the navigation change from precache-first to network-first is a behaviour choice worth confirming.
+### 2026-12-13 17:12 CST — bea
+
+- Did: split docs/agent/team/ASK.md the way the wire was split: docs/agent/team/ask/{bea,bo,terry,jamie,frank}.md plus a generated INDEX.md, scripts/lib/teamAsk.ts, ask-append.ts, ask-index.ts, verify-ask-index.ts, a reworked verify-ask.ts that reads the folder, three tests in src/domain/__tests__/teamAskPerAuthor.test.ts (plus one for the answer path), ask:append/ask:index scripts, the new gate in gates.json and CI, AGENTS.md ask rule, CHANNEL.md not-built list updated. The three legacy questions moved verbatim into bo.md, still 3 open. verify:ask PASS 3 entries 3 open; verify:ask-index PASS; tsc clean; 7 tests pass; verify:gates 51 gates green; audit:docs 0 findings
+- Ref: commit f9b505b97, chat freebuff/b59246708a8ba58bcf08a6be
+- Do not repeat: answers live in the answerer's own file with an - Answers: line, not under somebody else's question - that is what keeps one writer per file; do not hand-edit ask/INDEX.md or add a sixth file. The three open questions in bo.md still wait on bea
 
 ### 2026-12-13 15:50 CST — bea
 
