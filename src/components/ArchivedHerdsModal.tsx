@@ -21,7 +21,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ArchivedHerdIndexEntry } from '../domain/backupVault';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';

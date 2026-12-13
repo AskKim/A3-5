@@ -34,9 +34,8 @@ import {
 } from '../../domain/dataHealthCheck';
 import {
   formatByteSizePure,
-  ImageOptimizationPresetId,
 } from '../../domain/imageOptimizationSpec';
-import type { PhotoStorageFootprintReport } from '../../domain/photoMaintenance';
+
 import { WorkspaceSnapshot } from '../../domain/models';
 import {
   buildErrorLogsJson,
@@ -72,7 +71,6 @@ import {
   downloadTextFile,
   shareBinaryFileOrDownload,
 } from '../../utils/webFileActions';
-import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
 

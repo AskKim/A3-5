@@ -16,26 +16,9 @@
 import { parseGenotypeString } from '../geneticsEngine';
 import { isSafeRecordKey, slugifySegment } from '../inputSanitization';
 import {
-  addDaysIso,
   Animal,
-  AnimalStatus,
   WorkspaceSnapshot,
-  WorkspaceTask,
-  BiologicalSex,
-  BreedingRecord,
-  BreedingStatus,
-  CageLocation,
-  CareLog,
-  CareLogType,
-  isSameSpecies,
-  normalizeRufusLevel,
-  nowIsoUtc,
-  PREDEFINED_SPECIES_PRESETS,
-  resolveSpeciesProfile,
-  ShowEvent,
   SpeciesProfile,
-  todayDateIso,
-  createEmptyAnimal,
 } from '../models';
 import {
   buildNormalizedTablesFromEntry,
@@ -76,17 +59,11 @@ import {
   PreexistingAnimalMatch,
 } from './conflictResolver';
 import {
-  CustomSpeciesImportOverride,
-  DetectedTableDiagnostic,
-  ImportedTableClassification,
   ImporterRunOptions,
   PlatformImporter,
   PlatformImportPreview,
   RawArchiveInput,
-  StagedImportedPhoto,
-  VirtualArchiveEntry,
 } from './importerTypes';
-
 
 export const HerdBossImporter: PlatformImporter = {
   id: HERDBOSS_PLATFORM_ID,
@@ -107,7 +84,6 @@ export const HerdBossImporter: PlatformImporter = {
     return runHerdBossImport(inputs, existingSnapshot, options);
   },
 };
-
 
 /**
  * Index the archive and allocate every accumulator once, so each pass below works on the same

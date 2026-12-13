@@ -38,7 +38,6 @@ import {
   clearPhotoCache,
   createBudgetedPhotoCache,
   forgetPhoto,
-  loadAnimalPhotoDataUrlWith,
   loadAnimalPhotoDataUrlsBatchWith,
   loadFeedBatchTagPhotoDataUrlWith,
   loadLedgerEntryReceiptPhotoDataUrlWith,
