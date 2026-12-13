@@ -23,15 +23,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 9,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 3,
+  claimedNow: 4,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 6,
+  freePlans: 5,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 3,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 0,
+  finishedToday: 26,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -61,7 +61,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     blockedByMilestone: true,
     openSteps: 1,
     claimedBy: "cb1bd82",
-    claimState: "quiet",
+    claimState: "claimed",
   },
   {
     name: "handoff-v4-engine-extraction",

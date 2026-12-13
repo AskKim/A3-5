@@ -19,10 +19,10 @@ handed to the phone, a database that lives on the device, and none of the basics
 table also says plainly what this project is **not**: not a hosted service, not an account system, not a
 store listing of its own.
 
-**The licence in three sentences.** One: if you change this and let other people use your changed
-version over a network, you must publish your changes. Two: contributions come in under a permissive
-licence, so the project keeps the option to build store-ready versions under Apache 2.0. Three: the name
-and the branding are not part of the licence.
+**The licence is written once, in the charter.** [`PRODUCT_CHARTER.md`](./PRODUCT_CHARTER.md), *License &
+Governance*, states the grant: `AGPL-3.0-or-later` outbound with an `Apache-2.0` inbound option. Do not
+write the grant a second time on this page. One fact is new here and the charter does not state it: the
+name and the branding are not part of the licence.
 
 **No claim the code cannot back.** Every link must work, every command shown must exist, and every
 promise must be one the tests can prove. A promise that outruns the code is a bug in the page.

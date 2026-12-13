@@ -60,6 +60,7 @@ ownership settings.
 Context7; `npm publish`; any GitHub Release press. `handoff-v4-engine-extraction` `M1`–`M5` must be
 `[DONE]` and `0.1.0-alpha.3` released before any row of this work order starts.
 
-**Deploy facts, unchanged here.** This document touches no deploy script. For the record: the dev
-deploy can never reach the live repo (`AskKim/Pedigree`), and the live site is published only by the
-owner's manual press.
+**Deploy facts: not restated here.** This document touches no deploy script and no deploy workflow, so
+it writes no deploy rule: the one page that holds them is
+[`agent/LIVE_HOSTING_AND_TOPOLOGY.md`](./agent/LIVE_HOSTING_AND_TOPOLOGY.md). The two pages in this set
+that do write deploy plumbing (`04`, `08`) restate the rule on their own page, as they must.

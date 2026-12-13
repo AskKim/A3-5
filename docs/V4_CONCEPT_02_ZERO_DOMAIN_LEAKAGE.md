@@ -23,9 +23,9 @@ with rabbits.
 app pass in its own names, and ours passes "pedigree". Nothing breaks for us, and a second app gets its
 own space.
 
-**What we will not do.** We will not move or rewrite files that already live in this repository just to
-tidy them. If a leftover is found here, it is reported with the row that owns it, and the report says so
-plainly.
+**What we will not do.** No file that already lives in this repository is moved or rewritten to tidy it.
+That rule is already written once ([`AGENTS.md`](../AGENTS.md) §5.1), so this page only points at it. If
+a leftover is found here, it is reported with the row that owns it, and the report says so plainly.
 
 ## PART 2 — FOR AI / DEVELOPERS
 

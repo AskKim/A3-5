@@ -31,9 +31,9 @@ imports only the documented doors.
 `engine` and `starter` repos.
 
 **Paths.** Root `AGENTS.md` in both repos: install, test, build and verify commands; the layer import
-boundaries (`@engine/*` and `@features/*` React-free and `lucide-react`-free, no sibling feature imports,
-nothing above the framework); the off-limits files (boot locks, `release`, Pages workflows); and where an
-owner item waits. Engine repo `public/llms.txt` indexing architecture, public exports, the golden
+boundaries that [`AGENTS.md`](../AGENTS.md) §§3.1–3.3 already state, plus the React-free and
+`lucide-react`-free rule this work order's decisions block adds; the off-limits files ([`AGENTS.md`](../AGENTS.md)
+§1 boot-entry lock, `release`, Pages workflows); and where an owner item waits. Engine repo `public/llms.txt` indexing architecture, public exports, the golden
 examples, and a link to `android-wrapper/BRIDGE_CONTRACT.md` in the home repo — `M5` does not extract the
 wrapper. `SKILL.md` recipes for the two common downstream jobs. Strict types on every public export, no
 `any` in a signature and no type escape, each with a two-line JSDoc that says when to use it and what it
