@@ -23,6 +23,19 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 09:52 CST — Buffy B
+
+- Did: wrote Kim's ruling — a field or a button belongs to the module that displays it — into
+  `docs/agent/MODULE_FIELD_HOMES.md`, and homed the first orphan. The acquisition cost now sits in
+  `ModuleOwned moduleId="economics"` and no longer collects while economics is hidden; the value an
+  animal already holds is kept. Audit: genetics and pedigree-card print were already homed, shows is
+  active so its route owns its content. 3 tests added, 2 of them failed on the old code.
+- Ref: commit 18e46672d.
+- Do not repeat: do not flip `shows` to hidden without homing the hub's shows block in the same change
+  (it still renders show counts in an active screen). Do not turn legs into animal fields without the
+  storage, backup and conflict work — it is a data-model change, not a toggle. The button that goes
+  nowhere is still unnamed on this tree, so ask Kim which button it is before building its stub module.
+
 ### 2026-12-13 09:26 CST — Buffy B
 
 - Did: closed the eight split rows of `workorder-coverage-repo-sweep-3` — S1b, S2b, S4b, S5b, S6b,
