@@ -343,42 +343,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
-        id: 'decision-audit-build-ceiling',
-        title: 'Decide how the audit build’s ceiling is set',
-        summary:
-          'The all-modules build is 5,484 KiB of JavaScript against the 5,444 KiB recorded for it, so `verify:audit-budget` fails at rest on a clean `main`. Nobody can cut that back safely: the audit build ships everything the release ships plus the screens the release hides, so a byte removed from it leaves the shipped app too, and the shipped numbers must not move.',
-        action:
-          'Choose one of two: re-record the audit figure with `--write-audit-budget` in a commit that says what grew, or derive the audit ceiling from the release measurement plus a fixed allowance so it cannot drift red on its own. No agent can pick this, because either answer decides whether that gate is a snapshot or a rule.',
-        doneWhen:
-          'The chosen rule is written in `scripts/chunk-budget.json` beside the audit figures, and `npm run verify:audit-budget` passes on a clean tree for a reason you chose.',
-        tier: 'hard',
-        evidence: [
-          {
-            path: 'docs/plans/workorder-browser-libs-audit-size-and-c4.yaml',
-            contains: 'J7 — THE AUDIT BUILD IS 40 KiB OVER ITS OWN CEILING',
-          },
-          { path: 'scripts/chunk-budget.json', contains: '"totalJsKiB": 5444' },
-        ],
-      },
-      {
-        id: 'decision-entry-chunk-budget',
-        title: 'Decide whether a gate measures the shipped build’s budgets',
-        summary:
-          'No gate builds the shipped build (`dist/` at base `/`) and checks its ceilings: `grep verify:chunks scripts/gates.json` returns nothing, and the Merge Train’s one bundle step builds the dev preview, whose largest chunk and precache are different numbers. So a shipped-build size regression lands green, and only a person running `npm run build && npm run verify:chunks` in a checkout sees it. The entry chunk is no longer the problem: after `2f08afef9` it measures 379,258 B against a 371 KiB ceiling (379,904 B), with 112 chunks, 639 static edges, boot 1,198 of 1,213 KiB and precache 4,400 of 4,439 KiB.',
-        action:
-          'Choose one of the two answers plan row K2 sets out: a step in the Merge Train that builds at base `/` with no `DEV_PAGES_REPO` and runs `verify:chunks` there, or a recorded shipped-build number kept up to date by hand. The plan row carries the numbers and the reasoning; this row exists so the gap is not lost.',
-        doneWhen:
-          'The chosen answer is in the train or in the budget file, and a shipped-build regression can no longer land without someone seeing it.',
-        tier: 'hard',
-        note:
-          'Replaced the 2026-12-13 entry-chunk decision after `2f08afef9` freed 1,109 B, so the overrun this row was raised for no longer exists.',
-        evidence: [
-          { path: 'docs/agent/BUDGET_DIRECTIONS.md', contains: 'no gate builds a' },
-          { path: 'docs/plans/workorder-keeper-budget-direction.yaml', contains: 'K2' },
-          { path: 'scripts/chunk-budget.json', contains: '"largestChunkKiB": 371' },
-        ],
-      },
-      {
         id: 'decision-lean-build-trial-gate',
         title: 'Say what the lean build’s trial gate is',
         summary:

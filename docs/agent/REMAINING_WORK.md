@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **15 open plan files, 119 open rows (41 `[DONE]`, 3 `[OWNER]`), 3 claimed, 3 quiet** of 15 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **15 open plan files, 119 open rows (41 `[DONE]`, 3 `[OWNER]`), 2 claimed, 3 quiet** of 15 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -73,16 +73,16 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 1. Holds
 
-3 plan files are held by a live claim: `workorder-coverage-repo-sweep-3` by `c89169d`, `workorder-spaghetti-shape-residuals` by `c8d7720`, `workorder-unreachable-screens` by `c8d7720`. 3 quiet claims are scored free: `workorder-first-run-walk-fixes` (`c80cd5d`), `handoff-v4-boot-lock-shims-and-cutover` (`cb1bd82`), `handoff-v4-package-shell-and-gate-split` (`cb1bd82`).
+2 plan files are held by a live claim: `workorder-spaghetti-shape-residuals` by `c8d7720`, `workorder-unreachable-screens` by `c8d7720`. 3 quiet claims are scored free: `workorder-first-run-walk-fixes` (`c80cd5d`), `handoff-v4-boot-lock-shims-and-cutover` (`cb1bd82`), `handoff-v4-package-shell-and-gate-split` (`cb1bd82`).
 
 ## 2. Open plans
 
-**15 plan files are open: 9 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 9 are free to claim and 3 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**15 plan files are open: 9 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 10 are free to claim and 2 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-browser-libs-audit-size-and-c4` | 2 (5 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | free |
-| `workorder-coverage-repo-sweep-3` | 46 (17 `[DONE]`) | Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain,… | claimed by `c89169d` |
+| `workorder-coverage-repo-sweep-3` | 46 (17 `[DONE]`) | Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain,… | free |
 | `workorder-first-run-walk-fixes` | 1 | A first-run breeder can trust the Kits count, cannot bring a finished hard cull back to breeding, and is told what an import did. | quiet claim `c80cd5d`, scored free |
 | `workorder-keeper-budget-direction` | 2 | A chat quoting a bundle number names the direction it came from, and the keeper ceilings are measured somewhere a landing cannot pass a red… | free |
 | `workorder-mvp-transfer-importers-and-photos` | 3 | A keeper can send a whole workspace, one animal or a QR handoff, can bring in Evans, Everbreed, calendar and CSV records, and runs on a… | free |

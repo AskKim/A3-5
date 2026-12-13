@@ -9,22 +9,13 @@ is the **keeper** build; the train builds the **dev preview**, which carries the
 
 What the train does, in its own lines:
 
-- `scripts/merge-train.ts:183` — `{ label: 'verify:bundle-budget', cmd: 'npm', args: ['run', 'verify:bundle-budget'] }`. So yes, the train runs a ceiling check.
-- `scripts/verify-bundle-budget.ts:66` — `npx vite build --base <base>`, with `GITHUB_REPOSITORY` set and `DEV_PAGES_REPO` passed by `.github/workflows/land-queue.yml:134`. That combination is the dev preview: 118 chunks, base `/A3-5/`.
-- `scripts/chunk-budget.json:43` — `devPreview.largestChunkKiB` 372, the number that build is compared against.
-- `scripts/chunk-budget.json:51` — the keeper `largestChunkKiB` 371, the number a local build is compared against.
-- `grep verify:chunks scripts/gates.json` returns nothing: no gate builds a `dist/` and checks these ceilings.
+- `scripts/merge-train.ts` — `{ label: 'verify:bundle-budget', cmd: 'npm', args: ['run', 'verify:bundle-budget'] }`. So yes, the train runs a ceiling check.
+- `scripts/verify-bundle-budget.ts` — `budgetDirections()`: two builds, both measured before the merge is pushed. The dev preview is `npx vite build --base /<repo>/` with `DEV_PAGES_REPO` naming this repo (the identity `.github/workflows/land-queue.yml` passes); the keeper is `npx vite build --base /` with `DEV_PAGES_REPO` removed from the child environment.
+- `scripts/chunk-budget.json` — `devPreview.*` is the number the preview build is compared against; the top-level numbers are the keeper's.
 
-So a run of `npm run build && npm run verify:chunks` in a checkout measures the keeper build (112
-chunks, base `/`) and fails today: the entry chunk is 380,378 B, which is 372 KiB after rounding up.
-The same tree, twice, at base `/A3-5/` gave byte-identical output (`sha256 2b910fb86d44…`, 380,378 B),
-so the number is deterministic; the direction is what differs. The train's landing at `fe4ce3b01`
-passed because it measured the dev preview's 372 KiB against the dev preview's 372 KiB ceiling.
-
-The consequence is a hole, not a bug: the keeper ceilings are enforced by nothing in CI, so a
-keeper-direction regression can land green. `docs/plans/workorder-keeper-budget-direction.yaml` row K2
-asks the owner to choose between a keeper-direction step in the train and a recorded keeper number,
-with the numbers above as evidence.
+The keeper direction used to be measured only by CI, after the merge, so a keeper regression landed
+green and was found on the next run. Both directions are measured now, and each failure line names
+its direction, so a quarantine reason cannot be read against the wrong block.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -34,11 +25,11 @@ the command that measured it. Without all three the number cannot be compared wi
 
 | Build | Direction | Base | Env | Chunks | Largest | Ceiling used | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `npm run build` then `verify:chunks` | keeper | `/` | none | 112 | 372 KiB (380,378 B) | 371 | FAIL |
-| `verify:bundle-budget` run locally | keeper | `/A3-5/` | no `DEV_PAGES_REPO` | 112 | 372 KiB | 371 | FAIL |
-| Merge Train and Pages deploy | dev preview | `/A3-5/` | `GITHUB_REPOSITORY`, `DEV_PAGES_REPO` | 118 | 372 KiB | 372 | PASS |
+| `npm run build` then `verify:chunks` | keeper | `/` | none | 112 | 371 KiB | 371 | PASS |
+| `verify:bundle-budget`, first build | dev preview | `/A3-5/` | `GITHUB_REPOSITORY`, `DEV_PAGES_REPO` | 118 | 372 KiB | `devPreview.largestChunkKiB` | PASS |
+| `verify:bundle-budget`, second build | keeper | `/` | `GITHUB_REPOSITORY`, no `DEV_PAGES_REPO` | 112 | 371 KiB | `largestChunkKiB` | PASS |
 
-The train's step is real; what it measures is the deploy's build, which is the dev preview. A keeper
-number can therefore be red while the train is green — see K2 for the question and its acceptance.
-Do not "fix" a keeper failure by re-recording a dev-preview number, and do not compare a keeper
-measurement with `devPreview.*`.
+The two rows `verify:bundle-budget` prints are the two directions the Merge Train measures on the
+tree about to land. The counts in the keeper row are the 2026-12-13 reading and move with the tree;
+the ceilings do not. Do not "fix" a keeper failure by re-recording a dev-preview number, and do not
+compare a keeper measurement with `devPreview.*`.
