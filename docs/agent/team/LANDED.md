@@ -12,6 +12,8 @@ Newest first. A landing is proven by ancestry and by no `failed-*` branch, never
 
 ### 2026-12-13
 
+- **`1e4e1af35`** — the pedigree draw cap: at most seven generations, with a visible line naming the cut and the ancestor count. 8-Gen with every branch expanded fell from 9,340 DOM nodes / 13.2 MB to 7,796 / 12.2 MB at 390 and 1280; inside the cap the screen is unchanged. `docs/agent/MEMORY_MAP.md` records the numbers and corrects the restore claim (hub state, not a retained payload). Exports and backup content unchanged.
+
 - **`84d2cf219`** — docs only: `docs/agent/MEMORY_MAP.md`, the heap after first paint and after seven more steps on the keeper build (7.3 MB to 13.1 MB at 390), with the three consumers named, six reductions tagged, and the line that the reading is a browser heap and not a device reading. The data set and both scripts sit in `docs/agent/memory-map/`, outside `src/` and `dist/`. No code changed.
 
 - **`ee585ee2b`** — docs only: `docs/agent/team/CROSS_TALK_FINDINGS.md` and `docs/agent/PEDIGREE_EXPRESS_PLAN.md` exist and are listed; `AGENTS.md` §5.5 now names the core copy's five preconditions, the V5–V6 window and the go/no-go, says no measurement is fixed yet, and keeps "lean" (the AI Studio workaround) apart from the product. No gate, ceiling or count changed.
