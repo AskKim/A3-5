@@ -406,6 +406,52 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
         plan: 'docs/plans/workorder-spaghetti-shape-residuals.yaml',
       },
+      {
+        id: 'decision-keeper-money-visibility',
+        title: 'Say whether a keeper can see money in the app',
+        summary:
+          'The only cost field a keeper can reach is the acquisition cost, and it sits two taps away in a collapsed section of the animal editor. The figure saves, and then appears on no screen: economics is switched off in this build and Settings has no switch that turns it on. A keeper who enters what an animal cost cannot read it back.',
+        action:
+          'Choose the shape: bring the economics screen back, show the acquisition cost and a running total on the animal page, or say cost is stored only for an export and keep it out of the app. The same answer settles the Breeding sentence that tells a keeper to turn the Economics module on.',
+        doneWhen: 'The chosen shape is written down, and every screen a keeper can reach matches it.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-13 keeper walk, row 13 of docs/agent/KEEPER_WALK_2026-12-13.md.',
+        evidence: [
+          { path: 'src/app/moduleHiderIds.ts', contains: "economics: 'hidden'" },
+          { path: 'docs/agent/KEEPER_WALK_2026-12-13.md', contains: 'appears nowhere else' },
+        ],
+      },
+      {
+        id: 'decision-three-open-screens-without-a-page',
+        title: 'Decide the fate of Tasks, Shows and E-Legs',
+        summary:
+          'All three modules are switched on, and none of the three has a page of its own: /tasks/ and /shows/ answer the not-found screen and have no door in the app, while E-Legs opens inline over the herd screen and keeps the herd address. A shared link to any of them tells a keeper the app has no such screen.',
+        action:
+          'Either give each one a page and a door, or switch the module off in the one word the registry asks for, so a keeper is never offered a screen that does not answer.',
+        doneWhen: 'Every module marked active either answers at its own address or is switched off.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-13 keeper walk, row 18 of docs/agent/KEEPER_WALK_2026-12-13.md.',
+        evidence: [
+          { path: 'src/app/moduleHiderIds.ts', contains: "tasks: 'active'" },
+          { path: 'docs/agent/KEEPER_WALK_2026-12-13.md', contains: 'no door anywhere' },
+        ],
+      },
+      {
+        id: 'decision-first-run-device-card',
+        title: 'Say what a brand-new keeper reads first',
+        summary:
+          'On a desktop the first setup step expands a device card under the form: the tier, browser memory, CPU threads, a heap limit, vault caps and a browser line. On a phone the same card is one collapsed line. The facts are true and useful to us; as the first thing a keeper reads they are hardware words.',
+        action:
+          'Decide whether the card stays expanded on a desktop, starts collapsed at every width, or becomes one plain sentence plus a Details button.',
+        doneWhen:
+          'The first screen a new keeper sees says the same thing at both widths in the words they use.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-13 keeper walk, row 21 of docs/agent/KEEPER_WALK_2026-12-13.md.',
+        evidence: [
+          { path: 'docs/agent/KEEPER_WALK_2026-12-13.md', contains: 'JS heap limit' },
+          { path: 'src/engine/primitives/deviceCapabilityTiers.ts', contains: 'JS heap limit' },
+        ],
+      },
     ],
   },
   {
