@@ -22,6 +22,14 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`LOSSLESS_IMPORTS_SPEC.md`](./LOSSLESS_IMPORTS_SPEC.md) | Lossless unmapped field preservation, conflict resolution, dual pre-import backups, and cross-platform export vision. |
 | [`BACKUP_RECOVERY_SPEC.md`](./BACKUP_RECOVERY_SPEC.md) | Off-device "two is one, one is none" backups, multi-format safety nets, device transfer, and self-rescue recovery. |
 | [`ALPHA_TO_BETA_SPEC.md`](./ALPHA_TO_BETA_SPEC.md) | V4 personal barn must-haves, V5/V6 Open Public Alpha core lock, Alpha Preview Import bridge, and Beta schema freeze. |
+| [`V4_CONCEPT_01_REPO_IDENTITY_AND_OWNER_SETTINGS.md`](./V4_CONCEPT_01_REPO_IDENTITY_AND_OWNER_SETTINGS.md) | The two public repos: paired names, the About/Topics/Pages/doc-service settings only the owner makes, and why an npm publish waits. |
+| [`V4_CONCEPT_02_ZERO_DOMAIN_LEAKAGE.md`](./V4_CONCEPT_02_ZERO_DOMAIN_LEAKAGE.md) | Why the shared engine carries no livestock words and no product name inside a stored key, cache or file name, and who owns each leftover. |
+| [`V4_CONCEPT_03_OPT_IN_SUBPATH_EXPORTS.md`](./V4_CONCEPT_03_OPT_IN_SUBPATH_EXPORTS.md) | Heavy optional parts reachable only through their own documented door, a lean install, and the version-number rule. |
+| [`V4_CONCEPT_04_STANDALONE_ANDROID_BRIDGE.md`](./V4_CONCEPT_04_STANDALONE_ANDROID_BRIDGE.md) | One bridge contract page and one wrapper settings file, so another app can adopt the Android shell by copy and settings. |
+| [`V4_CONCEPT_05_FIVE_MINUTE_STARTER.md`](./V4_CONCEPT_05_FIVE_MINUTE_STARTER.md) | The template's five-minute proof: one install, one start, a saved row that survives an offline reload, and no key or `.env`. |
+| [`V4_CONCEPT_06_PUBLIC_FRONT_DOORS.md`](./V4_CONCEPT_06_PUBLIC_FRONT_DOORS.md) | Both READMEs: plain discovery copy, the comparison table, the three licence bullets, and no claim the code cannot back. |
+| [`V4_CONCEPT_07_AGENT_ENTRY_POINT.md`](./V4_CONCEPT_07_AGENT_ENTRY_POINT.md) | The page and index a coding assistant reads cold: commands, import boundaries, off-limits files, copyable recipes and documented examples. |
+| [`V4_CONCEPT_08_ISOLATED_PAGES_SITES.md`](./V4_CONCEPT_08_ISOLATED_PAGES_SITES.md) | Two small sites on one host, each app in its own address, the showcase as links only, and who presses the first publish. |
 | [`arba-breeds-and-varieties-2026.md`](./arba-breeds-and-varieties-2026.md) | The owner-supplied ARBA breed and variety table used as the breed/variety suggestion seed data, with the "Broken <colour>" rule. |
 | [`SPECIES_AND_SHARING_SPEC.md`](./SPECIES_AND_SHARING_SPEC.md) | Real-breeder data rule for species/modules, offline show QR handoff, pedigree carrier choice, and photo-toggled animal export. |
 | [`CONTRIBUTING_VISION.md`](./CONTRIBUTING_VISION.md) | Beta contributor rules, bolt-on extensibility, and Engine QR/OCR/Quick-Entry surfaces. |
