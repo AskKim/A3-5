@@ -41,6 +41,33 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   cap, a lean copy in a branch, developed in AI Studio's dev repo, fetched back and merged. The second
   product is the core copy, also called Pedigree Express, Mini or Light. Also do not invent a size,
   memory or browser floor for it: §5.5 records none, by design.
+
+### 2026-12-13 10:16 CST — Buffy B
+
+- Did: closed two field-home cases. `shows` is hidden, and its species-hub card — counts, heading and
+  door — leaves with it. The herd screen's E-Legs button is owned by the new hidden stub module
+  `leg-entry` (a mounted panel plus a build stub), so it returns only when that module does. Legs
+  check: a `ShowResult` already carries `legsEarned: number` against one show, so "two legs, from this
+  show" needs no new column and no migration; the gap is only a screen.
+- Ref: commit 05e4a3b15.
+- Do not repeat: do not add animal leg columns or a migration. Do not flip `e-legs` off, or move it,
+  without Kim's word. While `shows` is hidden, its hub card stays out too — a count of shows is show
+  content.
+
+### 2026-12-13 10:13 CST — Buffy A
+
+- Did: wrote `docs/agent/FRIEND_READY_FLOOR.md` — the short list a dogfooder needs before the V3 tag:
+  7 rows marked must and 21 marked can wait, every row traced to a finding in
+  `docs/agent/KEEPER_WALK_2026-12-13.md` or one of the two proofs that walk did not take. Added its
+  `docs/README.md` row; `audit:docs` and `verify:gates` are green.
+- Ref: `docs/agent/FRIEND_READY_FLOOR.md`, `docs/README.md`; on top of `275a48a34`.
+- Do not repeat: do not re-derive a V3 must list from scratch — the floor is 7 must (M1–M7) and 21
+  can wait (C1–C21). Adding a must needs a record or an unproven proof behind it, and the three rows
+  that want a ruling already exist in the register (`decision-keeper-money-visibility`,
+  `decision-three-open-screens-without-a-page`, `decision-first-run-device-card`); this run added no
+  new row.
+
+
 ### 2026-12-13 10:00 CST — Buffy A
 
 - Did: made Kim's ARBA ruling a guard. `registrationNumber` and `grandChampionNumber` are identity, not
@@ -54,6 +81,7 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   animal from a hand-written field list without both names in it. A move of either field needs
   `src/domain/__tests__/arbaIdentityFields.test.ts` to pass again; the rule sits in
   `src/domain/arbaIdentity.ts` and in `docs/agent/team/DECISIONS.md` under 2026-12-13.
+
 ### 2026-12-13 09:52 CST — Buffy B
 
 - Did: wrote Kim's ruling — a field or a button belongs to the module that displays it — into

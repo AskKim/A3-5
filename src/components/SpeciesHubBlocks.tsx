@@ -833,9 +833,12 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
             }
 
             if (blockId === 'shows') {
-              // The hub keeps the show count and the door; the list, editor and document previews
-              // live on the Shows & Events screen so the block stays light and the module can be
-              // switched off on its own.
+              // The hub card is show content: its counts, its heading and its door all belong to the
+              // `shows` module. The module is hidden today (Kim, 2026-12-13), so the card leaves with
+              // it rather than leaving a count of shows on an active screen with no home.
+              if (!isAppRouteEnabled('shows')) return null;
+              // The list, editor and document previews live on the Shows & Events screen so the block
+              // stays light and the module can be switched off on its own.
               const upcomingShows = shows.filter(
                 (s) => !s.eventDateIso || s.eventDateIso >= todayDateIso()
               ).length;
