@@ -21,15 +21,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 14,
+  totalPlans: 15,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 4,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 10,
+  freePlans: 11,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 7,
+  notBlocked: 8,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 2,
   /** Claim files that did not parse, as `file: reason`. */
@@ -143,6 +143,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     openSteps: 6,
     claimedBy: "c8d7720",
     claimState: "claimed",
+  },
+  {
+    name: "workorder-stale-doc-claims",
+    title: "Both documents name what exists: the coverage page names the importer file that replaced the deleted one, and the sweep page tells a reader to run …",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 2,
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "workorder-test-signals-and-fixtures",
