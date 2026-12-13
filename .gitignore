@@ -42,3 +42,6 @@ node_modules
 
 # Scratch screenshots taken while looking at the app in a browser; never part of a commit.
 shots/
+
+# Local browser-test artifacts (never commit demo backups)
+backups/

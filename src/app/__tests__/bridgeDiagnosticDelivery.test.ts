@@ -20,11 +20,11 @@ import {
   buildPedigreeRecordDeepLink,
   decodePedigreeP2pSignal,
   encodePedigreeP2pSignal,
-  extractPedigreeOcrSummary,
   getDefaultPedigreeBridge,
   initializePedigreeRuntimeDefaults,
   renderPedigreeQrSvg,
 } from '../pedigreeAppWiring';
+import { extractPedigreeOcrSummary } from '../pedigreeOcrSummary';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
 
 vi.mock('../../storage/crashLogger', async (importOriginal) => {

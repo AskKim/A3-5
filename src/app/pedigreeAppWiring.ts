@@ -55,12 +55,6 @@ import {
   type GenericCalendarEventInput,
   type GenericIcsOutput,
 } from '@features/ics-calendar';
-import {
-  extractStructuredFieldsFromOcr,
-  type OcrExtractionOutput,
-  type OcrFieldExtractionRule,
-  type OcrWordToken,
-} from '@features/ocr-parser';
 import type { AnimalCsvConfigOptions, AnimalCsvFieldKey } from './animalCsvConfig';
 import { PEDIGREE_APP_CONFIG } from './ModuleHider';
 
@@ -484,29 +478,9 @@ export function buildPedigreeTasksIcsFeed(
   });
 }
 
-export type PedigreeOcrSummaryField =
-  | 'name'
-  | 'tattoo'
-  | 'birthDateIso'
-  | 'registrationNumber'
-  | 'breed'
-  | 'weight';
-
-const PEDIGREE_OCR_RULES: readonly OcrFieldExtractionRule<PedigreeOcrSummaryField>[] = [
-  { key: 'name', patterns: [/(?:name|animal)\s*[:#]\s*([^\n\r]+)/i] },
-  { key: 'tattoo', patterns: [/(?:tattoo|ear(?:\s*tag|\s*id)?)\s*[:#]\s*([A-Za-z0-9-]+)/i] },
-  { key: 'birthDateIso', patterns: [/(?:dob|born|kindled|birth\s*date)\s*[:#]\s*([0-9/\-]+)/i] },
-  { key: 'registrationNumber', patterns: [/(?:reg(?:istration)?(?:\s*no\.?)?)\s*[:#]\s*([A-Za-z0-9-]+)/i] },
-  { key: 'breed', patterns: [/breed\s*[:#]\s*([^\n\r]+)/i] },
-  { key: 'weight', patterns: [/(?:wt|weight)\s*[:#]\s*([0-9.]+\s*(?:lbs?|oz|kg|g)?)/i] },
-];
-
-export function extractPedigreeOcrSummary(
-  rawText: string,
-  wordBoxes?: readonly OcrWordToken[]
-): OcrExtractionOutput<PedigreeOcrSummaryField> {
-  return extractStructuredFieldsFromOcr(rawText, PEDIGREE_OCR_RULES, wordBoxes);
-}
+// The OCR summary reader lives in `./pedigreeOcrSummary.ts`: the OCR module is hidden, so a static
+// import of it from this boot module sent a switched-off module's pipeline to the first paint
+// (`npm run verify:hidden-boot`). Callers load that file at the click that runs a scan.
 
 export function wrapPedigreeEncryptedZip(
   envelope: GenericEncryptedEnvelope,

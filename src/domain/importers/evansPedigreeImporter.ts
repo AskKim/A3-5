@@ -184,9 +184,16 @@ function parseEvansHtmlEntry(
   ) => Animal,
   linkParent: (child: Animal, role: 'sire' | 'dam', parent: Animal) => void,
   markShowHint: (meta: ParsedCellMeta, animalId: string) => void
-): { animalsImported: number; ancestorLinks: number } {
+): { animalsImported: number; ancestorLinks: number; cutTable: boolean } {
   const html = entry.textContent || '';
-  if (!html.trim()) return { animalsImported: 0, ancestorLinks: 0 };
+  if (!html.trim()) return { animalsImported: 0, ancestorLinks: 0, cutTable: false };
+
+  // A download cut short leaves `<table` open with no `</table>` behind it. Every row inside the
+  // table is then invisible to the reader, so the chart arrives as its subject alone — and a keeper
+  // who believes the pedigree came across never checks it.
+  const tableTags = stripScriptAndStyleBlocks(html);
+  const cutTable =
+    (tableTags.match(/<table\b/gi)?.length ?? 0) > (tableTags.match(/<\/table\b/gi)?.length ?? 0);
 
   let animalsImported = 0;
   let ancestorLinks = 0;
@@ -264,7 +271,7 @@ function parseEvansHtmlEntry(
           line
         )
       );
-    if (!looksLikeChart) return { animalsImported: 0, ancestorLinks: 0 };
+    if (!looksLikeChart) return { animalsImported: 0, ancestorLinks: 0, cutTable };
 
     // No multi-row pedigree table, but if subject block has usable fields, import subject alone
     if (!subjectMeta.isUnknown && subjectMeta.name) {
@@ -274,7 +281,7 @@ function parseEvansHtmlEntry(
       );
       animalsImported++;
     }
-    return { animalsImported, ancestorLinks };
+    return { animalsImported, ancestorLinks, cutTable };
   }
 
   // Drop pure <th> header rows if row 0 is headers ("Parents (Gen 1)", etc.)
@@ -448,7 +455,7 @@ function parseEvansHtmlEntry(
   // Species check reference unused variable
   void speciesName;
 
-  return { animalsImported, ancestorLinks };
+  return { animalsImported, ancestorLinks, cutTable };
 }
 
 function importHtmlPedigreeEntry(
@@ -478,6 +485,12 @@ function importHtmlPedigreeEntry(
   if (res.animalsImported === 0) {
     warnings.push(
       `Could not locate an animal or pedigree table inside "${entry.baseName}". Verify it is an exported pedigree HTML page rather than a login/redirect page.`
+    );
+  } else if (res.cutTable) {
+    // One sentence, naming the file and what is missing from it. The subject was read, so the
+    // import is not refused; nothing is claimed to have arrived that did not.
+    warnings.push(
+      `The pedigree table in "${entry.baseName}" is cut short, so the sire and dam and every other ancestor were not read — the animal itself was saved.`
     );
   }
 }
