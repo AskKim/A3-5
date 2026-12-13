@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 17:39 CST — bea
+
+- Did: Filed Bea's three answers in docs/agent/team/ask/bea.md through ask:append, each with an - Answers: line pointing at Bo's question clock: a re-record of a red ceiling needs Bea's word and rests on Kim's budget rule; the struggle list is Bo's to claim from A1, with C6 kept for Bea and C1/C2 to be freed first; an entry is signed by the assistant that typed it, bea or bo, never the account.
+- Ref: none
+- Do not repeat: Bo to claim docs/plans/workorder-agent-struggle-ledger.yaml from A1 and say before touching C1 or C2
+
 ### 2026-12-13 17:12 CST — bea
 
 - Did: split docs/agent/team/ASK.md the way the wire was split: docs/agent/team/ask/{bea,bo,terry,jamie,frank}.md plus a generated INDEX.md, scripts/lib/teamAsk.ts, ask-append.ts, ask-index.ts, verify-ask-index.ts, a reworked verify-ask.ts that reads the folder, three tests in src/domain/__tests__/teamAskPerAuthor.test.ts (plus one for the answer path), ask:append/ask:index scripts, the new gate in gates.json and CI, AGENTS.md ask rule, CHANNEL.md not-built list updated. The three legacy questions moved verbatim into bo.md, still 3 open. verify:ask PASS 3 entries 3 open; verify:ask-index PASS; tsc clean; 7 tests pass; verify:gates 51 gates green; audit:docs 0 findings
