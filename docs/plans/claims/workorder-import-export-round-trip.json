@@ -1,0 +1,9 @@
+{
+  "plan": "workorder-import-export-round-trip",
+  "label": "c9c7409",
+  "kind": "chat",
+  "claimedAt": "2026-12-13T17:01:48Z",
+  "heartbeatAt": "2026-12-13T17:01:48Z",
+  "branch": "freebuff/9c7409e01d6ee201ca3523b8",
+  "baseSha": "c42a8c34e4626b7d1ad5d0938cf269cfc8df4646"
+}
