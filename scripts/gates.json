@@ -42,5 +42,6 @@
   "verify:sweep-hygiene",
   "verify:pages-publication",
   "verify:decisions",
+  "verify:import-field-label",
   "verify:audit-budget -- --build"
 ]

@@ -13,6 +13,8 @@
  *   T3 `out/import-audit-truncated-chart.htm` — a 7-animal Evans chart cut to 60% of its bytes.
  *   T4 `out/import-audit-bad-dates.csv` — `2025-02-30`, a date cut at `2023-01`, and `04/01/2024`.
  *   T5 `out/import-audit-csv-with-photo.zip` — one CSV row and `photos/IMG_2043_C-9.jpg`.
+ *   T6 `out/import-audit-evans-no-name.htm` — the 7-animal chart whose subject cell lost its Name line.
+ *   T8 `out/import-audit-no-name-or-tag.csv` — only Colour, Age and Notes.
  *
  * Run: npx tsx out/import-audit-repro.ts
  */
@@ -120,6 +122,24 @@ console.log(
     `dam ${JSON.stringify(chartSubject?.damId ?? '')}, warnings ${JSON.stringify(chartPreview.warnings)}`
 );
 
+// ---- T6: a subject cell that copies a field heading ------------------------------------------
+const NO_NAME_CHART = SEVEN_ANIMAL_CHART.replace(
+  '<td rowspan="4" valign="top">Name: Copper<br>Ear Tag: CP-1<br>Sex: Doe<br>DOB: 03/15/2024</td>',
+  '<td rowspan="4" valign="top">Ear Tag: CP-1<br>Sex: Doe<br>DOB: 03/15/2024</td>'
+);
+fs.writeFileSync(path.join(outDir, 'import-audit-evans-no-name.htm'), NO_NAME_CHART);
+const noNamePreview = EvansPedigreeImporter.parse(
+  [{ fileName: 'import-audit-evans-no-name.htm', bytes: encoder.encode(NO_NAME_CHART) }],
+  makeEmptySnapshot(),
+  { fallbackSpeciesName: 'Rabbit' }
+);
+const noNameSubject = noNamePreview.animals[0];
+console.log(
+  `SHELF import-audit-evans-no-name.htm — ${noNamePreview.animals.length} animal(s): first ` +
+    `name ${JSON.stringify(noNameSubject?.name)} tag ${JSON.stringify(noNameSubject?.tattoo)}, ` +
+    `warnings ${JSON.stringify(noNamePreview.warnings)}`
+);
+
 // ---- T4: birth dates the reader cannot take as written -----------------------------------------
 const badDatesCsv = [
   'Name,Tattoo,Birth Date',
@@ -137,6 +157,19 @@ console.log(
   `SHELF import-audit-bad-dates.csv — ${badDatesPreview.animals.length} animal(s): ` +
     badDatesPreview.animals.map((a) => `${a.tattoo}=${JSON.stringify(a.birthDateIso)}`).join(' ') +
     `, warnings ${JSON.stringify(badDatesPreview.warnings)}`
+);
+
+// ---- T8: a table with neither a name nor a tag column -------------------------------------------
+const noNameOrTagCsv = ['Colour,Age,Notes', 'Blue,2 years,gentle', 'Red,1 year,shy'].join('\r\n');
+fs.writeFileSync(path.join(outDir, 'import-audit-no-name-or-tag.csv'), noNameOrTagCsv);
+const noNameOrTagPreview = UniversalPedigreeImporter.parse(
+  [{ fileName: 'import-audit-no-name-or-tag.csv', bytes: encoder.encode(noNameOrTagCsv) }],
+  makeEmptySnapshot(),
+  { fallbackSpeciesName: 'Rabbit' }
+);
+console.log(
+  `SHELF import-audit-no-name-or-tag.csv — ${noNameOrTagPreview.animals.length} animal(s), ` +
+    `warnings ${JSON.stringify(noNameOrTagPreview.warnings)}`
 );
 
 // ---- T5: a photo inside the CSV's ZIP ----------------------------------------------------------

@@ -23,9 +23,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 16,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 1,
+  claimedNow: 2,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 15,
+  freePlans: 14,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -122,9 +122,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "A keeper can export their own herd, import it back, and get every animal, name, date, parent link, litter count and photo back unchanged — and a tr…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 3,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 2,
+    claimedBy: "cb7e867",
+    claimState: "claimed",
   },
   {
     name: "workorder-keeper-budget-direction",
