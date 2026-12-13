@@ -23,7 +23,7 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
-### 2026-12-13 10:47 CST — Buffy A
+### 2026-12-13 10:57 CST — Buffy A
 
 - Did: built `npm run verify:hidden-boot` — it reads the keeper build at base `/`, takes the boot
   closure of the entry chunk, attributes each chunk through the chunk → source map the build writes,
@@ -33,7 +33,9 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   its only importer is a dynamic `import()`). Fixed both; no exemption was needed. Boot at base `/`:
   29 chunks / 1198 KiB → 27 chunks / 1170 KiB. `npx tsc --noEmit` 0; `verify:gates` 44/44;
   `verify:chunks` and `verify:hidden-omission` PASS. The gate runs in the CI build job, is declared
-  build-only, and is named in the sweep table and `scripts/README.md`.
+  build-only, is named in the sweep table and `scripts/README.md`, and is declared in the preflight
+  manifest's `coverage.excludedGates` with its reason — `preflight:lint` refuses a gate that no step
+  runs and that no exclusion explains.
 - Ref: commits `8da636378`, `7985e77ef`, `bab0bc077`, `0b174b43b`; chat `8ebea0c18e1d842c9d50a0f4`.
 - Do not repeat: put a hidden module's files in a `codeSplitting` boot group, or import a hidden
   feature from boot wiring for a helper nothing calls — both cost first paint and `verify:hidden-boot`
@@ -262,3 +264,16 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
 - Do not repeat: a new gate needs `scripts/gates.json`, `.github/workflows/ci.yml` and
   `scripts/README.md` in the same change — `verify:sweep-parity` and `audit:docs` fail it. Do not touch
   `scripts/verify-plan-freshness.ts`, the chunk budget or `scripts/merge-train.ts`: another chat owns them.
+
+### 2026-12-13 10:44 CST — Buffy B
+
+- Did: fixed T1 of `workorder-import-export-round-trip`. `resolveOrInsertAnimal` no longer treats one
+  shared ear tag as proof of identity: a tag hit that disagrees on name, notes or birth date keeps the
+  incoming animal as its own record, and the preview warns once per tag — "Two animals have the ear tag
+  C-9, so both were kept — check which one you meant." Measured on the rebuilt repro files
+  (`out/import-audit-repro.ts`): the duplicate-tag herd went from 1 animal / 0 warnings to 2 / 1, and
+  the app's own 6-animal export from 5 / 0 to 6 / 1. `duplicateTagCsvRoundTrip.test.ts` failed 3 of
+  3 before the fix and passes after it.
+- Ref: commit `5eeb762ce`.
+- Do not repeat: a name hit must still merge (the messy-herd repro gives 9 animals) — only the
+  tag/registration hit was the lost-animal path, and widening it to names loses the second Daisy.
