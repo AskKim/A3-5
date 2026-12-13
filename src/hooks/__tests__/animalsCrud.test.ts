@@ -337,6 +337,28 @@ describe('deleteAnimalsBatchAction', () => {
     );
   });
 
+  it('counts the care logs a delete takes with the animal', async () => {
+    const { deps } = makeDeps({
+      snapshotRef: {
+        current: {
+          animals: [animal()],
+          animalPhotos: [],
+          careLogs: [
+            { id: 'c1', animalId: 'a1' },
+            { id: 'c2', animalId: 'a1' },
+          ],
+          settings: {},
+        } as unknown as WorkspaceSnapshot,
+      },
+    });
+
+    await deleteAnimalsBatchAction(deps, ['a1']);
+
+    expect(deps.notify).toHaveBeenCalledWith(
+      'Doe is gone for good. With it: 2 care logs. Kits keep a marker. Backups: Hub → Backups.'
+    );
+  });
+
   it('says a failed delete may have left animals in the herd', async () => {
     const { deps } = makeDeps();
     (deps.adapter.deleteAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
@@ -347,7 +369,7 @@ describe('deleteAnimalsBatchAction', () => {
 
     expect(done).toBe(false);
     expect(deps.notify).toHaveBeenCalledWith(
-      'The delete did not finish. Some may remain; check the list.'
+      'Delete failed. Some may remain.'
     );
   });
 
@@ -374,7 +396,7 @@ describe('deleteAnimalsBatchAction', () => {
     // B1: the keeper hears that something may still be there, and never hears a success line.
     expect(deps.notify).toHaveBeenCalledTimes(1);
     expect(deps.notify).toHaveBeenCalledWith(
-      'The delete did not finish. Some may remain; check the list.'
+      'Delete failed. Some may remain.'
     );
     expect(deps.notify).not.toHaveBeenCalledWith(expect.stringContaining('gone for good'));
   });
@@ -392,7 +414,7 @@ describe('deleteAnimalsBatchAction', () => {
       expect.any(Error)
     );
     expect(deps.notify).toHaveBeenCalledWith(
-      'The delete did not finish. Some may remain; check the list.'
+      'Delete failed. Some may remain.'
     );
     expect(deps.notify).not.toHaveBeenCalledWith(expect.stringContaining('gone for good'));
   });

@@ -26,7 +26,7 @@ import {
 } from '../../domain/models';
 import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
 import { diffEntityFieldsToOperations } from '../../domain/syncOutbox';
-import type { SliceCorePorts } from './slicePorts';
+import { runMutation, type SliceCorePorts } from './slicePorts';
 
 /** The adapter methods a species save uses. */
 export interface SpeciesProfileAdapter {
@@ -45,7 +45,7 @@ export async function saveSpeciesProfileAction(
   deps: SpeciesProfileDeps,
   profile: SpeciesProfile
 ): Promise<boolean> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     const ts = deps.nowIsoUtc();
     const existing = currentSnapshot?.speciesProfiles.find((sp) => sp.id === profile.id);
