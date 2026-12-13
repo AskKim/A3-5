@@ -121,10 +121,10 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 682 TypeScript/TSX/CSS files, 234,601 lines.
+- **Source files:** 683 TypeScript/TSX/CSS files, 234,629 lines.
 - **Tests:** 655 test files, 184,993 lines, run by Vitest.
-- **Module split:** 682 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 606 content-specific modules.
-- **npm scripts:** 106 declared in `package.json`.
+- **Module split:** 683 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 607 content-specific modules.
+- **npm scripts:** 107 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -133,7 +133,7 @@ claim to be current.
 | `src/storage/` | 42 | 20,516 |
 | `src/hooks/` | 67 | 17,985 |
 | `src/engine/` | 42 | 12,448 |
-| `src/app/` | 46 | 6,161 |
+| `src/app/` | 47 | 6,189 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,564 |
@@ -148,17 +148,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 42 | 6.2% |
+| Engine foundation (`src/engine/`) | 42 | 6.1% |
 | Non-content features (`src/features/`) | 22 | 3.2% |
 | Reusable utilities (`src/utils/`) | 12 | 1.8% |
 | Domain engines (`src/domain/`) | 159 | 23.3% |
-| App composition (`src/app/`) | 46 | 6.7% |
-| Storage adapters (`src/storage/`) | 42 | 6.2% |
+| App composition (`src/app/`) | 47 | 6.9% |
+| Storage adapters (`src/storage/`) | 42 | 6.1% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 67 | 9.8% |
-| UI screens (`src/components/`) | 287 | 42.1% |
+| UI screens (`src/components/`) | 287 | 42.0% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 682 | 100% |
+| **Total** | 683 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1177,11 +1177,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-106 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+107 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (59)**
+**Verification gates (60)**
 
 | Script | Command |
 | --- | --- |
@@ -1244,6 +1244,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:human-register` | `tsx scripts/verify-human-register.ts` |
 | `npm run verify:merge-integrity` | `tsx scripts/verify-merge-integrity.ts` |
 | `npm run verify:audit-budget` | `tsx scripts/verify-audit-budget.ts` |
+| `npm run verify:hidden-boot` | `tsx scripts/verify-hidden-boot.ts` |
 
 **Generators and registries (5)**
 
@@ -1354,7 +1355,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 2 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
-| `vite` | `^8.4.2` | 9 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `vite` | `^8.4.2` | 10 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 5 | The test runner for the 336 suites under `src/**/__tests__`. |
 

@@ -46,7 +46,6 @@ import {
   downloadPedigreeDocumentHtml,
   exportAnimalCsvFromStorage,
   exportPedigreePortableVault,
-  extractPedigreeOcrSummary,
   importAnimalCsvToStorage,
   PEDIGREE_APP_CONFIG,
   printPedigreeDocument,
@@ -54,6 +53,7 @@ import {
   serializeAnimalProfiles,
   validateAnimalProfile,
 } from '@app';
+import { extractPedigreeOcrSummary } from '@app/pedigreeOcrSummary';
 import { PEDIGREE_APP_CONFIG as LIGHT_APP_CONFIG } from '../../app/ModuleHider';
 
 const ROOT_DIR = process.cwd();
