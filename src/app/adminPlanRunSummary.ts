@@ -21,15 +21,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 11,
+  totalPlans: 12,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 2,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 9,
+  freePlans: 10,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 4,
+  notBlocked: 5,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 0,
   /** Claim files that did not parse, as `file: reason`. */
@@ -125,6 +125,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     openSteps: 14,
     claimedBy: "c8ebea0",
     claimState: "claimed",
+  },
+  {
+    name: "workorder-heavy-use-edges",
+    title: "A keeper who types or taps the wrong thing is stopped or told, and never left with a blank record, a false birth or a discarded form they cannot se…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 5,
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "workorder-unreachable-screens",
