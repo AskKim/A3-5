@@ -2,7 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Writes the thirteen real pages a search engine can read — one per screen,
+ * PART 1 — FOR HUMANS: Writes the real page a search engine can read for each screen the build emits — nine in this
+ * build, plus the landing page and one legacy alias —
  * each with its own address, title, description and short explanation of what that screen does.
  * PART 2 — FOR AI / DEVELOPERS:
  *

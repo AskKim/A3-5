@@ -225,6 +225,7 @@ above.
 | `src/domain/importers/herdBossSecondaryAndPhotos.ts` | 641, the `|| existingSnapshot.animals.find(...)` fallback in the photo loop | A photo is queued only for an animal this run resolved, and every resolved animal is in `animalsById`; the fallback would need a queue entry written by hand. |
 | `src/domain/importers/herdBossSecondaryAndPhotos.ts` | 642, `if (!ownerAnimal \|\| queuedList.length === 0) continue` | Both halves are impossible for the reason above: the queue is written only with a resolved id and a first entry. |
 | `src/domain/importers/herdBossSecondaryAndPhotos.ts` | 707, `if (!incomingAnimal) continue` in the conflict loop | The same map shape as line 789 of `pedigreeImportCore.ts`. |
+| `src/domain/reportGenerators/reports/birthCalendarReports.ts` | 109, `if (b.ultrasoundResult === 'Negative' && !hasScan) return false` | `hasScan` is true whenever `ultrasoundResult` is set, so a Negative result always has a scan and the guard can never fire. It is a leftover second guard over the same test at line 108. |
 
 ### Why these are kept rather than deleted
 

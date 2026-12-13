@@ -4,8 +4,10 @@
  *
  * PART 1 — FOR HUMANS: The arithmetic behind the two builds' budgets, in one place a test can reach.
  * The keeper build reads the numbers at the top of `chunk-budget.json`. The owner's dev preview ships
- * the Admin cluster the release omits, so it reads its own `devPreview` block and the keeper boot size
- * plus the one allowance written beside it. `recordDevPreviewBudget` is the only writer of that block,
+ * the Admin cluster the release omits — online-only, so the `globIgnores` in `vite.config.ts` keeps
+ * those screens out of the precache — and it also precaches the prompts prose a keeper build drops,
+ * so it reads its own `devPreview` block and the keeper boot size plus the one allowance written
+ * beside it. `recordDevPreviewBudget` is the only writer of that block,
  * and it refuses every way it could touch a keeper number.
  * PART 2 — FOR AI / DEVELOPERS: Pure, no file system. `verify-chunk-graph.ts` calls both functions;
  * `src/app/__tests__/chunkBudgetDevPreview.test.ts` proves the refusals and the isolation.
@@ -117,7 +119,7 @@ export function recordDevPreviewBudget(
   }
   if (options.distSitemapUrls > 0) {
     throw new Error(
-      `REFUSED — this dist lists ${options.distSitemapUrls} sitemap URL(s), so it was built without the identity and the Admin cluster's extra precache is missing from it. Rebuild with \`GITHUB_REPOSITORY=<owner/repo> DEV_PAGES_REPO=<owner/repo> npx vite build --base /<repo>/\`, then re-run this flag on that dist.`
+      `REFUSED — this dist lists ${options.distSitemapUrls} sitemap URL(s), so it was built without the identity. The identity is what precaches the prompts prose a keeper build drops, so this dist's precache is smaller than the deploy's. Rebuild with \`GITHUB_REPOSITORY=<owner/repo> DEV_PAGES_REPO=<owner/repo> npx vite build --base /<repo>/\`, then re-run this flag on that dist.`
     );
   }
   if (!isKeeperBudget(budget)) {

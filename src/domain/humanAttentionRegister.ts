@@ -201,6 +201,24 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
       'These are choices, not chores. Each one changes behaviour or commits the project to something, so no agent can settle it for you — and none of them breaks a build while it is open.',
     items: [
       {
+        id: 'decision-soft-404-gate-direction',
+        title: 'Decide whether the soft-404 gate change stands',
+        summary:
+          'The indexability check for the not-found page used to demand a client-side redirect to the app. It now forbids a redirect and demands the page say the address and the switched-off screen in words. The redirect was the defect — it sent a wrong address to the hub with no explanation — but a gate changed direction without your sign-off.',
+        action:
+          'Read `scripts/verify-indexability.ts` and the F1 section of `docs/agent/FRONT_END_CRAWL.md`, then keep the new rule or ask for the old one back.',
+        doneWhen: 'You have accepted the new rule, or the page redirects again and the check demands that.',
+        tier: 'soft',
+        evidence: [
+          {
+            path: 'scripts/verify-indexability.ts',
+            contains: 'redirects automatically instead of explaining the address',
+          },
+          { path: 'docs/agent/FRONT_END_CRAWL.md', contains: 'One gate line moved' },
+        ],
+        note: 'The plan row that recorded the change was deleted with its plan when all four rows landed, so the crawl page is the record.',
+      },
+      {
         id: 'decision-back-button',
         title: 'Choose the Android back-button behaviour',
         summary:
