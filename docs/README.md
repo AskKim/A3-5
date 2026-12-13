@@ -64,6 +64,7 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`PLAN_LIFECYCLE.md`](./agent/PLAN_LIFECYCLE.md) | Plan-claim lifetimes, parent/child claims, labels and reconcile. |
 | [`WORK_ORDER_PROTOCOL.md`](./agent/WORK_ORDER_PROTOCOL.md) | The startup `PLANS:` check, handoff YAML schema, decision-ledger milestone, resume and clear rules. |
 | [`HIDE_MODULE.md`](./agent/HIDE_MODULE.md) | The 4-part `hide-module` system (runtime filter, Vite screen/panel stubber, payload pruner, changelog sync) vs `hider-helper`. |
+| [`MODULE_FIELD_HOMES.md`](./agent/MODULE_FIELD_HOMES.md) | The rule that a field or a button belongs to the module that displays it, its three homes, and the audit of what is still floating. |
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./agent/LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting lock and how to report a blocked check. |
 | [`BROWSER_GATES_ROOTLESS.md`](./agent/BROWSER_GATES_ROOTLESS.md) | The per-session workaround that lets `verify:reflow-browser` run on a host without root: apt fetches the browser's libraries into a scratch folder instead of installing them system-wide. |
 | [`BROWSER_SCREEN_CHECKS.md`](./agent/BROWSER_SCREEN_CHECKS.md) | How to drive a real screen in the chat browser and trust the result: one seeded tab, a fresh copy of the build, a worker reset that keeps the data, a bundle-hash compare, and rows clicked by role. |
