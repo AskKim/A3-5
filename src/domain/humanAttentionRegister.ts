@@ -264,6 +264,20 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         tier: 'soft',
         evidence: [{ path: 'docs/agent/SWEEP_ALREADY_RULED_OUT.md', contains: 'Still open' }],
       },
+      {
+        id: 'decision-lean-build-trial-gate',
+        title: 'Say what the lean build’s trial gate is',
+        summary:
+          'The pull request that adds AGENTS.md §5.5 defers the lean-build split "until Kim says the trial gate is met", and nothing in the tree says what that gate is. The deferral cannot end while the gate has no definition.',
+        action:
+          'Say what the trial gate is, or give the deferral a test the repo states in §5.5. Until then the rule names a gate no reader can find.',
+        doneWhen: 'The trial gate is defined in one place, or §5.5 no longer names one.',
+        tier: 'soft',
+        evidence: [
+          { path: 'docs/agent/PR_REVIEW_27_AND_31.md', contains: 'trial gate is met' },
+          { path: 'docs/agent/PR_REVIEW_27_AND_31.md', contains: 'The lean build is not in scope' },
+        ],
+      },
     ],
   },
   {

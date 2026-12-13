@@ -33,6 +33,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { summariseBudgetFailure } from './verify-bundle-budget.ts';
 
 export interface CommitStatusUpdate {
   sha: string;
@@ -185,6 +186,14 @@ function defaultRunChecks(cwd: string): { ok: boolean; detail: string } {
     const res = runCmd(step.cmd, step.args, cwd);
     if (res.status !== 0) {
       const combined = `${res.stdout}\n${res.stderr}`;
+      // The bundle gate prints the count line first and the ceiling line after it, so the generic
+      // first-FAIL scan below quarantined a branch with "1 bundle budget failure(s)" and dropped the
+      // number twice on 2026-12-13. Its own summary builder keeps the ceiling, the measured value,
+      // the cap and the file; the label is dropped instead, because the status already names the
+      // failed branch and 140 characters is the whole budget here.
+      if (step.label === 'verify:bundle-budget') {
+        return { ok: false, detail: summariseBudgetFailure(combined).slice(0, 140) };
+      }
       const firstLine =
         combined
           .split('\n')
