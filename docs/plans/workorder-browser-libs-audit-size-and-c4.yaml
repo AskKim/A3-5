@@ -1,5 +1,4 @@
 # The owner's prompt 10 (2026-12-12), three jobs in order. J1 stops the habit of trusting CI for a
-claimed_by: c963fb8
 # screen: the browser sweep could not start on this machine at all (no `libglib-2.0.so.0`, no root), so
 # every reflow reading so far came from CI or from the deployed preview at a width the sweep never
 # measures. J2 is the audit build's own size defect, pre-existing on clean `main` 20140e88. J3 is the C4

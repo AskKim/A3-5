@@ -96,8 +96,8 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 2,
-    claimedBy: "c963fb8",
-    claimState: "quiet",
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "workorder-coverage-repo-sweep-3",
