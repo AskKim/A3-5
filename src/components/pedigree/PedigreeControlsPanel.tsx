@@ -49,6 +49,7 @@ const FounderAndHeritabilityPanel = lazyNamedRoute<
   ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
 >(() => import('./../FounderAndHeritabilityPanel'), 'FounderAndHeritabilityPanel', 'Founder Analytics');
 import type { PedigreeScreenModel } from './pedigreeTypes';
+import { MAX_DRAWN_PEDIGREE_GENERATIONS } from './usePedigreeScreenBindings';
 
 /**
  * PART 2 — FOR AI / DEVELOPERS: the subject picker, generation depth, zoom, photo, flag and dimming controls, the population-conflict alert, the retained soft warning and the ARBA readiness banner. Moved verbatim from `PedigreeScreen`; every value it
@@ -271,6 +272,12 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
             <strong className="text-[var(--workspace-ink)]">On-Demand {generations}-Gen Mode:</strong>{' '}
             Gen 4–{generations} branches expand lazily inside the tree to keep mobile memory light.
             Download .PDF builds a legible multi-page US Letter chart ({generations <= 7 ? '2 sheets: Sire & Dam lines' : '4 sheets: one per Grandparent quadrant'}).
+            {generations > MAX_DRAWN_PEDIGREE_GENERATIONS && (
+              <>
+                {' '}Deeper generations are not drawn: generation {generations} stays off this page (up to{' '}
+                {2 ** generations} ancestors).
+              </>
+            )}
           </div>
         )}
 

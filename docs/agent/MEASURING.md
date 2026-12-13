@@ -77,6 +77,45 @@ The first line is the **ceiling** block read out of `scripts/chunk-budget.json`.
 **measurement** of the build that just ran. A reader who takes the first for a measurement reports a
 number that nobody measured.
 
+### When a ceiling is red
+
+A red ceiling means the build in front of you is bigger than the recorded one. Three moves are allowed
+and one is not.
+
+**Allowed:**
+
+1. **Cut something that ships to nobody.** A chunk nobody opens, a data block nobody loads, a duplicate
+   module in two chunks. This is the only move that makes the app smaller for a keeper, so it is the
+   first one to look for.
+2. **Re-record the figure, in the commit that justifies the growth.** Growing the app is allowed when
+   somebody decided to; the record then has to say what grew and why, and `verify:chunks
+   --write-budget` (or `--write-dev-preview-budget`, or `verify:audit-budget --write-audit-budget`)
+   writes it. A re-record with no reason in the message is the same defect as a figure with no
+   command.
+3. **Ask the owner to raise the ceiling.** That is her call, not an agent's, because a raised ceiling is
+   a heavier app on a cheap phone. The keeper ceilings and the dev preview's 4 KiB allowance are hers
+   by rule; quote her the measured number, the base and the direction when you ask.
+
+**Not allowed:** raising a ceiling to clear a red on a guess, or widening a check so the number stops
+being compared. If the honest answer is "the app grew and we accepted it", that is move 2 or 3, written
+down, not a quiet edit to `scripts/chunk-budget.json`.
+
+**Where the headroom is read.** There is no headroom command that prints a stored number, because a
+stored number goes stale — which is the whole point of this page. `npm run measure -- --headroom` prints
+the command and the line to read for each of the three directions:
+
+- keeper — `npm run build && npm run verify:chunks`; the `budget —` line is your build. When a ceiling
+  has slack the gate says so ("well under the N budget"); when it is breached the gate says by how much
+  before the FAIL line.
+- dev preview — `npm run verify:bundle-budget`; the first `dev preview budget —` line is the ceiling
+  block, the second `budget —` line is the build.
+- all modules — `npm run build:audit && npm run verify:audit-budget`.
+
+**Open question for Bea:** who may authorise move 2 when the growth is small and already merged? The
+rule above says move 3 is hers; move 2 is the one that has been done quietly in the past. That line is
+asked in `docs/agent/team/ASK.md`, and until she answers, a re-record needs her word and a reason in the
+commit message.
+
 ### Rows whose command does not run as written
 
 - **Heap** — `docs/agent/memory-map/measure.mjs` copies a seeded browser profile from
