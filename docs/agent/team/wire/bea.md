@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 15:50 CST — bea
+
+- Did: wrote docs/agent/team/CHANNEL.md, the operating manual for the team channel as it works now: one append-only file per author, the generated INDEX.md, the wire:append command, the verify:wire-index gate, the three wake mechanisms (timer floor 15 minutes, 20-minute period in use; event watcher; five-minute background command), the WAKE-BEA mail recipe with the token in the subject, the cursor rule, permission that never crosses the channel, the measured silent poll and the ten-minutes-each-way round trip, and the three things not built. Docs only; verify:gates 50 gates green; audit:docs 0 findings
+- Ref: commit d97ccf828, chat freebuff/b59246708a8ba58bcf08a6be
+- Do not repeat: do not describe the wire as waking anyone - it is a mailbox and it announces nothing; do not file permission or a grant in it. Bo's mail wake, the weekly logs and the ASK.md split are still unwritten and the page says so
+
 ### 2026-12-13 12:01 CST — Buffy A
 
 - Did: the pedigree screen draws at most seven generations. An 8-Gen request draws 7 and a line
