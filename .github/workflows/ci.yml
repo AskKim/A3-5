@@ -254,6 +254,9 @@ jobs:
       - name: Verify no circular chunk imports in the keeper build
         run: npm run verify:chunks
 
+      - name: Verify no hidden module costs the first paint
+        run: npm run verify:hidden-boot
+
       - name: Verify hidden modules are absent from the keeper build
         run: npm run verify:hidden-omission
 
