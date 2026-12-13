@@ -21,6 +21,7 @@ import { AnimalEditorPhotoSection } from './animalEditor/AnimalEditorPhotoSectio
 import { AnimalEditorGeneticsSection } from './animalEditor/AnimalEditorGeneticsSection';
 import { AnimalEditorSpeciesFields } from './animalEditor/AnimalEditorSpeciesFields';
 import { DeleteAnimalDialog } from './animalEditor/DeleteAnimalDialog';
+import { countAnimalUsage, type AnimalUsage } from '../domain/animalUsage';
 import type { WorkspaceSnapshot } from '../domain/models';
 import { ModuleOwned } from './ModuleOwned';
 import {
@@ -124,6 +125,24 @@ import {
   AnimalEditorLineageParents,
 } from './herd/AnimalEditorSections';
 
+/** H4: the one line a keeper reads after a permanent delete. Short, exact, and never a rollback claim. */
+function describeDeletedAnimal(name: string, usage: AnimalUsage | null): string {
+  const parts: string[] = [];
+  const add = (count: number, one: string, many: string) => {
+    if (count > 0) parts.push(`${count} ${count === 1 ? one : many}`);
+  };
+  add(usage?.breedingRecords ?? 0, 'breeding record', 'breeding records');
+  add(usage?.photos ?? 0, 'photo', 'photos');
+  add(usage?.ledgerEntries ?? 0, 'expense record', 'expense records');
+  add(usage?.careRecords ?? 0, 'weight or care log', 'weights and care logs');
+  add(
+    (usage?.activePedigrees ?? 0) + (usage?.archivedPedigrees ?? 0),
+    'animal below it',
+    'animals below it'
+  );
+  return `${name} is gone for good.${parts.length > 0 ? ` Changed with it: ${parts.join(', ')}.` : ' No other record was linked to it.'} Animals below it keep a parent marker. Backups: Hub → Backups.`;
+}
+
 interface AnimalEditorModalProps {
   initialAnimal: Animal | null;
   speciesProfile: SpeciesProfile;
@@ -144,7 +163,7 @@ interface AnimalEditorModalProps {
   ) => Promise<string | null | void> | string | void;
   onOffloadRetiredAnimal?: (animalId: string) => Promise<void> | void;
   onSetAutoOffloadRetired?: (enabled: boolean) => void;
-  onDelete?: (animal: Animal) => Promise<void> | void;
+  onDelete?: (animal: Animal) => Promise<boolean | void> | boolean | void;
   /** The live workspace, so the delete screen counts real records (DEF-DEL-INUSE). */
   deleteSnapshot?: () => WorkspaceSnapshot;
   /** Archive instead of deleting: the recommended choice on the delete screen. */
@@ -360,7 +379,13 @@ export function AnimalEditorModal({
   ]);
   const openedSnapshotRef = useRef(typedSnapshot);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [deletedNotice, setDeletedNotice] = useState<string | null>(null);
+
   const requestClose = () => {
+    if (deletedNotice) {
+      onClose();
+      return;
+    }
     if (confirmDiscard) {
       setConfirmDiscard(false);
       return;
@@ -997,6 +1022,23 @@ export function AnimalEditorModal({
             onOffloadRetiredAnimal={onOffloadRetiredAnimal ?? (() => undefined)}
             onClose={onClose}
           />
+        ) : deletedNotice ? (
+          <div className="flex-1 overflow-y-auto p-6 space-y-3 scrollbar-themed">
+            <p
+              role="status"
+              className="text-sm font-medium leading-relaxed text-[var(--workspace-ink)]"
+            >
+              {deletedNotice}
+            </p>
+            <button
+              type="button"
+              autoFocus
+              onClick={onClose}
+              className="min-h-[42px] px-4 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
+            >
+              Close
+            </button>
+          </div>
         ) : (
         <form
           noValidate
@@ -1593,8 +1635,16 @@ export function AnimalEditorModal({
                   }
                   onDeleteAnyway={() => {
                     void submitLock.runLocked(async () => {
-                      await onDelete(initialAnimal);
-                      onClose();
+                      const usage = deleteSnapshot?.()
+                        ? countAnimalUsage(deleteSnapshot()!, initialAnimal.id)
+                        : null;
+                      const finished = (await onDelete(initialAnimal)) !== false;
+                      const label = initialAnimal.name || 'That animal';
+                      setDeletedNotice(
+                        finished
+                          ? describeDeletedAnimal(label, usage)
+                          : `The delete did not finish. ${label} may still be in the herd. Check the herd list and try again.`
+                      );
                     });
                   }}
                 />
