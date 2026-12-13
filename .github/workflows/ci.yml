@@ -141,6 +141,9 @@ jobs:
       - name: Verify the shared wire between assistants is current and plain text
         run: npm run verify:wire
 
+      - name: Verify the generated wire index matches the author files
+        run: npm run verify:wire-index
+
       - name: Verify the ask line carries questions the other assistant can answer
         run: npm run verify:ask
 
