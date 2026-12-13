@@ -25,7 +25,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 1,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 14,
+  freePlans: 15,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
