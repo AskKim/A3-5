@@ -11,9 +11,11 @@ libraries the browser gates drive, unpacked under `~/.local/pw-libs` and found b
 its own; the recipe and its measured result are
 [`docs/agent/BROWSER_GATES_ROOTLESS.md`](../docs/agent/BROWSER_GATES_ROOTLESS.md).
 
-Run the whole set with `npm run verify`, which is two steps: `npm run verify:gates` runs the gates
-below (about twenty seconds, in parallel) and `npm run verify:coverage` runs the whole suite under the
-coverage floors (minutes), so a shell with a five-minute cap can run either half on its own. For the
+Run the whole set with `npm run verify`, which is three steps: `npm run verify:gates` runs the gates
+below (about twenty seconds, in parallel), `npm run verify:test-baseline` runs the whole suite and
+fails only on a red test that is not on `docs/agent/known-red-tests.json`, and `npm run verify:coverage`
+runs the whole suite under the coverage floors (minutes), so a shell with a five-minute cap can run a
+step on its own. For the
 fast local inner loop, `npm run verify:fast` runs `tsc --noEmit`, `vitest run --changed --passWithNoTests`,
 and `npm run verify:gates` without full-suite coverage.
 
@@ -41,6 +43,7 @@ npm run build          # leave dist/ in root form again
 | Command | File | What it fails on |
 | --- | --- | --- |
 | `npm test` | `src/**/__tests__` | Any failing Vitest suite, including the layer-architecture and barn-store contract tests. |
+| `npm run verify:test-baseline` | `verify-test-baseline.ts` | A failing unit test that is not on `docs/agent/known-red-tests.json`, or a list that grew against the same file on `main` (the list may only shrink). Runs the whole suite with the JSON reporter; a listed failure is reported with its reason and is not fatal. |
 | `npm run lint` | `tsconfig.json` | Any TypeScript error in the app (`tsc --noEmit`). |
 | `npm run verify:engine` | `tsconfig.engine.json` | Engine/feature/util code that stops compiling in isolation, or grew a domain dependency. |
 | `npm run verify:extraction` | `rehearse-engine-extraction.ts` | A real extraction rehearsal: copies the extractable layers into a temp dir without `src/domain`, `src/app`, `src/storage`, `src/hooks` or `src/components`, compiles them, then runs their own Vitest suite in that copy through a generated `node`/`jsdom` config. A framework test that reaches back into a screen or a singleton fails here. |
@@ -122,6 +125,7 @@ page differs by. It can also run standalone (`tsx scripts/prerender.ts --dist di
 | Command | File | Prints |
 | --- | --- | --- |
 | `npm run plans:list` | `plans-list.ts` | Each open plan's title, next action, last-touching commit and blocker. `plans:claim list` is the claim and heartbeat view beside it. |
+| `npm run guard` | `repo-guard.mjs` | The pull-request guard: a protected path touched without the owner's `allow-infra-edit`, a banned file, or `allow-infra-edit`/`allow-red-tests` on a pull request by anyone other than the owner. When the owner applies `allow-red-tests`, it prints every known-red test and its reason, so the bypass is on the record. `--base`, `--labels`, `--pr-author` and `--protected-paths` drive it locally; no install is needed. |
 | `npm run pre-merge:check` | `pre-merge-check.ts` | Checks out the fetched `origin/main` in a throwaway worktree and runs the whole `verify:gates` chain there, so a gate another chat landed red is named before the merge instead of looking like the merge broke it. Exit 0 green, 1 `origin/main` already red (the merge carries it in), 2 could not evaluate. A gate that dies on a dependency the fetched commit declares but this clone's `node_modules` lacks is reported `STALE` and closes with exit 2 naming `npm ci` — a stale install, never a red main. An opt-in diagnostic: `plans:sync --check-main` runs it with `--no-fetch` when a merge is pending, and the Merge Train runs the same gates on every merged tree. |
 | `npm run plans:index` | `remaining-work.ts` | Rewrites the counts and the per-plan table in `docs/agent/REMAINING_WORK.md` from the plan files and their claims, so the queue page is never hand-built; `--check` is the same comparison `verify:remaining-work` runs. |
 | `npm run plans:sync` | `plans-sync.ts` | Run at a plan's start and after each top-level block: fails when `origin/main` has moved past the branch (merge it) and fails on unlanded commits at a work order's start and at every block boundary (`--allow-unlanded` is the mid-block exception), and reports plan claims whose `baseSha` main has moved past. With `--check-main` and `origin/main` ahead it also runs `pre-merge:check` on that commit, reusing its own fetch, and reports a red main as a warning and a check it could not evaluate (exit 2) as exit 2 — never as a pass; without the flag the Merge Train's own merged-tree run is what covers that commit. `plans:claim` refuses a claim taken on a stale tree. |

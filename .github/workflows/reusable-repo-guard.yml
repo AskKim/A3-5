@@ -2,10 +2,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # PART 1 — FOR HUMANS: Guards Pull Requests against accidental edits to protected folders (like
-#   native wrappers or workflows without the `allow-infra-edit` label), banned files, or app logic
-#   leaking into native shells.
-# PART 2 — FOR AI / DEVELOPERS: PR-only read-only guardrail (`execFileSync` git diff + `*-wrapper`
-#   domain confinement). Configure globs and override label via caller inputs.
+#   native wrappers or workflows without the owner's `allow-infra-edit` label), banned files, app
+#   logic leaking into native shells, and labels only the owner may apply. `allow-red-tests` lets the
+#   owner accept a red test run, and the guard records which tests were red; an agent's own pull
+#   request can never carry that label, and the guard refuses it and says why.
+# PART 2 — FOR AI / DEVELOPERS: PR-only read-only guardrail. The diff, banned-glob and owner-only
+#   label logic lives in `scripts/repo-guard.mjs` so the owner can run `npm run guard` locally; this
+#   callable only wires inputs and the `*-wrapper` domain confinement. Configure globs, the override
+#   label and the owner via caller inputs.
 
 name: Reusable Repo Guardrail
 
@@ -22,6 +26,18 @@ on:
         description: PR label required to modify protected paths
         type: string
         default: "allow-infra-edit"
+      owner-login:
+        description: GitHub login that owns the owner-only labels; anyone else is refused
+        type: string
+        default: "AskKim"
+      owner-only-labels:
+        description: Labels only the owner may apply; refused on a pull request by anyone else
+        type: string
+        default: "allow-infra-edit,allow-red-tests"
+      known-red-list:
+        description: The committed list the `allow-red-tests` bypass records
+        type: string
+        default: "docs/agent/known-red-tests.json"
       banned-globs:
         description: Comma-separated globs disallowed in repository commits
         type: string
@@ -54,91 +70,18 @@ jobs:
         with:
           fetch-depth: 2
 
-      - name: Enforce Protected Paths & Banned Globs
+      - name: Enforce Protected Paths, Owner-Only Labels & Banned Globs
         shell: bash
         env:
           PROTECTED_PATHS: ${{ inputs.protected-paths }}
           ALLOW_LABEL: ${{ inputs.allow-label }}
+          OWNER_ONLY_LABELS: ${{ inputs.owner-only-labels }}
+          GUARD_OWNER: ${{ inputs.owner-login }}
+          KNOWN_RED_LIST: ${{ inputs.known-red-list }}
           BANNED_GLOBS: ${{ inputs.banned-globs }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-        run: |
-          set -euo pipefail
-          BASE=""
-          if [ -n "${GITHUB_BASE_REF:-}" ]; then
-            git fetch --no-tags --depth=1 origin "$GITHUB_BASE_REF" >/dev/null 2>&1 || true
-            if git rev-parse --verify "origin/${GITHUB_BASE_REF}^{commit}" >/dev/null 2>&1; then
-              BASE="origin/${GITHUB_BASE_REF}"
-            fi
-          fi
-          if [ -z "$BASE" ] && git rev-parse --verify "HEAD~1^{commit}" >/dev/null 2>&1; then
-            BASE="HEAD~1"
-          fi
-          if [ -z "$BASE" ]; then
-            echo "No usable diff base (${GITHUB_BASE_REF:-HEAD~1}); skipping diff guard."
-            exit 0
-          fi
-          export BASE
-          node -e '
-            const { execFileSync } = require("child_process");
-            const diff = execFileSync("git", ["diff", "--name-status", process.env.BASE, "HEAD"], { encoding: "utf8" }).trim();
-            if (!diff) process.exit(0);
-
-            const globToRegExp = (glob) => {
-              const parts = [];
-              for (let i = 0; i < glob.length; i++) {
-                const c = glob[i];
-                if (c === "*") {
-                  if (glob[i + 1] === "*") {
-                    const atSegmentStart = i === 0 || glob[i - 1] === "/";
-                    const atEnd = i + 2 === glob.length;
-                    const followedBySlash = glob[i + 2] === "/";
-                    if (atSegmentStart && atEnd) {
-                      if (parts[parts.length - 1] === "/") parts.pop();
-                      parts.push("(?:/.*)?");
-                      i += 1;
-                    } else if (atSegmentStart && followedBySlash) {
-                      parts.push("(?:[^/]+/)*");
-                      i += 2;
-                    } else {
-                      parts.push(".*");
-                      i += 1;
-                    }
-                  } else {
-                    parts.push("[^/]*");
-                  }
-                } else if (c === "?") {
-                  parts.push("[^/]");
-                } else if ("\\^$.|+()[]{}".includes(c)) {
-                  parts.push("\\" + c);
-                } else {
-                  parts.push(c);
-                }
-              }
-              return new RegExp("^" + parts.join("") + "$");
-            };
-
-            const protectedRe = process.env.PROTECTED_PATHS.split(",").map(g => g.trim()).filter(Boolean).map(globToRegExp);
-            const bannedRe = process.env.BANNED_GLOBS.split(",").map(g => g.trim()).filter(Boolean).map(globToRegExp);
-            const labels = (process.env.PR_LABELS || "").split(",").map(l => l.trim());
-            const hasOverride = labels.includes(process.env.ALLOW_LABEL);
-
-            const violations = [];
-            for (const line of diff.split("\n")) {
-              const [status, ...rest] = line.split("\t");
-              const file = rest[rest.length - 1];
-              if (!file) continue;
-              if (!hasOverride && protectedRe.some((r) => r.test(file))) {
-                violations.push(`Protected path touched without "${process.env.ALLOW_LABEL}": [${status}] ${file}`);
-              }
-              if (!status.startsWith("D") && bannedRe.some((r) => r.test(file))) {
-                violations.push(`Banned file pattern added/modified: ${file}`);
-              }
-            }
-            if (violations.length) {
-              console.error(violations.join("\n"));
-              process.exit(1);
-            }
-          '
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: node scripts/repo-guard.mjs
 
       - name: Enforce Wrapper Domain Confinement
         if: ${{ inputs.check-confinement }}

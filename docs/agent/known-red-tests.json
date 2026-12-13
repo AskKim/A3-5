@@ -1,0 +1,40 @@
+{
+  "_comment": "Tests that are already red on main, with why and when they were added. `npm run verify:test-baseline` fails only on a failing test that is NOT here. The list can only shrink: a row this file does not already have on main is a hard failure, so a new red test cannot be listed away. Remove a row as soon as its test is green.",
+  "tests": [
+    {
+      "test": "src/components/__tests__/breedingScreenResiduals.render.test.tsx > BreedingScreen residual litter outcome paths reopens saved weigh-in milestones with their age, label and weight",
+      "reason": "The save handler is never called when saved weigh-in milestones are reopened: the mock was called 0 times where the test expects 1.",
+      "added": "2026-12-13"
+    },
+    {
+      "test": "src/components/__tests__/breedingScreenResiduals.render.test.tsx > BreedingScreen residual litter outcome paths adds a custom milestone, removes a blank one, and drops the incomplete row on save",
+      "reason": "The save handler is never called after a custom milestone is added and a blank row removed: the mock was called 0 times.",
+      "added": "2026-12-13"
+    },
+    {
+      "test": "src/hooks/__tests__/storeContract.test.ts > useWorkspaceStore public surface matches the committed contract snapshot",
+      "reason": "The store's public surface no longer matches src/hooks/__tests__/storeContract.keys.json; the snapshot was not updated with the store change.",
+      "added": "2026-12-13"
+    },
+    {
+      "test": "src/components/__tests__/componentsBindingBacklogResiduals.test.tsx > breeding outcome finished arms saves one litter when the outcome submit is fired twice in the same frame",
+      "reason": "A double-fired outcome submit never reaches the save handler: the mock was called 0 times, so no litter was saved.",
+      "added": "2026-12-13"
+    },
+    {
+      "test": "src/components/__tests__/componentsBindingBacklogResiduals.test.tsx > breeding outcome finished arms drops a weigh-in row whose weight is blank",
+      "reason": "A weigh-in row with a blank weight stops the save handler from being called at all.",
+      "added": "2026-12-13"
+    },
+    {
+      "test": "src/components/__tests__/developmentScreen.deep.render.test.tsx > DevelopmentScreen maintenance resets names the sample-herd seed while it is in flight",
+      "reason": "The maintenance reset screen no longer shows the sample-herd seed text while the seed is in flight, so the status line the test looks for is missing.",
+      "added": "2026-12-13"
+    },
+    {
+      "test": "src/hooks/__tests__/useBreedingResiduals.test.ts > useBreeding — the returned hook surface exposes all five lifecycle writes as functions",
+      "reason": "The breeding hook now returns six lifecycle writes where the test expects five, so the two lists no longer match.",
+      "added": "2026-12-13"
+    }
+  ]
+}

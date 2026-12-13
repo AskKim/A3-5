@@ -69,6 +69,12 @@ jobs:
       # The whole suite with its coverage floors is NOT here: it runs in the `coverage` job below,
       # which reports and never blocks. Do not move it back without the owner's new ruling.
 
+      # The unit suite itself now blocks here, but only on breakage: a failing test that is not
+      # already on docs/agent/known-red-tests.json fails this required check. A listed test is
+      # reported, not fatal, and the list can only shrink. The coverage floor stays report-only.
+      - name: Verify no unit test fails that is not on the known-red list
+        run: npm run verify:test-baseline
+
       - name: Verify no retired pre-rename brand spelling returns
         run: npm run verify:naming
 
