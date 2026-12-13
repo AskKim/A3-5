@@ -742,8 +742,8 @@ if (entryParseErrors.length > 0) {
       const where = `${first.entryPath} (${first.archiveName})`;
       warnings.push(
         entryParseErrors.length === 1
-          ? `1 entry could not be read: ${where} — ${first.detail}. Every other entry was still imported.`
-          : `${entryParseErrors.length} entries could not be read: ${where} — ${first.detail}. Every other entry was still imported.`
+          ? `1 entry could not be read: ${where}. Every other entry was still imported.`
+          : `${entryParseErrors.length} entries could not be read: ${where}. Every other entry was still imported.`
       );
     }
 if (animalsById.size === 0 && breedings.length === 0 && careLogs.length === 0 && stagedPhotos.length === 0) {

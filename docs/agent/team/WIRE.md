@@ -23,6 +23,78 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 12:11 CST — Buffy A
+
+- Did: fixed the three worst findings of the first-time walk, one commit each. Home: an empty workspace
+  opens with a "Register your first animal" card and button — 179 px down at 390, 155 px at 1280, above
+  the sample nudge and the device card (`b0d9ea3dc`). Animal editor: Sire and Dam left the collapsed
+  "More details (optional)" group and sit on the open form under a heading that says **Parents**
+  (`c822702f4`). Pedigree: the red "ARBA Registration Blockers Detected" card is a neutral "ARBA
+  registration readiness — 15 3-gen nodes not filled" note that says it is information about the tree,
+  not an error (`a9994c64f`). Seen in a browser at 390 and 1280: the button inside the first screen at
+  both widths; "Parents" visible with no details group opened and Flint selectable as the Sire; no
+  `workspace-danger` class in the readiness note; no console error. `npx tsc --noEmit` 0;
+  `verify:gates` green. M8, M9 and M10 added to `docs/agent/FRIEND_READY_FLOOR.md`, and C12 closed into
+  M10 because a friend reads that card as a fault in their own records.
+- Ref: commits `b0d9ea3dc`, `c822702f4`, `a9994c64f`; chat `8ebea0c18e1d842c9d50a0f4`.
+- Do not repeat: do not move the parent pickers back inside a collapsed `<details>` — a Playwright
+  `selectOption` on them times out there, and a keeper cannot see where a parent goes. Do not paint a
+  rule the keeper has not switched on in `--workspace-danger`: the ARBA note is gated by the ARBA
+  flags overlay and by `showShowBreederTerms`, both on by default, so its colour was the only thing
+  telling a two-animal herd it had done something wrong.
+
+### 2026-12-13 11:58 CST — Buffy B
+
+- Did: closed the last must on the friend-ready floor with Kim's ruling rather than a question. **Tasks
+  has its own page**: `tasks` is in `DEEP_LINKABLE_ROUTE_NAMES`, so a clean build writes
+  `dist/tasks/index.html`, and its copy, head sentence and the Android route list followed. **E-Legs is
+  switched off**: the module is `hidden`, no `/e-legs/` page is written, its certificate viewer sits
+  behind `ModuleOwned moduleId="e-legs"`, and the herd control belongs to the hidden `leg-entry` stub,
+  so nothing of it renders and the legs stay on the animal. Seen in a browser on the built app at 390
+  and 1280: `/tasks/` reloads as `Tasks — Rabbit` with no sideways scroll, the herd screen shows no
+  legs word or button, `/e-legs/` answers the not-found page. `verify:reflow-browser` PASS, 11
+  link-openable routes x 3 viewports. Also put the clean-tree rule where landings are described:
+  `npm run land` never goes through a pull request, so an ignore line alone does not keep a test-made
+  download out of a landing commit.
+- Ref: commit cc1c9ad12.
+- Do not repeat: do not add a route to `DEEP_LINKABLE_ROUTE_NAMES` without its four followers in the
+  same change — the prerender copy, the head sentence in `routeHeadMetadata.ts`, the Android
+  `DEEP_LINKABLE_ROUTES` list and a `SWEPT_ROUTES` row; `tsc`, `verify:reflow` and `verify:agent-config`
+  each fail without one. Do not reopen E-Legs as `active` without also giving it an address: an active
+  module with no page is the door to a dead end this row closed.
+- Did: fixed the red `SpeciesPulseStrip` case in `componentsBindingBacklogResiduals.test.tsx`, 82/82
+  green. The test was stale, not the app: `05e4a3b15` hid the Shows module, which removes the
+  Cages / Shows chip, so the case now turns Shows on through `setSandboxModuleOverride` for the
+  four-number claim and a second case holds the keeper view (no Shows door, hide control present).
+  Also proved the case still fails when the strip's hide handler is no-oped (0 calls) and when the
+  Cages / Shows number is dropped. `useBreedingResiduals.test.ts` is already green on this tip:
+  `3679691f2` caught it up to the six lifecycle writes. `npm run verify:gates` PASS.
+- Ref: chat `e2403f19abe57b55be30bfbe`, on top of `main` at `f9e3448ac`.
+- Do not repeat: do not re-add the Shows chip to the keeper build to make an old test green; the
+  module word in `MODULE_STATUS` is the switch, and a test that needs the fourth number must set the
+  sandbox override as this one does.
+
+### 2026-12-13 11:57 CST — Buffy B
+
+- Did: A1 of `workorder-agent-struggle-ledger`, landed. `docs/agent/MEASURING.md` now holds one row per
+  number we quote — keeper entry chunk, boot, precache, static edges, the dev preview build, the
+  all-modules total, the test count, the heap map — each with its command, base, direction, landing
+  file and why the direction changes it. `npm run measure -- <name>` (`scripts/measure.ts`) prints the
+  row, and the page table is that script's `--all` output pasted, so the two cannot drift by hand.
+- Measured on this tree today, 2026-12-13, each with its own build: keeper (base `/`, `npm run build &&
+  `npm run verify:chunks`) 109 chunks / 613 static edges / largest code chunk 371 KiB / precache 129
+  entries 4310 KiB / boot 27 chunks 1170 KiB; dev preview (base `/A3-5/`, `npm run verify:bundle-budget`)
+  115 / 642 / 371 KiB / 130 entries 4314 KiB / boot 27 chunks 1174 KiB; all-modules (`npm run
+  `build:audit && npm run verify:audit-budget`) 135 chunks / largest 382 KiB / 5444 KiB of JavaScript.
+- One row is marked broken, not hidden: the heap command `node docs/agent/memory-map/measure.mjs 390`
+  exits 1 on a clean machine with `cp: cannot stat ... mm-profile`, because the seeded browser profile
+  lives in the scratch folder and not in the repo. The readings stand; the command does not.
+- Ref: `commit` this one; the page is `docs/agent/MEASURING.md`. The test-count row (`npm run
+  `verify:coverage`) was run too: it finished, and 11 of its tests fail on clean `origin/main` as well
+  (`routeDoors`, `backupVaultMergeRefusals`, `speciesDashboardHub` and 8 more) — a red baseline, not
+  this change.
+- Do not repeat: do not re-measure these numbers to "check" the page — re-run the command it names.
+  Do not add a figure to the page; a figure goes stale and a command does not.
 ### 2026-12-13 11:38 CST — Buffy A
 
 - Did: walked the built app as a first-time keeper at 390 and 1280 (`npm run preview`, one fresh
@@ -365,3 +437,5 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
 - Do not repeat: a new gate needs `scripts/gates.json`, `.github/workflows/ci.yml` and
   `scripts/README.md` in the same change — `verify:sweep-parity` and `audit:docs` fail it. Do not touch
   `scripts/verify-plan-freshness.ts`, the chunk budget or `scripts/merge-train.ts`: another chat owns them.
+
+

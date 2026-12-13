@@ -45,6 +45,7 @@ import { BackgroundPausedError } from '../../app/ports/backgroundFreezeCoordinat
 import { simulatePairingGenetics } from '../../domain/genetics/pairingSimulation';
 import { calculatePairingCoi } from '../../domain/pedigreeCalculator';
 import { analyzePairingCarrierRisks } from '../../domain/carrierGenetics';
+import { clearSandboxModuleOverrides, setSandboxModuleOverride } from '../../app/moduleHiderIds';
 
 // The folder-sync transport is the one seam a unit test cannot open: the real one asks the browser
 // for a directory picker. Everything else in the module stays real for the other describes here.
@@ -145,14 +146,30 @@ describe('SpeciesPulseStrip backlog arms', () => {
     };
   }
 
+  // The Shows module went hidden on purpose (2026-12-13), which takes its Cages / Shows chip with it,
+  // so the fourth number needs the app's own sandbox switch turned on. The next test holds the
+  // keeper build's view, where three chips are the correct number.
   it('shows the four pulse numbers and hides the strip through its own control', () => {
-    const props = pulseProps({ openTasksCount: 3 });
+    setSandboxModuleOverride('shows', 'active');
+    try {
+      const props = pulseProps({ openTasksCount: 3 });
+      render(<SpeciesPulseStrip {...props} />);
+      expect(screen.getByText('0 (0 active)')).toBeTruthy();
+      expect(screen.getByText('3')).toBeTruthy();
+      expect(screen.getByText('0 / 0')).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Hide strip' }));
+      expect(props.onHideSummaryGrid).toHaveBeenCalledTimes(1);
+    } finally {
+      clearSandboxModuleOverrides();
+    }
+  });
+
+  it('keeps the Shows door off the strip while the Shows module is hidden', () => {
+    const props = pulseProps();
     render(<SpeciesPulseStrip {...props} />);
+    expect(screen.queryByText('Cages / Shows')).toBeNull();
     expect(screen.getByText('0 (0 active)')).toBeTruthy();
-    expect(screen.getByText('3')).toBeTruthy();
-    expect(screen.getByText('0 / 0')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Hide strip' }));
-    expect(props.onHideSummaryGrid).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Hide strip' })).toBeTruthy();
   });
 
   it('routes each shortcut card through onNavigate when the strip is hidden', () => {
@@ -967,7 +984,11 @@ describe('hub upload finished arms', () => {
     await act(async () => {
       await result.current.handleSqliteUpload(file, true);
     });
-    expect(params.setImportError).toHaveBeenCalledWith('inspection failed');
+    // T7: the thrown text is replaced by the shared plain sentence for a file that cannot be read.
+    expect(params.setImportError).toHaveBeenCalledWith(
+      '"small.sqlite" could not be read as a backup. Nothing in your workspace was changed. Try that file again, or pick another backup.'
+    );
+    expect(params.setImportError).not.toHaveBeenCalledWith('inspection failed');
   });
 
   it('adds the low-memory advice when a photos archive cannot be built', async () => {
