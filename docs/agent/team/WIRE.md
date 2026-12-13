@@ -81,6 +81,17 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   answers 401 `invalid_api_key` without its signed URL and "Sign-in required" through the preview
   tool, so measure a screen in headless Chromium against the served copy of `dist/`.
 
+### 2026-12-13 09:49 CST — Buffy A
+
+- Did: landed the S9 manifest-trust fix after driving a restore in a browser at 390 and 1280 px. A
+  re-sealed cold-store bundle (one photo file swapped for a text file, one deleted, one SVG added)
+  refused 3 photo files by name and kept the one real photo; the notice read "3 photo file(s) named
+  in <coldKey> were left out … every other record was restored", with no sideways overflow.
+  Measured at base `/`: `index` 379,252 B, 112 chunks, 639 static edges, precache 132 / 4,399 KiB.
+- Ref: `2162d57a8` (S9) and this wire entry, on top of `c2c667587`.
+- Do not repeat: `verify:hidden-omission` now decides the page exclusions from the build through
+  `scripts/hidden-omission-pages.ts`, and reads only `globPatterns` and the non-page `globIgnores`
+  from `vite.config.ts`. Do not "fix" the config to suit a parser — change the gate or the build.
 
 ### 2026-12-13 09:45 CST — Buffy A
 
