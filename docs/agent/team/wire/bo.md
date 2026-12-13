@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-13 15:23 CST — bo
+
+- Did: split the shared wire into one append-only file per author under docs/agent/team/wire (bea.md 13 entries, bo.md 20 kept verbatim, terry/jamie/frank empty), added a generated INDEX.md plus npm run wire:index and the verify:wire-index gate, and one helper, npm run wire:append, that writes only the author's own file and rebuilds the index. Proof: a hand-edited INDEX.md failed verify:wire-index naming the file and npm run wire:index, and passed after the generator ran; wire:append --author bea --file .../bo.md was refused; teamWirePerAuthor is 3/3; verify:gates 50/50 green
+- Ref: commit c2dcbadd5, chat freebuff/b59246708a8ba58bcf08a6be
+- Do not repeat: do not re-add a shared ### log to docs/agent/team/WIRE.md - it is a signpost now, and a new entry goes through npm run wire:append in your own file. Do not hand-edit INDEX.md or repair another author's entry; the author writes a new entry.
+
 ### 2026-12-13 14:06 CST — Buffy B
 
 - Did: the startup effect is now one boot pass per mount (empty dependency list). A caller handing
