@@ -18,6 +18,15 @@ It also prints the reading order, and the one file to read first: `AGENTS.md`.
 
 Run it again whenever you come back after a merge, and before you claim a plan.
 
+## The night's record
+
+[`NIGHT_RUN_2026-12-13.md`](./NIGHT_RUN_2026-12-13.md) is the durable account of the run that
+ended on `main` `034ae1bfc`: what landed and what it changed for a keeper, what is red at rest and
+why, the open owner rows with their ids, the tools that now exist, the guidance added that night,
+and the numbers — suite, coverage, chunks, boot, precache — each with the command it came from.
+Read it before you tighten code or quote a size, and add the next night's record beside it rather
+than editing this one.
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 `npm run start:here` → `scripts/start-here.ts`; the parsing and the report live in
