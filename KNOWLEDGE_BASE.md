@@ -121,25 +121,25 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 695 TypeScript/TSX/CSS files, 237,888 lines.
-- **Tests:** 684 test files, 188,713 lines, run by Vitest.
-- **Module split:** 695 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 619 content-specific modules.
+- **Source files:** 696 TypeScript/TSX/CSS files, 238,306 lines.
+- **Tests:** 687 test files, 189,217 lines, run by Vitest.
+- **Module split:** 696 non-test modules — 77 reusable framework modules (engine, features, reusable utils) and 619 content-specific modules.
 - **npm scripts:** 119 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 291 | 98,807 |
 | `src/domain/` | 161 | 71,006 |
-| `src/storage/` | 45 | 20,941 |
+| `src/storage/` | 45 | 21,009 |
 | `src/hooks/` | 67 | 18,058 |
 | `src/engine/` | 42 | 12,466 |
-| `src/app/` | 49 | 6,521 |
-| `src/utils/` | 12 | 3,480 |
+| `src/app/` | 49 | 6,536 |
+| `src/utils/` | 13 | 3,805 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,564 |
 | `src/native/` | 1 | 1,300 |
 | `src/index.css/` | 1 | 648 |
-| `src/sw.ts/` | 1 | 353 |
+| `src/sw.ts/` | 1 | 363 |
 | `src/main.tsx/` | 1 | 88 |
 | `src/virtualModules.d.ts/` | 1 | 25 |
 
@@ -151,15 +151,15 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | --- | --- | --- |
 | Engine foundation (`src/engine/`) | 42 | 6.0% |
 | Non-content features (`src/features/`) | 22 | 3.2% |
-| Reusable utilities (`src/utils/`) | 12 | 1.7% |
-| Domain engines (`src/domain/`) | 161 | 23.2% |
-| App composition (`src/app/`) | 49 | 7.1% |
+| Reusable utilities (`src/utils/`) | 13 | 1.9% |
+| Domain engines (`src/domain/`) | 161 | 23.1% |
+| App composition (`src/app/`) | 49 | 7.0% |
 | Storage adapters (`src/storage/`) | 45 | 6.5% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 67 | 9.6% |
-| UI screens (`src/components/`) | 291 | 41.9% |
+| UI screens (`src/components/`) | 291 | 41.8% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 695 | 100% |
+| **Total** | 696 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1535,6 +1535,7 @@ reasoning behind the largest ones lives in `docs/decisions/000N-*.md`.
 | IMP-088 → owner decision | Diagnostics prose was precached for offline-first reasons, then reversed when the cost was measured. | Owner decision 2026-11-29 excludes the registry/prose chunks; `verify:chunks` caps the precache. A decision can be revisited — record why. |
 | IMP-300 | Splitting the improvement-registry facade into two chunks threw "not iterable" at init. | The facade, types, contract and entry modules stay in one chunk; the parts hang off it. |
 | IMP-310 | A browser could run a stale copy while claiming to be current. | `dist/build.json` names the emitted entry chunk; Settings compares and shows "Outdated copy". |
+| IMP-618 | A deploy removed the route chunk an installed copy or an open tab still named, so opening Settings threw `TypeError: Failed to fetch dynamically imported module`, reached the React crash boundary as a `FATAL [react]` render crash, and reloaded back into the same stale shell (seen on Kim's phone, Android 16 Chrome, 23,661 rows, 2026-12-13). | The route loader throws a typed `RouteChunkError` that names the file, and its boundary shows a calm notice with one reload; `src/utils/staleShell.ts` compares the compiled build stamp with the deployed `/build.json` on load and stops the retry; the update card purges the old build before it reloads; and the worker asks the origin for a navigation before the precache, so a reload lands on the deployed shell. Tests: `src/utils/__tests__/staleShell.test.ts`, `src/utils/__tests__/lazyRouteStaleShell.test.tsx`, `src/storage/__tests__/pwaUpdateStaleShell.test.ts`, `src/__tests__/serviceWorker.test.ts`. |
 | IMP-387 | A deep audit found the OCR engine fetching JS and 3 MB of data from `cdn.jsdelivr.net` while the UI said "on device"; the print iframe was unsandboxed; the share-target POST was uncapped; CI lacked `permissions:`; the release APK could be debug-signed but was named `-unsigned`. | Same-origin OCR assets with a CacheFirst route, sandboxed print iframe, 150 MB/300 MB share caps, read-only CI permissions, honest artefact naming, and the security checks written into the prompts. |
 | Silent-catch ratchet | A failed backup or write could be swallowed by a bare `catch {}` with no trace. | `verify:silent-catches` requires every silent catch to report or carry a written reason, with a baseline that may only shrink. |
 | Store contract (IMP-089/101) | The one store surface changed under screens during the slice decomposition. | 206 keys frozen in `storeContract.keys.json`, `verify:contract`, and a required changelog line. |
