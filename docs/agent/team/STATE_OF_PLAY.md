@@ -12,7 +12,7 @@ Three things nobody has checked yet: the delete dialog on screen, the certificat
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-`main` tip is `c35b7d1c4`. On that tip the suite is 6,962 tests: 6,959 passed, 3 skipped, 0 failed, across 616 test files plus 1 skipped. `docs/agent/known-red-tests.json` holds `"tests": []` and stays empty.
+`main` tip is `eae902316`. On that tip the suite is 6,973 tests: 6,970 passed, 3 skipped, 0 failed, across 617 test files plus 1 skipped. `docs/agent/known-red-tests.json` holds `"tests": []` and stays empty.
 
 Landing order, one at a time, each proven by the new tip:
 
