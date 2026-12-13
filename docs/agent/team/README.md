@@ -2,7 +2,7 @@
 
 ## PART 1 — FOR HUMANS
 
-This folder holds five short files so a teammate can pick up the work without reading a chat log.
+This folder holds six short files so a teammate can pick up the work without reading a chat log.
 
 - `STATE_OF_PLAY.md` — where the code is now, what is frozen, and what lands next.
 
@@ -13,6 +13,8 @@ This folder holds five short files so a teammate can pick up the work without re
 - `LANDED.md` — what landed, when, and at which commit.
 
 - `WIRE.md` — the shared wire between the two assistants: what each one measured, newest entry first.
+
+- `CROSS_TALK_FINDINGS.md` — the shared system's defect list: what broke, how to reproduce it, what it cost, and what was done. No app change lives there.
 
 These files live in the repo on purpose. An assistant's own notes are private to its account and do not survive a new chat. This folder does.
 
