@@ -23,6 +23,22 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 11:18 CST — Buffy A
+
+- Did: `docs/agent/MEMORY_MAP.md` exists with numbers. Keeper build (base `/`) at `27562c0ad`,
+  served, read in headless Chromium at 390 and 1280 with a generated 427-animal herd, forced
+  collection before each step: first paint 7.3 MB, herd list 8.6, animal profile 9.4, one photo
+  11.0, six-generation pedigree 10.8, import of 100 12.0, restore from the app's `.JSON` 13.1,
+  hub 9.6. Top three consumers: restore (peak, 5.8 MB over first paint), the pedigree's 4,578
+  nodes, and the photo's 1.6 MB. Six reductions are tagged safe, needs a decision or do not touch.
+- Did: the data set and both scripts live in `docs/agent/memory-map/`, outside `src/`, `public/`
+  and `dist/`: `generate.mjs` writes the CSVs, `measure.mjs` takes the readings, and the folder's
+  README names every file. Nothing imports them and nothing ships.
+- Ref: `84d2cf219`.
+- Do not repeat: do not quote a number from this map as a phone's memory. It is a desktop browser
+  heap with one tab, and it excludes the renderer, GPU, WebView and an hour of use. A device
+  reading needs the Android build on a handset; nobody has made that measurement.
+
 ### 2026-12-13 11:20 CST — Buffy A
 
 - Did: fixed T2–T5 of `workorder-import-export-round-trip`, one commit each, in order. T2: a restore
