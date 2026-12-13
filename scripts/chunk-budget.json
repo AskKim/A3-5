@@ -44,6 +44,15 @@
       "woolFiber"
     ]
   },
+  "devPreview": {
+    "reason": "The owner's dev preview build ships the Admin cluster the release omits, so its lazy chunks (AdminScreen, AdminWorkflowsScreen, HideModuleHelperPage, PromptsDirectoryScreen, SuggestionsBacklogScreen and the module chart) raise its totals and precache. That is the build's point, not a release regression. Boot stays inside the keeper boot chunk count and the keeper boot size plus the 4 KiB allowance below, which is the only extra boot memory the dev direction is allowed: it is the Admin screens' icons in vendor-icons (+3 KiB) and their five lazy route entries in the entry chunk (+1 KiB), both of which are real threshold cost on the phone. Nothing here is headroom; a keeper budget is never read from this block.",
+    "chunkCount": 118,
+    "staticEdges": 669,
+    "largestChunkKiB": 371,
+    "precacheEntries": 136,
+    "precacheKiB": 4497,
+    "bootAllowanceKiB": 4
+  },
   "auditBuild": {
     "reason": "The all-modules build (`npm run build:audit`) ships every hidden module, and the hidden-build scenarios and `REFLOW_AUDIT=1` read it, so its own size is recorded here and checked by `npm run verify:audit-budget`.",
     "chunkCount": 137,

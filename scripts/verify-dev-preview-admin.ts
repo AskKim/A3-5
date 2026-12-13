@@ -34,6 +34,13 @@
  *    from `devPreview` (so the running app's `MODULE_STATUS` opens Admin) and passes `devPreview` to
  *    both the app and the worker build of the omission plugin (so its chunk is not stubbed away).
  *    The leaf must still read that name, or the define lands on nothing and the app keeps `hidden`.
+ * 6. The dev direction's only budget exception is honest: `chunk-budget.json` carries a `devPreview`
+ *    block with its own measured totals, a written reason, and a boot allowance of at most the 4 KiB
+ *    the owner allowed. That allowance is NOT headroom — it is the measured extra boot the Admin
+ *    screens' icons and their five lazy route entries cost on the phone, and a keeper build never
+ *    reads it: `verify:chunks` applies the keeper numbers to every keeper build and refuses to
+ *    `--write-budget` from a dev preview build. The keeper boot chunk count is shared by both
+ *    directions, so a 30th boot chunk still fails everywhere.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -49,6 +56,9 @@ import { isDevPreviewRepo } from './siteIdentity';
 const WORKFLOW_PATH = '.github/workflows/deploy-pages.yml';
 const VITE_CONFIG_PATH = 'vite.config.ts';
 const LEAF_PATH = 'src/app/moduleHiderIds.ts';
+const CHUNK_BUDGET_PATH = 'scripts/chunk-budget.json';
+/** The most extra boot the dev preview direction may take. The owner set this cap; never raise it. */
+const MAX_DEV_BOOT_ALLOWANCE_KIB = 4;
 /** The step that runs the build, and the two variables that prove the build is the dev preview. */
 const BUILD_STEP_NAME = 'Build subpath-safe production bundle (Bun CLI --base)';
 const DEV_PROOF_ENV = [
@@ -192,6 +202,46 @@ if (!fs.existsSync(configFile)) {
     if (!/\bdevPreview\b/.test(call)) {
       fail(`${VITE_CONFIG_PATH} calls \`${call}\` without \`devPreview\`, so the registry and the omission disagree.`);
     }
+  }
+}
+
+// 6. The dev direction's one budget exception is written down, capped, and cannot reach the release.
+const budgetFile = path.join(process.cwd(), CHUNK_BUDGET_PATH);
+if (!fs.existsSync(budgetFile)) {
+  fail(`${CHUNK_BUDGET_PATH} is missing, so the dev preview's own measured budget cannot be read.`);
+} else {
+  interface DevPreviewBudget {
+    reason?: unknown;
+    bootAllowanceKiB?: unknown;
+  }
+  const parsed = JSON.parse(fs.readFileSync(budgetFile, 'utf8')) as {
+    boot?: { maxChunks?: unknown; maxKiB?: unknown };
+    devPreview?: DevPreviewBudget;
+  };
+  const devPreview = parsed.devPreview;
+  if (!devPreview) {
+    fail(
+      `${CHUNK_BUDGET_PATH} has no \`devPreview\` block, so the dev preview build has no recorded budget of its own and its deploy gate would fail on the keeper numbers.`
+    );
+  } else {
+    const allowance = devPreview.bootAllowanceKiB;
+    if (typeof allowance !== 'number' || allowance <= 0) {
+      fail(
+        `${CHUNK_BUDGET_PATH} \`devPreview.bootAllowanceKiB\` must be a positive number of KiB; it is the measured extra boot the dev direction takes, not headroom.`
+      );
+    } else if (allowance > MAX_DEV_BOOT_ALLOWANCE_KIB) {
+      fail(
+        `the dev preview boot allowance is ${allowance} KiB, above the ${MAX_DEV_BOOT_ALLOWANCE_KIB} KiB the owner allowed: the Admin screens' icons and route entries are the only measured cost, and anything above that is a boot regression in disguise.`
+      );
+    }
+    if (typeof devPreview.reason !== 'string' || devPreview.reason.trim().length < 40) {
+      fail(
+        `${CHUNK_BUDGET_PATH} must say WHY the dev preview takes an allowance, in \`devPreview.reason\`, so the next person does not read it as headroom.`
+      );
+    }
+  }
+  if (parsed.boot?.maxKiB === undefined || parsed.boot?.maxKiB === null) {
+    fail(`${CHUNK_BUDGET_PATH} has no keeper \`boot.maxKiB\`; the release boot ceiling must stay written down.`);
   }
 }
 
