@@ -18,7 +18,11 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { analyzeAlleleProvenance, type AnnotatedAllele } from '../geneticsEngine';
+import {
+  analyzeAlleleProvenance,
+  type AnnotatedAllele,
+} from '../genetics/alleleInference';
+
 import { makeAnimal } from './testFixtures';
 
 type Spec = Parameters<typeof makeAnimal>[1];

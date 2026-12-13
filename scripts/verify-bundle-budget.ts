@@ -3,45 +3,83 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Stops a landing that would push `main` over the bundle ceiling.
- *
- * `verify:chunks` only reads a `dist/`, and for a long time the only place that built one was the
- * Pages deploy — so a branch could land over the ceiling and `main` stayed red until someone built
- * it by hand. This runs the same build the deploy runs, then the same budget check, inside the
- * Merge Train, before the merge is pushed. A branch that would arrive over the ceiling is
- * quarantined with one clear line: the ceiling, the measured value and the biggest file in it.
+ * PART 1 — FOR HUMANS: Stops a landing that would push `main` over a bundle ceiling, in both build
+ * directions. `verify:chunks` only reads a `dist/`, and for a long time the only place that built one
+ * was the Pages deploy — so a branch could land over the ceiling and `main` stayed red until someone
+ * built it by hand. This runs the same builds the deploy and CI run, then the same budget check,
+ * inside the Merge Train, before the merge is pushed. Two builds, because the tree has two ceilings:
+ * the dev preview the deploy publishes (base `/<repo>/`, with the preview identity) and the keeper
+ * build (base `/`, no preview identity) — and until this step measured the keeper too, a keeper
+ * regression could only be found by CI after the merge. A branch that would arrive over either
+ * ceiling is quarantined with one line: the direction, the ceiling, the measured value and the biggest
+ * file in that set.
  *
  * PART 2 — FOR AI / DEVELOPERS: `npm run verify:bundle-budget`, one step in
  * `scripts/merge-train.ts#defaultRunChecks`.
  *
  * Build parity is the point. The deploy builds with `--base=/<repo>/` and the dev-preview identity
  * policy (`DEV_PAGES_REPO` names the repo), which decides how big `sitemap.xml` is and therefore how
- * many bytes land in the precache. This script reproduces that from the environment the train
- * already has: the repo from `GITHUB_REPOSITORY` (or the git remote), the base from it, and the
- * identity env passed through untouched. A build here is therefore the deploy's build, not a
- * different one with a different size.
+ * many bytes land in the precache. This script reproduces that from the environment the train already
+ * has: the repo from `GITHUB_REPOSITORY` (or the git remote), the base from it, and `DEV_PAGES_REPO`
+ * set to the same repo so a run outside `.github/workflows/land-queue.yml` measures the deploy's tree
+ * and not a keeper tree against the preview's numbers. The keeper direction is the other way round:
+ * base `/` and `DEV_PAGES_REPO` removed from the child environment, so `isDevPreviewRepo()` is false
+ * and `verify:chunks` reads the top-level block — the build the live site, CI and a local
+ * `npm run build` produce.
  *
- * Exit codes: 0 under every ceiling, 1 over one (or the build failed), 2 the environment is wrong.
+ * `verify:chunks` prints its own `  - label: measured exceeds the ceiling — biggest file: …` lines,
+ * and each direction's failure is re-printed here with the direction in front of the first of them,
+ * because `summariseBudgetFailure` (the train's one-line quarantine reason) keeps exactly one line
+ * and a number without its direction is the ambiguity `docs/agent/BUDGET_DIRECTIONS.md` records.
+ *
+ * Exit codes: 0 under every ceiling in both directions, 1 over one (or a build failed), 2 the
+ * environment is wrong.
  */
 
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
+const ASSETS = path.join(ROOT, 'dist', 'assets');
 
 /** `owner/name` from the environment, else from the git remote, else the dev-preview default. */
-function repositoryName(): string {
+export function repositoryName(): string {
   const fromEnv = process.env.GITHUB_REPOSITORY ?? '';
   if (/^[^/]+\/[^/]+$/.test(fromEnv)) return fromEnv;
   const remote = spawnSync('git', ['remote', 'get-url', 'origin'], { cwd: ROOT, encoding: 'utf8' });
-  const match = (remote.stdout ?? '').match(/github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?\s*$/);
+  const match = (remote.stdout ?? '').match(/github\.com[:/]([^/]+)\/[^/]+?(?:\.git)?\s*$/);
   return match ? match[1] : 'AskKim/A3-5';
 }
 
 /** The dev-preview path this repo is published at, e.g. `/A3-5/`; the deploy builds the same base. */
 export function previewBase(repository: string): string {
   return process.env.BASE_PATH ?? `/${repository.split('/')[1] ?? 'A3-5'}/`;
+}
+
+/** One build direction: what a measurement describes, and the environment that produces it. */
+export interface BudgetDirection {
+  /** `dev-preview` or `keeper`; the word every line about this build carries. */
+  readonly id: 'dev-preview' | 'keeper';
+  /** How a failure names it: the direction and the base it was built at. */
+  readonly label: string;
+  /** The `--base` the build is given. */
+  readonly base: string;
+  /** Whether the dev-preview identity (`DEV_PAGES_REPO`) is set for the build. */
+  readonly devPreview: boolean;
+}
+
+/**
+ * The two directions, in the order they are measured: the deploy's tree first, because it is the one
+ * the Pages site publishes, then the keeper tree, which is what CI and every local build produce.
+ */
+export function budgetDirections(repository: string = repositoryName()): readonly BudgetDirection[] {
+  const deployBase = previewBase(repository);
+  return [
+    { id: 'dev-preview', label: `dev preview (base ${deployBase})`, base: deployBase, devPreview: true },
+    { id: 'keeper', label: 'keeper (base /)', base: '/', devPreview: false },
+  ];
 }
 
 /**
@@ -62,11 +100,41 @@ export function summariseBudgetFailure(stderr: string): string {
   return first.replace(/^-\s*/, '');
 }
 
-export function verifyBundleBudget(repository = repositoryName(), base = previewBase(repository)): number {
-  const build = spawnSync('npx', ['vite', 'build', '--base', base], {
+/** The biggest emitted chunk, so a failure line always names a file even when the failing cell has none. */
+function biggestEmittedChunk(): string | null {
+  if (!fs.existsSync(ASSETS)) return null;
+  const files = fs
+    .readdirSync(ASSETS)
+    .filter((file) => file.endsWith('.js'))
+    .map((file) => ({ file, bytes: fs.statSync(path.join(ASSETS, file)).size }))
+    .sort((left, right) => right.bytes - left.bytes);
+  const largest = files[0];
+  return largest ? `${largest.file} (${Math.ceil(largest.bytes / 1024)} KiB)` : null;
+}
+
+/**
+ * The first ceiling the check crossed, said in one line that names the direction, the ceiling, the
+ * measured value and the biggest file. The check's own line carries the first three; a cell with no
+ * file of its own (chunk count, static edges) gets the biggest emitted chunk appended, so a reader
+ * always has somewhere to look.
+ */
+export function budgetFailureLine(label: string, stderr: string): string {
+  const detail = summariseBudgetFailure(stderr);
+  const biggest = biggestEmittedChunk();
+  const withFile = detail.includes('biggest file') || biggest === null ? detail : `${detail} — biggest file: ${biggest}`;
+  return `${label}: ${withFile}`;
+}
+
+/** Build one direction, then measure it with `verify:chunks`. Returns the exit code, printing as it goes. */
+function checkDirection(direction: BudgetDirection, repository: string): number {
+  const env: NodeJS.ProcessEnv = { ...process.env, GITHUB_REPOSITORY: repository };
+  if (direction.devPreview) env.DEV_PAGES_REPO = repository;
+  else delete env.DEV_PAGES_REPO;
+
+  const build = spawnSync('npx', ['vite', 'build', '--base', direction.base], {
     cwd: ROOT,
     encoding: 'utf8',
-    env: { ...process.env, GITHUB_REPOSITORY: repository },
+    env,
   });
 
   if (build.status !== 0) {
@@ -76,31 +144,52 @@ export function verifyBundleBudget(repository = repositoryName(), base = preview
       .filter(Boolean)
       .slice(-6)
       .join('\n');
-    console.error(`[verify:bundle-budget] FAIL — the build failed, so no budget could be measured:\n${tail}`);
+    console.error(
+      `[verify:bundle-budget] FAIL — the ${direction.label} build failed, so no budget could be measured:\n${tail}`
+    );
     return 1;
   }
-  console.log(`[verify:bundle-budget] built the tree the deploy would build (base ${base}).`);
+  console.log(`[verify:bundle-budget] built the ${direction.label} tree.`);
 
   const check = spawnSync('npx', ['tsx', 'scripts/verify-chunk-graph.ts'], {
     cwd: ROOT,
     encoding: 'utf8',
-    env: process.env,
+    env,
   });
 
   if (check.stdout) process.stdout.write(check.stdout);
-  if (check.stderr) process.stderr.write(check.stderr);
 
   if (check.status === 0) {
-    console.log('[verify:bundle-budget] PASS — a merge of this tree stays under every bundle ceiling.');
+    console.log(`[verify:bundle-budget] PASS — the ${direction.label} tree is under every bundle ceiling.`);
     return 0;
   }
 
-  const reason = summariseBudgetFailure(check.stderr ?? '');
-  console.error(`[verify:bundle-budget] FAIL — this tree is over a bundle ceiling: ${reason}`);
+  // `verify:chunks` names the ceiling and the measurement; the direction and the file are added
+  // here, because one line is all the train's quarantine reason has room for.
   console.error(
-    '[verify:bundle-budget] The deploy would go red after the merge. Cut the growth (lazy-load, split, or drop what nothing reachable uses); do not re-record the ceiling on the way past.'
+    `[verify:bundle-budget] FAIL — the ${direction.label} tree is over a bundle ceiling, so the merge would carry it:`
+  );
+  console.error(`  - ${budgetFailureLine(direction.label, check.stderr ?? '')}`);
+  console.error(
+    '[verify:bundle-budget] Cut the growth in that direction (lazy-load, split, or drop what nothing reachable uses); do not re-record the ceiling on the way past.'
   );
   return 1;
+}
+
+export function verifyBundleBudget(
+  repository = repositoryName(),
+  directions: readonly BudgetDirection[] = budgetDirections(repository)
+): number {
+  for (const direction of directions) {
+    const status = checkDirection(direction, repository);
+    if (status !== 0) return status;
+  }
+  console.log(
+    `[verify:bundle-budget] PASS — every direction is under its own ceiling (${directions
+      .map((direction) => direction.label)
+      .join('; ')}), so a merge of this tree stays inside both budgets.`
+  );
+  return 0;
 }
 
 if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

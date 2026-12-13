@@ -16,6 +16,6 @@
  */
 export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   'src/main.tsx': 'b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc',
-  'src/App.tsx': '45e59b8291af4faa28211399344982b7ab3ce12c4fe6ae010311dee038651fa1',
+  'src/App.tsx': '29c786150c9a99b9d95c11624724855a030dff17e29984a76205e9c29a5b0990',
   'index.html': 'ad0d834cb2b4cc05c23554e939322a468e8d460613b459c817b7cd716e705b83',
 };

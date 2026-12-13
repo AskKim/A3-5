@@ -22,7 +22,7 @@
  */
 
 import { randomHexToken } from '@engine/primitives/randomToken';
-import { generateUuid, nowIsoUtc } from '../domain/models';
+import { generateUuid } from '../domain/models';
 import type {
   DiagnosticCategory,
   DiagnosticConfig,
@@ -32,11 +32,7 @@ import type {
   LogRetentionDays,
   MemorySample,
 } from '../domain/supportBundle';
-import {
-  BackgroundPausedError,
-  notifyBackgroundTransition,
-  notifyPageHide,
-} from './backgroundFreezeCoordinator';
+
 import {
   getSafeIndexedDb,
   getSafeLocalStorage,
@@ -691,7 +687,6 @@ export function writeRingBufferSync(entry: DiagnosticLogEntry): void {
     writeEmergencySessionTraceSync(entry);
   }
 }
-
 
 function openLogsIdb(): Promise<IDBDatabase> {
   return openLogsIdbNamed(LOG_IDB_NAME);

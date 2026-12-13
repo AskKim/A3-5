@@ -9,8 +9,8 @@
  * stays in the screen's bindings hook, and this panel takes a `Pick<BreedingBindings, …>` slice.
  */
 
-import { calculatePairingCoi, getPedigreeCompletenessSummary } from '../../domain/pedigreeCalculator';
-import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
+import { getPedigreeCompletenessSummary } from '../../domain/pedigreeCalculator';
+
 import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
 import { AlleleProvenanceLegend, ColoredGenotypeDisplay } from '../ColoredGenotypeDisplay';
 

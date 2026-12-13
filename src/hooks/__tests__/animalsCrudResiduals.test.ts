@@ -91,6 +91,9 @@ function makeDeps(over: Partial<AnimalsCrudDeps> = {}) {
       saveAnimalsBatch: vi.fn(async () => {
         calls.push('saveBatch');
       }),
+      saveBreeding: vi.fn(async () => {
+        calls.push('saveBreeding');
+      }),
       deleteAnimalsBatch: vi.fn(async () => {
         calls.push('deleteBatch');
       }),
@@ -427,7 +430,7 @@ describe('deleteAnimalsBatchAction guards', () => {
     expect(deps.adapter.deleteAnimalsBatch).toHaveBeenCalledWith(['a1']);
   });
 
-  it('deletes two animals in one batch with a plural toast', async () => {
+  it('names two deleted animals and says what changed with them', async () => {
     const { deps } = makeDeps({
       snapshotRef: { current: snapshotOf([animal(), animal({ id: 'a2', name: 'Buck' })]) },
     });
@@ -435,6 +438,8 @@ describe('deleteAnimalsBatchAction guards', () => {
     await deleteAnimalsBatchAction(deps, ['a1', 'a2']);
 
     expect(deps.adapter.deleteAnimalsBatch).toHaveBeenCalledWith(['a1', 'a2']);
-    expect(deps.notify).toHaveBeenCalledWith('Deleted 2 selected animals.');
+    expect(deps.notify).toHaveBeenCalledWith(
+      'Doe and Buck are gone for good. With them: 1 photo. Kits keep a marker. Backups: Hub → Backups.'
+    );
   });
 });

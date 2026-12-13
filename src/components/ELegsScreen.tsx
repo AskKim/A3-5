@@ -30,7 +30,6 @@ import { randomHexToken } from '@engine/primitives/randomToken';
 import { CertificateLightbox } from './speciesDashboard/CertificateLightbox';
 import {
   formatReadableDate,
-  todayDateIso,
   type Animal,
   type CareLog,
   type ShowELegAttachment,
@@ -458,9 +457,12 @@ export function ELegsScreen({
                         className="min-h-[56px] min-w-[56px] rounded-lg border border-[var(--workspace-border)] overflow-hidden"
                         aria-label={`View E-Leg certificate for ${row.animal.name} at ${attachment.showName}`}
                       >
+                        {/* DEFECT "NO ALT": this certificate thumbnail was the one image in the app
+                            with no alt text; the button's aria-label still names the action, and
+                            this names the picture it opens. */}
                         <img
                           src={attachment.thumbnailDataUrl}
-                          alt=""
+                          alt={`${row.animal.name} E-Leg certificate, ${attachment.showName}`}
                           className="w-14 h-14 object-cover"
                         />
                       </button>

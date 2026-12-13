@@ -72,6 +72,14 @@ directly (and `.github/workflows/ci.yml`'s `reusable-schema-guard.yml` names
 requires widening those group regexes in the same change to prevent `crossTabSync` from rebuilding a
 four-chunk storage cycle or hoisting extra boot chunks.
 
+**Where boot stands (2026-12-13).** The deploy build (`vite build --base /A3-5/`) measures a boot
+closure of **1,198 KiB against the 1,213 KiB cap** — about 15 KiB of room. That came from
+`geneticsEngine` no longer re-exporting allele inference and the Punnett simulation; the recorded
+boot list in `chunk-budget.json` now names `genotypeParsing` where it named `pairingSimulation`, and
+the cap and chunk count never moved. A screen that runs a Punnett simulation fetches
+**`alleleInference` at 15,334 bytes with the Breeding screen**, so the simulator costs one fetch on
+first use and nothing before the first paint.
+
 #### PWA and the service worker
 
 `vite-plugin-pwa` runs in `injectManifest` mode with `src/sw.ts` because the manifest declares a
@@ -110,12 +118,11 @@ single-reload handshake. `verify:indexability` fails if the soft-404 wiring disa
 
 #### Crawl surface and hosting
 
-`scripts/prerender.ts` writes a real page for each of the **11 deep-linkable routes**
+`scripts/prerender.ts` writes a real page for each deep-linkable screen the build emits. `src/domain/deepLinkRoutes.ts` holds **12 deep-linkable names**
 (`dashboard`, `herd`, `bench`, `breeding`, `pedigree`, `economics`, `reports`, `memo`, `journal`,
-`importExport`, `settings`) plus the landing page. `src/domain/deepLinkRoutes.ts` is the allowlist: a
-screen that needs a selected record is not deep-linkable. Pages carry self-referential canonicals, a
+`importExport`, `settings`); the module hider prunes `economics`, `reports` and `journal` in this build, so **nine screen pages** are emitted, plus the landing page and the legacy `/importExport/` alias. The allowlist is narrow on purpose: a screen that needs a selected record is not deep-linkable. Pages carry self-referential canonicals, a
 no-JS content floor, anchors, `WebPage`/`BreadcrumbList`/`WebApplication` JSON-LD with unique `@id`s,
-and a soft-404 redirect. `verify:indexability` checks all of it against `dist/`, and
+and a not-found page that names the address and never redirects. `verify:indexability` checks all of it against `dist/`, and
 `verify:site-identity --base` checks the subpath build's canonicals, sitemap and 404. `robots.txt`,
 `sitemap.xml`, `llms.txt` and the ownership meta tags are emitted from `package.json#homepage` and build
 secrets, never hand-edited in `dist/`.

@@ -48,6 +48,14 @@ export const SLICE_CORE_PORT_KEYS: ReadonlyArray<keyof SliceCorePorts> = [
   'reportPersistenceFailure',
 ];
 
+/** Runs one queued write. Every slice reaches the queue through this one name. */
+export function runMutation<T>(
+  ports: Pick<SliceCorePorts, 'enqueueStoreMutation'>,
+  task: () => Promise<T>
+): Promise<T> {
+  return ports.enqueueStoreMutation(task);
+}
+
 /** Builds the shared bundle. Identity-returning so callers can `useMemo` it without a wrapper. */
 export function createSliceCorePorts(config: SliceCorePorts): SliceCorePorts {
   return config;
@@ -69,7 +77,7 @@ export interface SliceRestorePorts {
   clearPhotoCache: () => void;
   clearLocalSyncAndBackupReminderState: () => Promise<void>;
   clearWipedRecoveryContext: () => void;
-  refreshVaultAndArchives: () => Promise<void>;
+  refreshVaultAndColdStore: () => Promise<void>;
 }
 
 /** The keys `createSliceRestorePorts` owns; a restore slice must not be asked to supply one. */
@@ -80,7 +88,7 @@ export const SLICE_RESTORE_PORT_KEYS: ReadonlyArray<keyof SliceRestorePorts> = [
   'clearPhotoCache',
   'clearLocalSyncAndBackupReminderState',
   'clearWipedRecoveryContext',
-  'refreshVaultAndArchives',
+  'refreshVaultAndColdStore',
 ];
 
 /** Builds the restore bundle. Identity-returning, like the core bundle. */

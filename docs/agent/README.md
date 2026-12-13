@@ -43,12 +43,12 @@ only together with the pointer to it in the always-loaded file.
 | [`ARCHITECTURE_PASS_TEMPLATE.md`](./ARCHITECTURE_PASS_TEMPLATE.md) | The multi-round architecture pass: layer order, the finding bar, the four-line record, the four-part proof, the round close and what it must not grow into. |
 | [`AI_STUDIO_FAST_BOOT.md`](./AI_STUDIO_FAST_BOOT.md) | The AI Studio import fast-boot facts and the three-line boot reply, moved out of `AGENTS.md` §0. |
 | [`RULE_DETAILS.md`](./RULE_DETAILS.md) | Late-biting rule detail moved out of `AGENTS.md`: coverage timing, baseline builds, budget re-records, skill publishing, landing follow-through. |
-| [`CORE_DIGEST.md`](./CORE_DIGEST.md) | The 2,500 B digest of non-negotiables that every generated primer for a platform without `AGENTS.md` auto-load embeds. |
+| [`ENGINE_DIGEST.md`](./ENGINE_DIGEST.md) | The 2,500 B digest of non-negotiables that every generated primer for a platform without `AGENTS.md` auto-load embeds. |
 | [`platforms/freebuff.md`](./platforms/freebuff.md) | Freebuff-only delta: one-line verdict, five-minute shell, sandbox reset, single Cloud browser, `cloud_git`. |
 | [`platforms/gemini.md`](./platforms/gemini.md) | Gemini / AI Studio / Antigravity delta: the work-order-protocol pointer, live-hosting pointer, yield-turn and closing-line notes. |
-| [`platforms/claude.md`](./platforms/claude.md) | Claude Code delta, embedded after the core digest in `CLAUDE.md`. |
-| [`platforms/copilot.md`](./platforms/copilot.md) | GitHub Copilot delta, embedded after the core digest in `.github/copilot-instructions.md`. |
+| [`platforms/claude.md`](./platforms/claude.md) | Claude Code delta, embedded after the engine digest in `CLAUDE.md`. |
+| [`platforms/copilot.md`](./platforms/copilot.md) | GitHub Copilot delta, embedded after the engine digest in `.github/copilot-instructions.md`. |
 | [`platforms/cursor.md`](./platforms/cursor.md) | Cursor delta, the body of `.cursor/rules/project.mdc`. |
-| [`platforms/windsurf.md`](./platforms/windsurf.md) | Windsurf delta, embedded after the core digest in `.windsurfrules`. |
-| [`platforms/cline.md`](./platforms/cline.md) | Cline delta, embedded after the core digest in `.clinerules`. |
-| [`platforms/roo.md`](./platforms/roo.md) | Roo Code delta, embedded after the core digest in `.roorules` and its byte-identical twin `.roo/rules/project.md`. |
+| [`platforms/windsurf.md`](./platforms/windsurf.md) | Windsurf delta, embedded after the engine digest in `.windsurfrules`. |
+| [`platforms/cline.md`](./platforms/cline.md) | Cline delta, embedded after the engine digest in `.clinerules`. |
+| [`platforms/roo.md`](./platforms/roo.md) | Roo Code delta, embedded after the engine digest in `.roorules` and its byte-identical twin `.roo/rules/project.md`. |

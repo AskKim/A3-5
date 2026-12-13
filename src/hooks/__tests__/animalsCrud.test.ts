@@ -52,6 +52,9 @@ function makeDeps(over: Partial<AnimalsCrudDeps> = {}) {
       saveAnimalsBatch: vi.fn(async () => {
         calls.push('saveBatch');
       }),
+      saveBreeding: vi.fn(async () => {
+        calls.push('saveBreeding');
+      }),
       deleteAnimalsBatch: vi.fn(async () => {
         calls.push('deleteBatch');
       }),
@@ -295,7 +298,7 @@ describe('archiveAnimalsAction', () => {
 });
 
 describe('deleteAnimalsBatchAction', () => {
-  it('takes a safety snapshot, unlinks offspring and forgets photos', async () => {
+  it('takes a safety snapshot, keeps the offspring link on the stub and forgets photos', async () => {
     const child = animal({ id: 'a2', sireId: 'a1', damId: '' });
     const { deps, calls } = makeDeps({
       snapshotRef: { current: snapshotOf([animal(), child]) },
@@ -305,25 +308,82 @@ describe('deleteAnimalsBatchAction', () => {
 
     expect(calls[0]).toBe('enqueue');
     expect(calls[1]).toBe('safety');
-    const unlinked = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
-      .calls[0][0] as Animal[];
-    expect(unlinked[0].sireId).toBe('');
+    const stub = (deps.adapter.saveAnimal as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as Animal;
+    expect(stub.id).toBe('a1');
+    expect(stub.archived).toBe(true);
+    expect(stub.legsCount).toBe(0);
     expect(deps.adapter.deleteAnimalsBatch).toHaveBeenCalledWith(['a1']);
     expect(deps.forgetPhoto).toHaveBeenCalledWith('p1');
     expect(deps.clearSelectedAnimal).toHaveBeenCalledTimes(1);
-    expect(deps.notify).toHaveBeenCalledWith('Deleted 1 selected animal.');
+    expect(deps.notify).toHaveBeenCalledWith(
+      'Doe is gone for good. With it: 1 photo. Kits keep a marker. Backups: Hub → Backups.'
+    );
   });
 
-  it('writes a delete operation for each removed animal', async () => {
+  it('summarises the names when many animals go at once', async () => {
+    const many = ['Willow', 'Clover', 'Ash', 'Bramble', 'Fern'].map((name, i) =>
+      animal({ id: `a${i + 1}`, name })
+    );
+    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf(many) } });
+
+    await deleteAnimalsBatchAction(
+      deps,
+      many.map((a) => a.id)
+    );
+
+    expect(deps.notify).toHaveBeenCalledWith(
+      'Willow, Clover, Ash and 2 more are gone for good. With them: 1 photo. Kits keep a marker. Backups: Hub → Backups.'
+    );
+  });
+
+  it('counts the care logs a delete takes with the animal', async () => {
+    const { deps } = makeDeps({
+      snapshotRef: {
+        current: {
+          animals: [animal()],
+          animalPhotos: [],
+          careLogs: [
+            { id: 'c1', animalId: 'a1' },
+            { id: 'c2', animalId: 'a1' },
+          ],
+          settings: {},
+        } as unknown as WorkspaceSnapshot,
+      },
+    });
+
+    await deleteAnimalsBatchAction(deps, ['a1']);
+
+    expect(deps.notify).toHaveBeenCalledWith(
+      'Doe is gone for good. With it: 2 care logs. Kits keep a marker. Backups: Hub → Backups.'
+    );
+  });
+
+  it('says a failed delete may have left animals in the herd', async () => {
+    const { deps } = makeDeps();
+    (deps.adapter.deleteAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+      new Error('write refused')
+    );
+
+    const done = await deleteAnimalsBatchAction(deps, ['a1']);
+
+    expect(done).toBe(false);
+    expect(deps.notify).toHaveBeenCalledWith(
+      'Delete failed. Some may remain.'
+    );
+  });
+
+  it('writes the stub as field operations so another device keeps the pedigree readable', async () => {
     const { deps } = makeDeps();
     await deleteAnimalsBatchAction(deps, ['a1']);
     const ops = (deps.recordOutboxOps as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0] as Array<
       Record<string, unknown>
     >;
-    expect(ops.some((op) => Object.values(op).includes('__delete__'))).toBe(true);
+    expect(ops.some((op) => Object.values(op).includes('archived'))).toBe(true);
+    expect(ops.some((op) => Object.values(op).includes('__delete__'))).toBe(false);
   });
 
-  it('reports a quota failure during delete and keeps the toast silent', async () => {
+  it('reports a quota failure and says the delete did not finish', async () => {
     const quotaErr = Object.assign(new Error('QuotaExceededError'), { name: 'QuotaExceededError' });
     const { deps } = makeDeps();
     (deps.adapter.deleteAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
@@ -333,7 +393,12 @@ describe('deleteAnimalsBatchAction', () => {
     await deleteAnimalsBatchAction(deps, ['a1']);
 
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith('delete selected animal(s)', quotaErr);
-    expect(deps.notify).not.toHaveBeenCalled();
+    // B1: the keeper hears that something may still be there, and never hears a success line.
+    expect(deps.notify).toHaveBeenCalledTimes(1);
+    expect(deps.notify).toHaveBeenCalledWith(
+      'Delete failed. Some may remain.'
+    );
+    expect(deps.notify).not.toHaveBeenCalledWith(expect.stringContaining('gone for good'));
   });
 
   it('reports a failure without pretending the delete succeeded', async () => {
@@ -348,7 +413,10 @@ describe('deleteAnimalsBatchAction', () => {
       'delete selected animal(s)',
       expect.any(Error)
     );
-    expect(deps.notify).not.toHaveBeenCalled();
+    expect(deps.notify).toHaveBeenCalledWith(
+      'Delete failed. Some may remain.'
+    );
+    expect(deps.notify).not.toHaveBeenCalledWith(expect.stringContaining('gone for good'));
   });
 });
 

@@ -3,7 +3,10 @@ import {
   evaluateSpeciesArrivingBabiesAlert,
   evaluateSpeciesDueTasksAlert,
 } from '../alerts';
-import { inferHiddenAlleles } from '../geneticsEngine';
+import {
+  inferHiddenAlleles,
+} from '../genetics/alleleInference';
+
 import { isAnimalArchived, PREDEFINED_SPECIES_PRESETS, todayDateIso } from '../models';
 import { buildPedigreeSlots, buildSpeciesHerdMap, calculateAnimalCoi } from '../pedigreeCalculator';
 import {

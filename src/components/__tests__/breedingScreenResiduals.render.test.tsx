@@ -272,7 +272,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     openOutcome();
     // A Born/Weaned outcome now needs an actual date, so give the record one before saving.
     fireEvent.change(screen.getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
-      target: { value: '2026-01-15' },
+      target: { value: '2026-04-02' },
     });
 
     expect(
@@ -286,6 +286,8 @@ describe('BreedingScreen residual litter outcome paths', () => {
     ).toBe('7');
 
     fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+    // These rows carry no live count, so the no-kits question comes first once.
+    fireEvent.click(screen.getByRole('button', { name: /Yes, no .* save it/ }));
     await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
     const patch = onUpdateOutcome.mock.calls[0][1];
     expect(patch.litterWeightMilestones?.[0]).toMatchObject({
@@ -303,7 +305,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     openOutcome();
     // A Born/Weaned outcome now needs an actual date, so give the record one before saving.
     fireEvent.change(screen.getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
-      target: { value: '2026-01-15' },
+      target: { value: '2026-04-02' },
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Custom' }));
@@ -324,6 +326,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     expect(screen.queryByLabelText('Milestone 2 age in days')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+    fireEvent.click(screen.getByRole('button', { name: /Yes, no .* save it/ }));
     await new Promise((resolve) => setTimeout(resolve, 50));
     // eslint-disable-next-line no-console
     await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
@@ -332,6 +335,36 @@ describe('BreedingScreen residual litter outcome paths', () => {
     expect(milestones[0].ageDays).toBe(30);
     expect(milestones[0].label).toBe('Month Check');
     expect(milestones[0].totalWeightGrams).toBe(parseWeightInputToGrams('2.00', weightUnit));
+  });
+
+  it('asks before it saves a litter with 0 live and 0 stillborn', async () => {
+    const onUpdateOutcome = vi.fn(
+      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+    );
+    renderScreen({ onUpdateOutcome });
+    const dialog = openOutcome();
+    fireEvent.change(within(dialog).getByLabelText('Status'), { target: { value: 'Born' } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+    // Nothing is saved until the keeper answers the one question.
+    expect(onUpdateOutcome).not.toHaveBeenCalled();
+    const ask = screen.getByRole('alertdialog', { name: 'No kits at all?' });
+    expect(ask.textContent).toContain('0 live and 0 stillborn');
+
+    // Backing out leaves the dialog open with the counts as typed.
+    fireEvent.click(screen.getByRole('button', { name: 'Go back and fix the counts' }));
+    expect(screen.queryByRole('alertdialog', { name: 'No kits at all?' })).toBeNull();
+    expect(onUpdateOutcome).not.toHaveBeenCalled();
+
+    // The keeper's word saves it and stores the counts that were shown.
+    fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+    fireEvent.click(screen.getByRole('button', { name: /Yes, no .* save it/ }));
+    await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
+    expect(onUpdateOutcome.mock.calls[0][1]).toMatchObject({
+      status: 'Born',
+      liveCount: 0,
+      stillbornCount: 0,
+    });
   });
 
   // New contract: a blank date fills with TODAY on a Born/Weaned status, never the future due date.

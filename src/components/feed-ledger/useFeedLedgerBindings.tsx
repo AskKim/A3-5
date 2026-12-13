@@ -19,26 +19,6 @@
  * - Offline Manufacturer Emergency Directory & Lot Traceability lookup across pens/litters.
  */
 
-import {
-  AlertTriangle,
-  ArrowLeft,
-  Camera,
-  Check,
-  Copy,
-  Download,
-  Edit3,
-  ExternalLink,
-  Flag,
-  Image as ImageIcon,
-  Package,
-  Phone,
-  Plus,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  Trash2,
-  X,
-} from 'lucide-react';
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   evaluateFeedInventorySummary,
@@ -47,26 +27,18 @@ import {
   traceFeedLotToCagesAndLitters,
 } from '../../domain/feedInventory';
 import {
-  FEED_MANUFACTURER_DIRECTORY,
   FeedDirectoryCategory,
   filterFeedManufacturerDirectory,
   matchManufacturerForBrand,
 } from '../../domain/feedManufacturerDirectory';
-import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
+
 import {
-  WorkspaceSnapshot,
-  WorkspaceSettings,
-  FEED_PURGE_WINDOW_OPTIONS,
-  FeedAllocation,
   FeedAllocationTargetType,
   FeedBatch,
-  FeedPurgeWindowDays,
-  formatCurrencyCents,
-  formatReadableDate,
   normalizeFeedPurgeWindowDays,
   todayDateIso,
 } from '../../domain/models';
-import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
+
 import {
   captureFeedTagWithPreCompressionOcr,
   FeedTagCaptureResult,
@@ -75,7 +47,6 @@ import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
 import { useSpeciesReset } from '../../utils/useSpeciesReset';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import { copyTextWithFallback, downloadTextFile } from '../../utils/webFileActions';
-import { DialogShell } from '../DialogShell';
 
 import type { BatchFilter, BatchFormDraft, FeedLedgerScreenProps, FeedLedgerTab } from './feedLedgerTypes';
 import { batchToFormDraft, makeEmptyBatchDraft } from './feedLedgerTypes';
@@ -610,7 +581,6 @@ export function useFeedLedgerBindings({
     summary.totalsByUnit.length > 0
       ? summary.totalsByUnit.map((t) => `${t.remaining} ${t.unit}`).join(' · ')
       : '0 lbs';
-
 
   return {
     activeAnimals,

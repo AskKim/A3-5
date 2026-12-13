@@ -590,11 +590,11 @@
           ]
         },
         {
-          "filePath": "prompts/preflight/uni/run/core-hygiene.md",
+          "filePath": "prompts/preflight/uni/run/engine-hygiene.md",
           "requiredSubstrings": [
             "<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->",
-            "# Core Hygiene & PII Check",
-            "Track A: Content-Specific Names & Symbols in Core/Reusable Modules",
+            "# Engine Hygiene & PII Check",
+            "Track A: Content-Specific Names & Symbols in Engine/Feature Modules",
             "Track B: Personal Identifiable Information (PII) & Human Contact Scan",
             "Prompt Reusability:",
             "Declared Maintainer Identity (Exempt)",
@@ -1032,7 +1032,7 @@
     {
       "id": "2026-12-08-core-digest-reserve",
       "decidedOn": "2026-12-08",
-      "decision": "`docs/agent/CORE_DIGEST.md` is held 200 B below its 2,500 B budget: `regen:agent-config` (and through it `verify:agent-config`) fails above `DIGEST_CAP_BYTES - DIGEST_HEADROOM_BYTES` (2,300 B), not only at 2,500 B, and the `verify:agent-config` pass line prints the digest's remaining headroom beside the `AGENTS.md` and `FREEBUFF.md` figures.",
+      "decision": "`docs/agent/ENGINE_DIGEST.md` is held 200 B below its 2,500 B budget: `regen:agent-config` (and through it `verify:agent-config`) fails above `DIGEST_CAP_BYTES - DIGEST_HEADROOM_BYTES` (2,300 B), not only at 2,500 B, and the `verify:agent-config` pass line prints the digest's remaining headroom beside the `AGENTS.md` and `FREEBUFF.md` figures.",
       "why": "The digest was created at 2,474 B and pushed to 2,494 B — 6 B under the cap — then had to be cut 266 B over three commits, so the cap alone has already been reached once. It grows one bullet at a time and its ten bullets run 90-511 B with a median near 200 B, so one median bullet is reserved: at 2,228 B the file keeps 72 B of usable room, and the gate speaks while a bullet can still be trimmed rather than after the digest has run out.",
       "level": "gated",
       "status": "active",
@@ -1045,7 +1045,7 @@
             "export const DIGEST_CAP_BYTES = 2_500;",
             "export const DIGEST_HEADROOM_BYTES = 200;",
             "byteLength(digestSource) > DIGEST_CAP_BYTES - DIGEST_HEADROOM_BYTES",
-            "core digest"
+            "engine digest"
           ]
         }
       ]
@@ -1327,6 +1327,58 @@
       "level": "soft",
       "status": "active",
       "where": "docs/plans/handoff-opfs-sahpool-hardening.yaml"
+    },
+    {
+      "id": "2026-12-13-photo-tiers-protect-memory-not-browsers",
+      "decidedOn": "2026-12-13",
+      "decision": "Photos are gated by device tier, never by which browser it is: a weak device keeps fewer or smaller photos and is told why, so the app stays usable on an old barn phone.",
+      "why": "Backfilled from a decision Kim made well before this log existed, on her instruction of 2026-12-13, kept here even though a new decision will supersede it soon. The tiers were built for devices, not browsers. Kim let photos in early as a compromise, to show Herd Boss to a friend who had paid for it. The estimate that an eight-generation pedigree with 25 percent images fits a low tier was never properly tested, and every photo-era trouble traces back to photos. The date above is the day this was written down, not the day it was decided.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/engine/primitives/deviceCapabilityTiers.ts"
+    },
+    {
+      "id": "2026-12-13-dev-preview-two-build-split",
+      "decidedOn": "2026-12-13",
+      "decision": "The `admin` cluster compiles ON for the owner's dev preview build and OFF for a keeper build: `MODULE_STATUS.admin` in `src/app/moduleHiderIds.ts` is compiled from one repository proof, `isDevPreviewRepo()`, so the dev preview opens Admin (build stamp, queue) and a keeper build has no Admin page, no launcher and no stamp. The Storage Stress page that older notes attached to this cluster is not in the tree: it lives only in an unmerged pull request, so no build here opens it. The dev preview carries a 4 KiB boot allowance, recorded beside its own measured totals in the `devPreview` block of `scripts/chunk-budget.json`, and it never raises a keeper number or the boot chunk count.",
+      "why": "The owner needs the build stamp, the queue and the stress tools on her phone; a keeper must not carry them, because knowing which build is deployed is an operator's question. The allowance is the measured cost of that cluster on the one build that shows it — its icons in `vendor-icons` and its five lazy route entries — so it is a dev allowance with a written reason, not headroom for the release.",
+      "level": "gated",
+      "status": "active",
+      "where": "scripts/chunk-budget.json",
+      "gate": "verify:dev-preview-admin",
+      "invariants": [
+        {
+          "filePath": "src/app/moduleHiderIds.ts",
+          "requiredSubstrings": [
+            "__PEDIGREE_ADMIN_STATUS__",
+            "admin"
+          ]
+        },
+        {
+          "filePath": "scripts/lib/chunk-budget-dev-preview.ts",
+          "requiredSubstrings": [
+            "recordDevPreviewBudget",
+            "not the dev preview",
+            "writes only inside `devPreview`"
+          ]
+        },
+        {
+          "filePath": "scripts/verify-dev-preview-admin.ts",
+          "requiredSubstrings": [
+            "MAX_DEV_BOOT_ALLOWANCE_KIB = 4",
+            "verify:dev-preview-admin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2026-12-13-dev-preview-precache-covers-the-cold-store-migrator",
+      "decidedOn": "2026-12-13",
+      "decision": "The dev preview's `precacheKiB` ceiling in `scripts/chunk-budget.json` rises from 4438 to 4439, and the whole of that KiB is `src/storage/coldStoreMigration.ts`. `vite.config.ts` puts that migrator in the `speciesMigration` chunk on purpose: the chunk is lazy, but it is precached because startup reaches it by `await import()` and an offline start must run the one-time migration. Measured on the deploy's own build (Node 22, `--base /A3-5/`, `DEV_PAGES_REPO` naming this repo): the migrator adds 1,741 bytes of minified code to that chunk and one KiB to the precache total, 4439 against the recorded 4438. The rename itself is net negative and moves no ceiling; `precacheEntries` stays 134, `chunkCount` stays 118 and the boot block is untouched.",
+      "why": "This is a raise for a data-safety path, and it is the only kind this file records. A keeper who offloaded animals under the folder's old name would open this build with a cold store that looks empty, and would conclude their photos and logs are gone; the migrator moves those bundles into the cold store on first open, in one-MiB pieces, and deletes nothing until the new index is written. One KiB is the honest price of not shipping that failure, and it is recorded here rather than absorbed quietly because the gate that measures it (`verify:chunks`, through `verify:bundle-budget`) is what makes the number visible. To take the bytes back later, either the migrator has to shrink, or the offline one-time migration has to stop being needed on the oldest supported upgrade path, at which point the chunk can leave the precache; neither is done now.",
+      "level": "rule",
+      "status": "active",
+      "where": "scripts/chunk-budget.json"
     }
   ]
 }

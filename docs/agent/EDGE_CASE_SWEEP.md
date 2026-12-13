@@ -9,7 +9,7 @@ fresh browser profile, not only read in code.
 
 | Screen | Before | Now |
 | --- | --- | --- |
-| Add/Edit animal → Delete Animal | "Confirm delete?" | "Delete <name>? Any offspring lose this parent link. A safety backup is saved first, so the herd can be recovered from Hub → Backups." with Yes, Delete / Cancel |
+| Add/Edit animal → Delete Animal | "Confirm delete?" | Exact use counts (breeding records, active pedigrees, archived pedigrees, plus any litters, shows, legs, care records and photos), then Keep it / Archive it (recommended) / Delete anyway small and last |
 | Breeding Lab → delete a pairing | "Confirm" with a tooltip only | A visible line: "Delete the pairing of <dam> and <sire> bred <date>? Its linked post-birth chores are removed too. This cannot be undone." |
 | Tasks → delete a chore | Deleted on one tap, no confirm | "Delete “<title>”? This cannot be undone." with Yes, delete / Keep |
 | Animal page → care journal → delete an entry | Deleted on one tap, no confirm | "Delete this weight entry from <date>? This cannot be undone." with Yes, delete / Keep |
@@ -38,8 +38,20 @@ headless walk and are in the work order.
   `src/components/speciesDashboard/SpeciesDashboardOverlays.tsx`.
 - Tests: `src/components/__tests__/tasksScreen.render.test.tsx` asserts the confirm does not delete until
   "Yes, delete", and that two submits in one frame call `onSaveTask` once.
-- Deletes that make a safety backup: `deleteAnimalsBatchAction` (`src/hooks/workspaceStore/useAnimalsCrud.ts`)
-  calls `saveSafetyRollingBackup` and unlinks offspring. `deleteBreedingAction`
+- Deleting an animal that is in use (DEF-DEL-INUSE, `src/hooks/workspaceStore/useAnimalsCrud.ts`):
+  `saveSafetyRollingBackup` runs first and a failed copy stops the delete with "The safety copy
+  failed; nothing was deleted."; the internal copy is never announced and never offered.
+  Breeding rows keep their typed `sireName`/`damName` and their `sireId`/`damId`, which still point at
+  the marker left in the `animals` row: name, sex, colour (`variety`), tattoo, birth date,
+  registration number, GC number, breed, the parent links and `deletedAtIso`. No legs, no show title,
+  no invented value. The marker is never flagged as incomplete: no missing-field warning, no ARBA
+  blocker and no red slot on the pedigree, and the breeding certificate prints it with its name, its
+  record id and a plain "Deleted" line, and never asks for a breeder name it no longer has. The marker
+  survives a backup and a restore: `parseWorkspaceBackupAnimals` reads `deletedAtIso` back. Keep it is the default tap, Archive it is recommended, Delete
+  anyway is small and last.
+  **Archived pedigrees** counts the archived animals whose family tree still shows this animal, because
+  an archived pedigree is a view, not a record of its own. **Expense records** counts only the money
+  entries that name this animal, so a herd with none shows no row instead of a zero. `deleteBreedingAction`
   (`src/hooks/workspaceStore/useBreeding.ts`) deletes linked chores and keeps no backup — the confirm says so.
 - Copy that names a consequence must match the action. Do not add "cannot be undone" to a path that writes
   a safety backup first.
@@ -65,7 +77,7 @@ whether it can be undone. The delete lock stays where it was, in the screen that
 | Judge notebook → show | Delete the show assignment “<show>”? Its contract and payment record go with it. This cannot be undone. |
 | Judge notebook → club | Delete the club contact “<club>”? Its show assignments stay in the notebook. This cannot be undone. |
 | Judge notebook → expense | Delete the expense “<description>”? It stays out of the judging totals. This cannot be undone. |
-| Archived Herds → bundle | Delete the archive of N animals from <date>? Its N photos and N care logs go with it. This cannot be undone. |
+| Cold store → bundle | Delete the cold-store bundle of N animals from <date>? Its N photos and N care logs go with it. This cannot be undone. |
 | Vault → OPFS backup | Delete the backup “<file>”? Your live workspace stays. This cannot be undone. |
 | Vault → rolling backup | Delete the rolling backup from <date>? Your live workspace stays. This cannot be undone. |
 

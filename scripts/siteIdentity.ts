@@ -33,11 +33,12 @@ import path from 'node:path';
 import type { Plugin } from 'vite';
 import { HIDDEN_MODULE_IDS, isRouteVisibleWithHidden } from '../src/app/moduleHiderIds';
 import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
+import { routeSlugFor } from '../src/domain/routePaths';
 import { LIVE_REPO } from './assert-dev-pages-repo';
 import { pruneSitemapRoutes } from './hidden-omission-plan';
 
 /** `public/` files Vite copies verbatim and `siteIdentityPlugin` rewrites inside `dist/`. */
-const SITE_IDENTITY_PUBLIC_FILES = ['robots.txt', 'sitemap.xml', '404.html', 'llms.txt'] as const;
+const SITE_IDENTITY_PUBLIC_FILES = ['robots.txt', 'sitemap.xml', '404.html', 'llms.txt', 'boot/guard.js'] as const;
 
 /**
  * Search-engine ownership proof. The values are repository secrets, read from the build
@@ -181,17 +182,31 @@ export function resolveSiteIdentity(options: ResolveSiteIdentityOptions = {}): S
 }
 
 /**
- * True only when this build can prove it is the dev copy: the repository names itself in
+ * True only when this build can prove it is the dev preview: the repository names itself in
  * `DEV_PAGES_REPO`, the same variable `.github/workflows/deploy-pages.yml` refuses without. The live
- * repository is named and always stays indexable, so a stray variable can never de-index the product,
- * and an unset variable (production, a local build) is `index` because a preview is the exception.
+ * repository is named and never counts, so a stray variable cannot make the product a preview, and
+ * an unset variable (production, CI, a local build) is not one because a preview is the exception.
+ *
+ * This is the one definition of "the dev preview build". It decides two things and nothing else:
+ * the robots policy (`robotsPolicy` below), and the modules that build keeps on despite
+ * `MODULE_STATUS` (`DEV_PREVIEW_MODULES` in `src/app/moduleHiderIds.ts`). Both are read from the
+ * same `vite.config.ts`, so the two cannot disagree. The proof is a repository setting, not a file,
+ * so copying this tree to the live repo cannot bring it along.
  */
-export function robotsPolicy(env: EnvBag = readProcessEnv()): RobotsPolicy {
+export function isDevPreviewRepo(env: EnvBag = readProcessEnv()): boolean {
   const repository = (env.GITHUB_REPOSITORY ?? '').trim().toLowerCase();
   const declaredDevRepo = (env.DEV_PAGES_REPO ?? '').trim().toLowerCase();
-  if (!repository) return 'index';
-  if (repository === LIVE_REPO.trim().toLowerCase()) return 'index';
-  return declaredDevRepo && declaredDevRepo === repository ? 'noindex' : 'index';
+  if (!repository) return false;
+  if (repository === LIVE_REPO.trim().toLowerCase()) return false;
+  return declaredDevRepo !== '' && declaredDevRepo === repository;
+}
+
+/**
+ * What the build tells crawlers: `index` everywhere except a build that proves it is the dev preview,
+ * so an unset variable (production, a local build) stays indexable because a preview is the exception.
+ */
+export function robotsPolicy(env: EnvBag = readProcessEnv()): RobotsPolicy {
+  return isDevPreviewRepo(env) ? 'noindex' : 'index';
 }
 
 /** Rewrites every `<meta name="robots">` tag the page carries; `index` builds are untouched. */
@@ -372,6 +387,23 @@ export function siteIdentityPlugin(): Plugin {
           throw error;
         }
         let resolved = applySiteIdentity(source, identity);
+        // The not-found page and the boot guard name the screens this build switched off. The list is
+        // the deep-link allowlist minus the pages the module hider prunes — the same pair
+        // `verify:site-identity` and the prerender pass read — so a module switched on or off cannot
+        // leave it stale. The guard answers a refused `?route=`; the page cannot, because the app's
+        // Content-Security-Policy allows only the two inline scripts it hashes.
+        if (fileName === '404.html' || fileName === 'boot/guard.js') {
+          const offScreens = DEEP_LINKABLE_ROUTE_NAMES.filter(
+            (name) => !isRouteVisibleWithHidden(HIDDEN_MODULE_IDS, name)
+          ).map((name) => routeSlugFor(name));
+          // The guard reads the token inside a string literal that the minifier rewrites with
+          // double quotes, so its value has to arrive escaped; the not-found page uses it bare.
+          const value =
+            fileName === 'boot/guard.js'
+              ? JSON.stringify(JSON.stringify(offScreens)).slice(1, -1)
+              : JSON.stringify(offScreens);
+          resolved = resolved.split('%OFF_SCREEN_NAMES%').join(value);
+        }
         if (fileName === 'robots.txt') resolved = applyRobotsPolicyToRobotsTxt(resolved, policy);
         if (fileName === 'sitemap.xml') resolved = applyRobotsPolicyToSitemap(resolved, policy);
         // A hidden deep-linkable screen must not keep its sitemap entry. This runs after the

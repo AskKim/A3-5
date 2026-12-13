@@ -20,7 +20,6 @@ import {
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   normalizeCloudSyncPersistedState,
-  type CloudSyncPersistedState,
 } from '../../domain/cloudAppFolderSync';
 import type {
   CloudSyncClientState,

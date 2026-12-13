@@ -10,69 +10,24 @@
  * same order and keeps the same guards and formatting.
  */
 import {
-  AlertTriangle,
   ArrowLeft,
-  Award,
-  Calendar,
-  Camera,
   Car,
-  Check,
   DollarSign,
   Download,
-  Edit3,
-  ExternalLink,
   GraduationCap,
-  Image as ImageIcon,
   Plus,
-  Printer,
-  Receipt,
   Scale,
-  Search,
-  Trash2,
-  TrendingDown,
-  TrendingUp,
-  X,
 } from 'lucide-react';
-import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+
 import {
-  calculateDressOutPercent,
-  computeAnimalProfitMargins,
-  computeLitterProfitMargins,
   evaluateProcessingSummary,
-  evaluateSpeciesEconomicsSummary,
-  evaluateYouthProjectSummary,
-  formatEconomicsLedgerCsv,
-  formatProcessingLogsCsv,
-  generateYouthProjectReportHtml,
-  getLedgerCategoryLabel,
 } from '../../domain/economicsLedger';
-import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
-import { sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
+
 import {
   WorkspaceSettings,
-  formatCurrencyCents,
-  formatReadableDate,
-  formatWeight,
-  formatWeightInputValue,
-  generateUuid,
-  getWeightInputMeta,
-  LEDGER_CATEGORY_OPTIONS,
-  LedgerCategory,
   LedgerEntry,
-  LedgerEntryType,
-  MileageLog,
-  normalizeCurrencyCode,
-  parseWeightInputToGrams,
-  PELT_GRADE_OPTIONS,
-  PeltGrade,
   ProcessingLog,
-  ProcessingStatus,
-  resolveSpeciesWeightUnit,
-  todayDateIso,
-  YOUTH_ORG_OPTIONS,
-  YouthOrgType,
   YouthProjectBook,
-  YouthProjectFeedLogEntry,
 } from '../../domain/models';
 import type {
   LedgerFormDraft,
@@ -80,24 +35,13 @@ import type {
   YouthProjectFormDraft,
 } from './ledgerDrafts';
 import {
-  formatCentsToInput,
-  ledgerToDraft,
   makeEmptyLedgerDraft,
   makeEmptyProcessingDraft,
   makeEmptyProjectDraft,
-  parseCurrencyInputToCents,
-  processingToDraft,
-  projectToDraft,
 } from './ledgerDrafts';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
-import { getImageOptimizerPort } from '../../app/ports/imageOptimizer';
-import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
-import { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
-import { downloadTextFile } from '../../utils/webFileActions';
-import { MileageTaxPanel } from '../MileageTaxPanel';
-import { PrintPreviewModal } from '../PrintPreviewModal';
-import { DialogShell } from '../DialogShell';
+
 import type { Dispatch, SetStateAction } from 'react';
 import type { SpeciesProfile } from '../../domain/models';
 type EconomicsTab = 'ledger' | 'processing' | 'youth' | 'mileage';

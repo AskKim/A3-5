@@ -9,7 +9,7 @@
  * bindings they read as a `Pick<BreedingBindings, …>` slice.
  */
 
-import React, { ComponentProps, Suspense } from 'react';
+import { ComponentProps, Suspense } from 'react';
 import { CoatExplorerSandbox } from '../CoatExplorerSandbox';
 import { ModuleOwned } from '../ModuleOwned';
 import { PairingComparisonMatrix } from '../PairingComparisonMatrix';

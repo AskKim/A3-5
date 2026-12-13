@@ -9,7 +9,7 @@
  */
 
 import { BiologicalSex, GenotypeAllelePair } from '../models';
-import { getGeneticsSpecForSpecies, type LocusDefinition, type SpeciesGeneticsSpec, type VarietyPresetDefinition } from './speciesSpecs';
+import { getGeneticsSpecForSpecies, type LocusDefinition, type VarietyPresetDefinition } from './speciesSpecs';
 
 /**
  * Resolves a VarietyPresetDefinition with breeder-checked optional locus confirmations

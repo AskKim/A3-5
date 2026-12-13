@@ -16,10 +16,13 @@ import { AlertCircle, AlertTriangle, Loader2, ShieldAlert, X } from 'lucide-reac
 import React, { useId, useMemo, useRef, useState } from 'react';
 import { useAnimalEditorForm } from './animalEditor/useAnimalEditorForm';
 import { EarNumberCollisionDialog } from './animalEditor/EarNumberCollisionDialog';
-import { AnimalEditorArchivePrompt } from './animalEditor/AnimalEditorArchivePrompt';
+import { AnimalEditorOffloadPrompt } from './animalEditor/AnimalEditorOffloadPrompt';
 import { AnimalEditorPhotoSection } from './animalEditor/AnimalEditorPhotoSection';
 import { AnimalEditorGeneticsSection } from './animalEditor/AnimalEditorGeneticsSection';
 import { AnimalEditorSpeciesFields } from './animalEditor/AnimalEditorSpeciesFields';
+import { DeleteAnimalDialog } from './animalEditor/DeleteAnimalDialog';
+import { countAnimalUsage, type AnimalUsage } from '../domain/animalUsage';
+import type { WorkspaceSnapshot } from '../domain/models';
 import { ModuleOwned } from './ModuleOwned';
 import {
   duplicateTattooMessage,
@@ -77,7 +80,6 @@ import {
   ClearedCarrierRecord,
   doesAnimalNeedAttention,
   formatReadableDate,
-  formatSexForSpecies,
   formatWeightInputValue,
   getSpeciesIdentifierLabels,
   getWeightInputMeta,
@@ -123,6 +125,24 @@ import {
   AnimalEditorLineageParents,
 } from './herd/AnimalEditorSections';
 
+/** H4: the one line a keeper reads after a permanent delete. Short, exact, and never a rollback claim. */
+function describeDeletedAnimal(name: string, usage: AnimalUsage | null): string {
+  const parts: string[] = [];
+  const add = (count: number, one: string, many: string) => {
+    if (count > 0) parts.push(`${count} ${count === 1 ? one : many}`);
+  };
+  add(usage?.breedingRecords ?? 0, 'breeding record', 'breeding records');
+  add(usage?.photos ?? 0, 'photo', 'photos');
+  add(usage?.ledgerEntries ?? 0, 'expense record', 'expense records');
+  add(usage?.careRecords ?? 0, 'weight or care log', 'weights and care logs');
+  add(
+    (usage?.activePedigrees ?? 0) + (usage?.archivedPedigrees ?? 0),
+    'animal below it',
+    'animals below it'
+  );
+  return `${name} is gone for good.${parts.length > 0 ? ` Changed with it: ${parts.join(', ')}.` : ' No other record was linked to it.'} Animals below it keep a parent marker. Backups: Hub → Backups.`;
+}
+
 interface AnimalEditorModalProps {
   initialAnimal: Animal | null;
   speciesProfile: SpeciesProfile;
@@ -143,7 +163,11 @@ interface AnimalEditorModalProps {
   ) => Promise<string | null | void> | string | void;
   onOffloadRetiredAnimal?: (animalId: string) => Promise<void> | void;
   onSetAutoOffloadRetired?: (enabled: boolean) => void;
-  onDelete?: (animal: Animal) => Promise<void> | void;
+  onDelete?: (animal: Animal) => Promise<boolean | void> | boolean | void;
+  /** The live workspace, so the delete screen counts real records (DEF-DEL-INUSE). */
+  deleteSnapshot?: () => WorkspaceSnapshot;
+  /** Archive instead of deleting: the recommended choice on the delete screen. */
+  onArchive?: (animal: Animal) => Promise<void> | void;
   /** Opens this species' settings, where the uniqueness level is changed. */
   onOpenSpeciesSettings?: () => void;
   /**
@@ -172,6 +196,8 @@ export function AnimalEditorModal({
   onOffloadRetiredAnimal,
   onSetAutoOffloadRetired,
   onDelete,
+  deleteSnapshot,
+  onArchive,
   onOpenSpeciesSettings,
   onRememberWeightUnit,
   onClose,
@@ -343,7 +369,34 @@ export function AnimalEditorModal({
   const photoInputRef = useRef<HTMLInputElement | null>(null);
   const activePreset = resolveImageOptimizationPreset(optimizationPresetId);
   const baseId = useId();
-  const dialogRef = useAccessibleDialog({ isOpen: true, onClose });
+  // Back and Escape must not throw away typed fields. One snapshot of everything the keeper can type
+  // decides whether there is anything to lose, and the warning below names the animal.
+  const typedSnapshot = JSON.stringify([
+    tattoo, name, breed, variety, sex, status, archived, birthDateIso, weightInput, genotypeRaw,
+    registrationNumber, legsCount, cageLocation, breederName, ownerName, culled, cullKind,
+    cullDateIso, cullReason, deceasedDateIso, deathCause, soldDateIso, salePriceInput,
+    purchaseCostInput, buyerName, forSale, askingPriceInput, saleNotes, sireId, damId, notes,
+  ]);
+  const openedSnapshotRef = useRef(typedSnapshot);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [deletedNotice, setDeletedNotice] = useState<string | null>(null);
+
+  const requestClose = () => {
+    if (deletedNotice) {
+      onClose();
+      return;
+    }
+    if (confirmDiscard) {
+      setConfirmDiscard(false);
+      return;
+    }
+    if (typedSnapshot !== openedSnapshotRef.current) {
+      setConfirmDiscard(true);
+      return;
+    }
+    onClose();
+  };
+  const dialogRef = useAccessibleDialog({ isOpen: true, onClose: requestClose });
 
   const handleSelectModalPhotos = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -417,7 +470,7 @@ export function AnimalEditorModal({
   const willOccupyAfterSave = isCageOccupyingAnimal({
     status,
     archived,
-    offloadedArchiveKey: initialAnimal?.offloadedArchiveKey,
+    offloadedColdKey: initialAnimal?.offloadedColdKey,
   });
 
   const liveCageCapacityWarning = useMemo(
@@ -738,7 +791,7 @@ export function AnimalEditorModal({
       const becomingRetired =
         (status === 'Sold' || status === 'Deceased') &&
         !wasRetired &&
-        !initialAnimal?.offloadedArchiveKey;
+        !initialAnimal?.offloadedColdKey;
 
       let savedResult: string | null | void = undefined;
       try {
@@ -800,7 +853,7 @@ export function AnimalEditorModal({
             sireId,
             damId,
             notes: notes.trim(),
-            offloadedArchiveKey: initialAnimal?.offloadedArchiveKey,
+            offloadedColdKey: initialAnimal?.offloadedColdKey,
             offloadedAtIso: initialAnimal?.offloadedAtIso,
           },
           stagedPhotos.length > 0 ? stagedPhotos : undefined
@@ -950,7 +1003,7 @@ export function AnimalEditorModal({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             aria-label="Close modal"
             className="min-h-[40px] min-w-[40px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
           >
@@ -959,7 +1012,7 @@ export function AnimalEditorModal({
         </div>
 
         {pendingOffloadPrompt ? (
-          <AnimalEditorArchivePrompt
+          <AnimalEditorOffloadPrompt
             prompt={pendingOffloadPrompt}
             rememberAutoOffload={rememberAutoOffload}
             onRememberAutoOffloadChange={setRememberAutoOffload}
@@ -969,6 +1022,23 @@ export function AnimalEditorModal({
             onOffloadRetiredAnimal={onOffloadRetiredAnimal ?? (() => undefined)}
             onClose={onClose}
           />
+        ) : deletedNotice ? (
+          <div className="flex-1 overflow-y-auto p-6 space-y-3 scrollbar-themed">
+            <p
+              role="status"
+              className="text-sm font-medium leading-relaxed text-[var(--workspace-ink)]"
+            >
+              {deletedNotice}
+            </p>
+            <button
+              type="button"
+              autoFocus
+              onClick={onClose}
+              className="min-h-[42px] px-4 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
+            >
+              Close
+            </button>
+          </div>
         ) : (
         <form
           noValidate
@@ -1546,39 +1616,38 @@ export function AnimalEditorModal({
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--workspace-border)]">
             {isEditing && onDelete ? (
-              confirmDelete ? (
-                <div className="flex-1 min-w-0 space-y-1.5">
-                  <p
-                    role="alert"
-                    className="text-xs text-[var(--workspace-danger)] font-medium leading-relaxed"
-                  >
-                    Delete {initialAnimal?.name ?? 'this animal'}? Any offspring lose this parent link. A
-                    safety backup is saved first, so the herd can be recovered from Hub → Backups.
-                  </p>
-                  <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={submitLock.isSubmitting}
-                    onClick={() => {
-                      void submitLock.runLocked(async () => {
-                        await onDelete(initialAnimal!);
-                        onClose();
-                      });
-                    }}
-                    className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold disabled:opacity-55"
-                  >
-                    {submitLock.isSubmitting ? 'Deleting...' : 'Yes, Delete'}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={submitLock.isSubmitting}
-                    onClick={() => setConfirmDelete(false)}
-                    className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs disabled:opacity-55"
-                  >
-                    Cancel
-                  </button>
-                  </div>
-                </div>
+              confirmDelete && initialAnimal ? (
+                <DeleteAnimalDialog
+                  animalName={initialAnimal.name || 'this animal'}
+                  animalId={initialAnimal.id}
+                  snapshot={deleteSnapshot?.()}
+                  busy={submitLock.isSubmitting}
+                  onKeep={() => setConfirmDelete(false)}
+                  onArchive={
+                    onArchive
+                      ? () => {
+                          void submitLock.runLocked(async () => {
+                            await onArchive(initialAnimal);
+                            onClose();
+                          });
+                        }
+                      : undefined
+                  }
+                  onDeleteAnyway={() => {
+                    void submitLock.runLocked(async () => {
+                      const usage = deleteSnapshot?.()
+                        ? countAnimalUsage(deleteSnapshot()!, initialAnimal.id)
+                        : null;
+                      const finished = (await onDelete(initialAnimal)) !== false;
+                      const label = initialAnimal.name || 'That animal';
+                      setDeletedNotice(
+                        finished
+                          ? describeDeletedAnimal(label, usage)
+                          : `The delete did not finish. ${label} may still be in the herd. Check the herd list and try again.`
+                      );
+                    });
+                  }}
+                />
               ) : (
                 <button
                   type="button"
@@ -1593,11 +1662,37 @@ export function AnimalEditorModal({
               <div />
             )}
 
+            {confirmDiscard && (
+              // The same ask row the list screens use (ConfirmDeletePrompt), drawn here so the editor
+              // chunk graph gains no chunk of its own.
+              <div className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2">
+                <span
+                  role="alert"
+                  className="flex-1 min-w-[180px] text-[11px] font-medium text-[var(--workspace-danger)]"
+                >
+                  {`Close without saving? The changes to "${name.trim() || initialAnimal?.name || `this ${speciesProfile.name}`}" will be lost.`}
+                </span>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
+                >
+                  Discard changes
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDiscard(false)}
+                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px]"
+                >
+                  Keep editing
+                </button>
+              </div>
+            )}
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={submitLock.isSubmitting}
-                onClick={onClose}
+                onClick={requestClose}
                 className="min-h-[42px] px-4 py-2 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
               >
                 Cancel

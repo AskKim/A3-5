@@ -11,7 +11,7 @@
  * state and the behaviour stays in one place. Nothing here changed behaviour when it moved.
  */
 
-import React, { ComponentProps, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import {
   findLitterOffspringTattooConflicts,
@@ -23,29 +23,22 @@ import { dueBeforeBredError, kindlingBeforeBreedingError } from '../../domain/mo
 
 import { formatSystemTaskTitle } from '../../domain/calendarExport';
 
-import { analyzePairingCarrierRisks } from '../../domain/carrierGenetics';
+import { analyzeAlleleProvenance, analyzePairingCarrierRisks } from '../../domain/carrierGenetics';
 
-import { analyzeAlleleProvenance, simulatePairingGenetics } from '../../domain/geneticsEngine';
+
+import { simulatePairingGenetics } from '../../domain/genetics/pairingSimulation';
 
 import {
   addDaysIso,
   Animal,
   applyAnimalNamePrefix,
   WorkspaceSettings,
-  BiologicalSex,
-  BREEDING_STATUSES,
   BreedingRecord,
   BreedingStatus,
-  formatBreedingStatusForSpecies,
-  formatCurrencyCents,
-  formatReadableDate,
-  formatSexForSpecies,
-  formatWeight,
   formatWeightInputValue,
   getSpeciesIdentifierLabels,
   getWeightInputMeta,
   isAnimalArchived,
-  isAnimalAvailableForBreeding,
   LitterWeightMilestone,
   normalizeCurrencyCode,
   normalizeLitterWeightMilestones,
@@ -56,12 +49,11 @@ import {
   ServiceFeeDirection,
   TargetWeightPoint,
   todayDateIso,
-  ULTRASOUND_RESULTS,
   UltrasoundResult,
   createEmptyAnimal,
 } from '../../domain/models';
 
-import { calculatePairingCoi, getPedigreeCompletenessSummary } from '../../domain/pedigreeCalculator';
+import { calculatePairingCoi } from '../../domain/pedigreeCalculator';
 
 import {
   evaluateStalePostBirthTasksForBreeding,
@@ -761,7 +753,6 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     },
     []
   );
-
 
   return {
     activeData,

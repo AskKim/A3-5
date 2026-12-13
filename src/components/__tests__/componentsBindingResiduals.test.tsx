@@ -353,7 +353,7 @@ describe('useHubBackupActions — archive arms', () => {
     expect(ports.buildCompleteBackupZipToOpfsTmpOffThread).not.toHaveBeenCalled();
   });
 
-  it('writes the complete archive to the OPFS temp export and names the counts', async () => {
+  it('writes the complete ZIP backup to the OPFS temp export and names the counts', async () => {
     const params = makeBackupParams();
     const { result } = renderHook(() => useHubBackupActions(params));
 
@@ -526,7 +526,11 @@ describe('useHubBackupActions — restore inspection arms', () => {
 
     await result.current.handleBackupArchiveUpload(fileWithSize('broken.json', 128), 'merge');
 
-    expect(params.setImportError).toHaveBeenCalledWith('unreadable file');
+    // H5: the keeper gets our sentence with the file name, never the thrown parser text.
+    expect(params.setImportError).toHaveBeenCalledWith(
+      '"broken.json" could not be read as a backup. Nothing in your workspace was changed. Try that file again, or pick another backup.'
+    );
+    expect(params.setImportError).not.toHaveBeenCalledWith('unreadable file');
     expect(params.setPendingRestoreInspection).not.toHaveBeenCalledWith(
       expect.objectContaining({ inspection })
     );

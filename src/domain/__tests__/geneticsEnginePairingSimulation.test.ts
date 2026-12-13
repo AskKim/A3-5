@@ -14,7 +14,11 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { evaluateSingleGenotypeSandbox, simulatePairingGenetics } from '../geneticsEngine';
+import {
+  evaluateSingleGenotypeSandbox,
+  simulatePairingGenetics,
+} from '../genetics/pairingSimulation';
+
 import { makeAnimal } from './testFixtures';
 
 function simulate(

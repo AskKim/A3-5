@@ -28,13 +28,10 @@ import {
   type TaskCategory,
   type TaskPriority,
   type WeightUnit,
-  normalizeBcp47LanguageTag,
-  normalizeSpeciesHubBlockOrder,
   normalizeWeightUnit,
 } from './primitives';
 import {
   DEFAULT_CALENDAR_SYNC_SETTINGS,
-  DEFAULT_WEATHER_FORECAST_SETTINGS,
   type SpeciesProfile,
   type WorkspaceSettings,
 } from './settingsAndSpecies';
@@ -168,6 +165,18 @@ export function normalizeRecordStamps(
 /**
  * Returns today's local calendar date as `YYYY-MM-DD` using the clock-skew-adjusted time.
  */
+/**
+ * Formats a `Date` as `YYYY-MM-DD` in UTC, shared by the two functions that answer from a UTC date.
+ * The local-time `todayDateIso` below is deliberately not one of them: it asks for the keeper's own
+ * calendar day, and reading its getters in UTC would answer yesterday before the UTC midnight.
+ */
+function utcDateIsoFromDate(dt: Date): string {
+  const y = dt.getUTCFullYear();
+  const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(dt.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export function todayDateIso(): string {
   const now = new Date(nowEpochMs());
   const y = now.getFullYear();
@@ -189,11 +198,7 @@ export function addDaysIso(baseDateIso: string, daysOffset: number): string {
   const parts = baseDateIso.split('-').map(Number);
   if (parts.length !== 3 || parts.some(Number.isNaN)) return '';
   const utc = Date.UTC(parts[0], parts[1] - 1, parts[2] + Math.round(daysOffset));
-  const dt = new Date(utc);
-  const y = dt.getUTCFullYear();
-  const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
-  const d = String(dt.getUTCDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  return utcDateIsoFromDate(new Date(utc));
 }
 
 /**
@@ -229,10 +234,7 @@ export function millisToDateIso(millis: number): string {
   if (!millis || millis <= 0) return '';
   const dt = new Date(millis);
   if (Number.isNaN(dt.getTime())) return '';
-  const y = dt.getUTCFullYear();
-  const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
-  const d = String(dt.getUTCDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  return utcDateIsoFromDate(dt);
 }
 
 /**
@@ -332,6 +334,17 @@ export function isAnimalArchived(
     return true;
   }
   return Boolean(animal.archived);
+}
+
+/**
+ * True for the marker that a delete leaves in place of an animal (DEF-DEL-INUSE). The record is gone;
+ * the row stays so the pedigrees, breedings and offspring above and below it still read. A marker is
+ * never treated as an incomplete record: no ARBA blocker and no missing-field warning.
+ */
+export function isDeletedAnimalStub(
+  animal: Partial<Pick<Animal, 'deletedAtIso'>> | undefined | null
+): boolean {
+  return Boolean(animal?.deletedAtIso);
 }
 
 /**
@@ -728,12 +741,15 @@ export function parseWeightInputToGrams(input: string, unit: WeightUnit): number
     return 0;
   }
 
-  // Ounces on their own: "7 oz" or "7oz" -> 7 oz. A kit is weighed this way, and typing 7 into a
-  // pounds box would otherwise record 7 lb, sixteen times the real weight.
-  const ozMatch = /^(\d+(?:\.\d+)?)\s*oz$/i.exec(clean);
-  if (ozMatch) {
-    const oz = Number(ozMatch[1]);
-    return Number.isFinite(oz) && oz > 0 ? gramsFromOunces(oz) : 0;
+  // A named unit is read as written and never guessed: "7 oz", "7lb", "7 lbs". A kit is weighed in
+  // ounces, and typing 7 into a pounds box would otherwise record 7 lb, sixteen times its weight.
+  const unitMatch = /^(\d+(?:\.\d+)?)\s*(lb|lbs|pound|pounds|oz|ounce|ounces)$/i.exec(clean);
+  if (unitMatch) {
+    const amount = Number(unitMatch[1]);
+    if (!Number.isFinite(amount) || amount <= 0) return 0;
+    return /^o/i.test(unitMatch[2])
+      ? gramsFromOunces(amount)
+      : gramsFromPounds(amount);
   }
 
   const numeric = Number(clean);

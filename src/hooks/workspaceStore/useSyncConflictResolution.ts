@@ -29,6 +29,7 @@ import {
   buildResolvedSyncConflict,
   markSyncConflictResolved,
 } from './useSyncConflictDismissal';
+import { runMutation } from './slicePorts';
 
 /** The pure sync primitives resolution calls. */
 interface SyncResolutionEngine {
@@ -73,7 +74,7 @@ export async function resolveSyncConflictAction(
   conflictId: string,
   useSide: SyncConflictSide
 ): Promise<void> {
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const conflict = deps.syncConflicts.find((c) => c.conflict_id === conflictId);
@@ -137,7 +138,7 @@ export async function resolveAllSyncConflictsAction(
   conflictIds?: readonly string[]
 ): Promise<number> {
   const wanted = conflictIds ? new Set(conflictIds) : null;
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     const open = deps.syncConflicts.filter((c) => !c.resolved && (!wanted || wanted.has(c.conflict_id)));
     if (!currentSnapshot || open.length === 0) {

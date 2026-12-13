@@ -59,7 +59,6 @@ import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 import {
   GrowthAdgSummaryTable,
-  SurvivalLitterMilestoneBadges,
   SurvivalParentPerformancePanel,
   type GrowthSort,
 } from './breeding/GrowthSurvivalPanels';

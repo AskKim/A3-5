@@ -28,7 +28,6 @@
  */
 
 import { ChevronDown, ChevronUp, Plus, Sparkles } from 'lucide-react';
-import React from 'react';
 
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 import { WEIGHT_UNIT_LABELS } from './settingsSyncTypes';

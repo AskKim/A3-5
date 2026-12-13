@@ -27,7 +27,7 @@ import type {
   RawArchiveInput,
   VirtualArchiveEntry,
 } from './importerTypes';
-import { mergePedigreeImportPreviews } from './pedigreeImportCore';
+import { mergePedigreeImportPreviews } from './pedigreeImportEngine';
 import { getPlatformImporterById } from './registry';
 
 const EMPTY_BYTES = new Uint8Array(0);

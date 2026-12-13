@@ -28,6 +28,12 @@
  * `apply: 'build'` keeps `npm run dev` unchanged: the dev server still serves every screen, which is
  * why the Admin page says hiding lands at the next build. The route modules are only read, never
  * edited.
+ *
+ * Two builds share this plugin. The keeper build passes no options and omits `MODULE_STATUS` exactly.
+ * The owner's dev preview build passes `devPreview: true` (from `isDevPreviewRepo`), so a module that
+ * build keeps on — `admin`, with everything it owns — is neither stubbed nor dropped from the
+ * bundle. The flag is the same one `vite.config.ts` compiles into the app as `__PEDIGREE_DEV_PREVIEW__`,
+ * so the bundle and the runtime registry cannot disagree about which screens this build ships.
  */
 
 import path from 'node:path';
@@ -64,7 +70,13 @@ interface StubTarget {
   readonly exportName: string;
 }
 
-export function omitHiddenScreensPlugin(): Plugin {
+export interface OmitHiddenScreensOptions {
+  /** True for the owner's dev preview build, which keeps `DEV_PREVIEW_MODULES` on. */
+  readonly devPreview?: boolean;
+}
+
+export function omitHiddenScreensPlugin(options: OmitHiddenScreensOptions = {}): Plugin {
+  const devPreview = options.devPreview === true;
   let root = process.cwd();
   let screenPaths = new Map<string, string>();
   let stubPaths = new Map<string, StubTarget>();
@@ -88,7 +100,7 @@ export function omitHiddenScreensPlugin(): Plugin {
     buildStart() {
       // `npm run build:audit` ships every hidden module on purpose; the release build asks for none.
       auditBuild = process.env.PEDIGREE_HIDDEN_AUDIT === '1';
-      hiddenIds = hiddenModuleIdsForBuild(auditBuild);
+      hiddenIds = hiddenModuleIdsForBuild(auditBuild, devPreview);
       // A worker build has no routes and must not emit the manifest; only the stubs apply to it.
       if (!workerBuild) {
         const parsed = parseRouteScreens(loadRouteSources(root));

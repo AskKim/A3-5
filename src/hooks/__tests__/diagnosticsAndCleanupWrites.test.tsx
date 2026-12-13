@@ -55,7 +55,7 @@ const mountedViews: Array<{ unmount: () => void }> = [];
 afterEach(async () => {
   worker.buildZip.mockReset();
   files.downloadTemp.mockReset();
-  // Several actions fire `refreshVaultAndArchives()` without awaiting it. Let those chains settle
+  // Several actions fire `refreshVaultAndColdStore()` without awaiting it. Let those chains settle
   // while the jsdom environment is still alive, otherwise a late setState reaches React after the
   // file's teardown and fails with `ReferenceError: window is not defined` in CI (the suite still
   // reports every test passed, but vitest exits 1 on the unhandled error).

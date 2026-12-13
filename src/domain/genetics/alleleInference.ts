@@ -9,7 +9,7 @@
  */
 
 import { Animal, GenotypeAllelePair } from '../models';
-import { getGeneticsSpecForSpecies, type InheritanceMode, type LocusDefinition } from './speciesSpecs';
+import { getGeneticsSpecForSpecies } from './speciesSpecs';
 import { formatGenotypeArray, type InferredGenotypeNote, normalizePairWithSpec, parseGenotypeString } from './genotypeParsing';
 
 export interface GenotypeInferenceResult {

@@ -25,8 +25,11 @@
  *   5. Structured data — every JSON-LD block parses, no `@id` repeats within a page, the landing
  *      page carries exactly one `WebApplication`, and every page carries one `WebPage` (matching
  *      its canonical) and one `BreadcrumbList`.
- *   6. Soft-404 control — `404.html` exists with `noindex`; no emitted file stands in for an
- *      unknown path; the worker knows every screen and answers with the 404 document.
+ *   6. Soft-404 control — `404.html` exists with `noindex`, explains the address it was served
+ *      for instead of redirecting automatically, links back to the app, prints that address, says
+ *      that a switched-off screen is not in this build, and names every hidden screen's address;
+ *      no emitted file stands in for an unknown path; the worker knows every screen and answers
+ *      with the 404 document.
  *   7. Crawl budget — the prompt corpus is not in the crawlable static root, and no reachable file
  *      above 100 KB exists outside JS and CSS.
  *   8. Verification plumbing — the ownership meta tags, `BingSiteAuth.xml` and the IndexNow key
@@ -46,7 +49,9 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds';
+import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
 import { routeSlugFor } from '../src/domain/routePaths';
+import { planOfflineNavigation } from '../src/domain/swNavigationPlan';
 import { visibleDeepLinkRoutes } from './hidden-omission-plan';
 import { resolveBuiltBase, resolveSiteIdentity } from './siteIdentity';
 import { LANDING_PAGE_COPY } from './prerender';
@@ -388,8 +393,30 @@ export function verifyIndexability(distDir: string, explicitBase?: string): Inde
     if (!/name="robots"[^>]*content="[^"]*noindex/i.test(notFoundHtml)) {
       problems.push('404.html: no noindex robots meta tag.');
     }
-    if (!notFoundHtml.includes('location.replace')) {
-      problems.push('404.html: no client-side redirect to the app.');
+    // The not-found page answers where the visitor stands: it names what failed and offers the
+    // screens that exist. It must not bounce a reader to the hub without a word — that silence was
+    // the defect this page exists to end — so an automatic redirect is a problem, not a feature.
+    if (/location\.replace|http-equiv="refresh"/i.test(notFoundHtml)) {
+      problems.push('404.html: redirects automatically instead of explaining the address.');
+    }
+    if (!/<a\b[^>]*href="[^"]*\/"[^>]*>\s*click here/i.test(notFoundHtml)) {
+      problems.push('404.html: no "click here" link back to the app.');
+    }
+    // And the page must say what it promises: the address it refused, and the sentence that
+    // explains a screen this build switched off. Without these, a generic "not found" heading with
+    // a link would pass every check above, which is weaker than the redirect rule it replaced.
+    if (!/"Address "\s*\+/.test(notFoundHtml) || !/location\.pathname/.test(notFoundHtml)) {
+      problems.push('404.html: no copy that names the address it refused.');
+    }
+    if (!notFoundHtml.includes('is not switched on in this build')) {
+      problems.push('404.html: no sentence saying a switched-off screen is not in this build.');
+    }
+    for (const name of DEEP_LINKABLE_ROUTE_NAMES.filter((route) => !visibleRoutes.includes(route))) {
+      if (!notFoundHtml.includes(`"${routeSlugFor(name)}"`)) {
+        problems.push(
+          `404.html: names no address for the hidden screen "${name}", so its sentence cannot fire on that link.`
+        );
+      }
     }
   }
   let serviceWorker = '';
@@ -408,6 +435,68 @@ export function verifyIndexability(distDir: string, explicitBase?: string): Inde
     if (!serviceWorker.includes('404.html')) {
       problems.push('sw.js does not fall back to 404.html, so an unknown path would get the shell.');
     }
+  }
+
+  // 6c. The warm worker must answer the shell only for the landing page and a screen this build
+  // emits. It was weaker than the hosted worker: a switched-off path (`/Pedigree/economics/`) got
+  // the cached landing shell offline and the app landed on the hub with no words, while online the
+  // same path answered with the 404 document. The emitted worker is minified and rebuilds its screen
+  // set from the bundled module table, so the check has two halves: `src/sw.ts` must hand the
+  // decision to the planner, and the planner is asked here about each kind of path.
+  let serviceWorkerSource = '';
+  try {
+    serviceWorkerSource = readText(path.resolve('src', 'sw.ts'));
+  } catch {
+    // A missing source file is the reported problem: there is no worker text to inspect, and the
+    // push below says which file is absent.
+    problems.push('src/sw.ts is missing, so the worker navigation rule cannot be checked.');
+  }
+  if (serviceWorkerSource) {
+    if (!serviceWorkerSource.includes('planOfflineNavigation(')) {
+      problems.push(
+        'src/sw.ts does not call planOfflineNavigation, so the worker would decide the shell by route name alone and a switched-off path would get it offline.'
+      );
+    }
+    if (!serviceWorkerSource.includes('SHELL_ROUTES')) {
+      problems.push(
+        'src/sw.ts carries no SHELL_ROUTES list, so the worker has no emitted-screen set to restrict the shell to.'
+      );
+    }
+    if (/import\s*\{[^}]*routeNameFromPathname[^}]*\}\s*from/.test(serviceWorkerSource)) {
+      problems.push(
+        'src/sw.ts reads routeNameFromPathname itself; the shell decision must stay in planOfflineNavigation, which this gate can prove.'
+      );
+    }
+  }
+  const sitePath = new URL(siteUrl).pathname.replace(/\/?$/, '/');
+  const planFor = (routePath: string) => planOfflineNavigation(routePath, sitePath, visibleRoutes);
+  const landingPlan = planFor(sitePath);
+  if (landingPlan.plan !== 'landing') {
+    problems.push(
+      `planOfflineNavigation answers "${landingPlan.plan}" for the landing path; it must answer "landing".`
+    );
+  }
+  for (const name of visibleRoutes) {
+    const decision = planFor(`${sitePath}${routeSlugFor(name)}/`);
+    if (decision.plan !== 'shell' || decision.routeName !== name) {
+      problems.push(
+        `planOfflineNavigation answers "${decision.plan}" for /${routeSlugFor(name)}/, a screen this build emits; it must answer "shell".`
+      );
+    }
+  }
+  for (const name of DEEP_LINKABLE_ROUTE_NAMES.filter((route) => !visibleRoutes.includes(route))) {
+    const decision = planFor(`${sitePath}${routeSlugFor(name)}/`);
+    if (decision.plan !== 'not-found') {
+      problems.push(
+        `planOfflineNavigation answers "${decision.plan}" for /${routeSlugFor(name)}/, a switched-off screen this build emits no page for; it must answer "not-found".`
+      );
+    }
+  }
+  const unknownPlan = planFor(`${sitePath}no-such-screen/`);
+  if (unknownPlan.plan !== 'not-found') {
+    problems.push(
+      `planOfflineNavigation answers "${unknownPlan.plan}" for a path that is not a screen; it must answer "not-found".`
+    );
   }
 
   // 6b. The hosted Worker keeps the same navigation contract as the warm service worker. `dist/`

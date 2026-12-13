@@ -20,6 +20,8 @@
  * A route whose door is not on the screen is a failure with the step named, not a skip: the sweep
  * counts only the routes it measured, and the summary names any route it could not open, with why.
  */
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import type { Page } from 'playwright';
 import {
@@ -29,6 +31,27 @@ import {
 import { finishGettingStarted, firstReadableLine, launchBrowser } from './browser-harness';
 
 export const SEED_FIXTURE = path.join(process.cwd(), 'scripts/fixtures/reflow-seed.json');
+
+/**
+ * A copy of the seed with every animal lifted out, written beside the run and never into the repo.
+ *
+ * Some doors live on a species that holds no animals — Genetics Lab is one — so a sweep that only
+ * seeds animals can never press them. The records that are not animals stay, so the screen under
+ * test still has its species, settings and cages.
+ */
+export const emptySpeciesSeed = (): string => {
+  const seed = JSON.parse(fs.readFileSync(SEED_FIXTURE, 'utf8')) as Record<string, unknown>;
+  const out = path.join(os.tmpdir(), 'reflow-seed-empty-species.json');
+  fs.writeFileSync(
+    out,
+    JSON.stringify(
+      { ...seed, animals: [], animalPhotos: [], breedings: [], tasks: [], shows: [], journalEntries: [] },
+      null,
+      2
+    )
+  );
+  return out;
+};
 
 /**
  * The browser-local module overrides the audit half turns on.
@@ -44,6 +67,13 @@ export const AUDIT_MODULE_OVERRIDES: Readonly<Record<string, 'active'>> = Object
   judge: 'active',
   genetics: 'active',
   calendar: 'active',
+  // The Admin cluster needs the same word, or the sweep cannot open the room it is about: its four
+  // doors (Admin itself, Prompts directory, Suggestion backlog, Workflows) render only while `admin`
+  // reads `active`, and the audit build ships their code without switching them on. This is the
+  // measuring build only — the switch in `src/app/moduleHiderIds.ts` and every keeper build keep
+  // `admin` hidden, and `prompts`, `suggestions` and `workflows` are already `active` modules whose
+  // routes are gated by their owner.
+  admin: 'active',
 });
 
 export const MODULE_OVERRIDE_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';
@@ -57,6 +87,12 @@ export type AppRoutePlan = {
   steps: readonly DoorStep[];
   /** What the record in the fixture is there for. */
   uses: string;
+  /**
+   * Which seeded state this screen's door needs. `empty-species` imports the same fixture with its
+   * animals lifted out, because some doors exist only on a species that holds no animals — the
+   * Genetics Lab button is one of them, and the sweep cannot press a door the app is not showing.
+   */
+  seed?: 'default' | 'empty-species';
   /**
    * Set when the app has no working door for this screen. The sweep then names the limit in one line
    * instead of pressing a control that is not there, and never counts the route as measured.
@@ -99,14 +135,13 @@ export const APP_ROUTE_PLANS: readonly AppRoutePlan[] = [
     steps: [{ text: /^Cages \/ Shows/ }, { text: /Calendar/i }],
     uses: 'one dated chore',
     limit:
-      'no control in the app sets the calendar route (no navigate("calendar")/setRoute call exists) even with the module on, so a door must be built before this screen can be measured',
+      'not shipped, by decision — Calendar stays `hidden` with the other four MVP-cut screens and comes back as a group, recorded as `2026-12-12-five-hidden-modules-stay-off-as-a-group` in `docs/decisions/decisions.json`. It has no door on purpose, so this is a cut screen and not a hole; the door arrives with the module',
   },
   {
     route: 'genetics',
     steps: [{ text: /^Genetics Lab$/ }],
-    uses: 'the animal pair',
-    limit:
-      'the Genetics Lab button exists only in the empty-species panel, so a seeded species has no door to it even with the module on',
+    uses: 'no animals, so the hub shows the empty-species panel that carries the door',
+    seed: 'empty-species',
   },
 ];
 
@@ -165,13 +200,13 @@ export const measureLayout = (page: Page): Promise<{
  * A merge reports itself in the hub's own banner (`… sync complete: +N added …`), which is a better
  * signal than a fixed wait: the records exist before the door is pressed.
  */
-export const seedWorkspace = async (page: Page, origin: string): Promise<void> => {
+export const seedWorkspace = async (page: Page, origin: string, fixture: string = SEED_FIXTURE): Promise<void> => {
   await page.goto(`${origin}/?route=importExport`, { waitUntil: 'load', timeout: 30_000 });
   // The hub may still be mounting; the import input below is the real readiness check.
   await page.waitForSelector('#main-content', { timeout: 15_000 }).catch(() => undefined);
   await finishGettingStarted(page);
   const input = page.locator('input[type="file"][accept*=".json"]').first();
-  await input.setInputFiles(SEED_FIXTURE, { timeout: 15_000 });
+  await input.setInputFiles(fixture, { timeout: 15_000 });
   const confirm = page.getByRole('button', { name: /Confirm & Merge Into Workspace/i }).first();
   await confirm.click({ timeout: 15_000 });
   // The banner is a courtesy, not the contract: the door's own title check proves the merge landed.
@@ -246,6 +281,7 @@ export const measureAppRoute = async (
   viewports: readonly { label: string; cssWidth: number; cssHeight: number; devicePixelRatio: number }[],
   audit = false
 ): Promise<{ opened: string | null; readings: AppRouteReading[] }> => {
+  const fixture = plan.seed === 'empty-species' ? emptySpeciesSeed() : SEED_FIXTURE;
   const browser = await launchBrowser();
   const readings: AppRouteReading[] = [];
   try {
@@ -266,7 +302,7 @@ export const measureAppRoute = async (
     }
     const routeErrors: string[] = [];
     page.on('pageerror', (error) => routeErrors.push(String(error).split('\n')[0].slice(0, 160)));
-    await seedWorkspace(page, origin);
+    await seedWorkspace(page, origin, fixture);
     const opened = await openAppRoute(page, plan, screen, origin);
     if (opened) return { opened, readings };
     for (const viewport of viewports) {

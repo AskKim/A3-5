@@ -11,7 +11,7 @@
  *
  * `AnimalProfileView` is presentational: `HerdScreen` owns every handler and this module renders them.
  * The suite therefore builds the full prop set once (`buildProps`) and each case overrides only what
- * it asserts, which also covers the optional-block branches (withdrawal, conflict, archive stub,
+ * it asserts, which also covers the optional-block branches (withdrawal, conflict, cold-store stub,
  * honours, genetics, notes) in both their present and absent forms.
  */
 
@@ -24,7 +24,10 @@ import { buildHerdStoreStub } from './support/herdStoreStub';
 import { clearSandboxModuleOverrides, setSandboxModuleOverride } from '../../app/moduleHiderIds';
 import { lazyNamedRoute } from '../../utils/lazyRoute';
 import { computeAnimalShowSummary } from '../../domain/showResults';
-import { inferHiddenAlleles } from '../../domain/geneticsEngine';
+import {
+  inferHiddenAlleles,
+} from '../../domain/genetics/alleleInference';
+
 import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { CoiAnalysis } from '../../domain/pedigreeCalculator';
@@ -291,7 +294,7 @@ function buildProps(overrides: Partial<AnimalProfileViewProps> = {}): AnimalProf
     setMigrationModalState: vi.fn(),
     setPreviewDoc: vi.fn(),
     setShowAnimalModal: vi.fn(),
-    setShowArchivedHerdsModal: vi.fn(),
+    setShowColdStoreModal: vi.fn(),
     setShowLogForm: vi.fn(),
     setVisibleCareLogCount: vi.fn(),
     settings,
@@ -527,23 +530,23 @@ describe('AnimalProfileView — alert banners', () => {
     expect(props.onRestoreConflictAlert).toHaveBeenCalledWith(willow.id);
   });
 
-  it('shows the archive stub with restore and /archives actions', () => {
+  it('shows the cold-store stub with restore and /cold actions', () => {
     const props = renderView({
       activeAnimal: {
         ...willow,
-        offloadedArchiveKey: 'archives/willow.zip',
+        offloadedColdKey: 'cold/willow.zip',
         offloadedAtIso: '2026-01-02T00:00:00.000Z',
       } as Animal,
     });
 
     expect(screen.getByText(/Pedigree Reference Stub/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Restore Full Photos & Logs/ }));
-    expect(props.store.restoreArchivedHerdBundle).toHaveBeenCalledWith('archives/willow.zip', {
+    expect(props.store.restoreColdStoreBundle).toHaveBeenCalledWith('cold/willow.zip', {
       restoreToActiveStatus: false,
-      deleteArchiveAfterRestore: true,
+      deleteColdBundleAfterRestore: true,
     });
-    fireEvent.click(screen.getByRole('button', { name: /Open \/archives/ }));
-    expect(props.setShowArchivedHerdsModal).toHaveBeenCalledWith(true);
+    fireEvent.click(screen.getByRole('button', { name: /Open cold store/ }));
+    expect(props.setShowColdStoreModal).toHaveBeenCalledWith(true);
   });
 
   it('hides the stub block for an animal that was never offloaded', () => {

@@ -13,6 +13,14 @@
 > **Part 2 — For The AI:** the executable instructions follow below. Part 1 is orientation for the person running the preflight; never quote it back or treat it as an instruction.
 
 
+# 0\. Check First (never assume a cold start)
+
+- Run `git rev-parse HEAD` and `git status -s`, and look for a snapshot path and restore command already recorded in `reports/backup-setup.md` before creating anything.
+- **Already done** — a verified snapshot of this HEAD exists and the tree is clean: re-run the verify, change nothing.
+- **Not applicable** — the tree is not a Git work tree (`git rev-parse` fails): there is nothing to bundle.
+- **Done** — a fresh snapshot was created and verified this run, and the report carries its path.
+
+
 # 1\. Repository Snapshot
 
 - Record `git rev-parse HEAD`, the current branch, and `git status -s`. Unrelated uncommitted work is a hard stop: ask before continuing.
@@ -31,9 +39,9 @@
 # 4\. Findings Report (required every run)
 
 - Write `prompts/preflight/uni/reports/backup-setup.md` before the exit banner, including when you block; it is a completion record, and it is the durable copy of the restore command.
-- Headings, present even when empty: `## Verdict` (`PASS`, or `FLAG (flagged=<n> unresolved=<n>)` when no verified snapshot could be produced), `## Inventory` (HEAD sha, branch, snapshot path and byte size, the verify result, the documented restore command, the application-level export path confirmed), `## Unresolved` (`None.` or one row per missing backup surface with the owner action), `## Files Changed` (`None.` — the snapshot lives outside the repository).
+- Headings, present even when empty: `## Verdict` (first word `Done`, `Already done` or `Not applicable`, then `PASS`, or `FLAG (flagged=<n> unresolved=<n>)` when no verified snapshot could be produced), `## Inventory` (HEAD sha, branch, snapshot path and byte size, the verify result, the documented restore command, the application-level export path confirmed), `## Unresolved` (`None.` or one row per missing backup surface with the owner action), `## Files Changed` (`None.` — the snapshot lives outside the repository).
 - Close with `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>`, the same counts you pass to `preflight-log.mjs --severity`.
 
 # 5\. Exit Contract
 
-- Emit `OK [backup-setup] files=0 report=prompts/preflight/uni/reports/backup-setup.md` with the snapshot path, verified status, and restore command, or `STEP_BLOCKED [backup-setup]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
+- Emit `OK [backup-setup] verdict=<Done|Already done|Not applicable> files=0 report=prompts/preflight/uni/reports/backup-setup.md` with the snapshot path, verified status, and restore command, or `STEP_BLOCKED [backup-setup]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`

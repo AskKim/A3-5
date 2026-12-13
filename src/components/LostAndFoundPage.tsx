@@ -231,7 +231,7 @@ function demoWipedContext(): WipedStorageRecoveryContext {
     sentinel: null,
     latestOpfsBackup: null,
     opfsBackupsCount: 2,
-    opfsArchivesCount: 0,
+    opfsColdCount: 0,
     rollingBackupsCount: 0,
     corruptionError: null,
   };

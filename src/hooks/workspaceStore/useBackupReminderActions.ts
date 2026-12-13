@@ -22,6 +22,7 @@ import {
   writeStoredLastBackupMeta,
   writeStoredSnoozedUntilMs,
 } from './backupReminder';
+import { runMutation } from './slicePorts';
 
 export type BackupExportFormat = 'zip' | 'sqlite' | 'json';
 
@@ -57,7 +58,7 @@ export async function recordBackupExportAction(
   writeStoredLastBackupMeta(meta);
   clearStoredSnoozedUntilMs();
   if (snapshot) {
-    await deps.enqueueStoreMutation(() =>
+    await runMutation(deps, () =>
       deps.updateSettingsInternal(
         { lastBackupMeta: meta, backupReminderSnoozedUntilMs: 0 },
         { silent: true }
@@ -74,7 +75,7 @@ export async function snoozeBackupReminderAction(
   deps.setLocalSnoozedUntilMs(untilMs);
   writeStoredSnoozedUntilMs(untilMs);
   if (deps.snapshotRef.current) {
-    await deps.enqueueStoreMutation(() =>
+    await runMutation(deps, () =>
       deps.updateSettingsInternal({ backupReminderSnoozedUntilMs: untilMs }, { silent: true })
     );
   }

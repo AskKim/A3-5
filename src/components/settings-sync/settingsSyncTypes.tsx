@@ -19,7 +19,6 @@
  * 6. Backup, Sync, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
  */
 
-import React from 'react';
 import { BackupStatusEvaluation } from '../../domain/backupStatus';
 import { VaultBackupMetadata } from '../../domain/backupVault';
 import {
@@ -38,7 +37,6 @@ import type {
   CloudSyncClientState,
   RunCloudAppFolderSyncResult,
 } from '../../app/ports/cloudAppFolderSync';
-
 
 export const ANDROID_APK_RELEASES_URL = 'https://github.com/AskKim/Pedigree/releases/latest';
 

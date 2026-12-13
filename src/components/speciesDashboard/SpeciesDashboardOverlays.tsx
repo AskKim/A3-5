@@ -11,17 +11,13 @@
  * differs from the block it replaced.
  */
 
-import { DialogShell } from '../DialogShell';
 import { FacilityPenBoard } from '../FacilityPenBoard';
 import { PrintPreviewModal } from '../PrintPreviewModal';
 import { SpeciesEditorModal } from '../SpeciesEditorModal';
 import { SpeciesMigrationModal } from '../SpeciesMigrationModal';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
-import type { Animal, ShowAnimalResult, ShowAwardCode, ShowEvent } from '../../domain/models';
-import type {
-  AnimalWithdrawalEvaluation,
-  ShowWithdrawalConflictEvaluation,
-} from '../../domain/alerts';
+import type { Animal, ShowEvent } from '../../domain/models';
+
 import type { BatchPrintOptions } from '../../domain/batchPrint';
 import type { BinderOptions } from '../../domain/syncAndExports';
 import type { RemarkCardLayoutMode, ShowEntryDivision } from '../../domain/showDocuments';
@@ -152,7 +148,6 @@ import {
   withSpeciesCalendarCode,
 } from '../../domain/calendarImportSettings';
 import { isAppRouteEnabled } from '@app/ModuleHider';
-
 
 export function SpeciesDashboardSettingsSection({
   deps,

@@ -20,6 +20,9 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `moduleCatalog.ts` | Which modules are generic and which are animal-specific; read by the modularity gates. |
 | `bootEntryLocks.ts` | The SHA-256 lock on `src/main.tsx`, `src/App.tsx` and `index.html`, re-pinned only by `npm run relock:boot -- --write`. |
 | `namingPolicy.ts` | The retired-brand rule `verify:naming` applies, including its three exemptions; unit-tested so the gate cannot be widened by accident. |
+| `coldStoreGlossary.ts` | The rule `verify:cold-store` applies: `archived` is a state of a record, the cold store is where offloaded data sits, and a hit means the storage side is being called an archive again. |
+| `coldStoreNotice.ts` | The one plain line a keeper sees when an older build's saved photos and logs could not be moved into the cold store; both the move and a failed load of the move code show it. |
+| `engineNamePolicy.ts` | The `core` file-name rule `verify:engine-name` applies: a path of ours may not carry the word, and only the third-party OCR file, the two layer folders and `docs/archive/` are exempt. |
 | `onboarding.ts` | The first-run state: pristine, sample-only or real, how many sample records remain, and whether Getting Started should ask at all. |
 | `binderSections.ts` | The printable binder's page builders and sections — cages with occupancy ratios, per-animal show legs and the reference pages — behind `binder.ts`'s entry point. |
 
@@ -44,6 +47,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `taskMaster.ts` | The master task list and chore chaining when a chore completes. |
 | `bench.ts` | The fast-entry queue behind the bench screen. |
 | `animalConflicts.ts` | Import clashes — duplicate tattoos, contradictory records — flagged instead of overwritten. |
+| `animalUsage.ts` | Every place an animal is used — breedings, pedigrees, litters, shows, care records, photos — counted exactly before a delete, plus the stub left in its place so no pedigree breaks. |
 | `crossbreedFractions.ts` | The crossbreed split and the pedigree window — how much of an animal is one breed, when the outside ancestor drops off the three-generation pedigree, and which parent pairs the crossbreed rule refuses with a warning. |
 | `speciesMigration.ts` | Moving animals and linked records between species. |
 | `speciesMemo.ts` | Per-species scratch-pad tidying and formatting. |
@@ -103,6 +107,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `qrCode.ts` | Offline QR generation and the record-transfer links inside them. |
 | `deepLinkRoutes.ts` | Which workspaces an outside `?route=` link may open, for QR links, app shortcuts and the Android shell. |
 | `routePaths.ts` | The path each deep-linkable screen is prerendered at, and the reverse lookup the boot resolver and the offline worker share. |
+| `swNavigationPlan.ts` | What the offline worker answers for a path: the landing page, a screen this build emits, or the not-found page. |
 | `shareTargetInbox.ts` | The cache layout where a share-sheet POST parks a file until the import hub collects it. |
 | `shareTargetIntake.ts` | What a share-target POST keeps, why the rest was refused, and the one sentence the worker logs and the page records. |
 | `breederShowcase.ts` | A stand-alone breeder/for-sale page with no server. |
@@ -185,6 +190,7 @@ These are re-exported from the module they came out of, so no call site moved.
 | `reportGenerators/reports/crmReports.ts` | The CRM waitlist and reservation-deposit reports. |
 | `pdf/pdfPrimitives.ts` | The PDF text folding, line wrapping, byte encoders and JPEG guard the exporter uses. |
 | `pdf/pdfDocument.ts` | The PDF 1.4 object, xref and trailer writer shared by the pedigree exporters. |
+| `pdf/printPageFill.ts` | The two shared print rules: the page fills with ink, and a long name is made smaller instead of cut. |
 | `pdf/pedigreePdf.ts` | Prints the multi-generation pedigree chart: page ops, header, ancestor table, footer and the assembled objects. |
 | `pdf/breedingCertificatePdf.ts` | Prints the Official Breeding Certificate. |
 | `pdf/petBirthCertificatePdf.ts` | Prints the companion Birth Certificate keepsake. |

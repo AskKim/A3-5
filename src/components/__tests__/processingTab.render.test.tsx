@@ -6,7 +6,7 @@
  * Durable coverage for the extracted processing tab: the butcher schedule alert, the yield KPIs, the
  * status filter and the two-stage delete on a harvest row.
  */
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderEconomics } from './support/economicsFixture';
 

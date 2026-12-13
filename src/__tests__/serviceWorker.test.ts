@@ -650,6 +650,33 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     expect(match).toHaveBeenCalledWith(`${SCOPE}404.html`, { ignoreSearch: true });
   });
 
+  it('keeps the shell away from a switched-off screen even when the landing shell is cached', async () => {
+    // `/economics/` is a deep-linkable name whose module is hidden, so this build emits no page for
+    // it. The worker used to answer it with the cached landing shell offline and the app landed on
+    // the hub with no words, while online the same path answered with the 404 document.
+    const { match } = stubCaches({
+      match: async (key) =>
+        String(key).endsWith('index.html') ? new Response('landing shell') : undefined,
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new Error('offline');
+      })
+    );
+    const worker = await bootWorker();
+    const [, respondToNavigation] = worker.routes[0];
+
+    const response = await respondToNavigation({
+      request: navigateRequest('/economics/'),
+      url: new URL(`${APP_ORIGIN}/economics/`),
+    });
+
+    expect(response.status).toBe(404);
+    await expect(response.text()).resolves.toContain('noindex');
+    expect(match).not.toHaveBeenCalledWith(`${SCOPE}index.html`, { ignoreSearch: true });
+  });
+
   it('generates a no-index 404 document for an unknown path', async () => {
     stubCaches({ match: async () => undefined });
     const worker = await bootWorker();

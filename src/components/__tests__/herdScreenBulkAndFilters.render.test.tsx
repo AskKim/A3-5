@@ -10,7 +10,7 @@
  * the show-honors card with its awards, legs, judge and E-Leg vault, and the offspring links.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * `HerdScreen`'s list and animal-page arms only. The print previews, archived-bundle stub, registry
+ * `HerdScreen`'s list and animal-page arms only. The print previews, cold-store stub, registry
  * search text and care-log form own their own suites; this one drives the filter/sort/bulk matrix and
  * the conflict/show blocks, asserting the rows and sentences a breeder reads rather than internals.
  */
@@ -192,7 +192,7 @@ function renderHerd(options: HarnessOptions = {}) {
     onSelectAnimal: vi.fn(),
     onSaveAnimal: vi.fn(async () => null),
     onArchiveAnimals: vi.fn(async () => undefined),
-    onDeleteAnimalsBatch: vi.fn(async () => undefined),
+    onDeleteAnimalsBatch: vi.fn(async () => true),
     onCompareGrowthForAnimals: vi.fn(),
     onDeleteSpeciesTestingData: vi.fn(async () => undefined),
     onIgnoreConflicts: vi.fn(),

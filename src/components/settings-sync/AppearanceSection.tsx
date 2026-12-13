@@ -35,7 +35,7 @@ import {
   RotateCcw,
   Sun,
 } from 'lucide-react';
-import React from 'react';
+
 import { WARM_THEME_PRESETS } from '../../domain/themePalette';
 
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';

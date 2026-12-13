@@ -43,7 +43,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **9 open plan files, 30 open rows (19 `[DONE]`, 3 `[OWNER]`), 3 claimed, 1 quiet** of 9 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and the table in §2 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so neither is hand-built. On this tip: **15 open plan files, 119 open rows (41 `[DONE]`, 3 `[OWNER]`), 1 claimed, 4 quiet** of 15 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -73,22 +73,28 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 1. Holds
 
-3 plan files are held by a live claim: `workorder-browser-libs-audit-size-and-c4` by `c963fb8`, `workorder-first-run-walk-fixes` by `c80cd5d`, `handoff-v4-package-shell-and-gate-split` by `cb1bd82`. 1 quiet claim is scored free: `handoff-v4-boot-lock-shims-and-cutover` (`cb1bd82`).
+1 plan file is held by a live claim: `workorder-unreachable-screens` by `c8d7720`. 4 quiet claims are scored free: `workorder-first-run-walk-fixes` (`c80cd5d`), `workorder-spaghetti-shape-residuals` (`c8d7720`), `handoff-v4-boot-lock-shims-and-cutover` (`cb1bd82`), `handoff-v4-package-shell-and-gate-split` (`cb1bd82`).
 
 ## 2. Open plans
 
-**9 plan files are open: 3 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 5 are free to claim and 3 hold a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**15 plan files are open: 9 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 10 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
-| `workorder-browser-libs-audit-size-and-c4` | 1 (5 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | claimed by `c963fb8` |
-| `workorder-first-run-walk-fixes` | 1 | A first-run breeder can trust the Kits count, cannot bring a finished hard cull back to breeding, and is told what an import did. | claimed by `c80cd5d` |
-| `workorder-unreachable-screens` | 1 (2 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, and hold the… | free |
+| `workorder-browser-libs-audit-size-and-c4` | 2 (5 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | free |
+| `workorder-coverage-repo-sweep-3` | 46 (17 `[DONE]`) | Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain,… | free |
+| `workorder-first-run-walk-fixes` | 1 | A first-run breeder can trust the Kits count, cannot bring a finished hard cull back to breeding, and is told what an import did. | quiet claim `c80cd5d`, scored free |
+| `workorder-keeper-budget-direction` | 2 | A chat quoting a bundle number names the direction it came from, and the keeper ceilings are measured somewhere a landing cannot pass a red… | free |
+| `workorder-mvp-transfer-importers-and-photos` | 3 | A keeper can send a whole workspace, one animal or a QR handoff, can bring in Evans, Everbreed, calendar and CSV records, and runs on a… | free |
+| `workorder-pedigree-parent-path-and-arba-wording` | 2 | An empty pedigree says where a parent is set, and the ARBA blocker heading says what it blocks instead of reading as an error. | free |
+| `workorder-spaghetti-shape-residuals` | 6 (1 `[DONE]`) | Record which shape findings a gate can prove and which need an owner, so the next run repeats only the safe kind. | quiet claim `c8d7720`, scored free |
+| `workorder-test-signals-and-fixtures` | 27 | Every test that waits on visible text after a write waits on the signal that write produces, and every test data set can be exported and… | free |
+| `workorder-unreachable-screens` | 3 (6 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, land or retract… | claimed by `c8d7720` |
 | `handoff-opfs-sahpool-hardening` | 3 (3 `[DONE]`) | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |
 | `handoff-v4-boot-lock-shims-and-cutover` | 1 (3 `[DONE]`, 2 `[OWNER]`) | Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims… | quiet claim `cb1bd82`, scored free |
 | `handoff-v4-engine-extraction` | 8 (1 `[DONE]`) | V4 — Survey the engine shape the code already grew into, run pre-split prep sets 1–5, extract the content-agnostic framework into its own… | free |
-| `handoff-v4-package-shell-and-gate-split` | 1 (5 `[DONE]`) | Build the V4 framework package shell, exports map, standalone Vitest config, split architecture tests, recalibrated coverage floors, and… | claimed by `cb1bd82` |
+| `handoff-v4-package-shell-and-gate-split` | 1 (5 `[DONE]`) | Build the V4 framework package shell, exports map, standalone Vitest config, split architecture tests, recalibrated coverage floors, and… | quiet claim `cb1bd82`, scored free |
 | `handoff-v4-post-extraction-launch-readiness` | 7 (1 `[OWNER]`) | Post-extraction public-launch readiness — prove zero domain leakage, an opt-in plugin surface, one documented Android bridge config, a… | free, 1 `[OWNER]` row(s) |
 
 Two rules decide where a row belongs. Owner-only work is never a `[TODO]`: it is
@@ -100,7 +106,7 @@ counted above and are not listed in the table.
 
 ## 3. Quiet claims
 
-A quiet claim is a claim whose heartbeat is older than the 8-hour window, so `verify:plans` scores it free and `claim` will adopt it. On this tip: `handoff-v4-boot-lock-shims-and-cutover` (`cb1bd82`).
+A quiet claim is a claim whose heartbeat is older than the 8-hour window, so `verify:plans` scores it free and `claim` will adopt it. On this tip: `workorder-first-run-walk-fixes` (`c80cd5d`), `workorder-spaghetti-shape-residuals` (`c8d7720`), `handoff-v4-boot-lock-shims-and-cutover` (`cb1bd82`), `handoff-v4-package-shell-and-gate-split` (`cb1bd82`).
 
 <!-- generated:remaining-work:queue:end -->
 

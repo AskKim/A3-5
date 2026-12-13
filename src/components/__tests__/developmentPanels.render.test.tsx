@@ -219,11 +219,11 @@ function opfsReport() {
         totalBytes: 8192,
         entries: [
           { name: 'vault-2026-11.json', kind: 'file' as const, byteSize: 4096 },
-          { name: 'archive', kind: 'directory' as const, byteSize: 4096 },
+          { name: 'cold', kind: 'directory' as const, byteSize: 4096 },
         ],
       },
       {
-        namespace: 'archives' as const,
+        namespace: 'cold' as const,
         exists: true,
         fileCount: 1,
         totalBytes: 0,
@@ -347,8 +347,9 @@ describe('the developer console panels', () => {
     const { onRefreshStorageStatus } = renderConsole();
     openEverything();
     fireEvent.click(screen.getByRole('button', { name: 'Run Quota Pre-Flight Probe' }));
+    // The refresh port is the probe's signal; the verdict sentence is read after it.
+    await waitFor(() => expect(onRefreshStorageStatus).toHaveBeenCalled());
     await waitFor(() => expect(screen.getByText('Quota headroom OK for the archive probe')).toBeTruthy());
-    expect(onRefreshStorageStatus).toHaveBeenCalled();
     expect(screen.getByText('vault-2026-11.json')).toBeTruthy();
     expect(document.body.textContent).toMatch(/Collection Footprint/i);
   });

@@ -20,7 +20,7 @@ PASS — every check that needs no local setup agrees.
 - Scope: this turn's changes are reports and two docs — `prompts/preflight/uni/reports/*` and
   `docs/agent/ALPHA_3_RELEASE_READINESS.md`. No `src/`, no `docs/plans/` edit by the preflight run itself.
 - Hygiene: no `as any`, `@ts-ignore` or `@ts-expect-error` added; the identity and path rules are
-  `core-hygiene` Track B's, unchanged here.
+  `engine-hygiene` Track B's, unchanged here.
 - Gates run in this half: `npm run -s preflight:lint` → `PREFLIGHT_LINT_OK`; `npm run -s verify:contract`
   → `PASS — store contract snapshot matches its documented changelog`.
 

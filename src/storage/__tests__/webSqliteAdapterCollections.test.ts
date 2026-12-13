@@ -588,7 +588,7 @@ describe('pedigree graph queries', () => {
           makeAnimal('present-sire'),
           makeAnimal('with-dam', { damId: 'present-sire' }),
           makeAnimal('with-missing', { sireId: 'gone', damId: 'gone-too' }),
-          makeAnimal('archived', { offloadedArchiveKey: 'opfs/archive/archived.json' }),
+          makeAnimal('archived', { offloadedColdKey: 'opfs/cold/archived.json' }),
           makeAnimal('loner'),
         ],
       })

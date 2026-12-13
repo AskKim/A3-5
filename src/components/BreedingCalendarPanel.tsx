@@ -24,7 +24,6 @@ import {
 import { FormEvent, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   BreedingCalendarDayCell,
-  BreedingCalendarEvent,
   buildBreedingCalendarMonth,
   formatTemperatureForUnit,
   shiftMonthKey,
