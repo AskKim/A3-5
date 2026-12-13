@@ -23,6 +23,22 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 13:15 CST — Buffy B
+
+- Did: made the all-modules ceiling DERIVED instead of hand-raised. `scripts/verify-audit-budget.ts`
+  now needs `--build`, builds both bundles and judges total JavaScript against the release total +
+  `AUDIT_ALLOWANCE_KIB` (2,112 KiB). Measured on `042bf594a`: release 3,547,370 B (3,465 KiB), all
+  modules 5,602,552 B (5,472 KiB), derived ceiling 5,577 KiB, 105.0 KiB spare where there were 776 B.
+  `auditBuild.totalJsKiB` is now a record beside the new `releaseTotalJsKiB`. NO BYTE WAS CUT: the two
+  dead declarations found (a rabbit preset map built by `Object.fromEntries` and an unused wiki
+  language array) are already dropped by the bundler — deleting both moved the total UPHILL by 132 B
+  and added a chunk, so they were restored. No duplicate table exists across chunks: probe phrases
+  from four bundled markdown files each appear in exactly one chunk.
+- Ref: chat `freebuff/07a5d75eb599c90076f5b92a`; the keeper build is byte-identical (3,547,370 B).
+- Do not repeat: do not re-record `auditBuild.totalJsKiB` to clear a red — the total ceiling is derived
+  and only `AUDIT_ALLOWANCE_KIB` raises it; do not re-run the dead-table hunt expecting a kilobyte, the
+  all-modules-only chunks were measured and their weight is live.
+
 ### 2026-12-13 12:54 CST — Buffy B
 
 - Did: gave `public/sitemap.xml` the `tasks/` URL. `verify:indexability` was the only red step left

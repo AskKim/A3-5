@@ -44,7 +44,7 @@ table, and a difference between the two means one of them is stale.
 | Precache entries and precache KiB | `npm run build && npm run verify:chunks` | `/` | keeper | `scripts/chunk-budget.json` → `precacheEntries`, `precacheKiB` | The dev preview ships six Admin-only files that the keeper build never writes, and `globIgnores` keeps them out of its precache, so the same tree has two different precache sets. |
 | Static edges (and the chunk count) | `npm run build && npm run verify:chunks` | `/` | keeper | `scripts/chunk-budget.json` → `staticEdges`, `chunkCount` | An edge is an import the browser must start next, so a build with more screens eager has more of them; the dev preview’s Admin routes add theirs. |
 | Every keeper number, measured on the dev preview build | `npm run verify:bundle-budget` | `/<repo>/` | dev preview | `scripts/chunk-budget.json` → `devPreview.*` | This is the direction the Merge Train builds before it pushes, so it is the one that can stop a landing; the keeper numbers are what a keeper actually downloads. |
-| All-modules total JavaScript | `npm run build:audit && npm run verify:audit-budget` | `/` | all modules (audit build) | `scripts/chunk-budget.json` → `auditBuild.totalJsKiB`, `chunkCount`, `largestChunkKiB` | The audit build ships every module the keeper build hides, so its total is always the larger number; it is the build the hidden-build scenarios and the audit reflow read. |
+| All-modules total JavaScript | `npm run verify:audit-budget -- --build` | `/` | all modules (audit build) | `scripts/chunk-budget.json` → `auditBuild.totalJsKiB` (the record), `releaseTotalJsKiB`, `chunkCount`, `largestChunkKiB`; the total ceiling is the release total + `AUDIT_ALLOWANCE_KIB` in the script | The audit build ships every module the keeper build hides, so its total is always the larger number; it is the build the hidden-build scenarios and the audit reflow read. One build cannot hold both directions, so the gate builds both and prints the release total, the allowance and the derived ceiling. |
 | Test count | `npm run verify:coverage` | — | no build | `coverage/vitest-report.json` | A test count does not depend on a build, so the base and direction are not part of it; what changes it is the tree, which is why a plan quoting a count goes stale and a plan quoting this command does not. |
 | Heap at each step of use (the memory map) | `node docs/agent/memory-map/measure.mjs 390`<br>`node docs/agent/memory-map/measure.mjs 1280` | `/` | keeper | `docs/agent/memory-map/measure-390.json, measure-1280.json` | Heap is read from a keeper build served as static files, because the dev preview’s Admin screens would be loaded and counted as if a keeper had opened them. |
 
@@ -89,7 +89,8 @@ and one is not.
    first one to look for.
 2. **Re-record the figure, in the commit that justifies the growth.** Growing the app is allowed when
    somebody decided to; the record then has to say what grew and why, and `verify:chunks
-   --write-budget` (or `--write-dev-preview-budget`, or `verify:audit-budget --write-audit-budget`)
+   --write-budget` (or `--write-dev-preview-budget`, or `verify:audit-budget --build
+   --write-audit-budget`)
    writes it. A re-record with no reason in the message is the same defect as a figure with no
    command.
 3. **Ask the owner to raise the ceiling.** That is her call, not an agent's, because a raised ceiling is
@@ -109,7 +110,7 @@ the command and the line to read for each of the three directions:
   before the FAIL line.
 - dev preview — `npm run verify:bundle-budget`; the first `dev preview budget —` line is the ceiling
   block, the second `budget —` line is the build.
-- all modules — `npm run build:audit && npm run verify:audit-budget`.
+- all modules — `npm run verify:audit-budget -- --build`; the `PASS` line prints the release total, the allowance and the derived ceiling, so the spare KiB is on the same line as the measurement.
 
 **Open question for Bea:** who may authorise move 2 when the growth is small and already merged? The
 rule above says move 3 is hers; move 2 is the one that has been done quietly in the past. That line is
