@@ -209,6 +209,18 @@ Re-measured 2026-12-12 over the whole storage and engine suites (110 files, 1349
 caller can take; the rest of each file's gap is the second-tab and failing-device arms the suites
 already exercise (quota recovery, permission refusals, the real IndexedDB store).
 
+### Residual arms in the third repo-wide sweep
+
+Found by row D1 of `workorder-coverage-repo-sweep-3` (2026-12-13). That row took
+`src/domain/importers/pedigreeImportCore.ts` from 91.22/84.50/86.36/98.73 to 99.20/90.34/100/100 on
+its own suites; these two statements are what is left, plus the `parseShowLine` return already listed
+above.
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/domain/importers/pedigreeImportCore.ts` | 549, `if (existing.archived === undefined && meta.archived !== undefined)` | The only animals this function can match are ones it created itself, and every created animal gets `archived` set to a boolean (`resolvedArchived`), so the left half can never hold. |
+| `src/domain/importers/pedigreeImportCore.ts` | 789, `if (!inc) continue` in the conflict loop | It needs `matchedExistingByAnimalId` to name an animal that is not in `animalsById`. Both maps are written together by `resolveOrInsertAnimal`, so a caller would have to delete one entry by hand — which proves the map, not the guard. |
+
 ### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call

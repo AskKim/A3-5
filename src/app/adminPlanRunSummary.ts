@@ -21,15 +21,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 11,
+  totalPlans: 12,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 1,
+  claimedNow: 3,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
   freePlans: 9,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 4,
+  notBlocked: 5,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 1,
   /** Claim files that did not parse, as `file: reason`. */
@@ -104,7 +104,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain, storage, hook…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 54,
+    openSteps: 53,
     claimedBy: "c89169d",
     claimState: "claimed",
   },
@@ -118,13 +118,22 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     claimState: "quiet",
   },
   {
+    name: "workorder-front-end-crawl",
+    title: "Make a deep link, a crawler and a wrong address each get an honest answer from the built site, worst first — the three dead allowlisted routes, the…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 4,
+    claimedBy: "c8ebea0",
+    claimState: "claimed",
+  },
+  {
     name: "workorder-spaghetti-shape-residuals",
     title: "Take the spaghetti shape findings that a single shape-only change cannot prove safe, one row at a time, each with its own gate run, until the audit…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 7,
-    claimedBy: null,
-    claimState: "orphan-claim",
+    claimedBy: "c8d7720",
+    claimState: "claimed",
   },
   {
     name: "workorder-unreachable-screens",
