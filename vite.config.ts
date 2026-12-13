@@ -1068,6 +1068,14 @@ export default defineConfig(() => {
     },
     worker: {
       format: 'es' as const,
+      // The archive/import worker is a second build, and rolldown keeps legal and JSDoc comments in
+      // its output by default (`comments` is `true`), where the app bundle strips them. That left
+      // 47 KiB of `@license` / PART 1 + PART 2 headers inside every emitted worker — comments in a
+      // file nobody reads, counted by `verify:audit-budget` and by the precache budget. The shipped
+      // bytes are smaller; the readable source keeps every header for the next person to edit.
+      rolldownOptions: {
+        output: { comments: false },
+      },
       // Vite gives a worker build only the plugins declared here, never the app's own list, so the
       // hidden-module redirects need a second instance: without it the archive/import worker keeps
       // a hidden format reader (HerdBoss) that the app bundle has already stubbed away.

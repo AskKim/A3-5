@@ -22,6 +22,7 @@ import {
 } from '../../storage/storageProtection';
 import { runDestructiveRestore } from './restoreOrchestrator';
 import type { SliceRestorePorts } from './slicePorts';
+import { runMutation } from './slicePorts';
 
 /** The rolling-vault primitives this slice calls. */
 export interface RollingBackupStoragePort {
@@ -85,7 +86,7 @@ async function restoreRollingBackupUnqueued(
 
 /** Restore a rolling snapshot, serialised with every other store mutation. */
 export function restoreRollingBackupAction(deps: RollingBackupDeps, key: string): Promise<void> {
-  return deps.enqueueStoreMutation(() => restoreRollingBackupUnqueued(deps, key));
+  return runMutation(deps, () => restoreRollingBackupUnqueued(deps, key));
 }
 
 /** Delete a rolling snapshot and refresh the vault listing. */

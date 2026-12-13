@@ -29,6 +29,7 @@ import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import { downloadTempOpfsExport } from '../../utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { nextPaint } from './paintBeforeWrite';
+import { runMutation } from './slicePorts';
 
 /** The one persistence call migration needs; the store's full `StorageAdapter` satisfies it. */
 interface SpeciesBackupAndMigrationAdapterPort {
@@ -105,7 +106,7 @@ export async function migrateAnimalsSpeciesAction(
   options?: SpeciesMigrationOptions
 ): Promise<SpeciesMigrationResult | null> {
   if (!options?.migrateEntireSpecies && animalIds.length === 0) return null;
-  return deps.enqueueStoreMutation(async () => {
+  return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return null;
 

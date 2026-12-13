@@ -12,7 +12,7 @@ This folder holds five short files so a teammate can pick up the work without re
 
 - `LANDED.md` — what landed, when, and at which commit.
 
-- `WIRE.md` — the dead ends another chat should not pay for twice: what was measured, the commit, and `Do not repeat:`.
+- `WIRE.md` — the shared wire between the two assistants: what each one measured, newest entry first.
 
 These files live in the repo on purpose. An assistant's own notes are private to its account and do not survive a new chat. This folder does.
 
