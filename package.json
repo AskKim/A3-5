@@ -65,6 +65,7 @@
     "verify:plans": "tsx scripts/verify-plans.ts",
     "verify:decisions": "tsx scripts/verify-decisions.ts",
     "verify:plan-freshness": "tsx scripts/verify-plan-freshness.ts",
+    "measure": "tsx scripts/measure.ts",
     "verify:agent-config": "tsx scripts/verify-agent-config.ts",
     "verify:rule-duplication": "tsx scripts/verify-rule-duplication.ts",
     "verify:agent-doc-links": "tsx scripts/verify-agent-doc-links.ts",
