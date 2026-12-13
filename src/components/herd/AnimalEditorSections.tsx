@@ -36,6 +36,7 @@ import {
 import type { calculatePairingCoi } from '../../domain/pedigreeCalculator';
 import { getPedigreeCompletenessSummary } from '../../domain/pedigreeCalculator';
 import { SearchableParentPicker } from '../SearchableParentPicker';
+import { ModuleOwned } from '../ModuleOwned';
 
 type IdLabels = ReturnType<typeof getSpeciesIdentifierLabels>;
 type OwnershipType = ReturnType<typeof normalizeOwnershipType>;
@@ -455,24 +456,29 @@ export function AnimalEditorOwnershipFields({
               </div>
             </div>
 
-            <div>
-              <label
-                htmlFor={`${baseId}-purchase-cost`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-              >
-                Acquisition Cost ({resolvedCurrency}, opt.)
-              </label>
-              <input
-                id={`${baseId}-purchase-cost`}
-                type="number"
-                step="0.01"
-                min="0"
-                placeholder="0.00"
-                value={purchaseCostInput}
-                onChange={(e) => setPurchaseCostInput(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
-              />
-            </div>
+            {/* The acquisition cost belongs to Economics, which is hidden today. A hidden module
+                must not keep collecting: the input disappears, and the value the animal already
+                holds is carried through untouched because the form starts from that value. */}
+            <ModuleOwned moduleId="economics" label="Acquisition cost">
+              <div>
+                <label
+                  htmlFor={`${baseId}-purchase-cost`}
+                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                >
+                  Acquisition Cost ({resolvedCurrency}, opt.)
+                </label>
+                <input
+                  id={`${baseId}-purchase-cost`}
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="0.00"
+                  value={purchaseCostInput}
+                  onChange={(e) => setPurchaseCostInput(e.target.value)}
+                  className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                />
+              </div>
+            </ModuleOwned>
           </div>
   );
 }
