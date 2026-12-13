@@ -121,8 +121,6 @@ import {
 import { ColdStoreIndexEntry } from '../domain/backupVault';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 
-import { ColoredGenotypeDisplay } from './ColoredGenotypeDisplay';
-
 const AnimalEditorModal = lazyNamedRoute<
   ComponentProps<typeof import('./AnimalEditorModal')['AnimalEditorModal']>
 >(() => import('./AnimalEditorModal'), 'AnimalEditorModal', 'Animal Editor');

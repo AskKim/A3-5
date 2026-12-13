@@ -73,12 +73,7 @@ import {
 import {
   useRollingBackupActions,
 } from './useRollingBackupActions';
-import {
-  useSyncConflictDismissal,
-} from './useSyncConflictDismissal';
-import {
-  useSyncConflictResolution,
-} from './useSyncConflictResolution';
+
 import { useCallback } from 'react';
 import type {
   OpfsPruneSyncWarning,
