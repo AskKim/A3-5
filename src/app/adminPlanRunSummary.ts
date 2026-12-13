@@ -23,9 +23,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 13,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 2,
+  claimedNow: 3,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 11,
+  freePlans: 10,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -146,12 +146,12 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   },
   {
     name: "workorder-unreachable-screens",
-    title: "Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, and hold the Calendar do…",
+    title: "Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, land or retract the miss…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 1,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 4,
+    claimedBy: "c8d7720",
+    claimState: "claimed",
   },
   ],
 } as const satisfies {
