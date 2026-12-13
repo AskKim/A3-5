@@ -22,7 +22,6 @@ import {
 import {
   evaluateProcessingSummary,
 } from '../../domain/economicsLedger';
-import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 
 import {
   WorkspaceSettings,

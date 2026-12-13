@@ -23,7 +23,7 @@ import {
   analyzeAlleleProvenance,
   AnimalAlleleProvenanceResult,
 } from '../../domain/geneticsEngine';
-import { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
+
 import {
   Animal,
   isAnimalArchived,

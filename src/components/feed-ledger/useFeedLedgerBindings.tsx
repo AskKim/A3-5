@@ -31,7 +31,7 @@ import {
   filterFeedManufacturerDirectory,
   matchManufacturerForBrand,
 } from '../../domain/feedManufacturerDirectory';
-import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
+
 import {
   FeedAllocationTargetType,
   FeedBatch,

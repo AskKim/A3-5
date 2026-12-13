@@ -38,8 +38,6 @@ import {
 } from 'lucide-react';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
-import { VaultBackupMetadata } from '../../domain/backupVault';
-
 import {
   calculateSavingsPercent,
   ImageOptimizationPresetId,

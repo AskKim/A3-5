@@ -21,7 +21,6 @@ import {
   calculateDressOutPercent,
   evaluateProcessingSummary,
 } from '../../domain/economicsLedger';
-import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 
 import {
   formatCurrencyCents,
