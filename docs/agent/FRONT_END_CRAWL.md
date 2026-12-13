@@ -125,6 +125,54 @@ three scratch copies of `dist/` with one promise removed each fail and name the 
 | `404.html` with ` is not switched on in this build` removed | FAIL — `404.html: no sentence saying a switched-off screen is not in this build.` |
 | `404.html` with `"economics",` removed from the list | FAIL — `404.html: names no address for the hidden screen "economics", so its sentence cannot fire on that link.` |
 
+### What changed next: the warm worker offline, 2026-12-13
+
+The gate above made the online answer right, and the offline answer was still wrong: with the
+network off, `/Pedigree/economics/` opened the cached landing shell and the app landed on the hub
+with no words. The worker chose the shell by route *name* alone, and `economics` is a name it knows,
+so a screen this build does not emit still got the app.
+
+The choice now sits in one pure function, `planOfflineNavigation`
+(`src/domain/swNavigationPlan.ts`): the landing page answers with `index.html`, a screen this build
+emits answers with its own shell (or the landing shell when its page is not precached, which is how
+a screen still opens offline), and every other path answers with `404.html` at status 404. The
+worker bakes the emitted set in at build time from `DEEP_LINKABLE_ROUTE_NAMES` minus what the module
+hider prunes, so the worker, `scripts/prerender.ts` and the sitemap read one list. `404.html` was
+already in the precache (it is one of the 133 entries); nothing was added, so the precache stayed at
+4,417 KiB of its 4,439 KiB ceiling.
+
+Who answers a switched-off screen: the boot guard answers the `?route=` alias by rewriting the
+address to the canonical path, and the worker answers that path with the 404 document. The guard
+never answers a path itself and the worker never answers an alias, so no request is answered twice.
+Measured offline in Chromium: `?route=economics` ends at `/Pedigree/economics/` showing `Address
+/Pedigree/economics/. Economics is not switched on in this build.`
+
+Offline, network cut after one online load, on the built site at `/Pedigree/`:
+
+| Path | Before | After |
+| --- | --- | --- |
+| `/Pedigree/` | 200 landing | 200 landing |
+| `/Pedigree/herd/` | 200, Herd | 200, Herd |
+| `/Pedigree/zzz-wrong/` | 404, address, screens | 404, address, screens |
+| `/Pedigree/economics/` | **200, landing page, no words** | 404, `Address /Pedigree/economics/. Economics is not switched on in this build.` |
+| `/Pedigree/reports/` | **200, landing page, no words** | 404, the same sentence for Reports |
+| `/Pedigree/journal/` | **200, landing page, no words** | 404, the same sentence for Journal |
+
+`verify-indexability` grew section 6c in the same direction as the soft-404 check: `src/sw.ts` must hand
+the decision to `planOfflineNavigation`, must carry the `SHELL_ROUTES` set, and must not read
+`routeNameFromPathname` itself; then the planner is asked about the landing path, every emitted
+screen, every switched-off screen and a path that is no screen. The emitted worker is minified and
+rebuilds its screen set from the bundled module table, which is why the source contract is checked
+together with the planner's answers.
+
+Two-way proof of 6c, run on 2026-12-13 against the built tree:
+
+| Tree | Result |
+| --- | --- |
+| `dist/` as built | PASS |
+| `src/sw.ts` back to `routeNameFromPathname` alone | FAIL — `src/sw.ts does not call planOfflineNavigation…` and `src/sw.ts reads routeNameFromPathname itself…` |
+| planner answering `shell` for any known route name | FAIL — `planOfflineNavigation answers "shell" for /economics/, a switched-off screen this build emits no page for; it must answer "not-found".` (also `reports`, `journal`) |
+
 ### What F3 changed, 2026-12-13
 
 The not-found page now prints the address it refused (`Address /Pedigree/herd/animal-1.`), keeps
