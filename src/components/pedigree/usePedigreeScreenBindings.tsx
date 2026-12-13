@@ -63,11 +63,27 @@ import type { PedigreeScreenProps } from './pedigreeTypes';
  * inline before.
  */
 /**
- * The most generations the canvas draws. Generation 8 alone is 256 slots, so an 8-Gen request is
- * drawn as 7 and `PedigreeControlsPanel` says what was left off, rather than doubling the page
- * silently. Exports and print keep their own depth and are not touched by this cap.
+ * The deepest drawing on screen: eight generations, the current target, because Kim likes the data
+ * and Everbreed draws eight. Nine is a someday stretch goal and is not built.
  */
-export const MAX_DRAWN_PEDIGREE_GENERATIONS = 7;
+export const MAX_DRAWN_PEDIGREE_GENERATIONS = 8;
+
+/**
+ * The shallowest drawing on screen: five generations, for every device. Seven is not a landmark,
+ * four for weak devices is superseded, and three is kept for a QR code only.
+ */
+export const MIN_DRAWN_PEDIGREE_GENERATIONS = 5;
+
+/**
+ * The depth the canvas actually draws, so the chart, its label and the depth buttons agree. A request
+ * outside five to eight is clamped, and `PedigreeControlsPanel` says where the drawing stopped.
+ */
+export function resolveDrawnPedigreeGenerations(generations: number): number {
+  return Math.min(
+    MAX_DRAWN_PEDIGREE_GENERATIONS,
+    Math.max(MIN_DRAWN_PEDIGREE_GENERATIONS, generations)
+  );
+}
 
 export function usePedigreeScreenBindings({
   activeData,
@@ -456,7 +472,7 @@ export function usePedigreeScreenBindings({
     onCheckPedigreeBranchesHaveAncestors,
   ]);
 
-  const drawnGenerations = Math.min(generations, MAX_DRAWN_PEDIGREE_GENERATIONS);
+  const drawnGenerations = resolveDrawnPedigreeGenerations(generations);
   const slots = useMemo(() => {
     if (!subject) return [];
     return buildPedigreeSlots(subject, activePedigreeMap, drawnGenerations, speciesProfile);
@@ -952,13 +968,13 @@ export function usePedigreeScreenBindings({
   // Dynamic card dimensions across 3 through 8 generations (memoized before early return)
   const layoutConfig = useMemo(
     () =>
-      generations >= 7
+      drawnGenerations >= 7
         ? { colWidth: 158, cardWidth: 138, cardHeight: 38, rowPitch: 44, compact: true }
-        : generations === 6
+        : drawnGenerations === 6
         ? { colWidth: 174, cardWidth: 150, cardHeight: 44, rowPitch: 50, compact: true }
-        : generations === 5
+        : drawnGenerations === 5
         ? { colWidth: 198, cardWidth: 170, cardHeight: 56, rowPitch: 64, compact: true }
-        : generations === 4
+        : drawnGenerations === 4
         ? {
             colWidth: 235,
             cardWidth: 198,
@@ -973,12 +989,12 @@ export function usePedigreeScreenBindings({
             rowPitch: isArbaFlagOverlayActive ? 118 : 108,
             compact: false,
           },
-    [generations, isArbaFlagOverlayActive]
+    [drawnGenerations, isArbaFlagOverlayActive]
   );
 
   const { colWidth, cardWidth, cardHeight, rowPitch, compact } = layoutConfig;
-  const branchToggleGutter = generations >= 4 ? 78 : 0;
-  const hasAnyExpandedGen4 = generations >= 4 && expandedGen3Branches.size > 0;
+  const branchToggleGutter = drawnGenerations >= 4 ? 78 : 0;
+  const hasAnyExpandedGen4 = drawnGenerations >= 4 && expandedGen3Branches.size > 0;
 
   const { nodeCoords, connectorPaths, canvasWidth, canvasHeight } = useMemo(() => {
     const coords = new Map<string, { x: number; y: number; slot: PedigreeSlot }>();
@@ -1000,10 +1016,10 @@ export function usePedigreeScreenBindings({
     let computedHeight: number;
     let computedWidth: number;
 
-    if (generations <= 3) {
-      const leafCount = 1 << generations;
+    if (drawnGenerations <= 3) {
+      const leafCount = 1 << drawnGenerations;
       computedHeight = Math.max(460, leafCount * rowPitch + 40);
-      computedWidth = (generations + 1) * colWidth + 24;
+      computedWidth = (drawnGenerations + 1) * colWidth + 24;
 
       for (const sl of branchViewport.visibleSlots) {
         const slotsInGen = 1 << sl.generation;
@@ -1014,7 +1030,7 @@ export function usePedigreeScreenBindings({
       }
     } else {
       computedWidth = hasAnyExpandedGen4
-        ? (generations + 1) * colWidth + branchToggleGutter + 24
+        ? (drawnGenerations + 1) * colWidth + branchToggleGutter + 24
         : 4 * colWidth + branchToggleGutter + 32;
 
       const xForGen = (gen: number) =>
@@ -1142,7 +1158,7 @@ export function usePedigreeScreenBindings({
     cardWidth,
     cardHeight,
     rowPitch,
-    generations,
+    drawnGenerations,
   ]);
 
   canvasDimsRef.current = { width: canvasWidth, height: canvasHeight };
@@ -1159,7 +1175,7 @@ export function usePedigreeScreenBindings({
     if (zoomLabelRef.current) {
       zoomLabelRef.current.textContent = `${Math.round(zoom * 100)}%`;
     }
-  }, [zoom, generations, canvasWidth, canvasHeight]);
+  }, [zoom, drawnGenerations, canvasWidth, canvasHeight]);
 
   const handleViewportKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const vp = viewportRef.current;
@@ -1272,6 +1288,7 @@ export function usePedigreeScreenBindings({
     gen0To3BaseMap,
     activePedigreeMap,
     slots,
+    drawnGenerations,
     branchViewport,
     treeAnalysis,
     isConvergenceDimmingActive,

@@ -135,19 +135,17 @@ afterEach(() => {
 });
 
 describe('PedigreeScreen depth and zoom controls', () => {
-  it('reports the requested depth and offers the lighter view past four generations', () => {
+  it('offers five to eight generations only, and marks the depth it draws', () => {
     const handlers = renderPedigree();
 
-    expect(screen.getByRole('button', { name: '3 Gen' }).getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(screen.getByRole('button', { name: '4 Gen' }));
-    fireEvent.click(screen.getByRole('button', { name: '6 Gen' }));
-    expect(handlers.onChangeGenerations.mock.calls).toEqual([[4], [6]]);
+    // Five is the floor for every device, so a three-generation request draws five.
+    expect(screen.getByRole('button', { name: '5 Gen' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByRole('button', { name: '3 Gen' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '4 Gen' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Use 3-Gen (Lighter)' })).toBeNull();
-
-    cleanup();
-    const deepHandlers = renderPedigree({ generations: 5 });
-    fireEvent.click(screen.getByRole('button', { name: 'Use 3-Gen (Lighter)' }));
-    expect(deepHandlers.onChangeGenerations).toHaveBeenCalledWith(3);
+    fireEvent.click(screen.getByRole('button', { name: '6 Gen' }));
+    fireEvent.click(screen.getByRole('button', { name: '8 Gen' }));
+    expect(handlers.onChangeGenerations.mock.calls).toEqual([[6], [8]]);
   });
 
   it('explains the on-demand branch loading at seven generations', () => {
@@ -156,24 +154,24 @@ describe('PedigreeScreen depth and zoom controls', () => {
     expect(document.body.textContent).toContain('2 sheets: Sire & Dam lines');
   });
 
-  it('draws at most seven generations and says what it left off at eight', () => {
-    renderPedigree({ generations: 7 });
-    expect(screen.queryByText(/Deeper generations are not drawn/)).toBeNull();
-    expect(screen.getByRole('button', { name: '7 Gen' }).getAttribute('aria-pressed')).toBe('true');
-    cleanup();
-
+  it('draws the eight-generation target and shows no cut note', () => {
     renderPedigree({ generations: 8 });
-    // The control still reports what was asked for; only the drawing stops short.
     expect(screen.getByRole('button', { name: '8 Gen' }).getAttribute('aria-pressed')).toBe('true');
-    const note = screen.getByText(/Deeper generations are not drawn/);
-    expect(note.textContent).toContain('generation 8 stays off this page');
-    expect(note.textContent).toContain('256 ancestors');
+    expect(screen.queryByText(/Deeper generations are not drawn/)).toBeNull();
+    expect(screen.getByRole('region', { name: /8-generation pedigree chart/ })).toBeTruthy();
+  });
+
+  it('never draws below five generations and says where it stopped', () => {
+    renderPedigree({ generations: 3 });
+    expect(screen.getByRole('region', { name: /5-generation pedigree chart/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '5 Gen' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByText(/five generations is the floor/i)).toBeTruthy();
   });
 
   it('steps the zoom by 15%, resets on the label, fits the view and follows the keyboard', () => {
     renderPedigree();
     const subjectRegion = screen.getByRole('region', {
-      name: new RegExp(`${kit.name} 3-generation pedigree chart`),
+      name: new RegExp(`${kit.name} 5-generation pedigree chart`),
     });
     expect(subjectRegion).toBeTruthy();
     expect(screen.getByRole('button', { name: '100%' })).toBeTruthy();
@@ -188,8 +186,9 @@ describe('PedigreeScreen depth and zoom controls', () => {
     expect(screen.getByRole('button', { name: '100%' })).toBeTruthy();
 
     // jsdom reports a zero-width viewport, so Fit clamps to the 240px minimum against the canvas.
+    // The floor of five gives a narrower canvas than the old three-generation drawing: 27% now.
     fireEvent.click(screen.getByRole('button', { name: 'Fit' }));
-    expect(screen.getByRole('button', { name: '22%' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '27%' })).toBeTruthy();
 
     fireEvent.keyDown(subjectRegion, { key: '0' });
     expect(screen.getByRole('button', { name: '100%' })).toBeTruthy();

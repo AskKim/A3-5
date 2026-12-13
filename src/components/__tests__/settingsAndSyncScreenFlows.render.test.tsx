@@ -219,14 +219,14 @@ describe('SettingsAndSyncScreen preference flows', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Species & Units' }));
     fireEvent.click(screen.getByRole('button', { name: 'Kilograms (Metric)' }));
-    fireEvent.click(screen.getByRole('button', { name: '4 Gen' }));
+    fireEvent.click(screen.getByRole('button', { name: '6 Gen' }));
     fireEvent.change(screen.getByLabelText('Report Currency'), { target: { value: 'EUR' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save Workspace Preferences' }));
 
     expect(onUpdateSettings).toHaveBeenCalledTimes(1);
     const patch = onUpdateSettings.mock.calls[0][0] as Record<string, unknown>;
     expect(patch.preferredUnit).toBe('kg');
-    expect(patch.defaultGenerations).toBe(4);
+    expect(patch.defaultGenerations).toBe(6);
     expect(patch.currencyCode).toBe('EUR');
   });
 

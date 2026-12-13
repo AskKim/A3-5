@@ -207,7 +207,7 @@ export function mapSettingsRow(
       currencyCode: 'USD',
       defaultSpecies: 'Rabbit',
       pinnedLandingSpecies: '',
-      defaultGenerations: 3,
+      defaultGenerations: 5,
       themeMode: 'dark',
       imageOptimizationPreset: 'balanced',
       showHomeSummaryGrid: true,
