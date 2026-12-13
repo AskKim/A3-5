@@ -20,7 +20,7 @@ const AdminScreen = lazyNamedRoute<
 export const adminRoute = {
   id: 'admin',
   label: 'Admin',
-  render: ({ navigate, snapshot }: RouteRenderContext) => (
+  render: ({ navigate, snapshot, store }: RouteRenderContext) => (
     <DevelopmentErrorBoundary
       onExitToSettings={() => navigate('settings')}
       onExitToHome={() => navigate('home')}
@@ -32,6 +32,7 @@ export const adminRoute = {
         onOpenModules={() => navigate('hider-helper')}
         onOpenWorkflows={() => navigate('workflows')}
         snapshot={snapshot}
+        store={store}
         onOpenRoute={(route) => navigate(route as Parameters<typeof navigate>[0])}
       />
     </DevelopmentErrorBoundary>

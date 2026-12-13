@@ -10,6 +10,7 @@ excluding the admin chunk from the build removes the page.
 
 ## Tool directory
 
+- **Storage Stress (Admin → Storage Stress)** — the app's own device test. Four buttons write a named amount of generated herd data into its own species — Small 300 animals, Medium 1,500, Large 5,000, Detonate 20,000 plus photo blobs — with Clear, Export and a report that names quota, a refused contiguous block or a crash. Run it on the tightest phone first: it is the only way to see where a real database stops working.
 - **BrowserStack Open Source Program** — [BrowserStack Open Source](https://www.browserstack.com/open-source): free lifetime access to real legacy Android devices (Android 8+), older iPhones/iPads and older desktop browsers for public open-source repositories.
 - **TestingBot Open Source Program** — [TestingBot Open Source](https://testingbot.com/open-source): free forever for active open-source projects (AGPL-3.0 qualifies); 2 parallel sessions across 6,100+ browsers and physical iOS/Android devices with video, screenshots and console/network logs.
 - **Browserling** — [Browserling](https://www.browserling.com/): instant, zero-signup 3-minute live virtual machines in older desktop browsers (Chrome, Firefox, Edge, Safari) to verify no white-screen crashes occur.
