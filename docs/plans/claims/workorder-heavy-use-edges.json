@@ -1,9 +1,0 @@
-{
-  "plan": "workorder-heavy-use-edges",
-  "label": "c5ba940",
-  "kind": "chat",
-  "claimedAt": "2026-12-13T11:01:57Z",
-  "heartbeatAt": "2026-12-13T11:01:57Z",
-  "branch": "freebuff/5ba94021548ca38d34eac512",
-  "baseSha": "52884394dd1777aa8ea1376ef51fc89ec64a88a8"
-}

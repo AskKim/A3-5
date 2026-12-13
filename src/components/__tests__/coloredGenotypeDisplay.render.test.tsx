@@ -11,7 +11,10 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ColoredGenotypeDisplay, AlleleProvenanceLegend } from '../ColoredGenotypeDisplay';
-import type { AnimalAlleleProvenanceResult } from '../../domain/geneticsEngine';
+import {
+  AnimalAlleleProvenanceResult,
+} from '../../domain/genetics/alleleInference';
+
 
 afterEach(cleanup);
 

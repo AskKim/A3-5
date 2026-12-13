@@ -63,6 +63,16 @@ When asked ONLY to "write a work order" (or "work order for X"; "handoff" is the
   next_action: <exact starting point to resume — name the file plus the symbol or line>
   An `[OWNER]` row is never written as `[TODO]`: it must name the `humanAttentionRegister` row that owns the work (`owner: <id>`), and it is not an open agent step — a plan whose only remaining rows are `[OWNER]` is deleted, because the item already lives in that register.
 
+## Sizes, counts and ceilings name their build
+
+A number about the bundle is only evidence with the build written beside it. On 2026-12-13 two chats
+measured "boot" as 1,213 KiB and 1,214 KiB on the same night and both were telling the truth: the
+direction (the keeper build or the owner's dev preview), the base path (`/` or `/<repo>/`) and the
+flags change the number. So when a plan row, a report, a `verified:` line or a page quotes a size, a
+count or a ceiling, name the build it came from — "keeper build, base `/`" or "dev preview, base
+`/A3-5/`" — and the command that measured it. A number with no build named is not evidence; the next
+chat spends a run proving a difference that was only a different tree.
+
 ## Resume & Cleanup Protocols
 - **Resume** ("resume work order", or the older "resume handoff", or "resume <filename>"): Read the matching `docs/plans/workorder-*.yaml` or legacy `handoff-*.yaml` (or the sole existing plan if unspecified; if multiple exist and none is named, ask which topic to resume). Closing one plan is not a wrap-up: re-scan `docs/plans/workorder-*.yaml` and the legacy `handoff-*.yaml` before claiming there is nothing pending, because another open file is still open work. To conserve tokens, read only the files named in `status:` / `next_action:` (skip `ARCHITECTURE.md`, `ROADMAP.md`, and `docs/archive/` unless needed). Run `git status -s` (when git is available) and inspect any `[WIP]` file to catch mid-file token cutoffs, then execute from the first `[WIP]` or `[TODO]` item, checkpoint the plan file after each step, and delete it once all tasks and verification checks pass.
 - **Drop / Clear** ("drop work order <topic>" or "clear work orders"): Delete the specified `docs/plans/workorder-<topic>.yaml`, `handoff-<topic>.yaml` or `plan-<topic>.yaml` (or all `workorder-*`/`handoff-*`/`plan-*` files when clearing all), never deleting `docs/plans/suggestions-backlog.md`, and reply with `Cleared: <deleted files>`. The same single-file deletion happens automatically for any finished file found at startup.

@@ -19,5 +19,5 @@ constraints:
   - "No ceiling raised and no check weakened for J2; the shipped build must not grow either."
   - "Each item lands on its own with `verify:gates`, `preflight:lint`, `preflight:gen`, `verify:bundle-budget`."
 decisions: "Three landings rather than one, because each answers a different question and the owner asked for that order: first a measurement tool this machine can actually run, then a size defect in a build she does not ship, then a queued row."
-verified: tsc=pass | build=pass | chunks=pass (112 chunks, 641 edges, largest 370 KiB, precache 133 / 4417 KiB of 4488, boot 29 / 1212 KiB) | hidden-builds=pass (3 builds, 0 problems) | audit-budget=pass | gates=pass
+verified: tsc=pass | build=pass | chunks=pass (keeper build, base `/`: 112 chunks, 641 edges, largest 370 KiB, precache 133 / 4417 KiB of 4488, boot 29 / 1212 KiB) | hidden-builds=pass (3 builds, 0 problems) | audit-budget=pass | gates=pass
 next_action: "Nothing until the owner answers the wasm question in J4: keep the 672 KiB wasm precached for offline SQLite, or move it to a runtime cache and take 672 KiB more. J3 stays blocked on C1–C3."

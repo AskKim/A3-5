@@ -16,7 +16,13 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { analyzeAlleleProvenance, setLocusInGenotypeString } from '../geneticsEngine';
+import {
+  setLocusInGenotypeString,
+} from '../geneticsEngine';
+import {
+  analyzeAlleleProvenance,
+} from '../genetics/alleleInference';
+
 import { makeAnimal } from './testFixtures';
 
 type AnimalSpec = Parameters<typeof makeAnimal>[1];
