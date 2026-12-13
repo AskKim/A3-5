@@ -31,7 +31,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 6,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 3,
+  finishedToday: 4,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -95,7 +95,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and finish the C…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 1,
+    openSteps: 2,
     claimedBy: "c963fb8",
     claimState: "quiet",
   },
