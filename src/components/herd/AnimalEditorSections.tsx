@@ -979,7 +979,7 @@ export function AnimalEditorLineageParents({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="text-xs font-medium text-[var(--workspace-muted)]">
-                  Lineage Parents ({speciesProfile.name} Only)
+                  Parents ({speciesProfile.name} Only)
                 </span>
                 {archivedParentCount > 0 && (
                   <label className="inline-flex items-center gap-1.5 text-xs text-[var(--workspace-ink)] cursor-pointer select-none">
