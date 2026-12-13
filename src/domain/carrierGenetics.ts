@@ -23,7 +23,6 @@ import { getGeneticsSpecForSpecies, parseGenotypeString } from './geneticsEngine
 import {
   Animal,
   CLEARED_CARRIER_PROOF_LABELS,
-  ClearedCarrierProofType,
   ClearedCarrierRecord,
   normalizeCarrierTraitList,
   normalizeClearedCarrierList,
@@ -196,7 +195,6 @@ function getClearedProofLongLabel(record: ClearedCarrierRecord): string {
   }
   return base;
 }
-
 
 /** Carrier disclosure split into its display parts. */
 interface CarrierDisclosureParts {

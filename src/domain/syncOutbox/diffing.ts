@@ -10,41 +10,15 @@
  * whole-snapshot diff. `syncOutbox.ts` re-exports every public name, so no call site moved.
  */
 import {
-  Animal,
   AnimalPhoto,
-  AnimalReservation,
   WorkspaceSnapshot,
-  JournalEntry,
-  WorkspaceSettings,
-  WorkspaceTask,
-  BreedingRecord,
-  CageLocation,
-  CareLog,
-  ClientContact,
-  FeedAllocation,
-  FeedBatch,
   generateUuid,
-  JudgeAssignment,
-  JudgeClubContact,
-  JudgeExpense,
   LedgerEntry,
-  MileageLog,
-  normalizeBreedScheduleOverrides,
   nowIsoUtc,
-  ProcessingLog,
-  ShowEvent,
-  SpeciesProfile,
-  WaitlistEntry,
-  WoolHarvest,
-  YouthProjectBook,
 } from '../models';
 import { normalizeShowResults, mergeEnteredAnimalIdsWithResults } from '../showResults';
 import { sanitizeSpeciesMemo } from '../speciesMemo';
 import {
-  isValidSyncOperation,
-  MAX_DELTA_OPERATIONS,
-  sanitizeCustomColors,
-  sanitizeSafeRasterImageDataUrl,
   type SyncEntityType,
   type SyncOperation,
 } from '../inputSanitization';

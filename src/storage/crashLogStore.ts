@@ -22,7 +22,7 @@
  */
 
 import { randomHexToken } from '@engine/primitives/randomToken';
-import { generateUuid, nowIsoUtc } from '../domain/models';
+import { generateUuid } from '../domain/models';
 import type {
   DiagnosticCategory,
   DiagnosticConfig,
@@ -691,7 +691,6 @@ export function writeRingBufferSync(entry: DiagnosticLogEntry): void {
     writeEmergencySessionTraceSync(entry);
   }
 }
-
 
 function openLogsIdb(): Promise<IDBDatabase> {
   return openLogsIdbNamed(LOG_IDB_NAME);

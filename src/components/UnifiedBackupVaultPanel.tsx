@@ -24,7 +24,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { VAULT_KIND_LABELS, VaultBackupMetadata } from '../domain/backupVault';
 import {
   DeviceCapabilityTierNumber,

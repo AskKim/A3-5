@@ -25,7 +25,7 @@ import {
   normalizeTargetWeightCurve,
 } from '../../domain/models';
 import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
-import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';
+import { diffEntityFieldsToOperations } from '../../domain/syncOutbox';
 import type { SliceCorePorts } from './slicePorts';
 
 /** The adapter methods a species save uses. */

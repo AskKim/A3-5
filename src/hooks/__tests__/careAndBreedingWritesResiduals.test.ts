@@ -31,7 +31,6 @@ import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtur
 import { BoundedPhotoDataCache } from '../../storage/photoHydration';
 import type { EntityCrudPorts } from '../workspaceStore/entityCrudController';
 import {
-  addCareLogAction,
   commitBenchEntryAction,
   deleteCareLogAction,
   useCareLogActions,
