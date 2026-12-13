@@ -14,11 +14,6 @@
  */
 
 import {
-  analyzeAnimalCarrierLineage,
-  analyzePairingCarrierRisksFromAnalyses,
-  AnimalCarrierLineageAnalysis,
-} from './carrierGenetics';
-import {
   Animal,
   WorkspaceSnapshot,
   BreedingRecord,
@@ -29,22 +24,12 @@ import {
   resolveSpeciesWeightUnit,
   todayDateIso,
 } from './models';
-import { evaluateLitterSurvivalAndMilestones } from './growthAnalytics';
+
 import {
   buildSpeciesHerdMap,
 } from './pedigreeCalculator';
-import {
-  calculateDressOutPercent,
-  computeAnimalProfitMargins,
-  evaluateProcessingSummary,
-  evaluateSpeciesEconomicsSummary,
-  evaluateYouthProjectSummary,
-  getLedgerCategoryLabel,
-} from './economicsLedger';
-import { buildReportCatalogForSpecies, ReportCatalogEntrySpec } from './reportCatalog';
 
-import { computeAnimalShowSummary } from './showResults';
-import { evaluateReservationFinancials, formatPreferredContactLabel } from './clientCrm';
+import { buildReportCatalogForSpecies, ReportCatalogEntrySpec } from './reportCatalog';
 
 import {
   REPORT_AUDIENCE_FILTERS,

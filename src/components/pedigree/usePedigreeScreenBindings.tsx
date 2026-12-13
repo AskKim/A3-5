@@ -18,8 +18,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import React, { ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimalSaveDraft } from '../../domain/animalConflicts';
-import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';
+
 import {
   analyzeAlleleProvenance,
   AnimalAlleleProvenanceResult,
@@ -38,10 +37,7 @@ import {
   PedigreeSlot,
   wouldCreateCycle,
 } from '../../domain/pedigreeCalculator';
-import {
-  buildShareablePedigreeCardFileName,
-  generateShareablePedigreeCardHtml,
-} from '../../domain/shareablePedigreeCard';
+
 import { computeAnimalShowSummary } from '../../domain/showResults';
 import {
   buildDefaultBreederContactLine,

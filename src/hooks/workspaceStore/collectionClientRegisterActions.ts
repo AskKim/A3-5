@@ -12,20 +12,7 @@
  * belongs to here, not to the composer.
  */
 import type { CollectionActionsDeps } from './collectionActionDeps';
-import {
-  CrmFollowUpReminder,
-} from '../../domain/clientCrm';
-import {
-  normalizeJournalEntry,
-} from '../../domain/journal';
-import {
-  normalizeJudgeAssignment,
-  normalizeJudgeClubContact,
-  normalizeJudgeExpense,
-} from '../../domain/judgeNotebook';
-import {
-  normalizeMileageLog,
-} from '../../domain/mileageTaxLog';
+
 import {
   Animal,
   AnimalReservation,
@@ -43,9 +30,7 @@ import {
   createOutboxOperation,
   diffEntityFieldsToOperations,
 } from '../../domain/syncOutbox';
-import {
-  normalizeWoolHarvest,
-} from '../../domain/woolFiber';
+
 import {
   isMemoryLikeError,
   logDiagnosticEvent,

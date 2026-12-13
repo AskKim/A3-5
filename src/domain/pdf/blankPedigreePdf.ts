@@ -23,7 +23,7 @@ import {
 import type {
   PdfRasterImage,
 } from './pdfPrimitives';
-import { fitPdfTextToBox } from './printPageFill';
+
 import {
   WorkspaceSettings,
   normalizePedigreeGenerationDepth,

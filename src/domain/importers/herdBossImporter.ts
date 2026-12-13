@@ -13,7 +13,6 @@
  * photos per Phase 1 guardrails, and generates a privacy-safe QA column diagnostic report.
  */
 
-import { isSafeRecordKey, slugifySegment } from '../inputSanitization';
 import {
   Animal,
   WorkspaceSnapshot,
@@ -44,19 +43,7 @@ import {
   HERDBOSS_PLATFORM_NAME,
   prepareHerdBossImport,
 } from './herdBossRunState';
-import {
-  extractVirtualEntries,
-  normalizeColumnKey,
-  normalizeFlexibleDateIso,
-  parseDelimitedTable,
-  parseFlexibleWeightToGrams,
-} from '@engine/codecs/archiveAndCsvUtils';
-import {
-  AnimalImportConflict,
-  buildAnimalContradictions,
-  findPreexistingAnimalMatch,
-  PreexistingAnimalMatch,
-} from './conflictResolver';
+
 import {
   ImporterRunOptions,
   PlatformImporter,
