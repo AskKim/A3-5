@@ -747,5 +747,6 @@ by `--ours`/`--theirs` alone. The same merge left three of IMP-564's rationale k
 invariants carry their own keys.
 
 Restore a stripped record from the commit that landed it
-(`git checkout <landing-commit> -- src/domain/improvements/entries/<id>.ts src/domain/improvements/prose/<id>.ts`,
-then re-add its rationale keys and run `npm run regen:entries`) rather than re-deriving its text.
+(`git checkout <landing-commit> -- src/domain/improvements/entries/<id>.ts src/domain/improvements/prose/<id>.ts`)
+rather than re-deriving its text. The ledger and its `npm run regen:entries` script are gone from
+this tree: nothing rebuilds a record today, so the text comes from the commit and nowhere else.
