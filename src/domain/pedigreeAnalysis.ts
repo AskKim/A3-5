@@ -12,7 +12,7 @@
  * same convergence spotlight and ARBA registration checks run offline on Web PWA and native mobile.
  */
 
-import { Animal } from './models';
+import { Animal, isDeletedAnimalStub } from './models';
 import { PedigreeSlot } from './pedigreeCalculator';
 
 type RegistrationDeficiencyCode =
@@ -85,6 +85,17 @@ export function evaluateAnimalArbaRegistration(
 ): Omit<PedigreeNodeRegistrationStatus, 'slotKey' | 'generation'> {
   const effectiveSpecies = options.speciesName || animal.species;
   if (!isArbaRegistrationSpecies(effectiveSpecies)) {
+    return {
+      isApplicable: false,
+      isBlocking: false,
+      deficiencies: [],
+      summaryText: '',
+    };
+  }
+
+  // A marker left by a delete is not an incomplete record: its fields are gone on purpose, so the
+  // readiness check says nothing about it and the pedigree draws no red slot for it.
+  if (isDeletedAnimalStub(animal)) {
     return {
       isApplicable: false,
       isBlocking: false,

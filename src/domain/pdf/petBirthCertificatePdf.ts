@@ -23,6 +23,7 @@ import {
 import type {
   PdfRasterImage,
 } from './pdfPrimitives';
+import { resolvePrintPageFill } from './printPageFill';
 import {
   Animal,
   WorkspaceSettings,
@@ -203,18 +204,31 @@ export function buildPetBirthCertificatePdfBytes(
 
   // --- Who keeps it, the keepsake note and the issue line ---
   const companionHome = (options?.companionFamilyName || animal.buyerName || '').trim();
-  if (companionHome) {
-    drawCentered(398, `Welcomed Home By: ${companionHome}`, 'F2', 12, primaryRgb);
-  }
   const keepsake =
     (options?.keepsakeMessage ||
       `Presented as a keepsake companion birth record for ${knownName}. May you share many happy, healthy years together.`).trim();
-  wrapPdfLines(keepsake, width - 96, 9.5, 3).forEach((line, idx) =>
-    drawCentered(422 + idx * 12, line, 'F1', 9.5, mutedInkRgb)
+  const keepsakeLines = wrapPdfLines(keepsake, width - 96, 9.5, 3);
+  // PRINT-FILL: the closing keepsake block is measured and placed on the sheet's bottom band by the
+  // same shared rule as the pedigree and the breeding certificate, so the keepsake fills its paper.
+  const tailHeight = (companionHome ? 24 : 0) + keepsakeLines.length * 12 + 30;
+  const tail = resolvePrintPageFill({
+    topY: parentTop + parentH + 14,
+    bottomY: 540,
+    contentHeights: [tailHeight],
+    minGap: 12,
+  });
+  let tailY = tail.starts[0];
+  if (companionHome) {
+    drawCentered(tailY + 12, `Welcomed Home By: ${companionHome}`, 'F2', 12, primaryRgb);
+    tailY += 24;
+  }
+  keepsakeLines.forEach((line, idx) =>
+    drawCentered(tailY + 12 + idx * 12, line, 'F1', 9.5, mutedInkRgb)
   );
-  drawLine(left + 120, 470, left + width - 120, 470, cellBorderRgb, 0.6);
+  const issueRuleY = tailY + 12 + keepsakeLines.length * 12 + 16;
+  drawLine(left + 120, issueRuleY, left + width - 120, issueRuleY, cellBorderRgb, 0.6);
   drawCentered(
-    486,
+    issueRuleY + 16,
     `Companion Birth Record Issued ${formatReadableDate(nowIsoUtc().slice(0, 10))}`,
     'F1',
     7.5,

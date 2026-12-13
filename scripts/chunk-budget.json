@@ -1,7 +1,7 @@
 {
   "chunkCount": 112,
   "staticEdges": 641,
-  "largestChunkKiB": 370,
+  "largestChunkKiB": 371,
   "precacheEntries": 133,
   "precacheKiB": 4488,
   "dataChunks": [
@@ -11,7 +11,7 @@
   "dataPrecacheKiB": 0,
   "boot": {
     "maxChunks": 29,
-    "maxKiB": 1212,
+    "maxKiB": 1213,
     "chunks": [
       "calendarExport",
       "calendarImportSettings",
@@ -42,7 +42,8 @@
       "vendor-zip",
       "webFileActions",
       "woolFiber"
-    ]
+    ],
+    "maxKiBReason": "Raised from 1212 to 1213 KiB in PR #33 to pay for the delete-animal-in-use feature, which needs about 361 B in the boot store; the delete path cannot leave that store before the tag, and 831 B is what is left, so the next change squeezes."
   },
   "devPreview": {
     "reason": "The owner's dev preview build ships the Admin cluster the release omits, so its lazy chunks (AdminScreen, AdminWorkflowsScreen, HideModuleHelperPage, PromptsDirectoryScreen, SuggestionsBacklogScreen and the module chart) raise its totals and precache. That is the build's point, not a release regression. Boot stays inside the keeper boot chunk count and the keeper boot size plus the 4 KiB allowance below, which is the only extra boot memory the dev direction is allowed: it is the Admin screens' icons in vendor-icons (+3 KiB) and their five lazy route entries in the entry chunk (+1 KiB), both of which are real threshold cost on the phone. Nothing here is headroom; a keeper budget is never read from this block.",

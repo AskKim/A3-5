@@ -434,6 +434,7 @@ function entityStorage() {
     saveAnimal: vi.fn<(animal: Animal) => Promise<void>>().mockResolvedValue(undefined),
     saveAnimalPhotosBatch: vi.fn<(photos: AnimalPhoto[]) => Promise<void>>().mockResolvedValue(undefined),
     saveAnimalsBatch: vi.fn<(animals: Animal[]) => Promise<void>>().mockResolvedValue(undefined),
+    saveBreeding: vi.fn().mockResolvedValue(undefined),
     deleteAnimalsBatch: vi.fn<(ids: string[]) => Promise<void>>().mockResolvedValue(undefined),
     saveAnimalPhoto: vi.fn<(photo: AnimalPhoto) => Promise<void>>().mockResolvedValue(undefined),
     deleteAnimalPhoto: vi.fn<(photoId: string) => Promise<void>>().mockResolvedValue(undefined),

@@ -554,13 +554,13 @@ describe('AnimalEditorModal residual arms', () => {
     expect(weight.value).toBe('4.5');
   });
 
-  it('asks before deleting and cancels the confirmation', () => {
+  it('asks before deleting and keeps the animal on Keep it', () => {
     renderEditor(editorDoe);
     fireEvent.click(screen.getByRole('button', { name: 'Delete Animal' }));
-    expect(screen.getByText(/Any offspring lose this parent link/)).toBeTruthy();
-    const confirmRow = screen.getByText(/Any offspring lose this parent link/).closest('div') as HTMLElement;
-    fireEvent.click(within(confirmRow).getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByText(/Any offspring lose this parent link/)).toBeNull();
+    expect(screen.getByText('Active pedigrees: 0')).toBeTruthy();
+    const confirmRow = screen.getByText('Active pedigrees: 0').closest('div') as HTMLElement;
+    fireEvent.click(within(confirmRow).getByRole('button', { name: 'Keep it' }));
+    expect(screen.queryByText('Active pedigrees: 0')).toBeNull();
     expect(screen.getByRole('button', { name: 'Delete Animal' })).toBeTruthy();
   });
 

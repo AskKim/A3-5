@@ -23,10 +23,12 @@ import {
 import type {
   PdfRasterImage,
 } from './pdfPrimitives';
+import { fitPdfTextToBox, resolvePrintPageFill } from './printPageFill';
 import {
   Animal,
   BreedingRecord,
   WorkspaceSettings,
+  isDeletedAnimalStub,
   formatBreedingStatusForSpecies,
   formatCurrencyCents,
   formatReadableDate,
@@ -174,35 +176,48 @@ export function buildBreedingCertificatePdfBytes(
   ) => {
     drawRect(x, cardTop, cardW, cardH, { strokeRgb: cellBorderRgb, lineWidth: 0.8 });
     drawRect(x, cardTop, 4, cardH, { fillRgb: accentRgb });
-    drawText(x + 12, cardTop + 16, roleTitle.toUpperCase(), 'F2', 7, mutedInkRgb);
-    // A long registered name gets three lines at a smaller size rather than a cut-off ellipsis.
+    // A deleted parent still prints: its marker row keeps the name, the id and the numbers.
+    const roleLine =
+      animal && isDeletedAnimalStub(animal) ? `${roleTitle} — Deleted record` : roleTitle;
+    drawText(x + 12, cardTop + 16, roleLine.toUpperCase(), 'F2', 7, mutedInkRgb);
+    // PRINT-SHRINK: a long registered name shrinks to fit the card instead of printing an
+    // ellipsis, and an empty name is never replaced by an invented one.
     const rawName = animal?.name || fallbackName || 'Unknown';
-    let nameSize = 12.5;
-    let nameStep = 14;
-    let nameLines = wrapPdfLines(rawName, cardW - 24, nameSize, 3, true);
-    if (nameLines.length > 2) {
-      nameSize = 10.5;
-      nameStep = 12;
-      nameLines = wrapPdfLines(rawName, cardW - 24, nameSize, 3, true);
-    }
+    const nameFit = fitPdfTextToBox(rawName, cardW - 24, 12.5, 6.5, true, 3);
+    const nameSize = nameFit.size;
+    const nameStep = Math.max(9, nameSize * 1.12);
+    const nameLines = nameFit.lines;
     nameLines.forEach((line, idx) =>
       drawText(x + 12, cardTop + 34 + idx * nameStep, line, 'F2', nameSize, primaryRgb)
     );
     const metaTop = cardTop + 34 + nameLines.length * nameStep + 4;
-    const meta = [
-      `Tattoo / ID: ${animal?.tattoo || 'Unmarked'}`,
-      `Breed & Variety: ${[animal?.breed, animal?.variety].filter(Boolean).join(' | ') || '-'}`,
-      `Reg # / GC #: ${
-        [
-          formatCertificateNumber(animal?.registrationNumber || '', 'registration'),
-          formatCertificateNumber(animal?.grandChampionNumber || '', 'grandChampion'),
-        ]
-          .filter(Boolean)
-          .join(' | ') || 'Unregistered'
-      }`,
-      `Breeder: ${animal?.breederName || '-'}`,
-      (() => { const n = ownerLabel || cleanCertificateName(animal?.ownerName); return n ? `Owner: ${n}` : ''; })(),
-    ].filter(Boolean);
+    const deleted = Boolean(animal && isDeletedAnimalStub(animal));
+    const breedText = [animal?.breed, animal?.variety].filter(Boolean).join(' | ');
+    const numberText = [
+      formatCertificateNumber(animal?.registrationNumber || '', 'registration'),
+      formatCertificateNumber(animal?.grandChampionNumber || '', 'grandChampion'),
+    ]
+      .filter(Boolean)
+      .join(' | ');
+    const ownerText = ownerLabel || cleanCertificateName(animal?.ownerName);
+    // A deleted parent is finished, not incomplete: print the values the marker kept, and never a
+    // blank "Unmarked" or "-" line for a field the delete cleared.
+    const meta = deleted
+      ? [
+          animal?.tattoo ? `Tattoo / ID: ${animal.tattoo}` : '',
+          breedText ? `Breed & Variety: ${breedText}` : '',
+          numberText ? `Reg # / GC #: ${numberText}` : '',
+          animal?.breederName ? `Breeder: ${animal.breederName}` : '',
+          ownerText ? `Owner: ${ownerText}` : '',
+          `Record ID: ${formatCertificateRecordId(animal?.id ?? '')}`,
+        ].filter(Boolean)
+      : [
+          `Tattoo / ID: ${animal?.tattoo || 'Unmarked'}`,
+          `Breed & Variety: ${breedText || '-'}`,
+          `Reg # / GC #: ${numberText || 'Unregistered'}`,
+          `Breeder: ${animal?.breederName || '-'}`,
+          ownerText ? `Owner: ${ownerText}` : '',
+        ].filter(Boolean);
     meta.forEach((line, idx) => {
       const wrapped = wrapPdfLines(line, cardW - 24, 8, 1)[0] ?? '';
       drawText(x + 12, metaTop + idx * 13, wrapped, 'F1', 8, inkRgb);
@@ -239,9 +254,10 @@ export function buildBreedingCertificatePdfBytes(
     if (col > 0) drawLine(fx, fy, fx, fy + factH, cellBorderRgb, 0.5);
     if (row > 0) drawLine(fx, fy, fx + factW, fy, cellBorderRgb, 0.5);
     drawText(fx + 8, fy + 13, label.toUpperCase(), 'F2', 6.6, mutedInkRgb);
-    const valueLines = wrapPdfLines(value, factW - 16, 9, 2, true);
-    valueLines.forEach((line, lineIdx) =>
-      drawText(fx + 8, fy + 25 + lineIdx * 10, line, 'F2', 9, inkRgb)
+    // PRINT-SHRINK: a factual value shrinks to fit its cell rather than losing its tail.
+    const valueFit = fitPdfTextToBox(value, factW - 16, 9, 6, true, 2);
+    valueFit.lines.forEach((line, lineIdx) =>
+      drawText(fx + 8, fy + 25 + lineIdx * 10, line, 'F2', valueFit.size, inkRgb)
     );
   });
 
@@ -258,14 +274,25 @@ export function buildBreedingCertificatePdfBytes(
   }
 
   const clause = `I hereby certify that the ${sp.femaleLabel.toLowerCase()} identified above was bred to the ${sp.maleLabel.toLowerCase()} listed above on ${formatReadableDate(breeding.bredDateIso)}, and that the registration, tattoo, and parentage details recorded on this certificate are accurate to the best of my knowledge.`;
-  const clauseLines = wrapPdfLines(clause, width, 8.8, 5);
+  const clauseLines = fitPdfTextToBox(clause, width, 8.8, 7.5, false, 5).lines;
+  // PRINT-FILL: the closing clause and the two signature lines are one measured block, placed on
+  // the sheet's bottom band through the shared rule. The gap above it takes the leftover room, so a
+  // short certificate with no notes fills the page instead of ending a third of the way down.
+  const signatureBandBottom = 714;
+  const tailHeight = 10 + clauseLines.length * 12 + 24 + 14;
+  const tail = resolvePrintPageFill({
+    topY: cursorY,
+    bottomY: signatureBandBottom,
+    contentHeights: [tailHeight],
+    minGap: 14,
+  });
+  const clauseTop = tail.starts[0];
   clauseLines.forEach((line, idx) =>
-    drawText(left, cursorY + 10 + idx * 12, line, 'F1', 8.8, inkRgb)
+    drawText(left, clauseTop + 10 + idx * 12, line, 'F1', 8.8, inkRgb)
   );
-  cursorY += 10 + clauseLines.length * 12 + 24;
 
   // --- Two signature lines, right under the clause as the preview shows them, never past the footer ---
-  const sigY = Math.min(cursorY, 690);
+  const sigY = Math.min(clauseTop + 10 + clauseLines.length * 12 + 24, signatureBandBottom - 14);
   const sigW = (width - 24) / 2;
   drawLine(left, sigY, left + sigW, sigY, inkRgb, 0.7);
   drawLine(left + sigW + 24, sigY, right, sigY, inkRgb, 0.7);
