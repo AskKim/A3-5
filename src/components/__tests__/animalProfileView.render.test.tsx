@@ -258,7 +258,6 @@ function buildProps(overrides: Partial<AnimalProfileViewProps> = {}): AnimalProf
     logType: 'Health / Vet',
     logUltrasoundFetalCount: '',
     logUltrasoundResult: '',
-    logWeightError: null,
     logWeightInput: '',
     logWithdrawalDays: '',
     offspring: [kid],

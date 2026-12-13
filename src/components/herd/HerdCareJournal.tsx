@@ -11,7 +11,7 @@
  * the exact names the JSX already used and the markup is unchanged apart from its indentation.
  */
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { HeartPulse, Loader2, Plus, Trash2, TrendingUp } from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { Animal, CareLog, CareLogType, UltrasoundResult } from '../../domain/models';
@@ -44,8 +44,6 @@ export interface HerdCareJournalProps {
   setLogDateIso: React.Dispatch<React.SetStateAction<string>>;
   logWeightInput: string;
   setLogWeightInput: React.Dispatch<React.SetStateAction<string>>;
-  /** A plain sentence when a weigh-in has no readable number, or null. */
-  logWeightError: string | null;
   logTitle: string;
   setLogTitle: React.Dispatch<React.SetStateAction<string>>;
   logShowLeg: boolean;
@@ -94,7 +92,6 @@ export function HerdCareJournal({
   setLogDateIso,
   logWeightInput,
   setLogWeightInput,
-  logWeightError,
   logTitle,
   setLogTitle,
   logShowLeg,
@@ -129,6 +126,13 @@ export function HerdCareJournal({
   onOpenHealthReference,
 }: HerdCareJournalProps) {
   const [pendingDeleteLogId, setPendingDeleteLogId] = useState<string | null>(null);
+  // A weigh-in is the weight. A blank box, "7lb", "-1" or "abc" reads as no number, and a row
+  // with no weight is a record the growth chart can never place: refuse it here, in words, and
+  // leave every typed entry in place. Nothing is written until a number the app can read arrives.
+  const [weightRefusal, setWeightRefusal] = useState(false);
+  useEffect(() => {
+    if (!showLogForm) setWeightRefusal(false);
+  }, [showLogForm]);
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
@@ -181,7 +185,18 @@ export function HerdCareJournal({
 
       {showLogForm && (
         <form
-          onSubmit={submitCareLog}
+          onSubmit={(event) => {
+            if (
+              logType === 'Weight Check' &&
+              parseWeightInputToGrams(logWeightInput, effectiveWeightUnit) <= 0
+            ) {
+              event.preventDefault();
+              setWeightRefusal(true);
+              return;
+            }
+            setWeightRefusal(false);
+            void submitCareLog(event);
+          }}
           className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs"
         >
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -213,22 +228,20 @@ export function HerdCareJournal({
               type="text"
               inputMode="decimal"
               aria-label={`Weight (${weightMeta.shortUnit})`}
-              aria-invalid={Boolean(logWeightError)}
-              aria-describedby={logWeightError ? 'care-log-weight-error' : undefined}
+              aria-invalid={weightRefusal}
               title={`Type the weight in ${weightMeta.shortUnit}, or in ounces as "7 oz". A kit under 1 lb is a decimal, e.g. 0.42.`}
               placeholder={`Weight (${weightMeta.shortUnit}, e.g. 0.42 or 7 oz)`}
               value={logWeightInput}
-              onChange={(e) => setLogWeightInput(e.target.value)}
+              onChange={(e) => {
+                setWeightRefusal(false);
+                setLogWeightInput(e.target.value);
+              }}
               className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
             />
           </div>
-          {logWeightError && (
-            <p
-              id="care-log-weight-error"
-              role="alert"
-              className="text-[11px] font-medium text-[var(--workspace-danger)]"
-            >
-              {logWeightError}
+          {weightRefusal && (
+            <p id="care-log-weight-error" role="alert" className="text-[11px] text-[var(--workspace-danger)]">
+              Type the weight in pounds (0.42) or in ounces (7 oz). Nothing was saved.
             </p>
           )}
           {(() => {

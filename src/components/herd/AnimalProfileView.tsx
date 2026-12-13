@@ -101,7 +101,6 @@ export interface AnimalProfileViewProps {
   logType: CareLogType;
   logUltrasoundFetalCount: string;
   logUltrasoundResult: UltrasoundResult;
-  logWeightError: string | null;
   logWeightInput: string;
   logWithdrawalDays: string;
   offspring: Animal[];
@@ -191,7 +190,6 @@ export function AnimalProfileView({
   logType,
   logUltrasoundFetalCount,
   logUltrasoundResult,
-  logWeightError,
   logWeightInput,
   logWithdrawalDays,
   offspring,
@@ -1239,7 +1237,6 @@ export function AnimalProfileView({
       setLogType={setLogType}
       logDateIso={logDateIso}
       setLogDateIso={setLogDateIso}
-      logWeightError={logWeightError}
       logWeightInput={logWeightInput}
       setLogWeightInput={setLogWeightInput}
       logTitle={logTitle}

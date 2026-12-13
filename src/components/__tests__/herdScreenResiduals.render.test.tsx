@@ -236,7 +236,7 @@ describe('HerdScreen — cage-side care log', () => {
     // Nothing is written, the form stays open, and the keeper is told what to type.
     expect(harness.addCareLog).not.toHaveBeenCalled();
     expect(document.getElementById('care-log-weight-error')?.textContent).toBe(
-      'I could not read that weight. Type pounds like 0.42, or ounces like 7 oz. Nothing was saved.'
+      'Type the weight in pounds (0.42) or in ounces (7 oz). Nothing was saved.'
     );
     expect(screen.getByLabelText('Weight (g)').getAttribute('aria-invalid')).toBe('true');
     expect((screen.getByLabelText('Short summary') as HTMLInputElement).value).toBe('Weigh-in');
