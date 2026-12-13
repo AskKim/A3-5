@@ -42,6 +42,17 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   `DEEP_LINKABLE_ROUTES` list and a `SWEPT_ROUTES` row; `tsc`, `verify:reflow` and `verify:agent-config`
   each fail without one. Do not reopen E-Legs as `active` without also giving it an address: an active
   module with no page is the door to a dead end this row closed.
+- Did: fixed the red `SpeciesPulseStrip` case in `componentsBindingBacklogResiduals.test.tsx`, 82/82
+  green. The test was stale, not the app: `05e4a3b15` hid the Shows module, which removes the
+  Cages / Shows chip, so the case now turns Shows on through `setSandboxModuleOverride` for the
+  four-number claim and a second case holds the keeper view (no Shows door, hide control present).
+  Also proved the case still fails when the strip's hide handler is no-oped (0 calls) and when the
+  Cages / Shows number is dropped. `useBreedingResiduals.test.ts` is already green on this tip:
+  `3679691f2` caught it up to the six lifecycle writes. `npm run verify:gates` PASS.
+- Ref: chat `e2403f19abe57b55be30bfbe`, on top of `main` at `f9e3448ac`.
+- Do not repeat: do not re-add the Shows chip to the keeper build to make an old test green; the
+  module word in `MODULE_STATUS` is the switch, and a test that needs the fourth number must set the
+  sandbox override as this one does.
 
 ### 2026-12-13 11:38 CST — Buffy A
 
