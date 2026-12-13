@@ -41,9 +41,9 @@ import {
 import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
 
 import { downloadTextFile } from '../../utils/webFileActions';
-import { MileageTaxPanel } from '../MileageTaxPanel';
+
 import { PrintPreviewModal } from '../PrintPreviewModal';
-import { DialogShell } from '../DialogShell';
+
 import type { Dispatch, SetStateAction } from 'react';
 import type { Animal, SpeciesProfile, WeightUnit } from '../../domain/models';
 type EconomicsTab = 'ledger' | 'processing' | 'youth' | 'mileage';

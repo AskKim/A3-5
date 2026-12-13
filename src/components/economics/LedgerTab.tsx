@@ -46,9 +46,9 @@ import {
 import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
 
 import { downloadTextFile } from '../../utils/webFileActions';
-import { MileageTaxPanel } from '../MileageTaxPanel';
+
 import { PrintPreviewModal } from '../PrintPreviewModal';
-import { DialogShell } from '../DialogShell';
+
 import type { Dispatch, SetStateAction } from 'react';
 type AnimalProfitMarginRow = ReturnType<typeof computeAnimalProfitMargins>[number];
 type LitterProfitMarginRow = ReturnType<typeof computeLitterProfitMargins>[number];

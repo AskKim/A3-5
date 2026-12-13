@@ -46,9 +46,9 @@ import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades'
 import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
 
 import { downloadTextFile } from '../../utils/webFileActions';
-import { MileageTaxPanel } from '../MileageTaxPanel';
+
 import { PrintPreviewModal } from '../PrintPreviewModal';
-import { DialogShell } from '../DialogShell';
+
 import type { Dispatch, SetStateAction } from 'react';
 import type { SpeciesProfile } from '../../domain/models';
 type EconomicsTab = 'ledger' | 'processing' | 'youth' | 'mileage';
