@@ -25,7 +25,6 @@ import {
   formatCurrencyCents,
   formatReadableDate,
   formatWeight,
-  isSameSpecies,
   LEDGER_CATEGORY_OPTIONS,
   LedgerCategory,
   LedgerEntry,

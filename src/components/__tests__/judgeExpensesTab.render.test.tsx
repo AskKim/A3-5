@@ -6,7 +6,7 @@
  * JudgeExpensesTab: the expense and mileage register with its search, category filter and editor entry points.
  */
 
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderJudge } from './support/judgeFixture';
 

@@ -29,7 +29,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 4,
+  notBlocked: 5,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 0,
   /** Claim files that did not parse, as `file: reason`. */
@@ -124,6 +124,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     blockedByMilestone: false,
     openSteps: 11,
     claimedBy: "c8ebea0",
+    claimState: "claimed",
+  },
+  {
+    name: "workorder-spaghetti-shape-residuals",
+    title: "Take the spaghetti shape findings that a single shape-only change cannot prove safe, one row at a time, each with its own gate run, until the audit…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 7,
+    claimedBy: "c8d7720",
     claimState: "claimed",
   },
   {

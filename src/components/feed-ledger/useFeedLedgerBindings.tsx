@@ -47,26 +47,18 @@ import {
   traceFeedLotToCagesAndLitters,
 } from '../../domain/feedInventory';
 import {
-  FEED_MANUFACTURER_DIRECTORY,
   FeedDirectoryCategory,
   filterFeedManufacturerDirectory,
   matchManufacturerForBrand,
 } from '../../domain/feedManufacturerDirectory';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import {
-  WorkspaceSnapshot,
-  WorkspaceSettings,
-  FEED_PURGE_WINDOW_OPTIONS,
-  FeedAllocation,
   FeedAllocationTargetType,
   FeedBatch,
-  FeedPurgeWindowDays,
-  formatCurrencyCents,
-  formatReadableDate,
   normalizeFeedPurgeWindowDays,
   todayDateIso,
 } from '../../domain/models';
-import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
+
 import {
   captureFeedTagWithPreCompressionOcr,
   FeedTagCaptureResult,
@@ -610,7 +602,6 @@ export function useFeedLedgerBindings({
     summary.totalsByUnit.length > 0
       ? summary.totalsByUnit.map((t) => `${t.remaining} ${t.unit}`).join(' · ')
       : '0 lbs';
-
 
   return {
     activeAnimals,

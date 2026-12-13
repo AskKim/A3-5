@@ -57,3 +57,4 @@ SECURITY-BASELINE: FLAG (0 CRIT, 2 HIGH) — 2026-12-03 -> prompts/preflight/uni
 AGENT-OPT: SCORE 86/100 | FLAG (3 HIGH) — 2026-12-08 -> prompts/preflight/uni/reports/agent-optimization-audit.md
 AGENT-OPT: SCORE 97/100 | FLAG (0 HIGH) — 2026-12-08 -> prompts/preflight/uni/reports/agent-optimization-audit.md
 CLICK-THROUGH: FLAG (high=1, med=0, score 67) — 2026-12-12 -> prompts/preflight/uni/reports/click-through.md
+SPAGHETTI: FLAG (3 HIGH) — 2026-12-13 -> prompts/preflight/uni/reports/spaghetti-audit.md

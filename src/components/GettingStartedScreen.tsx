@@ -33,7 +33,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { PREDEFINED_SPECIES_PRESETS, type WorkspaceSettings, type WorkspaceSnapshot } from '../domain/models';
+import { type WorkspaceSettings, type WorkspaceSnapshot } from '../domain/models';
 import { DEFAULT_WORKSPACE_NAME, evaluateSampleSizeBudget } from '../domain/onboarding';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { isAppRouteEnabled } from '../app/ModuleHider';

@@ -28,13 +28,10 @@ import {
   type TaskCategory,
   type TaskPriority,
   type WeightUnit,
-  normalizeBcp47LanguageTag,
-  normalizeSpeciesHubBlockOrder,
   normalizeWeightUnit,
 } from './primitives';
 import {
   DEFAULT_CALENDAR_SYNC_SETTINGS,
-  DEFAULT_WEATHER_FORECAST_SETTINGS,
   type SpeciesProfile,
   type WorkspaceSettings,
 } from './settingsAndSpecies';

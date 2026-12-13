@@ -25,7 +25,7 @@ import {
   type WorkspaceSnapshot,
   type WorkspaceTask,
 } from '../../domain/models';
-import { buildTaskAppDeepLink, formatSystemTaskTitle } from '../../domain/calendarExport';
+import { buildTaskAppDeepLink } from '../../domain/calendarExport';
 import type { PendingGoogleCalendarSync } from '../../domain/calendarExport';
 import {
   buildDiffEnvelope,

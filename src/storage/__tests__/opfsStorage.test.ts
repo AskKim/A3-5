@@ -14,7 +14,6 @@ import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { sha256HexPure } from '@engine/primitives/crypto';
 import { createInMemoryOpfsMock } from './support/inMemoryOpfs';
 import {
-  getPersistedBackupSyncStatus,
   setBackupSyncHandleForTest,
 } from '../localSyncChannels';
 import {
@@ -31,16 +30,12 @@ import {
   loadOpfsHerdArchive,
   loadOpfsVaultBackup,
   markPriorUseSentinelFromSnapshot,
-  markTempOpfsFileActive,
   MAX_MANUAL_OPFS_BACKUPS,
   MAX_MONTHLY_OPFS_BACKUPS,
   MAX_PRE_RESET_OPFS_BACKUPS,
   MAX_PRE_UPGRADE_OPFS_BACKUPS,
   MAX_RECOVERY_DUMP_OPFS_BACKUPS,
   MONTHLY_BACKUP_INTERVAL_MS,
-  OpfsDirectoryHandle,
-  OpfsFileHandle,
-  OpfsWritableStream,
   readOpfsHerdArchiveBlob,
   readOpfsPruneSyncWarning,
   readOpfsVaultBackupBlob,
@@ -718,7 +713,6 @@ describe('opfsStorage Phase B: Tier 1/2 caps, pre-prune sync offload, mixed .vau
     expect(shouldRunExportCanary(Date.now() + 65 * 60 * 1000)).toBe(true);
   });
 });
-
 
 describe('opfsStorage retention decisions: cap boundaries, per-kind caps & the declared MAX_* exports', () => {
   it('keeps exactly the cap at the boundary and prunes the oldest file when one more arrives', async () => {

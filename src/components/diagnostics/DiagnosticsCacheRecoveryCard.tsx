@@ -9,23 +9,9 @@
  * a `Pick<DiagnosticsBindings, …>` slice of the panel's bindings and renders only.
  */
 import {
-  Activity,
-  Archive,
-  Bug,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Copy,
   Download,
-  HardDrive,
-  Image as ImageIcon,
-  Mail,
   RefreshCw,
   RotateCcw,
-  Share2,
-  ShieldAlert,
-  Trash2,
-  Wrench,
 } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
@@ -36,7 +22,7 @@ import {
   formatByteSizePure,
   ImageOptimizationPresetId,
 } from '../../domain/imageOptimizationSpec';
-import type { PhotoStorageFootprintReport } from '../../domain/photoMaintenance';
+
 import { WorkspaceSnapshot } from '../../domain/models';
 import {
   buildErrorLogsJson,
@@ -54,15 +40,9 @@ import { getHeavyZipExportGate } from '../../domain/deviceCapability';
 import {
   DESTRUCTIVE_CONFIRM_PHRASES,
   isDestructiveActionConfirmationValid,
-  validateLogRetentionDaysOverride,
-  validateSupportRecipientEmail,
 } from '../../domain/developmentGuardrails';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import {
-  checkStorageStatus,
-  DiagnosticQuotaPreflightResult,
-  isQuotaExceededError,
-  StorageProtectionStatus,
   verifyStorageQuotaForDiagnosticAction,
 } from '../../app/ports/storageProtection';
 import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
@@ -72,7 +52,6 @@ import {
   downloadTextFile,
   shareBinaryFileOrDownload,
 } from '../../utils/webFileActions';
-import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
 

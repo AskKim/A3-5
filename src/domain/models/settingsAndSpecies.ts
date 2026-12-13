@@ -12,10 +12,8 @@ import type { CalendarImportSettings } from '../calendarImportSettings';
 import type { ImageOptimizationPresetId } from '../imageOptimizationSpec';
 import type { CustomThemeColors } from '../themePalette';
 import {
-  APP_LOCALE,
   type FeedPurgeWindowDays,
   type MilestoneRelativeTo,
-  normalizeBcp47LanguageTag,
   type SpeciesHubBlockId,
   type TaskCategory,
   type TaskPriority,

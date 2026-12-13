@@ -29,7 +29,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import React, { ComponentProps, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ComponentProps } from 'react';
 import { AnimalSaveDraft } from '../../domain/animalConflicts';
 import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';
 import {
@@ -72,8 +72,8 @@ import {
   generateFormalPedigreeHtml,
   PedigreePrintOptions,
 } from '../../domain/syncAndExports';
-import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
-import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../../utils/lazyRoute';
+
+import { lazyNamedRoute } from '../../utils/lazyRoute';
 import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
 import { AnimalEditorModal } from './../AnimalEditorModal';
 import { AlleleProvenanceLegend, ColoredGenotypeDisplay } from './../ColoredGenotypeDisplay';

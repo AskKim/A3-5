@@ -19,7 +19,7 @@ import {
   formatExternalCalendarTaskSummary,
   type PendingGoogleCalendarSync,
 } from '../domain/calendarExport';
-import { WorkspaceTask, CalendarSyncSettings, formatReadableDate } from '../domain/models';
+import { CalendarSyncSettings, formatReadableDate } from '../domain/models';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 import { ModuleBadge } from './ModuleBadgeInspector';

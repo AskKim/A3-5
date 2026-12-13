@@ -19,28 +19,10 @@
  */
 
 import {
-  AlertTriangle,
-  Archive,
-  ArrowLeft,
   Calendar,
-  CheckCircle2,
-  Database,
-  Download,
-  Eye,
-  EyeOff,
-  FileSpreadsheet,
-  FolderSync,
-  HardDrive,
-  Images,
-  KeyRound,
-  Loader2,
-  Lock,
   Settings,
-  Share2,
-  ShieldCheck,
-  Upload,
 } from 'lucide-react';
-import React, { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { PreRestoreArchiveInspection } from '../domain/archiveInspector';
 import {
   getHeavyZipExportGate,
