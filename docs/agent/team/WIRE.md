@@ -23,6 +23,18 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 09:14 CST — Buffy B
+
+- Did: moved the build and every size ceiling out of `ci.yml`'s `verify` job into a new `build-size`
+  job (keeper build, `verify:chunks`, `verify:hidden-omission`, `verify:audit-budget -- --build`,
+  `verify:bundle-budget`) with no `needs:`, so a red cheap gate can no longer skip them; recorded
+  `verify:bundle-budget` as build-only in `scripts/verify-sweep-parity.ts` and gave it a Phase 1 row
+  in `docs/agent/FULL_SWEEP_RUNBOOK.md`. Measured: `npm run verify:sweep-parity` PASS (45 chain
+  gates, 52 CI commands, 7 build-only), actionlint 1.7.12 `-shellcheck=` clean on every workflow.
+- Ref: the commit that adds `build-size` to `.github/workflows/ci.yml` (this landing).
+- Do not repeat: do not add a `needs:` to `build-size` and do not move the size checks back into
+  `verify`; a skipped build on `30d8ccc0d` is the defect this split removes.
+
 ### 2026-12-13 08:46 CST — Buffy A
 
 - Did: added this wire, the `AGENTS.md` rule that points at it, `scripts/verify-wire.ts` as the
