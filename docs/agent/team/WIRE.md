@@ -43,7 +43,8 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
 
 - Did: re-landed `c14795be2` after the first attempt quarantined. No gate was red: the train's final
   push to `main` was refused with `GH013` because another chat landed `d69447353` while the queue ran.
-- Ref: failed branch `failed-1797174717075-c14795b`; this entry rides the second attempt.
+- Ref: commit c14795be2 — the re-land rode the failed branch `failed-1797174717075-c14795b`; this
+  entry rides the second attempt.
 - Do not repeat: on a re-land, merge `main` immediately before `npm run land`; if the push is refused,
   wait a minute, merge `main` again and enqueue once more, up to three attempts. A `GH013` push
   refusal is a lost race, not a red gate — do not re-run the gates because of it.
