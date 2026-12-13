@@ -21,15 +21,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 12,
+  totalPlans: 14,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 3,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 9,
+  freePlans: 11,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 5,
+  notBlocked: 7,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 2,
   /** Claim files that did not parse, as `file: reason`. */
@@ -104,7 +104,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain, storage, hook…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 48,
+    openSteps: 46,
     claimedBy: "c89169d",
     claimState: "claimed",
   },
@@ -122,7 +122,16 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "A keeper who types or taps the wrong thing is stopped or told, and never left with a blank record, a false birth or a discarded form they cannot se…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 5,
+    openSteps: 2,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
+    name: "workorder-mvp-transfer-importers-and-photos",
+    title: "A keeper can send a whole workspace, one animal or a QR handoff, can bring in Evans, Everbreed, calendar and CSV records, and runs on a phone whose…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 3,
     claimedBy: null,
     claimState: "free",
   },
@@ -136,11 +145,20 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     claimState: "claimed",
   },
   {
+    name: "workorder-test-signals-and-fixtures",
+    title: "Every test that waits on visible text after a write waits on the signal that write produces, and every test data set can be exported and re-importe…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 27,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
     name: "workorder-unreachable-screens",
     title: "Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, land or retract the miss…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 4,
+    openSteps: 5,
     claimedBy: "c8d7720",
     claimState: "claimed",
   },
