@@ -225,7 +225,7 @@ describe('HerdScreen — cage-side care log', () => {
     );
   });
 
-  it('records a zero weight when no positive number was typed on a plain weigh-in', async () => {
+  it('refuses a weigh-in with no readable weight and keeps every typed entry', async () => {
     const harness = renderHerd({ selectedAnimalId: willow.id });
 
     fireEvent.click(screen.getByRole('button', { name: /Log Weight \/ Care/ }));
@@ -233,15 +233,47 @@ describe('HerdScreen — cage-side care log', () => {
     fireEvent.change(screen.getByLabelText('Short summary'), { target: { value: 'Weigh-in' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
 
+    // Nothing is written, the form stays open, and the keeper is told what to type.
+    expect(harness.addCareLog).not.toHaveBeenCalled();
+    expect(document.getElementById('care-log-weight-error')?.textContent).toBe(
+      'Type pounds (0.42) or ounces (7 oz). Nothing was saved.'
+    );
+    expect(screen.getByLabelText('Weight (g)').getAttribute('aria-invalid')).toBe('true');
+    expect((screen.getByLabelText('Short summary') as HTMLInputElement).value).toBe('Weigh-in');
+    expect((screen.getByLabelText('Entry date') as HTMLInputElement).value).toBe('2026-03-02');
+
+    // A weight it can read clears the sentence and saves.
+    fireEvent.change(screen.getByLabelText('Weight (g)'), { target: { value: '1200' } });
+    expect(document.getElementById('care-log-weight-error')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
     await waitFor(() => expect(harness.addCareLog).toHaveBeenCalledTimes(1));
     expect(harness.addCareLog).toHaveBeenCalledWith(
-      expect.objectContaining({
-        type: 'Weight Check',
-        weightGrams: 0,
-        withdrawalDays: 0,
-        withdrawalClearDateIso: '',
-      })
+      expect.objectContaining({ type: 'Weight Check', weightGrams: 1200 })
     );
+  });
+
+  it('reads "7lb" as seven pounds, shows what it understood, and refuses "-1"', async () => {
+    const harness = renderHerd({ selectedAnimalId: willow.id });
+
+    fireEvent.click(screen.getByRole('button', { name: /Log Weight \/ Care/ }));
+    fireEvent.change(screen.getByLabelText('Weight (g)'), { target: { value: '7lb' } });
+    // The line under the box says what the save will store before it happens.
+    expect(screen.getByText(/7lb = 7\.00/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
+    await waitFor(() => expect(harness.addCareLog).toHaveBeenCalledTimes(1));
+    expect(harness.addCareLog).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'Weight Check', weightGrams: 3175 })
+    );
+
+    // A number at or below zero is not a weight: it is refused with the plain sentence.
+    fireEvent.click(screen.getByRole('button', { name: /Log Weight \/ Care/ }));
+    fireEvent.change(screen.getByLabelText('Weight (g)'), { target: { value: '-1' } });
+    expect(document.getElementById('care-log-weight-error')).toBeNull();
+    fireEvent.submit(screen.getByLabelText('Weight (g)').closest('form')!);
+    expect(document.getElementById('care-log-weight-error')?.textContent).toContain(
+      'Nothing was saved.'
+    );
+    await waitFor(() => expect(harness.addCareLog).toHaveBeenCalledTimes(1));
   });
 
   it('saves one weigh-in when the save is fired twice in the same frame', async () => {
