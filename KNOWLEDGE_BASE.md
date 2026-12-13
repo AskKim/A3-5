@@ -121,10 +121,10 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 681 TypeScript/TSX/CSS files, 234,261 lines.
-- **Tests:** 635 test files, 179,152 lines, run by Vitest.
+- **Source files:** 681 TypeScript/TSX/CSS files, 234,270 lines.
+- **Tests:** 636 test files, 179,285 lines, run by Vitest.
 - **Module split:** 681 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 605 content-specific modules.
-- **npm scripts:** 102 declared in `package.json`.
+- **npm scripts:** 103 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -133,7 +133,7 @@ claim to be current.
 | `src/storage/` | 42 | 20,516 |
 | `src/hooks/` | 67 | 17,911 |
 | `src/engine/` | 42 | 12,448 |
-| `src/app/` | 46 | 6,152 |
+| `src/app/` | 46 | 6,161 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,564 |
@@ -1166,7 +1166,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-102 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+103 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1283,7 +1283,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
-**Other (14)**
+**Other (15)**
 
 | Script | Command |
 | --- | --- |
@@ -1300,6 +1300,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run land` | `tsx scripts/land.ts` |
 | `npm run start:here` | `tsx scripts/start-here.ts` |
 | `npm run check:offline-deep-links` | `tsx scripts/verify-offline-deep-links.ts` |
+| `npm run check:doc-claims` | `tsx scripts/check-doc-claims.ts` |
 | `npm run screens:walk` | `node scripts/screens-walk.mjs` |
 
 **Dependencies (generated).**
