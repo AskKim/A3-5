@@ -15,7 +15,7 @@
  * inflates the herd and the report counts. Pure TS with no DOM and no storage, so the same rule
  * runs in the importer, the archive inspector and the exported tests.
  *
- * It also words the import summary (`buildImportSummary`, `describeImportSummary`) below: this is
+ * It also words the import summary (`importMergeSummaryLines`) below: this is
  * the module an import already loads on demand to decide what it keeps, so the card the keeper
  * reads after a merge costs the boot chunk nothing.
  */
@@ -127,6 +127,13 @@ export function importMergeSummaryLines(
     lines.push(`Imported ${count(added, 'record')}${parts.length > 0 ? `: ${parts.join(', ')}` : ''}.`);
   } else {
     lines.push('No new records — these were already here.');
+  }
+
+  // Where the records went, in the words a keeper uses: the workspace she keeps, on this device.
+  // A no-op file changed nothing, so it gets no destination line.
+  if (added > 0) {
+    const workspaceName = (after.settings?.workspaceName || '').trim() || 'this workspace';
+    lines.push(`They are saved in ${workspaceName} on this device — open Herd to see them.`);
   }
 
   // A tattoo another animal here already wears is a clash the keeper must see; an animal whose id
