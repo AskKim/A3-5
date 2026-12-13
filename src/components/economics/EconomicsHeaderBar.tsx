@@ -22,8 +22,7 @@ import {
 import {
   evaluateProcessingSummary,
 } from '../../domain/economicsLedger';
-import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
-import { sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
+
 import {
   WorkspaceSettings,
   LedgerEntry,
@@ -42,12 +41,6 @@ import {
 } from './ledgerDrafts';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
-
-import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
-
-import { downloadTextFile } from '../../utils/webFileActions';
-
-import { PrintPreviewModal } from '../PrintPreviewModal';
 
 import type { Dispatch, SetStateAction } from 'react';
 import type { SpeciesProfile } from '../../domain/models';

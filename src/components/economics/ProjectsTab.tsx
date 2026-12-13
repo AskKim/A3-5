@@ -23,8 +23,7 @@ import {
   evaluateYouthProjectSummary,
   generateYouthProjectReportHtml,
 } from '../../domain/economicsLedger';
-import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
-import { sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
+
 import {
   WorkspaceSettings,
   formatCurrencyCents,
@@ -39,12 +38,6 @@ import {
   makeEmptyProjectDraft,
   projectToDraft,
 } from './ledgerDrafts';
-
-import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
-
-import { downloadTextFile } from '../../utils/webFileActions';
-
-import { PrintPreviewModal } from '../PrintPreviewModal';
 
 import type { Dispatch, SetStateAction } from 'react';
 type YouthProjectSummary = ReturnType<typeof evaluateYouthProjectSummary>;

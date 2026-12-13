@@ -16,38 +16,12 @@ import {
 } from 'lucide-react';
 
 import {
-  HealthRepairResult,
-  HealthReport,
-} from '../../domain/dataHealthCheck';
-import {
   formatByteSizePure,
 } from '../../domain/imageOptimizationSpec';
 
 import {
-  buildErrorLogsJson,
-  buildSupportMailtoHref,
-  formatSupportReportText,
-} from '../../domain/supportBundle';
-import { formatTimestampedBackupSlug } from '../../domain/syncAndExports';
-
-import { getHeavyZipExportGate } from '../../domain/deviceCapability';
-import {
-  DESTRUCTIVE_CONFIRM_PHRASES,
-  isDestructiveActionConfirmationValid,
-  validateLogRetentionDaysOverride,
-  validateSupportRecipientEmail,
-} from '../../domain/developmentGuardrails';
-
-import {
   verifyStorageQuotaForDiagnosticAction,
 } from '../../app/ports/storageProtection';
-
-import {
-  copyTextWithFallback,
-  downloadBinaryFile,
-  downloadTextFile,
-  shareBinaryFileOrDownload,
-} from '../../utils/webFileActions';
 
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
 

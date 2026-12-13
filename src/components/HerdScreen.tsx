@@ -63,7 +63,7 @@ import {
   AnimalWithdrawalEvaluation,
   buildWithdrawalByAnimalMap,
 } from '../domain/alerts';
-import { AnimalSaveDraft } from '../domain/animalConflicts';
+
 import {
   getAnimalCarrierDisclosures,
   getCarrierTraitSuggestionsForSpecies,
@@ -73,7 +73,7 @@ import {
   getGeneticsSpecForSpecies,
   inferHiddenAlleles,
 } from '../domain/geneticsEngine';
-import { OptimizedImagePayload } from '../domain/imageOptimizationSpec';
+
 import {
   addDaysIso,
   Animal,
@@ -95,8 +95,7 @@ import {
   buildPetBirthCertificateFileName,
   generatePetBirthCertificateHtml,
 } from '../domain/alternativeCertificates';
-import { getPedigreeCompletenessSummary } from '../domain/pedigreeCalculator';
-import { SpeciesMigrationOptions } from '../domain/speciesMigration';
+
 import {
   BatchPrintOptions,
   buildDefaultBatchPrintOptions,
@@ -119,10 +118,8 @@ import {
   generateThermalCageCardHtml,
   PedigreePrintOptions,
 } from '../domain/syncAndExports';
-import { ColdStoreIndexEntry } from '../domain/backupVault';
-import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 
-import { ColoredGenotypeDisplay } from './ColoredGenotypeDisplay';
+import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 
 const AnimalEditorModal = lazyNamedRoute<
   ComponentProps<typeof import('./AnimalEditorModal')['AnimalEditorModal']>

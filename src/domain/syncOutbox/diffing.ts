@@ -16,8 +16,7 @@ import {
   LedgerEntry,
   nowIsoUtc,
 } from '../models';
-import { normalizeShowResults, mergeEnteredAnimalIdsWithResults } from '../showResults';
-import { sanitizeSpeciesMemo } from '../speciesMemo';
+
 import {
   type SyncEntityType,
   type SyncOperation,

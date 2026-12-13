@@ -18,18 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { ChangeEvent, FormEvent } from 'react';
-import {
-  calculateDressOutPercent,
-  computeAnimalProfitMargins,
-  computeLitterProfitMargins,
-  evaluateProcessingSummary,
-  evaluateSpeciesEconomicsSummary,
-  evaluateYouthProjectSummary,
-  formatEconomicsLedgerCsv,
-  formatProcessingLogsCsv,
-  generateYouthProjectReportHtml,
-  getLedgerCategoryLabel,
-} from '../../domain/economicsLedger';
+
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
 import {
@@ -51,20 +40,6 @@ import type {
   ProcessingFormDraft,
   YouthProjectFormDraft,
 } from './ledgerDrafts';
-import {
-  formatCentsToInput,
-  ledgerToDraft,
-  makeEmptyLedgerDraft,
-  makeEmptyProcessingDraft,
-  makeEmptyProjectDraft,
-  parseCurrencyInputToCents,
-  processingToDraft,
-  projectToDraft,
-} from './ledgerDrafts';
-
-import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
-
-import { downloadTextFile } from '../../utils/webFileActions';
 
 import { PrintPreviewModal } from '../PrintPreviewModal';
 import { DialogShell } from '../DialogShell';

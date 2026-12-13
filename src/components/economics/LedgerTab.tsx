@@ -27,7 +27,7 @@ import {
   evaluateSpeciesEconomicsSummary,
   getLedgerCategoryLabel,
 } from '../../domain/economicsLedger';
-import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
+
 import { sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
 import {
   formatCurrencyCents,
@@ -42,12 +42,6 @@ import {
   ledgerToDraft,
   makeEmptyLedgerDraft,
 } from './ledgerDrafts';
-
-import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
-
-import { downloadTextFile } from '../../utils/webFileActions';
-
-import { PrintPreviewModal } from '../PrintPreviewModal';
 
 import type { Dispatch, SetStateAction } from 'react';
 type AnimalProfitMarginRow = ReturnType<typeof computeAnimalProfitMargins>[number];

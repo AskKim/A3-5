@@ -38,12 +38,6 @@ import {
 } from 'lucide-react';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
-import { BackupStatusEvaluation } from '../../domain/backupStatus';
-import { VaultBackupMetadata } from '../../domain/backupVault';
-import {
-  CALENDAR_ALARM_LEAD_OPTIONS,
-  formatCalendarAlarmSummary,
-} from '../../domain/calendarExport';
 import {
   calculateSavingsPercent,
   ImageOptimizationPresetId,
@@ -62,7 +56,7 @@ import {
 } from '../../domain/themePalette';
 import { sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
 import { isAppRouteEnabled } from '@app/ModuleHider';
-import { PEDIGREE_APP_CONFIG } from '@app/ModuleHider';
+
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 
 import {

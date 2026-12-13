@@ -30,7 +30,7 @@ import {
   formatProcessingLogsCsv,
   getLedgerCategoryLabel,
 } from '../domain/economicsLedger';
-import { formatByteSizePure } from '../domain/imageOptimizationSpec';
+
 import { sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
 import {
   WorkspaceSettings,
@@ -64,7 +64,6 @@ import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { downloadTextFile } from '../utils/webFileActions';
 import { MileageTaxPanel } from './MileageTaxPanel';
-import { PrintPreviewModal } from './PrintPreviewModal';
 
 interface EconomicsLedgerScreenProps {
   activeData: ActiveSpeciesData;

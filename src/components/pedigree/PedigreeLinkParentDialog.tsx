@@ -18,10 +18,7 @@ import {
   Search,
 } from 'lucide-react';
 import { ComponentProps } from 'react';
-import { AnimalSaveDraft } from '../../domain/animalConflicts';
-import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';
 
-import { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import {
   cleanWorkspacePersonName,
   Animal,
@@ -30,33 +27,23 @@ import {
   isAnimalArchived,
   resolveSpeciesWeightUnit,
 } from '../../domain/models';
-import { analyzePedigreeTree } from '../../domain/pedigreeAnalysis';
-import {
-  buildPedigreeBranchViewport,
-  buildPedigreeSlots,
-  getGen3BranchesWithKnownAncestors,
-  getPedigreeCompletenessSummary,
-  PedigreeSlot,
-  wouldCreateCycle,
-} from '../../domain/pedigreeCalculator';
+
 import {
   buildShareablePedigreeCardFileName,
   generateShareablePedigreeCardHtml,
 } from '../../domain/shareablePedigreeCard';
-import { computeAnimalShowSummary } from '../../domain/showResults';
+
 import {
   generateFormalPedigreeHtml,
   PedigreePrintOptions,
 } from '../../domain/syncAndExports';
 
 import { lazyNamedRoute } from '../../utils/lazyRoute';
-import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
+
 import { AnimalEditorModal } from './../AnimalEditorModal';
-import { AlleleProvenanceLegend, ColoredGenotypeDisplay } from './../ColoredGenotypeDisplay';
 
 import { PrintPreviewModal } from './../PrintPreviewModal';
 import { DialogShell } from './../DialogShell';
-import { computeZoomAnchor, computeZoomScrollTargets } from '@features/viewport/zoomFocalPoint';
 
 const FounderAndHeritabilityPanel = lazyNamedRoute<
   ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
