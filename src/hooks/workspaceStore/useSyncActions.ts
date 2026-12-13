@@ -60,10 +60,6 @@ import {
 } from './speciesSelectors';
 
 import {
-  useOpfsColdOffload,
-} from './useOpfsColdOffload';
-
-import {
   clearPhotoCache,
 } from './usePhotoCache';
 
