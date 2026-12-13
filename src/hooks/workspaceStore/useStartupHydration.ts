@@ -97,6 +97,8 @@ type StartupLoadResult =
       wiped: WipedStorageRecoveryContext | null;
       corruptionNotice: string | null;
       schemaNotice: string | null;
+      /** One plain line when an older build's offloaded data could not be moved. */
+      coldStoreNotice: string | null;
     }
   | {
       kind: 'recovered';
@@ -207,6 +209,13 @@ export async function loadStartupWorkspace(
   deps: Pick<StartupHydrationDeps, 'refreshVaultAndColdStore'>
 ): Promise<StartupLoadResult> {
   try {
+    // Before the adapter reads the cold store: an older build's offloaded bundles still sit under
+    // the folder this build no longer reads, and a stub whose bundle is missing looks like data loss.
+    // Loaded on demand so the migrator stays out of the boot chunk; the await still finishes first.
+    const coldStoreNotice = await import('../../storage/coldStoreMigration')
+      .then((module) => module.runStartupColdStoreMigration())
+      .catch(() => null);
+
     const initial = await adapter.initialize({ lightweightPhotos: true });
     const wiped = adapter.getWipedRecoveryContext?.() ?? null;
     const corruptionNotice = adapter.getCorruptionRecoveryNotice?.() ?? null;
@@ -223,6 +232,7 @@ export async function loadStartupWorkspace(
       wiped: wiped && wiped.detected ? wiped : null,
       corruptionNotice,
       schemaNotice,
+      coldStoreNotice,
     };
   } catch (err) {
     logDiagnosticEvent({
@@ -458,8 +468,9 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       if (result.schemaNotice) {
         deps.setStartupSchemaNotice(result.schemaNotice);
       }
-      if (result.corruptionNotice) {
-        setErrorMessage(result.corruptionNotice);
+      const bootNotice = result.corruptionNotice ?? result.coldStoreNotice;
+      if (bootNotice) {
+        setErrorMessage(bootNotice);
       }
       setPedigreeGenerations(initial.settings.defaultGenerations);
 

@@ -40,6 +40,7 @@ evictable IndexedDB.
 | `opfsStorage.ts` | OPFS detection, `/tmp`, `/backups` and `/cold` namespaces, vault snapshots. Re-exports the `/backups` namespace core, canary, rescue dump and inspection from `opfsNamespaceAndCanary.ts`. |
 | `opfsNamespaceAndCanary.ts` | `/backups` namespace lock, vault index, retention pruning and save; idle export canary, IndexedDB rescue dump, read-only namespace inspection. |
 | `opfsTempStream.ts` | Worker-safe `/tmp` scratchpad and incremental chunk streaming (engine-delegated). |
+| `coldStoreMigration.ts` | The one-time startup move of an older build's offloaded bundles into `/cold`: copies and indexes them first, deletes the old files only after the cold index is written, and reports one plain line when it cannot finish. |
 | `archiveAndImport.worker.ts` | Off-thread ZIP compression/extraction, large external pedigree parsing, support-bundle packaging. |
 | `offThreadWorkerClient.ts` | Client bridge to that worker, with a main-thread fallback. |
 | `ocrEngineAssets.ts` | Same-origin paths for the OCR worker, WASM core and English data, so tesseract.js never falls back to its jsDelivr defaults. |

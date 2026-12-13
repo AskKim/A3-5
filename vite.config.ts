@@ -910,6 +910,21 @@ export default defineConfig(() => {
                 priority: 15,
               },
               {
+                // The cold-store migrator runs once at startup, before the adapter reads the cold
+                // store, so its door is an `await import()` and boot pays nothing for it. Left to
+                // the default chunker it became a chunk of its own: +1 chunk, +1 precache entry and
+                // one new static edge (to the chunk that holds the engine OPFS helpers) for ~1.6 KiB
+                // of one-time code. It rides with `speciesMigration` instead: the other one-time data
+                // migration, already a lazy chunk the entry reaches by dynamic import, and one whose
+                // static imports already include both the OPFS helpers and the bundle runtime. Same
+                // bytes, no chunk, no edge, no precache entry. The migrator returns without touching
+                // a file unless an older build left bundles behind.
+                name: 'speciesMigration',
+                test: /[\\/]src[\\/]domain[\\/]speciesMigration\.ts$|[\\/]src[\\/]storage[\\/]coldStoreMigration\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 14,
+              },
+              {
                 // The `sqlite*` helper modules live in the chunk of the adapter that calls them.
                 // Left on their own they landed in `pedigreeAppWiring`, while `webSqliteAdapter`
                 // (grouped here) imported six of them and `opfsStorage` imported
