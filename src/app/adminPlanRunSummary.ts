@@ -95,7 +95,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and finish the C…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 1,
+    openSteps: 2,
     claimedBy: "c963fb8",
     claimState: "quiet",
   },
