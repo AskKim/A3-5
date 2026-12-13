@@ -23,19 +23,13 @@ import {
   formatByteSizePure,
 } from '../../domain/imageOptimizationSpec';
 
-import { WorkspaceSnapshot } from '../../domain/models';
 import {
   buildErrorLogsJson,
   buildSupportMailtoHref,
   formatSupportReportText,
 } from '../../domain/supportBundle';
 import { formatTimestampedBackupSlug } from '../../domain/syncAndExports';
-import {
-  getDiagnosticsPort,
-  type DiagnosticLogEntry,
-  type DiagnosticSummary,
-  type LogRetentionDays,
-} from '../../app/ports/diagnostics';
+
 import { getHeavyZipExportGate } from '../../domain/deviceCapability';
 import {
   DESTRUCTIVE_CONFIRM_PHRASES,
@@ -43,11 +37,11 @@ import {
   validateLogRetentionDaysOverride,
   validateSupportRecipientEmail,
 } from '../../domain/developmentGuardrails';
-import { usePlatformBridge } from '@app/PlatformBridgeContext';
+
 import {
   verifyStorageQuotaForDiagnosticAction,
 } from '../../app/ports/storageProtection';
-import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
+
 import {
   copyTextWithFallback,
   downloadBinaryFile,

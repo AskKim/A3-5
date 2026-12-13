@@ -27,11 +27,7 @@ import { AnimalSaveDraft } from '../../domain/animalConflicts';
 import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';
 import { buildShowHonorParts } from '../../domain/grandChampionLabel';
-import {
-  analyzeAlleleProvenance,
-  AnimalAlleleProvenanceResult,
-  formatGenotypeArray,
-} from '../../domain/geneticsEngine';
+
 import { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import {
   Animal,

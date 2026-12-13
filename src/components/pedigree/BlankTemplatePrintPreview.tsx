@@ -17,25 +17,9 @@
 import { ComponentProps } from 'react';
 import { AnimalSaveDraft } from '../../domain/animalConflicts';
 import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';
-import {
-  analyzeAlleleProvenance,
-  AnimalAlleleProvenanceResult,
-  formatGenotypeArray,
-} from '../../domain/geneticsEngine';
+
 import { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
-import {
-  Animal,
-  AnimalConflictKind,
-  WorkspaceSettings,
-  doesAnimalNeedAttention,
-  formatSexForSpecies,
-  formatWeight,
-  getSpeciesIdentifierLabels,
-  isAnimalArchived,
-  PedigreeGenerationDepth,
-  resolveSpeciesWeightUnit,
-  SpeciesProfile,
-} from '../../domain/models';
+
 import { analyzePedigreeTree } from '../../domain/pedigreeAnalysis';
 import {
   buildPedigreeBranchViewport,
