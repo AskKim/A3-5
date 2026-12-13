@@ -51,7 +51,6 @@ import {
   listOpfsVaultBackups,
   markPriorUseSentinelFromSnapshot,
   readOpfsColdBundleBlob,
-  readOpfsColdBundleRawBytes,
   readOpfsVaultBackupBlob,
   readOpfsVaultBackupRawJson,
   readPriorUseSentinel,
@@ -216,25 +215,22 @@ describe('opfsStorage vault readers, monthly cadence and archive reads', () => {
     nowSpy.mockRestore();
   });
 
-  it('reads herd-archive bytes and a Blob for a saved bundle and refuses one already deleted', async () => {
+  it('reads a Blob for a saved bundle and refuses one already deleted', async () => {
     const mock = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => mock.rootHandle);
     const rabbit = SAMPLE_SNAPSHOT.animals.find((animal) => animal.species === 'Rabbit')!;
     const built = buildColdStoreBundle(SAMPLE_SNAPSHOT, [rabbit.id]);
     await saveOpfsColdBundle(built.indexEntry, built.zipBytes);
 
-    const raw = await readOpfsColdBundleRawBytes(built.coldKey);
-    expect(raw?.fileName).toBe(built.indexEntry.fileName);
-    expect(raw?.bytes.byteLength).toBe(built.zipBytes.byteLength);
-    expect(Array.from(raw!.bytes.slice(0, 4))).toEqual(Array.from(built.zipBytes.slice(0, 4)));
-
-    expect((await readOpfsColdBundleBlob(built.coldKey))?.blob.size).toBe(
-      built.zipBytes.byteLength
+    const stored = await readOpfsColdBundleBlob(built.coldKey);
+    expect(stored?.fileName).toBe(built.indexEntry.fileName);
+    expect(stored?.blob.size).toBe(built.zipBytes.byteLength);
+    expect(Array.from(new Uint8Array(await stored!.blob.slice(0, 4).arrayBuffer()))).toEqual(
+      Array.from(built.zipBytes.slice(0, 4))
     );
 
     expect(await deleteOpfsColdBundle(built.coldKey)).toBe(true);
     expect(await deleteOpfsColdBundle(built.coldKey)).toBe(false);
-    expect(await readOpfsColdBundleRawBytes(built.coldKey)).toBeNull();
     expect(await readOpfsColdBundleBlob(built.coldKey)).toBeNull();
   });
 

@@ -29,7 +29,7 @@ import {
 } from '../../hooks/workspaceStore/usePedigreeLookup';
 import { writeFileToOpfsDir } from '@engine/storage/opfsStream';
 import { createInMemoryOpfsMock } from './support/inMemoryOpfs';
-import { LEGACY_COLD_DIR, migrateLegacyColdStore } from '../coldStoreMigration';
+import { COLD_COPY_CHUNK_BYTES, LEGACY_COLD_DIR, migrateLegacyColdStore } from '../coldStoreMigration';
 import {
   listOpfsColdBundles,
   loadOpfsColdBundle,
@@ -131,6 +131,50 @@ describe('cold-store-migration', () => {
 
     const listed = await listOpfsColdBundles();
     expect(listed).toHaveLength(1);
+  });
+
+  it('copies a bundle larger than one chunk without ever reading the whole file', async () => {
+    const mock = createInMemoryOpfsMock();
+    setOpfsRootResolverForTest(async () => mock.rootHandle);
+
+    // Two chunks plus a remainder: any whole-file read would show up as a read larger than the
+    // allowance below, so the test does not depend on how a runtime implements Blob.
+    const size = COLD_COPY_CHUNK_BYTES * 2 + 4096;
+    const big = new Uint8Array(size);
+    for (let offset = 0; offset < size; offset += 4096) big[offset] = (offset / 4096) % 251;
+    const legacyDir = await mock.rootHandle.getDirectoryHandle(LEGACY_COLD_DIR, { create: true });
+    await writeFileToOpfsDir(legacyDir, 'big.legacy.zip', big);
+    await writeFileToOpfsDir(
+      legacyDir,
+      LEGACY_INDEX,
+      new TextEncoder().encode(
+        JSON.stringify([{ coldKey: 'big', fileName: 'big.legacy.zip', animalCount: 0, animals: [] }])
+      )
+    );
+
+    // Every blob read this run takes is recorded with its size; a whole-file read of the bundle
+    // would record `size` (~2 MiB) and fail the ceiling below.
+    const originalArrayBuffer = Blob.prototype.arrayBuffer;
+    const readSizes: number[] = [];
+    const arrayBufferSpy = vi
+      .spyOn(Blob.prototype, 'arrayBuffer')
+      .mockImplementation(function (this: Blob) {
+        readSizes.push(this.size);
+        return originalArrayBuffer.call(this);
+      });
+    try {
+      expect(await migrateLegacyColdStore()).toEqual({ status: 'moved', bundles: 1 });
+    } finally {
+      arrayBufferSpy.mockRestore();
+    }
+
+    expect(readSizes.length).toBeGreaterThan(1);
+    expect(Math.max(...readSizes)).toBeLessThanOrEqual(COLD_COPY_CHUNK_BYTES);
+
+    const moved = mock.rootNode.dirs.get('cold')?.files.get('big.cold.zip');
+    expect(moved?.bytes.byteLength).toBe(size);
+    expect(Array.from(moved!.bytes.slice(0, 64))).toEqual(Array.from(big.slice(0, 64)));
+    expect(Array.from(moved!.bytes.slice(size - 64))).toEqual(Array.from(big.slice(size - 64)));
   });
 
   it('leaves the old data whole and reports failure when a write fails part-way', async () => {

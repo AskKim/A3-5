@@ -32,6 +32,7 @@ import { explainUnavailableRouteHint, routeHintFromPathname } from './deepLinkRo
 import { routeHrefFor, routeNameFromPathname } from '../../domain/routePaths';
 import { readRememberedRoute, shouldRestoreRememberedRoute } from '../useLastRouteMemory';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
+import { COLD_STORE_MIGRATION_FAILED_NOTICE } from '../../domain/coldStoreNotice';
 import { planSyncConflictRetention } from '../../domain/syncConflictExpiry';
 import type { SyncConflictEntry } from '../../domain/syncOutbox';
 import { isMemoryLikeError, logDiagnosticEvent } from '../../storage/crashLogger';
@@ -97,8 +98,6 @@ type StartupLoadResult =
       wiped: WipedStorageRecoveryContext | null;
       corruptionNotice: string | null;
       schemaNotice: string | null;
-      /** One plain line when an older build's offloaded data could not be moved. */
-      coldStoreNotice: string | null;
     }
   | {
       kind: 'recovered';
@@ -212,13 +211,17 @@ export async function loadStartupWorkspace(
     // Before the adapter reads the cold store: an older build's offloaded bundles still sit under
     // the folder this build no longer reads, and a stub whose bundle is missing looks like data loss.
     // Loaded on demand so the migrator stays out of the boot chunk; the await still finishes first.
+    // A rejected import means the move never ran, so it gets the same plain line as a failed move —
+    // swallowing it would be the one silent way a keeper's old photos and logs stay unreachable.
     const coldStoreNotice = await import('../../storage/coldStoreMigration')
       .then((module) => module.runStartupColdStoreMigration())
-      .catch(() => null);
+      .catch(() => COLD_STORE_MIGRATION_FAILED_NOTICE);
 
     const initial = await adapter.initialize({ lightweightPhotos: true });
     const wiped = adapter.getWipedRecoveryContext?.() ?? null;
-    const corruptionNotice = adapter.getCorruptionRecoveryNotice?.() ?? null;
+    // A boot corruption line keeps its precedence; with none, a failed cold-store move is the next
+    // thing the keeper must see, and it travels on the same channel.
+    const corruptionNotice = adapter.getCorruptionRecoveryNotice?.() ?? coldStoreNotice;
     const schemaNotice = adapter.getNewerSchemaNotice?.() ?? null;
     if (!wiped?.detected) {
       void sweepOrphanedOpfsTmpOnBoot();
@@ -232,7 +235,6 @@ export async function loadStartupWorkspace(
       wiped: wiped && wiped.detected ? wiped : null,
       corruptionNotice,
       schemaNotice,
-      coldStoreNotice,
     };
   } catch (err) {
     logDiagnosticEvent({
@@ -468,9 +470,8 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       if (result.schemaNotice) {
         deps.setStartupSchemaNotice(result.schemaNotice);
       }
-      const bootNotice = result.corruptionNotice ?? result.coldStoreNotice;
-      if (bootNotice) {
-        setErrorMessage(bootNotice);
+      if (result.corruptionNotice) {
+        setErrorMessage(result.corruptionNotice);
       }
       setPedigreeGenerations(initial.settings.defaultGenerations);
 

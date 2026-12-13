@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: Moves an older build's offloaded animals into the cold store, once, so a
- * keeper's photos and logs are never left behind. Nothing is deleted until the move is done.
+ * keeper's photos and logs are never left behind. The copy is done a piece at a time, so a bundle
+ * far bigger than the phone's free memory still moves. Nothing is deleted until the move is done.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * One-time cold-store migration (`src/storage/coldStoreMigration.ts`).
@@ -20,6 +21,10 @@
  * 4. only then deletes the old files and index — a move, not a copy;
  * 5. on any failure before step 3, deletes the new copies it wrote and leaves the old data intact.
  *
+ * Bundle bytes never pass through a whole-file read: `copyBundleInChunks` takes one `slice` of at
+ * most `COLD_COPY_CHUNK_BYTES` and writes it before asking for the next, so peak memory is one chunk
+ * no matter how large the bundle is. Only the index (a few KiB of text) is read and written whole.
+ *
  * The old folder name lives in `LEGACY_COLD_DIR` and nowhere else; `verify:cold-store` exempts this
  * file for exactly that reason. It imports only the engine OPFS helpers, so its chunk adds no edges
  * to the boot closure and the startup call loads it on demand.
@@ -27,11 +32,14 @@
 import {
   getOpfsRoot,
   getOpfsSubdir,
-  readOpfsFileBytes,
+  openOpfsFileChunkWriter,
   readOpfsFileText,
   removeOpfsEntrySafe,
   writeFileToOpfsDir,
 } from '@engine/storage/opfsStream';
+import { COLD_STORE_MIGRATION_FAILED_NOTICE } from '../domain/coldStoreNotice';
+
+export { COLD_STORE_MIGRATION_FAILED_NOTICE };
 
 /** The one place the old storage folder is named. Every other file says the cold store. */
 export const LEGACY_COLD_DIR = 'archives';
@@ -41,9 +49,11 @@ const LEGACY_COLD_INDEX_FILE = `${LEGACY_COLD_DIR}-index.json`;
 
 const COLD_INDEX_FILE = 'cold-index.json';
 
-/** The one plain line a keeper sees when the move did not finish. Names the cold store; says nothing was deleted. */
-export const COLD_STORE_MIGRATION_FAILED_NOTICE =
-  'Saved photos and logs from the old version could not be moved into the cold store. Nothing was deleted; the app will try again on the next start.';
+/**
+ * Bytes moved per read. One MiB keeps a copy moving on a phone while holding one chunk, not a
+ * bundle; the test seeds a bundle larger than this to prove the whole-file path is never taken.
+ */
+export const COLD_COPY_CHUNK_BYTES = 1024 * 1024;
 
 export type ColdStoreMigrationResult =
   | { status: 'none' }
@@ -62,6 +72,8 @@ function readLegacyRows(indexText: string): LegacyIndexRow[] | null {
   try {
     parsed = JSON.parse(indexText);
   } catch {
+    // Silent on purpose: an index that will not parse is left alone, and the caller reports nothing
+    // to do, so a half-written old index is never treated as a set of bundles to move.
     return null;
   }
   if (!Array.isArray(parsed) || parsed.length === 0) return null;
@@ -75,6 +87,35 @@ function readLegacyRows(indexText: string): LegacyIndexRow[] | null {
     rows.push({ coldKey, legacyFileName, row });
   }
   return rows;
+}
+
+/**
+ * Copies one bundle a slice at a time. `getFile()` hands back a Blob handle, not bytes; each pass
+ * asks for one bounded `slice` and writes it before the next, so the file is never in memory whole.
+ */
+type OpfsDirectory = Parameters<typeof openOpfsFileChunkWriter>[0];
+
+async function copyBundleInChunks(
+  sourceDir: OpfsDirectory,
+  sourceName: string,
+  destDir: OpfsDirectory,
+  destName: string
+): Promise<void> {
+  const sourceHandle = await sourceDir.getFileHandle(sourceName, { create: false });
+  const file = await sourceHandle.getFile();
+  if (file.size === 0) throw new Error('saved bundle is empty');
+
+  const writer = await openOpfsFileChunkWriter(destDir, destName);
+  try {
+    for (let offset = 0; offset < file.size; offset += COLD_COPY_CHUNK_BYTES) {
+      const chunk = file.slice(offset, Math.min(offset + COLD_COPY_CHUNK_BYTES, file.size));
+      await writer.write(new Uint8Array(await chunk.arrayBuffer()));
+    }
+    await writer.close();
+  } catch (error) {
+    await writer.abort();
+    throw error;
+  }
 }
 
 /**
@@ -92,6 +133,8 @@ export async function migrateLegacyColdStore(): Promise<ColdStoreMigrationResult
     await coldDir.getFileHandle(COLD_INDEX_FILE, { create: false });
     coldIndexPresent = true;
   } catch {
+    // Silent on purpose: a missing cold index is the expected answer on a device that never
+    // offloaded, and it is the condition that lets the move run.
     coldIndexPresent = false;
   }
   if (coldIndexPresent) return { status: 'none' };
@@ -104,6 +147,7 @@ export async function migrateLegacyColdStore(): Promise<ColdStoreMigrationResult
   try {
     legacyDir = await root.getDirectoryHandle(`${prefix}${LEGACY_COLD_DIR}`, { create: false });
   } catch {
+    // Silent on purpose: no old folder means this device has nothing from an older build to move.
     return { status: 'none' };
   }
 
@@ -115,10 +159,8 @@ export async function migrateLegacyColdStore(): Promise<ColdStoreMigrationResult
   const written: string[] = [];
   try {
     for (const row of rows) {
-      const bytes = await readOpfsFileBytes(legacyDir, row.legacyFileName);
-      if (!bytes || bytes.byteLength === 0) throw new Error('saved bundle could not be read');
       const nextFileName = `${row.coldKey}.cold.zip`;
-      await writeFileToOpfsDir(coldDir, nextFileName, bytes);
+      await copyBundleInChunks(legacyDir, row.legacyFileName, coldDir, nextFileName);
       written.push(nextFileName);
     }
     // The index goes last: its presence is what tells the next boot the move finished.

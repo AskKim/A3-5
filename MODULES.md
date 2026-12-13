@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 676
+- **Total Non-Test Source Modules:** 677
 - **Reusable Framework (non-content-specific):** 76 (11.2%)
   - Engine Foundation (`src/engine/`): 42
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 600 (88.8%)
-  - Domain Engines (`src/domain/`): 155
+- **Content-Specific Modules:** 601 (88.8%)
+  - Domain Engines (`src/domain/`): 156
   - App Composition & Configs (`src/app/`): 46
   - Storage Adapters & Workers (`src/storage/`): 42
   - Native Bridge (`src/native/`): 1
@@ -127,9 +127,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (600)
+## 2. Content-Specific Modules (601)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (155)
+### Domain Engines & Compatibility Facades (`src/domain/`) (156)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -157,6 +157,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/clientCrm.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/cloudAppFolderSync.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/coldStoreGlossary.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/coldStoreNotice.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/crossbreedFractions.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/csvExport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/dataHealthCheck.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

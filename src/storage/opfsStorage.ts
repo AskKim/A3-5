@@ -183,6 +183,9 @@ export const MONTHLY_BACKUP_INTERVAL_MS = 30 * 24 * 60 * 60 * 1000;
 
 const PRIOR_USE_SENTINEL_KEY = scopeStorageKey('pedigree.priorUseSentinel.v1');
 const COLD_INDEX_FILE = 'cold-index.json';
+// The two lost-read lines are each reported from a load path and its blob path; one copy each.
+const VAULT_BACKUP_LOST_READ = 'Saved OPFS vault backup could not be read';
+const COLD_BUNDLE_LOST_READ = 'Saved cold-store bundle could not be read';
 
 // ---------------------------------------------------------------------------
 // 2. OPFS Backup Vault (`/backups`): Sync Offload, Listing, Load & Delete
@@ -274,7 +277,7 @@ export async function loadOpfsVaultBackup(
   const bytes = await readOpfsFileBytes(
     backupsDir,
     targetFile,
-    meta ? (error) => reportLostOpfsRead('Saved OPFS vault backup could not be read', error) : undefined
+    meta ? (error) => reportLostOpfsRead(VAULT_BACKUP_LOST_READ, error) : undefined
   );
   if (!bytes || bytes.byteLength === 0) return null;
 
@@ -302,7 +305,7 @@ export async function readOpfsVaultBackupRawJson(key: string): Promise<string | 
   const bytes = await readOpfsFileBytes(
     backupsDir,
     fileName,
-    meta ? (error) => reportLostOpfsRead('Saved OPFS vault backup could not be read', error) : undefined
+    meta ? (error) => reportLostOpfsRead(VAULT_BACKUP_LOST_READ, error) : undefined
   );
   if (!bytes || bytes.byteLength === 0) return null;
   const { extractVaultJsonTextFromPayload } = await import('../domain/backupVault');
@@ -322,7 +325,7 @@ export async function readOpfsVaultBackupBlob(
     const file = await fh.getFile();
     return { fileName, blob: file };
   } catch (error) {
-    reportLostOpfsRead('Saved OPFS vault backup could not be read', error);
+    reportLostOpfsRead(VAULT_BACKUP_LOST_READ, error);
     return null;
   }
 }
@@ -463,31 +466,13 @@ export async function loadOpfsColdBundle(
   const bytes = await readOpfsFileBytes(
     coldDir,
     targetFile,
-    entry ? (error) => reportLostOpfsRead('Saved cold-store bundle could not be read', error) : undefined
+    entry ? (error) => reportLostOpfsRead(COLD_BUNDLE_LOST_READ, error) : undefined
   );
   if (!bytes) return null;
 
   const { unpackColdStoreBundle } = await import('../domain/backupVault');
   const unpacked = unpackColdStoreBundle(bytes, fallbackSettings);
   return { indexEntry: entry, unpacked, zipBytes: bytes };
-}
-
-export async function readOpfsColdBundleRawBytes(coldKey: string): Promise<{
-  fileName: string;
-  bytes: Uint8Array;
-} | null> {
-  const coldDir = await getOpfsSubdir('cold', false);
-  if (!coldDir) return null;
-  const items = await readColdIndex(coldDir);
-  const entry = items.find((i) => i.coldKey === coldKey || i.fileName === coldKey);
-  const fileName = entry?.fileName || `${coldKey}.cold.zip`;
-  const bytes = await readOpfsFileBytes(
-    coldDir,
-    fileName,
-    entry ? (error) => reportLostOpfsRead('Saved cold-store bundle could not be read', error) : undefined
-  );
-  if (!bytes) return null;
-  return { fileName, bytes };
 }
 
 export async function readOpfsColdBundleBlob(coldKey: string): Promise<{
@@ -504,7 +489,7 @@ export async function readOpfsColdBundleBlob(coldKey: string): Promise<{
     const file = await fh.getFile();
     return { fileName, blob: file };
   } catch (error) {
-    reportLostOpfsRead('Saved cold-store bundle could not be read', error);
+    reportLostOpfsRead(COLD_BUNDLE_LOST_READ, error);
     return null;
   }
 }
