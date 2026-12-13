@@ -1192,7 +1192,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:versions` | `tsx scripts/verify-versions.ts` |
 | `npm run verify:licence` | `tsx scripts/verify-licence.ts` |
 | `npm run verify:changelog-modules` | `tsx scripts/changelog-modules.ts` |
-| `npm run verify:naming` | `tsx scripts/verify-naming.ts` |
+| `npm run verify:naming` | `tsx scripts/verify-naming.ts && npm run verify:cold-store && npm run verify:engine-name` |
 | `npm run verify:cold-store` | `tsx scripts/verify-cold-store.ts` |
 | `npm run verify:engine-name` | `tsx scripts/verify-engine-name.ts` |
 | `npm run audit:long-functions` | `tsx scripts/count-long-functions.ts` |
