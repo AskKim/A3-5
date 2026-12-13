@@ -71,7 +71,7 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
   );
 
   const importJsonBackup = useCallback(
-    async (jsonText: string, mode: 'merge' | 'replace') => {
+    async (jsonText: string, mode: 'merge' | 'replace'): Promise<string[] | undefined> => {
       return enqueueStoreMutation(async () => {
         const currentSnapshot = snapshotRef.current;
         if (!currentSnapshot) return;
@@ -105,6 +105,8 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
               } updated${installed.mergeSuffix ?? ''}, ${installed.merged?.photosMerged ?? 0} photos merged.${alertSuffix}`
             );
           }
+          // The card keeps the counts; the toast above is only the passing note.
+          return installed.summaryLines;
         } catch (err) {
           reportPersistenceFailure('import JSON backup', err);
           throw err;
@@ -115,7 +117,11 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
   );
 
   const importBackupArchiveBytes = useCallback(
-    async (bytes: Uint8Array, fileName: string, mode: 'merge' | 'replace') => {
+    async (
+      bytes: Uint8Array,
+      fileName: string,
+      mode: 'merge' | 'replace'
+    ): Promise<string[] | undefined> => {
       return enqueueStoreMutation(async () => {
         const currentSnapshot = snapshotRef.current;
         if (!currentSnapshot) return;
@@ -191,6 +197,8 @@ export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {
               } updated${installed.mergeSuffix ?? ''}, ${installed.merged?.photosMerged ?? 0} photos merged.${alertSuffix}`
             );
           }
+          // The card keeps the counts; the toast above is only the passing note.
+          return installed.summaryLines;
 
         } catch (err) {
           logDiagnosticEvent({

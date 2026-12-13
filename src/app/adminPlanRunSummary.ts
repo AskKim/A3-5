@@ -21,17 +21,17 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 15,
+  totalPlans: 14,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 2,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 13,
+  freePlans: 12,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 8,
+  notBlocked: 7,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 5,
+  finishedToday: 6,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -107,15 +107,6 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     openSteps: 46,
     claimedBy: null,
     claimState: "free",
-  },
-  {
-    name: "workorder-first-run-walk-fixes",
-    title: "A first-run breeder can trust the Kits count, cannot bring a finished hard cull back to breeding, and is told what an import did.",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 1,
-    claimedBy: "c80cd5d",
-    claimState: "quiet",
   },
   {
     name: "workorder-keeper-budget-direction",

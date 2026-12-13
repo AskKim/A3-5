@@ -23,6 +23,21 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 09:45 CST — Buffy A
+
+- Did: measured the import summary card's room instead of moving it. Keeper build at base `/` reads
+  132 precache entries / 4,403 KiB of its 4,488 KiB ceiling (4,400 before the card); the dev preview
+  at base `/A3-5/` with `GITHUB_REPOSITORY` and `DEV_PAGES_REPO` reads 133 / 4,407 of 4,439, so the
+  card's 2,947 B fits both and no ceiling, count or exclusion moved. Seen at 390 and 1280 px with a
+  file of two new animals, two duplicate ids and one unreadable row: `Imported 2 records: 2 animals.`
+  / `They are saved in Willow Creek Rabbitry on this device — open Herd to see them.` / `Skipped 1
+  unreadable row, 2 duplicate ids.` fit with no clipping and no sideways scroll.
+- Ref: `7923f44ff`.
+- Do not repeat: excluding a file from the precache by filtering `self.__WB_MANIFEST` in `src/sw.ts`
+  shows no gain in `verify:chunks`. The check reads the injected manifest literal in `dist/sw.js` and
+  the worker filters after that, so the measured entries and KiB do not move; only
+  `injectManifest.globIgnores` in `vite.config.ts` changes that number, and a runtime filter only
+  weakens an offline first use. `sample-tools` (52.1 KiB) was tried this way and reverted unlanded.
 ### 2026-12-13 09:35 CST — Buffy B
 
 - Did: `main` at `c2c667587` went red in CI: the proof test wanted `- Ref:` to start with "commit" or

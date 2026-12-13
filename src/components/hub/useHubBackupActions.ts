@@ -73,10 +73,11 @@ export interface useHubBackupActionsParams {
   sqliteExportLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => Promise<T> | T) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
   onHydrateSnapshotForExport?: ( targetSnapshot?: WorkspaceSnapshot, filterSpecies?: string ) => Promise<WorkspaceSnapshot>;
   onInspectSqliteRestoreBytes?: ( bytes: Uint8Array, fileName?: string ) => Promise<PreRestoreArchiveInspection>;
-  onImportBackupArchive: ( bytes: Uint8Array, fileName: string, mode: 'merge' | 'replace' ) => Promise<void>;
+  /** Resolves with the import summary lines, when the import produced them. */
+  onImportBackupArchive: ( bytes: Uint8Array, fileName: string, mode: 'merge' | 'replace' ) => Promise<string[] | undefined>;
   snapshot: WorkspaceSnapshot;
   onImportSqliteBytes: (bytes: Uint8Array) => Promise<void>;
-  onImportJson: (jsonText: string, mode: 'merge' | 'replace') => Promise<void>;
+  onImportJson: (jsonText: string, mode: 'merge' | 'replace') => Promise<string[] | undefined>;
   onExportSqliteBytes: () => Promise<Uint8Array | null>;
   recordBackupExport: ( format: 'zip' | 'sqlite' | 'json', fileName?: string ) => Promise<void> | void;
 }
@@ -575,18 +576,22 @@ export function useHubBackupActions({
           await onImportSqliteBytes(pending.sqliteBytes);
           setImportFeedback(`Restored SQLite database "${pending.inspection.fileName}".`);
         } else if (pending.jsonText !== undefined) {
-          await onImportJson(pending.jsonText, pending.mode);
+          const summaryLines = await onImportJson(pending.jsonText, pending.mode);
           setImportFeedback(
-            `${pending.mode === 'replace' ? 'Restored' : 'Merged'} JSON backup "${pending.inspection.fileName}".`
+            summaryLines && summaryLines.length > 0
+              ? summaryLines.join('\n')
+              : `${pending.mode === 'replace' ? 'Restored' : 'Merged'} JSON backup "${pending.inspection.fileName}".`
           );
         } else if (pending.archiveBytes) {
-          await onImportBackupArchive(
+          const summaryLines = await onImportBackupArchive(
             pending.archiveBytes,
             pending.inspection.fileName,
             pending.mode
           );
           setImportFeedback(
-            `${pending.mode === 'replace' ? 'Restored' : 'Merged'} archive "${pending.inspection.fileName}".`
+            summaryLines && summaryLines.length > 0
+              ? summaryLines.join('\n')
+              : `${pending.mode === 'replace' ? 'Restored' : 'Merged'} archive "${pending.inspection.fileName}".`
           );
         }
         setPendingRestoreInspection(null);
