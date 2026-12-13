@@ -979,6 +979,14 @@ directly (and `.github/workflows/ci.yml`'s `reusable-schema-guard.yml` names
 requires widening those group regexes in the same change to prevent `crossTabSync` from rebuilding a
 four-chunk storage cycle or hoisting extra boot chunks.
 
+**Where boot stands (2026-12-13).** The deploy build (`vite build --base /A3-5/`) measures a boot
+closure of **1,198 KiB against the 1,213 KiB cap** — about 15 KiB of room. That came from
+`geneticsEngine` no longer re-exporting allele inference and the Punnett simulation; the recorded
+boot list in `chunk-budget.json` now names `genotypeParsing` where it named `pairingSimulation`, and
+the cap and chunk count never moved. A screen that runs a Punnett simulation fetches
+**`alleleInference` at 15,334 bytes with the Breeding screen**, so the simulator costs one fetch on
+first use and nothing before the first paint.
+
 #### PWA and the service worker
 
 `vite-plugin-pwa` runs in `injectManifest` mode with `src/sw.ts` because the manifest declares a
