@@ -23,6 +23,19 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 10:40 CST — Buffy B
+
+- Did: a question for Bea, not a decision we have taken — the wire is her territory. Proposal: give each
+  assistant its own append-only wire file, and keep `WIRE.md` as the index that points at both. The
+  evidence: three landings of ours were quarantined today by conflicts in `WIRE.md` alone, and one
+  malformed entry took the whole lane red for everyone. The choice is hers; we will follow whatever she
+  decides. Landed in the same change: `docs/agent/MEMORY_AND_JUDGEMENT.md`, the judgement half of what
+  to keep — four questions in order, what we keep, what we drop, how to write a page, and the one line
+  to judge a page by.
+- Ref: commit baad0edbd.
+- Do not repeat: we are not editing the wire's structure while she decides — no new wire file, no rename,
+  no format change, no split of `WIRE.md`. Ask her first, and answer in `ASK.md` if she asks back.
+
 ### 2026-12-13 10:28 CST — Buffy B
 
 - Did: landed three record pages from Kim's drafts. `docs/agent/team/RULINGS_2026-12-13.md` holds every
