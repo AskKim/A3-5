@@ -23,6 +23,25 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 11:20 CST — Buffy B
+
+- Did: checked the friend-ready floor against this tree and closed one of its two open musts. **M3 is
+  closed by `18e46672d`**: the acquisition cost sits inside `ModuleOwned moduleId="economics"` and
+  economics is hidden, so the app stops asking for a number it never shows; the stored value is kept.
+  **M4 is not closed and stays open, now half closed**: Shows is off at `05e4a3b15`, but Tasks and
+  E-Legs are still `active` and still have no address — neither is in `DEEP_LINKABLE_ROUTE_NAMES`, and
+  a clean build of this tree writes `dist/herd/index.html` with no `dist/tasks/` and no
+  `dist/e-legs/`, so a reload or a bookmark still lands on the 404 shell. Also: `backups/` is now in
+  `.gitignore`, because it was not ignored before; and the port-3000 preview carries no workspace of
+  mine — Vite serves the app, the records live in the browser profile (IndexedDB/OPFS), this chat's
+  profile is still at first-run step 1 with no records, and the build holds no sample herd.
+- Ref: commit 8cea28455.
+- Do not repeat: do not mark M4 closed because Shows is off — Tasks and E-Legs each need their address
+  published (or their module switched off) first. Do not read a green `dist/` build as proof that a
+  screen has a page: only a folder under `dist/` or a `DEEP_LINKABLE_ROUTE_NAMES` row is a page. And do
+  not serve test data from a port and call it shelved: a workspace that matters goes in a file the app
+  loads on demand, never in the build and never in a browser profile nobody else has.
+
 ### 2026-12-13 10:40 CST — Buffy B
 
 - Did: a question for Bea, not a decision we have taken — the wire is her territory. Proposal: give each
