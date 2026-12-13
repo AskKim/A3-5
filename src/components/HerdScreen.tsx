@@ -74,7 +74,7 @@ import {
 import {
   analyzeAlleleProvenance,
   inferHiddenAlleles,
-} from '../domain/genetics/alleleInference';
+} from '../domain/carrierGenetics';
 
 
 import {

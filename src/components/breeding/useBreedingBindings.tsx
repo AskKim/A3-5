@@ -23,9 +23,9 @@ import { dueBeforeBredError, kindlingBeforeBreedingError } from '../../domain/mo
 
 import { formatSystemTaskTitle } from '../../domain/calendarExport';
 
-import { analyzePairingCarrierRisks } from '../../domain/carrierGenetics';
+import { analyzeAlleleProvenance, analyzePairingCarrierRisks } from '../../domain/carrierGenetics';
 
-import { analyzeAlleleProvenance } from '../../domain/genetics/alleleInference';
+
 import { simulatePairingGenetics } from '../../domain/genetics/pairingSimulation';
 
 import {
