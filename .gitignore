@@ -4,8 +4,6 @@ dist/
 coverage/
 .DS_Store
 *.log
-# A browser test that downloads a workspace backup must not leave it in a landing commit.
-backups/
 .env*
 !.env.example
 public/assets/aistudio/*.zip
