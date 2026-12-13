@@ -222,6 +222,9 @@ above.
 | `src/domain/importers/pedigreeImportCore.ts` | 789, `if (!inc) continue` in the conflict loop | It needs `matchedExistingByAnimalId` to name an animal that is not in `animalsById`. Both maps are written together by `resolveOrInsertAnimal`, so a caller would have to delete one entry by hand — which proves the map, not the guard. |
 | `src/domain/importers/pedigreeOcrLayoutAndPreview.ts` | 748, `if (!childAnimal) continue` in the parent-link loop | Every id in `slotToAnimalId` is written in the same loop that writes `animalsById`, so the map cannot name a missing animal unless a test deletes one by hand. |
 | `src/domain/importers/pedigreeOcrLayoutAndPreview.ts` | 767, `if (!inc) continue` in the conflict loop | The same shape as line 789 above, in the OCR preview builder. |
+| `src/domain/importers/herdBossSecondaryAndPhotos.ts` | 641, the `|| existingSnapshot.animals.find(...)` fallback in the photo loop | A photo is queued only for an animal this run resolved, and every resolved animal is in `animalsById`; the fallback would need a queue entry written by hand. |
+| `src/domain/importers/herdBossSecondaryAndPhotos.ts` | 642, `if (!ownerAnimal \|\| queuedList.length === 0) continue` | Both halves are impossible for the reason above: the queue is written only with a resolved id and a first entry. |
+| `src/domain/importers/herdBossSecondaryAndPhotos.ts` | 707, `if (!incomingAnimal) continue` in the conflict loop | The same map shape as line 789 of `pedigreeImportCore.ts`. |
 
 ### Why these are kept rather than deleted
 
