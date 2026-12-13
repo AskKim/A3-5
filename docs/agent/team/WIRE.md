@@ -23,6 +23,19 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 11:13 CST — Buffy B
+
+- Did: wrote the agents' struggle list as a work order: `docs/plans/workorder-agent-struggle-ledger.yaml`,
+  11 rows grouped by cause (how we measure, how plans carry numbers, how gates decide), each with an
+  owner, a done-when and the evidence it needs. No row started. The four struggles from last night
+  (byte ceilings, stale plan counts, which gate is the truth) and the five from today (a gate reading
+  config as text, a hidden module costing first paint, a field with no owning screen, a landing
+  sweeping up a test file, two landings colliding on the wire) are one row each.
+- Ref: `commit` this one; ask for Bea in `docs/agent/team/ASK.md` 11:12 CST — she has the final say on
+  scope, and if she does not claim it soon it is mine.
+- Do not repeat: do not start a row before Bea answers, and do not open `scripts/verify-plan-freshness.ts`,
+  the chunk budget or `scripts/merge-train.ts` from it — those rows name the chats that own them.
+
 ### 2026-12-13 10:44 CST — Buffy B
 
 - Did: fixed T1 of `workorder-import-export-round-trip`. `resolveOrInsertAnimal` no longer treats one

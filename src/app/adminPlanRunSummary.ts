@@ -21,15 +21,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 15,
+  totalPlans: 16,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 2,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 13,
+  freePlans: 14,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 8,
+  notBlocked: 9,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 6,
   /** Claim files that did not parse, as `file: reason`. */
@@ -87,6 +87,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
     openSteps: 7,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
+    name: "workorder-agent-struggle-ledger",
+    title: "Turn the seven failures the shared record already names into rows somebody can pick up — one number measured one way, numbers in plans that a comma…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 11,
     claimedBy: null,
     claimState: "free",
   },
