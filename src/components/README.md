@@ -52,7 +52,8 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | File | Owns |
 | --- | --- |
 | `HomeSpeciesScreen.tsx` | The landing screen: name the barn on first use, then pick a species. |
-| `GettingStartedScreen.tsx` | The three-step first run: workspace name, species kept, then empty workspace, sample herd or import. |
+| `GettingStartedScreen.tsx` | The three-step first run: workspace name, species kept, then empty workspace, sample herd or import. The root page only; a deep-linked page shows the empty-workspace notice instead. |
+| `EmptyWorkspaceNotice.tsx` | The card a deep-linked page shows before the workspace has records: it says the page is empty and gives one button back to Getting Started. |
 | `SampleDataNotice.tsx` | The sample-data strip shared by Home and Settings: counts, Explore more, and one "Remove sample data — choose a species or all" drop-down with an option per added species plus Remove all. While a load or removal runs it says what it is doing and how long it may take, and the buttons read Loading… / Removing… until it settles. |
 | `SampleDataNudges.tsx` | The gentle sample-data reminder: names species with real records beside samples on Home, and warns before an export that sample animals are included — dismissible, never a block. |
 | `SampleDataModuleNote.tsx` | The one line a module hidden by the MVP cut shows in its empty state: this module has no sample data, because the herd fills Herd, Breeding, Tasks and Shows only. Shared so ten screens cannot drift into ten wordings (decision `2026-12-12-hidden-modules-stay-empty-with-a-note`). |

@@ -32,9 +32,19 @@ function renderScreen(
 afterEach(cleanup);
 
 describe('GettingStartedScreen', () => {
+  // DEFECT "DUPLICATE LABEL": step 1 said its own name twice — the step read "Workspace name" and
+  // the field label repeated it under the "Name your workspace" heading.
+  it('names the workspace field once, without repeating the step label', () => {
+    renderScreen();
+    expect(screen.getByLabelText(/^Name$/i)).toBeTruthy();
+    expect(screen.queryByText('Workspace Name')).toBeNull();
+    expect(screen.queryByText(/1\. Workspace name/)).toBeNull();
+    expect(screen.getByText(/1\. Workspace$/)).toBeTruthy();
+  });
+
   it('starts with an empty workspace-name field, not a pre-filled sample name', () => {
     renderScreen();
-    const input = screen.getByLabelText(/Workspace Name/i) as HTMLInputElement;
+    const input = screen.getByLabelText(/^Name$/i) as HTMLInputElement;
     expect(input.value).toBe('');
     expect(screen.queryByDisplayValue('Copper Creek')).toBeNull();
   });
@@ -42,7 +52,7 @@ describe('GettingStartedScreen', () => {
   it('walks identity → species → records and finishes with the default empty workspace', async () => {
     const { onComplete } = renderScreen();
 
-    fireEvent.change(screen.getByLabelText(/Workspace Name/i), {
+    fireEvent.change(screen.getByLabelText(/^Name$/i), {
       target: { value: 'Copper Creek' },
     });
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));

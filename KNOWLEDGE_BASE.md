@@ -121,22 +121,22 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 675 TypeScript/TSX/CSS files, 235,420 lines.
-- **Tests:** 610 test files, 175,251 lines, run by Vitest.
-- **Module split:** 675 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 599 content-specific modules.
-- **npm scripts:** 95 declared in `package.json`.
+- **Source files:** 677 TypeScript/TSX/CSS files, 235,683 lines.
+- **Tests:** 617 test files, 176,092 lines, run by Vitest.
+- **Module split:** 677 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 601 content-specific modules.
+- **npm scripts:** 97 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 286 | 98,657 |
-| `src/domain/` | 154 | 69,710 |
+| `src/components/` | 287 | 98,706 |
+| `src/domain/` | 155 | 69,888 |
 | `src/storage/` | 41 | 20,307 |
-| `src/hooks/` | 67 | 18,221 |
+| `src/hooks/` | 67 | 18,244 |
 | `src/engine/` | 42 | 12,448 |
 | `src/app/` | 46 | 6,046 |
 | `src/utils/` | 12 | 3,480 |
 | `src/features/` | 22 | 2,631 |
-| `src/App.tsx/` | 1 | 1,551 |
+| `src/App.tsx/` | 1 | 1,564 |
 | `src/native/` | 1 | 1,300 |
 | `src/index.css/` | 1 | 648 |
 | `src/sw.ts/` | 1 | 333 |
@@ -149,16 +149,16 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Group | Modules | Share |
 | --- | --- | --- |
 | Engine foundation (`src/engine/`) | 42 | 6.2% |
-| Non-content features (`src/features/`) | 22 | 3.3% |
+| Non-content features (`src/features/`) | 22 | 3.2% |
 | Reusable utilities (`src/utils/`) | 12 | 1.8% |
-| Domain engines (`src/domain/`) | 154 | 22.8% |
+| Domain engines (`src/domain/`) | 155 | 22.9% |
 | App composition (`src/app/`) | 46 | 6.8% |
 | Storage adapters (`src/storage/`) | 41 | 6.1% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 67 | 9.9% |
-| UI screens (`src/components/`) | 286 | 42.4% |
+| UI screens (`src/components/`) | 287 | 42.4% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 675 | 100% |
+| **Total** | 677 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1167,11 +1167,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-95 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+97 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (53)**
+**Verification gates (54)**
 
 | Script | Command |
 | --- | --- |
@@ -1195,6 +1195,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:naming` | `tsx scripts/verify-naming.ts` |
 | `npm run audit:long-functions` | `tsx scripts/count-long-functions.ts` |
 | `npm run verify:gates` | `tsx scripts/run-gates.ts` |
+| `npm run verify:test-baseline` | `tsx scripts/verify-test-baseline.ts` |
 | `npm run verify:fast` | `tsc --noEmit && vitest run --changed --passWithNoTests && npm run verify:gates` |
 | `npm run verify:chunks` | `tsx scripts/verify-chunk-graph.ts` |
 | `npm run verify:bundle-budget` | `tsx scripts/verify-bundle-budget.ts` |
@@ -1221,7 +1222,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:pages-publication` | `tsx scripts/verify-pages-publication.ts` |
 | `npm run verify:silent-catches` | `tsx scripts/verify-silent-catches.ts` |
 | `npm run verify:memory` | `tsx scripts/verify-memory-budget.ts` |
-| `npm run verify:coverage` | `vitest run --coverage && tsx scripts/verify-zero-coverage.ts && node -e "process.stdout.write('\n[verify:coverage] PASS — the suite and the coverage floor are green.\n[verify:coverage] ' + (process.env.VERIFY_GATES_SEPAR` |
+| `npm run verify:coverage` | `vitest run --coverage --coverage.reportOnFailure --reporter=json --outputFile=coverage/vitest-report.json && tsx scripts/verify-zero-coverage.ts && node -e "process.stdout.write('\n[verify:coverage] PASS — the suite and ` |
 | `npm run verify:site-identity` | `tsx scripts/verify-site-identity.ts` |
 | `npm run verify:indexability` | `tsx scripts/verify-indexability.ts` |
 | `npm run verify:facades` | `tsx scripts/verify-facades.ts` |
@@ -1280,7 +1281,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
-**Other (11)**
+**Other (12)**
 
 | Script | Command |
 | --- | --- |
@@ -1292,7 +1293,8 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run payloads:write` | `tsx scripts/hidden-payload-manifest.ts --write` |
 | `npm run changelog:modules` | `tsx scripts/changelog-modules.ts --write` |
 | `npm run lint:code` | `oxlint --config .oxlintrc.json src scripts` |
-| `npm run verify` | `npm run verify:gates && npm run verify:coverage` |
+| `npm run verify` | `npm run verify:gates && npm run verify:coverage && npm run verify:test-baseline -- --results coverage/vitest-report.json` |
+| `npm run guard` | `node scripts/repo-guard.mjs` |
 | `npm run land` | `tsx scripts/land.ts` |
 | `npm run screens:walk` | `node scripts/screens-walk.mjs` |
 
@@ -1353,9 +1355,9 @@ Every package in `package.json` is listed below with the reason it is there and 
 commands (`coverage:domain|components|storage|hooks|engine|native`) measure one area and enforce no floor, so
 they are a diagnostic, never a substitute.
 
-**The floor measured on main (2026-12-11).** A full `verify:coverage` on `main` at `2d1b046c` took **256 s** over **577 files** and passed: global **93.76% statements / 82.51% branches / 90.97% functions / 95.21% lines** against floors of 87/75/82/89, every per-area floor held with 3 to 9 points to spare (domain 95.55/82.48/96.46/97.28 of 92/78/93/94, components 91.97/83.27/87.10/93.20 of 84/75/77/84, storage 92.87/78.68/92.08/94.62 of 90/76/90/91, hooks 98.40/87.44/97.32/98.93 of 89/76/84/89, engine 93.41/84.91/94.47/95.41 of 85/75/90/88), and `verify:zero-coverage` found no `src/` file of 50 or more statements at 0%. CI still owns the schedule, not a different check: `npm run verify:coverage` is the same command with the same `vitest.config.ts` floors, and since 2026-12-11 CI runs it in its own `coverage` job that reports and does not block (see below). The global floors now sit about 7 points under main, but their replacement belongs to P4 of `handoff-v4-package-shell-and-gate-split.yaml`, which is post-release and still `[TODO]`; the raise this file's own rule implies (floor = measured − 1) is 92/81/89/94.
+**The floor measured on main (2026-12-11).** A full `verify:coverage` on `main` at `2d1b046c` took **256 s** over **577 files** and passed: global **93.76% statements / 82.51% branches / 90.97% functions / 95.21% lines** against floors of 87/75/82/89, every per-area floor held with 3 to 9 points to spare (domain 95.55/82.48/96.46/97.28 of 92/78/93/94, components 91.97/83.27/87.10/93.20 of 84/75/77/84, storage 92.87/78.68/92.08/94.62 of 90/76/90/91, hooks 98.40/87.44/97.32/98.93 of 89/76/84/89, engine 93.41/84.91/94.47/95.41 of 85/75/90/88), and `verify:zero-coverage` found no `src/` file of 50 or more statements at 0%. CI still owns the schedule, not a different check: `npm run verify:coverage` is the same command with the same `vitest.config.ts` floors, and since 2026-12-13 CI runs it once in the required job as a report-only step (see below). The global floors now sit about 7 points under main, but their replacement belongs to P4 of `handoff-v4-package-shell-and-gate-split.yaml`, which is post-release and still `[TODO]`; the raise this file's own rule implies (floor = measured − 1) is 92/81/89/94.
 
-**Coverage is measured, not gating (owner's decision, 2026-12-11).** The full run takes more than eight minutes even on the largest machine the owner has. It was moved to CI to get it off the merge bottleneck, and then no one watched it there. While agents land in parallel it also fails for reasons that have nothing to do with the change under test. So it now runs in its own `coverage` job in `.github/workflows/ci.yml` with `continue-on-error: true`: the job reports a pass or a fail, and its failure cannot fail the workflow, so it can never block a push or a pull request. The command is the same `npm run verify:coverage` and the floors are the same `vitest.config.ts` floors; no check was deleted and nothing moved out of the repo. The blocking job keeps the fast checks it had: type check, lint, the gates and the bundle budget. The `coverage` job must not be a required check in branch protection, and the twice-daily agent run is the real watch now. To start it by hand, open the Actions tab on `ci.yml`, choose **Run workflow**, and leave the `coverage` input on; it also runs by itself on every push and pull request.
+**Coverage is measured, not gating (owner's decision, 2026-12-11).** The full run takes more than eight minutes even on the largest machine the owner has. It was moved to CI to get it off the merge bottleneck, and then no one watched it there. While agents land in parallel it also fails for reasons that have nothing to do with the change under test. So the required `Test, Typecheck & Build` job runs it once, in a `continue-on-error` step: the step reports a coverage pass or fail and cannot fail the check, so the floor can never block a push or a pull request. That same run writes `coverage/vitest-report.json`, and the next step blocks only on a red test that is not on `docs/agent/known-red-tests.json`. The command and the `vitest.config.ts` floors are unchanged; no check was deleted and nothing moved out of the repo. The twice-daily agent run is still the real watch, and a manual run is one click on `ci.yml` in the Actions tab.
 
 **Measured baseline (2026-12-08).** A full `verify:coverage` run took **275.0 s wall clock** while its
 per-file durations summed to **259.0 s** across **491 files** and **4,653 tests** — an effective
@@ -1707,7 +1709,7 @@ design, not drift to repair.
 | `AskKim/Pedigree` | Live product | Serves the `release` branch, behind on purpose | Kim, by hand (`workflow_dispatch`) |
 | This copy | Development | A preview at this repository's Pages path | `scripts/merge-train.ts`, one dispatch per drain that moves `main` |
 
-- **The split is a rule, not background.** [`LIVE_HOSTING_AND_TOPOLOGY.md`](../agent/LIVE_HOSTING_AND_TOPOLOGY.md)
+- **The split is a rule, not background.** [`LIVE_HOSTING_AND_TOPOLOGY.md`](docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md)
   is the binding text; this chapter is the explanation. `AGENTS.md` §1 carries the short form every
   agent must read before touching a deploy file.
 - **One automatic publish path here.** `.github/workflows/deploy-pages.yml` has no `push` trigger, and

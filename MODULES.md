@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 675
-- **Reusable Framework (non-content-specific):** 76 (11.3%)
+- **Total Non-Test Source Modules:** 677
+- **Reusable Framework (non-content-specific):** 76 (11.2%)
   - Engine Foundation (`src/engine/`): 42
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 599 (88.7%)
-  - Domain Engines (`src/domain/`): 154
+- **Content-Specific Modules:** 601 (88.8%)
+  - Domain Engines (`src/domain/`): 155
   - App Composition & Configs (`src/app/`): 46
   - Storage Adapters & Workers (`src/storage/`): 41
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 67
-  - UI Screens & Modals (`src/components/`): 286
+  - UI Screens & Modals (`src/components/`): 287
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -127,9 +127,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (599)
+## 2. Content-Specific Modules (601)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (154)
+### Domain Engines & Compatibility Facades (`src/domain/`) (155)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -231,6 +231,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/pdf/pdfPrimitives.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pdf/pedigreePdf.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pdf/petBirthCertificatePdf.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/pdf/printPageFill.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pdfExporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pdfPrintability.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreeAnalysis.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -463,7 +464,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (286)
+### Content-Specific UI Screens & Modals (`src/components/`) (287)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -557,6 +558,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/economics/ProjectsTab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/EconomicsLedgerScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ELegsScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/EmptyWorkspaceNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/EngineExtractionSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/ArchiveStagingSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/ExternalImporterHeader.tsx` | Content-specific React screen, panel, or modal component. |

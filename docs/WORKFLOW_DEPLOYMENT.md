@@ -101,7 +101,7 @@ Twenty-four reusable workflows and nineteen top-level workflows exist. Fifteen o
 | `reusable-branch-promote.yml` | Writes to `release`; refuses live branches unless explicitly overridden; `dry-run: true` default |
 | `reusable-archive-snapshot.yml` | Creates and deletes tags; `dry-run: true` default prints the plan |
 | `reusable-pii-scrub.yml` | No fixture directories in this repository |
-| `reusable-triage-core.yml` | Both modes write, and it needs an issue-context caller |
+| `reusable-triage-engine.yml` | Both modes write, and it needs an issue-context caller |
 | `reusable-docs-sync.yml` | Commits documentation; `commit-changes: false` is the safe mode |
 | `reusable-doc-generators.yml` | Writes references or uploads screenshots (`playwright-version: 1.65.1`); `commit-changes: false` |
 | `reusable-repo-transfer.yml` | Uses `secrets.token`, `GIT_ASKPASS`, zip-slip checks, and `protect-branches` guard on `mirror-push` |
