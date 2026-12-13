@@ -121,7 +121,7 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 682 TypeScript/TSX/CSS files, 234,436 lines.
+- **Source files:** 682 TypeScript/TSX/CSS files, 234,400 lines.
 - **Tests:** 645 test files, 180,509 lines, run by Vitest.
 - **Module split:** 682 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 606 content-specific modules.
 - **npm scripts:** 104 declared in `package.json`.
@@ -129,7 +129,7 @@ claim to be current.
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 287 | 97,220 |
-| `src/domain/` | 159 | 70,058 |
+| `src/domain/` | 159 | 70,022 |
 | `src/storage/` | 42 | 20,516 |
 | `src/hooks/` | 67 | 17,969 |
 | `src/engine/` | 42 | 12,448 |
@@ -1126,7 +1126,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 41 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 42 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1169,6 +1169,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:sweep-hygiene`
 - `npm run verify:pages-publication`
 - `npm run verify:decisions`
+- `npm run verify:audit-budget`
 
 Build-dependent gates deliberately sit outside that chain because they read `dist/`: `npm run build`, `verify:chunks`, `verify:hidden-omission`, `verify:reflow-browser`, `verify:indexability` and the subpath `verify:site-identity` run. CI runs the same list as separate steps; `verify:sweep-parity` fails when the local chain, CI and the full-sweep table disagree.
 
