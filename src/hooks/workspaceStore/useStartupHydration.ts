@@ -18,7 +18,7 @@
  * 3. The landing screen is a pure decision (`resolveStartupLanding`): scanned deep link first (animal,
  *    cage, chore, species, then route hint), then the pinned landing species, then the default.
  */
-import { useEffect, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+import { useEffect, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import {
   buildEmptyShellSnapshot,
   isSameSpecies,
@@ -56,6 +56,13 @@ import type { StorageAdapter } from '../../storage/storageAdapter';
 import type { WorkspaceRoute } from './workspaceRoutes';
 import { promoteAgedKits } from '../../domain/models/helpers';
 import { runMutation } from './slicePorts';
+
+/**
+ * When a boot is worth one plain sentence on screen. A small workspace opens in well under a second;
+ * past either figure the keeper is owed the reason the first screen sat there, instead of a flicker.
+ */
+const SLOW_BOOT_MS = 3000;
+const LARGE_WORKSPACE_ROWS = 5000;
 
 /** The screen the first render opens on, and the selection it starts with. */
 interface StartupLanding {
@@ -429,7 +436,17 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
     enqueueStoreMutation,
   } = deps;
 
+  /** Set by the first effect run and never cleared: a mount boots once, whatever its deps do. */
+  const bootStartedRef = useRef(false);
+
   useEffect(() => {
+    // One boot pass per mount. Every dependency below is a setter or a callback the store builds
+    // once, but a changed identity must still never start a second `adapter.initialize` while the
+    // first is in flight: the adapter re-reads from the top and clears its wiped-storage decision,
+    // so the second pass reports "nothing was wiped" and swallows the prompt the keeper needs.
+    if (bootStartedRef.current) return;
+    bootStartedRef.current = true;
+    const bootStartedAtMs = Date.now();
     let mounted = true;
     let deferredTimerId: ReturnType<typeof setTimeout> | null = null;
     const isMounted = () => mounted;
@@ -565,6 +582,24 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       });
       setIsLoading(false);
 
+      // A large workspace is slow to open on a phone, and a second or two of loading card with no
+      // explanation reads as a fault. One sentence says what happened; a link or route notice
+      // already on screen keeps its place, because that message is about something the keeper did.
+      const bootMs = Date.now() - bootStartedAtMs;
+      const workspaceRows =
+        initial.animals.length +
+        initial.breedings.length +
+        (initial.animalPhotos ?? []).length +
+        initial.speciesProfiles.length;
+      const hasRouteNotice =
+        Boolean(landing.statusMessage) ||
+        Boolean(unavailableRouteNotice && landing.route !== refusedRouteName);
+      if (!hasRouteNotice && (bootMs >= SLOW_BOOT_MS || workspaceRows >= LARGE_WORKSPACE_ROWS)) {
+        setStatusMessage(
+          `This workspace holds ${workspaceRows.toLocaleString('en-US')} rows. Opening it took ${Math.max(1, Math.round(bootMs / 1000))} seconds on this device.`
+        );
+      }
+
       // Defer non-critical startup probes, outbox revision index warming, and health auto-repair off first paint
       deferredTimerId = setTimeout(() => {
         if (!mounted) return;
@@ -587,30 +622,16 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
 
     return () => {
       mounted = false;
+      // The pass ends with the mount. A remount may boot again; a re-render never does, because an
+      // empty dependency list means this effect is torn down only when the component goes away.
+      bootStartedRef.current = false;
       if (deferredTimerId !== null) {
         clearTimeout(deferredTimerId);
       }
     };
-  }, [
-    adapterRef,
-    snapshotRef,
-    setSnapshot,
-    setIsLoading,
-    setWipedRecoveryContext,
-    setErrorMessage,
-    setStartupSchemaNotice,
-    setStatusMessage,
-    setPedigreeGenerations,
-    setActiveSpeciesName,
-    setSelectedAnimalId,
-    setHighlightedCageId,
-    setHighlightedTaskId,
-    setRoute,
-    setStorageStatus,
-    setSyncConflicts,
-    syncConflictsRef,
-    refreshVaultAndColdStore,
-    ensureMaxRevIndexInitialized,
-    enqueueStoreMutation,
-  ]);
+    // Empty on purpose: the boot reads the deps above once, at mount. Every one of them is a stable
+    // setter or a callback the store builds once, so a new identity can only ever start a second
+    // `adapter.initialize` — the one thing this effect must never do.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 }
