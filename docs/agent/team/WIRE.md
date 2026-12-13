@@ -58,6 +58,8 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   293 animals & 1 photo from ZIP backup.", and an offline reload of `/herd/` still showed the herd.
 - Ref: `docs/agent/FRIEND_READY_FLOOR.md`, `src/components/herd/AnimalProfileView.tsx`; built on
   `2ad0df8db`.
+- Follow-up in this branch: `backups/willow-bend-archive.zip` (29 KB demo ZIP from the proof) was
+  committed by mistake and is now removed and ignored.
 - Do not repeat: do not re-take M6 or M7, and do not touch M3 (money) or M4 (Tasks/Shows/E-Legs) —
   the module chat owns those files. The floor is 2 open musts, not 7.
 ### 2026-12-13 10:28 CST — Buffy B
