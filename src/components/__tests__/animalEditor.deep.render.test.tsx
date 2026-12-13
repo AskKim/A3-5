@@ -323,18 +323,27 @@ describe('AnimalEditorModal guards', () => {
     );
   });
 
-  it('deletes the record only after the inline confirmation', async () => {
+  it('deletes the record only after the inline confirmation, then says what happened', async () => {
     const spies = renderEditor({ animal: kit });
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Animal' }));
     expect(screen.getByText('Breeding records: 0')).toBeTruthy();
+    // The keeper is still reading the uses: nothing is deleted.
+    expect(spies.onDelete).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
+    // The second screen asks again; still nothing is deleted.
+    expect(screen.getByText(/Delete .* for good\?/)).toBeTruthy();
+    expect(spies.onDelete).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
 
     await waitFor(() => expect(spies.onDelete).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'a-kit' })
     ));
-    expect(spies.onClose).toHaveBeenCalled();
+    // H4: the editor stays open to say which animal went, and the keeper closes it.
+    expect(spies.onClose).not.toHaveBeenCalled();
+    expect(screen.getByText(/is gone for good/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(spies.onClose).toHaveBeenCalledTimes(1);
   });
 });
 
