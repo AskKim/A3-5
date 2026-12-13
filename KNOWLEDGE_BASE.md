@@ -124,7 +124,7 @@ claim to be current.
 - **Source files:** 686 TypeScript/TSX/CSS files, 235,005 lines.
 - **Tests:** 666 test files, 186,375 lines, run by Vitest.
 - **Module split:** 686 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 610 content-specific modules.
-- **npm scripts:** 110 declared in `package.json`.
+- **npm scripts:** 111 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1126,7 +1126,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 47 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 48 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1167,6 +1167,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:memory`
 - `npm run verify:wire`
 - `npm run verify:ask`
+- `npm run verify:landing-tree`
 - `npm run verify:sweep-parity`
 - `npm run verify:sweep-hygiene`
 - `npm run verify:pages-publication`
@@ -1180,11 +1181,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-110 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+111 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (63)**
+**Verification gates (64)**
 
 | Script | Command |
 | --- | --- |
@@ -1240,6 +1241,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:memory` | `tsx scripts/verify-memory-budget.ts` |
 | `npm run verify:wire` | `tsx scripts/verify-wire.ts` |
 | `npm run verify:ask` | `tsx scripts/verify-ask.ts` |
+| `npm run verify:landing-tree` | `tsx scripts/verify-landing-tree.ts` |
 | `npm run verify:coverage` | `vitest run --coverage --coverage.reportOnFailure --reporter=json --outputFile=coverage/vitest-report.json && tsx scripts/verify-zero-coverage.ts && node -e "process.stdout.write('\n[verify:coverage] PASS — the suite and ` |
 | `npm run verify:site-identity` | `tsx scripts/verify-site-identity.ts` |
 | `npm run verify:indexability` | `tsx scripts/verify-indexability.ts` |
@@ -1359,7 +1361,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `oxlint` | `^1.97.0` | 0 | Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API. |
 | `playwright` | `^1.65.1` | 9 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
-| `tsx` | `^4.21.0` | 2 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
+| `tsx` | `^4.21.0` | 3 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite` | `^8.4.2` | 10 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |

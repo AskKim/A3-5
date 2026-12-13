@@ -29,8 +29,12 @@ The pieces:
   `merge-train` status to `failure`, naming the paths or the gate.
 - **A clean tree is part of the landing, not a nicety.** `npm run land` pushes whatever the working
   tree holds and never goes through a pull request, so the repo guard's `**/*.zip` ban is not in that
-  path. An ignored folder (`backups/`, `shots/`) protects nothing on its own: check `git status
-  --short` is empty before queueing, and delete a test-made download instead of committing it.
+  path. An ignored folder (`backups/`, `shots/`) protects nothing on its own. The rule is a gate now:
+  `npm run verify:landing-tree` (`scripts/verify-landing-tree.ts`) refuses a stray download, a demo
+  archive, a screenshot a harness wrote, a browser recording or an exported backup that sits in the tree
+  or was added by this branch, and names the path. `npm run land` runs it before it queues, CI runs it on
+  every push, and a folder a workflow legitimately fills carries an exemption with a reason inside the
+  script.
 - **`.githooks/pre-push`** is a fast local guard, not a gate run: it blocks a direct push to
   `refs/heads/main` unless `MERGE_TRAIN=1`, and blocks a push whose tracked files still carry
   conflict markers. `npm run pre-merge:check -- --merged` remains available as an opt-in diagnostic
