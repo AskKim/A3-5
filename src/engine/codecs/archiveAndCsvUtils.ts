@@ -595,6 +595,11 @@ export function normalizeFlexibleDateIso(raw: string | undefined): string {
   const s = (raw || '').trim();
   if (!s) return '';
 
+  // Half a date is not a date. The `Date.parse` fallback below fills a missing day or month with the
+  // first one, which turned a spreadsheet cell cut at `2023-01` into 1 January the keeper never
+  // wrote. A partial date is answered blank, exactly like an impossible one.
+  if (/^\d{4}(?:[-/.]\d{1,2})?$/.test(s) || /^\d{1,2}[-/.]\d{4}$/.test(s)) return '';
+
   // Already YYYY-MM-DD or ISO-8601 timestamp (validate real calendar month/day!)
   const isoMatch = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:$|T|\s)/);
   if (isoMatch) {
@@ -659,6 +664,19 @@ export function normalizeFlexibleDateIso(raw: string | undefined): string {
   }
 
   return '';
+}
+
+/**
+ * Whether a numeric date could be read either way round. `04/01/2024` is 1 April in the US and
+ * 4 January in most of the rest of the world, and the reader has to pick one, so a keeper must be
+ * told the order was a guess rather than a reading.
+ */
+export function isAmbiguousDayMonthDate(raw: string | undefined): boolean {
+  const match = (raw || '').trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-]\d{2,4}(?:\s.*)?$/);
+  if (!match) return false;
+  const first = Number(match[1]);
+  const second = Number(match[2]);
+  return first >= 1 && first <= 12 && second >= 1 && second <= 12;
 }
 
 /**

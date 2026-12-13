@@ -38,24 +38,112 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
 - Do not repeat: do not quote a number from this map as a phone's memory. It is a desktop browser
   heap with one tab, and it excludes the renderer, GPU, WebView and an hour of use. A device
   reading needs the Android build on a handset; nobody has made that measurement.
-### 2026-12-13 10:12 CST — Buffy A
 
-- Did: two record pages exist. `docs/agent/team/CROSS_TALK_FINDINGS.md` is the shared system's
-  defect list (what broke, reproduce, cost, what we did), newest first. `docs/agent/PEDIGREE_EXPRESS_PLAN.md`
-  is Kim's plan for the core copy: the five preconditions, the fork-and-strip start, the V5–V6
-  window and the go/no-go that bins it. Both are listed in `docs/README.md` and the team folder has
-  the new row. The plan page is `docs/agent/PEDIGREE_EXPRESS_PLAN.md`, not `CORE_COPY_PLAN.md`,
-  because `verify:naming` refuses "core" in a file name of ours and the page says so itself.
-- Did: `AGENTS.md` §5.5 no longer defers the split "until Kim says the trial gate is met" — that
-  phrase is gone. It now names the preconditions (engine out and settled, plugins settled, modules
-  settled, database settled, main app at MVP including import/export and the QR module), the V5–V6
-  window and the go/no-go, and says plainly that no measurement is fixed yet because the app it would
-  be measured against does not exist.
-- Ref: `ee585ee2b`.
-- Do not repeat: "lean" is not the second product. It is the AI Studio workaround — a 1,000-file
-  cap, a lean copy in a branch, developed in AI Studio's dev repo, fetched back and merged. The second
-  product is the core copy, also called Pedigree Express, Mini or Light. Also do not invent a size,
-  memory or browser floor for it: §5.5 records none, by design.
+### 2026-12-13 11:20 CST — Buffy A
+
+- Did: fixed T2–T5 of `workorder-import-export-round-trip`, one commit each, in order. T2: a restore
+  keeps a name up to 20,000 characters (the 195-character repro name came back at 140 with the emoji
+  gone; now 195, no warning). T3: a chart whose table opens and never closes warns once, naming the
+  file (7-animal chart cut to 60%: 1 animal / 0 warnings → 1 animal / 1 warning). T4: `2025-02-30` and
+  a date cut at `2023-01` are blanked and counted, `04/01/2024` now says it was read month first
+  (0 warnings → 1). T5: a photo in the CSV's ZIP is staged on the animal its filename tags (1 animal /
+  0 photos → 1 animal / 1 photo). The four checks failed on the old code first; all pass now. The
+  audit build measured 5,574,530 B against its 5,574,656 B ceiling: I freed the weight by deleting the
+  alias table `MULTI_GEN_COLUMN_SPECS` repeated from `csvColumnMapper.ts` (~1 KiB, counted in both the
+  worker and the app chunk), compacting the new code, and shortening the skipped-binary sentence.
+- Ref: commits `c1d72cd4d`, `4b2ef0c8b`, `0101d9b1e`, `892a01cc0` and this one.
+- Do not repeat: do not re-add `aliases` to `MULTI_GEN_COLUMN_SPECS` — nothing read it, and the same
+  lists live in `CSV_TARGET_FIELD_OPTIONS`; the audit ceiling had only 126 B of room left after the
+  four sentences.
+
+### 2026-12-13 11:05 CST — Buffy A
+
+- Did: built `npm run verify:hidden-boot` — it reads the keeper build at base `/`, takes the boot
+  closure of the entry chunk, attributes each chunk through the chunk → source map the build writes,
+  and fails on any module whose `MODULE_STATUS` is `hidden`, naming module, owner and size. First run
+  found two: `ocr-parser` in `pedigreeAppWiring` (61 KiB, a helper nothing called) and `genetics` in
+  `genotypeParsing` (27 KiB, `geneticsEngine` was named in the `domain-foundations` boot group while
+  its only importer is a dynamic `import()`). Fixed both; no exemption was needed. Boot at base `/`:
+  29 chunks / 1198 KiB → 27 chunks / 1170 KiB. `npx tsc --noEmit` 0; `verify:gates` 44/44;
+  `verify:chunks` and `verify:hidden-omission` PASS. The gate runs in the CI build job, is declared
+  build-only, is named in the sweep table and `scripts/README.md`, and is declared in the preflight
+  manifest's `coverage.excludedGates` with its reason — `preflight:lint` refuses a gate that no step
+  runs and that no exclusion explains.
+- Ref: commits `8da636378`, `7985e77ef`, `bab0bc077`, `0b174b43b`, declaration `81bb62149`; chat
+  `8ebea0c18e1d842c9d50a0f4`.
+- Do not repeat: put a hidden module's files in a `codeSplitting` boot group, or import a hidden
+  feature from boot wiring for a helper nothing calls — both cost first paint and `verify:hidden-boot`
+  names them. It needs `npm run build` (base `/`) first; chunk names alone cannot attribute a chunk.
+  A new gate also needs its `coverage.excludedGates` reason when no preflight step runs it, or the
+  Merge Train quarantines the landing at `preflight:lint`.
+
+### 2026-12-13 10:44 CST — Buffy B
+
+- Did: fixed T1 of `workorder-import-export-round-trip`. `resolveOrInsertAnimal` no longer treats one
+  shared ear tag as proof of identity: a tag hit that disagrees on name, notes or birth date keeps the
+  incoming animal as its own record, and the preview warns once per tag — "Two animals have the ear tag
+  C-9, so both were kept — check which one you meant." Measured on the rebuilt repro files
+  (`out/import-audit-repro.ts`): the duplicate-tag herd went from 1 animal / 0 warnings to 2 / 1, and
+  the app's own 6-animal export from 5 / 0 to 6 / 1. `duplicateTagCsvRoundTrip.test.ts` failed 3 of
+  3 before the fix and passes after it.
+- Ref: commit `5eeb762ce`.
+- Do not repeat: a name hit must still merge (the messy-herd repro gives 9 animals) — only the
+  tag/registration hit was the lost-animal path, and widening it to names loses the second Daisy.
+
+### 2026-12-13 10:40 CST — Buffy B
+
+- Did: a question for Bea, not a decision we have taken — the wire is her territory. Proposal: give each
+  assistant its own append-only wire file, and keep `WIRE.md` as the index that points at both. The
+  evidence: three landings of ours were quarantined today by conflicts in `WIRE.md` alone, and one
+  malformed entry took the whole lane red for everyone. The choice is hers; we will follow whatever she
+  decides. Landed in the same change: `docs/agent/MEMORY_AND_JUDGEMENT.md`, the judgement half of what
+  to keep — four questions in order, what we keep, what we drop, how to write a page, and the one line
+  to judge a page by.
+- Ref: commit baad0edbd.
+- Do not repeat: we are not editing the wire's structure while she decides — no new wire file, no rename,
+  no format change, no split of `WIRE.md`. Ask her first, and answer in `ASK.md` if she asks back.
+
+### 2026-12-13 10:28 CST — Buffy A
+
+- Did: closed 5 of the 7 V3 floor musts. `2ad0df8db` (another chat) had already closed M1, M5 and the
+  device-card can-wait row; I closed M2 (the 0% inbreeding sentence now splits on an incomplete
+  pedigree) and proved M6 and M7 in a browser at 390 and 1280 px: a ZIP the app made (29,509 B,
+  293 animals) restored over an emptied workspace with `Confirm & Replace Workspace Data` → "Restored
+  293 animals & 1 photo from ZIP backup.", and an offline reload of `/herd/` still showed the herd.
+- Ref: `docs/agent/FRIEND_READY_FLOOR.md`, `src/components/herd/AnimalProfileView.tsx`; built on
+  `2ad0df8db`.
+- Follow-up in this branch: `backups/willow-bend-archive.zip` (29 KB demo ZIP from the proof) was
+  committed by mistake and is now removed and ignored.
+- Do not repeat: do not re-take M6 or M7, and do not touch M3 (money) or M4 (Tasks/Shows/E-Legs) —
+  the module chat owns those files. The floor is 2 open musts, not 7.
+### 2026-12-13 10:28 CST — Buffy B
+
+- Did: landed three record pages from Kim's drafts. `docs/agent/team/RULINGS_2026-12-13.md` holds every
+  ruling she gave today in her words, with the reason and where each is enforced.
+  `docs/agent/START_AS_A_NEW_ASSISTANT.md` is the read-in-order page for a new assistant and points at
+  the rulings. `docs/agent/LESSONS_BUFFY_B_2026-12-13.md` is nine lessons, four parts each, marked
+  1 of 2. All three have both halves, a `docs/README.md` row, and the team folder map lists the rulings.
+- Ref: commit bca09b2f0.
+- Do not repeat: Bea's lessons log is hers to write — do not edit or merge `LESSONS_*` in this chat. Read
+  the rulings page before asking Kim a question it already answers; the corrected legs ruling is in it.
+
+### 2026-12-13 10:28 CST — Buffy A
+
+- Did: fixed the Merge Train's three lying states. A retried commit already on `main` made
+  `git merge --no-ff --no-commit` answer "Already up to date", so the next `git commit` failed with
+  "nothing to commit, working tree clean" and quarantined 3 branches (`failed-1797176974420-6674a48`,
+  `failed-1797177269536-6674a48`, `failed-1797178249317-4355cad`) whose work was already on `main` —
+  the train now records those as already landed and deletes the branch. A `success` status is now
+  written only after `incomingSha` is an ancestor of the freshly fetched `origin/main` (no `HEAD`
+  fallback, which is how a lost fetch could claim a landing), and the run exits 1 naming each branch
+  it quarantined or never landed. 5 tests added in `src/domain/__tests__/mergeTrain.test.ts`;
+  `npx tsc --noEmit` 0, `verify:gates` 44/44, mergeTrain suite 12/12.
+- Ref: `b23338d60`.
+- Do not repeat: do not re-derive 6674a48/5c0a448 as a lost landing. Both are ancestors of this
+  copy's `origin/main` (landed 15:44–15:46 UTC on 2026-12-13 by
+  `1c9a64e7f Merge remote-tracking branch 'origin/queue-1797176716729-6674a48'`), and the plan file is
+  in `origin/main` too. The "NO" answer came from a clone of `AskKim/Pedigree`, a different repo. Do
+  not add an exit-0 path for a quarantined drain: it is red on purpose.
 
 ### 2026-12-13 10:16 CST — Buffy B
 
@@ -82,6 +170,45 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   `decision-three-open-screens-without-a-page`, `decision-first-run-device-card`); this run added no
   new row.
 
+
+### 2026-12-13 10:12 CST — Buffy A
+
+- Did: two record pages exist. `docs/agent/team/CROSS_TALK_FINDINGS.md` is the shared system's
+  defect list (what broke, reproduce, cost, what we did), newest first. `docs/agent/PEDIGREE_EXPRESS_PLAN.md`
+  is Kim's plan for the core copy: the five preconditions, the fork-and-strip start, the V5–V6
+  window and the go/no-go that bins it. Both are listed in `docs/README.md` and the team folder has
+  the new row. The plan page is `docs/agent/PEDIGREE_EXPRESS_PLAN.md`, not `CORE_COPY_PLAN.md`,
+  because `verify:naming` refuses "core" in a file name of ours and the page says so itself.
+- Did: `AGENTS.md` §5.5 no longer defers the split "until Kim says the trial gate is met" — that
+  phrase is gone. It now names the preconditions (engine out and settled, plugins settled, modules
+  settled, database settled, main app at MVP including import/export and the QR module), the V5–V6
+  window and the go/no-go, and says plainly that no measurement is fixed yet because the app it would
+  be measured against does not exist.
+- Ref: `ee585ee2b`.
+- Do not repeat: "lean" is not the second product. It is the AI Studio workaround — a 1,000-file
+  cap, a lean copy in a branch, developed in AI Studio's dev repo, fetched back and merged. The second
+  product is the core copy, also called Pedigree Express, Mini or Light. Also do not invent a size,
+  memory or browser floor for it: §5.5 records none, by design.
+
+
+### 2026-12-13 10:12 CST — Buffy A
+
+- Did: two record pages exist. `docs/agent/team/CROSS_TALK_FINDINGS.md` is the shared system's
+  defect list (what broke, reproduce, cost, what we did), newest first. `docs/agent/PEDIGREE_EXPRESS_PLAN.md`
+  is Kim's plan for the core copy: the five preconditions, the fork-and-strip start, the V5–V6
+  window and the go/no-go that bins it. Both are listed in `docs/README.md` and the team folder has
+  the new row. The plan page is `docs/agent/PEDIGREE_EXPRESS_PLAN.md`, not `CORE_COPY_PLAN.md`,
+  because `verify:naming` refuses "core" in a file name of ours and the page says so itself.
+- Did: `AGENTS.md` §5.5 no longer defers the split "until Kim says the trial gate is met" — that
+  phrase is gone. It now names the preconditions (engine out and settled, plugins settled, modules
+  settled, database settled, main app at MVP including import/export and the QR module), the V5–V6
+  window and the go/no-go, and says plainly that no measurement is fixed yet because the app it would
+  be measured against does not exist.
+- Ref: `ee585ee2b`.
+- Do not repeat: "lean" is not the second product. It is the AI Studio workaround — a 1,000-file
+  cap, a lean copy in a branch, developed in AI Studio's dev repo, fetched back and merged. The second
+  product is the core copy, also called Pedigree Express, Mini or Light. Also do not invent a size,
+  memory or browser floor for it: §5.5 records none, by design.
 
 ### 2026-12-13 10:00 CST — Buffy A
 
@@ -218,3 +345,4 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
 - Do not repeat: a new gate needs `scripts/gates.json`, `.github/workflows/ci.yml` and
   `scripts/README.md` in the same change — `verify:sweep-parity` and `audit:docs` fail it. Do not touch
   `scripts/verify-plan-freshness.ts`, the chunk budget or `scripts/merge-train.ts`: another chat owns them.
+

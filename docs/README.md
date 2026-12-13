@@ -72,6 +72,10 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`WORK_ORDER_PROTOCOL.md`](./agent/WORK_ORDER_PROTOCOL.md) | The startup `PLANS:` check, handoff YAML schema, decision-ledger milestone, resume and clear rules. |
 | [`HIDE_MODULE.md`](./agent/HIDE_MODULE.md) | The 4-part `hide-module` system (runtime filter, Vite screen/panel stubber, payload pruner, changelog sync) vs `hider-helper`. |
 | [`MODULE_FIELD_HOMES.md`](./agent/MODULE_FIELD_HOMES.md) | The rule that a field or a button belongs to the module that displays it, its three homes, and the audit of what is still floating. |
+| [`MEMORY_AND_JUDGEMENT.md`](./agent/MEMORY_AND_JUDGEMENT.md) | The judgement half of a note: four questions in order, what we keep, what we drop, how to write a page, and the one line to judge a page by. |
+| [`START_AS_A_NEW_ASSISTANT.md`](./agent/START_AS_A_NEW_ASSISTANT.md) | The seven pages a new assistant reads in order, then the hard rules that bite, and where the numbers live. |
+| [`LESSONS_BUFFY_B_2026-12-13.md`](./agent/LESSONS_BUFFY_B_2026-12-13.md) | Nine lessons from one seat on 2026-12-13, four parts each: what happened, what it cost, the rule, how to notice next time. One of two logs; Bea keeps the other. |
+| [`team/RULINGS_2026-12-13.md`](./agent/team/RULINGS_2026-12-13.md) | Every ruling Kim gave on 2026-12-13, in her words, with the reason and where each one is enforced. |
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./agent/LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting lock and how to report a blocked check. |
 | [`BROWSER_GATES_ROOTLESS.md`](./agent/BROWSER_GATES_ROOTLESS.md) | The per-session workaround that lets `verify:reflow-browser` run on a host without root: apt fetches the browser's libraries into a scratch folder instead of installing them system-wide. |
 | [`BROWSER_SCREEN_CHECKS.md`](./agent/BROWSER_SCREEN_CHECKS.md) | How to drive a real screen in the chat browser and trust the result: one seeded tab, a fresh copy of the build, a worker reset that keeps the data, a bundle-hash compare, and rows clicked by role. |

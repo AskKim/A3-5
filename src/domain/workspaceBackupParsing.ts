@@ -395,6 +395,9 @@ export function parseWorkspaceBackupSpeciesProfiles(
   return speciesProfiles;
 }
 
+/** The longest animal name a restore keeps; longer than any name the app itself can show. */
+const MAX_RESTORED_NAME_CHARS = 20_000;
+
 /** Normalizes every animal record, upgrading legacy `earTag`, epoch dates and `Buck`/`Doe`. */
 export function parseWorkspaceBackupAnimals(
   raw: Record<string, unknown>,
@@ -404,6 +407,17 @@ export function parseWorkspaceBackupAnimals(
   const fileStamp = stampOrFileStamp(raw.exportedAtIsoUtc, ts);
   let unreadableWeights = 0;
   let invalidDates = 0;
+  let shortenedNames = 0;
+  /**
+   * The editor keeps whatever name it is given and the spreadsheet reader keeps a name cell whole,
+   * so the restore is the only door that cut one: a 195-character name came back at 140 with the
+   * keeper's trailing emoji gone. The cap stays (a file may hold anything), and a name past it is
+   * counted so the restore can say what it shortened.
+   */
+  const readName = (value: unknown): string => {
+    if (typeof value === 'string' && value.length > MAX_RESTORED_NAME_CHARS) shortenedNames++;
+    return sanitizeSingleLineText(value, MAX_RESTORED_NAME_CHARS);
+  };
   const readWeight = (v: unknown): number => {
     if (v === null || v === undefined || v === '') return 0;
     const n = Number(v);
@@ -445,7 +459,7 @@ export function parseWorkspaceBackupAnimals(
         tattoo: sanitizeSingleLineText(a.tattoo ?? a.earTag ?? '', 80),
         // A missing name stays empty on purpose: the import gate needs to see that the record
         // names no animal, and "Unnamed" hid exactly that from it.
-        name: sanitizeSingleLineText(a.name, 140),
+        name: readName(a.name),
         species: speciesName,
         breed: sanitizeSingleLineText(a.breed || '', 120),
         variety: sanitizeSingleLineText(a.variety || '', 120),
@@ -528,6 +542,9 @@ export function parseWorkspaceBackupAnimals(
     warnings.push(
       `${invalidDates} birth date(s) could not be read (for example 0000-00-00) and were left blank.`
     );
+  }
+  if (shortenedNames > 0) {
+    warnings.push(`${shortenedNames} animal name(s) were too long and were shortened.`);
   }
   if (unreadableWeights > 0) {
     warnings.push(`${unreadableWeights} weight value(s) were not numbers and were set to 0.`);
