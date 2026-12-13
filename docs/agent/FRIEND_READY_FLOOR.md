@@ -16,7 +16,10 @@ Every row comes from something already written down: the 26 findings of
 [`KEEPER_WALK_2026-12-13.md`](./KEEPER_WALK_2026-12-13.md), the two proofs that walk did not take, and
 the open register rows. Nothing here is a new requirement, and nothing here is a new feature.
 
-**Six of the seven musts are closed. One is open.** The one that remains is the three live screens with
+**Nine of the ten musts are closed. One is open.** Three of them came from the first-time keeper's walk
+([`WALK_FIRST_TIME_KEEPER.md`](./WALK_FIRST_TIME_KEEPER.md)) and were fixed on 2026-12-13: the dead end
+on home, the parent fields hidden behind a collapsed group, and a red ARBA card on a herd that never
+asked for ARBA. The one that remains is the three live screens with
 no page, and it is half done: Shows is switched off, while Tasks and E-Legs are still on and still have
 no address of their own. One can-wait row (the first-run device card) is also closed.
 
@@ -29,7 +32,7 @@ still open: a friend loses seconds there, not trust.
 The evidence column names the walk finding (`W1`…`W26`) or the "Not walked" proof it came from. A row
 marked **can wait** is not a bug someone said was fine; it is a bug whose cost is seconds.
 
-### Must be true before the tag (7 — 6 closed, 1 open)
+### Must be true before the tag (10 — 9 closed, 1 open)
 
 | # | What a friend would hit | Screen or path | How bad | State | Source |
 | --- | --- | --- | --- | --- | --- |
@@ -39,6 +42,9 @@ marked **can wait** is not a bug someone said was fine; it is a bug whose cost i
 | M4 | Opens Tasks, Shows or E-Legs: each is switched on and each answers `This page is not here`; E-Legs keeps `/herd/` as its address, so it cannot be bookmarked or reloaded | `/tasks/`, `/shows/`, `/e-legs/` | High | **OPEN — half closed.** Shows is switched off by `05e4a3b15` (module hidden, hub card removed, the herd leg button moved to the hidden `leg-entry` stub). Tasks and E-Legs are still `active` and still have no page: neither is in `DEEP_LINKABLE_ROUTE_NAMES`, and a clean build of this tree writes `dist/herd/index.html` but no `dist/tasks/` and no `dist/e-legs/`, so both addresses still answer the 404 shell after a reload or a bookmark, and E-Legs still opens over `/herd/` | W18 |
 | M5 | Met the 404 page at phone width: it laid out at 980 px and every link pointed at `/Pedigree/…` while this build serves at `/` | The 404 document at any wrong address, 390 px | High | **CLOSED** by `2ad0df8db`: the page carries a viewport meta and follows Vite's resolved base (`%SITE_BASE%`) | W19 |
 | M6 | Restores a backup they made earlier: `Confirm & Replace Workspace Data` was never pressed | Import / Export → `Restore / Replace (.JSON / .ZIP)` → inspector → confirm | Unproven | **CLOSED** — proven in a browser at 390 and 1280 px: the app's own `Complete Archive (.ZIP)` of 293 animals was restored over an emptied workspace, toast `Restored 293 animals & 1 photo from ZIP backup.` and `Restored archive "pedigree-archive-2026-12-13-112107.zip".`, workspace back to `293 animals · 3 breedings`, no sideways scroll | Walk, "Not walked" 1 |
+| M8 | Lands after setup and cannot act: the screen says "Register your first animal when you are" with no button, the species card is 1,304 px down at 390, and the expanded device card fills the first screen at 1280 | Home, first screen after setup, 390 and 1280 | High | **CLOSED** by `6a70371f2`: an empty workspace opens with a "Register your first animal" card and button above the sample nudge and the device card — 179 px at 390, 155 px at 1280, inside the first screen. Seen in a browser at both widths | First-time walk row 1 |
+| M9 | Adds a second animal as the first one's parent and finds no parent field: Sire and Dam sat inside "More details (optional) — pedigree, registry numbers and notes", collapsed and 1,048 px down the dialog, and the summary never said "parent" | Animal editor, 390 and 1280 | High | **CLOSED** by `49e9f1073`: the pickers sit on the open form under a heading that says **Parents** ("Parents (Rabbit Only)" as the label), the details group keeps genetics, registry numbers and notes. Seen at both widths with no details group opened, Flint selectable as the Sire | First-time walk row 5 |
+| M10 | A herd of two meets a red "ARBA Registration Blockers Detected (15 3-gen nodes)" card and "Fill the red boxes to clear it": a rule the keeper never switched on, read as a fault | Pedigree, any young herd | High | **CLOSED** by `75412efa8`: the note is neutral, headed "ARBA registration readiness — N 3-gen nodes not filled", and says it is information about the tree, not an error. No `workspace-danger` class or child at 390 or 1280 | First-time walk row 11 |
 | M7 | Reloads the app with no network | Any route, network cut, reload | Unproven | **CLOSED** — proven in a browser at 390 and 1280 px: with the worker active and the context offline, `/herd/` reloaded and showed the herd (`Active (11)`, `Archived (282)`), no sideways scroll | Walk, "Not walked" 3; register row `release-offline-reload` |
 
 ### Can wait (21 — 1 closed, 20 open)
@@ -59,7 +65,7 @@ record or strands a friend.
 | C9 | The wool panel asks for IAGARB scores on a New Zealand Red | Animal page below the care log | Low | open | W11 |
 | C10 | `Earned Official Show Leg (+1 leg)` sits beside `Save Entry` with no sign whether it also saves | Animal page → Log Weight / Care | Low | open | W12 |
 | C11 | The tree is below the fold; the chart starts at `Fit 31%` | Pedigree, 390 | Medium | open | W14 |
-| C12 | `ARBA Registration Blockers Detected (15 3-gen nodes)` reads as an error on any young herd | Pedigree, no parents | Medium | open | W15 |
+| C12 | `ARBA Registration Blockers Detected (15 3-gen nodes)` reads as an error on any young herd | Pedigree, no parents | Medium | **CLOSED** by `75412efa8` and raised to **M10**, because a friend reads it as a fault in their own records | W15 |
 | C13 | The banner sends a friend to `Settings → Backups & Import` for the `.ZIP`, which lives in the hub — and prints that line on the hub itself | Backup banner, every screen | Medium | open | W16 |
 | C14 | `Developer` under Quick Launchers does nothing | Settings, 390 | Medium | open | W17 |
 | C15 | `Select Livestock Herd` opens over the setup card, so two headings stack | Setup, step 1 | Medium | open | W20 |

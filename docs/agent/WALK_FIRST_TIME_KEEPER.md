@@ -44,8 +44,9 @@ is the app under test; it is not the panel.
 **The data set, and where it lives.** I typed it into the app's own forms, as a keeper would: Juniper
 (a Doe, New Zealand Red, born 2025-03-04) and Flint (a Buck). No generator was added to Admin: Admin
 is not in a keeper build, and a walk-only generator would add a screen and boot weight for one walk,
-which is the opposite of Kim's rule. `AskKim/A3-5` reports `private: false`, so there is no private
-repo to shelve a file in; the set is written down here instead, which is enough to repeat the walk in
+which is the opposite of Kim's rule. This repo is public (`AskKim/A3-5` reports `private: false`), but
+**`AskKim/registration-samples` is private**, so a data set worth keeping has somewhere to live; this
+one is two animals typed in, so the set is written down here instead, which is enough to repeat the walk in
 ten minutes: **one Doe named Juniper, one Buck named Flint, both New Zealand Red, both born
 2025-03-04, then Flint chosen as Juniper's Sire.** Nothing in the build changed.
 
@@ -104,6 +105,18 @@ come first), different number.
   "Workspace data backed up externally".
 - **No sideways scroll** — `scrollWidth` equalled `innerWidth` (390 and 1280) on every screen measured.
 - **No console errors** — none at either width, in any run.
+
+### Fixed after this walk, one commit each
+
+| Row | Was | Now | Commit |
+| --- | --- | --- | --- |
+| 1 | The first screen said "Register your first animal when you are" and offered no button | An empty workspace opens with a "Register your first animal" card and button at 179 px (390) and 155 px (1280), above the sample nudge and the device card. The button opens the herd, where the empty card's `Register First Rabbit` opens the form | `6a70371f2` |
+| 5 | Sire and Dam sat inside the collapsed "More details (optional) — pedigree, registry numbers and notes" | They sit on the open form under a heading that says **Parents**, with "Parents (Rabbit Only)" as the section label; that details group keeps genetics, registry numbers and notes folded | `49e9f1073` |
+| 11 | A red "ARBA Registration Blockers Detected (15 3-gen nodes)" card on any young herd | A neutral note: "ARBA registration readiness — 15 3-gen nodes not filled", "This is information about the tree, not an error: it fills as you record parents". No danger colour anywhere in it | `75412efa8` |
+
+Seen in a browser at 390 and 1280 on the tree those commits make: the button in the first screen at both
+widths; `Parents` visible with no details group opened and Flint selectable as the Sire; the readiness
+note carrying no `workspace-danger` class or child. No console error at either width.
 
 ### Not walked
 

@@ -23,6 +23,26 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 11:56 CST — Buffy A
+
+- Did: fixed the three worst findings of the first-time walk, one commit each. Home: an empty workspace
+  opens with a "Register your first animal" card and button — 179 px down at 390, 155 px at 1280, above
+  the sample nudge and the device card (`6a70371f2`). Animal editor: Sire and Dam left the collapsed
+  "More details (optional)" group and sit on the open form under a heading that says **Parents**
+  (`49e9f1073`). Pedigree: the red "ARBA Registration Blockers Detected" card is a neutral "ARBA
+  registration readiness — 15 3-gen nodes not filled" note that says it is information about the tree,
+  not an error (`75412efa8`). Seen in a browser at 390 and 1280: the button inside the first screen at
+  both widths; "Parents" visible with no details group opened and Flint selectable as the Sire; no
+  `workspace-danger` class in the readiness note; no console error. `npx tsc --noEmit` 0;
+  `verify:gates` green. M8, M9 and M10 added to `docs/agent/FRIEND_READY_FLOOR.md`, and C12 closed into
+  M10 because a friend reads that card as a fault in their own records.
+- Ref: commits `6a70371f2`, `49e9f1073`, `75412efa8`; chat `8ebea0c18e1d842c9d50a0f4`.
+- Do not repeat: do not move the parent pickers back inside a collapsed `<details>` — a Playwright
+  `selectOption` on them times out there, and a keeper cannot see where a parent goes. Do not paint a
+  rule the keeper has not switched on in `--workspace-danger`: the ARBA note is gated by the ARBA
+  flags overlay and by `showShowBreederTerms`, both on by default, so its colour was the only thing
+  telling a two-animal herd it had done something wrong.
+
 ### 2026-12-13 11:38 CST — Buffy A
 
 - Did: walked the built app as a first-time keeper at 390 and 1280 (`npm run preview`, one fresh
