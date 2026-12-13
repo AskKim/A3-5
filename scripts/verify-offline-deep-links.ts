@@ -76,6 +76,8 @@ async function main(): Promise<void> {
   try {
     browser = await launchBrowser();
   } catch (error) {
+    // Silent on purpose: the launch error is turned into the install message and an exit, so the
+    // stack it came from adds nothing a reader can act on.
     await served.close();
     fail(1, missingBrowserMessage(firstReadableLine(error)));
   }
