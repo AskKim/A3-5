@@ -121,15 +121,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 690 TypeScript/TSX/CSS files, 236,706 lines.
+- **Source files:** 691 TypeScript/TSX/CSS files, 236,749 lines.
 - **Tests:** 670 test files, 186,869 lines, run by Vitest.
-- **Module split:** 690 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 614 content-specific modules.
+- **Module split:** 691 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 615 content-specific modules.
 - **npm scripts:** 113 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 290 | 98,359 |
-| `src/domain/` | 161 | 70,960 |
+| `src/components/` | 290 | 98,376 |
+| `src/domain/` | 161 | 70,961 |
 | `src/storage/` | 43 | 20,551 |
 | `src/hooks/` | 67 | 17,990 |
 | `src/engine/` | 42 | 12,466 |
@@ -141,6 +141,7 @@ claim to be current.
 | `src/index.css/` | 1 | 648 |
 | `src/sw.ts/` | 1 | 353 |
 | `src/main.tsx/` | 1 | 88 |
+| `src/virtualModules.d.ts/` | 1 | 25 |
 
 **Module split (generated).**
 
@@ -152,13 +153,13 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Non-content features (`src/features/`) | 22 | 3.2% |
 | Reusable utilities (`src/utils/`) | 12 | 1.7% |
 | Domain engines (`src/domain/`) | 161 | 23.3% |
-| App composition (`src/app/`) | 48 | 7.0% |
+| App composition (`src/app/`) | 48 | 6.9% |
 | Storage adapters (`src/storage/`) | 43 | 6.2% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 67 | 9.7% |
 | UI screens (`src/components/`) | 290 | 42.0% |
-| Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 690 | 100% |
+| Root entry & styles (`src/`) | 5 | 0.7% |
+| **Total** | 691 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1337,7 +1338,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
-| `fflate` | `^0.8.4` | 12 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
+| `fflate` | `^0.8.4` | 13 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `^1.89.0` | 189 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
 | `react` | `^19.3.1` | 257 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
@@ -1366,7 +1367,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 3 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
-| `vite` | `^8.4.2` | 10 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `vite` | `^8.4.2` | 11 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 5 | The test runner for the 336 suites under `src/**/__tests__`. |
 

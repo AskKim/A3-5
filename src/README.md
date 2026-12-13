@@ -12,6 +12,7 @@ and import rules in its own README.
 | `App.tsx` | The shell: routing, layout, lazy screen boundaries and the providers every screen runs inside. |
 | `sw.ts` | The service worker: precache, offline fallback and the update handoff the PWA update port drives. |
 | `index.css` | Tailwind layers, theme tokens and the base styles the app relies on. |
+| `virtualModules.d.ts` | Ambient types only, no code: the modules a build plugin supplies — today `virtual:prompts-prose`, the gzipped `/prompts/` corpus from `scripts/vite-plugin-prompts-prose.ts`. |
 
 `main.tsx`, `App.tsx` and `index.html` are SHA-256 locked by `BOOT_ENTRY_LOCK_CHECKSUMS` in
 `src/domain/bootEntryLocks.ts`. Never edit their contents or headers without a request that
