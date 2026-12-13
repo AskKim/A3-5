@@ -81,7 +81,7 @@ function deps(overrides: Partial<IdleMaintenanceDeps> = {}): IdleMaintenanceDeps
     backgroundMaintenanceInFlightRef: { current: false },
     hydrateSnapshotForExport: vi.fn(async () => snapshot),
     mirrorSnapshotToNativeVaultIfWrapped: vi.fn(async () => false),
-    refreshVaultAndArchives: vi.fn(async () => undefined),
+    refreshVaultAndColdStore: vi.fn(async () => undefined),
     setExportCanaryWarning: vi.fn(),
     ...overrides,
   };
@@ -131,7 +131,7 @@ describe('the idle maintenance effect', () => {
       note: 'Scheduled 30-day automatic backup',
     });
     expect(overrides.mirrorSnapshotToNativeVaultIfWrapped).toHaveBeenCalled();
-    expect(overrides.refreshVaultAndArchives).toHaveBeenCalled();
+    expect(overrides.refreshVaultAndColdStore).toHaveBeenCalled();
   });
 
   it('leaves a paused backup and a paused canary quiet', async () => {

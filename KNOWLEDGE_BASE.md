@@ -121,15 +121,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 673 TypeScript/TSX/CSS files, 235,050 lines.
-- **Tests:** 608 test files, 174,264 lines, run by Vitest.
-- **Module split:** 673 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 597 content-specific modules.
-- **npm scripts:** 95 declared in `package.json`.
+- **Source files:** 675 TypeScript/TSX/CSS files, 235,227 lines.
+- **Tests:** 611 test files, 174,515 lines, run by Vitest.
+- **Module split:** 675 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 599 content-specific modules.
+- **npm scripts:** 97 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 285 | 98,511 |
-| `src/domain/` | 153 | 69,502 |
+| `src/domain/` | 155 | 69,679 |
 | `src/storage/` | 41 | 20,307 |
 | `src/hooks/` | 67 | 18,205 |
 | `src/engine/` | 42 | 12,448 |
@@ -151,14 +151,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 42 | 6.2% |
 | Non-content features (`src/features/`) | 22 | 3.3% |
 | Reusable utilities (`src/utils/`) | 12 | 1.8% |
-| Domain engines (`src/domain/`) | 153 | 22.7% |
+| Domain engines (`src/domain/`) | 155 | 23.0% |
 | App composition (`src/app/`) | 46 | 6.8% |
 | Storage adapters (`src/storage/`) | 41 | 6.1% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 67 | 10.0% |
-| UI screens (`src/components/`) | 285 | 42.3% |
+| State hooks (`src/hooks/`) | 67 | 9.9% |
+| UI screens (`src/components/`) | 285 | 42.2% |
 | Root entry & styles (`src/`) | 4 | 0.6% |
-| **Total** | 673 | 100% |
+| **Total** | 675 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -272,7 +272,7 @@ folders. The grouping is:
 | --- | --- |
 | Shell and onboarding | `HomeSpeciesScreen` (all-species landing), `GettingStartedScreen` (name, species, empty/sample/import), `RouteHeading`, `PWAInstallButton`, `SampleDataNotice`, `AboutModal`, `HelpDocumentationModal`, `DialogShell`, `CrashErrorBoundary`, `DevelopmentErrorBoundary`, `AsyncErrorToastHost`, `WipedStorageRecoveryModal`, `ShellModals` |
 | Species hub | `SpeciesDashboardScreen`, `SpeciesHubBlocks`, `speciesDashboard/*` (attention alerts, pulse strip, feed block, cages list/header/new-form, shows list/editor/results/certificates, breedings block, task rows/checkoff tray/new-task form, pen card/editor/assignment) |
-| Herd | `HerdScreen`, `AnimalEditorModal`, `AnimalPhotoGallery`, `SearchableParentPicker`, `CarrierTraitCombobox`, `SpeciesEditorModal`, `SpeciesMigrationModal`, `ArchivedHerdsModal`, `herd/*` (care journal, batch print, weight trend, leg lightbox, modal suspense) |
+| Herd | `HerdScreen`, `AnimalEditorModal`, `AnimalPhotoGallery`, `SearchableParentPicker`, `CarrierTraitCombobox`, `SpeciesEditorModal`, `SpeciesMigrationModal`, `ColdStoreModal`, `herd/*` (care journal, batch print, weight trend, leg lightbox, modal suspense) |
 | Breeding and genetics | `BreedingScreen`, `BreedingCalendarPanel`, `CalendarIntegrationModals`, `CoatExplorerSandbox`, `ColoredGenotypeDisplay`, `ColorGeneticsNotice`, `PairingComparisonMatrix`, `FounderAndHeritabilityPanel`, `GrowthAndSurvivalLab` |
 | Pedigree and print | `PedigreeScreen`, `PrintPreviewModal` (sandboxed iframe), `PedigreeOcrScannerPanel`, `ExternalImporterPanel` |
 | Records and operations | `BenchScreen`, `SchedulerGantt`, `FacilityPenBoard`, `JournalScreen`, `ReportsScreen`, `SpeciesMemoScreen`, `FeedLedgerScreen`, `WoolHarvestPanel` |
@@ -481,7 +481,7 @@ WebKit storage is not durable. The requirement and the full eviction list are in
 `docs/agent/IOS_STORAGE_ROUTING.md`; the routing decision is made once, in `pedigreeAppWiring.ts`, and
 is described in `docs/WIRING_GUIDE.md` § 2.
 
-**OPFS and workers.** `opfsStorage.ts` owns OPFS detection and the `/tmp`, `/backups` and `/archives`
+**OPFS and workers.** `opfsStorage.ts` owns OPFS detection and the `/tmp`, `/backups` and `/cold`
 namespaces plus vault snapshots; `opfsTempStream.ts` is the worker-safe scratchpad and chunk streamer;
 `archiveAndImport.worker.ts` does ZIP compression/extraction, large external parsing and support-bundle
 packaging off the main thread, with `offThreadWorkerClient.ts` as the client and a main-thread fallback.
@@ -547,7 +547,7 @@ watermark.
 - A restore never runs in place: inspect, back up, then restore through the one orchestrator.
 - Preserve Complete Archive (ZIP), JSON, and SQLite export/restore paths (`BACKUP_RECOVERY_SPEC.md`); never drop a fallback format for UI simplification.
 - Lossless imports (`LOSSLESS_IMPORTS_SPEC.md`): persist unmapped per-animal columns on the animal record and hold unattached rows; never bundle optional raw import files inside workspace backup snapshots; never silently overwrite on collision (surface conflicts + support two-animal merge); trigger an automatic internal safety snapshot before applying an import batch.
-- Cull & archive lifecycle (`BARN_UX_SPEC.md`): preserve soft-cull (`sell` → sold) vs. terminal-cull (`butcher` → processed) semantics, and ensure OPFS-archived ancestors remain resolvable for descendant pedigree trees.
+- Cull & archive lifecycle (`BARN_UX_SPEC.md`): preserve soft-cull (`sell` → sold) vs. terminal-cull (`butcher` → processed) semantics, and ensure OPFS cold-stored ancestors remain resolvable for descendant pedigree trees.
 - Never assume browser storage is durable. On iOS, route through the native bridge.
 
 ---
@@ -1119,11 +1119,13 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 41 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 43 commands:
 
 - `npm run lint`
 - `npm run lint:code`
 - `npm run verify:naming`
+- `npm run verify:cold-store`
+- `npm run verify:core-name`
 - `npm run verify:modules`
 - `npm run verify:module-hidability`
 - `npm run audit:docs`
@@ -1167,11 +1169,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-95 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+97 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (53)**
+**Verification gates (55)**
 
 | Script | Command |
 | --- | --- |
@@ -1193,6 +1195,8 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:licence` | `tsx scripts/verify-licence.ts` |
 | `npm run verify:changelog-modules` | `tsx scripts/changelog-modules.ts` |
 | `npm run verify:naming` | `tsx scripts/verify-naming.ts` |
+| `npm run verify:cold-store` | `tsx scripts/verify-cold-store.ts` |
+| `npm run verify:core-name` | `tsx scripts/verify-core-name.ts` |
 | `npm run audit:long-functions` | `tsx scripts/count-long-functions.ts` |
 | `npm run verify:gates` | `tsx scripts/run-gates.ts` |
 | `npm run verify:fast` | `tsc --noEmit && vitest run --changed --passWithNoTests && npm run verify:gates` |
@@ -1482,7 +1486,7 @@ reasoning behind the largest ones lives in `docs/decisions/000N-*.md`.
 | IMP-009 | A crash produced a blank page with no diagnosis, and a damaged database had no self-repair path. | `CrashErrorBoundary`, the persistent crash log and database health check/repair. |
 | IMP-010 | Offline edits had no durable outbox, and a ZIP backup omitted full-resolution photos. | `sync_outbox` + conflict log, and a photo-complete archive built in the worker. |
 | IMP-016 | A failed lazy chunk (usually after a deploy) left a blank screen. | `lazyRoute` retry, one-time reload recovery and a route-level error boundary. |
-| IMP-018 | Browser-cleared storage looked like an empty barn; OPFS had no vault; an IndexedDB migration could strand data. | Wiped-storage detection and recovery, OPFS vault, archived herds, migration guard. |
+| IMP-018 | Browser-cleared storage looked like an empty barn; OPFS had no vault; an IndexedDB migration could strand data. | Wiped-storage detection and recovery, OPFS vault, cold store, migration guard. |
 | IMP-019 | A crash loop could reload forever; an old service worker could pin an old app. | Crash-loop circuit breaker, manual/notified update governor, ES2018 fallbacks. |
 | IMP-023 | Clock skew let an older edit win a merge, `updatedAt` alone was not monotonic, exports could be read in transit, and a restore could not be inspected first. | Monotonic `_rev` + skew-adjusted comparison, pre-restore archive inspector, encrypted export. |
 | IMP-027 / IMP-032 | Deep pedigrees and large exports exhausted mobile memory. | Lazy branch viewport, virtualised lists, streamed exports staged through OPFS `/tmp`. |

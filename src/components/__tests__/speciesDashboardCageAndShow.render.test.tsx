@@ -97,7 +97,7 @@ function animalFixture(id: string, name: string, cageLocation: string): HerdAnim
     tattoo: id.toUpperCase(),
     status: 'Active',
     archived: false,
-    offloadedArchiveKey: undefined,
+    offloadedColdKey: undefined,
   };
 }
 

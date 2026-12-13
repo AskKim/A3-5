@@ -92,7 +92,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
                     </span>
                   </div>
                   <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-                    Storage quotas, photo compression presets, OPFS archive offload, and device tier
+                    Storage quotas, photo compression presets, OPFS cold store offload, and device tier
                   </p>
                 </div>
                 <span className="inline-flex items-center shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-1">
@@ -214,7 +214,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
                       />
                       <span>
                         <span className="font-medium text-[var(--workspace-ink)] block">
-                          Auto-offload Sold &amp; Deceased animals to OPFS /archives
+                          Auto-offload Sold &amp; Deceased animals to OPFS cold store
                         </span>
                         <span className="text-[11px] text-[var(--workspace-muted)] block mt-0.5">
                           Offloads heavy animal photos &amp; care logs to local filesystem archives to reduce active RAM usage while keeping all lineage data intact.

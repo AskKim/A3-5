@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The prompt shown after a Sold/Deceased save that offers to keep the record in
- * the Archived tab or compress its photos and care logs into an OPFS `/archives` vault bundle.
+ * the Archived tab or compress its photos and care logs into an OPFS `/cold` vault bundle.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Presentational only: the modal owns the prompt, the "always offload" preference and the offload
@@ -12,7 +12,7 @@
 
 import React from 'react';
 
-export interface AnimalEditorArchivePromptProps {
+export interface AnimalEditorOffloadPromptProps {
   prompt: { animalId: string; animalName: string; status: string };
   rememberAutoOffload: boolean;
   onRememberAutoOffloadChange: (next: boolean) => void;
@@ -23,7 +23,7 @@ export interface AnimalEditorArchivePromptProps {
   onClose: () => void;
 }
 
-export const AnimalEditorArchivePrompt: React.FC<AnimalEditorArchivePromptProps> = ({
+export const AnimalEditorOffloadPrompt: React.FC<AnimalEditorOffloadPromptProps> = ({
   prompt,
   rememberAutoOffload,
   onRememberAutoOffloadChange,
@@ -36,14 +36,14 @@ export const AnimalEditorArchivePrompt: React.FC<AnimalEditorArchivePromptProps>
           <div className="p-6 space-y-4">
             <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-xs">
               <div className="font-semibold text-sm text-[var(--workspace-ink)]">
-                Offload full photos &amp; logs to OPFS <code className="font-mono">/archives</code>?
+                Offload full photos &amp; logs to OPFS <code className="font-mono">/cold</code>?
               </div>
               <p className="text-[var(--workspace-muted)] leading-relaxed">
                 <strong>{prompt.animalName}</strong> was saved as{' '}
                 <strong>{prompt.status}</strong>. You can keep its record in the local
                 Archived tab, or compress its full-resolution photos and care logs into an{' '}
-                <code className="font-mono">.archive.zip</code> bundle in OPFS{' '}
-                <code className="font-mono">/archives</code> (any sire/dam pedigree lineage links
+                <code className="font-mono">.cold.zip</code> bundle in OPFS{' '}
+                <code className="font-mono">/cold</code> (any sire/dam pedigree lineage links
                 stay intact as a lightweight Pedigree Reference stub).
               </p>
             </div>
@@ -97,7 +97,7 @@ export const AnimalEditorArchivePrompt: React.FC<AnimalEditorArchivePromptProps>
                 }}
                 className="min-h-[42px] px-4 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50"
               >
-                {offloadingNow ? 'Offloading to /archives...' : 'Offload to OPFS /archives'}
+                {offloadingNow ? 'Offloading to the cold store...' : 'Offload to cold store'}
               </button>
             </div>
   </div>

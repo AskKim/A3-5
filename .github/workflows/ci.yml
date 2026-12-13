@@ -72,6 +72,12 @@ jobs:
       - name: Verify no retired pre-rename brand spelling returns
         run: npm run verify:naming
 
+      - name: Verify the storage side is the cold store, never an archive
+        run: npm run verify:cold-store
+
+      - name: Verify no path of ours names a core
+        run: npm run verify:core-name
+
       - name: Verify dual-audience headers on src modules
         run: npm run verify:dual-audience
 

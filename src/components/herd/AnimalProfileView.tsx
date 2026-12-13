@@ -136,7 +136,7 @@ export interface AnimalProfileViewProps {
   setMigrationModalState: Dispatch<SetStateAction<{ mode: "multi-select" | "single"; animalIds: string[]; } | null>>;
   setPreviewDoc: Dispatch<SetStateAction<{ title: string; filename: string; html: string; isPedigree?: boolean | undefined; isShowcase?: boolean | undefined; hasGenetics?: boolean | undefined; pedigreeSubject?: Animal | undefined; cageCardSubject?: Animal | undefined; birthCertSubject?: Animal | undefined; } | null>>;
   setShowAnimalModal: Dispatch<SetStateAction<boolean>>;
-  setShowArchivedHerdsModal: Dispatch<SetStateAction<boolean>>;
+  setShowColdStoreModal: Dispatch<SetStateAction<boolean>>;
   setShowLogForm: Dispatch<SetStateAction<boolean>>;
   setVisibleCareLogCount: Dispatch<SetStateAction<number>>;
   settings: WorkspaceSettings;
@@ -225,7 +225,7 @@ export function AnimalProfileView({
   setMigrationModalState,
   setPreviewDoc,
   setShowAnimalModal,
-  setShowArchivedHerdsModal,
+  setShowColdStoreModal,
   setShowLogForm,
   setVisibleCareLogCount,
   settings,
@@ -514,12 +514,12 @@ export function AnimalProfileView({
     );
   })()}
 
-  {activeAnimal.offloadedArchiveKey && (
+  {activeAnimal.offloadedColdKey && (
     <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
       <div className="space-y-0.5 min-w-0">
         <div className="font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
           <Archive className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-          <span>Pedigree Reference Stub (Photos &amp; Care Logs in OPFS /archives)</span>
+          <span>Pedigree Reference Stub (Photos &amp; Care Logs in OPFS cold store)</span>
         </div>
         <p className="text-[var(--workspace-muted)]">
           Full-resolution photos and historical care logs were offloaded
@@ -530,13 +530,13 @@ export function AnimalProfileView({
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2 max-w-full">
-        {store.restoreArchivedHerdBundle && (
+        {store.restoreColdStoreBundle && (
           <button
             type="button"
             onClick={() =>
-              void store.restoreArchivedHerdBundle(activeAnimal.offloadedArchiveKey!, {
+              void store.restoreColdStoreBundle(activeAnimal.offloadedColdKey!, {
                 restoreToActiveStatus: false,
-                deleteArchiveAfterRestore: true,
+                deleteColdBundleAfterRestore: true,
               })
             }
             className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
@@ -547,10 +547,10 @@ export function AnimalProfileView({
         )}
         <button
           type="button"
-          onClick={() => setShowArchivedHerdsModal(true)}
+          onClick={() => setShowColdStoreModal(true)}
           className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
         >
-          Open /archives
+          Open cold store
         </button>
       </div>
     </div>

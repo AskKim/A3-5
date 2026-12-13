@@ -187,7 +187,7 @@ describe('archiveAndImport worker message kinds', () => {
     expect(reply.transfer).toEqual([result.bytes?.buffer]);
   });
 
-  it('streams a photos-only archive in memory when OPFS is unavailable', async () => {
+  it('streams a photos-only ZIP in memory when OPFS is unavailable', async () => {
     const reply = await send({
       id: 'photos-stream',
       kind: 'buildPhotosOnlyZipToOpfsTmp',

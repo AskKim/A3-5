@@ -29,7 +29,7 @@ const rollingMock = vi.mocked(saveRollingSnapshotBackup);
 const opfsMock = vi.mocked(saveOpfsVaultBackup);
 
 function createDeps(snapshot: ReturnType<typeof makeEmptySnapshot> | null) {
-  const refreshVaultAndArchives = vi.fn();
+  const refreshVaultAndColdStore = vi.fn();
   const deps: BackupExportsDeps = {
     snapshot,
     localLastBackupMeta: null,
@@ -45,9 +45,9 @@ function createDeps(snapshot: ReturnType<typeof makeEmptySnapshot> | null) {
       },
     },
     photoCacheRef: { current: new BoundedPhotoDataCache(4, 1024 * 1024) },
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
   };
-  return { deps, refreshVaultAndArchives };
+  return { deps, refreshVaultAndColdStore };
 }
 
 describe('hydrateSnapshotForExportAction', () => {
@@ -94,12 +94,12 @@ describe('saveSafetyRollingBackupAction', () => {
 
   it('writes both the rolling and OPFS copies, then refreshes the vault listing', async () => {
     const snapshot = { ...makeEmptySnapshot(), animals: [makeAnimal('a1')] };
-    const { deps, refreshVaultAndArchives } = createDeps(snapshot);
+    const { deps, refreshVaultAndColdStore } = createDeps(snapshot);
 
     await saveSafetyRollingBackupAction(deps, snapshot, 'Before test');
 
     expect(rollingMock).toHaveBeenCalledTimes(1);
     expect(opfsMock).toHaveBeenCalledTimes(1);
-    expect(refreshVaultAndArchives).toHaveBeenCalledTimes(1);
+    expect(refreshVaultAndColdStore).toHaveBeenCalledTimes(1);
   });
 });

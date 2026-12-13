@@ -1,9 +1,9 @@
 <!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->
-# Core Hygiene & PII Check
+# Engine Hygiene & PII Check
 
-**Step ID:** core-hygiene · **Type:** REUSABLE · **Phase:** A · **Runners:** `ai-studio | freebuff`
-**Step documentation (read this first):** `prompts/preflight/uni/run/read/core-hygiene-readme.md`
-**Prompt Reusability:** The audit rules are reusable across projects & repositories (they auto-discover core layers, domain modules and verification suites); only the wiring into this launcher is repository-specific.
+**Step ID:** engine-hygiene · **Type:** REUSABLE · **Phase:** A · **Runners:** `ai-studio | freebuff`
+**Step documentation (read this first):** `prompts/preflight/uni/run/read/engine-hygiene-readme.md`
+**Prompt Reusability:** The audit rules are reusable across projects & repositories (they auto-discover engine layers, domain modules and verification suites); only the wiring into this launcher is repository-specific.
 
 ## Part 1 — For A Human
 
@@ -11,7 +11,7 @@
 
 - **You need this step when:** every sweep, before the work is signed off. It is deliberately on the sweep track: there is no release in this project yet, so a release-only audit would never actually run.
 - **What it will not touch:** anything a user types in or imports — a breeder's own name, address, phone, email, herd records or an exported backup. Those are supposed to be real. The rule is **committed versus entered**.
-- **How you know it worked:** `OK [core-hygiene] clean` with what was scanned, or `STEP_BLOCKED [core-hygiene]: <reason>` if something needs a decision you cannot make safely.
+- **How you know it worked:** `OK [engine-hygiene] clean` with what was scanned, or `STEP_BLOCKED [engine-hygiene]: <reason>` if something needs a decision you cannot make safely.
 - **What it will never do on its own:** rename a domain module, delete a field to "fix" a finding, or rewrite commit authorship. If it thinks one of those is needed, it stops and reports instead.
 
 ---
@@ -20,7 +20,7 @@
 
 You are a senior software architect and privacy/hygiene auditor. Run a single-pass audit and safe remediation covering two tracks:
 
-1. **Core Naming & Domain Purity:** Ensure every core, foundation, reusable feature, and shared utility file/module is free of content-specific or brand-specific file names and symbols — while leaving explicitly content-specific/domain modules untouched.
+1. **Engine Naming & Domain Purity:** Ensure every core, foundation, reusable feature, and shared utility file/module is free of content-specific or brand-specific file names and symbols — while leaving explicitly content-specific/domain modules untouched.
 2. **PII & Contact Scrubbing:** Detect and remove or anonymize human names, email addresses, physical addresses, phone numbers, personal links, and sensitive PII across code, tests, fixtures, configs, and docs.
 
 **This step is the single copy of those rules.** The other preflight steps and any other prompt point here instead of restating them; a rule changes in this file once and nowhere else.
@@ -42,11 +42,11 @@ You are a senior software architect and privacy/hygiene auditor. Run a single-pa
 
 #### 2. Phase 2 — Dual Audit (Core Naming + PII)
 
-##### Track A: Content-Specific Names & Symbols in Core/Reusable Modules
+##### Track A: Content-Specific Names & Symbols in Engine/Feature Modules
 
 Audit **only** core/foundation/reusable layers (and any file claimed as content-agnostic in module inventories):
 
-1. **Filenames & Directories:** Flag any core/feature/utility file or folder whose name embeds app brand names, business/product nouns, or vertical-specific terminology instead of its generic technical role (e.g., `<domain>Store.ts` in a core layer -> `stateStore.ts`; `<domain>Crypto.ts` -> `crypto.ts`).
+1. **Filenames & Directories:** Flag any engine/feature/utility file or folder whose name embeds app brand names, business/product nouns, or vertical-specific terminology instead of its generic technical role (e.g., `<domain>Store.ts` in an engine layer -> `stateStore.ts`; `<domain>Crypto.ts` -> `crypto.ts`).
 2. **Exported Symbols, Config Keys & Prefixes:** Flag exported classes/functions/types, storage/cookie/event key prefixes, CSS variables, or hardcoded brand strings inside core/reusable files that embed content-specific nouns without parameterization/injection.
 3. **Linkage Blast Radius Map:** For every flagged core file or symbol, collect all static/dynamic imports, re-export shims, path aliases, Vite/Vitest configs, documentation tables, and automated invariant tests before editing.
 
@@ -69,7 +69,7 @@ Scan source files, tests, sample fixtures, scripts, configs, and docs (excluding
 #### 3. Phase 3 — Remediate & Link cleanly
 
 1. **If Track A and Track B both pass cleanly:** Report the clean audit summary (including explicit confirmation of inspected files kept untouched because they are content-specific) and stop without unnecessary edits.
-2. **If Track A issues exist (core modules only):**
+2. **If Track A issues exist (engine modules only):**
    - Rename flagged core/feature/utility files to concise content-agnostic technical names (keeping folder conventions intact).
    - Rename leaky exported symbols/defaults or parameterize brand/storage prefixes via typed options/DI, updating *all* cross-file imports, barrels, tests, module inventories, and invariant registries in the same change set.
 3. **If Track B issues exist (PII / human contact info):**
@@ -89,11 +89,11 @@ Scan source files, tests, sample fixtures, scripts, configs, and docs (excluding
 
 ### Findings Report (required every run)
 
-- Write `prompts/preflight/uni/reports/core-hygiene.md` before the exit banner, including when you block; the report is never reverted.
+- Write `prompts/preflight/uni/reports/engine-hygiene.md` before the exit banner, including when you block; the report is never reverted.
 - Required headings, each present even when empty: `## Verdict` (`PASS`, or `FLAG (flagged=<n> unresolved=<n>)` for an item you left for a person), `## Inventory` (Track A files classified as content-specific versus core, files renamed, Track B categories scanned, and the exit status of every check run), `## Unresolved` (one row per finding you could not close, with the owner action, or `None.`), `## Files Changed` (exactly the log entry's `touched_files`), and a final `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>` repeating the counts passed to `preflight-log.mjs --severity`.
 - A missing report is unknown to the final report, never zero: `preflight-final-report.mjs` marks the step unknown and `preflight:report -- --gate` holds the tag until the report exists.
 
 ### Exit Contract
 
-- **Pass:** `OK [core-hygiene] clean report=prompts/preflight/uni/reports/core-hygiene.md` — with the scanned surface (paths or categories) and confirmation that the declared identity and the sample dataset were checked, not skipped.
-- **Blocked:** `STEP_BLOCKED [core-hygiene]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.` — use this when a finding needs a human decision (a real address with no safe synthetic replacement, a licence question, a locked file), never to skip the audit.
+- **Pass:** `OK [engine-hygiene] clean report=prompts/preflight/uni/reports/engine-hygiene.md` — with the scanned surface (paths or categories) and confirmation that the declared identity and the sample dataset were checked, not skipped.
+- **Blocked:** `STEP_BLOCKED [engine-hygiene]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.` — use this when a finding needs a human decision (a real address with no safe synthetic replacement, a licence question, a locked file), never to skip the audit.

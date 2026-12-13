@@ -499,7 +499,7 @@ export function parseWorkspaceBackupAnimals(
         sireId: typeof a.sireId === 'string' && isSafeRecordKey(a.sireId) ? a.sireId : '',
         damId: typeof a.damId === 'string' && isSafeRecordKey(a.damId) ? a.damId : '',
         notes: sanitizePlainText(a.notes || '', 20_000),
-        offloadedArchiveKey: sanitizeSingleLineText(a.offloadedArchiveKey || '', 160) || undefined,
+        offloadedColdKey: sanitizeSingleLineText(a.offloadedColdKey || '', 160) || undefined,
         offloadedAtIso: sanitizeSingleLineText(a.offloadedAtIso || '', 64) || undefined,
         createdAt: stampOrFileStamp(a.createdAt, fileStamp),
         updatedAt: stampOrFileStamp(a.updatedAt, fileStamp),

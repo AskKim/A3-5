@@ -241,7 +241,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Checks that any change to database tables also bumps the database version number so saved user data opens cleanly without silent corruption.',
   },
   {
-    file: '.github/workflows/reusable-triage-core.yml',
+    file: '.github/workflows/reusable-triage-engine.yml',
     name: 'Reusable Triage & Release Queue',
     group: 'Reusable building blocks',
     humans: 'Automatically adds completed issues to `UNRELEASED.md` or keeps GitHub issue labels consistent across repositories.',

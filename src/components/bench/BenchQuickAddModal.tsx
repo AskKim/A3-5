@@ -89,7 +89,7 @@ export function BenchQuickAddModal({
   const speciesAnimals = useMemo(
     () =>
       animals
-        .filter((a) => !a.archived && !a.offloadedArchiveKey && isSameSpecies(a.species, speciesProfile.name))
+        .filter((a) => !a.archived && !a.offloadedColdKey && isSameSpecies(a.species, speciesProfile.name))
         .sort((a, b) => a.name.localeCompare(b.name)),
     [animals, speciesProfile.name]
   );

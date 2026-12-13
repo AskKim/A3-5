@@ -87,7 +87,7 @@ afterEach(() => {
   scope.postMessage = () => undefined;
 });
 
-describe('archiveAndImport worker OPFS staging', () => {
+describe('ZIP import worker OPFS staging', () => {
   it('writes a complete backup to an OPFS temp file and replies with its metadata', async () => {
     const reply = await send({
       id: 'complete-opfs',
@@ -115,7 +115,7 @@ describe('archiveAndImport worker OPFS staging', () => {
     );
   });
 
-  it('writes a photos-only archive to an OPFS temp file', async () => {
+  it('writes a photos-only ZIP to an OPFS temp file', async () => {
     const reply = await send({
       id: 'photos-opfs',
       kind: 'buildPhotosOnlyZipToOpfsTmp',

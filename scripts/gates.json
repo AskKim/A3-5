@@ -2,6 +2,8 @@
   "lint",
   "lint:code",
   "verify:naming",
+  "verify:cold-store",
+  "verify:core-name",
   "verify:modules",
   "verify:module-hidability",
   "audit:docs -- --check",

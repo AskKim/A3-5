@@ -6,7 +6,7 @@ import type { BackupReminderActionDeps } from '../workspaceStore/useBackupRemind
 import type { BreedingDeps } from '../workspaceStore/useBreeding';
 import type { BreedingAndTasksDeps } from '../workspaceStore/useBreedingAndTasks';
 import type { EntityAdaptersDeps } from '../workspaceStore/useEntityAdapters';
-import type { OpfsArchiveOffloadDeps } from '../workspaceStore/useOpfsArchiveOffload';
+import type { OpfsColdOffloadDeps } from '../workspaceStore/useOpfsColdOffload';
 import type { OpfsVaultDeps } from '../workspaceStore/useOpfsVaultActions';
 import type { PhotoMutationDeps } from '../workspaceStore/usePhotoMutations';
 import type { RollingBackupDeps } from '../workspaceStore/useRollingBackupActions';
@@ -44,7 +44,7 @@ function buildRestorePorts(): SliceRestorePorts {
     clearPhotoCache: () => {},
     clearLocalSyncAndBackupReminderState: async () => {},
     clearWipedRecoveryContext: () => {},
-    refreshVaultAndArchives: async () => {},
+    refreshVaultAndColdStore: async () => {},
   };
 }
 

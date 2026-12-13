@@ -704,7 +704,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
           sentinel: readPriorUseSentinel(),
           latestOpfsBackup: null,
           opfsBackupsCount: 0,
-          opfsArchivesCount: 0,
+          opfsColdCount: 0,
           rollingBackupsCount: 0,
           corruptionError: primarySqliteCorruptedError,
         };
@@ -1068,7 +1068,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         out[id] = Boolean(
           (a.sireId && byId.has(a.sireId)) ||
             (a.damId && byId.has(a.damId)) ||
-            a.offloadedArchiveKey
+            a.offloadedColdKey
         );
       }
       return out;
@@ -1081,7 +1081,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       const chunk = cleanIds.slice(i, i + 64);
       const placeholders = chunk.map(() => '?').join(', ');
       const stmt = this.db.prepare(
-        `SELECT id, sire_id, dam_id, offloaded_archive_key FROM animals WHERE id IN (${placeholders})`
+        `SELECT id, sire_id, dam_id, offloaded_cold_key FROM animals WHERE id IN (${placeholders})`
       );
       try {
         stmt.bind(chunk);
@@ -1090,12 +1090,12 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
             id?: unknown;
             sire_id?: unknown;
             dam_id?: unknown;
-            offloaded_archive_key?: unknown;
+            offloaded_cold_key?: unknown;
           };
           const id = String(r.id || '');
           const sireId = String(r.sire_id || '');
           const damId = String(r.dam_id || '');
-          const archivedKey = String(r.offloaded_archive_key || '');
+          const archivedKey = String(r.offloaded_cold_key || '');
           if (id) {
             parentRefs.push({ id, sireId, damId, archivedKey });
             if (sireId) candidateParentIds.add(sireId);

@@ -9,7 +9,7 @@
  * title and status rules, the backup canary check, and two repairs the health check applies.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Row D5 of `workorder-coverage-repo-sweep-2`, suite `domainCoreBacklogResiduals.test.ts`. Every
+ * Row D5 of `workorder-coverage-repo-sweep-2`, suite `domainEngineBacklogResiduals.test.ts`. Every
  * test drives a public export; no private helper is called and no source file is edited.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -60,7 +60,7 @@ import {
   partitionPromptsByStatus,
 } from '../promptsCatalog';
 import {
-  buildArchivedAnimalsBundle,
+  buildColdStoreBundle,
   buildExportCanaryProbe,
   verifyExportCanaryRoundTrip,
 } from '../backupVaultMerge';
@@ -524,7 +524,7 @@ describe('backupVaultMerge residual arms', () => {
   });
 
   it('refuses to build an archive when no requested animal exists', () => {
-    expect(() => buildArchivedAnimalsBundle(makeEmptySnapshot(), ['missing'])).toThrow(
+    expect(() => buildColdStoreBundle(makeEmptySnapshot(), ['missing'])).toThrow(
       /Select at least one animal/
     );
   });

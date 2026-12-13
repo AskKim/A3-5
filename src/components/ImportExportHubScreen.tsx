@@ -87,7 +87,7 @@ import { HubBackupPanel } from './hub/HubBackupPanel';
 import { HubImportsPanel } from './hub/HubImportsPanel';
 import { useHubBackupActions } from './hub/useHubBackupActions';
 import { useHubImportActions } from './hub/useHubImportActions';
-import { ArchivedHerdsModal } from './ArchivedHerdsModal';
+import { ColdStoreModal } from './ColdStoreModal';
 import { CalendarImportModal } from './CalendarImportModal';
 import { normalizeCalendarImportSettings } from '../domain/calendarImportSettings';
 import { SampleDataNudges } from './SampleDataNudges';
@@ -166,12 +166,12 @@ interface ImportExportHubScreenProps {
   ) => Promise<WorkspaceSnapshot>;
   onDownloadOpfsVaultBackup?: (key: string) => Promise<void>;
   onDeleteRollingBackup?: (key: string) => Promise<void>;
-  onRestoreArchivedHerdBundle?: (
-    archiveKey: string,
-    options?: { restoreToActiveStatus?: boolean; deleteArchiveAfterRestore?: boolean }
+  onRestoreColdStoreBundle?: (
+    coldKey: string,
+    options?: { restoreToActiveStatus?: boolean; deleteColdBundleAfterRestore?: boolean }
   ) => Promise<void>;
-  onDownloadArchivedHerdBundle?: (archiveKey: string) => Promise<void>;
-  onDeleteArchivedHerdBundle?: (archiveKey: string) => Promise<void>;
+  onDownloadColdStoreBundle?: (coldKey: string) => Promise<void>;
+  onDeleteColdStoreBundle?: (coldKey: string) => Promise<void>;
   /** Removes every sample animal; offered by the pre-export nudge, never required to export. */
   onRemoveAllSampleData?: (() => void | Promise<void>) | undefined;
 }
@@ -199,9 +199,9 @@ export function ImportExportHubScreen({
   onHydrateSnapshotForExport,
   onDownloadOpfsVaultBackup,
   onDeleteRollingBackup,
-  onRestoreArchivedHerdBundle,
-  onDownloadArchivedHerdBundle,
-  onDeleteArchivedHerdBundle,
+  onRestoreColdStoreBundle,
+  onDownloadColdStoreBundle,
+  onDeleteColdStoreBundle,
   onRemoveAllSampleData,
 }: ImportExportHubScreenProps) {
   const {
@@ -213,7 +213,7 @@ export function ImportExportHubScreen({
     opfsSupported,
     opfsVaultBackups,
     rollingBackups,
-    archivedHerdBundles,
+    coldStoreBundles,
     onSaveManualOpfsVaultBackup,
     onCreateVerifiedPreUpgradeBackup,
     onRestoreOpfsVaultBackup,
@@ -265,7 +265,7 @@ export function ImportExportHubScreen({
   const [preUpgradeFeedback, setPreUpgradeFeedback] = useState<string | null>(null);
   const [backupFeedback, setBackupFeedback] = useState<string | null>(null);
   const [backupError, setBackupError] = useState<string | null>(null);
-  const [showArchivedHerdsModal, setShowArchivedHerdsModal] = useState(false);
+  const [showColdStoreModal, setShowColdStoreModal] = useState(false);
 
   // Native Imports & Sync state
   const [importError, setImportError] = useState<string | null>(null);
@@ -636,7 +636,7 @@ export function ImportExportHubScreen({
           activeDeviceTier,
           allPhotos,
           archiveExportLock,
-          archivedHerdBundles,
+          coldStoreBundles,
           backupError,
           backupExportPassphrase,
           backupFeedback,
@@ -676,7 +676,7 @@ export function ImportExportHubScreen({
           setEncryptBackupExport,
           setPendingHeavyZipExport,
           setPreUpgradeFeedback,
-          setShowArchivedHerdsModal,
+          setShowColdStoreModal,
           setShowBackupExportPassphrase,
           showBackupExportPassphrase,
           showBackupSection,
@@ -749,31 +749,31 @@ export function ImportExportHubScreen({
         />
       )}
 
-      {/* Archived Herds Management Modal */}
-      <ArchivedHerdsModal
-        isOpen={showArchivedHerdsModal}
+      {/* Cold store Management Modal */}
+      <ColdStoreModal
+        isOpen={showColdStoreModal}
         opfsSupported={opfsSupported}
-        archives={archivedHerdBundles}
+        coldBundles={coldStoreBundles}
         autoOffloadEnabled={Boolean(settings.autoOffloadRetiredToOpfs)}
         onToggleAutoOffload={(enabled) =>
           onUpdateSettings({ autoOffloadRetiredToOpfs: enabled }, { silent: true })
         }
-        onRestoreArchive={async (archiveKey, opts) => {
-          if (onRestoreArchivedHerdBundle) {
-            await onRestoreArchivedHerdBundle(archiveKey, opts);
+        onRestoreArchive={async (coldKey, opts) => {
+          if (onRestoreColdStoreBundle) {
+            await onRestoreColdStoreBundle(coldKey, opts);
           }
         }}
-        onDownloadArchive={async (archiveKey) => {
-          if (onDownloadArchivedHerdBundle) {
-            await onDownloadArchivedHerdBundle(archiveKey);
+        onDownloadArchive={async (coldKey) => {
+          if (onDownloadColdStoreBundle) {
+            await onDownloadColdStoreBundle(coldKey);
           }
         }}
-        onDeleteArchive={async (archiveKey) => {
-          if (onDeleteArchivedHerdBundle) {
-            await onDeleteArchivedHerdBundle(archiveKey);
+        onDeleteArchive={async (coldKey) => {
+          if (onDeleteColdStoreBundle) {
+            await onDeleteColdStoreBundle(coldKey);
           }
         }}
-        onClose={() => setShowArchivedHerdsModal(false)}
+        onClose={() => setShowColdStoreModal(false)}
       />
 
       {/* Calendar review: no `onCreateBreedings`, because this door only inspects a file. */}

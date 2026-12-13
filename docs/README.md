@@ -18,6 +18,7 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`../README.md`](../README.md) | What the app is, how to run it, the verification commands, the workflow list. |
 | [`PRODUCT_CHARTER.md`](./PRODUCT_CHARTER.md) | Why the project exists, who it serves, non-negotiable data/privacy promises, and product roadmap. |
 | [`V3_SHIPPABLE_SURFACE.md`](./V3_SHIPPABLE_SURFACE.md) | What the V3 build shows and what must stay hidden, in plain terms, for agents working near the release. |
+| [`GLOSSARY.md`](./GLOSSARY.md) | The words that must stay apart: Archived (a state of a record), the cold store (where offloaded data sits), and why "core" is not our word. |
 | [`BARN_UX_SPEC.md`](./BARN_UX_SPEC.md) | Day-one vs. opt-in modules, Barn Quick-Entry, fostering, non-blocking pedigrees, and cull/archive lifecycle. |
 | [`LOSSLESS_IMPORTS_SPEC.md`](./LOSSLESS_IMPORTS_SPEC.md) | Lossless unmapped field preservation, conflict resolution, dual pre-import backups, and cross-platform export vision. |
 | [`BACKUP_RECOVERY_SPEC.md`](./BACKUP_RECOVERY_SPEC.md) | Off-device "two is one, one is none" backups, multi-format safety nets, device transfer, and self-rescue recovery. |
@@ -94,15 +95,15 @@ render is stale.
 - [`agent/ARCHITECTURE_PASS_1.md`](./agent/ARCHITECTURE_PASS_1.md) — the first round of that pass, read-only: the five findings that will cost the most, where the seams already are, what blocks a React-free engine and a plugin system, and which rules are written twice.
 - [`agent/AI_STUDIO_FAST_BOOT.md`](./agent/AI_STUDIO_FAST_BOOT.md) — the AI Studio import fast-boot facts and the three-line boot reply, moved out of `AGENTS.md` §0.
 - [`agent/RULE_DETAILS.md`](./agent/RULE_DETAILS.md) — late-biting rule detail moved out of `AGENTS.md`: coverage timing, baseline builds, budget re-records, skill publishing, landing follow-through.
-- [`agent/CORE_DIGEST.md`](./agent/CORE_DIGEST.md) — the 2,500 B digest of non-negotiables that every generated primer for a platform without `AGENTS.md` auto-load embeds.
+- [`agent/ENGINE_DIGEST.md`](./agent/ENGINE_DIGEST.md) — the 2,500 B digest of non-negotiables that every generated primer for a platform without `AGENTS.md` auto-load embeds.
 - [`agent/platforms/freebuff.md`](./agent/platforms/freebuff.md) — Freebuff-only delta: one-line verdict, five-minute shell, sandbox reset, single Cloud browser, `cloud_git`.
 - [`agent/platforms/gemini.md`](./agent/platforms/gemini.md) — Gemini / AI Studio / Antigravity delta: startup check, plan claims, auto-handoff schema, resume and cleanup.
-- [`agent/platforms/claude.md`](./agent/platforms/claude.md) — Claude Code delta, embedded after the core digest in `CLAUDE.md`.
-- [`agent/platforms/copilot.md`](./agent/platforms/copilot.md) — GitHub Copilot delta, embedded after the core digest in `.github/copilot-instructions.md`.
+- [`agent/platforms/claude.md`](./agent/platforms/claude.md) — Claude Code delta, embedded after the engine digest in `CLAUDE.md`.
+- [`agent/platforms/copilot.md`](./agent/platforms/copilot.md) — GitHub Copilot delta, embedded after the engine digest in `.github/copilot-instructions.md`.
 - [`agent/platforms/cursor.md`](./agent/platforms/cursor.md) — Cursor delta, the body of `.cursor/rules/project.mdc`.
-- [`agent/platforms/windsurf.md`](./agent/platforms/windsurf.md) — Windsurf delta, embedded after the core digest in `.windsurfrules`.
-- [`agent/platforms/cline.md`](./agent/platforms/cline.md) — Cline delta, embedded after the core digest in `.clinerules`.
-- [`agent/platforms/roo.md`](./agent/platforms/roo.md) — Roo Code delta, embedded after the core digest in `.roorules` and its byte-identical twin `.roo/rules/project.md`.
+- [`agent/platforms/windsurf.md`](./agent/platforms/windsurf.md) — Windsurf delta, embedded after the engine digest in `.windsurfrules`.
+- [`agent/platforms/cline.md`](./agent/platforms/cline.md) — Cline delta, embedded after the engine digest in `.clinerules`.
+- [`agent/platforms/roo.md`](./agent/platforms/roo.md) — Roo Code delta, embedded after the engine digest in `.roorules` and its byte-identical twin `.roo/rules/project.md`.
 - Generated primers (`GEMINI.md`, `FREEBUFF.md`, `CLAUDE.md`, Copilot, Cursor, Windsurf, Cline, Roo) are rendered from these pages by `npm run regen:agent-config`; edit the page, never the primer.
 
 ### Contracts

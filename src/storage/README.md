@@ -33,11 +33,11 @@ from `webSqliteAdapter.ts` for diagnostics and upgrade gating. Persistence may b
 (`backingStore`) so native shells route SQLite bytes through the iOS/desktop bridge instead of
 evictable IndexedDB.
 
-## OPFS, workers and archives
+## OPFS, workers and the cold store
 
 | File | Owns |
 | --- | --- |
-| `opfsStorage.ts` | OPFS detection, `/tmp`, `/backups` and `/archives` namespaces, vault snapshots. Re-exports the `/backups` namespace core, canary, rescue dump and inspection from `opfsNamespaceAndCanary.ts`. |
+| `opfsStorage.ts` | OPFS detection, `/tmp`, `/backups` and `/cold` namespaces, vault snapshots. Re-exports the `/backups` namespace core, canary, rescue dump and inspection from `opfsNamespaceAndCanary.ts`. |
 | `opfsNamespaceAndCanary.ts` | `/backups` namespace lock, vault index, retention pruning and save; idle export canary, IndexedDB rescue dump, read-only namespace inspection. |
 | `opfsTempStream.ts` | Worker-safe `/tmp` scratchpad and incremental chunk streaming (engine-delegated). |
 | `archiveAndImport.worker.ts` | Off-thread ZIP compression/extraction, large external pedigree parsing, support-bundle packaging. |

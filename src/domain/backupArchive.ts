@@ -863,7 +863,7 @@ export async function streamPhotosOnlyZipArchive(
 /**
  * Streams a **Complete Workspace Archive + Photos (`.ZIP`)** incrementally chunk-by-chunk
  * (`pedigree-backup.json` JSON chunks, one species `binder/*.htm` at a time, and one
- * decoded photo binary at a time) so large archives write directly to OPFS `/tmp` in low RAM.
+ * decoded photo binary at a time) so large ZIP backups write directly to OPFS `/tmp` in low RAM.
  */
 export async function streamCompleteBackupZipArchive(
   snapshot: WorkspaceSnapshot,

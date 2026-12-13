@@ -187,7 +187,7 @@ describe('JSON fallback when SQLite cannot load', () => {
           makeAnimal('fb-dam', { sireId: 'fb-grand' }),
           makeAnimal('fb-grand'),
           makeAnimal('fb-orphan', { sireId: 'fb-gone', damId: 'fb-also-gone' }),
-          makeAnimal('fb-archived', { offloadedArchiveKey: 'opfs/archive/fb-archived.json' }),
+          makeAnimal('fb-archived', { offloadedColdKey: 'opfs/cold/fb-archived.json' }),
         ],
       })
     );

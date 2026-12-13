@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The system-backup section — the backup card, optional encryption, the redundant full-system archives and the OPFS vault card.
+ * PART 1 — FOR HUMANS: The system-backup section — the backup card, optional encryption, the redundant full-system ZIP backups and the OPFS vault card.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Section extracted verbatim from `ImportExportHubScreen.tsx` on 2026-12-02 (IMP-572). The screen
@@ -13,7 +13,7 @@ import { Archive, Database, Download, Eye, EyeOff, FileSpreadsheet, Images, Info
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import {
-  ArchivedHerdIndexEntry,
+  ColdStoreIndexEntry,
   VaultBackupMetadata,
 } from '../../domain/backupVault';
 import { AnimalPhoto } from '../../domain/models';
@@ -28,7 +28,7 @@ export interface HubBackupPanelProps {
   activeDeviceTier: DeviceCapabilityTierNumber;
   allPhotos: AnimalPhoto[];
   archiveExportLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
-  archivedHerdBundles: ArchivedHerdIndexEntry[];
+  coldStoreBundles: ColdStoreIndexEntry[];
   backupError: string | null;
   backupExportPassphrase: string;
   backupFeedback: string | null;
@@ -69,7 +69,7 @@ export interface HubBackupPanelProps {
   setEncryptBackupExport: Dispatch<SetStateAction<boolean>>;
   setPendingHeavyZipExport: Dispatch<SetStateAction<"complete" | "photos" | null>>;
   setPreUpgradeFeedback: Dispatch<SetStateAction<string | null>>;
-  setShowArchivedHerdsModal: Dispatch<SetStateAction<boolean>>;
+  setShowColdStoreModal: Dispatch<SetStateAction<boolean>>;
   setShowBackupExportPassphrase: Dispatch<SetStateAction<boolean>>;
   showBackupExportPassphrase: boolean;
   showBackupSection: boolean;
@@ -87,7 +87,7 @@ export function HubBackupPanel({
   activeDeviceTier,
   allPhotos,
   archiveExportLock,
-  archivedHerdBundles,
+  coldStoreBundles,
   backupError,
   backupExportPassphrase,
   backupFeedback,
@@ -127,7 +127,7 @@ export function HubBackupPanel({
   setEncryptBackupExport,
   setPendingHeavyZipExport,
   setPreUpgradeFeedback,
-  setShowArchivedHerdsModal,
+  setShowColdStoreModal,
   setShowBackupExportPassphrase,
   showBackupExportPassphrase,
   showBackupSection,
@@ -527,8 +527,8 @@ export function HubBackupPanel({
       opfsSupported={opfsSupported}
       opfsBackups={opfsVaultBackups}
       rollingBackups={rollingBackups}
-      archivedBundlesCount={archivedHerdBundles.length}
-      archivedAnimalsCount={archivedHerdBundles.reduce(
+      coldBundlesCount={coldStoreBundles.length}
+      archivedAnimalsCount={coldStoreBundles.reduce(
         (acc, b) => acc + b.animalCount,
         0
       )}
@@ -549,7 +549,7 @@ export function HubBackupPanel({
       onDeleteRollingBackup={async (key) => {
         if (onDeleteRollingBackup) await onDeleteRollingBackup(key);
       }}
-      onOpenArchivedHerdsModal={() => setShowArchivedHerdsModal(true)}
+      onOpenColdStoreModal={() => setShowColdStoreModal(true)}
       onConnectBackupSync={onConnectBackupSync}
       onReauthorizeBackupSync={onReauthorizeBackupSync}
       onDisconnectBackupSync={onDisconnectBackupSync}

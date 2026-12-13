@@ -20,6 +20,8 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `moduleCatalog.ts` | Which modules are generic and which are animal-specific; read by the modularity gates. |
 | `bootEntryLocks.ts` | The SHA-256 lock on `src/main.tsx`, `src/App.tsx` and `index.html`, re-pinned only by `npm run relock:boot -- --write`. |
 | `namingPolicy.ts` | The retired-brand rule `verify:naming` applies, including its three exemptions; unit-tested so the gate cannot be widened by accident. |
+| `coldStoreGlossary.ts` | The rule `verify:cold-store` applies: `archived` is a state of a record, the cold store is where offloaded data sits, and a hit means the storage side is being called an archive again. |
+| `engineNamePolicy.ts` | The `core` file-name rule `verify:core-name` applies: a path of ours may not carry the word, and only the third-party OCR file, the two layer folders and `docs/archive/` are exempt. |
 | `onboarding.ts` | The first-run state: pristine, sample-only or real, how many sample records remain, and whether Getting Started should ask at all. |
 | `binderSections.ts` | The printable binder's page builders and sections — cages with occupancy ratios, per-animal show legs and the reference pages — behind `binder.ts`'s entry point. |
 

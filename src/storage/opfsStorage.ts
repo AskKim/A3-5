@@ -8,12 +8,12 @@
  * Hybrid Origin Private File System (OPFS) Browser Adapter (`src/storage/opfsStorage.ts`).
  *
  * Implements:
- * - Strict feature detection (`isOpfsSupported()`) & isolated `/tmp`, `/backups`, `/archives` namespaces
+ * - Strict feature detection (`isOpfsSupported()`) & isolated `/tmp`, `/backups`, `/cold` namespaces
  * - Deterministic `.close()` in `try / finally` for every writable handle
  * - Automatic `QuotaExceededError` recovery by purging `/tmp` and retrying once
  * - Boot-time orphan `/tmp` sweep
  * - Unified OPFS Backup Vault (`/backups`) with retention caps (6 monthly, 3 pre-upgrade, recovery dumps)
- * - Archived Herds Cohort Storage (`/archives`) with `.archive.zip` bundles & manifest index
+ * - Cold-store Cohort Storage (`/cold`) with `.cold.zip` bundles & manifest index
  * - Prior-use eviction sentinel & wiped-storage detection
  * - Idle background Export Canary (`requestIdleCallback` caller, `visibilityState`-guarded)
  * - Raw IndexedDB / SQLite migration failure dump to OPFS `/backups/recovery-pre-reset-*.json`
@@ -25,9 +25,9 @@
 
 import { hasNonTestingWorkspaceData } from '../domain/backupStatus';
 import type {
-  ArchivedHerdIndexEntry,
+  ColdStoreIndexEntry,
   MigratedBackupResult,
-  UnpackedArchivedHerdBundle,
+  UnpackedColdStoreBundle,
   VaultBackupMetadata,
 } from '../domain/backupVault';
 import { TierStoragePolicy } from '../domain/deviceCapability';
@@ -162,14 +162,14 @@ export interface WipedStorageRecoveryContext {
   reason:
     | 'sentinel'
     | 'opfs_backups'
-    | 'opfs_archives'
+    | 'opfs_cold_store'
     | 'rolling_backups'
     | 'corrupted_sqlite'
     | 'none';
   sentinel: PriorUseSentinel | null;
   latestOpfsBackup: VaultBackupMetadata | null;
   opfsBackupsCount: number;
-  opfsArchivesCount: number;
+  opfsColdCount: number;
   rollingBackupsCount?: number;
   corruptionError?: string | null;
 }
@@ -182,7 +182,7 @@ export const MAX_RECOVERY_DUMP_OPFS_BACKUPS = 4;
 export const MONTHLY_BACKUP_INTERVAL_MS = 30 * 24 * 60 * 60 * 1000;
 
 const PRIOR_USE_SENTINEL_KEY = scopeStorageKey('pedigree.priorUseSentinel.v1');
-const ARCHIVES_INDEX_FILE = 'archives-index.json';
+const COLD_INDEX_FILE = 'cold-index.json';
 
 // ---------------------------------------------------------------------------
 // 2. OPFS Backup Vault (`/backups`): Sync Offload, Listing, Load & Delete
@@ -352,42 +352,42 @@ export async function shouldCreateMonthlyOpfsBackup(nowMs: number = Date.now()):
 }
 
 // ---------------------------------------------------------------------------
-// 3. OPFS Archived Herds (`/archives`)
+// 3. OPFS Cold Store (`/cold`)
 // ---------------------------------------------------------------------------
 
-async function readArchivesIndex(
-  archivesDir: OpfsDirectoryHandle
-): Promise<ArchivedHerdIndexEntry[]> {
-  const text = await readOpfsFileText(archivesDir, ARCHIVES_INDEX_FILE);
+async function readColdIndex(
+  coldDir: OpfsDirectoryHandle
+): Promise<ColdStoreIndexEntry[]> {
+  const text = await readOpfsFileText(coldDir, COLD_INDEX_FILE);
   if (text) {
     try {
       const parsed = JSON.parse(text);
       if (Array.isArray(parsed)) {
         return parsed.filter(
-          (item): item is ArchivedHerdIndexEntry =>
-            Boolean(item && typeof item === 'object' && typeof item.archiveKey === 'string')
+          (item): item is ColdStoreIndexEntry =>
+            Boolean(item && typeof item === 'object' && typeof item.coldKey === 'string')
         );
       }
     } catch {
-      // Corrupt archive index: treat it as absent and rebuild it from the archive directory below, never as an empty archive list
+      // Corrupt cold-store index: treat it as absent and rebuild it from the cold-store directory below, never as an empty bundle list
     }
   }
 
-  const rebuilt: ArchivedHerdIndexEntry[] = [];
-  const entries = await listDirEntries(archivesDir);
+  const rebuilt: ColdStoreIndexEntry[] = [];
+  const entries = await listDirEntries(coldDir);
   const archiveEntries = entries.filter(
     (entry) =>
       entry.handle.kind !== 'directory' &&
-      entry.name !== ARCHIVES_INDEX_FILE &&
-      entry.name.endsWith('.archive.zip')
+      entry.name !== COLD_INDEX_FILE &&
+      entry.name.endsWith('.cold.zip')
   );
   if (archiveEntries.length === 0) return [];
-  const { extractArchiveIndexMetadataOnly } = await import('../domain/backupVault');
+  const { extractColdIndexMetadataOnly } = await import('../domain/backupVault');
   for (const entry of archiveEntries) {
     try {
-      const bytes = await readOpfsFileBytes(archivesDir, entry.name);
+      const bytes = await readOpfsFileBytes(coldDir, entry.name);
       if (!bytes) continue;
-      const meta = extractArchiveIndexMetadataOnly(bytes, entry.name);
+      const meta = extractColdIndexMetadataOnly(bytes, entry.name);
       rebuilt.push(meta);
     } catch {
       // Skip malformed entry safely
@@ -396,7 +396,7 @@ async function readArchivesIndex(
   rebuilt.sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
   if (rebuilt.length > 0) {
     try {
-      await writeFileToOpfsDir(archivesDir, ARCHIVES_INDEX_FILE, JSON.stringify(rebuilt, null, 2));
+      await writeFileToOpfsDir(coldDir, COLD_INDEX_FILE, JSON.stringify(rebuilt, null, 2));
     } catch {
       // Ignore index write failure
     }
@@ -404,123 +404,123 @@ async function readArchivesIndex(
   return rebuilt;
 }
 
-async function writeArchivesIndex(
-  archivesDir: OpfsDirectoryHandle,
-  items: ArchivedHerdIndexEntry[]
+async function writeColdIndex(
+  coldDir: OpfsDirectoryHandle,
+  items: ColdStoreIndexEntry[]
 ): Promise<void> {
   const sorted = [...items].sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
-  await writeFileToOpfsDir(archivesDir, ARCHIVES_INDEX_FILE, JSON.stringify(sorted, null, 2));
+  await writeFileToOpfsDir(coldDir, COLD_INDEX_FILE, JSON.stringify(sorted, null, 2));
 }
 
-export async function saveOpfsHerdArchive(
-  indexEntry: ArchivedHerdIndexEntry,
+export async function saveOpfsColdBundle(
+  indexEntry: ColdStoreIndexEntry,
   zipBytes: Uint8Array
-): Promise<ArchivedHerdIndexEntry | null> {
-  return withOpfsNamespaceLock('archives', async () => {
-    const archivesDir = await getOpfsSubdir('archives', true);
-    if (!archivesDir) return null;
+): Promise<ColdStoreIndexEntry | null> {
+  return withOpfsNamespaceLock('cold', async () => {
+    const coldDir = await getOpfsSubdir('cold', true);
+    if (!coldDir) return null;
 
-    await writeFileToOpfsDir(archivesDir, indexEntry.fileName, zipBytes);
-    const existing = await readArchivesIndex(archivesDir);
-    const next = [indexEntry, ...existing.filter((e) => e.archiveKey !== indexEntry.archiveKey)];
-    await writeArchivesIndex(archivesDir, next);
+    await writeFileToOpfsDir(coldDir, indexEntry.fileName, zipBytes);
+    const existing = await readColdIndex(coldDir);
+    const next = [indexEntry, ...existing.filter((e) => e.coldKey !== indexEntry.coldKey)];
+    await writeColdIndex(coldDir, next);
     return indexEntry;
   });
 }
 
-export async function listOpfsHerdArchives(): Promise<ArchivedHerdIndexEntry[]> {
-  const archivesDir = await getOpfsSubdir('archives', false);
-  if (!archivesDir) return [];
+export async function listOpfsColdBundles(): Promise<ColdStoreIndexEntry[]> {
+  const coldDir = await getOpfsSubdir('cold', false);
+  if (!coldDir) return [];
   try {
-    const items = await readArchivesIndex(archivesDir);
+    const items = await readColdIndex(coldDir);
     return items.sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
   } catch (err) {
     logDiagnosticEvent({
       level: 'warn',
       category: 'storage',
-      message: 'Could not list OPFS /archives entries safely',
+      message: 'Could not list cold-store entries safely',
       error: err,
     });
     return [];
   }
 }
 
-export async function loadOpfsHerdArchive(
-  archiveKey: string,
+export async function loadOpfsColdBundle(
+  coldKey: string,
   fallbackSettings: WorkspaceSettings = buildEmptyFallbackSettings()
 ): Promise<{
-  indexEntry: ArchivedHerdIndexEntry | null;
-  unpacked: UnpackedArchivedHerdBundle;
+  indexEntry: ColdStoreIndexEntry | null;
+  unpacked: UnpackedColdStoreBundle;
   zipBytes: Uint8Array;
 } | null> {
-  const archivesDir = await getOpfsSubdir('archives', false);
-  if (!archivesDir) return null;
+  const coldDir = await getOpfsSubdir('cold', false);
+  if (!coldDir) return null;
 
-  const items = await readArchivesIndex(archivesDir);
-  const entry = items.find((i) => i.archiveKey === archiveKey || i.fileName === archiveKey) || null;
-  const targetFile = entry?.fileName || `${archiveKey}.archive.zip`;
+  const items = await readColdIndex(coldDir);
+  const entry = items.find((i) => i.coldKey === coldKey || i.fileName === coldKey) || null;
+  const targetFile = entry?.fileName || `${coldKey}.cold.zip`;
 
   const bytes = await readOpfsFileBytes(
-    archivesDir,
+    coldDir,
     targetFile,
-    entry ? (error) => reportLostOpfsRead('Saved OPFS herd archive could not be read', error) : undefined
+    entry ? (error) => reportLostOpfsRead('Saved cold-store bundle could not be read', error) : undefined
   );
   if (!bytes) return null;
 
-  const { unpackArchivedAnimalBundle } = await import('../domain/backupVault');
-  const unpacked = unpackArchivedAnimalBundle(bytes, fallbackSettings);
+  const { unpackColdStoreBundle } = await import('../domain/backupVault');
+  const unpacked = unpackColdStoreBundle(bytes, fallbackSettings);
   return { indexEntry: entry, unpacked, zipBytes: bytes };
 }
 
-export async function readOpfsHerdArchiveRawBytes(archiveKey: string): Promise<{
+export async function readOpfsColdBundleRawBytes(coldKey: string): Promise<{
   fileName: string;
   bytes: Uint8Array;
 } | null> {
-  const archivesDir = await getOpfsSubdir('archives', false);
-  if (!archivesDir) return null;
-  const items = await readArchivesIndex(archivesDir);
-  const entry = items.find((i) => i.archiveKey === archiveKey || i.fileName === archiveKey);
-  const fileName = entry?.fileName || `${archiveKey}.archive.zip`;
+  const coldDir = await getOpfsSubdir('cold', false);
+  if (!coldDir) return null;
+  const items = await readColdIndex(coldDir);
+  const entry = items.find((i) => i.coldKey === coldKey || i.fileName === coldKey);
+  const fileName = entry?.fileName || `${coldKey}.cold.zip`;
   const bytes = await readOpfsFileBytes(
-    archivesDir,
+    coldDir,
     fileName,
-    entry ? (error) => reportLostOpfsRead('Saved OPFS herd archive could not be read', error) : undefined
+    entry ? (error) => reportLostOpfsRead('Saved cold-store bundle could not be read', error) : undefined
   );
   if (!bytes) return null;
   return { fileName, bytes };
 }
 
-export async function readOpfsHerdArchiveBlob(archiveKey: string): Promise<{
+export async function readOpfsColdBundleBlob(coldKey: string): Promise<{
   fileName: string;
   blob: Blob;
 } | null> {
-  const archivesDir = await getOpfsSubdir('archives', false);
-  if (!archivesDir) return null;
-  const items = await readArchivesIndex(archivesDir);
-  const entry = items.find((i) => i.archiveKey === archiveKey || i.fileName === archiveKey);
-  const fileName = entry?.fileName || `${archiveKey}.archive.zip`;
+  const coldDir = await getOpfsSubdir('cold', false);
+  if (!coldDir) return null;
+  const items = await readColdIndex(coldDir);
+  const entry = items.find((i) => i.coldKey === coldKey || i.fileName === coldKey);
+  const fileName = entry?.fileName || `${coldKey}.cold.zip`;
   try {
-    const fh = await archivesDir.getFileHandle(fileName, { create: false });
+    const fh = await coldDir.getFileHandle(fileName, { create: false });
     const file = await fh.getFile();
     return { fileName, blob: file };
   } catch (error) {
-    reportLostOpfsRead('Saved OPFS herd archive could not be read', error);
+    reportLostOpfsRead('Saved cold-store bundle could not be read', error);
     return null;
   }
 }
 
-export async function deleteOpfsHerdArchive(archiveKey: string): Promise<boolean> {
-  return withOpfsNamespaceLock('archives', async () => {
-    const archivesDir = await getOpfsSubdir('archives', false);
-    if (!archivesDir) return false;
-    const items = await readArchivesIndex(archivesDir);
-    const target = items.find((i) => i.archiveKey === archiveKey || i.fileName === archiveKey);
+export async function deleteOpfsColdBundle(coldKey: string): Promise<boolean> {
+  return withOpfsNamespaceLock('cold', async () => {
+    const coldDir = await getOpfsSubdir('cold', false);
+    if (!coldDir) return false;
+    const items = await readColdIndex(coldDir);
+    const target = items.find((i) => i.coldKey === coldKey || i.fileName === coldKey);
     const removed = await removeOpfsEntrySafe(
-      archivesDir,
-      target?.fileName || `${archiveKey}.archive.zip`
+      coldDir,
+      target?.fileName || `${coldKey}.cold.zip`
     );
-    const next = items.filter((i) => i.archiveKey !== archiveKey && i.fileName !== archiveKey);
-    await writeArchivesIndex(archivesDir, next);
+    const next = items.filter((i) => i.coldKey !== coldKey && i.fileName !== coldKey);
+    await writeColdIndex(coldDir, next);
     return removed;
   });
 }
@@ -584,7 +584,7 @@ export async function detectReturningUserWipedStorage(): Promise<WipedStorageRec
   const sentinel = readPriorUseSentinel();
   const [backups, archives, rollingBackups] = await Promise.all([
     listOpfsVaultBackups().catch(() => [] as VaultBackupMetadata[]),
-    listOpfsHerdArchives().catch(() => [] as ArchivedHerdIndexEntry[]),
+    listOpfsColdBundles().catch(() => [] as ColdStoreIndexEntry[]),
     listRollingSnapshotBackups().catch(() => []),
   ]);
   // A rolling backup that holds only sample rows is not evidence that the keeper lost data, so the
@@ -607,18 +607,18 @@ export async function detectReturningUserWipedStorage(): Promise<WipedStorageRec
       sentinel,
       latestOpfsBackup,
       opfsBackupsCount: backups.length,
-      opfsArchivesCount: archives.length,
+      opfsColdCount: archives.length,
       rollingBackupsCount: nonEmptyRolling.length,
     };
   }
   if (archives.length > 0) {
     return {
       detected: true,
-      reason: 'opfs_archives',
+      reason: 'opfs_cold_store',
       sentinel,
       latestOpfsBackup: null,
       opfsBackupsCount: 0,
-      opfsArchivesCount: archives.length,
+      opfsColdCount: archives.length,
       rollingBackupsCount: nonEmptyRolling.length,
     };
   }
@@ -629,7 +629,7 @@ export async function detectReturningUserWipedStorage(): Promise<WipedStorageRec
       sentinel,
       latestOpfsBackup: null,
       opfsBackupsCount: 0,
-      opfsArchivesCount: 0,
+      opfsColdCount: 0,
       rollingBackupsCount: nonEmptyRolling.length,
     };
   }
@@ -642,7 +642,7 @@ export async function detectReturningUserWipedStorage(): Promise<WipedStorageRec
       sentinel,
       latestOpfsBackup: null,
       opfsBackupsCount: 0,
-      opfsArchivesCount: 0,
+      opfsColdCount: 0,
       rollingBackupsCount: 0,
     };
   }
@@ -652,7 +652,7 @@ export async function detectReturningUserWipedStorage(): Promise<WipedStorageRec
     sentinel: null,
     latestOpfsBackup: null,
     opfsBackupsCount: 0,
-    opfsArchivesCount: 0,
+    opfsColdCount: 0,
     rollingBackupsCount: 0,
   };
 }

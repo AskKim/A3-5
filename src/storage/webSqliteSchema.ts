@@ -81,7 +81,7 @@ const ALTER_STATEMENTS: readonly string[] = [
     'ALTER TABLE care_logs ADD COLUMN fecal_egg_count INTEGER NOT NULL DEFAULT 0;',
     "ALTER TABLE care_logs ADD COLUMN ultrasound_result TEXT NOT NULL DEFAULT '';",
     'ALTER TABLE care_logs ADD COLUMN ultrasound_fetal_count INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE animals ADD COLUMN offloaded_archive_key TEXT NOT NULL DEFAULT '';",
+    "ALTER TABLE animals ADD COLUMN offloaded_cold_key TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE animals ADD COLUMN offloaded_at_iso TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE cages ADD COLUMN unit_type TEXT NOT NULL DEFAULT '';",
     "ALTER TABLE cages ADD COLUMN feed_lot_name TEXT NOT NULL DEFAULT '';",

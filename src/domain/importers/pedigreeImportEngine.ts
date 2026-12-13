@@ -6,7 +6,7 @@
  * import state, the parent-link bookkeeping and the preview the importer panel shows.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Shared core of the pedigree importers (`src/domain/importers/pedigreeImportCore.ts`).
+ * Shared engine for the pedigree importers (`src/domain/importers/pedigreeImportEngine.ts`).
  *
  * The format-specific readers live in their own modules so a hidden format can leave the build:
  * `csvPedigreeImporter.ts` owns the CSV/TSV/pipe and JSON reader, `evansPedigreeImporter.ts` owns the

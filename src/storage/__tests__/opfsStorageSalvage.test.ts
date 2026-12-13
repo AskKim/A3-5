@@ -9,12 +9,12 @@
  * crippled IndexedDB database into a readable dump before any reset.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * OPFS vault/archive readers, wiped-storage evidence and the pre-reset salvage dump
+ * OPFS vault and cold-store readers, wiped-storage evidence and the pre-reset salvage dump
  * (`src/storage/__tests__/opfsStorageSalvage.test.ts`).
  *
  * Exercises `readOpfsVaultBackupRawJson`, `readOpfsVaultBackupBlob`, `deleteOpfsVaultBackup`,
- * `shouldCreateMonthlyOpfsBackup`, `readOpfsHerdArchiveRawBytes`, `readOpfsHerdArchiveBlob`,
- * `deleteOpfsHerdArchive`, the `archives-index.json` rebuild inside `listOpfsHerdArchives`,
+ * `shouldCreateMonthlyOpfsBackup`, `readOpfsColdBundleRawBytes`, `readOpfsColdBundleBlob`,
+ * `deleteOpfsColdBundle`, the `cold-index.json` rebuild inside `listOpfsColdBundles`,
  * `readPriorUseSentinel` / `markPriorUseSentinelFromSnapshot`,
  * `detectReturningUserWipedStorage`'s archive reason, `shouldRunExportCanary`,
  * `dumpIndexedDbDatabaseToOpfs` (snapshot capture, >1 cursor batch, no IndexedDB, an unreadable
@@ -26,7 +26,7 @@
 
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildArchivedAnimalsBundle } from '../../domain/backupVault';
+import { buildColdStoreBundle } from '../../domain/backupVault';
 import {
   APP_SCHEMA_BUILD_TAG,
   CURRENT_BACKUP_SCHEMA_VERSION,
@@ -40,23 +40,23 @@ import {
   MONTHLY_BACKUP_INTERVAL_MS,
   clearOpfsPruneSyncWarning,
   clearPriorUseSentinel,
-  deleteOpfsHerdArchive,
+  deleteOpfsColdBundle,
   deleteOpfsVaultBackup,
   detectReturningUserWipedStorage,
   dumpIndexedDbDatabaseToOpfs,
   dumpRawRecordsToOpfsRecoveryBackup,
   inspectOpfsNamespaces,
   isVersionError,
-  listOpfsHerdArchives,
+  listOpfsColdBundles,
   listOpfsVaultBackups,
   markPriorUseSentinelFromSnapshot,
-  readOpfsHerdArchiveBlob,
-  readOpfsHerdArchiveRawBytes,
+  readOpfsColdBundleBlob,
+  readOpfsColdBundleRawBytes,
   readOpfsVaultBackupBlob,
   readOpfsVaultBackupRawJson,
   readPriorUseSentinel,
   resetOpfsProbesForTests,
-  saveOpfsHerdArchive,
+  saveOpfsColdBundle,
   saveOpfsVaultBackup,
   setOpfsRootResolverForTest,
   shouldCreateMonthlyOpfsBackup,
@@ -220,67 +220,67 @@ describe('opfsStorage vault readers, monthly cadence and archive reads', () => {
     const mock = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => mock.rootHandle);
     const rabbit = SAMPLE_SNAPSHOT.animals.find((animal) => animal.species === 'Rabbit')!;
-    const built = buildArchivedAnimalsBundle(SAMPLE_SNAPSHOT, [rabbit.id]);
-    await saveOpfsHerdArchive(built.indexEntry, built.zipBytes);
+    const built = buildColdStoreBundle(SAMPLE_SNAPSHOT, [rabbit.id]);
+    await saveOpfsColdBundle(built.indexEntry, built.zipBytes);
 
-    const raw = await readOpfsHerdArchiveRawBytes(built.archiveKey);
+    const raw = await readOpfsColdBundleRawBytes(built.coldKey);
     expect(raw?.fileName).toBe(built.indexEntry.fileName);
     expect(raw?.bytes.byteLength).toBe(built.zipBytes.byteLength);
     expect(Array.from(raw!.bytes.slice(0, 4))).toEqual(Array.from(built.zipBytes.slice(0, 4)));
 
-    expect((await readOpfsHerdArchiveBlob(built.archiveKey))?.blob.size).toBe(
+    expect((await readOpfsColdBundleBlob(built.coldKey))?.blob.size).toBe(
       built.zipBytes.byteLength
     );
 
-    expect(await deleteOpfsHerdArchive(built.archiveKey)).toBe(true);
-    expect(await deleteOpfsHerdArchive(built.archiveKey)).toBe(false);
-    expect(await readOpfsHerdArchiveRawBytes(built.archiveKey)).toBeNull();
-    expect(await readOpfsHerdArchiveBlob(built.archiveKey)).toBeNull();
+    expect(await deleteOpfsColdBundle(built.coldKey)).toBe(true);
+    expect(await deleteOpfsColdBundle(built.coldKey)).toBe(false);
+    expect(await readOpfsColdBundleRawBytes(built.coldKey)).toBeNull();
+    expect(await readOpfsColdBundleBlob(built.coldKey)).toBeNull();
   });
 
-  it('rebuilds a lost or corrupt archive index from the .archive.zip files and skips a broken bundle', async () => {
+  it('rebuilds a lost or corrupt archive index from the .cold.zip files and skips a broken bundle', async () => {
     const mock = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => mock.rootHandle);
     const rabbits = SAMPLE_SNAPSHOT.animals.filter((animal) => animal.species === 'Rabbit');
-    const first = buildArchivedAnimalsBundle(SAMPLE_SNAPSHOT, [rabbits[0].id]);
-    const second = buildArchivedAnimalsBundle(SAMPLE_SNAPSHOT, [rabbits[1].id]);
-    await saveOpfsHerdArchive(first.indexEntry, first.zipBytes);
-    await saveOpfsHerdArchive(second.indexEntry, second.zipBytes);
+    const first = buildColdStoreBundle(SAMPLE_SNAPSHOT, [rabbits[0].id]);
+    const second = buildColdStoreBundle(SAMPLE_SNAPSHOT, [rabbits[1].id]);
+    await saveOpfsColdBundle(first.indexEntry, first.zipBytes);
+    await saveOpfsColdBundle(second.indexEntry, second.zipBytes);
 
-    const archivesDir = mock.rootNode.dirs.get('archives')!;
-    archivesDir.files.delete('archives-index.json');
-    const lost = await listOpfsHerdArchives();
-    expect(lost.map((entry) => entry.archiveKey).sort()).toEqual(
-      [first.archiveKey, second.archiveKey].sort()
+    const coldDir = mock.rootNode.dirs.get('cold')!;
+    coldDir.files.delete('cold-index.json');
+    const lost = await listOpfsColdBundles();
+    expect(lost.map((entry) => entry.coldKey).sort()).toEqual(
+      [first.coldKey, second.coldKey].sort()
     );
-    expect(archivesDir.files.has('archives-index.json')).toBe(true);
+    expect(coldDir.files.has('cold-index.json')).toBe(true);
 
     const broken = await mock.rootHandle
-      .getDirectoryHandle('archives', { create: true })
-      .then((dir) => dir.getFileHandle('broken.archive.zip', { create: true }));
+      .getDirectoryHandle('cold', { create: true })
+      .then((dir) => dir.getFileHandle('broken.cold.zip', { create: true }));
     await writeOpfsFile(broken, new Uint8Array([1, 2, 3, 4]));
-    archivesDir.files.get('archives-index.json')!.bytes = new TextEncoder().encode('{not json');
+    coldDir.files.get('cold-index.json')!.bytes = new TextEncoder().encode('{not json');
 
-    const rebuilt = await listOpfsHerdArchives();
+    const rebuilt = await listOpfsColdBundles();
     expect(rebuilt).toHaveLength(2);
-    expect(rebuilt.some((entry) => entry.fileName === 'broken.archive.zip')).toBe(false);
-    expect(await listOpfsHerdArchives()).toHaveLength(2);
+    expect(rebuilt.some((entry) => entry.fileName === 'broken.cold.zip')).toBe(false);
+    expect(await listOpfsColdBundles()).toHaveLength(2);
   });
 });
 
 describe('opfsStorage wiped-storage evidence and the export canary schedule', () => {
-  it('names the OPFS archive count as the wiped-storage reason when no vault or sentinel exists', async () => {
+  it('names the OPFS cold store count as the wiped-storage reason when no vault or sentinel exists', async () => {
     installLocalStorageShim();
     const mock = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => mock.rootHandle);
     const rabbit = SAMPLE_SNAPSHOT.animals.find((animal) => animal.species === 'Rabbit')!;
-    const built = buildArchivedAnimalsBundle(SAMPLE_SNAPSHOT, [rabbit.id]);
-    await saveOpfsHerdArchive(built.indexEntry, built.zipBytes);
+    const built = buildColdStoreBundle(SAMPLE_SNAPSHOT, [rabbit.id]);
+    await saveOpfsColdBundle(built.indexEntry, built.zipBytes);
 
     const check = await detectReturningUserWipedStorage();
     expect(check.detected).toBe(true);
-    expect(check.reason).toBe('opfs_archives');
-    expect(check.opfsArchivesCount).toBe(1);
+    expect(check.reason).toBe('opfs_cold_store');
+    expect(check.opfsColdCount).toBe(1);
     expect(check.latestOpfsBackup).toBeNull();
   });
 
@@ -450,7 +450,7 @@ describe('opfsStorage pre-reset salvage dump and namespace diagnostics', () => {
 
     const report = await inspectOpfsNamespaces();
     expect(report.supported).toBe(true);
-    expect(report.namespaces.map((ns) => ns.namespace)).toEqual(['tmp', 'backups', 'archives']);
+    expect(report.namespaces.map((ns) => ns.namespace)).toEqual(['tmp', 'backups', 'cold']);
 
     const backups = report.namespaces.find((ns) => ns.namespace === 'backups')!;
     expect(backups.exists).toBe(true);
@@ -459,7 +459,7 @@ describe('opfsStorage pre-reset salvage dump and namespace diagnostics', () => {
     expect(backups.entries[0].name).toBe('big.json');
     expect(backups.entries.find((entry) => entry.name === 'nested')?.kind).toBe('directory');
 
-    const archives = report.namespaces.find((ns) => ns.namespace === 'archives')!;
+    const archives = report.namespaces.find((ns) => ns.namespace === 'cold')!;
     expect(archives.exists).toBe(false);
     expect(archives.fileCount).toBe(0);
 

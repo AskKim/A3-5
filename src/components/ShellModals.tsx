@@ -166,12 +166,12 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
           >
             <WipedStorageRecoveryModal
               context={store.wipedRecoveryContext}
-              archivedHerdBundles={store.archivedHerdBundles}
+              coldStoreBundles={store.coldStoreBundles}
               rollingBackups={store.rollingBackups}
               onRestoreLatestOpfs={store.restoreLatestOpfsOnWipedRecovery}
               onRestoreRollingBackup={store.restoreRollingBackupByKey}
-              onRestoreArchivedBundle={(archiveKey) =>
-                store.restoreArchivedHerdBundle(archiveKey)
+              onRestoreColdBundle={(coldKey) =>
+                store.restoreColdStoreBundle(coldKey)
               }
               onImportJsonReplace={(jsonText) => store.importJsonBackup(jsonText, 'replace')}
               onImportArchiveReplace={(bytes, fileName) =>

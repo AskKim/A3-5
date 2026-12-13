@@ -100,13 +100,13 @@ interface Harness {
     setSyncConflicts: ReturnType<typeof vi.fn>;
     rebuildMaxRevIndex: ReturnType<typeof vi.fn>;
     refreshStorageStatus: ReturnType<typeof vi.fn>;
-    refreshVaultAndArchives: ReturnType<typeof vi.fn>;
+    refreshVaultAndColdStore: ReturnType<typeof vi.fn>;
     enqueueStoreMutation: ReturnType<typeof vi.fn>;
     loadSnapshot: ReturnType<typeof vi.fn>;
   };
   photoCache: BoundedPhotoDataCache;
   ancestorCache: Map<string, unknown>;
-  archiveKeys: Set<string>;
+  coldKeys: Set<string>;
 }
 
 function makeHarness(over: { adapter?: StorageAdapter | null; fresh?: WorkspaceSnapshot } = {}): Harness {
@@ -115,7 +115,7 @@ function makeHarness(over: { adapter?: StorageAdapter | null; fresh?: WorkspaceS
   const adapter = { loadSnapshot } as unknown as StorageAdapter;
   const photoCache = makePhotoCache();
   const ancestorCache = new Map<string, unknown>([['anc-1', {}]]);
-  const archiveKeys = new Set<string>(['archive-1']);
+  const coldKeys = new Set<string>(['archive-1']);
 
   const spies = {
     setSnapshot: vi.fn(),
@@ -128,7 +128,7 @@ function makeHarness(over: { adapter?: StorageAdapter | null; fresh?: WorkspaceS
     setSyncConflicts: vi.fn(),
     rebuildMaxRevIndex: vi.fn(),
     refreshStorageStatus: vi.fn(() => 'ok'),
-    refreshVaultAndArchives: vi.fn(async () => undefined),
+    refreshVaultAndColdStore: vi.fn(async () => undefined),
     enqueueStoreMutation: vi.fn(async (task: () => Promise<unknown>) => task()),
     loadSnapshot,
   };
@@ -139,7 +139,7 @@ function makeHarness(over: { adapter?: StorageAdapter | null; fresh?: WorkspaceS
     snapshotRef: { current: null },
     photoCacheRef: { current: photoCache },
     pedigreeAncestorCacheRef: { current: ancestorCache as Map<string, never> },
-    loadedPedigreeArchiveKeysRef: { current: archiveKeys },
+    loadedPedigreeArchiveKeysRef: { current: coldKeys },
     syncOperationsRef: { current: [] },
     syncConflictsRef: { current: [] },
     syncOperationsHydratedRef: { current: true },
@@ -155,11 +155,11 @@ function makeHarness(over: { adapter?: StorageAdapter | null; fresh?: WorkspaceS
     setActiveSpeciesName: spies.setActiveSpeciesName,
     rebuildMaxRevIndex: spies.rebuildMaxRevIndex,
     refreshStorageStatus: spies.refreshStorageStatus,
-    refreshVaultAndArchives: spies.refreshVaultAndArchives,
+    refreshVaultAndColdStore: spies.refreshVaultAndColdStore,
     enqueueStoreMutation: spies.enqueueStoreMutation as unknown as SnapshotReloadDeps['enqueueStoreMutation'],
   };
 
-  return { deps, spies, photoCache, ancestorCache, archiveKeys };
+  return { deps, spies, photoCache, ancestorCache, coldKeys };
 }
 
 afterEach(() => {
@@ -181,11 +181,11 @@ describe('reloadFromAdapter', () => {
 
     expect(h.spies.loadSnapshot).toHaveBeenCalledWith({ lightweightPhotos: true });
     expect(h.ancestorCache.size).toBe(0);
-    expect(h.archiveKeys.size).toBe(0);
+    expect(h.coldKeys.size).toBe(0);
     expect(h.deps.snapshotRef.current).toBe(fresh);
     expect(h.spies.setSnapshot).toHaveBeenCalledWith(fresh);
     expect(h.spies.refreshStorageStatus).toHaveBeenCalled();
-    expect(h.spies.refreshVaultAndArchives).toHaveBeenCalled();
+    expect(h.spies.refreshVaultAndColdStore).toHaveBeenCalled();
   });
 
   it('keeps the same callback identity while its inputs stay stable', () => {
@@ -334,7 +334,7 @@ describe('freeze lifecycle listener', () => {
 
     expect(h.photoCache.clear).toHaveBeenCalledTimes(1);
     expect(h.ancestorCache.size).toBe(0);
-    expect(h.archiveKeys.size).toBe(0);
+    expect(h.coldKeys.size).toBe(0);
   });
 
   it('reloads quietly on visible only when the adapter reports a newer stored copy', async () => {

@@ -85,7 +85,7 @@ interface StartupHydrationDeps {
   setStorageStatus: Dispatch<SetStateAction<StorageProtectionStatus | null>>;
   setSyncConflicts: Dispatch<SetStateAction<SyncConflictEntry[]>>;
   syncConflictsRef: MutableRefObject<SyncConflictEntry[]>;
-  refreshVaultAndArchives: () => Promise<void>;
+  refreshVaultAndColdStore: () => Promise<void>;
   ensureMaxRevIndexInitialized: () => Promise<void>;
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
 }
@@ -204,7 +204,7 @@ export function resolveStartupLanding(
  */
 export async function loadStartupWorkspace(
   adapter: StorageAdapter,
-  deps: Pick<StartupHydrationDeps, 'refreshVaultAndArchives'>
+  deps: Pick<StartupHydrationDeps, 'refreshVaultAndColdStore'>
 ): Promise<StartupLoadResult> {
   try {
     const initial = await adapter.initialize({ lightweightPhotos: true });
@@ -215,7 +215,7 @@ export async function loadStartupWorkspace(
       void sweepOrphanedOpfsTmpOnBoot();
       markPriorUseSentinelFromSnapshot(initial);
     } else {
-      void deps.refreshVaultAndArchives();
+      void deps.refreshVaultAndColdStore();
     }
     return {
       kind: 'loaded',
@@ -291,13 +291,13 @@ async function runDeferredStartupProbes(
     | 'setStorageStatus'
     | 'setSyncConflicts'
     | 'syncConflictsRef'
-    | 'refreshVaultAndArchives'
+    | 'refreshVaultAndColdStore'
     | 'ensureMaxRevIndexInitialized'
     | 'enqueueStoreMutation'
   >,
   isMounted: () => boolean = () => true
 ): Promise<void> {
-  void deps.refreshVaultAndArchives();
+  void deps.refreshVaultAndColdStore();
 
   void requestPersistentStorage()
     .then((persistedStatus) => {
@@ -411,7 +411,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
     setStorageStatus,
     setSyncConflicts,
     syncConflictsRef,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     ensureMaxRevIndexInitialized,
     enqueueStoreMutation,
   } = deps;
@@ -424,7 +424,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
     (async () => {
       const adapter = adapterRef.current;
       if (!adapter) return;
-      const result = await loadStartupWorkspace(adapter, { refreshVaultAndArchives });
+      const result = await loadStartupWorkspace(adapter, { refreshVaultAndColdStore });
 
       if (result.kind === 'recovered') {
         if (!mounted) return;
@@ -560,7 +560,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
             setStorageStatus,
             setSyncConflicts,
             syncConflictsRef,
-            refreshVaultAndArchives,
+            refreshVaultAndColdStore,
             ensureMaxRevIndexInitialized,
             enqueueStoreMutation,
           },
@@ -593,7 +593,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
     setStorageStatus,
     setSyncConflicts,
     syncConflictsRef,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     ensureMaxRevIndexInitialized,
     enqueueStoreMutation,
   ]);

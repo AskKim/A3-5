@@ -111,14 +111,14 @@
       "report": "reports/reusability-audit.md"
     },
     {
-      "id": "core-hygiene",
-      "file": "run/core-hygiene.md",
+      "id": "engine-hygiene",
+      "file": "run/engine-hygiene.md",
       "type": "REUSABLE",
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
       "instruction": "single-copy hygiene/PII audit over committed content (declared identity exemption, names, real addresses and city/state, local paths, the sample dataset); never touches runtime user data",
-      "description": "Core naming purity and PII audit.",
-      "report": "reports/core-hygiene.md"
+      "description": "Engine naming purity and PII audit.",
+      "report": "reports/engine-hygiene.md"
     },
     {
       "id": "hardening-check",

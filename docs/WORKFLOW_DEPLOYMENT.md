@@ -101,7 +101,7 @@ Twenty-four reusable workflows and nineteen top-level workflows exist. Fifteen o
 | `reusable-branch-promote.yml` | Writes to `release`; refuses live branches unless explicitly overridden; `dry-run: true` default |
 | `reusable-archive-snapshot.yml` | Creates and deletes tags; `dry-run: true` default prints the plan |
 | `reusable-pii-scrub.yml` | No fixture directories in this repository |
-| `reusable-triage-core.yml` | Both modes write, and it needs an issue-context caller |
+| `reusable-triage-engine.yml` | Both modes write, and it needs an issue-context caller |
 | `reusable-docs-sync.yml` | Commits documentation; `commit-changes: false` is the safe mode |
 | `reusable-doc-generators.yml` | Writes references or uploads screenshots (`playwright-version: 1.65.1`); `commit-changes: false` |
 | `reusable-repo-transfer.yml` | Uses `secrets.token`, `GIT_ASKPASS`, zip-slip checks, and `protect-branches` guard on `mirror-push` |
@@ -233,9 +233,9 @@ Feature Branch ──[PR]──> main (Build & Validate) ──[Promotion]──
 
 **Release Distribution (`release.yml`, manual dispatch only):**
 
-- Every release is a manual **Actions → Release PWA & Android Bundle → Run workflow** press; the run builds the standalone web archive bundles, compiles the Android WebView Kotlin wrapper for downloadable APK artifacts, and creates the tag and GitHub Release only when **Also create an official GitHub Release & tag** is ticked.
+- Every release is a manual **Actions → Release PWA & Android Bundle → Run workflow** press; the run builds the standalone web cold-store bundles, compiles the Android WebView Kotlin wrapper for downloadable APK artifacts, and creates the tag and GitHub Release only when **Also create an official GitHub Release & tag** is ticked.
 - `release.yml` still lists `push: tags: v*.*.*`, so a pushed semantic version tag (e.g. `v1.2.0`) would start that same run with no inputs and no press. Never push a release tag; the dispatch creates it.
-- Generates standalone web archive bundles and invokes the Android WebView Kotlin wrapper compilation to yield downloadable APK artifacts.
+- Generates standalone web cold-store bundles and invokes the Android WebView Kotlin wrapper compilation to yield downloadable APK artifacts.
 
 ## Memory, Runner & Storage Management During Rollout
 

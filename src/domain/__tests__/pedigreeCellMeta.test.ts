@@ -9,7 +9,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { EvansPedigreeImporter } from '../importers/evansPedigreeImporter';
-import { parseAncestorTextLines } from '../importers/pedigreeImportCore';
+import { parseAncestorTextLines } from '../importers/pedigreeImportEngine';
 import { makeEmptySnapshot } from './testFixtures';
 
 function encodeUtf8(text: string): Uint8Array {

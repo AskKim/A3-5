@@ -60,7 +60,7 @@ import {
 } from '../../app/ports/incomingFile';
 import type { VaultBackupMetadata } from '../../domain/backupVault';
 import type { RollingBackupMeta } from '../../storage/storageProtection';
-import type { ArchivedHerdIndexEntry } from '../../domain/backupVault';
+import type { ColdStoreIndexEntry } from '../../domain/backupVault';
 import type { IPlatformBridge } from '@engine/bridge';
 import { ImportExportHubScreen } from '../ImportExportHubScreen';
 
@@ -319,10 +319,10 @@ function rollingBackup(key: string): RollingBackupMeta {
   };
 }
 
-function archivedBundle(key: string): ArchivedHerdIndexEntry {
+function coldBundle(key: string): ColdStoreIndexEntry {
   return {
-    archiveKey: key,
-    fileName: `${key}.archive.zip`,
+    coldKey: key,
+    fileName: `${key}.cold.zip`,
     createdAtIso: '2026-11-20T09:00:00.000Z',
     schemaVersion: 3,
     byteSize: 400_000,
@@ -341,15 +341,15 @@ function renderHub(
     conflicts?: typeof CONFLICTS;
     opfsBackups?: VaultBackupMetadata[];
     rolling?: RollingBackupMeta[];
-    archives?: ArchivedHerdIndexEntry[];
+    coldBundles?: ColdStoreIndexEntry[];
     resolveSyncConflict?: (
       id: string | readonly string[],
       choice: 'winning' | 'losing'
     ) => Promise<void>;
     dismissSyncConflict?: (id: string) => Promise<void>;
-    onRestoreArchivedHerdBundle?: (key: string, opts?: unknown) => Promise<void>;
-    onDownloadArchivedHerdBundle?: (key: string) => Promise<void>;
-    onDeleteArchivedHerdBundle?: (key: string) => Promise<void>;
+    onRestoreColdStoreBundle?: (key: string, opts?: unknown) => Promise<void>;
+    onDownloadColdStoreBundle?: (key: string) => Promise<void>;
+    onDeleteColdStoreBundle?: (key: string) => Promise<void>;
     onRestoreOpfsVaultBackup?: (key: string) => Promise<void>;
     onDeleteOpfsVaultBackup?: (key: string) => Promise<void>;
     onRestoreRollingBackup?: (key: string) => Promise<void>;
@@ -376,7 +376,7 @@ function renderHub(
           opfsSupported
           opfsVaultBackups={slices.opfsBackups ?? []}
           rollingBackups={slices.rolling ?? []}
-          archivedHerdBundles={slices.archives ?? []}
+          coldStoreBundles={slices.coldBundles ?? []}
           onSaveManualOpfsVaultBackup={async () => undefined}
           onCreateVerifiedPreUpgradeBackup={async () => null}
           onRestoreOpfsVaultBackup={slices.onRestoreOpfsVaultBackup ?? (async () => undefined)}
@@ -399,9 +399,9 @@ function renderHub(
             onBuildLocalDeltaJson={() => ({ filename: 'delta.json', content: '{}' })}
             onExportSqliteBytes={vi.fn(async () => null)}
             onImportSqliteBytes={vi.fn(async () => undefined)}
-            onRestoreArchivedHerdBundle={slices.onRestoreArchivedHerdBundle}
-            onDownloadArchivedHerdBundle={slices.onDownloadArchivedHerdBundle}
-            onDeleteArchivedHerdBundle={slices.onDeleteArchivedHerdBundle}
+            onRestoreColdStoreBundle={slices.onRestoreColdStoreBundle}
+            onDownloadColdStoreBundle={slices.onDownloadColdStoreBundle}
+            onDeleteColdStoreBundle={slices.onDeleteColdStoreBundle}
             {...overrides}
           />
         </VaultSliceProvider>
@@ -684,37 +684,37 @@ describe('backup vault actions', () => {
   });
 });
 
-describe('archived herds dialog', () => {
+describe('cold store dialog', () => {
   it('restores, downloads and deletes an archived herd', async () => {
-    const onRestoreArchivedHerdBundle = vi.fn(async () => undefined);
-    const onDownloadArchivedHerdBundle = vi.fn(async () => undefined);
-    const onDeleteArchivedHerdBundle = vi.fn(async () => undefined);
+    const onRestoreColdStoreBundle = vi.fn(async () => undefined);
+    const onDownloadColdStoreBundle = vi.fn(async () => undefined);
+    const onDeleteColdStoreBundle = vi.fn(async () => undefined);
     renderHub(
       { initialSection: 'backup' },
       {
-        archives: [archivedBundle('archive-1')],
-        onRestoreArchivedHerdBundle,
-        onDownloadArchivedHerdBundle,
-        onDeleteArchivedHerdBundle,
+        coldBundles: [coldBundle('archive-1')],
+        onRestoreColdStoreBundle,
+        onDownloadColdStoreBundle,
+        onDeleteColdStoreBundle,
       }
     );
 
-    fireEvent.click(await screen.findByRole('button', { name: /Archived Herds \(1/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Cold store \(1/i }));
 
-    const dialog = await screen.findByText(/Archived Herds \(OPFS \/archives\)/i);
+    const dialog = await screen.findByText(/Cold store \(OPFS\)/i);
     expect(dialog).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Restore as Archived/i }));
     await waitFor(() =>
-      expect(onRestoreArchivedHerdBundle).toHaveBeenCalledWith('archive-1', expect.any(Object))
+      expect(onRestoreColdStoreBundle).toHaveBeenCalledWith('archive-1', expect.any(Object))
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Download archive-1\.archive\.zip/i }));
-    await waitFor(() => expect(onDownloadArchivedHerdBundle).toHaveBeenCalledWith('archive-1'));
+    fireEvent.click(screen.getByRole('button', { name: /Download archive-1\.cold\.zip/i }));
+    await waitFor(() => expect(onDownloadColdStoreBundle).toHaveBeenCalledWith('archive-1'));
 
-    fireEvent.click(screen.getByRole('button', { name: /Delete archive archive-1\.archive\.zip/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Delete cold-store bundle archive-1\.cold\.zip/i }));
     fireEvent.click(await screen.findByRole('button', { name: 'Yes, delete' }));
-    await waitFor(() => expect(onDeleteArchivedHerdBundle).toHaveBeenCalledWith('archive-1'));
+    await waitFor(() => expect(onDeleteColdStoreBundle).toHaveBeenCalledWith('archive-1'));
   });
 });
 
@@ -955,7 +955,7 @@ describe('manual vault snapshot', () => {
             opfsSupported
             opfsVaultBackups={[]}
             rollingBackups={[]}
-            archivedHerdBundles={[]}
+            coldStoreBundles={[]}
             onSaveManualOpfsVaultBackup={onSaveManualOpfsVaultBackup}
             onCreateVerifiedPreUpgradeBackup={async () => null}
             onRestoreOpfsVaultBackup={async () => undefined}
@@ -997,20 +997,20 @@ describe('manual vault snapshot', () => {
 
 describe('archived herd restore modes', () => {
   it('restores a retired herd back to active status', async () => {
-    const onRestoreArchivedHerdBundle = vi.fn(async () => undefined);
+    const onRestoreColdStoreBundle = vi.fn(async () => undefined);
     renderHub(
       { initialSection: 'backup' },
-      { archives: [archivedBundle('archive-2')], onRestoreArchivedHerdBundle }
+      { coldBundles: [coldBundle('archive-2')], onRestoreColdStoreBundle }
     );
 
-    fireEvent.click(await screen.findByRole('button', { name: /Archived Herds \(1/i }));
-    await screen.findByText(/Archived Herds \(OPFS \/archives\)/i);
+    fireEvent.click(await screen.findByRole('button', { name: /Cold store \(1/i }));
+    await screen.findByText(/Cold store \(OPFS\)/i);
     fireEvent.click(screen.getByRole('button', { name: /Restore to Active/i }));
 
     await waitFor(() =>
-      expect(onRestoreArchivedHerdBundle).toHaveBeenCalledWith(
+      expect(onRestoreColdStoreBundle).toHaveBeenCalledWith(
         'archive-2',
-        expect.objectContaining({ restoreToActiveStatus: true, deleteArchiveAfterRestore: true })
+        expect.objectContaining({ restoreToActiveStatus: true, deleteColdBundleAfterRestore: true })
       )
     );
   });
@@ -1137,13 +1137,13 @@ describe('caution alternatives', () => {
   });
 });
 
-describe('archived herds preferences and fallbacks', () => {
+describe('cold store preferences and fallbacks', () => {
   it('toggles automatic offload and closes the dialog', async () => {
     const onUpdateSettings = vi.fn();
-    renderHub({ initialSection: 'backup', onUpdateSettings }, { archives: [archivedBundle('archive-3')] });
+    renderHub({ initialSection: 'backup', onUpdateSettings }, { coldBundles: [coldBundle('archive-3')] });
 
-    fireEvent.click(await screen.findByRole('button', { name: /Archived Herds \(1/i }));
-    await screen.findByText(/Archived Herds \(OPFS \/archives\)/i);
+    fireEvent.click(await screen.findByRole('button', { name: /Cold store \(1/i }));
+    await screen.findByText(/Cold store \(OPFS\)/i);
 
     fireEvent.click(
       screen.getByRole('checkbox', { name: /Automatically offload Sold & Deceased animals/i })
@@ -1155,24 +1155,24 @@ describe('archived herds preferences and fallbacks', () => {
       )
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Close Archived Herds dialog/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Close Cold store dialog/i }));
     await waitFor(() =>
-      expect(screen.queryByText(/Archived Herds \(OPFS \/archives\)/i)).toBeNull()
+      expect(screen.queryByText(/Cold store \(OPFS\)/i)).toBeNull()
     );
   });
 
   it('leaves archive actions inert when the screen was given no handlers', async () => {
-    renderHub({ initialSection: 'backup' }, { archives: [archivedBundle('archive-4')] });
+    renderHub({ initialSection: 'backup' }, { coldBundles: [coldBundle('archive-4')] });
 
-    fireEvent.click(await screen.findByRole('button', { name: /Archived Herds \(1/i }));
-    await screen.findByText(/Archived Herds \(OPFS \/archives\)/i);
+    fireEvent.click(await screen.findByRole('button', { name: /Cold store \(1/i }));
+    await screen.findByText(/Cold store \(OPFS\)/i);
 
     fireEvent.click(screen.getByRole('button', { name: /Restore as Archived/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Download archive-4\.archive\.zip/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Delete archive archive-4\.archive\.zip/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Download archive-4\.cold\.zip/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Delete cold-store bundle archive-4\.cold\.zip/i }));
 
     await waitFor(() =>
-      expect(screen.getByText(/Archived Herds \(OPFS \/archives\)/i)).toBeTruthy()
+      expect(screen.getByText(/Cold store \(OPFS\)/i)).toBeTruthy()
     );
   });
 });

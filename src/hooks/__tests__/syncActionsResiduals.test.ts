@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Residual coverage for the sync slice of the workspace store: the delta/P2P imports, the cloud
- * app-folder run, the archived-bundle and wiped-recovery actions, the outbox bookkeeping, the
+ * app-folder run, the cold-store bundle and wiped-recovery actions, the outbox bookkeeping, the
  * conflict resolve/dismiss wrappers, the four cloud-sync controls, the four storage-status controls
  * and the "outside the provider" refusal of the three context slices.
  */
@@ -31,8 +31,8 @@ const hoisted = vi.hoisted(() => ({
   loadAllSyncOperationsFromIdb: vi.fn(async () => [] as SyncOperation[]),
   logDiagnosticEvent: vi.fn(),
   mergeDeltaOperations: vi.fn(),
-  loadOpfsHerdArchive: vi.fn(),
-  deleteOpfsHerdArchive: vi.fn(async () => undefined),
+  loadOpfsColdBundle: vi.fn(),
+  deleteOpfsColdBundle: vi.fn(async () => undefined),
   listOpfsVaultBackups: vi.fn(async () => [] as { key: string }[]),
   saveOpfsVaultBackup: vi.fn(async () => null),
   flushOpfsBackupsToSyncFolder: vi.fn(async () => ({ pushed: 0 })),
@@ -78,8 +78,8 @@ vi.mock('../../storage/opfsStorage', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../storage/opfsStorage')>();
   return {
     ...actual,
-    loadOpfsHerdArchive: hoisted.loadOpfsHerdArchive,
-    deleteOpfsHerdArchive: hoisted.deleteOpfsHerdArchive,
+    loadOpfsColdBundle: hoisted.loadOpfsColdBundle,
+    deleteOpfsColdBundle: hoisted.deleteOpfsColdBundle,
     listOpfsVaultBackups: hoisted.listOpfsVaultBackups,
     saveOpfsVaultBackup: hoisted.saveOpfsVaultBackup,
     flushOpfsBackupsToSyncFolder: hoisted.flushOpfsBackupsToSyncFolder,
@@ -377,7 +377,7 @@ describe('useStorageStatus controls', () => {
         setStorageStatus,
         setOpfsVaultBackups: vi.fn() as never,
         setRollingBackups: vi.fn() as never,
-        setArchivedHerdBundles: vi.fn() as never,
+        setColdStoreBundles: vi.fn() as never,
         setBackupSyncStatus: vi.fn() as never,
         setPruneSyncWarning: vi.fn() as never,
         notify: vi.fn(),
@@ -448,7 +448,7 @@ function syncActionDeps(over: Partial<SyncActionsDeps> = {}): SyncActionsDeps {
     replaceSyncOperationsWithRetention: vi.fn(async () => undefined),
     rebuildMaxRevIndex: vi.fn(),
     refreshStorageStatus: vi.fn(async () => undefined),
-    refreshVaultAndArchives: vi.fn(async () => undefined),
+    refreshVaultAndColdStore: vi.fn(async () => undefined),
     syncOperationsRef: { current: [] },
     syncOperationsHydratedRef: { current: true },
     cloudBackgroundTimerRef: { current: null },
@@ -655,13 +655,13 @@ describe('useSyncActions residual arms', () => {
     expect(deps.cloudBackgroundTimerRef.current).toBeNull();
   });
 
-  it('stops an archived-bundle restore when no fresh base can be read', async () => {
+  it('stops a cold-store bundle restore when no fresh base can be read', async () => {
     const deps = syncActionDeps({ adapterRef: { current: null }, snapshotRef: { current: null } });
     const { result } = renderHook(() => useSyncActions(deps));
 
-    await act(() => result.current.restoreArchivedHerdBundle('archive-1'));
+    await act(() => result.current.restoreColdStoreBundle('archive-1'));
 
-    expect(hoisted.loadOpfsHerdArchive).not.toHaveBeenCalled();
+    expect(hoisted.loadOpfsColdBundle).not.toHaveBeenCalled();
     expect(deps.notify).not.toHaveBeenCalled();
   });
 

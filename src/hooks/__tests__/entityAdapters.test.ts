@@ -270,7 +270,7 @@ describe('assignAnimalToCageAction', () => {
   });
 
   it('refuses an offloaded animal and reports a failed write', async () => {
-    const offloaded = makeAnimal('a1', { offloadedArchiveKey: 'archive/a1.zip' });
+    const offloaded = makeAnimal('a1', { offloadedColdKey: 'archive/a1.zip' });
     const { deps, savedAnimals } = createDeps(snapshotWithAnimals([offloaded]));
     expect(await assignAnimalToCageAction(deps, 'a1', 'Row B')).toBe(false);
     expect(savedAnimals).toEqual([]);

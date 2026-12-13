@@ -39,12 +39,12 @@ import {
 import {
   clearOpfsPruneSyncWarning,
   clearPriorUseSentinel,
-  deleteOpfsHerdArchive,
+  deleteOpfsColdBundle,
   flushOpfsBackupsToSyncFolder,
   isOpfsSupported,
   listOpfsVaultBackups,
-  loadOpfsHerdArchive,
-  readOpfsHerdArchiveBlob,
+  loadOpfsColdBundle,
+  readOpfsColdBundleBlob,
   saveOpfsVaultBackup,
 } from '../../storage/opfsStorage';
 import {
@@ -64,8 +64,8 @@ import {
   useCloudSyncActions,
 } from './useCloudSyncActions';
 import {
-  useOpfsArchiveOffload,
-} from './useOpfsArchiveOffload';
+  useOpfsColdOffload,
+} from './useOpfsColdOffload';
 import {
   useOpfsVaultActions,
 } from './useOpfsVaultActions';
@@ -112,7 +112,7 @@ export interface SyncActionsDeps extends SliceCorePorts {
   replaceSyncOperationsWithRetention: (operations: SyncOperation[]) => Promise<void>;
   rebuildMaxRevIndex: (operations: SyncOperation[]) => void;
   refreshStorageStatus: () => Promise<unknown>;
-  refreshVaultAndArchives: () => Promise<void>;
+  refreshVaultAndColdStore: () => Promise<void>;
   syncOperationsRef: MutableRefObject<SyncOperation[]>;
   syncOperationsHydratedRef: MutableRefObject<boolean>;
   cloudBackgroundTimerRef: MutableRefObject<ReturnType<typeof setTimeout> | null>;
@@ -148,7 +148,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
     replaceSyncOperationsWithRetention,
     rebuildMaxRevIndex,
     refreshStorageStatus,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     syncOperationsRef,
     syncOperationsHydratedRef,
     cloudBackgroundTimerRef,
@@ -418,7 +418,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
           reportPersistenceFailure('mirror the pre-upgrade backup into the OPFS vault', error);
           return null;
         });
-        await refreshVaultAndArchives();
+        await refreshVaultAndColdStore();
       }
       if (mirroredNative) {
         void refreshStorageStatus();
@@ -441,7 +441,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
     snapshot,
     hydrateSnapshotForExport,
     mirrorSnapshotToNativeVaultIfWrapped,
-    refreshVaultAndArchives,
+    refreshVaultAndColdStore,
     refreshStorageStatus,
     recordBackupExport,
     notify,
@@ -451,7 +451,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
     try {
       const nextStatus = await configureBackupSyncFolder();
       const flushRes = await flushOpfsBackupsToSyncFolder();
-      await refreshVaultAndArchives();
+      await refreshVaultAndColdStore();
       const syncNote =
         flushRes.pushed > 0
           ? ` Synced ${flushRes.pushed} current vault backup(s) into "${nextStatus.folderName}/pedigree-vault-archive".`
@@ -464,20 +464,20 @@ export function useSyncActions(deps: SyncActionsDeps) {
       reportPersistenceFailure('connect Backup Sync folder', err);
       return null;
     }
-  }, [refreshVaultAndArchives, notify, reportPersistenceFailure]);
+  }, [refreshVaultAndColdStore, notify, reportPersistenceFailure]);
   const reauthorizeBackupSyncFolderAction = useCallback(async () => {
     try {
       const nextStatus = await reauthorizeBackupSyncFolder();
       if (nextStatus.permissionState === 'granted') {
         const flushRes = await flushOpfsBackupsToSyncFolder();
-        await refreshVaultAndArchives();
+        await refreshVaultAndColdStore();
         notify(
           flushRes.pushed > 0
             ? `Re-authorized "${nextStatus.folderName}" and synced ${flushRes.pushed} vault backup(s).`
             : `Re-authorized "${nextStatus.folderName}" for pre-prune vault offload.`
         );
       } else {
-        await refreshVaultAndArchives();
+        await refreshVaultAndColdStore();
         notify('Folder permission was not granted.');
       }
       return nextStatus;
@@ -485,7 +485,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
       reportPersistenceFailure('re-authorize Backup Sync folder', err);
       return null;
     }
-  }, [refreshVaultAndArchives, notify, reportPersistenceFailure]);
+  }, [refreshVaultAndColdStore, notify, reportPersistenceFailure]);
   const disconnectBackupSyncFolderAction = useCallback(async () => {
     try {
       const nextStatus = await disconnectBackupSyncFolder();
@@ -498,7 +498,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
   const syncVaultBackupsToSyncNow = useCallback(async () => {
     try {
       const res = await flushOpfsBackupsToSyncFolder();
-      await refreshVaultAndArchives();
+      await refreshVaultAndColdStore();
       if (res.pushed > 0) {
         notify(`Synced ${res.pushed} vault backup(s) to connected Backup Sync folder.`);
       } else if (res.skippedReason === 'permission_required') {
@@ -513,15 +513,15 @@ export function useSyncActions(deps: SyncActionsDeps) {
       reportPersistenceFailure('sync vault backups to folder', err);
       return { pushed: 0, failed: 0 };
     }
-  }, [refreshVaultAndArchives, notify, reportPersistenceFailure]);
+  }, [refreshVaultAndColdStore, notify, reportPersistenceFailure]);
   const dismissPruneSyncWarning = useCallback(() => {
     clearOpfsPruneSyncWarning();
     setPruneSyncWarning(null);
   }, []);
-  const restoreArchivedHerdBundle = useCallback(
+  const restoreColdStoreBundle = useCallback(
     async (
-      archiveKey: string,
-      options?: { restoreToActiveStatus?: boolean; deleteArchiveAfterRestore?: boolean }
+      coldKey: string,
+      options?: { restoreToActiveStatus?: boolean; deleteColdBundleAfterRestore?: boolean }
     ) => {
       return enqueueStoreMutation(async () => {
         const freshBase = adapterRef.current
@@ -530,31 +530,31 @@ export function useSyncActions(deps: SyncActionsDeps) {
         if (!freshBase) return;
         try {
           invalidateSpeciesSelectorCache();
-          const [loaded, { mergeRestoredArchiveIntoSnapshot }] = await Promise.all([
-            loadOpfsHerdArchive(archiveKey, freshBase.settings),
+          const [loaded, { mergeRestoredBundleIntoSnapshot }] = await Promise.all([
+            loadOpfsColdBundle(coldKey, freshBase.settings),
             import('../../domain/backupVault'),
           ]);
           if (!loaded) {
             notify('Archived herd bundle could not be loaded or verified.');
             return;
           }
-          const merged = mergeRestoredArchiveIntoSnapshot(freshBase, loaded.unpacked, options);
+          const merged = mergeRestoredBundleIntoSnapshot(freshBase, loaded.unpacked, options);
           await adapterRef.current!.replaceSnapshot(merged.nextSnapshot);
           // A conflicting record was left as it is, so this was not a clean merge: keep the
           // archive instead of deleting the only copy of what the user might still want.
-          const keepArchiveForConflicts =
-            options?.deleteArchiveAfterRestore !== false && merged.skippedConflictCount > 0;
-          if (options?.deleteArchiveAfterRestore !== false && !keepArchiveForConflicts) {
-            await deleteOpfsHerdArchive(archiveKey);
+          const keepColdBundleForConflicts =
+            options?.deleteColdBundleAfterRestore !== false && merged.skippedConflictCount > 0;
+          if (options?.deleteColdBundleAfterRestore !== false && !keepColdBundleForConflicts) {
+            await deleteOpfsColdBundle(coldKey);
           }
           clearPhotoCache(photoCacheRef);
           setWipedRecoveryContext(null);
           await reloadFromAdapter();
-          const conflictNote = keepArchiveForConflicts
-            ? ` ${merged.skippedConflictCount} existing record(s) were kept as they are (${merged.skippedAnimalCount} animal(s), ${merged.skippedPhotoCount} photo(s), ${merged.skippedCareLogCount} care log(s)); the archive was left in /archives.`
+          const conflictNote = keepColdBundleForConflicts
+            ? ` ${merged.skippedConflictCount} existing record(s) were kept as they are (${merged.skippedAnimalCount} animal(s), ${merged.skippedPhotoCount} photo(s), ${merged.skippedCareLogCount} care log(s)); the bundle was left in the cold store.`
             : '';
           notify(
-            `Restored ${merged.restoredAnimalCount} animal(s), ${merged.restoredPhotoCount} photo(s), and ${merged.restoredCareLogCount} care log(s) from OPFS /archives.${conflictNote}`
+            `Restored ${merged.restoredAnimalCount} animal(s), ${merged.restoredPhotoCount} photo(s), and ${merged.restoredCareLogCount} care log(s) from the cold store.${conflictNote}`
           );
         } catch (err) {
           reportPersistenceFailure('restore archived herd bundle', err);
@@ -564,11 +564,11 @@ export function useSyncActions(deps: SyncActionsDeps) {
     },
     [enqueueStoreMutation, reloadFromAdapter, notify, reportPersistenceFailure]
   );
-  const downloadArchivedHerdBundle = useCallback(
-    async (archiveKey: string) => {
-      const res = await readOpfsHerdArchiveBlob(archiveKey);
+  const downloadColdStoreBundle = useCallback(
+    async (coldKey: string) => {
+      const res = await readOpfsColdBundleBlob(coldKey);
       if (!res) {
-        notify('Archived bundle file not found in OPFS /archives.');
+        notify('Cold-store bundle file not found in the cold store.');
         return;
       }
       await downloadBlobDirect(res.fileName, res.blob);
@@ -576,19 +576,19 @@ export function useSyncActions(deps: SyncActionsDeps) {
     },
     [notify]
   );
-  const deleteArchivedHerdBundle = useCallback(
-    async (archiveKey: string) => {
+  const deleteColdStoreBundle = useCallback(
+    async (coldKey: string) => {
       return enqueueStoreMutation(async () => {
         try {
-          await deleteOpfsHerdArchive(archiveKey);
+          await deleteOpfsColdBundle(coldKey);
           const currentSnap = snapshotRef.current;
           if (currentSnap) {
             const ts = getAdjustedNowIsoUtc();
             const staleStubs = currentSnap.animals
-              .filter((a) => a.offloadedArchiveKey === archiveKey)
+              .filter((a) => a.offloadedColdKey === coldKey)
               .map((a) => ({
                 ...a,
-                offloadedArchiveKey: '',
+                offloadedColdKey: '',
                 offloadedAtIso: '',
                 _rev: nextEntityRev(a.id, a._rev),
                 updatedAt: ts,
@@ -598,7 +598,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
             }
           }
           await reloadFromAdapter();
-          notify('Deleted archive bundle from OPFS /archives.');
+          notify('Deleted cold-store bundle from the cold store.');
         } catch (err) {
           reportPersistenceFailure('delete archived herd bundle', err);
         }
@@ -640,7 +640,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
           setPedigreeAnimalId(null);
           setActiveSpeciesName(fresh.settings.defaultSpecies || 'Rabbit');
           setRoute('home');
-          await refreshVaultAndArchives();
+          await refreshVaultAndColdStore();
           notify(
             initialSeed === 'sample'
               ? `Reloaded the sample herds (${fresh.animals.length} sample animals).`
@@ -657,7 +657,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
     [
       enqueueStoreMutation,
       clearLocalSyncAndBackupReminderState,
-      refreshVaultAndArchives,
+      refreshVaultAndColdStore,
       notify,
       reportPersistenceFailure,
     ]
@@ -686,9 +686,9 @@ export function useSyncActions(deps: SyncActionsDeps) {
     disconnectBackupSyncFolderAction,
     syncVaultBackupsToSyncNow,
     dismissPruneSyncWarning,
-    restoreArchivedHerdBundle,
-    downloadArchivedHerdBundle,
-    deleteArchivedHerdBundle,
+    restoreColdStoreBundle,
+    downloadColdStoreBundle,
+    deleteColdStoreBundle,
     restoreLatestOpfsOnWipedRecovery,
     startFreshAfterWipedRecovery,
     startOverEmptyAfterWipedRecovery,
