@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 681
-- **Reusable Framework (non-content-specific):** 76 (11.2%)
+- **Total Non-Test Source Modules:** 682
+- **Reusable Framework (non-content-specific):** 76 (11.1%)
   - Engine Foundation (`src/engine/`): 42
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 605 (88.8%)
-  - Domain Engines (`src/domain/`): 158
+- **Content-Specific Modules:** 606 (88.9%)
+  - Domain Engines (`src/domain/`): 159
   - App Composition & Configs (`src/app/`): 46
   - Storage Adapters & Workers (`src/storage/`): 42
   - Native Bridge (`src/native/`): 1
@@ -127,9 +127,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (605)
+## 2. Content-Specific Modules (606)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (158)
+### Domain Engines & Compatibility Facades (`src/domain/`) (159)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -277,6 +277,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/speciesMigration.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/suggestionsBacklog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/supportBundle.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/swNavigationPlan.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncAndExports.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncAndExports/thermalCageCard.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncConflictExpiry.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

@@ -386,6 +386,35 @@ function buildAnimalStub(animal: Animal, nowIso: string, rev: number): Animal {
  * Delete animals: safety copy first, then the breeding links cleared, then a pedigree stub left in
  * place of each record (DEF-DEL-INUSE). A failed safety copy stops the delete before any record moves.
  */
+/**
+ * B1: the one line a keeper reads after a delete, for one animal or for several. Up to three names,
+ * then the count; what changed with them; and the backup path. The editor panel says the same words.
+ */
+function describeDeletedAnimals(
+  snap: WorkspaceSnapshot,
+  doomed: readonly Animal[],
+  ids: Set<string>
+): string {
+  const names = doomed.filter((a) => ids.has(a.id)).map((a) => a.name?.trim() || 'unnamed');
+  const one = names.length < 2;
+  const list =
+    names.length > 3
+      ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more`
+      : one
+        ? names[0]
+        : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  const counts: Array<[number, string]> = [
+    [(snap.breedings ?? []).filter((b) => ids.has(b.sireId) || ids.has(b.damId)).length, 'pairing'],
+    [(snap.animalPhotos ?? []).filter((p) => ids.has(p.animalId)).length, 'photo'],
+    [(snap.ledgerEntries ?? []).filter((e) => !!e.linkedAnimalId && ids.has(e.linkedAnimalId)).length, 'cost'],
+  ];
+  const changed = counts
+    .filter(([n]) => n > 0)
+    .map(([n, label]) => `${n} ${label}${n === 1 ? '' : 's'}`)
+    .join(', ');
+  return `${list} ${one ? 'is' : 'are'} gone for good. With ${one ? 'it' : 'them'}: ${changed || 'none'}. Kits keep a marker. Backups: Hub → Backups.`;
+}
+
 export async function deleteAnimalsBatchAction(
   deps: AnimalsCrudDeps,
   animalIds: string[]
@@ -442,10 +471,11 @@ export async function deleteAnimalsBatchAction(
       if (deps.pedigreeAnimalId && ids.has(deps.pedigreeAnimalId)) deps.clearPedigreeAnimal();
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
-      deps.notify(`Deleted ${ids.size} selected animal${ids.size === 1 ? '' : 's'}.`);
+      deps.notify(describeDeletedAnimals(snap, doomed, ids));
       return true;
     } catch (err) {
       deps.reportPersistenceFailure('delete selected animal(s)', err);
+      deps.notify('The delete did not finish. Some may remain; check the list.');
       return false;
     }
   });

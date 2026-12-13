@@ -51,6 +51,7 @@ import { pathToFileURL } from 'node:url';
 import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds';
 import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
 import { routeSlugFor } from '../src/domain/routePaths';
+import { planOfflineNavigation } from '../src/domain/swNavigationPlan';
 import { visibleDeepLinkRoutes } from './hidden-omission-plan';
 import { resolveBuiltBase, resolveSiteIdentity } from './siteIdentity';
 import { LANDING_PAGE_COPY } from './prerender';
@@ -434,6 +435,68 @@ export function verifyIndexability(distDir: string, explicitBase?: string): Inde
     if (!serviceWorker.includes('404.html')) {
       problems.push('sw.js does not fall back to 404.html, so an unknown path would get the shell.');
     }
+  }
+
+  // 6c. The warm worker must answer the shell only for the landing page and a screen this build
+  // emits. It was weaker than the hosted worker: a switched-off path (`/Pedigree/economics/`) got
+  // the cached landing shell offline and the app landed on the hub with no words, while online the
+  // same path answered with the 404 document. The emitted worker is minified and rebuilds its screen
+  // set from the bundled module table, so the check has two halves: `src/sw.ts` must hand the
+  // decision to the planner, and the planner is asked here about each kind of path.
+  let serviceWorkerSource = '';
+  try {
+    serviceWorkerSource = readText(path.resolve('src', 'sw.ts'));
+  } catch {
+    // A missing source file is the reported problem: there is no worker text to inspect, and the
+    // push below says which file is absent.
+    problems.push('src/sw.ts is missing, so the worker navigation rule cannot be checked.');
+  }
+  if (serviceWorkerSource) {
+    if (!serviceWorkerSource.includes('planOfflineNavigation(')) {
+      problems.push(
+        'src/sw.ts does not call planOfflineNavigation, so the worker would decide the shell by route name alone and a switched-off path would get it offline.'
+      );
+    }
+    if (!serviceWorkerSource.includes('SHELL_ROUTES')) {
+      problems.push(
+        'src/sw.ts carries no SHELL_ROUTES list, so the worker has no emitted-screen set to restrict the shell to.'
+      );
+    }
+    if (/import\s*\{[^}]*routeNameFromPathname[^}]*\}\s*from/.test(serviceWorkerSource)) {
+      problems.push(
+        'src/sw.ts reads routeNameFromPathname itself; the shell decision must stay in planOfflineNavigation, which this gate can prove.'
+      );
+    }
+  }
+  const sitePath = new URL(siteUrl).pathname.replace(/\/?$/, '/');
+  const planFor = (routePath: string) => planOfflineNavigation(routePath, sitePath, visibleRoutes);
+  const landingPlan = planFor(sitePath);
+  if (landingPlan.plan !== 'landing') {
+    problems.push(
+      `planOfflineNavigation answers "${landingPlan.plan}" for the landing path; it must answer "landing".`
+    );
+  }
+  for (const name of visibleRoutes) {
+    const decision = planFor(`${sitePath}${routeSlugFor(name)}/`);
+    if (decision.plan !== 'shell' || decision.routeName !== name) {
+      problems.push(
+        `planOfflineNavigation answers "${decision.plan}" for /${routeSlugFor(name)}/, a screen this build emits; it must answer "shell".`
+      );
+    }
+  }
+  for (const name of DEEP_LINKABLE_ROUTE_NAMES.filter((route) => !visibleRoutes.includes(route))) {
+    const decision = planFor(`${sitePath}${routeSlugFor(name)}/`);
+    if (decision.plan !== 'not-found') {
+      problems.push(
+        `planOfflineNavigation answers "${decision.plan}" for /${routeSlugFor(name)}/, a switched-off screen this build emits no page for; it must answer "not-found".`
+      );
+    }
+  }
+  const unknownPlan = planFor(`${sitePath}no-such-screen/`);
+  if (unknownPlan.plan !== 'not-found') {
+    problems.push(
+      `planOfflineNavigation answers "${unknownPlan.plan}" for a path that is not a screen; it must answer "not-found".`
+    );
   }
 
   // 6b. The hosted Worker keeps the same navigation contract as the warm service worker. `dist/`

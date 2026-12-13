@@ -107,6 +107,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `qrCode.ts` | Offline QR generation and the record-transfer links inside them. |
 | `deepLinkRoutes.ts` | Which workspaces an outside `?route=` link may open, for QR links, app shortcuts and the Android shell. |
 | `routePaths.ts` | The path each deep-linkable screen is prerendered at, and the reverse lookup the boot resolver and the offline worker share. |
+| `swNavigationPlan.ts` | What the offline worker answers for a path: the landing page, a screen this build emits, or the not-found page. |
 | `shareTargetInbox.ts` | The cache layout where a share-sheet POST parks a file until the import hub collects it. |
 | `shareTargetIntake.ts` | What a share-target POST keeps, why the rest was refused, and the one sentence the worker logs and the page records. |
 | `breederShowcase.ts` | A stand-alone breeder/for-sale page with no server. |

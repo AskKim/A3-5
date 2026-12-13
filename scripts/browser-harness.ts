@@ -48,7 +48,7 @@ export type ServedBuild = { origin: string; close: () => Promise<void> };
  */
 export const serveDist = (
   distPath: string = path.join(process.cwd(), 'dist'),
-  options: { base?: string } = {}
+  options: { base?: string; port?: number } = {}
 ): Promise<ServedBuild> =>
   new Promise((resolvePromise, rejectPromise) => {
     // A development copy builds for `/<repo>/`, so every asset URL carries that prefix while the
@@ -78,7 +78,9 @@ export const serveDist = (
       response.end(body);
     });
     server.on('error', rejectPromise);
-    server.listen(0, '127.0.0.1', () => {
+    // A caller that must serve two builds at one origin (the worker-update check) asks for a port
+    // and serves the second build there after closing the first.
+    server.listen(options.port ?? 0, '127.0.0.1', () => {
       const address = server.address();
       const port = typeof address === 'object' && address ? address.port : 0;
       resolvePromise({
