@@ -7,7 +7,7 @@
  * name it earned: the engine, and its features.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * `core` file-name gate (`scripts/verify-core-name.ts`).
+ * `core` file-name gate (`scripts/verify-engine-name.ts`).
  *
  * Five of our own paths still said `core` after the layer rename — a workflow, the rule digest,
  * three preflight pages, two test suites and an importer — because the word kept arriving with files
@@ -38,13 +38,13 @@ const hits = findCoreNameHits(files);
 
 if (hits.length === 0) {
   console.log(
-    `[verify:core-name] PASS — no path of ours carries "core" in its name across ${files.length} tracked files.`
+    `[verify:engine-name] PASS — no path of ours carries "core" in its name across ${files.length} tracked files.`
   );
   process.exit(0);
 }
 
 console.error(
-  `[verify:core-name] FAIL — ${hits.length} path(s) of ours carry "core" in the file name:`
+  `[verify:engine-name] FAIL — ${hits.length} path(s) of ours carry "core" in the file name:`
 );
 for (const hit of hits) {
   console.error(`\n  ${hit}`);

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * `verify:core-name` is only as good as its exemptions, and an exemption list is the part that is
+ * `verify:engine-name` is only as good as its exemptions, and an exemption list is the part that is
  * easy to widen by accident. These fixtures pin the three deliberate ones — the third-party OCR
  * file, the two layer folders, the archive — and prove a new file of ours fails, including the
  * camelCase and all-caps spellings the five stray paths actually used.

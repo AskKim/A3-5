@@ -1125,7 +1125,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run lint:code`
 - `npm run verify:naming`
 - `npm run verify:cold-store`
-- `npm run verify:core-name`
+- `npm run verify:engine-name`
 - `npm run verify:modules`
 - `npm run verify:module-hidability`
 - `npm run audit:docs`
@@ -1196,7 +1196,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:changelog-modules` | `tsx scripts/changelog-modules.ts` |
 | `npm run verify:naming` | `tsx scripts/verify-naming.ts` |
 | `npm run verify:cold-store` | `tsx scripts/verify-cold-store.ts` |
-| `npm run verify:core-name` | `tsx scripts/verify-core-name.ts` |
+| `npm run verify:engine-name` | `tsx scripts/verify-engine-name.ts` |
 | `npm run audit:long-functions` | `tsx scripts/count-long-functions.ts` |
 | `npm run verify:gates` | `tsx scripts/run-gates.ts` |
 | `npm run verify:fast` | `tsc --noEmit && vitest run --changed --passWithNoTests && npm run verify:gates` |
