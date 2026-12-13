@@ -265,6 +265,21 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         evidence: [{ path: 'docs/agent/SWEEP_ALREADY_RULED_OUT.md', contains: 'Still open' }],
       },
       {
+        id: 'decision-install-budget-room',
+        title: 'Say what room a new feature gets in the install budget',
+        summary:
+          'The install budget is exactly on its ceiling with no slack: `main` measures 4,439 KiB against a 4,439 KiB ceiling, so any new feature is blocked at the door. The import summary queued as W3 needs 2,947 B for its own chunk and cannot land. Moving the Admin documents out of the Admin chunk frees 0 KiB, because `globIgnores` leaves the Admin screens out of the precache: that cluster is about 208 KiB the install budget never counts.',
+        action:
+          'Say what the rule should be: a cut somewhere else before a feature lands, a lower ceiling that every feature must fit inside, or a stated size of room a feature may take. No agent can pick this, because each answer changes what the app promises offline.',
+        doneWhen:
+          'The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.',
+        tier: 'hard',
+        evidence: [
+          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4439' },
+          { path: 'vite.config.ts', contains: "'assets/AdminScreen-*'" },
+        ],
+      },
+      {
         id: 'decision-lean-build-trial-gate',
         title: 'Say what the lean build’s trial gate is',
         summary:
