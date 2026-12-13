@@ -43,6 +43,7 @@ import {
 } from './storageProbes';
 import { runTrackedTx } from '@engine/storage/trackedTransaction';
 import { scopeStorageKey } from './storageNamespace';
+import { isBootStable, recordBootEntry } from './bootLog';
 
 /** Diagnostic types re-exported for screens that only need the types. */
 export type {
@@ -282,7 +283,19 @@ export function emitAsyncErrorToast(params: {
     }
   }
 
-  const sticky = params.sticky ?? params.severity === 'error';
+  // Nothing raised while the app is still opening may auto-vanish: before the workspace has
+  // painted, a keeper cannot read a toast that dismisses itself in nine seconds. It also goes into
+  // the boot record, because the toast is the only place some failures are ever reported.
+  const bootInProgress = !isBootStable();
+  const sticky = params.sticky ?? (params.severity === 'error' || bootInProgress);
+  if (bootInProgress) {
+    recordBootEntry({
+      kind: 'notice',
+      raised: params.title,
+      message: params.detail,
+      screen: currentRoute,
+    });
+  }
   const notice: AsyncErrorNotice = {
     id: generateUuid(),
     timestampMs: now,

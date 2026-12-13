@@ -40,9 +40,15 @@ import {
   type PausedBackgroundJob,
 } from '../../storage/backgroundFreezeCoordinator';
 import { buildSupportBundleZipOffThread } from '../../storage/offThreadWorkerClient';
+import {
+  bootLogAsPlainText,
+  readBootLog,
+  type BootLogEntry,
+} from '../../storage/bootLog';
 
 export type {
   AsyncErrorNotice,
+  BootLogEntry,
   DiagnosticLogEntry,
   DiagnosticSummary,
   LogRetentionDays,
@@ -70,6 +76,9 @@ export interface DiagnosticsPort {
   resumePausedBackgroundJob: typeof resumePausedBackgroundJob;
   subscribePausedBackgroundJobs: typeof subscribePausedBackgroundJobs;
   buildSupportBundleZipOffThread: typeof buildSupportBundleZipOffThread;
+  /** The boot and crash record, read through the port so a screen never imports storage itself. */
+  readBootLog: typeof readBootLog;
+  bootLogAsPlainText: typeof bootLogAsPlainText;
 }
 
 /** The browser implementation over the real offline log and freeze-coordinator stores. */
@@ -93,6 +102,8 @@ export const browserDiagnosticsPort: DiagnosticsPort = {
   resumePausedBackgroundJob,
   subscribePausedBackgroundJobs,
   buildSupportBundleZipOffThread,
+  readBootLog,
+  bootLogAsPlainText,
 };
 
 let activePort: DiagnosticsPort = browserDiagnosticsPort;
