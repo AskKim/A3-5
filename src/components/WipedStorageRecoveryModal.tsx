@@ -47,8 +47,9 @@ interface WipedStorageRecoveryModalProps {
   onRestoreLatestOpfs: () => Promise<void>;
   onRestoreRollingBackup?: (key: string) => Promise<void>;
   onRestoreArchivedBundle?: (archiveKey: string) => Promise<void>;
-  onImportJsonReplace: (jsonText: string) => Promise<void>;
-  onImportArchiveReplace: (bytes: Uint8Array, fileName: string) => Promise<void>;
+  /** The import actions report their summary as they resolve; this modal ignores it. */
+  onImportJsonReplace: (jsonText: string) => Promise<unknown>;
+  onImportArchiveReplace: (bytes: Uint8Array, fileName: string) => Promise<unknown>;
   onImportSqlite: (bytes: Uint8Array) => Promise<void>;
   /** Explicit reset that reloads the sample herds. */
   onReloadSampleData: () => Promise<void>;

@@ -134,7 +134,7 @@ export function HubImportsPanel({
         <div
           role="status"
           aria-live="polite"
-          className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs"
+          className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs whitespace-pre-line"
         >
           {importFeedback}
         </div>

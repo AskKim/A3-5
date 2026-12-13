@@ -428,9 +428,9 @@ describe('restore preview and commit', () => {
   it('names the restore while the write is in flight', async () => {
     let release: () => void = () => undefined;
     const onImportJson = vi.fn(
-      () =>
-        new Promise<void>((resolve) => {
-          release = resolve;
+      (): Promise<string[] | undefined> =>
+        new Promise<string[] | undefined>((resolve) => {
+          release = () => resolve(undefined);
         })
     );
     renderHub({ initialSection: 'imports', onImportJson });

@@ -1,9 +1,0 @@
-{
-  "plan": "workorder-first-run-walk-fixes",
-  "label": "c80cd5d",
-  "kind": "chat",
-  "claimedAt": "2026-12-12T21:35:40Z",
-  "heartbeatAt": "2026-12-12T21:35:40Z",
-  "branch": "freebuff/80cd5dbe2c4d09391aa966e5",
-  "baseSha": "f0bfee157c6c83116b5ce6002a43935c75cd198c"
-}

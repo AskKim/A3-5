@@ -145,12 +145,13 @@ interface ImportExportHubScreenProps {
     optimizedPhotos?: AnimalPhoto[],
     conflictSelections?: ConflictSelectionMap
   ) => Promise<void>;
-  onImportJson: (jsonText: string, mode: 'merge' | 'replace') => Promise<void>;
+  /** Resolves with the import summary lines, when the import produced them. */
+  onImportJson: (jsonText: string, mode: 'merge' | 'replace') => Promise<string[] | undefined>;
   onImportBackupArchive: (
     bytes: Uint8Array,
     fileName: string,
     mode: 'merge' | 'replace'
-  ) => Promise<void>;
+  ) => Promise<string[] | undefined>;
   onImportDeltaOperations: (ops: SyncOperation[]) => Promise<void>;
   onBuildLocalDeltaJson: () => { filename: string; content: string };
   onExportSqliteBytes: () => Promise<Uint8Array | null>;

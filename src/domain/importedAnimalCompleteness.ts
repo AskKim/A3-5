@@ -14,7 +14,12 @@
  * open and fix — but a record with no name and no tattoo is anonymous, and installing it only
  * inflates the herd and the report counts. Pure TS with no DOM and no storage, so the same rule
  * runs in the importer, the archive inspector and the exported tests.
+ *
+ * It also words the import summary (`buildImportSummary`, `describeImportSummary`) below: this is
+ * the module an import already loads on demand to decide what it keeps, so the card the keeper
+ * reads after a merge costs the boot chunk nothing.
  */
+import type { WorkspaceSnapshot } from './models';
 
 /** The identity fields an imported record must carry at least one of. */
 export interface ImportedAnimalIdentity {
@@ -50,4 +55,105 @@ export function describeSkippedImportedAnimals(count: number): string | null {
   if (count <= 0) return null;
   const noun = count === 1 ? 'record' : 'records';
   return `${count} imported ${noun} skipped: each needs a name or a tattoo before it can join the herd.`;
+}
+
+type TattooedAnimal = ImportedAnimalIdentity & { id: string; species: string };
+
+function addedRows<T extends { id: string }>(before: readonly T[], after: readonly T[]): number {
+  const known = new Set(before.map((row) => row.id));
+  let added = 0;
+  for (const row of after) if (!known.has(row.id)) added += 1;
+  return added;
+}
+
+function tattooKey(animal: TattooedAnimal): string {
+  return `${animal.species.trim().toLowerCase()}|${(animal.tattoo || '').trim().toLowerCase()}`;
+}
+
+/**
+ * The sentences the import summary card shows after a merge: what landed — or that the file held
+ * nothing new — then one line for each reason a row was skipped or flagged.
+ *
+ * It lives beside the completeness gate because this is the module an import already loads on
+ * demand to decide what it keeps, so the wording and the duplicate-tattoo scan cost the boot chunk
+ * nothing and the owner's bundle ceilings stay where they are.
+ */
+export function importMergeSummaryLines(
+  before: WorkspaceSnapshot,
+  merged: {
+    snapshot: WorkspaceSnapshot;
+    animalsUpdated: number;
+    animalsKeptNewer: number;
+  },
+  incomingAnimals: readonly TattooedAnimal[],
+  unreadableRows: number
+): string[] {
+  const after = merged.snapshot;
+  const animalsAdded = addedRows(before.animals, after.animals);
+  const breedingsAdded = addedRows(before.breedings, after.breedings);
+  const tasksAdded = addedRows(before.tasks, after.tasks);
+  // Photos are not records a breeder counts, so the summary leaves them out.
+  const added =
+    animalsAdded +
+    breedingsAdded +
+    tasksAdded +
+    addedRows(before.cages, after.cages) +
+    addedRows(before.careLogs, after.careLogs) +
+    addedRows(before.shows, after.shows) +
+    addedRows(before.feedBatches ?? [], after.feedBatches ?? []) +
+    addedRows(before.feedAllocations ?? [], after.feedAllocations ?? []) +
+    addedRows(before.ledgerEntries ?? [], after.ledgerEntries ?? []) +
+    addedRows(before.processingLogs ?? [], after.processingLogs ?? []) +
+    addedRows(before.youthProjectBooks ?? [], after.youthProjectBooks ?? []) +
+    addedRows(before.clientContacts ?? [], after.clientContacts ?? []) +
+    addedRows(before.waitlistEntries ?? [], after.waitlistEntries ?? []) +
+    addedRows(before.animalReservations ?? [], after.animalReservations ?? []) +
+    addedRows(before.woolHarvests ?? [], after.woolHarvests ?? []) +
+    addedRows(before.mileageLogs ?? [], after.mileageLogs ?? []) +
+    addedRows(before.journalEntries ?? [], after.journalEntries ?? []) +
+    addedRows(before.judgeClubs ?? [], after.judgeClubs ?? []) +
+    addedRows(before.judgeAssignments ?? [], after.judgeAssignments ?? []) +
+    addedRows(before.judgeExpenses ?? [], after.judgeExpenses ?? []);
+
+  const count = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
+  const lines: string[] = [];
+  if (added > 0) {
+    const parts: string[] = [];
+    if (animalsAdded > 0) parts.push(count(animalsAdded, 'animal'));
+    if (breedingsAdded > 0) parts.push(count(breedingsAdded, 'breeding'));
+    if (tasksAdded > 0) parts.push(count(tasksAdded, 'chore'));
+    const other = added - animalsAdded - breedingsAdded - tasksAdded;
+    if (other > 0) parts.push(count(other, 'other record'));
+    lines.push(`Imported ${count(added, 'record')}${parts.length > 0 ? `: ${parts.join(', ')}` : ''}.`);
+  } else {
+    lines.push('No new records — these were already here.');
+  }
+
+  // A tattoo another animal here already wears is a clash the keeper must see; an animal whose id
+  // already exists is the same animal, so it is not one of them.
+  const localIds = new Set(before.animals.map((animal) => animal.id));
+  const wornTattoos = new Set(
+    before.animals.filter((animal) => (animal.tattoo || '').trim().length > 0).map(tattooKey)
+  );
+  const duplicateTattoos = incomingAnimals.filter(
+    (animal) =>
+      (animal.tattoo || '').trim().length > 0 &&
+      !localIds.has(animal.id) &&
+      wornTattoos.has(tattooKey(animal))
+  ).length;
+
+  const skipped: string[] = [];
+  if (unreadableRows > 0) skipped.push(count(unreadableRows, 'unreadable row'));
+  if (merged.animalsKeptNewer > 0) skipped.push(count(merged.animalsKeptNewer, 'duplicate id'));
+  if (skipped.length > 0) lines.push(`Skipped ${skipped.join(', ')}.`);
+  // These landed, so calling them skipped would be a lie: they are here and flagged instead.
+  if (duplicateTattoos > 0) {
+    lines.push(`${count(duplicateTattoos, 'duplicate tattoo')} imported and flagged for review.`);
+  }
+  if (merged.animalsUpdated > 0) {
+    lines.push(
+      `The file's copy was newer for ${count(merged.animalsUpdated, 'animal')}, so it replaced the copy here.`
+    );
+  }
+  return lines;
 }
