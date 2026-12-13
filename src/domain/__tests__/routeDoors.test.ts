@@ -49,6 +49,11 @@ interface Door {
   readonly file: string;
   /** Text that must appear in that file for the door to still exist. */
   readonly needle: string;
+  /**
+   * The module that owns the control. When that module is hidden the control does not render, so a
+   * hidden screen may keep its row: the build drops the module, and the door with it.
+   */
+  readonly gatedBy?: string;
 }
 
 /**
@@ -96,11 +101,13 @@ const ROUTE_DOORS: Readonly<Record<string, Door>> = {
     control: 'Cages / Shows chip in the species pulse strip',
     file: 'src/components/speciesDashboard/SpeciesPulseStrip.tsx',
     needle: "onNavigate('shows')",
+    gatedBy: 'shows',
   },
   'e-legs': {
-    control: 'E-Legs button on the Herd page',
+    control: 'E-Legs button on the Herd page, owned by the `leg-entry` stub',
     file: 'src/components/routes/herd.tsx',
     needle: "navigate('e-legs')",
+    gatedBy: 'leg-entry',
   },
   importExport: {
     control: 'Open Backup Hub in Settings',
@@ -138,6 +145,11 @@ const ROUTE_DOORS: Readonly<Record<string, Door>> = {
 function isShipped(id: string): boolean {
   if (SHELL_ROUTE_IDS.includes(id)) return true;
   return (MODULE_STATUS as Record<string, string | undefined>)[id] === 'active';
+}
+
+/** True when the control itself is hidden with a module, so no door renders at all. */
+function isDoorHiddenWithModule(door: Door): boolean {
+  return door.gatedBy !== undefined && !isShipped(door.gatedBy);
 }
 
 describe('route doors', () => {
@@ -180,7 +192,11 @@ describe('route doors', () => {
 
   it('leaves hidden routes without a door on purpose', () => {
     const hiddenWithDoor = routes.filter(
-      (id) => !isShipped(id) && !SHELL_ROUTE_IDS.includes(id) && ROUTE_DOORS[id]
+      (id) =>
+        !isShipped(id) &&
+        !SHELL_ROUTE_IDS.includes(id) &&
+        ROUTE_DOORS[id] &&
+        !isDoorHiddenWithModule(ROUTE_DOORS[id])
     );
     expect(
       hiddenWithDoor,
