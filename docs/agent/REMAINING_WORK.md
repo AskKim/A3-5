@@ -82,7 +82,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
 | `workorder-browser-libs-audit-size-and-c4` | 1 (5 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | quiet claim `c963fb8`, scored free |
-| `workorder-coverage-repo-sweep-3` | 50 (4 `[DONE]`) | Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain,… | claimed by `c89169d` |
+| `workorder-coverage-repo-sweep-3` | 49 (5 `[DONE]`) | Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain,… | claimed by `c89169d` |
 | `workorder-first-run-walk-fixes` | 1 | A first-run breeder can trust the Kits count, cannot bring a finished hard cull back to breeding, and is told what an import did. | quiet claim `c80cd5d`, scored free |
 | `workorder-front-end-crawl` | 1 (3 `[DONE]`) | Make a deep link, a crawler and a wrong address each get an honest answer from the built site, worst first — the three dead allowlisted… | claimed by `c8ebea0` |
 | `workorder-heavy-use-edges` | 5 | A keeper who types or taps the wrong thing is stopped or told, and never left with a blank record, a false birth or a discarded form they… | free |
