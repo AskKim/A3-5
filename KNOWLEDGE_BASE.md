@@ -122,9 +122,9 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 681 TypeScript/TSX/CSS files, 234,095 lines.
-- **Tests:** 629 test files, 178,089 lines, run by Vitest.
+- **Tests:** 630 test files, 178,212 lines, run by Vitest.
 - **Module split:** 681 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 605 content-specific modules.
-- **npm scripts:** 100 declared in `package.json`.
+- **npm scripts:** 101 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1166,7 +1166,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-100 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+101 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1283,7 +1283,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
-**Other (12)**
+**Other (13)**
 
 | Script | Command |
 | --- | --- |
@@ -1298,6 +1298,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify` | `npm run verify:gates && npm run verify:coverage && npm run verify:test-baseline -- --results coverage/vitest-report.json` |
 | `npm run guard` | `node scripts/repo-guard.mjs` |
 | `npm run land` | `tsx scripts/land.ts` |
+| `npm run start:here` | `tsx scripts/start-here.ts` |
 | `npm run screens:walk` | `node scripts/screens-walk.mjs` |
 
 **Dependencies (generated).**
