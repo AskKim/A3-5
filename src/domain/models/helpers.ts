@@ -736,12 +736,15 @@ export function parseWeightInputToGrams(input: string, unit: WeightUnit): number
     return 0;
   }
 
-  // Ounces on their own: "7 oz" or "7oz" -> 7 oz. A kit is weighed this way, and typing 7 into a
-  // pounds box would otherwise record 7 lb, sixteen times the real weight.
-  const ozMatch = /^(\d+(?:\.\d+)?)\s*oz$/i.exec(clean);
-  if (ozMatch) {
-    const oz = Number(ozMatch[1]);
-    return Number.isFinite(oz) && oz > 0 ? gramsFromOunces(oz) : 0;
+  // A named unit is read as written and never guessed: "7 oz", "7lb", "7 lbs". A kit is weighed in
+  // ounces, and typing 7 into a pounds box would otherwise record 7 lb, sixteen times its weight.
+  const unitMatch = /^(\d+(?:\.\d+)?)\s*(lb|lbs|pound|pounds|oz|ounce|ounces)$/i.exec(clean);
+  if (unitMatch) {
+    const amount = Number(unitMatch[1]);
+    if (!Number.isFinite(amount) || amount <= 0) return 0;
+    return /^o/i.test(unitMatch[2])
+      ? gramsFromOunces(amount)
+      : gramsFromPounds(amount);
   }
 
   const numeric = Number(clean);
