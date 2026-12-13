@@ -122,7 +122,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Make a deep link, a crawler and a wrong address each get an honest answer from the built site, worst first — the three dead allowlisted routes, the…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 1,
+    openSteps: 0,
     claimedBy: null,
     claimState: "free",
   },
