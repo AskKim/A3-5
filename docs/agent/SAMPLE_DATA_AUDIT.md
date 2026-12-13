@@ -9,7 +9,9 @@ of 2026-12-12 changed.
 ## PART 2 — FOR AI / DEVELOPERS
 
 The measurements behind that report, taken from `buildFullPredefinedSampleSnapshot()` and the app's own
-`analyzeWorkspaceDataHealth()`, so a later run can re-check them instead of trusting the prose. The open
+`analyzeWorkspaceDataHealth()`, so a later run can re-check them instead of trusting the prose. The
+sizes in the boot and precache table do not name the build they came from, so they are history:
+re-measure with `verify:chunks` and name the direction and base before quoting one. The open
 work is `docs/plans/workorder-sample-data-gaps.yaml`.
 
 Audit of the built-in sample herd (`src/domain/sampleData.ts`) after the team widened it. Short on

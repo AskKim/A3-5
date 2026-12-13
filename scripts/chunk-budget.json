@@ -1,4 +1,5 @@
 {
+  "note": "Cap stays, list follows the build. The ceilings here are the owner's numbers and are never raised to fit a change. The boot chunk count and the `boot.chunks` names are a record of what the build loads, not a target: a refactor that legitimately moves code out of boot re-records this file (`--write-budget`) instead of contorting the code to keep an old name or count. A re-record needs a two-way proof (the build before and after, both measured, both named by direction and base) and a note the owner can see in the landing report; an inherited raise is recorded and explained, never hidden.",
   "chunkCount": 112,
   "staticEdges": 641,
   "largestChunkKiB": 371,
