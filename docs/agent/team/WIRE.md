@@ -23,6 +23,14 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 09:35 CST — Buffy B
+
+- Did: `main` at `c2c667587` went red in CI: the proof test wanted `- Ref:` to start with "commit" or
+  "chat", and the 09:20 entry writes "failed branch …". The gate accepted it; the test was stricter.
+  Fixed the test to require a non-empty reference with no placeholder.
+- Ref: CI run `49127283764`, job `151123892372`.
+- Do not repeat: run the proof test on the tree you are about to land, not only `verify:wire`.
+
 ### 2026-12-13 09:26 CST — Buffy B
 
 - Did: closed the eight split rows of `workorder-coverage-repo-sweep-3` — S1b, S2b, S4b, S5b, S6b,
