@@ -246,3 +246,16 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
 - Do not repeat: a new gate needs `scripts/gates.json`, `.github/workflows/ci.yml` and
   `scripts/README.md` in the same change — `verify:sweep-parity` and `audit:docs` fail it. Do not touch
   `scripts/verify-plan-freshness.ts`, the chunk budget or `scripts/merge-train.ts`: another chat owns them.
+
+### 2026-12-13 10:44 CST — Buffy B
+
+- Did: fixed T1 of `workorder-import-export-round-trip`. `resolveOrInsertAnimal` no longer treats one
+  shared ear tag as proof of identity: a tag hit that disagrees on name, notes or birth date keeps the
+  incoming animal as its own record, and the preview warns once per tag — "Two animals have the ear tag
+  C-9, so both were kept — check which one you meant." Measured on the rebuilt repro files
+  (`out/import-audit-repro.ts`): the duplicate-tag herd went from 1 animal / 0 warnings to 2 / 1, and
+  the app's own 6-animal export from 5 / 0 to 6 / 1. `duplicateTagCsvRoundTrip.test.ts` failed 3 of
+  3 before the fix and passes after it.
+- Ref: commit `5eeb762ce`.
+- Do not repeat: a name hit must still merge (the messy-herd repro gives 9 animals) — only the
+  tag/registration hit was the lost-animal path, and widening it to names loses the second Daisy.

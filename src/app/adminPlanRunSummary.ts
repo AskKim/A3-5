@@ -113,9 +113,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "A keeper can export their own herd, import it back, and get every animal, name, date, parent link, litter count and photo back unchanged — and a tr…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 8,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 7,
+    claimedBy: "ce68c97",
+    claimState: "claimed",
   },
   {
     name: "workorder-keeper-budget-direction",
@@ -151,7 +151,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     blockedByMilestone: false,
     openSteps: 6,
     claimedBy: "c8d7720",
-    claimState: "claimed",
+    claimState: "quiet",
   },
   {
     name: "workorder-test-signals-and-fixtures",
