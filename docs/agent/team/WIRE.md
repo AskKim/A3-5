@@ -23,6 +23,22 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 12:33 CST — Buffy B
+
+- Did: finished what the Shows switch broke in tests. `npx vitest run` went 10 red in 7 files to
+  7361/7361 green in 666 files on `09b25aa88`, `tsc --noEmit` clean, `npm run verify:gates` PASS.
+  Stale after `05e4a3b15` hiding `shows`: the calendar's show pills and date sentence, the two hub
+  drag cases, the hub's five-block order, the pulse strip's fourth chip (now under the app's own
+  sandbox switch), and the E-Legs certificate controls after `cc1c9ad12` switched E-Legs off. Two
+  more had moved on purpose: the hub's shared "could not be restored" sentence replaced the thrown
+  parser text, and the cold unpacker now reads the bytes, so a text file named as a photo is
+  refused and named instead of becoming a webp. Proven sensitive: the strip case fails when the hide
+  handler is no-oped and when the Cages / Shows number is dropped.
+- Ref: chat `e2403f19abe57b55be30bfbe`, on top of `09b25aa88`; the first landing is `785dc8bd1`.
+- Do not repeat: do not re-add a hidden module's chip, card or panel to make an old test green —
+  turn its switch on with `setSandboxModuleOverride` and say why. A deep-link case can no longer
+  borrow `?route=tasks`: every shipped screen is on the allowlist now, so it turns `shows` on.
+
 ### 2026-12-13 11:58 CST — Buffy B
 
 - Did: closed the last must on the friend-ready floor with Kim's ruling rather than a question. **Tasks

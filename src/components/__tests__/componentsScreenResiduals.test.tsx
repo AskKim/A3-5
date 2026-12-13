@@ -870,6 +870,9 @@ describe('ELegsScreen residuals', () => {
     });
     setImageOptimizerPort(optimizer);
     const onSaveShow = vi.fn(async () => false);
+    // E-Legs is switched off in this build and the certificate controls go with it; the flow stays
+    // covered for the day it returns, so the module is turned on through the app's own switch.
+    setSandboxModuleOverride('e-legs', 'active');
     renderLegs({ onSaveShow });
 
     fireEvent.click(screen.getAllByRole('button', { name: /Add certificate/i })[0]);
@@ -887,6 +890,7 @@ describe('ELegsScreen residuals', () => {
     await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('was not saved'));
     resetImageOptimizerPort();
+    setSandboxModuleOverride('e-legs', null);
   });
 
   it('saves a certificate on the chosen show and closes the panel', async () => {
@@ -897,6 +901,7 @@ describe('ELegsScreen residuals', () => {
     });
     setImageOptimizerPort(optimizer);
     const onSaveShow = vi.fn(async () => true);
+    setSandboxModuleOverride('e-legs', 'active');
     renderLegs({ onSaveShow });
 
     fireEvent.click(screen.getAllByRole('button', { name: /Add certificate/i })[0]);
@@ -911,6 +916,7 @@ describe('ELegsScreen residuals', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save certificate' }));
     await waitFor(() => expect(onSaveShow).toHaveBeenCalled());
     resetImageOptimizerPort();
+    setSandboxModuleOverride('e-legs', null);
   });
 
   it('opens and closes the certificate upload panel', () => {

@@ -1105,9 +1105,14 @@ describe('restore refusal', () => {
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
     fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into Workspace/i }));
 
+    // The hub says its own plain sentence for a backup that read fine and then could not be restored;
+    // the thrown parser text is never shown.
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toMatch(/refused this backup/i)
+      expect(screen.getByRole('alert').textContent).toContain(
+        '"backup.json" could not be restored.'
+      )
     );
+    expect(screen.getByRole('alert').textContent).not.toMatch(/refused this backup/i);
   });
 });
 
