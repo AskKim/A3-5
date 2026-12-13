@@ -21,15 +21,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 15,
+  totalPlans: 16,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 2,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 13,
+  freePlans: 14,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 8,
+  notBlocked: 9,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 5,
   /** Claim files that did not parse, as `file: reason`. */
@@ -116,6 +116,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     openSteps: 1,
     claimedBy: "c80cd5d",
     claimState: "quiet",
+  },
+  {
+    name: "workorder-import-export-round-trip",
+    title: "A keeper can export their own herd, import it back, and get every animal, name, date, parent link, litter count and photo back unchanged — and a tr…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 8,
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "workorder-keeper-budget-direction",
