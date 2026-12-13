@@ -49,7 +49,7 @@ import type {
   WorkspaceStoreShellOverlayFacade,
 } from '../hooks/workspaceStore/storeFacades';
 import { RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { ArrowRight, X } from 'lucide-react';
 import { Suspense } from 'react';

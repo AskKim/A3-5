@@ -26,13 +26,6 @@ import {
 } from '../../app/ports/diagnostics';
 import { getHeavyZipExportGate } from '../../domain/deviceCapability';
 
-import {
-  copyTextWithFallback,
-  downloadBinaryFile,
-  downloadTextFile,
-  shareBinaryFileOrDownload,
-} from '../../utils/webFileActions';
-
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
 
 export type DiagnosticsLogViewerProps = Pick<

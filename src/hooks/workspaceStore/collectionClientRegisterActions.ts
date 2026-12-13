@@ -32,32 +32,17 @@ import {
 } from '../../domain/syncOutbox';
 
 import {
-  isMemoryLikeError,
-  logDiagnosticEvent,
-} from '../../storage/crashLogger';
-import {
   allocateNextLogicalCounter,
 } from '../../storage/localSyncChannels';
 import {
   getAdjustedNowIsoUtc,
 } from '../../storage/storageProtection';
-import {
-  BackupImportPorts,
-  installImportedSnapshot,
-} from './backupImportController';
+
 import {
   deleteEntityRecord,
   saveEntityRecord,
 } from './entityCrudController';
-import {
-  invalidateSpeciesSelectorCache,
-} from './speciesSelectors';
-import {
-  clearPhotoCache,
-} from './usePhotoCache';
-import {
-  useReservationSale,
-} from './useReservationSale';
+
 import { useCallback } from 'react';
 
 export function useCollectionClientRegisterActions(deps: CollectionActionsDeps) {

@@ -30,12 +30,8 @@ import {
 } from '../../domain/syncAndExports';
 
 import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../../utils/lazyRoute';
-import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
-
-import { AlleleProvenanceLegend, ColoredGenotypeDisplay } from './../ColoredGenotypeDisplay';
 
 import { ModuleOwned } from './../ModuleOwned';
-import { PrintPreviewModal } from './../PrintPreviewModal';
 
 const FounderAndHeritabilityPanel = lazyNamedRoute<
   ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>

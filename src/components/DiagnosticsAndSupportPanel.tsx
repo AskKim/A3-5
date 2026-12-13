@@ -25,13 +25,6 @@ import { formatTimestampedBackupSlug } from '../domain/syncAndExports';
 
 import { getHeavyZipExportGate } from '../domain/deviceCapability';
 
-import {
-  copyTextWithFallback,
-  downloadBinaryFile,
-  downloadTextFile,
-  shareBinaryFileOrDownload,
-} from '../utils/webFileActions';
-
 import type { DiagnosticsAndSupportPanelProps } from './diagnostics/diagnosticsTypes';
 import { useDiagnosticsBindings } from './diagnostics/useDiagnosticsBindings';
 import { DiagnosticsMetricsCard } from './diagnostics/DiagnosticsMetricsCard';
