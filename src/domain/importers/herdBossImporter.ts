@@ -18,20 +18,7 @@ import {
   WorkspaceSnapshot,
   SpeciesProfile,
 } from '../models';
-import {
-  buildNormalizedTablesFromEntry,
-  classifyHerdBossTable,
-  createMissingSpeciesProfile,
-  deterministicEntityId,
-  formatCustomSpeciesDisplayName,
-  hasAnyColumn,
-  normalizeSpeciesName,
-  parseHerdBossAnimalStatus,
-  parseHerdBossSex,
-  pickCell,
-  type HerdBossEntryParseError,
-  type NormalizedTable,
-} from './herdBossNormalization';
+
 import {
   importPrimaryTables,
   importSecondaryRecords,

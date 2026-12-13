@@ -21,7 +21,6 @@ import {
   calculateDressOutPercent,
   evaluateProcessingSummary,
 } from '../../domain/economicsLedger';
-import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 
 import {
   formatCurrencyCents,
@@ -37,12 +36,6 @@ import {
   makeEmptyProcessingDraft,
   processingToDraft,
 } from './ledgerDrafts';
-
-import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
-
-import { downloadTextFile } from '../../utils/webFileActions';
-
-import { PrintPreviewModal } from '../PrintPreviewModal';
 
 import type { Dispatch, SetStateAction } from 'react';
 import type { Animal, SpeciesProfile, WeightUnit } from '../../domain/models';

@@ -15,14 +15,6 @@ import {
 } from 'lucide-react';
 
 import {
-  formatByteSizePure,
-  ImageOptimizationPresetId,
-} from '../../domain/imageOptimizationSpec';
-
-import { formatTimestampedBackupSlug } from '../../domain/syncAndExports';
-
-import { getHeavyZipExportGate } from '../../domain/deviceCapability';
-import {
   DESTRUCTIVE_CONFIRM_PHRASES,
   isDestructiveActionConfirmationValid,
 } from '../../domain/developmentGuardrails';
@@ -30,13 +22,6 @@ import {
 import {
   verifyStorageQuotaForDiagnosticAction,
 } from '../../app/ports/storageProtection';
-
-import {
-  copyTextWithFallback,
-  downloadBinaryFile,
-  downloadTextFile,
-  shareBinaryFileOrDownload,
-} from '../../utils/webFileActions';
 
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
 

@@ -30,7 +30,6 @@ import { isAppRouteEnabled } from '@app/ModuleHider';
 
 import { lazyNamedRoute } from '../utils/lazyRoute';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
-import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import {

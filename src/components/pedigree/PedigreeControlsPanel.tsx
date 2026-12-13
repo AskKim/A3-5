@@ -28,7 +28,6 @@ import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';
 import { buildShowHonorParts } from '../../domain/grandChampionLabel';
 
-import { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import {
   Animal,
   formatSexForSpecies,
@@ -39,20 +38,10 @@ import {
   getPedigreeCompletenessSummary,
 } from '../../domain/pedigreeCalculator';
 
-import {
-  buildBlankPedigreeTemplateFileName,
-  buildDefaultBreederContactLine,
-  generateBlankPedigreeHtml,
-  generateFormalPedigreeHtml,
-  PedigreePrintOptions,
-} from '../../domain/syncAndExports';
-
 import { lazyNamedRoute } from '../../utils/lazyRoute';
-import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
 
 import { AlleleProvenanceLegend } from './../ColoredGenotypeDisplay';
 import { ColorGeneticsNotice } from './../ColorGeneticsNotice';
-import { PrintPreviewModal } from './../PrintPreviewModal';
 
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 

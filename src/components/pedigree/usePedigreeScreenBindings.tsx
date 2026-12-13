@@ -23,7 +23,7 @@ import {
   analyzeAlleleProvenance,
   AnimalAlleleProvenanceResult,
 } from '../../domain/geneticsEngine';
-import { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
+
 import {
   Animal,
   isAnimalArchived,
@@ -46,10 +46,6 @@ import {
 
 import { lazyNamedRoute } from '../../utils/lazyRoute';
 import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
-
-import { AlleleProvenanceLegend, ColoredGenotypeDisplay } from './../ColoredGenotypeDisplay';
-
-import { PrintPreviewModal } from './../PrintPreviewModal';
 
 import { computeZoomAnchor, computeZoomScrollTargets } from '@features/viewport/zoomFocalPoint';
 

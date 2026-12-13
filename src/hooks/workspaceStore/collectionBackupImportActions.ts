@@ -21,9 +21,7 @@ import {
   isMemoryLikeError,
   logDiagnosticEvent,
 } from '../../storage/crashLogger';
-import {
-  allocateNextLogicalCounter,
-} from '../../storage/localSyncChannels';
+
 import {
   getAdjustedNowIsoUtc,
 } from '../../storage/storageProtection';
@@ -31,19 +29,14 @@ import {
   BackupImportPorts,
   installImportedSnapshot,
 } from './backupImportController';
-import {
-  deleteEntityRecord,
-  saveEntityRecord,
-} from './entityCrudController';
+
 import {
   invalidateSpeciesSelectorCache,
 } from './speciesSelectors';
 import {
   clearPhotoCache,
 } from './usePhotoCache';
-import {
-  useReservationSale,
-} from './useReservationSale';
+
 import { useCallback, useMemo } from 'react';
 
 export function useCollectionBackupImportActions(deps: CollectionActionsDeps) {

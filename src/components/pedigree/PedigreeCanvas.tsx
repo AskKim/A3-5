@@ -28,27 +28,16 @@ import { buildShowHonorParts } from '../../domain/grandChampionLabel';
 import {
   formatGenotypeArray,
 } from '../../domain/geneticsEngine';
-import { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
+
 import {
   formatSexForSpecies,
   formatWeight,
   resolveSpeciesWeightUnit,
 } from '../../domain/models';
 
-import {
-  buildBlankPedigreeTemplateFileName,
-  buildDefaultBreederContactLine,
-  generateBlankPedigreeHtml,
-  generateFormalPedigreeHtml,
-  PedigreePrintOptions,
-} from '../../domain/syncAndExports';
-
 import { lazyNamedRoute } from '../../utils/lazyRoute';
-import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
 
 import { ColoredGenotypeDisplay } from './../ColoredGenotypeDisplay';
-
-import { PrintPreviewModal } from './../PrintPreviewModal';
 
 const FounderAndHeritabilityPanel = lazyNamedRoute<
   ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>

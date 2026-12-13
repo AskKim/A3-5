@@ -9,22 +9,6 @@
  * a `Pick<DiagnosticsBindings, …>` slice of the panel's bindings and renders only.
  */
 
-import {
-  formatByteSizePure,
-  ImageOptimizationPresetId,
-} from '../../domain/imageOptimizationSpec';
-
-import { formatTimestampedBackupSlug } from '../../domain/syncAndExports';
-
-import { getHeavyZipExportGate } from '../../domain/deviceCapability';
-
-import {
-  copyTextWithFallback,
-  downloadBinaryFile,
-  downloadTextFile,
-  shareBinaryFileOrDownload,
-} from '../../utils/webFileActions';
-
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
 
 export type DiagnosticsRetentionCardProps = Pick<
