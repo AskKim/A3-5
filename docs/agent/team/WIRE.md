@@ -23,6 +23,19 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 09:52 CST — Buffy B
+
+- Did: wrote Kim's ruling — a field or a button belongs to the module that displays it — into
+  `docs/agent/MODULE_FIELD_HOMES.md`, and homed the first orphan. The acquisition cost now sits in
+  `ModuleOwned moduleId="economics"` and no longer collects while economics is hidden; the value an
+  animal already holds is kept. Audit: genetics and pedigree-card print were already homed, shows is
+  active so its route owns its content. 3 tests added, 2 of them failed on the old code.
+- Ref: commit 18e46672d.
+- Do not repeat: do not flip `shows` to hidden without homing the hub's shows block in the same change
+  (it still renders show counts in an active screen). Do not turn legs into animal fields without the
+  storage, backup and conflict work — it is a data-model change, not a toggle. The button that goes
+  nowhere is still unnamed on this tree, so ask Kim which button it is before building its stub module.
+
 ### 2026-12-13 09:51 CST — Buffy A
 
 - Did: landed three keeper-walk defects on top of `main`: Sire and Dam pickers drop non-adults through
@@ -36,6 +49,7 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
 - Do not repeat: expecting the preview host to load in an agent browser. `<chat>-3000.agent37.app`
   answers 401 `invalid_api_key` without its signed URL and "Sign-in required" through the preview
   tool, so measure a screen in headless Chromium against the served copy of `dist/`.
+
 
 ### 2026-12-13 09:45 CST — Buffy A
 
@@ -52,6 +66,7 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   the worker filters after that, so the measured entries and KiB do not move; only
   `injectManifest.globIgnores` in `vite.config.ts` changes that number, and a runtime filter only
   weakens an offline first use. `sample-tools` (52.1 KiB) was tried this way and reverted unlanded.
+
 ### 2026-12-13 09:35 CST — Buffy B
 
 - Did: `main` at `c2c667587` went red in CI: the proof test wanted `- Ref:` to start with "commit" or
