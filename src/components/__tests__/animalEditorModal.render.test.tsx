@@ -14,7 +14,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnimalEditorModal } from '../AnimalEditorModal';
-import type { Animal, CareLog } from '../../domain/models';
+import type { Animal, CareLog, WorkspaceSnapshot } from '../../domain/models';
 import { addDaysIso, todayDateIso } from '../../domain/models';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
@@ -134,6 +134,70 @@ function fileOf(name: string, bytes: number): File {
   Object.defineProperty(file, 'size', { value: bytes });
   return file;
 }
+
+describe('AnimalEditorModal permanent delete', () => {
+  function renderDeleteProbe(onDelete: () => Promise<boolean>, read: () => Animal[]) {
+    const onClose = vi.fn();
+    render(
+      <AnimalEditorModal
+        initialAnimal={doe}
+        speciesProfile={speciesProfile}
+        speciesAnimals={[doe]}
+        speciesCages={[]}
+        preferredUnit="lbs_oz"
+        currencyCode="USD"
+        defaultBreederName="Breeder"
+        defaultOwnerName="Owner"
+        onSave={vi.fn(async () => doe.id)}
+        onDelete={onDelete}
+        deleteSnapshot={() =>
+          ({
+            animals: read(),
+            breedings: [{ id: 'br-1', sireId: doe.id, damId: 'other' }],
+            careLogs: [{ id: 'cl-1', animalId: doe.id }],
+            shows: [],
+            animalPhotos: [{ id: 'ph-1', animalId: doe.id }],
+            ledgerEntries: [{ id: 'le-1', linkedAnimalId: doe.id }],
+          }) as unknown as WorkspaceSnapshot
+        }
+        onClose={onClose}
+      />
+    );
+    return { onClose };
+  }
+
+  async function tapDeleteTwice() {
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Animal' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
+  }
+
+  it('names the animal, what changed with it and where the backup is', async () => {
+    const animals: Animal[] = [doe];
+    renderDeleteProbe(async () => true, () => animals);
+
+    await tapDeleteTwice();
+
+    await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
+    const text = screen.getByRole('status').textContent ?? '';
+    expect(text).toContain(`${doe.name} is gone for good.`);
+    expect(text).toContain('1 breeding record');
+    expect(text).toContain('1 photo');
+    expect(text).toContain('1 expense record');
+    expect(text).toContain('1 weight or care log');
+    expect(text).toContain('Backups: Hub → Backups.');
+  });
+
+  it('says the delete did not finish while the animal is still a full record', async () => {
+    const animals: Animal[] = [doe];
+    renderDeleteProbe(async () => false, () => animals);
+
+    await tapDeleteTwice();
+
+    await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
+    expect(screen.getByRole('status').textContent).toContain('The delete did not finish.');
+  });
+});
 
 describe('AnimalEditorModal weight unit', () => {
   it('saves the weight in the unit the keeper picks', async () => {

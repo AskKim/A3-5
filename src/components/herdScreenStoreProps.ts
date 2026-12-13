@@ -152,9 +152,8 @@ export function bindHerdScreenActions(store: HerdScreenStore) {
       draft: Parameters<HerdScreenStore['saveAnimal']>[0],
       pendingPhotos?: Parameters<HerdScreenStore['saveAnimal']>[2]
     ) => store.saveAnimal(draft, undefined, pendingPhotos),
-    onDeleteAnimal: (animal: Parameters<HerdScreenStore['deleteAnimal']>[0]) => {
-      void store.deleteAnimal(animal);
-    },
+    onDeleteAnimal: (animal: Parameters<HerdScreenStore['deleteAnimal']>[0]) =>
+      store.deleteAnimal(animal),
     onDeleteAnimalsBatch: (animalIds: string[]) => {
       void store.deleteAnimalsBatch(animalIds);
     },
