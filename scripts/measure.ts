@@ -128,7 +128,35 @@ if (args.length === 0 || args.includes('--list') || args.includes('--help')) {
   console.log('[measure] pick a number:');
   for (const row of MEASURE_ROWS) console.log(`  ${row.name.padEnd(20)} ${row.title}`);
   console.log('\n[measure] npm run measure -- <name>   one number, with its command');
-  console.log('[measure] npm run measure -- --all    every row as a Markdown table');
+  console.log('[measure] npm run measure -- --all       every row as a Markdown table');
+  console.log('[measure] npm run measure -- --headroom  how to read a ceiling against your build');
+  process.exit(0);
+}
+
+if (args.includes('--headroom')) {
+  // A pointer, never a number: headroom is measured against the build in front of you, and a stored
+  // figure would be the stale number this whole page exists to stop.
+  console.log('[measure] headroom is measured, not remembered — each line below prints a ceiling and the');
+  console.log('[measure] build it was measured against, in that order.');
+  console.log('');
+  console.log('  keeper (base `/`)');
+  console.log('    ceilings: scripts/chunk-budget.json top-level keys (largestChunkKiB, boot.maxKiB,');
+  console.log('              boot.maxChunks, precacheKiB, precacheEntries, staticEdges, chunkCount)');
+  console.log('    command:  npm run build && npm run verify:chunks');
+  console.log('    read:     the "budget —" line is your build; a slack ceiling says so in words,');
+  console.log('              and a breach prints how far over it is before the FAIL line.');
+  console.log('');
+  console.log('  dev preview (base `/<repo>/`)');
+  console.log('    ceilings: scripts/chunk-budget.json devPreview.*');
+  console.log('    command:  npm run verify:bundle-budget');
+  console.log('    read:     the first "dev preview budget —" line is the ceiling block; the second');
+  console.log('              "budget —" line is the build. Compare like with like.');
+  console.log('');
+  console.log('  all modules (base `/`)');
+  console.log('    ceilings: scripts/chunk-budget.json auditBuild.*');
+  console.log('    command:  npm run build:audit && npm run verify:audit-budget');
+  console.log('');
+  console.log('[measure] what is allowed when one is red: docs/agent/MEASURING.md, "When a ceiling is red".');
   process.exit(0);
 }
 

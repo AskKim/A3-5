@@ -75,6 +75,12 @@ whose newest entry is a week old while `main` moved in that week, and a file tha
   this change.
 - Do not repeat: do not re-measure these numbers to "check" the page — re-run the command it names.
   Do not add a figure to the page; a figure goes stale and a command does not.
+- A3 (same page, same landing): "When a ceiling is red" names the three allowed moves (cut what ships
+  to nobody; re-record in the commit that justifies the growth; ask the owner to raise it), the one
+  that is not (raise it on a guess), and where the headroom is read — `npm run measure -- --headroom`
+  prints the command and the line to read for the keeper, dev preview and all-modules directions, and
+  prints no stored number, because a stored number goes stale. A3 is NOT closed: its done-when needs
+  Bea's policy line for a re-record, asked in `docs/agent/team/ASK.md`.
 ### 2026-12-13 11:38 CST — Buffy A
 
 - Did: walked the built app as a first-time keeper at 390 and 1280 (`npm run preview`, one fresh
