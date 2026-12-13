@@ -12,7 +12,7 @@
  * The herd is the same six-animal chain the modes suite uses, so every card can be named.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PedigreeScreen } from '../PedigreeScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
@@ -284,12 +284,24 @@ describe('PedigreeScreen zoom gestures', () => {
     renderPedigree();
     const viewport = screen.getByRole('region', { name: new RegExp(`${kid.name} 3-generation`) });
 
-    fireEvent.wheel(viewport, { deltaY: -60, ctrlKey: true });
-    await waitFor(() => expect(screen.getByRole('button', { name: '162%' })).toBeTruthy());
+    // The React-side commit is the tree's own 120 ms `setTimeout`, so fake that timer alone and
+    // advance the commit instead of sleeping 200 ms and hoping it had landed.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      fireEvent.wheel(viewport, { deltaY: -60, ctrlKey: true });
+      await act(async () => {
+        vi.advanceTimersByTime(200);
+      });
+      expect(screen.getByRole('button', { name: '162%' })).toBeTruthy();
 
-    // The React-side commit is deferred by design; it must not undo the gesture's zoom.
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    expect(screen.getByRole('button', { name: '162%' })).toBeTruthy();
+      // A second advance of the same timer must not undo the gesture's zoom.
+      await act(async () => {
+        vi.advanceTimersByTime(200);
+      });
+      expect(screen.getByRole('button', { name: '162%' })).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('uses touch-action: none, pans on 1-finger drag, and transitions to 2-finger pinch when a second finger lands', async () => {
