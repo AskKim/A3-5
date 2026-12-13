@@ -26,6 +26,7 @@ import { llmsAlternateLinkPlugin } from './scripts/vite-plugin-llms-alternate.ts
 import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-screens.ts';
 import { omitHiddenPayloadsPlugin } from './scripts/vite-plugin-omit-hidden-payloads.ts';
 import { minifyBootAssetsPlugin } from './scripts/vite-plugin-minify-boot-assets.ts';
+import { bootMapPlugin } from './scripts/vite-plugin-boot-map.ts';
 import { VITE_HMR_CLIENT_STUB_SOURCE } from './src/app/devHmrClientStub.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
 import { DEEP_LINKABLE_ROUTE_NAMES } from './src/domain/deepLinkRoutes.ts';
@@ -663,6 +664,8 @@ export default defineConfig(() => {
       omitHiddenScreensPlugin({ devPreview }),
       omitHiddenPayloadsPlugin(),
       buildManifestPlugin(),
+      // Records which source files each chunk holds, outside `dist/`, for `verify:hidden-boot`.
+      bootMapPlugin(),
       devServiceWorkerCleanupPlugin(),
       promptsDirectoryPlugin(),
       siteIdentityPlugin(),
@@ -1042,7 +1045,14 @@ export default defineConfig(() => {
                 // domain module, so it belongs here rather than being moved up into `app/`; grouping
                 // it stops `storage/cloudAppFolderSync` (storage-sync) reaching into the entry chunk.
                 //
-                test: /(?:^|[\\/])src[\\/]domain[\\/](models|geneticsEngine|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|cloudAppFolderSync)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|appConfig\.interface)\.ts$/,
+                //
+                // `domain/geneticsEngine` is NOT in this list any more. It is a re-export facade over
+                // `domain/genetics/`, whose only importer in the graph is a dynamic `import()` in
+                // `hooks/workspaceStore/useAnimalsCrud.ts`, so grouping it here put a hidden
+                // module's 27 KiB engine — the locus and allele tables — into boot. Out of the group
+                // it lands in the chunk of the click that asks for it, and `npm run verify:hidden-boot`
+                // keeps it there.
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|cloudAppFolderSync)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|appConfig\.interface)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
               },
