@@ -74,6 +74,7 @@ const ABSENCE = new RegExp(
     String.raw`\b(?:stale|outdated|fictional|imaginary|hypothetical)\b`,
     String.raw`\bpull requests?\b|\bPR #`,
     String.raw`\b(?:used to|once|formerly|no such|moved|moves|renamed|replaced|split|came from)\b`,
+    String.raw`\b(?:gone|retired|dropped)\b`,
     // A sentence about what used to be true is history, not a promise about today.
     String.raw`\b(?:was|were|had been|has been)\b`,
     // A refused link lands on the first screen; that is a true remark about a screen that stays shut.
