@@ -33,19 +33,27 @@ import { setOpfsRootResolverForTest } from '../../storage/opfsStorage';
 import type { StorageAdapter } from '../../storage/storageAdapter';
 import { loadStartupWorkspace, useStartupHydration } from '../workspaceStore/useStartupHydration';
 
-/** The old folder as the retired build left it: one bundle plus its index. Neither name is spelled here. */
-const LEGACY_FOLDER = 'archives';
-const LEGACY_INDEX = `${LEGACY_FOLDER}-index.json`;
-
 type OpfsMock = ReturnType<typeof createInMemoryOpfsMock>;
 
+/**
+ * The old folder name, read from the migrator's one constant through `importActual` — that bypasses
+ * this file's throwing mock, so the retired word is not spelled a second time here.
+ */
+async function oldFolderName(): Promise<string> {
+  const actual = await vi.importActual<typeof import('../../storage/coldStoreMigration')>(
+    '../../storage/coldStoreMigration'
+  );
+  return actual.LEGACY_COLD_DIR;
+}
+
 async function seedOldFolder(mock: OpfsMock): Promise<void> {
-  const legacyDir = await mock.rootHandle.getDirectoryHandle(LEGACY_FOLDER, { create: true });
+  const folder = await oldFolderName();
+  const legacyDir = await mock.rootHandle.getDirectoryHandle(folder, { create: true });
   // Plain text payloads: this test never unpacks the bundle, only that the move left it alone.
   await writeFileToOpfsDir(legacyDir, 'bundle.legacy.zip', 'legacy bundle bytes');
   await writeFileToOpfsDir(
     legacyDir,
-    LEGACY_INDEX,
+    `${folder}-index.json`,
     JSON.stringify([{ coldKey: 'bundle', fileName: 'bundle.legacy.zip', animals: [] }])
   );
 }
@@ -110,7 +118,7 @@ describe('cold-store migrator — rejected import', () => {
     expect(result.corruptionNotice).toBe(COLD_STORE_MIGRATION_FAILED_NOTICE);
 
     // Nothing moved: the bundle and index are still there, and no cold index claims the move finished.
-    expect(mock.rootNode.dirs.get(LEGACY_FOLDER)?.files.size).toBe(2);
+    expect(mock.rootNode.dirs.get(await oldFolderName())?.files.size).toBe(2);
     expect(mock.rootNode.dirs.get('cold')?.files.has('cold-index.json')).not.toBe(true);
   });
 
@@ -127,7 +135,7 @@ describe('cold-store migrator — rejected import', () => {
     await waitFor(() =>
       expect(setters.setErrorMessage).toHaveBeenCalledWith(COLD_STORE_MIGRATION_FAILED_NOTICE)
     );
-    expect(mock.rootNode.dirs.get(LEGACY_FOLDER)?.files.size).toBe(2);
+    expect(mock.rootNode.dirs.get(await oldFolderName())?.files.size).toBe(2);
 
     view.unmount();
   });

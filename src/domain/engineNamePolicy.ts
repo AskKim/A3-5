@@ -33,9 +33,15 @@ export const CORE_NAME_ALLOW_PREFIXES: readonly string[] = [
   'src/features/',
 ];
 
-/** Third-party files whose own name carries `core`; renaming them breaks the library's loader. */
+/**
+ * Files whose own name carries `core` and must keep it: the OCR library's file (renaming it breaks
+ * that loader), and the reusable triage workflow, which lives in `.github/workflows/` and is a
+ * protected path — its rename is infrastructure work with its own PR and its own approval, so this
+ * branch leaves it exactly as `main` has it instead of carrying it along with a data rename.
+ */
 export const CORE_NAME_ALLOW_FILES: readonly string[] = [
   'public/ocr/tesseract-core-simd-lstm.wasm.js',
+  '.github/workflows/reusable-triage-core.yml',
 ];
 
 /** Split one path segment into words at separators and camelCase boundaries. */
