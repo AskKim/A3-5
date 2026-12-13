@@ -359,10 +359,11 @@ export function siteIdentityPlugin(): Plugin {
   return {
     name: 'site-identity-tokens',
     configResolved(config) {
-      // Vite resolves base to `/` when nothing was passed, so only a CLI flag (or a non-root
-      // configured base) counts as an explicitly chosen deployment base.
-      const explicitBase = readCliBase() ?? (config.base === '/' ? undefined : config.base);
-      identity = resolveSiteIdentity({ rootDir: config.root, base: explicitBase });
+      // The identity follows the address the build is served from, which is Vite's own resolved
+      // base: `--base`/`base` when one was passed, `/` when none was. It used to fall back to
+      // `package.json#homepage` for a root build, so a copy served at `/` wrote `/Pedigree/` into its
+      // canonical, sitemap and not-found links — a wrong address on every screen the 404 page offers.
+      identity = resolveSiteIdentity({ rootDir: config.root, base: config.base });
       outDir = path.resolve(config.root, config.build.outDir);
     },
     transformIndexHtml: {
