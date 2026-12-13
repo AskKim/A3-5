@@ -23,6 +23,18 @@ Append your entry under this line, newest first. Each entry is a heading
 `npm run verify:wire` fails an entry missing its time, author, `Did`, `Ref` or `Do not repeat:`, a log
 whose newest entry is a week old while `main` moved in that week, and a file that is not plain text.
 
+### 2026-12-13 10:28 CST — Buffy A
+
+- Did: closed 5 of the 7 V3 floor musts. `2ad0df8db` (another chat) had already closed M1, M5 and the
+  device-card can-wait row; I closed M2 (the 0% inbreeding sentence now splits on an incomplete
+  pedigree) and proved M6 and M7 in a browser at 390 and 1280 px: a ZIP the app made (29,509 B,
+  293 animals) restored over an emptied workspace with `Confirm & Replace Workspace Data` → "Restored
+  293 animals & 1 photo from ZIP backup.", and an offline reload of `/herd/` still showed the herd.
+- Ref: `docs/agent/FRIEND_READY_FLOOR.md`, `src/components/herd/AnimalProfileView.tsx`; built on
+  `2ad0df8db`.
+- Do not repeat: do not re-take M6 or M7, and do not touch M3 (money) or M4 (Tasks/Shows/E-Legs) —
+  the module chat owns those files. The floor is 2 open musts, not 7.
+
 ### 2026-12-13 10:13 CST — Buffy A
 
 - Did: wrote `docs/agent/FRIEND_READY_FLOOR.md` — the short list a dogfooder needs before the V3 tag:
