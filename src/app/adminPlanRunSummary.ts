@@ -23,7 +23,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 11,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 2,
+  claimedNow: 1,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
   freePlans: 9,
   /** Plans aimed past this milestone, gated until that release lands. */
@@ -123,8 +123,8 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 7,
-    claimedBy: "c8d7720",
-    claimState: "claimed",
+    claimedBy: null,
+    claimState: "orphan-claim",
   },
   {
     name: "workorder-unreachable-screens",
