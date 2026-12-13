@@ -1,4 +1,5 @@
 # The breaks a real build shows a crawler or a deep link, worst first. Measured on 2026-12-13 by
+claimed_by: c8ebea0
 # crawling the built site with Chromium; the readings and the method are in
 # `docs/agent/FRONT_END_CRAWL.md`. Read-only survey: this plan changes no source, test, gate, floor,
 # budget or allowlist. Each row is a later run's fix.

@@ -121,17 +121,17 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 677 TypeScript/TSX/CSS files, 234,760 lines.
-- **Tests:** 619 test files, 176,395 lines, run by Vitest.
+- **Source files:** 677 TypeScript/TSX/CSS files, 234,399 lines.
+- **Tests:** 619 test files, 176,394 lines, run by Vitest.
 - **Module split:** 677 non-test modules — 76 reusable framework modules (engine, features, reusable utils) and 601 content-specific modules.
 - **npm scripts:** 98 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 287 | 97,935 |
-| `src/domain/` | 155 | 69,776 |
-| `src/storage/` | 41 | 20,325 |
-| `src/hooks/` | 67 | 18,097 |
+| `src/components/` | 287 | 97,593 |
+| `src/domain/` | 155 | 69,773 |
+| `src/storage/` | 41 | 20,321 |
+| `src/hooks/` | 67 | 18,085 |
 | `src/engine/` | 42 | 12,448 |
 | `src/app/` | 46 | 6,135 |
 | `src/utils/` | 12 | 3,480 |
@@ -1308,8 +1308,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 12 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.89.0` | 195 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 277 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.89.0` | 187 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 256 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 12 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
